@@ -12,6 +12,7 @@ import { goTo } from '../lib/routeUrl.js';
 
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { thumbnailTag } from '../lib/outreach/thumbnailTrack.js';
 import { emailFor, mailtoUrl, mailMergeCsv, gmailUrl, outlookUrl, linkedinMessage, csvCell } from '../lib/outreach/email.js';
 import { WRITER_LANGUAGES } from '../lib/outreach/aiWriter.js';
 import { renderProspectTable } from './outreach/ProspectTable.js';
@@ -21,11 +22,12 @@ import { validateContacts, dedupeContacts, restoreDuplicates, mergeFieldReport }
 import { rankProspects, carryFollowUps } from '../lib/outreach/followUp.js';
 import { searchLines, firstPlayableMatch } from '../lib/outreach/transcriptSearch.js';
 import { suggestHeaders, suggestMessages, suggestCtas } from '../lib/outreach/copySuggest.js';
-import { detectCapabilities, summarizeCapabilities } from '../lib/outreach/capabilities.js';
+import { detectCapabilities, summarizeCapabilities, compatWarnings } from '../lib/outreach/capabilities.js';
 import { withRetry } from '../lib/outreach/retry.js';
 import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
 import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
+import { createEngagementReport } from './outreach/EngagementReport.js';
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
 import { finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '../lib/outreach/finishFilters.js';
 import { analyzeAudio, soundCheckFor } from '../lib/outreach/audioQuality.js';
@@ -34,6 +36,10 @@ import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createReviewPanel } from './outreach/ReviewPanel.js';
+import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
+import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
+import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
+import { planAddContacts } from '../lib/outreach/campaignReview.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
@@ -48,7 +54,7 @@ const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], 
 import {
   STEPS, SETUP_STEPS, STOCK_VOICES, FIRST_NAME_FALLBACKS, CONTACT_FIELDS, CSV_TEMPLATE, MAX_CONTACTS,
   loadDraft, saveDraft, contactPickerSupported, contactsFromPicker, liveCampaigns, stepErrors, fillTemplate, speakRequest, tokensIn,
-  parseCsv, guessMapping, contactsFromRows, contactsFromLeads, makeContact, mergeContacts, contactProfile, contactValues,
+  parseCsv, guessMapping, contactsFromRows, contactsFromLeads, makeContact, contactProfile, contactValues,
   buildCampaignProject, campaignLinks, siteKey, sitesToCapture, calendarEmbedUrl,
   SITE_ERROR, siteErrorFor, MISSING_MODES, onMissingOf, siteStatus, backgroundProblems,
   usesBackground, fallbackShotFor, backgroundShotFor, contactProfileFor, addressesToCapture, mapKey,
@@ -230,6 +236,7 @@ export function OutreachStudio() {
   const resumeStep = () => { for (let s = 1; s <= SETUP_STEPS + 1; s++) if (stepErrors(draft, s).length) return s; return SETUP_STEPS + 1; };
   // Generation progress per prospect: { total, done, phase }.
   let progress = null;
+  let localVoiceNotice = ''; // set when some prospects could not be voiced with the free local voice
   // CSV waiting for its columns to be matched, the running generation, and the campaigns list.
   let pendingCsv = null;
   let pendingLeads = null; // { loading, error, leads, picked:Set }
@@ -277,6 +284,31 @@ export function OutreachStudio() {
     getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput }, research,
     helpers: { siteKey, fillTemplate, contactValues, emailFor, listLibrary, libraryDraft },
     userId, getDb: () => ownerClient(),
+  });
+  // Free local voice (Voice step): Kokoro in the browser, with respellings, a batch that can be stopped and retried, and segment replacement.
+  let openingPause; // seconds of silence at the start of the recording, measured once for the placement note
+  const localVoicePanel = createLocalVoicePanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button },
+    previewContact: () => previewContact(),
+    previewLine: () => { const pc = previewContact(); return fillTemplate(draft.greeting, contactValues(pc || {}), draft.fallbacks); },
+    synth: async (text) => { const m = await import('../lib/outreach/localVoiceover.js'); return m.speakLocal({ text, voice: draft.voice.localVoice, speed: draft.voice.speed }); },
+    saveGreeting: async ({ spoken, samples, sampleRate, durationSec }) => {
+      const [{ encodeWav }, { persistAudio }] = await Promise.all([import('../cinegen/lib/local-ai/wav'), import('../lib/editor/agent/audioGen.js')]);
+      const url = await persistAudio(URL.createObjectURL(encodeWav(samples, sampleRate)), { upload: uploadToStorage, name: 'greeting' });
+      if (url.startsWith('blob:')) throw new Error('The edited greeting could not be saved. Check your connection and try again.');
+      // The campaign looks greetings up by (text as spoken, voice, speed): this one is now that prospect's greeting.
+      draft.voiceCache = { ...(draft.voiceCache || {}), [JSON.stringify(speakRequest(draft, spoken))]: { url, duration: durationSec } };
+      persist();
+    },
+    insertLine: (text) => { draft.greeting = `${String(draft.greeting || '').trim()} ${text}`.trim(); draft.voice = { ...draft.voice, fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); },
+    videoSeconds: () => Number(draft.video?.duration) || 0,
+    speechStartSec: () => openingPause,
+  });
+  // Campaign tiers (Prospects step) and the campaign-wide review (Generate step). Decisions are saved inside each prospect's research record (draft.research[id].review).
+  let overflowContacts = []; // contacts an import did not have room for: kept aside, never dropped (campaignReview.planAddContacts)
+  const campaignReview = createCampaignReviewPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card },
+    getOverflow: () => overflowContacts, clearOverflow: () => { overflowContacts = []; },
   });
   // A second copy of the draft in this browser's IndexedDB (src/lib/outreach/draftBackup.js), local to this device.
   let backupTimer = null;
@@ -952,6 +984,23 @@ export function OutreachStudio() {
     }
   }
 
+  // "Write with a model on this device": a small model in the browser drafts from approved facts; the person accepts each draft (src/components/outreach/LocalWriterPanel.js).
+  const localWriter = createLocalWriterPanel({
+    getDraft: () => draft,
+    rerender: () => render(),
+    ui: { el, button, field },
+    applyDraft: (task, text, chapters) => {
+      if (task === 'script' || task === 'teleprompter') draft.script = text;
+      else if (task === 'intro') draft.greeting = text.slice(0, 70);
+      else if (task === 'headline' || task === 'landing') draft.header = text;
+      else if (task === 'description') draft.message = text;
+      else if (task === 'cta') draft.cta = { ...draft.cta, label: text.slice(0, 40) };
+      else if (task === 'emailIntro') draft.email = { ...draft.email, body: /\{\{\s*link\s*\}\}/i.test(text) ? text : `${text}\n\n{{link}}` };
+      else if (task === 'thumbnail') draft.email = { ...draft.email, thumbText: text.slice(0, 60) };
+      else if (task === 'chapters' && chapters) draft.chapters = chapters;
+      persist();
+    },
+  });
   // Script + AI writer (Sendspark "Scripts & Teleprompter"). The script shows in the recorder's
   // teleprompter; the writer can also draft the email and the landing page text.
   const writer = { open: false, kind: 'script', audience: '', message: '', language: 'English', useName: true, busy: false };
@@ -965,7 +1014,7 @@ export function OutreachStudio() {
     const toggle = button(writer.open ? 'Close AI writer' : 'Write with AI', { small: true });
     toggle.setAttribute('data-outreach-ai-writer', '');
     toggle.addEventListener('click', () => { writer.open = !writer.open; render(); });
-    box.append(ta, toggle);
+    box.append(ta, toggle, localWriter.render());
     if (!writer.open) return box;
 
     const w = el('div', 'flex flex-col gap-2.5 rounded-xl border border-primary/30 bg-primary/5 p-3');
@@ -1252,6 +1301,18 @@ export function OutreachStudio() {
     return box;
   }
 
+  // A short banner when this browser lacks something the studio needs, with what happens instead. Blockers and warnings only (the full list is under Checks).
+  function compatBanner() {
+    const list = compatWarnings(detectCapabilities()).filter((w) => w.severity !== 'info');
+    if (!list.length) return null;
+    const box = el('div', `shrink-0 border-b px-5 py-2 text-xs ${list[0].severity === 'blocker' ? 'border-red-400/30 bg-red-400/10 text-red-100' : 'border-amber-300/30 bg-amber-300/10 text-amber-100'}`);
+    box.setAttribute('data-outreach-compat', list[0].severity);
+    box.setAttribute('role', 'status');
+    list.slice(0, 3).forEach((w) => { const p = el('p', ''); p.append(el('strong', '', `${w.title}. `), document.createTextNode(w.message)); box.appendChild(p); });
+    if (list.length > 3) box.appendChild(el('p', 'text-white/60', `${list.length - 3} more in Checks.`));
+    return box;
+  }
+
   function renderChecks() {
     const items = detectCapabilities();
     const sum = summarizeCapabilities(items);
@@ -1259,6 +1320,7 @@ export function OutreachStudio() {
     box.setAttribute('data-editor-checks', '');
     box.append(renderPreflight(), renderSoundCheck());
     box.appendChild(el('div', 'text-sm font-bold', 'What this browser can do'));
+    for (const w of compatWarnings(items)) box.appendChild(el('p', `rounded-lg border px-3 py-2 text-xs ${w.severity === 'blocker' ? 'border-red-400/30 text-red-100' : w.severity === 'warning' ? 'border-amber-300/30 text-amber-100' : 'border-white/10 text-white/60'}`, `${w.title}. ${w.message}`));
     box.appendChild(el('p', 'text-xs text-white/55', `${sum.supported} ready, ${sum.permission} need your OK first, ${sum.unavailable} not available here. Nothing is requested by this check.`));
     const LOOK = { supported: ['Ready', 'bg-emerald-400'], permission: ['Needs permission', 'bg-amber-400'], unavailable: ['Not available', 'bg-red-400'], unknown: ['Unknown', 'bg-white/40'] };
     const groups = new Map();
@@ -1659,7 +1721,8 @@ export function OutreachStudio() {
     const stMsg = busy || notice || errs[0] || '';
     const st = el('p', `shrink-0 empty:hidden border-t border-white/10 bg-panel-bg px-5 py-2 text-sm ${busy ? 'text-primary' : notice && !errs.length ? 'text-emerald-300' : 'text-amber-300'}`, stMsg);
     st.setAttribute('data-outreach-busy', ''); st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
-    wrap.append(bar, body, st);
+    const compat = compatBanner();
+    wrap.append(bar, ...(compat ? [compat] : []), body, st);
     return wrap;
   }
 
@@ -1726,7 +1789,12 @@ export function OutreachStudio() {
     } catch (err) { fail(err); }
   }
 
-  async function speak(text) {
+  async function speak(text, contactId) {
+    if (draft.voice.mode === 'local') {
+      const m = await import('../lib/outreach/localVoiceover.js');
+      const r = await m.speakLocal({ text: m.spokenText(text, m.respellingsFor(draft, contactId)), voice: draft.voice.localVoice, speed: draft.voice.speed }, { signal: abort?.signal });
+      return URL.createObjectURL(r.blob);
+    }
     const { generateAudio } = await import('../lib/editor/agent/audioGen.js');
     return generateAudio('tts', speakRequest(draft, text));
   }
@@ -1814,15 +1882,15 @@ export function OutreachStudio() {
     // VOICE: whose voice, ready or not, lip sync, language, and a preview.
     const voice = sectionCard('Voice', 'data-editor-voice');
     const modes = el('div', 'flex gap-2');
-    for (const [mode, label] of [['clone', 'My cloned voice'], ['stock', 'Stock voice']]) {
+    for (const [mode, label] of [['clone', 'My cloned voice'], ['stock', 'Stock voice'], ['local', 'Free local voice']]) {
       const b = button(label, { selected: draft.voice.mode === mode, small: true });
       b.setAttribute('data-voice-mode', mode);
       b.addEventListener('click', () => { draft.voice = { ...draft.voice, mode, fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); });
       modes.appendChild(b);
     }
     const cloneReady = !!(draft.voice.cloneVoiceId && draft.voice.consent);
-    const ready = draft.voice.mode === 'stock' || cloneReady;
-    const who = draft.voice.mode === 'clone' ? `${(draft.sender?.name || 'Your').split(' ')[0]}${draft.sender?.name ? '\u2019s' : ''} cloned voice` : `${draft.voice.stockVoice.replace(/_/g, ' ')} (stock voice)`;
+    const ready = draft.voice.mode === 'stock' || draft.voice.mode === 'local' || cloneReady;
+    const who = draft.voice.mode === 'local' ? 'Free local voice (on this computer)' : draft.voice.mode === 'clone' ? `${(draft.sender?.name || 'Your').split(' ')[0]}${draft.sender?.name ? '\u2019s' : ''} cloned voice` : `${draft.voice.stockVoice.replace(/_/g, ' ')} (stock voice)`;
     const vrow = el('div', 'flex items-center gap-2.5 text-[15px]');
     vrow.setAttribute('data-voice-status', ready ? 'ready' : 'needs-sample');
     vrow.append(el('span', `h-2.5 w-2.5 rounded-full ${ready ? 'bg-emerald-400' : 'bg-amber-400'}`), el('span', 'flex-1', who), el('span', 'text-xs text-white/45', ready ? 'Ready' : 'Needs a voice sample'));
@@ -1849,6 +1917,15 @@ export function OutreachStudio() {
       for (const v of STOCK_VOICES) { const o = el('option', 'bg-neutral-900', v.replace(/_/g, ' ')); o.value = v; o.selected = draft.voice.stockVoice === v; sel.appendChild(o); }
       sel.addEventListener('change', () => { draft.voice = { ...draft.voice, stockVoice: sel.value, fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); });
       voice.appendChild(sel);
+    }
+    if (draft.voice.mode === 'local') {
+      if (openingPause === undefined && draft.video?.url && !draft.video.url.startsWith('blob:')) {
+        openingPause = null;
+        Promise.all([import('../lib/editor/ml/localAI.js'), import('../lib/outreach/lipsync.js')])
+          .then(async ([{ detectSilences }, { speechStart }]) => { openingPause = speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2 })); render(); })
+          .catch(() => { openingPause = undefined; });
+      }
+      voice.appendChild(localVoicePanel.render());
     }
     const lipRow = el('div', 'flex items-center gap-3 text-[15px]');
     const lipSw = toggle(!!draft.voice.lipsync, (on) => { draft.voice = { ...draft.voice, lipsync: on }; persist(); render(); }, { label: 'Lip sync' });
@@ -1883,7 +1960,7 @@ export function OutreachStudio() {
     play.addEventListener('click', async () => {
       try {
         play.disabled = true; play.textContent = 'Making…';
-        tryAudio.src = await speak(line);
+        tryAudio.src = await speak(line, pc?.id);
         await tryAudio.play().catch(() => {});
       } catch (err) { notice = err.message; render(); return; } finally { play.disabled = false; play.textContent = '▶ Play'; }
     });
@@ -1891,7 +1968,7 @@ export function OutreachStudio() {
     dislike.type = 'button';
     dislike.addEventListener('click', () => { draft.voice = { ...draft.voice, mode: draft.voice.mode === 'clone' ? 'stock' : 'clone', fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); });
     pv.append(dislike, play, tryAudio);
-    voice.append(pv, el('p', 'text-[11px] text-white/45', 'Each preview is one small paid speech request.'));
+    voice.append(pv, el('p', 'text-[11px] text-white/45', draft.voice.mode === 'local' ? 'Previews are free: they are made on this computer.' : 'Each preview is one small paid speech request.'));
     const gen = button(draft.voice.fallbackUrl ? 'Regenerate the fallback greeting' : 'Make the fallback greeting', { primary: !draft.voice.fallbackUrl, small: true });
     gen.setAttribute('data-editor-make-greeting', '');
     gen.addEventListener('click', generateGreeting);
@@ -2257,12 +2334,13 @@ export function OutreachStudio() {
 
   // ---- Step 4: Contacts --------------------------------------------------
   function addContacts(list, skipped = 0) {
-    const before = draft.contacts.length;
-    draft.contacts = mergeContacts(draft.contacts, list).slice(0, MAX_CONTACTS);
+    // Up to the campaign limit; what does not fit is kept aside (and offered as the next batch), never silently dropped.
+    const plan = planAddContacts(draft.contacts, list, MAX_CONTACTS);
+    draft.contacts = plan.contacts;
+    overflowContacts = [...overflowContacts, ...plan.overflow];
     draft.campaign = null; // links must be regenerated for the new list
     persist();
-    const added = draft.contacts.length - before;
-    notice = `Added ${added} contact${added === 1 ? '' : 's'}${skipped ? `, skipped ${skipped} row${skipped === 1 ? '' : 's'} without a name or email` : ''}${list.length - added > 0 ? `, ${list.length - added} already in the list` : ''}.`;
+    notice = `Added ${plan.added} contact${plan.added === 1 ? '' : 's'}${skipped ? `, skipped ${skipped} row${skipped === 1 ? '' : 's'} without a name or email` : ''}${plan.duplicates > 0 ? `, ${plan.duplicates} already in the list` : ''}${plan.overflow.length ? `. ${plan.overflow.length} more did not fit (a campaign holds up to ${MAX_CONTACTS}): they are held aside below, not dropped` : ''}.`;
     render();
   }
 
@@ -2625,6 +2703,7 @@ export function OutreachStudio() {
     grid.append(main, side);
     const page = el('div', 'flex flex-col gap-5');
     page.appendChild(grid);
+    if (draft.contacts.length || overflowContacts.length) page.appendChild(campaignReview.renderTiers());
     if (draft.contacts.length) page.appendChild(renderContactQa());
     if (draft.contacts.length) page.appendChild(research.render());
     if (draft.contacts.length) page.appendChild(review.render());
@@ -2740,8 +2819,11 @@ export function OutreachStudio() {
       return false;
     }
     const names = new Set(draft.contacts.map((c) => fillTemplate(draft.greeting, contactValues(c), draft.fallbacks).trim().toLowerCase())).size;
-    if (personal && !confirmed && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once). Each one is a paid speech request on your MuAPI key.${wantSync ? ` Lip-sync is on: each different greeting is also a paid lip-sync video request (up to ${names}; ones made before are reused for free), which costs more and takes about a minute each, 3 at a time.` : ''} Continue?`)) return false;
+    const localVoice = draft.voice.mode === 'local';
+    if (personal && !confirmed && localVoice && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once) with the free local voice on this computer. No credits are used; a prospect that failed can be retried without redoing the others. You can stop at any time.${wantSync ? ' Lip-sync is on: that part is still paid.' : ''} Continue?`)) return false;
+    if (personal && !confirmed && !localVoice && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once). Each one is a paid speech request on your MuAPI key.${wantSync ? ` Lip-sync is on: each different greeting is also a paid lip-sync video request (up to ${names}; ones made before are reused for free), which costs more and takes about a minute each, 3 at a time.` : ''} Continue?`)) return false;
     notice = '';
+    localVoiceNotice = '';
     abort = new AbortController();
     try {
       onStage('site');
@@ -2765,7 +2847,26 @@ export function OutreachStudio() {
         onStage('voice');
         progress = { total: n, done: 0, phase: 'Voicing' };
         setBusy(`Voicing greetings: 0 of ${n}…`);
-        ({ variants } = await voiceForContacts({
+        if (localVoice) {
+          const lv = await import('../lib/outreach/localVoiceover.js');
+          const { resolveLineFor } = await import('../lib/editor/personalize/perContact.js');
+          const out = await lv.voiceLocalContacts({
+            draft, text: draft.greeting, profiles: draft.contacts.map((c) => contactProfile(c)), resolve: resolveLineFor, signal: abort.signal,
+            onProgress: ({ done, total, name }) => { progress = { total, done, phase: 'Voicing' }; onStage('voice', total ? done / total : 1); setBusy(`Voicing greetings: ${done} of ${total} (${name})…`); },
+            // Same (text, voice, speed) as an earlier run: reused for free, so a retry only makes what failed.
+            generate: async (spoken) => {
+              const made = await voiceFromCache(draft, spoken, async () => {
+                const r = await lv.speakLocal({ text: spoken, voice: draft.voice.localVoice, speed: draft.voice.speed }, { signal: abort.signal });
+                const url = await audio.persistAudio(URL.createObjectURL(r.blob), { upload: uploadToStorage, name: 'greeting' });
+                return { url, duration: r.durationSec };
+              });
+              persist();
+              return { url: made.url, duration: made.duration, reused: made.reused };
+            },
+          });
+          variants = out.variants;
+          if (out.failed.length) localVoiceNotice = `${out.failed.length} prospect${out.failed.length === 1 ? '' : 's'} could not be voiced (${out.failed.slice(0, 3).map((f) => f.name || f.id).join(', ')}${out.failed.length > 3 ? '…' : ''}: ${out.failed[0].error}). They will hear the fallback greeting. Generate again to retry only those: everything already voiced is reused.`;
+        } else ({ variants } = await voiceForContacts({
           text: draft.greeting,
           contacts: draft.contacts.map((c) => contactProfile(c)),
           signal: abort.signal,
@@ -2862,7 +2963,7 @@ export function OutreachStudio() {
       onStage('page');
       if (!(await publishCampaignPage({ quiet: true }))) return false; // the page failed: its message stays
       busy = '';
-      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.`;
+      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.${localVoiceNotice ? ` ${localVoiceNotice}` : ''}`;
       onStage('done');
       render();
       return true;
@@ -3000,6 +3101,7 @@ export function OutreachStudio() {
         },
       }));
       wrap.appendChild(list);
+      wrap.appendChild(campaignReview.renderReview());
       wrap.appendChild(renderLookComparison());
       wrap.appendChild(renderFollowUp());
       wrap.appendChild(renderInsights());
@@ -3294,7 +3396,7 @@ export function OutreachStudio() {
   // The link a contact is sent: their page on the chosen landing page design, else the player page.
   const linkOf = (l) => l.pageLink || l.link;
   const contactOf = (l) => draft.contacts.find((c) => c.id === l.contactId) || { email: l.email, company: l.company };
-  const emailOf = (l) => emailFor({ email: draft.email, fallbacks: draft.fallbacks, contact: contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl });
+  const emailOf = (l) => emailFor({ email: draft.email, fallbacks: draft.fallbacks, contact: contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl, thumbVariant: l.thumbnailUrl ? thumbnailTag(l) : '' });
 
   let prospectFilter = 'all';
   // "Sent" (prospect table): you sent this prospect their video (copied their email or link, opened Gmail…).
@@ -3478,7 +3580,7 @@ export function OutreachStudio() {
   async function openShare(l, tab = 'link') {
     const { openShareModal } = await import('./outreach/ShareModal.js');
     openShareModal({
-      name: l.name || '', link: linkOf(l), thumbnailUrl: l.thumbnailUrl || '', stillUrl: l.stillUrl || '', tab,
+      name: l.name || '', link: linkOf(l), thumbnailUrl: l.thumbnailUrl || '', thumbVariant: l.thumbnailUrl ? thumbnailTag(l) : '', stillUrl: l.stillUrl || '', tab,
       // The embed's muted preview: the campaign video (the GIF stays the poster and the fallback).
       videoUrl: draft.video?.url || '',
       actions: {
@@ -3863,6 +3965,23 @@ export function OutreachStudio() {
 
   const summarize = (rows) => summarizeCampaign(rows);
 
+  // Engagement report card (date range, filters, thumbnail and campaign comparison, CSV). Reads only.
+  const engagementReport = createEngagementReport({
+    ui: { el, button, card },
+    getCampaigns: () => campaigns.rows.map((r) => ({ id: r.id, name: r.campaign?.name || r.title || r.id, contacts: Number(r.campaign?.contacts) || 0, summary: summarize(campaigns.stats[r.id]) })),
+    getPeople: (id) => {
+      const links = draft.campaign?.id === id ? draft.campaign.links : []; // names exist only for the campaign open in this browser
+      return { links: links.length ? links : (campaigns.stats[id] || []).filter((x) => x.contactId).map((x) => ({ contactId: x.contactId, name: '' })), contacts: Object.fromEntries(draft.contacts.map((c) => [c.id, c])) };
+    },
+    load: async (id, range) => {
+      const { fetchContactEngagement, fetchThumbnailPerformance } = await import('../lib/editor/publish/publishClient.js');
+      const client = await ownerClient();
+      const [engagement, thumbnails] = await Promise.all([fetchContactEngagement(client, id, range), fetchThumbnailPerformance(client, id, range)]);
+      return { engagement, thumbnails };
+    },
+    download: (name, text) => downloadText(name, text),
+  });
+
   // "+ New dynamic video": a fresh campaign that keeps your voice, details and button.
   function startNew({ from = draft, keepVideo = false } = {}) {
     const inProgress = !draft.campaign && (draft.video || draft.contacts.length);
@@ -4019,6 +4138,7 @@ export function OutreachStudio() {
     }
     wrap.appendChild(totals);
     wrap.appendChild(renderReach(combineSummaries(all.map((x) => x.s))));
+    wrap.appendChild(engagementReport.render());
 
     const table = card('Results');
     const head = el('div', 'flex flex-wrap gap-2 -mt-2');

@@ -46,3 +46,12 @@ the RNNoise noise-suppression network (xiph/rnnoise, BSD-3-Clause, Copyright Jea
 Mark Borgerding) built to WebAssembly by shiguredo/rnnoise-wasm 2022.2.0 (Apache-2.0, Shiguredo Inc.) and taken from the npm package
 `@sapphi-red/web-noise-suppressor` 0.4.2 (MIT, Copyright (c) 2022 green). Only the `.wasm` file is used; none of the package's JavaScript
 is. It is downloaded by the browser only after the user agrees. The three licence texts are in `public/models/rnnoise/LICENSES.txt`.
+
+## Free local voiceovers and local writer (Video Outreach)
+
+Downloaded to the visitor's browser only after they agree, with the size shown first.
+
+- Kokoro 82M voice model (`onnx-community/Kokoro-82M-v1.0-ONNX`, base `hexgrad/Kokoro-82M`): Apache-2.0 per the model card. Its training data list includes CC BY audio (Koniwa tnc, SIWIS); the card asks for no attribution of outputs.
+- `kokoro-js` 1.2.1 and `@huggingface/transformers`: Apache-2.0.
+- `phonemizer` 1.2.1 (used by `kokoro-js`): the package declares Apache-2.0, but it embeds eSpeak NG compiled to WebAssembly, and eSpeak NG is GPL-3.0 upstream. This was not re-read from the eSpeak NG repository. The project owner should confirm that shipping it is acceptable before this feature is promoted.
+- SmolLM2 360M Instruct (`HuggingFaceTB/SmolLM2-360M-Instruct`, writing helper): Apache-2.0 per the model card.

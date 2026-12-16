@@ -11,7 +11,7 @@ import { summarize, suggestOpportunities } from '../../lib/outreach/research/opp
 import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, TESTIMONIAL_MAX, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
 import { INTRO_EMAIL, prepareDrafts, draftCounts } from '../../lib/outreach/research/messages.js';
 import { rankAssets, backgroundOptions, logoChoices, brandCard, brandColors, PITCHES } from '../../lib/outreach/research/recommend.js';
-import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges } from '../../lib/outreach/research/state.js';
+import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges, ENABLED_BATCH } from '../../lib/outreach/research/state.js';
 import { registerTokenSource, registerVariableSource, backgroundNote, GREETING_LIMIT } from '../../lib/outreach/draft.js';
 import { picturesFor, itemForPicture, categoryLabel, logoFormat } from '../../lib/outreach/research/pictures.js';
 import { safeFontFamily } from '../../lib/outreach/thumbnail.js';
@@ -27,8 +27,8 @@ import { renderWebsiteInsights } from './WebsiteInsights.js';
 import { proposeFollowUp } from '../../lib/outreach/followUpText.js';
 import { contactFillProposals, applyProposal, undoProposal, applyBackground, applyBrandCard, branchChoices } from '../../lib/outreach/research/apply.js';
 
-/** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured (docs/video-outreach/BENCHMARK.md). */
-export const ENABLED_BATCH = 30;
+// ENABLED_BATCH (30) lives in research/state.js so the campaign tiers read the same number; re-exported here.
+export { ENABLED_BATCH };
 export const DEPTH_LABELS = Object.freeze({
   quick: ['Quick', 'Reads the home page and a few key pages in your browser’s own request. Fast.'],
   deep: ['Deep', 'Reads many more pages through the research service. Takes longer.'],
