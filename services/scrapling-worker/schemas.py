@@ -216,6 +216,7 @@ class CallToAction(BaseModel):
     detail: Optional[str] = None  # reservation | appointment | booking | shopping | quote | contact: the kind of link, from its own words
     source_url: str
     confidence: float
+    method: Optional[str] = None  # anchor-text | booking-platform | cta-class (added in Phase 26; older rows have none)
 
 
 class BrandProfile(BaseModel):
@@ -282,17 +283,35 @@ class BusinessProfile(BaseModel):
     multi_location: bool = False
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
+    # Structured signals from a page's own schema.org data (structured_facts.py); empty when a page has none.
+    jobs: list[dict] = Field(default_factory=list)
+    menu_items: list[dict] = Field(default_factory=list)
+    listings: list[dict] = Field(default_factory=list)
+    credentials: list[dict] = Field(default_factory=list)
     offers: list[Offer] = Field(default_factory=list)
     selling_points: list[SellingPoint] = Field(default_factory=list)
     about_text: Optional[str] = None
     about_source_url: Optional[str] = None
     content_hash: Optional[str] = None  # fingerprint of extracted facts, for change detection
     ctas: list[CallToAction] = Field(default_factory=list)
+    # Phase 26 (site_signals.py). Every row carries source_url, method and confidence. Empty when the site publishes nothing.
+    ratings: list[dict] = Field(default_factory=list)  # every rating/review the site itself publishes (JSON-LD / microdata), one row each
+    team_members: list[dict] = Field(default_factory=list)  # name + role only, never personal contact data
+    headlines: list[dict] = Field(default_factory=list)  # page h1 / hero text
+    industry_hints: list[dict] = Field(default_factory=list)  # published schema.org @type / OpenGraph category, never guessed
+    # Typed FAQs and events (business_extractor + site_signals merged by the crawler) and the site's published average rating.
     rating_summary: Optional[RatingSummary] = None
     faqs: list[FaqItem] = Field(default_factory=list)
     events: list[PublishedEvent] = Field(default_factory=list)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
+
+
+class JobUsage(BaseModel):
+    pages_crawled: int = 0
+    bytes_fetched: int = 0  # response body bytes read over the network for this job (pages, sitemap, robots, css)
+    duration_ms: int = 0
+    pages_blocked: int = 0  # pages that were a challenge / block page and were skipped
 
 
 # ── Discovery response ───────────────────────────────────────────────────────
@@ -311,6 +330,8 @@ class DiscoveryResponse(BaseModel):
     cache_hit: bool = False
     compute_estimate_cents: Optional[float] = None
     error: Optional[str] = None
+    usage: Optional["JobUsage"] = None  # per-job metering (Phase 26); no billing logic
+    blocked_reason: Optional[str] = None  # set when a real CAPTCHA / bot challenge / auth wall stopped the crawl
 
 
 # ── Job status ───────────────────────────────────────────────────────────────
@@ -325,5 +346,6 @@ class JobStatusResponse(BaseModel):
     checkpoint_available: bool = False
     result: Optional[DiscoveryResponse] = None
     error: Optional[str] = None
+    usage: Optional[JobUsage] = None
     # True when this request is reading another request's crawl of the same site instead of starting its own.
     shared_crawl: bool = False

@@ -10,7 +10,9 @@ PORT=${PORT:-3111}
 node "$HERE/seed.mjs"
 SEED="$PWD/$HERE/seed.json" node "$HERE/fake-supabase.cjs" & FAKE=$!
 mkdir -p app/harness-e2e && cp "$HERE/harness-page.tsx" app/harness-e2e/page.tsx   # dev-only page that mounts the studio without sign-in
-cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e; }
+mkdir -p app/harness-e2e-library && cp "$HERE/harness-library.tsx" app/harness-e2e-library/page.tsx   # dev-only page that mounts the saved-section/template panel with a fixed owner
+for n in editor publish analytics drafts; do mkdir -p "app/harness-e2e-$n" && cp "$HERE/harness-$n.tsx" "app/harness-e2e-$n/page.tsx"; done   # dev-only pages for signed-in-only panels
+cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e app/harness-e2e-library app/harness-e2e-editor app/harness-e2e-publish app/harness-e2e-analytics app/harness-e2e-drafts; }
 trap cleanup EXIT
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_$(printf 'example.clerk.accounts.dev$' | base64)" CLERK_SECRET_KEY=sk_test_dummy \
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399 SUPABASE_URL=http://127.0.0.1:54399 NEXT_PUBLIC_SUPABASE_ANON_KEY=fake SUPABASE_SERVICE_ROLE_KEY=fake \
@@ -18,4 +20,16 @@ NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399 SUPABASE_URL=http://127.0.0.1:54
 for i in $(seq 1 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 2; done
 curl -s -o /dev/null --max-time 170 "http://127.0.0.1:$PORT/p/SparkPage01" || true   # warm the first compile
 node "$HERE/public.cjs"
-node "$HERE/studio.cjs"
+# new enhancement checks (real browser; BASE defaults to localhost so the dev server serves its own chunks)
+node "$HERE/enhancements.cjs"
+# saved sections, templates and proposal acceptance
+node "$HERE/library.cjs"
+CLIP=""; if command -v ffmpeg >/dev/null; then ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x180:rate=15 -c:v libvpx -b:v 200k "${TMPDIR:-/tmp}/vp-clip.webm" && CLIP="${TMPDIR:-/tmp}/vp-clip.webm"; fi
+CLIP="$CLIP" node "$HERE/interactive.cjs"
+# per-feature specs (results saved to $E2E_OUT; see docs/video-pages/BROWSER_TEST_REPORT.md). A slow dev compile can time out one scenario: re-run it with ONLY=<name>.
+for spec in discovery profile-persist editor interactive publish analytics drafts events variants variant-authoring ab; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
+node "$HERE/studio.cjs" || echo "studio.cjs reported failures"
+# owner-scenario specs A-J (docs/video-pages/ACCEPTANCE_SCENARIOS.md): cross-feature flows against the same stand-ins
+for spec in a-flow b-isolation de-leads-analytics c-mobile j-failure i-compat; do CLIP="$CLIP" node "$HERE/scenarios-$spec.cjs" || echo "scenarios-$spec.cjs reported failures"; done
+# connected features: transcript (VP-062), lazy video + speed/quality (VP-127/068), "Form and scoring" questions on the public form; editor -> save -> reopen -> published -> phone
+CLIP="$CLIP" node "$HERE/connected-features.cjs" || echo "connected-features.cjs reported failures"

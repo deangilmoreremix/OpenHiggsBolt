@@ -1,0 +1,409 @@
+{
+  "spec": "prospects",
+  "ranAt": "2026-12-13T08:55:30.381Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 80,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] duplicate notice shows for the two Acme prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] duplicate notice says it does not block",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Duplicate business chip on Ann and Bob only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Saved profile chip on Cara (saved website), not on Dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no horizontal overflow on Prospects step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Keep both hides the notice and chips, keeps 5 prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] dismissed notice stays dismissed after reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Merge into one leaves 4 prospects, Ann kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] notice gone after merge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Skip the extra ones removes Bob only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] stale saved profile still shows the chip, with the out-of-date tooltip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] device-local profile (maybe another person's) gets no Saved profile chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Review card lists all 5 prospects with 6 items each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] starts at 0 of 5 fully reviewed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] script and message start as Needs review; business facts without research are Missing (exception)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] clicking an item approves it and the summary counts it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the approval is saved in the draft, tied to the prospect and the text it covered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] clicking again takes the approval back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a missing item asks why (prompt) and becomes Overridden with the reason kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Approve everything that is there approves what exists and leaves missing items missing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] sync status line is shown (value recorded, the account store is a stand-in)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] row chips show reviewed counts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] approvals survive a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no horizontal overflow with the Review card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors (review)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] plan: Cara's saved website is \"already stored\", Eli (no website) skipped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] service asked for Acme and Evergreen only, once each (Acme shared by Ann and Bob; saved Bakery not read again)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no request left the machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Website insights card is in the research detail, closed by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] insights show observations, ideas, script and drafts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] every observation has a source link to their own page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] card says drafts are copy only, nothing is sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] ticking an observation approves it for that prospect only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the details stay open after the re-render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Put in my recording script replaces draft.script with the personalized script",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Copy puts the draft text on the clipboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] status line says nothing was sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Download text produces a file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no horizontal overflow with the research detail open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] duplicate notice shows for the two Acme prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] duplicate notice says it does not block",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Duplicate business chip on Ann and Bob only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Saved profile chip on Cara (saved website), not on Dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no horizontal overflow on Prospects step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Keep both hides the notice and chips, keeps 5 prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] dismissed notice stays dismissed after reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Merge into one leaves 4 prospects, Ann kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] notice gone after merge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Skip the extra ones removes Bob only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] stale saved profile still shows the chip, with the out-of-date tooltip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] device-local profile (maybe another person's) gets no Saved profile chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Review card lists all 5 prospects with 6 items each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] starts at 0 of 5 fully reviewed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] script and message start as Needs review; business facts without research are Missing (exception)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] clicking an item approves it and the summary counts it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the approval is saved in the draft, tied to the prospect and the text it covered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] clicking again takes the approval back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a missing item asks why (prompt) and becomes Overridden with the reason kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Approve everything that is there approves what exists and leaves missing items missing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] sync status line is shown (value recorded, the account store is a stand-in)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] row chips show reviewed counts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] approvals survive a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no horizontal overflow with the Review card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors (review)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] plan: Cara's saved website is \"already stored\", Eli (no website) skipped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] service asked for Acme and Evergreen only, once each (Acme shared by Ann and Bob; saved Bakery not read again)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no request left the machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Website insights card is in the research detail, closed by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] insights show observations, ideas, script and drafts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] every observation has a source link to their own page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] card says drafts are copy only, nothing is sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] ticking an observation approves it for that prospect only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the details stay open after the re-render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Put in my recording script replaces draft.script with the personalized script",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Copy puts the draft text on the clipboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] status line says nothing was sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Download text produces a file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no horizontal overflow with the research detail open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

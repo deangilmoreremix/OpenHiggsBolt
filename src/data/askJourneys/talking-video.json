@@ -1,0 +1,141 @@
+{
+  "id": "talking-video",
+  "title": "Make a talking video from a photo",
+  "goal": "You end up with a video of a face from your picture speaking your own script, as a downloadable video file.",
+  "bestFor": "Anyone who wants a spokesperson, presenter or character that talks, without filming, for example for an intro, a product message or a lesson.",
+  "whatYouNeed": [
+    "Your own MuAPI key added in the app's settings. Image Studio, Audio Studio, Lip Sync and Edit Studio all need it to generate.",
+    "A portrait picture with a clear face (JPG, PNG or WebP, under 10MB), either generated in step 1 or your own photo.",
+    "The words you want spoken, written out. For the Eleven v4 voice model the text can be up to 2,000 characters.",
+    "An audio file in MP3, WAV or WEBM format under 10MB (step 2 makes one for you)."
+  ],
+  "studios": [
+    "image",
+    "audio",
+    "lipsync",
+    "edit"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "studio": "image",
+      "action": "Create a clear portrait in Image Studio (skip if you already have a photo of the face).",
+      "buttons": [
+        "Image Studio",
+        "Generate",
+        "Download"
+      ],
+      "details": "Open the Image Studio tab. Describe one person facing the camera with the face fully visible, then click Generate. Pick an aspect ratio in the prompt bar if you want a specific shape. Your pictures appear in the gallery above. Hover over the tile you like and click Download. Keep the file under 10MB and in JPG, PNG or WebP format, because Lip Sync only accepts those.",
+      "result": "A portrait image in the Image Studio gallery and, after Download, as a file on your computer.",
+      "handoff": "Keep the downloaded file. In Lip Sync you can upload it, or pick it from Library (finished generations may be saved there if you are signed in)."
+    },
+    {
+      "n": 2,
+      "studio": "audio",
+      "action": "Turn your script into a voice recording in Audio Studio.",
+      "buttons": [
+        "Audio Studio",
+        "Audio Model",
+        "Generate Track",
+        "Save"
+      ],
+      "details": "Open the Audio Studio tab. The Audio Model dropdown starts on a music model, so open it and choose a speech model, for example Eleven v4, Minimax Speech HD or ElevenLabs TTS Turbo 2.5. Type your script in the Prompt box. Some models also show a Voice dropdown. Click Generate Track. The result appears in the player, where you can press Play to check it. Gemini TTS and Text to Dialogue models use dialogue fields instead of one Prompt box.",
+      "result": "A voice track in the Audio Studio player and in the Generation History strip at the bottom.",
+      "handoff": "Click the Save button in the player. It downloads the audio as an MP3 file. Keep it for Lip Sync, which needs an MP3, WAV or WEBM file under 10MB."
+    },
+    {
+      "n": 3,
+      "studio": "lipsync",
+      "action": "Make the picture speak your audio in Lip Sync.",
+      "buttons": [
+        "Lip Sync",
+        "Portrait Image",
+        "Upload Image file",
+        "Upload Audio file",
+        "Library",
+        "Model",
+        "Resolution",
+        "Sync Lip",
+        "Download"
+      ],
+      "details": "Open the Lip Sync tab and keep the Portrait Image mode. Upload your portrait with the image button (JPG, PNG or WebP, under 10MB), or pick it with Library. Upload your audio with the microphone button (MP3, WAV or WEBM, under 10MB), or pick it from the Audio tab in Library. Choose a model in the Model dropdown and a Resolution if the button is shown. A text note (placeholder 'Describe speech style...') is only used by models that accept a prompt. Click Sync Lip.",
+      "result": "A talking video at the top of the Lip Sync gallery, where you can play it, open it full screen, download it or delete it.",
+      "handoff": "Click Download on the video tile. If you want to polish it, upload that file in Edit Studio (the Source video box takes MP4, WEBM or MOV up to 50MB)."
+    },
+    {
+      "n": 4,
+      "studio": "edit",
+      "action": "Optional: tidy the finished talking video in Edit Studio.",
+      "buttons": [
+        "Edit Studio",
+        "AI Video Editor",
+        "Watermark Remover",
+        "Upload video",
+        "Generate",
+        "Download"
+      ],
+      "details": "Open the Edit Studio tab. Click AI Video Editor to change a video from a written description, or Watermark Remover to remove logos, captions or text from a video. Click Upload video (under Source video for the editor) and choose your file, up to 50MB. Fill the Prompt box if the model shows one. Click Generate and wait for the timer. An edit can change how the face looks, so compare it with your original before using it.",
+      "result": "An edited video in the Result panel of the Edit Studio card, with a Download button."
+    }
+  ],
+  "checkpoints": [
+    "Before step 3, play your audio in the Audio Studio player and check that every word is correct, because Lip Sync follows the audio exactly.",
+    "Before you click Sync Lip, both the portrait and the audio show as uploaded.",
+    "After Sync Lip, play the video from start to finish and check the mouth movement. If it is off, try another model in the Model dropdown.",
+    "Download the version you want to keep before you leave, since results in Edit Studio are not kept after you leave the tool."
+  ],
+  "troubleshooting": [
+    {
+      "problem": "Lip Sync says 'Please upload an audio file first.' or 'Please upload a portrait image first.'",
+      "fix": "Both files are needed in Portrait Image mode. Upload or pick them with Library, then click Sync Lip again."
+    },
+    {
+      "problem": "My audio is rejected in Lip Sync.",
+      "fix": "Only MP3, WAV and WEBM audio under 10MB are accepted. Convert M4A or OGG files, or use the MP3 that Audio Studio's Save button downloads."
+    },
+    {
+      "problem": "My image disappeared after I switched to Video mode.",
+      "fix": "Switching mode clears the other mode's upload. Stay in Portrait Image mode, or upload the file again or pick it with Library."
+    },
+    {
+      "problem": "Audio Studio asks me to complete a required field.",
+      "fix": "Fill the Prompt box (or the dialogue fields for Gemini TTS and Text to Dialogue models), then click Generate Track."
+    },
+    {
+      "problem": "I got music instead of speech.",
+      "fix": "Audio Studio starts on a music model. Open the Audio Model dropdown and choose a speech model such as Eleven v4."
+    }
+  ],
+  "relatedJourneys": [
+    "photo-to-clip"
+  ],
+  "sourceFiles": [
+    "src/data/askKb/image.json",
+    "src/data/askKb/edit.json",
+    "src/data/askKb/video.json",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/lib/assetStore.js",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/uploadContract.js",
+    "components/StandaloneShell.js",
+    "src/data/askKb/audio.json",
+    "src/data/askKb/lipsync.json",
+    "packages/studio/src/components/ImageStudio.jsx",
+    "packages/studio/src/components/AudioStudio.jsx",
+    "packages/studio/src/components/LipSyncStudio.jsx",
+    "packages/studio/src/components/edit/EditToolPlayground.jsx",
+    "packages/studio/src/editTools.js",
+    "packages/studio/src/models.js",
+    "packages/studio/src/messages/en/imageStudio.json",
+    "packages/studio/src/messages/en/audioStudio.json",
+    "packages/studio/src/messages/en/lipSyncStudio.json"
+  ],
+  "notConfirmed": [
+    "Whether Audio Studio results are added to Library automatically: Library saving depends on the file link looking like audio, which was not verified. Use the Save button (download) then upload in Lip Sync.",
+    "How good each lip-sync model is, and the maximum audio or video length each accepts (set by the remote service, not in this repo).",
+    "What makes a good portrait for lip sync (angle, expression, face size); no guidance found in the code.",
+    "Price or credit cost, how long generation takes, and which plan unlocks each studio.",
+    "Whether the AI Video Editor keeps the lip sync intact; the tool edits video from a description and its effect on a talking face was not tested.",
+    "Which voices each speech model offers beyond the Voice dropdown values shown in the studio."
+  ]
+}

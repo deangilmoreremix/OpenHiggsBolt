@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
 import { dispatchPush, buildPayload, safeEqual, MAX_FAILURES } from '../_shared/pushAdapter.js';
-import { handle } from '../push-dispatch.js';
+import { handle } from '../push-dispatch.mjs';
 
 const ID = '11111111-2222-4333-8444-555555555555';
 const NOW = new Date('2026-11-18T12:00:00Z');

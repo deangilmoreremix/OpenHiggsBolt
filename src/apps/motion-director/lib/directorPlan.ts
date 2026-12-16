@@ -23,7 +23,7 @@ export const BRAND_SCENES = {
   'brand/feature-zoom': { cardId: 'brand-feature-zoom', title: 'Feature zoom' },
   'brand/people-gallery': { cardId: 'brand-gallery', title: 'People & pictures' },
   'brand/logo-reveal': { cardId: 'brand-logo-reveal', title: 'Logo reveal' },
-  'brand/broll': { cardId: 'video-clip', title: 'Stock B-roll' },
+  'brand/broll': { cardId: 'clip-card', title: 'Stock B-roll' },
 } as const;
 export const isBrandScene = (id: string): id is keyof typeof BRAND_SCENES => id in BRAND_SCENES;
 

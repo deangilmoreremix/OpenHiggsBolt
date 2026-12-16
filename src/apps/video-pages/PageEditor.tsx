@@ -1,26 +1,45 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Copy, ExternalLink, Save } from 'lucide-react'
+import { useUser } from '@clerk/nextjs'
 import { Puck } from '@puckeditor/core'
 import '@puckeditor/core/no-external.css'
 import '@/src/lib/landingPages/puck/designCss.js'
 import '@/src/styles/landing-pages/studio-puck-theme.css'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { PageContext } from '@/src/lib/landingPages/puck/context.js'
-import { getTemplate, sanitizePuck } from '@/src/lib/landingPages/templates.js'
+import { getTemplate, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { deletePage, updatePage, listContacts } from '@/src/lib/landingPages/api.js'
 import { embedCode, pageUrl } from '@/src/lib/landingPages/ids.js'
+import { claimedSlug, shareKey, publishErrorFor } from '@/src/lib/landingPages/enhance/publishing.js'
+import { withNextRevision } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { savedProfileOf } from '@/src/lib/landingPages/enhance/savedProfile.js'
 import AnalyticsTab from './AnalyticsTab'
 import ContactsTab from './ContactsTab'
 import LeadsTab from './LeadsTab'
 import AiRewritePanel from './AiRewritePanel'
+import BusinessProfilePanel from './BusinessProfilePanel'
+import QualityPanel, { qualitySummary, runQuality } from './QualityPanel'
+import PublishPanel, { type PublishServerErrors } from './PublishPanel'
+import { PuckSelectBridge, type SelectBlock } from './PuckSelectBridge'
+import LibraryPanel from './LibraryPanel'
+import VersionHistory, { localVersionStore } from './VersionHistory'
+import { useAutosave } from './useAutosave'
+import { useVersions } from './useVersions'
+import { remoteDrafts, remoteVersions } from './draftSync'
+import Disclosure from './Disclosure'
 import { ui } from './ui'
 import type { PageRow } from './VideoPagesStudio'
 
 const SAMPLE_TOKENS = { firstname: 'Alex', lastname: 'Rivera', company: 'Brightline', role: 'Head of Growth' }
 type Tab = 'design' | 'contacts' | 'leads' | 'analytics'
+
+/** The page's editable data; pages saved before the visual editor (or with an empty config) get the complete starter content. */
+export function startingPuck(config: any) {
+  return config?.puck && Array.isArray(config.puck.content) ? config.puck : sanitizeConfig(config || {}).puck
+}
 
 export default function PageEditor({ page, onBack, onChanged }: { page: PageRow; onBack: () => void; onChanged: (p: PageRow) => void }) {
   const [tab, setTab] = useState<Tab>('design')
@@ -29,14 +48,40 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
-  const data = useRef<any>(page.config?.puck)
+  const { user } = useUser()
+  const userId = user?.id || ''
+  const [publish, setPublish] = useState<any>(page.config?.publish || {})
+  // The link name the server claimed (the saved page row's `slug`); share links, QR and embed use it, else the page id.
+  const [claimed, setClaimed] = useState<string>(claimedSlug(page))
+  // What the server refused on the last save/publish, shown where it belongs (Publish settings fields, Quality check).
+  const [serverErrors, setServerErrors] = useState<PublishServerErrors>({})
+  const [serverIssues, setServerIssues] = useState<any[]>([])
+  const [qualityOpen, setQualityOpen] = useState(false)
+  const [publishOpen, setPublishOpen] = useState(false)
+  // Qualification rules, form steps and experiments edited in the Leads and Analytics tabs; saved with the page.
+  const [extras, setExtras] = useState<any>({ qualification: page.config?.qualification, experiments: page.config?.experiments })
+  const [profile, setProfile] = useState<any>(savedProfileOf(page.config))
+  const [brandKit, setBrandKit] = useState<any>(page.config?.brandKit || null)   // colours, fonts, logo, tagline and the chosen tone
+  // An older page (no Puck data yet, or an empty config) opens on the same complete starter content the public page shows, not on a crash.
+  const startPuck = useMemo(() => startingPuck(page.config), [])   // eslint-disable-line react-hooks/exhaustive-deps
+  const data = useRef<any>(startPuck)
+  const selectBlock = useRef<SelectBlock | null>(null)   // filled by PuckSelectBridge from inside <Puck>
+  const autosave = useAutosave({
+    userId: userId || 'anonymous', pageId: page.id, getData: () => data.current, getTitle: () => title,
+    baseUpdatedAt: page.updated_at, serverUpdatedAt: page.updated_at, serverPuck: startPuck,
+    storage: userId ? undefined : null,
+    ...(userId ? remoteDrafts(page.id) : {}),   // private server draft; this device stays the offline/crash layer
+  })
+  const versionStore = useMemo(() => localVersionStore(userId || 'anonymous', page.id, userId ? undefined : null), [userId, page.id])
+  const remoteVer = useMemo(() => remoteVersions(page.id), [page.id])
+  const history = useVersions({ local: versionStore, remote: remoteVer, enabled: !!userId })
   // Puck keeps its own copy of the data: when the AI rewrite (or undo) changes it, the editor is remounted on the new data.
-  const [initial, setInitial] = useState<any>(page.config?.puck)
+  const [initial, setInitial] = useState<any>(startPuck)
   const [rev, setRev] = useState(0)
   const applyData = (next: any) => {
     const clean = sanitizePuck(next)
     if (!clean) return
-    data.current = clean; setInitial(clean); setRev((r) => r + 1); setDirty(true); setSampleCount(countSamples(clean))
+    data.current = clean; setInitial(clean); setRev((r) => r + 1); setDirty(true); autosave.markEdited(); setSampleCount(countSamples(clean))
   }
   const [sampleCount, setSampleCount] = useState(0)
 
@@ -58,19 +103,32 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     setBusy(true); setNote(null)
     try {
       const puck = sanitizePuck(data.current)
-      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck }, ...patch })
+      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { businessProfile: profile, profileRevision: Math.max(Number(profile.revision) || 0, Number(page.config?.profileRevision) || 0) } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
+      setClaimed(claimedSlug(saved)); setServerErrors({}); setServerIssues([])
+      autosave.markSaved()
+      if (userId) history.record({ puck, title, label: patch.published !== undefined ? (patch.published ? 'published' : 'unpublished') : 'saved' })
       setNote({ kind: 'ok', text: 'Saved' })
       onChanged(saved)
       return saved
     } catch (err) {
-      setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not save' })
+      const e = publishErrorFor(err)
+      if (e.field === 'slug' || e.field === 'schedule' || e.field === 'expiredUrl') {
+        // Shown next to the field, not as a general message. The page was not saved, so it stays as it was (unpublished stays unpublished).
+        setServerErrors((cur) => ({ ...cur, [e.field as keyof PublishServerErrors]: e.message })); setPublishOpen(true); setNote(null)
+      } else if (e.field === 'quality') {
+        setServerIssues(e.issues); setQualityOpen(true)
+        setNote({ kind: 'error', text: `${e.message} Open "Quality check" below to see what to fix.` })
+      } else setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not save' })
       return null
     } finally { setBusy(false) }
   }
 
   const togglePublish = async () => {
     if (!published) {
+      const report = runQuality({ data: data.current, page, templateId: page.config?.template || '', imports: profile?.assets || [], profile, doc: previewDocument() })
+      const gate = qualitySummary(report)
+      if (gate.blocking) { setNote({ kind: 'error', text: `Fix before publishing: ${gate.text}. Open "Quality check" below.` }); return }
       const samples = sampleSections(data.current, tpl.puckData, tpl.sampleTypes || [])
       if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return
     }
@@ -82,11 +140,14 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     try { await deletePage(page.id); onBack() } catch (err) { setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not delete' }) }
   }
 
+  const clearServerError = (field: keyof PublishServerErrors) => setServerErrors((cur) => (cur[field] ? { ...cur, [field]: undefined } : cur))
+
   const copy = async (text: string, what: string) => {
     try { await navigator.clipboard.writeText(text); setNote({ kind: 'ok', text: `${what} copied` }) } catch { setNote({ kind: 'error', text: 'Copy failed' }) }
   }
 
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const previewDocument = () => { try { return (document.querySelector('iframe#preview-frame') as HTMLIFrameElement | null)?.contentDocument ?? null } catch { return null } }
 
   return (
     <div className="w-full flex-1 flex flex-col min-h-0">
@@ -97,9 +158,9 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
         <div className="flex-1" />
         {published ? (
           <>
-            <button type="button" className={ui.ghost} onClick={() => void copy(pageUrl(page.id, origin), 'Link')}><Copy size={14} /> Copy link</button>
-            <button type="button" className={ui.ghost} onClick={() => void copy(embedCode(page.id, origin), 'Embed code')}>Embed</button>
-            <a className={ui.ghost} href={pageUrl(page.id, '')} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Open</a>
+            <button type="button" className={ui.ghost} onClick={() => void copy(pageUrl(shareKey({ id: page.id, slug: claimed }), origin), 'Link')}><Copy size={14} /> Copy link</button>
+            <button type="button" className={ui.ghost} onClick={() => void copy(embedCode(shareKey({ id: page.id, slug: claimed }), origin), 'Embed code')}>Embed</button>
+            <a className={ui.ghost} href={pageUrl(shareKey({ id: page.id, slug: claimed }), '')} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Open</a>
           </>
         ) : null}
         <button type="button" className={ui.ghost} disabled={busy} onClick={() => void togglePublish()}>{published ? 'Unpublish' : 'Publish'}</button>
@@ -120,14 +181,38 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
           <div className="flex flex-col gap-3">
             {sampleCount ? <div className="text-xs text-amber-300 font-bold">{sampleCount} section{sampleCount === 1 ? '' : 's'} still use sample content (made-up names, numbers, quotes). Replace before sharing.</div> : null}
             <p className="text-xs text-white/40">Click any text on the page to edit it. Use the left panel to add, remove and reorder sections, then Save.</p>
+            {autosave.recovery ? (
+              <div role="alert" className={`${ui.warn} flex flex-wrap items-center gap-3`}>
+                <span>We found unsaved changes from {autosave.recovery.serverIsNewer ? 'an older session (the saved page is newer)' : 'your last session'}.</span>
+                <button type="button" className={ui.ghost} onClick={() => { const r = autosave.restore(); if (r?.puck) { applyData(r.puck); if (r.title) setTitle(r.title) } }}>Restore them</button>
+                <button type="button" className={ui.ghost} onClick={() => autosave.discard()}>Discard</button>
+              </div>
+            ) : null}
+            {autosave.statusText ? <div className="text-xs text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
+            <div className="flex flex-col gap-2">
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
+            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
+            <Disclosure title="Quality check" open={qualityOpen} onToggle={setQualityOpen}>
+              <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} profile={profile} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} serverIssues={serverIssues} onRecheck={() => setServerIssues([])} />
+            </Disclosure>
+            <Disclosure title="Publish settings" open={publishOpen} onToggle={setPublishOpen}>
+              <PublishPanel page={{ ...page, title, published, slug: claimed || undefined, config: { ...page.config, publish } }} publish={publish} onChange={(next: any) => { setPublish(next); setDirty(true) }} origin={origin} serverErrors={serverErrors} onClearError={clearServerError} dirty={dirty} />
+            </Disclosure>
+            <Disclosure title="Version history">
+              <VersionHistory versions={history.versions} onDelete={(v: any) => { void history.remove(v).then((ok) => { if (!ok) setNote({ kind: 'error', text: 'Could not delete that version. Try again.' }) }) }} onRestore={(v: any) => { history.resolve(v).then((r) => { applyData(r.puck); if (r.title) setTitle(r.title) }).catch(() => setNote({ kind: 'error', text: 'Could not load that version. Try again.' })) }} />
+            </Disclosure>
+            <Disclosure title="Saved sections and templates">
+              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { businessProfile: profile } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} />
+            </Disclosure>
+            </div>
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
               <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>
                 <Puck
                   key={rev}
                   config={puckConfig as any}
+                  overrides={{ headerActions: ({ children }) => <><PuckSelectBridge selectRef={selectBlock} />{children}</> }}
                   data={initial}
-                  onChange={(d) => { const next = sanitizePuck(d); if (!next) return; data.current = next; setDirty(true); setSampleCount(countSamples(next)) }}
+                  onChange={(d) => { const next = sanitizePuck(d); if (!next) return; data.current = next; setDirty(true); autosave.markEdited(); setSampleCount(countSamples(next)) }}
                   onPublish={() => void save()}
                 />
               </PageContext.Provider>
@@ -135,11 +220,11 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             <button type="button" className={`${ui.danger} self-start mt-4`} onClick={() => void remove()}>Delete this page</button>
           </div>
         ) : tab === 'contacts' ? (
-          <ContactsTab pageId={page.id} published={published} />
+          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} profileRevision={Number(page.config?.profileRevision) || 0} />
         ) : tab === 'leads' ? (
-          <LeadsTab pageId={page.id} published={published} />
+          <LeadsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} onConfigChange={(next: any) => { setExtras((e: any) => ({ ...e, qualification: next.qualification })); setDirty(true) }} />
         ) : (
-          <AnalyticsTab pageId={page.id} published={published} />
+          <AnalyticsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} onExperimentsChange={(next: any[]) => { setExtras((e: any) => ({ ...e, experiments: next })); setDirty(true) }} />
         )}
       </div>
     </div>

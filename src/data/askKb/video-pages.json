@@ -224,42 +224,48 @@
       "explanation": "Text like {{firstname|there}} is replaced with the viewer's name when a personal link carries it, and falls back to the text after the bar when it does not.",
       "whyToUse": "Greet each viewer by name.",
       "inputRequired": "A personal link with the contact's details.",
-      "restrictions": "Public fields are firstname, lastname, company, companylogo, role, city and custom1 to custom3."
+      "restrictions": "Public fields are firstname, lastname, company, companylogo, role, city and custom1 to custom3.",
+      "useCase": "Greet each viewer by name or company on one shared page, instead of building a separate page for every person."
     },
     {
       "feature": "Sample content warning",
       "explanation": "Before publishing, the studio counts sections that still use the design's made-up names, quotes and numbers and asks you to confirm.",
       "whyToUse": "Avoid sending a page with placeholder content.",
       "inputRequired": "None",
-      "restrictions": "The warning is a prompt, not a block."
+      "restrictions": "The warning is a prompt, not a block.",
+      "useCase": "Catches made-up names, quotes and numbers left over from the design before your page goes public."
     },
     {
       "feature": "Rewrite with AI",
       "explanation": "Rewrites the words only (headlines, buttons, text, names, quotes, numbers) for the whole page or one section. You tick the changes to keep, click Apply, and can Undo last rewrite. Click Save afterwards.",
       "whyToUse": "Adapt a design to your offer quickly.",
       "inputRequired": "Your OpenAI key; an optional instruction.",
-      "restrictions": "Sections, layout, links, images and form fields are untouched; a text that loses a token marker is kept as it was."
+      "restrictions": "Sections, layout, links, images and form fields are untouched; a text that loses a token marker is kept as it was.",
+      "useCase": "Change the tone or audience of the page text without retyping it, for the whole page or just one section."
     },
     {
       "feature": "Heat maps",
       "explanation": "On Analytics: Clicks, Scroll depth, Video watched and Personal links, filtered by device and by the last 7, 30 or 90 days.",
       "whyToUse": "See what visitors do on the page.",
       "inputRequired": "A published page with visitors.",
-      "restrictions": "A spot or second appears only when at least 3 different visitors reached it; the editor preview is not counted."
+      "restrictions": "A spot or second appears only when at least 3 different visitors reached it; the editor preview is not counted.",
+      "useCase": "See where visitors click, how far they scroll and where they stop watching, so you know what to improve."
     },
     {
       "feature": "MailerLite sync",
       "explanation": "Paste a MailerLite API token (stored encrypted), pick an optional group and click Send; each contact with an email is sent with their personal link in a custom field called video page url.",
       "whyToUse": "Use personal links in your email campaigns.",
       "inputRequired": "A MailerLite API token and contacts with emails.",
-      "restrictions": "MailerLite rate limits can stop a send part-way; the message says to try the rest in a minute."
+      "restrictions": "MailerLite rate limits can stop a send part-way; the message says to try the rest in a minute.",
+      "useCase": "Put each contact's personal link into your MailerLite emails so every subscriber gets their own page."
     },
     {
       "feature": "Where leads go",
       "explanation": "On the Leads tab, send each lead to up to three https webhook addresses and use Test webhook to check.",
       "whyToUse": "Pass leads to your own tools.",
       "inputRequired": "A webhook address",
-      "restrictions": "Email and list delivery are not offered here, only webhooks."
+      "restrictions": "Email and list delivery are not offered here, only webhooks.",
+      "useCase": "Pass each new lead straight to your own tool as soon as someone fills in the form on your page."
     }
   ],
   "featureExplanations": [
@@ -268,42 +274,184 @@
       "explanation": "Each design is a responsive page built from sections such as a hero with your video and a form, proof, features, steps, questions and a footer, depending on the design.",
       "whyToUse": "Start from a layout that already looks finished instead of a blank page.",
       "inputRequired": "A choice of design",
-      "restrictions": "Names, quotes and figures in the designs are sample content you must replace."
+      "restrictions": "Names, quotes and figures in the designs are sample content you must replace.",
+      "details": "Each design is a ready-made, responsive landing page. Depending on the design, it is built from sections such as a hero with your video and a form, proof, features, steps, questions and a footer. You see the designs as cards in the Choose a landing page window and click the one you want.\n\nUse a design when you want a layout that already looks finished instead of a blank page. All you need to give is your choice of design. You can still edit everything in the editor afterwards. Watch out for the names, quotes and figures in each design. They are sample content, and you must replace them with your own before you share the page."
     },
     {
       "feature": "Visual page editor",
       "explanation": "Click any text to edit it, change images and links in the right panel, and add, remove or reorder sections from the left panel.",
       "whyToUse": "Make the page say exactly what you want without code.",
       "inputRequired": "None",
-      "restrictions": "Click Save to keep your changes."
+      "restrictions": "Click Save to keep your changes.",
+      "details": "The visual page editor is where you shape the page after you pick a design. You click any text on the page to edit it. You change images and links in the right panel. You add, remove and reorder sections from the left panel. Nothing needs code.\n\nIt helps when you want the page to say exactly what you mean. No input is needed beyond the page itself. Remember to click Save to keep your changes. Save stays disabled until you change something, so an edit must come first. Replace the sample names, quotes and numbers from the design before you publish."
     },
     {
       "feature": "Image library picker",
       "explanation": "Image fields can pick from images made in your studios.",
       "whyToUse": "Use your generated images on the page without downloading and re-uploading them.",
       "inputRequired": "At least one image in your library.",
-      "restrictions": "Only https images are offered."
+      "restrictions": "Only https images are offered.",
+      "details": "Image fields in the editor can pick from images you made in your studios. Instead of downloading a picture and uploading it again, you choose it straight from your library while editing a field on the page.\n\nThis saves time when you want to use your generated images on the page. It needs at least one image in your library. Only https images are offered, so an image without a permanent https address will not appear in the picker. If your library is empty, make an image in a studio first, then come back to the page editor and choose it."
     },
     {
       "feature": "Publish and share",
       "explanation": "Publishing makes the page public at /p/ followed by its id, with Copy link, Embed (an iframe snippet) and Open.",
       "whyToUse": "Share the page by link or put it on another site.",
       "inputRequired": "A saved page",
-      "restrictions": "Unpublish takes it offline."
+      "restrictions": "Unpublish takes it offline.",
+      "details": "Publishing makes the page public at /p/ followed by its id. Anyone can open it without signing in. After you publish, three options appear: Copy link, Embed (an iframe snippet) and Open. Unpublish takes the page offline again.\n\nUse it when you want to share the page by link or put it on another site. You need a saved page first, so click Save as my page. If sample content remains, the studio asks you to confirm before it publishes. A draft page shows a not found message to visitors, so publish before you send the link. Personal links also work only once the page is published."
     },
     {
       "feature": "Personal links",
       "explanation": "Each contact gets /p/<page id>?c=<contact id>; the tab lists who has opened it, how much they watched and whether they clicked or signed up, and exports the links as CSV.",
       "whyToUse": "Send a page that greets each person by name.",
       "inputRequired": "Contacts",
-      "restrictions": "Publish the page first so the links work."
+      "restrictions": "Publish the page first so the links work.",
+      "details": "The Personal links tab gives each contact their own link in the form /p/<page id>?c=<contact id>. You import a CSV of contacts or add one at a time, then send each person their link. The tab lists who has opened it, how much they watched and whether they clicked or signed up. It can also export the links as CSV.\n\nThis helps when you want a page that greets each person by name. You need contacts. Publish the page first, because the links work only once it is published. A CSV needs a header row, and one import is limited to 1000 rows. Split longer lists into several files."
     },
     {
       "feature": "Personalize for",
       "explanation": "In the Choose a landing page window you can tick customers found in the Personalization window. When one is ticked, their logo, color, name and details are written into the page. Every ticked customer gets a personal link when you save.",
       "whyToUse": "Make a page for a specific customer in one step.",
       "inputRequired": "A customer saved in the Personalization window.",
-      "restrictions": "The brand and image options apply only when exactly one customer is ticked."
+      "restrictions": "The brand and image options apply only when exactly one customer is ticked.",
+      "details": "Personalize for appears in the Choose a landing page window. You tick one or more customers that you saved in the Personalization window. When a customer is ticked, their logo, color, name and details are written into the page. Every ticked customer gets a personal link when you save. Nobody gives a plain design.\n\nIt helps when you want a page for a specific customer in one step. You need a customer saved in the Personalization window first. Note that the brand and image options apply only when exactly one customer is ticked. With several ticked, you still get the personal links."
+    },
+    {
+      "feature": "Find a design",
+      "explanation": "In the Choose a landing page window, a Search designs box, a Page type dropdown and category chips (All, SaaS & outreach, Local business, Property & travel, Home services, Health, beauty & kids, Other, My templates) narrow the list of designs.",
+      "whyToUse": "Reach a fitting design quickly.",
+      "inputRequired": "Nothing.",
+      "restrictions": "If nothing matches you see No designs match. The Page type dropdown shows counts and is disabled on My templates.",
+      "details": "Finding a design is easier with the tools in the Choose a landing page window. There is a Search designs box, a Page type dropdown and category chips: All, SaaS & outreach, Local business, Property & travel, Home services, Health, beauty & kids, Other and My templates. You type, pick a type or click a chip to narrow the list of 77 designs.\n\nUse them to reach a fitting design quickly. No input is needed. If nothing matches, you see the message No designs match. The Page type dropdown shows counts, and it is disabled on My templates. Clear the search or choose All to see every design again."
+    },
+    {
+      "feature": "Create from website",
+      "explanation": "A button in the Choose a landing page window that builds a starting page from information you already have. Choose a Create from source (Website, Brand kit, Product, Service, Published offer or Prospect), pick a goal and click Read my website where it applies.",
+      "whyToUse": "Start from your own business details instead of a blank design.",
+      "inputRequired": "A website address or one of the other sources, and a goal.",
+      "restrictions": "Goals: Get leads, Get bookings, Introduce the business, Sell products. Nothing is added until you approve. After you review, click Approve and see designs to get the top 3 marked Best fit.",
+      "details": "Create from website is a button in the Choose a landing page window. It builds a starting page from information you already have. You choose a Create from source: Website, Brand kit, Product, Service, Published offer or Prospect. Then you pick a goal and, where it applies, click Read my website. After you review what was found, click Approve and see designs to get the top 3 marked Best fit.\n\nIt helps when you want to start from your own business details. You need a website address or one of the other sources, plus a goal. The goals are Get leads, Get bookings, Introduce the business and Sell products. Nothing is added until you approve."
+    },
+    {
+      "feature": "My templates and saved sections",
+      "explanation": "The Saved sections and templates area lets you keep a section, add it to another page, or save the whole page as your own template, which then appears under the My templates chip.",
+      "whyToUse": "Reuse work you already like.",
+      "inputRequired": "A page you are editing.",
+      "restrictions": "Limits: 50 saved sections, 30 templates, names up to 60 characters. Stored in this browser and private to the signed-in owner. Templates leave out publish settings, website details, A/B tests, video, personal links and leads.",
+      "details": "The Saved sections and templates area lets you reuse work. You can keep a section and add it to another page. You can also save the whole page as your own template. A saved template then appears under the My templates chip in the Choose a landing page window.\n\nUse it when you like something you built and want it again. You need a page you are editing. Limits apply: 50 saved sections and 30 templates, with names up to 60 characters. They are stored in this browser and are private to the signed-in owner. Templates leave out publish settings, website details, A/B tests, video, personal links and leads."
+    },
+    {
+      "feature": "Business profile panel",
+      "explanation": "A panel where you enter your website, click Read website, review what was found, then Save these details to this page. Later you can Refresh from website, Apply selected, Undo last apply and Apply brand colours and fonts from your Brand kit.",
+      "whyToUse": "Keep the page text, colours and tone in line with your business.",
+      "inputRequired": "A website address.",
+      "restrictions": "Offer buttons and links are never changed automatically. You choose what to apply, and Undo last apply reverses the last change.",
+      "details": "The Business profile panel keeps the page in line with your business. You enter your website, click Read website and review what was found. Then you click Save these details to this page. Later you can use Refresh from website, Apply selected, Undo last apply and Apply brand colours and fonts from your Brand kit.\n\nIt helps keep text, colours and tone consistent. You need a website address. Offer buttons and links are never changed automatically. You choose what to apply, so check the list before you confirm. If a change is not what you wanted, Undo last apply reverses the last change."
+    },
+    {
+      "feature": "Quality check",
+      "explanation": "A Quality check section lists problems by severity: Must fix, Worth fixing and Tips, each with How to fix and Go to section. Check again re-runs it, and a Pictures and videos check tests that media loads.",
+      "whyToUse": "Catch problems before visitors do.",
+      "inputRequired": "A page with content.",
+      "restrictions": "Critical issues block publishing with Fix before publishing followed by the issues. Optimise image offers Download smaller copy; Measure checks sizes.",
+      "details": "The Quality check section lists problems on your page by severity: Must fix, Worth fixing and Tips. Each item has How to fix and Go to section, so you can jump straight to the problem. Check again re-runs the check after you make changes. A Pictures and videos check tests that your media loads.\n\nUse it to catch problems before visitors do. The page needs content to check. Critical issues block publishing, and the message reads Fix before publishing followed by the issues. For heavy pictures, Optimise image offers Download smaller copy, and Measure checks sizes."
+    },
+    {
+      "feature": "Link name and visibility",
+      "explanation": "In Publish settings, set the Link name and choose Public, Unlisted or Private. Suggest from title fills a name for you.",
+      "whyToUse": "Control the page address and who can find it.",
+      "inputRequired": "A page title.",
+      "restrictions": "Link name is 3 to 60 characters, letters, numbers and single hyphens. A custom link is live only when custom links are switched on.",
+      "details": "In Publish settings you set the Link name and choose Public, Unlisted or Private. Suggest from title fills in a name for you. These settings control the page address and who can find it.\n\nYou need a page title to get a suggestion. The Link name must be 3 to 60 characters, using letters, numbers and single hyphens. A custom link works only when custom links are switched on, so the standard /p/<page id> link remains the safe choice. Pick Public for open sharing. Check the visibility setting again before you send the link to anyone."
+    },
+    {
+      "feature": "Search and social card",
+      "explanation": "Fields for how the page appears in search results and when shared: Search title, Search description, social title, social description and a social picture link, with previews.",
+      "whyToUse": "Make shared links look good.",
+      "inputRequired": "Text and an https picture link.",
+      "restrictions": "Limits: search title 70 characters, search description 160, social title 70, social description 200. The social picture must be an https link.",
+      "details": "This section controls how the page looks in search results and when someone shares it. The fields are Search title, Search description, a social title, a social description and a social picture link. Previews show roughly how the page will appear.\n\nUse it to make shared links look good. You need text for each field and an https picture link. The limits are 70 characters for the search title, 160 for the search description, 70 for the social title and 200 for the social description. The social picture must be an https link. Write short, clear text so nothing is cut off."
+    },
+    {
+      "feature": "Schedule and take-down",
+      "explanation": "Set a Time zone, Go live at and Take down at date and time, a Message after it ends, and an optional Or send visitors to link. A chip shows Live, Scheduled or Expired.",
+      "whyToUse": "Run a page only for a set period.",
+      "inputRequired": "A published page.",
+      "restrictions": "Take down at must be after Go live at. The end message is up to 160 characters, and the redirect must be an https link.",
+      "details": "Schedule and take-down lets a page run only for a set period. You set a Time zone, Go live at and Take down at date and time. You can add a Message after it ends and an optional Or send visitors to link. A chip on the page shows Live, Scheduled or Expired.\n\nIt helps with offers that have an end date. You need a published page. Take down at must be after Go live at. The end message can be up to 160 characters, and the redirect must be an https link. Choose the Time zone first so the times match your plan."
+    },
+    {
+      "feature": "Embed and QR code",
+      "explanation": "Allow the page to be embedded on any website or only on an allowed list, copy the embed code with Copy embed code, and download a QR code as SVG or PNG.",
+      "whyToUse": "Show the page on another site or in print.",
+      "inputRequired": "A published page.",
+      "restrictions": "Embedding needs an https address. The QR code opens the general page, not personal links.",
+      "details": "Embed and QR code let you show the page elsewhere. You can allow the page to be embedded on any website or only on an allowed list. Copy embed code gives you the snippet for another site. You can also download a QR code as SVG or PNG for print.\n\nUse it to show the page on another site or on printed material. The page must be published. Embedding needs an https address. The QR code opens the general page, not personal links, so it will not greet anyone by name. Restrict the allowed list if you do not want the page to appear on just any site."
+    },
+    {
+      "feature": "Version history",
+      "explanation": "Saved versions of the page, each with Restore and Delete.",
+      "whyToUse": "Go back to an earlier version.",
+      "inputRequired": "A signed-in account and saved versions.",
+      "restrictions": "Keeps at most 20 versions, recorded on save, publish and unpublish. Restore asks Yes, restore. Restoring never changes the live page until you publish.",
+      "details": "Version history keeps saved versions of the page. Each version has Restore and Delete. When you click Restore, the studio asks Yes, restore before it does anything. Versions are recorded when you save, publish and unpublish.\n\nUse it to go back to an earlier version after a change you regret. You need a signed-in account and saved versions. The history keeps at most 20 versions. Restoring never changes the live page until you publish. After you restore, check the page, then publish again if you want visitors to see that version."
+    },
+    {
+      "feature": "Autosave and restore",
+      "explanation": "Drafts save by themselves. A status shows Unsaved changes, Saving draft..., Draft saved, Could not save the draft. Retrying... or This page changed somewhere else. On return a message offers Restore them or Discard.",
+      "whyToUse": "Avoid losing edits.",
+      "inputRequired": "Nothing.",
+      "restrictions": "Saves about 4 seconds after you stop typing.",
+      "details": "Autosave keeps drafts for you. About 4 seconds after you stop typing, the page saves by itself. A status shows what is happening: Unsaved changes, Saving draft..., Draft saved, Could not save the draft. Retrying... or This page changed somewhere else. When you come back, a message offers Restore them or Discard.\n\nThis helps you avoid losing edits if you close the tab or lose your connection. No input is needed. Remember that a draft is not the same as a saved page. You should still click Save to keep your changes. If you see the message that the page changed somewhere else, review it before you choose."
+    },
+    {
+      "feature": "My Video Pages list and Delete",
+      "explanation": "The list shows each page with title, template, a Published or Draft chip, view count and link. Open one to edit, use Pages to go back, or Delete this page.",
+      "whyToUse": "Manage all your pages in one place.",
+      "inputRequired": "At least one page.",
+      "restrictions": "An empty list says No pages yet. Title is up to 200 characters. Delete asks Delete this page and its analytics? The link will stop working.",
+      "details": "My Video Pages is your list of saved pages. Each row shows the title, the template, a Published or Draft chip, the view count and the link. You open a page to edit it and use Pages to go back to the list. Delete this page removes a page.\n\nUse it to manage all your pages in one place. You need at least one page. An empty list says No pages yet. A title can be up to 200 characters. Delete asks Delete this page and its analytics? The link will stop working. Think before you confirm, because the analytics go with the page."
+    },
+    {
+      "feature": "A/B tests",
+      "explanation": "An A/B tests section lets you try versions of a headline, sub headline or button text.",
+      "whyToUse": "Learn which wording works better.",
+      "inputRequired": "A published page.",
+      "restrictions": "Up to 3 tests with up to 4 versions each. Goals: lead, play, complete or cta. Status is Not started, Running or Stopped. Share is 1 to 100. Personal links never take part. Needs publish and Running.",
+      "details": "The A/B tests section lets you try versions of a headline, sub headline or button text. You set the goal, the versions and the share of visitors for each. The status is Not started, Running or Stopped.\n\nUse it to learn which wording works better. The page must be published, and a test must be Running. You can have up to 3 tests with up to 4 versions each. The goals are lead, play, complete or cta. Share is a number from 1 to 100. Personal links never take part in a test, so visitors with a personal link always see the normal page."
+    },
+    {
+      "feature": "Analytics numbers and Insights",
+      "explanation": "An Analytics tab shows Views, Plays, Play rate, Completed, Button clicks, Leads, Likes and People, plus a funnel and Insights.",
+      "whyToUse": "See how the page performs.",
+      "inputRequired": "A published page.",
+      "restrictions": "Numbers are totals, not counts of different visitors. Detailed reports appear only when detailed events exist.",
+      "details": "The Analytics tab shows how the page performs. The numbers are Views, Plays, Play rate, Completed, Button clicks, Leads, Likes and People. A funnel and Insights sit with them. Heat maps appear below.\n\nUse it to see what visitors do. The page must be published. The numbers are totals, not counts of different visitors, so one person can add several views. Detailed reports appear only when detailed events exist. Give the page some time and traffic before you draw conclusions, and compare the numbers over time."
+    },
+    {
+      "feature": "Leads table",
+      "explanation": "A Leads tab lists form responses with a search box, Filter by match, Filter by source and a CSV download, plus summary cards.",
+      "whyToUse": "Review and export who contacted you.",
+      "inputRequired": "A published page with a form.",
+      "restrictions": "Empty state says Publish the page to start collecting leads. Match score appears only when scoring rules exist.",
+      "details": "The Leads tab lists the form responses for the page. It has a search box, Filter by match, Filter by source and a CSV download. Summary cards sit above the table.\n\nUse it to review and export who contacted you. You need a published page with a form. If nothing has arrived, the empty state says Publish the page to start collecting leads. A match score appears only when scoring rules exist. You can also send leads to a webhook from this tab, because email and list delivery are not offered here."
+    },
+    {
+      "feature": "Form and scoring",
+      "explanation": "Build the page's form with up to 16 questions in up to 4 steps. Types: Short text, Email, Phone, Long text, Choice, Checkbox. Add show-if conditions and scoring rules.",
+      "whyToUse": "Collect the right details and spot good leads.",
+      "inputRequired": "A page with a form.",
+      "restrictions": "Up to 20 scoring rules, points -100 to 100, show-if uses earlier fields. A sample answer preview is available. Score does not predict buying.",
+      "details": "This feature builds the page's form and helps you spot good leads. You can add up to 16 questions in up to 4 steps. The types are Short text, Email, Phone, Long text, Choice and Checkbox. You can add show-if conditions and scoring rules. A sample answer preview lets you test it.\n\nUse it to collect the right details. The page needs a form. You can have up to 20 scoring rules, with points from -100 to 100. Show-if rules use earlier fields. Treat the score as a guide only, because a score does not predict buying."
+    },
+    {
+      "feature": "Prepare a campaign",
+      "explanation": "In the Personal links tab, add customers as contacts, review a readiness report, approve links and export them.",
+      "whyToUse": "Create personal links for many people.",
+      "inputRequired": "Customers to add.",
+      "restrictions": "Contacts are added in chunks of 5, batches up to 200. Export is Export N approved link(s) (CSV). Nothing is sent or published.",
+      "details": "Prepare a campaign is in the Personal links tab. You add customers as contacts, review a readiness report, approve links and export them. This is a way to create personal links for many people at once.\n\nYou need customers to add. Contacts are added in chunks of 5, in batches up to 200. The export button reads Export N approved link(s) (CSV). Nothing is sent or published by this step, so you still need to publish the page and send the links yourself. You can connect MailerLite on the same tab if you want to send contacts that way."
     }
   ],
   "outputDetails": [
@@ -562,6 +710,204 @@
         "Step 1 follows the box's own hint text; the Personalization window itself was not traced.",
         "Exactly what is written into the page (logo, color, name, details) was not traced in the code that applies it."
       ]
+    },
+    {
+      "feature": "Find a design",
+      "steps": [
+        "Open the Choose a landing page window.",
+        "Type in Search designs.",
+        "Pick a Page type or click a category chip.",
+        "Click My templates to see your own.",
+        "Click the design you want."
+      ],
+      "tip": "Combine a chip with search to cut the list down fast.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Create from website",
+      "steps": [
+        "Click Create from website in the Choose a landing page window.",
+        "Choose a Create from source.",
+        "Choose a goal.",
+        "Click Read my website and review what was found.",
+        "Click Approve and see designs and pick a design."
+      ],
+      "tip": "Check the tone suggestion before you approve; you can change it.",
+      "notConfirmed": [
+        "How the Best fit designs are ranked."
+      ]
+    },
+    {
+      "feature": "My templates and saved sections",
+      "steps": [
+        "Open Saved sections and templates in the page editor.",
+        "Click Save section or Save as template and name it.",
+        "Click Add to this page to put a saved section at the end.",
+        "Pick your template under My templates in the design window."
+      ],
+      "tip": "Name items clearly; there is a 60-character limit.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Business profile panel",
+      "steps": [
+        "Type your website and click Read website.",
+        "Review the details found.",
+        "Click Save these details to this page.",
+        "Later click Refresh from website, tick items and Apply selected.",
+        "Click Undo last apply if you change your mind."
+      ],
+      "tip": "Untick what you do not want before applying.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Quality check",
+      "steps": [
+        "Open Quality check.",
+        "Read the Must fix items first.",
+        "Click Go to section, and How to fix.",
+        "Click Check again.",
+        "Use Optimise image then Download smaller copy for heavy pictures."
+      ],
+      "tip": "Run Check again right before you click Publish.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Link name and visibility",
+      "steps": [
+        "Open Publish settings.",
+        "Click Suggest from title or type a Link name.",
+        "Choose Public, Unlisted or Private.",
+        "Click Publish."
+      ],
+      "tip": "Use short names that are easy to say aloud.",
+      "notConfirmed": [
+        "What Unlisted and Private mean for search engines beyond the labels."
+      ]
+    },
+    {
+      "feature": "Search and social card",
+      "steps": [
+        "Open Publish settings.",
+        "Fill the Search title and description.",
+        "Fill the social title, description and picture link.",
+        "Check the previews."
+      ],
+      "tip": "Stay inside the character limits so nothing is cut off.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Schedule and take-down",
+      "steps": [
+        "Open Publish settings.",
+        "Choose a Time zone.",
+        "Set Go live at and Take down at.",
+        "Write a Message after it ends or an Or send visitors to link.",
+        "Save and watch the status chip."
+      ],
+      "tip": "Check the Time zone first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Embed and QR code",
+      "steps": [
+        "Open Publish settings.",
+        "Choose which websites may embed it.",
+        "Click Copy embed code.",
+        "Download the QR code as SVG or PNG."
+      ],
+      "tip": "Test the embed on one page before using it widely.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Version history",
+      "steps": [
+        "Open Version history.",
+        "Pick a version.",
+        "Click Restore and confirm with Yes, restore.",
+        "Click Publish to make it live."
+      ],
+      "tip": "Restore first, check it, then publish.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Autosave and restore",
+      "steps": [
+        "Edit your page.",
+        "Watch the status near the top.",
+        "On return choose Restore them or Discard.",
+        "If it says the page changed elsewhere, reload before editing."
+      ],
+      "tip": "Wait for Draft saved before closing.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "My Video Pages list and Delete",
+      "steps": [
+        "Open the Video Pages window.",
+        "Pick a page card.",
+        "Edit the title if needed.",
+        "Click Pages to return.",
+        "Click Delete this page and confirm."
+      ],
+      "tip": "Deleting also removes analytics.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "A/B tests",
+      "steps": [
+        "Open A/B tests.",
+        "Add a test and its versions.",
+        "Pick a goal and share.",
+        "Set status to Running and publish."
+      ],
+      "tip": "Change one thing per test.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Analytics numbers and Insights",
+      "steps": [
+        "Open the Analytics tab.",
+        "Read the cards.",
+        "Open Insights.",
+        "Compare against changes you made."
+      ],
+      "tip": "Read the note that these are totals before comparing.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Leads table",
+      "steps": [
+        "Open Leads.",
+        "Use search and the two filters.",
+        "Click CSV to export."
+      ],
+      "tip": "Export regularly.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Form and scoring",
+      "steps": [
+        "Open the form section.",
+        "Add questions and pick types.",
+        "Add show-if conditions.",
+        "Add scoring rules.",
+        "Test with the sample answer preview."
+      ],
+      "tip": "Keep the form short.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Prepare a campaign",
+      "steps": [
+        "Open Personal links.",
+        "Add contacts.",
+        "Review the readiness report.",
+        "Approve or Review each item.",
+        "Click Export N approved link(s) (CSV)."
+      ],
+      "tip": "Review flagged items before exporting.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [

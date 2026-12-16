@@ -1,3 +1,4 @@
+import { upgradePriceEntitlements } from '@/lib/upgradePriceEnv';
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getSupabaseAdmin } from '@/src/lib/supabaseServer';
@@ -75,10 +76,11 @@ export function getStripeProductMap(): Record<string, string> {
 
   try {
     const parsed = JSON.parse(envMap) as Record<string, string>;
-    return { ...parsed };
+    // The upgrade prices come from their STRIPE_PRICE_* env vars; an explicit map entry for the same price wins.
+    return { ...upgradePriceEntitlements(), ...parsed };
   } catch {
     console.error('[stripe webhook] invalid STRIPE_PRODUCT_MAP JSON');
-    return {};
+    return { ...upgradePriceEntitlements() };
   }
 }
 

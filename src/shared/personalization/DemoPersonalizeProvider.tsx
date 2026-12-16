@@ -3040,7 +3040,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       // Photo references come from this run's photos; with none loaded (a profile reopened from storage) the saved ones are kept.
       const photoRefs = discoveredAssets.length > 0 ? refsFromAssets(discoveredAssets) : (base.savedProfile?.assets ?? null)
       // A profile that was only reopened from storage was not discovered now: keep its own snapshot (time, depth) as it was.
-      const savedProfile = snapshotForSave(discoveredProfile, restoredProfileRef.current, discoveredDepthRef.current, base.website, base.savedProfile, new Date(), photoRefs, discoveredScopeRef.current)
+      const savedProfile = snapshotForSave(discoveredProfile, restoredProfileRef.current, discoveredDepthRef.current, base.website, base.savedProfile, new Date(), photoRefs, discoveredScopeRef.current, userScopeProp || base.savedProfile?.ownerId)
       const partial: Partial<ClientProfile> = savedProfile ? { ...base, savedProfile } : base
       let saved: ClientProfile
       if (selectedClientId && clients.some((c) => c.id === selectedClientId)) {
@@ -3057,7 +3057,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     } catch {
       return null
     }
-  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveredAssets, access])
+  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveredAssets, access, userScopeProp])
 
   const updateClient = useCallback((client: ClientProfile) => {
     const saved = saveClientRecord(client)

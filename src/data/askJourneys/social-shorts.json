@@ -1,0 +1,111 @@
+{
+  "id": "social-shorts",
+  "title": "Make short videos for TikTok, Reels and Shorts",
+  "goal": "You end up with short vertical clips cut from a longer video of your own and published to your connected social accounts.",
+  "bestFor": "Creators and small businesses with a long video (a talk, a demo, a podcast recording) who want several short posts from it.",
+  "whatYouNeed": [
+    "A MuAPI key saved in Settings: AI Clipping and Edit Studio generate through it, and the Connect button for social accounts is disabled without it.",
+    "A long video of your own: MP4, WebM or MOV up to 50 MB, or a direct link starting with http:// or https://.",
+    "Accounts on the platforms you want to post to (YouTube, Instagram or TikTok take video). Instagram posting is for Instagram Business accounts.",
+    "Optional: an OpenAI key in Settings if you want the AI to write your post text. You can always write it by hand."
+  ],
+  "studios": ["go-ai-viral", "clipping", "edit", "social-publishing"],
+  "steps": [
+    {
+      "n": 1,
+      "studio": "go-ai-viral",
+      "action": "Optional: browse GO-Viral for ideas and styles that are working right now.",
+      "buttons": ["Feed", "Video Prompts", "View Prompt", "Copy"],
+      "details": "Open GO-Viral at /studio/go-ai-viral. If you see the screen GO-Viral is sold separately, your account has not unlocked it; skip this step. Click Video Prompts at the top and use Search in the left sidebar to find a style or topic. Click a card, or View Prompt, to read the full prompt in Prompt Details. Click Copy to keep the text. Browsing does not generate anything, so it uses no video.",
+      "result": "Ideas and copied prompt text. GO-Viral makes no video itself.",
+      "handoff": "Nothing is sent from GO-Viral to Clipping. Use the ideas to decide which part of your own long video to look for, then open AI Clipping and add that video."
+    },
+    {
+      "n": 2,
+      "studio": "clipping",
+      "action": "Cut your long video into short vertical clips.",
+      "buttons": ["Upload source video", "Saved", "9:16", "3 Highlights", "Generate", "Download"],
+      "details": "Open AI Clipping at /studio/clipping. In the bottom bar add your video: click Upload source video, drag a file onto that button, click Saved and pick a video, or paste a direct video link into the text box. A small preview appears; its x clears it. The aspect ratio button starts on 9:16, which is the tall shape for TikTok, Reels and Shorts. Click the highlights button (it starts on 3 Highlights) and move the Limit: slider between 1 and 60. Leave Coordinates Only off so you get real clips. Click Generate and wait; long videos take a while. The text typed in the box is not used to choose the clips.",
+      "result": "A gallery headed Extracted Video Clips, each card labelled Clip #1, Clip #2 and so on. The run is also listed under Clipping History Runs in this browser.",
+      "handoff": "Hover a clip and click Download (saved as clip-1.mp4 and so on). If you want to post it as it is, skip to the last step: the same hover bar has the Post to social button."
+    },
+    {
+      "n": 3,
+      "studio": "edit",
+      "action": "Optional: fix or restyle a clip in Edit Studio.",
+      "buttons": ["Watermark Remover", "AI Video Editor", "Source video", "Generate", "Download"],
+      "details": "Open Edit Studio at /studio/edit. Click the Watermark Remover card to erase logos, captions or text from a clip, or the AI Video Editor card to change the look or scene with a prompt. In the Source video box drop the clip you downloaded, or paste its link and click Add (MP4, WebM or MOV, up to 50 MB). For the AI Video Editor type what to change in the Prompt box. Click Generate and wait. The AI Video Editor re-creates the footage, so check the result against your original clip.",
+      "result": "An edited video in the Result panel with Download, Use as input and Add to Video Page. Results from this session stay under This session only until you leave the tool.",
+      "handoff": "Click Download to save it. Edit Studio's result panel has no Post to social button. To publish from there, click Saved in a Source video box and use the Post to social button on the video's tile, or download the file and upload it where you publish."
+    },
+    {
+      "n": 4,
+      "studio": "social-publishing",
+      "action": "Publish the clip to your social accounts from the Publish to social window.",
+      "buttons": ["Post to social", "Write Post", "Continue", "Connect", "Refresh", "Publish Now", "Publish"],
+      "details": "Click Post to social on a clip (hover it in AI Clipping). The Publish to social window opens on Write. Type a Post topic and click Write Post, or write your own text; Title is required for YouTube (100 characters) and TikTok allows 150. Click Continue; the Thumbnail step can be skipped with Continue. On Destinations click a platform, click the Connect button (it reads Connect, then the platform name, then account), sign in on the platform in the new tab, then click Refresh and tick the account. Click Continue, check Review and Publish, then click Publish. Each account shows its own status; a failed one has Retry.",
+      "result": "A post on each selected account, with a status per account and a View link to the post when the platform returns one.",
+      "handoff": "This is the last step. Repeat from Post to social for each clip you want to publish."
+    }
+  ],
+  "checkpoints": [
+    "Before Generate in AI Clipping, the small video preview is showing and the ratio button says 9:16.",
+    "After Generate, the gallery shows Extracted Video Clips and you watched each one by hovering over it.",
+    "Before publishing, the Preview in the Publish to social window shows the right clip and your title and text look right for each platform.",
+    "After Publish, every account shows Published successfully, and View opens the post."
+  ],
+  "troubleshooting": [
+    {
+      "problem": "AI Clipping refuses my video.",
+      "fix": "Use an MP4, WebM or MOV file of up to 50 MB. Compress or trim larger files, or paste a direct link that starts with http:// or https:// to the video file."
+    },
+    {
+      "problem": "No clips appear, or the page says No video clips generated.",
+      "fix": "Click Back to History and run it again, or try a different video or fewer highlights. Make sure Coordinates Only is off, because it gives timing marks instead of clips."
+    },
+    {
+      "problem": "GO-Viral shows a locked screen.",
+      "fix": "GO-Viral is sold separately and your account has not unlocked it. Skip step 1; every other studio stays open."
+    },
+    {
+      "problem": "The Connect button in the publish window is greyed out.",
+      "fix": "Save your MuAPI key in Settings first, then reopen the window."
+    },
+    {
+      "problem": "One account fails to publish.",
+      "fix": "Read the message under it and click Retry; only that account is sent again. Click Reconnect if the account was disconnected. If you see Select at least one destination, tick an account first."
+    }
+  ],
+  "relatedJourneys": [],
+  "sourceFiles": [
+    "src/data/askKb/go-ai-viral.json",
+    "src/data/askKb/clipping.json",
+    "src/data/askKb/edit.json",
+    "src/data/askKb/social-publishing.json",
+    "src/apps/go-ai-viral/GoAiViralStudio.tsx",
+    "src/apps/go-ai-viral/StudioTargetPicker.tsx",
+    "src/access/GoViralGate.tsx",
+    "src/shared/crossStudio.ts",
+    "packages/studio/src/components/ClippingStudio.jsx",
+    "packages/studio/src/messages/en/clippingStudio.json",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/components/edit/EditToolPlayground.jsx",
+    "packages/studio/src/editTools.js",
+    "packages/studio/src/muapi.js",
+    "components/SocialPublishProvider.tsx",
+    "components/SocialPublishModal.tsx",
+    "components/social-publishing/steps/WriteStep.tsx",
+    "components/social-publishing/steps/DestinationsStep.tsx",
+    "components/social-publishing/steps/ReviewPublishStep.tsx",
+    "components/social-publishing/steps/PlatformSettings.tsx",
+    "components/social-publishing/accounts/ConnectAccountButton.tsx"
+  ],
+  "notConfirmed": [
+    "GO-Viral cannot send anything into AI Clipping: for video prompts its Open in Studio window offers Video Studio and Cinema Studio only, and AI Clipping only reads hand-offs from Storyboard Studio. Step 1 is therefore inspiration only.",
+    "How the clipping service chooses highlights, how many clips it really returns, and how long a run takes (server side).",
+    "Whether every clip, or only the first one of a run, appears under Saved; the library save in the code I read uses a single result address. Download the clips you want.",
+    "Whether the edited video from Edit Studio appears under Saved (saving is best effort), which the Post to social route from Edit Studio depends on.",
+    "The captions button on clip cards, which is supplied by the app shell and was not traced here.",
+    "Platform rules such as video length, file size, Instagram Business and verified YouTube channel requirements, and what publishing costs (not confirmed from this repo)."
+  ]
+}

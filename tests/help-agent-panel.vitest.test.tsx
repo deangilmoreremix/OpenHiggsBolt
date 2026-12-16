@@ -17,7 +17,7 @@ const sources = [
 ];
 
 let fetchMock: ReturnType<typeof vi.fn>;
-beforeEach(() => { fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock); });
+beforeEach(() => { sessionStorage.clear(); fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('suggested questions', () => {
@@ -128,10 +128,10 @@ describe('Ask GO AI shows the studio how-to video', () => {
     expect(screen.getByRole('button', { name: 'Play the Cinema Studio demo video' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Image Studio/ })).toBeNull();
     unmount();
-    render(<HelpAgent studioId="video-outreach" studioLabel="Video Outreach" />);
+    render(<HelpAgent studioId="photo-studio" studioLabel="Photo Studio" />);
     fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     expect(screen.queryByRole('button', { name: /Quick demo/ })).toBeNull(); // no demo for this studio, full how-to only
-    expect(screen.getByRole('button', { name: 'Play the Video Outreach how-to video' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play the Photo Studio how-to video' })).toBeTruthy();
   });
 
   it('lists related videos in the studios that host Recipes, Video Pages, Social Publishing and Caption Studio', async () => {
@@ -150,16 +150,198 @@ describe('Ask GO AI shows the studio how-to video', () => {
   });
 });
 
-describe('studio steps', () => {
-  it('shows the studio steps straight away, with no AI call and no key', async () => {
+describe('studio guide (the Ask SmartVideo layout)', () => {
+  it('shows what the Academy teaches for the studio: workflows, lessons, courses and example videos', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    render(<HelpAgent studioId="audio" studioLabel="Audio Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const academy = await screen.findByTestId('help-academy');
+    expect(academy.textContent).toMatch(/Create with Audio Studio/);
+    expect(within(academy).getByRole('link', { name: /Academy guide/ }).getAttribute('href')).toMatch(/^\/academy\?view=studio-reference&studio=audio/);
+    // example workflows are collapsed dropdowns with numbered steps
+    const workflows = academy.querySelectorAll('[data-testid="help-academy-workflows"] details');
+    expect(workflows.length).toBeGreaterThanOrEqual(3);
+    expect((workflows[0] as HTMLDetailsElement).open).toBe(false);
+    expect(workflows[0].querySelectorAll('li').length).toBeGreaterThan(2);
+    // lessons link into the Academy, each with the reason to take it
+    const lessons = academy.querySelectorAll('[data-testid="help-academy-lessons"] a');
+    expect(lessons.length).toBeGreaterThanOrEqual(2);
+    expect(lessons[0].getAttribute('href')).toMatch(/^\/academy\?track=/);
+    expect(academy.querySelectorAll('[data-testid="help-academy-courses"] a').length).toBeGreaterThan(0);
+    const videos = academy.querySelectorAll('[data-testid="help-academy-videos"] video');
+    expect(videos.length).toBeGreaterThan(0);
+    expect(videos[0].getAttribute('src')).toMatch(/^\/academy\/.+\.mp4$/);
+  });
+
+  it('switches the Academy content with the studio', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    const { unmount } = render(<HelpAgent studioId="image" studioLabel="Image Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    expect((await screen.findByTestId('help-academy')).textContent).toMatch(/Create with Image Studio/);
+    unmount();
+    render(<HelpAgent studioId="cinema" studioLabel="Cinema Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const second = await screen.findByTestId('help-academy');
+    expect(second.textContent).toMatch(/Create with Cinema Studio/);
+    expect(second.textContent).not.toMatch(/Create with Image Studio/);
+  });
+
+  const noKey = () => fetchMock.mockImplementation(async (_u: string, init?: RequestInit) =>
+    !init || init.method !== 'POST' ? new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }) : new Response('{}', { status: 409 }));
+
+  it('shows the studio guide straight away: a header with the feature count, the full guide link and a card per feature, with no AI call', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    render(<HelpAgent studioId="smartdownloader" studioLabel="SmartDownloader" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const guide = await screen.findByTestId('help-studio-steps');
+    expect(guide.textContent).toMatch(/guide · \d+ features/);
+    expect(within(guide).getByRole('link', { name: /Full guide/ }).getAttribute('href')).toBe('/studios/smartdownloader/');
+    // the how-to steps are one collapsed dropdown, not a long list above the cards
+    const howTo = guide.querySelector('[data-testid="help-how-to-steps"]') as HTMLDetailsElement;
+    expect(howTo).toBeTruthy();
+    expect(howTo.open).toBe(false);
+    expect(howTo.textContent).toMatch(/How to use /);
+    expect(howTo.querySelectorAll('li').length).toBeGreaterThan(2);
+    const cards = guide.querySelectorAll('[data-testid="help-feature-card"]');
+    expect(cards.length).toBeGreaterThan(3);
+    // order: guide header, then the how-to video, then the dropdowns
+    const text = guide.textContent ?? '';
+    const header = text.search(/guide · \d+ features/);
+    const video = text.search(/Watch how to use/i);
+    expect(video).toBeGreaterThan(header);
+    expect(video).toBeLessThan(text.indexOf(howTo.querySelector('summary')!.textContent ?? '#'));
+    expect(within(guide).queryByRole('link', { name: 'Open SmartDownloader' })).toBeNull(); // you are already there
+    const posts = fetchMock.mock.calls.filter(([, init]) => init && (init as RequestInit).method === 'POST');
+    expect(posts).toHaveLength(0);
+  });
+
+  it('a feature card gives what it is, why to use it, what you need, the limits, the steps, a tip and a link to its guide section', async () => {
     fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
     render(<HelpAgent studioId="smartdownloader" />);
     fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
-    const steps = await screen.findByTestId('help-studio-steps');
-    expect(steps.textContent).toMatch(/How to use /);
-    expect(steps.querySelectorAll('details').length).toBeGreaterThan(0);
+    const guide = await screen.findByTestId('help-studio-steps');
+    const card = guide.querySelector('[data-testid="help-feature-card"]') as HTMLElement;
+    for (const label of ['Why use it:', 'What you need:', 'Limits:', 'Steps', 'Tip:']) expect(card.textContent, label).toContain(label);
+    expect(card.querySelectorAll('ol li').length).toBeGreaterThan(1);
+    const link = within(card).getByRole('link', { name: 'Feature guide' });
+    expect(link.getAttribute('href')).toMatch(/^\/studios\/smartdownloader\/#feature-/);
+  });
+
+  it('every studio has a guide with a page to open and steps on every feature', async () => {
+    const data = (await import('@/data/studioSteps.json')).default as Record<string, { slug: string; features: { steps: string[] }[] }>;
+    expect(Object.keys(data)).toHaveLength(31);
+    for (const [id, g] of Object.entries(data)) {
+      expect(g.slug, id).toBeTruthy();
+      expect(g.features.length, id).toBeGreaterThan(0);
+      for (const f of g.features) expect(f.steps.length, `${id} / ${f.name}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('without an OpenAI key, a question is answered from the studio guides and offers the key', async () => {
+    noKey();
+    render(<HelpAgent studioId="smartdownloader" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'How do I analyze a link before I download it?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    const local = await screen.findByTestId('help-local-answer');
+    expect(local.textContent).toMatch(/Matching features, Academy lessons and workflows from the studio guides/);
+    expect(local.textContent).toMatch(/Analyze a link/);
+    expect(local.querySelector('details')?.hasAttribute('open')).toBe(true); // the best match is open
+    expect((await screen.findByTestId('help-needs-key')).textContent).toMatch(/answers come from the studio guides/);
+  });
+
+  it('a lesson in the Academy section opens to its content: time, outcome, steps, checks and mistakes', async () => {
+    noKey();
+    render(<HelpAgent studioId="photo-studio" studioLabel="Photo Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const academy = await screen.findByTestId('help-academy');
+    const rows = academy.querySelectorAll('[data-testid="help-academy-lessons"] [data-testid="help-academy-lesson"]');
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    const row = rows[0] as HTMLDetailsElement;
+    expect(row.open).toBe(false);
+    expect(row.textContent).toMatch(/You will finish with:/);
+    for (const heading of ['What you do', 'Check yourself', 'Common mistakes']) expect(row.textContent).toContain(heading);
+    expect(row.querySelectorAll('ol li').length).toBeGreaterThan(2);
+    expect(within(row as HTMLElement).getByRole('link', { name: /Open the lesson/ }).getAttribute('href')).toMatch(/^\/academy\?track=.+&lesson=/);
+  });
+
+  it('without a key, "which lessons cover ..." answers with the Academy lesson and its content', async () => {
+    noKey();
+    render(<HelpAgent studioId="photo-studio" studioLabel="Photo Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'Which lessons cover product photography?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    const local = await screen.findByTestId('help-local-answer');
+    const first = local.querySelector('[data-testid="help-academy-lesson"]') as HTMLDetailsElement | null;
+    expect(first, 'an Academy lesson is among the matches').not.toBeNull();
+    expect(first!.open).toBe(true); // the best match is open
+    expect(first!.textContent).toMatch(/You will finish with:/);
+    expect(first!.textContent).toMatch(/product/i);
+  });
+
+  it('without a key, a question about an example workflow answers with its steps', async () => {
+    noKey();
+    render(<HelpAgent studioId="audio" studioLabel="Audio Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'Show me the short song with vocals workflow' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    const local = await screen.findByTestId('help-local-answer');
+    const wf = local.querySelector('[data-testid="help-academy-workflow"]') as HTMLDetailsElement | null;
+    expect(wf, 'the workflow is among the matches').not.toBeNull();
+    expect(wf!.textContent).toMatch(/Short song with vocals/);
+    expect(wf!.querySelectorAll('li').length).toBeGreaterThan(2);
+  });
+
+  it('Clear returns to the guide, and the conversation is kept for the tab', async () => {
+    noKey();
+    const first = render(<HelpAgent studioId="smartdownloader" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'How do I analyze a link?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByTestId('help-local-answer');
+    expect(screen.queryByTestId('help-studio-steps')).toBeNull(); // the guide gives way to the conversation
+    first.unmount();
+    render(<HelpAgent studioId="smartdownloader" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    expect(await screen.findByText('How do I analyze a link?')).toBeTruthy(); // restored
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(await screen.findByTestId('help-studio-steps')).toBeTruthy();
+    expect(screen.queryByText('How do I analyze a link?')).toBeNull();
+    expect(sessionStorage.getItem('askGoAi:v1')).toBe('[]');
+  });
+});
+
+describe('"Make a video" walkthroughs (the Ask SmartVideo journeys)', () => {
+  const open = async (props: { studioId?: string } = {}) => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    render(<HelpAgent {...props} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    return screen.findByTestId('help-journeys');
+  };
+
+  it('lists every walkthrough under "Make a video" on the start screen, with no AI call', async () => {
+    const { default: journeys } = await import('@/data/studioJourneys.json');
+    const section = await open();
+    expect(section.textContent).toMatch(/Make a video/);
+    expect(within(section).getAllByTestId('help-journey')).toHaveLength((journeys as unknown[]).length);
     const posts = fetchMock.mock.calls.filter(([, init]) => init && (init as RequestInit).method === 'POST');
     expect(posts).toHaveLength(0);
+  });
+
+  it('a walkthrough shows its goal, what you need, each step with its studio and buttons, and how to carry the result on', async () => {
+    const section = await open();
+    const card = within(section).getAllByTestId('help-journey').find((c) => /photo into an animated video clip/i.test(c.textContent ?? '')) as HTMLElement;
+    expect(card).toBeTruthy();
+    for (const t of ['What you need', 'Step 1 ·', 'Step 2 ·', 'Result:', 'Next:', 'Check before moving on']) expect(card.textContent, t).toContain(t);
+    expect(await within(card).findByRole('link', { name: 'Open Image Studio' })).toBeTruthy();
+    expect(within(card).getByRole('link', { name: 'Open Image Studio' }).getAttribute('href')).toBe('/studio/image');
+  });
+
+  it('does not offer to open the studio you are already in', async () => {
+    const section = await open({ studioId: 'image' });
+    const card = within(section).getAllByTestId('help-journey').find((c) => /photo into an animated video clip/i.test(c.textContent ?? '')) as HTMLElement;
+    await within(card).findByRole('link', { name: /Open Video Studio/ });
+    expect(within(card).queryByRole('link', { name: 'Open Image Studio' })).toBeNull();
   });
 });
 
