@@ -3,7 +3,7 @@ name: Motion Director publish to social platforms
 area: studio
 status: live
 added: 2026-12-16
-pr: deangilmoreremix/OpenHiggsBolt#412
+pr: deangilmoreremix/OpenHiggsBolt#413
 route: go.smartvid.app > Motion Director > finished film > Publish…
 code:
   - src/server/uploadPost.ts

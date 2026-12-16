@@ -81,6 +81,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Motion Director beat check on the rendered film | studio | live | Studio > Motion Director > finished film > Render MP4 | 2026-12-11 | [page](studio/motion-director-beat-check.md) |
 | Motion Director ClipCard (real footage as a card) | studio | live | go.smartvid.app > Motion Director > film (B-roll and attached videos); workbench > Library > ui-entrance > clipcard-looping | 2026-12-16 | [page](studio/motion-director-clipcard.md) |
 | Motion Director Freesound sounds | studio | live | go.smartvid.app > Motion Director > storyboard or finished film (Sound effects panel) | 2026-12-16 | [page](studio/motion-director-freesound.md) |
+| Motion Director JianYing draft export | studio | live | go.smartvid.app > Motion Director > finished film > Download JianYing draft | 2026-12-16 | [page](studio/motion-director-jianying.md) |
 | Motion Director motion voice | studio | live | Studio > Motion Director (every film made from a site) | 2026-12-11 | [page](studio/motion-director-motion-voice.md) |
 | Motion Director people and testimonials choice | studio | live | Studio > Motion Director > storyboard | 2026-12-11 | [page](studio/motion-director-people-policy.md) |
 | Motion Director publish to social platforms | studio | live | go.smartvid.app > Motion Director > finished film > Publish… | 2026-12-16 | [page](studio/motion-director-publish.md) |
