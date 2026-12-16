@@ -14,7 +14,7 @@ The two copies of the modal have drifted in BOTH directions. File lists (excludi
 - Consequence: `AssetUsagePanel.tsx` differs (RNE has Trace-logo and Sharpen; OHB does not), and the 90 MB on-device photo model can only be exercised in remix-new-editor.
 
 ### Next actionable steps (in this order)
-1. Decide per file whether it is shared product (port to the other repo) or app-specific (`rail/`, `practice/`, `lazyModal`): classify the lists below into `docs/personalization/PARITY_CLASSIFICATION.md`.
+1. DONE: `docs/personalization/PARITY_CLASSIFICATION.md` classifies every group. Next: add `imagetracerjs` to OpenHiggsBolt where a lock-file-updating install works, then port the `intelligence/` library and its three mount points in dependency order.
 2. Port the shared RNE-only pieces to OpenHiggsBolt in dependency order: `localAI/engine.ts` + `useLocalAI.ts` → `preview/imageUpscale.ts`, `logoVectorize.ts` → `guided/LocalAINotice.tsx` → `AssetUsagePanel` (Trace/Sharpen) → `intelligence/*` used by `SmartTools` / `FixCenter`. OpenHiggsBolt tests must load these (the sandbox cannot install the repo, but vitest on `src/shared/personalization` runs).
 3. Port the shared OHB-only pieces to remix-new-editor (`localAI/runtime/*`, `transcribe.ts`, `soundLibrary.ts`, `useCutoutWarmup.ts`, `maskFile.ts`) if remix-new-editor lacks an equivalent.
 4. Re-run both browser checks and both test suites after each port.
