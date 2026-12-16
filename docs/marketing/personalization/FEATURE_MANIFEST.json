@@ -4280,7 +4280,7 @@
       "category": "Video Personalization",
       "name": "Review Tools Before Approval",
       "headline": "Check, fix and step through your video before you approve it",
-      "description": "Free in-browser tools on the preview step: step the preview one frame at a time and loop a section, apply the safe layout fixes in one click (including a crop that follows the subject), stop approval while a raw {{placeholder}} is still in the video text, and translate captions to another language while keeping each caption's timing.",
+      "description": "Free in-browser tools on the preview step: step the preview one frame at a time and loop a section, capture the finished frame or a short GIF, pop the video out or shrink it to a corner, apply the safe layout fixes in one click (including a crop that follows the subject), stop approval while a raw {{placeholder}} is still in the video text, and translate captions to another language while keeping each caption's timing.",
       "customerBenefit": "Fewer mistakes reach the finished video: unfilled placeholders and badly cropped subjects are caught and fixed before you approve.",
       "useCases": [
         "local service video",
@@ -4308,7 +4308,7 @@
       "landingPageCopy": "Step through your video frame by frame, fix layout problems in one click, and never approve a video that still shows a raw {{placeholder}}.",
       "salesPageCopy": "Catch unfilled placeholders and badly cropped subjects before a personalized video goes out.",
       "verifiedMetrics": [],
-      "statusNote": "Unit-tested (frame tools, fixes, placeholder gate, caption translation, subject crop renderer). Real-browser run on a fixture business and a generated clip (39 checks, 0 page errors), and a real browser export showing the subject-following crop is drawn in the exported video. Not run on a customer video or the live app. Caption translation was not run in a real browser. Not included here: Capture frame, GIF and pop-out.",
+      "statusNote": "Unit-tested (frame tools, capture and GIF, pop-out, mini player, fixes, placeholder gate, caption translation, speak-this-script, speech-in-the-mix dubbing and lip sync, speech check on pauses, publishing handoff, free editor result, subject crop renderer). Real-browser run on a fixture business and a generated clip (39 checks, 0 page errors), and a real browser export showing the subject-following crop is drawn in the exported video. Type check and next build pass. Not run: capture or GIF in a real browser, the Free Photo Editor in a real browser, a real customer video, the live app.",
       "verification": "unit-tested"
     }
   ],
