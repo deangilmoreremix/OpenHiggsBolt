@@ -6,15 +6,19 @@ import { createRoot } from 'react-dom/client'
 import { Player } from '@remotion/player'
 import { exportPersonalizedVideo } from '@/shared/personalization/webExport'
 import { PersonalizationComposition } from '@/shared/personalization/preview/PersonalizationComposition'
+import '@/shared/personalization/templates/catalog'
+import { listRemotionDesignTemplatesByCategory } from '@/shared/personalization/templates/registry'
 import { DEFAULT_CAPTION_STYLE } from '@/shared/personalization/preview/captions'
 import { createDefaultPreviewSettings, createLayoutLayers } from '@/shared/personalization/preview/presets'
 const abs = (p: string) => new URL(p, location.href).href
 const FPS = 30, FRAME = 75
 const build = (c: any) => {
+  let designId: string | null = null
+  if (c.designCategory) { const list = listRemotionDesignTemplatesByCategory(c.designCategory); designId = list[(c.designIndex ?? 0) % Math.max(1, list.length)]?.id ?? null }
   const layout = c.layout || 'business-introduction', aspectRatio = c.aspect || '16:9'
   let layers = createLayoutLayers(layout, aspectRatio) as any[]
   if (c.layerPatch) layers = layers.map((l) => ({ ...l, ...(c.layerPatch[l.kind] || {}) }))
-  const settings = createDefaultPreviewSettings({ layout, aspectRatio, layers, durationInFrames: 120, showEndCard: false, brandColors: { primary: '#0b6e4f', accent: '#f2b705', text: '#ffffff', backgroundDim: 0.35 }, ...(c.settings || {}), ...(c.captions ? { captions: { enabled: true, language: c.captions.language, cues: [{ id: 'c1', start: 0, end: 4, text: c.captions.text }], style: { ...DEFAULT_CAPTION_STYLE, ...(c.captions.style || {}) } } } : {}) })
+  const settings = createDefaultPreviewSettings({ layout, aspectRatio, layers, durationInFrames: 120, showEndCard: false, ...(designId ? { remotionDesignId: designId } : {}), brandColors: { primary: '#0b6e4f', accent: '#f2b705', text: '#ffffff', backgroundDim: 0.35 }, ...(c.settings || {}), ...(c.captions ? { captions: { enabled: true, language: c.captions.language, cues: [{ id: 'c1', start: 0, end: 4, text: c.captions.text }], style: { ...DEFAULT_CAPTION_STYLE, ...(c.captions.style || {}) } } } : {}) })
   return { videoUrl: abs('/src.mp4'), posterUrl: null, isImageSource: false, settings, brand: { businessName: 'Bright Smile Dental', headline: 'Gentle care for the whole family', offer: 'Free first check-up', cta: 'Book online today', phone: '(555) 010-2030', website: 'brightsmile.example', logoUrl: null, productUrl: null, serviceUrl: null, ...(c.brand || {}) } } as any
 }
 let root: any
@@ -37,4 +41,5 @@ let root: any
   for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000) as any)
   return { ok: true, b64: btoa(s) }
 }
+;(window as any).designIds = (cat: string) => listRemotionDesignTemplatesByCategory(cat as any).map((t: any) => t.id)
 ;(window as any).ready = true

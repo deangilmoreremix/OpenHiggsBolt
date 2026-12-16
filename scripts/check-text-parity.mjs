@@ -64,6 +64,7 @@ const cases = [
   { name: 'caption-middle', captions: { text: 'Book your visit online today', style: { position: 'middle' } } },
   { name: 'caption-arabic-rtl', bboxOnly: true, captions: { text: 'رعاية لطيفة لكل أفراد العائلة طوال أيام الأسبوع', language: 'ar' } },
   { name: 'caption-portrait', aspect: '9:16', captions: { text: 'Gentle, affordable dental care for every member of your whole family' } },
+  ...['animated-headline', 'lower-third', 'promo-cta', 'full-scene', 'logo-reveal'].flatMap((cat) => [0, 7, 15].map((i) => ({ name: `design-${cat}-${i}`, designCategory: cat, designIndex: i, bboxOnly: true }))),
   { name: 'moved-right-edge', layerPatch: { headline: { x: 0.95, y: 0.4 } } },
 ]
 const { chromium } = require('playwright')
