@@ -7,17 +7,23 @@ Branches: OpenHiggsBolt `claude/focused-dirac-7mj9ta` @ 0142ef40 (pushed); remix
 - Section 5, category 8 (assignment): real-browser check now presses "Product" on a layout with no product slot. **Found and fixed a real defect: the button did nothing** (`guided/AssetUsagePanel.tsx`). It now adds the picture as its own layer (existing `addImageLayer`) and Remove takes it off; 2 tests per repo, browser check proves the layer changes.
 - Design preview/export parity, Advanced Editing browser run, browser check ported to remix-new-editor (26+ checks, 0 page errors).
 
-## Genuine parity gap found (section 13) — NOT yet closed
-The two copies of the modal have drifted in BOTH directions. File lists (excluding tests) are in the lists below.
-- remix-new-editor only (69 files): the whole `intelligence/` folder (image/audio/video/text/OCR analysis, safe zones, smart crop, scene detect, preflight, thumbnail compose…), `localAI/engine.ts` + `useLocalAI.ts` (on-device models incl. the photo model, upscale, logo trace), `guided/` SmartTools, FixCenter, DubFromMix, LipSyncFromMix, LocalAINotice, SafeZoneOverlay, `preview/logoVectorize.ts`, `imageUpscale.ts`, `FocusBackdrop`, capture-studio caption bridges, `FinderEnhancements`, `businessProof.ts`.
-- OpenHiggsBolt only (36 files): `rail/` (personalize rails, app-specific), `practice/`, `localAI/runtime/*` (audio runtime, whisper words), `localAI/transcribe.ts`, `audio/soundLibrary.ts`, `lazyModal.tsx`, `backgroundRemoval/useCutoutWarmup.ts`, `preview/cutout/maskFile.ts`.
-- Consequence: `AssetUsagePanel.tsx` differs (RNE has Trace-logo and Sharpen; OHB does not), and the 90 MB on-device photo model can only be exercised in remix-new-editor.
+## Parity status (measured with `node scripts/personalization-drift.mjs`, identical in both repos)
+- Identical files: 555. Differing: 123. Lines only in remix-new-editor 2,639; only in OpenHiggsBolt 1,660. Hunks: 213 pure additions from remix, 61 from OpenHiggsBolt, 630 where both edited the same place. Whole files only in remix-new-editor 23, only in OpenHiggsBolt 43.
+- DONE (both repos, pushed): on-device engine behind one adapter (`localAI/mlModules.ts`), Sharpen 2x, Trace to SVG (`imagetracerjs`), the analysis library (`intelligence/`, `tesseract.js` added with a frozen lockfile), audio DSP adapter, layout-quality panel and its helpers, video timing/cutout fixes merged both ways. OpenHiggsBolt: `tsc --noEmit` exit 0; modal suite 391 files, 4,361 passed, 2 skipped (need an upstream clone). remix-new-editor: matching engine run in real Chromium.
+- Real runs: CLIP photo model 13/13 (`evidence/photo-model-real-run.json`); on-device engine in both repos (`evidence/local-ai-engine-run.json`).
+
+## NOT done, and why (do not mark these complete)
+1. Mechanical merge of the three big files is unsafe: applying remix-new-editor's pure additions to `DemoPersonalizeProvider.tsx` gave 164 type errors, and to `PersonalizationModal.tsx` broke its JSX. The additions depend on declarations in the 630 both-edited hunks. These three files (`DemoPersonalizeProvider.tsx`, `PersonalizationModal.tsx`, `preview/PersonalizationPlayer.tsx`) need a hunk-by-hunk hand merge, with a type-check after each hunk. Nothing from that attempt is committed.
+2. 15 remix-only files are not ported because nothing in OpenHiggsBolt would call them yet (Google Maps/CSV finder tools, import-download, captions bridge, focus backdrop). Porting them unwired would only lower the drift number. Three also fail to compile here (`captions/captionTranslate.ts` needs caption variants, `preview/webStill.ts` needs library overlays and a render slot, `guided/FixCenter.tsx` needs video focus settings), so they follow the merge in item 1.
+3. The speech-mix chain (`useSpokenLine`, `useMixSpeech`, `DubFromMix`, `LipSyncFromMix`, `runNotice`) depends on remix-new-editor app code that OpenHiggsBolt does not have (`lib/editor/agent/audioGen`, `smartSpeechModal`, `apiKeyManager`, `lib/notifications`). OpenHiggsBolt's own local-speech panel and Dub/Lip-sync panels cover the same job; a port needs a decision, not a copy.
+4. Smart Tools (`guided/SmartTools.tsx`, 1,367 lines) additionally needs the Silero voice detector and several provider/modal fields. Not started.
+5. OpenHiggsBolt-only pieces for remix-new-editor (`localAI/runtime/*`, `transcribe.ts`, `soundLibrary.ts`, `useCutoutWarmup.ts`, `maskFile.ts`) not ported yet.
 
 ### Next actionable steps (in this order)
-1. DONE: `docs/personalization/PARITY_CLASSIFICATION.md` classifies every group. Next: add `imagetracerjs` to OpenHiggsBolt where a lock-file-updating install works, then port the `intelligence/` library and its three mount points in dependency order.
-2. Port the shared RNE-only pieces to OpenHiggsBolt in dependency order: `localAI/engine.ts` + `useLocalAI.ts` → `preview/imageUpscale.ts`, `logoVectorize.ts` → `guided/LocalAINotice.tsx` → `AssetUsagePanel` (Trace/Sharpen) → `intelligence/*` used by `SmartTools` / `FixCenter`. OpenHiggsBolt tests must load these (the sandbox cannot install the repo, but vitest on `src/shared/personalization` runs).
-3. Port the shared OHB-only pieces to remix-new-editor (`localAI/runtime/*`, `transcribe.ts`, `soundLibrary.ts`, `useCutoutWarmup.ts`, `maskFile.ts`) if remix-new-editor lacks an equivalent.
-4. Re-run both browser checks and both test suites after each port.
+1. Hand-merge the three big files, hunk by hunk, running `npx tsc --noEmit` (about 2 minutes) after each group.
+2. Then wire and port the remix-only finder, import and focus files that the merge makes callable; delete any that stay unused.
+3. Smart Tools, only after item 1 and a decision on the voice detector.
+4. Re-run both browser checks, both suites, `next build`/`npm run build`.
 
 ## Other remaining (unchanged)
 Categories 2–7, 9–16 need the same "prove it in the browser/export" pass the directive describes; most are unit-tested but not browser-proven. Demonstration F (real 90 MB photo model) can run only in remix-new-editor once the model download is reachable. External: Beam redeploy, worker secret, compute approval for 30/100 campaigns, two real accounts, paid dubbing/lip-sync.
