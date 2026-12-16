@@ -105,6 +105,7 @@ export const GUIDE_CSS = `
 .sg-feature:nth-child(even) .sg-shot{order:2}
 .sg-feature .sg-num{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.12em}
 .sg-def{color:#d4d7de;margin:0 0 16px}
+.sg-more{margin:0 0 16px}.sg-more p{margin:0 0 10px;font-size:15px;color:#d4d7de;line-height:1.65}.sg-more p:last-child{margin-bottom:0}
 .sg-dl{margin:0;display:grid;gap:12px}
 .sg-dl div{border-left:2px solid var(--line);padding-left:12px}
 .sg-dl dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -253,7 +254,7 @@ export function featureCard(g, f, i) {
   return `<article class="sg-feature${shot ? '' : ' sg-feature--text'}" id="feature-${esc(f.id)}">
   ${shot}
   <div><div class="sg-num">FEATURE ${String(i + 1).padStart(2, '0')}</div><h3>${esc(f.name)}</h3>
-  <p class="sg-def"><strong>What it is:</strong> ${escP(f.definition)}</p><dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
+  <p class="sg-def"><strong>What it is:</strong> ${escP(f.definition)}</p>${f.details ? `<div class="sg-more"><p>${escP(f.details)}</p></div>` : ''}<dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
 }
 
 /** The Edit Studio's apps: filterable cards (plain HTML so it prerenders) plus the preview dialog the page script opens. */
