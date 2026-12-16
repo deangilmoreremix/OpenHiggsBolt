@@ -134,6 +134,11 @@ export type QualityIssueCode =
   | 'overlay-crowded'
   | 'baked-in-unknown'
   | 'rights-unverified'
+  | 'text-contrast-bright'
+  | 'reading-speed'
+  | 'text-too-small'
+  | 'missing-glyphs'
+  | 'platform-safe-area'
 
 export interface QualityIssue {
   code: QualityIssueCode
@@ -154,5 +159,7 @@ export interface QualityReport {
   blocksExport: boolean
   /** Honest scope notes (never errors). */
   notes: string[]
+  /** 0-100 layout quality score (see layoutQa.ts). Absent on reports built before it existed. */
+  score?: number
   analysis: PlacementResult['analysis']
 }

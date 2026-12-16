@@ -22,8 +22,12 @@ import {
   type LumaSample,
   type PlacementInput,
   type ProtectedZone,
+  type QualityIssue,
   type QualityReport,
 } from '../preview/placement'
+import { canvasGlyphProbe, correctionFor, detectLayoutIssues, withLayoutQa } from '../preview/placement/layoutQa'
+import { effectiveLayerFont } from '../templates/brandFont'
+import { fontStackById } from '../preview/presets'
 import { splitSideFor } from '../preview/imagePresets'
 import {
   compositionZones,
@@ -48,6 +52,12 @@ export interface LayoutQualityState {
   show: (layerId: string | undefined, tSeconds: number | undefined) => void
   /** Applies the engine's recommendation, optionally to a single layer. Never moves locked/hand-placed layers. */
   applyRecommended: (layerId?: string) => number
+  /** Whether a safe automatic correction exists for this issue. */
+  canFixIssue?: (issue: QualityIssue) => boolean
+  /** Applies that correction to the layer. Returns whether anything changed. */
+  applyIssueFix?: (issue: QualityIssue) => boolean
+  /** Applies every safe correction at once (never a locked or hand-placed layer). Returns how many layers changed. */
+  applyAllSafe?: () => number
   /** Restore Recommended Placement: template position + footage adjustments; replaces hand placement, never locked layers. */
   restoreRecommended: () => number
   /** Customer marks where the subject is (composition space), or clears it. */
@@ -150,7 +160,11 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     [settings, brand, zones, samples, aspects, profile],
   )
 
-  const report = useMemo(() => evaluateLayoutQuality(input), [input])
+  const qaIssues = useMemo(
+    () => detectLayoutIssues(input, { glyphProbe: canvasGlyphProbe, fontFor: (layer) => fontStackById(effectiveLayerFont(layer, settings.brandFonts)) }),
+    [input, settings.brandFonts],
+  )
+  const report = useMemo(() => withLayoutQa(evaluateLayoutQuality(input), qaIssues), [input, qaIssues])
 
   // With a VERIFIED subject area (a reviewed clip or one the customer marked), the
   // recommended placement is applied automatically so the default layout does not
@@ -215,11 +229,38 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     return result.proposals.length
   }, [input, applyPreviewPlacements])
 
+  const canFixIssue = useCallback((issue: QualityIssue) => correctionFor(issue, input) !== null, [input])
+  const applyIssueFix = useCallback((issue: QualityIssue) => {
+    const fix = correctionFor(issue, input)
+    if (!fix) return false
+    updatePreviewLayer(fix.layerId, fix.patch)
+    return true
+  }, [input, updatePreviewLayer])
+
+  // One click for every safe correction: never a locked or hand-placed layer, one correction per layer.
+  const applyAllSafe = useCallback(() => {
+    const touched = new Set<string>()
+    for (const issue of report.issues) {
+      const id = issue.layerId
+      if (!id || touched.has(id) || issue.fixable) continue
+      const layer = settings.layers.find((l) => l.id === id)
+      if (!layer || layer.locked || layer.placementSource === 'manual') continue
+      const fix = correctionFor(issue, input)
+      if (!fix) continue
+      updatePreviewLayer(fix.layerId, fix.patch)
+      touched.add(id)
+    }
+    const result = recommendPlacement(input)
+    const items = result.proposals.filter((p) => p.moved && !touched.has(p.layerId))
+    if (items.length) { applyPreviewPlacements(items); for (const p of items) touched.add(p.layerId) }
+    return touched.size
+  }, [report.issues, settings.layers, input, updatePreviewLayer, applyPreviewPlacements])
+
   const markSubject = useCallback((where: 'left' | 'center' | 'right' | 'clear') => {
     const others = (settings.protectedZones ?? []).filter((z) => z.id !== 'customer-subject')
     if (where === 'clear') { setPreviewProtectedZones(others); return }
     setPreviewProtectedZones([...others, { id: 'customer-subject', label: 'Subject you marked', source: 'user', ...SUBJECT_ZONES[where] }])
   }, [settings.protectedZones, setPreviewProtectedZones])
 
-  return { report, profile, sampling, zones, rightsNeedConfirmation: rightsNeedConfirmation(profile), show, applyRecommended, restoreRecommended, markSubject }
+  return { report, profile, sampling, zones, rightsNeedConfirmation: rightsNeedConfirmation(profile), show, applyRecommended, restoreRecommended, markSubject, canFixIssue, applyIssueFix, applyAllSafe }
 }
