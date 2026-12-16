@@ -330,8 +330,8 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 10 | R10-02 | Dashboard, trends, comparison, recommendations, PDF/CSV/transcript, audio playback, IndexedDB isolation per customer | Verified | reports 10, storage 14, components 18 tests |
 | 11 | R11-01 | Practice Sales Call / Practice Selling This Video / Generate Sales Pitch / Practice Objections / Transfer to Teleprompter, provenance labels, no auto-contact | Verified | 41 new tests; 2026-12-16 `npm run build:video-outreach` (full Vite sub-app build) succeeds and the bundle contains the "Use pitch from SmartSales AI" button. Teleprompter verified to its localStorage payload only; nothing contacts prospects |
 | 12 | R12-01 | Lazy backend: no Beam request/iframe/prefetch before explicit Start Advanced AI | Verified | jsdom test asserts no fetch/iframe before click |
-| 12 | R12-02 | Read live Beam configuration | Blocked | api.beam.cloud returned 401 with the proxy-injected credential |
-| 12 | R12-03 | Evaluate 120 s idle timeout and 4 GB memory with measurements | Blocked | no measurement possible; configuration left at 2 CPU/8 GB/300 s |
+| 12 | R12-02 | Read live Beam configuration | Blocked | api.beam.cloud returned 401 with the proxy-injected credential — Beam is owner-handled at the end (owner decision 2026-12-16); out of this session's scope |
+| 12 | R12-03 | Evaluate 120 s idle timeout and 4 GB memory with measurements | Blocked | no measurement possible; configuration left at 2 CPU/8 GB/300 s — Beam is owner-handled at the end (owner decision 2026-12-16); out of this session's scope |
 | 13 | R13-01 | Responsive layouts (desktop/tablet/mobile) in real browsers | Verified | 2026-12-16: real SmartSalesPage bundled with esbuild (no Clerk) and driven in headless Chromium at desktop 1440, laptop 1280, iPad, Pixel 7 and iPhone 13 emulation: all 7 tabs open with no horizontal overflow; iPhone Free Practice/Academy/Advanced AI screenshots reviewed. Emulation only, not physical devices |
 | 13 | R13-02 | Android/iOS browser behaviour, fullscreen, cold-start UX on real devices | Blocked | emulated Pixel 7/iPhone 13 viewports pass (see R13-01); physical devices, iOS Safari and fullscreen not available in the sandbox |
 | 14 | R14-01 | next build | Verified | exit 0 with a stub for the unfetchable ai-agent submodule (Open-Poe-AI) |
@@ -339,7 +339,7 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 14 | R14-03 | Full JS test suite | Verified | 14063 pass / 42 fail / 13 skipped; the failing files also fail on main (missing MCP SDK, canvas, etc.) |
 | 14 | R14-04 | Playwright against deployed studio with real Clerk account | Not started | needs QA account email-code login against a deployed preview |
 | 14 | R14-05 | Zero OpenAI and zero Beam requests in free training (browser network capture) | Verified | 2026-12-16: Playwright request capture over a full Free Practice call (start, two replies, end and score) plus all 7 tabs including Advanced AI (not started): 0 requests outside the page origin. Isolation: with two customer ids in one browser, A's saved call shows only for A (IndexedDB smartsales:cust-A / cust-B), B sees none, and A's history survives reload. Harness mounts the studio page, not the Clerk wrapper |
-| 14 | R14-06 | Beam scale-to-zero test, deployment, billing | Blocked | no deployment performed (not approved); no billing access |
+| 14 | R14-06 | Beam scale-to-zero test, deployment, billing | Blocked | no deployment performed (not approved); no billing access — Beam is owner-handled at the end (owner decision 2026-12-16); out of this session's scope |
 | - | R-LIC | AGPL notices, SOURCE_URL, UPSTREAM.md, corresponding-source | Implemented | UPSTREAM.md/LICENSE kept; export script from reference not ported |
 
 **Counts (47 requirements):** Not started 1, In progress 2, Implemented 6, Verified 30, Blocked 8
