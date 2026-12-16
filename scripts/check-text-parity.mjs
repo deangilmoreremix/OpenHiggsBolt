@@ -50,7 +50,7 @@ const cases = [
   { name: 'long-headline', brand: { headline: 'Gentle, affordable dental care for every member of your whole family, every single day of the week' } },
   { name: 'long-url', brand: { website: 'https://www.brightsmile-family-dentistry-and-orthodontics.example.com/new-patient-special' } },
   { name: 'international', brand: { businessName: 'Café Zürich — Ñandú & Søn', headline: 'Sabores de México · Crème brûlée' } },
-  { name: 'arabic-rtl', brand: { businessName: 'عيادة الابتسامة المشرقة', headline: 'رعاية لطيفة لكل أفراد العائلة' } },
+  { name: 'arabic-rtl', bboxOnly: true, brand: { businessName: 'عيادة الابتسامة المشرقة', headline: 'رعاية لطيفة لكل أفراد العائلة' } },
   { name: 'oswald-brand-font', settings: { brandFonts: { heading: 'brand:Oswald', body: 'brand:Oswald', headingWeight: 700 } } },
   { name: 'wide-font-cinzel', settings: { brandFonts: { heading: 'brand:Cinzel', body: 'brand:Cinzel', headingWeight: 700 } } },
   ...['9:16', '1:1', '4:5'].map((aspect) => ({ name: `aspect-${aspect.replace(':', 'x')}`, aspect, brand: { headline: 'Gentle care for the whole family, all week long' } })),
@@ -58,6 +58,12 @@ const cases = [
   { name: 'rotated-headline', layerPatch: { headline: { rotation: 7 } } },
   { name: 'scaled-up-name', layerPatch: { businessName: { scale: 1.6 } } },
   { name: 'moved-centre', layerPatch: { headline: { x: 0.5, y: 0.4 }, businessName: { x: 0.5, y: 0.3 } } },
+  { name: 'caption-short', captions: { text: 'Gentle care for the whole family' } },
+  { name: 'caption-long-wraps', captions: { text: 'Gentle, affordable dental care for every member of your whole family, every single day of the week, with no surprises' } },
+  { name: 'caption-top', captions: { text: 'Book your visit online today', style: { position: 'top' } } },
+  { name: 'caption-middle', captions: { text: 'Book your visit online today', style: { position: 'middle' } } },
+  { name: 'caption-arabic-rtl', bboxOnly: true, captions: { text: 'رعاية لطيفة لكل أفراد العائلة طوال أيام الأسبوع', language: 'ar' } },
+  { name: 'caption-portrait', aspect: '9:16', captions: { text: 'Gentle, affordable dental care for every member of your whole family' } },
   { name: 'moved-right-edge', layerPatch: { headline: { x: 0.95, y: 0.4 } } },
 ]
 const { chromium } = require('playwright')
@@ -73,7 +79,10 @@ for (const c of cases.filter((c) => !only || c.name === only)) {
   const mp4 = join(shots, `${c.name}-export.mp4`); writeFileSync(mp4, Buffer.from(ex.b64, 'base64'))
   const ePng = join(shots, `${c.name}-export.png`); sh('ffmpeg', ['-y', '-v', 'error', '-ss', String(75 / 30), '-i', mp4, '-frames:v', '1', ePng])
   const [W, H] = DIMS[c.aspect || '16:9']; const gray = (f) => sh('ffmpeg', ['-v', 'error', '-i', f, '-vf', `scale=${W}:${H},format=gray`, '-f', 'rawvideo', '-'])
-  const pl = lines(gray(pPng), W, H), el = lines(gray(ePng), W, H)
+  const union = (ls) => ls.length ? [{ top: Math.min(...ls.map((l) => l.top)), bottom: Math.max(...ls.map((l) => l.bottom)), left: Math.min(...ls.map((l) => l.left)), right: Math.max(...ls.map((l) => l.right)) }] : []
+  // Joined scripts (Arabic) break into several bands at dots and marks, so those cases compare the whole text block instead of line by line.
+  const grab = (f) => (c.bboxOnly ? union(lines(gray(f), W, H)) : lines(gray(f), W, H))
+  const pl = grab(pPng), el = grab(ePng)
   const diffs = pl.map((l, i) => el[i] ? { line: i, dLeft: el[i].left - l.left, dRight: el[i].right - l.right, dTop: el[i].top - l.top, dBottom: el[i].bottom - l.bottom } : { line: i, missingInExport: true })
   const worst = Math.max(0, ...diffs.flatMap((d) => d.missingInExport ? [999] : [Math.abs(d.dLeft), Math.abs(d.dRight), Math.abs(d.dTop), Math.abs(d.dBottom)]))
   const r = { name: c.name, previewLines: pl.length, exportLines: el.length, sameLineCount: pl.length === el.length, worstEdgeDiffPx: worst, ok: pl.length === el.length && pl.length > 0 && worst <= 6, preview: pl, export: el }

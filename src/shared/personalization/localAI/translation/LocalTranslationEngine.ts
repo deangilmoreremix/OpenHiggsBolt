@@ -11,6 +11,7 @@ import { canonicalTokenKey } from '../../registry/tokenKey'
 import { TOKEN_PATTERN, resolveToken } from '../../registry/tokenSchema'
 import type { VariableProfile } from '../../registry/variableRegistry'
 
+import { checkTranslation, type QualityProblem } from './translationQuality'
 export type LangCode = 'en' | 'es' | 'fr' | 'de'
 
 export interface TranslationPair {
@@ -129,8 +130,11 @@ export interface TranslateRequest {
 }
 
 export interface TranslateResult {
+  /** What the output check found (repeats, wrong writing system, left-over source language...). Empty = nothing wrong shape-wise; the person still reviews the meaning. */
+  quality: QualityProblem[]
   /** Final text with names restored. When `ok` is false something was lost: show it for editing, do not ship it unchecked. */
   text: string
+  /** False when a name was lost OR the output check failed: show it for editing, do not ship it unchecked. */
   ok: boolean
   lost: string[]
   pair: TranslationPair
@@ -161,13 +165,16 @@ export class LocalTranslationEngine {
     const fn = await run
     const pieces = splitSentences(normalizeQuotes(prot.text))
     const out: string[] = []
+    const quality: QualityProblem[] = []
     for (const [i, piece] of pieces.entries()) {
       if (req.signal?.aborted) throw new TranslationError('cancelled', 'Cancelled.')
       req.onProgress?.(`Translating ${i + 1} of ${pieces.length}…`, i / pieces.length)
-      out.push((await fn(piece)).trim())
+      const translated = (await fn(piece)).trim()
+      out.push(translated)
+      for (const problem of checkTranslation(piece, translated, req.to).problems) if (!quality.some((q) => q.code === problem.code)) quality.push(problem)
     }
     const restored = restoreVariables(out.join(' '), prot)
-    return { text: restored.text, ok: restored.ok, lost: restored.lost, pair: p, ...(p.license.attributionRequired ? { attribution: `Translation: Helsinki-NLP OPUS-MT ${p.from}-${p.to} (CC BY 4.0)` } : {}) }
+    return { text: restored.text, ok: restored.ok && quality.length === 0, lost: restored.lost, quality, pair: p, ...(p.license.attributionRequired ? { attribution: `Translation: Helsinki-NLP OPUS-MT ${p.from}-${p.to} (CC BY 4.0)` } : {}) }
   }
 }
 
