@@ -1,0 +1,4 @@
+mac_draft.py and windows_draft.py come unmodified (below their two-line header) from video-shotcraft,
+https://github.com/Vincentwei1021/video-shotcraft (jianying-export/), Copyright its authors,
+licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+build_draft.py is Motion Director's port of that project's JianYing export (references/jianying-export.md).
