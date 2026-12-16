@@ -6,6 +6,7 @@ import { flashCutCard } from "./inkpress/flash-cut";
 import { connectedSeamCard } from "./connectedSeam";
 import { seamBarnCard, seamDipCard, seamGlitchCard, seamInkCard, seamIrisCard, seamLeakCard, seamLineCard, seamPortalCard, seamWhipCard, seamWipeCard } from "./inkpress/seam-cuts";
 import { audioClipCard, imageClipCard, videoClipCard } from "./media-cards";
+import { clipCardCard } from "./clip-card";
 import { siteInsetCard } from "./site-inset";
 import { BRAND_SCENE_CARDS } from "./brand-scenes";
 import { BG_CARDS } from "./background-cards";
@@ -41,6 +42,7 @@ const ALL: CardDef[] = [
   seamGlitchCard,
   audioClipCard,
   videoClipCard,
+  clipCardCard,
   imageClipCard,
   siteInsetCard,
   ...BRAND_SCENE_CARDS,
