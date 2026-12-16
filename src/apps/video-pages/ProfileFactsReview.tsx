@@ -1,0 +1,278 @@
+'use client'
+
+// Task 03 review sections: VP-007 videos, VP-008 offers, VP-009 contact details. Each fact shows where it was read and when, and has its
+// own approval. Nothing is ticked for the owner and nothing unapproved reaches a page (see approvedView).
+import { useState } from 'react'
+import { X, Plus, ShieldAlert } from 'lucide-react'
+import {
+  approveProfile, editBusinessField, validateBusinessField, removeItem, addManualItem, editOffer, editVideo, addVideoByUrl, setVideoRights, addContact, editContact,
+  confirmOwnAddress, needsOwnConfirmation, personalBusinessEmail, RIGHTS, PROFILE_LIMITS,
+} from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { offerStatus, videoKindLabel, videoPlayerSource, validatePhone, contactDisplay, CONTACT_KINDS, CONTACT_KIND_LABEL } from '@/src/lib/landingPages/enhance/factUtils.js'
+import { ui } from './ui'
+
+const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
+const RIGHTS_LABEL: Record<string, string> = { unreviewed: 'Not checked yet', owned: 'I own it', licensed: 'I have a licence', third_party: 'Belongs to someone else', rejected: 'Do not use' }
+
+function SourceLine({ f, page }: { f: any; page?: string }) {
+  if (!f) return null
+  const when = String(f.observedAt || '').slice(0, 10)
+  const src = page || f.sourceUrl
+  const label = f.method === 'manual' ? 'typed by you' : host(src) ? null : 'from your website'
+  const pct = typeof f.confidence === 'number' ? ` · ${Math.round(f.confidence * 100)}% sure` : ''
+  return (
+    <span data-source className="text-[10px] text-white/40 break-words">
+      {label ?? <>from <a href={src} target="_blank" rel="noopener noreferrer" className="underline">{host(src)}</a></>}{pct}{when ? ` · read ${when}` : ''}
+    </span>
+  )
+}
+
+/** A text box that keeps what is typed until it is valid: an error is shown under it and nothing is saved while it is wrong. */
+function CheckedDraft({ id, label, value, area, check, onCommit, placeholder }: { id: string; label: string; value: string; area?: boolean; check?: (v: string) => string; onCommit: (v: string) => string | void; placeholder?: string }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const shown = draft ?? value
+  const commit = () => {
+    if (draft === null) return
+    if (draft === value) { setDraft(null); setError(''); return }
+    const bad = (check ? check(draft) : '') || ''
+    if (bad) { setError(bad); return }
+    const back = onCommit(draft)
+    if (typeof back === 'string' && back) { setError(back); return }
+    setDraft(null); setError('')
+  }
+  const common = { id, value: shown, placeholder, 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? `${id}-err` : undefined, className: ui.input, onChange: (e: any) => { setDraft(e.target.value); setError('') }, onBlur: commit }
+  return (
+    <label htmlFor={id} className="grid gap-1"><span className={ui.label}>{label}</span>
+      {area ? <textarea rows={2} {...common} /> : <input {...common} />}
+      {error ? <span id={`${id}-err`} role="alert" data-field-error className="text-[11px] text-red-400">{error}</span> : null}
+    </label>
+  )
+}
+
+function Thumb({ src }: { src: string }) {
+  const [bad, setBad] = useState(false)
+  if (!src || bad) return <span data-thumb-none className="h-14 w-20 shrink-0 rounded bg-black text-[9px] text-white/40 flex items-center justify-center text-center">{src ? 'Picture unavailable' : 'No picture published'}</span>
+  return <img src={src} alt="" loading="lazy" onError={() => setBad(true)} className="h-14 w-20 shrink-0 rounded bg-black object-cover" />
+}
+
+const withItem = (profile: any, coll: string, id: string, patch: any) => ({ ...profile, [coll]: (profile[coll] || []).map((i: any) => (i.id === id ? { ...i, ...patch } : i)) })
+
+// ---------------------------------------------------------------------------------------------------------------
+// VP-007 videos
+
+export function VideosReview({ profile, onChange }: { profile: any; onChange: (next: any) => void }) {
+  const videos: any[] = profile?.videos || []
+  const [url, setUrl] = useState('')
+  const [error, setError] = useState('')
+  const add = () => {
+    const r = addVideoByUrl(profile, url)
+    if (r.error) { setError(r.error); return }
+    setUrl(''); setError(''); onChange(r.profile)
+  }
+  const toggle = (id: string, on: boolean) => onChange(on ? approveProfile(profile, [id]) : withItem(profile, 'videos', id, { approved: false }))
+  return (
+    <fieldset data-videos className={`${ui.panel} min-w-0`}>
+      <legend className={`${ui.label} px-1`}>Videos on your website ({videos.length} of up to {PROFILE_LIMITS.videos})</legend>
+      <p className="text-[11px] text-white/40 mb-2">Videos your website itself publishes. A video can be used on your page only when you approve it and say you own it or have a licence. Nothing is downloaded or copied: the page uses the original address.</p>
+      {!videos.length ? <p className="text-[11px] text-white/40 mb-2">No videos were found on the website. Paste the address of one below, or leave it empty.</p> : null}
+      <ul className="grid gap-3">
+        {videos.map((v) => {
+          const ready = !!v.approved && ['owned', 'licensed'].includes(v.rights) && !v.rejected
+          const playable = !!videoPlayerSource(v)
+          const name = v.title || host(v.url) || v.url
+          return (
+            <li key={v.id} data-video={v.id} data-kind={v.kind} data-usable={ready ? 'true' : 'false'} className="flex items-start gap-3 min-w-0 rounded-lg border border-white/10 p-2">
+              <input type="checkbox" aria-label={`Use video: ${name}`} className="mt-2" checked={!!v.approved} disabled={!!v.rejected} onChange={(e) => toggle(v.id, e.target.checked)} />
+              <div className="flex-1 min-w-0 grid gap-1.5">
+                <div className="flex gap-2 items-start min-w-0">
+                  <Thumb src={v.thumbnail} />
+                  <div className="min-w-0 flex-1 grid gap-1">
+                    <CheckedDraft id={`bp-${v.id}-title`} label="Video title" value={v.title || ''} placeholder="No title was published" onCommit={(t) => onChange(editVideo(profile, v.id, { title: t }))} />
+                    <span data-video-meta className="text-[10px] text-white/50 break-words">
+                      <span data-video-kind>{videoKindLabel(v)}</span> · <a href={v.url} target="_blank" rel="noopener noreferrer" className="underline break-all">{host(v.url) || v.url}</a>
+                      {v.sourcePage ? <> · page: <a href={v.sourcePage} target="_blank" rel="noopener noreferrer" className="underline">{host(v.sourcePage)}{new URL(v.sourcePage).pathname.length > 1 ? new URL(v.sourcePage).pathname : ''}</a></> : null}
+                    </span>
+                    <SourceLine f={v.provenance} page={v.sourcePage} />
+                  </div>
+                </div>
+                <label className="grid gap-1"><span className="sr-only">Rights for this video</span>
+                  <select aria-label={`Rights for video: ${name}`} className={`${ui.input} min-w-0`} value={v.rights || 'unreviewed'} onChange={(e) => onChange(setVideoRights(profile, v.id, e.target.value))}>
+                    {RIGHTS.map((r: string) => <option key={r} value={r}>{RIGHTS_LABEL[r] || r}</option>)}
+                  </select>
+                </label>
+                <div data-video-status className={`text-[10px] ${ready ? 'text-emerald-300' : 'text-white/40'}`}>
+                  {ready ? (playable ? 'Ready to use in your video player' : 'Ready to use as a link on your page') : v.approved ? 'Confirm you own it or have a licence to use it' : 'Not approved'}
+                </div>
+                {v.kind === 'embed' ? <p data-video-link-only className="text-[10px] text-white/40">This is a {videoKindLabel(v)}. The page&apos;s video player plays video files only, so it is offered as a link instead.</p> : null}
+                <div><button type="button" className={ui.ghost} aria-label={`Remove video: ${name}`} onClick={() => onChange(removeItem(profile, 'videos', v.id))}><X size={12} /> Remove</button></div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <div data-add-item="video" className="flex flex-wrap items-end gap-2 mt-2">
+        <label className="grid gap-1 flex-1 min-w-[12rem]"><span className="text-[10px] text-white/40">Add a video by its address (https link to a video file, YouTube, Vimeo or Wistia)</span>
+          <input className={ui.input} aria-label="Add a video by address" placeholder="https://" value={url} onChange={(e) => { setUrl(e.target.value); setError('') }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} />
+        </label>
+        <button type="button" className={ui.ghost} disabled={!url.trim()} onClick={add}><Plus size={12} /> Add video</button>
+      </div>
+      {error ? <div role="alert" data-add-error className="text-[11px] text-red-400 mt-1">{error}</div> : null}
+    </fieldset>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// VP-008 offers
+
+const STATUS_TEXT: Record<string, string> = {
+  expired: 'Expired. It is kept here, but it will not be put on your page.',
+  upcoming: 'Starts later than today.',
+  active: 'Running now, according to the dates published.',
+  undated: 'No end date was found on your website. Check the offer is still running.',
+}
+const dateError = (v: string) => (!v.trim() || /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) && Number.isFinite(Date.parse(v.trim())) ? '' : 'Enter the date as year-month-day, for example 2026-12-31')
+
+export function OffersReview({ profile, onChange, now = Date.now() }: { profile: any; onChange: (next: any) => void; now?: number }) {
+  const offers: any[] = profile?.offers || []
+  const [name, setName] = useState('')
+  const toggle = (id: string, on: boolean) => onChange(on ? approveProfile(profile, [id]) : withItem(profile, 'offers', id, { approved: false }))
+  const save = (id: string, patch: any): string | void => { const r = editOffer(profile, id, patch); if (r.error) return r.error; onChange(r.profile) }
+  const addOne = () => { if (name.trim()) { onChange(addManualItem(profile, 'offers', name)); setName('') } }
+  return (
+    <fieldset data-offers className={`${ui.panel} min-w-0`}>
+      <legend className={`${ui.label} px-1`}>Offers and promotions ({offers.length} of up to {PROFILE_LIMITS.offers})</legend>
+      <p className="text-[11px] text-white/40 mb-2">Offers your website publishes, with the terms and dates exactly as written there. Nothing is made up: a discount, price or date that was not published stays empty. An offer that has ended is flagged and is never put on your page.</p>
+      {!offers.length ? <p className="text-[11px] text-white/40 mb-2">None were found on the website. Add yours below, or leave it empty.</p> : null}
+      <ul className="grid gap-3">
+        {offers.map((o) => {
+          const st = offerStatus(o, now)
+          return (
+            <li key={o.id} data-offer={o.id} data-offer-status={st} data-usable={o.approved && st !== 'expired' ? 'true' : 'false'} className={`flex items-start gap-3 min-w-0 rounded-lg border p-2 ${st === 'expired' ? 'border-amber-400/40' : 'border-white/10'}`}>
+              <input type="checkbox" aria-label={`Use ${o.name}`} className="mt-2" checked={!!o.approved} onChange={(e) => toggle(o.id, e.target.checked)} />
+              <div className="flex-1 min-w-0 grid gap-1.5">
+                <CheckedDraft id={`bp-${o.id}`} label="Offer title" value={o.name} onCommit={(v) => save(o.id, { name: v })} />
+                <CheckedDraft id={`bp-${o.id}-terms`} label="Terms, as published" area value={o.terms || ''} placeholder="No terms were published" onCommit={(v) => save(o.id, { terms: v })} />
+                <div className="flex flex-wrap gap-2">
+                  <div className="w-36"><CheckedDraft id={`bp-${o.id}-discount`} label="Discount, as published" value={o.discount || ''} onCommit={(v) => save(o.id, { discount: v })} /></div>
+                  <div className="w-36"><CheckedDraft id={`bp-${o.id}-from`} label="Valid from" value={o.startsAt || ''} placeholder="YYYY-MM-DD" check={dateError} onCommit={(v) => save(o.id, { startsAt: v })} /></div>
+                  <div className="w-36"><CheckedDraft id={`bp-${o.id}-until`} label="Valid until" value={o.endsAt || ''} placeholder="YYYY-MM-DD" check={dateError} onCommit={(v) => save(o.id, { endsAt: v })} /></div>
+                </div>
+                {o.promoCode || o.priceText || o.limited ? <p className="text-[11px] text-white/50 break-words">{[o.promoCode ? `Code: ${o.promoCode}` : '', o.priceText ? `Price: ${o.priceText}` : '', o.limited ? 'Says it is limited' : ''].filter(Boolean).join(' · ')}</p> : null}
+                <p data-offer-validity className={`text-[11px] ${st === 'expired' ? 'text-amber-300' : 'text-white/50'}`}>
+                  {st === 'expired' ? <strong data-expired>Expired{o.endsAt ? ` (ended ${o.endsAt})` : ''}. </strong> : null}
+                  {st === 'expired' ? 'It is kept here, but it will not be put on your page.' : STATUS_TEXT[st]}
+                  {o.validText && o.validText !== [o.startsAt, o.endsAt].filter(Boolean).join(' to ') ? ` Published as: ${o.validText}.` : ''}
+                </p>
+                <span className="text-[10px] text-white/40"><SourceLine f={o.provenance} />{o.url ? <> · <a href={o.url} target="_blank" rel="noopener noreferrer" className="underline">its page</a></> : null}</span>
+                <div><button type="button" className={ui.ghost} aria-label={`Remove offer: ${o.name}`} onClick={() => onChange(removeItem(profile, 'offers', o.id))}><X size={12} /> Remove</button></div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <div data-add-item="offer" className="flex flex-wrap items-end gap-2 mt-2">
+        <label className="grid gap-1 flex-1 min-w-[10rem]"><span className="text-[10px] text-white/40">Add an offer (then fill in its terms and dates)</span>
+          <input className={ui.input} aria-label="Add an offer" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addOne() } }} />
+        </label>
+        <button type="button" className={ui.ghost} disabled={!name.trim()} onClick={addOne}><Plus size={12} /> Add offer</button>
+      </div>
+    </fieldset>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// VP-009 contact details
+
+const MAIN_FIELDS: { key: string; label: string }[] = [{ key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }, { key: 'address', label: 'Address' }, { key: 'hours', label: 'Opening hours' }]
+
+function OwnAddressConfirm({ checked, onChange, id }: { checked: boolean; onChange: (on: boolean) => void; id: string }) {
+  return (
+    <label data-own-confirm={id} className="flex items-start gap-2 text-[11px] text-amber-200/90">
+      <ShieldAlert size={12} className="mt-0.5 shrink-0" aria-hidden />
+      <input type="checkbox" className="mt-0.5" aria-label="This email address is my business's own, not a private person's" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>This looks like a private person&apos;s address (for example a free-mail account or a personal name). Tick only if it is your business&apos;s own address.</span>
+    </label>
+  )
+}
+
+export function ContactsReview({ profile, onChange }: { profile: any; onChange: (next: any) => void }) {
+  const contacts: any[] = profile?.contacts || []
+  const approvedText = new Set<string>(profile?.approvedFields || [])
+  const confirmed = new Set<string>(profile?.ownConfirmed || [])
+  const [kind, setKind] = useState('phone')
+  const [value, setValue] = useState('')
+  const [error, setError] = useState('')
+  const add = () => {
+    const r = addContact(profile, kind, value)
+    if (r.error) { setError(r.error); return }
+    setValue(''); setError(''); onChange(r.profile)
+  }
+  const toggleField = (path: string, on: boolean) => onChange(on ? approveProfile(profile, [path]) : { ...profile, approvedFields: (profile.approvedFields || []).filter((f: string) => f !== path) })
+  const toggleContact = (id: string, on: boolean) => onChange(on ? approveProfile(profile, [id]) : withItem(profile, 'contacts', id, { approved: false }))
+  const emailPersonal = personalBusinessEmail(profile)
+  return (
+    <fieldset data-contacts className={`${ui.panel} grid gap-3 min-w-0`}>
+      <legend className={`${ui.label} px-1`}>Contact details</legend>
+      <div role="note" data-contact-warning className="flex gap-2 text-[11px] text-amber-200/90">
+        <ShieldAlert size={13} className="mt-0.5 shrink-0" aria-hidden />
+        <span>Use only your business&apos;s own published contact details. Do not add the private phone numbers or email addresses of customers, staff or other people. A contact detail appears on your page only after you approve it.</span>
+      </div>
+      {MAIN_FIELDS.map((f) => {
+        const fact = profile.business?.[f.key]
+        const path = `business.${f.key}`
+        const shown = f.key === 'phone' && fact?.value ? validatePhone(fact.value) : null
+        return (
+          <div key={f.key} className="flex items-start gap-3">
+            <input type="checkbox" aria-label={`Use ${f.label.toLowerCase()}`} disabled={!fact} checked={approvedText.has(path) && !!fact && !(f.key === 'email' && emailPersonal && !confirmed.has('business.email'))} onChange={(e) => toggleField(path, e.target.checked)} className="mt-7" />
+            <div className="flex-1 min-w-0 grid gap-1">
+              <CheckedDraft id={`bp-field-${f.key}`} label={f.label} value={fact?.value ?? ''} 
+                check={f.key === 'phone' || f.key === 'email' ? (v) => validateBusinessField(f.key, v).error : undefined}
+                onCommit={(v) => { const next = editBusinessField(profile, f.key, v); if (next !== profile) onChange(next) }} />
+              {shown?.ok && shown.display !== fact.value ? <span data-phone-display className="text-[10px] text-white/50">Shown as: {shown.display}</span> : null}
+              {f.key === 'email' && fact && emailPersonal ? <OwnAddressConfirm id="business.email" checked={confirmed.has('business.email')} onChange={(on) => onChange(confirmOwnAddress(profile, 'business.email', on))} /> : null}
+              <SourceLine f={fact} />
+            </div>
+          </div>
+        )
+      })}
+      <div>
+        <div className="text-[11px] font-bold text-white/60 mb-1">More contact details ({contacts.length})</div>
+        {!contacts.length ? <p className="text-[11px] text-white/40 mb-1">No other phone numbers, emails, contact pages or forms were found. Add yours below, or leave it empty.</p> : null}
+        <ul className="grid gap-2">
+          {contacts.map((c) => {
+            const blocked = needsOwnConfirmation(profile, c)
+            return (
+              <li key={c.id} data-contact={c.id} data-kind={c.kind} data-usable={c.approved && !blocked ? 'true' : 'false'} className="flex items-start gap-3 min-w-0 rounded-lg border border-white/10 p-2">
+                <input type="checkbox" aria-label={`Use ${CONTACT_KIND_LABEL[c.kind] || 'contact'}: ${contactDisplay(c)}`} className="mt-7" checked={!!c.approved && !blocked} disabled={blocked} onChange={(e) => toggleContact(c.id, e.target.checked)} />
+                <div className="flex-1 min-w-0 grid gap-1">
+                  <CheckedDraft id={`bp-${c.id}`} label={CONTACT_KIND_LABEL[c.kind] || 'Contact detail'} value={c.value}
+                    check={(v) => { const r = editContact(profile, c.id, { value: v }); return r.error || '' }}
+                    onCommit={(v) => { const r = editContact(profile, c.id, { value: v }); if (r.error) return r.error; onChange(r.profile) }} />
+                  {c.kind === 'phone' && contactDisplay(c) !== c.value ? <span data-phone-display className="text-[10px] text-white/50">Shown as: {contactDisplay(c)}</span> : null}
+                  {c.label ? <span className="text-[10px] text-white/50 break-words">Link text on the website: {c.label}</span> : null}
+                  {c.personal ? <OwnAddressConfirm id={c.id} checked={confirmed.has(c.id)} onChange={(on) => onChange(confirmOwnAddress(profile, c.id, on))} /> : null}
+                  <SourceLine f={c.provenance} />
+                  <div><button type="button" className={ui.ghost} aria-label={`Remove ${CONTACT_KIND_LABEL[c.kind] || 'contact'}: ${contactDisplay(c)}`} onClick={() => onChange(removeItem(profile, 'contacts', c.id))}><X size={12} /> Remove</button></div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+      <div data-add-item="contact" className="flex flex-wrap items-end gap-2">
+        <label className="grid gap-1"><span className="text-[10px] text-white/40">Kind</span>
+          <select aria-label="Kind of contact detail" className={ui.input} value={kind} onChange={(e) => { setKind(e.target.value); setError('') }}>
+            {CONTACT_KINDS.map((k: string) => <option key={k} value={k}>{CONTACT_KIND_LABEL[k]}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1 flex-1 min-w-[10rem]"><span className="text-[10px] text-white/40">Add a contact detail of your business</span>
+          <input className={ui.input} aria-label="Contact detail" value={value} onChange={(e) => { setValue(e.target.value); setError('') }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} />
+        </label>
+        <button type="button" className={ui.ghost} disabled={!value.trim()} onClick={add}><Plus size={12} /> Add detail</button>
+      </div>
+      {error ? <div role="alert" data-add-error className="text-[11px] text-red-400">{error}</div> : null}
+    </fieldset>
+  )
+}
+

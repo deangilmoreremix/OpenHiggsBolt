@@ -24,7 +24,7 @@ PROBE=${PROBE_PATH:-/}   # SPECS mode probes the harness page instead of "/" (th
 [ -n "${SPECS:-}" ] && PROBE=/harness-e2e
 for i in $(seq 1 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT$PROBE" && break; sleep 2; done
 [ -z "${SPECS:-}" ] && curl -s -o /dev/null --max-time 170 "http://127.0.0.1:$PORT/p/SparkPage01" || true   # warm the first compile
-# SPECS="task02 task01" runs only those features-<name>.cjs files (BASE/PORT/FAKE_PORT as above) and stops; handy for one feature.
+# SPECS="task03 task02" runs only those features-<name>.cjs files (BASE/PORT/FAKE_PORT as above) and stops; handy for one feature.
 if [ -n "${SPECS:-}" ]; then
   rc=0; for spec in $SPECS; do BASE="http://localhost:$PORT" FAKE="http://127.0.0.1:$FAKE_PORT" node "$HERE/features-$spec.cjs" || rc=1; done; exit $rc
 fi
@@ -36,7 +36,7 @@ node "$HERE/library.cjs"
 CLIP=""; if command -v ffmpeg >/dev/null; then ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x180:rate=15 -c:v libvpx -b:v 200k "${TMPDIR:-/tmp}/vp-clip.webm" && CLIP="${TMPDIR:-/tmp}/vp-clip.webm"; fi
 CLIP="$CLIP" node "$HERE/interactive.cjs"
 # per-feature specs (results saved to $E2E_OUT; see docs/video-pages/BROWSER_TEST_REPORT.md). A slow dev compile can time out one scenario: re-run it with ONLY=<name>.
-for spec in discovery task01 task02 profile-persist editor interactive publish analytics drafts events variants variant-authoring ab video-reply reply-review hls cue-editor; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
+for spec in discovery task01 task02 task03 profile-persist editor interactive publish analytics drafts events variants variant-authoring ab video-reply reply-review hls cue-editor; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
 node "$HERE/studio.cjs" || echo "studio.cjs reported failures"
 # interactive video runtime verification on the published page (questions, branching, playlist, transcript, cues, replay, editor round trip); needs three real clips
 if command -v ffmpeg >/dev/null; then CD="${TMPDIR:-/tmp}/vp-interactive-clips"; mkdir -p "$CD"; for n in intro:testsrc:8 buyer:testsrc2:6 seller:smptebars:6; do IFS=: read -r f src d <<< "$n"; ffmpeg -y -loglevel error -f lavfi -i "$src=duration=$d:size=320x180:rate=15" -c:v libvpx -b:v 150k -g 15 "$CD/$f.webm"; done; CLIP_DIR="$CD" SB="${SB:-http://127.0.0.1:54399}" node "$HERE/features-interactive-verify.cjs" || echo "features-interactive-verify.cjs reported failures"; fi

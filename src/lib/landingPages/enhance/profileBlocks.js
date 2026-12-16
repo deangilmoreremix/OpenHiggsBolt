@@ -12,7 +12,7 @@
  */
 
 export const PROFILE_BLOCK_TYPES = Object.freeze(['ProfileCards', 'ImageGallery']);
-export const PROFILE_CARD_ROLES = Object.freeze(['products', 'services', 'team', 'events', 'ratings']);
+export const PROFILE_CARD_ROLES = Object.freeze(['products', 'services', 'team', 'events', 'ratings', 'offers']);
 export const PROFILE_BLOCK_LIMITS = Object.freeze({ cards: 12, images: 12 });
 
 const TAG = /<\/?[a-z!][^>]*>/gi;

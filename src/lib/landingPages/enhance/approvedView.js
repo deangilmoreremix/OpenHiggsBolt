@@ -3,7 +3,8 @@
  * permitted quotes, ticked brand wording and social links). Everything else is null or dropped, so nothing unapproved
  * can reach buildProposals / applySiteProfile. Pure.
  */
-import { publishable } from './businessProfile.js';
+import { publishable, personalBusinessEmail, needsOwnConfirmation } from './businessProfile.js';
+import { classifyVideoUrl } from './factUtils.js';
 
 const BRAND_KEYS = ['messaging', 'toneOfVoice', 'personality', 'headline', 'slogan', 'fonts'];
 
@@ -13,6 +14,8 @@ export function approvedView(profile) {
   const ok = new Set(profile.approvedFields || []);
   const business = {};
   Object.keys(profile.business || {}).forEach((k) => { business[k] = ok.has(`business.${k}`) ? profile.business[k] : null; });
+  // An email that looks like a private person's reaches a page only after the owner confirmed it is the business's own.
+  if (business.email && personalBusinessEmail(profile) && !(profile.ownConfirmed || []).includes('business.email')) business.email = null;
   // What the worker read beyond the basics: only what the owner ticked (videos also need a rights decision).
   const okExtra = new Set(profile.approvedExtras || []);
   const ticked = (l) => (Array.isArray(l) ? l.filter((i) => i?.approved && !i.rejected && !i.broken) : []);
@@ -24,7 +27,8 @@ export function approvedView(profile) {
     ...profile, business, ...pub, brand,
     sellingPoints: ticked(profile.sellingPoints), ctas: ticked(profile.ctas),
     ratings: ticked(profile.ratings), events: ticked(profile.events), team: ticked(profile.team), headlines: ticked(profile.headlines), industryHints: ticked(profile.industryHints),
-    videos: ticked(profile.videos).filter((v) => ['owned', 'licensed'].includes(v.rights)),
+    videos: ticked(profile.videos).filter((v) => ['owned', 'licensed'].includes(v.rights) && !!classifyVideoUrl(v.url)),
+    contacts: ticked(profile.contacts).filter((c) => !needsOwnConfirmation(profile, c)),
     socialProfiles: Object.fromEntries(Object.entries(profile.socialProfiles || {}).filter(([k]) => okExtra.has(`social.${k}`))),
     extras,
   };

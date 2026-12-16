@@ -4,7 +4,7 @@
  * value through its own safe-image check when it renders.
  */
 import { useState } from 'react';
-import { useProfileImages } from './context.js';
+import { useProfileImages, useProfileVideos } from './context.js';
 
 const labelStyle = { display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 };
 const inputStyle = { width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: 6, font: 'inherit' };
@@ -17,6 +17,7 @@ function Library({ onPick, onClose, kind = 'image' }) {
   const [items, setItems] = useState(null);
   const [err, setErr] = useState('');
   const profilePics = useProfileImages();   // approved, rights-cleared pictures of the business profile (images only)
+  const profileVideos = useProfileVideos();   // approved, rights-cleared videos of the business profile (video fields only)
   if (items === null && !err) {
     import('studio/src/lib/assetStore.js')
       .then((m) => m.listAssets({ kind, limit: 60 }))
@@ -37,8 +38,27 @@ function Library({ onPick, onClose, kind = 'image' }) {
           </div>
         </div>
       ) : null}
+      {kind === 'video' && profileVideos.length ? (
+        <div data-profile-videos style={{ marginBottom: 8 }}>
+          <p style={{ fontSize: 12, fontWeight: 600, margin: '0 0 4px' }}>From your business profile (approved, rights confirmed)</p>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
+            {profileVideos.map((v) => (
+              <li key={v.id} data-profile-video={v.id} data-playable={v.playable ? 'true' : 'false'} style={{ display: 'flex', gap: 8, alignItems: 'center', border: '1px solid #e2e8f0', borderRadius: 6, padding: 4, background: '#f8fafc' }}>
+                {v.thumbnail ? <img src={v.thumbnail} alt="" loading="lazy" style={{ width: 56, height: 40, objectFit: 'cover', borderRadius: 4, background: '#000' }} /> : <span aria-hidden style={{ width: 56, height: 40, borderRadius: 4, background: '#0f172a', color: '#fff', fontSize: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Video</span>}
+                <span style={{ flex: 1, minWidth: 0, fontSize: 12, overflowWrap: 'anywhere' }}>
+                  <strong>{v.name}</strong>
+                  <span style={{ display: 'block', color: '#64748b' }}>{v.kind === 'embed' ? `${v.provider ? v.provider.charAt(0).toUpperCase() + v.provider.slice(1) : 'Embedded'} video: link only` : 'Video file'}</span>
+                </span>
+                {v.playable
+                  ? <button type="button" data-use-profile-video={v.id} onClick={() => onPick(v.url)} style={{ ...btnStyle, marginTop: 0 }}>Use</button>
+                  : <a href={v.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12 }} title="The page's video player plays video files only, so this video is offered as a link.">Open link</a>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {err ? <p style={{ fontSize: 12, color: '#b91c1c' }}>{err}</p> : null}
-      {items && !items.length && !(kind === 'image' && profilePics.length) ? <p style={{ fontSize: 12 }}>No images in your library yet. Make one in any studio and it will appear here.</p> : null}
+      {items && !items.length && !(kind === 'image' && profilePics.length) && !(kind === 'video' && profileVideos.length) ? <p style={{ fontSize: 12 }}>No images in your library yet. Make one in any studio and it will appear here.</p> : null}
       {items === null && !err ? <p style={{ fontSize: 12 }}>Loading…</p> : null}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, maxHeight: 220, overflowY: 'auto' }}>
         {(items || []).map((e) => (

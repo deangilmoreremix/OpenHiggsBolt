@@ -177,8 +177,35 @@ class Offer(BaseModel):
     promo_code: Optional[str] = None
     conditions: Optional[str] = None  # "on orders over $50; new customers only"
     limited: Optional[bool] = None  # True only when the text itself says it is limited ("limited time", "while supplies last")
+    # Added for Task 03 (VP-008): as published, never calculated. Older workers do not send these, so every one is optional.
+    title: Optional[str] = None  # the offer's own name/heading when the structured data gives one
+    valid_from: Optional[str] = None  # ISO date or date-time exactly as the page states it
+    price: Optional[str] = None  # a price the offer states (JSON-LD Offer price), kept as text
+    price_currency: Optional[str] = None
     source_url: str
     method: str  # json-ld | page-text
+    confidence: float
+
+
+class VideoItem(BaseModel):
+    """A video the site itself publishes (VP-007). Nothing is searched for, downloaded or re-hosted: this is only the address and what the page printed about it."""
+    url: str  # https/http address of the file or the embed
+    kind: str  # file (a hosted video file or HLS playlist) | embed (a provider's player or watch page)
+    provider: Optional[str] = None  # youtube | vimeo | wistia for an embed; None for a file
+    title: Optional[str] = None  # title / aria-label / JSON-LD name / link text as published
+    thumbnail_url: Optional[str] = None  # poster attribute, JSON-LD thumbnailUrl or og:image next to an og:video; never derived from the provider
+    source_url: str  # the page the video was found on
+    method: str  # video-tag | iframe | json-ld | og-video | link
+    confidence: float
+
+
+class ContactPoint(BaseModel):
+    """A contact detail the site publishes (VP-009): a phone or email link, a contact page, or a contact form. Business-owned details only."""
+    kind: str  # phone | email | contact_page | contact_form
+    value: str  # the number / address / URL as published
+    label: Optional[str] = None  # link text or form heading as published
+    source_url: str
+    method: str  # tel | mailto | link | form
     confidence: float
 
 
@@ -283,6 +310,8 @@ class BusinessProfile(BaseModel):
     multi_location: bool = False
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
+    video_items: list[VideoItem] = Field(default_factory=list)  # the same videos with title, thumbnail, kind and source page; `videos` stays for older readers
+    contact_points: list[ContactPoint] = Field(default_factory=list)  # every extra phone, email, contact page and contact form the site publishes
     # Structured signals from a page's own schema.org data (structured_facts.py); empty when a page has none.
     jobs: list[dict] = Field(default_factory=list)
     menu_items: list[dict] = Field(default_factory=list)

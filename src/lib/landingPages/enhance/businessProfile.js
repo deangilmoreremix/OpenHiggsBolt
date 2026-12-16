@@ -16,6 +16,7 @@
  */
 
 import { adaptWorkerProfile } from './workerProfile.js';
+import { classifyVideoUrl, validatePhone, validateEmail, phoneKey, CONTACT_KINDS } from './factUtils.js';
 
 export const PROFILE_SCHEMA_VERSION = 1;
 export const DISCOVERY_SCOPES = Object.freeze(['quick', 'deep', 'complete_profile']);
@@ -26,7 +27,7 @@ const hex = (v) => { const s = clip(v, 9).toLowerCase(); return /^#[0-9a-f]{6}$/
 const toList = (v) => (Array.isArray(v) ? v : []);
 const rec = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 
-export const PROFILE_LIMITS = Object.freeze({ products: 40, services: 24, offers: 12, testimonials: 12, faqs: 20, locations: 20, assets: 120, colors: 8, fonts: 6 });
+export const PROFILE_LIMITS = Object.freeze({ products: 40, services: 24, offers: 12, testimonials: 12, faqs: 20, locations: 20, assets: 120, colors: 8, fonts: 6, videos: 24, contacts: 24 });
 const MAX = PROFILE_LIMITS;
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -220,7 +221,7 @@ function extraItem(raw, prefix, ctx) {
  * Every item of the worker-only lists, in one place: `fn(item, key)` maps each. Used by approval and by the refresh
  * merges so a decision on a selling point, call to action, video or extra fact is handled like one on a product.
  */
-export const WORKER_FACT_LISTS = Object.freeze(['sellingPoints', 'ctas', 'videos', 'ratings', 'events', 'team', 'headlines', 'industryHints']);
+export const WORKER_FACT_LISTS = Object.freeze(['sellingPoints', 'ctas', 'videos', 'contacts', 'ratings', 'events', 'team', 'headlines', 'industryHints']);
 export const WORKER_FACT_LIMITS = Object.freeze({ ratings: 10, events: 20, team: 30, headlines: 12, industryHints: 12 });
 const numOrNull = (v, max = 1e9) => { const n = typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n >= 0 && n <= max && String(v ?? '').trim() !== '' ? n : null; };
 /** A rating label such as "4.6 out of 5"; shared with the saved-profile sanitizer so both agree. */
@@ -246,11 +247,18 @@ export function extraApprovalValue(profile, id) {
 export const BRAND_APPROVABLE = Object.freeze(['slogan', 'headline', 'messaging', 'personality', 'toneOfVoice', 'fonts']);
 export const isExtraApprovalId = (id) => /^(social\.[a-z0-9_-]{1,30}|brand\.(slogan|headline|messaging|personality|toneOfVoice|fonts))$/.test(String(id));
 
-const phone = (v) => { const s = clip(v, 40).replace(/[^\d+()\-.\s]/g, '').trim(); return /\d{6,}/.test(s.replace(/\D/g, '')) ? s : ''; };
-const email = (v) => { const s = clip(v, 254); return /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[^\s@<>"']{2,}$/.test(s) ? s.toLowerCase() : ''; };
+/** A published phone number, tidied (junk characters dropped) and kept only when it is a plausible number (7 to 15 digits; see factUtils.validatePhone). */
+const phone = (v) => { const r = validatePhone(clip(v, 60).replace(/[^\d+()\-.\s]/g, '').trim()); return r.ok ? r.value : ''; };
+const email = (v) => { const r = validateEmail(clip(v, 254)); return r.ok ? r.value : ''; };
 const money = (v) => { const n = typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n >= 0 && n < 1e9 && String(v ?? '').trim() !== '' ? n : null; };
 const currency = (v) => { const s = clip(v, 3).toUpperCase(); return /^[A-Z]{3}$/.test(s) ? s : ''; };
-const isoDate = (v) => { const t = Date.parse(String(v ?? '')); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : ''; };
+const isoDate = (v) => {
+  const raw = String(v ?? '').trim();
+  const lead = /^(\d{4}-\d{2}-\d{2})(?:$|[T\s])/.exec(raw);   // the date as the site wrote it (a time zone must not move it to another day)
+  if (lead) return Number.isFinite(Date.parse(lead[1])) ? lead[1] : '';
+  const t = Date.parse(raw);
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : '';
+};
 
 /** Per-item provenance a source supplied (the Beam worker's `method` and `confidence`); absent means the profile-level default. */
 const itemProv = (r) => ({ ...(METHODS.includes(r.method) ? { method: r.method } : {}), ...(typeof r.confidence === 'number' ? { confidence: r.confidence } : {}) });
@@ -333,6 +341,103 @@ export function linkItemImages(assets, products, services, ctx = {}) {
   return out;
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// offers, videos and contact details (Task 03: VP-008, VP-007, VP-009)
+
+/**
+ * One published offer: its title, the terms and validity exactly as the site printed them, the source and when it was read.
+ * Nothing is calculated: a discount, price, code or date the site did not state stays empty.
+ */
+function offerItem(raw, ctx) {
+  const e = entity(raw, ctx, { prefix: 'offer' });
+  if (!e) return null;
+  const or = rec(raw);
+  const from = or.startsAt ?? or.validFrom ?? or.valid_from; const until = or.endsAt ?? or.validThrough ?? or.valid_until ?? or.expires;
+  const startsAt = isoDate(from); const endsAt = isoDate(until);
+  const published = clip(or.validText || [clip(from, 30), clip(until, 30)].filter(Boolean).join(' to '), 80);
+  return {
+    ...e, terms: clip(or.terms ?? or.conditions, 300), discount: clip(or.discount, 80), promoCode: clip(or.promoCode ?? or.promo_code, 30), limited: or.limited === true,
+    priceText: clip(or.priceText ?? [or.price_currency, or.price].filter((x) => x !== undefined && x !== null && x !== '').join(' '), 60),
+    startsAt, endsAt, validText: published, validity: endsAt ? 'dated' : 'unknown',
+  };
+}
+
+/** One entry per offer (same title ignoring case and punctuation); the copy that has more published detail wins. */
+export function dedupeOffers(list) {
+  const out = new Map();
+  const richness = (o) => [o.terms, o.discount, o.promoCode, o.startsAt, o.endsAt, o.description, o.url].filter(Boolean).length;
+  toList(list).filter(Boolean).forEach((o) => { const k = nameKey(o.name); const had = out.get(k); if (!had || richness(o) > richness(had)) out.set(k, o); });
+  return [...out.values()];
+}
+
+/** One published video: address, kind (hosted file / embed provider), title, thumbnail and source page as published. Only https addresses of a video are kept. */
+function videoItem(raw, ctx) {
+  const r = typeof raw === 'string' ? { url: raw } : rec(raw);
+  const url = httpsUrl(r.url ?? r.contentUrl ?? r.embedUrl);
+  const c = url ? classifyVideoUrl(url) : null;
+  if (!c || !c.https) return null;
+  const page = httpsUrl(r.sourcePage ?? r.sourceUrl ?? r.source_url);
+  return {
+    id: `vid-${hashId(url)}`, url, kind: c.kind, provider: c.provider, title: clip(r.title ?? r.name, 120), thumbnail: httpsUrl(r.thumbnail ?? r.thumbnailUrl ?? r.thumbnail_url ?? r.poster),
+    sourcePage: page, approved: false, rights: 'unreviewed',
+    provenance: factOf(url, { ...ctx, sourceUrl: page || ctx.sourceUrl, ...itemProv(r) }),
+  };
+}
+
+/** One entry per video (two addresses of the same YouTube / Vimeo / Wistia video, or the same file, are one); a later copy fills a title or thumbnail the first lacked. */
+export function dedupeVideos(list) {
+  const out = new Map();
+  toList(list).filter(Boolean).forEach((v) => {
+    const k = classifyVideoUrl(v.url)?.key || v.url;
+    const had = out.get(k);
+    if (!had) out.set(k, v); else out.set(k, { ...had, title: had.title || v.title, thumbnail: had.thumbnail || v.thumbnail, sourcePage: had.sourcePage || v.sourcePage });
+  });
+  return [...out.values()];
+}
+
+const phoneOk = (v) => validatePhone(v);
+/** A contact detail value, checked for its kind: phone/email validated, pages must be https, address/hours are text. '' when it is not acceptable. */
+function contactValue(kind, v) {
+  if (kind === 'phone') { const r = phoneOk(v); return r.ok ? r.value : ''; }
+  if (kind === 'email') { const r = validateEmail(v); return r.ok ? r.value : ''; }
+  if (kind === 'contact_page' || kind === 'contact_form') return httpsUrl(v);
+  if (kind === 'address') return clip(v, 200);
+  if (kind === 'hours') return clip(v, 240);
+  return '';
+}
+const contactKey = (kind, value) => (kind === 'phone' ? phoneKey(value) : String(value).toLowerCase());
+
+/** One contact detail item (the id is stable for the same kind and value). `personal` marks an email address that looks like a private person's. */
+function contactItem(kind, value, label, prov) {
+  const v = contactValue(kind, value);
+  if (!v) return null;
+  const pages = kind === 'contact_page' || kind === 'contact_form';
+  return { id: `contact-${hashId(`${kind}:${contactKey(kind, v)}`)}`, kind, value: v, label: clip(label, 80), url: pages ? v : '', personal: kind === 'email' && validateEmail(v).personal, approved: false, provenance: prov };
+}
+
+/**
+ * The contact details the site published beyond the main phone, email, address and hours (those stay in `business`): extra
+ * phone numbers and emails, the contact page and contact form addresses. Invalid values and repeats of the main ones are left out.
+ */
+function contactItems(bp, business, ctx, warnings) {
+  const main = { phone: business.phone ? phoneKey(business.phone.value) : '', email: business.email ? String(business.email.value).toLowerCase() : '' };
+  const seen = new Set();
+  const out = [];
+  let invalid = 0;
+  toList(bp.contactPoints ?? bp.contacts).forEach((raw) => {
+    const r = rec(raw);
+    const kind = CONTACT_KINDS.includes(r.kind) ? r.kind : '';
+    if (!kind) return;
+    const it = contactItem(kind, r.value, r.label, factOf(r.value, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl ?? r.source_url) || ctx.sourceUrl, ...itemProv(r) }));
+    if (!it) { invalid += 1; return; }
+    const k = `${kind}|${contactKey(kind, it.value)}`;
+    if (seen.has(k) || (kind === 'phone' && main.phone && phoneKey(it.value) === main.phone) || (kind === 'email' && main.email && it.value === main.email)) return;
+    seen.add(k); out.push(it);
+  });
+  if (invalid) warnings.push(`${invalid} contact detail${invalid === 1 ? '' : 's'} found on the website did not look valid and ${invalid === 1 ? 'was' : 'were'} left out.`);
+  return out;
+}
+
 /**
  * @param {object} raw  a discovery answer: the discover-assets job (`discoveredAssets`, `pagesCrawled`, ...) and/or a
  *                      business profile (`business_profile`, `businessProfile`, `profile`) from research/enrich/Beam.
@@ -365,6 +470,9 @@ export function normalizeDiscovery(raw, opts = {}) {
     hours: field(clip(bp.hours || bp.openingHours, 240), 'hours'),
   };
 
+  if ((bp.phone || bp.telephone) && !business.phone) warnings.push('A phone number found on the website did not look valid and was left out.');
+  if (bp.email && !business.email) warnings.push('An email address found on the website did not look valid and was left out.');
+
   const productsAll = dedupeItems(toList(bp.products).map((p) => {
     const e = entity(p, ctx, { prefix: 'prod' });
     if (!e) return null;
@@ -383,14 +491,9 @@ export function normalizeDiscovery(raw, opts = {}) {
   if (productsAll.length > products.length) warnings.push(`${productsAll.length - products.length} more products were found than can be reviewed here. The first ${products.length} are shown.`);
   if (servicesAll.length > services.length) warnings.push(`${servicesAll.length - services.length} more services were found than can be reviewed here. The first ${services.length} are shown.`);
 
-  const offers = toList(bp.offers || bp.promotions).map((o) => {
-    const e = entity(o, ctx, { prefix: 'offer' });
-    if (!e) return null;
-    const or = rec(o);
-    const startsAt = isoDate(or.startsAt || or.validFrom);
-    const endsAt = isoDate(or.endsAt || or.validThrough || or.expires);
-    return { ...e, terms: clip(or.terms, 300), startsAt, endsAt, validity: endsAt ? 'dated' : 'unknown' };
-  }).filter(Boolean).slice(0, MAX.offers);
+  const offersAll = dedupeOffers(toList(bp.offers || bp.promotions).map((o) => offerItem(o, ctx)).filter(Boolean));
+  const offers = offersAll.slice(0, MAX.offers);
+  if (offersAll.length > offers.length) warnings.push(`${offersAll.length - offers.length} more offers were found than can be reviewed here. The first ${offers.length} are shown.`);
 
   const testimonials = toList(bp.testimonials || bp.reviews).map((t) => {
     const tr = typeof t === 'string' ? { quote: t } : rec(t);
@@ -426,9 +529,15 @@ export function normalizeDiscovery(raw, opts = {}) {
     const text = clip(cr.text, 80);
     return url ? { id: `cta-${hashId(url)}`, url, text, intent: ['booking', 'purchase', 'contact', 'quote'].includes(cr.intent) ? cr.intent : 'other', approved: false, provenance: factOf(url, { ...ctx, sourceUrl: httpsUrl(cr.sourceUrl) || ctx.sourceUrl, ...itemProv(cr) }) } : null;
   }).filter(Boolean).slice(0, 30);
-  const videos = toList(bp.videos).map((v) => httpsUrl(typeof v === 'string' ? v : rec(v).url)).filter(Boolean)
-    .filter((u, i, all) => all.indexOf(u) === i).slice(0, 12)
-    .map((url) => ({ id: `vid-${hashId(url)}`, url, approved: false, rights: 'unreviewed', provenance: factOf(url, ctx) }));
+  const videoRows = toList(bp.videoItems).length ? toList(bp.videoItems) : toList(bp.videos);
+  const videosAll = dedupeVideos(videoRows.map((v) => videoItem(v, ctx)).filter(Boolean));
+  const videos = videosAll.slice(0, MAX.videos);
+  const skippedVideos = videoRows.length - videoRows.map((v) => videoItem(v, ctx)).filter(Boolean).length;
+  if (skippedVideos > 0) warnings.push(`${skippedVideos} video address${skippedVideos === 1 ? ' was' : 'es were'} left out because it is not a secure (https) video link.`);
+  if (videosAll.length > videos.length) warnings.push(`${videosAll.length - videos.length} more videos were found than can be reviewed here. The first ${videos.length} are shown.`);
+  const contactsAll = contactItems(bp, business, ctx, warnings);
+  const contacts = contactsAll.slice(0, MAX.contacts);
+  if (contactsAll.length > contacts.length) warnings.push(`${contactsAll.length - contacts.length} more contact details were found than can be reviewed here. The first ${contacts.length} are shown.`);
   // Published ratings, events, team members (name and role only), headlines and industry hints: shown and approvable, never turned into claims.
   const dedupe = (list, limit) => list.filter(Boolean).filter((it, i, all) => all.findIndex((o) => o.id === it.id) === i).slice(0, limit);
   const provOf = (r, label) => factOf(label, { ...ctx, sourceUrl: httpsUrl(r.sourceUrl) || ctx.sourceUrl, ...itemProv(r) });
@@ -493,12 +602,12 @@ export function normalizeDiscovery(raw, opts = {}) {
     scope,
     jobId: clip(opts.jobId || r.jobId || r.job_id || r.id, 80),
     discoveredAt: observedAt,
-    coverage: { pagesCrawled, assets: allAssets.length, products: products.length, services: services.length, offers: offers.length, testimonials: testimonials.length, faqs: faqs.length, locations: locations.length },
+    coverage: { pagesCrawled, assets: allAssets.length, products: products.length, services: services.length, offers: offers.length, testimonials: testimonials.length, faqs: faqs.length, locations: locations.length, videos: videos.length, contacts: contacts.length },
     warnings,
     business,
     products, services, offers, testimonials, faqs, locations,
     assets: allAssets,
-    sellingPoints, ctas, videos, socialProfiles, ratings, events, team, headlines, industryHints,
+    sellingPoints, ctas, videos, contacts, socialProfiles, ratings, events, team, headlines, industryHints,
     extras: { jobs: extraList(extras.jobs, 'job'), menuItems: extraList(extras.menuItems, 'menu'), listings: extraList(extras.listings, 'listing'), credentials: extraList(extras.credentials, 'cred') },
     workerMeta: { contentHash: clip(workerMeta.contentHash, 40), extractedAt: clip(workerMeta.extractedAt, 40), extractionMethod: clip(workerMeta.extractionMethod, 40), multiLocation: !!workerMeta.multiLocation },
     brand: {
@@ -510,7 +619,8 @@ export function normalizeDiscovery(raw, opts = {}) {
     },
     approvedExtras: [],   // ids of the social links and brand wording the owner approved ("social.facebook", "brand.messaging" ...)
     manual: {},   // field path -> true once the owner typed it; refreshes never overwrite these
-    dismissed: {},   // `products.<id>` / `services.<id>` -> true once the owner removed a found item; a refresh does not bring it back
+    dismissed: {},   // `products.<id>` / `services.<id>` / `offers.<id>` / `videos.<id>` / `contacts.<id>` -> true once the owner removed a found item; a refresh does not bring it back
+    ownConfirmed: [],   // `business.email` / contact ids the owner confirmed are the BUSINESS's own address although it looks like a private person's
   };
 }
 
@@ -525,8 +635,11 @@ export function approveProfile(profile, ids) {
   const want = new Set(toList(ids instanceof Set ? [...ids] : ids));
   const next = JSON.parse(JSON.stringify(profile));
   COLLECTIONS.forEach((c) => { next[c] = toList(next[c]).map((it) => (want.has(it.id) && !it.broken && !it.rejected ? { ...it, approved: true } : it)); });
-  const withWorker = mapWorkerItems(next, (it) => (want.has(it?.id) && !it.broken && !it.rejected ? { ...it, approved: true } : it));
-  withWorker.approvedFields = [...new Set([...toList(profile.approvedFields), ...[...want].filter((i) => /^business\./.test(i))])];
+  const confirmed = new Set(toList(profile.ownConfirmed));
+  const blocked = (it, key) => key === 'contacts' && it.personal === true && !confirmed.has(it.id);   // a private person's email needs the owner's "this is the business's own" first
+  const withWorker = mapWorkerItems(next, (it, key) => (want.has(it?.id) && !it.broken && !it.rejected && !blocked(it, key) ? { ...it, approved: true } : it));
+  const personalEmail = personalBusinessEmail(profile) && !confirmed.has('business.email');
+  withWorker.approvedFields = [...new Set([...toList(profile.approvedFields), ...[...want].filter((i) => /^business\./.test(i) && !(i === 'business.email' && personalEmail))])];
   // Social links and brand wording: approved only when there is a value to approve.
   if (profile.approvedExtras !== undefined || [...want].some(isExtraApprovalId)) {
     withWorker.approvedExtras = [...new Set([...toList(profile.approvedExtras), ...[...want].filter((i) => isExtraApprovalId(i) && extraApprovalValue(profile, i))])];
@@ -536,12 +649,36 @@ export function approveProfile(profile, ids) {
 
 /** An owner edit of a business field: marks it manual so a refresh keeps it. */
 export function editBusinessField(profile, field, value) {
+  const check = validateBusinessField(field, value);
+  if (!check.ok) return profile;   // an invalid phone number or email is never stored (the review shows why)
   const next = JSON.parse(JSON.stringify(profile));
-  const v = clip(value, 600);
+  const v = check.value;
   next.business = { ...next.business, [field]: v ? makeFact(v, { method: 'manual', observedAt: new Date().toISOString(), kind: 'observed', sourceUrl: '' }) : null };
   next.manual = { ...rec(next.manual), [`business.${field}`]: true };
   next.approvedFields = [...new Set([...toList(next.approvedFields), `business.${field}`])];
+  if (field === 'email') {   // a new address needs its own confirmation when it looks like a private person's
+    next.ownConfirmed = toList(next.ownConfirmed).filter((i) => i !== 'business.email');
+    if (v && validateEmail(v).personal) next.approvedFields = next.approvedFields.filter((f) => f !== 'business.email');
+  }
   return next;
+}
+
+/** Is the business email of this profile one that looks like a private person's (free-mail provider, first.last)? */
+export function personalBusinessEmail(profile) {
+  const v = profile?.business?.email?.value;
+  return !!v && validateEmail(v).personal;
+}
+
+/**
+ * Check what the owner typed into one business field before it is stored. Phone and email are validated; everything else is text.
+ * @returns {{ok:true,value:string,display?:string,personal?:boolean,error:''}|{ok:false,value:string,error:string}}
+ */
+export function validateBusinessField(field, raw) {
+  const v = clip(raw, 600);
+  if (!v) return { ok: true, value: '', error: '' };   // clearing a field is always allowed
+  if (field === 'phone') { const r = validatePhone(v); return r.ok ? { ok: true, value: r.value, display: r.display, error: '' } : { ok: false, value: v, error: r.error }; }
+  if (field === 'email') { const r = validateEmail(v); return r.ok ? { ok: true, value: r.value, personal: r.personal, error: '' } : { ok: false, value: v, error: r.error }; }
+  return { ok: true, value: v, error: '' };
 }
 
 /**
@@ -555,11 +692,13 @@ export function addManualItem(profile, coll, name, { now = new Date().toISOStrin
   if (!label || !MANUAL_COLLECTIONS.includes(coll) || !profile || typeof profile !== 'object') return profile;
   if (toList(profile[coll]).some((i) => nameKey(i.name) === nameKey(label))) return profile;   // already there (same name, ignoring case and punctuation)
   const id = `${MANUAL_PREFIX[coll]}-${hashId(`manual:${coll}:${label.toLowerCase()}`)}`;
-  const item = { id, name: label, approved: true, description: '', image: '', images: [], url: '', provenance: makeFact(label, { method: 'manual', observedAt: now, kind: 'observed' }), ...(coll === 'locations' ? { address: '', phone: '', hours: '' } : {}), ...(coll === 'products' ? { price: null, currency: '', priceText: '', buyUrl: '' } : {}), ...(coll === 'services' ? { price: null, currency: '', priceText: '', bookingUrl: '' } : {}), ...(coll === 'offers' ? { terms: '', startsAt: '', endsAt: '', validity: 'unknown' } : {}) };
+  const item = { id, name: label, approved: true, description: '', image: '', images: [], url: '', provenance: makeFact(label, { method: 'manual', observedAt: now, kind: 'observed' }), ...(coll === 'locations' ? { address: '', phone: '', hours: '' } : {}), ...(coll === 'products' ? { price: null, currency: '', priceText: '', buyUrl: '' } : {}), ...(coll === 'services' ? { price: null, currency: '', priceText: '', bookingUrl: '' } : {}), ...(coll === 'offers' ? { terms: '', discount: '', promoCode: '', limited: false, priceText: '', startsAt: '', endsAt: '', validText: '', validity: 'unknown' } : {}) };
   return { ...profile, [coll]: [...toList(profile[coll]), item].slice(0, MAX[coll] || 40), manual: { ...rec(profile.manual), [`${coll}.${id}`]: true } };
 }
 
 export const CATALOG_COLLECTIONS = Object.freeze(['products', 'services']);
+/** Lists whose found items the owner can remove; a removed one is remembered in `dismissed` so a refresh does not bring it back. */
+export const DISMISSABLE_COLLECTIONS = Object.freeze(['products', 'services', 'offers', 'videos', 'contacts']);
 
 /**
  * An owner edit of one product or service: name, description, price, currency, address of its page, main picture. The item is marked
@@ -591,7 +730,7 @@ export function editItem(profile, coll, id, patch) {
  * one the owner typed is simply gone. Pictures that belonged to it stay in the picture list, unlinked.
  */
 export function removeItem(profile, coll, id) {
-  if (!profile || !CATALOG_COLLECTIONS.includes(coll)) return profile;
+  if (!profile || !DISMISSABLE_COLLECTIONS.includes(coll)) return profile;
   const item = toList(profile[coll]).find((i) => i.id === id);
   if (!item) return profile;
   const manual = { ...rec(profile.manual) };
@@ -600,11 +739,155 @@ export function removeItem(profile, coll, id) {
   return {
     ...profile,
     [coll]: toList(profile[coll]).filter((i) => i.id !== id),
-    assets: toList(profile.assets).map((a) => (a.linkedTo?.coll === coll && a.linkedTo.id === id ? (({ linkedTo, ...rest }) => rest)(a) : a)),
+    assets: CATALOG_COLLECTIONS.includes(coll) ? toList(profile.assets).map((a) => (a.linkedTo?.coll === coll && a.linkedTo.id === id ? (({ linkedTo, ...rest }) => rest)(a) : a)) : profile.assets,
+    ownConfirmed: toList(profile.ownConfirmed).filter((i) => i !== id),
     manual,
     dismissed: typed ? rec(profile.dismissed) : { ...rec(profile.dismissed), [`${coll}.${id}`]: true },
   };
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// offers, videos and contact details: owner edits (Task 03)
+
+const mark = (profile, coll, id) => ({ ...rec(profile.manual), [`${coll}.${id}`]: true });
+const dateOrBlank = (v) => { const s = clip(v, 40); return !s ? '' : (isoDate(s) || null); };
+
+/**
+ * An owner edit of one offer: title, the terms as written, the discount, the promo code, the start and end date, the address of its page.
+ * The offer becomes manual, so a refresh keeps what was typed. A date that is not a real date is refused (`error`); an empty one clears it.
+ * @returns {{profile:object, error?:string}}
+ */
+export function editOffer(profile, id, patch) {
+  if (!profile || !toList(profile.offers).some((o) => o.id === id) || !patch || typeof patch !== 'object') return { profile };
+  const p = rec(patch);
+  let error = '';
+  const apply = (o) => {
+    const next = { ...o };
+    if ('name' in p && clip(p.name, 120)) next.name = clip(p.name, 120);
+    if ('terms' in p) next.terms = clip(p.terms, 300);
+    if ('discount' in p) next.discount = clip(p.discount, 80);
+    if ('promoCode' in p) next.promoCode = clip(p.promoCode, 30);
+    if ('url' in p) next.url = httpsUrl(p.url);
+    ['startsAt', 'endsAt'].forEach((k) => {
+      if (!(k in p)) return;
+      const d = dateOrBlank(p[k]);
+      if (d === null) error = 'Enter the date as year-month-day, for example 2026-12-31';
+      else next[k] = d;
+    });
+    next.validity = next.endsAt ? 'dated' : 'unknown';
+    if ('startsAt' in p || 'endsAt' in p) next.validText = [next.startsAt, next.endsAt].filter(Boolean).join(' to ');
+    return next;
+  };
+  const out = { ...profile, offers: toList(profile.offers).map((o) => (o.id === id ? apply(o) : o)), manual: mark(profile, 'offers', id) };
+  return error ? { profile, error } : { profile: out };
+}
+
+/** The owner's own title for a found video; the video becomes manual so a refresh keeps it. */
+export function editVideo(profile, id, patch) {
+  if (!profile || !toList(profile.videos).some((v) => v.id === id) || !patch || typeof patch !== 'object') return profile;
+  const apply = (v) => ({ ...v, ...('title' in patch ? { title: clip(patch.title, 120) } : {}) });
+  return { ...profile, videos: toList(profile.videos).map((v) => (v.id === id ? apply(v) : v)), manual: mark(profile, 'videos', id) };
+}
+
+/** Does this video already exist in the profile (same file, or the same YouTube / Vimeo / Wistia video under another address)? */
+const sameVideo = (a, b) => (classifyVideoUrl(a)?.key || a) === (classifyVideoUrl(b)?.key || b);
+
+/**
+ * Add a video by its address. Only an https address of a video file or a YouTube / Vimeo / Wistia video is accepted, and one that is
+ * already listed is not added twice. The video is the owner's own entry (manual) but still starts NOT approved and with no rights
+ * decision: it reaches a page only after the owner approves it and says they own it or have a licence.
+ * @returns {{profile:object, error?:string, id?:string}}
+ */
+export function addVideoByUrl(profile, input, { title = '', now = new Date().toISOString() } = {}) {
+  if (!profile || typeof profile !== 'object') return { profile };
+  const raw = clip(input, 2100);
+  if (!raw) return { profile, error: 'Paste the address of a video' };
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw) && !/^https?:\/\//i.test(raw)) return { profile, error: 'Use a normal web address (https://...)' };
+  const url = httpsUrl(raw);
+  if (!url) return { profile, error: /^http:\/\//i.test(raw) ? 'Use a secure address that starts with https://' : 'That does not look like a web address' };
+  const c = classifyVideoUrl(url);
+  if (!c) return { profile, error: 'That address is not a video file (.mp4, .webm, .mov, .m3u8) or a YouTube, Vimeo or Wistia video' };
+  const list = toList(profile.videos);
+  const had = list.find((v) => sameVideo(v.url, url));
+  if (had) return { profile, error: 'That video is already in the list', id: had.id };
+  if (list.length >= PROFILE_LIMITS.videos) return { profile, error: `You can keep up to ${PROFILE_LIMITS.videos} videos. Remove one first.` };
+  const ctx = { sourceUrl: '', method: 'manual', observedAt: now, confidence: null };
+  const item = { ...videoItem({ url, title }, ctx), provenance: makeFact(url, { method: 'manual', observedAt: now, kind: 'observed' }) };
+  const gone = { ...rec(profile.dismissed) }; delete gone[`videos.${item.id}`];   // typing a removed video back in is a decision to have it
+  return { profile: { ...profile, videos: [...list, item], dismissed: gone, manual: mark(profile, 'videos', item.id) }, id: item.id };
+}
+
+/** Rights decision for a video: only `owned` or `licensed` let it reach a page; `rejected` also un-approves it. */
+export function setVideoRights(profile, id, rights) {
+  if (!RIGHTS.includes(rights)) return profile;
+  return { ...profile, videos: toList(profile.videos).map((v) => (v.id !== id ? v : { ...v, rights, rejected: rights === 'rejected', ...(rights === 'rejected' ? { approved: false } : {}) })) };
+}
+
+/**
+ * Check a contact detail the owner typed. `value` is the cleaned form; `personal` is true for an email that looks like a private person's.
+ * @returns {{ok:boolean, value:string, error:string, personal?:boolean, display?:string}}
+ */
+export function validateContactValue(kind, raw) {
+  if (!CONTACT_KINDS.includes(kind)) return { ok: false, value: '', error: 'Choose what kind of detail it is' };
+  const v = clip(raw, 400);
+  if (!v) return { ok: false, value: '', error: 'Enter the detail' };
+  if (kind === 'phone') { const r = validatePhone(v); return r.ok ? { ok: true, value: r.value, display: r.display, error: '' } : { ok: false, value: v, error: r.error }; }
+  if (kind === 'email') { const r = validateEmail(v); return r.ok ? { ok: true, value: r.value, personal: r.personal, error: '' } : { ok: false, value: v, error: r.error }; }
+  if (kind === 'contact_page' || kind === 'contact_form') { const u = httpsUrl(v); return u ? { ok: true, value: u, error: '' } : { ok: false, value: v, error: 'Use a web address that starts with https://' }; }
+  return { ok: true, value: contactValue(kind, v), error: '' };
+}
+
+/** Add a contact detail the owner typed (a phone, email, address, opening hours, contact page or contact form). Starts approved only when it is not an email that looks private. */
+export function addContact(profile, kind, value, { label = '', now = new Date().toISOString() } = {}) {
+  if (!profile || typeof profile !== 'object') return { profile };
+  const check = validateContactValue(kind, value);
+  if (!check.ok) return { profile, error: check.error };
+  const item = contactItem(kind, check.value, label, makeFact(check.value, { method: 'manual', observedAt: now, kind: 'observed' }));
+  const list = toList(profile.contacts);
+  if (list.some((c) => c.id === item.id)) return { profile, error: 'That detail is already in the list', id: item.id };
+  if (list.length >= PROFILE_LIMITS.contacts) return { profile, error: `You can keep up to ${PROFILE_LIMITS.contacts} contact details. Remove one first.` };
+  const gone = { ...rec(profile.dismissed) }; delete gone[`contacts.${item.id}`];
+  return { profile: { ...profile, contacts: [...list, { ...item, approved: !item.personal }], dismissed: gone, manual: mark(profile, 'contacts', item.id) }, id: item.id };
+}
+
+/** Change a contact detail's value or label. The item gets its id from the new value, so it stays one entry; a refresh keeps it. */
+export function editContact(profile, id, patch) {
+  const was = toList(profile?.contacts).find((c) => c.id === id);
+  if (!was || !patch || typeof patch !== 'object') return { profile };
+  const p = rec(patch);
+  let value = was.value;
+  if ('value' in p) {
+    const check = validateContactValue(was.kind, p.value);
+    if (!check.ok) return { profile, error: check.error };
+    value = check.value;
+  }
+  const fresh = contactItem(was.kind, value, 'label' in p ? p.label : was.label, was.provenance?.method === 'manual' ? was.provenance : makeFact(value, { ...was.provenance, method: 'manual' }));
+  if (toList(profile.contacts).some((c) => c.id === fresh.id && c.id !== id)) return { profile, error: 'That detail is already in the list' };
+  const changedValue = fresh.value !== was.value;
+  const next = { ...fresh, approved: changedValue && fresh.personal ? false : was.approved, provenance: { ...was.provenance, ...(changedValue ? { value, method: 'manual' } : {}) } };
+  const manual = { ...rec(profile.manual) }; delete manual[`contacts.${id}`]; manual[`contacts.${next.id}`] = true;
+  // A found detail the owner corrected is not brought back with its old value by the next read of the website.
+  const dismissed = was.provenance?.method !== 'manual' && next.id !== id ? { ...rec(profile.dismissed), [`contacts.${id}`]: true } : rec(profile.dismissed);
+  return { profile: { ...profile, contacts: toList(profile.contacts).map((c) => (c.id === id ? next : c)), dismissed, manual, ownConfirmed: changedValue ? toList(profile.ownConfirmed).filter((i) => i !== id) : toList(profile.ownConfirmed) } };
+}
+
+/**
+ * "This is the business's own address, not a private person's": needed before an email that looks personal can be approved.
+ * `id` is `business.email` or a contact id. Taking it back also un-approves the address.
+ */
+export function confirmOwnAddress(profile, id, on) {
+  if (!profile) return profile;
+  const has = toList(profile.ownConfirmed).filter((i) => i !== id);
+  const out = { ...profile, ownConfirmed: on ? [...has, id].slice(0, 40) : has };
+  if (!on) {
+    if (id === 'business.email') out.approvedFields = toList(profile.approvedFields).filter((f) => f !== 'business.email');
+    else out.contacts = toList(profile.contacts).map((c) => (c.id === id ? { ...c, approved: false } : c));
+  }
+  return out;
+}
+
+/** Contact details of the profile that the owner may approve without extra confirmation (every kind except a personal-looking email). */
+export const needsOwnConfirmation = (profile, item) => !!item && item.kind === 'email' && item.personal === true && !toList(profile?.ownConfirmed).includes(item.id);
 
 /** A picture's link to the item it came from, as `{ coll, id, name }` (or null). */
 export function linkedItemOf(profile, asset) {
@@ -639,6 +922,8 @@ export function publishable(profile) {
     faqs: toList(profile.faqs).filter(ok),
     locations: toList(profile.locations).filter(ok),
     testimonials: toList(profile.testimonials).filter((t) => t.approved && t.permission === 'granted'),
+    videos: toList(profile.videos).filter((v) => v.approved && !v.rejected && ['owned', 'licensed'].includes(v.rights)),
+    contacts: toList(profile.contacts).filter((c) => c.approved && !needsOwnConfirmation(profile, c)),
     assets: toList(profile.assets).filter((a) => a.approved && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights)),
   };
 }
@@ -646,6 +931,7 @@ export function publishable(profile) {
 // ---------------------------------------------------------------------------------------------------------------
 // refresh
 
+const itemLabel = (i) => i.name || i.title || i.q || i.quote || i.value || i.url;
 const brief = (f) => (f && typeof f === 'object' && 'value' in f ? f.value : f ?? null);
 
 /**
@@ -663,19 +949,19 @@ export function diffProfiles(prev, next, manual = rec(prev?.manual)) {
     if (manual[path]) { out.push({ path, kind: 'kept', before: a, after: b }); return; }
     out.push({ path, kind: a == null ? 'added' : b == null ? 'removed' : 'changed', before: a, after: b });
   });
-  COLLECTIONS.forEach((c) => {
+  [...COLLECTIONS, 'videos', 'contacts'].forEach((c) => {
     const before = new Map(toList(prev?.[c]).map((i) => [i.id, i]));
     const gone = rec(prev?.dismissed);   // products and services the owner removed are not offered back as new
     const after = new Map(toList(next?.[c]).filter((i) => !gone[`${c}.${i.id}`]).map((i) => [i.id, i]));
     after.forEach((item, id) => {
-      if (!before.has(id)) out.push({ path: `${c}.${id}`, kind: 'added', before: null, after: item.name || item.q || item.quote || item.url });
+      if (!before.has(id)) out.push({ path: `${c}.${id}`, kind: 'added', before: null, after: itemLabel(item) });
       else {
         const [x, y] = [before.get(id), item];
-        const sig = (i) => JSON.stringify([i.description, i.price, i.currency, (i.images || []).join(), i.endsAt, i.a, i.address, i.hours, i.alt]);
-        if (sig(x) !== sig(y)) out.push({ path: `${c}.${id}`, kind: manual[`${c}.${id}`] ? 'kept' : 'changed', before: x.name || x.q || x.url, after: y.name || y.q || y.url });
+        const sig = (i) => JSON.stringify([i.description, i.price, i.currency, (i.images || []).join(), i.endsAt, i.startsAt, i.terms, i.a, i.address, i.hours, i.alt, i.title, i.value, i.label]);
+        if (sig(x) !== sig(y)) out.push({ path: `${c}.${id}`, kind: manual[`${c}.${id}`] ? 'kept' : 'changed', before: itemLabel(x), after: itemLabel(y) });
       }
     });
-    before.forEach((item, id) => { if (!after.has(id) && !(manual[`${c}.${id}`] && item.provenance?.method === 'manual')) out.push({ path: `${c}.${id}`, kind: 'removed', before: item.name || item.q || item.quote || item.url, after: null }); });
+    before.forEach((item, id) => { if (!after.has(id) && !(manual[`${c}.${id}`] && item.provenance?.method === 'manual')) out.push({ path: `${c}.${id}`, kind: 'removed', before: itemLabel(item), after: null }); });
   });
   return out;
 }
@@ -698,8 +984,8 @@ export function mergeRefresh(prev, next) {
     merged[c] = keepTypedItems(merged[c], prev[c], manual, c);
   });
   merged.dismissed = { ...rec(prev.dismissed), ...rec(merged.dismissed) };
-  CATALOG_COLLECTIONS.forEach((c) => { merged[c] = toList(merged[c]).filter((i) => !merged.dismissed[`${c}.${i.id}`]); });
-  const out = carryWorkerDecisions(prev, merged);
+  DISMISSABLE_COLLECTIONS.forEach((c) => { if (Array.isArray(merged[c])) merged[c] = merged[c].filter((i) => !merged.dismissed[`${c}.${i.id}`]); });
+  const out = carryFactLists(prev, carryWorkerDecisions(prev, merged));
   out.approvedFields = toList(prev.approvedFields);
   out.revision = (Number(prev.revision) || 0) + 1;
   return out;
@@ -746,8 +1032,41 @@ function carryDecisions(fresh, old, manual, coll) {
   if (manual[`${coll}.${old.id}`] && ['products', 'services'].includes(coll)) {
     ['description', 'price', 'currency', 'priceText', 'url', 'images', 'image'].forEach((k) => { if (k in old) out[k] = old[k]; });
   }
+  if (manual[`${coll}.${old.id}`] && coll === 'offers') {
+    ['terms', 'discount', 'promoCode', 'startsAt', 'endsAt', 'validText', 'validity', 'url'].forEach((k) => { if (k in old) out[k] = old[k]; });
+  }
   if (old.linkedTo && !out.linkedTo) out.linkedTo = old.linkedTo;
   if (out.broken || out.rejected) out.approved = false;
+  return out;
+}
+
+/**
+ * Videos and contact details after a fresh read: what the owner removed stays removed, what the owner typed (a video address, a
+ * contact detail, a changed title / value) stays, and the ticks, rights and confirmations are kept (carryWorkerDecisions did the ticks).
+ */
+function carryFactLists(prev, merged) {
+  const out = { ...merged };
+  const gone = rec(out.dismissed);
+  const manual = rec(out.manual);
+  ['videos', 'contacts'].forEach((coll) => {
+    const old = new Map(toList(prev[coll]).map((i) => [i.id, i]));
+    let list = toList(out[coll]).filter((i) => !gone[`${coll}.${i.id}`]).map((i) => {
+      const was = old.get(i.id);
+      if (!was || !manual[`${coll}.${i.id}`]) return i;
+      return coll === 'videos' ? { ...i, title: was.title } : { ...i, label: was.label };
+    });
+    const have = new Set(list.map((i) => i.id));
+    const keys = new Set(list.map((i) => (coll === 'videos' ? classifyVideoUrl(i.url)?.key || i.url : `${i.kind}|${contactKey(i.kind, i.value)}`)));
+    toList(prev[coll]).forEach((i) => {
+      const key = coll === 'videos' ? classifyVideoUrl(i.url)?.key || i.url : `${i.kind}|${contactKey(i.kind, i.value)}`;
+      if (manual[`${coll}.${i.id}`] && i.provenance?.method === 'manual' && !have.has(i.id) && !keys.has(key) && !gone[`${coll}.${i.id}`]) list.push(i);
+    });
+    out[coll] = list.slice(0, MAX[coll]);
+  });
+  const ids = new Set([...toList(out.videos), ...toList(out.contacts)].map((i) => i.id));
+  out.ownConfirmed = toList(prev.ownConfirmed).filter((i) => i === 'business.email' ? validateEmail(out.business?.email?.value || '').ok && out.business?.email?.value === prev.business?.email?.value : ids.has(i));
+  // A contact detail whose value changed on the website is not carried over as approved if it is now personal-looking and unconfirmed.
+  out.contacts = toList(out.contacts).map((c) => (needsOwnConfirmation(out, c) ? { ...c, approved: false } : c));
   return out;
 }
 
@@ -774,11 +1093,11 @@ export function mergeOwnerDecisions(prev, next) {
     merged[c] = keepTypedItems(merged[c], prev[c], manual, c);
   });
   merged.dismissed = { ...rec(prev.dismissed), ...rec(merged.dismissed) };
-  CATALOG_COLLECTIONS.forEach((c) => { merged[c] = toList(merged[c]).filter((i) => !merged.dismissed[`${c}.${i.id}`]); });
-  return carryWorkerDecisions(prev, merged);
+  DISMISSABLE_COLLECTIONS.forEach((c) => { if (Array.isArray(merged[c])) merged[c] = merged[c].filter((i) => !merged.dismissed[`${c}.${i.id}`]); });
+  return carryFactLists(prev, carryWorkerDecisions(prev, merged));
 }
 
-const ITEM_WORD = { products: 'product', services: 'service', offers: 'offer', testimonials: 'testimonial', faqs: 'question', locations: 'branch', assets: 'picture' };
+const ITEM_WORD = { products: 'product', services: 'service', offers: 'offer', testimonials: 'testimonial', faqs: 'question', locations: 'branch', assets: 'picture', videos: 'video', contacts: 'contact detail' };
 const FIELD_WORD = { name: 'business name', tagline: 'tagline', description: 'description', industry: 'industry', phone: 'phone', email: 'email', address: 'address', hours: 'opening hours' };
 const readable = (v) => { const s = String(v ?? ''); try { const u = new URL(s); return u.protocol === 'https:' ? decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || u.hostname) : s; } catch { return s; } };
 

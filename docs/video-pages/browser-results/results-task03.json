@@ -1,0 +1,448 @@
+{
+  "stand_in": "discovery worker answers simulated inside the spec; no live worker, site or paid AI",
+  "checks": [
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "videos are listed once each: the same file found twice is merged and the plain-http video is not listed (2 videos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "a video shows its kind, picture (where published), the page it came from and when it was read",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "no video starts approved; an embed says it is offered as a link only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "the review explains the owner must approve a video AND say they own it or hold a licence",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "an offer shows the terms and end date exactly as published, the source and when it was read",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "an offer whose end date has passed is flagged as ended but still shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "an offer with no date says so and nothing is invented (no discount, no date, no terms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "the review warns that contact details must be the business's own published information",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "the main phone is shown with its normalized form; invalid and duplicate phone numbers, and an invalid email, are not listed as contacts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "an email that looks like a private person's is listed but cannot be approved until the owner says it is the business's own",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "a phone number typed with no digits is refused with a reason and the old number stays",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "an email typed without an @ is refused with a reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "adding a contact detail that is not a phone number is refused with a reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "a phone number the owner types is added, shown in normalized form and starts approved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "a video that is approved but has no rights choice is not usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "approval plus a rights choice makes a video file usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "a validity date that is not year-month-day is refused with a reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "a corrected date is accepted and the reason goes away",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "a video title can be edited",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "a video can be removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "adding a video by an address that is not https is refused with a reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "a video added by address is listed, not approved and with no rights chosen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "adding the same video again is refused (no duplicates)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "an offer the site did not list can be added; it has no invented terms, discount or date",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "an offer can be removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "a contact detail can be removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "saved profile: the edited video title, rights, approval, kind, source page and the removal are kept; the unapproved typed video is saved unapproved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "saved profile: offer terms and dates as published, the typed terms, the expired offer kept (not dropped) and approvals",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "saved profile: contacts keep their kind, source and read time; the removed one is remembered as removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "the page carries the approved offer's name, discount and terms; the ended offer (even approved) and the unapproved ones are not on it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "the page carries the approved phone and the approved contact page; the unapproved private-looking email is nowhere on it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "the unapproved private-looking email and the unapproved service-line phone are not on the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "an unapproved video address never reaches the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007",
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "no page errors while reviewing and creating",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "after a reload the video decisions are back (title edit, rights, approval; the removed video stays removed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "after a reload the offers are back: terms, dates, approvals, and the expired flag",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "after a reload the contact details are back and the removed private-looking email is still gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "the \"Changes to this page\" list proposes the approved offer and contact details, never the ended offer or the unapproved email (the approved offer is already on the page from creation, so nothing is left to propose), and offers the approved video file only as an opt-in with a warning",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "the Video player block's \"Choose a video I made\" lists the approved, rights-cleared videos first: the file can be used; the embed is only a link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "choosing the approved video fills the video field with its https address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-008"
+      ],
+      "name": "the Puck page shows the approved offer with its terms; the ended offer and the unapproved ones are not shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "the Puck page shows the approved phone and contact page link; the unapproved private-looking email and the service-line phone are not shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "no unapproved video address reaches the page; the approved embed appears as a link only (never an iframe)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007",
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "the refresh reports the new video, offer and contact detail, and never the ones the owner removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007",
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "after the refresh: the title edit, typed terms, typed videos and removals are kept; the new ones wait for approval",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007",
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "saved after the refresh: version up, the manual video, the removals and the approvals are kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007",
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "a second reload shows the refreshed lists and the same decisions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007",
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "no page errors on reopen and refresh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007",
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "Business A's review shows A's videos, offers and contacts only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007",
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "Business B shows only B's videos, offers and contacts (nothing of Business A)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007",
+        "VP-008",
+        "VP-009"
+      ],
+      "name": "the page saved for B holds nothing of A (and A's saved page nothing of B)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-007"
+      ],
+      "name": "videos are bounded at 24 and the review says some were left out",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-009"
+      ],
+      "name": "contact details are bounded at 24",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -18,8 +18,8 @@ from urllib.parse import urljoin, urlparse
 from scrapling.parser import Selector
 
 from schemas import (
-    BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
-    FaqItem, HistoryFact, Offer, PersonFact, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
+    BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction, ContactPoint,
+    FaqItem, HistoryFact, Offer, PersonFact, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial, VideoItem,
 )
 
 _DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
@@ -446,6 +446,21 @@ _CONDITION_RES = (
 _LIMITED_RE = re.compile(r"\b(limited[- ]time|while supplies last|today only|this (?:week|weekend) only|last chance|ends (?:soon|today|tonight|this \w+|\w+ \d{1,2}))\b", re.I)
 
 
+def _offer_terms_nearby(el: Any) -> str | None:
+    """The fine print printed right after an offer line (a <small>, or an element whose class says terms / conditions / fine print), word for word. None when there is none."""
+    try:
+        nxt = el.next
+        if nxt is None:
+            return None
+        cls = (nxt.attrib.get("class") or "").lower()
+        if nxt.tag == "small" or re.search(r"terms|conditions|fine-?print|disclaimer|restrictions", cls):
+            text = re.sub(r"\s+", " ", nxt.get_all_text(strip=True))
+            return text[:200] if 6 <= len(text) <= 240 else None
+    except Exception:
+        return None
+    return None
+
+
 def _offer_detail(text: str) -> dict:
     """What an offer's own words state, word for word: the discount, a promo code, the conditions and whether it says it is limited.
     Nothing is calculated, and a part the text does not state stays empty."""
@@ -798,6 +813,161 @@ def _page_video_urls(page: Selector, url: str) -> list[str]:
     return out[:4]
 
 
+# ── Videos and contact details the site publishes (Task 03: VP-007, VP-009) ──────────────────────────────
+_VIDEO_FILE_RE = re.compile(r"\.(?:mp4|webm|mov|m4v|ogv|m3u8)(?:[?#]|$)", re.I)
+_MAX_VIDEO_ITEMS = 24
+_MAX_CONTACT_POINTS = 24
+_GENERIC_LINK_TEXT = re.compile(r"^(?:watch|play|video|click here|here|more|learn more|view|see more|read more)\W*$", re.I)
+_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$")
+_FILE_TLDS = {"png", "jpg", "jpeg", "gif", "webp", "svg", "css", "js", "ico", "avif", "woff", "woff2", "pdf"}
+_CONTACT_PATH_RE = re.compile(r"^/(?:contact(?:-us|us)?|get-in-touch|reach-us|contact-us/?[a-z-]*)/?$", re.I)
+
+
+def classify_video_url(url: str) -> tuple[str, str | None, str] | None:
+    """(kind, provider, key) for an address that is a video, else None. kind is "file" (a hosted file or HLS playlist) or "embed" (a provider's player or watch page); key is what two
+    addresses of the same video share. Only YouTube, Vimeo and Wistia are recognised as embeds; nothing else is guessed to be a video."""
+    try:
+        u = urlparse(url.strip())
+    except ValueError:
+        return None
+    if u.scheme not in ("http", "https") or not u.hostname:
+        return None
+    host = u.hostname.lower().removeprefix("www.")
+    path = u.path or ""
+    if host in ("youtube.com", "m.youtube.com", "youtube-nocookie.com"):
+        m = re.match(r"^/(?:embed|shorts|live)/([\w-]{6,})", path)
+        if m:
+            return "embed", "youtube", f"youtube:{m.group(1)}"
+        if path == "/watch":
+            v = re.search(r"(?:^|&)v=([\w-]{6,})", u.query)
+            if v:
+                return "embed", "youtube", f"youtube:{v.group(1)}"
+    if host == "youtu.be":
+        m = re.match(r"^/([\w-]{6,})", path)
+        if m:
+            return "embed", "youtube", f"youtube:{m.group(1)}"
+    if host == "player.vimeo.com":
+        m = re.match(r"^/video/(\d+)", path)
+        if m:
+            return "embed", "vimeo", f"vimeo:{m.group(1)}"
+    if host == "vimeo.com":
+        m = re.match(r"^/(?:channels/[\w-]+/|groups/[\w-]+/videos/)?(\d{5,})", path)
+        if m:
+            return "embed", "vimeo", f"vimeo:{m.group(1)}"
+    if host in ("fast.wistia.net", "fast.wistia.com") or host.endswith(".wistia.com") or host == "wistia.com":
+        m = re.search(r"/(?:embed/iframe|embed/medias|medias)/([a-z0-9]{6,})", path, re.I)
+        if m:
+            return "embed", "wistia", f"wistia:{m.group(1).lower()}"
+    if _VIDEO_FILE_RE.search(path + ("?" if u.query else "")) or _VIDEO_FILE_RE.search(path):
+        return "file", None, f"{host}{path}"
+    return None
+
+
+def _clean_title(text: str | None, limit: int = 120) -> str | None:
+    t = re.sub(r"\s+", " ", text or "").strip()
+    return t[:limit] if len(t) >= 3 and not _GENERIC_LINK_TEXT.match(t) else None
+
+
+def _page_video_items(page: Selector, nodes: list[dict], url: str, into: list[VideoItem], seen: set[str]) -> None:
+    """Every video this page itself publishes, with the title and thumbnail it printed: <video>/<source> tags, YouTube / Vimeo / Wistia embeds and watch links, JSON-LD VideoObject,
+    og:video, and direct links to a video file. Never a search for a related video, never derived thumbnails, never downloaded."""
+    def add(raw: str | None, method: str, conf: float, title: str | None = None, thumb: str | None = None) -> None:
+        if not raw or len(into) >= _MAX_VIDEO_ITEMS:
+            return
+        raw = raw.strip()
+        if raw.startswith("//"):
+            raw = "https:" + raw
+        full = urljoin(url, raw)
+        found = classify_video_url(full)
+        if not found:
+            return
+        kind, provider, key = found
+        thumb_url = urljoin(url, thumb.strip()) if thumb and urlparse(urljoin(url, thumb.strip())).scheme in ("http", "https") else None
+        if key in seen:
+            had = next((v for v in into if (classify_video_url(v.url) or ("", None, ""))[2] == key), None)
+            if had is not None:   # a later mention of the same video can add what the first one lacked
+                had.title = had.title or _clean_title(title)
+                had.thumbnail_url = had.thumbnail_url or thumb_url
+            return
+        seen.add(key)
+        canonical = full.split("#")[0] if kind == "file" else full.split("#")[0]
+        into.append(VideoItem(url=canonical, kind=kind, provider=provider, title=_clean_title(title), thumbnail_url=thumb_url, source_url=url, method=method, confidence=conf))
+
+    for node in nodes:
+        if "videoobject" in {k.lower() for k in _types(node)}:
+            thumb = node.get("thumbnailUrl")
+            thumb = _s(thumb[0] if isinstance(thumb, list) and thumb else thumb)
+            add(_s(node.get("contentUrl")), "json-ld", 0.9, _s(node.get("name")), thumb)
+            add(_s(node.get("embedUrl")), "json-ld", 0.9, _s(node.get("name")), thumb)
+    for el in page.css("video"):
+        poster = el.attrib.get("poster")
+        title = el.attrib.get("title") or el.attrib.get("aria-label")
+        src = el.attrib.get("src")
+        if src:
+            add(src, "video-tag", 0.85, title, poster)
+        for srcel in el.css("source[src]"):
+            add(srcel.attrib.get("src"), "video-tag", 0.85, title, poster)
+    for el in page.css("iframe[src], iframe[data-src]"):
+        add(el.attrib.get("src") or el.attrib.get("data-src"), "iframe", 0.85, el.attrib.get("title") or el.attrib.get("aria-label"))
+    og_video = [m.attrib.get("content") for m in page.css('meta[property="og:video"], meta[property="og:video:url"], meta[property="og:video:secure_url"]')]
+    og_image = next((m.attrib.get("content") for m in page.css('meta[property="og:image"]') if m.attrib.get("content")), None)
+    og_title = next((m.attrib.get("content") for m in page.css('meta[property="og:title"]') if m.attrib.get("content")), None)
+    for v in og_video:
+        add(v, "og-video", 0.8, og_title, og_image)
+    for a in page.css("a[href]"):
+        href = (a.attrib.get("href") or "").strip()
+        if href and not href.startswith(("#", "javascript:", "mailto:", "tel:")):
+            add(href, "link", 0.6, a.attrib.get("title") or a.get_all_text(strip=True))
+
+
+def _email_ok(addr: str) -> bool:
+    return bool(_EMAIL_RE.match(addr)) and ".." not in addr and addr.rsplit(".", 1)[-1].lower() not in _FILE_TLDS
+
+
+def _digits(v: str) -> str:
+    return re.sub(r"\D", "", v)
+
+
+def _contact_points(page: Selector, url: str, profile: BusinessProfile, seen: set[str]) -> None:
+    """Phone and email links (tel: / mailto:), the contact page link and contact forms of one page. The first phone and email found also fill profile.phone / profile.email
+    when structured data gave none; every one is kept in profile.contact_points with its source. Only what the page prints: nothing is guessed from a name or domain."""
+    host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+    points = profile.contact_points
+
+    def add(kind: str, value: str, label: str | None, method: str, conf: float) -> None:
+        key = f"{kind}:{_digits(value) if kind == 'phone' else value.lower()}"
+        if key in seen or len(points) >= _MAX_CONTACT_POINTS:
+            return
+        seen.add(key)
+        points.append(ContactPoint(kind=kind, value=value, label=_clean_title(label, 80), source_url=url, method=method, confidence=conf))
+
+    for a in page.css("a[href]"):
+        href = (a.attrib.get("href") or "").strip()
+        low = href.lower()
+        text = a.get_all_text(strip=True)
+        if low.startswith("tel:"):
+            num = re.sub(r"\s+", " ", href[4:].split(";")[0].split("?")[0]).strip().replace("%20", " ").replace("%2B", "+")
+            if 7 <= len(_digits(num)) <= 15 and not re.search(r"[A-Za-z]", num):
+                add("phone", num, text if _digits(text) != _digits(num) else None, "tel", 0.8)
+        elif low.startswith("mailto:"):
+            addr = href[7:].split("?")[0].strip().replace("%40", "@")
+            if _email_ok(addr):
+                add("email", addr.lower(), None, "mailto", 0.8)
+        else:
+            full = urljoin(url, href).split("#")[0].split("?")[0]
+            u = urlparse(full)
+            if u.scheme in ("http", "https") and (u.hostname or "").lower().removeprefix("www.") == host and _CONTACT_PATH_RE.match(u.path or "") and u.path.strip("/"):
+                add("contact_page", full, text, "link", 0.7)
+    for form in page.css("form"):
+        kinds = {(i.attrib.get("type") or "text").lower() for i in form.css("input")}
+        if "search" in kinds or "password" in kinds or not len(form.css("textarea")):
+            continue   # a search box, a sign-in or a newsletter box is not a way to contact the business
+        action = (form.attrib.get("action") or "").strip()
+        target = urljoin(url, action) if action and not action.startswith(("#", "javascript:")) else url
+        if urlparse(target).scheme in ("http", "https"):
+            add("contact_form", target.split("#")[0], form.attrib.get("aria-label") or form.attrib.get("name"), "form", 0.6)
+
+
 def _faq_items(page: Selector, nodes: list[dict], url: str, into: list, seen: set[str]) -> None:
     """Questions and answers the page publishes: FAQPage JSON-LD, <details><summary> pairs, or a question heading / <dt> followed by its answer. Nothing is written."""
     def add(q: str | None, a: str | None, method: str, conf: float) -> None:
@@ -949,6 +1119,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     json_ld_about: tuple[str, str] | None = None
     seen_hist: set[str] = set()
     seen_people: set[str] = set()
+    seen_video: set[str] = set()
+    seen_contact: set[str] = set()
     brand_touched = False
 
     for url, html in pages.items():
@@ -964,6 +1136,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         page_items: set[tuple[str, str]] = set()  # the products / services this page's own data describes, new or already seen on an earlier page
         _faq_items(page, nodes, url, profile.faqs, seen_faq)
         _event_items(nodes, url, profile.events)
+        _page_video_items(page, nodes, url, profile.video_items, seen_video)
+        _contact_points(page, url, profile, seen_contact)
         for node in nodes:
             kinds = _types(node)
             if _is_business(node, kinds):
@@ -1057,7 +1231,10 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 text = _s(node.get("description")) or _s(node.get("name"))
                 if text and text not in seen_offer and _OFFER_RE.search(text):
                     seen_offer.add(text)
-                    profile.offers.append(Offer(text=text, valid_until=_s(node.get("priceValidUntil")),
+                    price = node.get("price") if node.get("price") is not None else node.get("lowPrice")
+                    profile.offers.append(Offer(text=text, valid_until=_s(node.get("validThrough")) or _s(node.get("priceValidUntil")),
+                                                valid_from=_s(node.get("validFrom")), price=str(price).strip() if isinstance(price, (str, int, float)) and str(price).strip() else None,
+                                                price_currency=_s(node.get("priceCurrency")), title=_s(node.get("name")) if _s(node.get("description")) else None,
                                                 source_url=url, method="json-ld", confidence=0.8))
             if "videoobject" in kinds:
                 v = _s(node.get("contentUrl")) or _s(node.get("embedUrl"))
@@ -1154,7 +1331,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             text = el.get_all_text(strip=True)
             if 8 <= len(text) <= 140 and _OFFER_RE.search(text) and text not in seen_offer and len(profile.offers) < 20:
                 seen_offer.add(text)
-                profile.offers.append(Offer(text=text, source_url=url, method="page-text", confidence=0.5))
+                profile.offers.append(Offer(text=text, conditions=_offer_terms_nearby(el), source_url=url, method="page-text", confidence=0.5))
         for el in page.css("a[href]"):
             href = urljoin(url, el.attrib.get("href", "").strip())
             if urlparse(href).scheme not in ("http", "https") or href in seen_cta:
@@ -1193,6 +1370,15 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             if theme and re.fullmatch(r"#[0-9a-fA-F]{3,8}", theme):
                 brand.primary_color, brand_touched = theme, True
 
+    # A page's own tel: / mailto: link fills the main phone and email only when no structured data gave one (the first link found, in page order).
+    if profile.phone is None:
+        first = next((c for c in profile.contact_points if c.kind == "phone"), None)
+        if first:
+            profile.phone = BusinessContact(value=first.value, source_url=first.source_url, method="tel", confidence=first.confidence)
+    if profile.email is None:
+        first = next((c for c in profile.contact_points if c.kind == "email"), None)
+        if first:
+            profile.email = BusinessContact(value=first.value, source_url=first.source_url, method="mailto", confidence=first.confidence)
     for offer in profile.offers:
         if offer.season is None:
             offer.season = _season_of(offer.text)
@@ -1269,8 +1455,9 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
             setattr(kept, f, getattr(profile, f))
     if "contact" in wanted:
         kept.phone, kept.email, kept.social_profiles = profile.phone, profile.email, profile.social_profiles
-    for name in ("products", "services", "testimonials", "offers", "ctas", "videos"):
-        if name in wanted:
+        kept.contact_points = profile.contact_points
+    for name in ("products", "services", "testimonials", "offers", "ctas", "videos", "video_items"):
+        if name in wanted or (name == "video_items" and "videos" in wanted):
             setattr(kept, name, getattr(profile, name))
     if "testimonials" in wanted:
         kept.rating_summary = profile.rating_summary

@@ -2,7 +2,7 @@
 
 Real Chromium against the running app at desktop (1500px), tablet (768px) and phone (390px) widths, with a stand-in backend and a fixed signed-out test session. Nothing here ran on production, signed in, or against the live discovery service. Result files: `docs/video-pages/browser-results/`. Regenerate with `node scripts/video-pages-browser-report.mjs`.
 
-Checks: 1554 of 1554 passed. Features fully browser-tested: 83. Tested in part: 47. Not testable in a browser: 4. Failing: 1. Not covered: 1.
+Checks: 1607 of 1607 passed. Features fully browser-tested: 83. Tested in part: 47. Not testable in a browser: 4. Failing: 1. Not covered: 1.
 
 "Not testable" means the behaviour lives on the server (not wired yet, by decision), needs a signed-in session or a live third-party service, or is not rendered on Puck pages. Those features are not advertised.
 
@@ -14,9 +14,9 @@ Checks: 1554 of 1554 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-004 | Product Discovery | implemented | browser-tested (26 checks) |  |
 | VP-005 | Service Discovery | implemented | browser-tested in part (14 checks); rest not testable | Per-service images on the page: the existing card sections have no image field, so service images stay in the saved profile only; the page-level association cannot be asserted in a |
 | VP-006 | Business Image Discovery | implemented | browser-tested (37 checks) |  |
-| VP-007 | Business Video Discovery | partial | browser-tested in part (1 checks); rest not testable | Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as  |
-| VP-008 | Offer Discovery | partial | browser-tested (3 checks) |  |
-| VP-009 | Contact Discovery | partial | browser-tested (4 checks) |  |
+| VP-007 | Business Video Discovery | implemented | browser-tested in part (28 checks); rest not testable | Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as  |
+| VP-008 | Offer Discovery | implemented | browser-tested (24 checks) |  |
+| VP-009 | Contact Discovery | implemented | browser-tested (28 checks) |  |
 | VP-010 | Location Discovery | partial | browser-tested (1 checks) |  |
 | VP-011 | Testimonial Discovery | partial | browser-tested (5 checks) |  |
 | VP-012 | Shared Business Profiles | partial | browser-tested in part (3 checks); rest not testable | Reusing a profile saved by Personalization or Video Outreach (shared, private-isolated profiles) is not built, and the server-side no-new-worker-task guarantee needs the live servi |

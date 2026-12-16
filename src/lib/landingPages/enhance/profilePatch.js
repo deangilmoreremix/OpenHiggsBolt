@@ -17,6 +17,7 @@ import { ICON_KEYS } from '../siteIcons.js';
 import { rankAssetsForRole } from './assetIntel.js';
 import { cleanPhone, contrastRatio } from '../templates.js';
 import { assetKey, ratingLabel } from './businessProfile.js';
+import { videoPlayerSource, videoKindLabel, offerStatus, validatePhone, PROVIDER_LABEL } from './factUtils.js';
 import { plainText, httpsLink } from './profileBlocks.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
@@ -191,19 +192,28 @@ export function buildProposals(profile, puckData, opts = {}) {
     else unplaced.push({ what: 'FAQ', why: 'This design has no FAQ section.' });
   }
 
-  // ---- offers
+  // ---- offers (approved ones only; the words, discount and dates are the ones the site published; an ended offer is never put on a page)
   const bar = first('CtaBar')[0];
   const offers = profile?.offers || [];
   if (offers.length) {
-    const o = offers.find((x) => !(x.endsAt && expired(x.endsAt, now))) || offers[0];
-    const isExpired = !!(o.endsAt && expired(o.endsAt, now));
+    const statusOf = (x) => offerStatus(x, now);
+    const live = offers.filter((x) => statusOf(x) !== 'expired');
+    const o = live[0] || offers[0];
+    const isExpired = statusOf(o) === 'expired';
+    const line = (x) => clip([x.name, x.discount && !String(x.name).toLowerCase().includes(String(x.discount).toLowerCase()) ? x.discount : '', x.terms].filter(Boolean).join(' — '), 140);
     if (bar) {
-      add({ path: `${bar.props.id}#text`, label: 'Offer banner text', group: 'sections', next: clip(o.name + (o.terms ? ` — ${o.terms}` : ''), 140), source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: isExpired ? `This offer ended on ${o.endsAt}.` : '', warnings: !isExpired && o.validity === 'unknown' ? ['No end date was found on the site. Check the offer is still running.'] : [] });
-    } else unplaced.push({ what: 'Offer', why: 'This design has no banner section for it.' });
-    // A dated offer also sets the deadline of a countdown section, when the design has one.
-    const clock = first('Countdown')[0];
+      add({ path: `${bar.props.id}#text`, label: 'Offer banner text', group: 'sections', next: line(o), source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: isExpired ? `This offer ended on ${o.endsAt}.` : '', warnings: !isExpired && o.validity === 'unknown' ? ['No end date was found on the site. Check the offer is still running.'] : [] });
+    } else if (live.length && !asProfileCards('offers', 'Current offers', live, 'Offers section', 'sections', (x) => ({ image: '', imageAlt: '', title: clip(x.name, 100), text: clip([x.discount, x.terms, x.promoCode ? `Code ${x.promoCode}` : ''].filter(Boolean).join(' · '), 300), meta: clip(x.endsAt ? `Until ${x.endsAt}` : '', 80), url: httpsLink(x.url), linkLabel: x.url ? 'Details' : '' }), 4)) unplaced.push({ what: 'Offer', why: 'This design has no banner or card section for it.' });
+    else if (!live.length) unplaced.push({ what: 'Offer', why: `Every approved offer has ended${o.endsAt ? ` (the latest on ${o.endsAt})` : ''}.` });
+    // A dated offer also sets the deadline of a countdown section and of a packages section's offer clock, when the design has one.
     const ends = /^\d{4}-\d{2}-\d{2}$/.test(String(o.endsAt || '')) ? `${o.endsAt}T23:59:00Z` : '';
+    const clock = first('Countdown')[0];
     if (clock && ends) add({ path: `${clock.props.id}#endsAt`, label: 'Countdown deadline', group: 'sections', next: ends, source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: isExpired ? `This offer ended on ${o.endsAt}.` : '' });
+    const pack = first('PackagesCard')[0];
+    if (pack && ends) {
+      add({ path: `${pack.props.id}#offerEndsAt`, label: 'Packages: offer deadline', group: 'sections', next: ends, source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: isExpired ? `This offer ended on ${o.endsAt}.` : '' });
+      add({ path: `${pack.props.id}#offerLabel`, label: 'Packages: offer name', group: 'sections', next: clip(o.name, 60), source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: isExpired ? `This offer ended on ${o.endsAt}.` : '' });
+    }
   }
 
   // ---- testimonials (need permission)
@@ -236,10 +246,27 @@ export function buildProposals(profile, puckData, opts = {}) {
     else { const blk = newBlock('ImageGallery', 'gallery', { title: '', images: [] }); out.push(proposal({ path: `${blk.props.id}#images`, label: 'Picture gallery (new section)', group: 'gallery', old: undefined, next: images, source: src, itemIds, insert: { block: blk, before: BLOCK_ANCHORS } })); }
   } else if (pics.length && !gallery.length) unplaced.push({ what: 'Pictures', why: 'This design has no picture section. Use the picture picker in a section instead.' });
 
-  // ---- contact details into the footer (sender buttons and booking links stay untouched)
+  // ---- an approved, rights-cleared video file into the video player (opt-in: it plays INSTEAD of the page's own video, so it is never ticked for the owner)
+  const playable = (profile?.videos || []).map((v) => ({ v, src: videoPlayerSource(v) })).filter((x) => x.src);
+  const player = comps.find((c) => c.props && (c.type === 'Hero' || /Video/.test(c.type) || Object.prototype.hasOwnProperty.call(c.props, 'slotVideo')));   // a design's video card keeps `slotVideo` (slotFields) even when the saved data omits the empty prop
+  if (playable.length && player) {
+    const { v, src } = playable[0];
+    const had = String(player.props.slotVideo || '').trim();
+    add({ path: `${player.props.id}#slotVideo`, label: `Video player: ${clip(v.title, 60) || videoKindLabel(v)}`, group: 'sections', next: src, source: provenanceOf(v.provenance), itemIds: [v.id], warnings: [had ? 'Replaces the video already in this player.' : 'This video plays instead of the page\'s own video. Tick it only if you want that.'] });
+  } else if (playable.length) unplaced.push({ what: 'Video', why: 'This design has no video player section for it.' });
+
+  // ---- contact details into the footer (sender buttons and booking links stay untouched). Only approved details get here (approvedView).
   const foot = first('Footer')[0];
+  const approvedContacts = profile?.contacts || [];
+  const ofKind = (k) => approvedContacts.filter((c) => c.kind === k);
+  const phoneFact = factValue(biz.phone);
+  const phones = [...(phoneFact ? [phoneFact] : []), ...ofKind('phone').map((c) => c.value)].map((v) => { const r = validatePhone(v); return r.ok ? cleanPhone(r.value) : ''; }).filter((v, i, all) => v && all.indexOf(v) === i);
+  const emails = [...(factValue(biz.email) ? [factValue(biz.email)] : []), ...ofKind('email').map((c) => c.value)].map((v) => clip(v, 80)).filter((v, i, all) => v && all.indexOf(v) === i);
+  const addresses = [...(factValue(biz.address) ? [factValue(biz.address)] : []), ...ofKind('address').map((c) => c.value)].map((v) => clip(v, 120)).filter((v, i, all) => v && all.indexOf(v) === i);
+  const hoursText = [...(factValue(biz.hours) ? [factValue(biz.hours)] : []), ...ofKind('hours').map((c) => c.value)].map((v) => clip(v, 120)).filter(Boolean);
+  const firstPhone = phones[0] || '';
   if (foot) {
-    const phone = cleanPhone(factValue(biz.phone));
+    const phone = firstPhone;
     const site = String(profile?.website || '').replace(/^https:\/\//, '');
     const text = [name, phone, site].filter(Boolean).join(' · ');
     if (text) add({ path: `${foot.props.id}#text`, label: 'Footer contact line', group: 'contact', next: text.slice(0, 160), source: provenanceOf(biz.phone || biz.name) });
@@ -248,17 +275,21 @@ export function buildProposals(profile, puckData, opts = {}) {
     const wanted = [
       ...Object.entries(profile?.socialProfiles || {}).map(([k, u]) => ({ label: nice(k), url: httpsLink(u) })),
       ...(profile?.ctas || []).filter((c) => ['booking', 'contact', 'quote'].includes(c.intent)).map((c) => ({ label: clip(c.text, 30) || (c.intent === 'booking' ? 'Book online' : 'Contact us'), url: httpsLink(c.url) })),
+      ...ofKind('contact_page').map((c) => ({ label: clip(c.label, 30) || 'Contact us', url: httpsLink(c.value) })),
+      ...ofKind('contact_form').map((c) => ({ label: clip(c.label, 30) || 'Send us a message', url: httpsLink(c.value) })),
+      // An approved video the page's player cannot play (an embed) is offered as a link to it, never embedded.
+      ...(profile?.videos || []).filter((v) => !videoPlayerSource(v)).map((v) => ({ label: clip(`Watch: ${v.title || PROVIDER_LABEL[v.provider] || 'video'}`, 30), url: httpsLink(v.url) })),
     ].filter((l) => l.url && l.label);
     const have = Array.isArray(foot.props.links) ? foot.props.links : [];
     const merged = [...have];
     wanted.forEach((l) => { if (merged.length < 8 && !merged.some((m) => m.url === l.url)) merged.push({ label: l.label, url: l.url }); });
-    if (wanted.length) add({ path: `${foot.props.id}#links`, label: 'Footer links (social and booking pages)', group: 'contact', next: merged, source: provenanceOf((profile?.ctas || [])[0]?.provenance) });
+    if (wanted.length) add({ path: `${foot.props.id}#links`, label: 'Footer links (social, booking, contact and video pages)', group: 'contact', next: merged, source: provenanceOf((profile?.ctas || [])[0]?.provenance) });
   }
   // Address, phone, email and opening hours under the contact form heading (opt-in: it replaces the sentence there).
   const contactBand = first('ContactBand')[0];
   if (contactBand) {
-    const details = [clip(factValue(biz.address), 120), cleanPhone(factValue(biz.phone)), clip(factValue(biz.email), 80), clip(factValue(biz.hours), 120)].filter(Boolean).join(' · ').slice(0, 300);
-    if (details) add({ path: `${contactBand.props.id}#text`, label: 'Contact form text (address, phone, email, hours)', group: 'contact', next: details, source: provenanceOf(biz.phone || biz.address || biz.email), warnings: contactBand.props.text ? ['Replaces the sentence under the contact heading.'] : [] });
+    const details = [addresses.slice(0, 2).join(' / '), phones.slice(0, 2).join(' / '), emails.slice(0, 2).join(' / '), hoursText.slice(0, 2).join(' / ')].filter(Boolean).join(' · ').slice(0, 300);
+    if (details) add({ path: `${contactBand.props.id}#text`, label: 'Contact form text (address, phone, email, hours)', group: 'contact', next: details, source: provenanceOf(biz.phone || biz.address || biz.email || approvedContacts[0]?.provenance), warnings: contactBand.props.text ? ['Replaces the sentence under the contact heading.'] : [] });
   }
   return { proposals: out, unplaced };
 }

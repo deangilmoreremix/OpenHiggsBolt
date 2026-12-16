@@ -2,18 +2,21 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { Check, X, ShieldCheck, ImageOff } from 'lucide-react'
-import { approveProfile, editBusinessField, addManualItem, editItem, removeItem, linkedItemOf, assetCategoryCounts, publishable, setTestimonialPermission, RIGHTS, PROFILE_LIMITS } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { approveProfile, editBusinessField, addManualItem, editItem, removeItem, linkedItemOf, assetCategoryCounts, publishable, setTestimonialPermission, needsOwnConfirmation, RIGHTS, PROFILE_LIMITS } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { approvedView } from '@/src/lib/landingPages/enhance/approvedView.js'
+import { offerStatus } from '@/src/lib/landingPages/enhance/factUtils.js'
 import { suggestTone, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
 import { ui } from './ui'
+import { VideosReview, OffersReview, ContactsReview } from './ProfileFactsReview'
 import Disclosure from './Disclosure'
 import { useAssetAnalysis, AssetCheckBar, ColourSuggestions } from './AssetChecks'
 
 const FIELDS: { key: string; label: string }[] = [
   { key: 'name', label: 'Business name' }, { key: 'tagline', label: 'Tagline' }, { key: 'description', label: 'Description' },
-  { key: 'industry', label: 'Industry' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' },
-  { key: 'address', label: 'Address' }, { key: 'hours', label: 'Opening hours' },
+  { key: 'industry', label: 'Industry' },
 ]
+/** Phone, email, address and opening hours are reviewed in the Contact details section (ContactsReview). */
+const CONTACT_FIELD_KEYS = ['phone', 'email', 'address', 'hours']
 const RIGHTS_LABEL: Record<string, string> = { unreviewed: 'Not checked yet', owned: 'I own it', licensed: 'I have a licence', third_party: 'Belongs to someone else', rejected: 'Do not use' }
 const BRAND_ROWS: { key: string; label: string }[] = [
   { key: 'messaging', label: 'Brand messaging' }, { key: 'toneOfVoice', label: 'Tone of voice found on your website' }, { key: 'personality', label: 'Brand personality' },
@@ -110,7 +113,6 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
     : withItem(profile, coll, id, patch))
   const toggleItem = (coll: string, id: string, on: boolean) => (on ? onChange(approveProfile(profile, [id])) : setItem(coll, id, { approved: false }))
   const toggleExtra = (id: string, on: boolean) => onChange(on ? approveProfile(profile, [id]) : { ...profile, approvedExtras: (profile.approvedExtras || []).filter((x: string) => x !== id) })
-  const setRights = (id: string, rights: string) => setItem('videos', id, { rights, rejected: rights === 'rejected', ...(rights === 'rejected' ? { approved: false } : {}) })
 
   const row = (key: string, id: string, checked: boolean, label: string, body: ReactNode, onTick: (on: boolean) => void, disabled?: boolean) => (
     <li key={key} data-worker-fact={id} className="flex items-start gap-3 min-w-0">
@@ -122,7 +124,6 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
 
   const points: any[] = profile?.sellingPoints || []
   const ctas: any[] = profile?.ctas || []
-  const videos: any[] = profile?.videos || []
   const ratings: any[] = profile?.ratings || []
   const events: any[] = profile?.events || []
   const team: any[] = profile?.team || []
@@ -135,7 +136,7 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
   const extras = EXTRA_GROUPS.map((g) => ({ ...g, items: (profile?.extras?.[g.key] || []) as any[] })).filter((g) => g.items.length)
   const websiteSource = { sourceUrl: profile?.website, method: 'worker', kind: 'observed' }
   const meta = profile?.workerMeta
-  if (!points.length && !ratings.length && !events.length && !team.length && !headlines.length && !hints.length && !ctas.length && !videos.length && !social.length && !brandRows.length && !extras.length && !meta) return null
+  if (!points.length && !ratings.length && !events.length && !team.length && !headlines.length && !hints.length && !ctas.length && !social.length && !brandRows.length && !extras.length && !meta) return null
 
   return (
     <div data-worker-facts className="grid gap-3 min-w-0">
@@ -149,24 +150,6 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
         <Disclosure title="Calls to action" hint={`${ctas.length}`}>
           <p className="text-[11px] text-white/40 mb-2">Buttons and links the website uses to send people to the business. They are never put on your page by themselves.</p>
           <ul className="grid gap-2">{ctas.map((it) => row(it.id, it.id, !!it.approved, `Use link: ${it.text || it.url}`, <>{text(it.text || it.url, `${it.intent} · ${it.url}`)}<SourceLink f={it.provenance} /></>, (on) => toggleItem('ctas', it.id, on)))}</ul>
-        </Disclosure>
-      ) : null}
-      {videos.length ? (
-        <Disclosure title="Videos" hint={`${videos.length}`}>
-          <p className="text-[11px] text-white/40 mb-2">A video can be used only when you approve it and say you own it or have a licence.</p>
-          <ul className="grid gap-3">{videos.map((it) => {
-            const ready = !!it.approved && ['owned', 'licensed'].includes(it.rights) && !it.rejected
-            return row(it.id, it.id, !!it.approved, `Use video: ${host(it.url) || it.url}`, <>
-              {text(it.url)}
-              <SourceLink f={it.provenance} />
-              <label className="grid gap-1"><span className="sr-only">Rights for this video</span>
-                <select className={`${ui.input} min-w-0`} value={it.rights || 'unreviewed'} onChange={(e) => setRights(it.id, e.target.value)}>
-                  {RIGHTS.map((r: string) => <option key={r} value={r}>{RIGHTS_LABEL[r] || r}</option>)}
-                </select>
-              </label>
-              <div data-usable={ready ? 'true' : 'false'} className={`text-[10px] ${ready ? 'text-emerald-300' : 'text-white/40'}`}>{ready ? 'Ready to use' : it.approved ? 'Confirm your rights to use it' : 'Not approved'}</div>
-            </>, (on) => toggleItem('videos', it.id, on), !!it.rejected)
-          })}</ul>
         </Disclosure>
       ) : null}
       {ratings.length ? (
@@ -325,12 +308,16 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
   const setRights = (id: string, rights: string) => onChange(withItem(profile, 'assets', id, { rights, rejected: rights === 'rejected', ...(rights === 'rejected' ? { approved: false } : {}) }))
   const reject = (a: any) => onChange(withItem(profile, 'assets', a.id, a.rejected ? { rejected: false, rights: 'unreviewed' } : { rejected: true, approved: false, rights: 'rejected' }))
   const approveAll = () => {
-    const ids = [...FIELDS.filter((f) => profile.business?.[f.key]).map((f) => `business.${f.key}`), ...['products', 'services', 'offers', 'locations'].flatMap((c) => (profile[c] || []).map((i: any) => i.id))]
+    // Videos are never ticked here (they also need a rights decision); an ended offer and an email that looks private are left for the owner to decide.
+    const ids = [...[...FIELDS.map((f) => f.key), ...CONTACT_FIELD_KEYS].filter((k) => profile.business?.[k]).map((k) => `business.${k}`),
+      ...['products', 'services', 'locations'].flatMap((c) => (profile[c] || []).map((i: any) => i.id)),
+      ...(profile.offers || []).filter((o: any) => offerStatus(o) !== 'expired').map((o: any) => o.id),
+      ...(profile.contacts || []).filter((c: any) => !needsOwnConfirmation(profile, c)).map((c: any) => c.id)]
     onChange(approveProfile(profile, ids))
   }
   const renameItem = (coll: string, id: string, name: string) => onChange({ ...withItem(profile, coll, id, { name: name.trim().slice(0, 120) }), manual: { ...(profile.manual || {}), [`${coll}.${id}`]: true } })
 
-  const list = (coll: 'offers' | 'locations', title: string, extra?: (it: any) => ReactNode) => (
+  const list = (coll: 'locations', title: string, extra?: (it: any) => ReactNode) => (
     <fieldset className={`${ui.panel} min-w-0`}>
       <legend className={`${ui.label} px-1`}>{title}</legend>
       {!(profile[coll] || []).length ? <p className="text-[11px] text-white/40 mb-2">None were found on the website. Add yours below, or leave it empty.</p> : null}
@@ -348,9 +335,6 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
       </ul>
       <AddItem word={title === 'Branches' ? 'branch' : title.slice(0, -1).toLowerCase()} onAdd={(name) => onChange(addManualItem(profile, coll, name))} />
     </fieldset>
-  )
-  const offerFacts = (o: any) => (
-    <p className="text-[11px] text-white/50 break-words">{[o.terms, o.endsAt ? `Ends ${o.endsAt}${Date.parse(o.endsAt) < Date.now() ? ' (already over)' : ''}` : 'No end date was found on the website'].filter(Boolean).join(' · ')}</p>
   )
   const branchFacts = (l: any) => {
     const t = [l.address, l.phone, l.hours].filter(Boolean).join(' · ')
@@ -382,7 +366,9 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
       </fieldset>
       <CatalogList profile={profile} coll="services" onChange={onChange} />
       <CatalogList profile={profile} coll="products" onChange={onChange} />
-      {list('offers', 'Offers', offerFacts)}
+      <OffersReview profile={profile} onChange={onChange} />
+      <VideosReview profile={profile} onChange={onChange} />
+      <ContactsReview profile={profile} onChange={onChange} />
       {list('locations', 'Branches', branchFacts)}
       <Testimonials profile={profile} onChange={onChange} as="fieldset" />
       <WorkerFacts profile={profile} onChange={onChange} />

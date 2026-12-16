@@ -39,3 +39,7 @@ export function useVideoIndex() {
 /** The business pictures the owner approved (see enhance/profileImages.js): offered at the top of every picture field's library. */
 export const ProfileImagesContext = createContext(/** @type {{id:string,url:string,name:string,alt:string,category:string,kind:string}[]} */ ([]));
 export const useProfileImages = () => useContext(ProfileImagesContext);
+
+/** The business videos the owner approved with a rights decision (see enhance/profileVideos.js): offered in the video fields' library. */
+export const ProfileVideosContext = createContext(/** @type {{id:string,url:string,title:string,thumbnail:string,kind:string,provider:string,playable:boolean,name:string}[]} */ ([]));
+export const useProfileVideos = () => useContext(ProfileVideosContext);

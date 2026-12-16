@@ -156,7 +156,8 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check('VP-010', 'the branches found on the website can be reviewed and one chosen', !unseen.includes('Downtown') && !unseen.includes('Airport'), 'The review screen has no section for locations/branches (discovery data holds 2 branches; none shown, no branch picker)');
     check('VP-011', 'the testimonial found on the website can be reviewed and permission confirmed', !unseen.includes('Best pasta in Austin'), 'The review screen has no testimonial section, so quotes can neither be seen nor marked as permitted');
     check('VP-009', 'phone and email are separate facts the owner can tick individually', ids.some((x) => /phone/i.test(x.l)) && ids.some((x) => /email/i.test(x.l)));
-    const broken = assetCard(p, 'broken.jpg'); const brokenNote = (await broken.innerText()).toLowerCase();
+    const broken = assetCard(p, 'broken.jpg'); await broken.scrollIntoViewIfNeeded(); await p.waitForTimeout(1500);   // pictures load lazily; the review is longer now (videos, offers, contacts sit above the grid), so bring the tile into view first
+    const brokenNote = (await broken.innerText()).toLowerCase();
     check('VP-006', 'a picture that fails to load is flagged as unavailable', /unavailable|could not load|did not load|broken|failed/.test(brokenNote), `tile text: ${brokenNote.replace(/\s+/g, ' ')}`);
     await shot(p, 'discovery-review-desktop');
     check('VP-001', 'no page errors on the review screen', S.errs.length === 0, S.errs.join(' | '));

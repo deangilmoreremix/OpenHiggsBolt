@@ -33,6 +33,16 @@
   },
   "category": "Plumber",
   "city": "Tampa",
+  "contact_points": [
+   {
+    "confidence": 0.7,
+    "kind": "contact_page",
+    "label": "Contact us",
+    "method": "link",
+    "source_url": "https://riverside.example/",
+    "value": "https://riverside.example/contact"
+   }
+  ],
   "content_hash": "393dfc96cfd4b244",
   "credentials": [
    {
@@ -154,10 +164,14 @@
     "discount": "20% off",
     "limited": true,
     "method": "page-text",
+    "price": null,
+    "price_currency": null,
     "promo_code": "SPRING20",
     "season": "spring",
     "source_url": "https://riverside.example/",
     "text": "Spring special: 20% off drain cleaning with code SPRING20, new customers only. Limited time.",
+    "title": null,
+    "valid_from": null,
     "valid_until": null
    }
   ],
@@ -305,6 +319,7 @@
   "social_profiles": {},
   "team_members": [],
   "testimonials": [],
+  "video_items": [],
   "videos": [],
   "website": "https://riverside.example/"
  },

@@ -78,7 +78,7 @@ describe('limits and hostile input', () => {
     });
     expect(c.sellingPoints).toHaveLength(20); expect(c.sellingPoints[0].text.length).toBeLessThanOrEqual(180); expect(c.sellingPoints[0].kind.length).toBeLessThanOrEqual(20);
     expect(c.ctas).toHaveLength(30); expect(c.ctas[0].text.length).toBeLessThanOrEqual(80); expect(c.ctas[0].intent).toBe('other');
-    expect(c.videos).toHaveLength(12);
+    expect(c.videos).toHaveLength(24);   // Task 03 raised the video limit from 12 to 24 (PROFILE_LIMITS.videos)
     expect(Object.keys(c.socialProfiles)).toHaveLength(12);
     expect(c.extras.jobs).toHaveLength(12); expect(c.extras.jobs[0].label.length).toBeLessThanOrEqual(120); expect(c.extras.jobs[0].detail.length).toBeLessThanOrEqual(300);
     expect(c.extras.nope).toBeUndefined();

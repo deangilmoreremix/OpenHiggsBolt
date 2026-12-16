@@ -30,6 +30,7 @@
   },
   "category": null,
   "city": null,
+  "contact_points": [],
   "content_hash": "1327de967f33061a",
   "credentials": [],
   "ctas": [
@@ -168,6 +169,7 @@
   "social_profiles": {},
   "team_members": [],
   "testimonials": [],
+  "video_items": [],
   "videos": [],
   "website": "https://tea.example/"
  },
