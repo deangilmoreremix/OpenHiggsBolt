@@ -23,20 +23,8 @@ services:
             - '../src/Enum/'
             - '../src/Model/'
             - '../src/Ai/Output/'
-            - '../src/Ai/OpenAiKeyAuthClient.php'
             - '../src/Form/Data/'
             - '../src/Kernel.php'
-
-    # The instance's OpenAI key (or AI_API_KEY) on every model request.
-    App\Ai\OpenAiKeyAuthClient:
-        class: App\Ai\OpenAiKeyAuthClient
-        decorates: ai.http_client
-        arguments:
-            - '@.inner'
-            - '@App\Ai\OpenAiKeyResolver'
-
-    App\Repository\OpenAiKeyRepositoryInterface:
-        alias: App\Repository\DoctrineOpenAiKeyRepository
 
     # SQLite leaves foreign keys unchecked unless asked: the mapping's ON DELETE CASCADE / SET NULL then apply, in every
     # environment, tests included.

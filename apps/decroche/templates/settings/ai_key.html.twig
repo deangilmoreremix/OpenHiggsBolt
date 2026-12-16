@@ -1,4 +1,4 @@
-{# The instance's OpenAI key for BYOK: save it, show it once (a POST, never cached), or clear it. #}
+{# The OpenAI key for BYOK: save it, replace it or clear it. Write-only: the page shows a mask, never the key. #}
 {% extends 'base.html.twig' %}
 {% block title %}{{ 'settings.ai_key.title'|trans }}{% endblock %}
 {% block body %}
@@ -29,7 +29,6 @@
         <p class="small muted">{{ 'settings.ai_key.not_saved'|trans }}</p>
     {% endif %}
 
-    {% if stored is null %}
         <form method="post" action="{{ path('settings_ai_key') }}" class="stack mt-l">
             <input type="hidden" name="_token" value="{{ csrf_token('settings-ai-key') }}">
             <input type="hidden" name="action" value="save">
@@ -50,6 +49,5 @@
                 </form>
             </div>
         {% endif %}
-    {% endif %}
 </section>
 {% endblock %}

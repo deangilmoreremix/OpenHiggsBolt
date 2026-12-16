@@ -15,4 +15,7 @@ interface OpenAiKeyRepository
     public function saveEncrypted(string $encrypted, ?string $customerId = null): void;
 
     public function clear(?string $customerId = null): void;
+
+    /** @return list<array{customerId: ?string, encrypted: string}> every stored row, for key rotation */
+    public function all(): array;
 }

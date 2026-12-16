@@ -7,21 +7,29 @@ namespace App\Ai;
 use App\Repository\OpenAiKeyRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 /**
- * The OpenAI key a model call must use: the one stored for the current customer (encrypted), or
- * AI_API_KEY only in platform mode.
+ * The credential a model call must use, and where it is kept.
  *
- * Modes:
- *  - byok:    customer-supplied key only; AI_API_KEY is never used as a fallback.
- *  - platform: AI_API_KEY (server-side provider key) is required and used.
- *  - disabled: no provider requests at all.
+ * Modes (AI_PROVIDER_MODE; anything else is treated as "disabled", the safe reading of a typo):
+ *  - byok:     the customer's own key only. AI_API_KEY is never a fallback, however the customer's key fails
+ *              (missing, deleted, unreadable, wrong encryption key): that would silently bill the platform.
+ *  - platform: the customer's key when there is one, else AI_API_KEY.
+ *  - disabled: no provider request at all.
  *
- * Missing, invalid, unreadable, deleted or expired credentials in BYOK mode must not
- * silently fall back to the platform key — that would create unauthorized platform costs.
+ * Whose key: while a tenant is in context (TenantCredentialProvider::active(), the hosted multi-tenant app) only that tenant's
+ * key counts: never another tenant's, never the instance's. Without a tenant (standalone install, CLI) the instance's
+ * own key is used (encrypted, openai_key_settings; $customerId only selects a row explicitly, null = the instance's).
+ *
+ * The plaintext key leaves this class only through effective(), which feeds the HTTP client decorator. There is deliberately
+ * no way to read it back for display: the UI shows masked().
  */
 final class OpenAiKeyResolver
 {
+    /**
+     * @param iterable<TenantCredentialProvider> $tenantProviders
+     */
     public function __construct(
         private OpenAiKeyRepository $repository,
         private OpenAiKeyCrypto $crypto,
@@ -30,82 +38,68 @@ final class OpenAiKeyResolver
         #[Autowire(env: 'AI_API_KEY')]
         private string $envKey,
         private LoggerInterface $logger,
+        #[AutowireIterator('app.ai.tenant_credentials')]
+        private iterable $tenantProviders = [],
     ) {
     }
 
+    public function mode(): string
+    {
+        $mode = strtolower(trim($this->providerMode));
+
+        return \in_array($mode, ['byok', 'platform'], true) ? $mode : 'disabled';
+    }
+
+    public function providerMode(): string
+    {
+        return $this->mode();
+    }
+
+    /** The key a model request may carry, or null: it must then not be sent at all. */
     public function effective(?string $customerId = null): ?string
     {
-        $mode = \strtolower((string) $this->providerMode);
-
+        $mode = $this->mode();
         if ('disabled' === $mode) {
             return null;
         }
 
-        $encrypted = $this->repository->findEncrypted($customerId);
-        if (null !== $encrypted) {
-            try {
-                $key = $this->crypto->decrypt($encrypted);
-                if ('' !== $key) {
-                    return $key;
-                }
-            } catch (OpenAiKeyException $e) {
-                $this->logger->error('The stored OpenAI key cannot be read; it will not be used.', [
-                    'exception' => $e,
-                ]);
-            }
+        $own = $this->ownKey($customerId);
+        if (null !== $own) {
+            return $own;
         }
 
-        if ('byok' === $mode) {
-            // Never fall back to the platform key in BYOK mode: missing or unreadable customer
-            // credentials must disable the AI action, not create platform costs.
-            $this->logger->debug('No customer OpenAI key configured; AI actions disabled in BYOK mode.');
-
-            return null;
+        if ('platform' === $mode && '' !== trim($this->envKey)) {
+            return trim($this->envKey);
         }
 
-        // platform mode (and any unrecognised mode): use the environment key.
-        return '' === $this->envKey ? null : $this->envKey;
+        // byok: a missing or unreadable customer credential disables the AI action, it does not create platform costs.
+        return null;
     }
 
-    /**
-     * The stored key in plain, for the "Show" action (never for a model call). Null when absent
-     * or unreadable.
-     */
-    public function stored(?string $customerId = null): ?string
+    /** True when this is AI_API_KEY (so the decorator can keep it away from destinations that may not carry a credential). */
+    public function isPlatformKey(string $key): bool
     {
-        $encrypted = $this->repository->findEncrypted($customerId);
-        if (null === $encrypted) {
-            return null;
-        }
-
-        try {
-            return $this->crypto->decrypt($encrypted);
-        } catch (OpenAiKeyException $e) {
-            $this->logger->error('The stored OpenAI key cannot be read.', [
-                'exception' => $e,
-            ]);
-
-            return null;
-        }
-    }
-
-    /**
-     * The current key masked for the input's placeholder: the same length, all but the last four
-     * characters hidden.
-     */
-    public function masked(?string $customerId = null): ?string
-    {
-        $key = $this->stored($customerId);
-        if (null === $key) {
-            return null;
-        }
-
-        return str_repeat('•', \max(0, \strlen($key) - 4)).\substr($key, -4);
+        return '' !== trim($this->envKey) && hash_equals(trim($this->envKey), $key);
     }
 
     public function hasStored(?string $customerId = null): bool
     {
-        return null !== $this->repository->findEncrypted($customerId);
+        $tenant = $this->tenant($customerId);
+
+        return null !== $tenant ? $tenant->hasKey() : null !== $this->repository->findEncrypted($customerId);
+    }
+
+    /** What the page may show of the saved key: bullets and its last four characters, never its length or start. */
+    public function masked(?string $customerId = null): ?string
+    {
+        $tenant = $this->tenant($customerId);
+        if (null !== $tenant) {
+            return $tenant->mask();
+        }
+
+        $key = $this->instanceKey($customerId);
+
+        return null === $key ? null : '••••••••'.substr($key, -4);
     }
 
     public function save(string $raw, ?string $customerId = null): void
@@ -114,15 +108,31 @@ final class OpenAiKeyResolver
         if (\strlen($key) < 8) {
             throw new OpenAiKeyException('The OpenAI key must be at least 8 characters long.');
         }
-        if (null !== $this->crypto->error()) {
-            throw new OpenAiKeyException($this->crypto->error());
+        if (\strlen($key) > 400 || 1 === preg_match('/[^\x21-\x7e]/', $key)) {
+            throw new OpenAiKeyException('The OpenAI key contains characters a key never has.');
         }
 
+        $tenant = $this->tenant($customerId);
+        if (null !== $tenant) {
+            $tenant->save($key);
+
+            return;
+        }
+
+        if (null !== $this->crypto->error() && !$this->crypto->isAvailable()) {
+            throw new OpenAiKeyException($this->crypto->error());
+        }
         $this->repository->saveEncrypted($this->crypto->encrypt($key), $customerId);
     }
 
     public function clear(?string $customerId = null): void
     {
+        $tenant = $this->tenant($customerId);
+        if (null !== $tenant) {
+            $tenant->clear();
+
+            return;
+        }
         $this->repository->clear($customerId);
     }
 
@@ -131,8 +141,51 @@ final class OpenAiKeyResolver
         return $this->crypto->error();
     }
 
-    public function providerMode(): string
+    /** The key of whoever the request is for, null when they have none (or it cannot be read). */
+    private function ownKey(?string $customerId): ?string
     {
-        return (string) $this->providerMode;
+        $tenant = $this->tenant($customerId);
+        if (null !== $tenant) {
+            return $this->nonEmpty($tenant->key());
+        }
+
+        return $this->instanceKey($customerId);
+    }
+
+    private function instanceKey(?string $customerId): ?string
+    {
+        $encrypted = $this->repository->findEncrypted($customerId);
+        if (null === $encrypted) {
+            return null;
+        }
+
+        try {
+            return $this->nonEmpty($this->crypto->decrypt($encrypted));
+        } catch (OpenAiKeyException) {
+            // The message names no key material; the stored value is not logged either.
+            $this->logger->error('The stored OpenAI key cannot be read; it will not be used.');
+
+            return null;
+        }
+    }
+
+    /** An explicit customer id (tests, tooling) addresses the instance table directly and bypasses the tenant. */
+    private function tenant(?string $customerId): ?TenantCredentialProvider
+    {
+        if (null !== $customerId) {
+            return null;
+        }
+        foreach ($this->tenantProviders as $provider) {
+            if ($provider->active()) {
+                return $provider;
+            }
+        }
+
+        return null;
+    }
+
+    private function nonEmpty(?string $key): ?string
+    {
+        return null === $key || '' === trim($key) ? null : $key;
     }
 }

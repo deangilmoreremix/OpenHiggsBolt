@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Ai\ModelException;
-use App\Ai\OpenAiKeyException;
-use App\Ai\OpenAiKeyResolver;
 use App\Company\InstanceReset;
 use App\Company\OfferAnalyst;
 use App\Form\CompanyType;
@@ -20,7 +18,6 @@ use App\Form\SituationsType;
 use App\Repository\CompanyRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\BadRequestHttpException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -132,56 +129,6 @@ final class SettingsController extends AbstractController
         }
 
         return $this->redirectToRoute('settings', ['_fragment' => 'offer']);
-    }
-
-    /**
-     * The instance's OpenAI key for BYOK: save it (encrypted), or clear it. With no stored key, model
-     * calls use AI_API_KEY only in platform mode; in BYOK mode AI actions are disabled until a customer
-     * key is configured (see App\Ai\OpenAiKeyResolver).
-     *
-     * The key is scoped to the current company so unrelated customers sharing a hosted instance each
-     * have their own credentials.
-     */
-    #[Route('/ai-key', name: 'settings_ai_key', methods: ['GET', 'POST'])]
-    public function openAiKey(Request $request, OpenAiKeyResolver $resolver): Response
-    {
-        $customerId = (string) $this->companies->get()->id;
-
-        if ($request->isMethod('POST')) {
-            if (!$this->isCsrfTokenValid('settings-ai-key', $request->request->getString('_token'))) {
-                throw new BadRequestHttpException('Invalid CSRF token.');
-            }
-
-            $action = $request->request->getString('action');
-            if ('clear' === $action) {
-                $resolver->clear($customerId);
-                $this->addFlash('success', 'settings.ai_key.cleared');
-
-                return $this->redirectToRoute('settings_ai_key');
-            }
-            if ('save' !== $action) {
-                $this->addFlash('error', 'settings.ai_key.invalid_action');
-
-                return $this->redirectToRoute('settings_ai_key');
-            }
-
-            try {
-                $resolver->save($request->request->getString('key'), $customerId);
-                $this->addFlash('success', 'settings.ai_key.saved');
-            } catch (OpenAiKeyException $e) {
-                $this->addFlash('error', $e->getMessage());
-            }
-
-            return $this->redirectToRoute('settings_ai_key');
-        }
-
-        return $this->render('settings/ai_key.html.twig', [
-            'hasStored' => $resolver->hasStored($customerId),
-            'masked' => $resolver->masked($customerId),
-            'stored' => null,
-            'encryptionError' => $resolver->encryptionError(),
-            'customerId' => $customerId,
-        ]);
     }
 
     /**

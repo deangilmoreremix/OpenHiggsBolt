@@ -50,4 +50,14 @@ final class DoctrineOpenAiKeyRepository implements OpenAiKeyRepository
         $this->em->remove($setting);
         $this->em->flush();
     }
+
+    public function all(): array
+    {
+        $rows = [];
+        foreach ($this->em->getRepository(OpenAiKeySetting::class)->findBy([], ['id' => 'ASC']) as $setting) {
+            $rows[] = ['customerId' => $setting->customerId(), 'encrypted' => $setting->encryptedKey()];
+        }
+
+        return $rows;
+    }
 }
