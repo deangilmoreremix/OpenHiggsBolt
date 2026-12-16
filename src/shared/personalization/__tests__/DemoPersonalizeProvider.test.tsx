@@ -2621,3 +2621,57 @@ describe('saved client library survives an empty job', () => {
     container.remove()
   })
 })
+
+describe('audio track limit', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    URL.createObjectURL = vi.fn(() => 'blob:http://localhost/test')
+    URL.revokeObjectURL = vi.fn()
+  })
+
+  it('refuses a track past the limit: nothing is added, and it says so', async () => {
+    const { uploadPersonalizationAsset } = await import('../assetUploadService')
+    ;(uploadPersonalizationAsset as ReturnType<typeof vi.fn>).mockResolvedValue({ url: 'https://cdn.example/a.mp3' })
+    const { MAX_AUDIO_TRACKS } = await import('../preview/audioMix')
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    await act(async () => { root.render(<DemoPersonalizeProvider><TestOpener /></DemoPersonalizeProvider>) })
+    await act(async () => {
+      ;(window as any).__personalizationCtx.openPersonalize({
+        source: { id: 'demo-audio', title: 'Test', mediaType: 'video', originalPrompt: 'test', sourceMedia: null, poster: null, fullPrompt: 'test', shortPrompt: 'test', sourceType: 'landing-demo', model: 'kling-o1-video-edit', sourceMetadata: {} },
+      })
+    })
+    const results: boolean[] = []
+    for (let i = 0; i < MAX_AUDIO_TRACKS + 2; i += 1) {
+      await act(async () => {
+        results.push(await (window as any).__personalizationCtx.addAudioTrack(new File(['x'], `t${i}.mp3`, { type: 'audio/mpeg' }), 'music'))
+      })
+    }
+    const ctx = (window as any).__personalizationCtx
+    expect(results.slice(0, MAX_AUDIO_TRACKS).every(Boolean)).toBe(true)
+    expect(results.slice(MAX_AUDIO_TRACKS)).toEqual([false, false])
+    expect(ctx.previewSettings.audioTracks).toHaveLength(MAX_AUDIO_TRACKS)
+    expect(ctx.assets.audio).toHaveLength(MAX_AUDIO_TRACKS)
+    expect(ctx.previewAudioError).toMatch(/up to 6 audio tracks/)
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
+  it('the session epoch moves when a project opens, so a slow add from before is dropped', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    await act(async () => { root.render(<DemoPersonalizeProvider><TestOpener /></DemoPersonalizeProvider>) })
+    const before = (window as any).__personalizationCtx.getSessionEpoch()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.openPersonalize({
+        source: { id: 'epoch-a', title: 'Test', mediaType: 'video', originalPrompt: 'test', sourceMedia: null, poster: null, fullPrompt: 'test', shortPrompt: 'test', sourceType: 'landing-demo', model: 'kling-o1-video-edit', sourceMetadata: {} },
+      })
+    })
+    expect((window as any).__personalizationCtx.isOpen).toBe(true)
+    expect((window as any).__personalizationCtx.getSessionEpoch()).toBeGreaterThan(before)
+    await act(async () => root.unmount())
+    container.remove()
+  })
+})

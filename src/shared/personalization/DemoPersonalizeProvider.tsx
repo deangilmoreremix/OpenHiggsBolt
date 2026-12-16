@@ -6,6 +6,7 @@
 
 'use client'
 
+import { retargetFocusTrack } from './preview/focusTrack'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
 import { pickBestLogo } from './logoScoring'
 import {
@@ -1147,7 +1148,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles' | 'brandFonts'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -1169,6 +1170,8 @@ export type DemoPersonalizeContextValue = {
   removePreviewDesignLayer: (layerId: string) => void
   /** Adds a picture (e.g. a background-removed cutout) to the video as its own movable layer. Returns false (and sets addedImageError) when the video holds the maximum. */
   addImageLayer: (url: string) => boolean
+  /** Moves on whenever the project is closed or replaced: an async add (a downloaded sound) reads it before and after to know its project ended. */
+  getSessionEpoch: () => number
   removeImageLayer: (layerId: string) => void
   addedImageError: string | null
   /** Moves one added design earlier (-1) or later (+1) among the design layers. */
@@ -1197,7 +1200,8 @@ export type DemoPersonalizeContextValue = {
    apiKey: string
    setPreviewAudio: (file: File) => Promise<void>
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
-   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
+   /** Resolves false (and adds nothing) when the video already has the most audio tracks it can hold. */
+  addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<boolean>
    removeAudioTrack: (id: string) => void
    /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
    addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
@@ -1927,6 +1931,13 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   useEffect(() => {
     loadedProjectIdRef.current = loadedProject?.id
   }, [loadedProject])
+
+  /** Changes whenever the open source video, the open/closed state or the restored project changes, so a slow async addition (a library
+   *  animation whose catalog is still downloading) can tell it belongs to a session that has ended. */
+  const sessionEpochRef = useRef(0)
+  useEffect(() => {
+    sessionEpochRef.current += 1
+  }, [source?.id, isOpen, loadedProject?.id])
 
   // Guided Simple Mode + free Remotion preview
   const [viewMode, setViewMode] = useState<PersonalizationViewMode>('simple')
@@ -6479,7 +6490,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles' | 'brandFonts'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         let next = { ...prev, ...patch }
@@ -6490,6 +6501,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           // Untouched layout layers follow the new shape's default geometry;
           // anything the customer moved or resized is left exactly where it is.
           next = reflowLayersForAspect(next, prev.aspectRatio, patch.aspectRatio)
+          // A follow-the-subject crop is planned for one video shape: re-plan it for the new one (never keep a wrong one).
+          if (!patch.videoFocusTrack) next = retargetFocusTrack(next, { w: next.width, h: next.height })
         }
         // A new length or frame rate moves the closing scene to the new end.
         if (patch.durationInFrames !== undefined || patch.fps !== undefined) return retimeScenes(next)
@@ -6844,7 +6857,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
-  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind) => {
+  // Counts the tracks synchronously, so two adds that overlap (a sound fetch and an uploaded file) cannot both take the last slot.
+  const audioTrackCountRef = useRef(0)
+  useEffect(() => {
+    audioTrackCountRef.current = (previewSettings.audioTracks ?? []).length
+  }, [previewSettings.audioTracks])
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind): Promise<boolean> => {
+    if (audioTrackCountRef.current >= MAX_AUDIO_TRACKS) {
+      setPreviewAudioError(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
+      return false
+    }
+    audioTrackCountRef.current += 1
     markSessionStarted()
     setPreviewAudioError(null)
     const blobUrl = URL.createObjectURL(file)
@@ -6880,6 +6903,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         audio: prev.audio.map((a) => (a.id === audioAsset.id ? { ...a, uploadStatus: 'error' as const, uploadError: message } : a)),
       }))
     }
+    return true
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
   const removeAudioTrack = useCallback((id: string) => {
@@ -6897,8 +6921,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [releaseJobBlobUrls])
 
   const addLibraryAnimation = useCallback(async (blockId: string, placement: import('./preview/libraryAnimations').LibraryPlacement = 'overlay') => {
+    // Remember which session the click belongs to: closing or replacing the project while the catalog downloads must drop the addition.
+    const epoch = sessionEpochRef.current
     const { resolveLibraryItem, brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
     const item = await resolveLibraryItem(blockId)
+    if (epoch !== sessionEpochRef.current) return
     // Nothing to add: the item is gone, or its catalog could not be downloaded. The caller says so; it is never a silent no-op.
     if (!item) throw new Error('library-item-unavailable')
     markSessionStarted()
@@ -7318,6 +7345,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     addRemotionDesign,
     removePreviewDesignLayer,
     addImageLayer,
+    getSessionEpoch: () => sessionEpochRef.current,
     removeImageLayer,
     addedImageError,
     moveAddedDesign,
