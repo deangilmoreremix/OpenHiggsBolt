@@ -328,7 +328,7 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 9 | R9-01 | 22 modules, 25 industries, 12 objection categories, exercises, knowledge checks, persisted progress | Verified | content tests; ported from reference with 22 titles asserted |
 | 10 | R10-01 | Coaching metrics (17) with evidence and measured/estimated flags | Verified | 19 unit tests |
 | 10 | R10-02 | Dashboard, trends, comparison, recommendations, PDF/CSV/transcript, audio playback, IndexedDB isolation per customer | Verified | reports 10, storage 14, components 18 tests |
-| 11 | R11-01 | Practice Sales Call / Practice Selling This Video / Generate Sales Pitch / Practice Objections / Transfer to Teleprompter, provenance labels, no auto-contact | Implemented | 41 new tests; teleprompter tested to localStorage payload only; Outreach button not bundle-tested |
+| 11 | R11-01 | Practice Sales Call / Practice Selling This Video / Generate Sales Pitch / Practice Objections / Transfer to Teleprompter, provenance labels, no auto-contact | Verified | 41 new tests; 2026-12-16 `npm run build:video-outreach` (full Vite sub-app build) succeeds and the bundle contains the "Use pitch from SmartSales AI" button. Teleprompter verified to its localStorage payload only; nothing contacts prospects |
 | 12 | R12-01 | Lazy backend: no Beam request/iframe/prefetch before explicit Start Advanced AI | Verified | jsdom test asserts no fetch/iframe before click |
 | 12 | R12-02 | Read live Beam configuration | Blocked | api.beam.cloud returned 401 with the proxy-injected credential |
 | 12 | R12-03 | Evaluate 120 s idle timeout and 4 GB memory with measurements | Blocked | no measurement possible; configuration left at 2 CPU/8 GB/300 s |
@@ -342,7 +342,7 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 14 | R14-06 | Beam scale-to-zero test, deployment, billing | Blocked | no deployment performed (not approved); no billing access |
 | - | R-LIC | AGPL notices, SOURCE_URL, UPSTREAM.md, corresponding-source | Implemented | UPSTREAM.md/LICENSE kept; export script from reference not ported |
 
-**Counts (47 requirements):** Not started 1, In progress 3, Implemented 6, Verified 29, Blocked 8
+**Counts (47 requirements):** Not started 1, In progress 3, Implemented 5, Verified 30, Blocked 8
 
 ### Remaining blockers
 
