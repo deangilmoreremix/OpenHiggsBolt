@@ -8,7 +8,8 @@
  * page. The iframe reads the signed-in Clerk session from this window (see apps/video-outreach/index.html).
  * The API routes enforce the purchase too, so this screen is not the security boundary.
  */
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import VideoOutreachPreview from './VideoOutreachPreview'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
@@ -18,9 +19,12 @@ import { useLandingPagePicker } from '@/src/apps/video-pages/LandingPagePicker'
 import { useStudioPersonalize } from '@/src/shared/personalization/studioEntry'
 import { getPage, createPage, addContacts, setContactVariant, removeContact, fetchPageInteractionsResult } from '@/src/lib/landingPages/api.js'
 
+// Loaded only when "Edit page" is used (the Puck editor is large).
+const PageEditor = dynamic(() => import('@/src/apps/video-pages/PageEditor'), { ssr: false })
+
 export const VIDEO_OUTREACH_APP_URL = '/video-outreach-app/index.html'
 
-function VideoOutreachFrame({ userId }: { userId: string }) {
+export function VideoOutreachFrame({ userId }: { userId: string }) {
   // The studio asks the host whether this user may use it (it has no entitlement of its own here).
   useEffect(() => {
     ;(window as unknown as { __ovHasVideoOutreach?: boolean }).__ovHasVideoOutreach = true
@@ -45,10 +49,21 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
   const personalize = useStudioPersonalize()
   const live = useRef({ picker, personalize })
   live.current = { picker, personalize }
+  // "Edit page": the page already saved for this campaign opens in the Video Pages (Puck) editor, in front of the studio. Going back returns it.
+  const [editing, setEditing] = useState<any | null>(null)
+  const [editError, setEditError] = useState('')
+  const editSettle = useRef<((r: PickedVideoPage | null) => void) | null>(null)
   const run = useRef<{ sawOpen: boolean; output: PersonalizationOutput | null; settle: ((r: PersonalizationOutput | null) => void) | null }>({ sawOpen: false, output: null, settle: null })
   useEffect(() => {
     const origin = window.location.origin
     const pages = createModalGate<OpenVideoPagesRequest, PickedVideoPage>((req, settle) => {
+      if (req.edit && req.masterPageId) {
+        setEditError('')
+        getPage(req.masterPageId).then((page: any) => { editSettle.current = settle; setEditing(page) }).catch((err: unknown) => {
+          setEditError(`That page could not be opened: ${err instanceof Error ? err.message : 'try again'}`); settle(null)
+        })
+        return
+      }
       let picked: PickedVideoPage | null = null
       live.current.picker.open({
         video: req.video ? { url: req.video.url, name: req.video.title, thumbnail_url: req.video.posterUrl, kind: req.video.kind, studio: req.video.studio } : null,
@@ -85,8 +100,19 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
     if (personalize.isOpen) { run.current.sawOpen = true; return }
     if (run.current.sawOpen && run.current.settle) { const s = run.current.settle; const out = run.current.output; run.current = { sawOpen: false, output: null, settle: null }; s(out && (out.images.length || out.videos.length) ? out : null) }
   }, [personalize.isOpen])
+  const closeEditor = () => {
+    const page = editing; setEditing(null)
+    const settle = editSettle.current; editSettle.current = null
+    settle?.(page ? cleanPickedPage({ id: page.id, url: undefined, published: page.published, page }, window.location.origin) : null)
+  }
   return (
-    <div className="flex h-full w-full flex-col bg-[#050505]" data-testid="video-outreach-studio">
+    <div className="relative flex h-full w-full flex-col bg-[#050505]" data-testid="video-outreach-studio">
+      {editError ? <div role="alert" data-testid="outreach-edit-error" className="border-b border-red-500/30 bg-red-500/10 px-4 py-2 text-xs text-red-200">{editError}</div> : null}
+      {editing ? (
+        <div data-testid="outreach-page-editor" className="absolute inset-0 z-[150] overflow-auto bg-[#050505]">
+          <PageEditor page={editing} onBack={closeEditor} onChanged={(page: any) => setEditing(page)} />
+        </div>
+      ) : null}
       {businesses.length ? (
         <div data-testid="outreach-saved-businesses" className="flex flex-wrap items-center gap-2 border-b border-white/5 px-4 py-2 text-xs text-white/60">
           <span className="font-bold text-white/80">Saved businesses:</span>

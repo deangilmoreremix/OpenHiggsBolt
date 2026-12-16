@@ -1594,7 +1594,16 @@ export function OutreachStudio() {
     const stMsg = busy || notice || errs[0] || '';
     const st = el('p', `shrink-0 empty:hidden border-t border-white/10 bg-panel-bg px-5 py-2 text-sm ${busy ? 'text-primary' : notice && !errs.length ? 'text-emerald-300' : 'text-amber-300'}`, stMsg);
     st.setAttribute('data-outreach-busy', ''); st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
-    wrap.append(bar, body, st);
+    // A bulk run started from the thumbnail designer (this editor hides the Email step's Stop button): offer Stop beside the progress text.
+    if (busy && abort) {
+      const stopBulk = button('Stop', { small: true });
+      stopBulk.setAttribute('data-outreach-stop-bulk', '');
+      stopBulk.addEventListener('click', () => abort?.abort());
+      const row = el('div', 'flex shrink-0 items-center gap-3 border-t border-white/10 bg-panel-bg pr-5');
+      st.classList.remove('border-t'); st.classList.add('flex-1');
+      row.append(st, stopBulk);
+      wrap.append(bar, body, row);
+    } else wrap.append(bar, body, st);
     return wrap;
   }
 
@@ -3084,7 +3093,7 @@ export function OutreachStudio() {
   // the page it saves is a DRAFT in Video Pages, remembered here by id so the prospect pages build on it. Nothing is published from here.
   const hostPages = () => hostOpenVideoPages(window);
   let hostPagesBusy = false;
-  async function openHostVideoPages() {
+  async function openHostVideoPages(edit = false) {
     const open = hostPages();
     if (!open || hostPagesBusy) return;
     hostPagesBusy = true; render();
@@ -3094,6 +3103,7 @@ export function OutreachStudio() {
         video: /^https:\/\//i.test(url) ? { url, title: draft.name || 'My outreach video', thumbnail_url: draft.video?.poster || '', studio: 'outreach' } : null,
         campaignId: draft.campaign?.id || '',
         masterPageId: draft.hostPage?.id || draft.personalPages?.masterPageId || '',
+        edit: edit === true && !!draft.hostPage?.id,
         customers: (draft.contacts || []).slice(0, 200).map((c) => ({ id: c.id, firstName: c.firstName, lastName: c.lastName, company: c.company, email: c.email, website: c.website, jobTitle: c.jobTitle, city: c.city })),
       });
       if (picked) {
@@ -3128,7 +3138,7 @@ export function OutreachStudio() {
   }
 
   function openPageEditor() {
-    if (hostPages()) return openHostVideoPages();
+    if (hostPages()) return openHostVideoPages(true);
     if (!draft.page) return;
     const template = draft.page.template;
     import('../lib/landingPages/pickerModal.js').then(({ openLandingPagePicker }) => openLandingPagePicker({
@@ -3166,7 +3176,7 @@ export function OutreachStudio() {
       edit.setAttribute('data-outreach-edit-page', '');
       edit.title = 'Open this page in the Video Pages visual editor';
       edit.disabled = !!busy || hostPagesBusy;
-      edit.addEventListener('click', openHostVideoPages);
+      edit.addEventListener('click', () => openHostVideoPages(true));
       row.appendChild(edit);
     }
     wrap.appendChild(row);

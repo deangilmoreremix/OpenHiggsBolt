@@ -7,7 +7,7 @@ Video Outreach runs as a separate Vite bundle (`apps/video-outreach`) in a same-
 - **Personalized Images:** a new "Images" tool opens the host's Personalization window for one prospect, using only that prospect's approved facts, and keeps the returned https pictures per prospect.
 - **Thumbnails:** the bundle's copy of the 30-style engine is synced with the authoritative one, all 30 styles are offered (the QR style once links exist) with a picture of each, load failures are shown instead of silently disabling the control, and a parity check stops the copies drifting.
 
-**What is not proven.** Everything below was verified in real Chromium against the built bundle and a stand-in host. The host's real Video Pages / Puck / Personalization windows were not opened from the iframe in a browser, nothing was run on production, and remix-new-editor was not changed. See `VIDEO_OUTREACH_INTEGRATION_TRACKER.md`.
+**What is proven, and what is not.** In real Chromium: the built bundle against a stand-in host (`videopages`, `styles`, `thumbnails`, ...), and the built bundle inside the **real** `VideoOutreachFrame` with the host's real Video Pages / Puck editor and Personalization window (`host.cjs`; stand-ins only for Supabase, the signed-in user, the purchase and the page API). Not proven: anything on go.smartvid.app or smartvid.app (nothing here is deployed), and a real export from the Personalization window. See `VIDEO_OUTREACH_INTEGRATION_TRACKER.md`.
 
 ## Original issues and confirmed root causes
 | Issue | Root cause | How confirmed |
@@ -43,7 +43,7 @@ Video Outreach runs as a separate Vite bundle (`apps/video-outreach`) in a same-
 ## Counts
 - Landing page templates in the host: **77** (Puck). The embedded bundle had 1.
 - Thumbnail styles: **30**, same ids in the same order in OpenHiggsBolt (host and bundle) and remix-new-editor (checked by `REMIX_NEW_EDITOR=... node scripts/outreach-engine-parity.mjs`).
-- Personalized image templates: **not counted**. They live in the host's Personalization window, which was not opened from Video Outreach in a browser.
+- Personalized image templates: **no separate catalog exists to count.** The host's Personalization window is an image editor over one prospect's approved assets, and it now opens from Video Outreach (real host, desktop and phone).
 
 ## The parity strategy
 `node scripts/outreach-engine-parity.mjs` fails when any shared file in the bundle copy differs from the authoritative copy (after the bundle's own import lines), when a file in either folder is not classified, or when the 30 style ids differ (also in remix-new-editor when `REMIX_NEW_EDITOR` is set). `--sync` copies the shared files. Adapter files differ on purpose (the bundle has no MediaPipe model, its own GIF encoder and URL sanitizer, no account sync) and are listed in the script. **To change the engine:** edit the authoritative copy, run `--sync`, rebuild the bundle, run the `styles` spec.
@@ -52,13 +52,17 @@ Video Outreach runs as a separate Vite bundle (`apps/video-outreach`) in a same-
 - Vitest: `tests/outreach` + `components/social-publishing/thumbnail`: 71 files, 730 tests, all pass. `tsc --noEmit` shows no errors for the touched files.
 - Chromium (stand-in host, production-mode bundle): `videopages` 56/56, `styles` 50/50, `thumbnails` 62/62, `recorder` 24/24, `prospects` 80/80, `insights` 98/98.
 - Bundle build: Vite production build succeeds (warnings about "use client" directives are pre-existing).
-- Host `next build`: **failed in this container**, on `./app/agents/[agent_id]/AgentChatClient.js`: "Can't resolve 'ai-agent'". `ai-agent` is a local `file:./packages/Open-Poe-AI/packages/agents` dependency that is not installed here. It is unrelated to this work (the agents route), so the host build was not completed and is not verified. Type checking of the touched files is clean.
-- Screenshots: `docs/outreach/screenshots/vo-pages-host-chosen-*`, `vo-images-host-result-*`, `vo-styles-gallery-*`. No recordings were made.
+- Host `next build` (the earlier failure): `Can't resolve 'ai-agent'` came from a `file:./packages/Open-Poe-AI/packages/agents` dependency that was missing in this container. After cloning the public agents package into that path and building it (environment only, not committed), `next build` exits 0. The Netlify build has the package, so this was never a product bug.
+- Real host (`host.cjs`, 38 checks, desktop and phone): the studio's Pages button opens the host's Video Pages window; 77 designs listed with previews and search; the Puck editor opens; save keeps the page id on the campaign; "Edit page" reopens that same page (no second page); the Personalization window opens once, closes cleanly and saves nothing when closed without a result.
+- Bulk (`bulk.cjs`, 37 checks): 1, 10, 30 and 100 prospects each get their own thumbnail (all files differ by whole-file hash); 100 prospects take 5 s as stills with about 11 MB heap; stop part-way keeps what was made, "Make the missing" finishes without redoing any, and the result survives a refresh.
+- Host `next build`: exit 0 once `ai-agent` was built locally (see Known limitations).
+- Screenshots: `docs/outreach/screenshots/vo-pages-host-chosen-*`, `vo-images-host-result-*`, `vo-styles-gallery-*`, `vo-host-*`. Recordings of the real-host run: `docs/outreach/recordings/vo-host-desktop.webm` and `vo-host-phone.webm`.
+- Fix found by the bulk run: the full-screen editor showed bulk progress with no way to stop it; a Stop button now appears beside the progress text.
 
 ## Known limitations
-- Real host windows not browser-verified from the iframe; no production run.
-- Personalized images and thumbnails are not yet passed into the Puck page (VO-FIX-018). The Images tool keeps them for the prospect.
-- Bulk thumbnails were run for 5 prospects, not 1/10/30/100; the existing page-run spec covers 35.
+- No production run: nothing here is deployed, and signed-in QA on the live sites needs a deploy that was not authorized.
+- A real export from the Personalization window was not run (it needs real media and possibly credits).
+- A personalized picture becomes the prospect's page hero image; the thumbnail is an email asset and has no slot on the page.
 - remix-new-editor not changed. It runs the studio natively with the full `designs/` folder, so its Pages button is not affected by the missing-designs cause. The studio files in the two repos have **diverged in both directions** (bundle `OutreachStudio.js` / `ThumbnailDesigner.js` / `thumbnail.js` differ from remix's by about 600 / 220 / 130 lines): remix has its own older-style Layouts code (`thumbnailLayouts.js`, `linkFor` for QR) and newer commits from 2026-12-13; the bundle has the newer `ThumbnailLayoutsPane`. Only the 30 style ids and `templates.ts` are confirmed identical. A safe port needs a deliberate merge of the two, which was not attempted.
 - The migration `20261215000000_reserve_white_label_slug.sql` from the Video Pages work is written but not applied.
 - The repo has no ESLint flat config, so lint cannot run (pre-existing).

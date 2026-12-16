@@ -39,7 +39,7 @@ const rightsOk = (a) => a && a.approved && !a.rejected && !a.broken && ['owned',
 /**
  * @param {{id?:string,company?:string,website?:string,firstName?:string}} prospect
  * @param {object} profile  the prospect's business profile; ONLY items with approved:true (and rights-cleared pictures) are used
- * @param {{video?:string, thumbnail?:string, bookingUrl?:string, ctaLabel?:string, now?:number}} [extras] the campaign's own recording and booking link
+ * @param {{video?:string, thumbnail?:string, personalImage?:string, bookingUrl?:string, ctaLabel?:string, now?:number}} [extras] the campaign's own recording and booking link
  * @returns {{ok:boolean, reason?:string, variant:object, transfer:{included:string[], omitted:{what:string,why:string}[]}, warnings:string[]}}
  */
 export function buildProspectVariant(prospect, profile, extras = {}) {
@@ -69,6 +69,9 @@ export function buildProspectVariant(prospect, profile, extras = {}) {
   if (logo && https(logo.url)) { variant.logo = https(logo.url); included.push('logo'); } else omitted.push({ what: 'logo', why: logo ? 'not a secure image link' : 'no approved logo' });
   if (accent) { variant.accent = accent.toLowerCase(); included.push('brand colour'); }
   if (pics[0] && https(pics[0].url)) { variant.heroImage = https(pics[0].url); included.push('picture'); } else omitted.push({ what: 'picture', why: 'no approved picture with usage rights' });
+  // A picture the user made for THIS prospect in the Personalized Images window (their own design, not scraped) is the page's picture.
+  const mine = https(extras.personalImage);
+  if (mine) { variant.heroImage = mine; { const k = included.indexOf('picture'); if (k >= 0) included.splice(k, 1); } included.push('personalized picture'); const i = omitted.findIndex((o) => o.what === 'picture'); if (i >= 0) omitted.splice(i, 1); }
   const video = https(extras.video);
   if (video) { variant.video = video; included.push('video'); } else omitted.push({ what: 'video', why: 'no video link yet' });
   if (services.length) { variant.services = services.slice(0, 8); included.push(`${Math.min(8, services.length)} service(s)`); }

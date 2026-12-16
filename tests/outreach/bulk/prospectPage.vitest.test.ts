@@ -33,6 +33,15 @@ describe('buildProspectVariant', () => {
     expect(clean.logo).toBe(r.variant.logo)
     expect(clean.services.map((s: any) => s.name)).toEqual(r.variant.services.map((s: any) => s.name))
   })
+  it('uses the picture made for this prospect as the page picture, https only, and never for another business', () => {
+    const mine = buildProspectVariant(prospect, profile(), { video: 'https://cdn.example/v.mp4', personalImage: 'https://cdn.example/mine.png' })
+    expect(mine.variant.heroImage).toBe('https://cdn.example/mine.png')
+    expect(mine.transfer.included).toContain('personalized picture')
+    const insecure = buildProspectVariant(prospect, profile(), { personalImage: 'http://cdn.example/mine.png' })
+    expect(insecure.variant.heroImage).toBe('https://joes.example/a.jpg')
+    const other = buildProspectVariant({ id: 'c2', company: 'Lee Electric', website: 'https://lee.example' }, profile(), { personalImage: 'https://cdn.example/mine.png' })
+    expect(other.ok).toBe(false); expect(JSON.stringify(other.variant)).not.toContain('mine.png')
+  })
   it('refuses another business’s profile (no cross-business leakage)', () => {
     const r = buildProspectVariant({ id: 'c2', company: 'Lee Electric', website: 'https://lee.example' }, profile())
     expect(r.ok).toBe(false)

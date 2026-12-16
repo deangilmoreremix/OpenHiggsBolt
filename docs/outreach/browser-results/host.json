@@ -1,0 +1,199 @@
+{
+  "spec": "host",
+  "ranAt": "2026-12-16T02:03:05.520Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 38,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] the real host installed the bridge: the studio shows the Video Pages picker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the real Video Pages window opens in the host (not inside the iframe)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] it carries the campaign video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the full template library is listed (77 designs in the host, some behind category chips)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] design previews render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] search narrows the list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the Puck editor opens for the chosen design",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the page was saved (draft) through the page client with the campaign video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the studio remembers that page (draft, id matches the store)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the window is gone and the picker names the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Edit page opens the saved page in the real editor, in front of the studio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] editing did not create another page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] going back returns to the studio with the page still chosen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the real Personalization window opens in the host",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] it opened once (no duplicate window)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] closing it removes the window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] closing it without a result saves nothing for the prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the studio is usable again (Open Personalized Images is enabled)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no JavaScript errors in the host page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the real host installed the bridge: the studio shows the Video Pages picker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the real Video Pages window opens in the host (not inside the iframe)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] it carries the campaign video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the full template library is listed (77 designs in the host, some behind category chips)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] design previews render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] search narrows the list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the Puck editor opens for the chosen design",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the page was saved (draft) through the page client with the campaign video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the studio remembers that page (draft, id matches the store)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the window is gone and the picker names the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Edit page opens the saved page in the real editor, in front of the studio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] editing did not create another page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] going back returns to the studio with the page still chosen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the real Personalization window opens in the host",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] it opened once (no duplicate window)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] closing it removes the window",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] closing it without a result saves nothing for the prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the studio is usable again (Open Personalized Images is enabled)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no JavaScript errors in the host page",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

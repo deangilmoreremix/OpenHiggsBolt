@@ -17,6 +17,8 @@ code:
 ## What it does
 Inside Video Outreach, "Choose landing page" and "Edit page" open the same Video Pages window as the rest of the app (every Puck template, the visual editor, your saved pages). The page is saved as a draft and remembered on the campaign; nothing is published from here. An "Images" tool opens the main app's Personalized Images window for one prospect. The thumbnail designer offers all 30 styles with a picture of each; the QR code style appears once the prospects' personal links exist.
 
+A personalized picture from the Images tool becomes that prospect's page hero image. A bulk thumbnail run started from the thumbnail designer shows a Stop button beside its progress; stopping keeps what was made and "Make the missing" finishes the rest.
+
 ## Where in the app
 Video Outreach > Page step; Record step toolbar > Images and Thumbnail > "See every style".
 
@@ -24,4 +26,4 @@ Video Outreach > Page step; Record step toolbar > Images and Thumbnail > "See ev
 `window.__ovOpenVideoPages`, `__ovOpenPersonalization`, `__ovOpenMyPages` (set by the host, `src/lib/outreach/hostModals.ts`). Without them the studio falls back to its embedded picker. `npm run check:outreach-engine` keeps the bundled thumbnail engine in step with `components/social-publishing/thumbnail/designer/personalized/`.
 
 ## How to test
-`bash scripts/e2e-outreach/run.sh` (specs `videopages`, `styles`), `npx vitest run tests/outreach`. See `docs/VIDEO_OUTREACH_INTEGRATION_TRACKER.md` for what is and is not verified.
+`bash scripts/e2e-outreach/run.sh` (specs `videopages`, `styles`, `bulk`), `OV_BUILD=<built bundle> bash scripts/e2e-outreach/host.sh` (the real host windows), `npx vitest run tests/outreach`. See `docs/VIDEO_OUTREACH_INTEGRATION_TRACKER.md` for what is and is not verified.

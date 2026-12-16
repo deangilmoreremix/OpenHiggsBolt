@@ -17,12 +17,14 @@ const https = (v: unknown, max = 2048) => (typeof v === 'string' && /^https:\/\/
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
 const ID_RE = /^[A-Za-z0-9_-]{6,64}$/
 
-export interface OpenVideoPagesInput { video?: unknown; campaignId?: unknown; prospectId?: unknown; masterPageId?: unknown; customers?: unknown }
+export interface OpenVideoPagesInput { video?: unknown; campaignId?: unknown; prospectId?: unknown; masterPageId?: unknown; customers?: unknown; edit?: unknown }
 export interface OpenVideoPagesRequest {
   video: { url: string; title: string; posterUrl: string | null; kind: 'video' | 'image'; studio: string } | null
   campaignId: string
   prospectId: string
   masterPageId: string
+  /** Open the page `masterPageId` in the editor (instead of starting a new page from a design). Needs a valid id. */
+  edit: boolean
   customers: Record<string, unknown>[]
 }
 export interface PickedVideoPage { id: string; url: string; published: boolean; title: string }
@@ -50,6 +52,7 @@ export function cleanVideoPagesRequest(input: OpenVideoPagesInput | null | undef
     campaignId: ID_RE.test(String(i.campaignId || '')) ? String(i.campaignId) : '',
     prospectId: text(i.prospectId, 64),
     masterPageId: ID_RE.test(String(i.masterPageId || '')) ? String(i.masterPageId) : '',
+    edit: i.edit === true && ID_RE.test(String(i.masterPageId || '')),
     customers,
   }
 }

@@ -36,6 +36,12 @@ describe('personalization request / output', () => {
     expect(() => cleanPersonalizationRequest({ media: { url: 'http://x/v.mp4' } })).toThrow(/permanent https/)
     expect(() => cleanPersonalizationRequest(undefined)).toThrow()
   })
+  it('only edits a page when it is asked to and the page id is valid', () => {
+    expect(cleanVideoPagesRequest({ edit: true, masterPageId: 'HostPage01' }).edit).toBe(true)
+    expect(cleanVideoPagesRequest({ edit: true, masterPageId: 'x' }).edit).toBe(false)
+    expect(cleanVideoPagesRequest({ edit: 'yes', masterPageId: 'HostPage01' }).edit).toBe(false)
+    expect(cleanVideoPagesRequest({ masterPageId: 'HostPage01' }).edit).toBe(false)
+  })
   it('keeps business facts that are text, and only an https logo', () => {
     const r = cleanPersonalizationRequest({ media: { url: 'https://c/v.mp4' }, business: { name: 'Acme', logoUrl: 'http://x/l.png', website: 'https://acme.example', cookie: 'x' } })
     expect(r.business).toEqual({ name: 'Acme', website: 'https://acme.example' }); expect(r.media.mediaType).toBe('video')
