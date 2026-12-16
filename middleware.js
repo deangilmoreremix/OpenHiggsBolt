@@ -39,7 +39,7 @@ const AGENTSDR_FRAME = (() => {
 // Phantom Reach (apps/phantomreach) runs on its own origin (apps/phantomreach-brand/README.md) and is framed by the Phantom Reach tab. Only a plain https origin is allowed.
 const PHANTOMREACH_FRAME = (() => {
   try {
-    const u = new URL(process.env.NEXT_PUBLIC_PHANTOMREACH_URL || '');
+    const u = new URL(process.env.PHANTOMREACH_URL || '');
     return u.protocol === 'https:' ? ` ${u.origin}` : '';
   } catch {
     return '';
