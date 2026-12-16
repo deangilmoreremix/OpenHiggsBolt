@@ -20,6 +20,7 @@ import {
 } from './tokens'
 import { TemplateBrowser } from './TemplateBrowser'
 import { RecastOption } from './RecastOption'
+import { SubjectTrackingPanel, VideoCheckPanel } from './SmartTools'
 import {
   ALL_DEMOS_CATEGORY_ID,
   DEMO_CATEGORIES,
@@ -916,6 +917,10 @@ export function StepChooseVideo({ hideRecast = false }: { hideRecast?: boolean }
 
       {/* Optional AI recast: skipping keeps the original video (the default). */}
       {!hideRecast && Boolean(selectedUrl) && source?.mediaType === 'video' && <RecastOption />}
+
+      {/* Free on-device checks: scenes, sharpness, loudness, clipping, silence, subject-following crop. */}
+      <VideoCheckPanel />
+      <SubjectTrackingPanel />
     </div>
   )
 }

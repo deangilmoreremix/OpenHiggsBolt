@@ -2,6 +2,7 @@
 
 import { ShapeExportPanel } from './ShapeExportPanel'
 import { FixCenter } from './FixCenter'
+import { FinalChecksPanel } from './SmartTools'
 import { collectTokens } from '../intelligence/tokenGate'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { suggestGoal } from '../templates/recommendations'
@@ -317,10 +318,12 @@ export function StepPreviewApprove(): React.JSX.Element {
         inputProps={inputProps}
         liveStage
         showOptionPanels={false}
+        showReviewPanels={false}
         belowStage={<LayoutQualityPanel compact quality={quality} layers={previewSettings.layers} />}
       />
 
       <FixCenter inputProps={inputProps} quality={quality} />
+      <FinalChecksPanel inputProps={inputProps} quality={quality} mediaUrl={result?.url ?? null} />
 
       {/* ── Approve & create ────────────────────────────────────────────── */}
       <div style={{ ...panelStyle, border: `1px solid ${previewApproved ? 'rgba(40,201,139,.45)' : C.border}` }}>

@@ -2,6 +2,7 @@
 
 import { AssetUsagePanel } from './AssetUsagePanel'
 import { CopySuggestionsPanel } from './CopySuggestionsPanel'
+import { FreeContentPanel, SubjectTrackingPanel, TranscriptToolsPanel } from './SmartTools'
 import { useEffect, useRef, useState } from 'react'
 import { LayoutTemplate, Palette } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -307,6 +308,9 @@ export function StepPersonalize({
           </div>
         </div>
         <CopySuggestionsPanel client={clientForm} onPick={(field, value, layer) => setField(field, value, layer)} />
+        <SubjectTrackingPanel />
+        <TranscriptToolsPanel />
+        <FreeContentPanel onPick={(field, value, layer) => setField(field, value, layer)} />
       </div>
 
       {/* ── Brand colors ────────────────────────────────────────────────── */}

@@ -519,7 +519,7 @@ export function PersonalizationPlayer(
           color: framesOpen ? '#e0f7ff' : '#e2e8f0',
         }}
       >
-        Frames
+        Frame tools
       </button>
     </div>
   )
