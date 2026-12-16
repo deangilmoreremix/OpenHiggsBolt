@@ -13,7 +13,7 @@ const { chromium } = loadPlaywright();
 
 const dir = path.resolve(process.argv[2] || '.smartsales-harness');
 const POD = 'https://pod.test';
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
   const p = new URL(req.url, 'http://x').pathname;
   const f = path.join(dir, p === '/' ? 'index.html' : p);

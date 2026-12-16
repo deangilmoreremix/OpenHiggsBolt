@@ -10,7 +10,7 @@ import { useAuth } from '@clerk/nextjs';
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider';
 import SmartSalesPage from '@/src/components/SmartSales/SmartSalesPage';
 
-const wrap = 'flex h-full w-full items-center justify-center bg-[#0b0b0e] p-6 text-center text-white/60';
+const wrap = 'ss-theme flex h-full w-full items-center justify-center bg-ss-bg p-6 text-center text-ss-ink2';
 
 export interface SmartSalesProps {
   onRequestApiKey?: () => void;
@@ -27,12 +27,12 @@ export default function SmartSales({ onRequestApiKey }: SmartSalesProps) {
     return (
       <div className={wrap}>
         <div className="max-w-md">
-          <h1 className="mb-2 text-2xl font-bold text-white">SmartSales AI</h1>
+          <h1 className="mb-2 text-2xl font-bold text-ss-ink">SmartSales AI</h1>
           <p className="mb-6 text-sm leading-relaxed">
             Practise sales calls with AI customers, get scored on every conversation and work through a 22-module sales academy.
             SmartSales AI is an add-on.
           </p>
-          <button type="button" onClick={() => openUpgradeModal('smartsales')} className="rounded-lg bg-[#d9ff00] px-6 py-3 text-sm font-semibold text-black hover:opacity-90">
+          <button type="button" onClick={() => openUpgradeModal('smartsales')} className="rounded-lg bg-ss-action px-6 py-3 text-sm font-semibold text-white hover:opacity-90">
             Unlock SmartSales AI
           </button>
         </div>

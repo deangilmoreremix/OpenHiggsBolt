@@ -82,5 +82,8 @@ await build({
 });
 fs.writeFileSync(path.join(out, 'in.css'), '@tailwind base;@tailwind components;@tailwind utilities;:root{--primary:#d9ff00}');
 execFileSync('npx', ['tailwindcss', '-c', path.join(root, 'tailwind.config.js'), '-i', path.join(out, 'in.css'), '-o', path.join(out, 'out.css'), '--content', path.join(root, 'src/components/SmartSales/**/*.{ts,tsx}') + ',' + path.join(root, 'src/apps/smartsales/**/*.tsx') + ',' + path.join(root, 'src/shared/personalization/guided/CopySuggestionsPanel.tsx')], { cwd: root, stdio: 'inherit' });
-fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="out.css"></head><body style="margin:0;background:#0b0b0e"><div id="root"></div><script type="module" src="app.js"></script></body></html>');
+// The studio theme (variables, @font-face) is a plain CSS import in the app (esbuild ignores it here), so append it, and serve its self-hosted fonts.
+fs.appendFileSync(path.join(out, 'out.css'), '\n' + fs.readFileSync(path.join(root, 'src/components/SmartSales/smartsales-theme.css'), 'utf8'));
+fs.cpSync(path.join(root, 'public/fonts/smartsales'), path.join(out, 'fonts/smartsales'), { recursive: true });
+fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="out.css"></head><body style="margin:0;background:#f6f5f1"><div id="root"></div><script type="module" src="app.js"></script></body></html>');
 console.log('harness built in', out);

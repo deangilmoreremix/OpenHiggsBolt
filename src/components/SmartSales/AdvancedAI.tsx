@@ -215,24 +215,24 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
   const busy = phase === 'requesting' || phase === 'loading';
 
   return (
-    <div ref={boxRef} data-testid="advanced-ai" className="flex h-full min-h-[480px] w-full flex-col bg-[#0b0b0e] text-white">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-4 py-3">
+    <div ref={boxRef} data-testid="advanced-ai" className="flex h-full min-h-[480px] w-full flex-col bg-ss-bg text-ss-ink">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ss-line px-4 py-3">
         <div>
-          <h2 className="text-base font-bold">Advanced AI</h2>
-          <p className="text-xs text-white/50">Live AI customers, scenario writing and deeper coaching</p>
+          <h2 className="ss-display text-lg font-bold">Advanced AI</h2>
+          <p className="text-xs text-ss-ink3">Live AI customers, scenario writing and deeper coaching</p>
         </div>
         <div className="flex items-center gap-2">
           {phase === 'ready' && (
-            <button type="button" onClick={fullscreen} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/10">Fullscreen</button>
+            <button type="button" onClick={fullscreen} className="rounded-lg border border-ss-line px-3 py-1.5 text-xs font-semibold hover:bg-ss-sunken">Fullscreen</button>
           )}
-          <button type="button" onClick={back} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/10">Back to free practice</button>
+          <button type="button" onClick={back} className="rounded-lg border border-ss-line px-3 py-1.5 text-xs font-semibold hover:bg-ss-sunken">Back to free practice</button>
         </div>
       </header>
 
-      <nav aria-label="Advanced AI screens" data-testid="hosted-nav" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-white/5 px-4 py-2">
+      <nav aria-label="Advanced AI screens" data-testid="hosted-nav" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-ss-line px-4 py-2">
         {HOSTED_GROUPS.map((g) => (
           <div key={g.id} className="flex flex-wrap items-center gap-1" role="group" aria-label={g.label}>
-            <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-white/35">{g.label}</span>
+            <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-ss-ink3">{g.label}</span>
             {HOSTED_VIEWS.filter((v) => v.group === g.id).map((v) => {
               const on = (phase === 'ready' || phase === 'loading') && activeView === v.id;
               return (
@@ -243,7 +243,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
                   aria-current={on ? 'page' : undefined}
                   title={`${v.help}${v.manager ? ' Needs a manager account in your workspace.' : ''}${phase === 'idle' || phase === 'failed' ? ' Opening it starts Advanced AI.' : ''}`}
                   onClick={() => openView(v.id)}
-                  className={`rounded-md px-2 py-1 text-xs ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/60 hover:text-white'}`}
+                  className={`rounded-md px-2 py-1 text-xs ${on ? 'bg-ss-sunken font-semibold text-ss-ink' : 'text-ss-ink2 hover:text-ss-ink'}`}
                 >
                   {v.label}
                 </button>
@@ -270,20 +270,20 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
         {phase === 'idle' && (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
             <h3 className="text-lg font-bold">Practise with a live AI customer</h3>
-            <p className="max-w-md text-sm leading-relaxed text-white/60">
+            <p className="max-w-md text-sm leading-relaxed text-ss-ink2">
               Advanced AI opens the full SmartSales AI workspace: AI customers that answer back, scenarios written for your business and a scored debrief.
               It runs on a separate server that is started only when you ask, so the first start can take up to a minute. Free Practice, Local AI, the Academy and the Library never need it.
             </p>
-            <button type="button" onClick={onStart} className="rounded-lg bg-[#d9ff00] px-8 py-3 text-sm font-semibold text-black hover:opacity-90">Start Advanced AI</button>
+            <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-8 py-3 text-sm font-semibold text-white hover:opacity-90">Start Advanced AI</button>
             {onOpenSettings && (
-              <button type="button" onClick={onOpenSettings} className="text-xs text-white/50 underline hover:text-white">Use my SmartVideo OpenAI key (Settings)</button>
+              <button type="button" onClick={onOpenSettings} className="text-xs text-ss-ink3 underline hover:text-ss-ink">Use my SmartVideo OpenAI key (Settings)</button>
             )}
           </div>
         )}
 
         {busy && (
-          <div role="status" aria-live="polite" className="absolute inset-x-0 top-0 z-10 flex items-center gap-3 border-b border-white/10 bg-[#0b0b0e]/95 px-4 py-2 text-sm text-white/70">
-            <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/20 border-t-[#d9ff00]" aria-hidden />
+          <div role="status" aria-live="polite" className="absolute inset-x-0 top-0 z-10 flex items-center gap-3 border-b border-ss-line bg-ss-bg/95 px-4 py-2 text-sm text-ss-ink2">
+            <span className="h-3 w-3 animate-spin rounded-full border-2 border-ss-line2 border-t-ss-action" aria-hidden />
             <span>{PROGRESS[stage === 'timeout' ? 'slow' : stage]}</span>
           </div>
         )}
@@ -291,12 +291,12 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
         {phase === 'failed' && failure && (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
             <h3 className="text-lg font-bold">{FAILURES[failure].title}</h3>
-            <p className="max-w-md text-sm text-white/60">{FAILURES[failure].text}</p>
+            <p className="max-w-md text-sm text-ss-ink2">{FAILURES[failure].text}</p>
             <div className="flex gap-2">
               {failure === 'payment' && onUpgrade
-                ? <button type="button" onClick={onUpgrade} className="rounded-lg bg-[#d9ff00] px-5 py-2 text-sm font-semibold text-black">See SmartSales AI</button>
-                : <button type="button" onClick={onStart} className="rounded-lg bg-[#d9ff00] px-5 py-2 text-sm font-semibold text-black">Retry</button>}
-              <button type="button" onClick={back} className="rounded-lg border border-white/10 px-5 py-2 text-sm font-semibold hover:bg-white/10">Back to free practice</button>
+                ? <button type="button" onClick={onUpgrade} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-white">See SmartSales AI</button>
+                : <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-white">Retry</button>}
+              <button type="button" onClick={back} className="rounded-lg border border-ss-line px-5 py-2 text-sm font-semibold hover:bg-ss-sunken">Back to free practice</button>
             </div>
           </div>
         )}

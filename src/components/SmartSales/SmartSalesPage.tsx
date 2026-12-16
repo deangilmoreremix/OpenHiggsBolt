@@ -12,10 +12,11 @@ import { PracticeBriefingPanel } from './PracticeBriefingPanel';
 import { isHostedViewId, type HostedViewId } from '@/src/lib/smartsales/hostedRoutes';
 import { useSmartSalesStorage } from './useSmartSalesStorage';
 import { useSmartSalesPreferences } from './usePreferences';
+import './smartsales-theme.css';
 
 // Everything except Advanced AI runs in the browser. Each panel is loaded on first use and never mounts a frame or contacts the
 // hosted server.
-const Loading = () => <div className="p-6 text-sm text-white/50">Loading…</div>;
+const Loading = () => <div className="p-6 text-sm text-ss-ink3">Loading…</div>;
 const FreePractice = dynamic(() => import('./FreePractice').then((m) => m.FreePractice), { ssr: false, loading: Loading });
 const LocalAI = dynamic(() => import('./LocalAI').then((m) => m.LocalAI), { ssr: false, loading: Loading });
 const SmartSalesAcademy = dynamic(() => import('./SmartSalesAcademy').then((m) => m.SmartSalesAcademy), { ssr: false, loading: Loading });
@@ -131,8 +132,9 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
   );
 
   return (
-    <div data-reduce-motion={preferences.reduceMotion ? 'true' : undefined} className={`flex h-full w-full flex-col overflow-hidden bg-[#0b0b0e] text-white ${preferences.reduceMotion ? '[&_*]:!animate-none [&_*]:!transition-none' : ''}`}>
+    <div data-reduce-motion={preferences.reduceMotion ? 'true' : undefined} className={`ss-theme flex h-full w-full min-w-0 flex-col overflow-hidden bg-ss-bg text-ss-ink md:flex-row ${preferences.reduceMotion ? '[&_*]:!animate-none [&_*]:!transition-none' : ''}`}>
       <ModeSelector mode={mode} onModeChange={choose} />
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
       {panel('free', (
         <>
           {briefing && (
@@ -145,7 +147,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
               />
             </div>
           )}
-          <FreePractice customerId={customerId} context={context} preferences={preferences.prefs} />
+          <FreePractice customerId={customerId} context={context} preferences={preferences.prefs} onOpenProgress={() => choose('progress')} onOpenLibrary={() => choose('library')} />
         </>
       ))}
       {panel('local', <LocalAI customerId={customerId} />)}
@@ -158,6 +160,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
       {panel('library', <SmartSalesPracticeLibrary customerId={customerId} onPractice={onPractice} />)}
       {panel('progress', <SmartSalesDashboard customerId={customerId} podOrigin={podOrigin} onOpenHosted={openHosted} onOpenLesson={openLesson} onPractice={onPractice} />)}
       {panel('settings', <SmartSalesSettings onOpenApiSettings={onOpenApiSettings} onOpenHosted={openHosted} preferences={{ prefs: preferences.prefs, update: preferences.update, error: preferences.error }} />)}
+      </main>
     </div>
   );
 }
