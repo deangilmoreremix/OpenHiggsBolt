@@ -7,7 +7,7 @@ import '@/src/lib/landingPages/puck/designCss.js'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { PageContext } from '@/src/lib/landingPages/puck/context.js'
 import { tokensFromQuery } from '@/src/lib/landingPages/templates.js'
-import { fetchExperimentArm, recordPageEvent, recordPageHeat, recordPageInteractions, submitPageLead } from '@/src/lib/landingPages/api.js'
+import { fetchExperimentArm, recordPageEvent, recordPageHeat, recordPageInteractions, submitPageLead, submitVideoReply } from '@/src/lib/landingPages/api.js'
 import { createTracker, trackingEnabled } from '@/src/lib/landingPages/tracker.js'
 import { createHeatCollector } from '@/src/lib/landingPages/heat.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
@@ -110,6 +110,17 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
         onLike: () => track('like'),
         // Interactive video (chapters, hotspots, questions, branches, forms): kind + id only, never an answer or value.
         onInteraction: (kind: string, detail?: Record<string, unknown>) => tr()?.interaction(kind, detail),
+        // A visitor's recorded video answer: stored privately and shown in the owner's Leads tab (never played to other visitors).
+        onVideoReply: async (blob: Blob, who: { name?: string; email?: string; submissionId?: string }, hooks?: { onProgress?: (n: number) => void }) => {
+          try {
+            const t = tr()
+            const attribution = t?.enabled ? { ...(leadMeta('lead-form', who.submissionId || '').attribution || {}), ...t.attribution } : undefined
+            await submitVideoReply({ pageId: page.id, blob, contactId, name: who.name, email: who.email, message: 'Video reply', submissionId: who.submissionId, attribution, session: t?.enabled ? t.session : '' }, { onProgress: hooks?.onProgress })
+            return { ok: true }
+          } catch (err) {
+            return { error: err instanceof Error ? err.message : 'Could not send. Please try again.' }
+          }
+        },
         onLead: async (fields: Record<string, string>, meta?: { kind?: string; submissionId?: string; attribution?: Record<string, string> }) => {
           try {
             const sig = JSON.stringify([meta?.kind || '', fields])

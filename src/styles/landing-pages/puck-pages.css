@@ -213,3 +213,17 @@
 .pk-gallery-item { margin: 0; display: grid; gap: 6px; min-width: 0; }
 .pk-gallery-item .pk-pcard-img { border-radius: var(--pk-radius); }
 .pk-gallery-cap { color: var(--pk-muted); }
+
+/* Video reply block */
+.pk-reply { display: grid; gap: 12px; max-width: 640px; margin: 0 auto; padding: 24px 16px; text-align: center; }
+.pk-reply-h { margin: 0; }
+.pk-reply-sub, .pk-reply-note { margin: 0; opacity: .8; font-size: 14px; }
+.pk-reply-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.pk-reply-stage { display: grid; gap: 10px; justify-items: center; }
+.pk-reply-video { width: 100%; max-height: 60vh; border-radius: 12px; background: #000; object-fit: contain; }
+.pk-reply-clock { margin: 0; font-variant-numeric: tabular-nums; display: inline-flex; gap: 6px; align-items: center; }
+.pk-reply-dot { width: 10px; height: 10px; border-radius: 50%; background: #e11d48; animation: pk-reply-pulse 1s ease-in-out infinite; }
+.pk-reply-bar { width: 100%; }
+.pk-reply-err:empty { display: none; }
+@keyframes pk-reply-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .pk-reply-dot { animation: none; } }

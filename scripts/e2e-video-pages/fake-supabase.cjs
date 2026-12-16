@@ -4,12 +4,21 @@ const state = { pages: {}, contacts: {}, leads: [], events: [], landing_page_dra
 const modes = {};   // POST /__mode {capture:'fail'} makes the shared lead-capture function answer 500 (delivery failure)
 let leadId = 0;
 const seedFile = process.env.SEED; if (seedFile && fs.existsSync(seedFile)) Object.assign(state, JSON.parse(fs.readFileSync(seedFile, 'utf8')));
+const files = {};   // storage objects: '<bucket>/<path>' -> { bytes, contentType }; the listing in state.storage keeps only sizes
 http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://x'); let body = '';
-  req.on('data', (c) => (body += c)); req.on('end', () => {
+  const url = new URL(req.url, 'http://x'); let body = ''; const chunks = [];
+  req.on('data', (c) => { chunks.push(c); body += c; }); req.on('end', () => {
+    const raw = Buffer.concat(chunks);
     const send = (status, obj, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', ...headers }); res.end(JSON.stringify(obj)); };
     const wantObject = (req.headers.accept || '').includes('pgrst.object');
     const eq = (k) => { const v = url.searchParams.get(k); return v && v.startsWith('eq.') ? decodeURIComponent(v.slice(3)) : null; };
+    // Storage (Supabase Storage REST): upload, remove, sign and read back, so video replies can be checked byte for byte.
+    const obj = url.pathname.match(/^\/storage\/v1\/object\/(?:(sign)\/)?([^/]+)\/(.+)$/);
+    if (obj && req.method === 'POST' && !obj[1]) { const k = `${obj[2]}/${decodeURIComponent(obj[3])}`; if (files[k] && req.headers['x-upsert'] !== 'true') return send(409, { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' }); files[k] = { bytes: raw, contentType: req.headers['content-type'] }; (state.storage = state.storage || {})[k] = { size: raw.length, contentType: req.headers['content-type'], head: raw.subarray(0, 4).toString('hex') }; return send(200, { Key: k }); }
+    if (obj && req.method === 'POST' && obj[1]) { const k = `${obj[2]}/${decodeURIComponent(obj[3])}`; return files[k] ? send(200, { signedURL: `/object/sign/${obj[2]}/${obj[3]}?token=t` }) : send(404, { statusCode: '404', error: 'not_found', message: 'Object not found' }); }
+    if (obj && req.method === 'GET' && obj[1]) { const f = files[`${obj[2]}/${decodeURIComponent(obj[3])}`]; if (!f) return send(404, { error: 'not_found' }); res.writeHead(200, { 'content-type': f.contentType, 'content-length': f.bytes.length, 'access-control-allow-origin': '*' }); return res.end(f.bytes); }
+    const del = url.pathname.match(/^\/storage\/v1\/object\/([^/]+)$/);
+    if (del && req.method === 'DELETE') { for (const p of (JSON.parse(body || '{}').prefixes || [])) { delete files[`${del[1]}/${p}`]; if (state.storage) delete state.storage[`${del[1]}/${p}`]; } return send(200, []); }
     if (url.pathname === '/__state') return send(200, state);
     if (url.pathname === '/__mode' && req.method === 'POST') { Object.assign(modes, JSON.parse(body || '{}')); return send(200, modes); }
     // The shared lead-capture function the lead route hands each stored lead to for delivery (webhooks, e-mail, ESP). Stand-in: it only records what it was sent.

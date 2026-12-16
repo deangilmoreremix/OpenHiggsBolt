@@ -1,0 +1,106 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+
+vi.hoisted(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }; });
+import { puckConfig } from '../puck/config.jsx';
+import { PageContext } from '../puck/context.js';
+import { VideoReply } from '../puck/videoReply.jsx';
+
+const props = { heading: 'Reply', subtext: 'Say hi', buttonLabel: 'Record my reply', thanks: 'Sent!', askName: true, askEmail: true, maxSeconds: 30 };
+let roots = []; let tracks; let rec;
+class FakeRecorder {
+  static isTypeSupported(m) { return m === 'video/webm'; }
+  constructor(stream, opts) { this.stream = stream; this.mimeType = opts?.mimeType || 'video/webm'; this.state = 'inactive'; rec = this; }
+  start() { this.state = 'recording'; }
+  stop() { this.state = 'inactive'; this.ondataavailable?.({ data: new Blob([new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 9, 9, 9, 9])], { type: 'video/webm' }) }); this.onstop?.(); }
+}
+const mount = (ctx, p = props) => { const el = document.createElement('div'); document.body.appendChild(el); const r = createRoot(el); roots.push(r); act(() => r.render(<PageContext.Provider value={{ page: { id: 'page123456' }, tokens: {}, handlers: {}, preview: false, ...ctx }}><VideoReply {...p} /></PageContext.Provider>)); return el; };
+const click = async (el, text) => { const b = [...el.querySelectorAll('button')].find((x) => x.textContent.includes(text)); await act(async () => { b.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); };
+
+beforeEach(() => {
+  tracks = [{ stop: vi.fn() }, { stop: vi.fn() }];
+  Object.defineProperty(globalThis.navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn(async () => ({ getTracks: () => tracks })) } });
+  globalThis.MediaRecorder = FakeRecorder;
+  window.MediaRecorder = FakeRecorder;
+  Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true });
+  URL.createObjectURL = vi.fn(() => 'blob:fake'); URL.revokeObjectURL = vi.fn();
+  HTMLMediaElement.prototype.play = vi.fn(async () => {});
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+});
+afterEach(() => { roots.splice(0).forEach((r) => { try { act(() => r.unmount()); } catch { /* gone */ } }); vi.useRealTimers(); });
+
+describe('VideoReply block', () => {
+  it('is in the Puck config, in the Sections group', () => {
+    expect(puckConfig.components.VideoReply.defaultProps.maxSeconds).toBe(60);
+    expect(puckConfig.categories.sections.components).toContain('VideoReply');
+  });
+  it('records, shows a preview, sends the clip with the answers, then thanks the visitor and releases the camera', async () => {
+    const onVideoReply = vi.fn(async () => ({ ok: true }));
+    const el = mount({ handlers: { onVideoReply } });
+    await click(el, 'Record my reply');
+    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith({ video: { facingMode: 'user' }, audio: true });
+    expect(el.querySelector('[role="timer"]')).toBeTruthy();
+    await act(async () => { vi.advanceTimersByTime(3000); });
+    await click(el, 'Stop recording');
+    expect(tracks.every((t) => t.stop.mock.calls.length === 1)).toBe(true);        // camera and microphone released
+    expect(el.querySelector('video[aria-label="Your recording"]').getAttribute('src')).toBe('blob:fake');
+    expect(onVideoReply).not.toHaveBeenCalled();                                   // nothing is sent until Send
+    const form = el.querySelector('form');
+    form.querySelector('input[name="name"]').value = 'Ann';
+    form.querySelector('input[name="email"]').value = 'ann@example.com';
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(onVideoReply).toHaveBeenCalledTimes(1);
+    const [blob, who] = onVideoReply.mock.calls[0];
+    expect(blob.type).toBe('video/webm'); expect(blob.size).toBeGreaterThan(0);
+    expect(who).toMatchObject({ name: 'Ann', email: 'ann@example.com' }); expect(who.submissionId).toBeTruthy();
+    expect(el.textContent).toContain('Sent!');
+  });
+  it('stops by itself at the time limit', async () => {
+    const el = mount({ handlers: { onVideoReply: vi.fn() } }, { ...props, maxSeconds: 10 });
+    await click(el, 'Record my reply');
+    await act(async () => { vi.advanceTimersByTime(10500); });
+    expect(rec.state).toBe('inactive');
+    expect(el.querySelector('video[aria-label="Your recording"]')).toBeTruthy();
+  });
+  it('lets the visitor record again, and keeps the clip when sending fails (with the retry and the same submission id)', async () => {
+    const onVideoReply = vi.fn().mockResolvedValueOnce({ error: 'Could not send.' }).mockResolvedValueOnce({ ok: true });
+    const el = mount({ handlers: { onVideoReply } });
+    await click(el, 'Record my reply'); await act(async () => { vi.advanceTimersByTime(2000); }); await click(el, 'Stop recording');
+    await act(async () => { el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(el.querySelector('[role="alert"]').textContent).toBe('Could not send.');
+    expect(el.querySelector('video[aria-label="Your recording"]')).toBeTruthy();    // still there to retry
+    await act(async () => { el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(onVideoReply.mock.calls[1][1].submissionId).toBe(onVideoReply.mock.calls[0][1].submissionId);
+    expect(el.textContent).toContain('Sent!');
+    const again = mount({ handlers: { onVideoReply } });
+    await click(again, 'Record my reply'); await act(async () => { vi.advanceTimersByTime(2000); }); await click(again, 'Stop recording');
+    await click(again, 'Record again');
+    expect(again.querySelector('video[aria-label="Your recording"]')).toBeNull();
+  });
+  it('explains a blocked camera and still offers a file choice', async () => {
+    navigator.mediaDevices.getUserMedia.mockRejectedValueOnce(Object.assign(new Error('x'), { name: 'NotAllowedError' }));
+    const el = mount({ handlers: {} });
+    await click(el, 'Record my reply');
+    expect(el.querySelector('[role="alert"]').textContent).toMatch(/blocked/);
+    expect(el.querySelector('input[type="file"]')).toBeTruthy();
+  });
+  it('without a camera API it offers only the device file picker, with the reason', () => {
+    Object.defineProperty(globalThis.navigator, 'mediaDevices', { configurable: true, value: undefined });
+    const el = mount({ handlers: {} });
+    expect([...el.querySelectorAll('button')].some((b) => b.textContent.includes('Record my reply'))).toBe(false);
+    expect(el.querySelector('input[type="file"]').getAttribute('accept')).toContain('video/mp4');
+    expect(el.textContent).toMatch(/camera/);
+  });
+  it('rejects a chosen file of the wrong type, and in the editor preview nothing can start', async () => {
+    const el = mount({ handlers: {} });
+    const input = el.querySelector('input[type="file"]');
+    Object.defineProperty(input, 'files', { configurable: true, value: [new File(['x'], 'a.png', { type: 'image/png' })] });
+    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(el.querySelector('[role="alert"]').textContent).toMatch(/WebM or MP4/);
+    const pv = mount({ handlers: {}, preview: true });
+    expect([...pv.querySelectorAll('button')].find((b) => b.textContent.includes('Record my reply')).disabled).toBe(true);
+    expect(pv.textContent).toMatch(/Preview only/);
+  });
+});

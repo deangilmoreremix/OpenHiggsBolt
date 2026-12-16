@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
-import { fetchPageStats, getFormSettings, listPageLeads, saveFormSettings, testFormWebhooks } from '@/src/lib/landingPages/api.js'
+import { fetchPageStats, fetchReplyUrl, getFormSettings, listPageLeads, saveFormSettings, testFormWebhooks } from '@/src/lib/landingPages/api.js'
 import { cell } from '@/src/lib/landingPages/csv.js'
+import { REPLY_KEY, isReplyPathOf } from '@/src/lib/landingPages/videoReply.js'
 import { QUALIFICATION_PRESETS, sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingPages/enhance/formRules.js'
 import { leadFieldTokens } from '@/src/lib/landingPages/optin/leadClient.js'
 import { storableKey } from '@/src/lib/landingPages/leadPipeline.js'
@@ -166,7 +167,7 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
                     ) : r.src}
                     {r.repeatCount ? <span className="block text-[11px] text-white/40">Same e-mail sent {r.repeatCount} time{r.repeatCount === 1 ? '' : 's'} before</span> : null}
                   </td>
-                  {cols.map((c) => <td key={c} className="px-2 py-1">{r.answers[c] ?? ''}</td>)}
+                  {cols.map((c) => <td key={c} className="px-2 py-1">{c === REPLY_KEY && isReplyPathOf(pageId, r.answers[c]) ? <ReplyPlayer pageId={pageId} path={r.answers[c]} /> : (r.answers[c] ?? '')}</td>)}
                 </tr>
               ))}</tbody>
             </table>
@@ -176,6 +177,22 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
       {config && onConfigChange ? <QualificationPanel form={config.qualification || {}} onChange={(next) => onConfigChange({ ...config, qualification: next })} /> : null}
       <DeliveryCard pageId={pageId} />
     </div>
+  )
+}
+
+/** Plays one stored video reply. The link is asked for only when the owner presses Play, and lasts ten minutes. */
+function ReplyPlayer({ pageId, path }: { pageId: string; path: string }) {
+  const [state, setState] = useState<{ url: string; error: string; busy: boolean }>({ url: '', error: '', busy: false })
+  const load = () => {
+    setState({ url: '', error: '', busy: true })
+    fetchReplyUrl(pageId, path).then((url: string) => setState({ url, error: '', busy: false })).catch((e: Error) => setState({ url: '', error: e.message || 'Could not load the video', busy: false }))
+  }
+  if (state.url) return <video className="max-w-[220px] rounded" src={state.url} controls playsInline preload="metadata" aria-label="Video reply" onError={() => setState({ url: '', error: 'The link expired. Press Play again.', busy: false })} />
+  return (
+    <span className="inline-flex flex-col gap-0.5">
+      <button type="button" className={ui.ghost} disabled={state.busy} onClick={load}>{state.busy ? 'Loading…' : 'Play video reply'}</button>
+      {state.error ? <span role="alert" className="text-[11px] text-red-300">{state.error}</span> : null}
+    </span>
   )
 }
 

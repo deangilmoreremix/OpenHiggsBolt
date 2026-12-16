@@ -26,6 +26,7 @@ import * as x10 from './extensions/31-results.jsx';
 import * as x11 from './extensions/32-realtor.jsx';
 import * as x12 from './extensions/33-dreamhome.jsx';
 import { slotFields, SLOT_DEFAULTS } from './slotFields.js';
+import { VideoReplyComponent } from './videoReply.jsx';
 import { ThanksContext, FormSettingsContext } from './context.js';
 import { choicesField } from './choicesField.jsx';
 import { formOptionsField } from './formOptions.jsx';
@@ -89,12 +90,13 @@ export const puckConfig = {
     },
   },
   categories: {
-    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance', 'ProfileCards', 'ImageGallery'] },
+    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance', 'ProfileCards', 'ImageGallery', 'VideoReply'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
   components: {
     ...EXT_COMPONENTS,
+    VideoReply: VideoReplyComponent,
     NavBar: {
       label: 'Menu bar',
       fields: { brand: T('Brand name'), logo: T('Logo image (https link)'), links: linkArray('Menu links'), loginLabel: T('Log-in text (empty = none)'), loginUrl: T('Log-in link'), ctaLabel: T('Button text (scrolls to the form)') },

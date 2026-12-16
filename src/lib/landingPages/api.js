@@ -139,3 +139,33 @@ export async function fetchPageInteractionsResult(id, { days = 30 } = {}) {
     return { available: false, rows: [] };
   }
 }
+
+// video replies
+/**
+ * A visitor sends one recorded (or chosen) video answer to a published page. The raw video is the body; the text answers travel in
+ * the query. `onProgress(0..1)` uses XMLHttpRequest because fetch cannot report upload progress.
+ * @param {{ pageId: string, blob: Blob, contactId?: string|null, name?: string, email?: string, message?: string, submissionId?: string, attribution?: object|null, session?: string }} reply
+ */
+export function submitVideoReply({ pageId, blob, contactId = null, name = '', email = '', message = '', submissionId = '', attribution = null, session = '' }, { onProgress, signal } = {}) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries({ contactId, name, email, message, submissionId, session })) if (v) q.set(k, String(v));
+  if (attribution) q.set('attribution', JSON.stringify(attribution).slice(0, 1500));
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${BASE}/${encodeURIComponent(pageId)}/response?${q}`);
+    xhr.setRequestHeader('Content-Type', String(blob.type || 'video/webm').split(';')[0]);
+    xhr.responseType = 'json';
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
+    xhr.onerror = () => reject(Object.assign(new Error('Could not send. Check your connection and try again.'), { code: 'NETWORK' }));
+    xhr.onabort = () => reject(Object.assign(new Error('Cancelled'), { code: 'ABORTED' }));
+    xhr.onload = () => {
+      const data = xhr.response || {};
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      else reject(Object.assign(new Error(xhr.status === 429 ? 'Too many tries. Please wait a few minutes.' : (data.error || `Request failed (${xhr.status})`)), { status: xhr.status, code: data.code }));
+    };
+    signal?.addEventListener('abort', () => xhr.abort(), { once: true });
+    xhr.send(blob);
+  });
+}
+/** Owner: a short-lived link to play one stored reply. */
+export const fetchReplyUrl = async (pageId, path) => (await call(`/${encodeURIComponent(pageId)}/response?path=${encodeURIComponent(path)}`)).url;

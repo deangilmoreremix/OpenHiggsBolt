@@ -213,7 +213,7 @@ for (const f of nonTest) {
         callers.push({ url: norm(BASE + m[2]), method: meth ? meth[1] : 'GET', file: f, via });
       }
       for (const m of c.matchAll(/\$\{BASE\}([^`'"]*)[`'"]/g)) {
-        const meth = c.match(/method:\s*['"](\w+)['"]/);
+        const meth = c.match(/method:\s*['"](\w+)['"]/) || c.match(/\.open\(\s*['"](\w+)['"]/);   // fetch options, or XMLHttpRequest.open('POST', ...)
         callers.push({ url: norm(BASE + m[1]), method: meth ? meth[1] : (/sendBeacon/.test(c) ? 'POST' : 'GET'), file: f, via });
       }
       for (const m of c.matchAll(/\bsync\(\s*['"](\w+)['"]/g)) callers.push({ url: BASE + '/sync', method: m[1], file: f, via });
