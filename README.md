@@ -439,9 +439,121 @@ Every image you upload is saved locally (URL + thumbnail) so you never upload th
 - Remove individual images from history with the ✕ button
 - History persists across browser sessions (stored in `localStorage`)
 
+## Video Outreach: research a prospect before you record
+
+Inside the existing Video Outreach studio, the Prospects step has a research card. It reads a prospect's website, shows each detail with the page it came from, and lets you approve what is used in your script, message, thumbnail and landing-page link. Nothing is sent or generated for a fee automatically.
+
+Built and tested (simulated browser and unit tests, not yet verified on a live deployment): research one or many prospects, review and approve with sources, fill empty contact details, pitch ideas with evidence, readiness counts, stop / resume / retry, shared lookups per business, specific scripts and subject lines, approved details in every message, product / service / location page backgrounds, a chosen logo on the thumbnail, city and industry on the page link, grouping prospects by approved industry, city or service, and follow-up talking points.
+
+**Also built and tested (simulated browser, not live): brand details (colours, fonts seen, slogan, headline, description, social links, suggested tone, testimonials that need your permission), refresh with a list of what changed, a per-prospect thumbnail colour and picture you choose, research notes in the recorder setup panel, and per-prospect pictures in the video itself: an opening and closing frame, product, service and location showcases and a brand overlay, each filled from the pictures you approve for that prospect. Also: page settings and reusable saved setups, bulk message and picture preparation with a preview of what was left out, industry-specific starting scripts, an introduction email, saved brand profiles, a website finder, a branch picker for multi-location businesses, contact details from quick scans, and menu, job, FAQ, listing and credential ideas when the site publishes them in structured data.**
+
+**Also built and tested (simulated browser, not live): a Look deeper button in the Brand Kit window, a brand card (logo and colours) as a background, a customer quote as text once you have permission, product and service pictures for the thumbnail, a note on which background each prospect will get, and fonts every computer has on the thumbnail text.
+
+**Partly built:** the video page for each prospect (brand colour, logo, galleries, background, introduction, proposal and offer) is set up and checked here, but it is drawn by the watch page in remix-new-editor; a business's own custom fonts are shown by name but not used. Nothing has been run against a live worker, and a 100-site benchmark and cost figures have not been run. The worker needs redeploying for the structured menu, job, FAQ, listing and credential fields.
+
+Status of every one of the 104 requested items, plus 24 added on 2026-12-13 (the sections below): [docs/video-outreach/FEATURE_MATRIX.md](docs/video-outreach/FEATURE_MATRIX.md), with a per-item verification state. Inventory, implementation notes, benchmark status and the port guide are in [docs/video-outreach/](docs/video-outreach/). Marketing copy and the feature manifest are in [docs/marketing/video-outreach/](docs/marketing/video-outreach/).
+
+## SmartVideo Outreach inventory (2026-12-13)
+
+What was added to Video Outreach in the latest phase, and how far each part is proven. **Nothing below has been verified in production, and none of it has been deployed from this branch.** Two items (the thumbnail layouts and text fitting) were drawn in a real browser from stand-in pictures; everything else has unit or simulated-browser tests only.
+
+How to read the status: **Tested in code** = unit or simulated-browser tests pass, never run on a real business or deployment. **Drawn with stand-in data** = real browser pixels from made-up pictures, kept in the repo. **Needs setup** = cannot work end to end until something unapplied is done. Per-item detail with ids: [FEATURE_MATRIX.md](docs/video-outreach/FEATURE_MATRIX.md). Honest limits: [KNOWN_LIMITATIONS.md](docs/outreach/KNOWN_LIMITATIONS.md).
+
+None of these features needs AI credits. None sends a message, publishes a page or starts a paid generation by itself; every one is a button you press.
+
+| Feature | Status | What it does for you | Where | Free technology used | Infrastructure needed |
+|---|---|---|---|---|---|
+| Saved business profiles (VO-P13) | Tested in code | A business you already saved in Video Pages answers a quick research without reading its site again | Prospects step, "saved profile" chip | This browser's storage | A signed-in account with a saved Video Pages profile |
+| Duplicate business check (VO-P14) | Tested in code | Warns when two prospects look like the same business; merge, skip or keep both | Prospects step | Matching on website, name and address | None |
+| Approvals per prospect (VO-P15) | Tested in code | Approve facts, pictures, script, thumbnail, message and page for each prospect; a refresh asks you to look again | Prospects step, Review card | This browser's storage (IndexedDB) | None for the device copy |
+| Approvals synced to your account (VO-P16) | Database ready, app not yet deployed | The same approvals follow you to another device | Review card status line | Supabase table | Database migration `20261211090000_outreach_reviews.sql` is applied to the database; the app that uses it is not deployed yet, so the card says "Not synced yet" until it is |
+| Website insights (VO-P17, VO-O15) | Tested in code | Plain statements of what a prospect's own pages show, each with its page, plus video ideas that cite them | Research card details | The shared website reader | The shared website reader (see below) |
+| Recording script and message drafts (VO-S13, VO-S14) | Tested in code | A personalised script for the teleprompter and message drafts built only from approved facts; copy or download | Research card details | Browser clipboard and file download | None. Copy and export only: nothing is sent |
+| Face framing (VO-S15) | Tested in code | Keeps your head centred and sized while you record | Recorder setup | The on-device person-segmentation model already used for background blur | A camera. Not run with a real camera in this work |
+| Picture-layout thumbnails (VO-T10, VO-T12) | Drawn with stand-in data | Thumbnails with their logo, a product, service or site picture and your face; text shrinks to fit | Thumbnail designer, Layouts tab | Browser canvas | None. Sample: [docs/outreach/samples/personalized-thumbnails-standin.png](docs/outreach/samples/personalized-thumbnails-standin.png) |
+| Brand fonts, quality check, bulk and variations (VO-T11, T13, T14) | Tested in code | Their font name is matched to a similar free font (a proprietary font is never copied); a check flags weak thumbnails; many thumbnails drawn in the browser | Thumbnail designer, Layouts tab | Free open fonts bundled with the app; browser canvas and a background thread | None |
+| Presenter-over-website layouts and page choice (VO-V15, V16) | Tested in code | Show their site as a window, side by side or stacked, and choose which of their pages to show | Background settings | The existing page capture | None |
+| Per-prospect text on the video (VO-V17) | Tested in code | One recording, with each prospect's name, logo, headline and call to action | Video step, Personalize | The existing player | None |
+| Personal page per prospect (VO-L16) | Tested in code | Creates a **draft** Video Pages page from approved facts only | Generate and share, Personal pages | Video Pages | Video Pages. Not published automatically |
+| Page link saved on the prospect (VO-L17) | Database ready, app not yet deployed | Remembers each prospect's page | Automatic | Supabase columns | Database migration `20261213000000_outreach_prospect_page_link.sql` is applied to the database; the app that writes it is not deployed yet |
+| Bulk campaigns (VO-C17, C18) | Tested in code | Run research, thumbnails and pages in stages (30, 100, 250, 500) with cancel, retry, resume and a readiness CSV | Generate and share | Browser only | None. Only simulated timing exists ([BULK_BENCHMARK.md](docs/outreach/BULK_BENCHMARK.md)); real speed is unmeasured |
+| Engagement analytics and follow-up text (VO-C19, C20) | Tested in code | Counts what each prospect's video and page recorded, with fixed rules, and a suggested follow-up you copy | Generate and share | Events your pages already record | Page-visit details need the Video Pages events table; otherwise the card says "not available yet" |
+
+Also in this phase, for Video Pages: Create-from entry points, automatic template matching, and a mapping of the website reader's business profile into Video Pages and Outreach. Tested in code against a fixture; see the Video Pages section and [the shared backend verification](docs/outreach/SHARED_BACKEND_VERIFICATION.md).
+
+**Not proven:** everything with real prospects, real visitors, a real camera, speed at scale, the two migrations, and the page drawn for the prospect (the watch page lives in remix-new-editor).
+
+## Shared business intelligence
+
+Video Outreach, Video Pages and Personalization read a business from its website through one shared discovery service, and a saved result can be reused instead of reading the site again.
+
+**Order of discovery, free first:**
+
+1. A profile you already saved for that business (no new read).
+2. The site's own pages and its sitemap, read with ordinary web requests.
+3. A browser-style read for pages that only appear after scripts run, through the shared website reader (used for deep and complete-profile reads when it is configured).
+4. A paid page-reading provider only if you explicitly allow it for that request **and** a key is configured, and only when the free steps found fewer than three pictures. It is off by default and it is not AI credits.
+
+Pictures, text and contact details are shown with the page they came from, and you approve what is used. No AI credits are needed for discovery. Infrastructure: the shared website reader must be deployed and its shared secret must match the one the app uses.
+
+**What has been seen live (2026-12-10):** the deployed reader answered for `example.com` and `python.org` through the production app. `python.org` returned 10 pictures from 16 pages and the Video Pages review screen opened (10 of 10 checks in `results-discovery-live.json`).
+
+**What has not been seen live:** a complete business profile (name, hours, offers, contacts, catalog) for a real business, the deeper read scopes, and the structured menu, job, FAQ, listing and credential fields. Sites that show a CAPTCHA return a generic error by design. Full list: [SHARED_BACKEND_VERIFICATION.md](docs/outreach/SHARED_BACKEND_VERIFICATION.md).
+
+## Shared free browser technologies
+
+These run inside the customer's browser or on the app's own hosting, cost no AI credits and need no extra services. Each was used by the Outreach work above; the status is that of the feature that uses it.
+
+| Technology | Used for | Status |
+|---|---|---|
+| Canvas 2D | Drawing thumbnails and brand cards | Drawn with stand-in data (thumbnails); brand card tested with a fake canvas |
+| Web Workers | Drawing many thumbnails without freezing the page | Tested in code |
+| IndexedDB and local storage | Approvals, saved setups, bulk run records, drafts | Tested in code |
+| Clipboard and file download | Copying scripts, messages and follow-ups; exporting CSV | Tested in code |
+| Open fonts bundled with the app | Matching a site's font to a similar free one | Tested in code |
+| On-device person segmentation (already in the recorder) | Face framing | Maths tested; not run with a camera |
+| Existing page capture route | Their site as a background | Existing; unchanged |
+
+Nothing in this table was added as a new package: `package.json` and the lockfile are unchanged in this phase.
+
 ## Studio Deep Dives
 
 The studios below are documented in full. Studios already covered in their own sections (Image, Video, Lip Sync, Cinema, Workflows) are detailed above.
+
+### Video Pages
+
+Turns a video into a branded, editable page with a call to action, lead form, personal links and analytics (Puck editor; picker, editor and "My pages"; tabs Design, Personal links, Leads, Analytics).
+
+**What it does today.** Status per item: [docs/video-pages/FEATURE_MATRIX.md](docs/video-pages/FEATURE_MATRIX.md); machine-readable: [docs/marketing/video-pages/FEATURE_MANIFEST.json](docs/marketing/video-pages/FEATURE_MANIFEST.json); guides in [docs/video-pages](docs/video-pages). Everything below has code and tests on the `ccr-1c391769-xzdge2` branch; **none of it has been verified on production**, the browser checks ran against a stand-in backend, and the generated matrix and browser report were produced before the server work and are being regenerated (see [KNOWN_LIMITATIONS](docs/video-pages/KNOWN_LIMITATIONS.md)).
+
+*Server-backed (needs the three Supabase migrations, already applied to the production project, and the matching code):*
+
+- **Publish gates:** the server refuses to publish a page with a critical quality or accessibility problem, a schedule that ends before it starts, or an expiry link that is not https. Saving a draft and unpublishing are never blocked.
+- **Custom link names:** `/p/<name>` with a unique, reserved-word-safe name claimed atomically in the database; the page id keeps working.
+- **SEO and sharing:** title, description and social card from the page's own settings (generic previews, never a contact's details), QR code, `noindex` for anything that is not live.
+- **Schedule, expiry and visibility:** public, unlisted or private, decided on the server for every visit; scheduled and ended pages show a plain "not available" message, with an optional https link after the end.
+- **Embed origins:** the sites allowed to frame the page, applied as `frame-ancestors` (the lookup in the middleware is untested on a Netlify deploy).
+- **Server drafts and versions:** a private autosave draft and the last 20 versions per page, owner-only, so work follows you to another device; falls back to this browser if the tables are missing.
+- **Per-visit events:** anonymous, bounded events (scroll, buttons, watched seconds, form start) with a random per-visit id, no IP address or form values, Do Not Track and Global Privacy Control honoured; read in the Insights panel.
+- **Lead de-duplication and attribution:** a repeated submission is stored once; campaign tags, referring site and landing path are kept (no URLs or query strings); a repeat e-mail is flagged, not dropped.
+- **Per-contact variants:** approve a different headline, pictures, products, services, offer or button text for each contact from the Personal links tab; applied on the server for that contact's link only and never cached publicly.
+- **Saved business profile:** the reviewed profile (facts, approvals, picture rights) is stored with the page, private to the owner and removed from every public response.
+
+*In the editor and the page (browser features):*
+
+- **Create from a website** (picker): review discovered facts and pictures, approve rights, get three recommended designs, apply approved text and brand colours, refresh and undo in the Design tab. Live data comes from the existing shared discovery service; verified here only with mocked answers.
+- **Editor**: section visibility by device, personal link, field or date; image focus, fit and ratio; quality and accessibility check; broken-picture detection; page diagnostics; draft recovery and version history.
+- **Interactive video**: several timed buttons, hotspots with a keyboard list, chapters, end screen, timed form, branching clips, playlists, speed and picture-in-picture.
+- **Leads and sales**: multi-step and conditional forms, qualification questions, rule-based scoring with reasons, pricing packages, checkout buttons on allow-listed hosts, savings calculator, countdown, richer thank-you actions.
+- **Reuse and proposals**: save any section and add it to another page; "My templates" (private to you, kept in this browser; publish settings, website details, the video and contacts are never copied); a "Proposal acceptance" section (an acknowledgment, not a legally binding signature).
+- **Analytics**: conversion funnel from totals and plain-language observations (no promised lift); per-visit detail from the events above.
+- **Campaigns** (Personal links tab): readiness report, per-business video matching, cancel/resume/retry batches (resume uses this browser's storage), formula-safe CSV.
+
+**Not built or not verified** (details in [KNOWN_LIMITATIONS](docs/video-pages/KNOWN_LIMITATIONS.md)): production, real sign-in and Netlify behaviour; live discovery at scale; a profile shared with Personalization or Video Outreach; A/B arm setup; durable campaign jobs; branded sharing images; screen recordings and performance benchmarks.
+
+**Docs:** [feature matrix](docs/video-pages/FEATURE_MATRIX.md) · [inventory](docs/video-pages/COMPLETE_FEATURE_INVENTORY.md) · [browser test report](docs/video-pages/BROWSER_TEST_REPORT.md) · [completion report](docs/video-pages/FINAL_COMPLETION_REPORT.md) · [deployment and rollback](docs/video-pages/DEPLOYMENT_AND_ROLLBACK.md) · [known limitations](docs/video-pages/KNOWN_LIMITATIONS.md) · [port guide for remix-new-editor](docs/video-pages/REMIX_NEW_EDITOR_PORT_GUIDE.md) · [marketing drafts](docs/marketing/video-pages).
+
+Run the tests: `npx vitest run src/apps/video-pages src/lib/landingPages`; browser checks: `bash scripts/e2e-video-pages/run.sh`; manifest check: `npm run check:video-pages-manifest`.
 
 ### Audio Studio
 AI music, voice, and sound generation driven by a model-specific dynamic form.
@@ -702,8 +814,15 @@ The complete personalization feature inventory is documented in [`docs/personali
 - **Intelligent Video Personalization** — asset-to-scene recommendations, logo matching, product/service/background/spokesperson replacement, headline/CTA suggestions, brand color and contact personalization, offer/product personalization, location-based personalization, voiceover variables, intro/outro personalization, landing-page content, automatic field population, manual editing and approval
 - **Asset Preparation and Editing** — GO Vision analysis, recommended asset selection, browser-based image editing, background removal, transparent logo preparation, video-ready preparation, categorization, drag-and-drop assignment, rejection/restoration, batch preparation, library import, manual uploads, AI-assisted editing
 - **Bulk Personalization and Campaign Automation** — multi-business campaigns, batch research/asset discovery, bulk profile creation, configurable campaign sizes, per-business progress, incremental results, cancellation, checkpoint recovery, resume, retry, cached reuse, duplicate prevention, individual review, one video → multiple businesses
+- **Spoken lines, lip sync and dubbing** — approved business lines go to the free in-browser voice; "Match lips to this speech" and "Dub this video into another language" (the provider's translate model, 178 languages) run on your MuAPI account only after a cost note, a ticked confirmation and Start, and return to the preview with an undo.
+- **Published facts to review** — upcoming events (not finished, soonest first) and the site's own questions and answers appear as sourced, copy-only suggestions; product features and service benefits a page lists as structured data show beside each item; the font weight and italic style a site's CSS states show beside its fonts; a "Video shape" choice (never set for you) ranks recommended videos by 16:9, 9:16, 1:1 or 4:5; the worker shares one running crawl between requests for the same site. Built and unit-tested, not yet run on real sites.
+- **Worker compute budget** — the discovery worker counts busy time, can refuse new crawls past a configured budget, and reports it at `/usage`; a cost figure appears only when the deployment sets a rate.
 - **Simple Mode** — 4 steps: Find your business → Choose your video → Personalize → Preview and approve. Automated discovery reduces manual work without adding steps.
 - **Advanced Mode** — discovery controls (Quick/Deep/Complete), asset categories, page limits, refresh, review, cancel/resume, source context per asset
+
+### Status (read this first)
+
+The items above are built in code and covered by unit tests (worker: pytest; modal: component and plan tests). They have **not** been run against an updated Beam worker or checked in a browser. The four 2026-12-10 Supabase migrations and the 2026-12-11 bulk-approvals migration are applied to the project. The worker that is deployed today is the older build, so the newest discovery fields are not live until it is redeployed. The repo-wide type-check and build are confirmed only by the Netlify preview. Treat everything here as "built, not yet verified live" until `docs/personalization/` records a live run. Brand fonts map to the nearest font the editor already embeds (the site's own font files are never used), and the weight and italic the site uses follow it where that font really ships them (never above 800; otherwise the nearest real face, upright if it has no italic), and an approved tone changes the suggested headline, call to action, script, caption and landing lines. Published reviews are used only after a permission tick. A business overview, spoken lines with a fit check, recommended demo videos and per-business photo choices in bulk campaigns are built as well. A previewed spoken line can be lip-synced on your MuAPI account (it uses credits, shows a cost note first and only starts when you press Start); dubbing into other languages is not offered. Bulk approvals are saved to your account with conflict handling. Changing the video tells you which of your choices it cannot show. Spokesperson photos are listed for review and never chosen for you. Nothing here starts a paid generation on its own.
 
 ### AI Credits
 
@@ -727,6 +846,16 @@ Website discovery (Quick and Deep) does **not** consume AI generation credits. D
 | ROI and Time Savings | `docs/marketing/personalization/ROI_AND_TIME_SAVINGS.md` |
 | Competitive Capabilities | `docs/marketing/personalization/COMPETITIVE_CAPABILITIES.md` |
 | FAQ | `docs/marketing/personalization/FAQ.md` |
+| Prepare this video from the website | `docs/features/personalization/prepare-video-from-website.md` |
+| Brand fonts and tone | `docs/features/personalization/brand-fonts-and-tone.md` |
+| Published reviews | `docs/features/personalization/published-reviews.md` |
+| Business overview | `docs/features/personalization/business-overview.md` |
+| Spoken lines from the website | `docs/features/personalization/spoken-lines-from-website.md` |
+| Recommended videos for a business | `docs/features/personalization/recommended-videos-for-business.md` |
+| Per-business photo choices in bulk | `docs/features/personalization/bulk-photo-preparation.md` |
+| Match lips to the spoken line | `docs/features/personalization/lip-sync-from-modal.md` |
+| Changing the video keeps your choices | `docs/features/personalization/video-change-notice.md` |
+| Bulk approvals that follow your account | `docs/features/personalization/bulk-approvals-sync.md` |
 | Machine-Readable Manifest | `docs/marketing/personalization/FEATURE_MANIFEST.json` |
 
 ### Source Code

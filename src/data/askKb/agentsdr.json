@@ -158,61 +158,210 @@
     {
       "feature": "Enrichment tables",
       "explanation": "Fill in missing details on leads from the providers you connect; supported providers are listed inside the app.",
-      "whyToUse": "Personalize outreach with accurate details."
+      "whyToUse": "Personalize outreach with accurate details.",
+      "useCase": "Fill in gaps such as a work email or job title so your outreach can be more personal.",
+      "inputRequired": "Leads in a table and your own key for at least one enrichment provider, added in Settings.",
+      "restrictions": "Enrichment does nothing until you add your own provider keys. Up to 17 providers are supported."
     },
     {
       "feature": "AI CRM",
       "explanation": "Classifies replies and drafts answers into the Action required queue. It needs your OpenRouter key.",
-      "whyToUse": "Answer faster while keeping a person in charge of what is sent."
+      "whyToUse": "Answer faster while keeping a person in charge of what is sent.",
+      "useCase": "Saves time reading and answering replies, while a person still approves each one.",
+      "inputRequired": "Your OpenRouter key, added in Settings under AI provider, and a connected channel so replies arrive.",
+      "restrictions": "No AI drafts are created without your OpenRouter key. Drafts wait in Action required for approval unless a sequence has automatic sending on."
     },
     {
       "feature": "MCP server and public API",
       "explanation": "Lets your own tools read and act on your workspace; found under Developers in the app.",
-      "whyToUse": "Connect SmartAgentSDR to other systems you use."
+      "whyToUse": "Connect SmartAgentSDR to other systems you use.",
+      "useCase": "Connect SmartAgentSDR to your AI assistant or other systems so they can read and act on your workspace.",
+      "inputRequired": "For an assistant, open SmartAgentSDR from SmartVideo in that browser first. For other tools, an API key from Settings, API keys, which needs the integrations permission.",
+      "restrictions": "There is no separate login, so assistants need a SmartVideo session first. A key's scopes limit what it can do."
     }
   ],
   "featureExplanations": [
     {
       "feature": "Leads",
       "explanation": "A lead database under CRM. Add people by hand or import a CSV or XLSX file, and keep a Do Not Contact list.",
-      "whyToUse": "Keep every prospect in one place before you contact anyone."
+      "whyToUse": "Keep every prospect in one place before you contact anyone.",
+      "inputRequired": "SmartAgentSDR on your account, then people to add: type them in or have a CSV or XLSX file ready.",
+      "restrictions": "Imports take CSV or XLSX files only. Each account has its own private workspace, so your leads are not shared with anyone else.",
+      "details": "Leads is the lead database under CRM. You add people by typing them in, or you import a CSV or XLSX file. You can also keep a Do Not Contact list here, so the right people are never messaged. Every prospect sits in one place before any outreach starts.\n\nThis is the first thing to set up, because a sequence needs leads before it can run. You need SmartAgentSDR on your account, plus people to add. Imports accept CSV or XLSX files only. Each account has its own private workspace, so your leads are not shared with anyone else."
     },
     {
       "feature": "Sequences and Funnel",
       "explanation": "Build multi-step outreach with follow-ups under CRM, Sequences, and see where each lead is in the Funnel.",
-      "whyToUse": "Follow up consistently without sending each message by hand."
+      "whyToUse": "Follow up consistently without sending each message by hand.",
+      "inputRequired": "Leads in your workspace and a connected sending account (a Google Workspace mailbox, or Unipile for LinkedIn and WhatsApp) before a sequence can send.",
+      "restrictions": "Sending follows your mailbox's limits and the rules of LinkedIn and WhatsApp. People marked Do Not Contact are skipped on every channel.",
+      "details": "Sequences, under CRM, let you build multi-step outreach with follow-ups. The Funnel shows where each lead currently stands. Once a sequence is running, it sends the follow-ups for you, so you do not write each message by hand.\n\nA sequence needs leads in your workspace and a connected sending account before it can send. That means a Google Workspace mailbox, or Unipile for LinkedIn and WhatsApp. Sending follows your mailbox limits and the rules of LinkedIn and WhatsApp. People marked Do Not Contact are skipped on every channel. Start on a small list first to check the sequence."
     },
     {
       "feature": "Email, LinkedIn and WhatsApp outreach",
       "explanation": "Send from the accounts you connect: a Google Workspace mailbox for email, and Unipile for LinkedIn and WhatsApp.",
       "whyToUse": "Reach prospects on the channel they use, from your own identity.",
-      "restrictions": "LinkedIn and WhatsApp open in a new tab when the app is framed."
+      "restrictions": "LinkedIn and WhatsApp open in a new tab when the app is framed.",
+      "inputRequired": "A Google Workspace mailbox for email, and a Unipile account for LinkedIn and WhatsApp, both connected in Settings, plus leads to contact.",
+      "details": "Outreach goes out from accounts you connect yourself. Email uses a Google Workspace mailbox. LinkedIn and WhatsApp go through Unipile. You connect these accounts in Settings, and then your sequences can send from your own identity.\n\nThis lets you reach prospects on the channel they actually use. You need the mailbox, a Unipile account for LinkedIn and WhatsApp, and leads to contact. Keep in mind that LinkedIn and WhatsApp open in a new tab when the app is framed. Finish connecting in that tab, then return to the studio."
     },
     {
       "feature": "Tables and Prospecting",
       "explanation": "Under Data, Tables enrich leads from the providers you connect, and Prospecting helps find new ones.",
       "whyToUse": "Fill in missing details so outreach can be personal.",
-      "inputRequired": "Your own provider keys."
+      "inputRequired": "Your own provider keys.",
+      "restrictions": "Enrichment only works with providers whose keys you have added; up to 17 are supported. Which Prospecting sources are available depends on how the site is set up.",
+      "details": "Under Data, Tables enrich your leads using the data providers you connect. Prospecting helps you find new leads. Enrichment adds missing details, such as a work email or job title, to a lead record.\n\nThis helps when outreach needs to feel personal and your records are incomplete. You need your own provider keys, because enrichment does nothing without them. It only works with providers whose keys you have added, and up to 17 are supported. Which Prospecting sources are available depends on how the site is set up."
     },
     {
       "feature": "Analytics",
       "explanation": "A dashboard of how your outreach is performing.",
-      "whyToUse": "See what is working before you scale a sequence."
+      "whyToUse": "See what is working before you scale a sequence.",
+      "inputRequired": "Outreach that has already run, so there are replies, meetings and customers to compare.",
+      "details": "Analytics is a dashboard that shows how your outreach is performing. You open it to compare results, such as replies, meetings and customers, across your outreach.\n\nIt is most useful before you scale a sequence. You can see what is working and put more effort there. The dashboard needs outreach that has already run. Without replies, meetings and customers to compare, there is little to show, so send to a small list first."
     },
     {
       "feature": "Human approval",
       "explanation": "AI-drafted replies wait in Action required until a person approves them.",
-      "whyToUse": "Keep control of what is sent in your name."
+      "whyToUse": "Keep control of what is sent in your name.",
+      "inputRequired": "AI-drafted replies waiting in Action required. Drafts need your OpenRouter key added in Settings, under AI provider.",
+      "restrictions": "Without your OpenRouter key no AI drafts are created. A sequence with automatic sending turned on does not wait for approval.",
+      "details": "Human approval means AI-drafted replies wait in Action required until a person approves them. You open each draft, then edit, approve or discard it. Nothing is sent until you approve.\n\nThis keeps control of what goes out in your name. The AI only drafts replies if you add your OpenRouter key in Settings, under AI provider. Without that key, no AI drafts are created. One thing to watch: a sequence with automatic sending turned on does not wait for approval. Check that setting before you start."
     },
     {
       "feature": "Do Not Contact",
       "explanation": "Mark people so sequences skip them.",
-      "whyToUse": "Stay within your consent and compliance rules."
+      "whyToUse": "Stay within your consent and compliance rules.",
+      "inputRequired": "The person's record in Leads, or a list you mark before importing.",
+      "details": "Do Not Contact is a way to mark people so that sequences skip them. You mark the person on their record in Leads. You can also mark a list before you import it.\n\nThis helps you stay within your consent and compliance rules. It is best to mark these people before you import a large list. People marked Do Not Contact are skipped on every channel, including email, LinkedIn and WhatsApp."
     },
     {
       "feature": "Locked preview",
       "explanation": "Without the add-on, the tab shows the real app's menu with sample data; clicking opens the unlock offer.",
-      "whyToUse": "See what you would get before buying."
+      "whyToUse": "See what you would get before buying.",
+      "inputRequired": "Just be signed in to SmartVideo. The preview shows when SmartAgentSDR is not part of your account.",
+      "restrictions": "It uses sample data only. Any action opens the unlock offer instead of running, so you cannot add leads or send anything.",
+      "details": "The locked preview is what you see when SmartAgentSDR is not part of your account. It shows the real app's menu with sample data. Any click opens the unlock offer.\n\nIt lets you see what you would get before buying. You only need to be signed in to SmartVideo. Because it uses sample data only, you cannot add leads or send anything. Every action opens the unlock offer instead of running. To use the app for real, add SmartAgentSDR to your account."
+    },
+    {
+      "feature": "Action required queue",
+      "explanation": "Action required, under CRM, is the queue of replies, AI drafts, classifications and follow-ups waiting for a person. Four counters sit on top (In the queue, Drafts to review, Follow-ups due, Errors), and you can filter by Action type, Category, Channel and Due time.",
+      "whyToUse": "Work every reply that needs you from one list, nothing is sent until you approve.",
+      "inputRequired": "Replies from outreach, and an OpenRouter key if you want AI drafts.",
+      "restrictions": "Action type groups are Immediate reply, Follow-up due, Confirm classification, Needs a next step and Error or failed.",
+      "details": "Action required, under CRM, is one queue of everything waiting for a person. It holds replies, AI drafts, classifications and follow-ups. Four counters sit on top: In the queue, Drafts to review, Follow-ups due and Errors. You can filter by Action type, Category, Channel and Due time.\n\nUse it to work every reply that needs you from one list. Nothing is sent until you approve. It needs replies from outreach, and an OpenRouter key if you want AI drafts. Action type groups are Immediate reply, Follow-up due, Confirm classification, Needs a next step and Error or failed."
+    },
+    {
+      "feature": "Pipeline board",
+      "explanation": "Pipeline, under CRM, shows every open lead as a Board with three columns (Needs action, Waiting on them, Follow-ups exhausted) or as a List. Move stage in a record header lets you change a lead's stage by hand.",
+      "whyToUse": "Keep track of every conversation, including ones you already answered.",
+      "inputRequired": "Leads that have replied; a lead gets a CRM record after its first reply.",
+      "restrictions": "By default the Category filter hides leads in Not interested. The AI only moves a lead forward on its own when confident; other changes show as 'AI suggests'.",
+      "details": "Pipeline, under CRM, shows every open lead. You can view it as a Board with three columns (Needs action, Waiting on them, Follow-ups exhausted) or as a List. In a record header, Move stage lets you change a lead's stage by hand.\n\nIt helps you track every conversation, including ones you already answered. A lead gets a CRM record after its first reply, so the pipeline needs leads that have replied. By default, the Category filter hides leads in Not interested. The AI only moves a lead forward on its own when confident. Other changes show as 'AI suggests'."
+    },
+    {
+      "feature": "Import people from a file",
+      "explanation": "On the Leads page, Import people takes an .xlsx, .xls or .csv file, reads the first sheet and shows a summary of rows processed, created, updated and failed. A template is offered under More options as Download import template.",
+      "whyToUse": "Bring in a prospect list in one go, without duplicates.",
+      "inputRequired": "A file whose first row holds headers, and an email or LinkedIn URL on each row.",
+      "restrictions": "Rows with neither an email nor a LinkedIn URL are dropped; if none have one the import stops. This import does not enroll anyone in a campaign.",
+      "details": "On the Leads page, Import people takes an .xlsx, .xls or .csv file. It reads the first sheet and then shows a summary of rows processed, created, updated and failed. A template is offered under More options as Download import template.\n\nUse it to bring in a prospect list in one go, without duplicates. The first row of your file must hold headers, and each row needs an email or a LinkedIn URL. Rows with neither are dropped. If no row has one, the import stops. This import does not enroll anyone in a campaign."
+    },
+    {
+      "feature": "Lead columns (custom fields)",
+      "explanation": "Settings, Lead columns lets you add your own fields to People and Companies, rename them, change type and remove them. Types include Text, Number, Currency, Checkbox, Date, URL, Email, Select, Multi-select and JSON.",
+      "whyToUse": "Store details such as plan or region on each lead.",
+      "inputRequired": "A name and type for the field.",
+      "restrictions": "Built-in fields can be renamed but not retyped, removed or deleted. A field's key is set at creation and never changes when you rename.",
+      "details": "In Settings, Lead columns lets you add your own fields to People and Companies. You can rename them, change their type and remove them. Types include Text, Number, Currency, Checkbox, Date, URL, Email, Select, Multi-select and JSON.\n\nUse it to store details such as plan or region on each lead. You need a name and a type for each field. Built-in fields can be renamed but not retyped, removed or deleted. A field's key is set when you create it. It never changes when you rename the field."
+    },
+    {
+      "feature": "Email campaigns",
+      "explanation": "Under Email, Campaigns, Create campaign opens a four-step flow: Campaign details, Add leads, Build sequence and Review & launch. You write each email, set waits, preview it and can use merge fields.",
+      "whyToUse": "Send a multi-step email sequence from your own mailboxes.",
+      "inputRequired": "Google Workspace connected and a mailbox added, plus leads.",
+      "restrictions": "Launch campaign stays disabled until there is a connected mailbox, a complete sequence and at least one lead. Follow-ups default to a 3-day wait with a 1-day minimum. A blank follow-up subject keeps the same thread.",
+      "details": "Under Email, Campaigns, the Create campaign button opens a four-step flow: Campaign details, Add leads, Build sequence and Review & launch. You write each email, set waits, preview it and can use merge fields.\n\nThis is how you send a multi-step email sequence from your own mailboxes. You need Google Workspace connected, a mailbox added and leads. Launch campaign stays disabled until there is a connected mailbox, a complete sequence and at least one lead. Follow-ups default to a 3-day wait with a 1-day minimum. A blank follow-up subject keeps the same thread."
+    },
+    {
+      "feature": "Connect Google Workspace and mailboxes",
+      "explanation": "Settings, Email, Connection holds the Google Workspace card (Connect, Edit, Disconnect). Settings, Email, Mailboxes then has Add mailbox for each sending address.",
+      "whyToUse": "Email can only send and sync once Google Workspace and a mailbox are added.",
+      "inputRequired": "A Google Workspace service account with its JSON key.",
+      "restrictions": "Only Google Workspace mailboxes are supported. Without the Gmail Pub/Sub topic, sending works but replies are not picked up. The key is checked before it is saved.",
+      "details": "Settings, Email, Connection holds the Google Workspace card, with Connect, Edit and Disconnect. Then Settings, Email, Mailboxes has Add mailbox for each sending address. The key is checked before it is saved.\n\nEmail can only send and sync once Google Workspace and a mailbox are added. You need a Google Workspace service account with its JSON key. Only Google Workspace mailboxes are supported. Without the Gmail Pub/Sub topic, sending works but replies are not picked up. Set it up before you rely on the inbox."
+    },
+    {
+      "feature": "Master Inbox",
+      "explanation": "Under Email, Inbox is one place to read mail from all connected mailboxes. Tabs include Inbox, Replies and To approve, with more under More (Important, Out of office, Sent, Scheduled). Search and Filter narrow the list.",
+      "whyToUse": "Read and answer email replies without opening each mailbox.",
+      "inputRequired": "Google Workspace with a Gmail Pub/Sub topic.",
+      "restrictions": "Replies are sent through the CRM on the existing conversation; recipients typed into To, Cc or Bcc are ignored. Bounce reports are not shown as replies.",
+      "details": "Under Email, Inbox is one place to read mail from all your connected mailboxes. Tabs include Inbox, Replies and To approve, with more under More: Important, Out of office, Sent and Scheduled. Search and Filter narrow the list.\n\nIt lets you read and answer replies without opening each mailbox. It needs Google Workspace with a Gmail Pub/Sub topic. Replies are sent through the CRM on the existing conversation. Recipients typed into To, Cc or Bcc are ignored. Bounce reports are not shown as replies."
+    },
+    {
+      "feature": "LinkedIn accounts and search",
+      "explanation": "Settings, LinkedIn connects Unipile and lists your LinkedIn accounts. LinkedIn, Search runs LinkedIn search URLs in batches (Single search or CSV search), collects people and lets you Export leads.",
+      "whyToUse": "Collect LinkedIn leads and connect the profiles that will reach them.",
+      "inputRequired": "A Unipile connection and a LinkedIn account.",
+      "restrictions": "Each account can pull a limited number of search leads per day (the docs list a default). The docs warn LinkedIn's terms do not allow automation and accounts can be restricted.",
+      "details": "Settings, LinkedIn connects Unipile and lists your LinkedIn accounts. Then LinkedIn, Search runs LinkedIn search URLs in batches, using Single search or CSV search. It collects people, and you can use Export leads to take them out.\n\nUse it to collect LinkedIn leads and connect the profiles that will reach them. You need a Unipile connection and a LinkedIn account. Each account can pull a limited number of search leads per day, and the docs list a default. The docs also warn that LinkedIn's terms do not allow automation, so accounts can be restricted."
+    },
+    {
+      "feature": "LinkedIn campaigns and messages",
+      "explanation": "LinkedIn, Campaigns sends a connection request to each lead, then messages after acceptance. Messages is the LinkedIn inbox, with Replied, Needs reply and All tabs, and Connections lists accepted invitations.",
+      "whyToUse": "Run LinkedIn outreach and answer replies in one place.",
+      "inputRequired": "A connected LinkedIn account and leads.",
+      "restrictions": "A reply stops further automated follow-ups for that lead. A message from someone you did not invite appears in Messages but creates no CRM work.",
+      "details": "LinkedIn, Campaigns sends a connection request to each lead, then messages them after they accept. Messages is the LinkedIn inbox, with Replied, Needs reply and All tabs. Connections lists accepted invitations.\n\nIt lets you run LinkedIn outreach and answer replies in one place. You need a connected LinkedIn account and leads. A reply stops further automated follow-ups for that lead. A message from someone you did not invite appears in Messages but creates no CRM work."
+    },
+    {
+      "feature": "WhatsApp numbers and message campaigns",
+      "explanation": "Settings, WhatsApp, Numbers links numbers through Unipile (Sync from Unipile). WhatsApp, Message campaigns builds a first message with up to five follow-ups and launches from the numbers you pick.",
+      "whyToUse": "Reach leads on WhatsApp with timed follow-ups.",
+      "inputRequired": "A Unipile connection, a linked WhatsApp number and leads with phone numbers.",
+      "restrictions": "A campaign is saved paused until you launch it. Each number has a warm-up period and a daily limit for new chats. Phone number is the only required import field.",
+      "details": "In Settings, WhatsApp, Numbers links your numbers through Unipile using Sync from Unipile. Then WhatsApp, Message campaigns builds a first message with up to five follow-ups. You launch it from the numbers you pick.\n\nUse it to reach leads on WhatsApp with timed follow-ups. You need a Unipile connection, a linked WhatsApp number and leads with phone numbers. Phone number is the only required import field. A campaign is saved paused until you launch it. Each number has a warm-up period and a daily limit for new chats."
+    },
+    {
+      "feature": "Instructions and Knowledge",
+      "explanation": "Settings, AI has Instructions (Reply drafting and Reply classification tabs) and Knowledge (documents the AI uses). Add instruction and Add document create entries; Always include in draft context keeps a document in every draft.",
+      "whyToUse": "Steer tone and facts of AI drafts so replies sound like you.",
+      "inputRequired": "An OpenRouter key and your own wording and facts.",
+      "restrictions": "The docs list limits: 50 instructions per list, titles up to 200 characters, each up to 8,000. Every saved edit to a document makes a new version; Archive takes it out of drafts.",
+      "details": "Settings, AI has two parts. Instructions has Reply drafting and Reply classification tabs. Knowledge holds documents the AI uses. Add instruction and Add document create entries. Always include in draft context keeps a document in every draft.\n\nUse them to steer the tone and facts of AI drafts so replies sound like you. You need an OpenRouter key and your own wording and facts. The docs list limits: 50 instructions per list, titles up to 200 characters, and each instruction up to 8,000. Every saved edit to a document makes a new version. Archive takes it out of drafts."
+    },
+    {
+      "feature": "Lead categories and reply sequences",
+      "explanation": "Settings, CRM & leads, Lead categories shows the four fixed categories (Interested, Customer, Not interested, Other) with subcategories you can edit and attach a sequence to. CRM, Sequences builds those reply and follow-up flows.",
+      "whyToUse": "Decide how replies are sorted and what follow-up each type gets.",
+      "inputRequired": "Sequences you have published.",
+      "restrictions": "Only a published sequence runs. A sequence can have up to 30 steps and every step needs a Message goal. You approve each draft before it sends.",
+      "details": "Settings, CRM & leads, Lead categories shows four fixed categories: Interested, Customer, Not interested and Other. You can edit their subcategories and attach a sequence to them. CRM, Sequences builds those reply and follow-up flows.\n\nUse it to decide how replies are sorted and what follow-up each type gets. You need sequences you have published, because only a published sequence runs. A sequence can have up to 30 steps, and every step needs a Message goal. You still approve each draft before it sends."
+    },
+    {
+      "feature": "AI columns in Tables",
+      "explanation": "In a table, Actions, Use AI adds a column that sends a prompt to a model for every row. Pick a use case (Web research, Image generation or Create or modify content), a model, and reference other columns with {{ }}.",
+      "whyToUse": "Research or write something for each lead in bulk.",
+      "inputRequired": "An OpenRouter key and allowed models set in AI provider.",
+      "restrictions": "Until OpenRouter is set up the dialog says it is not configured.",
+      "details": "In a table, Actions, Use AI adds a column that sends a prompt to a model for every row. You pick a use case (Web research, Image generation or Create or modify content) and a model. You can reference other columns with {{ }}.\n\nUse it to research or write something for each lead in bulk. You need an OpenRouter key and allowed models set in AI provider. Until OpenRouter is set up, the dialog says it is not configured. Finish that setup first."
+    },
+    {
+      "feature": "Sending rules",
+      "explanation": "Under Settings, each channel (Email, LinkedIn, WhatsApp) has a Sending rules tab, and General has the default phone country and time zone. Rules include daily limits, waits and sending hours.",
+      "whyToUse": "Keep mailboxes and accounts within safe volumes.",
+      "inputRequired": "An owner or admin role.",
+      "restrictions": "Each rule has hard min and max values and a safe edge; past the edge it saves with a warning. Use default resets a rule. Members can view but not edit.",
+      "details": "Under Settings, each channel (Email, LinkedIn and WhatsApp) has a Sending rules tab. General has the default phone country and time zone. Rules include daily limits, waits and sending hours.\n\nUse them to keep mailboxes and accounts within safe volumes. You need an owner or admin role. Members can view the rules but not edit them. Each rule has hard minimum and maximum values and a safe edge. Past the edge, it saves with a warning. Use default resets a rule."
+    },
+    {
+      "feature": "AI provider settings",
+      "explanation": "Settings, AI provider connects your OpenRouter account in four steps and sets which models are allowed, the default model and the transcription model.",
+      "whyToUse": "Every AI feature depends on this being set.",
+      "inputRequired": "An OpenRouter inference key and management key.",
+      "restrictions": "Only owners and admins can change it. If no model is configured the AI features cannot run.",
+      "details": "Settings, AI provider connects your OpenRouter account in four steps. It also sets which models are allowed, the default model and the transcription model.\n\nEvery AI feature depends on this being set. If no model is configured, the AI features cannot run. You need an OpenRouter inference key and a management key. Only owners and admins can change these settings, so ask one of them if you cannot edit the page."
     }
   ],
   "outputDetails": [
@@ -348,6 +497,279 @@
       ],
       "tip": "Start with a small list.",
       "notConfirmed": "Exact column mapping for imports."
+    },
+    {
+      "feature": "Sequences and Funnel",
+      "steps": [
+        "Open CRM, then Sequences, and create a sequence with its follow-up steps and wait times.",
+        "Attach the sequence to the stage where it should start.",
+        "Open the Funnel to see where each lead sits."
+      ],
+      "tip": "Follow-up drafts wait in Action required until someone approves them, unless the sequence has automatic sending turned on.",
+      "notConfirmed": "Exact button names inside the embedded app are not confirmed from this repository."
+    },
+    {
+      "feature": "Email, LinkedIn and WhatsApp outreach",
+      "steps": [
+        "In Settings, connect a Google Workspace mailbox for email.",
+        "In Settings, connect Unipile for LinkedIn and WhatsApp.",
+        "Add leads to a campaign or sequence and start it.",
+        "Replies come back to Action required."
+      ],
+      "tip": "Email follows your mailbox's daily limits. LinkedIn and WhatsApp follow those platforms' own rules.",
+      "notConfirmed": "The exact Settings labels inside the embedded app are not confirmed from this repository."
+    },
+    {
+      "feature": "Tables and Prospecting",
+      "steps": [
+        "Under Data, open Tables and create a table from a list of leads.",
+        "Add enrichment columns from the providers you have connected. Up to 17 are supported.",
+        "Open Prospecting to find new leads, then add them to your leads."
+      ],
+      "tip": "Enrichment uses your own provider accounts.",
+      "notConfirmed": "Which Prospecting search sources are available depends on the site's configuration and was not confirmed."
+    },
+    {
+      "feature": "Analytics",
+      "steps": [
+        "Open Analytics.",
+        "Compare replies, positive replies, meetings and customers by channel.",
+        "Change the time range to see how results change over time."
+      ],
+      "tip": "Use it to see which channel turns into meetings.",
+      "notConfirmed": "The exact location of the Analytics screen inside the embedded app is not confirmed from this repository."
+    },
+    {
+      "feature": "Do Not Contact",
+      "steps": [
+        "Open Leads and find the person.",
+        "Mark them Do Not Contact.",
+        "Sequences skip them on every channel."
+      ],
+      "tip": "Mark people before you import a list, so nothing is sent to them.",
+      "notConfirmed": "The exact menu path inside the embedded app is not confirmed from this repository."
+    },
+    {
+      "feature": "Locked preview",
+      "steps": [
+        "Without SmartAgentSDR unlocked, the tab shows the app's real menu with sample data.",
+        "Click Unlock to see the offer.",
+        "Any action in the preview opens the unlock offer instead of running."
+      ],
+      "tip": "Nothing in the preview contacts anyone.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "Action required queue",
+      "steps": [
+        "Open CRM, Action required",
+        "Read the four counters at the top",
+        "Filter by Action type, Channel or Due time",
+        "Open a row and review the draft",
+        "Click Approve & send, or edit the text and use Save & send"
+      ],
+      "tip": "Use the Errors counter to jump straight to records where classification, drafting or sending failed.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "Pipeline board",
+      "steps": [
+        "Open CRM, Pipeline",
+        "Choose Board or List",
+        "Click a card to open the record",
+        "Use Move stage if something changed outside the conversation",
+        "Accept or keep an 'AI suggests' proposal"
+      ],
+      "tip": "Switch the Category filter to All categories to see leads marked Not interested too.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "Import people from a file",
+      "steps": [
+        "Open Leads and the People tab",
+        "Optionally choose More options, Download import template",
+        "Click Import people and choose your file",
+        "Click Import",
+        "Read the summary and any failed rows"
+      ],
+      "tip": "Use the template so the headers match what the importer recognizes.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "Lead columns (custom fields)",
+      "steps": [
+        "Open Settings, Lead columns",
+        "Choose People or Companies",
+        "Type a name in the new field box",
+        "Pick a type",
+        "Click Add field"
+      ],
+      "tip": "Pick the type carefully; only some conversions are supported afterwards.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "Email campaigns",
+      "steps": [
+        "Open Email, Campaigns and click Create campaign",
+        "Name the campaign",
+        "Add leads from People or upload a CSV or XLSX file",
+        "Write each step; use Insert field for merge fields",
+        "Click Launch campaign, or Save as draft"
+      ],
+      "tip": "Use Preview on a step to see it rendered for a real lead and mailbox.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "Connect Google Workspace and mailboxes",
+      "steps": [
+        "Open Settings, Email, Connection",
+        "Click Connect and read How to connect",
+        "Fill the service account email and private key, or Upload key file",
+        "Optionally enter the Gmail Pub/Sub topic",
+        "Save, then add a mailbox under Mailboxes"
+      ],
+      "tip": "Add the Pub/Sub topic if you need replies, because reply detection is what stops a sequence.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "Master Inbox",
+      "steps": [
+        "Open Email, Inbox",
+        "Pick a folder tab",
+        "Use Search emails, leads or Filter",
+        "Select a conversation and click Reply",
+        "Press Send, or Command or Ctrl plus Enter"
+      ],
+      "tip": "Use the To approve folder to find AI drafts waiting for you.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "LinkedIn accounts and search",
+      "steps": [
+        "Open Settings, LinkedIn, Connection and connect Unipile",
+        "Under Accounts click Connect LinkedIn account",
+        "Open LinkedIn, Search and click New search",
+        "Choose Single search or CSV search and click Run",
+        "Click Export leads"
+      ],
+      "tip": "Read Responsible use before you automate LinkedIn.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here.",
+        "Real daily limits on a live account."
+      ]
+    },
+    {
+      "feature": "LinkedIn campaigns and messages",
+      "steps": [
+        "Open LinkedIn, Campaigns and create a campaign",
+        "Add leads and write the messages",
+        "Launch it",
+        "Open Messages and pick the Needs reply tab",
+        "Select a conversation and reply"
+      ],
+      "tip": "Check Connections to see who accepted your invitations.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "WhatsApp numbers and message campaigns",
+      "steps": [
+        "Open Settings, WhatsApp, Numbers and click Sync from Unipile",
+        "Open WhatsApp, Message campaigns and click New campaign",
+        "Pick numbers and add leads",
+        "Write the first message and follow-ups",
+        "Click Launch campaign, or Save paused"
+      ],
+      "tip": "Add leads from People if they already have phone numbers.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here.",
+        "Calling and recording need extra setup that is not deployed by default."
+      ]
+    },
+    {
+      "feature": "Instructions and Knowledge",
+      "steps": [
+        "Open Settings, AI, Instructions",
+        "Choose Reply drafting or Reply classification and click Add instruction",
+        "Click Save",
+        "Open Knowledge and click Add document",
+        "Set Title, Kind and Content, then save"
+      ],
+      "tip": "Keep documents short and separate, such as pricing and one common objection.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "Lead categories and reply sequences",
+      "steps": [
+        "Open CRM, Sequences and click Create sequence",
+        "Write a Message goal for each step and set waits",
+        "Click Publish",
+        "Open Settings, CRM & leads, Lead categories",
+        "Pick the sequence in the Sequence column of a subcategory"
+      ],
+      "tip": "A subcategory with no sequence still gets one AI draft per reply.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "AI columns in Tables",
+      "steps": [
+        "Open Data, Tables and a table with rows",
+        "Click Actions, then Use AI",
+        "Choose a use case and a model",
+        "Write the prompt, typing / or {{ to insert a column",
+        "Save and let it run"
+      ],
+      "tip": "Check one row's result before running a whole table.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
+    },
+    {
+      "feature": "Sending rules",
+      "steps": [
+        "Open Settings and choose a channel's Sending rules",
+        "Change a value",
+        "Read any warning",
+        "Click Save changes"
+      ],
+      "tip": "Leave the defaults unless you have a reason; they were chosen to be safe.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here.",
+        "Actual platform sending limits."
+      ]
+    },
+    {
+      "feature": "AI provider settings",
+      "steps": [
+        "Open Settings, AI provider",
+        "Choose Connect OpenRouter",
+        "Enter the keys and click Verify & connect",
+        "Choose the allowed models",
+        "Set the default model"
+      ],
+      "tip": "Set this before you expect drafts in Action required.",
+      "notConfirmed": [
+        "Screens come from the app's own docs; this build was not opened against a live account here."
+      ]
     }
   ],
   "advancedFeatureDirections": [
@@ -360,6 +782,27 @@
       ],
       "tip": "You need your own provider key.",
       "notConfirmed": "Which providers your deployment has enabled."
+    },
+    {
+      "feature": "AI CRM",
+      "steps": [
+        "In Settings, under AI provider, add your OpenRouter key.",
+        "When replies arrive, open Action required.",
+        "Read the reply, its classification and the drafted answer.",
+        "Edit the draft, then approve it or discard it."
+      ],
+      "tip": "Without your OpenRouter key, no AI drafts are created.",
+      "notConfirmed": "The exact Settings label is not confirmed from this repository."
+    },
+    {
+      "feature": "MCP server and public API",
+      "steps": [
+        "To connect an AI assistant, add the MCP server URL (/api/mcp) to the client and sign in to choose your organization.",
+        "For a headless client, create an API key under Settings, API keys. You need the integrations permission.",
+        "Send the key as a Bearer token. Scopes limit what it can do."
+      ],
+      "tip": "On the consent screen you can withhold scopes from the assistant.",
+      "notConfirmed": "The menu label for these settings is not confirmed from this repository."
     }
   ]
 }

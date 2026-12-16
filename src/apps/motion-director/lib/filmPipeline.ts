@@ -21,11 +21,12 @@ import { personalisesWithSite, captureQuality } from './captureQuality';
 import { layoutFromCapture } from './customerLayout';
 import { checkAssembly, sceneTrackOf } from './filmAssembly';
 import type { AdaptationOutcome } from './personalization';
-import { captureSite, fetchRecipeCard, requestDirections, requestFrameReview, requestMapping, requestPlan, requestRetext, DirectorError, type SiteCapture } from './directorClient';
+import { captureSite, fetchBroll, fetchRecipeCard, requestDirections, requestFrameReview, requestMapping, requestPlan, requestRetext, DirectorError, type SiteCapture } from './directorClient';
 import { releaseCheck, releaseLine, type ReleaseItem } from './releaseCheck';
 import { buildProductBrief, briefLines, decisionTable, type ProductBrief, type DecisionRow } from './productBrief';
 import { materialOf } from './material';
 import { gateStoryboard } from './storyboardGate';
+import { brollQueries, fillBroll, isBroll, placeBroll, wantsNoBroll, type BrollFetcher } from './broll';
 import { needsOf, satisfies } from './recipeNeeds';
 import { transplantAdaptation } from './editFilm';
 import { mergeCaptures, neededPages } from './targetedCapture';
@@ -177,6 +178,10 @@ export async function storyboardFilm(
     /** Called the moment the brief exists (stage 0) and the moment a direction is chosen (stage 1), so later stages can use them at once (styleframes render here, before shots are chosen). */
     onBrief?: (brief: ProductBrief, decisions: DecisionRow[]) => void;
     onDirection?: (direction: NonNullable<StoryboardResult['direction']>) => void;
+    /** Stock B-roll cutaways (default on; "no stock footage" in the prompt turns them off). */
+    broll?: boolean;
+    /** Finds a clip for a B-roll scene (the server route by default; tests pass their own). */
+    brollFetcher?: BrollFetcher;
   },
   log: ActivityLog,
 ): Promise<StoryboardResult> {
@@ -220,6 +225,23 @@ export async function storyboardFilm(
   for (const line of briefLines(brief)) log(`Product brief · ${line}`, 'done');
   opts.onBrief?.(brief, decisions);
 
+  // Stock B-roll: placed once the lengths are fitted, its seconds taken from the other scenes' slack (never a recipe's tuned length); filled once the storyboard is final.
+  const brollOn = opts.broll !== false && !wantsNoBroll(req.prompt);
+  const withBroll = (plan: DirectorPlan): DirectorPlan => placeBroll(plan, { enabled: brollOn, queries: brollQueries(brief), filmSec: planSec, fitted: true });
+  const filledBroll = async (plan: DirectorPlan): Promise<DirectorPlan> => {
+    if (!plan.scenes.some(isBroll)) return plan;
+    const n = plan.scenes.filter(isBroll).length;
+    log(`Stock B-roll · finding ${n} clip${n === 1 ? '' : 's'} on Pexels`, 'running');
+    const orientation = opts.aspectRatio === '9:16' ? 'portrait' : opts.aspectRatio === '1:1' ? 'square' : 'landscape';
+    const out = await fillBroll(plan, opts.brollFetcher ?? ((q, pick) => fetchBroll(q, pick, orientation)), {
+      sitePage: Boolean(capture && !capture.partial && capture.page?.url),
+      onFallback: (q, why) => log(`Stock B-roll · "${q}": ${why}, so that scene shows the site instead`, 'done'),
+    });
+    const got = out.scenes.filter((s) => isBroll(s) && s.broll?.url);
+    log(got.length ? `Stock B-roll · ${got.map((s) => `"${s.broll!.query}" (${s.broll!.credit.author || 'Pexels'})`).join(', ')}` : 'Stock B-roll · none used', 'done');
+    return out;
+  };
+
   if (req.single) {
     log(`Designing one ${req.single.nameEn} shot`, 'done');
     return { plan: singleShotPlan(req.single, { prompt: req.prompt, productName, palette, durationSec: req.durationSec }), capture, source: 'inkpress', brief, decisions };
@@ -246,8 +268,8 @@ export async function storyboardFilm(
     const gate = gateStoryboard(ruled.plan, { brief, keep, durationSec: planSec, ground });
     for (const f of gate.failed) log(`Storyboard gate: ${f}`, 'error');
     const arced = arrangeArc(gate.plan, keep);
-    const fitted = fitNativeLengths(arced, planSec, keep, voice.holdGrowth);
-    const final = chooseSeams(applySiteContent(fitted, capture?.content), voice);
+    const fitted = withBroll(fitNativeLengths(arced, planSec, keep, voice.holdGrowth));
+    const final = await filledBroll(chooseSeams(applySiteContent(fitted, capture?.content), voice));
     const release = releaseCheck(final, null, { keep, ground }).items;
     log(releaseLine(release), 'done');
     log(`Storyboard ready (built without AI) · ${final.scenes.length} scenes`, 'done');
@@ -366,8 +388,8 @@ export async function storyboardFilm(
     // Stage 3 arc order: high and steady shots alternate, the document shot just before the finale.
     const arced = arrangeArc(covered.plan, keep);
     const withPictures = addGalleryScene(arced, { pictures: siteScenes ? pictureCount(capture) : 0, prompt: req.prompt, headline: capture?.content?.headings?.[0] });
-    const fitted = fitNativeLengths(withPictures, planSec, new Set(req.recipes.map((r) => r.id)), voice.holdGrowth);
-    const final = chooseSeams(applySiteContent(fitted, capture?.content), voice);
+    const fitted = withBroll(fitNativeLengths(withPictures, planSec, new Set(req.recipes.map((r) => r.id)), voice.holdGrowth));
+    const final = await filledBroll(chooseSeams(applySiteContent(fitted, capture?.content), voice));
     // Stage 3: the consistency check before the storyboard is released.
     const release = releaseCheck(final, mapping, { keep, ground }).items;
     log(releaseLine(release), 'done');

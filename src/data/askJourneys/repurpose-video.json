@@ -1,0 +1,145 @@
+{
+  "id": "repurpose-video",
+  "title": "Repurpose a video you already have into short clips",
+  "goal": "You end up with short highlight clips cut from a longer video, optionally touched up, ready to post to social networks.",
+  "bestFor": "Anyone with a long video they have the right to reuse who wants short clips for TikTok, Reels, Shorts or YouTube.",
+  "whatYouNeed": [
+    "A signed-in account and your own MuAPI key (Clipping needs it to generate, and so does the Edit Studio).",
+    "A video you have permission to reuse: either a link to it, or a file of your own in MP4, WebM or MOV format, up to 50 MB for an upload.",
+    "A rough idea of the shape you want, for example 9:16 for TikTok, Reels or Shorts, and how many clips you would like.",
+    "For the last step: a connected account on the network you post to (you connect it inside the posting window)."
+  ],
+  "studios": [
+    "smartdownloader",
+    "clipping",
+    "edit",
+    "social-publishing"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "studio": "smartdownloader",
+      "action": "Bring the video in from its link and add it to your Library.",
+      "buttons": [
+        "Analyze",
+        "Quick Download",
+        "Clip",
+        "Download",
+        "Download clip",
+        "Add to Library"
+      ],
+      "details": "Open SmartDownloader. Paste the link into the \"Media link\" box (or click \"Paste\") and click \"Analyze\". Choose \"Video (MP4)\" and a quality, tick \"I have permission to download and reuse this content.\", then click \"Download\". For a long video use the \"Clip\" tab and \"Download clip\" to take only the part you need. Playlists and live streams cannot be downloaded. If the built-in tabs do not show, your site is using the embedded SmartDownloader app, which has its own screens.",
+      "result": "A finished row in the \"History\" tab that reads \"Completed\". Once you add it, the video is in your Library.",
+      "handoff": "On the finished row click \"Add to Library\". Do this straight away, because the \"Save to device\" link is private and expires. Then check your Library to confirm the file arrived, since the confirmation message may not appear."
+    },
+    {
+      "n": 2,
+      "studio": "clipping",
+      "action": "Load the video into Clipping, pick the shape and number of clips, and generate.",
+      "buttons": [
+        "Upload source video",
+        "Saved",
+        "Aspect Ratio",
+        "Max Highlights",
+        "Coordinates Only",
+        "Generate"
+      ],
+      "details": "Open Clipping. If the video is in your Library, click \"Saved\" and pick it; this button only shows while no video is loaded. You can also click \"Upload source video\" (MP4, WebM or MOV, 50 MB limit) or paste a direct video link into the bottom box. Choose an aspect ratio, for example 9:16, and set \"Max Highlights\" with the slider from 1 to 60 (it starts at 3). Leave \"Coordinates Only\" off, because that gives only timings and no clip files. Click \"Generate\". The service may return fewer clips than you asked for.",
+      "result": "Clip cards in the results area. History of your runs is kept in this browser only.",
+      "handoff": "Hover over a clip card to see its buttons. To edit a clip, click \"Copy Link\" on it, or click \"Download\" to save the file. To post it without editing, go straight to the posting step."
+    },
+    {
+      "n": 3,
+      "studio": "edit",
+      "action": "Optional: polish one clip in the AI Video Editor.",
+      "buttons": [
+        "Edit Studio",
+        "AI Video Editor",
+        "Model",
+        "Upload video",
+        "Add",
+        "Saved",
+        "Prompt",
+        "Generate",
+        "Download"
+      ],
+      "details": "Click \"Edit Studio\" in the top tab bar and open the \"AI Video Editor\" card. Pick a model, then fill \"Source video\": click \"Upload video\" and choose the downloaded clip (50 MB limit), or paste the clip link into the \"or paste a video URL\" box and click \"Add\". If a \"Prompt\" box appears, describe the change you want. Click \"Generate\". Without your MuAPI key you see \"Add your muapi API key to run this tool.\" The \"This session\" results are not kept when you leave the tool.",
+      "result": "The edited video in the \"Result\" panel, with \"Download\" under it. It should also appear in your Library under \"Saved\".",
+      "handoff": "Click \"Download\" and keep the file, or open a Library \"Saved\" list later and use its \"Post to social\" button on the edited video. The Edit Studio result itself has no posting button."
+    },
+    {
+      "n": 4,
+      "studio": "social-publishing",
+      "action": "Open the Publish to social window from a clip and publish.",
+      "buttons": [
+        "Post to social",
+        "Write Post",
+        "Continue",
+        "Connect YouTube account (named after the platform you choose)",
+        "Refresh",
+        "Publish Now",
+        "Publish"
+      ],
+      "details": "In Clipping, hover over the clip and click \"Post to social\" (its tooltip is \"Post this to a social network\"). The \"Publish to social\" window opens on four steps: Write, Thumbnail, Destinations, Review & Publish. Type a title (YouTube needs one), or type a topic and click \"Write Post\" if you have added your OpenAI key. Click \"Continue\". On Destinations choose a platform tile, connect an account, tick it, then continue to Review & Publish and click \"Publish\". The window has no schedule field, so posts go out right away.",
+      "result": "A publish status for each account you ticked, and a link to the post when the network gives one."
+    }
+  ],
+  "checkpoints": [
+    "After step 1: the History row says \"Completed\" and the file is in your Library.",
+    "After step 2: you see clip cards, and the count is close to the Max Highlights number you set.",
+    "Before posting: play the clip once to check it, because posts are published immediately.",
+    "After step 4: the results show \"Published successfully\" for each account, with a \"View\" link where available."
+  ],
+  "troubleshooting": [
+    {
+      "problem": "The Download button stays off in SmartDownloader.",
+      "fix": "Tick \"I have permission to download and reuse this content.\" first. Download and Download clip stay disabled until it is ticked."
+    },
+    {
+      "problem": "Analyze warns about a playlist or a live stream.",
+      "fix": "Paste the link to one single video. Playlists and live streams cannot be downloaded. A video that is too long can only be taken as a clip from the \"Clip\" tab."
+    },
+    {
+      "problem": "Clipping refuses my file as too large.",
+      "fix": "Uploads are limited to 50 MB in MP4, WebM or MOV. Trim or compress the file, or use a version you already added to your Library and pick it under \"Saved\"."
+    },
+    {
+      "problem": "Generate says to add a key or sign in.",
+      "fix": "Clipping needs a MuAPI key and a signed-in account. Add your key in Settings, then click Generate again."
+    },
+    {
+      "problem": "I cannot find the Post to social button on a clip.",
+      "fix": "Move your mouse over the clip on a computer. The clip buttons are hidden on small screens."
+    }
+  ],
+  "relatedJourneys": [],
+  "sourceFiles": [
+    "src/data/askKb/smartdownloader.json",
+    "src/data/askKb/clipping.json",
+    "src/data/askKb/edit.json",
+    "src/data/askKb/social-publishing.json",
+    "src/apps/smartdownloader/SmartDownloader.jsx",
+    "src/apps/smartdownloader/MediaDownloader.jsx",
+    "packages/studio/src/components/ClippingStudio.jsx",
+    "packages/studio/src/messages/en/clippingStudio.json",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/lib/assetStore.js",
+    "packages/studio/src/uploadContract.js",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/editTools.js",
+    "packages/studio/src/editToolRunner.js",
+    "packages/studio/src/components/edit/EditToolPlayground.jsx",
+    "components/SocialPublishProvider.tsx",
+    "components/SocialPublishModal.tsx",
+    "components/social-publishing/types.ts",
+    "components/social-publishing/steps/DestinationsStep.tsx"
+  ],
+  "notConfirmed": [
+    "Whether every clip from a Clipping run is saved to the Library automatically. The code saves only the first output address of a finished run, so use Download or Copy Link on each clip you need.",
+    "Whether the edited video from the AI Video Editor always appears under Saved (the save is best effort and can silently fail).",
+    "Whether the Clipping service can process a Library video larger than the 50 MB upload limit when you pick it under Saved.",
+    "The exact visible text of the clip-card buttons: they are icon buttons whose tooltips are Copy Link and Download, and the Post to social button shows its label inside the icon button.",
+    "How long Clipping or the Edit Studio take, and any cost in credits.",
+    "The label \"Connect account\" on the Destinations step: the button text names the platform you chose (for example \"Connect YouTube account\")."
+  ]
+}

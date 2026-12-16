@@ -27,7 +27,7 @@ const state = async () => (await fetch('http://127.0.0.1:54399/__state')).json()
       await form.locator('button[type=submit]').first().click();
       await p.waitForTimeout(3000);
       const s = await state();
-      check('lead form saved a lead for the published page', s.leads.some((l) => l.page_id === 'SparkPage01' && l.data.email === 'lead@example.com'), JSON.stringify(s.leads).slice(0, 200));
+      check('lead form saved a lead for the published page', s.leads.some((l) => l.page_id === 'SparkPage01' && Object.values(l.data).includes('lead@example.com')), JSON.stringify(s.leads).slice(0, 200));
       check('a lead event was recorded', s.events.some((e) => e.p_kind === 'lead'));
     }
     await ctx.close();

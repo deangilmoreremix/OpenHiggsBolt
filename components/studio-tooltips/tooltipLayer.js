@@ -8,13 +8,15 @@
 // This is NOT remix-new-editor's lime scheme: do not copy colors between the two repos.
 
 import { resolveStudioHelp, idLabels, studioEntry } from './studioHelp.js';
+import { resolvePersonalizationHelp, resolveHelpByTestId } from './personalization/personalizationHelp.js';
 
 const SHOW_DELAY_MS = 350;
 const EXPAND_DELAY_MS = 900;
 const HIDE_DELAY_MS = 120;
 const CARD_ID = 'studio-tip-card';
 const STYLE_ID = 'studio-tip-style';
-const SKIP = '.studio-tip, [data-no-studio-tip]';
+// [data-tip-id]: a control wrapped in the personalization editor's own <Tip> already has its tooltip; a second card would double it.
+const SKIP = '.studio-tip, [data-no-studio-tip], [data-tip-id]';
 
 export const TIP_CSS = `
 :root {
@@ -89,9 +91,15 @@ export function findHelp(start) {
     // the visible name that has an entry.
     // Placeholders are often long sentences; they are only matched by prefix, so allow them more room than a label.
     const placeholder = el.getAttribute('placeholder');
+    // Inside the personalization modal its own copy is tried before the shared studio copy, and controls whose label changes or
+    // repeats are described by their data-testid (personalization/testidHelp.js).
+    const inModal = !!el.closest('[data-pz-modal]');
+    const resolve = (c) => (inModal && resolvePersonalizationHelp(c)) || resolveStudioHelp(c);
+    const byId = inModal && el.dataset.testid ? resolveHelpByTestId(el.dataset.testid) : null;
+    if (byId) return { el, entry: byId };
     const candidates = [el.dataset.help, text, el.getAttribute('aria-label'), ...idLabels(el.id), placeholder, fieldLabel(el), plain];
     for (const c of candidates) {
-      const entry = c && c.length <= (c === placeholder ? 240 : 80) ? resolveStudioHelp(c) : null;
+      const entry = c && c.length <= (c === placeholder ? 240 : 80) ? resolve(c) : null;
       if (entry) return { el, entry };
     }
     if (plain && plain.length <= 160 && !firstPlain) firstPlain = { el, entry: { name: plain } };

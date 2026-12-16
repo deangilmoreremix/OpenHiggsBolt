@@ -120,6 +120,8 @@ vi.mock('remotion', async () => ({
     },
   },
   useCurrentFrame: () => 30,
+  // Brand fonts hold the first frame until their faces are loaded.
+  useDelayRender: () => ({ delayRender: () => 1, continueRender: () => undefined }),
   useVideoConfig: () => ({ width: 1920, height: 1080, fps: 30, durationInFrames: 150 }),
   interpolate: (_i: number, _r: number[], out: number[]) => out[out.length - 1] ?? 1,
   spring: () => 1,

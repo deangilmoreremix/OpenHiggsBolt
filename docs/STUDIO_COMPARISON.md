@@ -52,7 +52,7 @@ Note: `McpCliStudio` (MCP & CLI) is **exported but not wired as a tab** in the u
 | 13 | Explore Apps | ✅ `apps` | ✅ `apps` | shared (`AppsStudio`) | MATCH |
 | 14 | AI Influencer Studio | ✅ `ai-influencer` | ✅ `ai-influencer` | shared | MATCH |
 | 15 | MCP & CLI | ⚠️ exported, not wired as a tab | ❌ removed from repo | — (n/a) | **REMOVED in this repo (deliberate divergence)** |
-| 16 | Storyboard | ❌ absent | ✅ `storyboard` | `src/apps/storyboard/Storyboard` | **LOCAL NEW** |
+| 16 | Storyboard | ❌ absent | ✅ `storyboard` | `src/apps/storyboard/StoryboardFrame` (remix studio in an iframe) | **LOCAL NEW** |
 | 17 | VFX Studio | ❌ absent | ✅ `vfx-studio` | `src/apps/vfx-studio/VFXStudio` | **LOCAL NEW** |
 | 18 | Thumbnail Studio | ❌ absent | ✅ `thumbnail-studio` | `src/apps/thumbnail-studio/ThumbnailStudio` | **LOCAL NEW** |
 | 19 | Social Publishing | ❌ absent | ✅ `social-publishing` | `src/apps/social-publishing/SocialPublishing` | **LOCAL NEW** |

@@ -10,6 +10,8 @@
  *  - People are never recommended for a slot (likeness needs explicit consent).
  *  - Discovered assets carry no pixel size here, so aspect ratio is NOT scored.
  */
+import { toneContent, type ToneId } from './brandTone'
+import { assessFit, slotNeed, type AssetFit, type SlotKind } from './assetFit'
 import { scoreLogoCandidate } from './logoScoring'
 import type { BeamBusinessProfile, ProfileCta } from './beamProfileContent'
 import { isExpired } from './beamProfileContent'
@@ -23,6 +25,8 @@ export interface AssetRecommendation {
   score: number
   /** Plain-language reasons, each from a fact on the asset record. */
   reasons: string[]
+  /** How well the photo's shape and size suit the place it is recommended for (from the size the website declared). */
+  fit?: AssetFit
 }
 
 const norm = (v: string | undefined | null): string => (v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
@@ -32,9 +36,9 @@ const BACKGROUND_CATEGORIES = new Set(['storefront', 'office', 'completed_work',
 /** Best candidates per video slot. `wanted` limits slots; `perSection` caps how many are suggested. */
 export function recommendAssets(
   assets: readonly DiscoveredAsset[],
-  context: { productService?: string; sections?: readonly SuggestedSection[]; perSection?: number } = {},
+  context: { productService?: string; sections?: readonly SuggestedSection[]; perSection?: number; /** The video's width / height, so frame photos are judged against its shape. Defaults to 16:9. */ videoAspect?: number } = {},
 ): AssetRecommendation[] {
-  const usable = assets.filter((a) => !a.rejected && a.previewUrl && a.category !== 'person' && a.category !== 'irrelevant')
+  const usable = assets.filter((a) => !a.rejected && !a.similarTo && a.previewUrl && a.category !== 'person' && a.category !== 'irrelevant')
   const wanted = new Set<SuggestedSection>(context.sections ?? ['logo', 'products', 'brand', 'firstFrame', 'lastFrame', 'ctaGraphic'])
   const perSection = context.perSection ?? 3
   const named = (context.productService ?? '').split(',').map(norm).filter(Boolean)
@@ -42,10 +46,14 @@ export function recommendAssets(
 
   const base = (a: DiscoveredAsset) => (a.recommended ? 30 : 0) + (a.relevanceScore ?? 0) + (a.qualityScore ?? 0) + (a.confidence ?? 0)
 
+  // Each place has its own needs: a frame fills the video, a product photo is roughly square, a logo or brand graphic can be any shape.
+  const SLOT_OF: Record<SuggestedSection, SlotKind> = { logo: 'logo', products: 'product', brand: 'frame', firstFrame: 'frame', lastFrame: 'frame', ctaGraphic: 'graphic' }
   const push = (section: SuggestedSection, list: Array<{ a: DiscoveredAsset; score: number; reasons: string[] }>) => {
     if (!wanted.has(section)) return
-    list.sort((x, y) => y.score - x.score || x.a.id.localeCompare(y.a.id))
-    for (const { a, score, reasons } of list.slice(0, perSection)) out.push({ assetId: a.id, section, score, reasons })
+    const need = slotNeed(SLOT_OF[section], context.videoAspect)
+    const fitted = list.map((item) => { const fit = assessFit(item.a, need); return { ...item, fit, score: item.score + fit.score } })
+    fitted.sort((x, y) => y.score - x.score || x.a.id.localeCompare(y.a.id))
+    for (const { a, score, reasons, fit } of fitted.slice(0, perSection)) out.push({ assetId: a.id, section, score, reasons: fit.note ? [...reasons, fit.note] : reasons, fit })
   }
 
   push('logo', usable.filter((a) => a.category === 'logo').map((a) => ({
@@ -189,17 +197,41 @@ export function importedAssetName(
  */
 export function discoveredVariables(
   profile: BeamBusinessProfile | null | undefined,
-  client: { productService?: string; offer?: string; callToAction?: string } = {},
+  client: { productService?: string; offer?: string; callToAction?: string; businessName?: string; website?: string; location?: string; industry?: string; brandDescription?: string } = {},
   now: Date = new Date(),
+  /** A tone a person chose. Only then are the opening and closing messages written, in that tone, from facts the site published. */
+  tone?: ToneId | null,
 ): Record<string, string> {
   if (!profile) return {}
   const out: Record<string, string> = {}
   const put = (k: string, v: string | null | undefined) => { const t = (v ?? '').trim(); if (t) out[k] = t }
   put('serviceName', profile.services?.[0]?.name)
+  put('location', profile.locations?.[0]?.city || profile.locations?.[0]?.name)
   if (!(client.productService ?? '').trim()) put('productName', profile.products?.[0]?.name)
   if (!(client.offer ?? '').trim()) put('offer', (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))?.text)
   const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
   if (!(client.callToAction ?? '').trim()) put('callToAction', ctas[0]?.text)
   put('bookingUrl', ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url)
+  put('slogan', profile.brand?.slogan)
+  const liveOffer = (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))
+  put('discount', liveOffer?.discount)
+  put('price', profile.products?.[0]?.price ?? profile.services?.[0]?.price)
+  if (!(client.industry ?? '').trim()) put('industry', profile.category)
+  if (!(client.brandDescription ?? '').trim()) put('brandDescription', profile.about_text)
+  if (tone) {
+    const item = (client.productService ?? '').split(',')[0]?.trim() || profile.services?.[0]?.name || profile.products?.[0]?.name || ''
+    const tc = toneContent(tone, { business: client.businessName || profile.name || '', item: item || undefined, offer: client.offer || out.offer, website: client.website, location: client.location })
+    put('openingMessage', tc.intro[0])
+    put('closingMessage', tc.closing[0])
+  }
   return out
+}
+
+/** What the website publishes that should steer which design is suggested. A published offer counts only while it is current. */
+export function publishedSignals(profile: BeamBusinessProfile | null | undefined, now: Date = new Date()): { offer: boolean; event: boolean; products: boolean } {
+  return {
+    offer: (profile?.offers ?? []).some((o) => !isExpired(o.valid_until, now)),
+    event: (profile?.events ?? []).some((e) => !isExpired(e.end_date ?? e.start_date, now)),
+    products: (profile?.products ?? []).length > 0,
+  }
 }

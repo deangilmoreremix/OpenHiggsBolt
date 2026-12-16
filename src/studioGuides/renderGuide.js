@@ -4,7 +4,7 @@
 
 import { SITE_NAME, GUIDE_CATEGORIES, hubUrl, guideUrl } from './studioGuides.core.js';
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Prose from the knowledge files: a blank line in the text starts a new paragraph. Only use inside a <p>.
@@ -101,10 +101,18 @@ export const GUIDE_CSS = `
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .sg-chips li{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:#d4d7de}
 .sg-feature--text{grid-template-columns:1fr!important}
+.sg-feature--text>div{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:40px;align-items:start}
+.sg-feature--text>div>.sg-num,.sg-feature--text>div>h3,.sg-feature--text>div>.sg-def,.sg-feature--text>div>.sg-more{grid-column:1}
+.sg-feature--text>div>.sg-dl{grid-column:2;grid-row:1/span 4;margin-top:4px}
+.sg-feature--text>div>.sg-fclips{grid-column:1/-1}
+.sg-feature h3{margin:4px 0 12px;font-size:20px;line-height:1.3}
+.sg-more p{max-width:68ch}
+@media(max-width:860px){.sg-feature--text>div{display:block}.sg-feature--text>div>.sg-dl{margin-top:20px}}
 .sg-feature{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;padding:28px;border:1px solid var(--line);background:var(--panel);border-radius:18px;margin:0 0 20px;scroll-margin-top:80px}
 .sg-feature:nth-child(even) .sg-shot{order:2}
 .sg-feature .sg-num{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.12em}
 .sg-def{color:#d4d7de;margin:0 0 16px}
+.sg-more{margin:0 0 16px}.sg-more p{margin:0 0 10px;font-size:15px;color:#d4d7de;line-height:1.65}.sg-more p:last-child{margin-bottom:0}
 .sg-dl{margin:0;display:grid;gap:12px}
 .sg-dl div{border-left:2px solid var(--line);padding-left:12px}
 .sg-dl dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -145,11 +153,14 @@ export const GUIDE_CSS = `
 .sg-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .sg-tile{display:block;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;transition:.2s}
 .sg-tile:hover{border-color:rgba(34,211,238,.6);transform:translateY(-2px)}
-.sg-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top center;background:var(--panel2)}
+.sg-tile img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top center;background:var(--panel2)}
 .sg-tile div{padding:14px 16px}
 .sg-tile strong{display:block;margin-bottom:4px}
 .sg-tile p{margin:0;font-size:14px;color:var(--mute)}
 .sg-tile .count{display:inline-block;margin-top:10px;font-size:12px;color:var(--accent);font-weight:700}
+.sg-foot .sg-dir{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px 28px;margin-bottom:12px}
+.sg-foot .sg-dir strong{display:block;color:#fff;font-size:13px;margin-bottom:8px}
+.sg-foot .sg-dir ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 .sg-band{border:1px solid rgba(34,211,238,.3);background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(168,85,247,.10),rgba(255,255,255,.02));border-radius:22px;padding:40px;text-align:center;margin:0 0 56px}
 .sg-band p{color:#c7cbd3;max-width:640px;margin:8px auto 20px}
 .sg-band .sg-cta{justify-content:center}
@@ -200,7 +211,7 @@ export const GUIDE_CSS = `
 @media (max-width:480px){.sg-wrap{padding:0 16px}.sg-top nav a:not(.sg-btn){display:none}}
 `;
 
-function topBar() {
+export function topBar() {
   return `<header class="sg-top"><div class="sg-wrap">
   <a class="sg-logo" href="/">SmartVideo <span>GO</span></a>
   <nav aria-label="Main">
@@ -210,20 +221,23 @@ function topBar() {
   </nav></div></header>`;
 }
 
-function footer(guides) {
+export function footer(guides, groups = []) {
   const cats = GUIDE_CATEGORIES.map((c) => `<a href="/studios/#${esc(slugCat(c.id))}">${esc(c.title)}</a>`).join('');
+  // Every guide links to every other guide from here, so link weight flows across all of them.
+  const dir = groups.map((c) => `<div><strong>${esc(c.title)}</strong><ul>${c.guides.map((x) => `<li><a href="${guideHref(x.slug)}" title="${esc(`${x.name}: ${x.shortDescription}`)}">${esc(x.name)}</a></li>`).join('')}</ul></div>`).join('');
   return `<footer class="sg-foot"><div class="sg-wrap">
+  <nav class="sg-dir" aria-label="All studio guides">${dir}</nav>
   <span>© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${guides} studio guides</span>
   <nav aria-label="Guides">${cats}<a href="/">Home</a></nav></div></footer>`;
 }
 
 const slugCat = (id) => 'cat-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-function img(src, alt, eager = false) {
+export function img(src, alt, eager = false) {
   return `<img src="${esc(src)}" alt="${esc(alt)}" width="1440" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
-function section(id, title, sub, body) {
+export function section(id, title, sub, body) {
   return `<section class="sg-sec" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${esc(title)}</h2>${sub ? `<p class="sg-sub">${esc(sub)}</p>` : ''}${body}</section>`;
 }
 
@@ -235,7 +249,7 @@ function clipCard(c) {
   <figcaption><strong>${esc(c.title)}<span class="sg-clip-len">${clipTime(c.seconds)}</span></strong>${c.summary ? `<p>${esc(c.summary)}</p>` : ''}</figcaption></figure>`;
 }
 
-function featureCard(g, f, i) {
+export function featureCard(g, f, i) {
   const rows = [
     f.whyToUse && `<div class="why"><dt>Why use it</dt><dd>${esc(f.whyToUse)}</dd></div>`,
     f.inputRequired && `<div class="need"><dt>What you need</dt><dd>${esc(f.inputRequired)}</dd></div>`,
@@ -247,7 +261,7 @@ function featureCard(g, f, i) {
   return `<article class="sg-feature${shot ? '' : ' sg-feature--text'}" id="feature-${esc(f.id)}">
   ${shot}
   <div><div class="sg-num">FEATURE ${String(i + 1).padStart(2, '0')}</div><h3>${esc(f.name)}</h3>
-  <p class="sg-def"><strong>What it is:</strong> ${escP(f.definition)}</p><dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
+  <p class="sg-def"><strong>What it is:</strong> ${escP(f.definition)}</p>${f.details ? `<div class="sg-more"><p>${escP(f.details)}</p></div>` : ''}<dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
 }
 
 /** The Edit Studio's apps: filterable cards (plain HTML so it prerenders) plus the preview dialog the page script opens. */
@@ -346,16 +360,21 @@ export function wireWalkthrough(root = document) {
 }
 
 /** Full HTML (inside #app) for one studio guide. */
-export function renderGuideHtml(g, allCount) {
+export function renderGuideHtml(g, allCount, groups = []) {
   const toc = [];
   const parts = [];
   const add = (id, label, html) => { if (html) { toc.push([id, label]); parts.push(html); } };
 
   const mm = g.tour ? `${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}` : '';
-  add('tour', 'Video tour', g.tour && section('tour', `Watch the ${g.name} tour`, `A ${mm} narrated screen recording that uses every control while explaining it. Results shown in the recording are sample media.`,
-    // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
-    // thumbnail elsewhere, so use the tour's own frame instead.
-    `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div>`));
+  const pm = g.promo ? `${Math.floor(g.promo.seconds / 60)}:${String(g.promo.seconds % 60).padStart(2, '0')}` : '';
+  add('promo', 'Promo video', g.promo && section('promo', `See ${g.promo.name} in action`, `A ${pm} look at what ${g.promo.name} does. Results shown in the recording are sample media.`,
+    `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(g.promo.poster)}" src="${esc(g.promo.src)}" aria-label="${esc(g.promo.name)} promo video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.promo.name)} promo video, ${pm}"></button><span class="sg-tour-len">VIDEO · ${pm}</span></div>`));
+  // The tour video is the hero media (below), so a guide with a tour opens with the video ready to play.
+  // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
+  // thumbnail elsewhere, so use the tour's own frame instead.
+  const tourHero = g.tour
+    ? `<figure id="tour" class="sg-shot-video" style="margin:0;scroll-margin-top:80px"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" data-keep-fill aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div><figcaption class="sg-cap">Watch the ${esc(g.name)} tour: a ${mm} narrated walkthrough of the studio that uses every control while explaining it. Results shown are sample media.</figcaption></figure>`
+    : '';
 
   add('demos', `Feature demos (${(g.clips || []).length})`, g.clips && g.clips.length && section('demos', `${g.name} feature demos`,
     `${g.clips.length} short silent screen recordings, one per feature, made in the real editor with real typing. Each one also appears next to its feature below.`,
@@ -430,12 +449,12 @@ export function renderGuideHtml(g, allCount) {
     <p class="sg-lead">${escP(g.description)}</p>
     ${g.bestFor ? `<p class="sg-best"><strong>Best for:</strong> ${esc(g.bestFor)}</p>` : ''}
     <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.openRoute || g.route)}">Open ${esc(g.name)} →</a>${g.tour ? `<a class="sg-btn ghost" href="#tour"><span aria-hidden="true">▶</span> Watch the tour · ${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}</a>` : ''}<a class="sg-btn ghost" href="#features">See all ${g.features.length} features</a>${g.slug === 'smartwarmupai' ? '<a class="sg-btn ghost" href="/email-warmup/">Feature pages</a>' : ''}</div>
-  </div><figure class="sg-shot" style="margin:0">${img(g.overview, `${g.name} screenshot`, true)}</figure></section>
+  </div>${tourHero || `<figure class="sg-shot" style="margin:0">${img(g.overview, `${g.name} screenshot`, true)}</figure>`}</section>
   <nav class="sg-toc" aria-label="On this page"><strong>On this page</strong><ul>${toc.map(([id, l]) => `<li><a href="#${id}">${esc(l)}</a></li>`).join('')}</ul></nav>
   ${parts.join('')}
   <div class="sg-band"><h2>Try ${esc(g.name)} now</h2><p>Open the studio and put these features to work, or browse the guides for all ${allCount} studios.</p>
   <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.openRoute || g.route)}">Open ${esc(g.name)}</a><a class="sg-btn ghost" href="/studios/">All studio guides</a></div></div>
-  </main>${footer(allCount)}</div>`;
+  </main>${footer(allCount, groups)}</div>`;
 }
 
 const arr = (v) => (Array.isArray(v) ? v : []);
@@ -456,7 +475,7 @@ export function renderHubHtml(groups, total, notFound = '') {
   <nav class="sg-toc" aria-label="Categories"><strong>Categories</strong><ul>${groups.map((c) => `<li><a href="#${slugCat(c.id)}">${esc(c.title)} (${c.guides.length})</a></li>`).join('')}</ul></nav>
   ${groups.map((c) => `<section class="sg-cat" id="${slugCat(c.id)}" aria-labelledby="${slugCat(c.id)}-h"><h2 id="${slugCat(c.id)}-h">${esc(c.title)}</h2><p class="sg-sub">${esc(c.blurb)}</p>
     <div class="sg-rel">${c.guides.map((g) => `<a class="sg-tile" href="${guideHref(g.slug)}">${img(g.thumbnail, g.name)}<div><strong>${esc(g.name)}</strong><p>${esc(g.shortDescription)}</p><span class="count">${g.features.length} features →</span></div></a>`).join('')}</div></section>`).join('')}
-  </main>${footer(total)}</div>`;
+  </main>${footer(total, groups)}</div>`;
 }
 
 /** Head metadata for a guide (or the hub when g is null). */
@@ -499,6 +518,15 @@ export function guideHead(g, origin, groups) {
       { '@type': 'ListItem', position: 3, name: g.name, item: url }] 
 },
   ];
+  if (g.tour) {
+    const t = Math.max(0, Math.round(Number(g.tour.seconds) || 0));
+    jsonLd.push({
+      '@context': 'https://schema.org', '@type': 'VideoObject', name: `${g.name} tour`,
+      description: `A narrated walkthrough of ${g.name}: ${g.shortDescription || g.description}`,
+      thumbnailUrl: abs(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster), uploadDate: '2026-12-01',
+      duration: `PT${Math.floor(t / 60)}M${t % 60}S`, contentUrl: abs(g.tour.video), embedUrl: url, inLanguage: 'en',
+    });
+  }
   if (g.steps.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'HowTo', name: `How to use ${g.name}`, step: g.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) });
   if (g.faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faqs.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) });
   return { title: g.seo.title, description: g.seo.description, keywords: g.seo.keywords, canonical: url, image: abs(g.overview), jsonLd };

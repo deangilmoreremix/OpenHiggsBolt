@@ -1,0 +1,129 @@
+{
+  "spec": "recorder",
+  "ranAt": "2026-12-13T08:54:02.772Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 24,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] the recorder modal opens with a live camera preview (fake camera)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Face framing checkbox is in the effects panel with its label",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] it starts off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] ticking it starts the on-device person model (model + wasm requested and served)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the Effects button shows as active with only face framing on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the preview keeps playing after framing is switched on (a live video track is still attached)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] ticking it keeps it ticked after the panel redraws",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the choice is saved on this device (recorder effects key has frame:true)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] unticking turns it off and saves frame:false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] effects panel fits the screen (no horizontal overflow)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors in the recorder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] nothing left the machine (recorder)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the recorder modal opens with a live camera preview (fake camera)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Face framing checkbox is in the effects panel with its label",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] it starts off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] ticking it starts the on-device person model (model + wasm requested and served)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the Effects button shows as active with only face framing on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the preview keeps playing after framing is switched on (a live video track is still attached)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] ticking it keeps it ticked after the panel redraws",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the choice is saved on this device (recorder effects key has frame:true)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] unticking turns it off and saves frame:false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] effects panel fits the screen (no horizontal overflow)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors in the recorder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] nothing left the machine (recorder)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

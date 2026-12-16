@@ -713,6 +713,9 @@ export default function AiInfluencerStudio({
               {copy.toolbar.shuffle}
             </button>
 
+            {/* Always-visible Personalize control (disabled until there is a character). */}
+            {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
+
             {/* Generate */}
             <button
               onClick={handleGenerate}

@@ -1,5 +1,7 @@
 # Storyboard App — MuAPI Storyboarding API Parity Audit
 
+> **Superseded (2026-12-16).** This audit describes the old React storyboard planner (`src/apps/storyboard/pages/*`, `StoryboardContext`, `src/shared/api/storyboard.ts`), which was replaced by the Storyboard Studio from remix-new-editor and deleted. Its file paths no longer exist. For the current studio see [`docs/features/studio/storyboard-studio-remix.md`](features/studio/storyboard-studio-remix.md). Kept as a record of the earlier state only.
+
 > READ-ONLY investigation. No source code was modified.
 
 ## Summary

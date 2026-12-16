@@ -848,8 +848,10 @@ export async function handler(event, context) {
     }
 
     // POST /api/personalizer/discover-assets
-    // Free-first website image discovery. This endpoint deliberately does not
-    // invoke Vision or Firecrawl; it returns review candidates for the user.
+    // Free-first website image discovery. It never invokes Vision. It calls the paid Firecrawl
+    // fallback only when the request body sets allowPaidFallback to true AND FIRECRAWL_API_KEY is
+    // configured, and only after the free layers found fewer than 3 images. Without that opt-in
+    // it returns review candidates from the free layers only.
     if (path === '/discover-assets' && event.httpMethod === 'POST') {
       const websiteUrl = validateInput(String(body.websiteUrl || ''), 'text', 2000);
       if (!websiteUrl) {
@@ -860,6 +862,7 @@ export async function handler(event, context) {
           websiteUrl,
           maxPages: body.maxPages,
           maxImages: body.maxImages,
+          allowPaidFallback: body.allowPaidFallback === true,
         });
         return { statusCode: 200, headers, body: JSON.stringify(result) };
       } catch (assetError) {

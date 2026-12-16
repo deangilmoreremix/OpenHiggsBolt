@@ -103,21 +103,112 @@
       "explanation": "Upload a face image and audio; the model produces a talking video.",
       "whyToUse": "Create a talking head without filming.",
       "inputRequired": "Portrait image and audio",
-      "restrictions": "Image under 10MB; audio under 10MB."
+      "restrictions": "Image under 10MB; audio under 10MB.",
+      "details": "Portrait Image is the first input mode and is selected when you open the studio. You upload a still face image and an audio file. A model then animates the face so it speaks that audio. You pick the mode with the buttons at the top of the bottom bar.\n\nUse it to create a talking head without filming, such as an avatar narrator. You need a portrait image and audio. The image must be under 10MB and the audio under 10MB. A clear, front-facing portrait with the whole face visible works best. Switching to Video mode clears the image."
     },
     {
       "feature": "Video mode",
       "explanation": "Upload an existing video and new audio; the model re-syncs the mouth.",
       "whyToUse": "Dub or replace speech in footage.",
       "inputRequired": "Source video and audio",
-      "restrictions": "Video under 50MB; audio under 10MB."
+      "restrictions": "Video under 50MB; audio under 10MB.",
+      "details": "Video is the second input mode. You upload an existing video and a new audio file. A model then re-syncs the speaker's mouth to the new audio. You choose it with the 'Video' button at the top of the bottom bar.\n\nUse it to dub or replace speech in footage you already have. You need a source video and audio. The video must be under 50MB and the audio under 10MB. Open the result from the gallery to check the mouth movement. Switching back to Portrait Image mode clears the uploaded video, so switch mode first and then upload."
     },
     {
       "feature": "Results gallery",
       "explanation": "Recent results appear as cards above the bottom bar; hover to preview, click for full screen. Delete asks you to confirm.",
       "whyToUse": "Review, download or delete results.",
       "inputRequired": "None",
-      "restrictions": "Keeps the 30 most recent results in your browser."
+      "restrictions": "Keeps the 30 most recent results in your browser.",
+      "details": "Your recent results appear as cards above the bottom bar. New videos show at the top. Hover over a card to preview it, and click it to open it full screen. Icons on the card let you download or delete it. Delete asks you to confirm first.\n\nUse the gallery to review your videos, download the ones you want and tidy the rest. It needs no input from you. It keeps the 30 most recent results in this browser only. Download anything you want to keep, because older results drop off the list."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "The model button in the bottom bar shows the current model name (or \"Select model\"). It opens a \"Model\" list, and each entry shows the first part of its description. The list is different in each mode.",
+      "whyToUse": "To choose the lip-sync or avatar model that suits your picture or video.",
+      "inputRequired": "Choose the mode first: \"Portrait Image\" or \"Video\".",
+      "restrictions": "Portrait Image mode lists portrait and avatar models; Video mode lists video lip-sync models. Switching mode resets the choice to the first model of that mode, and your resolution choice follows the model's own default.",
+      "details": "The model button in the bottom bar shows the current model name, or 'Select model'. It opens a 'Model' list, and each entry shows the first part of its description. The list is different in each mode. Portrait Image mode lists portrait and avatar models. Video mode lists video lip-sync models.\n\nUse it to choose the model that suits your picture or video. Choose the mode first. Switching mode resets the choice to the first model of that mode. Your resolution choice then follows the new model's own default. Try two models on the same short clip to compare results."
+    },
+    {
+      "feature": "Resolution picker",
+      "explanation": "Some models show a resolution button next to the model button. It opens a \"Resolution\" list with sizes such as 480p, 720p or 1080p.",
+      "whyToUse": "To trade a smaller video for a larger one when the model allows it.",
+      "inputRequired": "A model that offers a resolution choice.",
+      "restrictions": "The button only appears for models that offer sizes: 480p and 720p for some, 480p, 720p and 1080p for the LTX models. Other models do not show it. A new model starts at its own default size.",
+      "details": "Some models show a resolution button next to the model button. It opens a 'Resolution' list with sizes such as 480p, 720p or 1080p. The button shows the selected value.\n\nUse it to trade a smaller video for a larger one when the model allows it. You need a model that offers a resolution choice. Some offer 480p and 720p. The LTX models offer 480p, 720p and 1080p. Other models do not show the button, which is expected. A new model starts at its own default size, so check the button before you generate."
+    },
+    {
+      "feature": "Speech style note",
+      "explanation": "The text box in the bottom bar (placeholder \"Describe speech style...\") lets you add a short note for the model, for example how the person should speak or look while speaking.",
+      "whyToUse": "To steer the result a little when the model accepts a note.",
+      "inputRequired": "Nothing. The note is optional.",
+      "restrictions": "The note is only sent to models that accept a prompt: the portrait and avatar models and Infinite Talk V2V. The other video models ignore it. The box is always visible, even when the chosen model ignores it.",
+      "details": "The text box in the bottom bar has the placeholder 'Describe speech style...'. You can add a short note for the model, for example how the person should speak or look while speaking. The note is optional.\n\nUse it to steer the result a little. It is sent only to models that accept a prompt. These are the portrait and avatar models and Infinite Talk V2V. The other video models ignore it, even though the box is always visible. If the result does not follow your note, pick a model that accepts a prompt or leave the note empty."
+    },
+    {
+      "feature": "Audio upload and preview",
+      "explanation": "The microphone button in the uploads row holds the voice that the face will speak. Once uploaded you can play and pause it right on the button to check it is the right clip.",
+      "whyToUse": "To make sure the right sound is used before you spend time on a result.",
+      "inputRequired": "An audio file in MP3, WAV or WEBM format, under 10MB.",
+      "restrictions": "Audio over 10MB is refused with \"Audio file exceeds 10MB limit.\" The audio is needed in both modes. Switching modes keeps the audio.",
+      "details": "The microphone button in the uploads row holds the voice that the face will speak. You can click it to upload a file, drag a file onto it, or pick one from 'Library'. Once uploaded, you can play and pause the audio right on the button. A small x on its corner removes it.\n\nUse it to confirm the right sound is used before you spend time on a result. The audio must be MP3, WAV or WEBM, and under 10MB. Larger files are refused with 'Audio file exceeds 10MB limit.' Audio is needed in both modes, and switching modes keeps it."
+    },
+    {
+      "feature": "Sync Lip button and checks",
+      "explanation": "\"Sync Lip\" at the right of the bottom bar starts the video. It first checks that you have the files the current mode needs. While it works it reads \"Generating...\".",
+      "whyToUse": "To know what is missing when nothing happens after you click.",
+      "inputRequired": "Audio, plus a portrait image in \"Portrait Image\" mode or a video in \"Video\" mode.",
+      "restrictions": "Messages: \"Please upload an audio file first.\", \"Please upload a portrait image first.\", \"Please upload a source video first.\" The button is off only while a video is being made. Failures show \"Lip sync generation failed\" or the reason given.",
+      "details": "'Sync Lip' sits at the right of the bottom bar and starts the video. First it checks that you have the files the current mode needs. While it works, it reads 'Generating...'. The finished video appears at the top of the gallery.\n\nUse the checks to learn what is missing when nothing happens. You need audio, plus a portrait image in 'Portrait Image' mode or a video in 'Video' mode. The messages are 'Please upload an audio file first.', 'Please upload a portrait image first.' and 'Please upload a source video first.' Failures show 'Lip sync generation failed' or the reason given."
+    },
+    {
+      "feature": "Upload size and error messages",
+      "explanation": "Each upload is checked before it is sent. A pop-up message (toast) in the top right tells you when a file is too big or when an upload fails.",
+      "whyToUse": "To understand why a file did not attach.",
+      "inputRequired": "A file of the right kind for the slot.",
+      "restrictions": "Messages: \"Image exceeds 10MB limit.\", \"Video exceeds 50MB limit.\", \"Audio file exceeds 10MB limit.\", and \"Image upload failed: ...\" (also for video and audio) with the reason. Images are JPG, PNG or WEBP; videos MP4, WEBM or MOV; audio MP3, WAV or WEBM.",
+      "details": "Each upload is checked before it is sent. A pop-up message, called a toast, appears in the top right when a file is too big or an upload fails.\n\nUse the messages to understand why a file did not attach. You need a file of the right kind for the slot. Images are JPG, PNG or WEBP, videos are MP4, WEBM or MOV, and audio is MP3, WAV or WEBM. The messages are 'Image exceeds 10MB limit.', 'Video exceeds 50MB limit.' and 'Audio file exceeds 10MB limit.' Others read 'Image upload failed: ...' with the reason."
+    },
+    {
+      "feature": "Download, Copy prompt and Delete",
+      "explanation": "Gallery cards show action icons when you hover over them on a computer, and a menu on the card on small screens. They copy the prompt, download the video and delete the card.",
+      "whyToUse": "To keep or tidy your results.",
+      "inputRequired": "At least one finished video in the gallery.",
+      "restrictions": "Download saves an MP4 named like lipsync-.... If the download fails the video opens in a new tab. Delete asks \"Are you sure you want to delete this generated item?\" first.",
+      "details": "Gallery cards show action icons when you hover over them on a computer. On small screens, a menu on the card holds the same actions. They let you copy the prompt, download the video and delete the card.\n\nUse them to keep or tidy your results. You need at least one finished video in the gallery. Download saves an MP4 with a name like lipsync-.... If the download fails, the video opens in a new tab. Delete asks 'Are you sure you want to delete this generated item?' before it removes anything."
+    },
+    {
+      "feature": "Full-screen viewer",
+      "explanation": "Clicking a gallery video opens a large player with controls that starts playing and repeats. A \"Video Page\" button sits at the bottom, and a round close button at the top right.",
+      "whyToUse": "To watch the result with sound at a large size.",
+      "inputRequired": "A finished video in the gallery.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "Clicking a gallery video opens a large player with controls. The video starts playing and repeats. A 'Video Page' button sits at the bottom, and a round close button is at the top right.\n\nUse it to watch the result with sound at a large size. You need a finished video in the gallery. The guide lists no separate limit for this viewer beyond the checks the studio already makes on your files. If you want to share the video, close the viewer and use the card's actions, such as Download or Post to social."
+    },
+    {
+      "feature": "AI assist and Video Page icons on a result",
+      "explanation": "Besides Post to social, gallery cards have a Video Page icon and a star icon for the AI helper.",
+      "whyToUse": "To reuse a finished video in a video page or to ask the AI helper about it.",
+      "inputRequired": "A finished video in the gallery.",
+      "restrictions": "The Video Page action uploads the video first and may show \"Try again\" if that fails.",
+      "details": "Besides Post to social, gallery cards have a Video Page icon and a star icon for the AI helper. You use them from the card, the same way as the other action icons.\n\nUse them to reuse a finished video in a video page, or to ask the AI helper about it. You need a finished video in the gallery. The Video Page action uploads the video first. If that upload fails, it may show 'Try again'. The guide gives no further detail on what the AI helper answers, so treat it as an optional extra."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "A \"Personalize\" button in the controls row opens the shared personalization window for your picture or video.",
+      "whyToUse": "To adapt your talking video for a person or brand.",
+      "inputRequired": "An uploaded portrait image or source video.",
+      "restrictions": "It needs an uploaded image or video to work from.",
+      "details": "A 'Personalize' button in the controls row opens the shared personalization window for your picture or video. You click it after you have added your file.\n\nUse it to adapt your talking video for a person or brand. It needs an uploaded portrait image or source video to work from. Without one, there is nothing for the window to use. The guide gives few other details, so open the window to see the options it offers for your file."
+    },
+    {
+      "feature": "Saved inputs and results in this browser",
+      "explanation": "Lip Sync Studio remembers your mode, model, resolution, uploaded files, note and gallery in this browser, so they come back when you reopen it.",
+      "whyToUse": "To continue later without uploading again.",
+      "inputRequired": "Nothing to set up.",
+      "restrictions": "The gallery keeps the 30 newest videos. Everything is stored in this browser only. Switching mode clears the other mode's picture or video.",
+      "details": "Lip Sync Studio remembers your mode, model, resolution, uploaded files, note and gallery in this browser. They come back when you reopen it. You do not need to set anything up.\n\nUse it to continue later without uploading again. Everything is stored in this browser only. The gallery keeps the 30 newest videos. Switching mode clears the other mode's picture or video. Uploaded files are stored as links, so an old upload may stop working after some time. If generation fails, upload the file again."
     }
   ],
   "inputDetails": [
@@ -195,19 +286,22 @@
       "feature": "Library",
       "explanation": "The \"Library\" button opens your saved uploads and generations (shared by all studios) and lets you reuse one as the image, video or audio.",
       "useCase": "Reuse a file you already uploaded in another studio.",
-      "restrictions": "The Library shows one list of your uploads, filtered to the types this mode accepts."
+      "restrictions": "The Library shows one list of your uploads, filtered to the types this mode accepts.",
+      "inputRequired": "You must be signed in and have saved files earlier. Make sure the Library list matches your mode: an image plus audio in Portrait Image mode, or a video plus audio in Video mode."
     },
     {
       "feature": "Drag and drop",
       "explanation": "Drag a file onto the matching upload button, or drop files onto the studio.",
       "useCase": "Faster than the file picker.",
-      "restrictions": "Dropped audio fills the audio slot; a dropped video switches to Video mode and a dropped image switches to Portrait Image mode."
+      "restrictions": "Dropped audio fills the audio slot; a dropped video switches to Video mode and a dropped image switches to Portrait Image mode.",
+      "inputRequired": "A file of an accepted type: an image (JPG, PNG or WEBP, under 10MB), a video (MP4, WEBM or MOV, under 50MB), or audio (MP3, WAV or WEBM, under 10MB)."
     },
     {
       "feature": "Post to social",
       "explanation": "The Post to social button on a gallery card opens the social posting dialog for that video.",
       "useCase": "Publish a finished video.",
-      "restrictions": "Appears when you hover over a result card (on small screens use the card's actions menu)."
+      "restrictions": "Appears when you hover over a result card (on small screens use the card's actions menu).",
+      "inputRequired": "A finished lip sync video in the results. In the posting dialog you need at least one connected social account and one destination selected."
     }
   ],
   "outputDetails": [
@@ -548,6 +642,145 @@
       "tip": "Only the 30 most recent results are kept, and they are kept in this browser.",
       "notConfirmed": [
         "The gallery's position above the bottom bar was not traced in the code; the card, hover, full-screen and button behavior were confirmed."
+      ]
+    },
+    {
+      "feature": "Model picker",
+      "steps": [
+        "Pick \"Portrait Image\" or \"Video\" at the top of the bottom bar.",
+        "Click the model button.",
+        "Read the descriptions in the \"Model\" list and click one.",
+        "Check the resolution button and the text box, which change with the model.",
+        "Click \"Sync Lip\"."
+      ],
+      "tip": "If a result is not good, try another model in the same mode before changing your files.",
+      "notConfirmed": [
+        "Which model gives the best result for a given face or video."
+      ]
+    },
+    {
+      "feature": "Resolution picker",
+      "steps": [
+        "Click the model button and choose a model.",
+        "Look for a resolution button next to it; if there is none, that model has no choice.",
+        "Click it and choose a size from the \"Resolution\" list.",
+        "Click \"Sync Lip\"."
+      ],
+      "tip": "No resolution button is normal for most video-mode models, not a fault.",
+      "notConfirmed": [
+        "Whether a larger size costs more or takes longer."
+      ]
+    },
+    {
+      "feature": "Speech style note",
+      "steps": [
+        "Choose a model.",
+        "Click the text box in the bottom bar.",
+        "Type a short note about the speech style.",
+        "Click \"Sync Lip\"."
+      ],
+      "tip": "Keep the note short and simple; leave it empty if the model does not need one.",
+      "notConfirmed": [
+        "Which words the models respond to best."
+      ]
+    },
+    {
+      "feature": "Audio upload and preview",
+      "steps": [
+        "Click the microphone button, or drag an audio file onto it, or pick one with \"Library\".",
+        "Wait for the percentage to finish.",
+        "Click the button to play or pause the clip.",
+        "Click the small x on its corner to remove it and use another."
+      ],
+      "tip": "A short, clean clip is the safest first test.",
+      "notConfirmed": [
+        "The maximum audio length the models accept."
+      ]
+    },
+    {
+      "feature": "Sync Lip button and checks",
+      "steps": [
+        "Check the mode at the top of the bottom bar.",
+        "Make sure the face file and the audio are both uploaded.",
+        "Click \"Sync Lip\".",
+        "Wait while it reads \"Generating...\".",
+        "Open the new video at the top of the gallery."
+      ],
+      "tip": "If a message names the wrong file type, you are probably in the other mode.",
+      "notConfirmed": [
+        "How long a video takes to make."
+      ]
+    },
+    {
+      "feature": "Upload size and error messages",
+      "steps": [
+        "Add your file with the upload button, drag and drop or \"Library\".",
+        "If a pop-up appears, read the size or reason it gives.",
+        "Shrink or convert the file, then add it again."
+      ],
+      "tip": "Trim a long video before uploading, since 50MB is the cap.",
+      "notConfirmed": [
+        "Whether the server adds limits of its own."
+      ]
+    },
+    {
+      "feature": "Download, Copy prompt and Delete",
+      "steps": [
+        "Hover over a card (or open its menu on a small screen).",
+        "Click \"Download\" to save the video.",
+        "Use the copy icon to copy your speech note.",
+        "Click \"Delete\" and confirm to remove it."
+      ],
+      "tip": "Download results you need; the gallery only keeps the newest ones.",
+      "notConfirmed": [
+        "Whether Copy prompt is useful when the note was empty."
+      ]
+    },
+    {
+      "feature": "Full-screen viewer",
+      "steps": [
+        "Click a video in the gallery.",
+        "Use the player controls to pause or change the sound.",
+        "Click \"Video Page\" to add it to a video page, if you want.",
+        "Close it with the round button at the top right or by clicking the dark area."
+      ],
+      "tip": "Hovering over a card plays a muted preview, so open the full-screen view to hear the lips match the voice.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "AI assist and Video Page icons on a result",
+      "steps": [
+        "Hover over a gallery card.",
+        "Click the Video Page icon or the star icon.",
+        "Follow the window that opens."
+      ],
+      "tip": "Open the card menu on small screens if the icons are hidden.",
+      "notConfirmed": [
+        "What the AI assist star does once opened."
+      ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "Upload your portrait image or video.",
+        "Click \"Personalize\".",
+        "Follow the steps in the window."
+      ],
+      "tip": "Upload your file first so the button has something to work with.",
+      "notConfirmed": [
+        "What the window offers and whether the button is disabled without a file."
+      ]
+    },
+    {
+      "feature": "Saved inputs and results in this browser",
+      "steps": [
+        "Add your files and make a video.",
+        "Close the tab or reload the page.",
+        "Open Lip Sync Studio again; your settings and gallery are back."
+      ],
+      "tip": "Download any video you want to keep, since the 31st newest drops off.",
+      "notConfirmed": [
+        "Whether clearing browser data removes the saved gallery."
       ]
     }
   ],

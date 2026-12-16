@@ -117,7 +117,15 @@ export async function captureSite(
   url: string,
   opts: { onProgress?: (elapsedSec: number) => void; cancelled?: () => boolean; signal?: AbortSignal; pollMs?: number; maxWaitMs?: number; targeted?: boolean } = {},
 ): Promise<SiteCapture> {
-  const first = await post<SiteCapture & { jobId?: string }>('/api/motion-studio/capture', { url, ...(opts.targeted ? { targeted: true } : {}) }, 32_000);
+  const start = () => post<SiteCapture & { jobId?: string }>('/api/motion-studio/capture', { url, ...(opts.targeted ? { targeted: true } : {}) }, 32_000);
+  // A bare gateway error (no code of the app's own) is the host, not the capture: the first request after a deploy can
+  // run past the host's time limit while the server starts. One more try, two seconds later.
+  const first = await start().catch(async (error) => {
+    if (!(error instanceof DirectorError) || ![502, 503, 504].includes(error.status) || error.code !== 'FAILED') throw error;
+    await sleep(opts.pollMs ?? 2_000);
+    if (opts.cancelled?.() || opts.signal?.aborted) throw new DirectorError('Stopped', 'CANCELLED', 0);
+    return start();
+  });
   if (!first.jobId) return first;
   const started = Date.now();
   // The quick capture takes about 2 minutes; the worker's watchdog ends a job at 4 (WORKER_WATCHDOG_MS, 240 s),
@@ -525,4 +533,37 @@ export function applyDirectorOps(ops: DirectorEditOp[]): number {
     applied++;
   }
   return applied;
+}
+
+/**
+ * A stock B-roll clip for these search words (POST /api/motion-studio/broll): the `pick`-th suitable
+ * Pexels result, copied into storage. `null` when the search finds no suitable clip.
+ */
+export async function fetchBroll(query: string, pick = 0, orientation: 'landscape' | 'portrait' | 'square' = 'landscape'): Promise<import('./broll').BrollClip | null> {
+  const res = await post<{ clip?: unknown }>('/api/motion-studio/broll', { query, pick, orientation }, 30_000);
+  const { cleanBrollClip } = await import('./broll');
+  return cleanBrollClip(res.clip) ?? null;
+}
+
+/** One sound effect from Freesound for a film cue (CC0, or CC BY with `license: 'by'`), copied into the caller's media folder. */
+export async function fetchSfx(query: string, maxDuration: number, pick = 0, license: 'cc0' | 'by' = 'cc0'): Promise<import('./freesound').FreesoundSound | null> {
+  const res = await post<{ sound?: unknown }>('/api/motion-studio/sfx', { query, maxDuration, pick, license }, 40_000);
+  const s = res.sound as Record<string, unknown> | null | undefined;
+  if (!s || typeof s !== 'object') return null;
+  const str = (v: unknown) => (typeof v === 'string' ? v : '');
+  const url = str(s.url);
+  if (!/^https:\/\//.test(url) || !/^fs:[0-9]+$/.test(str(s.id))) return null;
+  const page = str(s.pageUrl);
+  return {
+    id: str(s.id),
+    title: str(s.title).slice(0, 120),
+    author: str(s.author).slice(0, 80),
+    pageUrl: /^https:\/\/freesound\.org\//.test(page) ? page : 'https://freesound.org',
+    license: typeof s.license === 'string' ? s.license : null,
+    licenseUrl: str(s.licenseUrl),
+    url,
+    durationSec: Number(s.durationSec) || 0,
+    query: str(s.query),
+    pick: Number.isInteger(s.pick) ? (s.pick as number) : 0,
+  };
 }

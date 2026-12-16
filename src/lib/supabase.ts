@@ -22,7 +22,11 @@ function getBrowserClient(): SupabaseClient {
   return browserSingleton
 }
 
-export const supabase: SupabaseClient = getBrowserClient()
+export const supabase: SupabaseClient = new Proxy({} as SupabaseClient, {
+  get(_target, prop: string | symbol) {
+    return Reflect.get(getBrowserClient(), prop)
+  },
+}) as SupabaseClient
 
 export function createServerClient(): SupabaseClient {
   const url = env('SUPABASE_URL') || env('NEXT_PUBLIC_SUPABASE_URL') || ''

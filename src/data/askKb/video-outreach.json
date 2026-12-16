@@ -34,63 +34,240 @@
       "explanation": "Without the purchase you see a sample campaign called Spring promo (sample). It has a Video slot that reads Your video goes here: pick one from your library, upload it or paste a link. It also has a Subject, a Message, the merge tags and three sample recipients (Ann, Ben and Carla) with a preview of Ann's message. A banner says Video Outreach is sold separately, and every button opens the Unlock Video Outreach prompt.",
       "whyToUse": "See exactly what you would get before buying.",
       "inputRequired": "none",
-      "restrictions": "Nothing in the sample reads or saves your data. The server also refuses outreach requests from people without the purchase."
+      "restrictions": "Nothing in the sample reads or saves your data. The server also refuses outreach requests from people without the purchase.",
+      "details": "Without the purchase, Video Outreach opens on a sample campaign called Spring promo (sample). It shows a Video slot, a Subject, a Message, the merge tags and three sample recipients: Ann, Ben and Carla. You also see a preview of Ann's message. A banner says Video Outreach is sold separately, and every button opens the Unlock Video Outreach prompt.\n\nUse the sample to see what you would get before you buy. It needs no input. Nothing in the sample reads or saves your data, and the server refuses outreach requests from people without the purchase. If you bought with another email, the prompt lets you restore that purchase."
     },
     {
       "feature": "Record and AI intro",
       "explanation": "The Record step takes your video. You can record in your browser with camera, screen or both, upload a video, or pick one you made.\n\nThe AI intro step sets how the greeting at the start of the video is spoken. Pick a voice (your cloned voice or a stock voice), write the Greeting using tags like {{firstname}}, and choose the language. The guidelines tell you to leave a two-second pause at the very start, because each prospect's greeting plays there in your voice. They also tell you to keep the video between 10 seconds and 2 minutes.",
       "whyToUse": "Each prospect hears their own name in your voice without you recording it again.",
       "inputRequired": "A video, and a voice sample if you clone your voice.",
-      "restrictions": "The greeting is limited to 70 characters. Cloning uses 10 to 60 seconds of your speech and, with speech, runs on your own MuAPI key (Settings, API keys)."
+      "restrictions": "The greeting is limited to 70 characters. Cloning uses 10 to 60 seconds of your speech and, with speech, runs on your own MuAPI key (Settings, API keys).",
+      "details": "The Record step takes your video. You can record in your browser with camera, screen or both, upload a video, or pick one you made. The AI intro step then sets how the greeting at the start is spoken. You pick a voice, either your cloned voice or a stock voice. You write the Greeting with tags such as {{firstname}} and choose the language.\n\nThis lets each prospect hear their own name in your voice without a new recording. Leave a two-second pause at the very start, because the greeting plays there. Keep the video between 10 seconds and 2 minutes. The greeting is limited to 70 characters. Cloning uses 10 to 60 seconds of your speech and runs on your own MuAPI key."
     },
     {
       "feature": "Three kinds of dynamic video",
       "explanation": "Create Dynamic Videos offers three kinds. Multiple variables means the greeting says several details, like their name and company. AI greeting means each video starts with Hi Name in your voice, with many languages supported. Same audio means everyone hears your recording as it is, without an AI voice.",
       "whyToUse": "Choose how much of the video changes per person.",
       "inputRequired": "choice of kind",
-      "restrictions": "Same audio has no spoken greeting; the other two need a voice."
+      "restrictions": "Same audio has no spoken greeting; the other two need a voice.",
+      "details": "Create Dynamic Videos offers three kinds, and you choose one. Multiple variables makes the greeting say several details, such as the name and company. The starting greeting is Hi {{firstname}}, I made this for {{company}}! AI greeting starts each video with Hi Name in your voice and supports many languages. Same audio plays your recording as it is, with no AI voice.\n\nThe choice decides how much of the video changes for each person. Pick AI greeting for a simple name greeting on a large list. Pick Same audio if you do not want an AI voice. Same audio has no spoken greeting, and the other two kinds need a voice."
     },
     {
       "feature": "Landing page",
       "explanation": "On the Page step, Choose landing page picks a design; after choosing, click Edit page to change its words, pictures and sections. Your recording plays in it, and each prospect sees their own video. You set a Header, a Message, a Call-to-action button with a Button label and a Booking link, and can test a second button text.",
       "whyToUse": "Give each prospect a page that greets them and has one clear next step.",
       "inputRequired": "a chosen landing page",
-      "restrictions": "Header up to 120 characters, message up to 500, button label up to 40 (limits in the code)."
+      "restrictions": "Header up to 120 characters, message up to 500, button label up to 40 (limits in the code).",
+      "details": "On the Page step, you click Choose landing page and pick a design. After you choose, click Edit page to change its words, pictures and sections. Your recording plays in the page, and each prospect sees their own video. You set a Header, a Message and a Call-to-action button with a Button label and a Booking link. You can also test a second button text.\n\nThis gives each prospect a page that greets them and offers one clear next step, such as booking a time. The step is not complete until you choose a landing page. Keep the Header to 120 characters or fewer, the Message to 500 and the button label to 40."
     },
     {
       "feature": "Prospects",
       "explanation": "The Prospects step collects contacts in several ways. You can use Upload a .csv (Download template gives the layout), Add from my contacts, Add from Lead Finder, or Add contact one by one. Fields are First name, Last name, Email, Company, Job title, Website or social page, Address, Background image and LinkedIn URL.\n\nA column mapping step (Your column, Field) lets you match headings. Checks flag missing or duplicate rows.",
       "whyToUse": "Bring in the list once and let each row fill in its own greeting, page and email.",
       "inputRequired": "at least one contact",
-      "restrictions": "A campaign can have up to 500 contacts. Add contact needs the Add at least one contact check to pass before you can generate."
+      "restrictions": "A campaign can have up to 500 contacts. Add contact needs the Add at least one contact check to pass before you can generate.",
+      "details": "The Prospects step collects the people who will get your video. You can use Upload a .csv, Add from my contacts, Add from Lead Finder or Add contact one by one. Download template shows the layout for a .csv. Fields are First name, Last name, Email, Company, Job title, Website or social page, Address, Background image and LinkedIn URL. A mapping step (Your column, Field) lets you match your headings. Checks flag missing or duplicate rows.\n\nBring in the list once, and each row fills in its own greeting, page and email. You need at least one contact before you can generate. A campaign can have up to 500 contacts, so split a larger list."
     },
     {
       "feature": "Background and fallbacks",
       "explanation": "A prospect's website can play as the video background behind your camera bubble. If a prospect has no website, or theirs cannot be loaded, the studio uses your Fallback URL or fallback image. Capture with my browser works on Chrome or Edge on a computer; otherwise upload a screenshot for each prospect.",
       "whyToUse": "Make each video look made for that company.",
       "inputRequired": "Prospect websites or a fallback.",
-      "restrictions": "Capturing needs Chrome or Edge on a computer."
+      "restrictions": "Capturing needs Chrome or Edge on a computer.",
+      "details": "A prospect's website can play as the video background behind your camera bubble. This makes each video look made for that company. If a prospect has no website, or the site cannot be loaded, the studio uses your Fallback URL or fallback image instead. You can also upload a screenshot for a prospect.\n\nTo capture sites, use 'Capture with my browser', which works on Chrome or Edge on a computer. In other browsers, upload a screenshot for each prospect. Add prospect websites or a fallback so nobody gets an empty background. If you use a website background, Generate Videos can be blocked until you add a fallback website or image."
     },
     {
       "feature": "Generate and share",
       "explanation": "Generate campaign makes every prospect's personal link. Then Copy email puts the finished email with its thumbnail on your clipboard. Gmail and Outlook open a draft. Download mail-merge .csv and Download .csv of links give files for other tools, and Download share pack (.zip) bundles them.\n\nShare video opens each prospect's Link, GIF (Copy GIF, Download GIF, Outlook still), Embed code and a QR code for their personal link. Design thumbnail edits the thumbnail text and look.",
       "whyToUse": "Send from your own mailbox with a link and thumbnail unique to each person.",
       "inputRequired": "generated campaign",
-      "restrictions": "Nothing is sent by the studio itself. Animated GIFs play in Gmail, Apple Mail and Outlook on the web and Mac; Outlook on Windows shows the first frame, so use the Still image or the Outlook still URL. A QR code needs a secure (https) link."
+      "restrictions": "Nothing is sent by the studio itself. Animated GIFs play in Gmail, Apple Mail and Outlook on the web and Mac; Outlook on Windows shows the first frame, so use the Still image or the Outlook still URL. A QR code needs a secure (https) link.",
+      "details": "Click Generate campaign to make every prospect's personal link. Then use Copy email to put the finished email and its thumbnail on your clipboard. Gmail and Outlook open a draft. Download mail-merge .csv, Download .csv of links and Download share pack (.zip) give files for other tools. Share video opens each prospect's Link, GIF, Embed code and a QR code. Design thumbnail edits the thumbnail text and look.\n\nThis lets you send from your own mailbox with a link and thumbnail unique to each person. The studio sends nothing itself. Animated GIFs play in Gmail, Apple Mail and Outlook on the web and Mac. Outlook on Windows shows the first frame, so use the Still image or the Outlook still URL. A QR code needs a secure (https) link."
     },
     {
       "feature": "Engagement and follow-up",
       "explanation": "Prospect pages record that the page was opened, how far the video was watched and which buttons were clicked, tied to the personal link. The studio shows a Recent activity list, a How far prospects watched chart and a Who to follow up first ranking built from facts (form, button click, finishing the video, how far they watched, plays). You can send alerts by email or Slack.",
       "whyToUse": "Spend follow-up time on the people who watched.",
       "inputRequired": "Links that have been opened.",
-      "restrictions": "Nothing is recorded for viewers whose browser sends Do Not Track or Global Privacy Control. Watch progress may be unavailable for some accounts (the studio says so)."
+      "restrictions": "Nothing is recorded for viewers whose browser sends Do Not Track or Global Privacy Control. Watch progress may be unavailable for some accounts (the studio says so).",
+      "details": "Prospect pages record when the page was opened, how far the video was watched and which buttons were clicked. All of it is tied to the personal link. The studio shows a Recent activity list and a How far prospects watched chart. It also shows a Who to follow up first ranking built from facts: form, button click, finishing the video, how far they watched and plays. You can send alerts by email or Slack.\n\nThis helps you spend follow-up time on the people who watched. It needs links that have been opened. Nothing is recorded for viewers whose browser sends Do Not Track or Global Privacy Control. Watch progress may be unavailable for some accounts, and the studio says so."
     },
     {
       "feature": "Talk live",
       "explanation": "Switch on Available for live calls and a Talk live button shows on the plain video page, so a prospect can call you; an incoming call appears in a small window. If the call cannot connect, the prospect is told to book a time instead.",
       "whyToUse": "Catch an interested prospect while they are watching.",
       "inputRequired": "The studio tab open and the setting on.",
-      "restrictions": "Needs a browser that supports it; networks may block the call."
+      "restrictions": "Needs a browser that supports it; networks may block the call.",
+      "details": "Switch on Available for live calls, and a Talk live button shows on the plain video page. A prospect can then call you from that page. An incoming call appears in a small window. If the call cannot connect, the prospect is told to book a time instead.\n\nThis lets you catch an interested prospect while they are watching. You need the studio tab open and the setting on. The feature needs a browser that supports it, and some networks may block the call. Keep a Booking link on the landing page so a missed call still has a clear next step."
+    },
+    {
+      "feature": "Editor toolbar",
+      "explanation": "The bar above the recording lists Captions, Language, Script, Edit, Thumbnail, Personalize, Copy link, Preview, Browser check, Share video and Close. Each opens its own panel.",
+      "whyToUse": "Reach every editing step from one place.",
+      "inputRequired": "A recording or uploaded video.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "The bar above the recording lists Captions, Language, Script, Edit, Thumbnail, Personalize, Copy link, Preview, Browser check, Share video and Close. Each button opens its own panel. You click a name to reach that editing step without leaving the recording.\n\nThe toolbar puts every editing step in one place, so you do not hunt through the studio. It works once you have a recording or an uploaded video. The sections below explain what each panel does."
+    },
+    {
+      "feature": "Script and teleprompter with Write with AI",
+      "explanation": "The Script panel holds your script as a teleprompter. Write with AI has tabs Script, Email and Page; fill audience, what to say and language, optionally Use the prospect's name, then click Write the script, Write the email or Write the landing page.",
+      "whyToUse": "Get a first draft fast.",
+      "inputRequired": "A MuAPI key and a few words about your message.",
+      "restrictions": "Makes one small text request on your MuAPI key. It fills the script, the email subject and body, or the page header, message and button label.",
+      "details": "The Script panel holds your script as a teleprompter, so you can read it while you record. Write with AI has three tabs: Script, Email and Page. You fill in the audience, what to say and the language. You can also choose Use the prospect's name. Then you click Write the script, Write the email or Write the landing page.\n\nThis gets you a first draft fast. It fills the script, the email subject and body, or the page header, message and button label. You need a MuAPI key and a few words about your message. Each use makes one small text request on your MuAPI key."
+    },
+    {
+      "feature": "Trim, cut and silences",
+      "explanation": "In Edit, set Start at and End at with sliders, click Cut this part out, Undo, or Add a clip before or after. Remove silences has Long pauses only, Normal and Tight, and Transitions are None, Fade, Slide, Wipe, Zoom or Dissolve.",
+      "whyToUse": "Tighten the recording.",
+      "inputRequired": "A recording.",
+      "restrictions": "Apply edits always works from the original recording. The opening pause is kept when removing silences.",
+      "details": "In Edit, you set Start at and End at with sliders to trim the recording. Click Cut this part out to remove a section, and Undo to reverse it. You can Add a clip before or after. Remove silences has the settings Long pauses only, Normal and Tight. Transitions are None, Fade, Slide, Wipe, Zoom or Dissolve.\n\nUse these tools to tighten the recording. You need a recording first. Apply edits always works from the original recording. The opening pause is kept when you remove silences, so the greeting still has room to play."
+    },
+    {
+      "feature": "Look and background",
+      "explanation": "Edit also sets Shape (Same as recording, 16:9, 1:1, 4:5, 9:16), Rotate, Flip, Zoom, Brightness, Contrast, Saturation, Warmth and Vignette, with Reset look. Background offers Keep it, Blur, Picture or Solid colour.",
+      "whyToUse": "Fit a channel and clean up the picture.",
+      "inputRequired": "A recording.",
+      "restrictions": "Runs in your browser when you click Apply edits.",
+      "details": "Edit also changes how the picture looks. Shape offers Same as recording, 16:9, 1:1, 4:5 and 9:16. You can set Rotate, Flip, Zoom, Brightness, Contrast, Saturation, Warmth and Vignette. Reset look returns the picture to its start. Background offers Keep it, Blur, Picture or Solid colour.\n\nUse these controls to fit a channel and clean up the picture. You need a recording. The changes run in your browser when you click Apply edits, so nothing is final until you do."
+    },
+    {
+      "feature": "Audio and music",
+      "explanation": "Set Volume, click Make it louder and even, or Add music with a Music volume and Remove.",
+      "whyToUse": "Balance voice and music.",
+      "inputRequired": "A recording; a music file if wanted.",
+      "restrictions": "Use music you have rights to.",
+      "details": "In the audio controls you set the Volume of the recording. You can click Make it louder and even to level the sound. You can also click Add music, set a Music volume, and click Remove to take the music out again.\n\nUse these controls to balance the voice and the music so the message stays easy to hear. You need a recording. You also need a music file if you want music. Use only music you have the rights to, because the video goes out to your prospects."
+    },
+    {
+      "feature": "Captions, transcript and chapters",
+      "explanation": "Click Captions, then make captions in the browser. You can search the transcript, edit lines, download .srt, .vtt or .txt, Add translation, pick a style (Classic subtitles, Word highlight, Boxed words, Karaoke, Minimal), set position and size, and Make chapters.",
+      "whyToUse": "Add readable text to the video.",
+      "inputRequired": "A recording with speech.",
+      "restrictions": "The speech model downloads once, about 80 MB.",
+      "details": "Click Captions, then make captions in the browser. You can search the transcript and edit lines. You can download .srt, .vtt or .txt files and use Add translation. You pick a style: Classic subtitles, Word highlight, Boxed words, Karaoke or Minimal. You also set the position and size. Make chapters splits the video into sections.\n\nUse this to add readable text to the video. It needs a recording with speech. The speech model downloads once, about 80 MB, so the first run takes longer."
+    },
+    {
+      "feature": "Text, graphics and B-roll",
+      "explanation": "Add + Text, + Name and title, + Logo, + Picture and stickers, or B-roll with + Clip, + Picture or + Their website, shown Full screen or In a corner.",
+      "whyToUse": "Brand the video.",
+      "inputRequired": "Text, pictures or clips.",
+      "restrictions": "Texts with {{firstname}} or {{company}} are filled per prospect and not burned into the file.",
+      "details": "You can add + Text, + Name and title, + Logo, and + Picture and stickers. B-roll can be + Clip, + Picture or + Their website. B-roll is shown Full screen or In a corner.\n\nUse these items to brand the video and show something relevant to each prospect. You need text, pictures or clips. Texts with {{firstname}} or {{company}} are filled in for each prospect. They are not burned into the file."
+    },
+    {
+      "feature": "Export size",
+      "explanation": "Choose Small file, Standard or High quality, or device presets Light, Balanced and Best quality.",
+      "whyToUse": "Balance size and quality.",
+      "inputRequired": "A recording.",
+      "restrictions": "Export makes an H.264 MP4 in your browser.",
+      "details": "You choose the size of the exported video. The choices are Small file, Standard or High quality. There are also device presets called Light, Balanced and Best quality. When you export, the studio makes an H.264 MP4 in your browser.\n\nUse this setting to balance file size against quality. A smaller file is easier to send and load, and a higher quality file looks sharper. You need a recording to export."
+    },
+    {
+      "feature": "Lip sync and voice preview",
+      "explanation": "A Lip sync toggle changes the spoken greeting per prospect. A Play control previews the voice, Make the fallback greeting creates a default, and Don't like it? redoes it. A consent checkbox appears for cloning.",
+      "whyToUse": "Personalize speech.",
+      "inputRequired": "A MuAPI key and consent for cloning.",
+      "restrictions": "Each different greeting is a paid MuAPI request, and each preview is a small paid speech request.",
+      "details": "A Lip sync toggle changes the spoken greeting for each prospect. A Play control previews the voice before you commit. Make the fallback greeting creates a default greeting. Don't like it? redoes the greeting. A consent checkbox appears when you clone a voice.\n\nUse this to personalize the speech. You need a MuAPI key, and you must give consent for cloning. Each different greeting is a paid MuAPI request. Each preview is a small paid speech request. Preview only when you need to."
+    },
+    {
+      "feature": "Language and Translate",
+      "explanation": "A Language select (including English (source)) and Translate greeting, page and email.",
+      "whyToUse": "Reach prospects in their language.",
+      "inputRequired": "A script.",
+      "restrictions": "The recording is unchanged; the greeting is spoken in the chosen language.",
+      "details": "A Language select lets you choose the language for the greeting. The list includes English (source). The Translate action converts the greeting, the page and the email into the chosen language, so you do not have to rewrite them by hand.\n\nUse it to reach prospects in their own language. You need a script to translate. The recording itself is unchanged. The greeting is spoken in the chosen language, while the video picture and your own recorded voice stay as they are."
+    },
+    {
+      "feature": "Research prospects",
+      "explanation": "A card on the Prospects step with depths Quick, Deep and Complete profile and buttons Research selected, Research all, Refresh selected, Stop, Resume and Retry failed.",
+      "whyToUse": "Gather facts for personalization.",
+      "inputRequired": "Prospects with websites.",
+      "restrictions": "A plan is shown, then Start. At most 30 new site crawls per run. Facts carry source links. It reads and stores only; nothing paid or sent.",
+      "details": "On the Prospects step, a Research card gathers facts about each prospect. It has three depths: Quick, Deep and Complete profile. Buttons include Research selected, Research all, Refresh selected, Stop, Resume and Retry failed. A plan is shown first, and you click Start.\n\nUse this to gather facts for personalization. You need prospects with websites. A run covers at most 30 new site crawls. Facts carry source links. The research reads and stores facts only. Nothing paid or sent happens."
+    },
+    {
+      "feature": "Review and approve",
+      "explanation": "Approve each of six kinds: Business facts, Assets, Script, Thumbnail, Message and Page. Statuses are Needs review, Approved, Exception and Overridden. Approve everything that is there approves all at once.",
+      "whyToUse": "Check before sending.",
+      "inputRequired": "Prospects with content.",
+      "restrictions": "Missing items ask for a reason. A duplicate business notice offers Merge into one, Skip the extra ones or Keep both. Chips show N/6 reviewed.",
+      "details": "You approve six kinds of content: Business facts, Assets, Script, Thumbnail, Message and Page. Each shows a status: Needs review, Approved, Exception or Overridden. Approve everything that is there approves all items at once. Chips show how many of the six you have reviewed, written as N/6.\n\nUse it to check the work before sending. You need prospects that have content. Missing items ask for a reason. A duplicate business notice offers Merge into one, Skip the extra ones or Keep both."
+    },
+    {
+      "feature": "Pictures in the video and on the page",
+      "explanation": "A Scenes card with Show and Hide places pictures in the video (start, seconds, layout In a corner or Whole screen), a Brand overlay logo corner (Bottom left, Bottom right, Top left), and page options. Prepare pictures for selected, Save setup and Delete handle saved setups.",
+      "whyToUse": "Use prospect pictures.",
+      "inputRequired": "Pictures.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "A Scenes card with Show and Hide places pictures in the video. You set the start, the seconds and the layout, either In a corner or Whole screen. A Brand overlay sets the logo corner: Bottom left, Bottom right or Top left. There are also page options. Prepare pictures for selected, Save setup and Delete handle saved setups.\n\nUse it to show prospect pictures in the video and on the page. You need pictures."
+    },
+    {
+      "feature": "Personalize your video modal",
+      "explanation": "A window with the checkbox Personalize this video for each prospect and fields Prospect name, Business name, Logo, Headline, Call to action, Product picture, Service picture, Business background, Opening text and Closing text. Add the personal text to the video burns text in.",
+      "whyToUse": "Make each version feel personal.",
+      "inputRequired": "Contacts.",
+      "restrictions": "Burning text in needs at least 3 seconds of video. Up to 200 contacts are shown.",
+      "details": "This window has the checkbox 'Personalize this video for each prospect'. Its fields are Prospect name, Business name, Logo, Headline, Call to action, Product picture, Service picture, Business background, Opening text and Closing text. Add the personal text to the video burns the text into the video.\n\nUse it to make each version feel personal. You need contacts. Burning text in needs at least 3 seconds of video. The window shows up to 200 contacts."
+    },
+    {
+      "feature": "Thumbnail designer",
+      "explanation": "Thumbnail type is Still image, Animated GIF or An image. Suggest best moments, play button style and colours, Show Timestamp badge, logo options, caption tags, a Layouts tab, Download this picture, Make thumbnails and Download all thumbnails (.zip).",
+      "whyToUse": "Create the email image.",
+      "inputRequired": "A recording.",
+      "restrictions": "The GIF plays 3 seconds; Outlook on Windows shows only the first frame.",
+      "details": "Thumbnail type is Still image, Animated GIF or An image. You can use Suggest best moments to find a frame. You can set the play button style and colors. You can show a Timestamp badge, add a logo and use caption tags. A Layouts tab offers designs. Download this picture saves one, Make thumbnails creates them all, and Download all thumbnails (.zip) bundles them.\n\nUse it to create the image that goes in the email. You need a recording. The GIF plays for 3 seconds. Outlook on Windows shows only the first frame."
+    },
+    {
+      "feature": "Compare two thumbnail looks",
+      "explanation": "Compare against another look sends one look to half of the prospects by a fixed rule and shows Thumbnail looks compared.",
+      "whyToUse": "Learn which thumbnail gets more views.",
+      "inputRequired": "Two looks.",
+      "restrictions": "Counts show sample size; it is not a prediction. No comparison turns it off.",
+      "details": "Compare against another look sends one thumbnail look to half of the prospects. The split follows a fixed rule, so the groups are set in advance. The studio then shows a result called Thumbnail looks compared, so you can see how each look did.\n\nUse it to learn which thumbnail gets more views. You need two looks to compare. The counts show the sample size, and the result is not a prediction. If you choose no comparison, the feature is turned off and every prospect gets the same look."
+    },
+    {
+      "feature": "Alerts",
+      "explanation": "An Alerts card with the checkbox Send alerts by email or Slack, When they watch (starts, and 75%), When they click your button, Email me at, a Slack link and Save alerts.",
+      "whyToUse": "Be told when a prospect engages.",
+      "inputRequired": "An email or Slack link.",
+      "restrictions": "Slack needs an incoming-webhook link. The bell always shows alerts. Email and Slack may be unavailable for your account.",
+      "details": "The Alerts card has the checkbox 'Send alerts by email or Slack'. You choose when to be told: When they watch (starts, and 75%) or When they click your button. You enter Email me at, or a Slack link, and click Save alerts.\n\nUse alerts to be told when a prospect engages. You need an email address or a Slack link. Slack needs an incoming-webhook link. The bell always shows alerts in the studio. Email and Slack may be unavailable for your account."
+    },
+    {
+      "feature": "Dynamic Videos library",
+      "explanation": "A library titled Dynamic Videos with Create Dynamic Video, Search your videos, Sort (Newest first, Name A to Z, Most watched), Clear filters, an In progress card with Continue, and cards with Open and New prospects, same video.",
+      "whyToUse": "Find and reuse videos.",
+      "inputRequired": "Videos.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "The library is titled Dynamic Videos. Create Dynamic Video starts a new one. You can use Search your videos and Sort by Newest first, Name A to Z or Most watched. Clear filters resets the list. An In progress card has Continue. Each video card has Open and New prospects, same video.\n\nUse it to find and reuse videos. You need videos you have already made."
+    },
+    {
+      "feature": "Results table",
+      "explanation": "Totals for Campaigns, Contacts, Watched and Button clicks, a How far prospects watched chart (25, 50, 75, Watched to the end), and a table with Campaign, Date, Videos, Watched and Clicks. Rows expand per contact; Refresh and Open the video page are available.",
+      "whyToUse": "See what happened.",
+      "inputRequired": "A sent campaign.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "The results view shows totals for Campaigns, Contacts, Watched and Button clicks. A How far prospects watched chart marks 25, 50, 75 and Watched to the end. A table lists Campaign, Date, Videos, Watched and Clicks. Rows expand to show each contact. Refresh updates the numbers, and Open the video page opens the page.\n\nUse it to see what happened after you sent the links. You need a sent campaign."
+    },
+    {
+      "feature": "Browser check",
+      "explanation": "What this browser can do shows each capability as Ready, Needs permission or Not available.",
+      "whyToUse": "Find out why recording does not work.",
+      "inputRequired": "Nothing.",
+      "restrictions": "Checking requests nothing from the browser.",
+      "details": "The Browser check button opens a panel called 'What this browser can do'. It shows each browser capability as Ready, Needs permission or Not available. Read down the list to see which capability is missing.\n\nUse it to find out why recording does not work. It needs no input from you. Checking requests nothing from the browser. Capture with my browser works on Chrome or Edge on a computer, so check those items first if capture fails."
+    },
+    {
+      "feature": "Full Recorder link",
+      "explanation": "A link Or open the Full Recorder (captions, scenes, B-roll) → opens the fuller recorder and brings the exported video back as the campaign video.",
+      "whyToUse": "Use more advanced editing.",
+      "inputRequired": "A recording.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "The link 'Or open the Full Recorder (captions, scenes, B-roll)' opens the fuller recorder. You record or edit there. When you finish, the exported video comes back into the studio and becomes the campaign video, so you do not need to upload it again.\n\nUse it when you want more advanced editing than the studio's own panels give you. You need a recording to work from."
     }
   ],
   "howToUse": "Open Video Outreach at /studio/video-outreach. With the purchase, work through the six steps: Record your video, set the AI intro (voice and greeting), choose and edit your Page, add Prospects, then Generate & share. Send each prospect's email from your own mailbox, and open Videos to find the campaign again and see who watched. Without the purchase you see a read-only sample and the Unlock Video Outreach prompt.",
@@ -655,6 +832,259 @@
         "The knowledge file says a prospect is told to book a time if the call cannot connect. That message was not confirmed in the code read.",
         "Switching availability on by clicking the status is taken from the code's tooltip text; the exact control was not checked on screen."
       ]
+    },
+    {
+      "feature": "Editor toolbar",
+      "steps": [
+        "Open your video in the editor.",
+        "Click a toolbar button such as Script or Edit.",
+        "Make changes in its panel.",
+        "Click Close when finished."
+      ],
+      "tip": "Use Preview before Share video.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Script and teleprompter with Write with AI",
+      "steps": [
+        "Click Script in the toolbar.",
+        "Open Write with AI and choose a tab.",
+        "Fill audience, what to say and language.",
+        "Click the Write button for that tab.",
+        "Edit the result."
+      ],
+      "tip": "Use the prospect's name for a personal feel.",
+      "notConfirmed": [
+        "Cost of the text request."
+      ]
+    },
+    {
+      "feature": "Trim, cut and silences",
+      "steps": [
+        "Click Edit.",
+        "Drag Start at and End at.",
+        "Click Cut this part out for a middle section.",
+        "Choose a Remove silences level and Transition.",
+        "Click Apply edits."
+      ],
+      "tip": "Click Undo if a cut is wrong.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Look and background",
+      "steps": [
+        "Click Edit.",
+        "Choose a Shape.",
+        "Adjust the sliders.",
+        "Choose a Background.",
+        "Click Apply edits."
+      ],
+      "tip": "Click Reset look to start again.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Audio and music",
+      "steps": [
+        "Click Edit.",
+        "Set Volume.",
+        "Click Make it louder and even if needed.",
+        "Click Add music and set Music volume.",
+        "Click Apply edits."
+      ],
+      "tip": "Keep music low under speech.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Captions, transcript and chapters",
+      "steps": [
+        "Click Captions.",
+        "Click to make captions and wait.",
+        "Fix lines in the transcript.",
+        "Pick a style, position and size.",
+        "Download or Make chapters."
+      ],
+      "tip": "Check names and numbers in the transcript.",
+      "notConfirmed": [
+        "Accuracy by language."
+      ]
+    },
+    {
+      "feature": "Text, graphics and B-roll",
+      "steps": [
+        "Open Edit.",
+        "Click + Text or + Logo.",
+        "Place and style it.",
+        "Add B-roll and choose Full screen or In a corner.",
+        "Click Apply edits."
+      ],
+      "tip": "Use {{firstname}} for personal text.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Export size",
+      "steps": [
+        "Open the export options.",
+        "Pick a quality.",
+        "Pick a device preset if shown.",
+        "Export."
+      ],
+      "tip": "Choose Small file for email.",
+      "notConfirmed": [
+        "Resulting file size."
+      ]
+    },
+    {
+      "feature": "Lip sync and voice preview",
+      "steps": [
+        "Turn on Lip sync.",
+        "Click Play to preview.",
+        "Click Make the fallback greeting.",
+        "Click Don't like it? to redo.",
+        "Tick the consent box if asked."
+      ],
+      "tip": "Preview once before making many.",
+      "notConfirmed": [
+        "Cost."
+      ]
+    },
+    {
+      "feature": "Language and Translate",
+      "steps": [
+        "Choose Language.",
+        "Click Translate greeting, page and email.",
+        "Generate the greeting again."
+      ],
+      "tip": "Translate after the script is final.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Research prospects",
+      "steps": [
+        "Select prospects.",
+        "Choose a depth.",
+        "Click Research selected or Research all.",
+        "Review the plan and click Start.",
+        "Approve facts the script may use."
+      ],
+      "tip": "Use Quick first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Review and approve",
+      "steps": [
+        "Open the review panel.",
+        "Open a prospect.",
+        "Approve each kind.",
+        "Give a reason for missing items.",
+        "Use approve all for the rest."
+      ],
+      "tip": "Resolve duplicates first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Pictures in the video and on the page",
+      "steps": [
+        "Open Scenes.",
+        "Click Show.",
+        "Set start, seconds and layout.",
+        "Pick a logo corner.",
+        "Click Prepare pictures for selected."
+      ],
+      "tip": "Save setup for reuse.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Personalize your video modal",
+      "steps": [
+        "Click Personalize.",
+        "Tick Personalize this video for each prospect.",
+        "Choose fields.",
+        "Click Add the personal text to the video.",
+        "Preview a prospect."
+      ],
+      "tip": "Preview before sending.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Thumbnail designer",
+      "steps": [
+        "Click Thumbnail.",
+        "Pick the type.",
+        "Click Suggest best moments.",
+        "Style the play button and logo.",
+        "Click Make thumbnails."
+      ],
+      "tip": "Make the first GIF frame good.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Compare two thumbnail looks",
+      "steps": [
+        "Open Thumbnail.",
+        "Choose Compare against another look.",
+        "Design the second look.",
+        "Send.",
+        "Read Thumbnail looks compared."
+      ],
+      "tip": "Wait for a larger sample.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Alerts",
+      "steps": [
+        "Open Alerts.",
+        "Tick the checkbox.",
+        "Choose events.",
+        "Enter email or Slack link.",
+        "Click Save alerts."
+      ],
+      "tip": "Start with the click alert.",
+      "notConfirmed": [
+        "Whether email and Slack are enabled for each account."
+      ]
+    },
+    {
+      "feature": "Dynamic Videos library",
+      "steps": [
+        "Open the library.",
+        "Search or sort.",
+        "Click Open or Continue.",
+        "Click New prospects, same video to reuse."
+      ],
+      "tip": "Sort by Most watched.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Results table",
+      "steps": [
+        "Open Results.",
+        "Read totals.",
+        "Expand a row.",
+        "Click Refresh."
+      ],
+      "tip": "Follow up on those who watched.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Browser check",
+      "steps": [
+        "Click Browser check.",
+        "Read each line.",
+        "Fix any Needs permission item."
+      ],
+      "tip": "Run it first on a new device.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Full Recorder link",
+      "steps": [
+        "Click the link.",
+        "Edit.",
+        "Export.",
+        "Return to the campaign."
+      ],
+      "tip": "Export before returning.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureExplanations": [
@@ -662,7 +1092,8 @@
       "feature": "Bulk export for other tools",
       "explanation": "Download the mail-merge .csv, the .csv of links and the share pack (.zip) to use the links and emails in other tools.",
       "useCase": "Send many personalized emails through a mail-merge tool.",
-      "restrictions": "SmartVideo does not send the emails. You send them from your own mailbox or tool."
+      "restrictions": "SmartVideo does not send the emails. You send them from your own mailbox or tool.",
+      "inputRequired": "A campaign you have already generated. The export buttons only appear after you click Generate campaign."
     }
   ],
   "academyGuidance": [
@@ -712,6 +1143,18 @@
       "postGenerationActions": [
         "Engagement and follow-up"
       ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Bulk export for other tools",
+      "steps": [
+        "Finish the campaign and open its export step.",
+        "Download the mail-merge .csv, the links .csv, or the share pack .zip.",
+        "Import the file into your mail-merge tool and send from your own mailbox."
+      ],
+      "tip": "SmartVideo does not send the emails. You send them from your own mailbox or tool.",
+      "notConfirmed": "The exact export button labels are not confirmed from this repository."
     }
   ]
 }

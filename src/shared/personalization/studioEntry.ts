@@ -57,6 +57,7 @@ export type PersonalizationOriginStudio =
   | 'cinema'
   | 'marketing'
   | 'recast'
+  | 'edit'
   | 'ai-influencer'
   | 'vfx-studio'
   | 'thumbnail-studio'
@@ -65,11 +66,20 @@ export type PersonalizationOriginStudio =
   | 'workflows'
   | 'agents'
   | 'design-agent'
+  | 'motion-director'
   | 'apps'
   | 'social-publishing'
   | 'brand-studio'
   | 'photo-studio'
+  | 'go-ai-studio'
+  | 'zackd'
   | 'academy'
+  | 'audio'
+  | 'smartwarmupai'
+  | 'agentsdr'
+  | 'go-ai-viral'
+  | 'smartdownloader'
+  | 'video-outreach'
   | 'demo-personalization';
 
 /** The media a studio hands to the modal. */
@@ -336,6 +346,49 @@ export function PersonalizeStep({
       },
       className,
       style,
+    },
+    children ?? 'Personalize',
+  )
+}
+
+/**
+ * Personalize control for a studio's prompt bar (next to Generate).
+ *
+ * Unlike {@link PersonalizeStep}, which renders nothing without source media,
+ * this is ALWAYS visible so the modal is discoverable from the input itself.
+ * With no media to hand over it is `aria-disabled` and says why, rather than
+ * silently doing nothing.
+ */
+export function PersonalizeToolbarButton({
+  options,
+  children,
+  className,
+  disabledClassName,
+  emptyHint = 'Upload or generate something first, then personalize it',
+}: {
+  options: StudioPersonalizeOptions
+  children?: ReactNode
+  className?: string
+  disabledClassName?: string
+  emptyHint?: string
+}) {
+  const { open } = useStudioPersonalize()
+  const hasMedia = Boolean(options?.media?.url)
+
+  return createElement(
+    'button',
+    {
+      type: 'button',
+      'aria-disabled': !hasMedia,
+      title: hasMedia ? 'Open the Personalization modal' : emptyHint,
+      'data-help': 'personalize',
+      'data-testid': 'studio-personalize-toolbar-button',
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation()
+        if (!hasMedia) return
+        void open({ ...options, trigger: event.currentTarget })
+      },
+      className: hasMedia ? className : [className, disabledClassName].filter(Boolean).join(' '),
     },
     children ?? 'Personalize',
   )

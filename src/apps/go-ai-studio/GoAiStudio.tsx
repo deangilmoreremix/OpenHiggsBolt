@@ -14,8 +14,9 @@ import ModelSelector from './ModelSelector';
 import DynamicModelForm from './DynamicModelForm';
 import GenerationsPanel from './GenerationsPanel';
 import { submitGeneration, missingRequired, type GenerationJob } from './svStudio/generationGateway';
+import { saveCompletedToAccount } from '../../lib/accountGenerations.js';
 import { formatUsd, enhancePromptText } from './svStudio/format';
-import { detectOutputType } from './svStudio/outputRenderer';
+import { detectOutputType, extensionOutputType } from './svStudio/outputRenderer';
 import { useCostEstimate } from './svStudio/useCostEstimate';
 import { hasInvalidInput, withoutInvalidInput } from './svStudio/invalidInput';
 import './goAiStudio.css';
@@ -25,6 +26,11 @@ export interface GoAiStudioProps {
   apiKey?: string;
   /** Opens the app's own key modal. */
   onRequestApiKey?: () => void;
+  /**
+   * Renders the shared Personalization Modal trigger. The app root owns that module, so it is injected here
+   * instead of imported. Called with `{ placement: 'toolbar' }` for the prompt bar's always-visible control.
+   */
+  renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode;
 }
 
 /** The catalog's own schema for a model, only when the catalog entry is complete (it also confirmed the endpoint). */
@@ -89,7 +95,7 @@ export function historyToJob(item: HistoryItem): GenerationJob {
   };
 }
 
-export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioProps) {
+export default function GoAiStudio({ apiKey = '', onRequestApiKey, renderPersonalizeAction }: GoAiStudioProps) {
   const [keyRejected, setKeyRejected] = useState(false);
   // The registry, gateway and cost estimator use the active client, so it is set while rendering: the children's
   // effects (which load the catalog) run before this component's own.
@@ -327,6 +333,31 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobs, history, hidden, modelsByTab]);
 
+  // Personalization hand-off: the newest finished picture or video (allJobs is newest first), else nothing,
+  // and the control then shows disabled.
+  const personalizeOptions = useMemo(() => {
+    for (const j of allJobs) {
+      const url = j.status === 'completed' && typeof j.output === 'string' ? j.output : undefined;
+      if (!url) continue;
+      const type = extensionOutputType(url) || j.outputType || detectOutputType(url, j.modelId);
+      if (type !== 'image' && type !== 'video') continue;
+      return {
+        originStudio: 'go-ai-studio' as const,
+        studioProjectId: `${j.modelId}:${url.split('?')[0].split('/').pop() || 'result'}`,
+        title: j.modelName || 'GO AI Studio result',
+        media: { mediaType: type as 'image' | 'video', url, poster: null },
+        prompt: { text: typeof j.input?.prompt === 'string' ? j.input.prompt : '', model: j.modelId, modelName: j.modelName },
+      };
+    }
+    return {
+      originStudio: 'go-ai-studio' as const,
+      studioProjectId: 'no-result',
+      title: 'GO AI Studio result',
+      media: { mediaType: 'image' as const, url: null, poster: null },
+      prompt: { text: '' },
+    };
+  }, [allJobs]);
+
   const handleDelete = useCallback((jobId: string) => {
     setJobs(prev => prev.filter(j => j.id !== jobId));
     setHidden((prev) => {
@@ -359,6 +390,15 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
       };
     }
     setJobs(prev => prev.map(j => (j.id === tempId ? job : j)));
+    if (job.status === 'completed') {
+      const mode = String(meta?.tab || '');
+      void saveCompletedToAccount('muapi-studio', {
+        outputs: job.outputs?.length ? job.outputs : [job.output],
+        model: modelName,
+        prompt: [values.prompt, values.text, values.lyrics].find((v) => typeof v === 'string') || '',
+        type: ['image', 'video', 'audio'].includes(mode) ? mode : undefined,
+      });
+    }
     refreshBalance();
     if (job.pollLost) void loadHistory(false);
     return job;
@@ -533,6 +573,7 @@ export default function GoAiStudio({ apiKey = '', onRequestApiKey }: GoAiStudioP
             }}
           />
           {barCost && barCost.cost > 0 && <span className="go-ai-prompt-cost" aria-label="Estimated price">~{formatUsd(barCost.cost)}</span>}
+          {renderPersonalizeAction?.(personalizeOptions, { placement: 'toolbar' })}
           <button
             type="button"
             onClick={submitFromBar}

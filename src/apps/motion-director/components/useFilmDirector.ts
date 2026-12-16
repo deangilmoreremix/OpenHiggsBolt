@@ -21,8 +21,10 @@ import {
   type FilmTemplateChoice,
 } from '../lib/filmChat';
 import { videoSceneSec } from '../lib/buildFilm';
-import { askDirector, captureSite, DirectorError, requestBrief, requestDirections, requestMapping, requestFinalReview, fetchReferenceFrames, type GuidedContext, type SiteCapture } from '../lib/directorClient';
+import { askDirector, captureSite, DirectorError, fetchBroll, fetchSfx, requestBrief, requestDirections, requestMapping, requestFinalReview, fetchReferenceFrames, type GuidedContext, type SiteCapture } from '../lib/directorClient';
 import type { DirectionOptions, DirectorBrief, DirectorPlan, MappingRow } from '../lib/directorPlan';
+import { analyzeSound, soundCredits, sourceFilmSounds, type SoundAction } from '../lib/freesound';
+import { brollCredits, brollQueries, fillBroll, isBroll, placeBroll, removeBroll, swapBroll } from '../lib/broll';
 import { renderStoryboardStyleframes, renderStyleframes, type Styleframe } from '../lib/styleframes';
 import { applyReviewFixes, finalReviewLines, reviewShots, reviewStillApplies, runFinalReview } from '../lib/finalReview';
 import { ACCEPT_RE, YOU_DECIDE_RE, briefMessage, briefText, directionMessage, directionText, mappingMessage, mappingText, pickDirection, sceneLine } from '../lib/coCreate';
@@ -103,6 +105,10 @@ export interface FilmSettings {
   media: MediaAttachment[];
   /** Shots picked in the Templates picker; added to any named in chat. */
   pickedRecipes: MotionTemplate[];
+  /** Stock B-roll cutaways (default on). */
+  broll?: boolean;
+  /** Where the sound effects come from: Freesound for this film (default, as upstream) or the bundled library. */
+  sounds?: 'library' | 'freesound';
 }
 
 export interface BuiltFilm {
@@ -171,6 +177,12 @@ export function useFilmDirector(opts: {
   const runRef = useRef<ProductionRun | null>(null);
   // Checkpoints (P6): the run, the request, the approved storyboard and the shots already adapted are stored after every stage and every adapted shot.
   const sbRef = useRef<StoryboardResult | null>(null);
+  /** The person's B-roll choice on the storyboard (null until they make one); a revised storyboard keeps it. */
+  const brollPref = useRef<boolean | null>(null);
+  const soundsPref = useRef<'library' | 'freesound' | null>(null);
+  /** The built film with the bundled library's sounds, and which Freesound result each action uses. */
+  const libraryProject = useRef<ProjectData | null>(null);
+  const soundPicks = useRef<Partial<Record<SoundAction, number>>>({});
   const adaptedRef = useRef<AdaptedShot[]>([]);
   const checkpointRef = useRef<() => void>(() => undefined);
   /** A run found in storage that was interrupted, and what resuming it would do. */
@@ -308,6 +320,7 @@ export function useFilmDirector(opts: {
             reservedSec: videos.reduce((sum, v) => sum + v.sec, 0),
             cancelled: () => !live(),
             media,
+            broll: brollPref.current ?? s.broll !== false,
             // Stage 0 and 1 outputs are recorded the moment they exist, so later stages (and a reload) can use them.
             onBrief: (b) => live() && upd((r) => startStage(completeStage(r, { stage: 'brief', productName: b.productName, kind: b.kind, features: b.features, objective: b.objective }, { kind: b.kind, features: b.features.length, missing: b.missing }), 'direction')),
             onDirection: (d) => {
@@ -773,10 +786,23 @@ export function useFilmDirector(opts: {
       // Findings the program can repair safely are repaired once, and said.
       const fixedFilm = fixFilm(buildOut);
       // A silent film carries no sound clips at all (no music, no effects).
-      const project = runRef.current?.silent ? silentFilm(fixedFilm.project) : fixedFilm.project;
+      let project = runRef.current?.silent ? silentFilm(fixedFilm.project) : fixedFilm.project;
+      libraryProject.current = project;
+      soundPicks.current = {};
+      // Sound effects from Freesound for this film, by default as upstream does for every new film (references/sfx-sourcing.md):
+      // each action gets one sound, pinned by its peak. An action Freesound cannot serve keeps the bundled sound.
+      if (!runRef.current?.silent && (soundsPref.current ?? s.sounds ?? 'freesound') === 'freesound') {
+        glog('Finding the sound effects on Freesound', 'running');
+        const sourced = await sourceFilmSounds(project, (q, max, pick) => fetchSfx(q, max, pick), (url) => analyzeSound(url, buildAbort.signal)).catch(() => null);
+        if (!live()) return;
+        if (sourced) {
+          project = sourced.project;
+          glog(`Freesound sounds · ${Object.keys(sourced.sounds).length} found${sourced.kept.length ? `, ${sourced.kept.join(', ')} kept from the library` : ''}`, 'done');
+        } else glog('Freesound did not answer: the film keeps the bundled sounds', 'error');
+      }
       const fixed = fixedFilm.fixed;
       const qa = checkFilmStructure(project, { hasProductImages: Boolean(storyboard.capture) || media.some((m) => m.kind === 'image'), plan: storyboard.plan, videos: media.filter((m) => m.kind === 'video').length });
-      const cuts = project.tracks.flatMap((t) => t.clips).filter((c) => c.cardId === 'audio-clip' && /sfxlib/.test(String(c.props?.file ?? ''))).length;
+      const cuts = project.tracks.flatMap((t) => t.clips).filter((c) => c.cardId === 'audio-clip' && (/sfxlib/.test(String(c.props?.file ?? '')) || Boolean(c.props?.sfxSource))).length;
       const musicClip = project.tracks.flatMap((t) => t.clips).find((c) => c.cardId === 'audio-clip' && /bgmlib|^blob:/.test(String(c.props?.file ?? '')));
       const music = media.find((m) => m.kind === 'audio') ?? (musicClip ? { name: String(musicClip.label ?? 'music') } : undefined);
       // What became of each recipe shot: adapted, parameterised (it draws the person's own pictures or words) or the plain demo.
@@ -831,7 +857,11 @@ export function useFilmDirector(opts: {
           ...(qa.review ? reviewSummary(qa.review) : []),
           ...(fixed.length ? ['Fixed before showing you:', ...fixed.map((f) => `- ${f}`)] : []),
           runRef.current && runRef.current.stages.build.status !== 'completed' ? `Build check: ${runRef.current.stages.build.note ?? 'not clean'}.` : '',
+          ...(brollCredits(storyboard.plan).length ? ['Stock footage:', ...brollCredits(storyboard.plan).map((c) => `- ${c}`)] : []),
+          ...(soundCredits(project).length ? ['Sounds from Freesound:', ...soundCredits(project).map((c) => `- ${c}`)] : []),
           'Play it here, render the MP4, or open it in the Motion Workbench to edit shots, copy, timing and sound.',
+          // Upstream's delivery wrap-up, item 3: say once that the film can also become an editable JianYing draft.
+          'It can also be exported as an editable JianYing (CapCut China) draft ("Download JianYing draft"): change the captions, the speed and order of each shot, and the sounds there.',
         ].filter(Boolean).join('\n'),
       );
       // Stage 7: the independent reviewer (a model that did not make the film) gets the spec, every shot's card,
@@ -1061,6 +1091,10 @@ export function useFilmDirector(opts: {
 
   const reset = useCallback(() => {
     gen.current++;
+    brollPref.current = null;
+    soundsPref.current = null;
+    libraryProject.current = null;
+    soundPicks.current = {};
     // A switch of session ends the work for the old one: no more adaptation calls or frame checks on its prompt.
     buildController.current?.abort();
     clearCheckpoint();
@@ -1092,7 +1126,88 @@ export function useFilmDirector(opts: {
     : steps;
   /** The answer to "show people and testimonials?" on the storyboard; the build uses it. */
   const setPeople = useCallback((people: 'show' | 'hide') => setStoryboard((sb) => (sb ? { ...sb, people } : sb)), []);
-  return { messages, stage, activity, steps: shownSteps, run, status: run ? finalStatus(run, curFp()) : null, storyboard, film, styleframes, setPeople, send, chooseTemplate, coCreate, approve, revise, markDelivered, stop, reset, resumeOffer, resumeRun, discardRun };
+  /** Stock B-roll on the storyboard: Swap a clip for the next result, Remove one, or turn them all on / off. */
+  const [brollBusy, setBrollBusy] = useState(false);
+  const editBroll = useCallback(
+    async (change: (plan: DirectorPlan, sb: StoryboardResult) => Promise<DirectorPlan> | DirectorPlan) => {
+      const sb = sbRef.current ?? storyboard;
+      if (!sb || stage !== 'plan') return;
+      setBrollBusy(true);
+      try {
+        const plan = await change(sb.plan, sb);
+        setStoryboard((cur) => (cur ? { ...cur, plan } : cur));
+      } catch (error) {
+        say('assistant', `Stock B-roll: ${error instanceof Error ? error.message : 'that did not work'}. The storyboard is unchanged.`);
+      } finally {
+        setBrollBusy(false);
+      }
+    },
+    [storyboard, stage, say],
+  );
+  const orientation = (): 'landscape' | 'portrait' | 'square' => {
+    const ar = pending.current?.req.aspectRatio ?? opts.settings().aspectRatio;
+    return ar === '9:16' ? 'portrait' : ar === '1:1' ? 'square' : 'landscape';
+  };
+  const swapBrollAt = useCallback((i: number) => editBroll(async (plan) => {
+    const next = await swapBroll(plan, i, (q, pick) => fetchBroll(q, pick, orientation()));
+    if (next === plan) say('assistant', 'There is no other stock clip for those words; the scene keeps its clip.');
+    return next;
+  }), [editBroll, say]);
+  const removeBrollAt = useCallback((i: number) => editBroll((plan) => removeBroll(plan, i)), [editBroll]);
+  const setBroll = useCallback((on: boolean) => {
+    brollPref.current = on;
+    return editBroll(async (plan, sb) => {
+      const filmSec = plan.scenes.reduce((n, sc) => n + sc.durationSec, 0);
+      if (!on) {
+        let out = plan;
+        for (let i = out.scenes.length - 1; i >= 0; i--) if (isBroll(out.scenes[i])) out = removeBroll(out, i);
+        return out;
+      }
+      // A cutaway is a new scene: its seconds come from the other scenes' slack, so the film keeps its length.
+      const placed = placeBroll(plan, { enabled: true, queries: sb.brief ? brollQueries(sb.brief) : [], filmSec, fitted: true });
+      if (!placed.scenes.some(isBroll)) say('assistant', 'Stock B-roll: this film has no spare seconds for a cutaway without cutting a shot short, so it stays without.');
+      return fillBroll(placed, (q, pick) => fetchBroll(q, pick, orientation()), { sitePage: Boolean(sb.capture?.page?.url && !sb.capture.partial) });
+    });
+  }, [editBroll, say]);
+  /** The film's sound effects: the bundled library, or Freesound (one sound per action), re-made on the built film. */
+  const [soundsBusy, setSoundsBusy] = useState(false);
+  const [soundsMode, setSoundsMode] = useState<'library' | 'freesound' | null>(null);
+  const resound = useCallback(async (mode: 'library' | 'freesound', note: string) => {
+    const base = libraryProject.current;
+    const current = film;
+    if (!base || !current || soundsBusy) return;
+    setSoundsBusy(true);
+    try {
+      let project = base;
+      if (mode === 'freesound') {
+        const sourced = await sourceFilmSounds(base, (q, max, pick) => fetchSfx(q, max, pick), (url) => analyzeSound(url), soundPicks.current);
+        project = sourced.project;
+        if (!Object.keys(sourced.sounds).length) say('assistant', 'Freesound found no usable sound (CC0) for these cues, so the film keeps its bundled sounds.');
+        else if (sourced.kept.length) say('assistant', `Freesound had nothing usable for: ${sourced.kept.join(', ')}. Those keep the bundled sounds.`);
+      }
+      const next = { ...current, project: { ...project, run: current.project.run } };
+      setFilm(next);
+      optsRef.current.onBuilt?.(next);
+      const credits = soundCredits(project);
+      say('assistant', [note, ...(credits.length ? ['Sounds from Freesound:', ...credits.map((c) => `- ${c}`)] : [])].join('\n'));
+    } catch (err) {
+      say('assistant', `The sounds could not be changed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setSoundsBusy(false);
+    }
+  }, [film, soundsBusy, say]);
+  const setSounds = useCallback((mode: 'library' | 'freesound') => {
+    soundsPref.current = mode;
+    setSoundsMode(mode);
+    soundPicks.current = {};
+    return resound(mode, mode === 'freesound' ? 'The sound effects now come from Freesound, one sound per action, each pinned by its peak to its frame.' : 'The sound effects are back to the bundled library.');
+  }, [resound]);
+  /** The next Freesound result for one action (every cue of that action changes together). */
+  const swapSound = useCallback((action: SoundAction) => {
+    soundPicks.current = { ...soundPicks.current, [action]: (soundPicks.current[action] ?? 0) + 1 };
+    return resound('freesound', `Swapped the ${action} sound.`);
+  }, [resound]);
+  return { messages, stage, activity, steps: shownSteps, run, status: run ? finalStatus(run, curFp()) : null, storyboard, film, styleframes, setPeople, swapBrollAt, removeBrollAt, setBroll, brollBusy, setSounds, swapSound, soundsBusy, soundsMode, send, chooseTemplate, coCreate, approve, revise, markDelivered, stop, reset, resumeOffer, resumeRun, discardRun };
 }
 
 export type FilmDirector = ReturnType<typeof useFilmDirector>;

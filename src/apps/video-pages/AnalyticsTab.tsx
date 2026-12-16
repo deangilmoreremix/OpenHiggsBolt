@@ -1,20 +1,39 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { fetchPageStats } from '@/src/lib/landingPages/api.js'
+import { fetchPageInteractions, fetchPageStats } from '@/src/lib/landingPages/api.js'
+import ExperimentsPanel from './ExperimentsPanel'
 import HeatPanel from './HeatPanel'
+import InsightsPanel, { type InteractionRow } from './InsightsPanel'
 import { ui } from './ui'
 
 type Stats = { views: number; plays: number; completes: number; ctaClicks: number; leads: number; uniqueContacts: number; likes: number }
 
-export default function AnalyticsTab({ pageId, published = true }: { pageId: string; published?: boolean }) {
+export default function AnalyticsTab({ pageId, published = true, config, onExperimentsChange, fetchInteractions = fetchPageInteractions, videoSeconds }: {
+  pageId: string; published?: boolean
+  /** The page config; `config.experiments` switches on the A/B view. */
+  config?: any
+  /** When given, the A/B test editor is shown above the insights; called with the tests as edited (saved with the page). */
+  onExperimentsChange?: (next: any[]) => void
+  /** Loader for detailed visit events (default: the page's /interactions route). It resolves to [] when none exist or the server has no events table yet: the tab then shows totals only. */
+  fetchInteractions?: (pageId: string) => Promise<InteractionRow[]>
+  /** Length of the page video in seconds, for the retention chart (defaults to the longest watched time). */
+  videoSeconds?: number
+}) {
   const [stats, setStats] = useState<Stats | null>(null)
   const [error, setError] = useState('')
+  const [events, setEvents] = useState<InteractionRow[] | null>(null)
   useEffect(() => {
     let live = true
     fetchPageStats(pageId).then((s: Stats) => { if (live) setStats(s) }).catch((e: Error) => { if (live) setError(e.message) })
     return () => { live = false }
   }, [pageId])
+  useEffect(() => {
+    if (!fetchInteractions) return
+    let live = true
+    fetchInteractions(pageId).then((r) => { if (live) setEvents(Array.isArray(r) ? r : null) }).catch(() => { if (live) setEvents(null) })
+    return () => { live = false }
+  }, [pageId, fetchInteractions])
 
   if (error) return <div className={ui.error}>{error}</div>
   if (!stats) return <div className="text-xs text-white/40">Loading…</div>
@@ -33,6 +52,8 @@ export default function AnalyticsTab({ pageId, published = true }: { pageId: str
           </div>
         ))}
       </div>
+      {onExperimentsChange ? <ExperimentsPanel value={Array.isArray(config?.experiments) ? config.experiments : []} onChange={onExperimentsChange} /> : null}
+      <InsightsPanel stats={stats} events={events} config={config} duration={videoSeconds} />
       <HeatPanel pageId={pageId} published={published} />
     </div>
   )

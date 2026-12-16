@@ -62,7 +62,8 @@ export const safeImageUrl = (u: unknown): string => {
 }
 
 export function industryOf(raw: string): Industry {
-  const s = raw.toLowerCase()
+  // "real-estate" and "real_estate" are the same trade as "real estate".
+  const s = raw.toLowerCase().replace(/[-_]+/g, ' ')
   const has = (...w: string[]) => w.some((x) => s.includes(x))
   if (has('real estate', 'realtor', 'property', 'realty', 'broker')) return 'real-estate'
   if (has('restaurant', 'cafe', 'café', 'bistro', 'food', 'bar ', 'pizza', 'catering')) return 'restaurant'
@@ -105,6 +106,28 @@ export function toThumbData(profile: Profile | null | undefined, extra: Partial<
     beforeUrl: safeImageUrl(assets.before), afterUrl: safeImageUrl(assets.after), qrUrl: '', custom,
   }
   return { ...base, ...extra }
+}
+
+/**
+ * The Personalization Modal's brand block ({ businessName, headline, offer, cta, website, logoUrl, productUrl, serviceUrl })
+ * as thumbnail values. Only what is present and safe is returned; nothing is invented, and a picture address that is not
+ * https, data or blob is dropped.
+ */
+export function brandToThumbData(b: Record<string, unknown> | null | undefined): Partial<ThumbData> {
+  if (!b || typeof b !== 'object') return {}
+  const out: Partial<ThumbData> = {}
+  const t = (k: string) => clean(b[k])
+  if (t('businessName')) out.businessName = t('businessName')
+  if (t('offer')) out.offer = t('offer')
+  if (t('cta')) out.cta = t('cta')
+  if (t('headline') && t('headline') !== t('cta')) out.headline = t('headline')
+  if (t('website')) { out.website = t('website'); out.domain = domainOf(t('website')) }
+  const logo = safeImageUrl(b.logoUrl); if (logo) out.logoUrl = logo
+  const product = safeImageUrl(b.productUrl); if (product) out.productUrls = [product]
+  const service = safeImageUrl(b.serviceUrl); if (service) out.serviceUrls = [service]
+  const shot = safeImageUrl(b.websiteShotUrl); if (shot) out.screenshotUrl = shot
+  const presenter = safeImageUrl(b.presenterUrl); if (presenter) out.presenterUrl = presenter
+  return out
 }
 
 /** The labelled sample used to preview templates. It is clearly not a real prospect. */
