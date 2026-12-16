@@ -1707,6 +1707,49 @@ export async function discoverRenderedAssets(
 export const CAPTURE_VIEWPORT = { width: 1920, height: 1080 } as const
 export const CAPTURE_DEVICE_SCALE = 2
 export const CAPTURE_MAX_PAGE_HEIGHT = 1746
+/**
+ * Upstream aesthetic rule Q2: the page stays at 2x, and the hero element is shot on its own at 4x, so a
+ * push-in or crash zoom on it stays sharp. Only a card near the top of the home page, and only one of
+ * moderate size (4x of this area is about 22 MP), so the file stays well under the storage limit.
+ */
+export const HERO_SCALE = 4
+export const HERO_MAX_AREA = 1_400_000
+export const isHeroRect = (rect: CaptureRect): boolean =>
+  rect.y < CAPTURE_VIEWPORT.height && rect.width >= 200 && rect.height >= 120 && rect.width * rect.height <= HERO_MAX_AREA
+
+/** The slice of a Playwright page the hero shot uses (a stub in tests). */
+export interface ScalablePage {
+  context(): { newCDPSession(page: unknown): Promise<{ send(method: string, params?: Record<string, unknown>): Promise<unknown>; detach(): Promise<void> }> }
+}
+
+/**
+ * One element-sized screenshot at `scale` times its CSS size, asked of Chromium directly (the clip's
+ * scale counts CSS pixels, not the page's 2x; the page's own scale and viewport are not touched, and
+ * Playwright puts its own 2x back for full-page shots, so it cannot be raised there). The clip
+ * is in page coordinates with the page scrolled to the top. Null when the browser refuses: the caller
+ * keeps its 2x crop.
+ */
+export async function shootAtScale(page: ScalablePage, clip: CaptureRect, scale = HERO_SCALE): Promise<Buffer | null> {
+  let cdp: Awaited<ReturnType<ReturnType<ScalablePage['context']>['newCDPSession']>>
+  try {
+    cdp = await page.context().newCDPSession(page)
+  } catch {
+    return null
+  }
+  try {
+    const shot = (await cdp.send('Page.captureScreenshot', {
+      format: 'jpeg',
+      quality: 88,
+      captureBeyondViewport: true,
+      clip: { x: clip.x, y: clip.y, width: clip.width, height: clip.height, scale },
+    })) as { data?: string } | undefined
+    return shot?.data ? Buffer.from(shot.data, 'base64') : null
+  } catch {
+    return null
+  } finally {
+    await cdp.detach().catch(() => undefined)
+  }
+}
 export const CAPTURE_MAX_CROPS = 6
 /** Site images (product shots, hero art) pulled from the page as stills. */
 export const CAPTURE_MAX_IMAGES = 6
@@ -2091,6 +2134,8 @@ function findCutoutRects(limits: { maxY: number; maxCards: number }): {
     .filter(visible)
     .map(toRect)
     .filter(inBand)
+    // Headings side by side in one row (testimonial names, card titles) are one section of the page, not several.
+    .filter((r, i, all) => all.findIndex((o) => Math.abs(o.y - r.y) < 80) === i)
     .slice(0, 12)
 
   return { nav: navEl ? toRect(navEl) : null, cards, search, button: buttonEl ? toRect(buttonEl) : null, sections }
@@ -2349,6 +2394,8 @@ export async function capturePageScreenshots(
           .catch(() => null)
 
       /** Load lazy content, settle, shoot the page band and cut out its cards. */
+      /** Set once the hero card has been shot at 4x (one per capture). */
+      let heroShot = false
       const shootRoute = async (maxCards: number, onShot?: (shot: Buffer, pageHeight: number) => void, acc?: { crops: Buffer[]; cards: CaptureRect[]; info?: Omit<CropInfo, 'route'>[] }) => {
         await page.waitForLoadState('networkidle', { timeout: 1_500 }).catch(() => undefined)
         // Nudge lazy-loaded content inside the captured band, then return to the top.
@@ -2398,7 +2445,9 @@ export async function capturePageScreenshots(
         }
         for (const rect of rects) {
           if (left() < 5_000 && crops.length >= 2) break
-          const crop = await page.screenshot({ type: 'jpeg', quality: deep ? 76 : 85, fullPage: true, clip: rect }).catch(() => null)
+          // The first card near the top of the home page is the hero: shot at 4x (Q2), falling back to the 2x crop.
+          const hero = !heroShot && isHeroRect(rect) && left() > 10_000 ? ((heroShot = true), await shootAtScale(page, rect)) : null
+          const crop = hero ?? (await page.screenshot({ type: 'jpeg', quality: deep ? 76 : 85, fullPage: true, clip: rect }).catch(() => null))
           if (!crop) continue
           crops.push(crop)
           cards.push(rect)

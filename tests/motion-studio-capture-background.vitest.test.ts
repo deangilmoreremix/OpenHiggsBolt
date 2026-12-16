@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { NextRequest } from 'next/server'
 
 /**
@@ -337,6 +338,18 @@ describe('the Netlify function', () => {
     expect((await handler({ headers: { 'x-internal-service-token': 'wrong' }, body: '{}' })).statusCode).toBe(401)
     expect((await handler({ headers: { 'x-internal-service-token': 's3cret' }, body: '{"jobId":"x"}' })).statusCode).toBe(400)
     expect((await handler({ headers: { 'x-internal-service-token': 's3cret' }, body: 'not json' })).statusCode).toBe(400)
+  })
+
+  it('ships the serverless Chromium: netlify.toml bundles the function with nft, which traces it from the worker', () => {
+    // With esbuild + external_node_modules the host left @sparticuz/chromium out (it is only reached through the
+    // prebuilt worker, and externals resolve against netlify/package.json), so every capture failed with
+    // "browserType.launch: Executable doesn't exist".
+    const toml = readFileSync('netlify.toml', 'utf8')
+    const block = toml.split('[functions."motion-studio-capture-background"]')[1]?.split(/\n\[/)[0] ?? ''
+    expect(block).toMatch(/node_bundler = "nft"/)
+    expect(block).not.toMatch(/node_bundler = "esbuild"/)
+    const fn = readFileSync('netlify/functions/motion-studio-capture-background.js', 'utf8')
+    expect(fn).toMatch(/require\('\.\.\/lib\/motion-capture\.cjs'\)/)
   })
 })
 

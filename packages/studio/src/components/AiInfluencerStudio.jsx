@@ -319,6 +319,7 @@ function HoverPill({ label, img, onClick }) {
   const [hovered, setHovered] = useState(false);
   return (
     <div
+      data-help="trait tag"
       className="relative shrink-0"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -711,6 +712,9 @@ export default function AiInfluencerStudio({
               <ShuffleIcon />
               {copy.toolbar.shuffle}
             </button>
+
+            {/* Always-visible Personalize control (disabled until there is a character). */}
+            {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
 
             {/* Generate */}
             <button

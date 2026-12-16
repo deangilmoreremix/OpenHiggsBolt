@@ -11,6 +11,7 @@ import * as T from '../../lib/outreach/thumbnail.js';
 import { rankFrames, sampleTimes } from '../../lib/outreach/thumbnailPick.js';
 import { PERF_PRESETS, chosenPreset } from '../../lib/outreach/perfPresets.js';
 import { trapFocus } from '../../lib/outreach/focusTrap.js';
+import { createLayoutsPane } from './ThumbnailLayoutsPane.js';
 
 const el = (tag, cls = '', txt) => {
   const n = document.createElement(tag);
@@ -29,7 +30,7 @@ const VARS = [['First name', '{{firstname}}'], ['Company', '{{company}}'], ['Job
  * openThumbnailDesigner({ draft, save(), websiteFor(contact), logoFor(contact), upload(file) -> url,
  *   onMake() | null, makeLabel, onClose() }) -> { close }
  */
-export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () => '', logoFor = () => '', findLogo = null, upload = null, onMake = null, makeLabel = 'Make thumbnails', onClose = () => {} } = {}) {
+export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () => '', logoFor = () => '', findLogo = null, assetsFor = null, upload = null, onMake = null, makeLabel = 'Make thumbnails', onClose = () => {} } = {}) {
   const t = () => draft.email?.thumb || {};
   const setThumb = (patch) => { draft.email = { ...draft.email, thumb: { ...t(), ...patch } }; save(); };
   const contacts = (draft.contacts || []).length ? draft.contacts : [SAMPLE];
@@ -315,8 +316,8 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   // More thumbnail options: Sendspark's tabs. "Thumbnail" is the main pane above; Edit Preview and Edit Styles hold the rest.
   const tabs = el('div', 'flex gap-1 rounded-full border border-white/10 p-1');
   tabs.setAttribute('role', 'tablist');
-  const panes = { main: el('div', 'flex flex-col gap-5'), preview: el('div', 'flex flex-col gap-5'), styles: el('div', 'flex flex-col gap-5') };
-  const tabButtons = [['main', 'Thumbnail'], ['preview', 'Edit Preview'], ['styles', 'Edit Styles']].map(([key, label]) => {
+  const panes = { main: el('div', 'flex flex-col gap-5'), preview: el('div', 'flex flex-col gap-5'), styles: el('div', 'flex flex-col gap-5'), ...(assetsFor ? { layouts: el('div', 'flex flex-col gap-5') } : {}) };
+  const tabButtons = [['main', 'Thumbnail'], ['preview', 'Edit Preview'], ['styles', 'Edit Styles'], ...(assetsFor ? [['layouts', 'Layouts']] : [])].map(([key, label]) => {
     const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-thumb-tab', key);
     b.addEventListener('click', () => showTab(key));
     tabs.appendChild(b); return [key, b];
@@ -325,7 +326,33 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     tabButtons.forEach(([k, b]) => { const on = k === key; b.className = `flex-1 rounded-full px-2 py-1.5 text-xs font-bold transition-colors ${on ? 'bg-primary/[0.12] text-white ring-1 ring-primary/40' : 'text-white/60 hover:text-white'}`; b.setAttribute('aria-selected', String(on)); });
     Object.entries(panes).forEach(([k, pane]) => { pane.hidden = k !== key; });
   }
+  // The look: the classic picture, or one of the 29 templates that need no QR link (src/features/personalization/.../personalized).
+  const lookSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
+  lookSel.setAttribute('aria-label', 'Thumbnail look'); lookSel.setAttribute('data-thumb-look', '');
+  const classic = el('option', 'bg-neutral-900', 'Classic (your video, bubble and banner)'); classic.value = ''; lookSel.appendChild(classic);
+  T.templateBridge().then((B) => {
+    bridge = B;
+    if (gone) return;
+    // the display fonts load once; repaint when they arrive so the preview matches the export
+    if (B.whenTemplateFontsReady) fontsOff = B.whenTemplateFontsReady(() => { if (!gone) draw(); }) || null;
+    B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}`); o.value = tp.id; lookSel.appendChild(o); });
+    lookSel.value = T.thumbSettings(t()).template;
+    draw();
+  }).catch(() => { lookSel.disabled = true; });
+  lookSel.addEventListener('change', () => { setThumb({ template: lookSel.value }); lockStyles(); draw(); });
+  // A/B: a second look; half of the prospects (chosen by a fixed rule from their id) get it, and the Generated videos list compares the two.
+  const abSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
+  abSel.setAttribute('aria-label', 'Compare against another look'); abSel.setAttribute('data-thumb-ab', '');
+  const noAb = el('option', 'bg-neutral-900', 'No comparison'); noAb.value = ''; abSel.appendChild(noAb);
+  T.templateBridge().then((B) => {
+    if (gone) return;
+    B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}`); o.value = tp.id; abSel.appendChild(o); });
+    abSel.value = T.thumbSettings(t()).abTemplate;
+  }).catch(() => { abSel.disabled = true; });
+  abSel.addEventListener('change', () => setThumb({ abTemplate: abSel.value }));
   panes.main.append(
+    section('Look', lookSel, el('p', 'text-[11px] text-white/45', 'Free: drawn in your browser. A template uses your caption, their website, their logo and your video.')),
+    section('Compare two looks (optional)', abSel, el('p', 'text-[11px] text-white/45', 'Each prospect gets one of the two looks. Afterwards the list shows how many opened their page for each, with the sample size. It does not predict results.')),
     durLbl,
     field('Caption', text),
     chips,
@@ -341,14 +368,29 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     section('Thumbnail type', typeRow, el('p', 'text-[11px] text-white/45', 'An animated GIF plays 3 seconds from the moment you picked.')),
     section('Behind your camera bubble', bgRow, changeImg, imageNote, bgHelp, file),
   );
+  // A template look draws its own colours, play button and badge, so these controls are switched off while one is chosen.
+  const styleNote = el('p', 'rounded-lg border border-amber-300/20 bg-amber-300/5 p-2 text-[11px] text-amber-200/90', 'This template look sets its own colours, play-button style and badge colour. Choose the Classic look to edit them. Showing or hiding the play button and timestamp still works.');
+  styleNote.hidden = true;
+  const lockStyles = () => {
+    const on = !!T.thumbSettings(t()).template;
+    [textColor.i, bannerColor.i, playStyle, playColor, playOpacity, durColor, durOpacity].forEach((i) => { i.disabled = on; });
+    styleNote.hidden = !on;
+  };
   panes.styles.append(
+    styleNote,
     section('Text and banner colours', colourRow),
     section('Play button', playRow),
     section('Timestamp badge', durRow),
   );
+  // Layouts tab: product / service / website pictures, brand fonts, variations and the quality check (ThumbnailLayoutsPane.js).
+  let layoutsPane = null;
+  if (assetsFor) {
+    layoutsPane = createLayoutsPane({ draft, setThumb, getWho: () => who, contacts, assetsFor, getVideo: () => video, onChange: () => draw() });
+    panes.layouts.append(layoutsPane.el);
+  }
   const more = el('div', 'flex flex-col gap-4');
   more.setAttribute('data-thumb-more', '');
-  more.append(el('div', 'text-xs font-bold uppercase tracking-wider text-white/50', 'More thumbnail options'), tabs, panes.main, panes.preview, panes.styles);
+  more.append(el('div', 'text-xs font-bold uppercase tracking-wider text-white/50', 'More thumbnail options'), tabs, ...Object.values(panes));
   const foot = el('div', 'flex flex-wrap items-center justify-end gap-2 border-t border-white/10 pt-4');
   if (make) foot.appendChild(make);
   foot.appendChild(done);
@@ -375,6 +417,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     const p = s.play;
     playOn.checked = p.show; playStyle.value = p.style; playColor.value = p.color; playOpacity.value = String(p.opacity);
     paintLogo(s.logoMode);
+    lockStyles();
     oneBox.hidden = s.logoMode !== 'one';
     result.hidden = !s.logoUrl;
     if (s.logoUrl) { resultImg.src = s.logoUrl; resultName.textContent = prettyName(foundDomain || domain.value.trim() || 'your logo'); resultDomain.textContent = foundDomain || ''; }
@@ -383,12 +426,17 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   }
 
   // ---- The live picture: the video plays behind it (a GIF loops its 3 seconds), redrawn on every frame.
-  let video = null; let siteImg = null; let logoImg = null; let loopStart = 0; let gone = false;
+  let bridge = null; let video = null; let siteImg = null; let logoImg = null; let loopStart = 0; let gone = false; let fontsOff = null;
   const draw = () => {
     if (gone) return;
     const s = T.thumbSettings(t());
     removeLogo.hidden = !(s.logo && logoImg);
     const progress = s.type === 'gif' && video ? Math.max(0, Math.min(1, (video.currentTime - loopStart) / T.GIF_SECONDS)) : 0;
+    if (s.template) {
+      if (bridge) {
+        try { bridge.drawOutreachTemplate(canvas.getContext('2d'), { templateId: s.template, contact: who, headline: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, width: canvas.width, height: canvas.height, durationSeconds: s.duration.show ? (draft.video?.duration || 0) : 0, showPlay: s.play.show }, progress); return; } catch { /* fall back to the classic look */ }
+      } else { T.templateBridge().then((b) => { bridge = b; draw(); }).catch(() => {}); }
+    }
     T.drawThumbnail(canvas.getContext('2d'), { frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), play: s.play, progress, textColor: s.textColor, bannerColor: s.bannerColor, duration: s.duration, seconds: draft.video?.duration || 0 });
   };
   const loadImg = (src, set) => { if (!src) { set(null); draw(); return; } const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => { set(img); draw(); }; img.onerror = () => { set(null); draw(); }; img.src = src; };
@@ -407,12 +455,14 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   }
   if (draft.video?.url) {
     video = el('video'); video.muted = true; video.playsInline = true; video.preload = 'auto';
+    // Same as the picture grabber (thumbnail.js): without this a video on another address taints the canvas, and the Layouts tab's preview/check cannot export its pictures.
+    video.crossOrigin = 'anonymous';
     video.addEventListener('loadedmetadata', seekPreview, { once: true });
     video.addEventListener('seeked', draw);
     video.addEventListener('timeupdate', () => { draw(); if (T.thumbSettings(t()).type === 'gif' && video.currentTime >= loopStart + T.GIF_SECONDS) video.currentTime = loopStart; });
     video.src = draft.video.url;
   }
-  whoSel.addEventListener('change', () => { who = contacts.find((c) => c.id === whoSel.value) || who; loadImages(); });
+  whoSel.addEventListener('change', () => { who = contacts.find((c) => c.id === whoSel.value) || who; loadImages(); layoutsPane?.refresh(); });
 
   // ---- Download the picture for the prospect shown (the same render the campaign uses).
   download.addEventListener('click', async () => {
@@ -422,7 +472,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
       const s = T.thumbSettings(t());
       const still = s.type === 'static';
       const frames = await T.grabFrames(draft.video.url, T.frameTimes(s, draft.video.duration || Infinity), still ? { width: T.THUMB_W, height: T.THUMB_H } : {});
-      const blob = await T.renderThumbnail({ frames, siteUrl: T.thumbBackground(s, websiteFor(who)), logoUrl: T.thumbLogo(s, logoFor(who)), text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), settings: s, seconds: draft.video?.duration || 0 });
+      const blob = await T.renderThumbnail({ frames, siteUrl: T.thumbBackground(s, websiteFor(who)), logoUrl: T.thumbLogo(s, logoFor(who)), text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), settings: s, seconds: draft.video?.duration || 0, contact: who });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `thumbnail-${String(who.firstName || 'prospect').replace(/[^\w-]+/g, '_')}.${still ? 'jpg' : 'gif'}`;
@@ -437,7 +487,9 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   function close() {
     if (gone) return;
     gone = true;
+    try { fontsOff?.(); } catch { /* already released */ }
     if (suggestRun) suggestRun.aborted = true;
+    layoutsPane?.stop();
     document.removeEventListener('keydown', onKey, true);
     releaseFocus?.();
     try { video?.pause(); video?.removeAttribute('src'); video?.load?.(); } catch { /* gone */ }

@@ -1,0 +1,386 @@
+{
+  "generatedAt": "2026-12-13T12:23:07.406Z",
+  "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+  "standIn": [
+    "Supabase REST (stand-in server, in memory, not Postgres)",
+    "Clerk signed out (dummy keys)",
+    "owner API routes answered in the browser (save keeps the exact body the real editor sent; leads read from the stand-in rows)",
+    "video served by a Playwright route (cdn.test), 6 second test clip",
+    "touch emulation in desktop Chromium, not a real phone or Safari"
+  ],
+  "total": 53,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "editor: the Hero has a Transcript field (paste or upload) next to the subtitles field",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "editor: pasting WebVTT reports how many lines were understood",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "editor: the preview shows the pasted transcript at once",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "editor: uploading a .vtt file replaces the text and reports 4 lines",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "editor: the preview lists the 4 uploaded lines, markup removed",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "editor: the preview shows the Speed menu and a Quality menu (Original, 720p, 480p)",
+      "tag": "VP-068",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "editor: in the Small (phone) preview the transcript fits the screen",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "save: the page sent to the server holds the transcript text, speed option and quality choices in the Hero",
+      "tag": "save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "save: and the qualification questions and scoring rules",
+      "tag": "save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "editor: no page error while editing and saving",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "reopen: the transcript field holds the saved WebVTT",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "reopen: the preview lists the 4 transcript lines",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "reopen: the quality choices and speed menu are back",
+      "tag": "VP-068",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "reopen: the Form and scoring panel still lists Budget and \"When do you want to start?\" with 2 rules",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "published: the server HTML already holds the transcript lines (no JS needed to read them)",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "published: the owner's scoring rules and reasons are NOT in the page HTML or its data",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "published: the qualification questions ARE in the page data (they are asked to visitors)",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "published: the first video is preload=metadata, the far one preload=none with a poster in the server HTML",
+      "tag": "VP-127",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: the first video requests its file at load",
+      "tag": "VP-127",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: the far video has preload=none and its poster, and has requested nothing",
+      "tag": "VP-127",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: scrolled to 700 px short of the far video: still no request for it",
+      "tag": "VP-127",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: once it is near the screen the request fires and preload becomes metadata",
+      "tag": "VP-127",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: the published player shows the 4-line transcript",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: the transcript is as wide as the video and fits the screen (no sideways scroll)",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: each line is a comfortable target (>= 44 px tall)",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: while the video plays, the spoken line is highlighted (aria-current)",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: clicking the 3rd line seeks the video to 3.0 s and the highlight follows",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: keyboard only: Arrow Down moves to the next line and Enter seeks to it (4.5 s)",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: Home goes to the first line; only one line is in the tab order",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: the Speed menu sets the video speed to 1.5x",
+      "tag": "VP-068",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: choosing 720p switches the video file and keeps the position (2.2 s, still paused)",
+      "tag": "VP-068",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: the public form asks the two questions after Name and Email (Budget, When do you want to start?)",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: the questions are labelled for screen readers and the choices are the preset ones",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: sending stores the lead with the answers under the label keys scoring reads (the question mark of the label is dropped: the lead route would otherwise discard the answer)",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "desktop: no page error on the published page",
+      "tag": "public",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: the first video requests its file at load",
+      "tag": "VP-127",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: the far video has preload=none and its poster, and has requested nothing",
+      "tag": "VP-127",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: scrolled to 700 px short of the far video: still no request for it",
+      "tag": "VP-127",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: once it is near the screen the request fires and preload becomes metadata",
+      "tag": "VP-127",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: the published player shows the 4-line transcript",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: the transcript is as wide as the video and fits the screen (no sideways scroll)",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: each line is a comfortable target (>= 44 px tall)",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: while the video plays, the spoken line is highlighted (aria-current)",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: tapping the 3rd line seeks the video to 3.0 s and the highlight follows",
+      "tag": "VP-062",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: the Speed menu sets the video speed to 1.5x",
+      "tag": "VP-068",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: choosing 720p switches the video file and keeps the position (2.2 s, still paused)",
+      "tag": "VP-068",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: the public form asks the two questions after Name and Email (Budget, When do you want to start?)",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: the questions are labelled for screen readers and the choices are the preset ones",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: sending stores the lead with the answers under the label keys scoring reads (the question mark of the label is dropped: the lead route would otherwise discard the answer)",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "phone: no page error on the published page",
+      "tag": "public",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "Leads tab: each lead sent from the public form scores 55 (30 + 25) with both reasons",
+      "tag": "qualification",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "older page (no transcript, no questions): no transcript, no quality menu, both videos behave as before, form has only Name and Email",
+      "tag": "compat",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "Connected features (VP-062, VP-127/068, qualification questions)",
+      "name": "older page opens on a phone with no sideways scroll or page error",
+      "tag": "compat",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

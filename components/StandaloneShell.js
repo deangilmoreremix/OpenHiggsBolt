@@ -12,8 +12,9 @@ import { SocialPublishProvider } from '@/components/SocialPublishProvider';
 import { AiAssistantProvider } from '@/components/AiAssistantProvider';
 import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from './studio-tooltips/StudioTooltips';
-import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
+import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
+import { saveCompletedToAccount } from '../src/lib/accountGenerations.js';
 import { useAuthConfig } from '@/lib/authConfig';
 import { isValidKeyFormat } from '@/lib/keys';
 import { saveOpenAIKey, deleteOpenAIKey } from '@/shared/api/openaiKey';
@@ -54,14 +55,15 @@ const EditStudio = loadStudio('EditStudio');
 const DesignAgentStudio = dynamic(() => import('../src/apps/design-agent/DesignAgent'), { ssr: false });
 const VFXStudio = dynamic(() => import('../src/apps/vfx-studio/VFXStudio'), { ssr: false });
 const SmartWarmupAIStudio = dynamic(() => import('./SmartWarmupAIStudio'), { ssr: false });
-const MuapiStudioPanel = dynamic(() => import('../src/apps/muapi-studio/MuapiStudioPanel'), { ssr: false });
+const GoAiStudioPanel = dynamic(() => import('../src/apps/go-ai-studio/GoAiStudioPanel'), { ssr: false });
 const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralStudio'), { ssr: false });
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
 const Storyboard = dynamic(() => import('../src/apps/storyboard/Storyboard'), { ssr: false });
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
-const MediaHubStudio = dynamic(() => import('../src/apps/media-hub/MediaHub'), { ssr: false });
+const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
+const SmartDownloaderStudio = dynamic(() => import('../src/apps/smartdownloader/SmartDownloader'), { ssr: false });
 const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
@@ -108,7 +110,27 @@ const captionAction = (options, className) => {
 const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
   (videoUrl ? <CaptionStudioAction videoUrl={videoUrl} className={className}>{children}</CaptionStudioAction> : null);
 
-const renderPersonalizeAction = (options) => (
+// The prompt-bar control. It matches the other prompt controls (Draw, Recipes,
+// Library) and, unlike the result-area buttons below, is always rendered.
+// Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
+const PERSONALIZE_TOOLBAR_CLASS =
+  'h-[38px] px-4 flex items-center gap-2 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30';
+const PERSONALIZE_TOOLBAR_DISABLED_CLASS = 'opacity-50 cursor-not-allowed hover:bg-[#16161a]/60';
+const personalizeToolbar = (options) => (
+  <PersonalizeToolbarAction
+    options={options}
+    className={PERSONALIZE_TOOLBAR_CLASS}
+    disabledClassName={PERSONALIZE_TOOLBAR_DISABLED_CLASS}
+  >
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+    </svg>
+    Personalize
+  </PersonalizeToolbarAction>
+);
+const isToolbarPlacement = (context) => context?.placement === 'toolbar';
+
+const renderPersonalizeAction = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS}>
       Personalize
@@ -118,7 +140,7 @@ const renderPersonalizeAction = (options) => (
   </>
 );
 
-const renderPersonalizeActionVideo = (options) => (
+const renderPersonalizeActionVideo = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS_VIDEO}>
       Personalize
@@ -128,7 +150,7 @@ const renderPersonalizeActionVideo = (options) => (
   </>
 );
 
-const renderPersonalizeActionOverlay = (options) => (
+const renderPersonalizeActionOverlay = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS_OVERLAY}>
       Personalize
@@ -141,11 +163,10 @@ const TABS = [
   { id: 'image',   label: 'Image Studio' },
   { id: 'brand-studio', label: 'Brand Studio' },
   { id: 'video',   label: 'Video Studio' },
-  { id: 'muapi-studio', label: 'Any Model' },
+  { id: 'muapi-studio', label: 'GO AI Studio' },
   { id: 'edit',    label: 'Edit Studio' },
   { id: 'audio',   label: 'Audio Studio' },
   { id: 'clipping', label: 'AI Clipping' },
-  { id: 'vibe-motion', label: 'Vibe Motion Studio' },
   { id: 'motion-control', label: 'Motion Control' },
   { id: 'lipsync', label: 'Lip Sync' },
   { id: 'cinema',  label: 'Cinema Studio' },
@@ -164,7 +185,7 @@ const TABS = [
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
-  { id: 'media-hub', label: 'Media Hub' },
+  { id: 'smartdownloader', label: 'SmartDownloader' },
   { id: 'video-outreach', label: 'Video Outreach' },
   { id: 'apps', label: 'AI Apps' },
 ];
@@ -173,7 +194,7 @@ function SignOutButton() {
   const { signOut } = useClerk();
   return (
     <button
-      onClick={() => signOut({ redirectUrl: '/' })}
+      onClick={() => signOut({ redirectUrl: '/signed-out' })}
       title="Sign out of your account"
       aria-label="Sign out"
       className="flex items-center gap-2 px-2 md:px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"
@@ -189,13 +210,13 @@ function SignOutButton() {
 // Maps every landing-page studio slug to the studio tab that renders it.
 const SLUG_TO_TAB = {
   image: 'image', 'brand-studio': 'brand-studio', video: 'video', edit: 'edit', audio: 'audio', clipping: 'clipping',
-  'vibe-motion': 'vibe-motion', 'motion-control': 'motion-control', lipsync: 'lipsync', cinema: 'cinema',
-  storyboard: 'storyboard', zackd: 'zackd', marketing: 'marketing', 'motion-studio': 'vibe-motion', 'motion-director': 'motion-director', recast: 'recast', layers: 'layers',
+  'vibe-motion': 'motion-control', 'motion-control': 'motion-control', lipsync: 'lipsync', cinema: 'cinema',
+  storyboard: 'storyboard', zackd: 'zackd', marketing: 'marketing', 'motion-studio': 'motion-director', 'motion-director': 'motion-director', recast: 'recast', layers: 'layers',
   workflows: 'workflows', agents: 'agents', 'design-agent': 'design-agent',
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
   agentsdr: 'agentsdr',
-  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', 'media-hub': 'media-hub', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
+  'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
   'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
@@ -530,6 +551,8 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
           });
         },
         onGenerationComplete: (data) => {
+          // Every studio's finished result also goes to the account (the Library tab lists them).
+          void saveCompletedToAccount(tabId, data);
           pushNotification({ type: 'success', tabId, label: tabLabel(tabId), resultUrl: data?.url || null, resultKind: data?.type === 'image' || data?.type === 'video' ? data.type : undefined });
         },
         onGenerationError: (errorOrMessage) => {
@@ -796,6 +819,12 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       // MuAPI's own wording ("Not authorized: missing or invalid credentials")
       // reads like the app lost the key; say plainly that MuAPI refused it.
       setAuthError(muapiAuthMessage(e?.detail?.message));
+      // No key saved yet: the one "Welcome" key popup is the place to add it, never a second modal on top.
+      // Settings is for managing a key that already exists (for example one MuAPI just refused).
+      if (!(apiKeyRef.current || '').trim()) {
+        setShowApiKeyPopup(true);
+        return;
+      }
       setShowSettings(true);
     };
     window.addEventListener('muapi:auth-required', onAuthRequired);
@@ -952,6 +981,23 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                    <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
                  )}
                </Link>
+               {!demoMode && isSignedIn && (
+                 <button
+                   data-tab="library"
+                   onClick={() => handleTabChange('library')}
+                   title="Library — everything you have generated, saved to your account"
+                   aria-label="Library"
+                   aria-current={activeTab === 'library' ? 'page' : undefined}
+                   className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
+                     activeTab === 'library' ? 'text-[#22d3ee]' : 'text-white/50 hover:text-white'
+                   }`}
+                 >
+                   <span className="relative z-10">Library</span>
+                   {activeTab === 'library' && (
+                     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
+                   )}
+                 </button>
+               )}
              </nav>
 
             <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#030303] to-transparent pointer-events-none z-10" />
@@ -970,9 +1016,10 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
             <PreviewModeBadge />
 
+
             {!demoMode && (
               <button
-                onClick={() => { setAuthError(null); setShowSettings(true); }}
+                onClick={() => { setAuthError(null); if (apiKey) setShowSettings(true); else setShowApiKeyPopup(true); }}
                 title="Settings — API key, local models, preferences"
                 aria-label="Settings"
                 className="flex items-center gap-2 px-2 md:px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"
@@ -1004,18 +1051,19 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {persistentStudio('cinema', (active) => <CinemaStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['cinema']} />)}
          {persistentStudio('audio', (active) => <AudioStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['audio']} />)}
          {persistentStudio('marketing', (active) => <MarketingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['marketing']} />)}
-         {activeTab === 'motion-director' && <MotionDirectorEntry apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} locale={locale} />}
+         {activeTab === 'motion-director' && <MotionDirectorEntry apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} locale={locale} />}
          {persistentStudio('recast', (active) => <RecastStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['recast']} />)}
-         {persistentStudio('edit', (active) => <EditStudio apiKey={apiKey} active={active} {...generationCallbacks['edit']} />)}
-         {persistentStudio('layers', (active) => <LayersStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} locale={locale} {...generationCallbacks['layers']} />)}
+         {persistentStudio('edit', (active) => <EditStudio apiKey={apiKey} active={active} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['edit']} />)}
+         {persistentStudio('layers', (active) => <LayersStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} locale={locale} {...generationCallbacks['layers']} />)}
          {persistentStudio('workflows', (active) => <WorkflowStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={active ? templateData : null} {...generationCallbacks['workflows']} />)}
          {persistentStudio('agents', (active) => <AgentStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={active ? templateData : null} locale={locale} />)}
-         {activeTab === 'design-agent' && <DesignAgentStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={templateData} />}
+         {activeTab === 'design-agent' && <DesignAgentStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} onRequestApiKey={() => setShowApiKeyPopup(true)} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={templateData} />}
          {activeTab === 'vfx-studio' && <MemoryRouter initialEntries={['/']}><VFXStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} onDismissApiKey={() => setShowApiKeyPopup(false)} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} /></MemoryRouter>}
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
-         {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} templateData={templateData} /></MemoryRouter>}
-         {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
-         {activeTab === 'media-hub' && <MediaHubStudio />}
+         {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} templateData={templateData} /></MemoryRouter>}
+         {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
+         {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
+         {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}
@@ -1026,7 +1074,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          )}
          {persistentStudio('ai-influencer', (active) => <AiInfluencerStudio apiKey={apiKey} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionOverlay} {...generationCallbacks['ai-influencer']} />)}
           {activeTab === 'go-ai-viral' && <GoViralGate><GoAiViralStudio apiKey={apiKey} /></GoViralGate>}
-          {activeTab === 'muapi-studio' && <MuapiStudioPanel apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
+          {activeTab === 'muapi-studio' && <GoAiStudioPanel apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))} />}
           {activeTab === 'apps' && <AppsStudio locale={locale} />}
           {activeTab === 'skills' && <div className="h-full overflow-y-auto p-4 md:p-8"><SkillsBrowser apiKey={apiKey} /></div>}
       </div>
@@ -1182,7 +1230,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       )}
 
       {/* Settings Modal */}
-      {showSettings && !demoMode && (
+      {showSettings && !demoMode && !(showApiKeyPopup && !apiKey) && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in-up">
           <div className="bg-[#0a0a0a] border border-white/10 rounded-xl p-8 w-full max-w-sm shadow-2xl max-h-[90vh] overflow-y-auto">
             <h2 className="text-white font-bold text-lg mb-2">

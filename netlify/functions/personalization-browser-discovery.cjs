@@ -868,7 +868,10 @@ function createSsrfGuard(options = {}) {
       // currently on, which is what "re-validate every hop" means. It owns its
       // own DNS, so it is skipped when a resolver has been injected (tests),
       // where it would bypass the injected answers.
-      if (!injected) {
+      // When the centralized module is unavailable, `validateRedirect` also
+      // returns null, which here means "unavailable", not "blocked". Only run
+      // hop 2 when it is loaded, so the local gate above stays the decision.
+      if (!injected && loadNetworkSafety()) {
         const redirectCheck = await networkSafetyValidateRedirect(rawUrl, currentUrl || rawUrl)
         if (redirectCheck === null) return false
       }
@@ -1094,7 +1097,8 @@ async function collectBrowserCandidates(baseUrl, pages, pageTelemetry, existingB
 
   try {
     context = await browser.newContext({
-      userAgent: 'Mozilla/5.0 (compatible; AssetDiscovery/1.0; +https://example.com/bot)',
+      // Same crawler identity as SITE_USER_AGENT (src/lib/siteRequestHeaders.ts).
+      userAgent: 'Mozilla/5.0 (compatible; SmartVideoGO/1.0; +https://go.smartvid.app)',
       viewport: { width: 1280, height: 900 },
       // A registered service worker issues its own `fetch`es in a worker scope
       // that `context.route()` never sees. Blocking them closes the bypass: the

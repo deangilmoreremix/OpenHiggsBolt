@@ -65,8 +65,8 @@ and purpose** — not by a similar name.
 Upstream ships `packages/studio/src/components/McpCliStudio.jsx` (6,704 B, blob `f21f8b72e8cd`)
 and `messages/{en,zh}/mcpCliStudio.json`. This repo deliberately does not have it:
 `app/studio/mcp-cli/page.js` redirects to `/studio/image`, `packages/studio/src/index.js` does not
-export it, and `.github/workflows/upstream-sync.yml` lists `packages/studio/src/components/McpCliStudio.jsx`
-and its message bundles under **"Preserve SmartVideo-owned product surfaces"**. It was **not created**.
+export it, and `UPSTREAM_PROTECTED_PATHS.txt` lists `packages/studio/src/components/McpCliStudio.jsx`
+and its message bundles as SmartVideo-owned product surfaces. It was **not created**.
 
 #### Apps Studio — SmartVideo-owned reseller marketplace, NOT an upstream match
 The local `AppsStudio.jsx` is **not** upstream's studio. Its git history is
@@ -105,8 +105,8 @@ it is **UNTOUCHED** and reported as a blocker.
 
 ### A.4 The repo's own "SmartVideo-owned" protection list
 
-`.github/workflows/upstream-sync.yml` contains a **"Preserve SmartVideo-owned product surfaces"**
-step that restores the following paths from HEAD after every upstream merge. This is the repo's own
+`UPSTREAM_PROTECTED_PATHS.txt` (formerly the "Preserve SmartVideo-owned product surfaces" step of the
+retired `upstream-sync.yml` workflow) lists the following paths, restored from HEAD after every upstream merge. This is the repo's own
 definition of which surfaces must not be overwritten by an upstream sync, and it is authoritative
 here:
 
@@ -388,8 +388,8 @@ uploads post to the generic `/api/api/v1/[[...path]]` catch-all proxy, while thi
 dedicated upload route that owns validation, auth and storage. No upstream upload code was imported
 over ours, and the upload entry points and routes are identical in count to the baseline.
 
-**SmartVideo-owned surfaces** — the repo's own `.github/workflows/upstream-sync.yml` "Preserve
-SmartVideo-owned product surfaces" list was read out of the workflow file and every path on it was
+**SmartVideo-owned surfaces** — the repo's own SmartVideo-owned product surfaces list
+(now `UPSTREAM_PROTECTED_PATHS.txt`) was read out of the workflow file and every path on it was
 verified against `origin/main`: **35 paths checked, 0 changed**, with one exception —
 `packages/studio/src/persistKey.js`, which differs by a **single trailing newline** (its content is
 otherwise identical, and it is now byte-identical to upstream). The upload system, the non-matching
@@ -521,8 +521,8 @@ src/shared/personalization/__tests__/modelCapabilityResolver.test.ts
    explicit approval."* That approval has not been given and is not assumed.
 2. **The branch must be re-verified against a newer `origin/main` at merge time.** `origin/main` moved
    to `0bfecda0f` during this work; if it moves again, re-run the suite comparison.
-3. **The repo's weekly `upstream-sync.yml` job will revert Apps Studio and the other protected paths** —
-   that is by design; it also means the next upstream sync must preserve this branch's adapters.
+3. **Upstream syncs are now done by hand** (the weekly `upstream-sync.yml` job was removed; the repo uses
+   Netlify only). The next sync must keep the paths in `UPSTREAM_PROTECTED_PATHS.txt` and this branch's adapters.
 4. **`packages/studio/dist` is gitignored but has 29 tracked artefacts.** They are now regenerated and
    committed, but the ignore rule and the tracked set are inconsistent. Untracking them would be a
    repository-hygiene change outside this task's scope.

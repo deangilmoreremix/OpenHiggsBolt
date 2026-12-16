@@ -15,6 +15,8 @@ export type Customer = {
   id: string; label: string; source: string
   tokens: Record<string, string>; email: string; image?: string
   business: Record<string, string>; brand: { accent: string; logoUrl: string }
+  /** Facts the Personalization window found on the business's own site (suggestions only). */
+  profile?: unknown
 }
 
 /**

@@ -1,0 +1,23 @@
+// Static server for the Video Outreach browser checks. STAND-IN HARNESS: serves the studio build (default
+// /tmp/.../ovbuild) at /video-outreach-app/ and a host page at /harness.html that embeds it in an iframe the way
+// src/apps/video-outreach/VideoOutreachStudio.tsx does, with in-page stand-ins for the host hooks. No network leaves the machine.
+//   OV_BUILD=<dir> PORT=3222 node scripts/e2e-outreach/serve.cjs
+const http = require('http'); const fs = require('fs'); const path = require('path');
+const BUILD = process.env.OV_BUILD || '/tmp/claude-0/s/071577131382/scratchpad/ovbuild';
+const PORT = Number(process.env.PORT || 3222);
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png', '.webm': 'video/webm', '.mp4': 'video/mp4', '.svg': 'image/svg+xml' };
+http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x'); let p = decodeURIComponent(u.pathname);
+  let file;
+  if (p === '/harness.html') file = path.join(__dirname, 'harness.html');
+  else if (p.startsWith('/mediapipe/')) file = path.join(__dirname, '../../public/mediapipe', p.slice(11)); // the host app's own model files
+  else if (p.startsWith('/standin/')) file = path.join(process.env.OV_ASSETS || path.join(__dirname, 'assets'), p.slice(9));
+  else if (p.startsWith('/video-outreach-app/')) file = path.join(BUILD, p.slice('/video-outreach-app/'.length));
+  else if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
+  else { res.writeHead(404); return res.end('not found'); }
+  fs.readFile(file, (e, buf) => {
+    if (e) { res.writeHead(404); return res.end('not found'); }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless' });
+    res.end(buf);
+  });
+}).listen(PORT, '127.0.0.1', () => console.log('serving', BUILD, 'on', PORT));

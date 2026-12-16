@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { PEOPLE_RULE } from '../lib/designSpec';
 import { MOTION_TEMPLATES } from '@/data/motionRecipeCatalog';
 import { planToProject } from '../lib/buildFilm';
 import { reviewFilm, reviewSummary } from '../lib/filmReview';
@@ -77,6 +78,11 @@ describe('D2 and P3', () => {
     expect(code(withWords(named), 'D2').ok).toBe(false);
     expect(code(withWords(named, 'use its images and people'), 'D2').ok).toBe(true);
     expect(code(withWords({ text: 'Meet Acme.' }), 'D2').ok).toBe(true);
+    // The person answered "Show people and testimonials" on the storyboard: that is asking for them.
+    const answered = planToProject(samplePlan(), { aspectRatio: '16:9' });
+    answered.spec = { version: 1, brief: 'a promo', product: 'Acme', url: null, sampleOnly: false, tokens: { background: '#000', text: '#fff', accent: '#8b6bff', font: null }, scenes: [], dataRules: [PEOPLE_RULE.show] } as never;
+    answered.tracks[0].clips.push({ id: 'w2', cardId: 'inkpress-caption', start: 0, duration: 30, inOffset: 0, speed: 1, opacity: 1, scale: 1, x: 0, y: 0, props: { text: 'Andrew Garnett President & CEO', fontSize: 80 } } as never);
+    expect(code(reviewFilm(answered), 'D2').ok).toBe(true);
   });
 
   it('flags a number, rank or guarantee the brief did not give', () => {

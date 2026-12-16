@@ -54,6 +54,15 @@ import {
   encodeS3FormData,
 } from '../src/lib/uploadProxyTarget'
 
+// Some hosts (containers without an IPv6 stack) cannot bind ::1 at all, which
+// surfaces as an uncaught EAFNOSUPPORT rather than a test failure. Probe once so
+// the IPv6 pin test runs wherever loopback IPv6 exists and is skipped elsewhere.
+const ipv6LoopbackAvailable = await new Promise<boolean>((resolve) => {
+  const probe = net.createServer()
+  probe.once('error', () => resolve(false))
+  probe.listen(0, '::1', () => probe.close(() => resolve(true)))
+})
+
 const PUBLIC_IP = '93.184.216.34'
 const METADATA_IP = '169.254.169.254'
 const S3_HOST = 'my-bucket.s3.amazonaws.com'
@@ -332,7 +341,8 @@ describe('networkSafety.createPinnedFetch: the connection goes only to the valid
     }
   })
 
-  it('pins an IPv6 destination to the validated IPv6 address', async () => {
+  const itWithIPv6Loopback = ipv6LoopbackAvailable ? it : it.skip
+  itWithIPv6Loopback('pins an IPv6 destination to the validated IPv6 address', async () => {
     const server = await startRecordingServer('::1')
     try {
       const destination = {

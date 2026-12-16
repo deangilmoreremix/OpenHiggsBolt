@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 import HelpAgent, { citedSources, linkCitations, STUDIO_SUGGESTIONS } from '@/components/help/HelpAgent';
 import { STUDIO_GUIDE_IDS } from '@/data/academyStudioGuides';
 
@@ -132,5 +132,57 @@ describe('Ask GO AI shows the studio how-to video', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     expect(screen.queryByRole('button', { name: /Quick demo/ })).toBeNull(); // no demo for this studio, full how-to only
     expect(screen.getByRole('button', { name: 'Play the Video Outreach how-to video' })).toBeTruthy();
+  });
+
+  it('lists related videos in the studios that host Recipes, Video Pages, Social Publishing and Caption Studio', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: true }), { status: 200 }));
+    const { unmount } = render(<HelpAgent studioId="image" studioLabel="Image Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const row = within(screen.getByTestId('help-related-videos'));
+    for (const n of ['Recipes', 'Video Pages', 'Social Publishing']) expect(row.getByRole('button', { name: `Watch the ${n} how-to video` })).toBeTruthy();
+    fireEvent.click(row.getByRole('button', { name: 'Watch the Social Publishing how-to video' }));
+    expect(screen.getByTestId('help-howto-video').textContent).toMatch(/Watch how to use Social Publishing/);
+    expect(document.querySelector('video[aria-label="Social Publishing how-to video"]')).toBeTruthy();
+    unmount();
+    render(<HelpAgent studioId="cinema" studioLabel="Cinema Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    expect(screen.queryByTestId('help-related-videos')).toBeNull(); // only the hosting studios get the row
+  });
+});
+
+describe('studio steps', () => {
+  it('shows the studio steps straight away, with no AI call and no key', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    render(<HelpAgent studioId="smartdownloader" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const steps = await screen.findByTestId('help-studio-steps');
+    expect(steps.textContent).toMatch(/How to use /);
+    expect(steps.querySelectorAll('details').length).toBeGreaterThan(0);
+    const posts = fetchMock.mock.calls.filter(([, init]) => init && (init as RequestInit).method === 'POST');
+    expect(posts).toHaveLength(0);
+  });
+});
+
+describe('back and forth', () => {
+  it('keeps the conversation: the second question is sent with the first exchange', async () => {
+    let answers = 0;
+    fetchMock.mockImplementation(async (_u: string, init?: RequestInit) => {
+      if (!init || init.method !== 'POST') return new Response(JSON.stringify({ available: true, hasKey: true }), { status: 200 });
+      answers += 1;
+      return sseResponse([['delta', { text: `Answer ${answers}` }], ['done', {}]]);
+    });
+    render(<HelpAgent studioId="smartdownloader" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'How do I download a video?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('Answer 1')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'What about the format?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('Answer 2')).toBeTruthy();
+    expect(screen.getByText('How do I download a video?')).toBeTruthy();
+    expect(screen.getByText('What about the format?')).toBeTruthy();
+    const posts = fetchMock.mock.calls.filter(([, init]) => init && (init as RequestInit).method === 'POST');
+    const second = JSON.parse(String((posts[1][1] as RequestInit).body));
+    expect(second.messages.map((m: { content: string }) => m.content)).toEqual(['How do I download a video?', 'Answer 1', 'What about the format?']);
   });
 });

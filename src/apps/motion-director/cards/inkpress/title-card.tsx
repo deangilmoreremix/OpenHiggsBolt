@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, useCurrentFrame } from "remotion";
+import { motionTokens, popWith, riseWith } from "../motionTokens";
 import type { CardDef } from "../types";
 import { TITLE_CARD_SCHEMA } from "../cardSchemas";
 import { DigitRoll } from "./digit-roll";
@@ -35,6 +36,8 @@ interface Props {
   /** Brand logo URL shown above the line (Brand Kit); empty for none. */
   logo?: string;
   logoHeight?: number;
+  /** The film's motion voice (lib/motionPreset); empty = the tuned entrances. */
+  motion?: string;
 }
 
 const TitleCard: React.FC<Props> = ({
@@ -49,8 +52,12 @@ const TitleCard: React.FC<Props> = ({
   duration = 55,
   logo = "",
   logoHeight = 110,
+  motion = "",
 }) => {
   const frame = useCurrentFrame();
+  const tok = motionTokens(motion);
+  const rise = riseWith(tok);
+  const pop = popWith(tok);
   const words = parseWords(text);
   const fadeOut = interpolate(frame, [duration - 8, duration], [1, 0], {
     extrapolateLeft: "clamp",
@@ -66,11 +73,7 @@ const TitleCard: React.FC<Props> = ({
     extrapolateRight: "clamp",
   });
   // The logo stamps in just ahead of the words.
-  const logoT = interpolate(frame, [0, 10], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.bezier(0.2, 0.75, 0.3, 1),
-  });
+  const logoT = rise(frame, 0, 10);
 
   return (
     <AbsoluteFill
@@ -88,7 +91,7 @@ const TitleCard: React.FC<Props> = ({
             src={logo}
             style={{
               height: logoHeight, maxWidth: 520, objectFit: "contain", display: "block", margin: "0 auto 40px",
-              opacity: logoT, transform: `scale(${1.12 - 0.12 * logoT})`,
+              opacity: logoT, transform: `scale(${1.12 - 0.12 * pop(logoT)})`,
             }}
           />
         ) : null}
@@ -101,17 +104,13 @@ const TitleCard: React.FC<Props> = ({
         >
           {words.map((w, i) => {
             const delay = 4 + i * 4;
-            const t = interpolate(frame, [delay, delay + 9], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-              easing: Easing.bezier(0.2, 0.75, 0.3, 1),
-            });
+            const t = rise(frame, delay, delay + 9);
             return (
               <span
                 key={i}
                 style={{
                   opacity: t,
-                  transform: `scale(${1.28 - 0.28 * t})`,
+                  transform: `scale(${1.28 - 0.28 * pop(t)})`,
                   filter: `blur(${(1 - t) * 7}px)`,
                   display: "inline-block",
                   fontStyle: w.accent ? "italic" : "normal",

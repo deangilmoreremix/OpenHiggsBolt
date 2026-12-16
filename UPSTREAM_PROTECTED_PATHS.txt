@@ -1,0 +1,64 @@
+# Paths an upstream sync must keep from SmartVideo's side.
+#
+# Upstream: https://github.com/Anil-matcha/Open-Generative-AI (branch main).
+# The last synced upstream commit is recorded in .upstream-sync.
+#
+# A sync is done by hand (this repo uses Netlify only, no GitHub Actions):
+#   1. git remote add upstream https://github.com/Anil-matcha/Open-Generative-AI.git
+#      git fetch upstream main
+#   2. On a new branch: git merge upstream/main --no-commit --no-ff
+#   3. For every path below that exists on HEAD: git checkout HEAD -- <path>
+#   4. Remove surfaces SmartVideo does not ship: git rm -rf --ignore-unmatch app/zh messages/zh
+#      and any white-label files. Do NOT remove packages/studio/src/messages/zh: studio
+#      components import those bundles at build time, so deleting it breaks `next build`.
+#   5. MCP / CLI Studio and white-label logic stay out of active code
+#      (components/StandaloneShell.js, src/apps/design-agent, app/api/design-agent).
+#   6. Resolve any conflicts, write the new upstream commit to .upstream-sync, commit,
+#      and open a PR for review. Run node scripts/check-branch-scope.mjs before merging.
+#
+# components/StandaloneShell.scope.test.js checks this list.
+
+middleware.js
+clerkAppearance.js
+packages/studio/src/persistKey.js
+components/StandaloneShell.js
+messages/en/common.json
+packages/studio/src/index.js
+packages/studio/src/components/AppsStudio.jsx
+packages/studio/src/components/AppsStudio.test.jsx
+packages/studio/src/components/McpCliStudio.jsx
+packages/studio/src/messages/en/appsStudio.json
+packages/studio/src/messages/zh/appsStudio.json
+packages/studio/src/messages/en/McpCliStudio.json
+packages/studio/src/messages/zh/McpCliStudio.json
+packages/studio/src/i18nUtils.js
+components/StandaloneShell.scope.test.js
+packages/studio/src/components/SkillsBrowser.jsx
+packages/studio/src/components/SkillRunner.jsx
+packages/studio/src/components/__tests__/recipesFlow.test.jsx
+packages/studio/src/skills/registry.json
+packages/studio/src/lib/promptRecipes.js
+packages/studio/src/lib/skillStore.js
+packages/studio/src/lib/__tests__/promptRecipes.test.js
+scripts/audit-recipes.mjs
+scripts/live-recipe-check.mjs
+app/studio/apps
+app/studio/mcp-cli
+app/sign-in
+app/sign-up
+app/forgot-password
+app/api/webhooks
+app/api/auth
+app/api/design-agent
+app/api/photo-studio
+app/api/storyboard
+app/api/thumbnail
+app/api/vfx
+app/api/brand
+app/api/brands
+app/api/workspace
+supabase
+src/apps
+apps/cutai
+e2e
+tests

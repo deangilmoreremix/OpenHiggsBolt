@@ -4,6 +4,7 @@
 // the campaign uses website backgrounds), a play button, and a short personalized line such as
 // "Hi Mike, this is for you". Drawn on a canvas in the browser, saved as JPEG.
 import { fillTemplate, contactValues } from './draft.js';
+import { composedSettings } from './thumb/settings.js';
 
 export const THUMB_W = 960;
 export const THUMB_H = 540;
@@ -37,6 +38,10 @@ export function thumbSettings(t = {}) {
   const play = t.play || {};
   return {
     type: t.type === 'static' ? 'static' : 'gif',
+    // One of the 30 template styles (personalized thumbnail engine), or '' for the classic look.
+    template: /^[a-z0-9-]{1,40}$/.test(t.template || '') ? t.template : '',
+    // An optional second look to compare against (A/B): prospects are split between the two by a fixed rule.
+    abTemplate: /^[a-z0-9-]{1,40}$/.test(t.abTemplate || '') ? t.abTemplate : '',
     start: Math.max(0, Number(t.start) || 0),
     // What is behind the camera bubble: 'auto' (as in the video: their website when it uses one), 'video'
     // (just your recording, full frame) or 'image' (your own picture, `image`, behind the bubble).
@@ -50,6 +55,8 @@ export function thumbSettings(t = {}) {
       return { logoMode: mode, logoUrl: url, logo: mode !== 'none' };
     })(),
     // Edit Styles: the words' colour, the banner behind them, and the duration badge (bottom-right).
+    // Picture layouts, brand fonts and variations (thumb/): off unless switched on in the designer.
+    composed: composedSettings(t.composed),
     textColor: hex(t.textColor, '#ffffff'),
     bannerColor: hex(t.bannerColor, '#000000'),
     duration: {
@@ -127,7 +134,11 @@ const cover = (ctx, img, x, y, w, h, alignTop = false) => {
  * optional company logo for the top-right corner. Pure canvas drawing, so it can be tested with
  * a fake context. `progress` (0..1) scrolls the website a little in animated thumbnails.
  */
-export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0 }) {
+/** Fonts every computer already has. A prospect's own font is used only when it is one of these; any other would need a font file we do not have the right to load. */
+export const SAFE_FONTS = Object.freeze(['Arial', 'Helvetica', 'Georgia', 'Times New Roman', 'Verdana', 'Trebuchet MS', 'Tahoma', 'Courier New', 'Palatino', 'Impact']);
+export const safeFontFamily = (name) => { const n = String(name || '').trim().toLowerCase(); return SAFE_FONTS.find((f) => f.toLowerCase() === n) || ''; };
+
+export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0, fontFamily = '' }) {
   ctx.fillStyle = '#0b0b0f';
   ctx.fillRect(0, 0, width, height);
   if (site) {
@@ -157,7 +168,7 @@ export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '',
   const logoBox = logo ? drawLogo(ctx, logo, width, height) : 0;
   if (text) {
     const size = Math.round(height * 0.085);
-    ctx.font = `800 ${size}px Inter, system-ui, -apple-system, sans-serif`;
+    ctx.font = `800 ${size}px ${safeFontFamily(fontFamily) ? `"${safeFontFamily(fontFamily)}", ` : ''}Inter, system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = textColor;
     ctx.textBaseline = 'top';
     const lines = wrapLines((t) => ctx.measureText(t).width, text, width * 0.84 - logoBox, 2);
@@ -177,7 +188,7 @@ export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '',
 }
 
 /** The duration badge, bottom-right (Sendspark's "0:27"). */
-function drawDuration(ctx, label, width, height, { color = '#000000', opacity = 0.75 }) {
+export function drawDuration(ctx, label, width, height, { color = '#000000', opacity = 0.75 }) {
   const size = Math.round(height * 0.055);
   ctx.save();
   ctx.font = `700 ${size}px Inter, system-ui, -apple-system, sans-serif`;
@@ -207,7 +218,7 @@ function drawLogo(ctx, logo, width, height) {
 }
 
 /** Play button: solid disc, outlined ring, or frosted glass, in the chosen colour and opacity. */
-function drawPlay(ctx, px, py, r, { style = 'solid', color = '#4f46e5', opacity = 1 }) {
+export function drawPlay(ctx, px, py, r, { style = 'solid', color = '#4f46e5', opacity = 1 }) {
   ctx.save();
   ctx.globalAlpha = opacity;
   if (style === 'outline') {
@@ -300,12 +311,12 @@ export function _setGifWorker(client) { gifWorker = client; }
  * `maxBytes` it is made again at 8 frames a second, then with 128 colours, so email apps can show it.
  * Runs in a worker where possible, else here; `signal` stops it.
  */
-export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes = GIF_MAX_BYTES, signal } = {}) {
+export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes = GIF_MAX_BYTES, signal, colors = 256 } = {}) {
   const client = await gifClient();
   if (client) {
     try {
       // Frames are copied (not transferred) so the inline fallback below still has them.
-      const bytes = await client.run('gif', { frames, width, height, fps, maxBytes }, { signal });
+      const bytes = await client.run('gif', { frames, width, height, fps, maxBytes, colors }, { signal });
       return new Blob([bytes], { type: 'image/gif' });
     } catch (err) {
       if (err?.name === 'AbortError') throw err;
@@ -313,7 +324,7 @@ export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes
     }
   }
   const { encodeGifBytes } = await import('./gifEncode.js');
-  const bytes = await encodeGifBytes(frames, width, height, fps, { maxBytes });
+  const bytes = await encodeGifBytes(frames, width, height, fps, { maxBytes, colors });
   return new Blob([bytes], { type: 'image/gif' });
 }
 
@@ -325,14 +336,24 @@ export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes
  * One contact's thumbnail(s). For a GIF also the first frame as a JPEG (`still`), for Outlook on Windows, which
  * shows only a GIF's first frame. Returns { main, still } (still is null for a still thumbnail).
  */
-export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal }) {
-  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal });
+export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null }) {
+  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });
   if (settings.type === 'static') return { main, still: null };
-  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds });
+  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds, contact });
   return { main, still };
 }
 
-export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal }) {
+/** Runs `load` once and keeps the result, but never keeps a failure: the next call tries again. */
+export const loadOnce = (load) => {
+  let p = null;
+  return () => { p = p || Promise.resolve().then(load).catch((err) => { p = null; throw err; }); return p; };
+};
+
+/** The template engine, loaded only when a template look is chosen. A failed load is retried on the next call, so one network blip does not break template looks until a reload. */
+export const templateBridge = loadOnce(() => import('../../features/personalization/components/social-publishing/thumbnail/designer/personalized/index.ts'));
+
+export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null }) {
+  if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });
   const [site, logo] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
@@ -343,7 +364,7 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: !still });
-  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds });
+  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds, fontFamily: settings.fontFamily });
   if (still) {
     draw(frames[0], 0);
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));
@@ -352,5 +373,28 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
     draw(f, frames.length > 1 ? i / (frames.length - 1) : 0);
     return ctx.getImageData(0, 0, width, height).data;
   });
+  return encodeGif(rgba, width, height, GIF_FPS, { signal });
+}
+
+/** The same output as renderThumbnail (a JPEG still or a GIF) drawn with one of the 30 templates. */
+async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact }) {
+  const B = await templateBridge();
+  await B.ensureTemplateFonts?.(); // stills and GIFs use the same display fonts as the preview
+  const [site, logo] = await Promise.all([
+    siteUrl ? loadImage(siteUrl).catch(() => null) : null,
+    settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
+  ]);
+  const still = settings.type === 'static';
+  const width = still ? THUMB_W : GIF_W;
+  const height = still ? THUMB_H : GIF_H;
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: !still });
+  const input = { templateId: settings.template, contact, headline: text || '', site, logo, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false };
+  if (still) {
+    B.drawOutreachTemplate(ctx, { ...input, frame: frames[0] }, 0);
+    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));
+  }
+  const rgba = B.outreachGifFrames(input, frames, (w, h) => ({ ctx, read: () => ctx.getImageData(0, 0, w, h).data }));
   return encodeGif(rgba, width, height, GIF_FPS, { signal });
 }

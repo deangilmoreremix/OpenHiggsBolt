@@ -31,6 +31,16 @@ import { analyzeAudio, soundCheckFor } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
+import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { createReviewPanel } from './outreach/ReviewPanel.js';
+import { createResearchStore } from '../lib/outreach/research/store.js';
+import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
+import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
+import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
+import { createInsightsGlue } from './outreach/BulkAndPages.js';
+import { prospectPageColumns, isMissingPageColumn, PAGE_COLUMNS } from '../lib/outreach/prospectPage.js';
+import { SITE_LAYOUTS, previewStyles, candidatePages } from '../lib/outreach/siteLayouts.js';
+import { experienceVariables } from '../lib/outreach/experience.js';
 
 // Caption translation languages (src/lib/editor/ml/modelRegistry.js TRANSLATE_LANGUAGES).
 const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['id', 'Indonesian'], ['sv', 'Swedish'], ['en', 'English']];
@@ -42,7 +52,7 @@ import {
   SITE_ERROR, siteErrorFor, MISSING_MODES, onMissingOf, siteStatus, backgroundProblems,
   usesBackground, fallbackShotFor, backgroundShotFor, contactProfileFor, addressesToCapture, mapKey,
   saveToLibrary, listLibrary, libraryDraft, newDynamicVideo, cleanPage, DYNAMIC_KINDS, voiceFromCache,
-  BUBBLE_CORNERS, bubbleOf, cardSide, cardTheme,
+  BUBBLE_CORNERS, bubbleOf, cardSide, cardTheme, registerExperienceSource,
 } from '../lib/outreach/draft.js';
 
 function el(tag, className, text) {
@@ -228,6 +238,25 @@ export function OutreachStudio() {
     guard.saved();
     backupSoon();
   };
+  // Prospect research (Research card on the Prospects step): reads each prospect's own website through the same discovery service as the personalization modal.
+  const research = createResearchPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput },
+    // "Research once": a website already saved as a business profile (host page getters, signed-in user only) answers a Quick research without a new read.
+    store: withSavedBusinesses(createResearchStore(), (identity) => { const g = hostGetters(); return g ? g.one(`https://${identity}`) : null; }),
+    // A brand card is drawn in this browser and uploaded like any other background picture (uploadWithRetry is defined further down, used only when a card is made).
+    makeBrandCard: async (scene) => {
+      // The retry notice uses the studio's busy line; put it back as it was so Continue and Save stay usable afterwards.
+      const before = busy;
+      try { const blob = await renderBrandCard(scene); return await uploadWithRetry(new File([blob], 'brand-card.jpg', { type: 'image/jpeg' })); }
+      finally { busy = before; render(); }
+    },
+  });
+  // Review and approval of each prospect, duplicate-business notice, saved-profile chips (lib/outreach/review/*, components/outreach/ReviewPanel.js).
+  const review = createReviewPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput }, research,
+    helpers: { siteKey, fillTemplate, contactValues, emailFor, listLibrary, libraryDraft },
+    userId, getDb: () => ownerClient(),
+  });
   // A second copy of the draft in this browser's IndexedDB (src/lib/outreach/draftBackup.js), local to this device.
   let backupTimer = null;
   let restoreOffer = null;
@@ -341,6 +370,7 @@ export function OutreachStudio() {
       // The Script card's script shows in the recorder's teleprompter; edits there come back.
       script: draft.script || '',
       onScriptChange: (script) => { draft.script = script; persist(); },
+      notes: research.recordingNotesFor(),
       onComplete: (result) => {
         if (result?.type === 'audio') return voiceSampleFrom(result.blob);
         addVideo(result.blob, { duration: result.duration, hasAudio: result.hasAudio, type: result.type });
@@ -1260,6 +1290,28 @@ export function OutreachStudio() {
     return card;
   }
 
+  // Engagement and readiness cards (components/outreach/CampaignInsights.js): counts of recorded activity, and what each prospect still lacks.
+  const insightsUi = { stage: 30, pageRows: null };
+  // Personal pages (asked of the host, drafts only), the bulk run buttons and visit events: components/outreach/BulkAndPages.js.
+  let insightsGlueRef = null;
+  const insightsGlue = () => (insightsGlueRef ||= createInsightsGlue({ getDraft: () => draft, persist, rerender: () => render(), research, review, userId, thumbnail: makeThumbnailFor }));
+  cleanups.push(() => insightsGlueRef?.destroy());
+  function renderInsights() {
+    const glue = insightsGlue();
+    const box = el('div', 'flex flex-col gap-4');
+    const downloadCsv = (name, text) => downloadText(name, text);
+    box.append(
+      renderEngagementCard({
+        links: draft.campaign.links, contacts: draft.contacts, byContact: linkStats.byContact, loading: linkStats.loading, pageRows: insightsUi.pageRows, setPageRows: (r) => { insightsUi.pageRows = r; },
+        loadPageStats: async (pageId) => (await import('../lib/landingPages/client.js')).fetchContactStats(await ownerClient(), pageId),
+        downloadText: downloadCsv, rerender: () => render(), ...glue.interactions(),
+      }),
+      glue.pagesCard(),
+      renderBulkCard({ draft, contacts: draft.contacts, links: draft.campaign.links, stage: insightsUi.stage, setStage: (n) => { insightsUi.stage = n; render(); }, downloadText: downloadCsv, bulk: glue.bulk() }),
+    );
+    return box;
+  }
+
   // Who to follow up first, from what the pages really recorded (src/lib/outreach/followUp.js).
   function renderFollowUp() {
     const card = card_('Who to follow up first', 'Ranked by what was recorded: form, button click, finishing the video, how far they watched, plays. It shows facts, not intentions.', 3);
@@ -1274,9 +1326,14 @@ export function OutreachStudio() {
       row.append(el('span', 'w-10 shrink-0 text-right text-base font-extrabold tabular-nums', String(r.score)));
       const who = el('div', 'min-w-0 flex-1');
       who.append(el('div', `truncate font-semibold ${r.followedUp ? 'text-white/40 line-through' : ''}`, r.link.name || 'Prospect'), el('div', 'text-xs text-white/50', r.reasons.join(' · ')));
+      const topics = research.followUpTopicsFor(contactOf(r.link));
+      if (topics.length) { const t = el('div', 'text-xs text-white/60'); t.setAttribute('data-follow-up-topics', r.link.contactId); t.textContent = `Could mention: ${topics.map((x) => x.text).join(' · ')}`; who.appendChild(t); }
+      // A suggested follow-up message from what was recorded (copy only; nothing is sent).
+      const fu = button('Copy suggested follow-up', { small: true }); fu.setAttribute('data-follow-up-copy', r.link.contactId);
+      fu.addEventListener('click', async () => { const m = research.followUpMessageFor(contactOf(r.link), linkStats.byContact[r.link.contactId], linkOf(r.link)); try { await navigator.clipboard.writeText(m.text); notice = 'Follow-up text copied. Nothing was sent.'; } catch { notice = 'Your browser did not allow copying.'; } render(); });
       const done = button(r.followedUp ? 'Followed up' : 'Mark followed up', { small: true, selected: r.followedUp });
       done.addEventListener('click', () => { const l = draft.campaign.links.find((x) => x.contactId === r.link.contactId); if (l) { l.followedUpAt = l.followedUpAt ? '' : new Date().toISOString(); persist(); render(); } });
-      row.append(who, done);
+      row.append(who, fu, done);
       list.appendChild(row);
     });
     card.appendChild(list);
@@ -1310,7 +1367,7 @@ export function OutreachStudio() {
     brandMark.append(logo, el('span', 'text-[15px] font-extrabold', 'SmartVideo'), el('span', 'text-white/25', '/'), el('span', 'min-w-0 truncate text-sm font-semibold text-white/70', draft.name || 'Untitled dynamic video'));
     bar.appendChild(brandMark);
     bar.appendChild(el('span', 'mx-2 h-6 w-px bg-white/10'));
-    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', thumbnail: 'Thumbnail', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
+    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', thumbnail: 'Thumbnail', personalize: 'Personalize', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
     const tool = (key, k, tip, onClick, { active = false, disabled = false } = {}) => {
       const b = el('button', `inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-30 ${active ? 'border-primary/40 bg-primary/[0.1] text-white' : 'border-transparent text-white/70 hover:border-white/15 hover:text-white'}`);
       b.type = 'button'; b.innerHTML = `${icon(k)}<span>${TOOL_LABELS[key] || tip}</span>`; b.title = tip; b.setAttribute('aria-label', tip); b.disabled = disabled;
@@ -1327,6 +1384,7 @@ export function OutreachStudio() {
     tool('script', 'doc', 'Script and teleprompter', flip('script'), { active: editorTool === 'script' });
     tool('trim', 'cut', 'Edit: cut, look, background, audio, captions, text, B-roll, chapters', flip('trim'), { active: editorTool === 'trim', disabled: !has });
     tool('thumbnail', 'image', 'Thumbnail for your emails', openThumbnails);
+    tool('personalize', 'eye', 'Personalize one video for each prospect: names, logos, pictures, headline, call to action', openPersonalized, { disabled: !has });
     const live = draft.campaign?.links?.[0];
     tool('link', 'link', live ? 'Copy a prospect link' : 'Links are made when you generate', async () => {
       try { await navigator.clipboard.writeText(live.pageLink || live.link); notice = 'Link copied.'; } catch { notice = 'Copy failed.'; }
@@ -1831,6 +1889,8 @@ export function OutreachStudio() {
       const bubble = el('div', 'absolute aspect-square overflow-hidden rounded-full border-[3px] border-white shadow-2xl');
       bubble.setAttribute('data-preview-bubble', bubbleOf(draft).mode === 'spotlight' ? 'spotlight' : bubbleOf(draft).corner);
       Object.assign(bubble.style, bubbleCss());
+      // Presenter-over-website layouts (siteLayouts.js): a rounded window, side by side, or stacked. The round bubble above is the default.
+      if (bubbleOf(draft).layout !== 'bubble') { const lay = previewStyles(bubbleOf(draft).layout, bubbleOf(draft)); Object.assign(bubble.style, { top: 'auto', bottom: 'auto', left: 'auto', right: 'auto' }, lay.presenter); Object.assign(bgEl.style, lay.site); }
       if (draft.video?.url) bubble.appendChild(camVideo()); else bubble.classList.add('bg-slate-700');
       media.append(bgEl, bubble);
     } else if (draft.video?.url) media.appendChild(camVideo());
@@ -1975,6 +2035,38 @@ export function OutreachStudio() {
       corner.addEventListener('change', () => setBubble({ mode: 'fixed', corner: corner.value }));
       bubbleRow.append(spot, fixed, corner);
       bg.appendChild(bubbleRow);
+      // How you and their website share the frame: bubble, window, side by side, stacked.
+      const layoutRow = el('div', 'flex flex-wrap items-center gap-2 text-sm');
+      layoutRow.setAttribute('data-bg-layout', '');
+      layoutRow.appendChild(el('span', 'mr-2 font-semibold', 'Layout'));
+      const layoutSel = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-sm text-white');
+      layoutSel.setAttribute('data-bubble-layout', ''); layoutSel.setAttribute('aria-label', 'Layout of you and their website');
+      for (const l of SITE_LAYOUTS) { const o = el('option', 'bg-neutral-900', l.label); o.value = l.id; o.selected = b.layout === l.id; layoutSel.appendChild(o); }
+      layoutSel.addEventListener('change', () => setBubble({ layout: layoutSel.value }));
+      corner.disabled = b.mode !== 'fixed' || ['split', 'stack'].includes(b.layout);
+      layoutRow.append(layoutSel, el('span', 'text-xs text-white/50', SITE_LAYOUTS.find((l) => l.id === b.layout)?.hint || ''));
+      bg.appendChild(layoutRow);
+      // Which page of their website to show: the home page, or a product or service page the scan found on their own site.
+      const who = previewContact();
+      if (draft.background.mode === 'website' && who?.website) {
+        let profile = null; try { profile = research.runner.profileOf(draft.research?.[String(who.id)]) || null; } catch { profile = null; }
+        const pages = candidatePages(who.website, profile);
+        if (pages.length > 1) {
+          const pageRow = el('div', 'flex flex-wrap items-center gap-2 text-sm');
+          pageRow.setAttribute('data-bg-page', '');
+          pageRow.appendChild(el('span', 'mr-2 font-semibold', `Page shown for ${who.firstName || who.company || 'this prospect'}`));
+          const pageSel = el('select', 'max-w-[18rem] rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-sm text-white');
+          pageSel.setAttribute('aria-label', 'Page of their website');
+          for (const p of pages) { const o = el('option', 'bg-neutral-900', p.label); o.value = p.url; o.selected = (who.backgroundPage || '') === p.url; pageSel.appendChild(o); }
+          pageSel.addEventListener('change', () => {
+            const url = pageSel.value;
+            draft.contacts = draft.contacts.map((x) => { if (x.id !== who.id) return x; const { backgroundPage: _p, ...rest } = x; return url ? { ...rest, backgroundPage: url, backgroundFrom: 'user' } : rest; });
+            draft.campaign = null; persist(); render();
+          });
+          pageRow.append(pageSel, el('span', 'text-xs text-white/50', 'Captured when you generate. A page that asks for a login cannot be shown: your fallback is used.'));
+          bg.appendChild(pageRow);
+        }
+      }
     }
     if (draft.background.mode === 'website') {
       const set = (patch) => { draft.background = { ...draft.background, ...patch }; draft.campaign = null; persist(); render(); };
@@ -2333,7 +2425,7 @@ export function OutreachStudio() {
   }
 
   function renderContacts() {
-    const grid = el('div', 'grid gap-5 lg:grid-cols-[1fr_380px]');
+    const grid = el('div', 'grid grid-cols-1 gap-5 lg:grid-cols-[1fr_380px]');
     const main = card('Add contacts', 'Upload a CSV, or add people one at a time. Each contact gets their own link.', 1);
     const nameInput = textInput(draft.name, 'Campaign name, e.g. Cold outreach November');
     nameInput.addEventListener('input', () => { draft.name = nameInput.value; persist(); });
@@ -2424,6 +2516,7 @@ export function OutreachStudio() {
       searchBox.setAttribute('data-outreach-contact-search', '');
       side.appendChild(searchBox);
     }
+    { const dupes = review.duplicateNotice(); if (dupes) side.appendChild(dupes); }
     const list = el('div', 'flex flex-col divide-y divide-white/5 max-h-[460px] overflow-y-auto');
     draft.contacts.forEach((c, idx) => {
       const row = el('div', `flex ${draft.background.mode === 'website' ? 'items-start' : 'items-center'} gap-3 py-2.5 text-sm`);
@@ -2432,9 +2525,10 @@ export function OutreachStudio() {
       const who = el('div', 'min-w-0 flex-1');
       who.append(el('div', 'truncate font-semibold', [c.firstName, c.lastName].filter(Boolean).join(' ') || '(no name)'),
         el('div', 'truncate text-xs text-white/50', [c.email, c.company].filter(Boolean).join(' · ')));
+      { const badges = review.rowBadges(c); if (badges) who.appendChild(badges); }
       if (draft.background.mode === 'website') who.appendChild(siteBadge(c));
       const rm = button('Remove', { small: true });
-      rm.addEventListener('click', () => { draft.contacts = draft.contacts.filter((x) => x.id !== c.id); draft.campaign = null; persist(); render(); });
+      rm.addEventListener('click', () => { draft.contacts = draft.contacts.filter((x) => x.id !== c.id); if (draft.research) delete draft.research[String(c.id)]; research.selected.delete(String(c.id)); draft.campaign = null; persist(); render(); });
       if (draft.background.mode === 'website') { row.appendChild(shotPreview(c)); who.appendChild(uploadShotButton(c)); }
       row.append(who, rm);
       list.appendChild(row);
@@ -2456,7 +2550,7 @@ export function OutreachStudio() {
         downloadText(`${(draft.name || 'contacts').replace(/[^\w-]+/g, '_')}-contacts.csv`, [CONTACT_FIELDS.map(([f]) => f).join(','), ...draft.contacts.map((c) => CONTACT_FIELDS.map(([f]) => csvCell(c[f])).join(','))].join('\n'));
       });
       const clear = button('Remove all', { small: true });
-      clear.addEventListener('click', () => { if (window.confirm('Remove every contact from this campaign?')) { draft.contacts = []; draft.campaign = null; persist(); render(); } });
+      clear.addEventListener('click', () => { if (window.confirm('Remove every contact from this campaign?')) { draft.contacts = []; draft.research = {}; research.selected.clear(); draft.campaign = null; persist(); render(); } });
       foot.append(more, dl, clear);
       side.appendChild(foot);
     }
@@ -2464,6 +2558,8 @@ export function OutreachStudio() {
     const page = el('div', 'flex flex-col gap-5');
     page.appendChild(grid);
     if (draft.contacts.length) page.appendChild(renderContactQa());
+    if (draft.contacts.length) page.appendChild(research.render());
+    if (draft.contacts.length) page.appendChild(review.render());
     return page;
   }
 
@@ -2487,10 +2583,15 @@ export function OutreachStudio() {
     for (let i = 0; i < todo.length; i++) {
       if (abort?.signal.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
       onProgress(i / todo.length);
-      setBusy(`Capturing websites: ${i + 1} of ${todo.length} (${todo[i].replace(/^https?:\/\//, '').replace(/\/$/, '')})…`);
+      setBusy(`Capturing websites: ${i + 1} of ${todo.length} (${todo[i].replace(/^page:/, '').replace(/^https?:\/\//, '').replace(/\/$/, '')})…`);
       try {
+        // A "page:" key is a page of the prospect's own site chosen from research: the server captures it only if it is on that same site.
+        const pageUrl = todo[i].startsWith('page:') ? todo[i].slice(5) : '';
+        // The site is the prospect's own website, so the server can refuse a page that is on another host.
+        const pageSite = pageUrl ? ((draft.contacts || []).find((c) => c.backgroundPage === pageUrl && c.website)?.website || '') : '';
+        if (pageUrl && !pageSite) throw Object.assign(new Error('That page has no website to check it against'), { code: 'PAGE_NOT_ON_SITE' });
         const res = await fetch('/api/outreach/site-shot', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: todo[i] }), signal: abort?.signal,
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pageUrl ? { url: pageSite, page: pageUrl } : { url: todo[i] }), signal: abort?.signal,
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok || !body.imageUrl) throw Object.assign(new Error(body.error || `HTTP ${res.status}`), { code: body.code });
@@ -2674,7 +2775,7 @@ export function OutreachStudio() {
         ...l,
         ...(lipsync?.clips?.[l.contactId] ? { lipsynced: true } : {}),
         ...(lipsync?.errors?.[l.contactId] ? { lipsyncError: lipsync.errors[l.contactId] } : {}),
-        ...(page ? { pageLink: landingLink(page.url, l.link, draft.contacts.find((c) => c.id === l.contactId) || {}) } : {}),
+        ...(page ? { pageLink: (() => { const ct = draft.contacts.find((c) => c.id === l.contactId) || {}; return landingLink(page.url, l.link, ct, research.landingTokensFor(ct)); })() } : {}),
       }));
       draft.campaign = {
         id, url, publishedAt: new Date().toISOString(), ...(page ? { page } : {}),
@@ -2831,7 +2932,9 @@ export function OutreachStudio() {
         },
       }));
       wrap.appendChild(list);
+      wrap.appendChild(renderLookComparison());
       wrap.appendChild(renderFollowUp());
+      wrap.appendChild(renderInsights());
       wrap.appendChild(renderPushCard());
       wrap.appendChild(renderLandingCard());
       wrap.appendChild(renderEmailCard());
@@ -2839,6 +2942,28 @@ export function OutreachStudio() {
       if (draft.cta?.live) wrap.appendChild(renderLiveCallsCard());
     }
     return wrap;
+  }
+
+  // Compare the two looks: how many prospects of each opened their page. Counts only, with the sample size.
+  function renderLookComparison() {
+    const box = el('div', '');
+    const links = draft.campaign?.links || [];
+    if (!links.some((l) => l.thumbVariant)) return box;
+    const stats = linkStats.byContact;
+    const card_el = card('Thumbnail looks compared', 'Prospects were split between two looks by a fixed rule. These are counts of what was recorded, not a prediction.', 2);
+    card_el.setAttribute('data-outreach-look-compare', '');
+    if (!stats) { card_el.appendChild(el('p', 'text-xs text-white/55', 'Engagement is not available yet. It appears here once prospects open their pages.')); box.appendChild(card_el); return box; }
+    import('../lib/outreach/thumbnail.js').then((T) => T.templateBridge()).then((B) => {
+      const names = Object.fromEntries(B.outreachTemplates().map((t) => [t.id, t.name]));
+      const group = (id) => links.filter((l) => l.thumbVariant === id);
+      const stat = (id) => { const g = group(id); const n = (f) => g.filter((l) => (stats[l.contactId]?.[f] || 0) > 0).length; return { id: `${id}: ${names[g[0]?.thumbLook] || 'Classic'}`, sent: g.length, clicks: n('views'), played: n('plays'), buttonClicks: n('ctaClicks'), leads: n('leads') }; };
+      const rep = B.reportAb([stat('A'), stat('B')]);
+      rep.variants.forEach((v) => card_el.appendChild(el('p', 'text-sm text-white/80', `${v.id}: ${v.sent} prospect${v.sent === 1 ? '' : 's'}, ${v.clicks} opened their page${v.rate === null ? '' : ` (${Math.round(v.rate * 100)}%${v.low === null ? '' : `, range ${Math.round(v.low * 100)}-${Math.round(v.high * 100)}%`})`}`)));
+      rep.variants.forEach((v) => card_el.appendChild(el('p', 'text-[11px] text-white/60', `${v.id}: ${v.played ?? 0} played the video, ${v.buttonClicks ?? 0} clicked the button, ${v.leads ?? 0} left details (out of ${v.sent}).`)));
+      card_el.appendChild(el('p', 'text-[11px] text-white/50', `${rep.note} A page open can also come from a link preview, so treat small differences with care.`));
+    }).catch(() => { card_el.appendChild(el('p', 'text-xs text-white/55', 'The comparison could not be loaded. Reload the page to try again; your campaign is not affected.')); });
+    box.appendChild(card_el);
+    return box;
   }
 
   // Delete a prospect from a generated campaign (a test or sample contact): their row, link and thumbnail go.
@@ -3069,11 +3194,12 @@ export function OutreachStudio() {
       const client = await ownerClient();
       const title = String(draft.name || '').trim() || pageName();
       const config = { ...tpl.defaultConfig(draft.page.template, { title }), editor: JSON.parse(JSON.stringify(data)) };
+      const poster = draft.campaign.links.find((l) => l.thumbnailUrl && !/\.gif(\?|$)/i.test(l.thumbnailUrl))?.thumbnailUrl || null;
       let row;
       if (existing?.id) {
-        row = await updatePage(client, existing.id, { config, published: true });
+        // A newly made picture refreshes the page's cover; without one the existing cover stays.
+        row = await updatePage(client, existing.id, { config, published: true, ...(poster ? { posterUrl: poster } : {}) });
       } else {
-        const poster = draft.campaign.links.find((l) => l.thumbnailUrl && !/\.gif(\?|$)/i.test(l.thumbnailUrl))?.thumbnailUrl || null;
         row = await createPage(client, {
           title,
           videoUrl: draft.campaign.url,
@@ -3088,7 +3214,7 @@ export function OutreachStudio() {
       draft.campaign = {
         ...draft.campaign,
         page: { id: row.id, url },
-        links: draft.campaign.links.map((l) => ({ ...l, pageLink: landingLink(url, l.link, contactOf(l)) })),
+        links: draft.campaign.links.map((l) => ({ ...l, pageLink: landingLink(url, l.link, contactOf(l), research.landingTokensFor(contactOf(l))) })),
       };
       persist();
       if (!quiet) { busy = ''; notice = 'Updated: every prospect’s link shows the new page.'; render(); }
@@ -3133,51 +3259,137 @@ export function OutreachStudio() {
   const siteShotFor = (c) => (usesBackground(draft) ? backgroundShotFor(draft, c) || fallbackShotFor(draft) : '');
 
   // The prospect's own logo, found on their website (the thumbnail's logo setting decides whether it is used).
-  const logoFor = (c) => draft.siteLogos?.[siteKey(c.website)] || '';
+  const logoFor = (c) => research.approvedLogoFor(c) || draft.siteLogos?.[siteKey(c.website)] || '';
 
-  async function makeThumbnails({ onProgress = () => {} } = {}) {
+  // Each prospect's personal overlay text (Personalize panel) rides in their link like the researched values.
+  registerExperienceSource((c) => (draft.personalized?.on ? experienceVariables(draft.personalized, c, {}, draft.fallbacks || {}) : {}));
+
+  // Pictures and fonts for the picture-layout thumbnails (src/lib/outreach/thumb/studioBridge.js): site screenshot, logo, product and service pictures from the research profile.
+  const thumbAssetsFor = (B) => (c) => {
+    const rec = draft.research?.[String(c?.id)] || null;
+    let profile = null; try { profile = research.runner.profileOf(rec) || null; } catch { profile = null; }
+    return B.assetsForProspect({ contact: c, siteShot: siteShotFor(c), logo: logoFor(c), rec, profile });
+  };
+
+  // `only`: contact ids to make a thumbnail for (everyone else keeps theirs).
+  let failedThumbs = [];
+  async function makeThumbnails({ onProgress = () => {}, only = null, missingOnly = false } = {}) {
     const T = await import('../lib/outreach/thumbnail.js');
     const settings = T.thumbSettings(draft.email.thumb);
     abort = new AbortController();
     const signal = abort.signal;
+    failedThumbs = only ? failedThumbs.filter((id) => !only.includes(id)) : [];
     try {
       // Logos come from capturing each contact's website (the same capture as website backgrounds).
-      if (settings.logoMode === 'prospect' && sitesToCapture(draft).some((site) => !draft.siteShots[site])) await captureSites({ requireFallback: false });
+      // (Trying one prospect again: only their site, so no other prospect's website is tried again.)
+      const logoSites = only ? draft.contacts.filter((c) => only.includes(String(c.id))).map((c) => siteKey(c.website)).filter(Boolean) : null;
+      if (settings.logoMode === 'prospect' && sitesToCapture(draft).some((site) => !draft.siteShots[site] && (!logoSites || logoSites.includes(site)))) {
+        await captureSites({ requireFallback: false, ...(logoSites ? { only: logoSites } : {}) });
+      }
       setBusy('Reading your video…');
       onProgress(0.05);
       const duration = draft.video.duration || 0;
+      // Picture layouts, brand fonts, variations and the quality check (off unless switched on in the thumbnail designer's Layouts tab).
+      if (settings.composed?.on) {
+        const B = await import('../lib/outreach/thumb/studioBridge.js');
+        const res = await B.makeComposedThumbnails({
+          links: draft.campaign.links, contactOf, assetsOf: thumbAssetsFor(B), settings, text: draft.email.thumbText, fallbacks: draft.fallbacks,
+          videoUrl: draft.video.url, duration, upload: uploadWithRetry, T, signal, onProgress, onStatus: (m) => setBusy(m),
+        });
+        draft.campaign.links.splice(0, draft.campaign.links.length, ...res.links);
+        persist();
+        busy = ''; abort = null; notice = res.notice; render();
+        return;
+      }
       const still = settings.type === 'static';
       const frames = await T.grabFrames(draft.video.url, T.frameTimes(settings, duration || Infinity), still ? { width: T.THUMB_W, height: T.THUMB_H, signal } : { signal });
       const made = new Map();
       const links = draft.campaign.links;
       for (let i = 0; i < links.length; i += 1) {
         if (signal.aborted) throw Object.assign(new Error('stopped'), { name: 'AbortError' });
+        if (only && !only.includes(String(links[i].contactId))) continue;
+        if (missingOnly && links[i].thumbnailUrl) continue;
         onProgress(0.15 + (0.85 * i) / links.length);
         const c = contactOf(links[i]);
+        try {
         const text = T.thumbnailText(draft.email.thumbText, c, draft.fallbacks);
-        const site = T.thumbBackground(settings, siteShotFor(c));
+        const extras = research.thumbExtrasFor(c, settings); // a colour and/or product or service picture you chose for this prospect
+        // A/B: one of two looks, by a fixed rule from the campaign and contact (the same prospect always gets the same look).
+        let look = settings.template; let variantId = '';
+        if (settings.abTemplate && settings.abTemplate !== settings.template) {
+          const B = await T.templateBridge();
+          const which = B.assignVariant(String(draft.campaign?.id || draft.name || 'c'), String(links[i].contactId), 2);
+          variantId = which === 0 ? 'A' : 'B'; look = which === 0 ? settings.template : settings.abTemplate;
+        }
+        extras.settings = { ...extras.settings, template: look };
+        const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
-        const key = T.thumbnailKey(text, site, logo);
+        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, c.website || ''].join('~')}` : ''}`;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).
-          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings, seconds: duration, signal });
-          const stamp = `${Date.now()}-${made.size}`;
+          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal, contact: c });
+          const stamp = `${Date.now().toString(36)}-${(globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, "").slice(0, 16)}`; // random: a public thumbnail address must not be guessable
           const mainUrl = await uploadWithRetry(new File([set.main], `thumb-${stamp}.${still ? 'jpg' : 'gif'}`, { type: set.main.type }));
           const stillUrl = set.still ? await uploadWithRetry(new File([set.still], `thumb-${stamp}-still.jpg`, { type: 'image/jpeg' })) : mainUrl;
           made.set(key, { mainUrl, stillUrl });
         }
-        links[i] = { ...links[i], thumbnailUrl: made.get(key).mainUrl, stillUrl: made.get(key).stillUrl };
+        links[i] = { ...links[i], thumbnailUrl: made.get(key).mainUrl, stillUrl: made.get(key).stillUrl, thumbVariant: variantId, thumbLook: look || '' };
+        } catch (err) {
+          // One prospect's picture failing must not lose the others: carry on and offer a retry for just these.
+          if (err?.name === 'AbortError' || signal.aborted) throw err;
+          failedThumbs.push(String(links[i].contactId));
+        }
       }
       persist();
       busy = ''; abort = null;
-      notice = `Thumbnails ready: ${made.size} ${still ? 'image' : 'GIF'}${made.size === 1 ? '' : 's'} for ${links.length} contact${links.length === 1 ? '' : 's'}.`;
+      notice = `Thumbnails ready: ${made.size} ${still ? 'image' : 'GIF'}${made.size === 1 ? '' : 's'} for ${links.length - failedThumbs.length} of ${links.length} contact${links.length === 1 ? '' : 's'}.${failedThumbs.length ? ` ${failedThumbs.length} could not be made: use Retry failed.` : ''}`;
       render();
     } catch (err) {
       abort = null;
       if (err?.name === 'AbortError') { busy = ''; persist(); notice = 'Stopped. Contacts done so far keep their thumbnails.'; render(); return; }
       fail(/tainted|SecurityError/i.test(String(err?.message || err?.name)) ? new Error('The browser could not read your video to make thumbnails. Upload the video again and retry.') : err);
     }
+  }
+
+  // One prospect's picture-layout thumbnail for the bulk run: drawn in this browser, uploaded like any picture. No paid generation.
+  async function makeThumbnailFor(link) {
+    const [T, B] = await Promise.all([import('../lib/outreach/thumbnail.js'), import('../lib/outreach/thumb/studioBridge.js')]);
+    const res = await B.makeComposedThumbnails({
+      links: [link], contactOf, assetsOf: thumbAssetsFor(B), settings: T.thumbSettings(draft.email.thumb), text: draft.email.thumbText, fallbacks: draft.fallbacks,
+      videoUrl: draft.video.url, duration: draft.video.duration || 0, upload: uploadWithRetry, T,
+    });
+    const made = res.links[0] || null;
+    // Say why (a picture that failed to draw or upload), not just that nothing came back.
+    if (!made?.thumbnailUrl) throw new Error(res.problems?.[0]?.issues?.[0]?.message || 'The thumbnail could not be made');
+    return made;
+  }
+
+  // Every finished picture in one .zip (a GIF and, for GIFs, its Outlook still), named by prospect.
+  async function downloadThumbnailZip(btn) {
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Preparing…';
+    try {
+      const { createZip, safeFileName } = await import('../lib/outreach/zipStore.js');
+      const files = []; const missed = []; const used = new Set(); const fetched = new Map();
+      const get = async (url) => { if (!fetched.has(url)) { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); fetched.set(url, new Uint8Array(await r.arrayBuffer())); } return fetched.get(url); };
+      const links = draft.campaign.links.filter((l) => l.thumbnailUrl);
+      for (let i = 0; i < links.length; i += 1) {
+        btn.textContent = `Preparing ${i + 1}/${links.length}…`;
+        const l = links[i];
+        const base = safeFileName(String(l.name || `prospect-${i + 1}`)) || `prospect-${i + 1}`;
+        const name = (suffix, url) => { let n = `${base}-${suffix}.${/\.gif(\?|$)/i.test(url) ? 'gif' : 'jpg'}`; for (let k = 2; used.has(n); k += 1) n = `${base}-${k}-${suffix}.${/\.gif(\?|$)/i.test(url) ? 'gif' : 'jpg'}`; used.add(n); return n; };
+        // One picture that cannot be fetched is left out and named afterwards; it must not stop everyone else's.
+        try { files.push({ name: name('thumbnail', l.thumbnailUrl), data: await get(l.thumbnailUrl) }); } catch { missed.push(l.name || `prospect ${i + 1}`); }
+        if (l.stillUrl && l.stillUrl !== l.thumbnailUrl) { try { files.push({ name: name('outlook-still', l.stillUrl), data: await get(l.stillUrl) }); } catch { missed.push(`${l.name || `prospect ${i + 1}`} (Outlook still)`); } }
+      }
+      if (!files.length) throw new Error('none of the thumbnails could be downloaded');
+      const { downloadBlob } = await import('../lib/editor/remotion/exportClient.js');
+      downloadBlob(new Blob([createZip(files)], { type: 'application/zip' }), `${(draft.name || 'campaign').replace(/[^\w-]+/g, '_')}-thumbnails.zip`);
+      btn.textContent = label;
+      if (missed.length) { notice = `The zip was made without ${missed.length} picture${missed.length === 1 ? '' : 's'} that could not be downloaded: ${missed.slice(0, 5).join(', ')}${missed.length > 5 ? ', and more' : ''}.`; render(); }
+    } catch (err) { notice = `The zip could not be made: ${err?.message || err}`; btn.textContent = label; render(); }
+    btn.disabled = false;
   }
 
   async function downloadThumbnail(l, btn, isGif, url = l.thumbnailUrl, suffix = 'thumbnail') {
@@ -3210,15 +3422,29 @@ export function OutreachStudio() {
     });
   }
 
+  // Personalize (src/components/outreach/PersonalizedPanel.js): per-prospect overlay fields on one source video. The text travels in each prospect's link.
+  async function openPersonalized() {
+    const [{ openPersonalizedPanel }, B, S] = await Promise.all([import('./outreach/PersonalizedPanel.js'), import('../lib/outreach/thumb/studioBridge.js'), import('../lib/outreach/scenes.js')]);
+    const picturesOf = (c) => { const a = thumbAssetsFor(B)(c); return { logo: a.logoUrl, productImage: a.productUrl, serviceImage: a.serviceUrl, businessBackground: siteShotFor(c) }; };
+    openPersonalizedPanel({
+      draft, save: persist, assetsFor: picturesOf, upload: uploadWithRetry,
+      applyOverlays: (items) => { edit = { ...edit, overlays: [...(edit.overlays || []).filter((o) => !String(o.id).startsWith('exp-')), ...items] }; draft.campaign = null; persist(); },
+      setScenes: (patch) => { const n = S.normalizeScenes(draft.scenes); draft.scenes = S.normalizeScenes({ ...n, ...Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, { ...n[k], ...v }])) }); draft.campaign = null; persist(); },
+      onClose: () => render(),
+    });
+  }
+
   // The thumbnail designer (src/components/outreach/ThumbnailDesigner.js): from the editor toolbar and the Email card.
   async function openThumbnails() {
     const { openThumbnailDesigner } = await import('./outreach/ThumbnailDesigner.js');
     const links = draft.campaign?.links || [];
+    const B = await import('../lib/outreach/thumb/studioBridge.js');
     openThumbnailDesigner({
       draft,
       save: persist,
+      assetsFor: thumbAssetsFor(B),
       websiteFor: (c) => siteShotFor(c),
-      logoFor: (c) => draft.siteLogos?.[siteKey(c.website)] || '',
+      logoFor: (c) => logoFor(c),
       // One logo for everyone: the logo found on a website you name (the same capture as website backgrounds).
       findLogo: async (site) => {
         const url = /^https?:\/\//i.test(site) ? site : `https://${site}`;
@@ -3242,9 +3468,13 @@ export function OutreachStudio() {
       video_id: videoId, contact_id: String(c.id),
       name: [c.firstName, c.lastName].filter(Boolean).join(' ').slice(0, 120) || null,
       company: String(c.company || '').slice(0, 120) || null, email: String(c.email || '').slice(0, 200) || null,
+      ...prospectPageColumns(c), // the personal page link; the columns come from migration 20261213000000 (fail-soft below)
     })).filter((r) => /^[A-Za-z0-9_-]{1,80}$/.test(r.contact_id));
+    let withPage = true;
     for (let i = 0; i < rows.length; i += 200) {
-      const { error } = await db.from('outreach_prospects').upsert(rows.slice(i, i + 200), { onConflict: 'video_id,contact_id' });
+      const chunk = rows.slice(i, i + 200);
+      let { error } = await db.from('outreach_prospects').upsert(withPage ? chunk : chunk.map((r) => { const o = { ...r }; PAGE_COLUMNS.forEach((k) => delete o[k]); return o; }), { onConflict: 'video_id,contact_id' });
+      if (error && withPage && isMissingPageColumn(error)) { withPage = false; ({ error } = await db.from('outreach_prospects').upsert(chunk.map((r) => { const o = { ...r }; PAGE_COLUMNS.forEach((k) => delete o[k]); return o; }), { onConflict: 'video_id,contact_id' })); }
       if (error) throw error;
     }
   }
@@ -3507,6 +3737,27 @@ export function OutreachStudio() {
       make.disabled = !!busy || !draft.video?.url;
       make.addEventListener('click', makeThumbnails);
       actions.appendChild(make);
+      const some = draft.campaign.links.filter((l) => l.thumbnailUrl).length;
+      if (some > 0 && some < draft.campaign.links.length) {
+        const rest = button(`Make the missing ${draft.campaign.links.length - some}`);
+        rest.setAttribute('data-outreach-make-missing', '');
+        rest.disabled = !!busy || !draft.video?.url;
+        rest.addEventListener('click', () => makeThumbnails({ missingOnly: true }));
+        actions.appendChild(rest);
+      }
+      if (failedThumbs.length) {
+        const retry = button(`Retry failed (${failedThumbs.length})`);
+        retry.setAttribute('data-outreach-retry-thumbs', '');
+        retry.disabled = !!busy || !draft.video?.url;
+        retry.addEventListener('click', () => makeThumbnails({ only: [...failedThumbs] }));
+        actions.appendChild(retry);
+      }
+      if (some > 0) {
+        const zip = button('Download all thumbnails (.zip)');
+        zip.setAttribute('data-outreach-thumbs-zip', '');
+        zip.addEventListener('click', () => downloadThumbnailZip(zip));
+        actions.appendChild(zip);
+      }
     }
     const merge = button('Download mail-merge .csv');
     merge.addEventListener('click', () => {

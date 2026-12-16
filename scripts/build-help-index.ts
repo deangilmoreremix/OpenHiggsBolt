@@ -4,6 +4,7 @@
  *
  * Sources (all real content already in the repo; nothing is invented here):
  *   - src/data/studioKnowledgeBase.json       -> kind "studio"   (url = real studio route, guideUrl = Academy "Create with" guide)
+ *   - src/data/askKb/*.json                   -> kind "studio"   (per-feature and advanced-feature directions: how to use each feature)
  *   - src/content/academy/** /*.md            -> kind "academy"  (url = /academy?track=T&lesson=SLUG deep link)
  *   - src/content/resellerAcademy             -> kind "reseller" (url = /academy/reseller/launch?lesson=ID)
  *   - src/data/resellerAppFacts.json          -> kind "app"      (url = /academy/reseller/apps/ID)
@@ -35,6 +36,7 @@ export interface HelpChunk {
 }
 
 const MAX_CHARS = 1400;
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const chunks: HelpChunk[] = [];
 const push = (c: Omit<HelpChunk, 'text'> & { text: string }) => {
   const text = c.text.replace(/\s+\n/g, '\n').replace(/[ \t]+/g, ' ').trim();
@@ -235,6 +237,41 @@ for (const [id, a] of Object.entries(facts)) {
   });
 }
 
+/* ------------------- per-feature directions (src/data/askKb) ------------------- */
+/**
+ * One chunk per feature and per advanced feature, so the assistant can answer
+ * "how do I use <feature> in <studio>". Built from the per-studio knowledge
+ * files, which hold the directions (steps + tip) checked against the code.
+ * `notConfirmed` is left out of the chunk text on purpose: it lists what the
+ * writers could not verify, not steps a user should follow.
+ */
+interface Direction { feature: string; steps?: string[]; tip?: string }
+const ASK_KB_DIR = path.join(ROOT, 'src/data/askKb');
+for (const file of fs.readdirSync(ASK_KB_DIR).filter((f) => f.endsWith('.json')).sort()) {
+  const k = JSON.parse(fs.readFileSync(path.join(ASK_KB_DIR, file), 'utf8')) as {
+    id: string; name?: string; route?: string;
+    featureDirections?: Direction[]; advancedFeatureDirections?: Direction[];
+  };
+  const studioId = k.id;
+  const label = getStudioGuide(studioId)?.label ?? k.name ?? studioId;
+  const route = getStudioGuide(studioId)?.route ?? k.route ?? '/studio';
+  const guideUrl = getStudioGuide(studioId) ? academyStudioUrl(studioId) : undefined;
+  const groups: [string, Direction[] | undefined][] = [
+    ['feature', k.featureDirections],
+    ['advanced', k.advancedFeatureDirections],
+  ];
+  for (const [kind, list] of groups) {
+    for (const d of list ?? []) {
+      const steps = (d.steps ?? []).map((s, i) => `${i + 1}. ${s}`).join('\n');
+      push({
+        id: `studio:${studioId}:${kind}:${slugify(d.feature)}`,
+        kind: 'studio', studioId, title: `${label} — ${d.feature}`, url: route, guideUrl,
+        text: `${label} (${route}), ${kind === 'advanced' ? 'advanced feature' : 'feature'} "${d.feature}". How to use it:\n${steps}${d.tip ? `\nTip: ${d.tip}` : ''}`,
+      });
+    }
+  }
+}
+
 /* ------------------------------ safety + output ------------------------------ */
 const SECRET = /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{10,}|\bwhsec_[A-Za-z0-9]{10,}|\beyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}|\bghp_[A-Za-z0-9]{20,}/;
 const bad = chunks.filter((c) => SECRET.test(c.text));
@@ -253,4 +290,28 @@ if (process.argv.includes('--check')) {
 } else {
   fs.writeFileSync(target, next);
   console.log('help index:', JSON.stringify(out.meta));
+}
+
+/* ------------------- step-by-step directions for the panel (no AI call) ------------------- */
+// The assistant panel shows each studio's steps directly, from this file. It is loaded on demand.
+const stepsTarget = path.join(ROOT, 'src/data/studioSteps.json');
+const stepsOut: Record<string, unknown> = {};
+for (const s of kb) {
+  const id = String(s.id);
+  const askPath = path.join(ASK_KB_DIR, `${id}.json`);
+  const ask = fs.existsSync(askPath) ? JSON.parse(fs.readFileSync(askPath, 'utf8')) : {};
+  stepsOut[id] = {
+    name: String(s.name),
+    howToSteps: (s.howToSteps as string[] | undefined) ?? [],
+    featureDirections: ask.featureDirections ?? [],
+    advancedFeatureDirections: ask.advancedFeatureDirections ?? [],
+  };
+}
+const stepsNext = JSON.stringify(stepsOut) + '\n';
+if (process.argv.includes('--check')) {
+  const current = fs.existsSync(stepsTarget) ? fs.readFileSync(stepsTarget, 'utf8') : '';
+  if (current !== stepsNext) { console.error('studioSteps.json is stale. Run: npm run build:help-index'); process.exit(2); }
+} else {
+  fs.writeFileSync(stepsTarget, stepsNext);
+  console.log('studio steps:', Object.keys(stepsOut).length, 'studios');
 }

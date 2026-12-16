@@ -185,6 +185,11 @@ export default function EditToolPlayground({
   onGenerationEnd,
   onGenerationComplete,
   onGenerationError,
+  /**
+   * Optional renderer for the shared Personalization Modal hand-off, injected
+   * by the app root. Called as `renderPersonalizeAction(options, { placement: "toolbar" })`.
+   */
+  renderPersonalizeAction,
 }) {
   const models = useMemo(() => getEditToolModels(tool), [tool]);
   const [modelKey, setModelKey] = useState(() => editToolModelKey(getDefaultEditToolModel(tool)));
@@ -332,6 +337,37 @@ export default function EditToolPlayground({
   };
 
   const activeRun = runs.find((run) => run.id === activeRunId) || runs[0] || null;
+
+  // ── Personalization hand-off ─────────────────────────────────────────────
+  // The newest finished image/video result wins; otherwise the first uploaded
+  // image/video. Audio and non-media results are not personalizable.
+  const personalizeSource = useMemo(() => {
+    for (const run of runs) {
+      if (run.status !== "done") continue;
+      const output = run.outputs.find((item) => item?.url && item.type !== "audio");
+      if (output) return { url: output.url, mediaType: output.type === "video" ? "video" : "image" };
+    }
+    for (const slot of slots) {
+      if (slot.kind !== "image" && slot.kind !== "video") continue;
+      const url = uploads[slot.key]?.[0];
+      if (url) return { url, mediaType: slot.kind };
+    }
+    return { url: null, mediaType: "image" };
+  }, [runs, slots, uploads]);
+  const studioPersonalizeOptions = useMemo(
+    () => ({
+      originStudio: "edit",
+      studioProjectId: [
+        tool.slug,
+        model?.id || "model",
+        personalizeSource.url ? personalizeSource.url.split("/").pop() : "no-media",
+      ].join(":"),
+      title: `${tool.name} result`,
+      media: { mediaType: personalizeSource.mediaType, url: personalizeSource.url },
+      prompt: { text: effectivePrompt, model: model?.id, modelName: model?.name },
+    }),
+    [tool.slug, tool.name, model, personalizeSource, effectivePrompt],
+  );
   const firstSlotFor = (type) => slots.find((slot) => slot.kind === type);
 
   const multipleCatalogs = new Set(models.map((entry) => entry.catalog)).size > 1;
@@ -513,14 +549,18 @@ export default function EditToolPlayground({
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleGenerate}
-            disabled={Object.keys(uploading).length > 0}
-            className="rounded-xl bg-[#22d3ee] px-4 py-3 text-sm font-black text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {running ? "Run again" : "Generate"}
-          </button>
+          <div className="flex items-stretch gap-2">
+            {/* Always-visible Personalize control (disabled until there is media). */}
+            {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={Object.keys(uploading).length > 0}
+              className="flex-1 rounded-xl bg-[#22d3ee] px-4 py-3 text-sm font-black text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {running ? "Run again" : "Generate"}
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">

@@ -17,7 +17,7 @@ export default function LandingAuthControls() {
         </Link>
         <UserButton
           userProfileUrl="/account"
-          afterSignOutUrl="/"
+          afterSignOutUrl="/signed-out"
           appearance={{
             elements: { avatarBox: 'h-9 w-9' },
           }}

@@ -1,0 +1,626 @@
+{
+  "id": "marketing",
+  "name": "Marketing Studio",
+  "route": "/studio/marketing",
+  "description": "Creates a short video ad from your ad script, a product image, an optional avatar image, optional reference images and a video format preset.",
+  "keyFeatures": [
+    "Ad script box that understands @image1 (product) and @image2 (avatar) placeholders",
+    "Three upload slots: Product (required), Avatar and References (up to six images)",
+    "\"Video Format Presets\": UGC, Tutorial, Unboxing, Hyper Motion, Product Review, TV Spot",
+    "\"Avatar Presets\": Priya, Elena, Kai, Sora, Minji, Margot, Niko and Jin, with an enlarge preview",
+    "Aspect ratio 9:16, 3:4, 4:3, 16:9 or 1:1; resolution 720p or 1080p; duration 4 to 15 seconds",
+    "Opens the finished ad full screen and keeps results in a gallery with Download, Post to social and Delete"
+  ],
+  "howToUse": "1. Open Marketing Studio at /studio/marketing (the \"Marketing Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page. 2. Type your ad script in the large text box (placeholder \"Describe your ad script... Use @image1 for product, @image2 for avatar.\"). Use @image1 to refer to the product image and @image2 to refer to the avatar image. 3. Upload your product image with the first round button in the row of upload buttons (tooltip \"Upload Product\"). You can click it to choose a file or drag an image onto it. A product image is required.\n\n4. Optional: add an avatar. You can upload your own image with the second round button (tooltip \"Upload Avatar\"). Or you can click the avatar button (it shows \"Select Avatar\" at first) and pick a preset from \"Avatar Presets\". Hover over a preset and click the magnifier (\"Enlarge preview\") to see it larger, then click \"Select Avatar\". 5. Optional: add up to six reference images with the third round button (tooltip \"Upload References\"). You can select several files at once. They appear as small round thumbnails above the text box. Hover over one and click its x to remove it. 6. Optional: instead of uploading, click \"Saved\" to reuse images you uploaded or generated before. The first pick fills the product slot, the next fills the avatar slot, and the rest fill the references.\n\n7. Click the format button (it shows \"UGC\" at first) and choose a preset from \"Video Format Presets\": UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot. 8. Choose the aspect ratio (9:16 at first, \"Aspect Ratio\" list), the resolution (1080p at first, \"Resolution\" list: 720p or 1080p) and the duration (5s at first, \"Duration\" list: 4s to 15s). 9. Click \"Launch\". The button shows \"Generating...\" while the ad is made. 10. When it is ready, the video opens full screen. Click outside it or use the close button to return to the page. The ad is also added at the top of the gallery. Hover over it to see the actions: copy prompt, \"Download\", Post to social, an AI assist star and \"Delete\".",
+  "inputs": [
+    "Ad script",
+    "Product image",
+    "Avatar image",
+    "Reference images",
+    "Video format",
+    "Aspect Ratio",
+    "Resolution",
+    "Duration"
+  ],
+  "requiredInputs": [
+    "Ad script",
+    "Product image"
+  ],
+  "optionalInputs": [
+    "Avatar image",
+    "Reference images",
+    "Video format",
+    "Aspect Ratio",
+    "Resolution",
+    "Duration"
+  ],
+  "generationModes": [
+    "Video ad"
+  ],
+  "modelCapabilities": "Marketing Studio has no model picker. The resolution you choose decides which backend is used (1080p or 720p); both take your script, up to eight images and a preset video.",
+  "advancedFeatures": [
+    "@image placeholders",
+    "Saved",
+    "Avatar preview"
+  ],
+  "outputs": [
+    "Video ad"
+  ],
+  "limitations": [
+    "Product image and script are required.",
+    "Reference image count.",
+    "Duration range",
+    "Resolution choices",
+    "Browser-only gallery",
+    "Upload errors are popups."
+  ],
+  "troubleshooting": [
+    "Popup says \"Please enter an ad script.\": Type your script into the large text box.",
+    "Popup says \"Please upload a product image.\": Click the first round button (\"Upload Product\") and choose an image, or use \"Saved\".",
+    "An image will not upload: Check that it is a JPG, PNG or WEBP under 10MB.",
+    "Generation fails: Click \"Launch\" again, or try 720p and a shorter duration.",
+    "I cannot remove a reference image: Hover over its small round thumbnail above the text box."
+  ],
+  "relatedStudios": [
+    "video",
+    "image",
+    "lipsync",
+    "ai-influencer",
+    "social-publishing"
+  ],
+  "sourceFiles": [
+    "packages/studio/src/components/MarketingStudio.jsx",
+    "packages/studio/src/messages/en/marketingStudio.json",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/uploadContract.js",
+    "components/StandaloneShell.js",
+    "components/SocialPublishProvider.tsx",
+    "components/VideoPageStep.tsx",
+    "src/data/studioGuideLabels.json"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read MarketingStudio.jsx in full, the marketingStudio messages file, generateMarketingStudioAd in muapi.js, uploadContract.js and the StandaloneShell mounting. Confirmed slots, six presets, eight avatars, ratio/resolution/duration lists and defaults, six-reference cap, popups and upload limits; added the Video Page and Personalize actions and the clear button.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "shortDescription": "Write an ad script, add your product image (and optionally an avatar), pick a format, and launch a short video ad.",
+  "fullDescription": "Marketing Studio generates a short video ad. You type an ad script and upload a product image, which is required. You can also add an avatar, either your own image or one of eight presets. You can add up to six reference images as well.\n\nYou also choose a video format preset (UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot), an aspect ratio, a resolution (720p or 1080p) and a duration between 4 and 15 seconds. Click \"Launch\". The finished video opens full screen and is added to the gallery on the same page. There you can download it, post it to social or delete it.",
+  "whenToUse": [
+    "You want a short video ad from a script and a product image.",
+    "You want a presenter avatar in the ad.",
+    "You want to try different ad styles."
+  ],
+  "whenToUseAnother": [
+    "Use Video Studio for general video generation with model choice.",
+    "Use Lip Sync Studio to make an avatar speak recorded audio.",
+    "Use Image Studio to create or edit the product picture first."
+  ],
+  "bestFor": "Marketers and sellers who need quick short ad videos from a product image.",
+  "featureExplanations": [
+    {
+      "feature": "Upload slots",
+      "explanation": "Product, Avatar and References buttons.",
+      "whyToUse": "Provide the pictures the ad is built from.",
+      "inputRequired": "Product image",
+      "restrictions": "Up to six reference images; images only."
+    },
+    {
+      "feature": "Format presets",
+      "explanation": "Six video styles chosen from \"Video Format Presets\".",
+      "whyToUse": "Set the style of the ad.",
+      "inputRequired": "None",
+      "restrictions": "UGC is selected at first."
+    },
+    {
+      "feature": "Gallery",
+      "explanation": "Cards for your recent ads.",
+      "whyToUse": "Preview on hover, open full screen, download, post or delete.",
+      "inputRequired": "None",
+      "restrictions": "Stored in this browser."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "When an image is present, the studio shows a personalize action next to the product slot (supplied by the app). It receives the product image (or the first available image), the ad ratio and duration, and your script.",
+      "whyToUse": "Adapt the source image before generating.",
+      "inputRequired": "An uploaded image",
+      "restrictions": "Only the product image (or the first available image) is handed over, not the avatar and references together."
+    }
+  ],
+  "inputDetails": [
+    {
+      "name": "Ad script",
+      "description": "Text typed in the big box (placeholder \"Describe your ad script... Use @image1 for product, @image2 for avatar.\").",
+      "required": true,
+      "whenToUse": "Always",
+      "restrictions": "If empty, a popup says \"Please enter an ad script.\""
+    },
+    {
+      "name": "Product image",
+      "description": "Image of your product, uploaded with the first round button.",
+      "required": true,
+      "whenToUse": "Always",
+      "restrictions": "If missing, a popup says \"Please upload a product image.\" Upload accepts JPG, PNG and WEBP up to 10MB."
+    },
+    {
+      "name": "Avatar image",
+      "description": "Your own image (second round button) or a preset from \"Avatar Presets\".",
+      "required": false,
+      "whenToUse": "When the ad should show a person.",
+      "restrictions": "Presets: Priya, Elena, Kai, Sora, Minji, Margot, Niko, Jin."
+    },
+    {
+      "name": "Reference images",
+      "description": "Extra images uploaded with the third round button.",
+      "required": false,
+      "whenToUse": "For extra scenes, props or style.",
+      "restrictions": "Up to six; extra files are ignored."
+    },
+    {
+      "name": "Video format",
+      "description": "A preset chosen from \"Video Format Presets\".",
+      "required": false,
+      "whenToUse": "To set the ad style.",
+      "restrictions": "UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot. Default UGC."
+    },
+    {
+      "name": "Aspect Ratio",
+      "description": "Chosen from the \"Aspect Ratio\" list.",
+      "required": false,
+      "whenToUse": "Any ad",
+      "restrictions": "9:16, 3:4, 4:3, 16:9 or 1:1. Default 9:16."
+    },
+    {
+      "name": "Resolution",
+      "description": "Chosen from the \"Resolution\" list.",
+      "required": false,
+      "whenToUse": "Any ad",
+      "restrictions": "720p or 1080p. Default 1080p."
+    },
+    {
+      "name": "Duration",
+      "description": "Chosen from the \"Duration\" list.",
+      "required": false,
+      "whenToUse": "Any ad",
+      "restrictions": "4s to 15s in one-second steps. Default 5s."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Video ad",
+      "description": "One mode: script, product image and optional avatar and references become a short video ad.",
+      "acronymExpanded": "N/A",
+      "useCase": "Product ads, UGC-style ads, unboxing and review clips, TV-spot style clips."
+    }
+  ],
+  "modelExplanations": "There is no model dropdown. Choosing 1080p or 720p in the \"Resolution\" list selects the generation route; everything else (format preset, avatar, references) is sent along with your script.",
+  "howToSteps": [
+    "Open Marketing Studio at /studio/marketing (the \"Marketing Studio\" tab in the studio tab bar). The controls are in the bar at the bottom of the page.",
+    "Type your ad script in the large text box (placeholder \"Describe your ad script... Use @image1 for product, @image2 for avatar.\"). Use @image1 to refer to the product image and @image2 to refer to the avatar image.",
+    "Upload your product image with the first round button in the row of upload buttons (tooltip \"Upload Product\"). You can click it to choose a file or drag an image onto it. A product image is required. A small red x on the button clears it.",
+    "Optional: add an avatar. Either upload your own image with the second round button (tooltip \"Upload Avatar\"), or click the avatar button (it shows \"Select Avatar\" at first) and pick a preset from \"Avatar Presets\". Hover over a preset and click the magnifier (\"Enlarge preview\") to see it larger, then click \"Select Avatar\".",
+    "Optional: add up to six reference images with the third round button (tooltip \"Upload References\"); you can select several files at once. They appear as small round thumbnails above the text box; hover over one and click its x to remove it.",
+    "Optional: instead of uploading, click \"Saved\" to reuse images you uploaded or generated before. The first pick fills the product slot, the next the avatar slot, then the references.",
+    "Click the format button (it shows \"UGC\" at first) and choose a preset from \"Video Format Presets\": UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot.",
+    "Choose the aspect ratio (9:16 at first, \"Aspect Ratio\" list), the resolution (1080p at first, \"Resolution\" list: 720p or 1080p) and the duration (5s at first, \"Duration\" list: 4s to 15s).",
+    "Click \"Launch\". The button shows \"Generating...\" while the ad is made and is disabled until it finishes.",
+    "When it is ready, the video opens full screen with a \"Video Page\" button. Click outside the video or use the close button to return to the page. The ad is also added at the top of the gallery. Click a card to open it full screen. Hover over it to see the actions: copy prompt, \"Download\", Post to social, a Video Page button, an AI assist star and \"Delete\", which asks you to confirm."
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "@image placeholders",
+      "explanation": "Write @image1 for the product and @image2 for the avatar in the script.",
+      "useCase": "Point to the exact image in the script.",
+      "restrictions": "Images are numbered in the order product, avatar, references; a missing avatar shifts later images up."
+    },
+    {
+      "feature": "Saved",
+      "explanation": "The \"Saved\" button opens your saved uploads and generations (shared across studios) and reuses an image.",
+      "useCase": "Reuse images from other studios.",
+      "restrictions": "Images only; fills product, then avatar, then references (up to six)."
+    },
+    {
+      "feature": "Avatar preview",
+      "explanation": "Enlarge a preset, step through presets with the arrows and click \"Select Avatar\".",
+      "useCase": "Compare avatars before choosing.",
+      "restrictions": "Custom uploaded avatars can be enlarged with \"Enlarge selected avatar\" but do not have arrows."
+    }
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Video ad",
+      "description": "A short video opened full screen when ready and added to the gallery; downloads as marketing-ad-<id>.mp4.",
+      "postGenerationActions": [
+        "Open full screen",
+        "Copy prompt",
+        "Download",
+        "Post to social",
+        "Add to Video Page",
+        "AI assist",
+        "Delete"
+      ]
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Vertical product ad",
+      "steps": [
+        "Open /studio/marketing.",
+        "Type a short script that mentions @image1.",
+        "Upload your product image.",
+        "Keep 9:16 and choose 1080p and a duration.",
+        "Click \"Launch\".",
+        "Close the full-screen view, then hover over the new card in the gallery and click Download."
+      ]
+    },
+    {
+      "title": "Ad with a presenter",
+      "steps": [
+        "Type a script that mentions @image1 and @image2.",
+        "Upload the product image.",
+        "Click the avatar button, hover over Priya, click \"Enlarge preview\", then \"Select Avatar\".",
+        "Choose \"Video Format Presets\" > Product Review.",
+        "Click \"Launch\"."
+      ]
+    },
+    {
+      "title": "Try several formats with one script",
+      "steps": [
+        "Fill in script, product image and settings.",
+        "Click \"Launch\" with UGC.",
+        "Open \"Video Format Presets\" and choose Unboxing.",
+        "Click \"Launch\" again.",
+        "Compare the two cards in the gallery."
+      ]
+    },
+    {
+      "title": "Reuse a saved image",
+      "steps": [
+        "Click \"Saved\".",
+        "Pick an image; it fills the product slot first.",
+        "Add your script and click \"Launch\"."
+      ]
+    }
+  ],
+  "tips": [
+    "Write @image1 where the product should appear and @image2 where the avatar should appear. Images are numbered in order: product first, then avatar, then references. If you skip the avatar, your first reference image takes the second position.",
+    "Choose the aspect ratio for where the ad will run: 9:16 for vertical feeds, 16:9 for wide, 1:1 or 3:4 for posts.",
+    "Try 720p and a short duration while testing; use 1080p when the script is final.",
+    "A clear product image on a plain background is a good starting point; the product image is required and is the first image used.",
+    "Your script, uploads, settings and recent ads are remembered in your browser between visits.",
+    "The format preset sends a sample video of that style along with your request; try different presets with the same script."
+  ],
+  "commonProblems": [
+    {
+      "problem": "The avatar does not appear where I expected.",
+      "whyItHappens": "Images are numbered product, avatar, references. Without an avatar the numbering shifts.",
+      "howToFix": "Add the avatar, or adjust the @image numbers in your script."
+    },
+    {
+      "problem": "I added more than six references.",
+      "whyItHappens": "Only six are kept.",
+      "howToFix": "Remove one first."
+    },
+    {
+      "problem": "The \"Select Avatar\" button label confuses me.",
+      "whyItHappens": "The same words are the placeholder on the avatar button and the confirm button in the enlarged preview.",
+      "howToFix": "The avatar button opens the list; the one in the preview chooses that avatar."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Popup says \"Please enter an ad script.\"",
+      "steps": [
+        "Type your script into the large text box.",
+        "Click \"Launch\" again."
+      ]
+    },
+    {
+      "issue": "Popup says \"Please upload a product image.\"",
+      "steps": [
+        "Click the first round button (\"Upload Product\") and choose an image, or use \"Saved\".",
+        "Click \"Launch\" again."
+      ]
+    },
+    {
+      "issue": "An image will not upload.",
+      "steps": [
+        "Check that it is a JPG, PNG or WEBP under 10MB.",
+        "Try again, or choose it from \"Saved\"."
+      ]
+    },
+    {
+      "issue": "Generation fails",
+      "steps": [
+        "Click \"Launch\" again, or try 720p and a shorter duration.",
+        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "The error is shown by the studio shell; the studio itself keeps your script and uploads so you can retry."
+      ]
+    },
+    {
+      "issue": "I cannot remove a reference image.",
+      "steps": [
+        "Hover over its small round thumbnail above the text box.",
+        "Click the x that appears on the thumbnail."
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Product image and script are required.",
+      "impact": "Launching without them shows a popup (\"Please enter an ad script.\" or \"Please upload a product image.\").",
+      "workaround": "Fill both and click \"Launch\" again."
+    },
+    {
+      "limitation": "Reference image count.",
+      "impact": "At most six reference images are kept.",
+      "workaround": "Remove one before adding another."
+    },
+    {
+      "limitation": "Duration range",
+      "impact": "Only 4 to 15 seconds can be selected.",
+      "workaround": "Make several clips for longer ads."
+    },
+    {
+      "limitation": "Resolution choices",
+      "impact": "Only 720p and 1080p.",
+      "workaround": "Upscale elsewhere if needed."
+    },
+    {
+      "limitation": "Browser-only gallery",
+      "impact": "Recent ads are stored in your browser.",
+      "workaround": "Download ads you want to keep."
+    },
+    {
+      "limitation": "Upload errors are popups.",
+      "impact": "A failed upload shows a browser popup with the reason (for example file too large or invalid type).",
+      "workaround": "Use JPG, PNG or WEBP under 10MB."
+    }
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Image Studio",
+      "relationship": "Creates product pictures",
+      "whenToMove": "When you need a product image first.",
+      "why": "Marketing Studio needs a product image."
+    },
+    {
+      "studio": "Lip Sync Studio",
+      "relationship": "Makes a face speak audio",
+      "whenToMove": "When you need an avatar to say recorded words.",
+      "why": "Marketing Studio does not take an audio file."
+    },
+    {
+      "studio": "Video Studio",
+      "relationship": "General video generation",
+      "whenToMove": "When you want to choose the model.",
+      "why": "Marketing Studio has no model picker."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "General guidance on writing short ad scripts for AI video tools."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What do I need at minimum?",
+      "answer": "An ad script and a product image. Everything else is optional."
+    },
+    {
+      "question": "What does @image1 mean?",
+      "answer": "It refers to your product image. @image2 refers to the avatar image. Images are numbered in order product, avatar, references."
+    },
+    {
+      "question": "How many reference images can I add?",
+      "answer": "Up to six."
+    },
+    {
+      "question": "Which durations, aspect ratios and resolutions are available?",
+      "answer": "Durations 4s to 15s (default 5s); aspect ratios 9:16, 3:4, 4:3, 16:9, 1:1 (default 9:16); resolutions 720p and 1080p (default 1080p)."
+    },
+    {
+      "question": "Which avatars are built in?",
+      "answer": "Priya, Elena, Kai, Sora, Minji, Margot, Niko and Jin. You can also upload your own with the Avatar button."
+    },
+    {
+      "question": "What do the format presets do?",
+      "answer": "UGC, Tutorial, Unboxing, Hyper Motion, Product Review and TV Spot each send a sample video of that style along with your request. UGC is selected at first."
+    },
+    {
+      "question": "Where is my finished ad?",
+      "answer": "It opens full screen when ready and is added to the top of the gallery, which is kept in this browser."
+    },
+    {
+      "question": "How do I download an ad?",
+      "answer": "Hover over its card in the gallery and click the Download icon (tooltip \"Download\")."
+    },
+    {
+      "question": "Can I reuse images from other studios?",
+      "answer": "Yes, click \"Saved\" and choose an image."
+    },
+    {
+      "question": "Why do I see a message about my MuAPI key?",
+      "answer": "Generation uses your MuAPI key. If generation is blocked or fails, open the API keys settings and check your MuAPI key, then click \"Launch\" again."
+    }
+  ],
+  "targetCustomers": [
+    "marketers",
+    "ecommerce sellers",
+    "agencies",
+    "social media managers",
+    "small businesses"
+  ],
+  "contentTypes": [
+    "product ads",
+    "UGC-style ads",
+    "unboxing clips",
+    "product reviews",
+    "TV-spot style clips"
+  ],
+  "businessValue": "Turns a script and a product image into a short video ad without filming.",
+  "competitivePositioning": "Marketing Studio gives ad-specific controls (product, avatar and reference slots, format presets) instead of a general video prompt screen.",
+  "gettingStarted": [
+    "Open Marketing Studio from the studio tab bar or go to /studio/marketing.",
+    "Write your ad script in the text box.",
+    "Upload your product image (required).",
+    "Optionally choose an avatar and a video format preset.",
+    "Set aspect ratio, resolution and duration.",
+    "Click \"Launch\" and wait for the video to open."
+  ],
+  "bestPractices": [
+    "Keep the script short enough to fit the duration you chose.",
+    "Reference the images by number in the script so the result knows which image is which.",
+    "Upload images under 10MB; JPG, PNG and WEBP are accepted.",
+    "Change one thing at a time (format, avatar or duration) when comparing results.",
+    "Download ads you want to keep; the gallery is stored only in this browser."
+  ],
+  "useCases": [
+    {
+      "title": "Social product ad",
+      "description": "Short vertical ad for a product.",
+      "steps": [
+        "Write the script.",
+        "Upload the product.",
+        "Choose 9:16 and click \"Launch\"."
+      ],
+      "expectedOutput": "A short vertical video.",
+      "businessImpact": "Creates ad creative from a product picture and a script."
+    },
+    {
+      "title": "Presenter-led ad",
+      "description": "Use a preset or your own avatar.",
+      "steps": [
+        "Pick an avatar.",
+        "Mention @image2 in the script.",
+        "Click \"Launch\"."
+      ],
+      "expectedOutput": "A video with the avatar.",
+      "businessImpact": "Adds a person to the ad without filming."
+    },
+    {
+      "title": "Style tests",
+      "description": "Try UGC, Tutorial, Unboxing, Hyper Motion, Product Review and TV Spot.",
+      "steps": [
+        "Keep script and images.",
+        "Change the format.",
+        "Compare results."
+      ],
+      "expectedOutput": "Several ads in different styles.",
+      "businessImpact": "Helps you pick a style."
+    }
+  ],
+  "glossary": {
+    "Launch": "The button that generates the ad.",
+    "@image1": "Placeholder for the product image in the script.",
+    "@image2": "Placeholder for the avatar image in the script.",
+    "Video Format Presets": "The list of ad styles: UGC, Tutorial, Unboxing, Hyper Motion, Product Review, TV Spot.",
+    "Saved": "The button that opens your saved uploads and generations."
+  },
+  "notConfirmed": [
+    "Which paid plan unlocks Marketing Studio (no plan check is made in the studio component)",
+    "Credit or price cost of an ad at each resolution and duration.",
+    "Typical generation time (the studio polls the service for a long time but the real time depends on the service)",
+    "What the 720p and 1080p backends do differently beyond resolution (they are separate MuAPI endpoints)",
+    "What the preset sample videos contain beyond their names.",
+    "What the personalize action next to the product slot looks like and does (it is supplied by the app outside this studio)",
+    "Whether the service always honours @image numbering in the script."
+  ],
+  "featureDirections": [
+    {
+      "feature": "Upload slots",
+      "steps": [
+        "Click the first round button, titled \"Upload Product\", and choose your product image. A product image is required.",
+        "Optional: click the second round button, titled \"Upload Avatar\", to use your own image for the presenter.",
+        "Optional: click the avatar button (it shows \"Select Avatar\" at first) and pick a preset from \"Avatar Presets\".",
+        "Optional: click the third round button, titled \"Upload References\", to add up to six images.",
+        "To remove a reference image, hover over its small round thumbnail and click its x.",
+        "Optional: click \"Saved\" to reuse an image you uploaded or generated before; the first pick fills the product slot."
+      ],
+      "tip": "Your script placeholder says to use @image1 for the product and @image2 for the avatar.",
+      "notConfirmed": [
+        "How @image1 and @image2 are numbered when the avatar slot is empty was not traced in the request code."
+      ]
+    },
+    {
+      "feature": "Format presets",
+      "steps": [
+        "Click the format button; at first it shows \"UGC\".",
+        "In the \"Video Format Presets\" list, click UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot.",
+        "Click \"Launch\" to make the ad in the chosen format."
+      ],
+      "tip": "Each preset in the list has a short sample video of that style.",
+      "notConfirmed": [
+        "I did not check whether the sample videos play on hover or all the time."
+      ]
+    },
+    {
+      "feature": "Gallery",
+      "steps": [
+        "Look at the gallery above the prompt box; the newest ad is at the top.",
+        "Click an ad to open it full screen, then click outside it or the close button to return.",
+        "Hover over an ad card to show its buttons in the top-right corner.",
+        "Click the button titled \"Download\" to save the ad as marketing-ad followed by its id, with an .mp4 extension.",
+        "To remove an ad, click the trash button titled \"Delete\" and confirm \"Are you sure you want to delete this generated item?\"."
+      ],
+      "tip": "Download the ads you want to keep, because the gallery is stored in this browser.",
+      "notConfirmed": [
+        "The copy-prompt, \"Post to social\" and AI assist buttons use shared components; I did not check their exact tooltips."
+      ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "In Marketing Studio, click the \"Upload Product\" button and choose your product image.",
+        "Look for the \"Personalize\" button, which sits between the \"Product\" and \"Avatar\" upload slots.",
+        "Click \"Personalize\". A Personalization window opens titled \"Marketing Studio ad\", with your product image as its source.",
+        "Make your changes in that window.",
+        "Close the window to return to Marketing Studio."
+      ],
+      "tip": "The button only appears once an image is in one of the upload slots, and it uses the product image first, then the avatar, then the first reference image.",
+      "notConfirmed": [
+        "The controls inside the Personalization window and how it is closed (it is shared code and was not read in full).",
+        "Where finished personalized images are saved, since Marketing Studio does not take a result back from that window."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "@image placeholders",
+      "steps": [
+        "Add your product picture to the \"Product\" upload slot. It is required.",
+        "Choose an avatar preset, or upload one to the \"Avatar\" slot.",
+        "Type your ad script in the prompt box. Write @image1 where you mean the product and @image2 where you mean the avatar.",
+        "Add extra pictures to the \"References\" slot if you need them. You can add up to six.",
+        "Click \"Launch\"."
+      ],
+      "tip": "If you leave out the avatar, the references move up: the product stays @image1 and the first reference becomes @image2.",
+      "notConfirmed": [
+        "The studio code does not read @image tags. The numbers follow the order the images are sent: product, avatar, then references."
+      ]
+    },
+    {
+      "feature": "Saved",
+      "steps": [
+        "In Marketing Studio, click \"Saved\" in the upload area.",
+        "In \"Your library\", click the thumbnail of an image.",
+        "The image fills the \"Product\" slot first, then the \"Avatar\" slot, then the \"References\" slot."
+      ],
+      "tip": "Click \"Saved\" again to fill the next empty slot. Only images appear in this list.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Avatar preview",
+      "steps": [
+        "Click the avatar button. It shows the current avatar's name, or \"Select Avatar\" if none is chosen.",
+        "Hover over a preset and click the magnifier button, \"Enlarge preview\", in its top-left corner.",
+        "Use the left and right arrows to move to the previous or next preset.",
+        "Click \"Select Avatar\" to use the avatar shown."
+      ],
+      "tip": "For an avatar you uploaded, use \"Enlarge selected avatar\" next to the avatar button. Uploaded avatars have no arrows.",
+      "notConfirmed": []
+    }
+  ]
+}

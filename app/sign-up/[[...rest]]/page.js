@@ -1,10 +1,10 @@
 import { SignUp } from '@clerk/nextjs';
-import brandAppearance from '../../../clerkAppearance';
+import AuthShell, { AuthHighlight, authCardAppearance } from '@/components/auth/AuthShell';
 
 export default function SignUpPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#050505] px-4">
-      <SignUp appearance={brandAppearance} />
-    </div>
+    <AuthShell tagline={<>Start making <AuthHighlight>personalized videos for every customer</AuthHighlight></>}>
+      <SignUp appearance={authCardAppearance} />
+    </AuthShell>
   );
 }

@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
@@ -5,11 +6,27 @@ import { defineConfig } from 'vitest/config';
 // machine/CI checkout (previously hardcoded to a contributor's home path).
 const repoRoot = fileURLToPath(new URL('.', import.meta.url));
 
+// The thumbnail designer's drawing tests render real pixels with @napi-rs/canvas. It is deliberately not a declared
+// dependency (the lockfiles cannot be regenerated without the linked workspace packages), so those tests run only
+// where it is installed: `npm i --no-save @napi-rs/canvas`.
+const hasNodeCanvas = (() => { try { createRequire(import.meta.url).resolve('@napi-rs/canvas'); return true } catch { return false } })();
+const NODE_CANVAS_TESTS = [
+  'components/social-publishing/thumbnail/designer/personalized/__tests__/personalized.test.ts',
+  'components/social-publishing/thumbnail/designer/personalized/__tests__/framePick.test.ts',
+  'components/social-publishing/thumbnail/designer/personalized/__tests__/exportGif.test.ts',
+  'components/social-publishing/thumbnail/designer/__tests__/imageLayerLook.test.ts',
+  'components/social-publishing/thumbnail/designer/__tests__/qrFontPlay.test.ts',
+  'components/social-publishing/thumbnail/designer/__tests__/softBlur.test.ts',
+];
+
 export default defineConfig({
   esbuild: { jsx: 'automatic' },
   resolve: {
     extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'],
     alias: [
+      // The studio sub-app's sources (apps/video-outreach), shared with the personalization modal's Animation library.
+      { find: /^@vo\/(.*)$/, replacement: '/apps/video-outreach/src/$1' },
+      { find: /^@cinegen\/(.*)$/, replacement: '/apps/video-outreach/src/cinegen/$1' },
       { find: /^@\/api\/(.*)$/, replacement: '/src/shared/api/$1' },
       { find: /^@\/components\/(.*)$/, replacement: '/components/$1' },
       { find: /^@\/shared\/(.*)$/, replacement: '/src/shared/$1' },
@@ -46,6 +63,7 @@ export default defineConfig({
       'tests/**/*.vitest.test.{js,jsx,ts,tsx}',
     ],
     exclude: [
+      ...(hasNodeCanvas ? [] : NODE_CANVAS_TESTS),
       '**/node_modules/**',
       '**/e2e/**',
       '**/*.spec.ts',

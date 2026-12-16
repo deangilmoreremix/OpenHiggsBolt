@@ -1,0 +1,675 @@
+{
+  "id": "layers",
+  "name": "Layers Studio",
+  "route": "/studio/layers",
+  "shortDescription": "Canvas editor with a right-hand tools panel: split an image into layers, upscale, color grade, remove the background, expand the image, and run quick AI edits (Edit text, Enhancer, Relight, Angles).",
+  "fullDescription": "Layers Studio shows your image on a canvas. A floating toolbar and prompt bar sit at the bottom, and a Tools panel sits on the right.\n\nThe panel opens on Layer Decomposition. Use the back arrow (Back to Tools) to see the tool list: Layer Decomposition, Upscale, Color Grading, Remove background, Expand & Outpaint, Edit text, Enhancer, Relight and Angles.\n\nEach tool has its own action button at the bottom of the panel, for example 'Separate layers', 'Upscale', 'Remove Background' or 'Expand Image'. There is no single 'Process' button. The studio starts with a sample image already loaded, so you can try it before uploading your own.",
+  "keyFeatures": [
+    "Layer Decomposition: split an image into separate PNG layers (Resolution 1K / 1.5K / 2K, Layers slider 2 to 16) and browse them in a Layer Carousel.",
+    "Upscale with three models: Topaz (x1, x2, x4, x8), SeedVR2 (2k, 4k, 8k) and AI Upscaler.",
+    "Color Grading with live preview: Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure, Film Grain, plus Download and Post to social.",
+    "Remove background (AI Background Remover) and Expand Image (AI Image Extension)",
+    "Quick AI edits: Edit text, Enhancer, Relight, Angles.",
+    "Canvas tools: Lasso edit, Regional edit, Marker pen, Eraser, Shapes, Pan, zoom.",
+    "Saved button to reuse images you uploaded or generated in any studio."
+  ],
+  "howToSteps": [
+    "Open Layers Studio from the studio tab bar or go to /studio/layers. A sample image is already on the canvas.",
+    "To use your own image, click the thumbnail button on the left edge (hover shows CHANGE, tooltip 'Upload or Change Image'), or click the + button in the prompt bar (tooltip 'Add Image'). When the canvas is empty a 'Click or Drop Image Here' area appears that also accepts a dropped file, and an image dragged onto the studio from the app is picked up too. Images must be image files up to 20MB (PNG, JPEG, WEBP). You can also click Saved on the left to reuse an earlier image.",
+    "In the Tools panel on the right, click the back arrow (tooltip 'Back to Tools') to see the list, then click the tool you want.",
+    "Layer Decomposition: choose Resolution (1K, 1.5K or 2K) and drag the Layers slider (2 to 16). Optionally type instructions in the prompt bar at the bottom ('Describe how to edit image or split layers...'). Then click the lime button at the bottom of the panel that reads 'Separate layers' followed by a number. The star button in the prompt bar (tooltip 'Run Layer Decomposition') does the same, and so does Enter in the prompt bar.",
+    "Upscale: click the Model box and pick Topaz, SeedVR2 or AI Upscaler. For Topaz choose Upscale Factor x1, x2, x4 or x8; for SeedVR2 choose Resolution 2k, 4k or 8k; AI Upscaler has no extra options. Click the button that reads 'Upscale' followed by a number.",
+    "Remove background: open Remove background and click 'Remove Background 1.0'. Expand: open Expand & Outpaint and click 'Expand Image 0.03'.",
+    "Color Grading: open Color Grading and move the sliders in each section (Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure, Film Grain). Use a section's Reset button, the reset-all button (tooltip 'Reset All Color Grading'), Download to save the graded image, or Post to social.",
+    "Edit text / Enhancer / Relight / Angles: open the tool and click its button (Run Text Edit, Enhance Image, Apply Relight, Apply Perspective Angle). Edit text has its own box 'Enter text modification prompt...'. Relight and Angles have no controls of their own: they use whatever you typed in the prompt bar (or a short default instruction if it is empty). Enhancer always uses a fixed instruction.",
+    "Wait for the progress overlay ('Processing Image...') to finish. Upscale, Remove background, Expand and the quick edits replace the image on the canvas with the result. Lasso edit and Regional edit instead return layers that open in the Layer Carousel.",
+    "For a targeted edit, pick Lasso edit or Regional edit in the toolbar. Draw around the area or box it, then type a prompt in the floating bar ('Type your prompt here...'). Press Enter or the round button (tooltip 'Run Selection Edit'). The result is shown as layers in the Layer Carousel.",
+    "For layers, use the Layer Carousel: arrows (Previous Layer / Next Layer), the eye button (Toggle Visibility), Solo Active / Stack Mode, 'Save' for one layer, or 'Download All' for every layer."
+  ],
+  "gettingStarted": [
+    "Open the Layers tab (/studio/layers).",
+    "Click the sample image's thumbnail (left edge) to upload your own image, or keep the sample to try the tools.",
+    "Pick a tool in the right panel (use the back arrow to see the list).",
+    "Click the action button at the bottom of the panel.",
+    "Download the result (Download All for layers, Save for one layer, Download in Color Grading)."
+  ],
+  "tips": [
+    "Click the sample card at the top of Layer Decomposition (tooltip 'Click to load this layer decomposition example') to load a ready-made 5-layer example without running a decomposition.",
+    "Use Lasso edit or Regional edit to mark an area, type a prompt in the floating bar ('Type your prompt here...') and press Enter; the result comes back as layers in the Layer Carousel. Marked areas (a Lasso needs a longer drag than a click) are also kept as layer regions for the next decomposition: type a label in the prompt bar, then run it. A 'Clear (N)' button on the left removes them.",
+    "Run Remove background first, then Upscale: the result of each tool becomes the image for the next one.",
+    "Color Grading is applied on your device; download or post it from the Color Grading footer.",
+    "The numbers on the buttons are labels set in the screen. Examples are 'Separate layers 8' or 'Separate layers 12', 'Upscale 1.0' or 'Upscale 0.02' for SeedVR2, 'Remove Background 1.0' and 'Expand Image 0.03'. The code does not show what they bill."
+  ],
+  "bestPractices": [
+    "Use a clear image with distinct subjects before decomposing; raise the Layers slider only if you need more separate elements.",
+    "Check the canvas result before running the next tool, because the canvas image is replaced.",
+    "Download layers before you load another image or sample; uploading a new image clears the layer list.",
+    "Keep source images under 20MB (PNG, JPEG, WEBP). The check is on the file type being an image and the size."
+  ],
+  "inputDetails": [
+    {
+      "name": "Image",
+      "description": "The image on the canvas. A sample is loaded by default; upload yours or pick one with Saved.",
+      "required": true,
+      "whenToUse": "Every tool",
+      "restrictions": "Image files only, up to 20MB ('File too large (max 20MB)'); the uploaded copy must be reachable by the service."
+    },
+    {
+      "name": "Prompt bar",
+      "description": "Text at the bottom: 'Describe how to edit image or split layers...'",
+      "required": false,
+      "whenToUse": "Layer Decomposition; Relight and Angles use it as their only instruction; Edit text uses it when its own box is empty.",
+      "restrictions": "If left empty, decomposition asks the service to split the image into the number of transparent layers set on the Layers slider. Text you type replaces that default instruction. With marked regions, the text is used as the label of each region. Enter in the bar runs the decomposition."
+    },
+    {
+      "name": "Resolution (Layer Decomposition)",
+      "description": "1K, 1.5K or 2K segmented buttons (also sent with Lasso edit and Regional edit)",
+      "required": false,
+      "whenToUse": "Before 'Separate layers'",
+      "restrictions": "Default 1K"
+    },
+    {
+      "name": "Layers",
+      "description": "Slider from 2 to 16, default 8.",
+      "required": false,
+      "whenToUse": "Before 'Separate layers'",
+      "restrictions": "Used when no regions are marked."
+    },
+    {
+      "name": "Model (Upscale)",
+      "description": "Topaz, SeedVR2 or AI Upscaler.",
+      "required": false,
+      "whenToUse": "Upscale",
+      "restrictions": "Default Topaz"
+    },
+    {
+      "name": "Upscale Factor / Resolution (Upscale)",
+      "description": "Topaz: x1, x2, x4, x8 (default x1). SeedVR2: 2k, 4k, 8k (default 4k).",
+      "required": false,
+      "whenToUse": "Upscale",
+      "restrictions": "AI Upscaler has no extra option."
+    },
+    {
+      "name": "Marked regions",
+      "description": "Areas drawn with Lasso edit, Regional edit or Shapes.",
+      "required": false,
+      "whenToUse": "Targeted layer separation or regional edits.",
+      "restrictions": "Lasso needs a drawn outline; 'Clear (N)' removes them."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Layer Decomposition",
+      "description": "Splits the image into separate transparent PNG layers (output format PNG)."
+    },
+    {
+      "mode": "Upscale",
+      "description": "Enlarges the image with Topaz, SeedVR2 or AI Upscaler."
+    },
+    {
+      "mode": "Color Grading",
+      "description": "Live color, bloom, halation, lens and film-grain adjustments; download or post the result."
+    },
+    {
+      "mode": "Remove background",
+      "description": "Uses AI Background Remover to cut out the subject."
+    },
+    {
+      "mode": "Expand & Outpaint",
+      "description": "Uses AI Image Extension to extend the borders; the panel shows four corner arrows and has no size options."
+    },
+    {
+      "mode": "Edit text / Enhancer / Relight / Angles",
+      "description": "AI edits that send your image to an image-edit model. Edit text uses its own box; Enhancer uses a fixed instruction; Relight and Angles use the prompt bar text."
+    },
+    {
+      "mode": "Lasso edit / Regional edit",
+      "description": "Mark an area on the canvas, type a prompt, press Enter or the round button. The prompt is sent with the area's coordinates and the result appears as layers."
+    }
+  ],
+  "modelCapabilities": "Layer decomposition and Lasso/Regional edit use the Seedream 5.0 Pro Layer service (output format is always PNG). Upscale offers Topaz, SeedVR2 and AI Upscaler. Remove background uses AI Background Remover, Expand uses AI Image Extension. Enhancer, Edit text, Relight and Angles use the Nano Banana Pro Edit image-edit model. Color Grading runs in your browser.",
+  "modelExplanations": "Upscale models are listed in the Model box with a short subtitle: Topaz (general purpose), SeedVR2 (diffusion-transformer super-resolution, up to 8K), AI Upscaler (fast one-click). Other tools have a fixed model.",
+  "advancedFeatures": [
+    "Lasso and Regional edit with <bbox> region prompts.",
+    "Layer Carousel with Solo Active / Stack Mode.",
+    "Color Grading with seven sections.",
+    "Marker pen, Eraser and Shapes (Line, Arrow, Rectangle, Circle) with color presets.",
+    "Zoom 50% to 200% and Pan tool."
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Layer Carousel",
+      "explanation": "After decomposition, step through layers, hide/show one, view only the active layer (Solo Active) or all (Stack Mode), save one or Download All.",
+      "useCase": "Review and export layers",
+      "restrictions": "Layers are PNG; they disappear when you upload or pick a new image with Saved. Download All with no layers downloads the current image instead."
+    },
+    {
+      "feature": "Lasso edit / Regional edit",
+      "explanation": "Mark an area (a freehand outline for Lasso edit, a box for Regional edit), then type a prompt in the floating bar and press Enter. The area is sent to the layer service as a <bbox> region with your prompt and the result is shown as layers in the Layer Carousel.",
+      "useCase": "Change only part of the image.",
+      "restrictions": "Needs a prompt ('Please enter a prompt for the selected region.'). A failure shows 'Edit failed: ...'."
+    },
+    {
+      "feature": "Marker pen / Eraser / Shapes",
+      "explanation": "Draw on a transparent overlay with preset colors, size slider (2 to 40), undo/redo and Clear.",
+      "useCase": "Annotate; Shapes drags also mark regions for decomposition.",
+      "restrictions": "The drawing overlay is not exported by the Color Grading Download."
+    },
+    {
+      "feature": "Color Grading",
+      "explanation": "Seven collapsible sections, each with Reset; footer has reset-all, Download, Post to social and an Add to Video Page button.",
+      "useCase": "Finish a look",
+      "restrictions": "If the image host blocks canvas access, Download falls back to the original file and Post to social posts the original image."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Layer Decomposition",
+      "explanation": "Separates the image into transparent layers.",
+      "whyToUse": "Edit elements individually",
+      "inputRequired": "Image",
+      "restrictions": "PNG output; Resolution 1K/1.5K/2K"
+    },
+    {
+      "feature": "Upscale",
+      "explanation": "Enlarge the image.",
+      "whyToUse": "Print or high-resolution use",
+      "inputRequired": "Image",
+      "restrictions": "Options depend on model"
+    },
+    {
+      "feature": "Remove background",
+      "explanation": "Cuts out the subject.",
+      "whyToUse": "Product shots and compositing",
+      "inputRequired": "Image",
+      "restrictions": "No options; result also added to the layer list."
+    },
+    {
+      "feature": "Expand & Outpaint",
+      "explanation": "Extends the image borders.",
+      "whyToUse": "Wider compositions",
+      "inputRequired": "Image",
+      "restrictions": "No direction or size options in the UI."
+    },
+    {
+      "feature": "Color Grading",
+      "explanation": "Adjust color and film look.",
+      "whyToUse": "Final look",
+      "inputRequired": "Image",
+      "restrictions": "Runs in the browser"
+    }
+  ],
+  "outputs": [
+    "Separate PNG layers (Layer Carousel)",
+    "Upscaled image",
+    "Background-removed image",
+    "Expanded image",
+    "Edited image (Enhancer, Edit text, Relight, Angles) and edited layers (Lasso/Regional edit)",
+    "Color-graded PNG download"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "Layers",
+      "description": "Shown stacked on the canvas and in the Layer Carousel; file names layer_1.png, layer_2.png...",
+      "postGenerationActions": [
+        "Save (one layer)",
+        "Download All",
+        "Toggle Visibility"
+      ]
+    },
+    {
+      "outputType": "Upscaled / expanded / edited image.",
+      "description": "Replaces the canvas image (Upscale, Expand and the quick edits).",
+      "postGenerationActions": [
+        "Run another tool",
+        "Use Color Grading Download or Post to social."
+      ]
+    },
+    {
+      "outputType": "Background-removed image",
+      "description": "Replaces the canvas image and is placed first in the layer list.",
+      "postGenerationActions": [
+        "Download All",
+        "Run another tool"
+      ]
+    },
+    {
+      "outputType": "Color-graded image",
+      "description": "color_graded_image.png",
+      "postGenerationActions": [
+        "Download",
+        "Post to social"
+      ]
+    },
+    {
+      "outputType": "Lasso / Regional edit result.",
+      "description": "Returned as layers and shown in the Layer Carousel; the canvas image is not replaced.",
+      "postGenerationActions": [
+        "Save (one layer)",
+        "Download All"
+      ]
+    }
+  ],
+  "limitations": [
+    "Generation needs your own MuAPI key.",
+    "Uploads: image files only, up to 20MB.",
+    "Expand and Remove background have no options.",
+    "Layer count slider is 2 to 16; the 'Separate layers' button shows 8 or 12 as a fixed display number.",
+    "No undo for AI results: each result replaces the canvas image.",
+    "Layer result count is not guaranteed."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "MuAPI key required",
+      "impact": "Upload and every AI tool fail without it.",
+      "workaround": "Open the API keys settings and check your MuAPI key."
+    },
+    {
+      "limitation": "20MB upload limit",
+      "impact": "Larger files are rejected",
+      "workaround": "Compress or resize first"
+    },
+    {
+      "limitation": "Result replaces canvas",
+      "impact": "Previous image is no longer on the canvas.",
+      "workaround": "Download or use Saved to return to an earlier image."
+    },
+    {
+      "limitation": "Layer result count is not guaranteed.",
+      "impact": "The studio shows whatever number of layers the service returns ('Decomposed into N layer(s)!'), which may differ from the Layers slider.",
+      "workaround": "Check the Layer Carousel counter and rerun with another setting if needed."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "A tool shows an error toast.",
+      "steps": [
+        "Read the toast text, e.g. 'Decomposition failed', 'Upscale failed', 'Background removal failed' or 'Image expansion failed'.",
+        "Try a different image or setting and run again.",
+        "If generation is blocked, open the API keys settings and check your MuAPI key."
+      ]
+    },
+    {
+      "issue": "'Please upload an image first.' or 'Please upload or select an image to ...'.",
+      "steps": [
+        "Upload an image or click Saved to pick one, then run the tool."
+      ]
+    },
+    {
+      "issue": "Upload rejected",
+      "steps": [
+        "Use an image file; 'Please upload an image file.' appears otherwise.",
+        "Keep it under 20MB ('File too large (max 20MB)')."
+      ]
+    },
+    {
+      "issue": "Color Grading Download does not include my grading.",
+      "steps": [
+        "The browser could not read the image (host blocks it). The original image is downloaded instead; try uploading the image again first."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "I cannot find a Process button.",
+      "whyItHappens": "Each tool has its own button at the bottom of the panel.",
+      "howToFix": "Open the tool and click 'Separate layers', 'Upscale', 'Remove Background' or 'Expand Image'"
+    },
+    {
+      "problem": "Panel closed",
+      "whyItHappens": "The panel close button was clicked; the screen has no reopen button.",
+      "howToFix": "Reload the studio"
+    },
+    {
+      "problem": "Relight or Angles changes nothing useful.",
+      "whyItHappens": "They have no controls and use the prompt bar text; with an empty bar only a generic instruction is sent.",
+      "howToFix": "Type what you want (for example the light direction or angle) in the prompt bar, then click the tool's button."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Split an image into layers",
+      "steps": [
+        "Upload your image.",
+        "Open Layer Decomposition, set Resolution and Layers.",
+        "Click 'Separate layers'.",
+        "Use the Layer Carousel to review, then click Download All."
+      ]
+    },
+    {
+      "title": "Cut out a product and upscale it",
+      "steps": [
+        "Upload the product photo.",
+        "Open Remove background and click 'Remove Background 1.0'.",
+        "Open Upscale, choose SeedVR2 and 4k.",
+        "Click Upscale, then use Color Grading Download to save the PNG."
+      ]
+    },
+    {
+      "title": "Widen a picture",
+      "steps": [
+        "Upload the image.",
+        "Open Expand & Outpaint.",
+        "Click 'Expand Image 0.03'.",
+        "Review the result on the canvas."
+      ]
+    },
+    {
+      "title": "Edit only part of a picture",
+      "steps": [
+        "Click the Lasso edit or Regional edit tool in the bottom toolbar.",
+        "Draw around the area.",
+        "Type a prompt in the floating bar and press Enter."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Product photo cleanup",
+      "description": "Remove background then upscale.",
+      "steps": [
+        "Upload photo.",
+        "Remove background.",
+        "Upscale.",
+        "Download."
+      ]
+    },
+    {
+      "title": "Editable design layers",
+      "description": "Split a composite into layers.",
+      "steps": [
+        "Upload.",
+        "Separate layers.",
+        "Download All."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where is the Process button?",
+      "answer": "There isn't one. Each tool has its own button at the bottom of the right panel: 'Separate layers', 'Upscale', 'Remove Background', 'Expand Image'."
+    },
+    {
+      "question": "What are the upscale options?",
+      "answer": "Topaz with x1, x2, x4 or x8; SeedVR2 with 2k, 4k or 8k; AI Upscaler with no options."
+    },
+    {
+      "question": "How many layers can I ask for?",
+      "answer": "The Layers slider goes from 2 to 16."
+    },
+    {
+      "question": "What image size can I upload?",
+      "answer": "Image files up to 20MB."
+    },
+    {
+      "question": "Is there a sample?",
+      "answer": "Yes, a sample image and 5 sample layers are preloaded; click the sample card in Layer Decomposition to reload it."
+    },
+    {
+      "question": "How do I save my layers?",
+      "answer": "Click Save under one layer or Download All in the Layer Carousel."
+    },
+    {
+      "question": "Can I post the graded image?",
+      "answer": "Yes, in Color Grading click Post to social."
+    },
+    {
+      "question": "What does Lasso edit do?",
+      "answer": "You draw an outline, type a prompt and press Enter; the area is sent as a region with your prompt and the result comes back as layers in the Layer Carousel."
+    },
+    {
+      "question": "Where did my image go after Upscale?",
+      "answer": "The upscaled result replaces the image on the canvas."
+    },
+    {
+      "question": "Do I need an API key?",
+      "answer": "Yes, your own MuAPI key. If generation is blocked, open the API keys settings and check your MuAPI key."
+    },
+    {
+      "question": "What do Relight and Angles do?",
+      "answer": "They send your image to the image-edit model with the text from the prompt bar (or a short default if empty). They have no sliders of their own."
+    }
+  ],
+  "whenToUse": [
+    "Splitting, upscaling, cutting out or expanding an image.",
+    "Quick color grading"
+  ],
+  "whenToUseAnother": [
+    "Use Image Studio to generate new images.",
+    "Use Edit Studio for single-purpose tool cards."
+  ],
+  "bestFor": "Designers and marketers finishing and preparing images.",
+  "targetCustomers": [
+    "designers",
+    "photo editors",
+    "e-commerce teams",
+    "marketers"
+  ],
+  "contentTypes": [
+    "layered images",
+    "cut-outs",
+    "upscaled images",
+    "expanded images",
+    "color-graded images"
+  ],
+  "businessValue": "Prepares images for production without leaving the studio.",
+  "competitivePositioning": "AI-assisted canvas for common image finishing tasks.",
+  "relatedStudios": [
+    "image",
+    "edit",
+    "video",
+    "cinema",
+    "thumbnail-studio"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Image Studio",
+      "relationship": "Generate images",
+      "whenToMove": "You need a new image.",
+      "why": "Image Studio generates from prompts."
+    },
+    {
+      "studio": "Edit Studio",
+      "relationship": "Single-purpose tools",
+      "whenToMove": "You want one tool (upscale, cutout) in a simple playground.",
+      "why": "Edit Studio has tool cards."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Browse the Academy for image editing tutorials."
+    }
+  ],
+  "glossary": {
+    "Layer Decomposition": "Splitting an image into separate transparent layers.",
+    "Outpainting": "Extending an image beyond its borders.",
+    "Layer Carousel": "Panel where decomposed layers are browsed and downloaded."
+  },
+  "sourceFiles": [
+    "packages/studio/src/components/LayersStudio.jsx",
+    "packages/studio/src/messages/en/layersStudio.json",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "components/StandaloneShell.js",
+    "components/VideoPageStep.tsx",
+    "src/data/studioGuideLabels.json"
+  ],
+  "description": "Canvas editor with a right-hand tools panel: split an image into layers, upscale, color grade, remove the background, expand the image, and run quick AI edits (Edit text, Enhancer, Relight, Angles).",
+  "howToUse": "Open Layers Studio from the studio tab bar or go to /studio/layers. A sample image is already on the canvas.\n\nTo use your own image, click the thumbnail button on the left edge (hover shows CHANGE, tooltip 'Upload or Change Image'). You can also click the + button in the prompt bar (tooltip 'Add Image') or drop an image on the canvas. Images must be image files up to 20MB. You can also click Saved on the left to reuse an earlier image.\n\nIn the Tools panel on the right, click the back arrow (tooltip 'Back to Tools') to see the list. Then click the tool you want.",
+  "inputs": [
+    "Image",
+    "Prompt bar",
+    "Resolution (Layer Decomposition)",
+    "Layers",
+    "Model (Upscale)",
+    "Upscale Factor / Resolution (Upscale)",
+    "Marked regions"
+  ],
+  "requiredInputs": [
+    "Image"
+  ],
+  "optionalInputs": [
+    "Prompt bar",
+    "Resolution (Layer Decomposition)",
+    "Layers",
+    "Model (Upscale)",
+    "Upscale Factor / Resolution (Upscale)",
+    "Marked regions"
+  ],
+  "generationModes": [
+    "Layer Decomposition",
+    "Upscale",
+    "Color Grading",
+    "Remove background",
+    "Expand & Outpaint",
+    "Edit text / Enhancer / Relight / Angles.",
+    "Lasso edit / Regional edit."
+  ],
+  "troubleshooting": [
+    "A tool shows an error toast: Read the toast text, e.g. 'Decomposition failed', 'Upscale failed', 'Background removal failed' or 'Image expansion failed'.",
+    "'Please upload an image first.' or 'Please upload or select an image to ...': Upload an image or click Saved to pick one, then run the tool.",
+    "Upload rejected: Use an image file; 'Please upload an image file.' appears otherwise.",
+    "Color Grading Download does not include my grading: The browser could not read the image (host blocks it). The original image is downloaded instead; try uploading the image again first."
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read LayersStudio.jsx handlers (upload, decompose, regional edit, upscale, remove background, expand, side tools, color grading export), its footer and panels, the layersStudio messages file and decomposeLayers/upscaleImage/removeBackground/expandImage in muapi.js. Corrected where Lasso/Regional edit results go (layers, not the canvas), how Relight and Angles take their instruction, the drop area and the button number labels.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Which paid plan unlocks Layers Studio (no plan check in the studio component)",
+    "What the numbers on the action buttons (1.0, 0.03, 0.02, 8, 12) bill, if anything.",
+    "How many layers the Seedream layer service actually returns for a given Layers setting.",
+    "Typical processing time for each tool.",
+    "Image size or dimension limits enforced by the MuAPI tools beyond the 20MB upload check.",
+    "How the Add to Video Page button behaves after the image is handed over (outside this studio)",
+    "Visual effect of each Color Grading slider range beyond its section description."
+  ],
+  "featureDirections": [
+    {
+      "feature": "Layer Decomposition",
+      "steps": [
+        "Open Layers Studio. A sample image is already on the canvas; to use your own, click the thumbnail button on the left (tooltip \"Upload or Change Image\") or the \"+\" button in the prompt bar (tooltip \"Add Image\").",
+        "In the Tools panel on the right, make sure \"Layer Decomposition\" is open; if not, click the back arrow (tooltip \"Back to Tools\") and choose it.",
+        "Under \"Settings\", choose a \"Resolution\" (1K, 1.5K or 2K) and drag the \"Layers\" slider (2 to 16).",
+        "Optional: type in the prompt bar, \"Describe how to edit image or split layers...\".",
+        "Click the button at the bottom of the panel that reads \"Separate layers\" followed by a number.",
+        "Wait for \"Decomposing (x%)...\" to finish, then review the layers in the \"Layer Carousel\".",
+        "Click \"Download All\" to save every layer, or \"Save\" under one layer."
+      ],
+      "tip": "Click the sample card at the top of Layer Decomposition (tooltip \"Click to load this layer decomposition example\") to load a ready-made five-layer example.",
+      "notConfirmed": [
+        "The number after \"Separate layers\" is a fixed display value (8 or 12) that the code derives from the Layers slider; I did not confirm which layer count is sent to the service."
+      ]
+    },
+    {
+      "feature": "Upscale",
+      "steps": [
+        "Open \"Upscale\" from the Tools list (click the back arrow, tooltip \"Back to Tools\", if the list is not showing).",
+        "Click the \"Model\" box and choose Topaz, SeedVR2 or AI Upscaler.",
+        "For Topaz, click an \"Upscale Factor\" button: x1, x2, x4 or x8. For SeedVR2, choose a resolution: 2k, 4k or 8k. AI Upscaler has no extra options.",
+        "Click the button at the bottom of the panel that starts with \"Upscale\".",
+        "Wait for \"Upscaling (x%)...\"; the upscaled image replaces the image on the canvas."
+      ],
+      "tip": "Each result replaces the image on the canvas, so save the current image first if you need it.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Remove background",
+      "steps": [
+        "Open the Tools list and click \"Remove background\".",
+        "Check that the panel shows \"AI Background Remover\".",
+        "Click \"Remove Background 1.0\" at the bottom of the panel.",
+        "Wait for \"Removing background (x%)...\" to finish.",
+        "Check the cut-out on the canvas; it replaces the previous image."
+      ],
+      "tip": "The canvas image is replaced after each run, so check the result before you run the next tool.",
+      "notConfirmed": [
+        "The knowledge file says the cut-out is also added first in the layer list; I did not confirm this."
+      ]
+    },
+    {
+      "feature": "Expand & Outpaint",
+      "steps": [
+        "Open the Tools list and click \"Expand & Outpaint\".",
+        "Look at the \"Canvas Preview\" card, which shows \"Boundary Outpainting\" and four corner labels that read \"Expand\".",
+        "Click \"Expand Image 0.03\" at the bottom of the panel.",
+        "Wait for \"Expanding borders (x%)...\" to finish.",
+        "Review the wider image on the canvas; it replaces the previous image."
+      ],
+      "tip": "",
+      "notConfirmed": [
+        "The knowledge file mentions four corner arrows; the code shows four corner labels in the preview card. I did not confirm whether they can be clicked or set a direction."
+      ]
+    },
+    {
+      "feature": "Color Grading",
+      "steps": [
+        "Open \"Color Grading\" from the Tools list.",
+        "Open a section (Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure or Film Grain) and move its sliders.",
+        "To reset one section, click its reset button, for example \"Reset Color Correct\"; to reset everything, click the button titled \"Reset All Color Grading\".",
+        "Click \"Download\" to save the graded image as color_graded_image.png.",
+        "Or click \"Post to social\" to share the graded image."
+      ],
+      "tip": "The \"Post to social\" button sends the image with your color grading applied.",
+      "notConfirmed": [
+        "The knowledge file says the drawing overlay is not included in the graded download; I did not confirm this."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Layer Carousel",
+      "steps": [
+        "Run the layer decomposition (the footer button that reads \"Separate layers\") on your image. The \"Layer Carousel\" appears with the layers.",
+        "Use \"Previous Layer\" and \"Next Layer\" to step through the layers.",
+        "Click the eye button (\"Toggle Visibility\") to hide or show the current layer.",
+        "Click the mode button to switch between \"Solo Active\" (only the active layer) and \"Stack Mode\" (all layers).",
+        "Click \"Save\" under a layer to download that layer, or click \"Download All\" to download every layer."
+      ],
+      "tip": "Layers are PNG files. Uploading a new image or choosing one from \"Saved\" clears the layers.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Lasso edit / Regional edit",
+      "steps": [
+        "In the toolbar, click \"Lasso Edit\" or \"Regional Edit\".",
+        "On the image, draw around the area (Lasso Edit) or drag a box over it (Regional Edit).",
+        "Type your change in the bar that reads \"Type your prompt here...\".",
+        "Press Enter, or click the round button with the tooltip \"Run Selection Edit\".",
+        "Look for the result as layers in the \"Layer Carousel\"."
+      ],
+      "tip": "A lasso needs a full outline. Very short strokes are ignored.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Marker pen / Eraser / Shapes",
+      "steps": [
+        "In the toolbar, click \"Highlight Marker Pen\", \"Eraser Tool\" or \"Shapes (R)\".",
+        "Set the color, and move the \"Size:\" slider (2 to 40) to set the width.",
+        "Draw on the image.",
+        "Use the \"Undo Stroke\" or \"Redo Stroke\" buttons to fix a mistake, or \"Clear Drawings\" to remove all drawings."
+      ],
+      "tip": "Shapes you draw also become marked regions for the next layer decomposition. Click \"Clear\" with the count to remove them.",
+      "notConfirmed": [
+        "The preset color list was not checked in the code, so the step only says to set the color."
+      ]
+    },
+    {
+      "feature": "Color Grading",
+      "steps": [
+        "Open the \"Color Grading\" panel from the tools list.",
+        "Expand a section (Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure or Film Grain) and adjust it.",
+        "Click the section's \"Reset\" to undo that section, or \"Reset All Color Grading\" to undo everything.",
+        "Click \"Download\" to save the graded image, or \"Post to social\" to share it.",
+        "Click \"Add to Video Page\" to send the graded image on to a video page."
+      ],
+      "tip": "Drawings from the marker pen or shapes are not part of the graded download.",
+      "notConfirmed": [
+        "The label \"Add to Video Page\" comes from the shared VideoPageStep component default; its text was not rendered here."
+      ]
+    }
+  ]
+}

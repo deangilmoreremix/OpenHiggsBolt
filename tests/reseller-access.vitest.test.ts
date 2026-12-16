@@ -116,7 +116,12 @@ describe('app allowlist manifest (38 apps)', () => {
       path.join(process.cwd(), 'packages/studio/src/components/AppsStudio.jsx'),
       'utf8',
     );
-    const parsed = [...source.matchAll(/^\s*id:\s*"([a-z0-9-]+)",$/gm)].map((m) => m[1]);
+    // Only the reseller APPS array: the file also declares link-only entries
+    // (SmartAgentSDR) that must never appear in the reseller allowlist.
+    const appsStart = source.indexOf('const APPS = [');
+    const appsEnd = source.indexOf('\n];', appsStart);
+    const appsBlock = source.slice(appsStart, appsEnd);
+    const parsed = [...appsBlock.matchAll(/^\s*id:\s*"([a-z0-9-]+)",$/gm)].map((m) => m[1]);
     expect(parsed).toHaveLength(38);
     expect([...ids].sort()).toEqual([...parsed].sort());
     expect(new Set(ids).size).toBe(38);

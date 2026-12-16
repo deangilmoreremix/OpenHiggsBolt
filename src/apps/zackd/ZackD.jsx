@@ -161,6 +161,8 @@ function PostFinalToSocial({ apiKey, final, busy, onError }) {
 
 export default function ZackD({
   apiKey, templateData, droppedFiles, onFilesHandled, onGenerationStart, onGenerationEnd, onGenerationComplete, onGenerationError,
+  // Shared Personalization Modal trigger, injected by the app root: (options, { placement: 'toolbar' }) => ReactNode.
+  renderPersonalizeAction,
 }) {
   // Zack D takes a topic, not files: acknowledge dropped files so the shell does not hand them to another studio later.
   useEffect(() => { if (droppedFiles?.length) onFilesHandled?.(); }, [droppedFiles, onFilesHandled]);
@@ -197,6 +199,17 @@ export default function ZackD({
     setHistory(readJson(historyKey, []));
   }, [storeKey, historyKey, seedPrompt]);
   useEffect(() => { try { localStorage.setItem(storeKey, JSON.stringify(project)); } catch { /* quota/private mode */ } }, [project, storeKey]);
+  // Personalization hand-off: the newest saved final cut (a hosted URL; the in-page blob URL dies with the page).
+  const studioPersonalizeOptions = useMemo(() => {
+    const latest = history.find((h) => h?.url && !String(h.url).startsWith('blob:'));
+    return {
+      originStudio: 'zackd',
+      studioProjectId: latest ? `${project.pid}:${String(latest.url).split('?')[0].split('/').pop()}` : `${project.pid}:no-video`,
+      title: 'Zack D short',
+      media: { mediaType: 'video', url: latest?.url || null, poster: null, aspectRatio: '9:16' },
+      prompt: { text: project.topic || '' },
+    };
+  }, [history, project.pid, project.topic]);
   const addHistory = (url) => setHistory((h) => {
     const next = [{ id: `${Date.now()}`, url, prompt: proj.current.topic, ts: Date.now() }, ...h.filter((x) => x.url !== url)].slice(0, 30);
     try { localStorage.setItem(historyKey, JSON.stringify(next)); } catch { /* ignore */ }
@@ -623,7 +636,7 @@ export default function ZackD({
             </p>
             <div className="flex flex-wrap gap-2 justify-center mt-6 px-4">
               {TEMPLATES.map((t) => (
-                <button key={t.id} type="button" className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
+                <button key={t.id} data-help-name={t.title} data-help-text={t.kind === 'finished' ? 'Script + keyframes + clips' : 'Script only'} type="button" className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
                   <span className={PROMPT_CONTROL_LABEL_CLASS}>{t.kind === 'finished' ? 'Try the demo project' : t.title}</span>
                 </button>
               ))}
@@ -653,7 +666,7 @@ export default function ZackD({
                     )}
                     <div className="p-3 flex flex-col gap-2">
                       <div className="text-sm font-bold text-white">{t.title}</div>
-                      <button type="button" className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
+                      <button type="button" data-help-name={t.kind === 'finished' ? 'Use as template' : 'Use script'} data-help-text={t.kind === 'finished' ? 'Load this template\'s script, keyframes and clips as your project. You then render the video from those assets.' : 'Load this script as your project, then generate the visuals yourself.'} className={promptControlClassName({ compact: true })} onClick={() => loadTemplate(t)}>
                         <span className={PROMPT_CONTROL_LABEL_CLASS}>{t.kind === 'finished' ? 'Use as template' : 'Use script'}</span>
                       </button>
                     </div>
@@ -758,6 +771,8 @@ export default function ZackD({
                   </PromptPopover>
                 )}
               </div>
+              {/* Always-visible Personalize control, like the other prompt controls. */}
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
             </PromptControls>
 
             <PromptAction onClick={onAction} disabled={busy || pending.size > 0 || !!next.disabled || (needsKey && !hasKey)} data-step={next.id} title={needsKey && !hasKey ? 'Add your MuAPI key in Settings to generate media' : undefined}>

@@ -6,8 +6,10 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { canAddDesign, listAddedDesigns } from '../preview/designAddons'
 import { getRemotionDesignTemplate } from '../templates/registry'
 import { getRemotionDesignFixedSvgIdWarning } from '../templates/catalog'
-import type { GoalSuggestion } from '../templates/recommendations'
+import type { BusinessHint, GoalSuggestion } from '../templates/recommendations'
 import { DesignRecommendations } from './DesignRecommendations'
+import { LibraryAnimationsPanel } from './LibraryAnimationsPanel'
+import { CutoutPicturesPanel } from './CutoutPicturesPanel'
 import { C, hintStyle, labelStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 
 /**
@@ -15,7 +17,7 @@ import { C, hintStyle, labelStyle, secondaryButtonStyle, softPanelStyle } from '
  * already on the video. One component used by Simple Mode Step 4, the on-video editor and Advanced Editing,
  * so the three places behave identically and share the provider's single preview state.
  */
-export function AddDesignsPanel({ suggestion }: { suggestion?: GoalSuggestion } = {}): React.JSX.Element | null {
+export function AddDesignsPanel({ suggestion, business }: { suggestion?: GoalSuggestion; business?: BusinessHint | null } = {}): React.JSX.Element | null {
   const ctx = useDemoPersonalize()
   const {
     previewSettings,
@@ -80,6 +82,7 @@ export function AddDesignsPanel({ suggestion }: { suggestion?: GoalSuggestion } 
       )}
       {/* One refusal message, above the recommendations and the library so it is never pushed below a long card grid. */}
       {remotionDesignError ? <p ref={errorRef} role="alert" style={{ ...hintStyle, color: C.danger, marginTop: 8, marginBottom: 8 }}>{remotionDesignError}</p> : null}
+      <CutoutPicturesPanel />
       <DesignRecommendations
         designs={remotionDesignTemplates}
         aspectRatio={previewSettings.aspectRatio}
@@ -89,8 +92,10 @@ export function AddDesignsPanel({ suggestion }: { suggestion?: GoalSuggestion } 
         onAddDesign={addRemotionDesign}
         onSelectLayout={setPreviewLayout}
         suggestion={suggestion}
+        business={business}
         addCheck={(design) => canAddDesign(previewSettings, design, available)}
       />
+      <LibraryAnimationsPanel />
       {fixedSvgIdWarning ? <p role="note" style={{ ...hintStyle, marginTop: 8 }}>{fixedSvgIdWarning}</p> : null}
     </div>
   )

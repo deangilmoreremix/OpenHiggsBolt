@@ -156,7 +156,7 @@
 .pk-d-mono .pk-social { font-size: 12px; font-weight: 400; word-spacing: 20px; color: #fff; }
 @media (min-width: 1100px) {
   .pk-d-mono .pk-band-in { flex-wrap: nowrap; padding: 10px 48px 10px 52px; gap: 0; }
-  .pk-d-mono .pk-band-text { padding: 0 0 0 56px; margin-left: 56px; border-left: 1px solid #444; flex: 1 1 auto; white-space: nowrap; }
+  .pk-d-mono .pk-band-text { padding: 0 0 0 56px; margin-left: 56px; border-left: 1px solid #444; flex: 1 1 auto; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .pk-d-mono .pk-band .pk-mini { margin-left: 24px; }
   .pk-d-mono .pk-social { margin-left: 72px; padding-left: 72px; border-left: 1px solid #444; white-space: nowrap; }
 }

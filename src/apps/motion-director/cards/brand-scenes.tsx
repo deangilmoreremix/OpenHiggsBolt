@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import type { CardDef, PropField } from "./types";
+import { motionTokens, popWith, riseWith } from "./motionTokens";
 
 /** Brand scenes lay out on the 1920×1080 design stage; the composition fits that stage into any film size. */
 const STAGE = { width: 1920, height: 1080 } as const;
@@ -15,8 +16,11 @@ const STAGE = { width: 1920, height: 1080 } as const;
 const src = (file: string): string => (/^(?:blob:|data:|https?:\/\/)/i.test(file) ? file : staticFile(file));
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const ease = Easing.bezier(0.2, 0.75, 0.3, 1);
-const rise = (frame: number, from: number, to = from + 14) => interpolate(frame, [from, to], [0, 1], { ...clamp, easing: ease });
+/** The film's motion voice (cards/motionTokens): entrance easing, lengths and overshoot; none = the tuned originals. */
+const motionOf = (id?: string) => {
+  const tok = motionTokens(id);
+  return { tok, rise: riseWith(tok), pop: popWith(tok) };
+};
 const list = (v: unknown, max: number): string[] =>
   String(v ?? "")
     .split(/\r?\n|\s*[|,]\s*/)
@@ -34,6 +38,8 @@ interface Look {
   ink?: string;
   accent?: string;
   font?: string;
+  /** Motion voice id (lib/motionPreset). */
+  motion?: string;
 }
 const lookOf = (p: Look) => ({
   bg: p.bg || "#0b0b14",
@@ -51,6 +57,7 @@ const BrandHub: React.FC<{ title?: string; file?: string; labels?: string } & Lo
   const frame = useCurrentFrame();
   const { width, height } = STAGE;
   const { bg, ink, accent, font } = lookOf(look);
+  const { rise, pop } = motionOf(look.motion);
   const names = list(labels, 12);
   const cx = width / 2;
   const cy = height * 0.54;
@@ -77,7 +84,7 @@ const BrandHub: React.FC<{ title?: string; file?: string; labels?: string } & Lo
           return <line key={i} x1={cx} y1={cy} x2={cx + (x - cx) * t} y2={cy + (y - cy) * t} stroke={accent} strokeWidth={2.5} strokeOpacity={0.7} style={{ filter: `drop-shadow(0 0 8px ${accent})` }} />;
         })}
       </svg>
-      <div style={{ position: "absolute", left: cx - pageW / 2, top: cy - pageH / 2, width: pageW, height: pageH, borderRadius: 16, overflow: "hidden", background: "#fff", border: `2px solid ${accent}`, boxShadow: `0 0 60px ${accent}66`, opacity: pageT, transform: `scale(${0.88 + 0.12 * pageT})` }}>
+      <div style={{ position: "absolute", left: cx - pageW / 2, top: cy - pageH / 2, width: pageW, height: pageH, borderRadius: 16, overflow: "hidden", background: "#fff", border: `2px solid ${accent}`, boxShadow: `0 0 60px ${accent}66`, opacity: pageT, transform: `scale(${0.88 + 0.12 * pop(pageT)})` }}>
         {file ? <Img src={src(file)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%" }} /> : null}
       </div>
       {names.map((name, i) => {
@@ -87,7 +94,7 @@ const BrandHub: React.FC<{ title?: string; file?: string; labels?: string } & Lo
         const y = cy + Math.sin(a) * ry;
         const float = Math.sin((frame + i * 9) / 18) * 4;
         return (
-          <div key={i} style={{ position: "absolute", left: x, top: y + float, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * t})`, opacity: t, padding: "10px 22px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: `1.5px solid ${accent}`, color: ink, fontSize: height * 0.032, fontWeight: 600, whiteSpace: "nowrap", boxShadow: `0 0 24px ${accent}55`, backdropFilter: "blur(6px)" }}>
+          <div key={i} style={{ position: "absolute", left: x, top: y + float, transform: `translate(-50%, -50%) scale(${0.7 + 0.3 * pop(t)})`, opacity: t, padding: "10px 22px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: `1.5px solid ${accent}`, color: ink, fontSize: height * 0.032, fontWeight: 600, whiteSpace: "nowrap", boxShadow: `0 0 24px ${accent}55`, backdropFilter: "blur(6px)" }}>
             {name}
           </div>
         );
@@ -101,6 +108,7 @@ const BrandUrlScan: React.FC<{ url?: string; file?: string; labels?: string } & 
   const frame = useCurrentFrame();
   const { width, height } = STAGE;
   const { bg, ink, accent, font } = lookOf(look);
+  const { rise } = motionOf(look.motion);
   const tags = list(labels, 6);
   const typed = Math.min(url.length, Math.floor(Math.max(0, frame - 4) / 2));
   const barW = width * 0.52;
@@ -144,6 +152,7 @@ const BrandFeatureZoom: React.FC<{ file?: string; label?: string; text?: string;
   const frame = useCurrentFrame();
   const { height } = STAGE;
   const { bg, ink, accent, font } = lookOf(look);
+  const { rise } = motionOf(look.motion);
   const push = interpolate(frame, [0, Math.max(30, duration)], [1, 1.14], { ...clamp, easing: Easing.out(Easing.cubic) });
   const chip = rise(frame, 10, 24);
   const fade = interpolate(frame, [duration - 8, duration], [1, 0], clamp);
@@ -170,13 +179,14 @@ const BrandGallery: React.FC<{ images?: string; captions?: string; text?: string
   const frame = useCurrentFrame();
   const { height } = STAGE;
   const { bg, ink, accent, font } = lookOf(look);
+  const { rise } = motionOf(look.motion);
   const files = String(images).split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 6);
   const notes = String(captions).split(/\r?\n/).map((x) => x.replace(/\*/g, "").trim());
   const n = Math.max(1, files.length);
   const per = Math.max(24, Math.floor((duration - 12) / n));
   const at = Math.min(n - 1, Math.floor(frame / per));
   const t = frame - at * per;
-  const enter = interpolate(t, [0, 14], [0, 1], { ...clamp, easing: ease });
+  const enter = rise(t, 0, 14);
   const fade = interpolate(frame, [duration - 8, duration], [1, 0], clamp);
   const push = interpolate(t, [0, per], [1, 1.06], clamp);
   return (
@@ -211,6 +221,7 @@ const BrandLogoReveal: React.FC<{ logo?: string; name?: string; cta?: string; ur
   const frame = useCurrentFrame();
   const { width, height } = STAGE;
   const { bg, ink, accent, font } = lookOf(look);
+  const { rise, pop } = motionOf(look.motion);
   const logoT = rise(frame, 2, 22);
   const nameT = rise(frame, 14, 30);
   const ctaT = rise(frame, 34, 50);
@@ -226,9 +237,9 @@ const BrandLogoReveal: React.FC<{ logo?: string; name?: string; cta?: string; ur
       })}
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", textAlign: "center", padding: "0 8%" }}>
         {logo ? (
-          <Img src={src(logo)} style={{ height: height * 0.2, maxWidth: width * 0.5, objectFit: "contain", opacity: logoT, transform: `scale(${1.25 - 0.25 * logoT})` }} />
+          <Img src={src(logo)} style={{ height: height * 0.2, maxWidth: width * 0.5, objectFit: "contain", opacity: logoT, transform: `scale(${1.25 - 0.25 * pop(logoT)})` }} />
         ) : name ? (
-          <div style={{ width: height * 0.16, height: height * 0.16, borderRadius: height * 0.04, background: accent, color: bg, fontSize: height * 0.1, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", opacity: logoT, transform: `scale(${1.25 - 0.25 * logoT})` }}>
+          <div style={{ width: height * 0.16, height: height * 0.16, borderRadius: height * 0.04, background: accent, color: bg, fontSize: height * 0.1, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", opacity: logoT, transform: `scale(${1.25 - 0.25 * pop(logoT)})` }}>
             {name.trim().charAt(0).toUpperCase()}
           </div>
         ) : null}
@@ -245,6 +256,7 @@ const LOOK_FIELDS: PropField[] = [
   { type: "color", key: "ink", label: "Text", default: "#f5f5fa" },
   { type: "color", key: "accent", label: "Accent", default: "#8b6bff" },
   { type: "text", key: "font", label: "Font", default: "" },
+  { type: "select", key: "motion", label: "Motion voice", default: "", options: [{ value: "", label: "As tuned" }, { value: "trust", label: "Steady" }, { value: "premium", label: "Refined" }, { value: "bold", label: "Bold" }, { value: "playful", label: "Playful" }, { value: "calm", label: "Calm" }, { value: "friendly", label: "Friendly" }] },
 ];
 
 const brandCard = (id: string, nameEn: string, summaryEn: string, component: React.ComponentType<never>, durationInFrames: number, schema: PropField[], durationProp?: string): CardDef => ({

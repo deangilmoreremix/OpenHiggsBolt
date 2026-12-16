@@ -13,6 +13,7 @@
     "apps/cutai/frontend"
   ],
   "scripts": {
+    "check:personalization-tracker": "node scripts/completion-tracker.mjs check",
     "dev": "node scripts/dev-prod.js",
     "build": "next build",
     "typecheck": "tsc --noEmit",
@@ -40,6 +41,7 @@
     "prestart": "node scripts/validate-env.js",
     "start": "next start",
     "lint": "next lint",
+    "check:video-pages-manifest": "node scripts/video-pages-features.mjs",
     "cutai:frontend": "npm run dev -w @openhiggsbolt/cutai",
     "cutai:backend": "cd apps/cutai/backend && source venv/bin/activate && uvicorn main:app --reload --port 8000",
     "cutai:dev": "concurrently \"npm run cutai:backend\" \"npm run cutai:frontend\"",
@@ -47,9 +49,11 @@
     "build:agent": "npm run build -w ai-agent",
     "build:studio": "npm run build -w studio",
     "build:video-outreach": "npm --prefix apps/video-outreach install --legacy-peer-deps --no-audit --no-fund --ignore-scripts && NODE_OPTIONS=--max-old-space-size=8192 vite build -c apps/video-outreach/vite.config.mjs",
+    "build:warmup-pages": "node scripts/build-warmup-pages.mjs",
     "build:smartwarmupai": "pnpm run build:smartwarmupai-app && pnpm run build:smartwarmupai-help",
     "build:smartwarmupai-app": "pnpm --dir apps/warmbly-web install --frozen-lockfile && cd apps/warmbly-web && VITE_DEMO=1 VITE_BASE=/smartwarmupai-app/ pnpm exec vite build && rm -rf ../../public/smartwarmupai-app && cp -r dist ../../public/smartwarmupai-app && rm -f ../../public/smartwarmupai-app/_headers ../../public/smartwarmupai-app/_redirects ../../public/smartwarmupai-app/404.html",
     "build:smartwarmupai-help": "npm --prefix apps/smartwarmupai-help ci --no-audit --no-fund && node apps/smartwarmupai-help/build.mjs public/smartwarmupai-help",
+    "test:smartwarmupai-brand": "node --test apps/smartwarmupai-brand/rebrand-plugin.test.mjs",
     "test:smartwarmupai-help": "npm --prefix apps/smartwarmupai-help test",
     "verify:upstream": "node apps/smartwarmupai-brand/verify-upstream.mjs",
     "build:packages": "npm run build:workflow && npm run build:agent && npm run build:studio",
@@ -74,7 +78,7 @@
     "build:metadata": "node scripts/generate-build-info.mjs",
     "thumbnails:edit-tools": "node scripts/generate-edit-tool-thumbnails.mjs",
     "thumbnails:workflow-templates": "node scripts/generate-workflow-template-thumbnails.mjs",
-    "prebuild": "node scripts/verify-html-encoding-sniffer-patch.mjs && node scripts/build-fast-discovery.mjs && node scripts/build-motion-capture.mjs && node scripts/gen-demo-sources.mjs && node scripts/verify-motion-sources.mjs && pnpm run build:smartwarmupai && pnpm run build:video-outreach",
+    "prebuild": "node scripts/verify-html-encoding-sniffer-patch.mjs && node scripts/build-fast-discovery.mjs && node scripts/build-motion-capture.mjs && node scripts/gen-demo-sources.mjs && node scripts/verify-motion-sources.mjs && pnpm run build:smartwarmupai && node scripts/build-warmup-pages.mjs && pnpm run build:video-outreach",
     "build:fast-discovery": "node scripts/build-fast-discovery.mjs",
     "build:motion-capture": "node scripts/build-motion-capture.mjs",
     "gen:demo-sources": "node scripts/gen-demo-sources.mjs",
@@ -87,7 +91,9 @@
     "mcp:catalog": "node --no-warnings scripts/build-mcp-catalog.mjs",
     "mcp:start": "node mcp/index.js",
     "test:mcp": "vitest run tests/mcp",
-    "mcp:coverage": "node scripts/build-mcp-coverage.mjs"
+    "mcp:coverage": "node scripts/build-mcp-coverage.mjs",
+    "check:font-export": "node scripts/check-font-export.mjs",
+    "check:image-prep": "node scripts/check-image-prep.mjs"
   },
   "build": {
     "appId": "ai.generative.open",
@@ -291,6 +297,7 @@
     "tailwind-merge": "3.7.3",
     "tailwindcss": "^3.4.0",
     "three": "0.186.1",
+    "wavesurfer.js": "^7.12.12",
     "web-push": "^3.6.7",
     "workflow-builder": "file:./packages/workflow-builder",
     "zod": "4.3.6",
@@ -310,6 +317,7 @@
     "@types/react-dom": "19.3.0",
     "@types/styled-jsx": "2.2.9",
     "@types/three": "0.186.0",
+    "@xyflow/react": "^12.10.2",
     "concurrently": "^10.0.3",
     "electron": "^33.4.11",
     "electron-builder": "^25.1.8",

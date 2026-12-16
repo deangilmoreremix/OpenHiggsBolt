@@ -1,18 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { recordEvent } from '@/src/lib/landingPages/server/pages.js'
-import { errorResponse, limited, publicKey, readJson, serviceDb } from '@/src/lib/landingPages/server/http'
+import { recordInteractions } from '@/src/lib/landingPages/server/interactions.js'
+import { errorResponse, limited, publicKey, serviceDb } from '@/src/lib/landingPages/server/http'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-/** Public: a viewer of a PUBLISHED page reports view / play / progress / cta / like. No sign-in. */
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = limited(publicKey('lp-event', req), { windowMs: 60_000, max: 90 })
-  if (blocked) return blocked
-  const body = await readJson(req, 2_000)
-  if (!body) return NextResponse.json({ error: 'Send JSON', code: 'BAD_BODY' }, { status: 400 })
+function parse(text: string): Record<string, unknown> | null {
   try {
-    await recordEvent(await serviceDb(), (await params).id, String(body.kind || ''), typeof body.contactId === 'string' ? body.contactId : null)
+    const v = JSON.parse(text)
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Public: a viewer of a PUBLISHED page reports events. No sign-in.
+ *  - old shape  { kind, contactId }: one coarse event (view / play / progress / cta / like), counted in the page totals.
+ *  - new shape  { session, events: [...up to 20 detail events], contactId }: anonymous detail events for the Insights panel.
+ */
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const raw = await req.text().catch(() => '')
+  const body = raw.length <= 12_000 ? parse(raw) : null
+  // Batches carry up to 20 events, so they get their own, more generous bucket; the single-event limit is unchanged.
+  const isBatch = !!body && Array.isArray(body.events)
+  const blocked = isBatch ? limited(publicKey('lp-events', req), { windowMs: 60_000, max: 60 }) : limited(publicKey('lp-event', req), { windowMs: 60_000, max: 90 })
+  if (blocked) return blocked
+  // the single-event shape keeps its original 2 kB cap
+  if (!body || (!isBatch && raw.length > 2_000)) return NextResponse.json({ error: 'Send JSON', code: 'BAD_BODY' }, { status: 400 })
+  try {
+    const contactId = typeof body.contactId === 'string' ? body.contactId : null
+    if (isBatch) {
+      await recordInteractions(await serviceDb(), (await params).id, body, contactId)
+      return NextResponse.json({ ok: true })
+    }
+    await recordEvent(await serviceDb(), (await params).id, String(body.kind || ''), contactId)
     return NextResponse.json({ ok: true })
   } catch (err) {
     return errorResponse(err)

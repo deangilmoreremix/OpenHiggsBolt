@@ -16,6 +16,9 @@ vi.mock('../assetUploadService', () => ({
 // jsdom cannot load images; each test decides which addresses "load".
 const imageProbe = vi.hoisted(() => ({ loads: vi.fn(async (_url: string) => false) }))
 vi.mock('../imageLoadProbe', () => ({ imageLoadsInBrowser: imageProbe.loads }))
+// Similar-image detection reads each found image (through the download proxy when its site blocks it). These tests are about
+// what the import itself downloads, so that background reading is switched off here; it has its own tests.
+vi.mock('../useImageSimilarity', () => ({ useImageSimilarity: () => undefined }))
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -1429,6 +1432,27 @@ describe('DemoPersonalizeProvider asset import / durable upload', () => {
     fetchSpy.mockRestore()
   })
 
+  it('Choose another photo then Use: the picked photo is placed in the video part, the suggested one is not, and a later refresh keeps the pick', async () => {
+    imageProbe.loads.mockResolvedValue(true)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200, json: async () => ({}) } as Response)
+    await renderProvider()
+    await openSource()
+    const photo = (id: string, url: string) => ({ id, sourceUrl: url, previewUrl: url, sourceType: 'WEBSITE', category: 'product', confidence: 90, selected: false, recommended: true, rejected: false, originalPreviewUrl: url, edited: false, videoReady: false })
+    const found = [photo('p1', 'https://biz.example/suggested.jpg'), photo('p2', 'https://biz.example/chosen.jpg')]
+    await act(async () => { ;(window as any).__personalizationCtx.setDiscoveredAssets(found) })
+    // what the "Use" button does for a photo part (guided/PrepareFromWebsite): import exactly the chosen photo into that part
+    await act(async () => { await (window as any).__personalizationCtx.importDiscoveredAssets({ ids: ['p2'], section: 'products' }) })
+    let ctx = (window as any).__personalizationCtx
+    expect(ctx.assets.products.map((a: any) => a.originalUrl)).toEqual(['https://biz.example/chosen.jpg'])
+    expect(ctx.assets.products[0].uploadStatus).toBe('ready')
+    // a refresh of the website results (same photos found again) must not move or drop the person's pick
+    await act(async () => { ;(window as any).__personalizationCtx.setDiscoveredAssets(found.map((a) => ({ ...a, confidence: 95 }))) })
+    ctx = (window as any).__personalizationCtx
+    expect(ctx.assets.products.map((a: any) => a.originalUrl)).toEqual(['https://biz.example/chosen.jpg'])
+    imageProbe.loads.mockResolvedValue(false)
+    fetchSpy.mockRestore()
+  })
+
   it('reports and keeps blocked images whose download fails, alongside linked ones', async () => {
     imageProbe.loads.mockImplementation(async (url: string) => !url.includes('blocked'))
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
@@ -2147,6 +2171,35 @@ describe('DemoPersonalizeProvider zero-key discovery', () => {
     const legacyPollCalls = fetchCalls.filter((call) => call.url === '/api/personalization/discover-assets?jobId=test-job-123')
     expect(legacyPollCalls).toHaveLength(0)
   })
+
+  it('saves a business with the depth that produced its profile, not the depth chosen afterwards', async () => {
+    const { latest } = await renderProvider()
+    const src = { source_url: 'https://acme.example/p' }
+    // @ts-ignore
+    global.fetch = vi.fn(async (url: string) => {
+      if (url.includes('/api/personalization/discover-assets/status?jobId=')) {
+        return { ok: true, status: 200, json: async () => ({ status: 'complete', result: { discoveredAssets: [], businessProfile: { name: 'Acme Plumbing', offers: [{ text: '20% off', ...src }] } } }) }
+      }
+      return { ok: true, status: 202, json: async () => ({ ok: true, status: 'processing', jobId: 'job-depth-1', browserQueued: true, discoveredAssets: [], providerUsed: 'SMARTVIDEO_STATIC' }) }
+    })
+
+    await act(async () => { latest().setDiscoveryDepth('deep') })
+    await act(async () => { latest().updateClientForm({ businessName: 'Acme Plumbing', website: 'https://acme.example' }) })
+    await act(async () => { latest().discoverAssets('https://acme.example') })
+    await waitForDiscoveryState(latest, (ctx) => ctx.discoveredProfile != null)
+
+    // The person changes the selector after the run finished, then saves without running anything again.
+    await act(async () => { latest().setDiscoveryDepth('complete_profile') })
+    await act(async () => { await latest().saveClient() })
+    const saved = latest().clients.find((c: any) => c.businessName === 'Acme Plumbing')
+    expect(saved?.savedProfile?.depth).toBe('deep')
+
+    // Switching to Quick afterwards must not drop the profile that was found either.
+    await act(async () => { latest().setDiscoveryDepth('quick') })
+    await act(async () => { await latest().saveClient() })
+    const again = latest().clients.find((c: any) => c.businessName === 'Acme Plumbing')
+    expect(again?.savedProfile?.depth).toBe('deep')
+  }, 20000)
 
   it('shows no-assets message only after background job completes with zero assets', async () => {
     const { latest } = await renderProvider()

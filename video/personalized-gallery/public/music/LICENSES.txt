@@ -1,0 +1,45 @@
+Background music for the landing-page reels (video/personalized-gallery). Every track is CC0 1.0 (public domain dedication),
+checked on the track's OpenGameArt page on 2026-12-02. Each file is the first 30 s (or the whole track if shorter) re-encoded to MP3 and loudness-normalized (loudnorm, I=-20 LUFS).
+CC0 needs no credit; the creators are listed anyway. If a page stops saying CC0, remove the track.
+
+etirwer.mp3
+  Title:   Etirwer
+  Creator: Bonsaiheldin (OpenGameArt username)
+  Source:  https://opengameart.org/content/etirwer
+  License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+  Checked: 2026-12-02
+
+a-small-fire-will-do-calming-loop.mp3
+  Title:   A Small Fire Will Do (Calming Loop)
+  Creator: isaiah658 (OpenGameArt username)
+  Source:  https://opengameart.org/content/a-small-fire-will-do-calming-loop
+  License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+  Checked: 2026-12-02
+
+coffee-house-bump.mp3
+  Title:   Coffee House Bump
+  Creator: Mjorlaja (OpenGameArt username)
+  Source:  https://opengameart.org/content/coffee-house-bump
+  License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+  Checked: 2026-12-02
+
+another-august.mp3
+  Title:   Another August
+  Creator: ogremagisclinkz (OpenGameArt username)
+  Source:  https://opengameart.org/content/another-august
+  License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+  Checked: 2026-12-02
+
+jrpg-piano.mp3
+  Title:   JRPG Piano
+  Creator: katarknight (OpenGameArt username)
+  Source:  https://opengameart.org/content/jrpg-piano
+  License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+  Checked: 2026-12-02
+
+cyberpunk-moonlight-sonata.mp3
+  Title:   Cyberpunk Moonlight Sonata
+  Creator: withthelove (OpenGameArt username)
+  Source:  https://opengameart.org/content/cyberpunk-moonlight-sonata
+  License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+  Checked: 2026-12-02

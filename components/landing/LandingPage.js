@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import { FeaturePriceList } from './FeaturePriceList';
@@ -15,6 +16,8 @@ import Reveal from './Reveal';
 import LandingNav from './LandingNav';
 import TrustStrip from './TrustStrip';
 import PersonalizedReelsGallery from './PersonalizedReelsGallery';
+import PersonalizedStatsSection from './PersonalizedStatsSection';
+import FreeStylesShowcase from './FreeStylesShowcase';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
 import FaqAccordion from './FaqAccordion';
@@ -30,7 +33,7 @@ import NearViewport from './fx/NearViewport';
 import CustomCursor from './fx/CustomCursor';
 import { gsap, MOTION_OK } from './fx/gsap';
 // Direct path, not the barrel: the barrel also re-exports the modal itself.
-import { DemoPersonalizeProvider } from '@/shared/personalization/DemoPersonalizeProvider';
+import { LandingDemoProvider } from './LandingDemoProvider';
 
 const SmartVideoShowcase = dynamic(() => import('./SmartVideoShowcase'), {
   loading: () => (
@@ -208,7 +211,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
     <ScrollFx />
     <CustomCursor />
     {/* overflow-x-clip (not overflow-hidden) so the sticky header keeps sticking. */}
-    <main className="relative min-h-screen overflow-x-clip bg-black text-white">
+    <main data-pz-scope="landing" className="relative min-h-screen overflow-x-clip bg-black text-white">
       <div className="landing-noise" aria-hidden="true" />
       <div className="absolute inset-0 -z-10" style={{background:'radial-gradient(circle at top,rgba(34,211,238,0.12),transparent 28%),radial-gradient(circle at 80% 10%,rgba(168,85,247,0.10),transparent 30%),#050505'}} />
 
@@ -224,14 +227,18 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       <TrustStrip />
       <CyberWeekBand id="after-trust" />
 
+      {/* ── Sourced personalized video stats, one clip per figure ── */}
+      <PersonalizedStatsSection />
+
       {/* ── Before/after: landing demos personalized for sample businesses ── */}
       <PersonalizedReelsGallery />
       <CyberWeekBand id="after-reels" />
+      <FreeStylesShowcase />
 
       {/* ── SmartVideo GO AI video showcase ── */}
-      <DemoPersonalizeProvider>
+      <LandingDemoProvider>
         <SmartVideoShowcase />
-      </DemoPersonalizeProvider>
+      </LandingDemoProvider>
 
       {/* ── Full studio ── */}
       <section id="studio" className="border-y border-white/10 bg-[#030303]">
@@ -326,6 +333,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           <div className="flex gap-5">
             <a href="#studio" className="hover:text-white">Studio</a>
             <a href="#faq" className="hover:text-white">FAQ</a>
+            <Link href="/studios" className="hover:text-white">Studio guides</Link>
           </div>
         </Reveal>
       </footer>
