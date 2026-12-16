@@ -104,6 +104,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Outreach - thumbnails, website backgrounds, per-prospect video text and face framing | studio | beta | Video Outreach > Thumbnail designer > Layouts; Video step > Personalize; Recorder setup panel | 2026-12-11 | [page](studio/video-outreach-thumbnails-and-video-text.md) |
 | Video Outreach opens the main app's Video Pages, Personalized Images and all 30 thumbnail styles | studio | beta | Video Outreach > Page step (Choose landing page / Edit page), Record step toolbar (Images, Thumbnail) | 2026-12-16 | [page](studio/video-outreach-host-windows.md) |
 | Video Outreach prospect research | studio | beta | Video Outreach > Prospects > Research | 2026-12-09 | [page](studio/video-outreach-research.md) |
+| Video Outreach video upload limit and progress | studio | live | Video Outreach > Record step (record, upload, or edit a video) | 2026-12-16 | [page](studio/video-outreach-video-upload.md) |
 | Video Pages | studio | live | any studio's result > Add to Video Page; Video Pages window > My pages | 2026-11-25 | [page](studio/video-pages.md) |
 | Video Pages - Create from website | studio | beta | Video Pages > Choose a landing page > Create from website | 2026-12-11 | [page](studio/video-pages-create-from-website.md) |
 | Zack D Studio | studio | live | Studio > Zack D Studio | 2026-11-11 | [page](studio/zack-d-studio.md) |

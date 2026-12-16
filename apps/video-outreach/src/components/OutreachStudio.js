@@ -23,6 +23,7 @@ import { searchLines, firstPlayableMatch } from '../lib/outreach/transcriptSearc
 import { suggestHeaders, suggestMessages, suggestCtas } from '../lib/outreach/copySuggest.js';
 import { detectCapabilities, summarizeCapabilities } from '../lib/outreach/capabilities.js';
 import { withRetry } from '../lib/outreach/retry.js';
+import { assertUploadSize, checkUploadSize, isVideoFile, progressText } from '../lib/outreach/uploadGuard.js';
 import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
 import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
@@ -140,7 +141,13 @@ const userId = () => globalThis.window?.Clerk?.user?.id || null;
 // other than 429) or a cancel is never retried. `onRetry` lets the studio say so.
 // Tradeoff: if a try reached storage but its reply was lost, the retry uploads to a new path and the first copy stays
 // unused (a little wasted storage, no lost data). Making it idempotent needs a stable path from the shared helper.
-async function uploadToStorage(file, { onRetry, signal } = {}) {
+async function uploadToStorage(file, { onRetry, signal, onProgress, kind } = {}) {
+  // Over the limit: say so before anything is sent (videos: 50 MB; the `uploads` bucket itself takes 100 MB).
+  assertUploadSize(file, { kind });
+  if (isVideoFile(file)) {
+    const { uploadOutreachVideo } = await import('../lib/outreach/uploadStorage.js');
+    return withRetry(() => uploadOutreachVideo(file, { signal, onProgress, kind }), { onRetry, signal });
+  }
   const { uploadFileToStorage } = await import('../lib/hybrid-supabase.js');
   return withRetry(async () => {
     const out = await uploadFileToStorage(file);
@@ -199,6 +206,7 @@ export function OutreachStudio() {
     const changed = n !== step;
     if (changed && step === 5) stopListeningLiveAlerts();
     step = n; notice = msg; if (n !== 4) dedupeUndo = null;
+    if (changed) retryUpload = null;
     if (changed && push) { try { globalThis.history.pushState({ ...(globalThis.history.state || {}), outreachStep: n }, '', location.href); } catch { /* sandboxed */ } }
     const motion = animate && changed && typeof document.startViewTransition === 'function' && container.isConnected
       && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -217,6 +225,8 @@ export function OutreachStudio() {
   // Who opened, watched and clicked, per contact, for the links list: { id, loading, byContact }.
   let linkStats = { id: null, loading: false, byContact: null };
   let abort = null;
+  let retryUpload = null;   // the last video upload that failed or was cancelled, for the "Try again" button
+  let uploadingVideo = false;
   const campaigns = { loaded: false, loading: false, rows: [], error: '', openId: null, stats: {} };
 
   const stepper = el('div', 'flex flex-wrap gap-2 px-4 md:px-8 pt-5');
@@ -338,14 +348,20 @@ export function OutreachStudio() {
   // ---- Step 1: Record ----------------------------------------------------
   // A new recording (or upload, or a video picked from the library) becomes the original that every edit is made
   // from (draft.sourceVideo) and, until edits are applied, the campaign video itself (draft.video).
+  // `retryUpload` is the last video upload that failed: the footer offers "Try again" for it.
   async function addVideo(blob, { duration, hasAudio = true, type = 'upload', name = 'outreach.webm' } = {}) {
     if (!(await gate('Video Outreach'))) return;
-    notice = '';
-    setBusy('Uploading your video…');
+    notice = ''; retryUpload = null;
+    const file = blob instanceof File ? blob : new File([blob], name, { type: blob.type || 'video/webm' });
+    // Over the limit: stop before uploading, with the size in MB and what to do about it.
+    const size = checkUploadSize(file, { kind: type === 'upload' ? 'file' : 'recording' });
+    if (!size.ok) { notice = size.message; render(); return; }
+    abort = new AbortController(); uploadingVideo = true;
+    setBusy(`Uploading your video… 0% (0.0 of ${(file.size / 1048576).toFixed(1)} MB)`);
     try {
       recordingBlob = blob;
-      const file = blob instanceof File ? blob : new File([blob], name, { type: blob.type || 'video/webm' });
-      const url = await uploadWithRetry(file);
+      const url = await uploadWithRetry(file, { kind: type === 'upload' ? 'file' : 'recording' });
+      abort = null; uploadingVideo = false;
       const meta = await videoMeta(url);
       const seconds = duration || meta.duration;
       draft.video = { url, duration: Math.round(seconds), hasAudio, type };
@@ -361,7 +377,13 @@ export function OutreachStudio() {
       persist();
       busy = '';
       render();
-    } catch (err) { fail(err); }
+    } catch (err) {
+      abort = null; uploadingVideo = false;
+      if (err?.name === 'AbortError') { busy = ''; notice = 'Upload cancelled. Nothing was saved.'; retryUpload = () => addVideo(blob, { duration, hasAudio, type, name }); render(); return; }
+      console.error('[outreach] video upload failed', err);
+      retryUpload = err?.code === 'TOO_LARGE' ? null : () => addVideo(blob, { duration, hasAudio, type, name });
+      fail(err);
+    }
   }
 
   async function openRecorder(type = 'both') {
@@ -531,8 +553,9 @@ export function OutreachStudio() {
       && !edit.overlays.some((o) => !tools.isPersonal(o)) && !edit.broll.some((o) => !tools.isPersonal(o));
   };
   const busyText = (t) => { busy = t; const b = container.querySelector('[data-outreach-busy]'); if (b) b.textContent = busy; };
-  const uploadWithRetry = (file) => uploadToStorage(file, {
-    signal: abort?.signal,
+  const uploadWithRetry = (file, { kind } = {}) => uploadToStorage(file, {
+    signal: abort?.signal, kind,
+    onProgress: isVideoFile(file) ? (loaded, total) => busyText(progressText(loaded, total, `Uploading ${file.name || 'your video'}`)) : undefined,
     onRetry: ({ attempt, of }) => busyText(`The upload did not go through. Trying again (${attempt} of ${of})…`),
   });
 
@@ -599,7 +622,7 @@ export function OutreachStudio() {
     const original = source();
     if (blob) {
       const name = `edited.${/webm/.test(blob.type) ? 'webm' : 'mp4'}`;
-      const url = await uploadWithRetry(new File([blob], name, { type: blob.type || 'video/mp4' }));
+      const url = await uploadWithRetry(new File([blob], name, { type: blob.type || 'video/mp4' }), { kind: 'edit' });
       draft.video = { url, duration: Math.round(duration || original.duration), hasAudio: original.hasAudio, type: original.type, ...(size || {}) };
     } else {
       draft.video = { url: original.url, duration: original.duration, hasAudio: original.hasAudio, type: original.type, width: original.width, height: original.height };
@@ -1602,6 +1625,14 @@ export function OutreachStudio() {
       const row = el('div', 'flex shrink-0 items-center gap-3 border-t border-white/10 bg-panel-bg pr-5');
       st.classList.remove('border-t'); st.classList.add('flex-1');
       row.append(st, stopBulk);
+      wrap.append(bar, body, row);
+    } else if (retryUpload && !busy) {
+      const again = button('Try again', { primary: true, small: true });
+      again.setAttribute('data-outreach-upload-retry', '');
+      again.addEventListener('click', () => { const r = retryUpload; retryUpload = null; r(); });
+      const row = el('div', 'flex shrink-0 items-center gap-3 border-t border-white/10 bg-panel-bg pr-5');
+      st.classList.remove('border-t'); st.classList.add('flex-1');
+      row.append(st, again);
       wrap.append(bar, body, row);
     } else wrap.append(bar, body, st);
     return wrap;
@@ -4255,6 +4286,18 @@ export function OutreachStudio() {
       close.disabled = !!busy;
       close.addEventListener('click', () => { persist(); goStep(STEPS.length, 'Saved. Pick it up any time from your videos.'); });
       footer.appendChild(close);
+    }
+    // A video upload can be cancelled while it runs; one that failed (or was cancelled) can be tried again.
+    if (uploadingVideo && busy) {
+      const cancelUp = button('Cancel upload', { small: true });
+      cancelUp.setAttribute('data-outreach-upload-cancel', '');
+      cancelUp.addEventListener('click', () => abort?.abort());
+      footer.appendChild(cancelUp);
+    } else if (retryUpload && !busy) {
+      const again = button('Try again', { primary: true, small: true });
+      again.setAttribute('data-outreach-upload-retry', '');
+      again.addEventListener('click', () => { const r = retryUpload; retryUpload = null; r(); });
+      footer.appendChild(again);
     }
     footer.appendChild(status);
     if (elsewhere) footer.inert = true;
