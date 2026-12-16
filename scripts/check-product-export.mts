@@ -43,7 +43,7 @@ const port = (srv.address() as { port: number }).port
 
 const n = normalizeBeamResult(cedar as never) as { discoveredAssets: any[]; businessProfile: unknown }
 const found = { assets: n.discoveredAssets, profile: sanitizeProfile(n.businessProfile) }
-const browser = await chromium.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] })
+const browser = await chromium.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })  // PW_CHROMIUM: a browser other than the one this Playwright version expects
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'pz-product-'))
 const exportOnce = async (name: string, pick: any, noBrandFont = false) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
