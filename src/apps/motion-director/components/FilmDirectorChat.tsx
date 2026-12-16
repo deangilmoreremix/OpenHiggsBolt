@@ -24,6 +24,7 @@ import type { SiteCapture } from '../lib/directorClient';
 import { buildCatalogue, peoplePictureUrls } from '../lib/pictureCatalogue';
 import { assignPictures } from '../lib/assignPictures';
 import type { FilmChatMessage, FilmDirector } from './useFilmDirector';
+import { PublishDialog } from './PublishDialog';
 import type { FilmStep, FilmStepState } from '../lib/filmSteps';
 import { personalisesWithSite } from '../lib/captureQuality';
 
@@ -121,6 +122,7 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
   }, [render.url]);
 
   const [audioNote, setAudioNote] = useState<string[]>([]);
+  const [publishing, setPublishing] = useState(false);
   /** `draft`: render at 2/3 size (1080p → 720p), about twice as fast — for long films and quick checks. */
   /** Every version rendered this session (with music / without), so "both versions" leaves two downloads. */
   const [versions, setVersions] = useState<{ url: string; noMusic: boolean; draft: boolean }[]>([]);
@@ -267,6 +269,9 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
           </button>
         )}
         <RemotionProjectButton project={project} style={choiceStyle(false)} />
+        <button type="button" onClick={() => setPublishing((v) => !v)} className="px-4 py-2 rounded-lg text-xs" style={choiceStyle(false)} data-testid="film-publish">
+          Publish…
+        </button>
         {render.status === 'running' && (
           <span className="text-[11px]" style={{ color: semantic.textSecondary }} data-testid="film-render-status">
             Rendering in this tab with the Remotion web renderer — keep it open.{render.etaMs ? ` ${formatEta(render.etaMs)}.` : ''}
@@ -274,6 +279,7 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
         )}
         {render.status === 'error' && <span className="text-[11px]" style={{ color: '#fca5a5' }}>{render.error}</span>}
       </div>
+      {publishing && <PublishDialog filmTitle={project.name || 'Film'} summary={project.spec?.brief} videoBlobUrl={render.status === 'done' ? versions.find((v) => !v.noMusic)?.url ?? render.url : undefined} onClose={() => setPublishing(false)} />}
     </div>
   );
 };
