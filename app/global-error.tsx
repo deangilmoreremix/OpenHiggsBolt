@@ -13,7 +13,7 @@
 // own browser console only (see logBoundaryError).
 
 import { useEffect } from 'react';
-import { logBoundaryError } from '@/lib/logBoundaryError';
+import { logBoundaryError } from '../lib/logBoundaryError';
 
 export default function GlobalError({
   error,
