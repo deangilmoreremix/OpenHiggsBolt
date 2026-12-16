@@ -8,7 +8,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { LESSONS } from '../../data/smartsales/lessons.js';
 import { METRIC_IDS, METRIC_LABELS } from './CoachingEngine';
-import { compareSessions, normalizeHostedSummary, recommend, sessionsToCsv, trendOf, type HostedSummary } from '../../lib/smartsales/reports';
+import { compareSessions, fetchHostedSummary, normalizeHostedSummary, recommend, sessionsToCsv, trendOf, type HostedSummary } from '../../lib/smartsales/reports';
+import type { HostedViewId } from '../../lib/smartsales/hostedRoutes';
 import { LineChart, ScoreBar } from './charts';
 import { SmartSalesReports, download } from './SmartSalesReports';
 import { useSessionRecords, useSmartSalesStorage } from './useSmartSalesStorage';
@@ -20,6 +21,10 @@ export interface SmartSalesDashboardProps {
   hostedSummary?: unknown;
   onOpenLesson?: (lessonId: string) => void;
   onPractice?: (ctx: DashboardPracticeContext) => void;
+  /** The hosted pod's origin once Advanced AI has been started (null before). Reading the hosted summary needs it, and never starts the pod. */
+  podOrigin?: string | null;
+  /** Opens an original Décroche screen (the hosted dashboard, call history) in the Advanced AI frame. */
+  onOpenHosted?: (id: HostedViewId) => void;
 }
 
 const LESSON_LIST = LESSONS as unknown as Array<{ id: string; number: number; title: string; practice: { industry: string; objection: string; difficulty: string } }>;
@@ -27,13 +32,22 @@ const titleOf = (id: string) => LESSON_LIST.find((l) => l.id === id)?.title || i
 const fmtDate = (v: string | number) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString(undefined, { dateStyle: 'medium' }); };
 const stat = 'rounded-2xl border border-white/10 bg-white/[0.03] p-4';
 
-export function SmartSalesDashboard({ customerId, hostedSummary, onOpenLesson, onPractice }: SmartSalesDashboardProps) {
+export function SmartSalesDashboard({ customerId, hostedSummary, onOpenLesson, onPractice, podOrigin, onOpenHosted }: SmartSalesDashboardProps) {
   const { storage, error: storageError } = useSmartSalesStorage(customerId);
   const { records, loading, error, reload } = useSessionRecords(storage);
   const [completed, setCompleted] = useState<string[]>([]);
   const [a, setA] = useState('');
   const [b, setB] = useState('');
-  const hosted: HostedSummary | null = useMemo(() => (hostedSummary == null ? null : normalizeHostedSummary(hostedSummary)), [hostedSummary]);
+  const [fetched, setFetched] = useState<HostedSummary | null>(null);
+  const [hostedStatus, setHostedStatus] = useState<'idle' | 'loading' | 'no_session' | 'not_signed_in' | 'unreachable' | 'invalid'>('idle');
+  const hosted: HostedSummary | null = useMemo(() => (hostedSummary == null ? fetched : normalizeHostedSummary(hostedSummary)), [hostedSummary, fetched]);
+  // A different customer (or a closed Advanced AI session) never keeps the previous summary.
+  useEffect(() => { setFetched(null); setHostedStatus('idle'); }, [customerId, podOrigin]);
+  const loadHosted = async () => {
+    setHostedStatus('loading');
+    const r = await fetchHostedSummary(podOrigin);
+    if (r.ok) { setFetched(r.summary); setHostedStatus('idle'); } else setHostedStatus(r.reason);
+  };
 
   useEffect(() => {
     let off = false;
@@ -137,6 +151,22 @@ export function SmartSalesDashboard({ customerId, hostedSummary, onOpenLesson, o
           </>
         )}
       </section>
+
+      {!hosted && (onOpenHosted || podOrigin !== undefined) ? (
+        <section aria-label="Advanced AI calls" data-hosted-empty className="flex min-w-0 flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <h3 className="text-lg font-bold">Advanced AI calls</h3>
+          <p className="text-xs text-white/60">Calls with the hosted AI customers are scored and kept in your hosted workspace. Load them here, or open the hosted dashboard. Neither starts the hosted server on its own: Advanced AI has to be running.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" data-load-hosted disabled={!podOrigin || hostedStatus === 'loading'} title={podOrigin ? undefined : 'Start Advanced AI first.'} onClick={() => void loadHosted()} className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white/80 hover:border-white/40 disabled:opacity-40">{hostedStatus === 'loading' ? 'Loading…' : 'Load Advanced AI results'}</button>
+            {onOpenHosted ? <button type="button" data-open-hosted="progress" onClick={() => onOpenHosted('progress')} className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-black hover:opacity-90">Open hosted dashboard</button> : null}
+            {onOpenHosted ? <button type="button" data-open-hosted="calls" onClick={() => onOpenHosted('calls')} className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white/80 hover:border-white/40">Hosted call history</button> : null}
+          </div>
+          {!podOrigin ? <p className="text-xs text-white/45">Advanced AI is not running yet.</p> : null}
+          {hostedStatus === 'not_signed_in' ? <p role="alert" className="text-xs text-yellow-200">Your hosted session has ended. Open the hosted dashboard to sign back in.</p> : null}
+          {hostedStatus === 'unreachable' ? <p role="alert" className="text-xs text-yellow-200">The hosted results could not be read just now. Try again, or open the hosted dashboard.</p> : null}
+          {hostedStatus === 'invalid' ? <p role="alert" className="text-xs text-yellow-200">The hosted workspace sent results this page could not read.</p> : null}
+        </section>
+      ) : null}
 
       {hosted ? (
         <section aria-label="Advanced AI calls" data-hosted className="flex min-w-0 flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">

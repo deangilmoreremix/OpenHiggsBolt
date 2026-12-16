@@ -4,7 +4,8 @@
  * SmartSales AI: Free Practice. A scripted, branching customer conversation that runs entirely in the browser.
  * Zero network, no AI. Scoring and coaching are computed locally and saved on this device under the signed-in customer.
  */
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { SmartSalesPreferences } from '../../lib/smartsales/preferences';
 import { INDUSTRIES, OBJECTIONS } from '../../data/smartsales/industries.js';
 import { LESSONS } from '../../data/smartsales/lessons.js';
 import { buildScenario, scoreOutcome, DIFFICULTIES, getIndustry, getObjection } from '../../lib/smartsales/scenarios';
@@ -12,13 +13,18 @@ import type { Difficulty, Scenario } from '../../lib/smartsales/scenarios';
 import { METRIC_IDS, formatTime, type CoachingReport } from './CoachingEngine';
 import { PracticeSimulator, type SimulatorResult } from './PracticeSimulator';
 import { AudioRecorder } from './AudioRecorder';
-import { VoiceProvider, useVoiceOptional } from './VoiceProvider';
+import { VoiceProvider, useVoice, useVoiceOptional } from './VoiceProvider';
 import { ScoreBar } from './charts';
 import { newSessionId, saveFinishedSession } from './sessionData';
 import { useSmartSalesStorage } from './useSmartSalesStorage';
 
 export interface FreePracticeContext { industryId?: string; objectionId?: string; difficulty?: string; lessonId?: string; businessName?: string; source?: string }
-export interface FreePracticeProps { customerId: string; context?: FreePracticeContext }
+export interface FreePracticeProps {
+  customerId: string;
+  context?: FreePracticeContext;
+  /** The customer's saved preferences: the default difficulty, whether the customer speaks aloud and which voice. */
+  preferences?: SmartSalesPreferences;
+}
 
 interface LessonLite { id: string; title: string; script: string; evaluation: string[]; practice: { industry: string; objection: string; difficulty: string } }
 const LESSON_LIST = LESSONS as unknown as LessonLite[];
@@ -45,8 +51,9 @@ export function FreePractice(props: FreePracticeProps) {
   return ambient ? inner : <VoiceProvider>{inner}</VoiceProvider>;
 }
 
-function FreePracticeInner({ customerId, context }: FreePracticeProps) {
+function FreePracticeInner({ customerId, context, preferences }: FreePracticeProps) {
   const { storage, error: storageError } = useSmartSalesStorage(customerId);
+  const voice = useVoice();
   const initial = useMemo(() => {
     const lesson = LESSON_LIST.find((l) => l.id === context?.lessonId);
     return {
@@ -59,12 +66,13 @@ function FreePracticeInner({ customerId, context }: FreePracticeProps) {
   }, [context?.industryId, context?.objectionId, context?.difficulty, context?.lessonId, context?.businessName]);
   const [industryId, setIndustryId] = useState(initial.industryId);
   const [objectionId, setObjectionId] = useState(initial.objectionId);
-  const [difficulty, setDifficulty] = useState<Difficulty>(initial.difficulty);
+  const explicitDifficulty = Boolean(context?.difficulty || LESSON_LIST.find((l) => l.id === context?.lessonId));
+  const [difficulty, setDifficulty] = useState<Difficulty>(explicitDifficulty || !preferences ? initial.difficulty : preferences.difficulty);
   const [businessName, setBusinessName] = useState(initial.businessName);
   const [lessonId, setLessonId] = useState<string | undefined>(initial.lessonId);
   const [phase, setPhase] = useState<Phase>('setup');
   const [scenario, setScenario] = useState<Scenario | null>(null);
-  const [voiceOn, setVoiceOn] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(preferences?.speechMode === 'voice');
   const [finished, setFinished] = useState<Finished | null>(null);
   const sessionId = useRef<string>('');
   const recording = useRef<Blob | null>(null);
@@ -77,6 +85,12 @@ function FreePracticeInner({ customerId, context }: FreePracticeProps) {
     setIndustryId(initial.industryId); setObjectionId(initial.objectionId); setDifficulty(initial.difficulty);
     setBusinessName(initial.businessName); setLessonId(initial.lessonId);
   }
+
+  // Saved preferences (they arrive asynchronously): the default difficulty when nothing else chose one, the speech mode and the voice.
+  const prefDifficulty = preferences?.difficulty, prefSpeech = preferences?.speechMode, prefVoice = preferences?.voiceId;
+  useEffect(() => { if (!explicitDifficulty && prefDifficulty) setDifficulty(prefDifficulty); }, [prefDifficulty, explicitDifficulty]);
+  useEffect(() => { if (prefSpeech) setVoiceOn(prefSpeech === 'voice'); }, [prefSpeech]);
+  useEffect(() => { if (prefVoice) voice.setVoiceId(prefVoice); }, [prefVoice]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = () => {
     sessionId.current = newSessionId();

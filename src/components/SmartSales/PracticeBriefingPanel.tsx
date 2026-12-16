@@ -10,6 +10,11 @@ import React, { useMemo, useState } from 'react';
 import { PROVENANCE_LABEL, type PracticeBriefing } from '@/src/lib/smartsales/briefing';
 import { generatePitch, relevantObjectionIds } from '@/src/lib/smartsales/pitch';
 import { transferScriptToTeleprompter, VIDEO_OUTREACH_ROUTE, type TransferResult } from '@/src/lib/smartsales/teleprompterTransfer';
+import {
+  HANDOFF_TARGETS, imageTextFrom, pageCopyFrom, pitchFor, saveSalesHandoff, thumbnailPromptFrom, videoScriptFrom,
+} from '@/src/lib/smartsales/handoffs';
+import { OPEN_VIDEO_PAGES_EVENT } from '@/src/apps/video-pages/LandingPagePicker';
+import { writeHandoff } from '@/src/shared/crossStudio';
 import { OBJECTIONS } from '../../data/smartsales/industries.js';
 
 const OBJ = OBJECTIONS as unknown as Array<{ id: string; label: string }>;
@@ -31,6 +36,7 @@ export function PracticeBriefingPanel({ briefing, onPracticeObjection, onDismiss
   const [pitchOpen, setPitchOpen] = useState(showPitch);
   const [note, setNote] = useState<string | null>(null);
   const [transferred, setTransferred] = useState<TransferResult | null>(null);
+  const [sent, setSent] = useState<{ kind: 'video-script' | 'page-copy' | 'image-text' | 'thumbnail'; text: string } | null>(null);
   const pitch = useMemo(
     () => (pitchOpen ? generatePitch({ businessName: briefing.businessName, industryId: briefing.industryId, category: briefing.category, facts: briefing.facts, videoTitle: briefing.videoTitle }) : null),
     [pitchOpen, briefing],
@@ -52,6 +58,26 @@ export function PracticeBriefingPanel({ briefing, onPracticeObjection, onDismiss
     const result = transfer(pitch.spoken, { businessName: briefing.businessName, businessId: briefing.businessId, industryId: pitch.industryId ?? undefined });
     setTransferred(result);
     setNote(result.ok ? (result.truncated ? 'Sent to the teleprompter (shortened to fit).' : 'Sent to the teleprompter.') : 'Nothing to send.');
+  };
+
+  // Sales preparation -> personalized video creation. Each action saves ONE local slot (text only, with provenance) that the receiving
+  // studio reads and clears; nothing is requested, recorded or sent to the business.
+  const handOff = (kind: 'video-script' | 'page-copy' | 'image-text' | 'thumbnail') => {
+    const p = pitchFor(briefing);
+    let ok = false;
+    if (kind === 'video-script') ok = !!saveSalesHandoff(videoScriptFrom(briefing, p));
+    else if (kind === 'page-copy') ok = !!saveSalesHandoff(pageCopyFrom(briefing, p));
+    else if (kind === 'image-text') ok = !!saveSalesHandoff(imageTextFrom(briefing, p));
+    else {
+      writeHandoff({
+        version: 1, target: 'thumbnail-studio', from: 'smartsales', projectName: briefing.businessName, aspectRatio: '16:9', episodeDuration: 0,
+        videoUrl: null, referenceImageUrl: null, characterNames: [], shots: [], combinedPrompt: thumbnailPromptFrom(briefing, p), firstFrameUrl: null,
+        metadata: { businessId: briefing.businessId ?? null, provenance: 'ai-generated-from-pitch' }, createdAt: new Date().toISOString(),
+      });
+      ok = true;
+    }
+    setSent(ok ? { kind, text: kind === 'video-script' ? 'Script ready: open Personalize, Spoken personalization.' : kind === 'page-copy' ? 'Page copy ready in Video Pages.' : kind === 'image-text' ? 'Wording ready: open Personalize, Suggest wording.' : 'Prompt ready in Thumbnail Studio.' } : { kind, text: 'Could not save the hand-off: browser storage is blocked.' });
+    if (ok && kind === 'page-copy' && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT));
   };
 
   return (
@@ -103,6 +129,23 @@ export function PracticeBriefingPanel({ briefing, onPracticeObjection, onDismiss
             {OBJ.find((o) => o.id === id)?.label ?? id}
           </button>
         ))}
+      </div>
+
+      <div data-testid="video-handoffs" className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
+        <h3 className="text-xs font-bold uppercase tracking-wide text-white/70">Take this preparation into a personalized video</h3>
+        <p className="mt-1 text-[11px] text-white/50">Uses the facts already found for this business: no new search. The wording states no fact the business did not publish, and nothing is sent to anyone.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" data-action="handoff-video-script" className={btn} onClick={() => handOff('video-script')}>Use as video script</button>
+          <button type="button" data-action="handoff-page-copy" className={btn} onClick={() => handOff('page-copy')}>Use as Video Pages copy</button>
+          <button type="button" data-action="handoff-image-text" className={btn} onClick={() => handOff('image-text')}>Use as image / thumbnail wording</button>
+          <button type="button" data-action="handoff-thumbnail" className={btn} onClick={() => handOff('thumbnail')}>Make a thumbnail</button>
+        </div>
+        {sent && (
+          <p role="status" data-testid="handoff-status" className="mt-2 text-xs text-white/70">
+            {sent.text}{' '}
+            <a data-testid="handoff-open" href={HANDOFF_TARGETS[sent.kind].route} className="text-[#d9ff00] underline">Open {HANDOFF_TARGETS[sent.kind].label}</a>
+          </p>
+        )}
       </div>
 
       {pitch && (

@@ -34,6 +34,7 @@ import CreateFromPanel from './CreateFromPanel'
 import { SOURCES } from '@/src/lib/landingPages/enhance/createFrom.js'
 import { ui } from './ui'
 import type { PickedPage } from './LandingPagePicker'
+import { applyPageCopyToPuck, clearSalesHandoff, peekSalesHandoff, type PageCopyHandoff } from '@/src/lib/smartsales/handoffs'
 
 import type { Video } from './MediaChooser'
 const SAMPLE_TOKENS = { firstname: 'Alex', lastname: 'Rivera', company: 'Brightline', role: 'Head of Growth' }
@@ -89,7 +90,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const { customers, activeId, loading } = useCustomers(given)
   const choice = useCustomerChoice(customers, activeId, preselect)
   // The page being edited: the design, with the chosen customer's brand written in when asked for.
-  const [session, setSession] = useState<{ cfg: any; applied: string[]; plain: boolean; site: any; n: number } | null>(null)
+  const [session, setSession] = useState<{ cfg: any; applied: string[]; plain: boolean; site: any; n: number; salesCopy?: { copy: PageCopyHandoff; applied: string[] } | null } | null>(null)
   const template = useMemo(() => TEMPLATES.find((t: any) => t.id === templateId), [templateId])
   const kindOf = useMemo(() => new Map((TEMPLATES as any[]).map((t) => [t.id, categorizeTemplate(t) as string])), [])
   const kindCount = useMemo(() => { const n: Record<string, number> = {}; kindOf.forEach((k) => { n[k] = (n[k] || 0) + 1 }); return n }, [kindOf])
@@ -148,8 +149,12 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
       const r = applyConfirmedFacts(cfg.puck, choice.confirmed); cfg = { ...cfg, puck: r.data }; applied = [...applied, ...r.applied]
     }
     if (site && !plain) cfg = applySiteProfile(cfg, site, siteTone)
+    // "Use as Video Pages copy" from SmartSales AI: the customer's own approved pitch fills the hero's text (the Puck editor still edits everything).
+    const salesCopy = peekSalesHandoff('page-copy')
+    let salesApplied: { copy: PageCopyHandoff; applied: string[] } | null = null
+    if (salesCopy && cfg.puck) { const r = applyPageCopyToPuck(cfg.puck, salesCopy); if (r.applied.length) { cfg = { ...cfg, puck: r.data }; salesApplied = { copy: salesCopy, applied: r.applied } } }
     data.current = cfg.puck || t?.puckData
-    setSession((prev) => ({ cfg, applied, plain, site, n: (prev?.n || 0) + 1 }))
+    setSession((prev) => ({ cfg, applied, plain, site, n: (prev?.n || 0) + 1, salesCopy: salesApplied }))
     setTemplateId(id); setError(''); setView('edit')
   }
 
@@ -173,6 +178,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
       let contacts: any[] = []; let contactError = ''
       if (rows.length) { try { contacts = await addContacts(page.id, rows) } catch (err) { contactError = err instanceof Error ? err.message : 'Could not make the personal links' } }
       const picked: PickedPage = { id: page.id, url: pageUrl(page.id, typeof window !== 'undefined' ? window.location.origin : ''), published: !!page.published, page, contacts, contactError }
+      clearSalesHandoff('page-copy') // used: a later page never picks up the same copy by accident
       setSaved(picked); setView('done'); onPick?.(picked)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the page')
@@ -319,6 +325,14 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
         ) : view === 'edit' && initial ? (
           <div className="flex-1 min-h-0 p-3 md:p-4 flex flex-col gap-2">
             <p className="text-xs text-white/40">Click any text to edit it. Use the left panel to add, remove or reorder sections.</p>
+            {session?.salesCopy ? (
+              <p data-smartsales-copy-note className="text-xs text-white/70">
+                From your SmartSales AI pitch for {session.salesCopy.copy.businessName}: {session.salesCopy.applied.join(', ')} filled in.{' '}
+                {session.salesCopy.copy.provenance.assumed.length
+                  ? <span className="text-amber-300">The wording is a draft. It states no fact about the business; the industry points it is based on are assumptions, so check them before you publish.</span>
+                  : <span>It states no fact about the business.</span>}
+              </p>
+            ) : null}
             {choice.selected.length ? (
               <p data-personalized-note className="text-xs text-primary flex flex-wrap items-center gap-2">
                 <span>

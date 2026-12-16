@@ -362,3 +362,19 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 - Idle memory 42 MiB, 0% CPU (idle only). This is not a load measurement, so the 4 GB / 120 s question stays open and `beam.yaml` is unchanged.
 - Defect found and fixed: the image defaulted `AI_BASE_URL` to the Hugging Face router, so a customer's OpenAI key would have been sent to (and validated against) the wrong host when the operator forgot `AI_BASE_URL`. `docker/beam-entrypoint.sh` now defaults to `https://api.openai.com/v1` and `gpt-5.4-mini` when `AI_BASE_URL` is unset; re-run: a stored key reports provider `api.openai.com`.
 - Not exercised: validation of a key against the real OpenAI endpoint (key stored as `unverified`, host unreachable here), and any real provider request.
+
+### Standalone-app and SmartVideo hand-off pass — 2026-12-16
+
+Harness: `node scripts/smartsales-harness/build.mjs /tmp/ss-harness && PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scripts/smartsales-harness/run.mjs /tmp/ss-harness` drives the real `SmartSalesPage` in Chromium (pod simulated by request interception): **73/73 checks passed**.
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| A-01 | Tabs, keyboard nav, zero pod/external request before click | Verified | Playwright |
+| A-02 | Free Practice call, report, save, CSV/transcript/PDF/session export, delete, Academy (22 modules, quiz, exercise, copy script, complete, reset), Library (25 industries, copy response, start) | Verified | Playwright; defects fixed: no Copy script/Copy response, no way to open a lesson from Progress |
+| A-03 | Dashboard hosted data | Verified | Defect fixed: hosted section had no source. Added Load Advanced AI results (`/api/host/training-summary`), CSP connect-src |
+| A-04 | Original hosted agents/dashboard/missions/team/business profile | Verified (frame path) | 13 screens navigable, each lands the frame on the exact allowlisted pod path, one session minted; PHP route table parsed in tests/smartsales/hosted-routes (21 tests). Live pod not available |
+| A-05 | User preferences (voice, difficulty, speech mode, reduced motion) | Verified | Defect fixed: surface absent. Persist across reload, per-customer isolation, applied in Free Practice |
+| B-01 | Briefing to Video script / Video Pages (Puck) copy / image text / thumbnail prompt / Teleprompter / Video Outreach | Verified | tests/smartsales/handoffs (20), Playwright run across navigation including receiving CopySuggestionsPanel and SpokenPersonalizationPanel; routes checked against StandaloneShell tabs. `/studio/personalizer` is not a Next route (Personalizer is a Video Outreach sub-app) so targets are real studio tabs |
+| B-02 | Remotion, Asset Finder, Scrapling | No separate hand-off | They already feed the briefing (provenance discovered) and consume script/copy through the personalization modal; no new product invented |
+
+Counts: vitest SmartSales/lib/data/tests/access/personalization/thumbnail/video-pages suites green (see final report); new tests 68 (hosted-routes 21, preferences 6, advanced-nav 6, handoffs 20, appCompleteness 15) plus 2 in spokenPersonalization. Not verifiable here: real Clerk/pod SSO, Web Speech, WebGPU, physical devices, live pod summary CORS.

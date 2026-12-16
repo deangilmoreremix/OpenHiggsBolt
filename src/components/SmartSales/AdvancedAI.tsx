@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { acceptPodMessage, logoutPod } from '@/src/lib/smartsalesMessages';
 import type { PracticeContext } from '@/src/lib/smartsalesContext';
+import { HOSTED_GROUPS, HOSTED_VIEWS, hostedUrl, hostedView, type HostedViewId } from '@/src/lib/smartsales/hostedRoutes';
 import {
   BEAM_SESSION_TIMEOUT_MS, BEAM_START_TIMEOUT_MS, markBeamAwake, resetBeam, stageForElapsed, wakeBeam,
 } from './BeamOptimizer';
@@ -46,9 +47,18 @@ export interface AdvancedAIProps {
   onOpenSettings?: () => void;
   onUpgrade?: () => void;
   endpoint?: string;
+  /**
+   * An original Décroche screen to open (dashboard, team, business profile...). `n` changes on every request so asking for the same
+   * screen twice navigates twice. Without a session this starts Advanced AI (the click that asked for it is the explicit start).
+   */
+  request?: { id: HostedViewId; n: number } | null;
+  /** Called with the pod origin once a session exists (and with null when it is torn down), so Progress can read the hosted summary. */
+  onOrigin?: (origin: string | null) => void;
+  /** A screen to land on after the customer clicks Start (a `?intent=hosted&view=` link). It never starts Advanced AI by itself. */
+  initialView?: HostedViewId | null;
 }
 
-export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, onUpgrade, endpoint = '/api/smartsales/session' }: AdvancedAIProps) {
+export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, onUpgrade, endpoint = '/api/smartsales/session', request, onOrigin, initialView }: AdvancedAIProps) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [src, setSrc] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -60,6 +70,14 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
   const startedAt = useRef(0);
   const customerRef = useRef(customerId);
   customerRef.current = customerId;
+  const [activeView, setActiveView] = useState<HostedViewId>(initialView && hostedView(initialView) ? initialView : 'home');
+  // The screen to open once the sign-in link has been redeemed (the exchange always lands on the home screen first).
+  const pendingView = useRef<HostedViewId | null>(initialView && hostedView(initialView) ? initialView : null);
+  const onOriginRef = useRef(onOrigin);
+  onOriginRef.current = onOrigin;
+  const startRef = useRef<() => Promise<void>>(async () => undefined);
+  const activeViewRef = useRef<HostedViewId>('home');
+  activeViewRef.current = activeView;
 
   const fail = useCallback((why: Failure) => {
     setSrc(null); // unmount the frame: a failed start never keeps a half-loaded pod open
@@ -81,6 +99,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
       const body = await res.json().catch(() => ({}));
       if (res.ok && typeof body?.url === 'string') {
         originRef.current = new URL(body.url).origin;
+        onOriginRef.current?.(originRef.current);
         return body.url as string;
       }
       const err = new Error(String(body?.error || res.status)) as Error & { failure: Failure };
@@ -111,8 +130,47 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
     });
     if (!url) { fail(failureHint.current || 'unavailable'); return; }
     setSrc(url);
+    setActiveView(pendingView.current || 'home');
     setPhase('loading');
   }, [requestSession, fail]);
+  startRef.current = onStart;
+
+  // Opens one original screen. With a live session it navigates the same frame (an allowlisted path on the pod origin only);
+  // otherwise it remembers the screen and starts Advanced AI, which then lands there once the sign-in has been redeemed.
+  const openView = useCallback((id: HostedViewId) => {
+    const target = hostedUrl(originRef.current, id);
+    if (target && phase === 'ready' && src) {
+      pendingView.current = null;
+      startedAt.current = Date.now();
+      setElapsed(0);
+      setActiveView(id);
+      setSrc(target);
+      setPhase('loading');
+      return;
+    }
+    // Still starting or loading: remember it, the frame's own load handler goes there next (never interrupt a sign-in in flight).
+    pendingView.current = id;
+    setActiveView(id);
+    if (phase === 'idle' || phase === 'failed') void startRef.current();
+  }, [phase, src]);
+
+  const lastRequest = useRef(0);
+  useEffect(() => {
+    if (!request || request.n === lastRequest.current || !hostedView(request.id)) return;
+    lastRequest.current = request.n;
+    openView(request.id);
+  }, [request, openView]);
+
+  const onFrameLoad = () => {
+    markBeamAwake();
+    setPhase('ready');
+    const next = pendingView.current;
+    if (next && next !== 'home') {
+      const target = hostedUrl(originRef.current, next);
+      pendingView.current = null;
+      if (target) { setSrc(target); setPhase('loading'); startedAt.current = Date.now(); setElapsed(0); }
+    } else pendingView.current = null;
+  };
 
   // Progress clock + timeout while the frame loads.
   useEffect(() => {
@@ -135,6 +193,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
       recent.current = recent.current.filter((t) => now - t < 60_000);
       if (recent.current.length >= REAUTH_LIMIT) { fail('reauth'); return; }
       recent.current.push(now);
+      pendingView.current = activeViewRef.current;
       void onStart();
     };
     window.addEventListener('message', onMessage);
@@ -146,10 +205,11 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
     const origin = originRef.current;
     resetBeam();
     originRef.current = null;
+    onOriginRef.current?.(null);
     void logoutPod(origin);
   }, [customerId]);
 
-  const back = () => { setSrc(null); setPhase('idle'); resetBeam(); void logoutPod(originRef.current); originRef.current = null; onBackToFree(); };
+  const back = () => { setSrc(null); setPhase('idle'); pendingView.current = null; resetBeam(); void logoutPod(originRef.current); originRef.current = null; onOriginRef.current?.(null); onBackToFree(); };
   const fullscreen = () => { void boxRef.current?.requestFullscreen?.().catch(() => undefined); };
   const stage = stageForElapsed(elapsed);
   const busy = phase === 'requesting' || phase === 'loading';
@@ -169,6 +229,30 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
         </div>
       </header>
 
+      <nav aria-label="Advanced AI screens" data-testid="hosted-nav" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-white/5 px-4 py-2">
+        {HOSTED_GROUPS.map((g) => (
+          <div key={g.id} className="flex flex-wrap items-center gap-1" role="group" aria-label={g.label}>
+            <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-white/35">{g.label}</span>
+            {HOSTED_VIEWS.filter((v) => v.group === g.id).map((v) => {
+              const on = (phase === 'ready' || phase === 'loading') && activeView === v.id;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  data-hosted-view={v.id}
+                  aria-current={on ? 'page' : undefined}
+                  title={`${v.help}${v.manager ? ' Needs a manager account in your workspace.' : ''}${phase === 'idle' || phase === 'failed' ? ' Opening it starts Advanced AI.' : ''}`}
+                  onClick={() => openView(v.id)}
+                  className={`rounded-md px-2 py-1 text-xs ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/60 hover:text-white'}`}
+                >
+                  {v.label}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
       <div className="relative flex-1">
         {src && (
           <iframe
@@ -178,7 +262,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
             title="SmartSales AI Advanced"
             referrerPolicy="no-referrer"
             allow="clipboard-write; fullscreen; microphone; autoplay"
-            onLoad={() => { markBeamAwake(); setPhase('ready'); }}
+            onLoad={onFrameLoad}
             className="absolute inset-0 h-full w-full border-0"
           />
         )}

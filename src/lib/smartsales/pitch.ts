@@ -32,6 +32,10 @@ export interface Pitch {
   discoveryQuestions: string[];
   objectionAnswers: ObjectionAnswer[];
   close: string;
+  /** The industry pain, as a question to the business (an assumption, worded as one). Empty when the industry is unknown. */
+  hook: string;
+  /** One generic sentence about what the service does for this kind of business. Never a claim about the business itself. */
+  offer: string;
   /** What the pitch took from `discovered` facts, and what it only assumed. */
   basedOn: BriefingFact[];
   assumptions: BriefingFact[];
@@ -88,6 +92,8 @@ export function generatePitch(input: PitchInput): Pitch {
   if (painB) assumptions.push({ text: `Many ${noun} also struggle with this: ${lc(stripEnd(painB))}`, provenance: 'assumed' });
 
   const offerLine = industry ? firstSentence(industry.offer.split(/(?<=\.)\s/).filter((s) => !/\$/.test(s))[0] ?? industry.offer).replace(/^SmartVideo /, 'We ') : '';
+  const hook = painA ? `Many ${noun} tell us that ${lc(stripEnd(painA))}. Is that true for you?` : '';
+  const offerSentence = offerLine ? `${stripEnd(offerLine)}.` : '';
   const value = [
     video ? `I made a short video called "${video}" for ${name}.` : `I put together a short personalised video for ${name}.`,
     painA ? `Many ${noun} tell us that ${lc(stripEnd(painA))}. Is that true for you?` : `The idea is simple: show your customers who you are before they ever call.`,
@@ -125,7 +131,7 @@ export function generatePitch(input: PitchInput): Pitch {
     businessName: name,
     industryId: industry?.id ?? null,
     industryName: industry?.name ?? null,
-    opening, value, discoveryQuestions: unique, objectionAnswers, close,
+    opening, value, discoveryQuestions: unique, objectionAnswers, close, hook, offer: offerSentence,
     basedOn: usedFact ? [usedFact] : [],
     assumptions, spoken, text,
   };

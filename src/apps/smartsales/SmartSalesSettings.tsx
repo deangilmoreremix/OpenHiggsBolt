@@ -2,6 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { getOpenAIKeyStatus, type OpenAIKeyStatus } from '@/src/shared/api/openaiKey';
+import { SmartSalesPreferencesPanel } from '@/src/components/SmartSales/SmartSalesPreferencesPanel';
+import type { SmartSalesPreferences } from '@/src/lib/smartsales/preferences';
+import { HOSTED_VIEWS, type HostedViewId } from '@/src/lib/smartsales/hostedRoutes';
 import {
   KeyRequestError, checkKeyConnection, removeAdvancedKey, connectSmartVideoKey, type KeyView,
 } from '@/src/lib/smartsalesKeyClient';
@@ -20,9 +23,15 @@ const STATUS_TEXT: Record<string, { label: string; tone: string; hint: string }>
 export interface SmartSalesSettingsProps {
   /** Opens the main SmartVideo API settings (where the OpenAI key is saved). */
   onOpenApiSettings?: () => void;
+  /** The customer's saved preferences (voice, difficulty, speech mode, motion). Omitted: the section is not shown. */
+  preferences?: { prefs: SmartSalesPreferences; update: (patch: Partial<SmartSalesPreferences>) => void | Promise<void>; error?: string | null };
+  /** Opens an original Décroche screen in the Advanced AI frame (starts Advanced AI when it is not running). */
+  onOpenHosted?: (id: HostedViewId) => void;
 }
 
-export function SmartSalesSettings({ onOpenApiSettings }: SmartSalesSettingsProps) {
+const WORKSPACE_LINKS: HostedViewId[] = ['team', 'company', 'offer', 'account'];
+
+export function SmartSalesSettings({ onOpenApiSettings, preferences, onOpenHosted }: SmartSalesSettingsProps) {
   const [local, setLocal] = useState<OpenAIKeyStatus | null>(null);
   const [view, setView] = useState<KeyView | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -55,6 +64,21 @@ export function SmartSalesSettings({ onOpenApiSettings }: SmartSalesSettingsProp
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 p-4 text-sm text-white md:p-6">
+      {preferences && <SmartSalesPreferencesPanel prefs={preferences.prefs} onChange={preferences.update} error={preferences.error} />}
+
+      {onOpenHosted && (
+        <section aria-labelledby="ss-workspace" data-testid="workspace-links" className="space-y-2">
+          <h2 id="ss-workspace" className="text-base font-bold">Your Advanced AI workspace</h2>
+          <p className="text-white/60">Team missions and assignments, the business profile the AI customers know and your account live in the hosted workspace. These open it in Advanced AI (this starts it if it is not running).</p>
+          <div className="flex flex-wrap gap-2">
+            {WORKSPACE_LINKS.map((id) => {
+              const v = HOSTED_VIEWS.find((x) => x.id === id)!;
+              return <button key={id} type="button" data-open-hosted={id} title={v.help} onClick={() => onOpenHosted(id)} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/10">{v.label}</button>;
+            })}
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="ss-modes">
         <h2 id="ss-modes" className="mb-2 text-base font-bold">Which modes need a key</h2>
         <ul className="divide-y divide-white/5 rounded-xl border border-white/10">

@@ -24,11 +24,21 @@ const BY_ID = new Map(ALL.map((l) => [l.id, l]));
 const inTrack = (t: Track) => ALL.filter((l) => l.track === t);
 
 export interface AcademyPracticeContext { industryId: string; objectionId: string; difficulty: string; lessonId: string; source: 'academy' }
-export interface SmartSalesAcademyProps { customerId: string; onPractice?: (ctx: AcademyPracticeContext) => void }
+export interface SmartSalesAcademyProps {
+  customerId: string;
+  onPractice?: (ctx: AcademyPracticeContext) => void;
+  /** Opens a module (Progress' "Open module"). `n` changes per request so the same module can be asked for twice. */
+  openLesson?: { id: string; n: number } | null;
+}
+
+/** Copies text; resolves false when the browser blocks the clipboard. */
+export async function copyText(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
 
 const paragraphs = (t: string) => t.split(/\n\n+/).filter(Boolean);
 
-export function SmartSalesAcademy({ customerId, onPractice }: SmartSalesAcademyProps) {
+export function SmartSalesAcademy({ customerId, onPractice, openLesson }: SmartSalesAcademyProps) {
   const { storage, error } = useSmartSalesStorage(customerId);
   const [progress, setProgress] = useState<Record<string, LessonProgress>>({});
   const [loaded, setLoaded] = useState(false);
@@ -72,6 +82,15 @@ export function SmartSalesAcademy({ customerId, onPractice }: SmartSalesAcademyP
     storage?.setSetting('academy:active', id).catch(() => undefined);
     setTimeout(() => titleRef.current?.focus(), 0);
   };
+  const lastOpenRequest = useRef(0);
+  useEffect(() => {
+    if (!openLesson || openLesson.n === lastOpenRequest.current || !loaded) return;
+    lastOpenRequest.current = openLesson.n;
+    open(openLesson.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openLesson, loaded]);
+  const [copied, setCopied] = useState<string | null>(null);
+  const copyScript = async () => { setCopied((await copyText(lesson.script)) ? lesson.id : 'failed'); };
   const openTrack = (t: Track) => {
     const ls = inTrack(t);
     open((ls.find((l) => !progress[l.id]?.completed) || ls[0]).id);
@@ -164,7 +183,9 @@ export function SmartSalesAcademy({ customerId, onPractice }: SmartSalesAcademyP
           <div className="mt-4 flex flex-col gap-4">
             <section data-section="lesson" className={sec}><h4 className={h4}>The lesson</h4>{paragraphs(lesson.lesson).map((t, i) => <p key={i} className="text-sm leading-relaxed text-white/80">{t}</p>)}</section>
             <section data-section="example" className={sec}><h4 className={h4}>Worked example</h4>{paragraphs(lesson.example).map((t, i) => <p key={i} className="text-sm leading-relaxed text-white/80">{t}</p>)}</section>
-            <section data-section="script" className={sec}><h4 className={h4}>Say it like this</h4><blockquote className="rounded-xl border-l-2 border-primary/70 bg-white/[0.04] px-4 py-3 text-sm italic leading-relaxed text-white/85">{lesson.script}</blockquote></section>
+            <section data-section="script" className={sec}><h4 className={h4}>Say it like this</h4><blockquote className="rounded-xl border-l-2 border-primary/70 bg-white/[0.04] px-4 py-3 text-sm italic leading-relaxed text-white/85">{lesson.script}</blockquote>
+              <div className="flex items-center gap-3"><button type="button" data-copy-script onClick={() => void copyScript()} className="self-start rounded-full border border-white/20 px-3 py-1 text-xs font-bold text-white/80 hover:border-white/40">Copy script</button>
+                {copied === lesson.id ? <span role="status" className="text-xs text-emerald-300">Copied.</span> : copied === 'failed' ? <span role="alert" className="text-xs text-yellow-200">Your browser blocked copying. Select the text and copy it.</span> : null}</div></section>
             <section data-section="mistakes" className={sec}><h4 className={h4}>Common mistakes</h4><ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-white/80">{lesson.mistakes.map((m) => <li key={m}>{m}</li>)}</ul></section>
             <section data-section="exercise" className={sec}>
               <h4 className={h4}>Your exercise</h4>

@@ -9,6 +9,9 @@ import SmartSalesSettings from '@/src/apps/smartsales/SmartSalesSettings';
 import { clearBriefing, peekBriefing, type PracticeBriefing } from '@/src/lib/smartsales/briefing';
 import { relevantObjectionIds } from '@/src/lib/smartsales/pitch';
 import { PracticeBriefingPanel } from './PracticeBriefingPanel';
+import { isHostedViewId, type HostedViewId } from '@/src/lib/smartsales/hostedRoutes';
+import { useSmartSalesStorage } from './useSmartSalesStorage';
+import { useSmartSalesPreferences } from './usePreferences';
 
 // Everything except Advanced AI runs in the browser. Each panel is loaded on first use and never mounts a frame or contacts the
 // hosted server.
@@ -34,6 +37,13 @@ const storageKey = (customerId: string) => `smartsales:mode:${customerId}`;
 type Intent = 'practice' | 'objections' | 'pitch';
 const INTENTS = new Set<string>(['practice', 'objections', 'pitch']);
 
+/** `?intent=hosted&view=team`: open Advanced AI waiting at that original screen (still no request until the click). */
+function readHostedLink(search: string): HostedViewId | null {
+  const params = new URLSearchParams(search);
+  const view = params.get('view');
+  return params.get('intent') === 'hosted' && isHostedViewId(view) ? view : null;
+}
+
 function readDeepLink(search: string): { context: PracticeContext; intent: Intent } | null {
   const params = new URLSearchParams(search);
   const intent = params.get('intent') ?? '';
@@ -56,9 +66,18 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
   const [advancedSeen, setAdvancedSeen] = useState(false);
   const [briefing, setBriefing] = useState<PracticeBriefing | null>(null);
   const [showPitch, setShowPitch] = useState(false);
+  const { storage } = useSmartSalesStorage(customerId);
+  const preferences = useSmartSalesPreferences(storage);
+  const [podOrigin, setPodOrigin] = useState<string | null>(null);
+  const [hostedRequest, setHostedRequest] = useState<{ id: HostedViewId; n: number } | null>(null);
+  const [hostedStart, setHostedStart] = useState<HostedViewId | null>(null);
+  const [lessonRequest, setLessonRequest] = useState<{ id: string; n: number } | null>(null);
 
   useEffect(() => {
-    const link = readDeepLink(initialSearch ?? (typeof window !== 'undefined' ? window.location.search : ''));
+    const search = initialSearch ?? (typeof window !== 'undefined' ? window.location.search : '');
+    const hosted = readHostedLink(search);
+    if (hosted) { setHostedStart(hosted); setMode('advanced'); return; }
+    const link = readDeepLink(search);
     if (link) {
       const found = briefingFor(link.context);
       // With a briefing (or an objections/pitch request) the customer lands in Free Practice with the briefing visible. A plain
@@ -95,6 +114,16 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
     choose('free');
   }, [choose]);
 
+  // Opens an original Décroche screen: the Advanced AI tab, navigating its frame (this is the explicit click that starts it when needed).
+  const openHosted = useCallback((id: HostedViewId) => {
+    setHostedRequest((r) => ({ id, n: (r?.n ?? 0) + 1 }));
+    choose('advanced');
+  }, [choose]);
+  const openLesson = useCallback((id: string) => {
+    setLessonRequest((r) => ({ id, n: (r?.n ?? 0) + 1 }));
+    choose('academy');
+  }, [choose]);
+
   const panel = (id: SmartSalesMode, body: React.ReactNode) => (
     <div role="tabpanel" id={`smartsales-panel-${id}`} aria-labelledby={`smartsales-tab-${id}`} hidden={mode !== id} className="min-h-0 flex-1 overflow-y-auto">
       {mode === id ? body : null}
@@ -102,7 +131,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
   );
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[#0b0b0e] text-white">
+    <div data-reduce-motion={preferences.reduceMotion ? 'true' : undefined} className={`flex h-full w-full flex-col overflow-hidden bg-[#0b0b0e] text-white ${preferences.reduceMotion ? '[&_*]:!animate-none [&_*]:!transition-none' : ''}`}>
       <ModeSelector mode={mode} onModeChange={choose} />
       {panel('free', (
         <>
@@ -116,19 +145,19 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
               />
             </div>
           )}
-          <FreePractice customerId={customerId} context={context} />
+          <FreePractice customerId={customerId} context={context} preferences={preferences.prefs} />
         </>
       ))}
       {panel('local', <LocalAI customerId={customerId} />)}
       <div role="tabpanel" id="smartsales-panel-advanced" aria-labelledby="smartsales-tab-advanced" hidden={mode !== 'advanced'} className="min-h-0 flex-1">
         {advancedSeen && (
-          <AdvancedAI key={customerId} customerId={customerId} context={context} onBackToFree={() => choose('free')} onOpenSettings={() => choose('settings')} onUpgrade={onUpgrade} />
+          <AdvancedAI key={customerId} customerId={customerId} context={context} request={hostedRequest} initialView={hostedStart} onOrigin={setPodOrigin} onBackToFree={() => choose('free')} onOpenSettings={() => choose('settings')} onUpgrade={onUpgrade} />
         )}
       </div>
-      {panel('academy', <SmartSalesAcademy customerId={customerId} onPractice={onPractice} />)}
+      {panel('academy', <SmartSalesAcademy customerId={customerId} onPractice={onPractice} openLesson={lessonRequest} />)}
       {panel('library', <SmartSalesPracticeLibrary customerId={customerId} onPractice={onPractice} />)}
-      {panel('progress', <SmartSalesDashboard customerId={customerId} />)}
-      {panel('settings', <SmartSalesSettings onOpenApiSettings={onOpenApiSettings} />)}
+      {panel('progress', <SmartSalesDashboard customerId={customerId} podOrigin={podOrigin} onOpenHosted={openHosted} onOpenLesson={openLesson} onPractice={onPractice} />)}
+      {panel('settings', <SmartSalesSettings onOpenApiSettings={onOpenApiSettings} onOpenHosted={openHosted} preferences={{ prefs: preferences.prefs, update: preferences.update, error: preferences.error }} />)}
     </div>
   );
 }

@@ -1,8 +1,9 @@
 'use client';
 
 /** SmartSales AI practice library: 25 simulated industries and 12 standard objections. Pick one and launch Free Practice. */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { INDUSTRIES, OBJECTIONS } from '../../data/smartsales/industries.js';
+import { copyText } from './SmartSalesAcademy';
 
 interface Industry {
   id: string; name: string; description: string; buyer: string; painPoints: string[]; offer: string;
@@ -34,6 +35,7 @@ export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibr
   const [allObjections, setAllObjections] = useState(false);
   const [businessName, setBusinessName] = useState('');
   const [status, setStatus] = useState('');
+  const [copyNote, setCopyNote] = useState('');
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -44,6 +46,7 @@ export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibr
   const chosenLevel = industry ? levelChoice[industry.id] || industry.scenario.difficulty : 'beginner';
   const chosenObjectionId = industry ? objectionChoice[industry.id] || industry.objections[0] : '';
   const chosenObjection = OBJ_BY_ID.get(chosenObjectionId);
+  useEffect(() => setCopyNote(''), [chosenObjectionId]);
   const objectionIds = industry ? (allObjections ? OBJ.map((o) => o.id) : industry.objections) : [];
 
   const toggle = 'rounded-full border px-3 py-1.5 text-xs font-bold';
@@ -118,6 +121,8 @@ export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibr
                   <p><strong className="text-white/90">What is really behind it:</strong> {chosenObjection.why}</p>
                   <p className="mt-1"><strong className="text-white/90">A response a trainer would accept:</strong> {chosenObjection.rebuttal}</p>
                   <p className="mt-1"><strong className="text-white/90">Ask next:</strong> {chosenObjection.question}</p>
+                  <button type="button" data-copy-objection onClick={async () => setCopyNote((await copyText(`${chosenObjection.label}\n${chosenObjection.rebuttal}\nAsk next: ${chosenObjection.question}`)) ? 'Copied.' : 'Your browser blocked copying.')} className="mt-2 rounded-full border border-white/20 px-3 py-1 text-xs font-bold text-white/80 hover:border-white/40">Copy this response</button>
+                  <span role="status" className="ml-2 text-xs text-emerald-300">{copyNote}</span>
                 </div>
               ) : null}
               <fieldset><legend className="text-xs font-bold uppercase tracking-wide text-primary">Run it at this level</legend>

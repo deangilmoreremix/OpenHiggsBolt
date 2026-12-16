@@ -37,7 +37,8 @@ const AGENTSDR_FRAME = (() => {
 })();
 
 // SmartSales AI's Advanced AI (apps/decroche, docs/features/apps/smartsales-ai.md) runs on its own origin and is framed ONLY after the customer clicks
-// "Start Advanced AI". Only a plain https origin is allowed. Listing it in frame-src does not contact it.
+// "Start Advanced AI". Only a plain https origin is allowed. Listing it in frame-src / connect-src does not contact it (connect-src is what lets
+// the Progress tab read the hosted training summary, and only after Advanced AI has been started).
 const SMARTSALES_FRAME = (() => {
   try {
     const u = new URL(process.env.SMARTSALES_URL || process.env.NEXT_PUBLIC_SMARTSALES_URL || '');
@@ -55,7 +56,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com" + IMPECCABLE_LIVE_DEV,
+  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com" + SMARTSALES_FRAME + IMPECCABLE_LIVE_DEV,
   "font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com",
   "worker-src 'self' blob:",
   "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + SMARTSALES_FRAME,

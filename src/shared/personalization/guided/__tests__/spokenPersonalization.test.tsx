@@ -226,3 +226,26 @@ describe('Transcript editor in this app (sourceMedia is a URL string)', () => {
     }
   })
 })
+
+describe('Script from SmartSales AI', () => {
+  it('offers the hand-off script, applies it only when asked, and clears the slot', async () => {
+    const { saveSalesHandoff, peekSalesHandoff, videoScriptFrom } = await import('@/src/lib/smartsales/handoffs')
+    const { briefingFromProfile } = await import('@/src/lib/smartsales/briefing')
+    localStorage.clear()
+    const b = briefingFromProfile({ name: 'Bright Smile Dental', category: 'Dentist', services: [{ name: 'Implants' }] }, {})!
+    saveSalesHandoff(videoScriptFrom(b))
+    open()
+    expect(screen.getByTestId('spoken-sales-script').textContent).toContain('SmartSales AI pitch for Bright Smile Dental')
+    expect((screen.getByTestId('spoken-script') as HTMLTextAreaElement).value).not.toContain('If it is useful')
+    fireEvent.click(screen.getByTestId('spoken-use-sales-script'))
+    expect((screen.getByTestId('spoken-script') as HTMLTextAreaElement).value).toContain('If it is useful, reply')
+    expect(screen.queryByTestId('spoken-sales-script')).toBeNull()
+    expect(peekSalesHandoff('video-script')).toBeNull()
+    expect(h.synthesize).not.toHaveBeenCalled() // nothing is spoken until Preview speech
+  })
+  it('shows no offer when there is no hand-off', () => {
+    localStorage.clear()
+    open()
+    expect(screen.queryByTestId('spoken-sales-script')).toBeNull()
+  })
+})
