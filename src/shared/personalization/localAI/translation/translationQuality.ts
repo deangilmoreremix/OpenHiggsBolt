@@ -14,16 +14,16 @@ export interface QualityReport { ok: boolean; problems: QualityProblem[] }
 
 type Script = 'latin' | 'arabic' | 'han' | 'kana' | 'hangul' | 'cyrillic' | 'hebrew' | 'devanagari' | 'thai' | 'greek'
 const RANGES: Record<Script, RegExp> = {
-  latin: /[A-Za-zÀ-ɏ]/g,
-  arabic: /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/g,
-  han: /[㐀-䶿一-鿿]/g,
-  kana: /[぀-ヿㇰ-ㇿ]/g,
-  hangul: /[가-힯ᄀ-ᇿ]/g,
-  cyrillic: /[Ѐ-ӿ]/g,
-  hebrew: /[֐-׿]/g,
-  devanagari: /[ऀ-ॿ]/g,
-  thai: /[฀-๿]/g,
-  greek: /[Ͱ-Ͽ]/g,
+  latin: /[A-Za-z\u00C0-\u024F]/g,
+  arabic: /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFE]/g,
+  han: /[\u3400-\u4DBF\u4E00-\u9FFF]/g,
+  kana: /[\u3040-\u30FF\u31F0-\u31FF]/g,
+  hangul: /[\uAC00-\uD7AF\u1100-\u11FF]/g,
+  cyrillic: /[\u0400-\u04FF]/g,
+  hebrew: /[\u0590-\u05FF]/g,
+  devanagari: /[\u0900-\u097F]/g,
+  thai: /[\u0E00-\u0E7F]/g,
+  greek: /[\u0370-\u03FF]/g,
 }
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length
 
