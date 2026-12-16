@@ -58,3 +58,6 @@ Links, sitemap entries and stylesheets on the other name count as the same site,
 
 ## Every request connects to the address that was checked
 The worker looks a website's name up once per request, checks the answer is a public address, and connects to that very address (the real name is still sent as the Host header and for the TLS certificate check). A second lookup that returns a private address, as in a DNS rebinding attack, is never used. Each redirect hop is looked up and pinned on its own, and connections are not kept alive between hops. This covers the worker's own page, sitemap, stylesheet and robots.txt requests. Pages the worker has to open in a headless browser are guarded by the existing per-request check, which is a different mechanism and is not pinned the same way.
+
+## Page text without the menus (main-content extraction)
+The business description is now taken from the page's main content: paragraphs inside `main`, `article` or the page's content area, with navigation, headers, footers, sidebars, cookie and newsletter banners and link lists left out. A page that is only navigation gives no description instead of menu text. This is a small built-in step (`services/scrapling-worker/main_text.py`), not an added library. Status: built and unit-tested (`tests/test_main_text.py`); not run against the live worker.
