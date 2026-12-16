@@ -21,7 +21,7 @@
  */
 import { createHash } from 'node:crypto';
 import { muapiPost, muapiResult, extractRealUrl } from './_shared/cinegenProviders.js';
-import { buildRequest, openaiSpeech } from './agent-audio.js';
+import { buildRequest, openaiSpeech } from './agent-audio.mjs';
 
 export const MAX_LINE = 70; // personalized line limit (upstream: 70 characters)
 const MAX_RESOLVED = 140;

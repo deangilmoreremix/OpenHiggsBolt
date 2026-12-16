@@ -53,20 +53,20 @@ afterEach(() => {
 
 describe('supabase-token', () => {
   test('answers OPTIONS preflight without a Clerk session', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const response = await handler({ httpMethod: 'OPTIONS', headers: {} });
     expect(response.statusCode).toBe(200);
   });
 
   test('401s requests without a Bearer token', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const response = await handler({ httpMethod: 'GET', headers: {} });
     expect(response.statusCode).toBe(401);
     expect(JSON.parse(response.body).error).toMatch(/authorization/i);
   });
 
   test('401s a tampered Clerk token (no token can be minted from it)', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const token = await harness.mintToken({ subject: 'user_2xKd9Qm4' });
     const [header, payload, signature] = token.split('.');
     const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
@@ -81,7 +81,7 @@ describe('supabase-token', () => {
   });
 
   test('mints a Supabase JWT whose sub is the verified Clerk user id', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const token = await harness.mintToken({ subject: 'user_clerk_42', workspaceId: 'org_42Acme' });
 
     const response = await handler({
@@ -109,7 +109,7 @@ describe('supabase-token', () => {
   });
 
   test('marks a buyer of SmartVideo full access as paid (sv_paid), from the Clerk Billing feature', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const token = await harness.mintToken({ subject: 'user_buyer', extraClaims: { fea: 'o:team,u:smartvideo_full_access' } });
     const response = await handler({ httpMethod: 'GET', headers: { Authorization: `Bearer ${token}` } });
     expect(response.statusCode).toBe(200);
@@ -119,7 +119,7 @@ describe('supabase-token', () => {
   });
 
   test('a signed-in user without the feature is not paid (and no lookup is possible without CLERK_SECRET_KEY)', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const token = await harness.mintToken({ subject: 'user_free', extraClaims: { fea: 'u:smartvideo_full_access_lite' } });
     const response = await handler({ httpMethod: 'GET', headers: { Authorization: `Bearer ${token}` } });
     expect(response.statusCode).toBe(200);
@@ -129,7 +129,7 @@ describe('supabase-token', () => {
   });
 
   test('still issues the token, unpaid, but flags a purchase check that failed so the page can offer Retry', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const token = await harness.mintToken({ subject: 'user_legacy' });
     const jwksFetch = global.fetch;
     vi.spyOn(global, 'fetch').mockImplementation((url, opts) => (String(url).startsWith('https://api.clerk.com/')
@@ -149,7 +149,7 @@ describe('supabase-token', () => {
   });
 
   test('defaults workspace_id to personal when the Clerk session has no org', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const token = await harness.mintToken({ subject: 'user_personalOnly', workspaceId: null });
 
     const response = await handler({
@@ -162,7 +162,7 @@ describe('supabase-token', () => {
   });
 
   test('rejects a token signed by another Clerk instance', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const token = await harness.mintToken({ key: harness.foreignKey.privateKey });
 
     const response = await handler({
@@ -173,7 +173,7 @@ describe('supabase-token', () => {
   });
 
   test('503s (instead of minting an untrusted token) when the JWT secret is unset', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     delete process.env.SUPABASE_JWT_SECRET;
     const token = await harness.mintToken();
 
@@ -196,7 +196,7 @@ describe('supabase-token', () => {
   });
 
   test('the minted token cannot be confused with a Clerk session token', async () => {
-    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.js');
+    const { v1Handler: handler } = await import('../../netlify/functions/supabase-token.mjs');
     const token = await harness.mintToken({ subject: 'user_roundtrip' });
     const response = await handler({
       httpMethod: 'GET',

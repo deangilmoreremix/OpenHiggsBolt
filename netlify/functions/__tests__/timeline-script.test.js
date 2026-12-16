@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { v1Handler as handler, buildContextBlock, sceneRules, cleanScenes, cleanBusiness } from '../timeline-script.js';
+import { v1Handler as handler, buildContextBlock, sceneRules, cleanScenes, cleanBusiness } from '../timeline-script.mjs';
 
 const KEY = 'sk-test_0123456789abcdefghij';
 const post = (body, headers = { 'x-openai-key': KEY }) => handler({ httpMethod: 'POST', headers, body: JSON.stringify(body) });

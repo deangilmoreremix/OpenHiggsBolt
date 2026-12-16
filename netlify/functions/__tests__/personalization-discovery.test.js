@@ -45,7 +45,7 @@ vi.mock('@supabase/supabase-js', () => ({
 const verifyClerkToken = vi.fn(async () => null);
 vi.mock('../_shared/clerkAuth.js', () => ({ verifyClerkToken: (...args) => verifyClerkToken(...args) }));
 
-const discoveryModule = await import('../personalization-discovery.js');
+const discoveryModule = await import('../personalization-discovery.mjs');
 const { v1Handler: handler } = discoveryModule;
 
 // Netlify runs a function that has a default export as a request/response (v2) function and rejects this handler's

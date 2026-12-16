@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 const muapiPost = vi.fn();
 const muapiResult = vi.fn();
 vi.mock('../_shared/cinegenProviders.js', async (orig) => ({ ...(await orig()), muapiPost: (...a) => muapiPost(...a), muapiResult: (...a) => muapiResult(...a) }));
-const { handle, resolveLine, cleanTokenValue, findVoiceClip } = await import('../watch-voice.js');
+const { handle, resolveLine, cleanTokenValue, findVoiceClip } = await import('../watch-voice.mjs');
 
 const project = {
   tracks: [{ name: 'Voiceover', items: [
