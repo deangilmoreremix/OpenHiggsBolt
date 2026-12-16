@@ -8,11 +8,13 @@ use App\Ai\ModelException;
 use App\Ai\OpenAiKeyAuthClient;
 use App\Ai\OpenAiKeyCrypto;
 use App\Ai\OpenAiKeyResolver;
+use App\Ai\ProviderProblem;
 use App\Tests\Fake\FakeTenantCredentials;
 use App\Tests\Fake\InMemoryOpenAiKeyRepository;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\AI\Platform\Bridge\Generic\Factory;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Message\MessageBag;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -329,5 +331,103 @@ final class OpenAiKeyAuthClientTest extends TestCase
         $this->storeCustomerKey();
         self::assertSame('Bonjour', $build('byok')->invoke('some-model', $messages)->asText());
         self::assertSame('Authorization: Bearer '.self::CUSTOMER, $this->authorization(0), 'The platform key the platform set was replaced.');
+    }
+
+    private function guarded(?\Closure $respond = null, ?ProviderProblem $problem = null, ?ArrayAdapter $cache = null): OpenAiKeyAuthClient
+    {
+        $resolver = new OpenAiKeyResolver($this->repository, new OpenAiKeyCrypto(OpenAiKeyCryptoTest::key(1)), 'byok', self::PLATFORM, new NullLogger(), [$this->tenants]);
+
+        return new OpenAiKeyAuthClient($this->inner($respond), $resolver, self::BASE, '', null, null, $problem ?? new ProviderProblem(), $cache ?? new ArrayAdapter());
+    }
+
+    public function testAResumedStreamRequestIsRefusedBeforeTheNetwork(): void
+    {
+        // EventSourceHttpClient re-sends a dropped stream with Last-Event-ID: for a model answer that is a second billed request.
+        $this->storeCustomerKey();
+        $client = $this->guarded();
+
+        $this->expectException(ModelException::class);
+        try {
+            $client->request('POST', self::BASE.'/chat/completions', ['headers' => ['Last-Event-ID' => null]]);
+        } finally {
+            self::assertSame([], $this->sent);
+        }
+    }
+
+    public function testARefusedKeyIsNotSentAgainDuringTheRequestAndTheProblemIsRecorded(): void
+    {
+        $this->storeCustomerKey();
+        $problem = new ProviderProblem();
+        $client = $this->guarded(static fn (): MockResponse => new MockResponse('{"error":{"message":"Incorrect API key"}}', ['http_code' => 401]), $problem);
+
+        self::assertSame(401, $client->request('POST', self::BASE.'/chat/completions')->getStatusCode());
+        self::assertSame(ProviderProblem::KEY_REJECTED, $problem->kind());
+
+        try {
+            $client->request('POST', self::BASE.'/chat/completions');
+            self::fail('The refused key must not be sent again.');
+        } catch (ModelException) {
+            self::assertCount(1, $this->sent);
+        }
+
+        $problem->reset();
+        self::assertSame(401, $client->request('POST', self::BASE.'/chat/completions')->getStatusCode(), 'a new request (the customer fixed the key) tries again');
+    }
+
+    public function testARateLimitRestsOnlyTheKeyThatWasLimited(): void
+    {
+        $cache = new ArrayAdapter();
+        $problem = new ProviderProblem();
+        $this->tenants->keys = ['alpha' => 'sk-alpha-aaaaaaaaaaaa', 'beta' => 'sk-beta-bbbbbbbbbbbbb'];
+        $client = $this->guarded(function (string $method, string $url, array $options): MockResponse {
+            return str_contains(json_encode($options['normalized_headers'] ?? []) ?: '', 'sk-alpha')
+                ? new MockResponse('{"error":{"message":"Rate limit"}}', ['http_code' => 429, 'response_headers' => ['Retry-After: 30']])
+                : new MockResponse('{"ok":true}');
+        }, $problem, $cache);
+
+        $this->tenants->current = 'alpha';
+        self::assertSame(429, $client->request('POST', self::BASE.'/chat/completions')->getStatusCode());
+        self::assertSame(ProviderProblem::RATE_LIMITED, $problem->kind());
+        self::assertGreaterThan(25, $problem->retryAfter());
+
+        try {
+            $client->request('POST', self::BASE.'/chat/completions');
+            self::fail('Alpha rests for Retry-After.');
+        } catch (ModelException $e) {
+            self::assertStringContainsString('rate-limiting', $e->getMessage());
+        }
+        self::assertCount(1, $this->sent, 'the refused request never reached the provider');
+
+        // Beta, on the same deployment, is unaffected.
+        $problem->reset();
+        $this->tenants->current = 'beta';
+        self::assertSame(200, $client->request('POST', self::BASE.'/chat/completions')->getStatusCode());
+        self::assertCount(2, $this->sent);
+    }
+
+    public function testRetryAfterIsClampedAndReadAsSecondsOrADate(): void
+    {
+        $cache = new ArrayAdapter();
+        foreach ([['Retry-After: 100000', 120], ['retry-after: 0', 20], ['x-other: 1', 20], ['Retry-After: 7', 7]] as [$header, $expected]) {
+            $this->storeCustomerKey();
+            $problem = new ProviderProblem();
+            $client = $this->guarded(static fn (): MockResponse => new MockResponse('{}', ['http_code' => 429, 'response_headers' => [$header]]), $problem, $cache);
+            $client->request('POST', self::BASE.'/chat/completions')->getStatusCode();
+            self::assertSame($expected, $problem->retryAfter(), $header);
+            $cache->clear();
+        }
+    }
+
+    public function testNoKeyRecordsWhyForThePage(): void
+    {
+        $problem = new ProviderProblem();
+        $client = $this->guarded(null, $problem);
+        try {
+            $client->request('POST', self::BASE.'/chat/completions');
+            self::fail('No key, no request.');
+        } catch (ModelException) {
+            self::assertSame(ProviderProblem::KEY_MISSING, $problem->kind());
+            self::assertSame([], $this->sent);
+        }
     }
 }

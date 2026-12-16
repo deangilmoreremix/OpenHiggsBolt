@@ -208,6 +208,28 @@ the application's own filters stay and are the primary check. It does **not** st
 - `node host/sign-token.mjs --secret <32+ chars> --sub user_alpha --email a@x.test --name Alpha` prints a locally signed sign-in token for
   `/api/host/sso/exchange?token=...`.
 
+## Local verification versus live verification
+
+Everything below is **local**: locally signed tokens (the shared secret is a test value), the real PHP pod, the real Next route
+handlers with Clerk and Supabase stubbed, and a controlled OpenAI-compatible TLS server. Nothing here has met a live Clerk
+instance or `api.openai.com`; those two stay "awaiting live verification".
+
+- `tests/Support/live-check.mjs` drives a RUNNING pod over HTTP (php -S, FrankenPHP or the Beam image): anonymous refusals, every
+  token rejection, replay, the 30 s skew, email-owned-by-another-tenant, two sessions against each other's ids, key push with the
+  scoped token, the AI path with each tenant's own key, logout. It prints PASS/FAIL lines and fails if a raw test key shows up in
+  its own output. Start the pod with `php -d variables_order=EGPCS -S ...` (the built-in server otherwise ignores the
+  environment), `SMARTSALES_HOSTED=1`, `AI_PROVIDER_MODE=byok`, `AI_BASE_URL=https://localhost:PORT/v1` and
+  `php -d curl.cainfo=<test cert>`; run `tests/Support/provider-server.mjs` next to it.
+- `tests/smartsales/live-pod.vitest.test.ts` (skipped unless `SMARTSALES_POD_URL` is set) runs the real `session` and `key` routes
+  against that pod.
+- **Clerk organizations are not mapped.** The Next layer has no organization concept (the session route reads the Clerk user id,
+  the verified primary email and the `smartsalesai` entitlement of that user). One Clerk identity is one tenant, one company and
+  one manager; teammates are invited inside the pod. Mapping an organization id to a tenant would be a product decision (who
+  owns the subscription) and is deliberately not implemented.
+- **Logs:** the sign-in token travels in the exchange URL's query, so `LogRedactor` (a Monolog processor) masks `token=` /
+  `key=` query values in every log line. A reverse proxy's own access log is outside the pod; keep it off the exchange path or
+  mask the query there. The token is single-use and valid for 60 s, so a leaked line is short-lived.
+
 ## Testing
 
 - `node --test host/apply.test.mjs` — anchors, idempotency, fail-closed behaviour, and the landing of the tenant/serialization/

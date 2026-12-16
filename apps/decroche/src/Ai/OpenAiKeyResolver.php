@@ -102,6 +102,32 @@ final class OpenAiKeyResolver
         return null === $key ? null : '••••••••'.substr($key, -4);
     }
 
+    /** The provider answered 401 to this key: the current tenant's stored key is marked invalid (an instance key has no status to keep). */
+    public function rejected(string $key): void
+    {
+        foreach ($this->tenantProviders as $provider) {
+            if ($provider->active()) {
+                if ($provider instanceof TenantCredentialStatus) {
+                    $provider->markRejected($key);
+                }
+
+                return;
+            }
+        }
+    }
+
+    /** What the provider last said about the current tenant's key ('ok', 'invalid', 'unverified'), null when there is none to judge. */
+    public function keyStatus(): ?string
+    {
+        foreach ($this->tenantProviders as $provider) {
+            if ($provider->active()) {
+                return $provider instanceof TenantCredentialStatus ? $provider->keyStatus() : null;
+            }
+        }
+
+        return null;
+    }
+
     public function save(string $raw, ?string $customerId = null): void
     {
         $key = trim($raw, " \t\n\r\"'");

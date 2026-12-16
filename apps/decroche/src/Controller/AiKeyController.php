@@ -36,6 +36,7 @@ final class AiKeyController extends AbstractController
             'masked' => $resolver->masked(),
             'encryptionError' => $resolver->encryptionError(),
             'mode' => $resolver->mode(),
+            'keyStatus' => $resolver->keyStatus(),
         ]));
     }
 

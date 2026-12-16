@@ -52,6 +52,13 @@ Nothing contacts the pod before the click: no iframe, no `/health` probe, no pre
 - Sign-out or switching customer remounts the studio (`key={userId}`), which destroys the frame. The pod's `POST /api/host/logout` checks for a same-origin request, so the studio calls it (with credentials) only when `NEXT_PUBLIC_SMARTSALES_LOGOUT_CORS=1` says the pod answers CORS for this origin; otherwise it relies on the destroyed frame, 60 s tokens and the next customer's own sign-in replacing the pod session.
 - Key connection: the customer's OpenAI key already lives (encrypted) in SmartVideo API settings. The explicit consent action **Use my SmartVideo OpenAI key for Advanced AI** makes the SERVER push it to the pod with a 5-minute `smartsales-key` token; the browser only sees masked status (connected, missing, invalid, replaced, removed, expired). Replace and Remove are in Settings.
 
+## Verification status (2026-12-16)
+
+SSO, tenant isolation, key push and the provider path are verified **locally** (locally signed tokens, the real pod, a controlled
+OpenAI-compatible TLS server): see `apps/decroche/docs/SMARTSALES_VERIFICATION.md` section 6 and `apps/decroche/host/README.md`
+"Local verification versus live verification". A live Clerk session and a real OpenAI request are **awaiting live verification**.
+Clerk organizations are not mapped: one Clerk user is one workspace.
+
 ## How to test
 `npx vitest run tests/smartsales`. Manually: open the studio signed in with `smartsalesai`, confirm the network tab shows no request to the pod until **Start Advanced AI** is clicked.
 

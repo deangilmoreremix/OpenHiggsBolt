@@ -7,6 +7,7 @@ namespace App\Host;
 use App\Ai\OpenAiKeyCrypto;
 use App\Ai\OpenAiKeyException;
 use App\Ai\TenantCredentialProvider;
+use App\Ai\TenantCredentialStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -28,7 +29,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  * Enabled only when an encryption key is configured (SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY, else OPENAI_ENCRYPTION_KEY);
  * without it, BYOK endpoints answer "not configured" and nothing is stored or sent.
  */
-final class TenantApiKeyStore implements TenantCredentialProvider
+final class TenantApiKeyStore implements TenantCredentialProvider, TenantCredentialStatus
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -69,6 +70,28 @@ final class TenantApiKeyStore implements TenantCredentialProvider
         $tenant = TenantContext::current();
 
         return null === $tenant ? null : $this->find($tenant)?->mask;
+    }
+
+    public function keyStatus(): ?string
+    {
+        $tenant = TenantContext::current();
+
+        return null === $tenant ? null : $this->find($tenant)?->status;
+    }
+
+    /**
+     * The provider answered 401 to a request this tenant made with `$key`: show the key as invalid. Only when that key is still the
+     * stored one (a replacement saved while the request was in flight is not condemned for its predecessor's failure).
+     */
+    public function markRejected(#[\SensitiveParameter] string $key): void
+    {
+        $tenant = TenantContext::current();
+        $row = null === $tenant ? null : $this->find($tenant);
+        if (null === $row || $this->open($row->ciphertext) !== $key) {
+            return;
+        }
+        $row->mark('invalid', $row->provider ?? $this->providerName());
+        $this->em->flush();
     }
 
     public function save(string $key): void
@@ -206,6 +229,9 @@ final class TenantApiKeyStore implements TenantCredentialProvider
             ]);
             $code = $response->getStatusCode();
             if (200 === $code) {
+                // A 200 that is not the provider's JSON (a captive portal, a gateway's HTML page) confirms nothing about the key.
+                $response->toArray(false);
+
                 return ['ok', $this->providerName()];
             }
             if (401 === $code || 403 === $code) {

@@ -18,6 +18,9 @@
     {% endif %}
 
     {% if hasStored %}
+        {% if keyStatus == 'invalid' %}
+            <p class="text-warn" role="alert">{{ 'settings.ai_key.invalid'|trans }}</p>
+        {% endif %}
         <p class="small muted">
             {% if masked is not null %}
                 {{ 'settings.ai_key.saved'|trans }}
