@@ -1,82 +1,75 @@
 {
- "studio": "storyboard",
- "sections": [
-  {
-   "n": 1,
-   "id": "storyboard_1_open",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "Storyboard is a multi project planner for short videos. A project bar on top, the creative brief, your characters, your scenes, and a generate button at the bottom."
-  },
-  {
-   "n": 2,
-   "id": "storyboard_2_brief",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "Name the project and write the brief. Choose a sixteen by nine or nine by sixteen frame, and a clip length of five or ten seconds, then press Brief to scenes. One scene is created for every line."
-  },
-  {
-   "n": 3,
-   "id": "storyboard_3_quick_add_fit",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "Quick add a scene any time. When the scene lengths do not add up to the clip length, a warning appears, and Fit spreads the time across the scenes so they match exactly."
-  },
-  {
-   "n": 4,
-   "id": "storyboard_4_characters",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "Characters keep your cast consistent. Give each one a name, traits, and a reference image, then add them. You can edit or remove them later, and their descriptions are woven into the shot prompts."
-  },
-  {
-   "n": 5,
-   "id": "storyboard_5_shot_editor",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "The Shot Editor is where each scene gets its look. Edit the text and the length in seconds, add new scenes, and tag the characters that appear. Camera controls cover shot type, angle, movement, camera, lens, focal length and aperture, with a live prompt preview."
-  },
-  {
-   "n": 6,
-   "id": "storyboard_6_frames_engine",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "Pick an image model, then generate a still frame for each scene. The frame engine switch also offers OpenAI Images, which needs your own OpenAI key, with a model choice and detail level, a sketch upload, and a text field to edit a frame. This recording uses sample frames."
-  },
-  {
-   "n": 7,
-   "id": "storyboard_7_reorder_gif",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "Drag the handle to reorder scenes, and the storyboard follows. Export GIF turns the generated frames into a looping animation, with your choice of seconds per frame."
-  },
-  {
-   "n": 8,
-   "id": "storyboard_8_project_exports",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "Back on the planner, the top bar exports the project as JSON or PDF, imports a script, plays an animatic, and downloads a pitch deck. Script import turns screenplay text into scenes."
-  },
-  {
-   "n": 9,
-   "id": "storyboard_9_generate",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "Generate Storyboard renders the scenes as a single video, in the aspect ratio and clip length you chose. The finished video plays right on the page."
-  },
-  {
-   "n": 10,
-   "id": "storyboard_10_send_to",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "The Send to menu hands the storyboard to another studio, with the prompts, frames and characters. It stays locked while a storyboard is generating, so nothing is lost."
-  },
-  {
-   "n": 11,
-   "id": "storyboard_11_analysis_projects",
-   "label": "STORYBOARD",
-   "rec": "storyboard",
-   "text": "Scene Analysis summarizes the project: scene count, total shot time, clip length, aspect ratio, frames and characters, plus a scene breakdown. And the project bar creates a new project or switches between them."
-  }
- ]
+  "studio": "storyboard",
+  "sections": [
+    {
+      "n": 1,
+      "id": "storyboard_1_open",
+      "label": "STORYBOARD",
+      "rec": "storyboard",
+      "text": "Storyboard Studio turns a short brief into a board of frames. You edit them, draw them, time them, and hand them off. Here is the whole path, start to finish."
+    },
+    {
+      "n": 2,
+      "id": "storyboard_2_brief",
+      "label": "THE BRIEF",
+      "rec": "storyboard",
+      "text": "Describe the video in one box. Customize sets the type, tone, total length, number of frames, audience, call to action, characters and style. Leave Also generate frame images ticked, and the pictures are drawn as it plans."
+    },
+    {
+      "n": 3,
+      "id": "storyboard_3_plan",
+      "label": "GENERATE STORYBOARD",
+      "rec": "storyboard",
+      "text": "Press Generate storyboard. In a few seconds you get a plan of three to twelve frames, each with a shot, a camera move, a length in seconds, what we see, the narration and a director's note."
+    },
+    {
+      "n": 4,
+      "id": "storyboard_4_cards",
+      "label": "EDIT EVERY FRAME",
+      "rec": "storyboard",
+      "text": "Every field is yours to change. Pick a different shot or camera move, rewrite what we see, and fix the line of narration. Start from shot preset fills an empty description, and Enhance sharpens it."
+    },
+    {
+      "n": 5,
+      "id": "storyboard_5_images",
+      "label": "DRAW THE FRAMES",
+      "rec": "storyboard",
+      "text": "Each card has its own Generate frame button, so you can redraw one picture without touching the rest. Generate all frames draws every described frame, and that is a new paid request for each one."
+    },
+    {
+      "n": 6,
+      "id": "storyboard_6_toolbar",
+      "label": "MODEL, RATIO, LAYOUT",
+      "rec": "storyboard",
+      "text": "Above the cards, choose the image model and the aspect ratio. Undo and Redo cover every edit. Add frame builds the board by hand, up to forty frames, and the layout menu changes how the cards sit."
+    },
+    {
+      "n": 7,
+      "id": "storyboard_7_timeline",
+      "label": "TIMING",
+      "rec": "storyboard",
+      "text": "Change a frame's seconds and the total updates at once. The timeline at the bottom shows the length of every segment, and a click on a segment jumps to that frame."
+    },
+    {
+      "n": 8,
+      "id": "storyboard_8_export",
+      "label": "TOOLS AND EXPORT",
+      "rec": "storyboard",
+      "text": "Tools holds GTM Boost, Recipes, Prompts and Compare frames, which puts two frames side by side. Export gives you a PDF shot sheet, a CSV shot list, or the board as JSON, ready for your team or a client."
+    },
+    {
+      "n": 9,
+      "id": "storyboard_9_save",
+      "label": "SAVE AND LOAD",
+      "rec": "storyboard",
+      "text": "Name the project and press Save. It is kept on this device, and when you are signed in, a copy goes to your account. Load brings a project back, and Delete removes it."
+    },
+    {
+      "n": 10,
+      "id": "storyboard_10_handoff",
+      "label": "HAND OFF",
+      "rec": "storyboard",
+      "text": "Animate on a frame card sends that one picture to Video Studio. Send to video studio takes the whole board to Cinema Studio. Publish, Thumbnail, Personalize and Video Pages take it from there. That is Storyboard Studio."
+    }
+  ]
 }

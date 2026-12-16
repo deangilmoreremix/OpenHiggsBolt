@@ -21,3 +21,13 @@ Install with `pnpm install --frozen-lockfile --ignore-scripts`.
 Seen while recording:
 - Audio Studio's model description shows a garbled dash (`ΓÇö`) for the em dash in its text.
 - The Face Swap model's second upload is the only file input left after the first image is uploaded.
+
+## Storyboard Studio walkthrough (re-recorded for the remix studio)
+
+`/deep-dives/storyboard.mp4` shows the current Storyboard Studio (the iframe host of the remix studio built from `apps/video-outreach`), recorded in the real local shell. Planning and image generation are mocked (`api.openai.com` is intercepted, the frames are four stock sample pictures), so no credits are spent and Clerk and Supabase are never reached.
+
+- `narration-storyboard.json`: ten sections, one narration line each.
+- `recording/storyboard.lib.js`, `recording/storyboard.js`: the recorder and the walkthrough. It sets `window.Clerk` to a loaded, signed-out stand-in inside the studio iframe, so the studio asks the host (`__ovHostAccess`) instead of waiting on Clerk, which this sandbox cannot reach. Run it from the repo root with Playwright resolvable (`NODE_PATH`), the app on `127.0.0.1:3111`, `DD_WORK=<work dir>` and `SB_IMG_DIR=<folder with alarm/phone/coffee/trail .png>`.
+- `recording/gen_narr_storyboard.py`: Kokoro `am_michael` voiceover (`DD_WORK`, `KOKORO_DIR`).
+- `recording/assemble.py storyboard`: `DD_WORK=<work dir> DD_SIZE=1280x720 DD_LABEL_Y='h-th-44' python3 assemble.py storyboard`, then a CRF 28 re-encode to keep the file near 4 MB. The poster is one frame of the raw recording at 960x540.
+- Use `127.0.0.1`, not `localhost`, and set the `__e2e_auth_bypass=1` cookie, or Chromium goes through the proxy and the app redirects to Clerk.
