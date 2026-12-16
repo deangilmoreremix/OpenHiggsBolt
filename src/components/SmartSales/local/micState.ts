@@ -19,6 +19,8 @@ export function describeMicError(err: unknown): MicErrorInfo {
   switch (name) {
     case 'NotAllowedError': case 'SecurityError': case 'not-allowed': case 'service-not-allowed': case 'PermissionDeniedError':
       return { permission: 'denied', message: 'Microphone access is blocked. Allow it in your browser settings, or type your answer instead.' };
+    case 'NotSupportedError':
+      return { permission: null, message: 'The microphone cannot be used here (no permission prompt is available). Type your answer instead.' };
     case 'NotFoundError': case 'DevicesNotFoundError': case 'OverconstrainedError':
       return { permission: null, message: 'No microphone was found (or the chosen one is unavailable). Plug one in, pick another device, or type your answer.' };
     case 'NotReadableError': case 'AbortError':

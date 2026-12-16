@@ -107,8 +107,7 @@ describe('LocalAI', () => {
     await say('Buy it now.');
     await waitFor(() => expect(screen.getAllByTestId('turn-customer').length).toBe(2));
     await act(async () => { fireEvent.click(screen.getByText('End call and get coaching')); await new Promise((r) => setTimeout(r, 50)); });
-    const c = await screen.findByTestId('coaching');
-    expect(c.textContent).toMatch(/built-in rules/);
-    expect(c.textContent).toMatch(/no questions/);
+    await waitFor(() => expect(screen.getByTestId('coaching').textContent).toMatch(/built-in rules/));
+    expect(screen.getByTestId('coaching').textContent).toMatch(/no questions/);
   });
 });

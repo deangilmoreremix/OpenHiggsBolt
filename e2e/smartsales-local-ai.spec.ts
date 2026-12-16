@@ -235,3 +235,158 @@ test.describe('Kokoro TTS + Whisper STT (real models, WASM)', () => {
     expect(await h(page, 'kokoroCached')).toBe(false);
   });
 });
+
+function fakeMicWav(file: string) {
+  const rate = 48000, secs = 6, n = rate * secs;
+  const b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) {
+    const t = i / rate; const env = 0.55 + 0.45 * Math.sin(2 * Math.PI * 3 * t); // syllable-like amplitude modulation
+    const v = 0.5 * env * (Math.sin(2 * Math.PI * 220 * t) + 0.5 * Math.sin(2 * Math.PI * 440 * t));
+    b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), 44 + i * 2);
+  }
+  fs.writeFileSync(file, b);
+}
+
+test.describe('microphone + recorder with Chromium fake audio device', () => {
+  const wav = path.join(os.tmpdir(), 'smartsales-fake-mic.wav');
+  let browser: Browser; let ctx: BrowserContext; let page: Page;
+  test.beforeAll(async () => {
+    fakeMicWav(wav);
+    browser = await launch(['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${wav}`, '--autoplay-policy=no-user-gesture-required']);
+    ctx = await browser.newContext({ acceptDownloads: true });
+    page = await ctx.newPage();
+    page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+    await page.goto(`${origin}/mic.html`);
+    await page.getByTestId('mic-controls').waitFor({ timeout: 20_000 });
+  });
+  test.afterAll(async () => { await browser.close(); });
+
+  const maxLevel = async (testId: string, ms: number) => {
+    let max = 0; const end = Date.now() + ms;
+    while (Date.now() < end) { max = Math.max(max, Number(await page.getByTestId(testId).getAttribute('aria-valuenow'))); await page.waitForTimeout(60); }
+    return max;
+  };
+
+  test('permission flow: prompt -> granted after the user acts; devices listed with the fake microphone', async () => {
+    const section = page.getByTestId('mic-controls');
+    expect(['prompt', 'granted']).toContain(await section.getAttribute('data-permission'));
+    await page.getByRole('button', { name: 'Allow microphone' }).click();
+    await expect(section).toHaveAttribute('data-permission', 'granted');
+    const options = await page.getByLabel('Microphone device').locator('option').allTextContents();
+    console.log('MIC DEVICES', JSON.stringify(options));
+    expect(options.length).toBeGreaterThanOrEqual(2); // "Default" + the fake device
+  });
+
+  test('the live volume meter moves with the fake audio file (mic test)', async () => {
+    const rec = page.getByTestId('audio-recorder');
+    await rec.getByRole('button', { name: 'Test microphone' }).click();
+    const peak = await maxLevel('rec-level', 2500);
+    console.log('MIC TEST meter peak %', peak);
+    expect(peak).toBeGreaterThan(5);
+    await rec.getByRole('button', { name: 'Stop mic test' }).click();
+    await page.waitForTimeout(200);
+    expect(Number(await page.getByTestId('rec-level').getAttribute('aria-valuenow'))).toBe(0);
+  });
+
+  test('record -> pause (clock freezes) -> resume -> stop -> playback -> download -> delete', async () => {
+    const rec = page.getByTestId('audio-recorder');
+    await rec.getByRole('button', { name: 'Record' }).click();
+    await expect(page.getByTestId('rec-status')).toHaveText('recording');
+    const peak = await maxLevel('rec-level', 1800);
+    expect(peak).toBeGreaterThan(5);
+    await rec.getByRole('button', { name: 'Pause' }).click();
+    await expect(page.getByTestId('rec-status')).toHaveText('paused');
+    const t1 = await page.getByTestId('rec-time').textContent();
+    await page.waitForTimeout(1600);
+    expect(await page.getByTestId('rec-time').textContent()).toBe(t1); // paused: the clock does not advance
+    await rec.getByRole('button', { name: 'Resume' }).click();
+    await expect(page.getByTestId('rec-status')).toHaveText('recording');
+    await page.waitForTimeout(1200);
+    await rec.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(page.getByTestId('rec-status')).toHaveText('stopped');
+    await expect(page.getByTestId('recording-item')).toHaveCount(1);
+
+    // the blob: real container, non-empty, and audible (decoded RMS)
+    const info = await page.evaluate(async () => {
+      const src = document.querySelector<HTMLAudioElement>('[data-testid=rec-audio]')!.src;
+      const blob = await (await fetch(src)).blob();
+      const ctx = new AudioContext();
+      const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+      const d = buf.getChannelData(0); let s = 0; for (const v of d) s += v * v;
+      return { type: blob.type, size: blob.size, seconds: +buf.duration.toFixed(2), rms: +Math.sqrt(s / d.length).toFixed(4), src };
+    });
+    console.log('RECORDING', JSON.stringify(info));
+    expect(info.type).toMatch(/^audio\/(webm|ogg)/);
+    expect(info.size).toBeGreaterThan(2000);
+    expect(info.seconds).toBeGreaterThan(2);
+    expect(info.rms).toBeGreaterThan(0.01);
+
+    // playback advances
+    const played = await page.evaluate(async () => {
+      const a = document.querySelector<HTMLAudioElement>('[data-testid=rec-audio]')!;
+      await a.play(); await new Promise((r) => setTimeout(r, 700)); const t = a.currentTime; a.pause(); return t;
+    });
+    console.log('PLAYBACK currentTime after 0.7s:', played);
+    expect(played).toBeGreaterThan(0.2);
+
+    // download
+    const [dl] = await Promise.all([page.waitForEvent('download'), rec.getByRole('button', { name: 'Download' }).click()]);
+    const saved = path.join(outDir, dl.suggestedFilename());
+    await dl.saveAs(saved);
+    console.log('DOWNLOAD', dl.suggestedFilename(), fs.statSync(saved).size, 'bytes');
+    expect(dl.suggestedFilename()).toMatch(/\.(webm|ogg)$/);
+    expect(fs.statSync(saved).size).toBe(info.size);
+
+    // delete revokes the object URL
+    await rec.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByTestId('recording-item')).toHaveCount(0);
+    const stillFetchable = await page.evaluate(async (u) => { try { await fetch(u); return true; } catch { return false; } }, info.src);
+    expect(stillFetchable).toBe(false);
+  });
+
+  test('constraints toggles are applied to the live track', async () => {
+    const rec = page.getByTestId('audio-recorder');
+    await rec.getByLabel('Noise suppression').uncheck();
+    await rec.getByLabel('Echo cancellation').uncheck();
+    const settings = await page.evaluate(async () => {
+      const orig = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      let seen: unknown; navigator.mediaDevices.getUserMedia = (c) => { seen = c; return orig(c); };
+      document.querySelector<HTMLButtonElement>('[data-testid=audio-recorder] button.bg-red-600')!.click();
+      await new Promise((r) => setTimeout(r, 600));
+      return seen;
+    });
+    expect(settings).toMatchObject({ audio: { noiseSuppression: false, echoCancellation: false, autoGainControl: true } });
+    await rec.getByRole('button', { name: 'Stop', exact: true }).click();
+  });
+
+  test('speaker test button runs without error', async () => {
+    await page.getByRole('button', { name: 'Test speaker' }).click();
+    await page.waitForTimeout(600);
+    await expect(page.getByTestId('audio-recorder').getByRole('alert')).toHaveCount(0);
+  });
+
+  test('microphone request fails (headless without a permission UI) -> error shown and the typed-answer fallback delivers text', async () => {
+    // real Chromium, real getUserMedia, no permission UI and no fake device: the request is refused by the browser itself (no mocking)
+    const b2 = await launch(['--use-fake-device-for-media-stream']);
+    try {
+      const p2 = await (await b2.newContext()).newPage();
+      await p2.goto(`${origin}/mic.html`);
+      await p2.getByTestId('mic-controls').waitFor({ timeout: 20_000 });
+      const start = p2.getByRole('button', { name: 'Start talking' });
+      if (await start.count()) await start.click();
+      await expect(p2.getByTestId('text-fallback')).toBeVisible({ timeout: 15_000 });
+      await expect(p2.getByRole('alert').first()).toContainText(/microphone/i);
+      await p2.getByLabel('Type your answer').fill('We can start with a small pilot.');
+      await p2.getByRole('button', { name: 'Send answer' }).click();
+      expect(await p2.evaluate(() => (window as any).__transcripts)).toEqual(['We can start with a small pilot.']);
+    } finally { await b2.close(); }
+  });
+
+  test('Web Speech recognition is NOT verified here: headless Chromium has no speech service', async () => {
+    const info = await page.evaluate(() => ({ webkitSpeechRecognition: typeof (window as any).webkitSpeechRecognition }));
+    console.log('WEB SPEECH (not verifiable headless):', JSON.stringify(info));
+    test.info().annotations.push({ type: 'not-verified', description: 'Web Speech API recognition cannot run in headless Chromium; only the permission/meter/fallback paths are verified.' });
+  });
+});

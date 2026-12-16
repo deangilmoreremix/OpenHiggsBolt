@@ -228,6 +228,7 @@ export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): Sp
       setError(info.message);
       wantListening.current = false;
       setListening(false);
+      closeMeter(); // a fatal recognition error must not leave the microphone open
     };
     rec.onend = () => {
       // Chrome ends continuous sessions after silence: restart while the user still wants to listen
@@ -235,7 +236,7 @@ export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): Sp
     };
     recognition.current = rec;
     rec.start();
-  }, [lang, bargeInEnabled]);
+  }, [lang, bargeInEnabled, closeMeter]);
 
   const start = useCallback(async () => {
     if (wantListening.current) return;
@@ -349,11 +350,13 @@ export function MicrophoneControls(props: { recognition?: SpeechRecognitionApi; 
   const r = props.recognition ?? own;
   const [typed, setTyped] = useState('');
   const textMode = needsTextFallback({ permission: r.permission, supported: r.supported });
+  // any failure to get the microphone (blocked, busy, unsupported prompt) also offers typing, so a call never gets stuck
+  const showTyped = textMode || !!r.error;
   const w = r.whisper;
   const submit = (e: React.FormEvent) => { e.preventDefault(); const t = typed.trim(); if (t) { props.onTranscript?.(t); setTyped(''); } };
 
   return (
-    <section aria-label="Microphone" className="space-y-3 rounded-lg border p-4" data-testid="mic-controls">
+    <section aria-label="Microphone" className="space-y-3 rounded-lg border p-4" data-testid="mic-controls" data-permission={r.permission} data-engine={r.engine}>
       {!textMode && (
         <>
           <div className="flex flex-wrap items-center gap-2">
@@ -382,9 +385,9 @@ export function MicrophoneControls(props: { recognition?: SpeechRecognitionApi; 
           </div>
         </>
       )}
-      {textMode && (
+      {showTyped && (
         <form onSubmit={submit} className="space-y-2" data-testid="text-fallback">
-          <p className="text-sm">{r.permission === 'denied' ? 'Microphone access is blocked, so type your answer instead.' : 'Voice input is not available here, so type your answer instead.'}</p>
+          <p className="text-sm">{r.permission === 'denied' ? 'Microphone access is blocked, so type your answer instead.' : textMode ? 'Voice input is not available here, so type your answer instead.' : 'The microphone could not be used, so you can type your answer instead.'}</p>
           <div className="flex gap-2">
             <input aria-label="Type your answer" className="flex-1 rounded border px-2 py-1" value={typed} onChange={(e) => setTyped(e.target.value)} />
             <button type="submit" className="rounded bg-black px-3 py-1 text-sm text-white">Send answer</button>

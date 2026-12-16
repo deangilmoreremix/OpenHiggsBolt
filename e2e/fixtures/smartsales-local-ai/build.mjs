@@ -29,6 +29,7 @@ export async function buildHarness() {
       'llm.worker': path.join(root, 'src/lib/smartsales/browserAI/llm.worker.ts'),
       'kokoro.worker': path.join(root, 'src/lib/smartsales/browserAI/kokoro.worker.ts'),
       'whisper.worker': path.join(root, 'src/lib/smartsales/browserAI/whisper.worker.ts'),
+      mic: path.join(here, 'mic-harness.tsx'),
     },
     outdir: out,
     bundle: true,
@@ -39,11 +40,12 @@ export async function buildHarness() {
     plugins: [atAlias],
     // kokoro-js' default build imports node's path/fs; the web build is self-contained
     alias: { 'kokoro-js': path.join(root, 'node_modules/kokoro-js/dist/kokoro.web.js'), 'onnxruntime-node': path.join(root, 'scripts/empty-module.js') },
+    jsx: 'automatic',
     define: { 'process.env.NODE_ENV': '"production"' },
   });
   const tfDist = path.join(root, 'node_modules/@huggingface/transformers/dist');
   for (const f of ['ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm']) copyFileSync(path.join(tfDist, f), path.join(out, f));
-  copyFileSync(path.join(here, 'index.html'), path.join(out, 'index.html'));
+  for (const f of ['index.html', 'mic.html']) copyFileSync(path.join(here, f), path.join(out, f));
   return out;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) buildHarness().then((o) => console.log('built', o));
