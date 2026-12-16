@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
-import { fetchPageStats, fetchReplyUrl, getFormSettings, listPageLeads, saveFormSettings, testFormWebhooks } from '@/src/lib/landingPages/api.js'
+import { fetchPageStats, fetchReplyUrl, getFormSettings, listPageLeads, reviewReply, saveFormSettings, testFormWebhooks } from '@/src/lib/landingPages/api.js'
 import { cell } from '@/src/lib/landingPages/csv.js'
-import { REPLY_KEY, isReplyPathOf } from '@/src/lib/landingPages/videoReply.js'
+import { REPLY_KEY, REVIEW_LABEL, isReplyPathOf, reviewOf } from '@/src/lib/landingPages/videoReply.js'
 import { QUALIFICATION_PRESETS, sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingPages/enhance/formRules.js'
 import { leadFieldTokens } from '@/src/lib/landingPages/optin/leadClient.js'
 import { storableKey } from '@/src/lib/landingPages/leadPipeline.js'
@@ -13,7 +13,7 @@ import Disclosure from './Disclosure'
 import { ui } from './ui'
 
 export type Attribution = { source?: string; medium?: string; campaign?: string; term?: string; content?: string; referrerHost?: string; landingPath?: string; variant?: string }
-type Lead = { id: string; contactId: string | null; who: string; kind?: string; createdAt: string; answers: Record<string, string>; /** Stored by the server with the lead (VP-079). */ attribution?: Attribution | null; /** How many earlier leads on this page have the same e-mail address (flag only; nothing is merged). */ repeatCount?: number }
+type Lead = { id: string; contactId: string | null; who: string; kind?: string; createdAt: string; answers: Record<string, string>; /** Stored by the server with the lead (VP-079). */ attribution?: Attribution | null; /** How many earlier leads on this page have the same e-mail address (flag only; nothing is merged). */ repeatCount?: number; /** The owner's review of a video reply (approved / rejected; pending until reviewed). */ replyReview?: 'pending' | 'approved' | 'rejected' }
 export const KIND_LABEL: Record<string, string> = { 'lead-form': 'Lead Generator', 'list-builder': 'List Builder', personalizer: 'Personalizer' }
 type Settings = { webhookEnabled: boolean; webhook: string; webhook2: string; webhook3: string; emailEnabled: boolean; emailAddress: string; emailAddress2: string; emailAddress3: string; espProvider: string; espListId: string }
 
@@ -72,11 +72,12 @@ export const leadsCsv = (rows: Lead[], opts: { rules?: Rules; source?: boolean; 
   // Attribution columns appear only when at least one lead has stored attribution, so older exports keep their shape.
   const attrCols = opts.source && rows.some((r) => attributionPairs(r.attribution).length) ? ATTRIBUTION_FIELDS : []
   const hasRepeats = !!opts.source && rows.some((r) => (r.repeatCount || 0) > 0)
-  const extra = [...(hasScore ? ['Score', 'Band', 'Reasons'] : []), ...(opts.source ? ['Source'] : []), ...attrCols.map(([, label]) => label), ...(hasRepeats ? ['Earlier leads from same e-mail'] : [])]
+  const hasReview = rows.some((r) => reviewOf(r.replyReview) !== 'pending')
+  const extra = [...(hasScore ? ['Score', 'Band', 'Reasons'] : []), ...(opts.source ? ['Source'] : []), ...attrCols.map(([, label]) => label), ...(hasRepeats ? ['Earlier leads from same e-mail'] : []), ...(hasReview ? ['Reply review'] : [])]
   const head = ['When', 'Who', 'Type', 'Personal link', ...extra, ...keys]
   const line = (r: Lead) => {
     const sc = hasScore ? leadScore(opts.rules, r.answers, opts.fields) : null
-    return [r.createdAt, r.who, KIND_LABEL[r.kind || 'lead-form'] || r.kind || '', r.contactId || '', ...(hasScore ? [sc!.score, BAND_LABEL[sc!.band], sc!.text] : []), ...(opts.source ? [leadSource(r.answers, r.attribution)] : []), ...attrCols.map(([k]) => r.attribution?.[k] ?? ''), ...(hasRepeats ? [r.repeatCount || 0] : []), ...keys.map((k) => r.answers[k] ?? '')].map(csvCell).join(',')
+    return [r.createdAt, r.who, KIND_LABEL[r.kind || 'lead-form'] || r.kind || '', r.contactId || '', ...(hasScore ? [sc!.score, BAND_LABEL[sc!.band], sc!.text] : []), ...(opts.source ? [leadSource(r.answers, r.attribution)] : []), ...attrCols.map(([k]) => r.attribution?.[k] ?? ''), ...(hasRepeats ? [r.repeatCount || 0] : []), ...(hasReview ? [r.answers[REPLY_KEY] ? REVIEW_LABEL[reviewOf(r.replyReview)] : ''] : []), ...keys.map((k) => r.answers[k] ?? '')].map(csvCell).join(',')
   }
   return [head.map(csvCell).join(','), ...rows.map(line)].join('\r\n')
 }
@@ -167,7 +168,7 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
                     ) : r.src}
                     {r.repeatCount ? <span className="block text-[11px] text-white/40">Same e-mail sent {r.repeatCount} time{r.repeatCount === 1 ? '' : 's'} before</span> : null}
                   </td>
-                  {cols.map((c) => <td key={c} className="px-2 py-1">{c === REPLY_KEY && isReplyPathOf(pageId, r.answers[c]) ? <ReplyPlayer pageId={pageId} path={r.answers[c]} /> : (r.answers[c] ?? '')}</td>)}
+                  {cols.map((c) => <td key={c} className="px-2 py-1">{c === REPLY_KEY && isReplyPathOf(pageId, r.answers[c]) ? <ReplyPlayer pageId={pageId} leadId={r.id} path={r.answers[c]} review={reviewOf(r.replyReview)} onReview={(next) => setLeads((cur) => (cur ? cur.map((x) => (x.id === r.id ? { ...x, replyReview: next } : x)) : cur))} /> : (r.answers[c] ?? '')}</td>)}
                 </tr>
               ))}</tbody>
             </table>
@@ -180,18 +181,41 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
   )
 }
 
-/** Plays one stored video reply. The link is asked for only when the owner presses Play, and lasts ten minutes. */
-function ReplyPlayer({ pageId, path }: { pageId: string; path: string }) {
+const REVIEW_STYLE: Record<string, string> = { pending: 'bg-white/10 text-white/70', approved: 'bg-emerald-500/20 text-emerald-200', rejected: 'bg-red-500/20 text-red-200' }
+
+/**
+ * One stored video reply: Play, plus the owner's review (Approve / Reject / Undo) with a state badge. The link is asked for only
+ * when the owner presses Play and lasts ten minutes. A rejected reply stays listed and playable, only dimmed.
+ */
+function ReplyPlayer({ pageId, leadId, path, review, onReview }: { pageId: string; leadId: string; path: string; review: 'pending' | 'approved' | 'rejected'; onReview: (next: 'pending' | 'approved' | 'rejected') => void }) {
   const [state, setState] = useState<{ url: string; error: string; busy: boolean }>({ url: '', error: '', busy: false })
+  const [rev, setRev] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' })
   const load = () => {
     setState({ url: '', error: '', busy: true })
     fetchReplyUrl(pageId, path).then((url: string) => setState({ url, error: '', busy: false })).catch((e: Error) => setState({ url: '', error: e.message || 'Could not load the video', busy: false }))
   }
-  if (state.url) return <video className="max-w-[220px] rounded" src={state.url} controls playsInline preload="metadata" aria-label="Video reply" onError={() => setState({ url: '', error: 'The link expired. Press Play again.', busy: false })} />
+  const set = (next: 'pending' | 'approved' | 'rejected') => {
+    setRev({ busy: true, error: '' })
+    reviewReply(pageId, leadId, next).then((r: { review?: string }) => { onReview(reviewOf(r?.review ?? next)); setRev({ busy: false, error: '' }) }).catch((e: Error) => setRev({ busy: false, error: e.message || 'Could not save the review' }))
+  }
+  const suffix = review === 'pending' ? '' : ` (${REVIEW_LABEL[review].toLowerCase()})`
   return (
-    <span className="inline-flex flex-col gap-0.5">
-      <button type="button" className={ui.ghost} disabled={state.busy} onClick={load}>{state.busy ? 'Loading…' : 'Play video reply'}</button>
+    <span className={`inline-flex flex-col gap-1 ${review === 'rejected' ? 'opacity-60' : ''}`} data-review={review}>
+      {state.url
+        ? <video className="max-w-[220px] rounded" src={state.url} controls playsInline preload="metadata" aria-label={`Video reply${suffix}`} onError={() => setState({ url: '', error: 'The link expired. Press Play again.', busy: false })} />
+        : <button type="button" className={ui.ghost} disabled={state.busy} onClick={load}>{state.busy ? 'Loading…' : 'Play video reply'}</button>}
       {state.error ? <span role="alert" className="text-[11px] text-red-300">{state.error}</span> : null}
+      <span className="flex flex-wrap items-center gap-1" role="group" aria-label="Review this video reply">
+        <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${REVIEW_STYLE[review]}`} data-testid="reply-review-badge">{REVIEW_LABEL[review]}</span>
+        {review === 'pending' ? (
+          <>
+            <button type="button" className={ui.ghost} disabled={rev.busy} onClick={() => set('approved')} aria-label="Approve this video reply">Approve</button>
+            <button type="button" className={ui.ghost} disabled={rev.busy} onClick={() => set('rejected')} aria-label="Reject this video reply">Reject</button>
+          </>
+        ) : <button type="button" className={ui.ghost} disabled={rev.busy} onClick={() => set('pending')} aria-label={`Undo: mark this video reply pending again`}>Undo</button>}
+        {rev.busy ? <span className="text-[11px] text-white/50" role="status">Saving…</span> : null}
+      </span>
+      {rev.error ? <span role="alert" className="text-[11px] text-red-300">{rev.error}</span> : null}
     </span>
   )
 }

@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { HttpError } from './errors.js';
 import { getPublishedPage, getOwnedPage, submitLead, validPageId } from './pages.js';
-import { REPLY_KEY, REPLY_BUCKET, REPLY_MAX_BYTES, checkReply, replyBaseMime, replyPath, isReplyPathOf } from '../videoReply.js';
+import { REPLY_KEY, REPLY_BUCKET, REPLY_MAX_BYTES, checkReply, replyBaseMime, replyPath, isReplyPathOf, parseReviewInput, reviewOf } from '../videoReply.js';
 
 const bad = (code, message) => new HttpError(400, code, message);
 const SIGNED_SECONDS = 600;
@@ -62,4 +62,25 @@ export async function signVideoReply(db, userId, pageId, path) {
   const { data, error } = await db.storage.from(REPLY_BUCKET).createSignedUrl(path, SIGNED_SECONDS);
   if (error || !data?.signedUrl) throw new HttpError(404, 'NOT_FOUND', 'That video is no longer available');
   return { url: data.signedUrl, expiresIn: SIGNED_SECONDS };
+}
+
+/**
+ * Owner: approve, reject or reset (pending) one video reply. The page must be the caller's, the lead must belong to that page and
+ * must really hold a reply file of that page. Only the review column is written, with the page and the lead in the filter.
+ */
+export async function reviewVideoReply(db, userId, pageId, input) {
+  const parsed = parseReviewInput(input);
+  if (!parsed.ok) throw bad('BAD_REVIEW', parsed.error);
+  await getOwnedPage(db, userId, pageId);
+  const { data: lead, error } = await db.from('landing_page_leads').select('id, data').eq('id', parsed.leadId).eq('page_id', pageId).maybeSingle();
+  if (error) throw new HttpError(500, 'DB_ERROR', 'Could not load the reply');
+  if (!lead || !isReplyPathOf(pageId, lead.data?.[REPLY_KEY])) throw new HttpError(404, 'NOT_FOUND', 'Reply not found');
+  const value = parsed.review === 'pending' ? null : parsed.review;
+  const { error: upErr } = await db.from('landing_page_leads').update({ reply_review: value }).eq('id', parsed.leadId).eq('page_id', pageId);
+  if (upErr) {
+    // 42703 / PGRST204: the column does not exist yet (migration 20261216100000 not applied).
+    if (upErr.code === '42703' || upErr.code === 'PGRST204') throw new HttpError(503, 'REVIEW_UNAVAILABLE', 'Reply review is not available yet');
+    throw new HttpError(500, 'DB_ERROR', 'Could not save the review');
+  }
+  return { leadId: lead.id, review: reviewOf(value) };
 }

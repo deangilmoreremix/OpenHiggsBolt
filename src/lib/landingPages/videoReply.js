@@ -71,3 +71,21 @@ export function replyClock(seconds) {
   const s = Math.max(0, Math.floor(Number(seconds) || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/** The owner's review of a reply. `pending` is stored as NULL; only approved / rejected are written. */
+const REVIEW_VALUES = ['approved', 'rejected', 'pending'];
+export const REVIEW_LABEL = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
+/** What the Leads list shows for a stored value (anything unknown reads as pending). */
+export const reviewOf = (stored) => (stored === 'approved' || stored === 'rejected' ? stored : 'pending');
+/**
+ * Validates a review request body. Only `leadId` and `review` are read; every other key is ignored (no mass assignment).
+ * Returns { ok: true, leadId, review } or { ok: false, error }.
+ */
+export function parseReviewInput(body) {
+  const b = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+  const raw = b.leadId;
+  const leadId = typeof raw === 'number' ? (Number.isSafeInteger(raw) && raw > 0 ? String(raw) : '') : typeof raw === 'string' && /^[1-9][0-9]{0,17}$/.test(raw) ? raw : '';
+  if (!leadId) return { ok: false, error: 'Send the lead to review' };
+  if (typeof b.review !== 'string' || !REVIEW_VALUES.includes(b.review)) return { ok: false, error: 'review must be approved, rejected or pending' };
+  return { ok: true, leadId, review: b.review };
+}

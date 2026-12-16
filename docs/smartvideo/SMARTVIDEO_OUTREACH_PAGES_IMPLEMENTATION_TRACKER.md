@@ -42,7 +42,7 @@ Branch `claude/sleepy-carson-v83qg0` in both repositories. Written 2026-12-16. T
 | M | Analytics: views, plays, retention, CTA, forms, heatmaps, scroll, A/B | Beacon, IntersectionObserver | EXISTING (VP-091 to 104) | |
 | N | Outreach scripts, messages, follow-ups, opportunities (14 rules + website observations) | Native templates | EXISTING (`research/opportunities.js`, `siteOpportunities.js`) | Messages are prepared for approval; nothing is sent |
 | O | Bulk jobs: resume, cancel, retry, duplicates, ZIP, multi-tab guard | Web Workers, IndexedDB, `tabGuard.js` (Web Locks + BroadcastChannel), `zipStore.js` | EXISTING; scale re-measured in this pass (100 prospects in 5 s as stills, about 11 MB) | |
-| P | Sharing and video responses | MediaRecorder, QR | **Video reply: NEW (above).** QR, embeds, slugs, scheduling: EXISTING (VP-105 to 114) | Response approval workflow and a response library are not built: replies are leads in the Leads tab, with no separate approve/reject state. Notifications use the existing lead alerts |
+| P | Sharing and video responses | MediaRecorder, QR | **Video reply: NEW (above).** QR, embeds, slugs, scheduling: EXISTING (VP-105 to 114) | Owner review of replies (Pending / Approved / Rejected, Undo, kept on the lead, in the CSV) is built; it needs migration `20261216100000_landing_page_leads_reply_review.sql` applied. A response library is not built: replies are leads in the Leads tab. Notifications use the existing lead alerts |
 | Q | Effects and animation catalogue | motion 11.18.2, lottie-web 5.13.0, Remotion | EXISTING | |
 | R | Outreach to Video Pages repairs | | NEW, BROWSER VERIFIED on the stand-in host (host.cjs 38/38) | Production unverified |
 | S | Capability registry and detection | `capabilities.js` | EXISTING | |
@@ -54,7 +54,7 @@ Branch `claude/sleepy-carson-v83qg0` in both repositories. Written 2026-12-16. T
 - Production verification of everything above: needs the PRs merged and deployed, which needs your approval.
 - Applying `20261216000000_page_responses_bucket.sql` and the earlier `20261215000000_reserve_white_label_slug.sql`: not applied to any database.
 - Redeploying the Beam worker (structured-fact extractor): needs authorisation.
-- Freesound, RNNoise noise reduction, a separate response-approval state: not built (reasons above).
+- Freesound, RNNoise noise reduction: not built (reasons above).
 - The video reply block is not ported to remix-new-editor: its Puck pages send leads to the shared Supabase `lead-capture` edge function, which has no upload action, and redeploying that function was not authorised.
 - The guides listed in section Y (recording, creation, thumbnails, lead, analytics, bulk guides and so on) were not written: they would describe features this pass did not verify. One feature page exists for the new block: `docs/features/landing/video-reply-request.md`.
 - hls.js 1.7.5 (Apache-2.0) is installed and used for HLS playback in the published video player; verified in Chromium (28/28, forced hls.js path).

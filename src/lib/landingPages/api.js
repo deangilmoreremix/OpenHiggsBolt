@@ -75,6 +75,8 @@ export const syncPush = (pageId, groupId, offset = 0) => sync('POST', { action: 
 
 // leads, delivery settings and heat maps
 export const listPageLeads = async (id) => (await call(`/${encodeURIComponent(id)}/leads`)).leads;
+/** Owner: approve / reject / reset one video reply. Resolves to { leadId, review } as stored. */
+export const reviewReply = (pageId, leadId, review) => call(`/${encodeURIComponent(pageId)}/leads`, { method: 'PATCH', body: { leadId, review } });
 export const getFormSettings = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings`)).settings;
 export const saveFormSettings = async (id, settings) => (await call(`/${encodeURIComponent(id)}/form-settings`, { method: 'PUT', body: { settings } })).settings;
 export const testFormWebhooks = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings/test`, { method: 'POST', body: {} })).results;

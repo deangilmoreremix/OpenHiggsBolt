@@ -94,7 +94,7 @@ http.createServer((req, res) => {
       const cs = url.searchParams.get('data'); if (cs && cs.startsWith('cs.')) { const want = JSON.parse(cs.slice(3)); rows = rows.filter((l) => Object.entries(want).every(([k, v]) => l.data && l.data[k] === v)); }
       return send(200, rows);
     }
-    if (url.pathname === '/rest/v1/landing_page_leads' && req.method === 'PATCH') { const id = eq('id'); const row = state.leads.find((l) => String(l.id) === id); if (row) Object.assign(row, JSON.parse(body)); return send(200, row ? [row] : []); }
+    if (url.pathname === '/rest/v1/landing_page_leads' && req.method === 'PATCH') { const id = eq('id'); const pid = eq('page_id'); const row = state.leads.find((l) => String(l.id) === id && (pid === null || l.page_id === pid)); if (row) Object.assign(row, JSON.parse(body)); return send(200, row ? [row] : []); }
     if (url.pathname === '/rest/v1/landing_page_interactions' && req.method === 'POST') { if (process.env.NO_INTERACTIONS) return send(404, { code: '42P01', message: 'relation "public.landing_page_interactions" does not exist' }); const b = JSON.parse(body); (Array.isArray(b) ? b : [b]).forEach((r) => state.interactions.push({ ...r, ts: new Date().toISOString() })); return send(201, []); }
     if (url.pathname === '/rest/v1/rpc/record_page_interaction') {
       // The real function validates; the stand-in keeps what it is sent so a spec can check nothing else leaked through.
