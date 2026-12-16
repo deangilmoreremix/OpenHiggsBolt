@@ -10,6 +10,8 @@ import { prepareThumbnailFile } from '@/lib/thumbnailUpload';
 import { isPostmillApprovalFlowEnabled } from '@/lib/postmill/approvalFlag';
 import { hashOf } from '../services/postmill/muapi/src/hash';
 import PostmillApprovalDialog from './social-publishing/PostmillApprovalDialog';
+import type { ApprovalClient } from '../services/postmill/host-core/src/client';
+import type { PublishApproval } from '../services/postmill/muapi/src/publish/types';
 import SocialPublishStepper from './social-publishing/SocialPublishStepper';
 import { WriteStep } from './social-publishing/steps/WriteStep';
 import ThumbnailStep from './social-publishing/steps/ThumbnailStep';
@@ -52,11 +54,11 @@ const TOTAL_STEPS = 4;
 /** What the opt-in approval dialog is showing: the exact post, the destinations it covers, and what to keep of earlier results. */
 interface ApprovalRequest {
   userId: string;
-  content: any;
+  content: Record<string, unknown>;
   todo: Destination[];
   keep: PublishResult[];
   session: number | undefined;
-  client: any;
+  client: ApprovalClient;
 }
 
 /** Only the text fields the approval covers (the server whitelists the same ones). */
@@ -249,7 +251,7 @@ export default function SocialPublishModal({
 
   /** After the person pressed "Publish now to ..." and the server signed the approval: publish through MuAPI's adapter (once). */
   const runApprovedPublish = useCallback(
-    async ({ approval }: { approval: any }) => {
+    async ({ approval }: { approval: PublishApproval }) => {
       const req = approvalReq;
       setApprovalReq(null);
       if (!req) return;
@@ -287,6 +289,11 @@ export default function SocialPublishModal({
     async (platform: string, accountId?: string) => {
       const dest = destinations.find((d) => d.platform === platform && d.accountId === accountId);
       if (!dest || !asset || publishing) return;
+      // With the approval flow on, a retry is a new post to ask about: it goes through the same approval dialog, never around it.
+      if (isPostmillApprovalFlowEnabled()) {
+        await handlePublish([dest]);
+        return;
+      }
       const session = sessionId;
       setPublishing(true);
       setPublishError(null);
@@ -305,7 +312,7 @@ export default function SocialPublishModal({
         if (sessionRef.current === session) setPublishing(false);
       }
     },
-    [destinations, asset, publishing, publishResults, resolveAsset, resolveThumbnail, copy, thumbnail, apiKey, updatePublishResults, sessionId],
+    [destinations, asset, publishing, publishResults, resolveAsset, resolveThumbnail, copy, thumbnail, apiKey, updatePublishResults, sessionId, handlePublish],
   );
 
   /** Why the selected destinations cannot be published right now (shown in the UI). */
@@ -338,6 +345,7 @@ export default function SocialPublishModal({
   const safeAsset = asset as Asset;
 
   return (
+    <>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
       onMouseDown={(e) => {
@@ -530,5 +538,17 @@ export default function SocialPublishModal({
         `}</style>
       </div>
     </div>
+    {approvalReq && (
+      <PostmillApprovalDialog
+        open
+        kind="publish"
+        userId={approvalReq.userId}
+        content={approvalReq.content}
+        client={approvalReq.client}
+        onCancel={() => setApprovalReq(null)}
+        onApproved={runApprovedPublish}
+      />
+    )}
+    </>
   );
 }

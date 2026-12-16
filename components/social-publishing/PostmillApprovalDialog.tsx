@@ -6,6 +6,10 @@ import {
   costHeadline, costLines, defaultSpendCap, formatUsd, publishButtonLabel, publishFacts, spendButtonLabel, spendInputProblem,
 } from '../../services/postmill/host-core/src/dialogModel'
 import type { ApprovalClient } from '../../services/postmill/host-core/src/client'
+import type { PublishSummary } from '../../services/postmill/host-core/src/content'
+import type { PlanSummary } from '../../services/postmill/host-core/src/plan'
+import type { PublishApproval } from '../../services/postmill/muapi/src/publish/types'
+import type { SpendAuthorization } from '../../services/postmill/muapi/src/spend'
 
 // ---------------------------------------------------------------------------
 // PostmillApprovalDialog
@@ -28,16 +32,18 @@ interface PublishProps extends BaseProps {
   /** Clerk user id (the content fingerprint covers it; the server uses the authenticated user). */
   userId: string
   /** { postId, asset, copy, thumbnail?, destinations } */
-  content: any
-  onApproved: (r: { approval: any; summary: any }) => void
+  content: Record<string, unknown>
+  onApproved: (r: { approval: PublishApproval; summary: PublishSummary }) => void
 }
 interface SpendProps extends BaseProps {
   kind: 'spend'
-  plan: any
+  plan: Record<string, unknown>
   limitUsd?: number
-  onApproved: (r: { authorization: any; signature: string; plan: any }) => void
+  onApproved: (r: { authorization: SpendAuthorization; signature: string; plan: PlanSummary }) => void
 }
 export type PostmillApprovalDialogProps = PublishProps | SpendProps
+
+type ErrorLike = { message?: string; code?: string; details?: { plan?: PlanSummary } }
 
 const btnPrimary = 'min-h-[42px] rounded-xl border px-5 text-sm font-extrabold transition-colors disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/5 disabled:text-white/30 border-cyan-400 bg-cyan-400 text-black hover:bg-cyan-300'
 const btnGhost = 'min-h-[42px] rounded-xl border border-white/10 bg-white/5 px-4 text-xs font-bold text-white/80 hover:bg-white/10 disabled:opacity-50'
@@ -66,8 +72,8 @@ function PublishBody({ userId, content, client, onApproved, onCancel }: Omit<Pub
       const res = await client.approvePublish(content, { contentHash: built.contentHash })
       if (res.approval.contentHash !== built.contentHash) throw new Error('The post changed while it was being approved. Review it and try again.')
       onApproved({ approval: res.approval, summary: res.summary })
-    } catch (e: any) {
-      setError(e?.message || 'Could not approve this post.')
+    } catch (e) {
+      setError((e as ErrorLike)?.message || 'Could not approve this post.')
       setBusy(false)
     }
   }
@@ -98,7 +104,7 @@ function PublishBody({ userId, content, client, onApproved, onCancel }: Omit<Pub
 }
 
 function SpendBody({ plan: planRequest, client, limitUsd, onApproved, onCancel }: Omit<SpendProps, 'open' | 'kind'>) {
-  const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; plan: any; limit: number; error: string | null }>({
+  const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; plan: PlanSummary | null; limit: number; error: string | null }>({
     status: 'loading', plan: null, limit: limitUsd || 100, error: null,
   })
   const [cap, setCap] = useState('')
@@ -110,13 +116,13 @@ function SpendBody({ plan: planRequest, client, limitUsd, onApproved, onCancel }
     let alive = true
     setState((s) => ({ ...s, status: 'loading', error: null }))
     client.previewSpend(planRequest).then(
-      (res: any) => {
+      (res) => {
         if (!alive) return
         setState({ status: 'ready', plan: res.plan, limit: res.maxSpendUsdLimit, error: null })
         const d = defaultSpendCap(res.plan)
         if (!capTouched.current) setCap(d === null ? '' : String(d))
       },
-      (e: any) => { if (alive) setState({ status: 'error', plan: null, limit: limitUsd || 100, error: e?.message || 'Could not price this plan.' }) },
+      (e: ErrorLike) => { if (alive) setState({ status: 'error', plan: null, limit: limitUsd || 100, error: e?.message || 'Could not price this plan.' }) },
     )
     return () => { alive = false }
   }, [client, planRequest, limitUsd])
@@ -129,12 +135,14 @@ function SpendBody({ plan: planRequest, client, limitUsd, onApproved, onCancel }
     setBusy(true)
     try {
       // planHash: if the plan changed since the price was shown, the server refuses and returns the new price.
-      const res = await client.approveSpend(planRequest, { planHash: plan.planHash, maxSpendUsd: capNumber, acceptUnpriced: plan.cost.status === 'unknown' ? true : undefined })
+      const res = await client.approveSpend(planRequest, { planHash: plan.planHash, maxSpendUsd: capNumber ?? undefined, acceptUnpriced: plan.cost.status === 'unknown' ? true : undefined })
       onApproved({ authorization: res.authorization, signature: res.signature, plan: res.plan })
-    } catch (e: any) {
-      if (e?.code === 'plan_changed' && e.details?.plan) {
-        setState((s) => ({ ...s, plan: e.details.plan, error: 'The price changed. Review the new estimate.' }))
-        setCap(String(defaultSpendCap(e.details.plan) ?? ''))
+    } catch (err) {
+      const e = err as ErrorLike
+      const changed = e?.code === 'plan_changed' ? e.details?.plan : undefined
+      if (changed) {
+        setState((s) => ({ ...s, plan: changed, error: 'The price changed. Review the new estimate.' }))
+        setCap(String(defaultSpendCap(changed) ?? ''))
       } else setState((s) => ({ ...s, error: e?.message || 'Could not approve this spend.' }))
       setBusy(false)
     }

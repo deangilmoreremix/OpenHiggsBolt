@@ -61,7 +61,9 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCr
   const add = useCallback(async (item: Item) => {
     if (item.openverse) {
       if (!item.openverse.commercialOk) { setNote('This image is licensed for non-commercial use only, so it cannot be used in business videos. Pick another.'); return }
-      onCredit?.(creditLine(item.openverse), item.openverse, provenanceFromOpenverse(item.openverse))
+      // The host may refuse the pick (a licence that does not allow edits): say why and add nothing.
+      try { onCredit?.(creditLine(item.openverse), item.openverse, provenanceFromOpenverse(item.openverse)) }
+      catch (e) { setNote(e instanceof Error ? e.message : 'This image cannot be used here. Pick another.'); return }
     }
     setNote(null)
     if (item.kind === 'images') {
