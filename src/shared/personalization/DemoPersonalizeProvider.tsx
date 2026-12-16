@@ -169,6 +169,29 @@ import {
   type AutoFilledValues,
 } from './businessContentFromResearch'
 
+/**
+ * Merge a job's reusable assets into a client's saved library: entries with
+ * the same id are updated in place, new ones are appended, and saved entries
+ * the job doesn't hold are kept. A job primary wins over the saved one.
+ */
+function mergeIntoClientLibrary(saved: ClientAssetLibrary, job: ClientAssetLibrary): ClientAssetLibrary {
+  const mergeList = (base: PersonalizationAsset[] = [], incoming: PersonalizationAsset[] = []) => {
+    const byId = new Map(incoming.map((asset) => [asset.id, asset]))
+    const merged = base.map((asset) => byId.get(asset.id) ?? asset)
+    const known = new Set(base.map((asset) => asset.id))
+    for (const asset of incoming) if (!known.has(asset.id)) merged.push(asset)
+    return merged
+  }
+  return {
+    identities: mergeList(saved.identities, job.identities),
+    primaryIdentity: job.primaryIdentity ?? saved.primaryIdentity ?? null,
+    logos: mergeList(saved.logos, job.logos),
+    primaryLogo: job.primaryLogo ?? saved.primaryLogo ?? null,
+    products: mergeList(saved.products, job.products),
+    brandReferences: mergeList(saved.brandReferences, job.brandReferences),
+  }
+}
+
 const EMPTY_ASSET_LIBRARY: AssetLibrary = {
   identities: [],
   primaryIdentity: null,
@@ -2355,10 +2378,25 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     saveRecastVideos(source.id, recastOwner, videos)
   }, [assets.presenterVideos, source?.id, recastOwner])
 
-  // Persist current reusable assets to saved client library whenever they change
+  // Persist the job's reusable assets to the selected client's saved library.
+  //
+  // remix-new-editor: only what CHANGED in the job is written, and only for the
+  // client it changed under.
+  //  - `assets` starts empty on load and is reset when a new source opens while
+  //    the selected client is kept, so writing the whole job would wipe (or,
+  //    merged, rewrite) the client's library: changes are merged INTO it.
+  //  - Picking another saved client leaves the job's assets as they are; that
+  //    alone must never copy client A's assets (and primaries) into client B.
+  //    A client switch therefore only re-baselines; nothing is written.
+  // Saved entries are only dropped by the explicit actions (removeSavedAsset,
+  // deleteSavedClient).
+  const lastPersistedRef = useRef<{ clientId: string; assets: ClientAssetLibrary } | null>(null)
   useEffect(() => {
-    if (!selectedClientId) return
-    const library: ClientAssetLibrary = {
+    if (!selectedClientId) {
+      lastPersistedRef.current = null
+      return
+    }
+    const current: ClientAssetLibrary = {
       identities: assets.identities,
       primaryIdentity: assets.primaryIdentity,
       logos: assets.logos,
@@ -2366,6 +2404,31 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       products: assets.products,
       brandReferences: assets.brandReferences,
     }
+    const last = lastPersistedRef.current
+    lastPersistedRef.current = { clientId: selectedClientId, assets: current }
+    if (!last || last.clientId !== selectedClientId) return
+
+    const changed = (now: PersonalizationAsset[], before: PersonalizationAsset[]) => {
+      const seen = new Set(before)
+      return now.filter((asset) => !seen.has(asset))
+    }
+    // An in-memory copy (a signed-out visitor's image, or one a public route served) stays in the job and is never
+    // written to the saved library, where it would come back as a dead link.
+    const savable = (asset: PersonalizationAsset) => !asset.memoryOnly
+    const savablePrimary = (asset: PersonalizationAsset | null) => (asset && savable(asset) ? asset : null)
+    const delta: ClientAssetLibrary = {
+      identities: changed(current.identities, last.assets.identities).filter(savable),
+      primaryIdentity: current.primaryIdentity !== last.assets.primaryIdentity ? savablePrimary(current.primaryIdentity) : null,
+      logos: changed(current.logos, last.assets.logos).filter(savable),
+      primaryLogo: current.primaryLogo !== last.assets.primaryLogo ? savablePrimary(current.primaryLogo) : null,
+      products: changed(current.products, last.assets.products).filter(savable),
+      brandReferences: changed(current.brandReferences, last.assets.brandReferences).filter(savable),
+    }
+    const nothing =
+      !delta.identities.length && !delta.logos.length && !delta.products.length && !delta.brandReferences.length &&
+      !delta.primaryIdentity && !delta.primaryLogo
+    if (nothing) return
+    const library = mergeIntoClientLibrary(loadClientAssets(selectedClientId), delta)
     saveClientAssets(selectedClientId, library)
     setSavedClientAssets(library)
   }, [
@@ -3071,6 +3134,21 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         saved = saveClientRecord({ ...partial, id: selectedClientId } as ClientProfile)
       } else {
         saved = createClient(partial)
+        // A brand-new client takes the assets already in the job; switching to
+        // an existing client never copies anything (see the persist effect).
+        // In-memory copies stay in the job (see `memoryOnly` in types.ts).
+        const keep = (list: PersonalizationAsset[]) => list.filter((asset) => !asset.memoryOnly)
+        const keepPrimary = (asset: PersonalizationAsset | null) => (asset && !asset.memoryOnly ? asset : null)
+        const library = mergeIntoClientLibrary(loadClientAssets(saved.id), {
+          identities: keep(assets.identities),
+          primaryIdentity: keepPrimary(assets.primaryIdentity),
+          logos: keep(assets.logos),
+          primaryLogo: keepPrimary(assets.primaryLogo),
+          products: keep(assets.products),
+          brandReferences: keep(assets.brandReferences),
+        })
+        saveClientAssets(saved.id, library)
+        setSavedClientAssets(library)
       }
       setClients(loadClients())
       setSelectedClientId(saved.id)
@@ -3081,7 +3159,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     } catch {
       return null
     }
-  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveredAssets, access, userScopeProp])
+  }, [clientForm, selectedClientId, clients, assets, discoveredProfile, discoveredAssets, access, userScopeProp])
 
   const updateClient = useCallback((client: ClientProfile) => {
     const saved = saveClientRecord(client)
