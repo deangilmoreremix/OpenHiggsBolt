@@ -1,3 +1,19 @@
+---
+name: Video Pages - offers and contacts on the public page, with offer expiry
+area: personalization
+status: beta
+added: 2026-12-16
+pr: deangilmoreremix/OpenHiggsBolt#pending
+route: Video Pages > New page > Create from website; published page /p/<slug>
+code:
+  - src/lib/landingPages/enhance/offerWindow.js
+  - src/lib/landingPages/enhance/profilePatch.js
+  - src/lib/landingPages/enhance/factUtils.js
+  - app/p/[slug]/page.tsx
+  - app/p/[slug]/PublicPage.tsx
+  - services/scrapling-worker/business_extractor.py
+---
+
 # Video Pages: offers, contacts and the public page (Task 03A-2)
 
 What the owner sees and what visitors get.
