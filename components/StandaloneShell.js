@@ -114,7 +114,7 @@ const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
 // Library) and, unlike the result-area buttons below, is always rendered.
 // Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
 const PERSONALIZE_TOOLBAR_CLASS =
-  'h-[38px] px-4 flex items-center gap-2 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30';
+  'h-[38px] px-2 flex items-center gap-1 shrink-0 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30';
 const PERSONALIZE_TOOLBAR_DISABLED_CLASS = 'opacity-50 cursor-not-allowed hover:bg-[#16161a]/60';
 const personalizeToolbar = (options) => (
   <PersonalizeToolbarAction
