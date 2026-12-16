@@ -324,7 +324,7 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 7 | R7-05 | Real authorized provider requests from hosted pod | Blocked | no provider key / deployed pod in session |
 | 8 | R8-01 | Kokoro voices (male/female previews), local Whisper, recorder, meter, pause/resume, playback, download, delete, typed fallback | Verified | 18 Playwright tests, real Kokoro/Whisper/fake-mic in Chromium |
 | 8 | R8-02 | Web Speech API recognition | Blocked | headless Chromium has no speech service; permission/meter/fallback paths verified only |
-| 8 | R8-03 | ONNX runtime assets fetched from cdn.jsdelivr.net unless NEXT_PUBLIC_SMARTSALES_ORT_PATH is set | In progress | same-origin hosting of ~21 MB wasm not added to public/ |
+| 8 | 8 | R8-03 | ONNX runtime served same-origin | Implemented | `scripts/copy-smartsales-ort.mjs` (part of `prebuild`, output git-ignored) copies the 4 ort-wasm files to `/smartsales-ort/`; `ortWasmPaths()` uses it in production builds, env override kept. Unit tests pass (167); the script ran; a production `next build` and a browser load from `/smartsales-ort/` were not run (the Playwright harness already ran with locally hosted ORT files) |
 | 9 | R9-01 | 22 modules, 25 industries, 12 objection categories, exercises, knowledge checks, persisted progress | Verified | content tests; ported from reference with 22 titles asserted |
 | 10 | R10-01 | Coaching metrics (17) with evidence and measured/estimated flags | Verified | 19 unit tests |
 | 10 | R10-02 | Dashboard, trends, comparison, recommendations, PDF/CSV/transcript, audio playback, IndexedDB isolation per customer | Verified | reports 10, storage 14, components 18 tests |
@@ -342,7 +342,7 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 14 | R14-06 | Beam scale-to-zero test, deployment, billing | Blocked | no deployment performed (not approved); no billing access |
 | - | R-LIC | AGPL notices, SOURCE_URL, UPSTREAM.md, corresponding-source | Implemented | UPSTREAM.md/LICENSE kept; export script from reference not ported |
 
-**Counts (47 requirements):** Not started 1, In progress 3, Implemented 5, Verified 30, Blocked 8
+**Counts (47 requirements):** Not started 1, In progress 2, Implemented 6, Verified 30, Blocked 8
 
 ### Remaining blockers
 
