@@ -65,6 +65,46 @@ const SpecLink: React.FC<{ spec: NonNullable<ProjectData['spec']> }> = ({ spec }
 };
 
 /** Player + MP4 render + hand-off to the workbench for a built film. */
+/** Where the film's sound effects come from: the bundled library or Freesound (one sound per action, each with Swap). */
+const FilmSoundsPanel: React.FC<{ director: FilmDirector }> = ({ director }) => {
+  const project = director.film?.project;
+  const sourced = new Map<string, { action: string; title: string; author: string; license: string | null; pageUrl: string }>();
+  for (const c of project?.tracks.flatMap((t) => t.clips) ?? []) {
+    const src = c.props?.sfxSource as { title?: string; author?: string; license?: string | null; pageUrl?: string } | undefined;
+    const action = (c.props?.intent as { action?: string } | undefined)?.action;
+    if (src && action && !sourced.has(action)) sourced.set(action, { action, title: String(src.title ?? ''), author: String(src.author ?? ''), license: src.license ?? null, pageUrl: String(src.pageUrl ?? '') });
+  }
+  const mode = project ? (sourced.size ? 'freesound' : 'library') : (director.soundsMode ?? 'library');
+  return (
+    <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-sounds">
+      <span className="text-[11px]" style={{ color: semantic.textMuted }}>
+        {mode === 'freesound'
+          ? 'Sound effects: from Freesound for this film (CC0), one sound per action, each pinned to its frame. Swap any of them below.'
+          : 'Sound effects: from the bundled sound library. Freesound can supply this film its own sounds instead (CC0, credited).'}
+      </span>
+      <div className="flex gap-2">
+        {(['library', 'freesound'] as const).map((m) => (
+          <button key={m} type="button" disabled={director.soundsBusy} onClick={() => void director.setSounds(m)} className="px-3 py-1.5 rounded-lg text-xs" style={choiceStyle(mode === m)} data-testid={`film-sounds-${m}`}>
+            {m === 'library' ? 'Bundled sounds' : 'Freesound sounds'}
+          </button>
+        ))}
+        {director.soundsBusy && <span className="text-[11px] self-center" style={{ color: semantic.textMuted }} role="status">Finding sounds…</span>}
+      </div>
+      {[...sourced.values()].map((s) => (
+        <div key={s.action} className="flex items-center gap-2 text-[11px]" data-testid="film-sound-row">
+          <span style={{ color: semantic.textMuted, minWidth: 56 }}>{s.action}</span>
+          <a href={s.pageUrl} target="_blank" rel="noreferrer" className="truncate" style={{ color: 'inherit' }}>
+            "{s.title}" · {s.author} · {s.license === 'CC0-1.0' ? 'CC0' : s.license ?? 'licence?'}
+          </a>
+          <button type="button" disabled={director.soundsBusy} onClick={() => void director.swapSound(s.action as never)} className="ml-auto px-2 py-1 rounded-md text-[11px]" style={choiceStyle(false)} data-testid="film-sound-swap">
+            Swap
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: () => void; openLabel?: string; onRendered?: () => void }> = ({ project, onOpenWorkbench, openLabel = 'Open in Motion Workbench', onRendered }) => {
   const [render, setRender] = useState<{ status: 'idle' | 'running' | 'done' | 'error'; progress: number; etaMs?: number | null; url?: string; error?: string; draft?: boolean; noMusic?: boolean }>({ status: 'idle', progress: 0 });
   const [fasterExportHint] = useState(() => isChromiumBrowser() && !supportsHtmlInCanvas());
@@ -413,6 +453,9 @@ export const FilmDirectorChat: React.FC<FilmDirectorChatProps> = ({ director, hi
             {director.brollBusy && <span className="text-[11px] self-center" style={{ color: semantic.textMuted }} role="status">Finding clips…</span>}
           </div>
         </div>
+      )}
+      {(stage === 'plan' || (stage === 'film' && director.film)) && (
+        <FilmSoundsPanel director={director} />
       )}
       {(stage === 'direction' || stage === 'plan') && director.styleframes.length > 0 && (
         <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-styleframes">
