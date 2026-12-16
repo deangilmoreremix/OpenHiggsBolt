@@ -119,3 +119,5 @@ __pycache__/
 
 # render harness scratch (copied assets)
 /tools/postmill-render-harness/_assets/
+
+/tools/postmill-render-harness/_assets-defects/
