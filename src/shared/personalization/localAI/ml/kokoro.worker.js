@@ -8,9 +8,11 @@
  */
 import { KokoroTTS, env } from 'kokoro-js';
 // kokoro-js pins Transformers.js 3.x, which would load its ONNX runtime from
-// a CDN. Serve that exact runtime from our own bundle instead.
-import ortMjs from '../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url';
-import ortWasm from '../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url';
+// a CDN. Serve that exact runtime (this repo's single @huggingface/transformers) from our own bundle instead.
+// `new URL(path, import.meta.url)` is understood by both webpack (Next) and Vite, and names the file from the repo root so it
+// does not depend on how the package manager nests node_modules.
+const ortMjs = new URL('../../../../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs', import.meta.url);
+const ortWasm = new URL('../../../../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm', import.meta.url);
 import { LOCAL_MODELS } from './modelRegistry.js';
 
 env.wasmPaths = { mjs: new URL(ortMjs, self.location.href).href, wasm: new URL(ortWasm, self.location.href).href };
