@@ -15,7 +15,7 @@ export interface RecorderPersistence {
   save(r: RecordingPayload): Promise<string>;
   list(): Promise<Rec[]>;
   remove(id: string): Promise<void>;
-  load(id: string): Promise<Blob | null>;
+  load(id: string): Promise<Blob | null | undefined>;
 }
 export interface RecorderConstraints { echoCancellation: boolean; noiseSuppression: boolean; autoGainControl: boolean }
 export interface RecordingItem extends Rec { blob: Blob | null; url: string | null }

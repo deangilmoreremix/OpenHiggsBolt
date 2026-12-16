@@ -65,7 +65,7 @@ async function newHarnessPage(ctx: BrowserContext) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
   await page.goto(`${origin}/index.html`);
-  await page.waitForFunction(() => (window as any).__h);
+  await page.waitForFunction(() => (window as any).__h, undefined, { timeout: 20_000 });
   return page;
 }
 
