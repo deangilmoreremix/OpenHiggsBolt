@@ -55,7 +55,7 @@ vi.mock('../../apps/video-outreach/src/lib/storyboardEngine.js', async (importOr
   return { ...real, generateFrameImage: (...a: unknown[]) => (engine.generate ? engine.generate(...a) : real.generateFrameImage(...a)) }
 })
 
-const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[], deleteFails: false, deleteResult: undefined as number | undefined, listRows: [] as Array<{ name: string; updated_at: string }>, listFails: false, deleteArgs: [] as unknown[] }))
+const cloudApi = vi.hoisted(() => ({ save: null as null | ((...a: unknown[]) => Promise<unknown>), deleted: [] as unknown[], deleteFails: false, deleteHangs: false, deleteResult: undefined as number | undefined, listRows: [] as Array<{ name: string; updated_at: string }>, listFails: false, deleteArgs: [] as unknown[] }))
 vi.mock('../../apps/video-outreach/src/lib/storyboardCloud.js', async (importOriginal) => {
   const real = await importOriginal<Record<string, (...a: unknown[]) => unknown>>()
   return {
@@ -65,6 +65,7 @@ vi.mock('../../apps/video-outreach/src/lib/storyboardCloud.js', async (importOri
     deleteCloudProject: async (_client: unknown, name: unknown, opts: unknown) => {
       cloudApi.deleteArgs.push(opts)
       if (cloudApi.deleteFails) throw new Error('network down')
+      if (cloudApi.deleteHangs) return new Promise(() => {})
       cloudApi.deleted.push(name)
       return cloudApi.deleteResult
     },
@@ -100,6 +101,7 @@ afterEach(() => {
   cloudApi.listRows = []
   cloudApi.listFails = false
   cloudApi.deleteFails = false
+  cloudApi.deleteHangs = false
   cloudApi.deleted.length = 0
   cloudApi.deleteArgs.length = 0
   history.calls.length = 0
@@ -422,6 +424,37 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     cloudApi.save = null
     cloudApi.deleteFails = false
     cloudApi.deleted.length = 0
+    el.cleanup?.()
+  })
+
+  it('gives up on a late cloud copy that cannot be removed in time and says so instead of syncing forever', async () => {
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Hangs: { name: 'Hangs', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ prompt: 'HANGS', shot: 'Wide' }], brief: { premise: 'x' } },
+    }))
+    let finishSave: (v: unknown) => void = () => {}
+    cloudApi.save = () => new Promise((resolve) => { finishSave = resolve })
+    cloudApi.deleteHangs = true
+    vi.stubGlobal('confirm', () => true)
+    const el = await mount(async () => ({ client: {}, reason: 'ready' }))
+    await flush()
+    projectBox(el).value = 'Hangs'
+    loadButton(el).click()
+    await flush()
+    const button = (label: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === label) as HTMLButtonElement
+    button('Save').click()
+    await flush()
+    button('Delete').click()
+    await flush()
+    finishSave({ updatedAt: '2026-03-03T00:00:00.000Z', frameCount: 1 })
+    await vi.advanceTimersByTimeAsync(100)
+    // the delete has not answered: still waiting, nothing claimed yet
+    expect(el.querySelector('#sync-status')?.textContent).toContain('Syncing')
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(el.querySelector('#sync-status')?.textContent).toContain('Could not remove "Hangs"')
+    expect(el.querySelector('#sync-status')?.textContent).not.toContain('Deleted')
+    expect(el.querySelector('#sync-status')?.textContent).not.toContain('Syncing')
+    cloudApi.save = null
+    cloudApi.deleteHangs = false
     el.cleanup?.()
   })
 

@@ -80,6 +80,8 @@ const MAX_RETRIES = 3;
 const RETRY_BASE_DELAY = 1000;
 const GENERATION_CONCURRENCY = 2;
 const NEWER_PUSH_WAIT_MS = 4000;
+// Bolt change (also needed in remix-new-editor): the compensating delete is bounded, so a request that never answers cannot leave the status on "Syncing…" for good.
+const COMPENSATING_DELETE_WAIT_MS = 10000;
 const CLOUD_AUTOSAVE_MS = 8000;
 const PROJECTS_KEY = 'storyboard_projects_v1';
 const LAST_PROJECT_KEY = 'storyboard_last_project';
@@ -2129,7 +2131,18 @@ export function StoryboardStudio(options = {}) {
         }
         // The save landed on the server after the delete, so take exactly that revision out again.
         try {
-          const removed = await deleteCloudProject(cloud.client, name, { updatedAt: res.updatedAt });
+          let deleteTimer;
+          let removed;
+          try {
+            removed = await Promise.race([
+              deleteCloudProject(cloud.client, name, { updatedAt: res.updatedAt }),
+              // Giving up the wait is reported through the same "Press Delete again" path as a failed delete. The delete is limited to this
+              // revision, so it is safe if it still lands afterwards.
+              new Promise((_, reject) => { deleteTimer = setTimeout(() => reject(new Error('delete timed out')), COMPENSATING_DELETE_WAIT_MS); }),
+            ]);
+          } finally {
+            clearTimeout(deleteTimer);
+          }
           if (removed === 0) {
             // Nothing matched: either the row changed after this save (not ours to remove) or it is already gone. Re-read the list to tell.
             let listed;
