@@ -1,3 +1,4 @@
+import { isFootage } from './footage';
 /**
  * "Download Remotion project": the finished film as a Remotion project the person can open, edit and
  * render on their own computer (upstream video-shotcraft hands over the project source with the MP4).
@@ -112,7 +113,7 @@ import { Root } from './Root';
 registerRoot(Root);
 `;
   // Stock B-roll clips carry their Pexels credit; the README lists them (Pexels does not require it, but it is honest).
-  const credits = [...new Set(project.tracks.flatMap((t) => t.clips).map((c) => (c.cardId === 'video-clip' && typeof c.props?.credit === 'string' ? c.props.credit : '')).filter(Boolean))];
+  const credits = [...new Set(project.tracks.flatMap((t) => t.clips).map((c) => (isFootage(c.cardId) && typeof c.props?.credit === 'string' ? c.props.credit : '')).filter(Boolean))];
   const readme = `# ${opts.title ?? 'Motion Director film'}
 
 The film made in Motion Director, as a Remotion project.

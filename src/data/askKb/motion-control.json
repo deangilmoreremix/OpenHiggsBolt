@@ -128,6 +128,76 @@
       "whyToUse": "Chain a second pass on an earlier result.",
       "inputRequired": "a finished result",
       "restrictions": "You still need character images."
+    },
+    {
+      "feature": "Reference video upload",
+      "explanation": "The round video button at the left of the bottom bar holds the reference video, the clip whose movement is copied. Once it is ready the button shows a small preview of the video.",
+      "whyToUse": "To tell the studio which motion, choreography or camera move to follow.",
+      "inputRequired": "A video file in MP4, WebM or MOV format.",
+      "restrictions": "The upload is checked against a 50 MB limit for video. The studio's own message says \"Video exceeds 100MB limit.\", but the upload step stops files above 50 MB. A failed upload shows \"Video upload failed: ...\". Only one reference video is used."
+    },
+    {
+      "feature": "Character images",
+      "explanation": "The image button next to the video button holds the performer or character pictures. After the first picture a + button lets you add more, and each thumbnail has a small button to remove it.",
+      "whyToUse": "To say who or what should do the movement from the reference video.",
+      "inputRequired": "At least one image in PNG, JPEG or WebP format.",
+      "restrictions": "At least one image is required. Each file is checked against a 10 MB limit; the studio's own message says \"Image exceeds 20MB limit.\" The number of images depends on the model: up to 9 for Seedance 2.0 and up to 30 for the 2.5 models. Going over shows \"Maximum {max} images allowed for this model.\""
+    },
+    {
+      "feature": "Scene notes box",
+      "explanation": "The text box in the bottom bar (placeholder \"Optional — describe additional scene details, lighting, or motion nuances...\") lets you add words that guide the new video.",
+      "whyToUse": "To fine-tune lighting, setting or motion when the video and images are not enough.",
+      "inputRequired": "Nothing. It is optional.",
+      "restrictions": "Optional. If left empty, the gallery card is labelled with the mode name (Motion Transfer or Objects Swap)."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "The model button (Seedance 2.5 by default) opens a \"Model\" menu with four Motion Control models. Each entry shows a short description.",
+      "whyToUse": "To pick the model that allows the duration, image count and aspect ratios you need.",
+      "inputRequired": "Nothing. A default model is already selected.",
+      "restrictions": "The 2.0 model allows up to 15 seconds and 9 images. The 2.5, 2.5 Intl and 2.5 Spicy models allow up to 30 seconds and 30 images. Switching model can lower your duration and change your aspect ratio automatically."
+    },
+    {
+      "feature": "Aspect ratio",
+      "explanation": "The aspect ratio button (16:9 by default) opens an \"Aspect Ratio\" menu that sets the shape of the new video.",
+      "whyToUse": "To match the video to where you will post or play it.",
+      "inputRequired": "Nothing. A default is selected.",
+      "restrictions": "Which shapes are offered depends on the model. The 2.5 models include adaptive, 16:9, 9:16, 1:1, 4:3, 3:4, 21:9 and 9:21. The 2.0 model has 16:9, 9:16, 4:3, 1:1, 3:4 and 21:9. If your choice is not offered after changing model, the first offered one is used."
+    },
+    {
+      "feature": "Duration",
+      "explanation": "The duration button (5s by default) opens a panel with a slider and quick buttons. It sets how long the new video is.",
+      "whyToUse": "To choose how many seconds of motion you want.",
+      "inputRequired": "Nothing. A default of 5 seconds is selected.",
+      "restrictions": "The slider starts at 4 seconds. The longest value depends on the model: 15 seconds for Seedance 2.0 and 30 for the 2.5 models. Quick buttons 5s, 10s, 15s, 20s and 30s only show up to the model's maximum."
+    },
+    {
+      "feature": "Generate Motion button and checks",
+      "explanation": "\"Generate Motion\" at the right of the bottom bar starts the video. While it works the button reads \"Generating...\". A message appears if something required is missing.",
+      "whyToUse": "To start the video and learn what is missing when nothing happens.",
+      "inputRequired": "A reference video and at least one character image.",
+      "restrictions": "Messages: \"Please upload or select a reference video first.\" and \"Please upload or select at least one character/performer image.\" The button is off while a video is being made. A failure shows its reason, or \"Motion control video generation failed\"."
+    },
+    {
+      "feature": "Gallery card actions",
+      "explanation": "Each result card plays a muted preview when you hover over it. Icons on the card (a menu on small screens) copy the prompt, download the video, post it, add it to a Video Page, reuse it as a reference or delete it.",
+      "whyToUse": "To save, share or build on a finished video.",
+      "inputRequired": "At least one finished video in the gallery.",
+      "restrictions": "Download saves an MP4 named like motion-control-.... Delete asks \"Are you sure you want to delete this generated item?\" first. The card shows the mode, the duration and the aspect ratio."
+    },
+    {
+      "feature": "Saved results in this browser",
+      "explanation": "Finished videos stay in the gallery, and the videos and images you uploaded and your results are also kept in the Library, all in this browser.",
+      "whyToUse": "To come back later and keep working with the same material.",
+      "inputRequired": "Nothing to set up.",
+      "restrictions": "Stored in this browser only, so another browser or device does not show them. The code reads no limit on how many results are kept."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "A \"Personalize\" button in the controls row opens the shared personalization window. It uses your reference video as the source; the character images are not handed over.",
+      "whyToUse": "To adapt the reference video for a person or brand.",
+      "inputRequired": "An uploaded reference video.",
+      "restrictions": "It needs a reference video. Only the video is passed on."
     }
   ],
   "inputDetails": [
@@ -227,25 +297,29 @@
       "feature": "Seed",
       "explanation": "A number box in the advanced popover; -1 means random and sends no seed.",
       "useCase": "Trying to reproduce a result.",
-      "restrictions": "Not guaranteed to give an identical video."
+      "restrictions": "Not guaranteed to give an identical video.",
+      "inputRequired": "The usual reference video and at least one character image, plus the seed number you want to try. Leave it at -1 if you do not need to repeat a result."
     },
     {
       "feature": "High Bitrate",
       "explanation": "Switch in the advanced popover for the 2.5 models (including Intl and Spicy): Enhanced video encoding fidelity.",
       "useCase": "Higher encoding quality",
-      "restrictions": "2.5 models only"
+      "restrictions": "2.5 models only",
+      "inputRequired": "A Seedance 2.5 model selected (the default one counts), plus the usual reference video and at least one character image."
     },
     {
       "feature": "Quality",
       "explanation": "High (highest cinematic detail and motion consistency, the default) or Basic (faster generation, standard resolution) for Seedance 2.0 Motion Control.",
       "useCase": "Faster Basic runs or highest detail with High.",
-      "restrictions": "Seedance 2.0 Motion Control only."
+      "restrictions": "Seedance 2.0 Motion Control only.",
+      "inputRequired": "Seedance 2.0 Motion Control selected, plus the usual reference video and at least one character image (up to 9 images on this model)."
     },
     {
       "feature": "Generate Audio",
       "explanation": "Toggle in the bottom bar.",
       "useCase": "Getting sound with the video.",
-      "restrictions": "Off by default"
+      "restrictions": "Off by default",
+      "inputRequired": "Only the usual reference video and at least one character image. No audio file is needed."
     }
   ],
   "outputDetails": [
@@ -572,6 +646,132 @@
       "tip": "On a phone the result card only shows \"Download\" and \"Delete\", so open \"Library\" and use the \"Results\" tab instead.",
       "notConfirmed": [
         "I did not confirm the phone layout of the result card beyond the Download and Delete actions in the code."
+      ]
+    },
+    {
+      "feature": "Reference video upload",
+      "steps": [
+        "Click the video button (tooltip \"Upload reference video (MP4/WebM/MOV) or drag and drop\"), or drag a video onto it.",
+        "Watch the percentage while it uploads.",
+        "Check the small preview inside the button.",
+        "To swap it, click the button again to clear it and add another."
+      ],
+      "tip": "Use a short clip that shows the movement clearly; you can also reuse a past result with \"Use as Video\".",
+      "notConfirmed": [
+        "Which video length the models accept."
+      ]
+    },
+    {
+      "feature": "Character images",
+      "steps": [
+        "Click the image button (tooltip \"Upload character or performer images (PNG/JPEG/WebP)\"), or drag images onto it.",
+        "Pick one or more images.",
+        "Click the + button to add more, up to the model's limit.",
+        "Click the x on a thumbnail (tooltip \"Remove image\") to take one out."
+      ],
+      "tip": "Watch the counter in the panel (for example 2/30) to see how many images the model still allows.",
+      "notConfirmed": [
+        "How the order of images affects the result."
+      ]
+    },
+    {
+      "feature": "Scene notes box",
+      "steps": [
+        "Click the text box.",
+        "Type a short note about the scene, light or movement.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Describe only what the video and images do not already show.",
+      "notConfirmed": [
+        "The longest note the box accepts."
+      ]
+    },
+    {
+      "feature": "Model picker",
+      "steps": [
+        "Click the model button.",
+        "Read the descriptions in the \"Model\" menu and click one.",
+        "Check that the duration and aspect ratio still suit you.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Choose the model before the duration; a lower maximum can shorten your clip.",
+      "notConfirmed": [
+        "Which model gives the best result."
+      ]
+    },
+    {
+      "feature": "Aspect ratio",
+      "steps": [
+        "Click the aspect ratio button.",
+        "Choose a shape from the \"Aspect Ratio\" menu.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Pick the shape that matches your reference video to avoid cropping surprises.",
+      "notConfirmed": [
+        "What \"adaptive\" does exactly."
+      ]
+    },
+    {
+      "feature": "Duration",
+      "steps": [
+        "Click the duration button.",
+        "Drag the slider, or click a quick button such as \"10s\".",
+        "The panel closes after a quick button; click \"Generate Motion\"."
+      ],
+      "tip": "A short clip is a good first test before you ask for the longest length.",
+      "notConfirmed": [
+        "Whether longer clips cost more."
+      ]
+    },
+    {
+      "feature": "Generate Motion button and checks",
+      "steps": [
+        "Add the reference video.",
+        "Add at least one character image.",
+        "Choose mode, model, aspect ratio and duration.",
+        "Click \"Generate Motion\".",
+        "Wait while the button reads \"Generating...\"."
+      ],
+      "tip": "If the button seems to do nothing, look for the pop-up message in the top right.",
+      "notConfirmed": [
+        "How long a video takes to make."
+      ]
+    },
+    {
+      "feature": "Gallery card actions",
+      "steps": [
+        "Hover over a card to preview it, or click it to open it full screen.",
+        "Click \"Download\" to save the video.",
+        "Click the Video Page or post icons to share it.",
+        "Click \"Delete\" and confirm to remove it."
+      ],
+      "tip": "Open the full-screen view and use its \"Video Page\" button when you want a bigger look first.",
+      "notConfirmed": [
+        "Whether the small-screen menu offers every icon the computer view has."
+      ]
+    },
+    {
+      "feature": "Saved results in this browser",
+      "steps": [
+        "Make a video.",
+        "Close the tab or reload the page.",
+        "Open Motion Control again; your results are still in the gallery."
+      ],
+      "tip": "Download the videos you cannot lose, because browser data can be cleared.",
+      "notConfirmed": [
+        "Whether the browser runs out of room after many results."
+      ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "Upload the reference video.",
+        "Click \"Personalize\".",
+        "Follow the steps in the window."
+      ],
+      "tip": "Add the reference video first so the button has something to work with.",
+      "notConfirmed": [
+        "What the window offers and whether the button is disabled without a video."
       ]
     }
   ],

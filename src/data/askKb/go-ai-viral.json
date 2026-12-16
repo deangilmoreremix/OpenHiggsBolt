@@ -152,19 +152,22 @@
       "feature": "Open in Studio / Create This Style",
       "explanation": "Opens an 'Open in...' window listing target studios. Choosing one stores a hand-off and switches to that studio, which pre-fills its prompt.",
       "useCase": "Turning a found prompt into your own generation.",
-      "restrictions": "Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio; video prompts offer Video Studio and Cinema Studio."
+      "restrictions": "Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio, Marketing Studio; video prompts offer Video Studio and Cinema Studio.",
+      "inputRequired": "A prompt card you like, with access to GO-Viral. To generate in the studio you pick, you then need whatever that studio needs, such as its own keys."
     },
     {
       "feature": "Personalize This Demo",
       "explanation": "Opens the shared personalization window for the record's own media.",
       "useCase": "Making a personalized version of a demo.",
-      "restrictions": "Uses the record's own image or video; details are handled by the personalization window."
+      "restrictions": "Uses the record's own image or video; details are handled by the personalization window.",
+      "inputRequired": "A demo card that shows its own image or video. The personalization window opens with that demo as its starting point."
     },
     {
       "feature": "View details",
       "explanation": "Opens the item's own demo page.",
       "useCase": "Seeing the item on its own page.",
-      "restrictions": "Leaves the studio view."
+      "restrictions": "Leaves the studio view.",
+      "inputRequired": "Nothing to prepare. Just click the button on any card; no generation or key is involved."
     }
   ],
   "featureExplanations": [
@@ -188,6 +191,76 @@
       "whyToUse": "Send the prompt to a studio.",
       "inputRequired": "A record",
       "restrictions": "Target list depends on whether the prompt is an image or a video."
+    },
+    {
+      "feature": "Locked screen and Unlock GO-Viral button",
+      "explanation": "If your account has not unlocked GO-Viral, the studio shows a locked screen titled 'GO-Viral is sold separately' with the text that you need to purchase it to browse the viral prompt feed and send prompts to your studios. A button reads 'Unlock GO-Viral'.",
+      "whyToUse": "Understand why the feed is not showing and how to get access.",
+      "inputRequired": "Being signed in.",
+      "restrictions": "Only buyers and the super user see the studio. Every other studio stays open. While access is being checked you briefly see 'Loading GO-Viral…'."
+    },
+    {
+      "feature": "Feed, Video Prompts and Academy view buttons",
+      "explanation": "Three buttons in the top bar: Feed (the default), Video Prompts and Academy. Next to the 'SmartVideo GO AI' title a small badge shows the number of prompts, for example '120 prompts', or a dash while it loads.",
+      "whyToUse": "Switch between general image and video prompts and the dedicated video prompt list.",
+      "inputRequired": "Nothing to prepare, but GO-Viral must be unlocked.",
+      "restrictions": "The sidebar changes with the view: Sort By, Categories and Recommended Model belong to Feed, while Availability and Source Language belong to Video Prompts. The badge shows the Feed total."
+    },
+    {
+      "feature": "Prompt cards",
+      "explanation": "Each prompt in Feed is a card with a preview picture, a category label, a heart count, the title, two lines of the prompt, an 'Open Source' link and three buttons: 'View Prompt', 'Personalize This Demo' and 'Create This Style'. 'View details' sits on the picture.",
+      "whyToUse": "Scan many ideas quickly and act on the one you like.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "If a picture cannot load the studio tries another link, then shows an icon. The heart count only shows when the post has engagement data. Clicking the card itself opens 'Prompt Details'."
+    },
+    {
+      "feature": "Grid and list layouts",
+      "explanation": "Under 'View' in the sidebar, two buttons switch between Grid view (cards) and List view (compact rows). A row shows a small picture, the title, the first 80 characters of the prompt, the author handle, the date and the like, repost and reply counts.",
+      "whyToUse": "See more prompts at once or look at details in a calmer layout.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "Grid view is the default. A red 'Viral' label appears in a row when a post has 50 or more likes. The layout choice applies to Feed only."
+    },
+    {
+      "feature": "Video Prompts view",
+      "explanation": "A separate list of video prompts that opens with the 'Video Prompts' button. Each card shows a muted video preview, a language or category label, a heart count when there is one, the prompt, a 'Play Video' link and the three card buttons.",
+      "whyToUse": "Find prompts that come with a real example video.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "'With video + prompt' is selected by default under Availability. The other choices are 'With video only' and 'All prompts'. If nothing matches you see 'No video prompts match your current filters.' and a 'Clear all filters' button."
+    },
+    {
+      "feature": "Video Prompt window",
+      "explanation": "Clicking a video card opens a window titled 'Video Prompt'. It shows the video with controls (when there is one), the title, the full prompt, 'Language' and 'Slug', and four buttons: 'Open in Studio', 'View Details', 'Open Video' and 'Copy Prompt'.",
+      "whyToUse": "Watch the example and take the prompt into a studio.",
+      "inputRequired": "A video prompt card.",
+      "restrictions": "'View Details' and 'Open Video' only appear when the item has those links. Close the window with the x button or by clicking outside it. 'Open in Studio' offers Video Studio and Cinema Studio."
+    },
+    {
+      "feature": "Copy Prompt and source links",
+      "explanation": "In 'Prompt Details', a 'Copy' button above the prompt text and a 'Copy Prompt' button in the footer both copy the prompt, and the label briefly shows 'Copied!'. The author block has a 'View on X' link and the footer has 'Open on X'.",
+      "whyToUse": "Take the prompt text away, and credit the original author.",
+      "inputRequired": "A prompt open in 'Prompt Details'.",
+      "restrictions": "If the browser blocks copying, the window tries a fallback that selects the text. The 'Open on X' links only work when the item has a source link."
+    },
+    {
+      "feature": "All Media Assets gallery",
+      "explanation": "When a prompt has more than one picture, 'Prompt Details' shows an 'All Media Assets (n)' section with small thumbnails of every picture below the main preview.",
+      "whyToUse": "See every picture that belongs to the prompt, not only the main one.",
+      "inputRequired": "A prompt that has several pictures.",
+      "restrictions": "Shown only when the prompt has more than one media item. The pictures are thumbnails and cannot be opened larger here."
+    },
+    {
+      "feature": "Loading more and end of list messages",
+      "explanation": "The Feed and Video Prompts lists load in pages of 30 as you scroll. A spinner and 'Loading more...' show while the next page loads, and the list ends with '— End of feed —' or '— End of video prompts —'.",
+      "whyToUse": "Know that more items are coming, or that you have reached the end.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "Pages load automatically when you scroll near the bottom, so there is no 'next page' button."
+    },
+    {
+      "feature": "Empty and error messages (Retry, Clear all filters)",
+      "explanation": "If nothing matches, the studio says 'No prompts match your current filters.' (or 'No video prompts match your current filters.') with a 'Clear all filters' button. If the list cannot load, a red message appears with a 'Retry' button.",
+      "whyToUse": "Recover from a search that finds nothing or a loading problem.",
+      "inputRequired": "A search or filter that returns nothing, or a loading error.",
+      "restrictions": "'Clear all filters' resets search, category, model and sort in Feed, and search, language and availability in Video Prompts. 'Retry' reloads the first page."
     }
   ],
   "outputs": [
@@ -520,10 +593,131 @@
         "In the \"Open in...\" window, click the studio you want to send the prompt to.",
         "To close without sending, click \"Cancel\"."
       ],
-      "tip": "",
+      "tip": "After choosing a studio, check its settings. GO-Viral sends the prompt, a title, an aspect ratio (16:9 for video, 1:1 for image) and a preview reference, and each studio uses only what it supports.",
       "notConfirmed": [
         "The studio list depends on the prompt type. Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio. Video prompts offer Video Studio, Cinema Studio, VFX Studio, Clipping Studio, Lip Sync and Recast.",
         "The knowledge file says the picker needs \"A record\". The code opens it from a prompt card or the details window, so the steps follow the code."
+      ]
+    },
+    {
+      "feature": "Locked screen and Unlock GO-Viral button",
+      "steps": [
+        "Open GO-Viral",
+        "If you see 'GO-Viral is sold separately', click 'Unlock GO-Viral'",
+        "Follow the upgrade window that opens",
+        "Return to GO-Viral to see the feed once your access is active"
+      ],
+      "tip": "If you already bought GO-Viral and still see the locked screen, wait for 'Loading GO-Viral…' to finish and reload the page.",
+      "notConfirmed": [
+        "The price and what the upgrade window offers (not read here)."
+      ]
+    },
+    {
+      "feature": "Feed, Video Prompts and Academy view buttons",
+      "steps": [
+        "Open GO-Viral",
+        "Click 'Feed' for general prompts",
+        "Click 'Video Prompts' for the video list",
+        "Use the search box in the left sidebar in either view"
+      ],
+      "tip": "Search text is kept separately for Feed and Video Prompts, so switching views does not mix them.",
+      "notConfirmed": [
+        "What the 'Academy' button shows (no separate content for it was found in this studio)."
+      ]
+    },
+    {
+      "feature": "Prompt cards",
+      "steps": [
+        "Scroll through the Feed",
+        "Look at the picture, category and title",
+        "Click 'View Prompt' or the card to read everything",
+        "Click 'Open Source' to see the original post"
+      ],
+      "tip": "Use the category label on the picture to find similar prompts with the 'Categories' filter in the sidebar.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Grid and list layouts",
+      "steps": [
+        "Open the Feed",
+        "Find 'View' in the left sidebar",
+        "Click the list button (tooltip 'List view') for rows",
+        "Click the grid button (tooltip 'Grid view') to go back to cards",
+        "Click a row to open 'Prompt Details'"
+      ],
+      "tip": "List view is good when you want to compare authors and dates, because those show on every row.",
+      "notConfirmed": [
+        "How the Viral label is chosen beyond the 50 likes rule in the code."
+      ]
+    },
+    {
+      "feature": "Video Prompts view",
+      "steps": [
+        "Click 'Video Prompts' in the top bar",
+        "Type in 'Search video prompts...' if you want",
+        "Choose a 'Source Language' or an 'Availability' option in the sidebar",
+        "Click a card to open the 'Video Prompt' window"
+      ],
+      "tip": "Switch Availability to 'All prompts' if you want to see items that have no video yet.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Video Prompt window",
+      "steps": [
+        "Click a card in 'Video Prompts' view",
+        "Watch the video if it is shown",
+        "Click 'Copy Prompt' to copy the full prompt, or 'Open in Studio' to choose a studio",
+        "Close with the x button"
+      ],
+      "tip": "Click 'Copy Prompt' and paste the text into any studio's prompt box if you prefer to do it by hand.",
+      "notConfirmed": [
+        "Whether 'Copy Prompt' shows a 'Copied!' note in this window (only the button label was found)."
+      ]
+    },
+    {
+      "feature": "Copy Prompt and source links",
+      "steps": [
+        "Click a card or 'View Prompt'",
+        "Click 'Copy' or 'Copy Prompt' and wait for 'Copied!'",
+        "Paste the text where you need it",
+        "Click 'View on X' or 'Open on X' to see the original post"
+      ],
+      "tip": "Look at the 'Engagement' block in the window to see likes, reposts and replies on the original post.",
+      "notConfirmed": [
+        "Whether the copied text is complete for very long prompts (the full prompt text is copied in the code)."
+      ]
+    },
+    {
+      "feature": "All Media Assets gallery",
+      "steps": [
+        "Open a prompt with 'View Prompt'",
+        "Scroll to 'All Media Assets'",
+        "Look at each thumbnail"
+      ],
+      "tip": "If a prompt has several pictures, they are a good guide for the style when you send it to Image Studio.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Loading more and end of list messages",
+      "steps": [
+        "Scroll down the list",
+        "Wait for 'Loading more...' to finish",
+        "Keep scrolling until you see the end message"
+      ],
+      "tip": "If you cannot find a prompt, use the search box instead of scrolling the whole list.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Empty and error messages (Retry, Clear all filters)",
+      "steps": [
+        "Read the message in the main area",
+        "Click 'Clear all filters' if nothing matches",
+        "Click 'Retry' if you see a loading error",
+        "Wait for the cards to appear"
+      ],
+      "tip": "If loading keeps failing, try again later. Browsing does not use your MuAPI key.",
+      "notConfirmed": [
+        "Why a load fails (the message shown is the error text from the request)."
       ]
     }
   ],
@@ -550,7 +744,7 @@
         "The personalization window opens with that demo's own image or video.",
         "Follow the steps in that window to make your version."
       ],
-      "tip": "",
+      "tip": "Choose the demo closest to what you want, because the window starts from that demo's own media and prompt. Click 'View Prompt' first to read it.",
       "notConfirmed": [
         "The steps inside the personalization window were not in the files checked."
       ]
@@ -562,7 +756,7 @@
         "The item's own demo page opens.",
         "Use your browser's Back button to return."
       ],
-      "tip": "",
+      "tip": "It opens in the same tab, so use your browser's Back button to return to the studio.",
       "notConfirmed": []
     }
   ]
