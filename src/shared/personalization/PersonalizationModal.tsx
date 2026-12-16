@@ -82,6 +82,9 @@ import { NICHE_CONTENT } from '@/data/nicheContent'
 import { BUSINESS_NICHES } from './businessNiches'
 import { useFinderContinuity, type SavedSearch } from './useFinderContinuity'
 import { HiddenBar, LooksWrongMenu, SavedSearchesPanel } from './FinderContinuityUi'
+import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote, FinderFilterBar } from './FinderEnhancements'
+import { applyFinderFilters } from './finderEnhancement'
+import type { FinderFilters } from './finderEnhancement'
 import ImageEditorModal, {
   type ImageEditorApplyResult,
   type PersonalizationImageEditorAsset,
@@ -812,7 +815,10 @@ export default function PersonalizationModal() {
     guidedApiAvailable && ctx.setViewMode ? ctx.setViewMode : setLocalViewMode
   // Simple Mode shows the four guided steps; prompt-only sources keep the
   // existing configuration view (there is no video to preview or brand).
-  const simpleModeActive = viewMode === 'simple' && guidedApiAvailable && source?.mediaType !== 'prompt-only'
+  // A studio's Personalize button (sourceType 'studio-project') starts without a video but still gets the wizard:
+  // step 2 lets the person pick one.
+  const hasGuidedWizard = source?.mediaType !== 'prompt-only' || source?.sourceType === 'studio-project'
+  const simpleModeActive = viewMode === 'simple' && guidedApiAvailable && hasGuidedWizard
 
   // Access mode for this session ('anonymous' on the free landing surface).
   // The server remains the authority; this decides which paid/AI affordances
@@ -2294,6 +2300,8 @@ function ConfigurationView(props: any) {
     businessSearchResults,
     businessSearchError,
     businessSearchQuery,
+    businessEnhancing,
+    importBusinessRecords,
     selectedBusiness,
     businessResearch,
     findBusinesses,
@@ -2549,10 +2557,11 @@ function ConfigurationView(props: any) {
   // user, never deleted, and can be shown again or un-flagged from the bar above the list.
   const continuity = useFinderContinuity(!isAnonymous)
   const [showFlagged, setShowFlagged] = useState(false)
+  const [finderFilters, setFinderFilters] = useState<FinderFilters>({})
   const hiddenCount = useMemo(() => businessSearchResults.filter((b) => continuity.isFlagged(b)).length, [businessSearchResults, continuity.isFlagged])
   const listedResults = useMemo(
-    () => (showFlagged ? businessSearchResults : businessSearchResults.filter((b) => !continuity.isFlagged(b))),
-    [businessSearchResults, continuity.isFlagged, showFlagged],
+    () => applyFinderFilters(showFlagged ? businessSearchResults : businessSearchResults.filter((b) => !continuity.isFlagged(b)), finderFilters),
+    [businessSearchResults, continuity.isFlagged, showFlagged, finderFilters],
   )
   const orderedResults = useMemo(() => {
     if (!openFirst) return listedResults
@@ -3264,6 +3273,7 @@ function ConfigurationView(props: any) {
                   >
                     Export CSV
                   </button>
+                  <CsvImportButton onImport={importBusinessRecords} category={businessSearchQuery?.niche} />
                   <button
                     type="button"
                     onClick={() => clearBusinessSearch()}
@@ -3280,6 +3290,8 @@ function ConfigurationView(props: any) {
                   </button>
                 </div>
               </div>
+              <EnhancingNote enhancing={businessEnhancing} />
+              <FinderFilterBar value={finderFilters} onChange={setFinderFilters} total={businessSearchResults.length} shown={listedResults.length} />
               {!isAnonymous && (
                 <HiddenBar
                   hiddenCount={hiddenCount}
@@ -3315,6 +3327,7 @@ function ConfigurationView(props: any) {
                         <div style={{ fontSize: 10, color: C.muted, marginBottom: 2 }}>
                           {[business.address, business.city, business.region].filter(Boolean).join(', ')}
                         </div>
+                        <BusinessEnrichmentDetail business={business} />
                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
                           {business.phone && (
                             <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', color: C.green }}>✓ Phone</span>
@@ -3581,6 +3594,7 @@ function ConfigurationView(props: any) {
               <div style={{ fontSize: 10, color: C.muted, lineHeight: 1.5 }}>
                 {[selectedBusiness.category, selectedBusiness.address, selectedBusiness.city, selectedBusiness.region].filter(Boolean).join(' • ')}
                 {selectedBusiness.phone && <div>Phone: {selectedBusiness.phone}</div>}
+                <BusinessDetailsCard business={selectedBusiness} client={clientForm} />
                 <LeadInsightsPanel showOutreach business={selectedBusiness} results={businessSearchResults} enrichment={enrichmentOf(selectedBusiness.id)} onPick={(b) => { void handleSelectBusiness(b) }} />
                 {foundContacts.length > 0 && (
                   <div data-testid="pz-found-contacts" style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
