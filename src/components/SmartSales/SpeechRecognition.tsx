@@ -387,7 +387,7 @@ export function MicrophoneControls(props: { recognition?: SpeechRecognitionApi; 
           <p className="text-sm">{r.permission === 'denied' ? 'Microphone access is blocked, so type your answer instead.' : 'Voice input is not available here, so type your answer instead.'}</p>
           <div className="flex gap-2">
             <input aria-label="Type your answer" className="flex-1 rounded border px-2 py-1" value={typed} onChange={(e) => setTyped(e.target.value)} />
-            <button type="submit" className="rounded bg-black px-3 py-1 text-sm text-white">Send</button>
+            <button type="submit" className="rounded bg-black px-3 py-1 text-sm text-white">Send answer</button>
           </div>
         </form>
       )}

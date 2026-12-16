@@ -231,7 +231,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
           {busy && llm.engine.engine === 'local-llm' && <button type="button" className="rounded border px-3 py-1 text-sm" onClick={llm.interrupt}>Stop</button>}
         </form>
       )}
-      {turns.length > 0 && <MicrophoneControls recognition={recognition} onTranscript={undefined} />}
+      {turns.length > 0 && <MicrophoneControls recognition={recognition} onTranscript={(t) => void send(t)} />}
 
       {(coaching || coach) && (
         <section aria-label="Coaching" className="space-y-2 rounded-lg border p-3 text-sm" data-testid="coaching">
