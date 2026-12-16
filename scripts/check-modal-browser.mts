@@ -127,6 +127,51 @@ check(n(f1) === n(f0) + 1, `Next frame moves the preview exactly one frame (${f0
 await page.click('button[aria-label="Jump to first frame"]'); await page.waitForTimeout(300)
 check(n((await page.locator('[data-testid=preview-frame-label]').first().innerText()).trim()) === 1, 'Jump to first frame goes to frame 1')
 await shot('04c-frame-tools')
+// Capture frame and Make GIF in the real browser: the same Remotion renderer the download uses draws the finished frame; the file must be a real picture, not blank.
+{
+  const readDownload = async (testid: string) => { const dl = page.waitForEvent('download', { timeout: 90000 }); await page.click(`[data-testid=${testid}]`); const d = await dl; const f = `${TMP}/${d.suggestedFilename()}`; await d.saveAs(f); return { name: d.suggestedFilename() as string, bytes: fs.readFileSync(f) } }
+  await page.click('[data-testid=preview-section-readout]').catch(() => undefined)
+  const still = await readDownload('preview-capture').catch((e: Error) => { fail('Capture frame did not download a file: ' + e.message.slice(0, 160)); return null })
+  if (still) {
+    const isPng = still.bytes.slice(0, 8).toString('hex') === '89504e470d0a1a0a'
+    check(isPng && /^personalized-frame-\d+\.png$/.test(still.name), `Capture frame downloads a real PNG (${still.name}, ${still.bytes.length} bytes)`)
+    fs.writeFileSync(`${SHOTS}/04d-captured-frame.png`, still.bytes)
+    const px = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', `${SHOTS}/04d-captured-frame.png`, '-vf', 'scale=32:32,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 20 })
+    const vals = Array.from(px as Uint8Array); const spread = Math.max(...vals) - Math.min(...vals)
+    check(spread > 40, `the captured frame has real picture content (grey spread ${spread} of 255), not a blank image`)
+  }
+  check(/Saved frame/.test(await page.locator('[data-testid=preview-capture-status]').first().innerText().catch(() => '')), 'the Frame tools say which frame was saved')
+  // The captured frame must contain the personalization itself (the overlays), not just the raw video: capture the same moment with and without the overlay layers.
+  {
+    const seek = async (f: number) => { await page.locator('input[aria-label="Seek preview"]').first().evaluate((el: HTMLInputElement, v: number) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, String(v)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })) }, f); await page.waitForTimeout(600) }
+    const gray = (file: string) => execFileSync('ffmpeg', ['-loglevel', 'error', '-i', file, '-vf', 'scale=480:270,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 22 })
+    await seek(75)
+    const withOverlays = await readDownload('preview-capture').catch(() => null)
+    const layerIds = await ctx<string[]>('(c) => c.previewSettings.layers.filter((l) => l.visible).map((l) => l.id)')
+    await page.evaluate(`(() => { const c = window.__ctx; for (const id of ${JSON.stringify(layerIds)}) c.updatePreviewLayer(id, { visible: false }) })()`); await page.waitForTimeout(800)
+    const withoutOverlays = await readDownload('preview-capture').catch(() => null)
+    await page.evaluate(`(() => { const c = window.__ctx; for (const id of ${JSON.stringify(layerIds)}) c.updatePreviewLayer(id, { visible: true }) })()`); await page.waitForTimeout(500)
+    if (withOverlays && withoutOverlays) {
+      fs.writeFileSync(`${TMP}/a.png`, withOverlays.bytes); fs.writeFileSync(`${TMP}/b.png`, withoutOverlays.bytes); fs.writeFileSync(`${SHOTS}/04g-captured-with-overlays.png`, withOverlays.bytes)
+      const a = gray(`${TMP}/a.png`), b = gray(`${TMP}/b.png`); let differing = 0
+      for (let i = 0; i < a.length; i += 1) if (Math.abs(a[i]! - b[i]!) > 40) differing += 1
+      check(layerIds.length > 0 && differing > 400, `the captured frame includes the overlays: ${differing} of ${a.length} pixels differ from the same moment captured with the ${layerIds.length} overlay layers hidden`)
+    } else fail('could not capture the frame with and without overlays')
+  }
+  const gifFile = await readDownload('preview-gif').catch((e: Error) => { fail('Make GIF did not download a file: ' + e.message.slice(0, 160)); return null })
+  if (gifFile) {
+    check(gifFile.bytes.slice(0, 6).toString('ascii') === 'GIF89a' && gifFile.bytes.length > 2000 && gifFile.name.endsWith('.gif'), `Make GIF downloads a real animated GIF (${gifFile.name}, ${(gifFile.bytes.length / 1024).toFixed(0)} KB)`)
+    fs.writeFileSync(`${SHOTS}/04e-preview.gif`, gifFile.bytes)
+  }
+  const pipSupported = await page.evaluate(() => 'documentPictureInPicture' in window) as boolean
+  const popoutShown = await page.locator('[data-testid=preview-popout]').first().isVisible().catch(() => false)
+  check(popoutShown === pipSupported, `Pop out is offered exactly when the browser supports floating windows (browser support: ${pipSupported}, button shown: ${popoutShown})`)
+  await page.click('[data-testid=preview-mini]'); await page.waitForTimeout(500)
+  const miniPos = await page.locator('[data-testid=player-view-wrapper]').first().evaluate((el: HTMLElement) => getComputedStyle(el.parentElement!).position)
+  check(miniPos === 'fixed', 'Mini player turns the same stage into a small fixed window'); await shot('04f-mini-player')
+  await page.click('[data-mini-restore]'); await page.waitForTimeout(300)
+  check((await page.locator('[data-testid=player-view-wrapper]').first().evaluate((el: HTMLElement) => getComputedStyle(el.parentElement!).position)) === 'relative', 'Restore puts the player back in the page')
+}
 // The preview is a DOM stage drawn over the playing video. Find the smallest element holding each text and read the font it is really drawn in.
 const drawn = await page.evaluate(() => {
   const out: Record<string, { family: string; weight: string; w: number }> = {}

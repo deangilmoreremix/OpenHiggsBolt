@@ -63,10 +63,14 @@ Free, in-browser tools for checking and fixing a personalized video before it is
 - Real browser (headless Chromium, fixture business and a generated test video, `scripts/check-modal-browser.mts`, 39 checks, 0 page errors): the fixes, final
   checks, video check, follow-the-subject and free-content panels render where they are mounted, the Frame tools strip opens, Next frame moves exactly one frame
   and Jump to first frame goes to frame 1. Screenshot: `docs/personalization/evidence/modal-browser/04c-frame-tools.png`.
+- Real browser, viewer tools (same script, 47 checks, 0 page errors): Capture frame downloads a real PNG whose pixels include the overlays (19,152 of 129,600
+  pixels differ from the same moment with the overlay layers hidden), Make GIF downloads a real animated GIF (about 280 KB), Mini player turns the stage into a
+  fixed corner window and Restore puts it back, and Pop out is offered exactly when the browser supports floating windows. Screenshots:
+  `docs/personalization/evidence/modal-browser/04g-captured-with-overlays.png`, `04f-mini-player.png`, and the GIF `04e-preview.gif`.
 - Real export (`scripts/check-personalized-export.mjs`, record `evidence/personalized-export.json`): a 9:16 export from a 4:3 clip with the crop anchored left
   and right differs by 76 of 255 grey levels at the same instant, and an export with a moving crop matches the left anchor early and the right anchor late.
   This is a fixture business with a generated clip, not a customer export.
-- Not checked: caption translation in a real browser (it needs captions on a video), a real customer video, the live app, or any deployed worker.
+- Not checked: caption translation in a real browser (it needs captions on a video), the Free Photo Editor in a real browser, a real customer video, the live app, or any deployed worker.
 
 ## Not included
 - Drawing animation-library overlays onto a single captured frame (they need the studio's own renderer, which SmartVideo GO does not run on a frame). Capture and
