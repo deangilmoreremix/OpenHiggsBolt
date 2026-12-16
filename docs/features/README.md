@@ -13,6 +13,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
 | Demo card personalize sidebar | landing | beta | / (demo cards) and any page that renders DemoMediaCard | 2026-12-03 | [page](landing/demo-card-personalize-sidebar.md) |
 | Demo detail page | landing | live | /demo/[slug] | 2026-12-13 | [page](landing/demo-detail-page.md) |
+| Email me new leads - owner e-mail alert for Video Pages | landing | beta | Video Pages > My pages > the page > Leads tab > "Where leads go" > "Email me new leads" | 2026-12-16 | [page](landing/lead-email-alert.md) |
 | Faster /demo, /personalization-demo and /academy | landing | live | /demo, /personalization-demo, /academy (Studio Reference tab) | 2026-12-09 | [page](landing/public-pages-speed.md) |
 | How to create page | landing | beta | /how-to-create (public; linked from the landing nav and the Deep dives section) | 2026-12-03 | [page](landing/how-to-create-page.md) |
 | Landing demo carousels (reel, libraries, industry rows) | landing | live | Landing page (go.smartvid.app) > Made with SmartVideo GO AI, demo libraries, industry rows | 2026-11-14 | [page](landing/landing-demo-carousels.md) |

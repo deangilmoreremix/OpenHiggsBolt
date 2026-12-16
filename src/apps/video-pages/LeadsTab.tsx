@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Download } from 'lucide-react'
-import { fetchPageStats, fetchReplyUrl, getFormSettings, listPageLeads, reviewReply, saveFormSettings, testFormWebhooks } from '@/src/lib/landingPages/api.js'
+import { fetchPageStats, fetchReplyUrl, getFormSettings, listPageLeads, reviewReply, saveFormSettings, testFormWebhooks, testOwnerEmailAlert, fetchDeliveryLog } from '@/src/lib/landingPages/api.js'
 import { cell } from '@/src/lib/landingPages/csv.js'
 import { REPLY_KEY, REVIEW_LABEL, isReplyPathOf, reviewOf } from '@/src/lib/landingPages/videoReply.js'
 import { QUALIFICATION_PRESETS, sanitizeAttribution, scoreLead, sourceBucket } from '@/src/lib/landingPages/enhance/formRules.js'
@@ -15,7 +15,8 @@ import { ui } from './ui'
 export type Attribution = { source?: string; medium?: string; campaign?: string; term?: string; content?: string; referrerHost?: string; landingPath?: string; variant?: string }
 type Lead = { id: string; contactId: string | null; who: string; kind?: string; createdAt: string; answers: Record<string, string>; /** Stored by the server with the lead (VP-079). */ attribution?: Attribution | null; /** How many earlier leads on this page have the same e-mail address (flag only; nothing is merged). */ repeatCount?: number; /** The owner's review of a video reply (approved / rejected; pending until reviewed). */ replyReview?: 'pending' | 'approved' | 'rejected' }
 export const KIND_LABEL: Record<string, string> = { 'lead-form': 'Lead Generator', 'list-builder': 'List Builder', personalizer: 'Personalizer' }
-type Settings = { webhookEnabled: boolean; webhook: string; webhook2: string; webhook3: string; emailEnabled: boolean; emailAddress: string; emailAddress2: string; emailAddress3: string; espProvider: string; espListId: string }
+type Settings = { webhookEnabled: boolean; webhook: string; webhook2: string; webhook3: string; emailEnabled: boolean; emailAddress: string; emailAddress2: string; emailAddress3: string; espProvider: string; espListId: string; emailOwner?: boolean }
+type DeliveryRow = { id: string; channel: 'email' | 'webhook'; host: string; ok: boolean; status: number | null; attempts: number; error: string | null; at: string }
 
 // Spreadsheet formulas are neutralised by cell(); every value is then quoted so the file keeps one shape.
 const csvCell = (v: unknown) => { const c = cell(v); return c.startsWith('"') ? c : `"${c}"` }
@@ -230,14 +231,25 @@ function ReplyPlayer({ who, pageId, leadId, path, review, onReview }: { who: str
 function DeliveryCard({ pageId }: { pageId: string }) {
   const [s, setS] = useState<Settings | null>(null)
   const [status, setStatus] = useState('')
-  useEffect(() => { let live = true; getFormSettings(pageId).then((v: Settings) => { if (live) setS(v) }).catch((e: Error) => { if (live) setStatus(e.message) }); return () => { live = false } }, [pageId])
+  const [log, setLog] = useState<DeliveryRow[]>([])
+  const [logError, setLogError] = useState('')
+  const loadLog = useCallback(() => { fetchDeliveryLog(pageId).then((v: DeliveryRow[]) => { setLog(Array.isArray(v) ? v : []); setLogError('') }).catch((e: Error) => setLogError(e.message)) }, [pageId])
+  useEffect(() => { let live = true; getFormSettings(pageId).then((v: Settings) => { if (live) { setS(v); if (v) loadLog() } }).catch((e: Error) => { if (live) setStatus(e.message) }); return () => { live = false } }, [pageId, loadLog])
   const set = useCallback((k: keyof Settings, v: string | boolean) => setS((cur) => (cur ? { ...cur, [k]: v } : cur)), [])
   if (!s) return <div className="text-xs text-white/40">{status || 'Loading delivery settings…'}</div>
   const text = (k: keyof Settings, label: string, type = 'text', placeholder = '') => (
     <label className="flex flex-col gap-1"><span className={ui.label}>{label}</span><input className={ui.input} type={type} placeholder={placeholder} value={String(s[k] ?? '')} onChange={(e) => set(k, e.target.value)} data-key={k} /></label>
   )
   const check = (k: keyof Settings, label: string) => (<label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={!!s[k]} onChange={(e) => set(k, e.target.checked)} data-key={k} />{label}</label>)
-  const save = async () => { try { setS(await saveFormSettings(pageId, s)); setStatus('Saved.') } catch (e) { setStatus((e as Error).message) } }
+  const save = async () => { try { setS(await saveFormSettings(pageId, s)); setStatus('Saved.'); loadLog() } catch (e) { setStatus((e as Error).message) } }
+  const testEmail = async () => {
+    setStatus('Sending a test e-mail to your account address…')
+    try {
+      const r: { ok: boolean; error: string | null } = await testOwnerEmailAlert(pageId)
+      setStatus(r.ok ? 'Test e-mail sent to your account address.' : `Test e-mail not sent: ${r.error || 'unknown error'}`)
+    } catch (e) { setStatus((e as Error).message) }
+    loadLog()
+  }
   const test = async () => {
     setStatus('Sending a test…')
     try {
@@ -253,12 +265,27 @@ function DeliveryCard({ pageId }: { pageId: string }) {
         {text('webhook', 'Webhook address (https)', 'url', 'https://hooks.example.com/…')}
         {text('webhook2', 'Webhook address 2 (optional)', 'url')}
         {text('webhook3', 'Webhook address 3 (optional)', 'url')}
+        {check('emailOwner', 'Email me new leads')}
+        <p className="text-[11px] text-white/50">Off by default. Sent only to your account's verified e-mail address (it cannot be changed here), with the lead's answers, at most 20 per hour for this page. Save, then use "Send test e-mail" to check it.</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={ui.primary} onClick={() => void save()}>Save</button>
           <button type="button" className={ui.ghost} onClick={() => void test()}>Test webhook</button>
+          <button type="button" className={ui.ghost} onClick={() => void testEmail()}>Send test e-mail</button>
         </div>
         {status ? <p className="text-xs text-white/60" role="status">{status}</p> : null}
-        <p className="text-[11px] text-white/50">E-mail notifications and Kit / MailerLite list delivery are available for pages managed in the timeline editor app; here webhooks are supported.</p>
+        <div className="flex flex-col gap-1" aria-label="Recent deliveries">
+          <span className={ui.label}>Recent deliveries</span>
+          {logError ? <span role="alert" className="text-[11px] text-red-300">{logError}</span> : null}
+          {!log.length && !logError ? <span className="text-[11px] text-white/40">Nothing sent yet.</span> : null}
+          <ul className="flex flex-col gap-0.5 text-[11px]">
+            {log.map((d) => (
+              <li key={`${d.id}-${d.host}`} className={d.ok ? 'text-white/60' : 'text-red-300'} data-ok={d.ok}>
+                {d.ok ? '✓' : '✗'} {d.channel === 'email' ? 'E-mail alert' : `Webhook ${d.host}`} · {new Date(d.at).toLocaleString()}{d.ok ? '' : ` · ${d.error || `HTTP ${d.status}`}`}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="text-[11px] text-white/50">Kit / MailerLite list delivery is not available here, only in pages managed in the timeline editor app. Webhooks and the e-mail alert to yourself are.</p>
       </div>
     </Disclosure>
   )

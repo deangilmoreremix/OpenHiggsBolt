@@ -82,6 +82,8 @@ export const reviewReply = (pageId, leadId, review) => call(`/${encodeURICompone
 export const getFormSettings = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings`)).settings;
 export const saveFormSettings = async (id, settings) => (await call(`/${encodeURIComponent(id)}/form-settings`, { method: 'PUT', body: { settings } })).settings;
 export const testFormWebhooks = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings/test`, { method: 'POST', body: {} })).results;
+export const testOwnerEmailAlert = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings/email-test`, { method: 'POST', body: {} })).result;
+export const fetchDeliveryLog = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings/deliveries`)).deliveries;
 export const fetchPageHeat = async (id, { days = 30, viewport = 'all' } = {}) => (await call(`/${encodeURIComponent(id)}/heat?days=${days}&viewport=${encodeURIComponent(viewport)}`)).heat;
 
 /**

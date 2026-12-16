@@ -9,7 +9,9 @@ import { getOwnedPage, getPublishedPage, validPageId, HttpError, listContacts } 
 import { CONTACT_ID_RE } from '../ids.js';
 import { withRepeatCounts } from './leadStore.js';
 import { reviewOf } from '../videoReply.js';
-import { isForwardableWebhook, isValidEmail, isPrivateAddress, savedWebhooks, deliverWebhook, deriveSigningSecret, MAX_ATTEMPTS } from './leadDelivery/logic.ts';
+import { isForwardableWebhook, isValidEmail, isPrivateAddress, savedWebhooks, deliverWebhook, deriveSigningSecret, buildLeadEmail, MAX_ATTEMPTS } from './leadDelivery/logic.ts';
+// The repo's one e-mail provider (Resend, used when RESEND_API_KEY and ALERT_EMAIL_FROM are set) and its verified-owner-address lookup.
+import { getEmailAdapter } from '../../../../netlify/functions/_shared/emailAdapter.js';
 
 const bad = (code, message) => new HttpError(400, code, message);
 const dbFail = (error, fallback) => { if (error) throw new HttpError(500, 'DB_ERROR', fallback || error.message); };
@@ -22,6 +24,7 @@ export const defaultFormSettings = () => ({
   webhookEnabled: false, webhook: '', webhook2: '', webhook3: '',
   emailEnabled: false, emailAddress: '', emailAddress2: '', emailAddress3: '',
   espProvider: '', espListId: '',
+  emailOwner: false,
 });
 
 const url = (v) => { const s = String(v || '').trim().slice(0, 500); return isForwardableWebhook(s) ? s : ''; };
@@ -35,6 +38,7 @@ export function sanitizeFormSettings(raw) {
     webhookEnabled: r.webhookEnabled === true, webhook: url(r.webhook), webhook2: url(r.webhook2), webhook3: url(r.webhook3),
     emailEnabled: r.emailEnabled === true, emailAddress: email(r.emailAddress), emailAddress2: email(r.emailAddress2), emailAddress3: email(r.emailAddress3),
     espProvider: provider, espListId: provider && LIST_ID_RE.test(listId) ? listId : '',
+    emailOwner: r.emailOwner === true,
   };
 }
 
@@ -83,11 +87,19 @@ const logRows = (ownerId, pageId, deliveries) => deliveries.map((d) => ({
  * Deliver one lead. The preferred path is the shared lead-capture function (service key, deliver-only): the SAME code the timeline's
  * List Builder / Lead Generator uses, so webhooks (retried, signed), notification e-mails, Kit / MailerLite and the delivery log
  * all work. Without the function's address (or when it fails) webhooks are sent directly with the same payload.
+ * Separately, when the owner switched on "Email me new leads" (settings.emailOwner), one alert goes to their verified address (alertOwner).
  */
-export async function deliverLead(db, { pageId, contactId, data, kind = 'lead-form' }, deps = realDeps(), master = process.env.WEBHOOK_SIGNING_SECRET || '', capture = captureEnv()) {
+export async function deliverLead(db, { pageId, contactId, data, kind = 'lead-form' }, deps = realDeps(), master = process.env.WEBHOOK_SIGNING_SECRET || '', capture = captureEnv(), alertDeps = {}) {
   const { data: owner } = await db.from('landing_pages').select('clerk_user_id').eq('id', pageId).eq('published', true).maybeSingle();
   const ownerId = owner?.clerk_user_id;
   if (!ownerId) return [];
+  const hooks = await deliverToWebhooks(db, { pageId, ownerId, contactId, data, kind }, deps, master, capture);
+  // The owner's own e-mail alert is separate from the webhooks: it runs whichever path delivered them, and never throws.
+  const alert = await maybeAlertOwner(db, { pageId, ownerId, data, kind }, alertDeps);
+  return alert ? [...hooks, alert] : hooks;
+}
+
+async function deliverToWebhooks(db, { pageId, ownerId, contactId, data, kind }, deps, master, capture) {
   if (capture.url && capture.key) {
     try {
       const res = await (capture.fetchImpl || fetch)(`${capture.url}/functions/v1/lead-capture`, {
@@ -123,6 +135,71 @@ export async function testWebhooks(db, userId, pageId, deps = realDeps(), master
   const body = JSON.stringify({ event: 'video_opted_in', kind: 'lead-form', projectId: pageId, clipId: 'landing-page', pageId, contactId: null, data: { EMAIL: 'test@example.com', NAME: 'Test lead' }, test: true, submittedAt: new Date().toISOString() });
   const secret = master ? await deriveSigningSecret(master, userId) : '';
   return Promise.all(hooks.map((u) => deliverWebhook({ url: u, body, event: 'video_opted_in', secret, maxAttempts: 1 }, deps)));
+}
+
+// ------------------------------------------------------------------ owner e-mail alert ("Email me new leads")
+
+export const OWNER_ALERT_HOST = 'owner-email';
+const OWNER_ALERT_LIMITED_HOST = 'owner-email-limited';
+/** Per page, per rolling hour. Counted from the delivery log, so it holds across server instances. */
+export const MAX_OWNER_ALERTS_PER_HOUR = 20;
+
+const alertLog = async (db, ownerId, pageId, host, ok, error, id) => {
+  const { error: e } = await db.from('webhook_deliveries').insert([{
+    clerk_user_id: ownerId, delivery_id: id, project_id: pageId, clip_id: 'landing-page', kind: 'lead-form',
+    url_host: host, ok, http_status: null, attempts: 1, error: error ? String(error).slice(0, 300) : null,
+  }]);
+  if (e) console.warn('[landing-pages] alert log failed:', e.code);
+};
+
+/**
+ * E-mail ONE alert about a lead to the page owner. The only recipient is the owner's primary, VERIFIED Clerk address, looked up
+ * server-side (never taken from the request or the settings), so this cannot be used to mail anyone else. The body is built by
+ * buildLeadEmail, which escapes every submitted value. At most MAX_OWNER_ALERTS_PER_HOUR per page; every outcome, failures and
+ * suppressed alerts included, is written to the delivery log the Leads tab shows. Never throws.
+ * @returns {Promise<{ via: 'owner-email', ok: boolean, error: string|null }>}
+ */
+export async function alertOwner(db, { pageId, ownerId, data, kind = 'lead-form', test = false }, { adapter = getEmailAdapter(), nowFn = () => Date.now(), newId = () => crypto.randomUUID() } = {}) {
+  const id = newId();
+  const done = async (host, ok, error) => { try { await alertLog(db, ownerId, pageId, host, ok, error, id); } catch { /* logged best effort */ } return { via: 'owner-email', ok, error: error || null }; };
+  try {
+    if (String(ownerId).startsWith('guest_')) return { via: 'owner-email', ok: false, error: 'guest pages have no verified e-mail' };
+    if (!adapter?.configured) return await done(OWNER_ALERT_HOST, false, 'e-mail sending is not set up on this server');
+    const since = new Date(nowFn() - 3600_000).toISOString();
+    const recent = await db.from('webhook_deliveries').select('id').eq('project_id', pageId).eq('url_host', OWNER_ALERT_HOST).gte('created_at', since).limit(MAX_OWNER_ALERTS_PER_HOUR + 1);
+    if (recent.error) return await done(OWNER_ALERT_HOST, false, 'could not check the hourly limit');
+    if ((recent.data || []).length >= MAX_OWNER_ALERTS_PER_HOUR) return await done(OWNER_ALERT_LIMITED_HOST, false, `not sent: limit of ${MAX_OWNER_ALERTS_PER_HOUR} alert e-mails per hour reached`);
+    const to = await adapter.resolveRecipient(ownerId);
+    if (to && typeof to === 'object' && to.transient) return await done(OWNER_ALERT_HOST, false, 'could not look up your e-mail address, try again');
+    if (!to || !isValidEmail(to)) return await done(OWNER_ALERT_HOST, false, 'your account has no verified e-mail address');
+    const mail = buildLeadEmail(kind, data);
+    const res = await adapter.send({ to, subject: test ? `[Test] ${mail.subject}` : mail.subject, text: mail.text, html: mail.html, idempotencyKey: `lead-alert:${id}` });
+    return await done(OWNER_ALERT_HOST, !!res?.ok, res?.ok ? null : `send failed (${res?.error || 'unknown'})`);
+  } catch (err) {
+    return await done(OWNER_ALERT_HOST, false, `send failed (${err?.name || 'error'})`);
+  }
+}
+
+async function maybeAlertOwner(db, { pageId, ownerId, data, kind }, alertDeps) {
+  try {
+    const { data: row } = await db.from('landing_page_form_settings').select('settings').eq('page_id', pageId).maybeSingle();
+    if (row?.settings?.emailOwner !== true) return null;
+    return await alertOwner(db, { pageId, ownerId, data, kind }, alertDeps);
+  } catch { return { via: 'owner-email', ok: false, error: 'alert failed' }; }
+}
+
+/** "Send test alert": one sample e-mail to the owner's verified address, through the same limits and log. */
+export async function testOwnerAlert(db, userId, pageId, alertDeps = {}) {
+  await getOwnedPage(db, userId, pageId);
+  return alertOwner(db, { pageId, ownerId: userId, data: { EMAIL: 'test@example.com', NAME: 'Test lead' }, kind: 'lead-form', test: true }, alertDeps);
+}
+
+/** The latest delivery results (webhooks and owner alerts) for one page, newest first, for the Leads tab. */
+export async function recentDeliveries(db, userId, pageId) {
+  await getOwnedPage(db, userId, pageId);
+  const { data, error } = await db.from('webhook_deliveries').select('delivery_id, url_host, ok, http_status, attempts, error, created_at').eq('project_id', pageId).eq('clerk_user_id', userId).order('created_at', { ascending: false }).limit(10);
+  dbFail(error, 'Could not load the delivery log');
+  return (data || []).map((d) => ({ id: d.delivery_id, channel: d.url_host === OWNER_ALERT_HOST || d.url_host === OWNER_ALERT_LIMITED_HOST ? 'email' : 'webhook', host: d.url_host === OWNER_ALERT_HOST || d.url_host === OWNER_ALERT_LIMITED_HOST ? 'your e-mail' : d.url_host, ok: !!d.ok, status: d.http_status ?? null, attempts: d.attempts ?? 1, error: d.error || null, at: d.created_at }));
 }
 
 // ------------------------------------------------------------------ heat samples
