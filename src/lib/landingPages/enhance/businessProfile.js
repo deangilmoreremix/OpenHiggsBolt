@@ -17,6 +17,8 @@
 
 import { adaptWorkerProfile } from './workerProfile.js';
 import { classifyVideoUrl, validatePhone, validateEmail, phoneKey, countryHint, offerDuplicateKeys, CONTACT_KINDS } from './factUtils.js';
+import { cleanLocation, dedupeLocations } from './locations.js';
+import { cleanTestimonial, dedupeTestimonials, isUsable as quoteUsable, aggregateShowable } from './testimonials.js';
 
 export const PROFILE_SCHEMA_VERSION = 1;
 export const DISCOVERY_SCOPES = Object.freeze(['quick', 'deep', 'complete_profile']);
@@ -540,13 +542,15 @@ export function normalizeDiscovery(raw, opts = {}) {
   const offers = offersAll.slice(0, MAX.offers);
   if (offersAll.length > offers.length) warnings.push(`${offersAll.length - offers.length} more offers were found than can be reviewed here. The first ${offers.length} are shown.`);
 
-  const testimonials = toList(bp.testimonials || bp.reviews).map((t) => {
+  const testimonialsAll = dedupeTestimonials(toList(bp.testimonials || bp.reviews).map((t) => {
     const tr = typeof t === 'string' ? { quote: t } : rec(t);
-    const quote = clip(tr.quote || tr.text, 400);
-    if (!quote) return null;
-    const by = clip(tr.by || tr.author || tr.attribution, 120);
-    return { id: `quote-${hashId(quote)}`, quote, by, permission: 'unconfirmed', approved: false, provenance: factOf(quote, { ...ctx, sourceUrl: httpsUrl(tr.sourceUrl || tr.url) || ctx.sourceUrl, ...itemProv(tr) }) };
-  }).filter(Boolean).slice(0, MAX.testimonials);
+    const c = cleanTestimonial(tr, ctx);
+    if (!c) return null;
+    const { sourceUrl: src, ...rest } = c;
+    return { ...rest, approved: false, provenance: factOf(c.quote, { ...ctx, sourceUrl: src || ctx.sourceUrl, ...itemProv(tr) }) };
+  }).filter(Boolean));
+  const testimonials = testimonialsAll.slice(0, MAX.testimonials);
+  if (testimonialsAll.length > testimonials.length) warnings.push(`${testimonialsAll.length - testimonials.length} more customer quotes were found than can be reviewed here. The first ${testimonials.length} are shown.`);
 
   const faqs = toList(bp.faqs || bp.faq).map((f) => {
     const fr = rec(f);
@@ -554,15 +558,15 @@ export function normalizeDiscovery(raw, opts = {}) {
     return q && a ? { id: `faq-${hashId(q.toLowerCase())}`, q, a, source: 'site', approved: false, provenance: factOf(q, { ...ctx, sourceUrl: httpsUrl(fr.sourceUrl || fr.url) || ctx.sourceUrl, ...itemProv(fr) }) } : null;
   }).filter(Boolean).slice(0, MAX.faqs);
 
-  const locations = toList(bp.locations || bp.branches).map((l) => {
+  const locationsAll = dedupeLocations(toList(bp.locations || bp.branches).map((l) => {
     const lr = rec(l);
-    const label = clip(lr.name || lr.label, 120) || clip(lr.address, 120);
-    if (!label) return null;
-    return {
-      id: `loc-${hashId(`${label.toLowerCase()}|${clip(lr.address, 200).toLowerCase()}`)}`, name: label, address: clip(lr.address, 200), phone: phone(lr.phone), hours: clip(lr.hours, 240),
-      sourceUrl: httpsUrl(lr.sourceUrl || lr.url), approved: false, provenance: factOf(label, { ...ctx, sourceUrl: httpsUrl(lr.sourceUrl || lr.url) || ctx.sourceUrl, ...itemProv(lr) }),
-    };
-  }).filter(Boolean).slice(0, MAX.locations);
+    const c = cleanLocation(lr, ctx);
+    if (!c) return null;
+    const { sourceUrl: src, ...rest } = c;
+    return { ...rest, sourceUrl: src, approved: false, provenance: factOf(c.name, { ...ctx, sourceUrl: src || ctx.sourceUrl, ...itemProv(lr) }) };
+  }).filter(Boolean));
+  const locations = locationsAll.slice(0, MAX.locations);
+  if (locationsAll.length > locations.length) warnings.push(`${locationsAll.length - locations.length} more branches were found than can be reviewed here. The first ${locations.length} are shown.`);
 
   // Worker-only facts (see workerProfile.js): selling points, calls to action, videos, social links, extra structured lists.
   const sellingPoints = toList(bp.sellingPoints).map((sp) => {
@@ -682,7 +686,7 @@ export function approveProfile(profile, ids) {
   const next = JSON.parse(JSON.stringify(profile));
   COLLECTIONS.forEach((c) => { next[c] = toList(next[c]).map((it) => (want.has(it.id) && !it.broken && !it.rejected ? { ...it, approved: true } : it)); });
   const confirmed = new Set(toList(profile.ownConfirmed));
-  const blocked = (it, key) => key === 'contacts' && it.personal === true && !confirmed.has(it.id);   // a private person's email needs the owner's "this is the business's own" first
+  const blocked = (it, key) => (key === 'contacts' && it.personal === true && !confirmed.has(it.id)) || (key === 'ratings' && !aggregateShowable(it));   // an aggregate rating without its count or source is never approvable   // a private person's email needs the owner's "this is the business's own" first
   const withWorker = mapWorkerItems(next, (it, key) => (want.has(it?.id) && !it.broken && !it.rejected && !blocked(it, key) ? { ...it, approved: true } : it));
   const personalEmail = personalBusinessEmail(profile) && !confirmed.has('business.email');
   withWorker.approvedFields = [...new Set([...toList(profile.approvedFields), ...[...want].filter((i) => /^business\./.test(i) && !(i === 'business.email' && personalEmail))])];
@@ -744,7 +748,7 @@ export function addManualItem(profile, coll, name, { now = new Date().toISOStrin
 
 export const CATALOG_COLLECTIONS = Object.freeze(['products', 'services']);
 /** Lists whose found items the owner can remove; a removed one is remembered in `dismissed` so a refresh does not bring it back. */
-export const DISMISSABLE_COLLECTIONS = Object.freeze(['products', 'services', 'offers', 'videos', 'contacts']);
+export const DISMISSABLE_COLLECTIONS = Object.freeze(['products', 'services', 'offers', 'videos', 'contacts', 'locations', 'testimonials']);
 
 /**
  * An owner edit of one product or service: name, description, price, currency, address of its page, main picture. The item is marked
@@ -984,7 +988,7 @@ export function publishable(profile) {
     offers: toList(profile.offers).filter(ok),
     faqs: toList(profile.faqs).filter(ok),
     locations: toList(profile.locations).filter(ok),
-    testimonials: toList(profile.testimonials).filter((t) => t.approved && t.permission === 'granted'),
+    testimonials: toList(profile.testimonials).filter(quoteUsable),
     videos: toList(profile.videos).filter((v) => v.approved && !v.rejected && ['owned', 'licensed'].includes(v.rights)),
     contacts: toList(profile.contacts).filter((c) => c.approved && !needsOwnConfirmation(profile, c)),
     assets: toList(profile.assets).filter((a) => a.approved && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights)),
@@ -1020,7 +1024,7 @@ export function diffProfiles(prev, next, manual = rec(prev?.manual)) {
       if (!before.has(id)) out.push({ path: `${c}.${id}`, kind: 'added', before: null, after: itemLabel(item) });
       else {
         const [x, y] = [before.get(id), item];
-        const sig = (i) => JSON.stringify([i.description, i.price, i.currency, (i.images || []).join(), i.endsAt, i.startsAt, i.terms, i.a, i.address, i.hours, i.alt, i.title, i.value, i.label]);
+        const sig = (i) => JSON.stringify([i.description, i.price, i.currency, (i.images || []).join(), i.endsAt, i.startsAt, i.terms, i.a, i.address, i.hours, i.alt, i.title, i.value, i.label, i.phone, i.email, i.mapUrl, i.pageUrl, i.quote, i.by, i.authorRole, i.authorCompany, i.rating && i.rating.value]);
         if (sig(x) !== sig(y)) out.push({ path: `${c}.${id}`, kind: manual[`${c}.${id}`] ? 'kept' : 'changed', before: itemLabel(x), after: itemLabel(y) });
       }
     });
@@ -1077,9 +1081,10 @@ function carryWorkerDecisions(prev, merged) {
 function keepTypedItems(list, prevList, manual, coll) {
   const out = toList(list);
   const have = new Set(out.map((i) => i.id));
-  const names = new Set(out.map((i) => String(i.name || '').toLowerCase()));
+  const labelOf = (i) => String(i.name || i.quote || '').toLowerCase();
+  const names = new Set(out.map(labelOf));
   toList(prevList).forEach((i) => {
-    if (manual[`${coll}.${i.id}`] && i.provenance?.method === 'manual' && !have.has(i.id) && !names.has(String(i.name || '').toLowerCase())) out.push(i);
+    if (manual[`${coll}.${i.id}`] && i.provenance?.method === 'manual' && !have.has(i.id) && !names.has(labelOf(i))) out.push(i);
   });
   return out;
 }
@@ -1089,6 +1094,10 @@ function carryDecisions(fresh, old, manual, coll) {
   const out = { ...fresh, approved: !!old.approved };
   if (old.rights) out.rights = old.rights;
   if (old.permission) out.permission = old.permission;
+  if (old.platformPermission) out.platformPermission = old.platformPermission;
+  if (coll === 'testimonials' && old.edited) { out.edited = true; out.originalQuote = old.originalQuote; out.quote = old.quote; }
+  if (coll === 'testimonials' && manual[`${coll}.${old.id}`]) ['by', 'authorRole', 'authorCompany', 'useAuthorImage'].forEach((k) => { if (k in old) out[k] = old[k]; });
+  if (coll === 'locations' && manual[`${coll}.${old.id}`]) ['address', 'city', 'region', 'postalCode', 'country', 'phone', 'email', 'hours', 'hoursStructured', 'mapUrl', 'pageUrl', 'geo', 'timezone'].forEach((k) => { if (k in old) out[k] = old[k]; });
   if (old.rejected) out.rejected = true;
   if (old.broken) out.broken = true;
   if (manual[`${coll}.${old.id}`] && old.name) out.name = old.name;

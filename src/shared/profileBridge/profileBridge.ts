@@ -22,6 +22,7 @@ import {
   makeFact, hashId, normalizeWebsite, clipText as clip, cleanHex, cleanPhone, cleanEmail, cleanIsoDate,
 } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { sanitizeSavedProfile, safeProfileUrl } from '@/src/lib/landingPages/enhance/savedProfile.js'
+import { buildSharedPayload } from './sharedProfile'
 import { describeProfileHours, type BeamBusinessProfile } from '@/src/shared/personalization/beamProfileContent'
 
 export const BRIDGE_VERSION = 1
@@ -112,14 +113,23 @@ export function beamToVideoPages(beamIn: unknown, opts: ToVideoPagesOptions): Re
   // Quotes never carry permission across: the owner confirms it again in the review.
   const testimonials = list(beam.testimonials).slice(0, PROFILE_LIMITS.testimonials * 2).map((t) => {
     const r = rec(t); const quote = str(r.text, 400); if (!quote) return null
-    return { id: `quote-${hashId(quote)}`, quote, by: str(r.author, 120), permission: 'unconfirmed', approved: false, provenance: fact(quote, r) }
+    return {
+      id: `quote-${hashId(quote)}`, quote, by: str(r.author, 120), authorRole: str(r.author_role, 100), authorCompany: str(r.author_company, 100),
+      rating: typeof r.rating === 'number' ? r.rating : null, bestRating: typeof r.best_rating === 'number' ? r.best_rating : undefined, date: str(r.date, 10), platform: str(r.platform, 30), publishedBy: r.published_by === 'third_party' ? 'third_party' : undefined,
+      sourceName: str(r.source_name, 60), permission: 'unconfirmed', platformPermission: 'unconfirmed', approved: false, provenance: fact(quote, r),
+    }
   }).filter(Boolean)
   const locations = list(beam.locations).slice(0, PROFILE_LIMITS.locations * 2).map((l) => {
     const r = rec(l)
     const label = str(r.name, 120) || [str(r.address, 120), str(r.city, 60)].filter(Boolean).join(', ').slice(0, 120)
     if (!label) return null
     const address = str(r.address, 200) || str(r.city, 200)
-    return { id: `loc-${hashId(`${label.toLowerCase()}|${address.toLowerCase()}`)}`, name: label, address, phone: cleanPhone(r.phone), hours: '', sourceUrl: safeUrl(r.source_url), approved: false, provenance: fact(label, r) }
+    return {
+      id: `loc-${hashId(`${label.toLowerCase()}|${address.toLowerCase()}`)}`, name: label, address, city: str(r.city, 80), region: str(r.region, 80), postalCode: str(r.postal_code, 20), country: str(r.country, 2).toUpperCase(),
+      phone: cleanPhone(r.phone), email: cleanEmail(r.email), hours: str(r.hours, 240), mapUrl: safeUrl(r.map_url), pageUrl: safeUrl(r.page_url), timezone: str(r.timezone, 60),
+      ...(typeof r.latitude === 'number' && typeof r.longitude === 'number' ? { geo: { lat: r.latitude, lng: r.longitude } } : {}),
+      sourceUrl: safeUrl(r.source_url), approved: false, provenance: fact(label, r),
+    }
   }).filter(Boolean)
 
   // Pictures: the ones a previous Video Pages hand-off kept (extension) plus the videos the Personalization reader found.
@@ -173,7 +183,7 @@ function forceUnreviewed(p: Rec): Rec {
     ...p,
     approvedFields: [],
     products: list(p.products).map(un), services: list(p.services).map(un), offers: list(p.offers).map(un), faqs: list(p.faqs).map(un), locations: list(p.locations).map(un),
-    testimonials: list(p.testimonials).map((t) => ({ ...t, approved: false, permission: 'unconfirmed' })),
+    testimonials: list(p.testimonials).map((t) => ({ ...t, approved: false, permission: 'unconfirmed', platformPermission: 'unconfirmed' })),
     assets: list(p.assets).map((a) => ({ ...a, approved: false, rights: a.rights === 'rejected' || a.rejected ? 'rejected' : 'unreviewed' })),
   }
 }
@@ -188,6 +198,8 @@ const approvedSocial = (p: Rec): Record<string, string> => {
 }
 
 export interface ToBeamOptions {
+  /** ISO time of this hand-off (recorded as the Video Pages side's last write). Defaults to now. */
+  now?: string
   /** Keep what an existing profile of the same business already holds (offers, calls to action, social links ...). */
   existing?: BeamBusinessProfile | null
 }
@@ -222,8 +234,16 @@ export function videoPagesToBeam(profileIn: unknown, opts: ToBeamOptions = {}): 
     products: list(p.products).filter(approved).map(prod),
     services: list(p.services).filter(approved).map(prod),
     offers: list(p.offers).filter(approved).map((o) => ({ text: o.name, ...(o.endsAt ? { valid_until: o.endsAt } : {}), ...src(o.provenance) })),
-    testimonials: list(p.testimonials).filter((t) => approved(t) && t.permission === 'granted').map((t) => ({ text: t.quote, ...(t.by ? { author: t.by } : {}), ...src(t.provenance) })),
-    locations: list(p.locations).filter(approved).map((l) => ({ location_id: l.id, name: l.name, ...(l.address ? { address: l.address } : {}), ...(l.phone ? { phone: l.phone } : {}), ...src(l.provenance) })),
+    // A quote leaves only when approved AND permitted (and, for a review platform, the platform's and the reviewer's permission too).
+    testimonials: list(p.testimonials).filter((t) => approved(t) && t.permission === 'granted' && (!t.platform || t.platformPermission === 'granted')).map((t) => ({
+      text: t.quote, ...(t.by ? { author: t.by } : {}), ...(t.authorRole ? { author_role: t.authorRole } : {}), ...(t.authorCompany ? { author_company: t.authorCompany } : {}),
+      ...(t.rating ? { rating: t.rating.value, best_rating: t.rating.best } : {}), ...(t.date ? { date: t.date } : {}), ...(t.platform ? { platform: t.platform, published_by: 'third_party' } : {}), ...src(t.provenance),
+    })),
+    locations: list(p.locations).filter(approved).map((l) => ({
+      location_id: l.id, name: l.name, ...(l.address ? { address: l.address } : {}), ...(l.phone ? { phone: l.phone } : {}), ...(l.city ? { city: l.city } : {}), ...(l.region ? { region: l.region } : {}),
+      ...(l.postalCode ? { postal_code: l.postalCode } : {}), ...(l.country ? { country: l.country } : {}), ...(l.email ? { email: l.email } : {}), ...(l.hours ? { hours: l.hours } : {}),
+      ...(l.mapUrl ? { map_url: l.mapUrl } : {}), ...(l.pageUrl ? { page_url: l.pageUrl } : {}), ...(l.timezone ? { timezone: l.timezone } : {}), ...(l.geo ? { latitude: l.geo.lat, longitude: l.geo.lng } : {}), ...src(l.provenance),
+    })),
     videos: [...new Set([
       ...list(p.assets).filter((a) => approved(a) && a.type === 'video' && ['owned', 'licensed'].includes(a.rights)).map((a) => a.url),
       ...list(p.videos).filter((v) => approved(v) && ['owned', 'licensed'].includes(v.rights)).map((v) => v.url),
@@ -246,7 +266,16 @@ export function videoPagesToBeam(profileIn: unknown, opts: ToBeamOptions = {}): 
     })),
     brand: { colors: p.brand?.colors || [], fonts: p.brand?.fonts || [], logoUrl: logo?.url || '', tone: typeof p.brand?.tone === 'string' ? p.brand.tone : p.brand?.tone?.tone || null },
     approvedFields: [...ok],
+    updatedAt: opts.now ?? new Date().toISOString(),
+    shared: buildSharedPayload(p, { now: opts.now }),
     approvedItems: ['products', 'services', 'offers', 'locations', 'sellingPoints', 'ctas'].flatMap((c) => list(p[c]).filter(approved).map((i) => i.id)).slice(0, 200),
+  }
+  // Nothing the owner approved changed since the last hand-off: keep that hand-off's time, so saving twice is a no-op (and is never a "newer" write).
+  const was: any = (opts.existing as any)?.video_pages
+  const stamp = (x: any) => JSON.stringify({ ...x, updatedAt: 0, shared: x?.shared ? { ...x.shared, updatedAt: 0 } : null })
+  if (was?.updatedAt && stamp(was) === stamp(out.video_pages)) {
+    (out.video_pages as any).updatedAt = was.updatedAt
+    if ((out.video_pages as any).shared && was.shared?.updatedAt) (out.video_pages as any).shared.updatedAt = was.shared.updatedAt
   }
   return mergeBeamProfiles(opts.existing ?? null, out as BeamBusinessProfile)
 }

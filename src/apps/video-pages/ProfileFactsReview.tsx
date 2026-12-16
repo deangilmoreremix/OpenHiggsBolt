@@ -14,7 +14,7 @@ import { ui } from './ui'
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
 const RIGHTS_LABEL: Record<string, string> = { unreviewed: 'Not checked yet', owned: 'I own it', licensed: 'I have a licence', third_party: 'Belongs to someone else', rejected: 'Do not use' }
 
-function SourceLine({ f, page }: { f: any; page?: string }) {
+export function SourceLine({ f, page }: { f: any; page?: string }) {
   if (!f) return null
   const when = String(f.observedAt || '').slice(0, 10)
   const src = page || f.sourceUrl
@@ -28,7 +28,7 @@ function SourceLine({ f, page }: { f: any; page?: string }) {
 }
 
 /** A text box that keeps what is typed until it is valid: an error is shown under it and nothing is saved while it is wrong. */
-function CheckedDraft({ id, label, value, area, check, onCommit, placeholder }: { id: string; label: string; value: string; area?: boolean; check?: (v: string) => string; onCommit: (v: string) => string | void; placeholder?: string }) {
+export function CheckedDraft({ id, label, value, area, check, onCommit, placeholder }: { id: string; label: string; value: string; area?: boolean; check?: (v: string) => string; onCommit: (v: string) => string | void; placeholder?: string }) {
   const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState('')
   const shown = draft ?? value

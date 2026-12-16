@@ -20,6 +20,8 @@ import {
   clipText as clip, cleanHttpsUrl, cleanHex, cleanPhone, cleanEmail, cleanMoney, cleanCurrency, cleanIsoDate,
 } from './businessProfile.js';
 import { classifyVideoUrl, validatePhone, validateEmail, CONTACT_KINDS, phoneKey } from './factUtils.js';
+import { cleanLocation } from './locations.js';
+import { cleanTestimonial, aggregateShowable } from './testimonials.js';
 
 export const SAVED_PROFILE_MAX_BYTES = 60000;
 const MAX_REVISION = 1_000_000;
@@ -120,9 +122,10 @@ function offer(raw) {
 function testimonial(raw) {
   const r = rec(raw);
   if (markedPrivate(r)) return null;
-  const quote = clip(r.quote, 400);
-  if (!quote) return null;
-  return { id: idOf(r.id, 'quote', quote), quote, by: clip(r.by, 120), permission: r.permission === 'granted' ? 'granted' : 'unconfirmed', ...flags(r), provenance: provenance(r.provenance, quote) };
+  const c = cleanTestimonial({ ...r, sourceUrl: safeProfileUrl(r.sourceUrl) || safeProfileUrl(rec(r.provenance).sourceUrl), authorImage: safeProfileUrl(r.authorImage) });
+  if (!c) return null;
+  const { sourceUrl: src, authorImage, ...rest } = c;
+  return { ...rest, ...(authorImage ? { authorImage } : {}), ...flags(r), provenance: provenance(r.provenance, c.quote) };
 }
 
 function faqItem(raw) {
@@ -136,9 +139,10 @@ function faqItem(raw) {
 function location(raw) {
   const r = rec(raw);
   if (markedPrivate(r)) return null;
-  const name = clip(r.name, 120);
-  if (!name) return null;
-  return { id: idOf(r.id, 'loc', `${name}|${clip(r.address, 200)}`), name, address: clip(r.address, 200), phone: cleanPhone(r.phone), hours: clip(r.hours, 240), sourceUrl: safeProfileUrl(r.sourceUrl), ...flags(r), provenance: provenance(r.provenance, name) };
+  const c = cleanLocation({ ...r, mapUrl: safeProfileUrl(r.mapUrl), pageUrl: safeProfileUrl(r.pageUrl), sourceUrl: safeProfileUrl(r.sourceUrl) });
+  if (!c) return null;
+  const { geo, hoursStructured, ...rest } = c;
+  return { ...rest, id: idOf(r.id, 'loc', `${c.name}|${c.address}`), ...(geo ? { geo } : {}), ...(hoursStructured ? { hoursStructured } : {}), ...flags(r), provenance: provenance(r.provenance, c.name) };
 }
 
 /** A picture or video. A rejected one keeps only the decision (id, address, rights), not the text found around it. */

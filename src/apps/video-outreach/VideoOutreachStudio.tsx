@@ -13,6 +13,7 @@ import dynamic from 'next/dynamic'
 import VideoOutreachPreview from './VideoOutreachPreview'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
+import { sharedPayloadFor } from '@/src/shared/profileBridge/savedProfileStore'
 import { installPersonalPageHooks } from '@/src/lib/outreach/personalPageHost'
 import { installOutreachModalHooks, createModalGate, cleanPickedPage, cleanPersonalizationOutput, type OpenVideoPagesRequest, type PickedVideoPage, type OpenPersonalizationRequest, type PersonalizationOutput } from '@/src/lib/outreach/hostModals'
 import { useLandingPagePicker } from '@/src/apps/video-pages/LandingPagePicker'
@@ -34,10 +35,12 @@ export function VideoOutreachFrame({ userId }: { userId: string }) {
   // Read-only getters: they return plain data, never a handle to storage, and only for the signed-in user.
   const businesses = useMemo(() => outreachBusinessesFor(userId), [userId])
   useEffect(() => {
-    const w = window as unknown as { __ovSavedBusinesses?: () => unknown; __ovSavedBusiness?: (website: string) => unknown }
+    const w = window as unknown as { __ovSavedBusinesses?: () => unknown; __ovSavedBusiness?: (website: string) => unknown; __ovSharedProfile?: (website: string) => unknown }
     w.__ovSavedBusinesses = () => outreachBusinessesFor(userId)
     w.__ovSavedBusiness = (website: string) => outreachContextFor(userId, String(website || ''))
-    return () => { delete w.__ovSavedBusinesses; delete w.__ovSavedBusiness }
+    // The shared Video Pages profile of one business (approved, rights-cleared items only; this owner's saves only). Null when there is none.
+    w.__ovSharedProfile = (website: string) => sharedPayloadFor(userId, String(website || ''))
+    return () => { delete w.__ovSavedBusinesses; delete w.__ovSavedBusiness; delete w.__ovSharedProfile }
   }, [userId])
   // "Create personal page" and the page visit events: the studio has no landing-page builder, so it asks this window, which uses the existing
   // Video Pages client. Pages are created unpublished; nothing here publishes or sends.

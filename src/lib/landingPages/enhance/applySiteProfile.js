@@ -16,12 +16,13 @@ import { brandKitFrom, applyBrandKitToRoot } from './brand.js';
  * @param {object} cfg   a page config (defaultConfig output) with `puck`
  * @param {object} site  the owner-reviewed business profile
  * @param {string} [tone]
+ * @param {{prefer?:{locationId?:string, branch?:string, city?:string}}} [opts]  the page's chosen branch / city: the matching approved location is the primary one
  */
-export function applySiteProfile(cfg, site, tone = '') {
+export function applySiteProfile(cfg, site, tone = '', opts = {}) {
   const view = approvedView(site);
   let puck = cfg.puck;
   if (puck) {
-    const { proposals } = buildProposals(view, puck, { insert: true });
+    const { proposals } = buildProposals(view, puck, { insert: true, prefer: { locationId: site?.locationId, ...(opts.prefer || {}) } });
     puck = applyProposals(puck, proposals, defaultSelection(proposals)).data;
     puck = { ...puck, root: { ...(puck.root || {}), props: applyBrandKitToRoot(puck.root?.props, brandKitFrom(view)) } };
     // The sender's own booking links, button and form destinations and phone/email are never changed by what was found on the prospect's site.

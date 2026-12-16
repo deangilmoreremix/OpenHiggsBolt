@@ -92,7 +92,9 @@ export function adaptWorkerProfile(bp) {
 
   out.products = list(src.products).map((p) => ({ ...rec(p), ...sourced(p), currency: rec(p).currency || priceCurrency(rec(p).price), image: rec(p).image_url || rec(p).image }));
   out.services = list(src.services).map((s) => ({ ...rec(s), ...sourced(s), currency: rec(s).currency || priceCurrency(rec(s).price), image: rec(s).image_url || rec(s).image }));
-  out.testimonials = list(src.testimonials).map((t) => ({ ...rec(t), quote: rec(t).text, by: rec(t).author, ...sourced(t) }));
+  // A quote: the customer's own words, who said it (name, role, company, photo), the rating the page published, the source and date (Task 04, VP-011).
+  out.testimonials = list(src.testimonials).map((t) => ({ ...rec(t), quote: rec(t).text, by: rec(t).author, authorRole: str(rec(t).author_role), authorCompany: str(rec(t).author_company), authorImage: str(rec(t).author_image),
+    rating: num(rec(t).rating), bestRating: num(rec(t).best_rating), publishedBy: str(rec(t).published_by), sourceName: str(rec(t).source_name), platform: str(rec(t).platform), ...sourced(t) }));
   const brandOffers = list(brand.offers).map(str).filter(Boolean);
   // An offer: its title (else its own words) as the name; the terms, discount, code and validity exactly as the page printed them (Task 03).
   const offerRows = list(src.offers).map((o) => {
@@ -103,7 +105,11 @@ export function adaptWorkerProfile(bp) {
   brandOffers.forEach((t) => { if (!offerRows.some((o) => o.text === t)) offerRows.push({ name: t, text: t, sourceUrl: str(brand.source_url), confidence: num(brand.confidence) }); });
   out.offers = offerRows;
   out.faqs = list(src.faqs).map((f) => ({ q: rec(f).question, a: rec(f).answer, ...sourced(f) }));
-  out.locations = list(src.locations).map((l) => ({ ...rec(l), locationId: rec(l).location_id, email: str(rec(l).email), sourceUrl: rec(l).source_url }));
+  // A branch: address parts, phone, email, hours (as published text, else the structured days), map and page links, coordinates and a time zone only when published (Task 04, VP-010).
+  out.locations = list(src.locations).map((l) => { const r = rec(l); return {
+    ...r, locationId: r.location_id, email: str(r.email), sourceUrl: r.source_url, postalCode: str(r.postal_code), pageUrl: str(r.page_url), mapUrl: str(r.map_url), timezone: str(r.timezone),
+    hours: str(r.hours) || hoursText(r.opening_hours), geo: num(r.latitude) !== null && num(r.longitude) !== null ? { lat: r.latitude, lng: r.longitude } : null,
+  }; });
 
   const points = list(src.selling_points).map((s) => ({ text: rec(s).text, kind: rec(s).kind, ...sourced(s, { method: 'page-text' }) }));
   [...list(brand.selling_points), ...list(brand.differentiators)].map(str).filter(Boolean).forEach((t) => {

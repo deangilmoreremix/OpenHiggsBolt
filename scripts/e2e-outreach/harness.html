@@ -17,6 +17,11 @@
     var host = String(website || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').toLowerCase();
     return (window.__ovSaved || []).find(function (b) { return b.host === host; }) || null;
   };
+  // The Video Pages shared profile of one business (STAND-IN: a spec fills window.__ovShared = { '<host>': payload }). The real host answers from the owner's own saved profile only (src/shared/profileBridge/savedProfileStore.ts sharedPayloadFor).
+  window.__ovSharedProfile = function (website) {
+    var host = String(website || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[\/?#].*$/, '').toLowerCase();
+    return (window.__ovShared || {})[host] || null;
+  };
   window.__ovSaved = [{
     host: 'saved-bakery.example', website: 'https://saved-bakery.example/',
     fields: { my_company: 'Saved Bakery (stand-in)', my_website: 'https://saved-bakery.example/', my_industry: 'Bakery', my_phone: '+1 555 0100', my_email: 'hi@saved-bakery.example' },

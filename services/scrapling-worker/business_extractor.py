@@ -73,6 +73,11 @@ def _flatten(node: Any) -> Iterable[dict]:
                     if key == "review" and isinstance(child, dict) and "reviewBody" in child and "_about" not in child and isinstance(node.get("name"), str):
                         child = {**child, "_about": node["name"]}
                     yield child
+        # Task 04 (VP-010): the places a business node says it has (`location`, a Place or a branch with its own address). An Event's venue is not a branch.
+        if "location" in node and not any(t.endswith("event") for t in _types(node)):
+            for child in _as_list(node.get("location")):
+                if isinstance(child, dict) and child.get("address"):
+                    yield from _flatten(child)
         item = node.get("item")
         if isinstance(item, (dict, list)):
             yield from _flatten(item)
@@ -126,6 +131,68 @@ def _address(addr: Any) -> tuple[str | None, str | None]:
         text = ", ".join(p for p in parts if p)
         return (text or None), city
     return None, None
+
+
+_ADDR_WORDS = {"street": "st", "avenue": "ave", "road": "rd", "boulevard": "blvd", "drive": "dr", "lane": "ln", "suite": "ste", "floor": "fl", "place": "pl", "court": "ct", "highway": "hwy", "parkway": "pkwy",
+               "north": "n", "south": "s", "east": "e", "west": "w", "apartment": "apt", "building": "bldg"}
+
+
+def _addr_key(text: str | None) -> str:
+    """The same street address written two ways gives the same key (case, punctuation, "Street"/"St.", "Suite"/"Ste" do not matter)."""
+    s = re.sub(r"[#.,;:/\\()\-]", " ", (text or "").lower().replace("&", " and "))
+    return " ".join(_ADDR_WORDS.get(w, w) for w in s.split() if w not in ("usa", "us"))
+
+
+def _address_parts(addr: Any) -> dict:
+    """The parts of a PostalAddress as published (street, city, region, postal code, country). A plain-text address has none."""
+    if not isinstance(addr, dict):
+        return {}
+    country = addr.get("addressCountry")
+    country = _s(country.get("name")) if isinstance(country, dict) else _s(country)
+    return {k: v for k, v in {"street": _s(addr.get("streetAddress")), "region": _s(addr.get("addressRegion")), "postal_code": _s(addr.get("postalCode")),
+                              "country": country[:2].upper() if country and len(country) == 2 else country}.items() if v}
+
+
+def _node_geo(node: dict) -> tuple[float | None, float | None]:
+    geo = node.get("geo") if isinstance(node.get("geo"), dict) else {}
+    lat, lng = _num(geo.get("latitude")), _num(geo.get("longitude"))
+    if lat is None or lng is None or abs(lat) > 90 or abs(lng) > 180 or (lat == 0 and lng == 0):
+        return None, None
+    return lat, lng
+
+
+def _node_map(node: dict, base: str) -> str | None:
+    """`hasMap` (an address or a Map with a url), as published. Never built from the street address."""
+    for m in _as_list(node.get("hasMap")):
+        u = _s(m.get("url")) if isinstance(m, dict) else _s(m)
+        if u and urlparse(urljoin(base, u)).scheme == "https":
+            return urljoin(base, u)
+    return None
+
+
+def _hours_rows(rows: list) -> list[dict]:
+    return [{"day": h.day, "open": h.open, "close": h.close} for h in rows if h.open and h.close]
+
+
+def _merge_location(into: dict, extra: dict) -> None:
+    """Fill what `into` is missing from `extra` (a second page or markup describing the same branch). Nothing already published is overwritten."""
+    for k, v in extra.items():
+        if v not in (None, "", [], {}) and into.get(k) in (None, "", [], {}):
+            into[k] = v
+
+
+def _location_record(node: dict, url: str, addr: str, city: str | None, parent: str | None) -> dict:
+    """One branch from a schema.org node: name, address parts, phone, email, opening hours, map and page links, coordinates, and a time zone
+    only when the node publishes one. Empty values are left out; nothing is guessed."""
+    lat, lng = _node_geo(node)
+    page = _s(node.get("url"))
+    hours = _hours_rows(_hours(node, url) or _hours_open_spec(node, url))
+    mail = _s(node.get("email"))
+    rec: dict = {"name": _s(node.get("name")), "address": addr, "city": city, "phone": _s(node.get("telephone")), "email": mail.replace("mailto:", "") if mail else None,
+                 "opening_hours": hours or None, "map_url": _node_map(node, url), "page_url": urljoin(url, page) if page and urlparse(urljoin(url, page)).scheme in ("http", "https") else None,
+                 "latitude": lat, "longitude": lng, "timezone": _s(node.get("timezone")), "parent_name": parent, "source_url": url, "method": "json-ld", "confidence": 0.85}
+    rec.update(_address_parts(node.get("address")))
+    return {k: v for k, v in rec.items() if v not in (None, "", [])}
 
 
 def _price(offers: Any) -> str | None:
@@ -371,6 +438,66 @@ def _hours_open_spec(node: dict, url: str) -> list[BusinessHours]:
         for d in span:
             out.setdefault(d, BusinessHours(day=_DAYS[d], open=opens, close=closes, source_url=url, confidence=0.85))
     return [out[d] for d in sorted(out)]
+
+
+_PLATFORMS = (("google", r"google|g\.page|grw-|elfsight"), ("yelp", r"yelp"), ("trustpilot", r"trustpilot"), ("facebook", r"facebook|fb\.com"), ("tripadvisor", r"tripadvisor"),
+              ("bbb", r"bbb\.org"), ("g2", r"g2\.com"), ("capterra", r"capterra"), ("amazon", r"amazon\."), ("yotpo", r"yotpo"), ("reviewsio", r"reviews\.io"))
+
+
+def _review_platform(*hints: str | None) -> str | None:
+    """A third-party review platform named by an address, a publisher name or a widget class. None when nothing names one."""
+    hay = " ".join(h for h in hints if h).lower()
+    for key, rx in _PLATFORMS:
+        if re.search(rx, hay):
+            return key
+    return None
+
+
+def _split_attribution(text: str) -> tuple[str, str | None, str | None]:
+    """"Jane Doe, Owner at Doe Bakery" -> name, role, company. Split only on an explicit " at " / " @ "; anything else stays the name as published."""
+    t = re.sub(r"^[\s\-–—~]+", "", text or "").strip()
+    m = re.match(r"^(.{2,60}?)\s*[,\-–—]\s*(.{2,60}?)\s+(?:at|@)\s+(.{2,60})$", t)
+    return (m.group(1), m.group(2), m.group(3)) if m else (t[:80], None, None)
+
+
+def _testimonial_extras(el: Any, base: str) -> dict:
+    """Role, company and photo printed next to a quote (class names role / title / job / company / avatar / photo)."""
+    out: dict = {}
+    scope = el.parent if el.parent is not None else el
+    for key, sel in (("author_role", "[class*='role' i], [class*='job' i], [class*='position' i], [class*='title' i]"), ("author_company", "[class*='company' i], [class*='business' i]")):
+        for node in [*el.css(sel), *scope.css(sel)]:
+            txt = re.sub(r"\s+", " ", node.get_all_text(strip=True))
+            if 2 <= len(txt) <= 80:
+                out[key] = txt
+                break
+    for img in [*el.css("img"), *scope.css("img")]:
+        cls = (img.attrib.get("class", "") + " " + img.attrib.get("alt", "")).lower()
+        src = (img.attrib.get("src") or img.attrib.get("data-src") or "").strip()
+        if src and not src.startswith("data:") and re.search(r"avatar|author|photo|portrait|customer|face|person", cls):
+            absolute = urljoin(base, src)
+            if urlparse(absolute).scheme in ("http", "https"):
+                out["author_image"] = absolute
+                break
+    return out
+
+
+_SAY_RX = re.compile(r"(what\s+(?:our\s+)?(?:customers?|clients?|people|patients?|guests?)\s+(?:are\s+)?say|testimonials?|customer\s+reviews?|reviews?|kind\s+words|happy\s+(?:customers?|clients?))", re.I)
+
+
+def _in_testimonial_section(el: Any) -> bool:
+    """The quote sits in a block whose class/id or heading says it is customer words ("What our customers say", "Testimonials", "Reviews")."""
+    node = el
+    for _ in range(5):
+        node = node.parent if node is not None else None
+        if node is None:
+            return False
+        marks = (node.attrib.get("class", "") + " " + node.attrib.get("id", "")).lower()
+        if "testimonial" in marks or "review" in marks or "customers-say" in marks:
+            return True
+        for h in node.css("h1, h2, h3, h4"):
+            if _SAY_RX.search(h.get_all_text(strip=True) or ""):
+                return True
+    return False
 
 
 def _testimonial_author(el: Any) -> str | None:
@@ -1266,7 +1393,7 @@ def _tracked_facts(page: Selector, url: str, store: Any, profile: BusinessProfil
         el = _tracked(page, _ADDRESS_SEL, "address-el", store, lambda e: 8 <= len(text_of(e)) <= 200 and re.search(r"\d", text_of(e)) and re.search(r"[A-Za-z]{3}", text_of(e)))
         if el is not None and not profile.locations:
             text = text_of(el)
-            location_keys.add(text.lower())
+            location_keys.add(_addr_key(text))
             profile.locations.append({"location_id": f"loc_{len(location_keys)}", "name": None, "address": text, "city": None,
                                       "phone": None, "source_url": url, "method": "tracked-element", "confidence": 0.5})
     if first_page:
@@ -1354,18 +1481,20 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             if _is_business(node, kinds):
                 addr, city = _address(node.get("address"))
                 tel, mail = _s(node.get("telephone")), _s(node.get("email"))
-                profile.name = profile.name or _s(node.get("name"))
+                branch_only = "place" in kinds   # a Place under `location` is a branch, not the business itself
+                if not branch_only:
+                    profile.name = profile.name or _s(node.get("name"))
                 if not profile.category:
                     profile.category = _business_category(node, kinds)
                 _specialties(node, url, profile.selling_points, special_seen)
                 desc = _s(node.get("description"))
                 if desc and len(desc) >= 30 and not json_ld_about:
                     json_ld_about = (desc[:600], url)
-                if addr and not profile.address:
+                if addr and not profile.address and not branch_only:
                     profile.address, profile.city = addr, city
-                if tel and not profile.phone:
+                if tel and not profile.phone and not branch_only:
                     profile.phone = BusinessContact(value=tel, source_url=url, method="json-ld", confidence=0.9)
-                if mail and not profile.email:
+                if mail and not profile.email and not branch_only:
                     profile.email = BusinessContact(value=mail.replace("mailto:", ""), source_url=url, method="json-ld", confidence=0.9)
                 for link in _as_list(node.get("sameAs")):
                     link = _s(link)
@@ -1377,17 +1506,19 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 if not profile.opening_hours:
                     profile.opening_hours = _hours(node, url) or _hours_open_spec(node, url)
                 if addr:
-                    lk = addr.lower()
-                    if lk not in location_keys:
+                    lk = _addr_key(addr)
+                    parent = node.get("branchOf") or node.get("parentOrganization")
+                    parent = _s(parent.get("name")) if isinstance(parent, dict) else _s(parent)
+                    rec = _location_record(node, url, addr, city, parent)
+                    node_loc = next((l for l in profile.locations if _addr_key(l.get("address")) == lk), None)
+                    if node_loc is None and len(profile.locations) < 20:
                         location_keys.add(lk)
-                        profile.locations.append({
-                            "location_id": f"loc_{len(location_keys)}", "name": _s(node.get("name")),
-                            "address": addr, "city": city, "phone": tel, "source_url": url,
-                            "method": "json-ld", "confidence": 0.85,
-                        })
-                    node_loc = next((l for l in profile.locations if (l.get("address") or "").lower() == lk), None)
-                    if node_loc is not None and _s(node.get("email")) and not node_loc.get("email"):
-                        node_loc["email"] = _s(node.get("email")).replace("mailto:", "")
+                        node_loc = {"location_id": f"loc_{len(location_keys)}", "name": None, "address": addr, "city": city, "phone": tel, "source_url": url, "method": "json-ld", "confidence": 0.85}
+                        profile.locations.append(node_loc)
+                    if node_loc is not None:
+                        _merge_location(node_loc, rec)
+                        if "place" not in kinds and mail and not node_loc.get("email"):
+                            node_loc["email"] = mail.replace("mailto:", "")
                 slogan = _s(node.get("slogan"))
                 if slogan and not brand.slogan:
                     brand.slogan, brand_touched = slogan, True
@@ -1432,8 +1563,18 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     rating = _num(rr.get("ratingValue")) if isinstance(rr, dict) else None
                     reviewed = node.get("itemReviewed")
                     about = _s(node.get("_about")) or (_s(reviewed.get("name")) if isinstance(reviewed, dict) else _s(reviewed))
-                    profile.testimonials.append(Testimonial(text=body, author=author, source_url=url, confidence=0.9, rating=rating, kind="review",
-                                                            date=_s(node.get("datePublished")), about=about))
+                    best = _num(rr.get("bestRating")) if isinstance(rr, dict) else None
+                    auth = node.get("author") if isinstance(node.get("author"), dict) else {}
+                    works = auth.get("worksFor")
+                    publisher = node.get("publisher")
+                    publisher = _s(publisher.get("name")) if isinstance(publisher, dict) else _s(publisher)
+                    review_url = _s(node.get("url"))
+                    platform = _review_platform(publisher, review_url, _s(node.get("isBasedOn")) if isinstance(node.get("isBasedOn"), str) else None)
+                    profile.testimonials.append(Testimonial(
+                        text=body, author=author, source_url=url, confidence=0.9, rating=rating, kind="review", date=_s(node.get("datePublished")), about=about,
+                        author_role=_s(auth.get("jobTitle")), author_company=_s(works.get("name")) if isinstance(works, dict) else _s(works),
+                        author_image=_image(auth.get("image"), url) if auth else None, best_rating=best,
+                        published_by="third_party" if platform else None, source_name=publisher if platform else None, platform=platform))
             agg = node.get("aggregateRating")
             if isinstance(agg, dict) and profile.rating_summary is None:
                 value = _num(agg.get("ratingValue"))
@@ -1510,13 +1651,26 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             profile.opening_hours = _hours_html(page, url, adaptive_store)
         for el in page.css("address"):
             text = re.sub(r"\s+", " ", el.get_all_text(separator=" ", strip=True))
-            key = text.lower()
+            key = _addr_key(text)
             if 8 <= len(text) <= 200 and re.search(r"\d", text) and key not in location_keys and len(profile.locations) < 20:
                 location_keys.add(key)
                 profile.locations.append({
                     "location_id": f"loc_{len(location_keys)}", "name": None, "address": text, "city": None,
                     "phone": None, "source_url": url, "method": "html-address", "confidence": 0.5,
                 })
+                head = el.css("h1, h2, h3, h4, strong, .name")   # a branch name printed in its own <address> block, or the heading just before it
+                label = head[0].get_all_text(strip=True) if len(head) else None
+                if not label and el.parent is not None:
+                    prev = [h for h in el.parent.css("h2, h3, h4") if h.get_all_text(strip=True)]
+                    label = prev[0].get_all_text(strip=True) if prev else None
+                if label and 2 <= len(label) <= 80 and label.lower() != text.lower() and not re.search(r"\d{3,}", label):
+                    profile.locations[-1]["name"] = label
+                maps = [a.attrib.get("href", "") for a in el.css("a[href]") if re.search(r"(google\.[a-z.]+/maps|maps\.google|goo\.gl/maps|maps\.apple|openstreetmap|waze\.com)", a.attrib.get("href", ""), re.I)]
+                if maps and urlparse(urljoin(url, maps[0])).scheme == "https":
+                    profile.locations[-1]["map_url"] = urljoin(url, maps[0])
+                mail_a = next((a for a in el.css("a[href^='mailto:']")), None)
+                if mail_a is not None:
+                    profile.locations[-1]["email"] = (mail_a.attrib.get("href") or "")[7:].split("?")[0].strip() or None
                 tel_a = next((a for a in el.css("a[href^='tel:']")), None)
                 if tel_a is not None:   # a phone printed inside the branch's own <address> block belongs to that branch
                     profile.locations[-1]["phone"] = re.sub(r"\s+", " ", (tel_a.attrib.get("href") or "")[4:].split(";")[0].split("?")[0]).strip() or None
@@ -1526,12 +1680,17 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         for el in page.css("blockquote"):
             cls = (el.attrib.get("class", "") + " " + (el.parent.attrib.get("class", "") if el.parent else "")).lower()
             text = el.get_all_text(strip=True)
-            if ("testimonial" in cls or "review" in cls) and text and text not in seen_quote and len(profile.testimonials) < 20:
+            if ("testimonial" in cls or "review" in cls or _in_testimonial_section(el)) and text and text not in seen_quote and len(profile.testimonials) < 20:
                 author = _testimonial_author(el)
                 if author and text.endswith(author):
                     text = text[: -len(author)].strip(" \n\t-–—~")  # the quote without the attribution line that follows it
+                name, role, company = _split_attribution(author) if author else (None, None, None)
+                extras = _testimonial_extras(el, url)
+                platform = _review_platform(cls, el.attrib.get("cite"), el.attrib.get("data-source"))
                 seen_quote.add(text)
-                profile.testimonials.append(Testimonial(text=text, author=author, source_url=url, confidence=0.6 if author else 0.5))
+                profile.testimonials.append(Testimonial(text=text, author=name or None, source_url=url, confidence=0.6 if author else 0.5,
+                                                        author_role=role or extras.get("author_role"), author_company=company or extras.get("author_company"), author_image=extras.get("author_image"),
+                                                        published_by="third_party" if platform else None, source_name=platform.capitalize() if platform else None, platform=platform))
         for el in page.css("[class*='case-study' i], [class*='success-story' i], [class*='customer-story' i]"):
             heading = el.css("h1, h2, h3, h4")
             para = el.css("p")

@@ -1,0 +1,109 @@
+{
+  "spec": "sharedprofile",
+  "ranAt": "2026-12-16T17:48:25.040Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 20,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] a prospect whose website has a shared profile shows it in Personalize",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] it shows the business name, address and the permitted quote (no branch is named: this prospect has no city, so none is made primary)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] unapproved branch, quote without permission are not shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] offers the name and the licensed pictures only (no unlicensed product picture, no call to action)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] using them fills the prospect fields",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the product picture used is the licensed one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the call to action and every sender destination are untouched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] another business is never given this profile (a host answering for the wrong business is refused)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a prospect with no shared profile shows nothing extra",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a prospect whose website has a shared profile shows it in Personalize",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] it shows the business name, address and the permitted quote (no branch is named: this prospect has no city, so none is made primary)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] unapproved branch, quote without permission are not shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] offers the name and the licensed pictures only (no unlicensed product picture, no call to action)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] using them fills the prospect fields",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the product picture used is the licensed one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the call to action and every sender destination are untouched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] another business is never given this profile (a host answering for the wrong business is refused)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a prospect with no shared profile shows nothing extra",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

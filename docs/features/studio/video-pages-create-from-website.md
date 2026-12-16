@@ -40,7 +40,7 @@ Video Pages window > the design picker (title "Choose a landing page") > "Create
 - Not seen live: business text fields (name, hours, offers), a real small-business site, the complete-profile scope. Sites that block automated access return an error by design.
 - Worker facts (selling points, calls to action, social links, brand wording, fonts, video addresses) are mapped from the worker's extractor output run on a local sample (`workerProfile.js`, `workerProfileMapping.test.js`), not from a live complete-profile run (VP-003, VP-007, VP-022: partial).
 - Applying a profile fills cards a design already has; it does not add new product, service or FAQ sections (VP-017..VP-021: partial). Headlines and descriptions are implemented (VP-015, VP-016); template matching is implemented (VP-014).
-- Sharing a saved profile with Personalization and Video Outreach is partial: on this device only, and Video Outreach's campaign editor does not read it yet (VP-012).
+- Sharing a saved profile with Personalization and Video Outreach is partial: on this device only, and Video Outreach's Personalize tool reads it through the host (see video-pages-locations-testimonials-shared-profiles.md).
 - The flow is covered in a real browser against stand-in data by `scripts/e2e-video-pages/enhancements.cjs` and `features-discovery.cjs`; the stand-in demo video is listed in `docs/marketing/demos/README.md`.
 
 ## How to test

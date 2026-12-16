@@ -52,3 +52,24 @@ Use the exact command and app name from `SCRAPLING_BEAM_DEPLOYMENT.md`. After th
 ## 5. External blocker
 
 Live verification needs the deployed worker and a real website, both outside this task. Until the owner deploys, the worker output is verified only from recorded fixtures and local HTML samples (pytest) and from the stand-in worker used by the browser specs. Nothing here claims a live run.
+
+## 6. Task 04: locations (VP-010) and testimonials (VP-011)
+
+Additive only: every new field is optional and absent output is valid, so an older client keeps working and the client tolerates older worker output.
+
+Files to copy byte for byte into `remix-new-editor`: `services/scrapling-worker/business_extractor.py`, `schemas.py`, `crawler.py`, `tests/test_locations_testimonials.py`, the regenerated scenario fixtures (`python3 tests/scenario_sites.py`), then regenerate the manifest (`node scripts/worker-parity.mjs --write`, then `--check`).
+
+1. Locations (`business_profile.locations[*]`, still free-form dicts). New optional keys: `region`, `postal_code`, `country`, `street`, `email`, `page_url` (the branch page), `map_url` (a maps link the page published; nothing is built from the street address), `latitude`, `longitude` (Schema.org `geo`), `opening_hours` rows and `hours` text (`openingHoursSpecification` / `openingHours`, copied as published), `timezone` only when the page publishes one (never guessed from the address), `parent_name` (`branchOf` / `parentOrganization`).
+   - Sources: a business node's `location` Place children (not Event nodes), `department`, `branchOf`; `<address>` blocks (the name is the heading inside the block or just before it); locations merged by a normalised address key (`_addr_key`) so the same branch found twice is one record. A Place node never replaces the business name, address, phone or email (`branch_only`).
+   - New helpers: `_ADDR_WORDS`, `_addr_key`, `_address_parts`, `_node_geo`, `_node_map`, `_hours_rows`, `_merge_location`, `_location_record`.
+   - Crawler priority paths added: `/branches`, `/stores`, `/store-locator`, `/find-us`, `/our-locations`, `/testimonials`, `/reviews`, `/customer-stories`.
+2. Testimonials (`business_profile.testimonials[*]`, pydantic `Testimonial`). New optional keys: `author_role`, `author_company`, `author_image`, `best_rating`, `published_by` (`site` or `third_party`), `source_name`, `platform` (google, yelp, trustpilot, facebook, tripadvisor, bbb, g2, capterra, amazon, yotpo, reviewsio). Existing `text`, `author`, `rating`, `date`, `source_url` are unchanged.
+   - Sources: Schema.org `Review` / `AggregateRating` / `Testimonial` (author `jobTitle`, `worksFor`, `image`, `bestRating`, `publisher`), blockquote and review blocks, and "what customers say" sections (`_in_testimonial_section`). Quotes are copied verbatim; an author is split into name and role/company only on " at " or " @ " (`_split_attribution`); nothing is invented.
+   - `_review_platform` reads the platform from the review URL or publisher; the client then asks for the platform's and the reviewer's permission.
+3. `tests/test_locations_testimonials.py` (8 tests). Worker pytest: 361 passed here.
+
+Client mapping (only if `remix-new-editor` has its own Video Pages client): the same field mapping as `src/lib/landingPages/enhance/workerProfile.js` (`postal_code`, `page_url`, `map_url`, `hours`, `latitude`/`longitude` to `geo`; testimonial `author_role`, `author_company`, `author_image`, `best_rating`, `published_by`, `source_name`, `platform`). Client tests: `src/lib/landingPages/__tests__/locationsTestimonials.test.js` (includes an old-shape worker payload).
+
+Rules: hours are copied as published; "open now" is never computed by the worker; a rating is copied as published and never averaged or combined; a review from a platform is flagged, never treated as owned.
+
+Deploy: not run from this task. The same owner deploy step as section 4 applies; after it, check one real site with a store-locator page and one with Review markup. Verification here is recorded fixtures and local HTML (pytest) only.

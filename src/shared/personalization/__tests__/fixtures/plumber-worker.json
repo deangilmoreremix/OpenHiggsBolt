@@ -188,7 +188,9 @@
     "method": "json-ld",
     "name": "Riverside Plumbing",
     "phone": "+1 813 555 0142",
-    "source_url": "https://riverside.example/"
+    "region": "FL",
+    "source_url": "https://riverside.example/",
+    "street": "12 River Rd"
    }
   ],
   "menu_items": [],

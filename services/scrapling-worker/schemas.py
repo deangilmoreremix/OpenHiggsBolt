@@ -158,6 +158,14 @@ class Testimonial(BaseModel):
     # What it is about, when the page says: a product or service name (Review.itemReviewed, or the item it was nested in),
     # or a success story's own heading. Used only to match a review to the product or service it is about.
     about: Optional[str] = None
+    # Added for Task 04 (VP-011). All as the page published them; absent when it did not. Older readers ignore unknown fields.
+    author_role: Optional[str] = None  # job title next to the author's name
+    author_company: Optional[str] = None  # business the author works for
+    author_image: Optional[str] = None  # the author's photo address, as published
+    best_rating: Optional[float] = None  # Review.reviewRating.bestRating
+    published_by: Optional[str] = None  # "third_party" when the quote comes from a review platform's widget or page; None = the site's own
+    source_name: Optional[str] = None  # the platform / publisher named by the markup ("Google", "Trustpilot" ...)
+    platform: Optional[str] = None  # google | yelp | trustpilot | facebook | tripadvisor | ... when recognised
 
 
 class RatingSummary(BaseModel):

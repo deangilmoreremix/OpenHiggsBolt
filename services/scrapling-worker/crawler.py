@@ -1021,6 +1021,8 @@ class ScraplingCrawler:
             "/about", "/about-us", "/our-story", "/team", "/our-team", "/staff",
             "/services", "/products", "/gallery", "/portfolio", "/projects", "/work",
             "/contact", "/locations", "/store", "/shop", "/menu",
+            # Task 04 (VP-010, VP-011): branch / store-locator pages and testimonial pages are worth reading early.
+            "/branches", "/stores", "/store-locator", "/find-us", "/our-locations", "/testimonials", "/reviews", "/customer-stories",
         )
 
         def score(url: str) -> int:

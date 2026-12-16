@@ -11,5 +11,5 @@ node scripts/e2e-outreach/serve.cjs & SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 sleep 1
 rc=0
-for spec in prospects insights thumbnails recorder recorder-denoise videopages styles bulk; do node "scripts/e2e-outreach/$spec.cjs" || rc=1; done
+for spec in prospects insights thumbnails recorder recorder-denoise videopages styles bulk sharedprofile; do node "scripts/e2e-outreach/$spec.cjs" || rc=1; done
 exit $rc

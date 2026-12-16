@@ -5,6 +5,7 @@
  */
 import { publishable, personalBusinessEmail, needsOwnConfirmation } from './businessProfile.js';
 import { classifyVideoUrl } from './factUtils.js';
+import { aggregateShowable } from './testimonials.js';
 
 const BRAND_KEYS = ['messaging', 'toneOfVoice', 'personality', 'headline', 'slogan', 'fonts'];
 
@@ -25,8 +26,9 @@ export function approvedView(profile) {
   Object.keys(profile.extras || {}).forEach((k) => { extras[k] = ticked(profile.extras[k]); });
   return {
     ...profile, business, ...pub, brand,
+    // A published rating is shown only with its count and its source.
     sellingPoints: ticked(profile.sellingPoints), ctas: ticked(profile.ctas),
-    ratings: ticked(profile.ratings), events: ticked(profile.events), team: ticked(profile.team), headlines: ticked(profile.headlines), industryHints: ticked(profile.industryHints),
+    ratings: ticked(profile.ratings).filter(aggregateShowable), events: ticked(profile.events), team: ticked(profile.team), headlines: ticked(profile.headlines), industryHints: ticked(profile.industryHints),
     videos: ticked(profile.videos).filter((v) => ['owned', 'licensed'].includes(v.rights) && !!classifyVideoUrl(v.url)),
     contacts: ticked(profile.contacts).filter((c) => !needsOwnConfirmation(profile, c)),
     socialProfiles: Object.fromEntries(Object.entries(profile.socialProfiles || {}).filter(([k]) => okExtra.has(`social.${k}`))),

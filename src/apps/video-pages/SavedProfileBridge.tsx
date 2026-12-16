@@ -9,6 +9,7 @@
  */
 import { useMemo, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
+import type { SaveChange } from '@/src/shared/profileBridge/sharedProfile'
 import { findSavedProfile, importForVideoPages, saveProfileToClients, describeAge } from '@/src/shared/profileBridge/savedProfileStore'
 import { ui } from './ui'
 
@@ -32,16 +33,40 @@ export function SavedProfileOffer({ website, previousRevision, onUse }: { websit
 export function SaveToClients({ profile }: { profile: any }) {
   const { user } = useUser()
   const [message, setMessage] = useState('')
-  const save = () => {
-    const r = saveProfileToClients(user?.id, profile)
-    setMessage(r.ok ? (r.created ? 'Saved to your clients. Personalization and Video Outreach can start from it.' : 'Updated in your clients.')
-      : r.reason === 'no-user' ? 'Sign in to save this to your clients.' : r.reason === 'too-big' ? 'This profile is too large to save to your clients.' : 'We could not save this to your clients.')
+  const [conflict, setConflict] = useState<SaveChange[] | null>(null)
+  const done = (r: ReturnType<typeof saveProfileToClients>) => {
+    if (r.ok) {
+      setConflict(null)
+      const n = r.changes.length
+      setMessage(r.created ? 'Saved to your clients. Personalization and Video Outreach can start from it.'
+        : n ? `Updated in your clients (${n} change${n === 1 ? '' : 's'} reconciled).` : 'Updated in your clients.')
+      return
+    }
+    if (r.reason === 'conflict') { setConflict(r.changes); setMessage('Both this profile and the saved copy were edited. Choose which version to keep.'); return }
+    setMessage(r.reason === 'no-user' ? 'Sign in to save this to your clients.' : r.reason === 'too-big' ? 'This profile is too large to save to your clients.' : 'We could not save this to your clients.')
   }
+  const save = () => done(saveProfileToClients(user?.id, profile))
+  const resolve = (how: 'mine' | 'theirs') => done(saveProfileToClients(user?.id, profile, { resolve: how }))
   return (
     <div data-save-to-clients className="flex flex-wrap items-center gap-2">
       <button type="button" className={ui.ghost} disabled={!user?.id || !profile?.website} onClick={save}>Save to my clients</button>
       <span className="text-[11px] text-white/40">Shares only what you approved, only on this device and only with your own account.</span>
-      {message ? <span role="status" className="text-xs text-primary font-bold">{message}</span> : null}
+      {message ? <span role="status" data-save-message className="text-xs text-primary font-bold">{message}</span> : null}
+      {conflict ? (
+        <div data-save-conflict className="w-full rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 space-y-2">
+          <ul className="space-y-1 text-xs text-white/70">
+            {conflict.map((c) => (
+              <li key={c.path} data-conflict-path={c.path}>
+                <span className="font-bold text-white">{c.path}</span>: this profile says {JSON.stringify(c.mine)}, the saved copy says {JSON.stringify(c.theirs)}. {c.why}
+              </li>
+            ))}
+          </ul>
+          <div className="flex gap-2">
+            <button type="button" data-resolve="mine" className={ui.ghost} onClick={() => resolve('mine')}>Use my version</button>
+            <button type="button" data-resolve="theirs" className={ui.ghost} onClick={() => resolve('theirs')}>Keep the saved version</button>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

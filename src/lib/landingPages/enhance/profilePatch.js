@@ -19,6 +19,8 @@ import { cleanPhone, contrastRatio } from '../templates.js';
 import { assetKey, ratingLabel } from './businessProfile.js';
 import { videoPlayerSource, videoKindLabel, offerStatus, offerIsLive, offerStatusLabel, validatePhone, countryHint, contactDisplay, PROVIDER_LABEL } from './factUtils.js';
 import { plainText, httpsLink } from './profileBlocks.js';
+import { choosePrimary, addressKey } from './locations.js';
+import { isUsable as quoteUsable, isAnonymousName, ratingText, aggregateShowable, PLATFORM_LABEL } from './testimonials.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
 const clip = (v, n) => plainText(v, n);
@@ -108,7 +110,7 @@ const expired = (endsAt, now) => { const t = Date.parse(`${endsAt}T23:59:59Z`); 
 /**
  * @param {object} profile  from normalizeDiscovery (items carry `approved`, `rights`, `permission`)
  * @param {object} puckData the page's Puck data
- * @param {{now?:number, useSuggestions?:boolean, mode?:'light'|'dark', insert?:boolean}} [opts]  `insert`: add a ProfileCards / ImageGallery section when the design has no place for approved items
+ * @param {{now?:number, useSuggestions?:boolean, mode?:'light'|'dark', insert?:boolean, prefer?:{locationId?:string, branch?:string, city?:string}}} [opts]  `prefer`: the page's chosen branch / city; the matching approved location is the primary one  `insert`: add a ProfileCards / ImageGallery section when the design has no place for approved items
  * @returns {{proposals:object[], unplaced:{what:string, why:string}[]}}
  */
 export function buildProposals(profile, puckData, opts = {}) {
@@ -225,8 +227,16 @@ export function buildProposals(profile, puckData, opts = {}) {
   if (team.length && !asProfileCards('team', 'Meet the team', team, 'Team section', 'sections', (m) => ({ image: '', imageAlt: '', title: clip(m.name, 100), text: clip(m.role, 120), meta: '', url: '', linkLabel: '' }), 8)) unplaced.push({ what: 'Team', why: 'This design has no section for people.' });
   const upcoming = (profile?.events || []).filter((e) => { const t = Date.parse(e.endDate || e.startDate || ''); return !/cancel/i.test(e.status || '') && !(Number.isFinite(t) && t < now - 864e5); });
   if (upcoming.length && !asProfileCards('events', 'Upcoming events', upcoming, 'Events section', 'sections', (e) => ({ image: '', imageAlt: '', title: clip(e.name, 100), text: clip([e.location, e.description].filter(Boolean).join(' · '), 300), meta: clip([String(e.startDate || '').slice(0, 10), e.endDate && e.endDate !== e.startDate ? String(e.endDate).slice(0, 10) : ''].filter(Boolean).join(' to '), 80), url: httpsLink(e.url), linkLabel: e.url ? 'Details' : '' }), 6)) unplaced.push({ what: 'Events', why: 'This design has no section for events.' });
-  const rated = (profile?.ratings || []).filter((r) => typeof r.value === 'number' && (r.kind === 'aggregate' || r.reviewCount || r.ratingCount));
+  const rated = (profile?.ratings || []).filter((r) => typeof r.value === 'number' && (r.kind === 'aggregate' || r.reviewCount || r.ratingCount) && aggregateShowable(r));   // a published aggregate rating is shown only with its count and its source, exactly as published
   if (rated.length && !asProfileCards('ratings', 'What people say about us', rated, 'Ratings section', 'sections', (r) => ({ image: '', imageAlt: '', title: clip(r.label || ratingLabel(r.value, r.best, r.reviewCount), 80), text: clip([r.itemName, r.sourceName && `via ${r.sourceName}`].filter(Boolean).join(' · '), 160), meta: '', url: '', linkLabel: '' }), 4)) unplaced.push({ what: 'Ratings', why: 'This design has no section for ratings.' });
+
+  // ---- locations (approved branches only). The branch that matches the page's chosen city / branch comes first and is the primary one.
+  const locOrder = choosePrimary(profile?.locations || [], opts.prefer || {});
+  const primaryLoc = locOrder.primary;
+  if (locOrder.ordered.length) {
+    const locCard = (l) => ({ image: '', imageAlt: '', title: clip(l.name, 100), text: clip([l.address, l.hours && `Hours: ${l.hours}`, l.phone, l.email].filter(Boolean).join(' · '), 300), meta: l === primaryLoc ? 'Your nearest branch' : '', url: httpsLink(l.mapUrl || l.pageUrl), linkLabel: l.mapUrl ? 'Get directions' : l.pageUrl ? 'Branch page' : '' });
+    if (!asProfileCards('locations', 'Our locations', locOrder.ordered, 'Locations section', 'contact', locCard, 6)) unplaced.push({ what: 'Locations', why: 'This design has no section for branches.' });
+  }
 
   // ---- FAQ (verified pairs only; suggested questions are never auto-filled)
   const faqCard = first('FaqCard')[0];
@@ -287,8 +297,10 @@ export function buildProposals(profile, puckData, opts = {}) {
   const quotes = profile?.testimonials || [];
   if (quotes.length) {
     if (quoteCard) {
-      const allowed = quotes.filter((q) => q.permission === 'granted');
-      if (allowed.length) add({ path: `${quoteCard.props.id}#quotes`, label: 'Testimonials (permission confirmed)', group: 'sections', next: allowed.slice(0, 4).map((q) => ({ text: q.quote, name: q.by || 'Customer', role: '' })), source: provenanceOf(allowed[0].provenance), itemIds: allowed.slice(0, 4).map((q) => q.id) });
+      const allowed = quotes.filter(quoteUsable);   // approved, owner permission, and (review platforms) the platform's and the reviewer's permission
+      const card = (q) => ({ text: q.quote, name: isAnonymousName(q.by) ? '' : q.by, role: clip([q.authorRole, q.authorCompany].filter(Boolean).join(', '), 100),
+        meta: clip([q.rating && q.sourceUrl ? ratingText(q.rating) : '', PLATFORM_LABEL[q.platform] ? `via ${PLATFORM_LABEL[q.platform]}` : ''].filter(Boolean).join(' · '), 80), ...(q.useAuthorImage && q.authorImage ? { avatar: httpsLink(q.authorImage) } : {}) });
+      if (allowed.length) add({ path: `${quoteCard.props.id}#quotes`, label: 'Testimonials (permission confirmed)', group: 'sections', next: allowed.slice(0, 4).map(card), source: provenanceOf(allowed[0].provenance), itemIds: allowed.slice(0, 4).map((q) => q.id) });
       else out.push(proposal({ path: `${quoteCard.props.id}#quotes`, label: 'Testimonials', group: 'sections', old: getAt(puckData, `${quoteCard.props.id}#quotes`), next: [], source: provenanceOf(quotes[0].provenance), status: 'blocked', reason: 'Confirm you have the customer’s permission to show each quote.' }));
     } else unplaced.push({ what: 'Testimonials', why: 'This design has no testimonial section.' });
   }
@@ -329,14 +341,15 @@ export function buildProposals(profile, puckData, opts = {}) {
   const country = countryHint(factValue(biz.address), profile?.website);
   // Phone numbers: the business's main number first, then the approved extra ones. A number tied to a branch is labelled with the branch; every one is checked
   // (libphonenumber-js) and shown in its national form, and dialled in E.164.
-  const phoneRows = [...(phoneFact ? [{ value: phoneFact, loc: '' }] : []), ...ofKind('phone').map((c) => ({ value: c.value, loc: c.locationName || '' }))]
+  const locRows = (k) => (primaryLoc ? [primaryLoc] : []).concat(locOrder.ordered.filter((l) => l !== primaryLoc)).filter((l) => l[k]).slice(0, 3);
+  const phoneRows = [...(primaryLoc?.phone ? [{ value: primaryLoc.phone, loc: primaryLoc.name }] : []), ...(phoneFact ? [{ value: phoneFact, loc: '' }] : []), ...ofKind('phone').map((c) => ({ value: c.value, loc: c.locationName || '' })), ...locRows('phone').filter((l) => l !== primaryLoc).map((l) => ({ value: l.phone, loc: l.name }))]
     .map(({ value, loc }) => { const r = validatePhone(value, { country }); return r.ok ? { tel: cleanPhone(r.e164 || r.value), shown: r.display, loc: clip(loc, 40) } : null; })
     .filter((r, i, all) => r && r.tel && all.findIndex((x) => x && x.tel === r.tel) === i);
   const phones = phoneRows.map((r) => r.tel);
   const phoneLines = phoneRows.map((r) => (r.loc ? `${r.loc}: ${r.shown}` : r.shown));
   const emails = [...(factValue(biz.email) ? [factValue(biz.email)] : []), ...ofKind('email').map((c) => (c.locationName ? `${clip(c.locationName, 40)}: ${c.value}` : c.value))].map((v) => clip(v, 90)).filter((v, i, all) => v && all.indexOf(v) === i);
-  const addresses = [...(factValue(biz.address) ? [factValue(biz.address)] : []), ...ofKind('address').map((c) => (c.locationName && c.label !== c.locationName ? `${clip(c.locationName, 40)}: ${c.value}` : c.value))].map((v) => clip(v, 140)).filter((v, i, all) => v && all.indexOf(v) === i);
-  const hoursText = [...(factValue(biz.hours) ? [factValue(biz.hours)] : []), ...ofKind('hours').map((c) => (c.locationName ? `${clip(c.locationName, 40)}: ${c.value}` : c.value))].map((v) => clip(v, 120)).filter(Boolean);
+  const addresses = [...(primaryLoc?.address ? [primaryLoc.address] : []), ...(factValue(biz.address) ? [factValue(biz.address)] : []), ...locRows('address').filter((l) => l !== primaryLoc).map((l) => `${clip(l.name, 40)}: ${l.address}`), ...ofKind('address').map((c) => (c.locationName && c.label !== c.locationName ? `${clip(c.locationName, 40)}: ${c.value}` : c.value))].map((v) => clip(v, 140)).filter((v, i, all) => { const key = (x) => addressKey(String(x).replace(/^[^:]{1,40}:\s+(?=\d)/, '')); return v && all.findIndex((x) => key(x) === key(v)) === i; });
+  const hoursText = [...(primaryLoc?.hours ? [primaryLoc.hours] : []), ...(factValue(biz.hours) ? [factValue(biz.hours)] : []), ...ofKind('hours').map((c) => (c.locationName ? `${clip(c.locationName, 40)}: ${c.value}` : c.value))].map((v) => clip(v, 120)).filter((v, i, all) => v && all.indexOf(v) === i);
   const firstPhone = phones[0] || '';
   if (foot) {
     const phone = phoneRows[0]?.shown || firstPhone;

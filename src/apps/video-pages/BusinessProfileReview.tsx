@@ -2,12 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { Check, X, ShieldCheck, ImageOff } from 'lucide-react'
-import { approveProfile, editBusinessField, addManualItem, editItem, removeItem, linkedItemOf, assetCategoryCounts, publishable, setTestimonialPermission, needsOwnConfirmation, RIGHTS, PROFILE_LIMITS } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { approveProfile, editBusinessField, addManualItem, editItem, removeItem, linkedItemOf, assetCategoryCounts, publishable, needsOwnConfirmation, RIGHTS, PROFILE_LIMITS } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { approvedView } from '@/src/lib/landingPages/enhance/approvedView.js'
 import { offerStatus } from '@/src/lib/landingPages/enhance/factUtils.js'
 import { suggestTone, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
 import { ui } from './ui'
 import { VideosReview, OffersReview, ContactsReview } from './ProfileFactsReview'
+import { LocationsReview, TestimonialsReview } from './ProfileLocationsQuotes'
 import Disclosure from './Disclosure'
 import { useAssetAnalysis, AssetCheckBar, ColourSuggestions } from './AssetChecks'
 
@@ -62,30 +63,12 @@ export function ToneField({ profile, value, onChange }: { profile: any; value: s
 }
 
 /**
- * Customer quotes found on the website. A quote can be used only after the owner says they have the customer's
- * permission; taking permission away un-approves it. Nothing here is ever ticked for them.
+ * Customer quotes found on the website (VP-011): see ProfileLocationsQuotes.tsx. A quote can be used only after the owner approves it and
+ * confirms permission to reuse it; nothing is ever ticked for them. Kept under this name for the editor's panel.
  */
 export function Testimonials({ profile, onChange, as: Wrap = 'div' }: { profile: any; onChange: (next: any) => void; as?: 'div' | 'fieldset' }) {
-  const quotes: any[] = profile?.testimonials || []
-  if (!quotes.length) return null
-  const toggle = (id: string, on: boolean) => onChange(on ? approveProfile(profile, [id]) : withItem(profile, 'testimonials', id, { approved: false }))
-  const inner = (
-    <>
-      {Wrap === 'fieldset' ? <legend className={`${ui.label} px-1`}>Customer quotes</legend> : <div className={ui.label} id="bp-quotes">Customer quotes from your website</div>}
-      <p className="text-[11px] text-white/40 mb-2">A quote is shown only when you confirm you have the customer&apos;s permission and choose to use it.</p>
-      <ul className="grid gap-3">
-        {quotes.map((t) => (
-          <li key={t.id} data-testimonial={t.id} data-usable={t.approved && t.permission === 'granted' ? 'true' : 'false'} className="grid gap-1 min-w-0">
-            <blockquote className="text-xs text-white/80 break-words">&ldquo;{t.quote}&rdquo;{t.by ? <span className="text-white/50"> {t.by}</span> : null}</blockquote>
-            <Source f={t.provenance} />
-            <label className="flex items-start gap-2 text-xs text-white/70"><input type="checkbox" className="mt-0.5" aria-label="I have permission to show this quote" checked={t.permission === 'granted'} onChange={(e) => onChange(setTestimonialPermission(profile, t.id, e.target.checked))} /><span>I have this customer&apos;s permission to show this quote</span></label>
-            <label className="flex items-start gap-2 text-xs text-white/70"><input type="checkbox" className="mt-0.5" aria-label="Use this quote" disabled={t.permission !== 'granted'} checked={!!t.approved && t.permission === 'granted'} onChange={(e) => toggle(t.id, e.target.checked)} /><span>{t.permission === 'granted' ? 'Use this quote' : 'Use this quote (needs permission first)'}</span></label>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-  return Wrap === 'fieldset' ? <fieldset className={`${ui.panel} min-w-0`}>{inner}</fieldset> : <div role="group" aria-labelledby="bp-quotes" className={`${ui.panel} min-w-0`}>{inner}</div>
+  if (!(profile?.testimonials || []).length && !(profile?.ratings || []).length) return null
+  return <TestimonialsReview profile={profile} onChange={onChange} as={Wrap} />
 }
 
 
@@ -315,31 +298,7 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
       ...(profile.contacts || []).filter((c: any) => !needsOwnConfirmation(profile, c)).map((c: any) => c.id)]
     onChange(approveProfile(profile, ids))
   }
-  const renameItem = (coll: string, id: string, name: string) => onChange({ ...withItem(profile, coll, id, { name: name.trim().slice(0, 120) }), manual: { ...(profile.manual || {}), [`${coll}.${id}`]: true } })
 
-  const list = (coll: 'locations', title: string, extra?: (it: any) => ReactNode) => (
-    <fieldset className={`${ui.panel} min-w-0`}>
-      <legend className={`${ui.label} px-1`}>{title}</legend>
-      {!(profile[coll] || []).length ? <p className="text-[11px] text-white/40 mb-2">None were found on the website. Add yours below, or leave it empty.</p> : null}
-      <ul className="grid gap-2">
-        {(profile[coll] || []).map((it: any) => (
-          <li key={it.id} className="flex items-start gap-3 min-w-0">
-            <input type="checkbox" aria-label={`Use ${it.name}`} checked={!!it.approved} onChange={(e) => toggleItem(coll, it.id, e.target.checked)} className="mt-2" />
-            <div className="flex-1 min-w-0 grid gap-1">
-              <Draft id={`bp-${it.id}`} label={`${title === 'Offers' ? 'Offer' : title === 'Branches' ? 'Branch' : title.slice(0, -1)} name`} value={it.name} onCommit={(v) => renameItem(coll, it.id, v)} />
-              {extra ? extra(it) : null}
-              <Source f={it.provenance} />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <AddItem word={title === 'Branches' ? 'branch' : title.slice(0, -1).toLowerCase()} onAdd={(name) => onChange(addManualItem(profile, coll, name))} />
-    </fieldset>
-  )
-  const branchFacts = (l: any) => {
-    const t = [l.address, l.phone, l.hours].filter(Boolean).join(' · ')
-    return t ? <p className="text-[11px] text-white/50 break-words">{t}</p> : null
-  }
   return (
     <section data-business-profile-review aria-label="Business profile review" className="grid gap-4">
       <div role="note" className={`${ui.panel} flex gap-2 text-xs text-white/70`}>
@@ -369,8 +328,8 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
       <OffersReview profile={profile} onChange={onChange} />
       <VideosReview profile={profile} onChange={onChange} />
       <ContactsReview profile={profile} onChange={onChange} />
-      {list('locations', 'Branches', branchFacts)}
-      <Testimonials profile={profile} onChange={onChange} as="fieldset" />
+      <LocationsReview profile={profile} onChange={onChange} />
+      <TestimonialsReview profile={profile} onChange={onChange} as="fieldset" />
       <WorkerFacts profile={profile} onChange={onChange} />
 
       <fieldset className={`${ui.panel} min-w-0`}>

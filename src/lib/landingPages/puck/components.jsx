@@ -821,7 +821,7 @@ export function QuoteCard({ columns, heading, quotes }) {
       {asList(quotes).map((q, i) => (
         <figure key={i} className="pk-quote">
           <blockquote>{`\u201C${t(q.text)}\u201D`}</blockquote>
-          <figcaption>{imgUrl(q.avatar) ? <img className="pk-avatar" src={imgUrl(q.avatar)} alt="" loading="lazy" width="46" height="46" /> : <i className="pk-dot pk-dot--lg">{String(q.name || '?').slice(0, 1).toUpperCase()}</i>}<span><b>{t(q.name)}</b><small>{t(q.role)}</small></span></figcaption>
+          <figcaption>{imgUrl(q.avatar) ? <img className="pk-avatar" src={imgUrl(q.avatar)} alt="" loading="lazy" width="46" height="46" /> : <i className="pk-dot pk-dot--lg">{String(q.name || '?').slice(0, 1).toUpperCase()}</i>}<span><b>{t(q.name)}</b><small>{t(q.role)}</small>{q.meta ? <small className="pk-quote-meta">{t(q.meta)}</small> : null}</span></figcaption>
         </figure>
       ))}
     </CardShell>
