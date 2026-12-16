@@ -226,3 +226,15 @@ describe('Transcript editor in this app (sourceMedia is a URL string)', () => {
     }
   })
 })
+
+describe('dubbing and lip sync use the speech as it plays', () => {
+  it('shows the mix-based panels when a voiceover is already in the audio mix, and the preview-based ones otherwise', async () => {
+    h.tracks = [{ id: 'v1', name: 'Voiceover', kind: 'voiceover', url: 'blob:vo', muted: false, length: 4, start: 0, trimStart: 0, volume: 1 } as never]
+    render(<SpokenPersonalizationPanel defaultOpen />)
+    await waitFor(() => expect(screen.getByTestId('lipsync-from-mix')).toBeTruthy())
+    cleanup()
+    h.tracks = []
+    render(<SpokenPersonalizationPanel defaultOpen />)
+    expect(screen.queryByTestId('lipsync-from-mix')).toBeNull()
+  })
+})

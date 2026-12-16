@@ -13,6 +13,8 @@ import type { PronunciationDict } from '../localAI/voice/pronunciation'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { LipSyncPanel } from './LipSyncPanel'
 import { DubPanel } from './DubPanel'
+import { DubFromMix } from './DubFromMix'
+import { LipSyncFromMix } from './LipSyncFromMix'
 import { silenceTracks } from './mixMute'
 
 const DEFAULT_SCRIPT = 'Hi {{first_name}}, I made this video for {{business_name}}.'
@@ -60,6 +62,7 @@ function useVideoSeconds(url: string | undefined): number | null {
 
 export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo, updatePreviewComposition } = useDemoPersonalize()
+  const hasVoiceover = (previewSettings?.audioTracks ?? []).some((t) => t.kind === 'voiceover' && !!t.url)
   const mixRef = useRef(previewSettings?.audioTracks)
   mixRef.current = previewSettings?.audioTracks
   const { engine, state, ensure } = useLocalVoice()
@@ -107,7 +110,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const consent = state?.consent ?? false
   const downloading = state?.status === 'downloading'
 
-  const useLine = (text: string) => {
+  const insertSuggestedLine = (text: string) => {
     const mine = script.trim() !== '' && script !== DEFAULT_SCRIPT && !suggested.scripts.some((x) => x.text === script.trim())
     setScript(mine ? `${script.trim()} ${text}` : text)
   }
@@ -173,7 +176,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
               <div style={hintStyle}>Lines from their website, in {suggested.wording}. Pick one to edit; nothing is spoken until you press Preview speech.</div>
               <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                 {suggested.scripts.map((x) => (
-                  <button key={x.id} type="button" data-testid={`spoken-line-${x.id}`} title={x.text} onClick={() => useLine(x.text)} style={{ ...chipStyle(script.trim() === x.text), minHeight: 24, fontSize: 10 }}>{x.label}</button>
+                  <button key={x.id} type="button" data-testid={`spoken-line-${x.id}`} title={x.text} onClick={() => insertSuggestedLine(x.text)} style={{ ...chipStyle(script.trim() === x.text), minHeight: 24, fontSize: 10 }}>{x.label}</button>
                 ))}
               </div>
             </div>
@@ -218,11 +221,22 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           )}
           {error && <div role="alert" data-testid="spoken-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p data-testid="spoken-cost" style={{ ...hintStyle, margin: 0 }}>
-            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is its own step below. It uses credits on the same account, shows the provider's estimate first and only starts when you press Start (the local voices are English only, so a dub comes from the provider).
+            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is its own step below. It uses credits on the same account, shows the provider&apos;s estimate first and only starts when you press Start (the local voices are English only, so a dub comes from the provider).
           </p>
           <p style={{ ...hintStyle, margin: 0 }}>Synthetic voice: the audio is AI generated and sounds like the chosen voice, not the person in your video. Voice cloning is not done by this local voice; the dubbing step below clones the voice in your video through the provider, with your confirmation.</p>
-          {result && !result.preview && <LipSyncPanel audio={speechBlob} sampleAudio={!!result.preview} stale={stale} speechSec={result.durationSec} videoSec={videoSec} />}
-          <DubPanel videoSec={videoSec} audio={result && !result.preview ? speechBlob : null} sampleAudio={!!result?.preview} stale={stale} speechSec={result?.durationSec} onPersonalizedApplied={() => silenceTracks(() => mixRef.current, updatePreviewComposition, (mixRef.current ?? []).filter((t) => t.kind === 'voiceover').map((t) => t.id))} />
+          {/* Speech that is already in the audio mix (added here earlier, or a voiceover from elsewhere) is prepared as the video PLAYS it:
+              its start, trim and length. Otherwise the speech just previewed above is used. One lip-sync and one dubbing panel either way. */}
+          {hasVoiceover ? (
+            <>
+              <LipSyncFromMix />
+              <DubFromMix />
+            </>
+          ) : (
+            <>
+            {result && !result.preview && <LipSyncPanel audio={speechBlob} sampleAudio={!!result.preview} stale={stale} speechSec={result.durationSec} videoSec={videoSec} />}
+            <DubPanel videoSec={videoSec} audio={result && !result.preview ? speechBlob : null} sampleAudio={!!result?.preview} stale={stale} speechSec={result?.durationSec} onPersonalizedApplied={() => silenceTracks(() => mixRef.current, updatePreviewComposition, (mixRef.current ?? []).filter((t) => t.kind === 'voiceover').map((t) => t.id))} />
+            </>
+          )}
           <TranscriptVariableEditor profile={profile} />
         </div>
       )}

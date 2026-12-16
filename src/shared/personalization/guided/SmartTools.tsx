@@ -1,12 +1,13 @@
 'use client'
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, Share2, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, Mic, Share2, XCircle } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { buildPreviewInput } from './buildPreviewInput'
 import { isAddedImageLayer } from '../preview/presets'
 import { suggestCopy } from '../copy/copyVariants'
 import { SocialPublishContext } from '@/components/SocialPublishProvider'
+import { setSpokenScriptDraft } from './SpokenPersonalizationPanel'
 import { analyzePixels, buildAssetReport, type AssetInput, type AssetReport } from '../intelligence/imageIntel'
 import { loadPixels } from '../intelligence/pixelLoader'
 import { analyzeAudioSamples, decodeMediaAudio, recommendGain } from '../intelligence/audioIntel'
@@ -463,6 +464,7 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
   const copy = useMemo(() => suggestCopy({ businessName: facts.businessName, industry: facts.industry, location: facts.location, phone: facts.phone, website: facts.website }), [facts])
   const script = useMemo(() => buildScript(facts, { purpose: facts.offer ? 'promo' : 'intro', tone, seconds }), [facts, tone, seconds])
   const [scriptText, setScriptText] = useState<string | null>(null)
+  const [spokenStatus, setSpokenStatus] = useState<string | null>(null)
   const description = useMemo(() => describeVideo(facts), [facts])
   const ctas = useMemo(() => ctaIdeas(facts), [facts])
   const keywords = useMemo(() => extractKeywords([clientForm.brandDescription, clientForm.industry, clientForm.offer].filter(Boolean).join('. '), 6), [clientForm.brandDescription, clientForm.industry, clientForm.offer])
@@ -545,6 +547,11 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
             </div>
             <textarea data-testid="fc-script" aria-label="Video script" value={scriptText ?? script.text} onChange={(e) => setScriptText(e.target.value)} rows={3} style={{ ...inputStyle, width: '100%', resize: 'vertical' }} />
             <div style={hintStyle}>{(scriptText ?? script.text).split(/\s+/).filter(Boolean).length} words ≈ {Math.round((scriptText ?? script.text).split(/\s+/).filter(Boolean).length / 2.5)}s spoken. Edit freely.</div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
+              <button type="button" data-testid="fc-speak-script" disabled={!(scriptText ?? script.text).trim()} onClick={() => { setSpokenScriptDraft((scriptText ?? script.text).trim()); setSpokenStatus('Put into the spoken line under “Spoken personalization”. Nothing is spoken yet: press Preview speech there (the free voice asks before its one-time download).') }} style={{ ...small, display: 'inline-flex', alignItems: 'center', gap: 5 }}><Mic size={12} /> Speak this script</button>
+              <span style={{ ...hintStyle, margin: 0 }}>Sends this text to the spoken line, where you pick a free local voice, hear it, and add it to the audio mix as a voiceover (volume, start and fades are set there).</span>
+            </div>
+            {spokenStatus && <div data-testid="fc-speak-status" role="status" style={{ ...hintStyle, color: C.text }}>{spokenStatus}</div>}
           </div>
           <div>
             <div style={{ ...hintStyle, marginBottom: 4 }}>Description for posts and your landing page</div>
