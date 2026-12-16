@@ -1,4 +1,5 @@
 import { BUILTIN_BACKGROUNDS, effectsActive, loadEffects, saveEffects, applyCameraEffects } from '../../lib/recorder/effects.js';
+import { SHAPES, POSITIONS, presetLayout, layoutPreset, dragLayout, resizeLayout, clampLayout, shapeId, shapeRadius, MIN_SIZE, MAX_SIZE } from '../../lib/recorder/presenterLayout.js';
 import { BaseModal } from './BaseModal.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
 import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../../lib/recorder/permissions.js';
@@ -14,6 +15,9 @@ const QUALITY_OPTIONS = [
   { id: '720p', name: '720p', resolution: '1280x720', fps: 30 },
   { id: '480p', name: '480p', resolution: '854x480', fps: 30 }
 ];
+
+// Frame rate choices (the camera and the screen share are asked for this; the device may give less).
+export const FPS_OPTIONS = [15, 24, 30, 60];
 
 const MODES = [
   { id: 'screen', label: 'Screen', title: 'Record your screen', tip: 'Record your screen, a window or a tab, with your voice' },
@@ -149,6 +153,7 @@ export class RecorderModal extends BaseModal {
 
     this.recordingType = 'screen';
     this.selectedQuality = '1080p';
+    this.selectedFps = 30;
     this.micOptions = DEFAULT_MIC_OPTIONS;
     this.selectedMic = 'default';
     this.cameraList = DEFAULT_CAMERA_OPTIONS;
@@ -163,6 +168,8 @@ export class RecorderModal extends BaseModal {
     // 'circle' is the face bubble used by video-outreach tools; 'rounded' is a
     // plain picture-in-picture rectangle. Only used by the Both (screen + cam) mode.
     this.camShape = 'circle';
+    // Where the presenter window sits and how big it is (presenterLayout.js): drag it, resize it or pick a corner.
+    this.camLayout = presetLayout('bottom-left');
     // Camera effects (src/lib/recorder/effects.js): blur, virtual background, touch-up, mirror.
     this.effects = loadEffects();
     this.showEffects = false;
@@ -259,8 +266,12 @@ export class RecorderModal extends BaseModal {
               ${this.recordingType !== 'audio' ? `<button type="button" class="preview-toggle ${this.prompter.on ? 'active' : ''}" data-action="toggle-prompter" data-tooltip="Show your script over the preview while you record">${icon('script', 14)} Teleprompter</button>` : ''}
               ${this.usesCamera() ? `<button type="button" class="preview-toggle ${effectsActive(this.effects) || this.showEffects ? 'active' : ''}" data-action="toggle-effects" data-tooltip="Background blur, virtual background, touch-up and mirror">${icon('sparkle', 14)} Effects</button>` : ''}
               ${this.recordingType === 'both' ? `
-                <button type="button" class="preview-toggle ${this.camShape === 'circle' ? 'active' : ''}" data-shape="circle" data-tooltip="Round face bubble">Circle</button>
-                <button type="button" class="preview-toggle ${this.camShape === 'rounded' ? 'active' : ''}" data-shape="rounded" data-tooltip="Rounded rectangle camera">Rectangle</button>
+                ${SHAPES.map((sh) => `<button type="button" class="preview-toggle ${this.camShape === sh.id ? 'active' : ''}" data-shape="${sh.id}" data-tooltip="${sh.tip}">${sh.label}</button>`).join('')}
+                <select class="preview-toggle" data-cam-pos aria-label="Presenter position" data-tooltip="Where your camera sits. You can also drag it in the preview.">
+                  ${layoutPreset(this.camLayout) ? '' : '<option value="" selected>Custom position</option>'}
+                  ${POSITIONS.map((p) => `<option value="${p.id}" ${layoutPreset(this.camLayout) === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}
+                </select>
+                <input type="range" data-cam-size min="${MIN_SIZE}" max="${MAX_SIZE}" step="0.01" value="${this.camLayout.size}" aria-label="Presenter size" data-tooltip="Size of your camera window" style="width:80px;">
               ` : ''}
               <button type="button" class="preview-toggle ${this.showSettings ? 'active' : ''}" data-action="toggle-settings" data-tooltip="Audio settings, video quality and countdown">${icon('gear', 14)} Settings</button>
             </div>
@@ -282,6 +293,20 @@ export class RecorderModal extends BaseModal {
     `;
   }
 
+  // Inline style of the presenter window in the Both preview: from the layout, shape and (while setting up) a drag cursor.
+  camWindowStyle() {
+    const l = this.camLayout;
+    const radius = shapeRadius(this.camShape, 100);
+    const css = typeof radius === 'string' ? radius : `${radius}%`; // 100 px reference: radius is the percentage
+    return `position:absolute;left:${(l.left * 100).toFixed(2)}%;bottom:${(l.bottom * 100).toFixed(2)}%;width:${(l.size * 100).toFixed(2)}%;aspect-ratio:1/1;overflow:hidden;border:3px solid #fff;border-radius:${css};z-index:4;${this.phase === 'setup' ? 'cursor:grab;touch-action:none;' : ''}`;
+  }
+
+  // The corner handle that resizes the presenter window. A circle or rounded frame clips its corner, so the handle sits inside.
+  camHandleHtml() {
+    const inset = { circle: '15%', rounded: '4%' }[this.camShape] || '0';
+    return `<div data-cam-resize aria-label="Resize camera window" style="position:absolute;right:${inset};bottom:${inset};width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#fff 50%);opacity:.85;"></div>`;
+  }
+
   renderViewport() {
     const phase = this.phase;
     const live = phase === 'countdown' || phase === 'recording';
@@ -300,8 +325,9 @@ export class RecorderModal extends BaseModal {
         ` : this.recordingType === 'both' ? `
           <div class="combined-preview">
             <div class="screen-area">${screenArea}</div>
-            <div class="webcam-overlay" style="position:absolute;left:4%;bottom:6%;width:22%;aspect-ratio:1/1;overflow:hidden;border:3px solid #fff;border-radius:${this.camShape === 'circle' ? '50%' : '10px'};z-index:4;">
-              <video class="webcam-feed" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+            <div class="webcam-overlay" data-cam-window style="${this.camWindowStyle()}">
+              <video class="webcam-feed" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;pointer-events:none;"></video>
+              ${phase === 'setup' ? this.camHandleHtml() : ''}
             </div>
           </div>
         ` : `
@@ -380,6 +406,8 @@ export class RecorderModal extends BaseModal {
         ${sw('noiseSuppression', 'Noise suppression', 'Removes steady background noise like fans, hum and keyboard clicks.')}
         ${sw('echoCancellation', 'Echo cancellation', 'Stops sound from your speakers coming back through the microphone. Leave on unless you use headphones and want the most natural sound.')}
         ${sw('autoGainControl', 'Automatic volume', 'Evens out loud and quiet speech. Turn off if your volume pumps up and down.')}
+        ${sw('rnnoise', 'Remove background noise (model)', 'Uses a small noise-removal model that runs on this device, so it can also take out a keyboard, a fan or a street, not just steady hiss. The first time it downloads about 149 KB, which your browser keeps. Voices and music can be a little thinner. If your browser cannot run it, the take is recorded as usual.')}
+        ${a.rnnoise ? `<label class="rec-switch" style="flex-direction:column;align-items:stretch;gap:2px;"><span>Noise removal strength: ${Math.round((a.rnnoiseAmount ?? 0.8) * 100)}%</span><input type="range" min="0" max="100" step="5" value="${Math.round((a.rnnoiseAmount ?? 0.8) * 100)}" data-audio-amount="rnnoiseAmount" aria-label="Noise removal strength"></label>` : ''}
         ${sw('voiceLeveler', 'Even out my voice', 'Turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting, as you record. If your browser cannot do this, the take is recorded as usual.')}
         ${this.usesScreen() ? sw('systemAudio', 'Include computer sound', 'Records the sound of the tab or screen you share, mixed with your voice. In the share picker, tick "Share tab audio" or "Share system audio".') : ''}
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -390,6 +418,11 @@ export class RecorderModal extends BaseModal {
           <h4>Camera quality</h4>
           <div class="quality-options">
             ${QUALITY_OPTIONS.map(q => `<button type="button" class="quality-btn ${this.selectedQuality === q.id ? 'active' : ''}" data-quality="${q.id}"><span class="quality-name">${q.name}</span><span class="quality-res">${q.resolution}</span></button>`).join('')}
+          </div>` : ''}
+        ${this.usesCamera() || this.usesScreen() ? `
+          <h4>Frame rate</h4>
+          <div class="fps-options" style="display:flex;gap:6px;">
+            ${FPS_OPTIONS.map((n) => `<button type="button" class="preview-toggle ${this.selectedFps === n ? 'active' : ''}" data-fps="${n}">${n} fps</button>`).join('')}
           </div>` : ''}
         <h4>Countdown</h4>
         <div style="display:flex;gap:6px;">
@@ -466,7 +499,9 @@ export class RecorderModal extends BaseModal {
     const fx = this.effects;
     const chip = (id, label, on) => `<button class="preview-toggle ${on ? 'active' : ''}" data-fx-bg="${id}">${label}</button>`;
     const bgOn = (id) => fx.mode === 'background' && fx.background === id;
-    const custom = fx.mode === 'background' && !BUILTIN_BACKGROUNDS.some((b) => b.id === fx.background);
+    const video = fx.mode === 'background' && fx.bgKind === 'video';
+    const custom = fx.mode === 'background' && !video && !BUILTIN_BACKGROUNDS.some((b) => b.id === fx.background);
+    const slider = (label, key, min, max, step, attr) => `<label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${fx[key]}" ${attr} style="flex:1;"></label>`;
     return `
       <div class="recorder-effects" data-recorder-effects style="display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:12px;">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
@@ -475,13 +510,27 @@ export class RecorderModal extends BaseModal {
           ${chip('blur', 'Blur', fx.mode === 'blur')}
           ${BUILTIN_BACKGROUNDS.map((b) => chip(b.id, b.label, bgOn(b.id))).join('')}
           ${chip('upload', custom ? 'Your image ✓' : 'Upload image…', custom)}
+          ${chip('upload-video', video ? 'Your video ✓' : 'Upload video…', video)}
           <input type="file" accept="image/*" data-fx-upload hidden>
+          <input type="file" accept="video/*" data-fx-upload-video hidden>
         </div>
+        ${fx.mode === 'background' ? [
+    slider('Brightness', 'bgBrightness', 0.2, 1.8, 0.05, 'data-fx-bgbright'),
+    slider('Zoom', 'bgScale', 1, 3, 0.05, 'data-fx-bgscale'),
+    slider('Slide left/right', 'bgX', -1, 1, 0.05, 'data-fx-bgx'),
+    slider('Slide up/down', 'bgY', -1, 1, 0.05, 'data-fx-bgy'),
+  ].join('') : ''}
+        ${fx.mode !== 'none' ? [
+    slider('Shadow', 'shadow', 0, 1, 0.05, 'data-fx-shadow'),
+    slider('Edge softness', 'edge', 0, 1, 0.05, 'data-fx-edge'),
+    slider('Steady edges', 'smooth', 0, 0.9, 0.05, 'data-fx-smooth'),
+  ].join('') : ''}
         ${fx.mode === 'blur' ? `<label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Blur amount</span><input type="range" min="0" max="1" step="0.05" value="${fx.blur}" data-fx-blur style="flex:1;"></label>` : ''}
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Touch-up</span><input type="range" min="0" max="1" step="0.05" value="${fx.touchUp}" data-fx-touchup style="flex:1;"></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Mirror</span><input type="checkbox" ${fx.mirror ? 'checked' : ''} data-fx-mirror></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;" title="Crops in on your head and follows it smoothly. Uses the same on-device model as background blur."><span style="opacity:.7;width:84px;">Face framing</span><input type="checkbox" ${fx.frame ? 'checked' : ''} data-fx-frame><span style="opacity:.55;">Keep my face centred</span></label>
-        <span style="font-size:11px;opacity:.5;">Effects run on your device and are recorded into the video.</span>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Compare</span><input type="checkbox" ${fx.compare ? 'checked' : ''} data-fx-compare><span style="opacity:.55;">Original on the left, result on the right (preview and recording).</span></label>
+        <span style="font-size:11px;opacity:.5;">Effects run on your device, use no credits, and are recorded into the video.</span>
       </div>`;
   }
 
@@ -536,6 +585,34 @@ export class RecorderModal extends BaseModal {
     layer.onpointermove = (e) => { const pt = at(e); if (pt) a.move(pt); };
     layer.onpointerup = () => a.end();
     layer.onpointercancel = () => a.end();
+  }
+
+  // Drag the presenter window (or its corner handle to resize) in the Both preview.
+  attachCamWindowDrag() {
+    const win = this.overlay?.querySelector('[data-cam-window]');
+    const area = win?.parentElement;
+    if (!win || !area || this.phase !== 'setup') return;
+    let drag = null;
+    win.onpointerdown = (e) => {
+      const rect = area.getBoundingClientRect();
+      if (!rect.width) return;
+      drag = { x: e.clientX, y: e.clientY, rect, start: { ...this.camLayout }, resize: !!e.target.closest?.('[data-cam-resize]') };
+      win.setPointerCapture?.(e.pointerId);
+      e.preventDefault();
+    };
+    win.onpointermove = (e) => {
+      if (!drag) return;
+      const dx = (e.clientX - drag.x) / drag.rect.width;
+      const dy = (e.clientY - drag.y) / drag.rect.height;
+      const aspect = drag.rect.width / drag.rect.height;
+      this.camLayout = drag.resize ? resizeLayout(drag.start, dx, aspect) : dragLayout(drag.start, dx, dy, aspect);
+      win.style.cssText = this.camWindowStyle();
+      const range = this.overlay.querySelector('[data-cam-size]');
+      if (range) range.value = String(this.camLayout.size);
+    };
+    const end = () => { if (drag) { drag = null; this.rerender(); } };
+    win.onpointerup = end;
+    win.onpointercancel = end;
   }
 
   // Delete: stop and throw the take away. Restart: the same, then record again.
@@ -732,16 +809,28 @@ export class RecorderModal extends BaseModal {
     onAll('[data-fx-bg]', 'click', (btn) => {
       const id = btn.dataset.fxBg;
       if (id === 'upload') { this.overlay.querySelector('[data-fx-upload]')?.click(); return; }
+      if (id === 'upload-video') { this.overlay.querySelector('[data-fx-upload-video]')?.click(); return; }
       if (id === 'none' || id === 'blur') this.setEffects({ mode: id });
-      else this.setEffects({ mode: 'background', background: id });
+      else this.setEffects({ mode: 'background', bgKind: 'image', background: id });
     });
     on('[data-fx-upload]', 'change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => this.setEffects({ mode: 'background', background: String(reader.result) });
+      reader.onload = () => this.setEffects({ mode: 'background', bgKind: 'image', background: String(reader.result) });
       reader.readAsDataURL(file);
     });
+    on('[data-fx-upload-video]', 'change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      // A looping video background: kept in memory as an object URL (not saved between sessions).
+      if (this.fxVideoUrl) { try { URL.revokeObjectURL(this.fxVideoUrl); } catch { /* already gone */ } }
+      this.fxVideoUrl = URL.createObjectURL(file);
+      this.setEffects({ mode: 'background', bgKind: 'video', background: this.fxVideoUrl });
+    });
+    [['bgbright', 'bgBrightness'], ['bgscale', 'bgScale'], ['bgx', 'bgX'], ['bgy', 'bgY'], ['shadow', 'shadow'], ['edge', 'edge'], ['smooth', 'smooth']]
+      .forEach(([attr, key]) => on(`[data-fx-${attr}]`, 'input', (e) => this.setEffects({ [key]: Number(e.target.value) }, { rerender: false })));
+    on('[data-fx-compare]', 'change', (e) => this.setEffects({ compare: e.target.checked }));
     on('[data-fx-blur]', 'input', (e) => this.setEffects({ blur: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-touchup]', 'input', (e) => this.setEffects({ touchUp: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-mirror]', 'change', (e) => this.setEffects({ mirror: e.target.checked }));
@@ -752,7 +841,19 @@ export class RecorderModal extends BaseModal {
       if (this.showSettings) { this.showEffects = false; this.showPrompterPanel = false; }
       this.rerender();
     });
-    onAll('[data-audio-setting]', 'change', (el) => this.setAudio({ [el.dataset.audioSetting]: el.checked }));
+    onAll('[data-audio-setting]', 'change', async (el) => {
+      const key = el.dataset.audioSetting;
+      if (key === 'rnnoise' && el.checked) {
+        // Ask before the one-time download (the size is stated), and keep the answer so a take never starts with a surprise download.
+        const rn = await import('../../lib/outreach/rnnoise.js');
+        if (!rn.agreedToDownload() && !(await rn.isCached())) {
+          if (!globalThis.confirm?.(`${rn.sizeNote()} Download it and turn this on?`)) { el.checked = false; return; }
+          rn.rememberAgreement();
+        }
+      }
+      this.setAudio({ [key]: el.checked });
+    });
+    onAll('[data-audio-amount]', 'change', (el) => this.setAudio({ [el.dataset.audioAmount]: Math.min(1, Math.max(0, Number(el.value) / 100)) }));
     on('[data-action="mic-test"]', 'click', () => this.testMic());
     onAll('[data-countdown-set]', 'click', (b) => {
       this.countdownSeconds = Number(b.dataset.countdownSet);
@@ -767,7 +868,15 @@ export class RecorderModal extends BaseModal {
       this.notice = '';
       this.rerender();
     });
-    onAll('[data-shape]', 'click', (btn) => { this.camShape = btn.dataset.shape; this.rerender(); });
+    onAll('[data-shape]', 'click', (btn) => { this.camShape = shapeId(btn.dataset.shape); this.rerender(); });
+    on('[data-cam-pos]', 'change', (e) => { if (e.target.value) { this.camLayout = presetLayout(e.target.value, this.camLayout.size); this.rerender(); } });
+    on('[data-cam-size]', 'input', (e) => {
+      this.camLayout = clampLayout({ ...this.camLayout, size: Number(e.target.value) });
+      const w = this.overlay.querySelector('[data-cam-window]');
+      if (w) w.style.cssText = this.camWindowStyle();
+    });
+    this.attachCamWindowDrag();
+    onAll('[data-fps]', 'click', (btn) => { this.selectedFps = Number(btn.dataset.fps); this.rerender(); });
     onAll('.quality-btn', 'click', (btn) => { this.selectedQuality = btn.dataset.quality; this.rerender(); });
 
     onAll('.mic-select', 'change', (el) => { this.selectedMic = el.value; this.restartMeter(); this.rerender(); });
@@ -1011,7 +1120,7 @@ export class RecorderModal extends BaseModal {
   async chooseScreen() {
     try {
       const { getDisplayStream } = await import('../../lib/recorder/streams.js');
-      const display = await getDisplayStream({ withAudio: !!this.audio.systemAudio });
+      const display = await getDisplayStream({ withAudio: !!this.audio.systemAudio, fps: this.selectedFps });
       this.releaseChosenDisplay();
       this.chosenDisplay = display;
       display.getVideoTracks()[0]?.addEventListener('ended', () => { if (this.chosenDisplay === display) { this.chosenDisplay = null; if (this.phase === 'setup') this.rerender(); } }, { once: true });
@@ -1061,7 +1170,7 @@ export class RecorderModal extends BaseModal {
   cameraOptions() {
     const quality = QUALITY_OPTIONS.find(q => q.id === this.selectedQuality);
     const [maxWidth, maxHeight] = quality?.resolution ? quality.resolution.split('x').map(Number) : [];
-    return { deviceId: this.selectedCamera || 'default', maxWidth, maxHeight };
+    return { deviceId: this.selectedCamera || 'default', maxWidth, maxHeight, fps: this.selectedFps };
   }
 
   async buildSources() {
@@ -1084,7 +1193,7 @@ export class RecorderModal extends BaseModal {
       }
     };
     if (type === 'screen') {
-      const display = await streams.getDisplayStreamWithMic({ ...audio, display: this.takeChosenDisplay(), mix: mixAudioTracks });
+      const display = await streams.getDisplayStreamWithMic({ ...audio, fps: this.selectedFps, display: this.takeChosenDisplay(), mix: mixAudioTracks });
       this.extraStreams = [display];
       const drawn = await withDrawing(display);
       // The drawing layer only carries the picture: keep the sound.
@@ -1105,7 +1214,7 @@ export class RecorderModal extends BaseModal {
       return [{ prefix: 'webcam', stream: await withEffects(await streams.getCameraStream({ camera: this.cameraOptions(), ...audio })) }];
     }
     // Both: ask for the screen first (it is the dialog the user may cancel), then the camera.
-    const display = this.takeChosenDisplay() || await streams.getDisplayStream({ withAudio: !!this.audio.systemAudio });
+    const display = this.takeChosenDisplay() || await streams.getDisplayStream({ withAudio: !!this.audio.systemAudio, fps: this.selectedFps });
     try {
       let webcam = await withEffects(await streams.getCameraStream({ camera: this.cameraOptions(), ...audio }));
       // The computer's sound rides with the voice on the camera file.
@@ -1163,6 +1272,22 @@ export class RecorderModal extends BaseModal {
       // Register what was acquired first, so closing the window during any later step can still release the camera and microphone.
       this.liveStreams = sources.map(s => s.stream);
       this.levelerStops?.forEach((f) => f()); this.levelerStops = [];
+      this.rnnoiseStops?.forEach((f) => f()); this.rnnoiseStops = [];
+      if (this.audio.rnnoise && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
+        // Noise removal first, so the leveler below works on cleaned sound (it would otherwise lift the noise with the voice).
+        try {
+          const { rnnoiseSources } = await import('../../lib/recorder/rnnoiseStream.js');
+          const { agreedToDownload, isCached } = await import('../../lib/outreach/rnnoise.js');
+          const agreed = agreedToDownload() || await isCached();
+          const cleaned = await rnnoiseSources(sources, { amount: this.audio.rnnoiseAmount ?? 0.8, agreed });
+          if (this.destroyed) { cleaned.stops.forEach((f) => f()); this.stopAllStreams(); return; }
+          sources = cleaned.sources; this.rnnoiseStops = cleaned.stops;
+          this.liveStreams = sources.map(s => s.stream);
+          if (cleaned.failed) this.notice = `Background noise removal is not available (${cleaned.reason || 'this browser cannot run it'}), so this take uses your normal sound.`;
+        } catch {
+          this.notice = 'Background noise removal is not available right now, so this take uses your normal sound.';
+        }
+      }
       if (this.audio.voiceLeveler && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
         try {
           const { levelSources } = await import('../../lib/recorder/levelStream.js');
@@ -1355,6 +1480,7 @@ export class RecorderModal extends BaseModal {
         screen,
         camera,
         shape: this.camShape,
+        layout: this.camLayout,
         spotlights: this.spotlights,
         seconds,
         onProgress: (p) => {
@@ -1378,6 +1504,8 @@ export class RecorderModal extends BaseModal {
     this.liveCam = null;
     this.levelerStops?.forEach((f) => f());
     this.levelerStops = [];
+    this.rnnoiseStops?.forEach((f) => f());
+    this.rnnoiseStops = [];
     this.annotator?.stop();
     this.annotator = null;
     [...(this.liveStreams || []), ...(this.extraStreams || []), this.webcamStream].forEach((s) => {
@@ -1394,6 +1522,7 @@ export class RecorderModal extends BaseModal {
   // Closing the modal mid-take (or after a preview) must release camera, mic and
   // screen capture, otherwise the browser's recording indicators stay on.
   destroy() {
+    if (this.fxVideoUrl) { try { URL.revokeObjectURL(this.fxVideoUrl); } catch { /* already gone */ } this.fxVideoUrl = null; }
     this.destroyed = true;
     this.closeMonitorWindow();
     this.counting?.cancel();

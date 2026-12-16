@@ -16,6 +16,7 @@
 //     are never burned in; they ride on the published campaign (personalTracks) and are filled in for
 //     each prospect when their link plays.
 import { buildSegments, keptRanges, normalizeCuts } from './videoEdit.jsx';
+import { FINISH, normalizeFinish, finishWanted } from './finishFilters.js';
 // Registers the overlay add-ons (text, image, sticker, lower third, transitions) the timeline renderer looks up.
 import '../editor/addons/index.js';
 
@@ -41,7 +42,7 @@ export const BACKGROUND = Object.freeze({ mode: 'none', blur: 0.6, image: 'offic
 export function blankEdit() {
   return {
     trimStart: 0, trimEnd: null, cuts: [], before: null, after: null,
-    look: { ...LOOK }, audio: { ...AUDIO }, captions: { ...CAPTIONS }, background: { ...BACKGROUND },
+    look: { ...LOOK }, audio: { ...AUDIO }, captions: { ...CAPTIONS }, background: { ...BACKGROUND }, finish: { ...FINISH, mute: [] },
     overlays: [], broll: [], transition: 'none', quality: 'standard', v: 2,
   };
 }
@@ -79,6 +80,7 @@ export function normalizeEdit(e = {}) {
     },
     captions: { ...b.captions, ...(e.captions || {}), burn: !!e.captions?.burn, size: clamp(e.captions?.size, 2, 12, 5.5) },
     background: { ...b.background, ...(e.background || {}) },
+    finish: normalizeFinish(e.finish),
     overlays: Array.isArray(e.overlays) ? e.overlays.filter((o) => o && o.id && o.kind) : [],
     broll: Array.isArray(e.broll) ? e.broll.filter((o) => o && o.id && (o.src || o.kind === 'website')) : [],
     transition: TRANSITIONS.some(([k]) => k === e.transition) ? e.transition : 'none',
@@ -97,7 +99,7 @@ export function hasRenderableEdits(edit, main) {
   const e = normalizeEdit(edit);
   const segs = buildSegments({ main, edits: e, before: e.before, after: e.after });
   const cut = !(segs.length === 1 && segs[0].src === main.src && segs[0].from === 0 && Math.abs(segs[0].to - main.duration) < 0.05);
-  return cut || lookChanged(e.look) || e.background.mode !== 'none' || e.captions.burn || e.audio.volume !== 1 || e.audio.louder || !!e.audio.music
+  return cut || lookChanged(e.look) || e.background.mode !== 'none' || e.captions.burn || e.audio.volume !== 1 || e.audio.louder || !!e.audio.music || finishWanted(e.finish)
     || e.overlays.some((o) => !isPersonal(o)) || e.broll.some((o) => !isPersonal(o)) || e.quality !== 'standard';
 }
 
@@ -119,8 +121,9 @@ export function silencesToCuts(silences = [], { pad = 0.15, minSec = 0.7, keepSt
 export function toOutputTime(t, segs, mainSrc) {
   let at = 0;
   for (const s of segs) {
-    if (s.src === mainSrc && t >= s.from && t < s.to) return round(at + (t - s.from));
-    at += s.to - s.from;
+    const rate = s.rate > 0 ? s.rate : 1; // the finishing pass's playback speed
+    if (s.src === mainSrc && t >= s.from && t < s.to) return round(at + (t - s.from) / rate);
+    at += (s.to - s.from) / rate;
   }
   return null;
 }
@@ -411,7 +414,7 @@ export function personalTracks(edit, T, { fallbackShot = '' } = {}) {
 /** A key for the recipe as rendered: when it equals the last applied key, the video is up to date. */
 export function recipeKey(edit, sourceUrl) {
   const e = normalizeEdit(edit);
-  return JSON.stringify([sourceUrl, e.trimStart, e.trimEnd, e.cuts, e.look, e.audio, e.captions, e.background, e.overlays.filter((o) => !isPersonal(o)), e.broll.filter((o) => !isPersonal(o)), e.transition, e.quality, e.before?.src || null, e.after?.src || null]);
+  return JSON.stringify([sourceUrl, e.trimStart, e.trimEnd, e.cuts, e.look, e.audio, e.captions, e.background, e.finish, e.overlays.filter((o) => !isPersonal(o)), e.broll.filter((o) => !isPersonal(o)), e.transition, e.quality, e.before?.src || null, e.after?.src || null]);
 }
 
 /** The background pass's cache key (the MediaPipe pass is redone only when these change). */

@@ -27,6 +27,7 @@ import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
 import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
+import { finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '../lib/outreach/finishFilters.js';
 import { analyzeAudio, soundCheckFor } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
@@ -160,6 +161,26 @@ function videoMeta(url) {
     v.preload = 'metadata';
     v.onloadedmetadata = () => resolve({ duration: Number.isFinite(v.duration) ? v.duration : 0, width: v.videoWidth || 0, height: v.videoHeight || 0 });
     v.onerror = () => resolve({ duration: 0, width: 0, height: 0 });
+    v.src = url;
+  });
+}
+
+// The clip's real frame rate, read from the frames the browser shows while it plays a moment (muted). 30 when it cannot be told.
+function measureFps(url) {
+  return new Promise((resolve) => {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    let first = null; let done = false;
+    const end = (fps) => { if (done) return; done = true; clearTimeout(timer); try { v.pause(); v.removeAttribute('src'); v.load(); } catch { /* gone */ } resolve(fps); };
+    const timer = setTimeout(() => end(30), 4000);
+    if (typeof v.requestVideoFrameCallback !== 'function') { end(30); return; }
+    const tick = (_now, m) => {
+      if (!first) first = { t: m.mediaTime, n: m.presentedFrames };
+      else if (m.presentedFrames - first.n >= 8 && m.mediaTime > first.t) { const fps = (m.presentedFrames - first.n) / (m.mediaTime - first.t); end(Math.round(fps * 100) / 100); return; }
+      v.requestVideoFrameCallback(tick);
+    };
+    v.onloadeddata = () => { v.requestVideoFrameCallback(tick); v.play().catch(() => end(30)); };
+    v.onerror = () => end(30);
     v.src = url;
   });
 }
@@ -398,6 +419,7 @@ export function OutreachStudio() {
   // Drafts from before editing kept the original: their video is the original.
   if (draft.video?.url && !draft.sourceVideo?.url) draft.sourceVideo = { ...draft.video };
   const source = () => draft.sourceVideo || draft.video;
+  let finishNote = ''; // something the finishing pass skipped (for example noise removal), told to the user after Apply
   const sourceMain = () => { const v = source(); return { src: v.url, duration: v.duration, width: v.width, height: v.height }; };
   // Captions and chapters are kept on the original's timeline; what prospects see follows the applied cuts.
   const outLines = (lines) => (draft.videoSegs && tools ? tools.remapLines(lines || [], draft.videoSegs, 'source') : (lines || []));
@@ -511,6 +533,10 @@ export function OutreachStudio() {
     }
     // Recordings saved before their size was kept: measure it once (the shape "Same as recording" needs it).
     const src = source();
+    if (src?.url && src.width && !src.fps && !measuringFps) {
+      measuringFps = true;
+      measureFps(src.url).then((fps) => { measuringFps = false; if (source()?.url === src.url) { draft.sourceVideo = { ...source(), fps }; persist(); paintFrame(); } });
+    }
     if (src?.url && !src.width && !measuring) {
       measuring = true;
       videoMeta(src.url).then((m) => { if (m.width) { draft.sourceVideo = { ...source(), width: m.width, height: m.height }; persist(); if (step === 1) render(); } });
@@ -520,7 +546,7 @@ export function OutreachStudio() {
     const upToDate = tools.hasRenderableEdits(edit, main) ? draft.appliedKey === tools.recipeKey(edit, sourceMain().src) : draft.video?.url === src.url;
     return { segs, changed: !upToDate, seconds: editModule.segmentsDuration(segs) };
   }
-  let measuring = false;
+  let measuring = false; let measuringFps = false;
 
   // Only trims, cuts and clips before/after: the quick segment render. Anything else (look, captions, text, music,
   // B-roll, transitions): the timeline renderer (the same composition the preview shows), then FFmpeg when asked.
@@ -577,14 +603,14 @@ export function OutreachStudio() {
         const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [] });
         const model = timelineToComposition(project, { quality: '1080p', aspect });
         blob = await exportModel(model, { container: 'mp4', signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
-        if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality })) {
+        if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality, finish: edit.finish })) {
           busyText('Finishing with FFmpeg…');
-          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`) });
+          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
         }
-        duration = seconds;
+        duration = finishedDuration(edit.finish, seconds) || seconds; // parts, a freeze frame and speed make the finished video shorter or longer
       }
-      // Captions and chapters stay on the original's timeline; these segments map them onto the new video.
-      const videoSegs = segs.map((x) => ({ ...x, src: x.src === main.src ? 'source' : 'clip' }));
+      // Captions and chapters stay on the original's timeline; these segments map them onto the new video (through the finishing pass too).
+      const videoSegs = finishSegments(segs.map((x) => ({ ...x, src: x.src === main.src ? 'source' : 'clip' })), edit.finish, editModule.segmentsDuration(segs));
       await setEditedVideo(blob, { key, duration, videoSegs, size });
     } catch (err) {
       abort = null;
@@ -609,7 +635,8 @@ export function OutreachStudio() {
     draft.voice = { ...draft.voice, fallbackUrl: '', fallbackDuration: 0 };
     abort = null; busy = '';
     persist();
-    notice = blob ? 'Edits applied. Check the voice step: the voice sample comes from the new video.' : 'Back to your original recording.';
+    notice = blob ? `Edits applied. Check the voice step: the voice sample comes from the new video.${finishNote ? ` ${finishNote}` : ''}` : 'Back to your original recording.';
+    finishNote = '';
     render();
   }
 
@@ -624,7 +651,30 @@ export function OutreachStudio() {
   // ---- The editor's other tools (src/components/outreach/EditorTools.js) -------------------------
   let preview = null; // { engine, host, frame }
   function stopPreview() { try { preview?.engine?.destroy(); } catch { /* gone */ } preview = null; }
-  const previewTime = () => (preview ? preview.frame / 30 : 0);
+  const previewTime = () => (preview ? (preview.stepT ?? preview.frame / 30) : 0);
+  // Frame stepping uses the clip's own frame rate (measured once), or 30 fps. The preview itself plays at 30 fps and snaps to its nearest frame.
+  const clipFps = () => cleanFps(source()?.fps);
+  const paintFrame = () => {
+    const t = container.querySelector('[data-edit-time]'); if (t) t.textContent = fmtS(previewTime());
+    const r = container.querySelector('[data-edit-frame]'); if (r) r.textContent = frameReadout(previewTime(), clipFps());
+  };
+  function stepFrame(dir) {
+    const e = preview?.engine; if (!e) return;
+    e.pause();
+    const now = preview.stepT ?? preview.frame / 30; // a step in flight counts: the player reports its frame a moment later
+    const t = stepTime(now, dir, { fps: clipFps(), duration: editSegmentsInfo().seconds || source().duration });
+    preview.stepT = t;
+    e.seekToFrame(Math.round(t * 30));
+    paintFrame();
+  }
+  // , and . step one frame back and forward while the editor preview is open (not while typing in a field).
+  const onStepKey = (ev) => {
+    if (!preview?.engine || editorTool !== 'trim' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const tg = ev.target; if (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;
+    if (ev.key === ',') { ev.preventDefault(); stepFrame(-1); } else if (ev.key === '.') { ev.preventDefault(); stepFrame(1); }
+  };
+  document.addEventListener('keydown', onStepKey);
+  cleanups.push(() => document.removeEventListener('keydown', onStepKey));
   // The sample prospect the preview shows personal text for: your first prospect, else the fallbacks.
   const previewProfile = () => contactProfile(draft.contacts[0] || { id: 'preview', firstName: draft.fallbacks.firstname || 'there', company: draft.fallbacks.company || '' }, draft.siteShots || {});
 
@@ -650,7 +700,7 @@ export function OutreachStudio() {
       const { createPreviewEngine } = await import('../lib/editor/remotion/previewEngine.jsx');
       if (seq !== previewSeq) return;
       preview = { host, frame: 0, engine: null };
-      preview.engine = createPreviewEngine(host, { model, onFrame: (f) => { if (preview) { preview.frame = f; const t = container.querySelector('[data-edit-time]'); if (t) t.textContent = fmtS(f / 30); } } });
+      preview.engine = createPreviewEngine(host, { model, onFrame: (f) => { if (preview) { preview.frame = f; if (preview.stepT != null && preview.engine?.isPlaying()) preview.stepT = null; paintFrame(); } } });
     } else preview.engine.update(model);
     const target = stage || container.querySelector('[data-editor-video]');
     if (target && preview.host.parentNode !== target) target.replaceChildren(preview.host);
@@ -679,6 +729,22 @@ export function OutreachStudio() {
         const url = await uploadWithRetry(new File([png], `${(file.name || 'picture').replace(/\.[^.]+$/, '')}.png`, { type: 'image/png' }));
         busy = ''; render();
         return url;
+      } catch (err) { fail(err); return null; }
+    },
+    // Edit > Audio: the first seconds of the sound as it is and cleaned with the noise model, to listen to before applying.
+    denoisePreview: async (amount) => {
+      try {
+        const rn = await import('../lib/outreach/rnnoise.js');
+        if (!rn.canRunLocally()) throw new Error('This browser cannot run the noise remover, so there is nothing to preview.');
+        if (!rn.agreedToDownload() && !(await rn.isCached())) {
+          if (!globalThis.confirm?.(`${rn.sizeNote()} Download it and preview?`)) return null;
+          rn.rememberAgreement();
+        }
+        setBusy('Cleaning a short sample of your sound…');
+        const blob = await (await fetch(source().url)).blob();
+        const { before, after, seconds } = await rn.previewClean(blob, { amount });
+        busy = ''; render();
+        return { before: URL.createObjectURL(before), after: URL.createObjectURL(after), seconds };
       } catch (err) { fail(err); return null; }
     },
     waveform: async () => {
@@ -724,7 +790,7 @@ export function OutreachStudio() {
     if (!tools || !toolsUi) { editSegmentsInfo(); wrap.appendChild(el('p', 'text-xs text-white/50', 'Loading the editor…')); return wrap; }
     wrap.appendChild(toolsUi.renderEditorTools({
       tab: editTab, setTab: (t) => { editTab = t; render(); },
-      edit, update: editUpdate, now: previewTime, seconds: editSegmentsInfo().seconds || source().duration,
+      edit, update: editUpdate, now: previewTime, fps: clipFps(), seconds: editSegmentsInfo().seconds || source().duration,
       sender: draft.sender || {},
       lines: draft.captions?.lines || [], chapters: draft.chapters || [], setChapters: (list) => { draft.chapters = list; persist(); render(); },
       actions: editActions, cutPanel: renderEditPanel(),
@@ -1557,7 +1623,9 @@ export function OutreachStudio() {
       pp.setAttribute('data-edit-play', '');
       pp.addEventListener('click', () => { const e = preview?.engine; if (!e) return; if (e.isPlaying()) e.pause(); else e.play(); });
       const t = el('span', 'tabular-nums', fmtS(previewTime())); t.setAttribute('data-edit-time', '');
-      ctl.append(pp, t, el('span', 'text-white/40', '· preview of your edits (personal text shows for your first prospect)'));
+      const stepBtn = (label, aria, dir, attr) => { const b = button(label, { small: true }); b.setAttribute(attr, ''); b.setAttribute('aria-label', aria); b.title = `${aria} (${dir < 0 ? ',' : '.'})`; b.addEventListener('click', () => stepFrame(dir)); return b; };
+      const fr = el('span', 'tabular-nums text-white/70', frameReadout(previewTime(), clipFps())); fr.setAttribute('data-edit-frame', ''); fr.setAttribute('aria-live', 'off');
+      ctl.append(pp, stepBtn('\u25c0|', 'Previous frame', -1, 'data-edit-prev-frame'), stepBtn('|\u25b6', 'Next frame', 1, 'data-edit-next-frame'), t, fr, el('span', 'text-white/40', '· preview of your edits (personal text shows for your first prospect)'));
       main.appendChild(ctl);
       const fin = finalNotice();
       if (fin) main.appendChild(fin);
