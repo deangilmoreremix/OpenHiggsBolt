@@ -25,7 +25,6 @@ import { buildCatalogue, peoplePictureUrls } from '../lib/pictureCatalogue';
 import { assignPictures } from '../lib/assignPictures';
 import type { FilmChatMessage, FilmDirector } from './useFilmDirector';
 import { PublishDialog } from './PublishDialog';
-import { JianyingButton } from './JianyingButton';
 import type { FilmStep, FilmStepState } from '../lib/filmSteps';
 import { personalisesWithSite } from '../lib/captureQuality';
 
@@ -270,7 +269,6 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
           </button>
         )}
         <RemotionProjectButton project={project} style={choiceStyle(false)} />
-        <JianyingButton project={project} style={choiceStyle(false)} />
         <button type="button" onClick={() => setPublishing((v) => !v)} className="px-4 py-2 rounded-lg text-xs" style={choiceStyle(false)} data-testid="film-publish">
           Publish…
         </button>
