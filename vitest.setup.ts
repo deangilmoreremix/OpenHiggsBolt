@@ -13,3 +13,9 @@ if (typeof globalThis !== 'undefined') {
 import { configure } from '@testing-library/react'
 
 configure({ asyncUtilTimeout: 5000 })
+
+// @remotion/lottie imports lottie-web, which draws to a canvas as soon as it is loaded; jsdom has no canvas, so the import throws
+// ("Cannot set properties of null (setting 'fillStyle')") in every test that loads the composition. Tests never need real Lottie drawing.
+import { vi } from 'vitest'
+
+vi.mock('@remotion/lottie', () => ({ Lottie: () => null }))

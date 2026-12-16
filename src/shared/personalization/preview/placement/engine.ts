@@ -15,6 +15,7 @@
  */
 import { layerBoxMetrics } from '../../guided/overlayGeometry'
 import { contractFor } from '../mediaRoles'
+import { collidingFixed } from './fixedBoxes'
 import type { PreviewLayer } from '../types'
 import type { BrandFonts } from '../../templates/brandFont'
 import {
@@ -59,9 +60,12 @@ export function boxOf(
 ): PxRect {
   const m = layerBoxMetrics({ ...layer, x, y }, width, height, text || undefined, brandFonts)
   // Text is judged by where its glyphs are (the widest line, placed by the alignment), not by the wider layout box it sits in.
-  const box = m.inkWidthPx !== undefined && m.inkLeftPx !== undefined
+  const raw = m.inkWidthPx !== undefined && m.inkLeftPx !== undefined
     ? { left: m.inkLeftPx, top: m.topPx, width: m.inkWidthPx, height: m.heightPx }
     : { left: m.leftPx, top: m.topPx, width: m.widthPx, height: m.heightPx }
+  // A text background box is part of what the customer sees: collisions are judged on it.
+  const bx = m.bleedXPx ?? 0, by = m.bleedYPx ?? 0
+  const box = bx || by ? { left: raw.left - bx, top: raw.top - by, width: raw.width + 2 * bx, height: raw.height + 2 * by } : raw
   if (m.isImage && imageAspect && Number.isFinite(imageAspect) && imageAspect > 0) {
     if (imageAspect >= 1) {
       const h = box.width / imageAspect
@@ -206,6 +210,15 @@ function scoreCandidate(
   }
   let p = 0
   const a = Math.max(1, area(box))
+  // Shapes and Lottie clips are fixed obstacles (a backing panel under the text is not one: see fixedBoxes.ts).
+  if (input.fixedBoxes?.length) {
+    const win = visibleSeconds(l.layer, input.fps, input.durationInFrames, input.endCardStartFrame)
+    for (const f of collidingFixed(box, l.bleedPx ?? 0, win, input.fixedBoxes, 0)) {
+      const ov = intersectionArea(inflate(box, l.bleedPx ?? 0), f.rect)
+      p += 400 * (ov / Math.max(1, Math.min(a, area(f.rect)))) + 12
+      reasons.push(`overlaps ${f.label.toLowerCase()}`)
+    }
+  }
   // what the layer visibly occupies, shadow included
   const hit = inflate(box, l.bleedPx ?? 0)
 

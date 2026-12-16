@@ -8,11 +8,16 @@
 
 import { brandFontStack, effectiveLayerTypography, layerWidthFactor, normalizeBrandFonts, type BrandFonts } from '../templates/brandFont'
 import { CTA_PAD_X_EM, CTA_PAD_Y_EM, ROLE_TEXT_METRICS, TEXT_CHAR_WIDTH_RATIO as ESTIMATED_CHAR_WIDTH_RATIO, blockTop, layoutText, normalizeHorizontalAlign, normalizeVerticalAlign, type TextLayoutResult, type TextRole } from './textLayout'
+import { anchorH, anchorV, applyTextCase, effectiveLetterSpacingEm, effectiveLineHeight, layerFontPx, normalizeTypography } from './textTypography'
 import { normalizeLibraryAnimations } from './libraryAnimations'
+import { normalizeShapes } from './shapes'
+import { normalizeLottieClips } from './lottie'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
-import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
+import { normalizeAudioDuck, normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
 import { normalizeKeyframes } from './keyframes'
+import { NEW_ANIMATION_IDS, normalizeMotion } from './motionFx'
+import { normalizeSceneTransition } from './sceneTransition'
 import { normalizeLayerEffects, normalizeLook } from './effects'
 import { normalizeCutout } from './cutout/cutoutSettings'
 import { contractFor, roleForLayer } from './mediaRoles'
@@ -65,6 +70,7 @@ const ANIMATION_IDS: PreviewAnimationId[] = [
   'logo-reveal',
   'lower-third',
   'cta-pulse',
+  ...NEW_ANIMATION_IDS,
 ]
 
 const LAYOUT_IDS: PreviewLayoutId[] = [
@@ -243,6 +249,15 @@ export const PREVIEW_ANIMATIONS: { id: PreviewAnimationId; label: string }[] = [
   { id: 'logo-reveal', label: 'Logo Reveal' },
   { id: 'lower-third', label: 'Lower Third' },
   { id: 'cta-pulse', label: 'CTA Pulse' },
+  { id: 'typewriter', label: 'Typewriter (text)' },
+  { id: 'blur-in', label: 'Blur In (text)' },
+  { id: 'mask-reveal', label: 'Mask Reveal (text)' },
+  { id: 'wipe', label: 'Wipe (text)' },
+  { id: 'flip', label: 'Flip' },
+  { id: 'glitch', label: 'Glitch' },
+  { id: 'pulse', label: 'Pulse (loop)' },
+  { id: 'shake', label: 'Shake' },
+  { id: 'float', label: 'Float (loop)' },
 ]
 
 export const PREVIEW_POSITIONS: {
@@ -1136,7 +1151,7 @@ export function toBox(
   compH: number,
   resolvedText?: string,
   brandFonts?: BrandFonts,
-): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[]; /** Width of the widest drawn line (the text's own extent, inside the layout box). Measured text only. */ inkWidthPx?: number } {
+): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[]; /** Measured width of each drawn line. */ lineWidthsPx?: number[]; lineHeightPx?: number; /** Width of the widest drawn line (the text's own extent, inside the layout box). Measured text only. */ inkWidthPx?: number } {
   const width = Math.max(1, finiteNumber(compW, 1920))
   const height = Math.max(1, finiteNumber(compH, 1080))
   const scale = Math.min(1, Math.max(0.02, finiteNumber(layer.scale, 0.02)))
@@ -1164,11 +1179,11 @@ export function toBox(
     return { leftPx, topPx, widthPx, heightPx: widthPx, fontSizePx: 0 }
   }
 
-  const fontSizePx = Math.round(scale * height)
+  const fontSizePx = layerFontPx(layer, height, scale)
   // Size from the text that is actually DRAWN. A layer with no text of its own
   // shows the brand's name/headline/etc.; sizing from `layer.text` alone made
   // those boxes ~4 characters wide and wrapped long names mid-word.
-  const drawn = resolvedText ?? layer.text ?? ''
+  const drawn = applyTextCase(resolvedText ?? layer.text ?? '', layer.typography?.textCase)
   const layout = layerTextLayout(layer, width, height, drawn, brandFonts)
   const measured = layout.source === 'measured'
   // A wide brand font (Cinzel, Orbitron, ...) draws wider than the bundled face this ratio was measured on; its box grows by the same factor,
@@ -1180,23 +1195,28 @@ export function toBox(
   const isCta = layer.kind === 'cta'
   // The pill is bigger than its text (side and top/bottom padding); the box is the pill, so selection, collision checks and drawing agree.
   const pillW = measured && isCta ? Math.min(Math.round(width * 0.9), Math.ceil(layout.widthPx + layout.fontSizePx * (2 * CTA_PAD_X_EM + 0.08))) : 0
+  // A nine-point anchor pins the box's left, centre or right edge to x. Left/right boxes hug their text (a wide box would be pushed in
+  // from the margin and the anchor would not mean what it says). The call-to-action pill is always centred.
+  const hAnchor = isCta ? 'center' : anchorH(layer.typography?.anchor)
   const widthPx = measured && isCta
     ? pillW
+    : measured && hAnchor !== 'center'
+    ? Math.min(Math.round(width * 0.9), Math.ceil(layout.widthPx + layout.fontSizePx * 0.08))
     : measured
     ? layout.lineCount > 1
       ? Math.round(width * 0.9)
       : Math.min(Math.round(width * 0.9), Math.max(legacyWidthPx, Math.ceil(layout.widthPx + layout.fontSizePx * 0.08)))
     : legacyWidthPx
-  const rawLeft = Math.round(x * width - widthPx / 2)
+  const rawLeft = Math.round(hAnchor === 'left' ? x * width : hAnchor === 'right' ? x * width - widthPx : x * width - widthPx / 2)
   const leftPx = contractFor(roleForLayer(layer)).clampToSafeArea
     ? clampLeftToSafeArea(rawLeft, widthPx, width)
     : rawLeft
   const drawnSize = measured ? layout.fontSizePx : fontSizePx
   const topPx = measured
-    ? blockTop(y * height, layout.heightPx, drawnSize / 2, layer.verticalAlign)
+    ? blockTop(y * height, layout.heightPx, drawnSize / 2, anchorV(layer.typography?.anchor) ?? layer.verticalAlign)
     : Math.max(0, Math.round(y * height - fontSizePx / 2))
   return measured
-    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines, inkWidthPx: isCta ? pillW : Math.min(widthPx, Math.ceil(layout.widthPx)) }
+    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines, lineWidthsPx: layout.lineWidthsPx, lineHeightPx: layout.lineHeightPx, inkWidthPx: isCta ? pillW : Math.min(widthPx, Math.ceil(layout.widthPx)) }
     : { leftPx, topPx, widthPx, fontSizePx }
 }
 
@@ -1206,15 +1226,16 @@ const TEXT_ROLES: ReadonlySet<string> = new Set(['headline', 'businessName', 'of
  * The ONE text layout of a text layer: font, size, line breaks, block size. `toBox`, the composition, the editor's selection box and the
  * scrim all read this, so they cannot disagree. `resolvedText` is the text actually drawn (tokens already substituted).
  */
-export function layerTextLayout(layer: PreviewLayer, compW: number, compH: number, resolvedText?: string, brandFonts?: BrandFonts): TextLayoutResult {
+export function layerTextLayout(layer: PreviewLayer, compW: number, compH: number, resolvedText?: string, brandFonts?: BrandFonts, options?: { minFontSizePx?: number }): TextLayoutResult {
   const width = Math.max(1, finiteNumber(compW, 1920))
   const height = Math.max(1, finiteNumber(compH, 1080))
   const scale = Math.min(1, Math.max(0.02, finiteNumber(layer.scale, 0.02)))
   const role = (TEXT_ROLES.has(layer.kind) ? layer.kind : 'headline') as TextRole
   const metrics = ROLE_TEXT_METRICS[role]
   const typo = effectiveLayerTypography(layer, brandFonts, metrics.fontWeight)
-  const drawn = resolvedText ?? layer.text ?? ''
-  const fontPx = Math.round(scale * height)
+  const tg = layer.typography
+  const drawn = applyTextCase(resolvedText ?? layer.text ?? '', tg?.textCase)
+  const fontPx = layerFontPx(layer, height, scale)
   // The call-to-action is a pill: its text gets what is left of the frame width after the pill's own side padding (and wraps onto a
   // second line before the pill would leave the frame).
   const isCta = layer.kind === 'cta'
@@ -1222,11 +1243,13 @@ export function layerTextLayout(layer: PreviewLayer, compW: number, compH: numbe
     text: drawn,
     maxWidthPx: isCta ? Math.max(fontPx, width * 0.9 - 2 * CTA_PAD_X_EM * fontPx) : width * 0.9,
     fontSizePx: fontPx,
-    font: { family: fontStackById(typo.fontFamily), weight: typo.fontWeight ?? metrics.fontWeight, style: typo.fontStyle === 'italic' ? 'italic' : 'normal', letterSpacingEm: metrics.letterSpacingEm },
-    lineHeight: metrics.lineHeight,
+    font: { family: fontStackById(typo.fontFamily), weight: typo.fontWeight ?? metrics.fontWeight, style: typo.fontStyle === 'italic' ? 'italic' : 'normal', letterSpacingEm: effectiveLetterSpacingEm(metrics.letterSpacingEm, tg) },
+    lineHeight: effectiveLineHeight(metrics.lineHeight, tg),
+    autoFit: tg?.fitText === false ? false : undefined,
+    minFontSizePx: options?.minFontSizePx,
     maxLines: layer.maxLines ?? (isCta ? 2 : undefined),
     // Room below the layer's own top: the frame minus the top inset (the safe-area margin is applied again when the box is clamped).
-    maxHeightPx: Math.max(height * 0.12, height * 0.96 - Math.max(0, finiteNumber(layer.y, 0)) * height + Math.round(scale * height) / 2),
+    maxHeightPx: Math.max(height * 0.12, height * 0.96 - Math.max(0, finiteNumber(layer.y, 0)) * height + fontPx / 2),
     widthFactor: layerWidthFactor(layer, brandFonts),
   })
 }
@@ -1262,6 +1285,8 @@ function normalizeLayer(raw: unknown): PreviewLayer | null {
   const verticalAlign = normalizeVerticalAlign(raw.verticalAlign)
   if (verticalAlign) normalized.verticalAlign = verticalAlign
   if (typeof raw.maxLines === 'number' && Number.isFinite(raw.maxLines) && raw.maxLines >= 1) normalized.maxLines = Math.min(12, Math.round(raw.maxLines))
+  const typography = normalizeTypography(raw.typography)
+  if (typography) normalized.typography = typography
   const color = nonEmptyString(raw.color)
   if (color) normalized.color = color
   const fontFamily = nonEmptyString(raw.fontFamily)
@@ -1282,6 +1307,8 @@ function normalizeLayer(raw: unknown): PreviewLayer | null {
   if (rotation !== 0) normalized.rotation = rotation
   const keyframes = normalizeKeyframes(raw.keyframes)
   if (keyframes) normalized.keyframes = keyframes
+  const motion = normalizeMotion(raw.motion)
+  if (motion) normalized.motion = motion
   const effects = normalizeLayerEffects(raw.effects)
   if (effects) normalized.effects = effects
   const imageStyle = normalizeImageStyle(raw.imageStyle)
@@ -1475,9 +1502,15 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (audioTracks) out.audioTracks = audioTracks
   const libraryAnimations = normalizeLibraryAnimations(raw.libraryAnimations)
   if (libraryAnimations) out.libraryAnimations = libraryAnimations
+  const audioDuck = normalizeAudioDuck(raw.audioDuck)
+  if (audioDuck) out.audioDuck = audioDuck
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true
+  for (const k of ['videoFadeIn', 'videoFadeOut'] as const) {
+    const v = raw[k]
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.min(10, v)
+  }
   if (typeof raw.audioSolo === 'string' && raw.audioSolo) out.audioSolo = raw.audioSolo
 
    // The applied Remotion design. Absent in projects saved before the design
@@ -1487,6 +1520,10 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (zones) out.protectedZones = zones
   const look = normalizeLook(raw.look)
   if (look) out.look = look
+  const shapes = normalizeShapes(raw.shapes)
+  if (shapes) out.shapes = shapes
+  const lotties = normalizeLottieClips(raw.lotties)
+  if (lotties) out.lotties = lotties
   const captions = normalizeCaptions(raw.captions)
   if (captions) out.captions = captions
   const textStyles = normalizeTextStyles(raw.textStyles)
@@ -1499,6 +1536,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   }
   const cutout = normalizeCutout(raw.cutout)
   if (cutout) out.cutout = cutout
+  const sceneTransition = normalizeSceneTransition(raw.sceneTransition)
+  if (sceneTransition) out.sceneTransition = sceneTransition
   const hints = normalizeImageHints(raw.imageHints)
   if (hints) out.imageHints = hints
   const rawScenes = isRecord(raw.remotionSceneIds) ? raw.remotionSceneIds : {}

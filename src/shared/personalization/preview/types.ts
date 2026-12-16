@@ -22,6 +22,8 @@ export type PreviewLayerKind =
 export type PreviewAnimationId =
   | 'none' | 'fade' | 'slide-up' | 'slide-down' | 'slide-left'
   | 'pop' | 'logo-reveal' | 'lower-third' | 'cta-pulse'
+  /** Motion library additions (text reveals and effect loops); see `motionFx.ts`. */
+  | 'typewriter' | 'blur-in' | 'mask-reveal' | 'wipe' | 'flip' | 'glitch' | 'pulse' | 'shake' | 'float'
 
 export type PreviewPositionId =
   | 'top-left' | 'top-center' | 'top-right' | 'center'
@@ -43,6 +45,8 @@ export interface PreviewLayer {
   animation: PreviewAnimationId
   /** Animation delay in frames. */
   animationDelay: number
+  /** Optional motion controls (spring, easing, direction, distance, intensity, stagger, loop). Absent = the animation's defaults. */
+  motion?: import('./motionFx').LayerMotion
   /** First frame the layer is visible at (0 = from start). */
   startFrame: number
   /** Last frame the layer is visible at; undefined = composition end. */
@@ -73,6 +77,11 @@ export interface PreviewLayer {
   verticalAlign?: import('./textLayout').VerticalAlign
   /** Most lines the text may wrap to; the font is reduced to honor it. Absent = unlimited. */
   maxLines?: number
+  /**
+   * Optional text typography (tracking, line spacing, case, opacity, outline, shadow, gradient, background box, manual size, fit, anchor).
+   * Absent = the layer is drawn exactly as before. See `textTypography.ts`.
+   */
+  typography?: import('./textTypography').LayerTypography
   /** Anchor image URL for image layers (resolved by the caller). */
   imageUrl?: string
   /**
@@ -210,6 +219,11 @@ export interface PersonalizationPreviewSettings {
   /** Animations from the animation library: over the video, or as an intro/outro, drawn by the studio's engine (see libraryAnimations.ts). */
   libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
   videoVolume?: number
+  /** Music ducks under voiceover tracks (see audioMix.ts). Absent = no ducking. */
+  audioDuck?: import('./audioMix').AudioDuck
+  /** Fade of the footage's own sound in/out, seconds (0 or absent = none). */
+  videoFadeIn?: number
+  videoFadeOut?: number
   videoMuted?: boolean
   audioSolo?: string
   /**
@@ -232,6 +246,10 @@ export interface PersonalizationPreviewSettings {
   imageHints?: Record<string, ImageHints>
   /** A color and film look for the footage (not the brand overlays). Optional so saved projects restore unchanged. */
   look?: import('./effects').LookSettings
+  /** Shape layers (rectangles, stars, arrows, lines, progress bar, counter) drawn over the video. Optional so saved projects restore unchanged. */
+  shapes?: import('./shapes').ShapeLayer[]
+  /** Lottie animations placed on the video. Optional so saved projects restore unchanged. */
+  lotties?: import('./lottie').LottieClip[]
   /** Timed captions over the video, with the spoken word highlighted. Optional so saved projects restore unchanged. */
   captions?: import('./captions').CaptionSettings
   /** Named looks for text layers and captions, saved with the project. Optional so saved projects restore unchanged. */
@@ -241,6 +259,8 @@ export interface PersonalizationPreviewSettings {
    * Settings only: the measured masks live in memory (preview/cutout/maskStore.ts), never in the project.
    */
   cutout?: import('./cutout/cutoutSettings').CutoutSettings
+  /** Transition between the opening / closing scene and the video (`@remotion/transitions`). Absent = a hard cut, as before. */
+  sceneTransition?: import('./sceneTransition').SceneTransition
   /**
    * Ids of the full-frame scenes that open and close the video, or null.
    * Optional so older projects restore; the normalizer falls back to nulls.
