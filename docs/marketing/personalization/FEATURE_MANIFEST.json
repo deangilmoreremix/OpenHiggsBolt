@@ -4274,20 +4274,56 @@
       "verifiedMetrics": [],
       "statusNote": "Unit-tested only (worker tests, faked HTTP); not run on a live site. Needs worker build 2026.12.15 or later, which is not deployed yet.",
       "verification": "unit-tested"
+    },
+    {
+      "id": "review-tools-and-viewer-extras",
+      "category": "Video Personalization",
+      "name": "Review Tools Before Approval",
+      "headline": "Check, fix and step through your video before you approve it",
+      "description": "Free in-browser tools on the preview step: step the preview one frame at a time and loop a section, apply the safe layout fixes in one click (including a crop that follows the subject), stop approval while a raw {{placeholder}} is still in the video text, and translate captions to another language while keeping each caption's timing.",
+      "customerBenefit": "Fewer mistakes reach the finished video: unfilled placeholders and badly cropped subjects are caught and fixed before you approve.",
+      "useCases": [
+        "local service video",
+        "outreach video"
+      ],
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "status": "implemented",
+      "sourceFiles": [
+        "src/shared/personalization/guided/FixCenter.tsx",
+        "src/shared/personalization/guided/StepPreviewApprove.tsx",
+        "src/shared/personalization/preview/PersonalizationPlayer.tsx",
+        "src/shared/personalization/preview/FocusBackdrop.tsx",
+        "src/shared/personalization/captions/captionTranslate.ts",
+        "docs/features/personalization/review-tools-and-viewer-extras.md"
+      ],
+      "screenshots": [
+        "docs/personalization/evidence/modal-browser/04c-frame-tools.png"
+      ],
+      "demoVideos": [],
+      "landingPageCopy": "Step through your video frame by frame, fix layout problems in one click, and never approve a video that still shows a raw {{placeholder}}.",
+      "salesPageCopy": "Catch unfilled placeholders and badly cropped subjects before a personalized video goes out.",
+      "verifiedMetrics": [],
+      "statusNote": "Unit-tested (frame tools, fixes, placeholder gate, caption translation, subject crop renderer). Real-browser run on a fixture business and a generated clip (39 checks, 0 page errors), and a real browser export showing the subject-following crop is drawn in the exported video. Not run on a customer video or the live app. Caption translation was not run in a real browser. Not included here: Capture frame, GIF and pop-out.",
+      "verification": "unit-tested"
     }
   ],
   "summary": {
-    "totalFeatures": 141,
-    "implemented": 141,
+    "totalFeatures": 142,
+    "implemented": 142,
     "productionVerified": 0,
-    "unitTested": 70,
+    "unitTested": 71,
     "builtNotTested": 22,
     "existingNotReverified": 49,
     "aiCreditsRequired": 5,
     "serverProcessingRequired": 91,
-    "simpleMode": 92,
-    "advancedMode": 135,
-    "bothModes": 86
+    "simpleMode": 93,
+    "advancedMode": 136,
+    "bothModes": 87
   },
   "statusPolicy": "'implemented' means the code exists. `verification` says how far it has been checked: existing-not-reverified (already on main, not re-checked by this work), built (code exists, no test recorded in its note), unit-tested (automated tests pass), production-verified (run on the deployed app or worker; set by hand only). Right now 0 features are production-verified. See statusNote for what each one was and was not checked against."
 }

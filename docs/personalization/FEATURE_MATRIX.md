@@ -159,6 +159,7 @@ Matrix of all personalization features, their modes, AI credit requirements, pro
 | seasonal-offer-tagging | Seasonal Offer Tagging | advanced | No | Server | implemented | unit-tested | services/scrapling-worker/business_extractor.py |
 | item-demo-video-association | Product and Service Demo Videos | advanced | No | Server | implemented | unit-tested | services/scrapling-worker/business_extractor.py |
 | duplicate-page-detection | Duplicate Page Detection | both | No | Server | implemented | unit-tested | services/scrapling-worker/crawler.py |
+| review-tools-and-viewer-extras | Review Tools Before Approval | both | No | Browser | implemented | unit-tested | src/shared/personalization/guided/FixCenter.tsx |
 
 ## Summary Counts
 
