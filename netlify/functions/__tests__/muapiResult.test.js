@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { muapiResult } from '../cinegenProviders.js';
+import { muapiResult } from '../_shared/cinegenProviders.js';
 
 describe('muapiResult', () => {
   afterEach(() => vi.unstubAllGlobals());

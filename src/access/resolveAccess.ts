@@ -6,6 +6,11 @@ import {
   hasSmartVideoViral,
   hasVideoOutreach,
   hasSmartAgentSdr,
+  hasSmartSalesAI,
+  hasAiEditor,
+  hasSmartSalesEssential,
+  hasSmartSalesPro,
+  hasSmartSalesAdvanced,
   isSuperUserEmail,
   isQualifyingStatus,
   type AccessState,
@@ -136,6 +141,8 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
   // Video Outreach needs its own purchase (a `video_outreach` entitlement with a qualifying status).
   const outreachAccess = isSuperUser || hasVideoOutreach(entitlements, data?.status);
   const smartAgentSdrAccess = isSuperUser || hasSmartAgentSdr(entitlements, data?.status);
+  // SmartSales AI is sold on its own: only a qualifying `smartsalesai` purchase (or the super user).
+  const smartSalesAiAccess = isSuperUser || hasSmartSalesAI(entitlements, data?.status);
 
   const hasAccess = baseAccess;
 
@@ -151,6 +158,11 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
       hasSmartVideoViral: viralAccess,
       hasVideoOutreach: outreachAccess,
       hasSmartAgentSdr: smartAgentSdrAccess,
+      hasSmartSalesAI: smartSalesAiAccess,
+      hasAiEditor: isSuperUser || hasAiEditor(entitlements, data?.status),
+      hasSmartSalesEssential: isSuperUser || hasSmartSalesEssential(entitlements, data?.status),
+      hasSmartSalesPro: isSuperUser || hasSmartSalesPro(entitlements, data?.status),
+      hasSmartSalesAdvanced: isSuperUser || hasSmartSalesAdvanced(entitlements, data?.status),
       isSuperUser,
     },
   };
@@ -186,6 +198,8 @@ export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promi
   const viralAccess = isSuperUser || hasSmartVideoViral(entitlements, data?.status);
   const outreachAccess = isSuperUser || hasVideoOutreach(entitlements, data?.status);
   const smartAgentSdrAccess = isSuperUser || hasSmartAgentSdr(entitlements, data?.status);
+  // SmartSales AI is sold on its own: only a qualifying `smartsalesai` purchase (or the super user).
+  const smartSalesAiAccess = isSuperUser || hasSmartSalesAI(entitlements, data?.status);
 
   return {
     clerkUserId,
@@ -197,6 +211,11 @@ export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promi
     hasSmartVideoViral: viralAccess,
     hasVideoOutreach: outreachAccess,
     hasSmartAgentSdr: smartAgentSdrAccess,
+    hasSmartSalesAI: smartSalesAiAccess,
+    hasAiEditor: isSuperUser || hasAiEditor(entitlements, data?.status),
+    hasSmartSalesEssential: isSuperUser || hasSmartSalesEssential(entitlements, data?.status),
+    hasSmartSalesPro: isSuperUser || hasSmartSalesPro(entitlements, data?.status),
+    hasSmartSalesAdvanced: isSuperUser || hasSmartSalesAdvanced(entitlements, data?.status),
     isSuperUser,
   };
 }

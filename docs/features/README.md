@@ -9,6 +9,8 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 
 | Feature | Area | Status | Where in app | Added | Details |
 |---|---|---|---|---|---|
+| Décroche (sales-call trainer) | apps | beta | Standalone app on Beam Cloud (vendored in apps/decroche; no in-app route) | 2026-12-15 | [page](apps/decroche.md) |
+| SmartSales AI (studio) | apps | beta | Studio > Finish > Marketing & Outreach > SmartSales AI (/studio/smartsales) | 2026-12-16 | [page](apps/smartsales-ai.md) |
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
 | Demo card personalize sidebar | landing | beta | / (demo cards) and any page that renders DemoMediaCard | 2026-12-03 | [page](landing/demo-card-personalize-sidebar.md) |
@@ -28,6 +30,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Sign-in, sign-up, password reset and signed-out pages look | landing | live | /sign-in, /sign-up, /forgot-password, /signed-out | 2026-12-09 | [page](landing/auth-pages-look.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
+| Upgrade pricing pop-ups and exit offers | landing | beta | Landing page > Studio demos > an upgrade demo (GO-Viral, SmartWarmupAI, Video Outreach, SmartAgentSDR) > Upgrade card | 2026-12-13 | [page](landing/upgrade-pricing-popups.md) |
 | White Label page | landing | beta | /white-label (public; linked from the landing header and its "All studios" menu) | 2026-12-13 | [page](landing/white-label-page.md) |
 | A plan per business for the chosen video | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-10 | [page](personalization/bulk-business-plans.md) |
 | Advanced media viewer and viewing-only picture tools in the personalization modal | personalization | live | Personalize a video > Step 2 (demo and template players), Step 4 (Preview and approve), result screen | 2026-12-09 | [page](personalization/advanced-media-viewer.md) |
@@ -81,7 +84,6 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Motion Director beat check on the rendered film | studio | live | Studio > Motion Director > finished film > Render MP4 | 2026-12-11 | [page](studio/motion-director-beat-check.md) |
 | Motion Director ClipCard (real footage as a card) | studio | live | go.smartvid.app > Motion Director > film (B-roll and attached videos); workbench > Library > ui-entrance > clipcard-looping | 2026-12-16 | [page](studio/motion-director-clipcard.md) |
 | Motion Director Freesound sounds | studio | live | go.smartvid.app > Motion Director > storyboard or finished film (Sound effects panel) | 2026-12-16 | [page](studio/motion-director-freesound.md) |
-| Motion Director JianYing draft export | studio | live | go.smartvid.app > Motion Director > finished film > Download JianYing draft | 2026-12-16 | [page](studio/motion-director-jianying.md) |
 | Motion Director motion voice | studio | live | Studio > Motion Director (every film made from a site) | 2026-12-11 | [page](studio/motion-director-motion-voice.md) |
 | Motion Director people and testimonials choice | studio | live | Studio > Motion Director > storyboard | 2026-12-11 | [page](studio/motion-director-people-policy.md) |
 | Motion Director publish to social platforms | studio | live | go.smartvid.app > Motion Director > finished film > Publish… | 2026-12-16 | [page](studio/motion-director-publish.md) |

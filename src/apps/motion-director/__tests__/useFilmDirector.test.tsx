@@ -437,10 +437,9 @@ describe('useFilmDirector', () => {
     await flush();
     await act(async () => { await first.result.current.approve(); });
     expect(sfx).toHaveBeenCalled();
-    // Freesound found nothing here, so every cue keeps the bundled sound, and the delivery message names the JianYing draft.
+    // Freesound found nothing here, so every cue keeps the bundled sound.
     const clips = (onBuilt.mock.calls[0][0].project as { tracks: { clips: { cardId: string; props: Record<string, unknown> }[] }[] }).tracks.flatMap((t) => t.clips);
     expect(clips.some((c) => c.cardId === 'audio-clip' && /sfxlib/.test(String(c.props.file)))).toBe(true);
-    expect(first.result.current.messages.some((m) => /JianYing/.test(m.content))).toBe(true);
     sfx.mockClear();
     const second = renderHook(() => useFilmDirector({ settings: () => ({ ...settings(), sounds: 'library' as const }), onBuilt: vi.fn() }));
     act(() => { second.result.current.send('Make a launch film for acme.io with the Ink Press template', { force: true }); });

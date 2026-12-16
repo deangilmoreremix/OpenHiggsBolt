@@ -860,8 +860,6 @@ export function useFilmDirector(opts: {
           ...(brollCredits(storyboard.plan).length ? ['Stock footage:', ...brollCredits(storyboard.plan).map((c) => `- ${c}`)] : []),
           ...(soundCredits(project).length ? ['Sounds from Freesound:', ...soundCredits(project).map((c) => `- ${c}`)] : []),
           'Play it here, render the MP4, or open it in the Motion Workbench to edit shots, copy, timing and sound.',
-          // Upstream's delivery wrap-up, item 3: say once that the film can also become an editable JianYing draft.
-          'It can also be exported as an editable JianYing (CapCut China) draft ("Download JianYing draft"): change the captions, the speed and order of each shot, and the sounds there.',
         ].filter(Boolean).join('\n'),
       );
       // Stage 7: the independent reviewer (a model that did not make the film) gets the spec, every shot's card,
