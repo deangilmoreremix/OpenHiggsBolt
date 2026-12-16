@@ -194,14 +194,23 @@ export class SmartSalesStorage {
     return r ? { blob: new Blob([r.data], { type: r.meta.mimeType }), meta: r.meta } : undefined;
   }
 
-  /** The adapter AudioRecorder's `persistence` prop expects: keyed by session id, scoped to this customer. */
-  persistenceAdapter() {
+  /**
+   * The adapter AudioRecorder's `persistence` prop expects, scoped to this customer. `save` accepts either
+   * (sessionId, blob, meta) or (blob, meta) with the session id bound here, so it works with either call style.
+   */
+  persistenceAdapter(boundSessionId?: string) {
+    const norm = (a: unknown, b?: unknown, c?: unknown): [string, Blob, Partial<RecordingMeta>] => {
+      if (typeof a === 'string') return [a, b as Blob, (c as Partial<RecordingMeta>) || {}];
+      if (!boundSessionId) throw new StorageError('bad-import', 'No session to attach this recording to.');
+      return [boundSessionId, a as Blob, (b as Partial<RecordingMeta>) || {}];
+    };
+    const idOf = (a?: string) => a || boundSessionId || '';
     return {
-      save: (sessionId: string, blob: Blob, meta?: Partial<RecordingMeta>) => this.saveRecording(sessionId, blob, meta),
-      load: async (sessionId: string) => (await this.getRecording(sessionId))?.blob,
-      get: async (sessionId: string) => (await this.getRecording(sessionId))?.blob,
-      remove: (sessionId: string) => this.delete('recordings', sessionId),
-      delete: (sessionId: string) => this.delete('recordings', sessionId),
+      save: (a: unknown, b?: unknown, c?: unknown) => { const [id, blob, meta] = norm(a, b, c); return this.saveRecording(id, blob, meta); },
+      load: async (id?: string) => (await this.getRecording(idOf(id)))?.blob,
+      get: async (id?: string) => (await this.getRecording(idOf(id)))?.blob,
+      remove: (id?: string) => this.delete('recordings', idOf(id)),
+      delete: (id?: string) => this.delete('recordings', idOf(id)),
     };
   }
 
