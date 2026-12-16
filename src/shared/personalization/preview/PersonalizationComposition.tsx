@@ -27,6 +27,8 @@ import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from
 import { layerEffectsFilter, lookFilter } from './effects'
 import { LookLayers } from './LookLayers'
 import { CaptionsLayer } from './CaptionsLayer'
+import { hasFocus } from './focusTrack'
+import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGain } from './audioMix'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
@@ -385,6 +387,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <>
           <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} trimStart={trimBeforeFrames(settings) / (settings.fps > 0 ? settings.fps : 30)} rate={videoPlaybackRate(settings)} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={sourceGain} trimBefore={trimBeforeFrames(settings) || undefined} playbackRate={videoPlaybackRate(settings)} />
+        </>
+      )
+    }
+    if (videoUrl && !mediaFailed && !isImageSource && hasFocus(settings)) {
+      // The crop follows the subject: the footage is drawn by FocusBackdrop (same code in preview and export); sound plays alongside.
+      return (
+        <>
+          <FocusBackdrop videoUrl={videoUrl} width={compW} height={compH} videoFocus={settings.videoFocus} videoFocusTrack={settings.videoFocusTrack} filter={lookCss} trimStart={trimBeforeFrames(settings) / (settings.fps > 0 ? settings.fps : 30)} rate={videoPlaybackRate(settings)} />
           <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={sourceGain} trimBefore={trimBeforeFrames(settings) || undefined} playbackRate={videoPlaybackRate(settings)} />
         </>
       )
