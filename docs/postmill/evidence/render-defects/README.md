@@ -59,3 +59,13 @@ same render without provenance has no description atom. `ffprobe` does not surfa
 
 - OHB vite config note: the OHB harness runs through `vite.config.mjs` in the harness folder; the credits runner takes `HARNESS_VITE_CONFIG` and `HARNESS_VITE_CWD` for that. The "before" frames for OHB were rendered from a `git archive` of the previous commit with only the three preview files reverted (the working tree already held the fix).
 
+
+## Tests (jsdom)
+
+`npx vitest run src/shared/personalization`: 391 files, 4330 passed, 2 skipped, 1 failed in the full run (includes the new
+`provenanceWiring` 13, `endCardLayoutDefects` 12, `webExport.credits` 3 and `PersonalizationModalProvenance` 6 tests).
+The one failure, `durableFieldRestore.test.tsx` "Restore default layout end-to-end", is PRE-EXISTING: it fails identically
+on a checkout without my changes (`expected 0.1 to be 0.08`). It pinned the old generic logo default (0.08/0.08/0.22) while
+the image layouts' stacked geometry (0.1/0.07/0.16, from the earlier alignment commit) is what a reset now restores; remix
+had already updated the same assertion. I updated it to the layout values (an explicit pin, not a weaker check) and the file
+now passes 8/8; I did not re-run the whole OHB suite after that one-line test edit.
