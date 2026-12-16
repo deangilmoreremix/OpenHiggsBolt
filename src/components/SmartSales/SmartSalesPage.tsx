@@ -1,103 +1,92 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { useAuth, useUser } from '@clerk/nextjs';
-import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider';
-import { UpgradeModal } from '@/access/UpgradeModal';
-import { ModeSelector } from './ModeSelector';
-import { FreePractice } from './FreePractice';
-import { LocalAI } from './LocalAI';
+import React, { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { practiceContext, type PracticeContext } from '@/src/lib/smartsalesContext';
 import { AdvancedAI } from './AdvancedAI';
+import { ModeSelector, SMARTSALES_MODES, type SmartSalesMode } from './ModeSelector';
+import SmartSalesSettings from '@/src/apps/smartsales/SmartSalesSettings';
 
-export function SmartSalesPage() {
-  const { isSignedIn, isLoaded } = useAuth();
-  const { user } = useUser();
-  const { accessState, isLoading, requireEntitlement, openUpgradeModal, upgradeModal } = useSmartVideoAccess();
+// Everything except Advanced AI runs in the browser. Each panel is loaded on first use and never mounts a frame or contacts the
+// hosted server.
+const Loading = () => <div className="p-6 text-sm text-white/50">Loading…</div>;
+const FreePractice = dynamic(() => import('./FreePractice').then((m) => m.FreePractice), { ssr: false, loading: Loading });
+const LocalAI = dynamic(() => import('./LocalAI').then((m) => m.LocalAI), { ssr: false, loading: Loading });
+const SmartSalesAcademy = dynamic(() => import('./SmartSalesAcademy').then((m) => m.SmartSalesAcademy), { ssr: false, loading: Loading });
+const SmartSalesPracticeLibrary = dynamic(() => import('./SmartSalesPracticeLibrary').then((m) => m.SmartSalesPracticeLibrary), { ssr: false, loading: Loading });
+const SmartSalesDashboard = dynamic(() => import('./SmartSalesDashboard').then((m) => m.SmartSalesDashboard), { ssr: false, loading: Loading });
 
-  const [mode, setMode] = useState<'free' | 'local' | 'advanced' | 'academy' | 'library' | 'dashboard'>('free');
-  const [mounted, setMounted] = useState(false);
+export interface SmartSalesPageProps {
+  /** The Clerk user id. Every panel and the saved tab are scoped to it. */
+  customerId: string;
+  onOpenApiSettings?: () => void;
+  onUpgrade?: () => void;
+  /** `?intent=practice&source=…` from another studio. Defaults to the page's own query string. */
+  initialSearch?: string;
+}
 
-  // Persist mode selection in localStorage
+const MODE_IDS = new Set<string>(SMARTSALES_MODES.map((m) => m.id));
+const storageKey = (customerId: string) => `smartsales:mode:${customerId}`;
+
+function readDeepLink(search: string): PracticeContext | null {
+  const params = new URLSearchParams(search);
+  if (params.get('intent') !== 'practice') return null;
+  const ctx = practiceContext(Object.fromEntries(params.entries()));
+  return ctx.source ? ctx : null;
+}
+
+export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initialSearch }: SmartSalesPageProps) {
+  const [mode, setMode] = useState<SmartSalesMode>('free');
+  const [context, setContext] = useState<PracticeContext>({});
+  // Advanced AI is mounted on first visit and then kept (hidden) so switching tabs does not drop a live call.
+  const [advancedSeen, setAdvancedSeen] = useState(false);
+
   useEffect(() => {
-    const saved = localStorage.getItem('smartsales:mode');
-    if (saved && ['free', 'local', 'advanced', 'academy', 'library', 'dashboard'].includes(saved)) {
-      setMode(saved);
+    const link = readDeepLink(initialSearch ?? (typeof window !== 'undefined' ? window.location.search : ''));
+    if (link) {
+      setContext(link);
+      setMode('advanced');
+      return;
     }
-    setMounted(true);
-  }, []);
+    try {
+      const saved = localStorage.getItem(storageKey(customerId));
+      if (saved && MODE_IDS.has(saved)) setMode(saved as SmartSalesMode);
+    } catch { /* storage disabled: stay on Free Practice */ }
+  }, [customerId, initialSearch]);
 
-  const saveMode = useCallback((m: 'free' | 'local' | 'advanced' | 'academy' | 'library' | 'dashboard') => {
-    setMode(m);
-    localStorage.setItem('smartsales:mode', m);
-  }, []);
+  useEffect(() => { if (mode === 'advanced') setAdvancedSeen(true); }, [mode]);
 
-  const isSuperUser = Boolean(accessState?.isSuperUser);
-  const hasAccess = isSuperUser || Boolean(accessState?.hasSmartSalesAI);
+  const choose = useCallback((next: SmartSalesMode) => {
+    setMode(next);
+    try { localStorage.setItem(storageKey(customerId), next); } catch { /* ignore */ }
+  }, [customerId]);
 
-  if (isLoading || !isSignedIn) {
-    return (
-      <div className="flex h-full w-full items-center justify-center bg-[#0b0b0e]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin"></div>
-          <p className="text-sm text-a100">Loading SmartSales AI…</p>
-        </div>
-      </div>
-    );
-  }
+  // Academy / Library ask to practise a lesson or scenario: remember what they asked for and go to Free Practice.
+  const onPractice = useCallback((payload: Record<string, unknown> = {}) => {
+    setContext(practiceContext({ source: 'academy', ...payload }));
+    choose('free');
+  }, [choose]);
 
-  if (!hasAccess) {
-    return (
-      <div className="flex h-full w-full flex-col items-center justify-center p-8 bg-[#0b0b0e] text-a100">
-        <div className="max-w-md text-center">
-          <h1 className="text-2xl font-bold mb-2">SmartSales AI</h1>
-          <p className="text-white/60 mb-6">
-            SmartSales AI is sold as its own plan. Purchase it to practise sales calls with AI customers, run the academy and use the practice library.
-          </p>
-          <button
-            className="w-full px-6 py-3 bg-primary text-black font-semibold rounded-lg hover:bg-primary/90 transition-colors"
-            onClick={() => openUpgradeModal(ENTITLEMENTS.SMART_SALES_AI)}
-          >
-            Unlock SmartSales AI
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const panel = (id: SmartSalesMode, body: React.ReactNode) => (
+    <div role="tabpanel" id={`smartsales-panel-${id}`} aria-labelledby={`smartsales-tab-${id}`} hidden={mode !== id} className="min-h-0 flex-1 overflow-y-auto">
+      {mode === id ? body : null}
+    </div>
+  );
 
   return (
-    <div className="flex h-full w-full flex-col bg-[#0b0b0e] text-a100 overflow-hidden">
-      <header className="h-16 border-b border-white/5 flex items-center justify-between px-6 bg-black/30 backdrop-blur bg-opacity-80 z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-black text-xs font-bold">
-            SS
-          </div>
-          <h1 className="text-lg font-bold tracking-tight">SmartSales AI</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-a400">
-            {user?.emailAddresses?.[0]?.emailAddress || 'Guest'}
-          </span>
-        </div>
-      </header>
-
-      <main className="flex-1 overflow-y-auto p-4 md:p-6">
-        <section className="mb-6">
-          <h2 className="text-xl font-bold mb-2">SmartSales AI</h2>
-          <p className="text-sm text-a400 mb-4">
-            Rehearse sales calls with AI customers, get scored on every conversation, and level up through a 22-module academy.
-          </p>
-          <ModeSelector mode={mode} onModeChange={saveMode} />
-        </section>
-
-        {mode === 'free' && <FreePractice />}
-        {mode === 'local' && <LocalAI />}
-        {mode === 'advanced' && <AdvancedAI onUpgradeModal={openUpgradeModal} />}
-        {mode === 'academy' && <SmartSalesAcademy onPractice={() => setMode('free')} />}
-        {mode === 'library' && <SmartSalesPracticeLibrary onPractice={() => setMode('free')} />}
-        {mode === 'dashboard' && <SmartSalesDashboard onPractice={() => setMode('free')} />}
-      </main>
-
-      {upgradeModal.isOpen && <UpgradeModal source={upgradeModal.source} onClose={() => openUpgradeModal(undefined)} />}
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#0b0b0e] text-white">
+      <ModeSelector mode={mode} onModeChange={choose} />
+      {panel('free', <FreePractice customerId={customerId} />)}
+      {panel('local', <LocalAI customerId={customerId} />)}
+      <div role="tabpanel" id="smartsales-panel-advanced" aria-labelledby="smartsales-tab-advanced" hidden={mode !== 'advanced'} className="min-h-0 flex-1">
+        {advancedSeen && (
+          <AdvancedAI key={customerId} customerId={customerId} context={context} onBackToFree={() => choose('free')} onOpenSettings={() => choose('settings')} onUpgrade={onUpgrade} />
+        )}
+      </div>
+      {panel('academy', <SmartSalesAcademy customerId={customerId} onPractice={onPractice} />)}
+      {panel('library', <SmartSalesPracticeLibrary customerId={customerId} onPractice={onPractice} />)}
+      {panel('progress', <SmartSalesDashboard customerId={customerId} />)}
+      {panel('settings', <SmartSalesSettings onOpenApiSettings={onOpenApiSettings} />)}
     </div>
   );
 }

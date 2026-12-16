@@ -1,131 +1,67 @@
 'use client';
 
 /**
- * SmartSales AI — Beam Optimizer
- * Lazy Beam backend initialization.
- * Only wakes Beam when Advanced AI features are actually requested.
- * Prevents idle Beam costs by deferring all backend initialization.
+ * SmartSales AI, Beam cost control.
+ *
+ * The hosted pod (Beam) bills while it is awake, so it must only be woken by an explicit customer action. Nothing here talks to
+ * the pod: no /health probe, no prefetch, no preconnect, no heartbeat. `wakeBeam` runs the caller's own start function (the
+ * studio's POST /api/smartsales/session) and the iframe load that follows is the only thing that reaches the pod.
  */
 
-let beamState: 'idle' | 'waking' | 'awake' | 'error' = 'idle';
+export type BeamState = 'idle' | 'waking' | 'awake' | 'error';
+
+/** Give the pod this long to answer after the iframe is mounted before offering Retry (cold start is usually 20-60 s). */
+export const BEAM_START_TIMEOUT_MS = 90_000;
+/** After this long without a load the UI says the server is waking up instead of "starting". */
+export const BEAM_WAKING_AFTER_MS = 4_000;
+export const BEAM_SESSION_TIMEOUT_MS = 20_000;
+
+export type BeamStage = 'starting' | 'waking' | 'slow' | 'timeout';
+
+/** Which progress message to show for a given time since the click. */
+export function stageForElapsed(elapsedMs: number): BeamStage {
+  if (elapsedMs >= BEAM_START_TIMEOUT_MS) return 'timeout';
+  if (elapsedMs >= 40_000) return 'slow';
+  if (elapsedMs >= BEAM_WAKING_AFTER_MS) return 'waking';
+  return 'starting';
+}
+
+let beamState: BeamState = 'idle';
 let beamUrl: string | null = null;
-let wakePromise: Promise<void> | null = null;
-const wakeListeners: Array<(state: 'idle' | 'waking' | 'awake' | 'error') => void> = [];
+const listeners = new Set<(s: BeamState) => void>();
 
-export function getBeamState(): 'idle' | 'waking' | 'awake' | 'error' {
-  return beamState;
+function set(next: BeamState, url: string | null = beamUrl) {
+  beamState = next;
+  beamUrl = url;
+  listeners.forEach((cb) => cb(next));
 }
 
-export function getBeamUrl(): string | null {
-  return beamUrl;
+export const getBeamState = (): BeamState => beamState;
+export const getBeamUrl = (): string | null => beamUrl;
+export const isBeamAwake = (): boolean => beamState === 'awake';
+
+export function onBeamStateChange(cb: (s: BeamState) => void): () => void {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
 }
 
-export function onBeamStateChange(callback: (state: 'idle' | 'waking' | 'awake' | 'error') => void): () => void {
-  wakeListeners.push(callback);
-  return () => {
-    const idx = wakeListeners.indexOf(callback);
-    if (idx >= 0) wakeListeners.splice(idx, 1);
-  };
+export function markBeamAwake(): void {
+  if (beamState === 'waking') set('awake');
 }
 
-function notifyListeners(): void {
-  wakeListeners.forEach((cb) => cb(beamState));
+export function resetBeam(): void {
+  set('idle', null);
 }
 
-export async function wakeBeam(): Promise<string | null> {
-  if (beamState === 'waking' || beamState === 'awake') {
-    return beamUrl;
+/** Starts Advanced AI: `start` must return the sign-in URL (it is the studio's session request). Never called before a click. */
+export async function wakeBeam(start: () => Promise<string>): Promise<string | null> {
+  set('waking', null);
+  try {
+    const url = await start();
+    set('waking', url);
+    return url;
+  } catch {
+    set('error', null);
+    return null;
   }
-
-  beamState = 'waking';
-  notifyListeners();
-
-  if (wakePromise) {
-    return wakePromise.then(() => beamUrl);
-  }
-
-  wakePromise = (async () => {
-    try {
-      const beamUrlEnv = import.meta.env?.VITE_SMARTSALES_BEAM_URL || 'https://smartsales.smartvid.app';
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
-
-      const res = await fetch(`${beamUrlEnv}/health`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeout);
-
-      if (res.ok) {
-        beamState = 'awake';
-        beamUrl = beamUrlEnv;
-        notifyListeners();
-        return beamUrl;
-      }
-
-      // Beam may be scaling from zero; retry once
-      await new Promise((r) => setTimeout(r, 3000));
-      const res2 = await fetch(`${beamUrlEnv}/health`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeout);
-
-      if (res2.ok) {
-        beamState = 'awake';
-        beamUrl = beamUrlEnv;
-        notifyListeners();
-        return beamUrl;
-      }
-
-      beamState = 'error';
-      notifyListeners();
-      return null;
-    } catch (err) {
-      beamState = 'error';
-      notifyListeners();
-      return null;
-    } finally {
-      wakePromise = null;
-    }
-  })();
-
-  return wakePromise;
 }
-
-/**
- * Check if Beam is awake without triggering a wake
- */
-export function isBeamAwake(): boolean {
-  return beamState === 'awake';
-}
-
-/**
- * Record that a user explicitly requested Advanced AI (triggers Beam wake)
- * This should only be called when the user explicitly clicks into Advanced AI mode
- */
-export async function requestBeamForAdvancedAI(): Promise<string | null> {
-  return wakeBeam();
-}
-
-/**
- * Check if a feature requires Beam backend
- * Returns false for all Free Practice and Local AI features
- */
-export function requiresBeam(feature: 'free-practice' | 'local-ai' | 'advanced-ai' | 'onboarding' | 'academy' | 'library'): boolean {
-  return feature === 'advanced-ai';
-}
-
-export default {
-  getBeamState,
-  getBeamUrl,
-  onBeamStateChange,
-  wakeBeam,
-  isBeamAwake,
-  requestBeamForAdvancedAI,
-  requiresBeam,
-};

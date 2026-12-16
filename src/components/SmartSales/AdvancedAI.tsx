@@ -1,202 +1,222 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { acceptPodMessage, logoutPod } from '@/src/lib/smartsalesMessages';
+import type { PracticeContext } from '@/src/lib/smartsalesContext';
+import {
+  BEAM_SESSION_TIMEOUT_MS, BEAM_START_TIMEOUT_MS, markBeamAwake, resetBeam, stageForElapsed, wakeBeam,
+} from './BeamOptimizer';
 
 /**
- * Advanced AI mode — lazy-loaded iframe to the Décroche Beam backend.
- * Only starts when user explicitly clicks Advanced AI.
+ * Advanced AI: the full hosted SmartSales AI app in a frame.
+ *
+ * Cost control: the hosted server is only woken by the customer's explicit "Start Advanced AI" click. Before it there is no
+ * iframe, no request to the server's address, no prefetch, no preconnect and no heartbeat; only text and a button. On click, ONE POST
+ * /api/smartsales/session returns a fresh single-use sign-in link (a new one for every click and every Retry), and only then is
+ * the iframe mounted.
  */
 
-export function AdvancedAI({ onUpgradeModal }: { onUpgradeModal: (source?: string) => void }) {
-  const [iframeSrc, setIframeSrc] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [beamAwake, setBeamAwake] = useState(false);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const loadedRef = useRef(false);
+type Phase = 'idle' | 'requesting' | 'loading' | 'ready' | 'failed';
+type Failure = 'signin' | 'payment' | 'email' | 'unavailable' | 'network' | 'timeout' | 'reauth';
 
-  const [beamStatus, setBeamStatus] = useState<'idle' | 'waking' | 'awake' | 'error'>('idle');
+const FAILURES: Record<Failure, { title: string; text: string }> = {
+  signin: { title: 'Sign in again', text: 'Your SmartVideo session ended. Sign in and start Advanced AI again.' },
+  payment: { title: 'Advanced AI is part of SmartSales AI', text: 'Your account does not include SmartSales AI yet.' },
+  email: { title: 'Verify your email first', text: 'Confirm your email address in your SmartVideo account, then start Advanced AI again.' },
+  unavailable: { title: 'Advanced AI is not available right now', text: 'We could not open it. Free Practice and Local AI still work. Try again in a moment.' },
+  network: { title: 'Could not reach SmartVideo', text: 'Check your connection and try again.' },
+  timeout: { title: 'The server is taking too long to wake up', text: 'It did not answer in time. Try again; the second start is usually much faster.' },
+  reauth: { title: 'Could not keep you signed in', text: 'Advanced AI did not accept the sign-in. Try again in a moment.' },
+};
 
-  useEffect(() => {
-    const handleMessage = (e: MessageEvent) => {
-      if (e.data?.type === 'smartsales:beam-awake') {
-        setBeamAwake(true);
-        setBeamStatus('awake');
-      }
-    };
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
+const REAUTH_LIMIT = 3; // sign-in requests per minute from the frame, so a broken setup cannot loop
+
+const PROGRESS: Record<'starting' | 'waking' | 'slow', string> = {
+  starting: 'Starting Advanced AI…',
+  waking: 'Waking the server up. The first start can take up to a minute.',
+  slow: 'Still waking up. Almost there…',
+};
+
+export interface AdvancedAIProps {
+  /** The Clerk user id. The frame is keyed to it: another customer never inherits a frame. */
+  customerId: string;
+  /** Practice context to carry into the session (validated again on the server). */
+  context?: PracticeContext;
+  onBackToFree: () => void;
+  onOpenSettings?: () => void;
+  onUpgrade?: () => void;
+  endpoint?: string;
+}
+
+export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, onUpgrade, endpoint = '/api/smartsales/session' }: AdvancedAIProps) {
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [src, setSrc] = useState<string | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const originRef = useRef<string | null>(null);
+  const recent = useRef<number[]>([]);
+  const startedAt = useRef(0);
+  const customerRef = useRef(customerId);
+  customerRef.current = customerId;
+
+  const fail = useCallback((why: Failure) => {
+    setSrc(null); // unmount the frame: a failed start never keeps a half-loaded pod open
+    setFailure(why);
+    setPhase('failed');
   }, []);
 
-  const wakeBeam = useCallback(async () => {
-    if (beamStatus === 'waking' || beamStatus === 'awake') return;
-    setBeamStatus('waking');
-    setIsLoading(true);
-    setError(null);
-
+  const requestSession = useCallback(async (): Promise<string> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), BEAM_SESSION_TIMEOUT_MS);
     try {
-      const beamUrl = import.meta.env?.VITE_SMARTSALES_BEAM_URL || 'https://smartsales.smartvid.app';
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
-
-      const res = await fetch(`${beamUrl}/health`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ context: context || {} }),
         signal: controller.signal,
       });
-
-      clearTimeout(timeout);
-
-      if (res.ok) {
-        setBeamAwake(true);
-        setBeamStatus('awake');
-        setIsLoading(false);
-        return;
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && typeof body?.url === 'string') {
+        originRef.current = new URL(body.url).origin;
+        return body.url as string;
       }
-
-      await new Promise((r) => setTimeout(r, 3000));
-      const res2 = await fetch(`${beamUrl}/health`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      });
-      clearTimeout(timeout);
-
-      if (res2.ok) {
-        setBeamAwake(true);
-        setBeamStatus('awake');
-      } else {
-        setBeamStatus('error');
-        setError('Beam backend did not respond. It may be starting up — try again shortly.');
-      }
-    } catch (err) {
-      clearTimeout(timeout);
-      setBeamStatus('error');
-      setError(
-        'Unable to reach the SmartSales Beam backend. It may be asleep or not yet deployed. Please contact support.',
-      );
+      const err = new Error(String(body?.error || res.status)) as Error & { failure: Failure };
+      err.failure = res.status === 401 ? 'signin' : res.status === 403 && body?.error === 'email_not_verified' ? 'email' : res.status === 403 ? 'payment' : 'unavailable';
+      throw err;
     } finally {
-      if (!loadedRef.current) setIsLoading(false);
+      clearTimeout(timer);
     }
-  }, [beamStatus]);
+  }, [endpoint, context]);
 
-  const openAdvancedAI = useCallback(async () => {
-    if (loadedRef.current && iframeSrc) return;
-    setIsLoading(true);
-    setError(null);
+  // wakeBeam reports only success or not; the cause is kept in a ref so each failure maps to its own message.
+  const failureHint = useRef<Failure | null>(null);
+  const onStart = useCallback(async () => {
+    failureHint.current = null;
+    setFailure(null);
+    setElapsed(0);
+    setSrc(null);
+    setPhase('requesting');
+    startedAt.current = Date.now();
+    const url = await wakeBeam(async () => {
+      try {
+        return await requestSession();
+      } catch (e) {
+        const f = (e as { failure?: Failure })?.failure;
+        failureHint.current = f || ((e as Error)?.name === 'AbortError' ? 'timeout' : 'network');
+        throw e;
+      }
+    });
+    if (!url) { fail(failureHint.current || 'unavailable'); return; }
+    setSrc(url);
+    setPhase('loading');
+  }, [requestSession, fail]);
 
-    await wakeBeam();
+  // Progress clock + timeout while the frame loads.
+  useEffect(() => {
+    if (phase !== 'loading') return;
+    const id = setInterval(() => {
+      const ms = Date.now() - startedAt.current;
+      setElapsed(ms);
+      if (ms >= BEAM_START_TIMEOUT_MS) fail('timeout');
+    }, 1000);
+    return () => clearInterval(id);
+  }, [phase, fail]);
 
-    if (beamStatus !== 'awake') {
-      setIsLoading(false);
-      return;
-    }
+  // The pod's own "ask SmartVideo for a new sign-in" message. Only that frame, from the pod's origin, only the typed schema.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      const msg = acceptPodMessage(e, originRef.current, frameRef.current?.contentWindow);
+      if (!msg) return;
+      if (msg.type === 'smartsales:ready') { markBeamAwake(); setPhase('ready'); return; }
+      const now = Date.now();
+      recent.current = recent.current.filter((t) => now - t < 60_000);
+      if (recent.current.length >= REAUTH_LIMIT) { fail('reauth'); return; }
+      recent.current.push(now);
+      void onStart();
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [onStart, fail]);
 
-    const beamUrl = import.meta.env?.VITE_SMARTSALES_BEAM_URL || 'https://smartsales.smartvid.app';
-    setIframeSrc(beamUrl);
-    loadedRef.current = true;
-    setIsLoading(false);
-  }, [beamStatus, wakeBeam, iframeSrc]);
+  // Leaving (customer switch, sign-out, tab closed): destroy the frame; best-effort pod logout when the deployment allows it.
+  useEffect(() => () => {
+    const origin = originRef.current;
+    resetBeam();
+    originRef.current = null;
+    void logoutPod(origin);
+  }, [customerId]);
 
-  const handleIframeLoad = useCallback(() => {
-    setIsLoading(false);
-  }, []);
-
-  if (error) {
-    return (
-      <div className="flex h-full w-full flex-col items-center justify-center p-8 bg-[#0b0b0e] text-a100 text-center">
-        <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center text-red-400 mb-3">
-          ⚠
-        </div>
-        <h3 className="text-lg font-bold mb-2">Advanced AI unavailable</h3>
-        <p className="text-sm text-a400 mb-4 max-w-md">{error}</p>
-        <button
-          onClick={openAdvancedAI}
-          className="px-6 py-2 bg-white/5 border border-white/10 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors"
-        >
-          Try again
-        </button>
-      </div>
-    );
-  }
+  const back = () => { setSrc(null); setPhase('idle'); resetBeam(); void logoutPod(originRef.current); originRef.current = null; onBackToFree(); };
+  const fullscreen = () => { void boxRef.current?.requestFullscreen?.().catch(() => undefined); };
+  const stage = stageForElapsed(elapsed);
+  const busy = phase === 'requesting' || phase === 'loading';
 
   return (
-    <div className="flex h-full w-full flex-col bg-[#0b0b0e]">
-      <header className="h-16 border-b border-white/5 flex items-center justify-between px-6 bg-black/30 backdrop-blur bg-opacity-80 z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-black text-xs font-bold">
-            ⚡
-          </div>
-          <div>
-            <h2 className="text-lg font-bold">Advanced AI</h2>
-            <p className="text-xs text-a400">Use your configured OpenAI provider</p>
-          </div>
+    <div ref={boxRef} data-testid="advanced-ai" className="flex h-full min-h-[480px] w-full flex-col bg-[#0b0b0e] text-white">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-4 py-3">
+        <div>
+          <h2 className="text-base font-bold">Advanced AI</h2>
+          <p className="text-xs text-white/50">Live AI customers, scenario writing and deeper coaching</p>
         </div>
-        <div className="flex items-center gap-3">
-          {beamAwake ? (
-            <span className="flex items-center gap-2 px-3 py-1 rounded-md bg-green-500/10 text-green-400 text-xs font-bold border border-green-500/20">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-              Beam backend awake
-            </span>
-          ) : beamStatus === 'waking' ? (
-            <span className="flex items-center gap-2 px-3 py-1 rounded-md bg-yellow-500/10 text-yellow-400 text-xs font-bold border border-yellow-500/20">
-              <span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
-              Waking Beam backend…
-            </span>
-          ) : (
-            <button
-              onClick={openAdvancedAI}
-              className="px-6 py-2 bg-primary text-black font-semibold rounded-lg hover:bg-primary/90 transition-colors"
-            >
-              Wake backend
-            </button>
+        <div className="flex items-center gap-2">
+          {phase === 'ready' && (
+            <button type="button" onClick={fullscreen} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/10">Fullscreen</button>
           )}
+          <button type="button" onClick={back} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/10">Back to free practice</button>
         </div>
       </header>
 
-      <main className="flex-1 overflow-hidden relative">
-        {beamAwake && iframeSrc ? (
-          <div className="absolute inset-0 w-full h-full">
-            <iframe
-              ref={iframeRef}
-              src={iframeSrc}
-              title="SmartSales AI — Advanced"
-              className="w-full h-full"
-              allow="clipboard-write; fullscreen; microphone; autoplay; camera"
-              onLoad={handleIframeLoad}
-            />
-          </div>
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center p-8">
-            {!beamAwake && (
-              <div className="text-center mb-6">
-                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-a400 mb-3">
-                  ⚡
-                </div>
-                <h3 className="text-lg font-bold mb-2">Advanced AI — hosted backend</h3>
-                <p className="text-sm text-a400 mb-4 max-w-md">
-                  Advanced AI runs your conversations on the SmartSales Beam backend using your own OpenAI provider key.
-                  Wake the backend to get started.
-                </p>
-              </div>
-            )}
-            {!beamAwake && (
-              <button
-                onClick={openAdvancedAI}
-                className="px-8 py-3 bg-primary text-black font-semibold rounded-lg hover:bg-primary/90 transition-colors"
-              >
-                {isLoading ? 'Waking backend…' : 'Wake backend'}
-              </button>
-            )}
-            {isLoading && beamAwake && (
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-8 h-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin"></div>
-                <p className="text-sm text-a400">Loading SmartSales AI workspace…</p>
-              </div>
+      <div className="relative flex-1">
+        {src && (
+          <iframe
+            ref={frameRef}
+            key={src}
+            src={src}
+            title="SmartSales AI Advanced"
+            referrerPolicy="no-referrer"
+            allow="clipboard-write; fullscreen; microphone; autoplay"
+            onLoad={() => { markBeamAwake(); setPhase('ready'); }}
+            className="absolute inset-0 h-full w-full border-0"
+          />
+        )}
+
+        {phase === 'idle' && (
+          <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
+            <h3 className="text-lg font-bold">Practise with a live AI customer</h3>
+            <p className="max-w-md text-sm leading-relaxed text-white/60">
+              Advanced AI opens the full SmartSales AI workspace: AI customers that answer back, scenarios written for your business and a scored debrief.
+              It runs on a separate server that is started only when you ask, so the first start can take up to a minute. Free Practice, Local AI, the Academy and the Library never need it.
+            </p>
+            <button type="button" onClick={onStart} className="rounded-lg bg-[#d9ff00] px-8 py-3 text-sm font-semibold text-black hover:opacity-90">Start Advanced AI</button>
+            {onOpenSettings && (
+              <button type="button" onClick={onOpenSettings} className="text-xs text-white/50 underline hover:text-white">Use my SmartVideo OpenAI key (Settings)</button>
             )}
           </div>
         )}
-      </main>
+
+        {busy && (
+          <div role="status" aria-live="polite" className="absolute inset-x-0 top-0 z-10 flex items-center gap-3 border-b border-white/10 bg-[#0b0b0e]/95 px-4 py-2 text-sm text-white/70">
+            <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/20 border-t-[#d9ff00]" aria-hidden />
+            <span>{PROGRESS[stage === 'timeout' ? 'slow' : stage]}</span>
+          </div>
+        )}
+
+        {phase === 'failed' && failure && (
+          <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
+            <h3 className="text-lg font-bold">{FAILURES[failure].title}</h3>
+            <p className="max-w-md text-sm text-white/60">{FAILURES[failure].text}</p>
+            <div className="flex gap-2">
+              {failure === 'payment' && onUpgrade
+                ? <button type="button" onClick={onUpgrade} className="rounded-lg bg-[#d9ff00] px-5 py-2 text-sm font-semibold text-black">See SmartSales AI</button>
+                : <button type="button" onClick={onStart} className="rounded-lg bg-[#d9ff00] px-5 py-2 text-sm font-semibold text-black">Retry</button>}
+              <button type="button" onClick={back} className="rounded-lg border border-white/10 px-5 py-2 text-sm font-semibold hover:bg-white/10">Back to free practice</button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
