@@ -39,6 +39,8 @@ export const PublishDialog: React.FC<{ filmTitle: string; summary?: string; vide
   const [youtubePrivacy, setYoutubePrivacy] = useState<'private' | 'unlisted' | 'public'>('private');
   const [aiGenerated, setAiGenerated] = useState(true);
   const [confirming, setConfirming] = useState(false);
+  // A change to the post after its check needs a new check.
+  useEffect(() => { setDry(null); }, [title, description, platforms, schedule, youtubePrivacy, aiGenerated]);
   const [outcome, setOutcome] = useState<{ state: string; requestId?: string; status?: string; results?: Result[] } | null>(null);
 
   useEffect(() => {
@@ -87,20 +89,41 @@ export const PublishDialog: React.FC<{ filmTitle: string; summary?: string; vide
     setBusy(false);
   };
 
-  const publish = async () => {
+  /** The film saved once for this dialog (the dry run and the post send the same file). */
+  const [savedUrl, setSavedUrl] = useState<string | null>(null);
+  const [dry, setDry] = useState<{ ok: boolean; authOk: boolean; authError: string | null; missingPlatforms: string[]; form: Array<[string, string]> } | null>(null);
+  const postBody = (videoUrl: string) => ({ videoUrl, title, description, platforms, scheduledDate: schedule ? new Date(schedule).toISOString() : undefined, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, youtubePrivacy, aiGenerated });
+  const saveFilm = async (): Promise<string> => {
+    if (savedUrl) return savedUrl;
+    const blob = await (await fetch(videoBlobUrl as string)).blob();
+    const url = await storeFile(new File([blob], `${(filmTitle || 'film').replace(/[^\w-]+/g, '-').slice(0, 50)}.mp4`, { type: 'video/mp4' }));
+    if (!url) throw new Error('The film could not be saved for posting');
+    setSavedUrl(url);
+    return url;
+  };
+  /** Upstream's dry run: check the key, the profile and the chosen platforms, and show what would be sent. Nothing is posted. */
+  const dryRun = async () => {
     if (!videoBlobUrl) return;
     setBusy(true);
     setError('');
+    setDry(null);
     try {
-      const blob = await (await fetch(videoBlobUrl)).blob();
-      const url = await storeFile(new File([blob], `${(filmTitle || 'film').replace(/[^\w-]+/g, '-').slice(0, 50)}.mp4`, { type: 'video/mp4' }));
-      if (!url) throw new Error('The film could not be saved for posting');
-      const scheduledDate = schedule ? new Date(schedule).toISOString() : undefined;
-      const res = await fetch('/api/motion-studio/publish', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ videoUrl: url, title, description, platforms, scheduledDate, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, youtubePrivacy, aiGenerated, confirmed: true }),
-      });
+      const res = await fetch('/api/motion-studio/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...postBody(await saveFilm()), dryRun: true }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || 'The check failed');
+      setDry(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const publish = async () => {
+    if (!videoBlobUrl || !dry?.ok) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/motion-studio/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...postBody(await saveFilm()), confirmed: true }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || 'Upload-Post refused the post');
       setOutcome({ state: data.state, requestId: data.requestId, status: data.state === 'accepted' ? 'pending' : 'unknown' });
@@ -169,9 +192,19 @@ export const PublishDialog: React.FC<{ filmTitle: string; summary?: string; vide
               <span>
                 {schedule ? `Schedule for ${new Date(schedule).toLocaleString()}` : 'Post now'}, publicly, to {platforms.map((p) => PLATFORM_LABELS[p] ?? p).join(', ')}, with the title “{title}”. A post can’t easily be taken back.
               </span>
+              {dry && (
+                <span data-testid="publish-dry-result" style={{ color: dry.ok ? '#86efac' : '#fca5a5' }}>
+                  {dry.ok
+                    ? `Check passed: the key and profile work, and ${platforms.map((p) => PLATFORM_LABELS[p] ?? p).join(', ')} ${platforms.length === 1 ? 'is' : 'are'} connected. ${dry.form.length} fields ready to send.`
+                    : !dry.authOk
+                      ? `Check failed: ${dry.authError ?? 'Upload-Post did not accept the key'}.`
+                      : `Not connected on this profile: ${dry.missingPlatforms.map((p) => PLATFORM_LABELS[p] ?? p).join(', ')}. Connect ${dry.missingPlatforms.length === 1 ? 'it' : 'them'} in Upload-Post or untick ${dry.missingPlatforms.length === 1 ? 'it' : 'them'}.`}
+                </span>
+              )}
               <div className="flex gap-2">
-                <button type="button" disabled={busy} onClick={() => void publish()} style={btn(true)} data-testid="publish-confirm-yes">{busy ? 'Sending…' : 'Yes, publish'}</button>
-                <button type="button" disabled={busy} onClick={() => setConfirming(false)} style={btn(false)}>Back</button>
+                <button type="button" disabled={busy} onClick={() => void dryRun()} style={btn(!dry?.ok)} data-testid="publish-dry-run">{busy && !dry ? 'Checking…' : dry ? 'Check again' : 'Check first (dry run)'}</button>
+                <button type="button" disabled={busy || !dry?.ok} onClick={() => void publish()} style={btn(Boolean(dry?.ok))} data-testid="publish-confirm-yes" title={dry?.ok ? undefined : 'Run the check first'}>{busy && dry ? 'Sending…' : 'Yes, publish'}</button>
+                <button type="button" disabled={busy} onClick={() => { setConfirming(false); setDry(null); }} style={btn(false)}>Back</button>
               </div>
             </div>
           )}

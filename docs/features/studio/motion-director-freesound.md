@@ -14,7 +14,7 @@ code:
 ---
 
 ## What it does
-Upstream video-shotcraft's per-film sound sourcing (references/sfx-sourcing.md). With "Freesound sounds" picked, each sound need of the film (whoosh, impact, riser, sparkle, stamp, key click) is searched on freesound.org, kept to CC0, its licence confirmed on the sound's own page, and its HQ preview copied into the account's media folder. The browser measures each sound's energy peak and pins it to the frame of its action, with the same output-offset correction as the bundled library, so the sound check stays on the frame. One sound per action keeps the film's palette consistent; Swap takes the next result for that action. Quiet files are lifted toward −8 dB and capped at a −1 dB peak. Every sound is credited in the film notes and in the downloaded Remotion project's README. "Bundled sounds" (the default) goes back to the library. If Freesound has nothing usable, that action keeps the bundled sound and the chat says so.
+Upstream video-shotcraft's per-film sound sourcing (references/sfx-sourcing.md). By default, as upstream does for every new film, each sound need of the film (whoosh, impact, riser, sparkle, stamp, key click) is searched on freesound.org, kept to CC0, its licence confirmed on the sound's own page, and its HQ preview copied into the account's media folder. The browser measures each sound's energy peak and pins it to the frame of its action, with the same output-offset correction as the bundled library, so the sound check stays on the frame. One sound per action keeps the film's palette consistent; Swap takes the next result for that action. Quiet files are lifted toward −8 dB and capped at a −1 dB peak. Every sound is credited in the film notes and in the downloaded Remotion project's README. "Bundled sounds" switches back to the bundled library for that film. If Freesound has nothing usable, that action keeps the bundled sound and the chat says so.
 
 ## Where in the app
 go.smartvid.app > Motion Director > the "Sound effects" panel: on the storyboard (applies when the film is built) and on the finished film (re-sounds it, with a Swap button per action).
@@ -24,4 +24,4 @@ go.smartvid.app > Motion Director > the "Sound effects" panel: on the storyboard
 
 ## How to test
 - `npx vitest run tests/motion-studio-sfx.vitest.test.ts src/apps/motion-director/__tests__/freesound.test.ts`
-- On production with the QA account: make the connections.com film with "Create without AI", press "Freesound sounds" on the finished film; the panel lists one sound per action with its author and CC0, Swap changes one, and the chat lists the credits.
+- On production with the QA account: make the connections.com film with "Create without AI", the finished film's Sound effects panel lists one sound per action with its author and CC0, Swap changes one, and the chat lists the credits.

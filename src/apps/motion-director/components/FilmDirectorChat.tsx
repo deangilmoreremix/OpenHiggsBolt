@@ -76,13 +76,13 @@ const FilmSoundsPanel: React.FC<{ director: FilmDirector }> = ({ director }) => 
     const action = (c.props?.intent as { action?: string } | undefined)?.action;
     if (src && action && !sourced.has(action)) sourced.set(action, { action, title: String(src.title ?? ''), author: String(src.author ?? ''), license: src.license ?? null, pageUrl: String(src.pageUrl ?? '') });
   }
-  const mode = project ? (sourced.size ? 'freesound' : 'library') : (director.soundsMode ?? 'library');
+  const mode = project ? (sourced.size ? 'freesound' : 'library') : (director.soundsMode ?? 'freesound');
   return (
     <div className="flex flex-col gap-2 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border-color)' }} data-testid="film-sounds">
       <span className="text-[11px]" style={{ color: semantic.textMuted }}>
         {mode === 'freesound'
-          ? 'Sound effects: from Freesound for this film (CC0), one sound per action, each pinned to its frame. Swap any of them below.'
-          : 'Sound effects: from the bundled sound library. Freesound can supply this film its own sounds instead (CC0, credited).'}
+          ? project ? 'Sound effects: from Freesound for this film (CC0), one sound per action, each pinned to its frame. Swap any of them below.' : 'Sound effects: found on Freesound for this film when it is built (CC0, credited), one sound per action. The bundled library fills any gap.'
+          : project ? 'Sound effects: from the bundled sound library (Freesound had nothing usable, or you chose it). Freesound can supply this film its own sounds instead (CC0, credited).' : 'Sound effects: from the bundled sound library. Freesound can supply this film its own sounds instead (CC0, credited).'}
       </span>
       <div className="flex gap-2">
         {(['library', 'freesound'] as const).map((m) => (

@@ -32,10 +32,14 @@ The help assistant (previously "Ask SmartVideo") is now named **Ask GO AI**. Whe
 **Retired.** The copied remix-new-editor index (`src/data/askIndex.json`) and its Netlify function were removed. Vibe Motion is retired, and its old links open Motion Control.
 
 ## Where in the app
-Studio shell (`StandaloneShell`, with the active tab id), Brand Studio and Photo Studio (own layout), Academy pages. The studio id maps to a deep dive with `deepDiveForStudio` (`smartdownloader` → `media`, `video-outreach` → `outreach`, and so on).
+Studio shell (`StandaloneShell`, with the active tab id), Brand Studio and Photo Studio (own layout), Academy pages, and the reseller pages: the Reseller Training Academy index (entitled users only, like the launch and app workshop pages), the Reseller Setup Walkthrough, the app workshops and the Reseller Deployment Center. All four reseller pages open the Apps guide (`tests/help-agent-reseller-mounts.vitest.test.ts`). The studio id maps to a deep dive with `deepDiveForStudio` (`smartdownloader` → `media`, `video-outreach` → `outreach`, and so on).
 
 ## How to test
 `node node_modules/vitest/dist/cli.js run tests/studio-cards-complete.vitest.test.ts tests/studio-journeys.vitest.test.ts tests/help-agent-panel.vitest.test.tsx tests/help-natural-language.vitest.test.ts tests/help-search.vitest.test.ts tests/help-index-fresh.vitest.test.ts tests/how-to-create.vitest.test.tsx`. In a studio, open Ask GO AI and press play on the video at the top. Then ask "how do I use <feature>" to check the answer comes from that studio's directions.
+
+## What the Academy teaches for each studio
+
+Under the feature cards, each studio's guide ends with **From the Academy · Create with <studio>**: the Academy's tagline for the studio and an **Academy guide** link, its example workflows as collapsed dropdowns with numbered steps, the **lessons to take** (each with why to take it, linked into the Academy), the related courses, and the Academy's own **example videos** for those courses (click to play, with a poster). All 31 studios have it, from `src/data/academyStudioGuides.ts` (tagline, lessons, courses), the studio's `exampleWorkflows` in `src/data/askKb/<studio>.json`, and `src/data/academyMediaManifest.json` (videos, at most four per studio, spread across its courses). `scripts/build-help-index.ts` writes it into `src/data/studioSteps.json` as `academy`; `--check` fails when it is stale. Apps has no example videos because its Academy content is the Reseller Setup Walkthrough, which is listed as lessons. `tests/studio-academy-content.vitest.test.ts` checks every studio has lessons and workflows and that every video and poster file exists.
 
 ## The studio guide (same layout as Ask SmartVideo)
 
