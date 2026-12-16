@@ -7,6 +7,7 @@ import { DEFAULT_CAPTION_STYLE, MAX_CUES, captionPreset, cuesToSrt, cuesToVtt, t
 import { captionsToStudioInput, studioToCaptionSettings } from '../preview/captionsFromStudio'
 import { cleanStudioCaptions, withPositionY } from '../captions/studioCaptions'
 import { transcriptText } from '../captions/textTools'
+import { clearCaptions } from '../captions/captionReflow'
 import { captionAvoid, clearOf, coveredNow } from './captionAvoid'
 import { captionsToAss } from '../preview/captionAss'
 import type { PreviewInputProps } from '../preview/types'
@@ -28,7 +29,7 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
   const set = (c: CaptionSettings | undefined) => updatePreviewComposition({ captions: c })
 
   // What the captions cover: other layers that are on screen while a caption is.
-  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps, brandFonts: previewSettings.brandFonts }, inputProps.brand) : null
+  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: clearCaptions(caps, inputProps.brand, { width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, layers: previewSettings.layers, brandFonts: previewSettings.brandFonts }) ?? caps, brandFonts: previewSettings.brandFonts }, inputProps.brand) : null
   const covered = avoid ? coveredNow(avoid) : 0
   const clear = avoid && covered > 0 ? clearOf(avoid) : null
 

@@ -31,6 +31,8 @@ import { CaptionsPanel } from './CaptionsPanel'
 import { CaptionDragHandle } from './CaptionDragHandle'
 import { withPositionY } from '../captions/studioCaptions'
 import { studioBandRect } from '../captions/studioClearance'
+import { studioMeasurer } from '../captions/studioMeasure'
+import { clearCaptions } from '../captions/captionReflow'
 import { captionAvoid, clearOf } from './captionAvoid'
 import { PLAYBACK_RATES } from '../preview/playbackRate'
 import { planLibraryTimeline } from '../preview/libraryAnimations'
@@ -689,8 +691,10 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               <div aria-hidden data-testid="editor-live-shield" style={{ position: 'absolute', inset: 0 }} />
               {/* Captions made in the Caption Studio: a grip level with them, to drag them up or down (saved as their height). */}
               {ctx.previewSettings.captions?.enabled && ctx.previewSettings.captions.studio && (() => {
-                const studio = ctx.previewSettings.captions.studio
-                const band = studioBandRect(studio, compW, compH)
+                // Where the captions are DRAWN (kept clear of the layers unless the customer placed them), so the grip sits on them.
+                const shown = clearCaptions(ctx.previewSettings.captions, inputProps.brand, { width: compW, height: compH, fps: ctx.previewSettings.fps, layers: ctx.previewSettings.layers, brandFonts: ctx.previewSettings.brandFonts })
+                const studio = shown?.studio ?? ctx.previewSettings.captions.studio
+                const band = studioBandRect(studio, compW, compH, undefined, studioMeasurer(studio.style, compH) ?? undefined)
                 return (
                   <CaptionDragHandle
                     y={(band.top + band.bottom) / 2}
@@ -840,7 +844,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           pointerEvents: 'none',
                         }}
                       >
-                        {text}
+                        {box.lines && box.lines.length > 0
+                          ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                          : text}
                       </span>
                     </div>
                   ) : (

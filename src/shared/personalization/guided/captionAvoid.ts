@@ -1,6 +1,7 @@
 import { clearStudioPosition, coveredStudio, type Rect, type StudioClearance } from '../captions/studioClearance'
 import { layerBlockers } from '../captions/captionBlockers'
 import type { StudioCaptions } from '../captions/studioCaptions'
+import { studioMeasurer } from '../captions/studioMeasure'
 import type { PersonalizationPreviewSettings, PreviewInputProps } from '../preview/types'
 
 /** What the Studio captions would cover on this frame: the captions and the layers that are on screen while a caption is. */
@@ -21,5 +22,5 @@ export function captionAvoid(
 }
 
 /** The captions' height moved clear of the layers, or as it is when it already is clear (or cannot be). */
-export const clearOf = (a: CaptionAvoid): StudioClearance => clearStudioPosition(a.studio, a.blockers, a.width, a.height)
-export const coveredNow = (a: CaptionAvoid): number => coveredStudio(a.studio, a.blockers, a.width, a.height).length
+export const clearOf = (a: CaptionAvoid): StudioClearance => clearStudioPosition(a.studio, a.blockers, a.width, a.height, studioMeasurer(a.studio.style, a.height) ?? undefined)
+export const coveredNow = (a: CaptionAvoid): number => coveredStudio(a.studio, a.blockers, a.width, a.height, studioMeasurer(a.studio.style, a.height) ?? undefined).length
