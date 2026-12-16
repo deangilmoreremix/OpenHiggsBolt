@@ -5,7 +5,8 @@
  * messages (`startHostBridge`, services/postmill/bridge/src/hostAdapters.ts), mints the short-lived render token from this
  * app's own backend, offers the customer's saved videos as masters (postmillMasters.ts), renders rows one at a time with the
  * existing in-browser engine and uploads each finished MP4 through `uploadPersonalizationAsset`, so only https URLs go back
- * to Postmill. On unmount it detaches the listener and releases any blob URLs.
+ * to Postmill. Finished videos are also kept in the durable batch store (IndexedDB, postmillBatchBridge.ts), so a reload or a
+ * second click on Start never renders a finished row again. On unmount it detaches the listener and releases any blob URLs.
  *
  * It renders one small status line and nothing else. It never starts when the build has no bridge key / origins.
  */
@@ -13,6 +14,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { BridgeAppId } from '../../../services/postmill/bridge/src/protocol'
 import type { HostVerifierConfig } from '../../../services/postmill/bridge/src/verifier'
 import type { startHostBridge as StartHostBridge } from '../../../services/postmill/bridge/src/hostAdapters'
+// Type only: the persistent bridge (and with it the render engine) is imported lazily below.
+import type { startPersistentHostBridge as StartPersistentHostBridge } from './postmillBatchBridge'
 import { getApiKey as readStoredApiKey } from '@/lib/authConfig'
 import { loadMasterCatalog, type PostmillMasterCatalog } from './postmillMasters'
 import { POSTMILL_BRIDGE_APP_ID, POSTMILL_BRIDGE_TOKEN_ENDPOINT, bridgeConfigFromEnv } from './postmillBridgeConfig'
@@ -54,8 +57,8 @@ export interface PostmillBulkBridgeHostProps {
   loadCatalog?: () => Promise<PostmillMasterCatalog>
   /** The customer's own storage key for uploads (never sent over the bridge). Default: the key saved in Settings. */
   getApiKey?: () => string | null
-  /** Test seam; default loads the real bridge lazily so the render engine is only fetched on the page that needs it. */
-  startBridge?: typeof StartHostBridge
+  /** Test / QA seam; default loads the persistent bridge lazily so the render engine is only fetched on the page that needs it. */
+  startBridge?: typeof StartHostBridge | typeof StartPersistentHostBridge
   fetchImpl?: typeof fetch
   onStatus?: (status: PostmillBridgeStatus) => void
 }
@@ -85,7 +88,7 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
       try {
         const catalog = await (p.loadCatalog ?? loadMasterCatalog)()
         if (cancelled) return
-        const start = p.startBridge ?? (await import('../../../services/postmill/bridge/src/hostAdapters')).startHostBridge
+        const start = p.startBridge ?? (await import('./postmillBatchBridge')).startPersistentHostBridge
         if (cancelled) return
         stop = start({
           verifier: config,

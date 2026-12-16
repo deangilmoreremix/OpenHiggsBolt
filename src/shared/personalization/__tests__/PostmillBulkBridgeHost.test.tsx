@@ -85,6 +85,22 @@ describe('PostmillBulkBridgeHost', () => {
     expect(el.textContent).toMatch(/MuAPI key/)
   })
 
+  it('with no test seam it starts the persistent bridge (durable batch store) on the window, and removes its listener on unmount', async () => {
+    const added: string[] = []; const removed: string[] = []
+    const add = window.addEventListener.bind(window); const remove = window.removeEventListener.bind(window)
+    window.addEventListener = ((t: string, fn: EventListenerOrEventListenerObject, o?: unknown) => { if (t === 'message') added.push(t); return add(t, fn, o as never) }) as typeof window.addEventListener
+    window.removeEventListener = ((t: string, fn: EventListenerOrEventListenerObject, o?: unknown) => { if (t === 'message') removed.push(t); return remove(t, fn, o as never) }) as typeof window.removeEventListener
+    try {
+      const el = await mount({ config, loadCatalog: async () => catalog() })
+      // The engine is imported lazily, so the status settles after a few ticks.
+      for (let i = 0; i < 400 && statusOf(el) === 'starting'; i++) await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+      expect(statusOf(el)).toBe('ready')
+      expect(added).toHaveLength(1)
+      act(() => mounted[0].root.unmount())
+      expect(removed).toHaveLength(1)
+    } finally { window.addEventListener = add; window.removeEventListener = remove }
+  }, 30_000)
+
   it('does not start the bridge twice for a re-render of the same props', async () => {
     const start = vi.fn(() => () => {})
     const el = await mount({ config, loadCatalog: async () => catalog(), startBridge: start as never })

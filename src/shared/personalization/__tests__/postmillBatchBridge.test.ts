@@ -1,0 +1,214 @@
+import { describe, it, expect } from 'vitest'
+import { applyLayoutPreset, createDefaultPreviewSettings } from '../preview/presets'
+import type { PreviewInputProps } from '../preview/types'
+import { createMemoryBatchStore, outputKey, type BatchStore } from '../bulkBatchStore'
+import { createPersistentHostBridge, type PersistenceEvent, type RenderEvent } from '../postmillBatchBridge'
+import { signBridgeToken } from '../../../../services/postmill/bridge/src/token'
+import type { BridgeMessage } from '../../../../services/postmill/bridge/src/protocol'
+import { claims, envelope, POSTMILL } from '../../../../services/postmill/bridge/test/helpers'
+
+const secret = 'q'.repeat(40)
+const MASTER: PreviewInputProps = {
+  videoUrl: 'https://cdn.example.com/master.mp4', posterUrl: null, isImageSource: false, audioUrl: null,
+  settings: applyLayoutPreset(createDefaultPreviewSettings({ aspectRatio: '16:9', durationInFrames: 150 }), 'product-showcase'),
+  brand: { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null },
+}
+const FIELD_MAP = { Name: 'businessName', Offer: 'offer', Logo: 'logoUrl' } as const
+const rows = (names: string[]) => names.map((n) => ({ Name: n, Offer: `Offer for ${n}`, Logo: `https://cdn.example.com/${n.replace(/\W/g, '')}.png` }))
+const TOKEN_OPTS = { origin: POSTMILL, scope: ['render' as const], iss: 'go' as const }
+
+interface Rig {
+  bridge: ReturnType<typeof createPersistentHostBridge>
+  posted: BridgeMessage[]
+  uploads: Array<{ name: string; bytes: number }>
+  renders: string[]
+  hits: string[]
+  persistence: PersistenceEvent[]
+  start(names: string[], o?: { batchId?: string; aspects?: Array<'16:9' | '9:16'> }): Promise<void>
+  send(type: 'cancel' | 'retry-row', payload: Record<string, unknown>, batchId: string): Promise<void>
+  done(): BridgeMessage[]
+}
+
+function rig(store: BatchStore | undefined, o: { exporter?: (label: string, signal: AbortSignal) => Promise<'ok' | 'cancel' | string>; uploadFails?: Set<string>; pruneAfterMs?: number } = {}): Rig {
+  const posted: BridgeMessage[] = []
+  const uploads: Rig['uploads'] = []
+  const renders: string[] = []
+  const hits: string[] = []
+  const persistence: PersistenceEvent[] = []
+  let n = 0
+  let batchSeq = 0
+  const bridge = createPersistentHostBridge({
+    verifier: { apps: { go: { origins: [POSTMILL], key: { alg: 'HS256', secret } } } },
+    issueToken: async (req) => ({ token: await signBridgeToken({ alg: 'HS256', secret }, claims({ ...TOKEN_OPTS, batchId: req.batchId })), expiresAt: Date.now() + 300_000 }),
+    masters: [{ id: 'm1', label: 'Master' }],
+    resolveMaster: async (id) => (id === 'm1' ? MASTER : null),
+  }, {
+    store, heartbeatMs: 0, ownerId: 'tab-test', pruneAfterMs: o.pruneAfterMs ?? 0,
+    exportVideo: async ({ inputProps, signal, onProgress }) => {
+      const label = inputProps.brand.businessName
+      renders.push(`${label}|${inputProps.settings.aspectRatio}`)
+      onProgress(0.5)
+      const verdict = await (o.exporter ? o.exporter(label, signal) : Promise.resolve('ok'))
+      if (verdict === 'cancel' || signal.aborted) return { ok: false, reason: 'cancelled', error: 'Cancelled' }
+      if (verdict !== 'ok') return { ok: false, reason: 'render-failed', error: verdict }
+      return { ok: true, blob: new Blob([`mp4:${label}:${inputProps.settings.aspectRatio}`], { type: 'video/mp4' }), mimeType: 'video/mp4', extension: 'mp4', warning: null }
+    },
+    upload: async (blob, meta) => {
+      if (o.uploadFails?.delete(meta.label)) throw new Error('sink down')
+      uploads.push({ name: `${meta.label}|${meta.aspect}`, bytes: blob.size }); return { url: `https://sink.example.com/${++n}.mp4` }
+    },
+    onRenderEvent: (e: RenderEvent) => { if (e.kind === 'cache-hit') hits.push(`${e.label}|${e.aspect}`) },
+    onPersistenceEvent: (e) => persistence.push(e),
+  })
+  // The bridge replies with `source.postMessage(message, origin)`; record what Postmill would receive.
+  const win = { name: 'postmill', postMessage: (m: BridgeMessage) => { posted.push(m) } }
+  const handle = (data: unknown) => bridge.handleEvent({ origin: POSTMILL, data, source: win })
+  const tokens = new Map<string, string>()
+  const token = async (batchId: string) => {
+    if (!tokens.has(batchId)) {
+      const before = posted.length
+      await handle(envelope('hello', { client: 'postmill-bulk-create', protocol: 1 }, { appId: 'go', batchId }))
+      const caps = posted.slice(before).find((m) => m.type === 'capabilities')
+      tokens.set(batchId, (caps!.payload as { token: string }).token)
+    }
+    return tokens.get(batchId)!
+  }
+  const rigObj: Rig = {
+    bridge, posted, uploads, renders, hits, persistence,
+    async start(names, opts = {}) {
+      const batchId = opts.batchId ?? `batch_${String(++batchSeq).padStart(10, '0')}`
+      await handle(envelope('start-batch', { masterId: 'm1', mode: 'free', aspectRatios: opts.aspects ?? ['16:9'], fieldMap: FIELD_MAP as never, rows: rows(names) }, { token: await token(batchId), appId: 'go', batchId }))
+      await bridge.whenIdle()
+    },
+    async send(type, payload, batchId) { await handle(envelope(type, payload as never, { token: await token(batchId), appId: 'go', batchId })); await bridge.whenIdle() },
+    done: () => posted.filter((m) => m.type === 'row-done'),
+  }
+  return rigObj
+}
+const ids = (r: Rig, status: string) => r.done().filter((m) => (m.payload as { status: string }).status === status).map((m) => (m.payload as { label: string }).label)
+// Poll until the store has seen a condition (the persistence writes are queued behind the render).
+async function until(fn: () => Promise<boolean>) { for (let i = 0; i < 200; i++) { if (await fn()) return; await new Promise((r) => setTimeout(r, 5)) } throw new Error('condition not reached') }
+
+describe('persistent Postmill host bridge', () => {
+  it('renders every row, saves each finished MP4 in the batch store, and delivers it uploaded', async () => {
+    const store = createMemoryBatchStore()
+    const r = rig(store)
+    await r.start(['Acme', 'Bolt', 'Cask'])
+    expect(r.renders).toEqual(['Acme|16:9', 'Bolt|16:9', 'Cask|16:9'])
+    expect(ids(r, 'done')).toEqual(['Acme', 'Bolt', 'Cask'])
+    expect(r.uploads).toHaveLength(3)
+    const open = r.persistence.find((e) => e.kind === 'batch-open')!
+    expect(open).toMatchObject({ resumed: false, items: 3, preserved: 0 })
+    const [summary] = await store.listBatches()
+    await until(async () => (await store.listBatches())[0].done === 3)
+    const batch = (await store.loadBatch(summary.batchId))!
+    expect(batch.items.map((i) => [i.label, i.status, !!i.output])).toEqual([['Acme', 'done', true], ['Bolt', 'done', true], ['Cask', 'done', true]])
+    expect(batch.rows).toHaveLength(3)
+    expect(batch.aspect).toBe('16:9')
+    for (const it of batch.items) expect(await store.hasOutput(outputKey(batch.batchId, it.id))).toBe(true)
+  })
+
+  it('a second start of the same rows (new dialog, same batch content) renders nothing again but reports every row done', async () => {
+    const store = createMemoryBatchStore()
+    const first = rig(store)
+    await first.start(['Acme', 'Bolt'])
+    await until(async () => (await store.listBatches())[0]?.done === 2)
+    const second = rig(store)
+    await second.start(['Acme', 'Bolt'])
+    expect(second.renders).toEqual([])
+    expect(second.hits).toEqual(['Acme|16:9', 'Bolt|16:9'])
+    expect(ids(second, 'done')).toEqual(['Acme', 'Bolt'])
+    expect(second.uploads).toHaveLength(2) // the saved file is delivered again
+    expect(await store.listBatches()).toHaveLength(1) // same record, no duplicate project
+    expect(second.persistence.find((e) => e.kind === 'batch-open')).toMatchObject({ resumed: true, preserved: 2, added: 0, skippedDuplicates: 2 })
+  })
+
+  it('recovers after a page reload mid-render: finished rows are kept, the interrupted row and the rest render', async () => {
+    const store = createMemoryBatchStore()
+    // The "old page": row 3 never finishes (its page is gone), so its record stays `rendering`.
+    const gone = rig(store, { exporter: (label) => (label === 'Cask' ? new Promise(() => {}) : Promise.resolve('ok')) })
+    void gone.start(['Acme', 'Bolt', 'Cask', 'Dune']) // never resolves; the reload abandons it
+    await until(async () => { const b = (await store.listBatches())[0]; return !!b && b.done === 2 && gone.renders.includes('Cask|16:9') })
+    await until(async () => { const b = await store.loadBatch((await store.listBatches())[0].batchId); return b?.items.find((i) => i.label === 'Cask')?.status === 'rendering' })
+    const fresh = rig(store)
+    await fresh.start(['Acme', 'Bolt', 'Cask', 'Dune'])
+    expect(fresh.persistence.find((e) => e.kind === 'batch-open')).toMatchObject({ resumed: true, preserved: 2, requeuedFromRendering: 1 })
+    expect(fresh.renders).toEqual(['Cask|16:9', 'Dune|16:9'])
+    expect(fresh.hits).toEqual(['Acme|16:9', 'Bolt|16:9'])
+    expect(ids(fresh, 'done').sort()).toEqual(['Acme', 'Bolt', 'Cask', 'Dune'])
+    await until(async () => (await store.listBatches())[0].done === 4)
+    const batch = (await store.loadBatch((await store.listBatches())[0].batchId))!
+    expect(batch.items.find((i) => i.label === 'Cask')!.interruptions).toBe(1)
+  })
+
+  it('a changed cell or another shape is a different batch; a different master never reuses saved files', async () => {
+    const store = createMemoryBatchStore()
+    const a = rig(store)
+    await a.start(['Acme', 'Bolt'])
+    await until(async () => (await store.listBatches())[0]?.done === 2)
+    const b = rig(store)
+    await b.start(['Acme', 'Bolt'], { aspects: ['9:16'] })
+    expect(b.renders).toEqual(['Acme|9:16', 'Bolt|9:16'])
+    const c = rig(store)
+    await c.start(['Acme', 'Bolt2'])
+    expect(c.renders).toEqual(['Acme|16:9', 'Bolt2|16:9'])
+    await until(async () => (await store.listBatches()).length === 3)
+    expect((await store.listBatches()).map((x) => x.batchId).every((k) => k.startsWith('pm-'))).toBe(true)
+  })
+
+  it('cancel stops the batch with the finished rows kept; a later start renders only the cancelled remainder', async () => {
+    const store = createMemoryBatchStore()
+    let gate: (v: 'ok') => void = () => {}
+    const r = rig(store, { exporter: (label, signal) => (label === 'Bolt' ? new Promise((resolve) => { gate = resolve; signal.addEventListener('abort', () => resolve('cancel')) }) : Promise.resolve('ok')) })
+    const run = r.start(['Acme', 'Bolt', 'Cask'], { batchId: 'batch_cancel_0001' })
+    await until(async () => r.renders.includes('Bolt|16:9'))
+    await r.send('cancel', {}, 'batch_cancel_0001')
+    await run
+    void gate
+    expect(ids(r, 'done')).toEqual(['Acme'])
+    expect(ids(r, 'cancelled')).toEqual(['Bolt', 'Cask'])
+    await until(async () => (await store.listBatches())[0].done === 1)
+    const again = rig(store)
+    await again.start(['Acme', 'Bolt', 'Cask'])
+    expect(again.hits).toEqual(['Acme|16:9'])
+    expect(again.renders).toEqual(['Bolt|16:9', 'Cask|16:9'])
+  })
+
+  it('a row whose delivery failed can be retried on its own and renders again', async () => {
+    const store = createMemoryBatchStore()
+    const r = rig(store, { uploadFails: new Set(['Bolt']) })
+    await r.start(['Acme', 'Bolt', 'Cask'], { batchId: 'batch_retry_0001' })
+    expect(ids(r, 'failed')).toEqual(['Bolt'])
+    expect(ids(r, 'done')).toEqual(['Acme', 'Cask'])
+    const before = r.renders.length
+    await r.send('retry-row', { rowIndex: 1 }, 'batch_retry_0001')
+    expect(r.renders.slice(before)).toEqual(['Bolt|16:9'])
+    expect(ids(r, 'done')).toEqual(['Acme', 'Cask', 'Bolt'])
+    await until(async () => (await store.listBatches())[0].done === 3)
+  })
+
+  it('still renders when the store cannot be opened, and says why', async () => {
+    const broken: BatchStore = { ...createMemoryBatchStore(), loadBatch: async () => { throw new Error('IndexedDB blocked') } }
+    const r = rig(broken)
+    await r.start(['Acme', 'Bolt'])
+    expect(ids(r, 'done')).toEqual(['Acme', 'Bolt'])
+    expect(r.persistence).toEqual([{ kind: 'store-unavailable', reason: 'IndexedDB blocked' }])
+  })
+
+  it('deletes batches left untouched past the prune horizon (and only those)', async () => {
+    const store = createMemoryBatchStore()
+    const old = rig(store)
+    await old.start(['Acme'])
+    await until(async () => (await store.listBatches())[0]?.done === 1)
+    const stale = (await store.listBatches())[0].batchId
+    await store.saveBatch({ ...(await store.loadBatch(stale))!, updatedAt: Date.now() - 40 * 86_400_000 })
+    const keep = { ...(await store.loadBatch(stale))!, batchId: 'someone-elses-batch', updatedAt: Date.now() - 40 * 86_400_000 }
+    await store.saveBatch(keep)
+    const r = rig(store, { pruneAfterMs: 14 * 86_400_000 })
+    await r.start(['Zed'])
+    expect(r.persistence.find((e) => e.kind === 'pruned')).toEqual({ kind: 'pruned', batches: 1 })
+    const left = (await store.listBatches()).map((b) => b.batchId)
+    expect(left).toContain('someone-elses-batch')
+    expect(left).not.toContain(stale)
+  })
+})
