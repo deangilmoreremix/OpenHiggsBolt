@@ -247,6 +247,19 @@ function renderBlocksNewOne(): boolean {
   return Date.now() - cancelRequestedAt < CANCEL_SETTLE_GRACE_MS
 }
 
+/**
+ * Lets another renderer (a single-frame capture, or the bulk render queue) share the export's "one render at a time" rule
+ * without touching the export itself. Returns null while a render is running or still unwinding; otherwise the caller owns
+ * the slot until it calls `release()`. Same contract as remix-new-editor's webExport.ts.
+ */
+export function claimRenderSlot(): { controller: AbortController, release: () => void } | null {
+  if (renderBlocksNewOne()) return null
+  const controller = new AbortController()
+  activeController = controller
+  cancelRequestedAt = 0
+  return { controller, release: () => { if (activeController === controller) activeController = null } }
+}
+
 /** True while an export is running. */
 export function isExportActive(): boolean {
   return activeController !== null
