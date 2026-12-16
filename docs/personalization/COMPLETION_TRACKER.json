@@ -1150,12 +1150,20 @@
         "website-video-discovery"
       ],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/video_items.py",
+        "src/shared/personalization/discoveredVideos.ts",
+        "src/shared/personalization/guided/DiscoveredVideosPanel.tsx",
+        "src/shared/personalization/videoImport.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/video_items.py",
+        "src/features/personalization/shared/personalization/discoveredVideos.ts",
+        "src/features/personalization/shared/personalization/guided/DiscoveredVideosPanel.tsx",
+        "src/features/personalization/shared/personalization/videoImport.ts"
       ],
-      "uiLocation": "Found content, Services & offers (videos)",
+      "uiLocation": "Found content > Videos tab: direct files can be brought in as source footage after the person confirms the rights; embeds stay reference-only",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
       "engineReused": "extract_business_profile",
@@ -1163,10 +1171,14 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Video files and YouTube/Vimeo embeds are collected without tracking parameters.",
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_extraction_gaps.py::test_youtube_and_vimeo_embeds_are_collected_without_tracking_params"
+        "services/scrapling-worker/tests/test_video_items.py::test_an_embedded_video_is_a_reference_attributed_to_the_service_it_names_and_never_importable",
+        "src/shared/personalization/__tests__/discoveredVideos.test.ts::normalizes the worker list and keeps embeds reference-only",
+        "src/shared/personalization/__tests__/workerFieldMapping.test.ts::keeps the video records, including which product or service each belongs to"
       ],
       "entryPoint": [
-        "videos"
+        "collect_video_items",
+        "discoveredVideos",
+        "video_items"
       ],
       "runtimeEvidence": [],
       "blocker": null,
@@ -2576,10 +2588,16 @@
       "category": "Product and Service Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/video_items.py",
+        "src/shared/personalization/discoveredVideos.ts",
+        "src/shared/personalization/profileSuggestions.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/video_items.py",
+        "src/features/personalization/shared/personalization/discoveredVideos.ts",
+        "src/features/personalization/shared/personalization/profileSuggestions.ts"
       ],
       "uiLocation": "Found content, Services & offers (Products)",
       "scraplingContribution": "Scrapling worker",
@@ -2589,10 +2607,15 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A product page's own videos are its demonstration.",
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_item_page_keeps_the_videos_it_publishes"
+        "services/scrapling-worker/tests/test_video_items.py::test_two_products_with_two_distinct_demonstrations_are_each_attributed_to_their_own_product",
+        "src/shared/personalization/__tests__/discoveredVideos.test.ts::returns only the chosen product’s own demonstration, never the other product’s",
+        "src/shared/personalization/__tests__/workerFieldMapping.test.ts::choosing Walnut desk gives its price, its purchase link and its own demonstration, and nothing of the Oak shelf"
       ],
       "entryPoint": [
-        "video_urls"
+        "collect_video_items",
+        "recommendVideo",
+        "video_items",
+        "videosForSelection"
       ],
       "runtimeEvidence": [],
       "blocker": null,
@@ -2931,10 +2954,16 @@
       "category": "Product and Service Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/video_items.py",
+        "src/shared/personalization/discoveredVideos.ts",
+        "src/shared/personalization/profileSuggestions.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/video_items.py",
+        "src/features/personalization/shared/personalization/discoveredVideos.ts",
+        "src/features/personalization/shared/personalization/profileSuggestions.ts"
       ],
       "uiLocation": "Found content, Services & offers (Services)",
       "scraplingContribution": "Scrapling worker",
@@ -2944,10 +2973,15 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A service page's own videos are its demonstration.",
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_inventory_gaps.py::test_a_single_service_page_keeps_the_videos_it_publishes_as_that_services_demonstration"
+        "services/scrapling-worker/tests/test_video_items.py::test_an_embedded_video_is_a_reference_attributed_to_the_service_it_names_and_never_importable",
+        "src/shared/personalization/__tests__/discoveredVideos.test.ts::returns the chosen service’s footage and says so when a chosen item has none",
+        "src/shared/personalization/__tests__/workerFieldMapping.test.ts::choosing the service gives its booking link and its walkthrough as a reference, not importable footage"
       ],
       "entryPoint": [
-        "video_urls"
+        "collect_video_items",
+        "recommendVideo",
+        "video_items",
+        "videosForSelection"
       ],
       "runtimeEvidence": [],
       "blocker": null,

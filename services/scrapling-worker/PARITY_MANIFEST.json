@@ -65,7 +65,7 @@
     "tests/test_sitemap_sections.py": "04cb2ea40faae21d4aebeba902b2dc4cf6cda656b9cfb29a801653ebd7b2c33c",
     "tests/test_structured_facts.py": "459cf317858cc570464a3339d51caaa34f963ec0487b458c1ba874fb8b4dc5c2",
     "tests/test_verticals.py": "3eef4843592203dad0fc0d5e4c7c0a504a515b6637d292c3d3d4843b643a0ef8",
-    "tests/test_video_items.py": "25f27b529aecd8fdc44cd20ef2a86bdaefe7598ab839efb506cfeb4343e6b160",
+    "tests/test_video_items.py": "743921cdffa12bc3fdcd0cf8518b2f6c47f1d6ffde36c9b14e3186e51689a0d8",
     "tests/test_website_discovery.py": "409f61dbe270b2c386345a254951b5cac43c1caabac51f26ec31d9784e54952a",
     "tests/test_worker_parity.py": "147ed0acea400644a38fff5e6a1e1febbe8eb681065561dc94823ca9937257a1",
     "tests/test_www_redirect_links.py": "61d6419dd73cf15866d75aba61b22db6598393247e4b0469a5a95ce716c9baa0",

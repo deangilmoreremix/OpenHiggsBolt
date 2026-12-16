@@ -37,9 +37,10 @@ def items():
 
 
 def test_two_products_with_two_distinct_demonstrations_are_each_attributed_to_their_own_product():
-    by, _ = items()
+    by, prof = items()
     desk = by["Walnut desk demonstration"]
     shelf = by["Oak shelf demo"]
+    assert desk in prof.video_items and shelf in prof.video_items          # both reach the profile's video_items, each on its own
     assert (desk.product, desk.purpose) == ("Walnut desk", "product_demo")
     assert (shelf.product, shelf.purpose) == ("Oak shelf", "product_demo")
     assert desk.service is None and shelf.service is None
@@ -55,7 +56,9 @@ def test_json_ld_metadata_is_kept_and_nothing_is_measured_or_invented():
 
 
 def test_an_embedded_video_is_a_reference_attributed_to_the_service_it_names_and_never_importable():
-    emb = items()[0]["Furniture assembly walkthrough"]
+    by, prof = items()
+    emb = by["Furniture assembly walkthrough"]
+    assert emb in prof.video_items                                         # a reference is still listed in video_items, so the person can open it
     assert emb.kind == "embed" and emb.provider == "youtube" and not emb.import_eligible and "not imported" in (emb.note or "")
     assert (emb.service, emb.purpose, emb.product) == ("Furniture assembly", "service_demo", None)
     assert "?" not in emb.url

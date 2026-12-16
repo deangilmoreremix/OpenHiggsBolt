@@ -39,6 +39,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Bulk discovery campaigns (30 / 100 / 250 / 500) | personalization | beta | Personalization > Find your business > Bulk discovery | 2026-12-10 | [page](personalization/bulk-campaigns.md) |
 | Business overview | personalization | beta | Personalization window > Business profile | 2026-12-10 | [page](personalization/business-overview.md) |
 | Business plan preview and image fit | personalization | beta | Personalization window > Find a business > bulk review > Preview on video | 2026-12-11 | [page](personalization/business-plan-preview.md) |
+| Business videos found on the website | personalization | beta | Personalization window > Find your business > Videos tab | 2026-12-16 | [page](personalization/discovered-business-videos.md) |
 | Captions in the personalization editor (Caption Studio) | personalization | live | Personalize > Step 3 Personalize > Captions (optional); Personalize > Advanced Editing > Step 4 Preview and approve > Captions | 2026-11-23 | [page](personalization/captions-studio.md) |
 | Changing the video keeps your choices | personalization | beta | Personalization window > Personalize (after choosing a different video) | 2026-12-11 | [page](personalization/video-change-notice.md) |
 | Check photos on this device | personalization | beta | Personalization window > Simple mode > Find your business > Photos | 2026-12-13 | [page](personalization/photo-check.md) |
