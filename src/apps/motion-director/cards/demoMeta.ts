@@ -1258,6 +1258,16 @@ export const DEMO_META: Record<string, DemoMeta> = {
     "summary": "三个利益词各带一套专属几何接力——虚线大圆减速自转 + 彗星弧飞跑 → 三实线圆 trim 依次生长后收拢咬紧 → 镀铬金属 sheen 扫过后一拍收成纯白；旧词缩到 0.86 淡出，新词描边→填充揭示",
     "summaryEn": "Three benefit words hand off in turn, each with its own geometry — a spinning dashed circle, three interlocking circles that trim into view, and a metallic sheen that resolves to pure white."
   },
+  "ClipCardLooping": {
+    "name": "视频卡片循环",
+    "nameEn": "clipcard-looping",
+    "card": "视频卡片循环",
+    "category": "界面登场与陈列",
+    "categoryKey": "ui-entrance",
+    "styleKey": "clipcard-looping",
+    "summary": "真实视频素材包进圆角卡片（ClipCard）：素材短于镜头时交叉淡化循环，三个场景对照——有声循环、裁入后循环、短镜头嵌长工程",
+    "summaryEn": "Real footage wrapped in a rounded card (ClipCard) that loops with a crossfade when the clip is shorter than the shot, shown in three cases: looping with sound, looping after a trim, and a short shot inside a longer film."
+  },
   "AvatarBracketCarousel": {
     "name": "对焦框轮换",
     "nameEn": "avatar-bracket-carousel",
