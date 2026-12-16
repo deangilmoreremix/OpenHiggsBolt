@@ -9,7 +9,7 @@ import { PersonalizationComposition } from '@/shared/personalization/preview/Per
 import '@/shared/personalization/templates/catalog'
 import { listRemotionDesignTemplatesByCategory } from '@/shared/personalization/templates/registry'
 import { DEFAULT_CAPTION_STYLE } from '@/shared/personalization/preview/captions'
-import { applyDesignTemplate, createDefaultPreviewSettings, createLayoutLayers } from '@/shared/personalization/preview/presets'
+import { applyDesignTemplate, createDefaultPreviewSettings, createLayoutLayers, totalDurationInFrames } from '@/shared/personalization/preview/presets'
 const abs = (p: string) => new URL(p, location.href).href
 const FPS = 30, FRAME = 75
 const build = (c: any) => {
@@ -30,7 +30,7 @@ let root: any
   holder.style.width = props.settings.width + 'px'; holder.style.height = props.settings.height + 'px'; holder.innerHTML = ''; const mount = document.createElement('div'); holder.appendChild(mount)
   root?.unmount(); root = createRoot(mount)
   const ref = React.createRef<any>()
-  root.render(<Player ref={ref} component={PersonalizationComposition as any} inputProps={props} durationInFrames={120} compositionWidth={props.settings.width} compositionHeight={props.settings.height} fps={FPS} style={{ width: props.settings.width, height: props.settings.height }} controls={false} clickToPlay={false} acknowledgeRemotionLicense />)
+  root.render(<Player ref={ref} component={PersonalizationComposition as any} inputProps={props} durationInFrames={totalDurationInFrames(props.settings)} compositionWidth={props.settings.width} compositionHeight={props.settings.height} fps={FPS} style={{ width: props.settings.width, height: props.settings.height }} controls={false} clickToPlay={false} acknowledgeRemotionLicense />)
   await new Promise((r) => setTimeout(r, 1200))
   ref.current.pause(); ref.current.seekTo(FRAME)
   await new Promise((r) => setTimeout(r, 1500))
