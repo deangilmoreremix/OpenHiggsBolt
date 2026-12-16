@@ -7,7 +7,7 @@ import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Trash2, Unlock } from 'lucide-react'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from '../preview/StyledBusinessImage'
-import type { ImageStyle } from '../preview/imageStyle'
+import { imageMotionTransform, type ImageStyle } from '../preview/imageStyle'
 import { imageRoleForLayerKind, presetStyle, resolveImageLook } from '../preview/imagePresets'
 import { MEDIA_ROLE_CONTRACTS, roleForLayer } from '../preview/mediaRoles'
 import { ImageStyleControls } from './ImageStyleControls'
@@ -27,6 +27,7 @@ import { moveKeyframe } from '../preview/keyframes'
 import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from '../preview/keyframes'
 import { lookFilter, lookOverlays, vignetteStops } from '../preview/effects'
 import { LookPanel } from './LookPanel'
+import { FootageTimingPanel } from './FootageTimingPanel'
 import { ShapesPanel } from './ShapesPanel'
 import { LottiePanel } from './LottiePanel'
 import { AudioPanel } from './AudioPanel'
@@ -893,7 +894,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   <div key={layer.id} role="button" tabIndex={0} aria-label={`Select ${layerLabel(layer)}`} aria-pressed={isSelected}
                     onClick={() => setSelectedId(layer.id)} onKeyDown={(event) => onLayerKeyDown(event, layer)}
                     style={{ position: 'absolute', left: 0, top: 0, width: compW * factor, height: compH * factor, opacity: layer.opacity, pointerEvents: 'none' }}>
-                    <SplitPanel src={imageUrl} side={look.style.splitSide ?? (compH > compW * 1.1 ? 'bottom' : 'right')} imageStyle={look.style} compWidth={compW * factor} compHeight={compH * factor} />
+                    <SplitPanel src={imageUrl} side={look.style.splitSide ?? (compH > compW * 1.1 ? 'bottom' : 'right')} imageStyle={look.style} compWidth={compW * factor} compHeight={compH * factor} aspect={imgHints?.aspect} motion={imageMotionTransform(look.style, 0, 0, 1)} />
                   </div>
                 )
               }
@@ -923,7 +924,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     look?.style ? (
                       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
                         {look.style.presetId === 'multi-image-collage' ? (
-                          <ImageCollage urls={imgUrls.slice(0, 4)} imageStyle={look.style} boxWidth={box.width} boxHeight={box.width} compHeight={compH} compShort={Math.min(compW, compH)} factor={factor} brand={settings.brandColors} />
+                          <ImageCollage urls={imgUrls.slice(0, 4)} imageStyle={look.style} boxWidth={box.width} boxHeight={box.width} compHeight={compH} compShort={Math.min(compW, compH)} factor={factor} brand={settings.brandColors} motion={imageMotionTransform(look.style, 0, 0, 1)} />
                         ) : (
                           <StyledBusinessImage
                             src={imageUrl}
@@ -935,6 +936,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             factor={factor}
                             brand={settings.brandColors}
                             aspect={imgHints?.aspect}
+                            motion={imageMotionTransform(look.style, 0, 0, 1)}
                           />
                         )}
                       </div>
@@ -1038,7 +1040,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     outline: isSelected ? `2px dashed ${C.cyan}` : 'none',
                     outlineOffset: 2,
                     // The selected layer's handles must stay grabbable even where another layer's box overlaps them.
-                    ...(isSelected ? { zIndex: 3 } : {}),
+                    ...(isSelected ? { zIndex: 3 } : isDesign ? {} : { zIndex: 1 }),
+                    // An unselected text or picture layer sits above an unselected design's (often frame-sized) hit area, so a design added on top
+                    // of the layout no longer swallows the pointer where it overlaps the headline or logo (the design is still grabbed everywhere else).
                     opacity: layer.opacity * kfState.opacity,
                     userSelect: 'none',
                     // The box follows the layer's keyframes at the playhead and turns with the layer (about its own center), and so do its handles.
@@ -1237,6 +1241,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
+          {inputProps.videoUrl && !inputProps.isImageSource && <FootageTimingPanel />}
           {/* Shapes and Lottie are advanced graphics: with the other option panels (Advanced Editing), not in the guided steps. */}
           {showOptionPanels && <ShapesPanel inputProps={inputProps} selectedId={selectedItem?.source === 'shape' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
           {showOptionPanels && <LottiePanel selectedId={selectedItem?.source === 'lottie' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}

@@ -4975,11 +4975,11 @@ function ConfigurationView(props: any) {
           Free browser-based Remotion preview of the personalized composition
           plus the direct on-video overlay editor. Renders only for video and
           image sources, and only when the provider exposes the guided API. */}
-      {(source?.mediaType === 'video' || source?.mediaType === 'image') && (
+      {(source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && (
         <AdvancedOverlaySection source={source} />
       )}
 
-      {!(source?.mediaType === 'video' || source?.mediaType === 'image') && (
+      {!(source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && (
         <div style={{ margin: '16px 0', color: C.muted, fontSize: 12 }}>On-video overlays are available for video and image demos.</div>
       )}
       </AdvancedSectionPanel>
@@ -5392,7 +5392,7 @@ function ConfigurationView(props: any) {
           <AdvancedPreviewColumn>
             {!isAnonymous && <ReadinessChecklist requirements={requirements} onFix={fixRequirement} />}
             {/* The source demo shows here whenever the live preview cannot. */}
-            {!((source?.mediaType === 'video' || source?.mediaType === 'image') && ctxPreviewSettings) && (
+            {!((source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && ctxPreviewSettings) && (
               <>
         {/* Source Demo */}
         <div className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: 18 }}>
@@ -5463,7 +5463,7 @@ function ConfigurationView(props: any) {
 
               </>
             )}
-            {(source?.mediaType === 'video' || source?.mediaType === 'image') && (
+            {(source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && (
               <AdvancedLivePreview source={source} />
             )}
        {/* ── WHAT SMARTVIDEO WILL USE ─────────────────────────────── */}

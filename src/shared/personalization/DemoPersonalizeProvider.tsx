@@ -388,7 +388,7 @@ function clampPreviewLayer(layer: PreviewLayer): PreviewLayer {
 /** The demo's own aspect ratio when it is one the preview can render. */
 function sourceAspectRatio(source: PersonalizationSource): PreviewAspectRatio {
   const ratio = source.aspectRatio
-  return ratio === '9:16' || ratio === '1:1' || ratio === '4:5' ? ratio : '16:9'
+  return ratio === '9:16' || ratio === '1:1' || ratio === '4:5' || ratio === '4:3' || ratio === '21:9' ? ratio : '16:9'
 }
 
 /** Default preview composition seeded from a freshly opened source. */
@@ -1119,7 +1119,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -6346,7 +6346,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         let next = { ...prev, ...patch }

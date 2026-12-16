@@ -29,7 +29,8 @@ export type PreviewPositionId =
   | 'top-left' | 'top-center' | 'top-right' | 'center'
   | 'lower-third' | 'bottom-left' | 'bottom-center' | 'bottom-right'
 
-export type PreviewAspectRatio = '16:9' | '9:16' | '1:1' | '4:5'
+/** The four standard shapes, plus 4:3 (classic/tablet) and 21:9 (ultra-wide / cinematic). The extra two are additive: saved projects keep their own value. */
+export type PreviewAspectRatio = '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'
 
 export interface PreviewLayer {
   /** Stable id: the layer kind, optionally suffixed (e.g. 'headline-2'). */
@@ -194,6 +195,8 @@ export interface PersonalizationPreviewSettings {
   videoTrimStart?: number
   /** Source playback speed: 0.25 (slow motion) to 4 (fast). Absent = 1. Preview and export both honour it. */
   videoRate?: number
+  /** A freeze frame on the source video: from `at` seconds into the OUTPUT the picture holds for `hold` seconds (sound muted), then plays on from where it stopped. Absent = no freeze. */
+  videoFreeze?: { at: number; hold: number }
   showEndCard: boolean
   /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
   brandFonts?: {
@@ -317,3 +320,5 @@ export const DEFAULT_PREVIEW_BRAND_COLORS: PreviewBrandColors = {
 }
 
 export const PREVIEW_ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5']
+/** Every shape the composition can be set to (the standard four plus 4:3 and 21:9). */
+export const ALL_PREVIEW_ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9']
