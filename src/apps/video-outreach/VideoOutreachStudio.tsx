@@ -8,11 +8,14 @@
  * page. The iframe reads the signed-in Clerk session from this window (see apps/video-outreach/index.html).
  * The API routes enforce the purchase too, so this screen is not the security boundary.
  */
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import VideoOutreachPreview from './VideoOutreachPreview'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
 import { installPersonalPageHooks } from '@/src/lib/outreach/personalPageHost'
+import { installOutreachModalHooks, createModalGate, cleanPickedPage, cleanPersonalizationOutput, type OpenVideoPagesRequest, type PickedVideoPage, type OpenPersonalizationRequest, type PersonalizationOutput } from '@/src/lib/outreach/hostModals'
+import { useLandingPagePicker } from '@/src/apps/video-pages/LandingPagePicker'
+import { useStudioPersonalize } from '@/src/shared/personalization/studioEntry'
 import { getPage, createPage, addContacts, setContactVariant, removeContact, fetchPageInteractionsResult } from '@/src/lib/landingPages/api.js'
 
 export const VIDEO_OUTREACH_APP_URL = '/video-outreach-app/index.html'
@@ -35,6 +38,53 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
   // "Create personal page" and the page visit events: the studio has no landing-page builder, so it asks this window, which uses the existing
   // Video Pages client. Pages are created unpublished; nothing here publishes or sends.
   useEffect(() => installPersonalPageHooks(window, { getPage, createPage, addContacts, setContactVariant, removeContact }, fetchPageInteractionsResult), [])
+
+  // The completed host windows the studio must not copy: Video Pages (Puck picker and editor), the Personalization Modal and My pages.
+  // They are the same providers every other studio uses (components/StandaloneShell.js), so there is no second modal, entitlement path or login.
+  const picker = useLandingPagePicker()
+  const personalize = useStudioPersonalize()
+  const live = useRef({ picker, personalize })
+  live.current = { picker, personalize }
+  const run = useRef<{ sawOpen: boolean; output: PersonalizationOutput | null; settle: ((r: PersonalizationOutput | null) => void) | null }>({ sawOpen: false, output: null, settle: null })
+  useEffect(() => {
+    const origin = window.location.origin
+    const pages = createModalGate<OpenVideoPagesRequest, PickedVideoPage>((req, settle) => {
+      let picked: PickedVideoPage | null = null
+      live.current.picker.open({
+        video: req.video ? { url: req.video.url, name: req.video.title, thumbnail_url: req.video.posterUrl, kind: req.video.kind, studio: req.video.studio } : null,
+        customers: req.customers,
+        preselect: 'active',
+        onPick: (p) => { picked = cleanPickedPage(p, origin) },
+        onClose: () => settle(picked),
+      })
+    }, () => {})
+    const people = createModalGate<OpenPersonalizationRequest, PersonalizationOutput>((req, settle) => {
+      run.current = { sawOpen: false, output: null, settle }
+      const logo = req.business.logoUrl
+      Promise.resolve(live.current.personalize.open({
+        originStudio: 'video-outreach',
+        media: { url: req.media.url, mediaType: req.media.mediaType, poster: req.media.poster },
+        title: req.title,
+        studioProjectId: req.prospectId || req.campaignId || 'campaign',
+        ...(logo ? { initialAssets: { logo: [{ id: 'outreach-logo', url: logo, name: 'Business logo' }] } as never } : {}),
+        onComplete: (c) => { run.current.output = cleanPersonalizationOutput(c) },
+      })).then(() => {
+        // Blocked by the purchase check (or refused): the modal never opened, so do not leave the request pending.
+        window.setTimeout(() => { if (!run.current.sawOpen) settle(null) }, 1500)
+      }).catch(() => settle(null))
+    }, () => {})
+    const off = installOutreachModalHooks(window, {
+      openVideoPages: (r) => pages.open(r),
+      openPersonalization: (r) => people.open(r),
+      openMyPages: () => live.current.picker.openMyPages(),
+    })
+    return () => { off(); pages.dispose(); people.dispose() }
+  }, [])
+  // The Personalization Modal closed: hand back what the run finished (nothing when it was closed without a result).
+  useEffect(() => {
+    if (personalize.isOpen) { run.current.sawOpen = true; return }
+    if (run.current.sawOpen && run.current.settle) { const s = run.current.settle; const out = run.current.output; run.current = { sawOpen: false, output: null, settle: null }; s(out && (out.images.length || out.videos.length) ? out : null) }
+  }, [personalize.isOpen])
   return (
     <div className="flex h-full w-full flex-col bg-[#050505]" data-testid="video-outreach-studio">
       {businesses.length ? (

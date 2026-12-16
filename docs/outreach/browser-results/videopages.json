@@ -1,0 +1,189 @@
+{
+  "spec": "videopages",
+  "ranAt": "2026-12-16T00:59:32.983Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 36,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] without the host window the embedded picker still shows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] with the host window the Video Pages picker shows (no blank embedded chooser)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page is chosen yet and there is no Edit button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the buttons are disabled while the Video Pages window is open (no second window)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the host was asked once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the campaign video went with the request (https link, title)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the prospects went with the request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the saved page is remembered in the draft (id, draft not published)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the master page for prospect pages is that page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the picker names the page and says it is a draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] there is no \"live page\" link while it is a draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Edit page asks for the same page again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after a refresh the page is still chosen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after a refresh Edit page is offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] closing without saving keeps the earlier page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a failed open is shown to the user",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no sideways overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] without the host window the embedded picker still shows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] with the host window the Video Pages picker shows (no blank embedded chooser)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page is chosen yet and there is no Edit button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the buttons are disabled while the Video Pages window is open (no second window)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the host was asked once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the campaign video went with the request (https link, title)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the prospects went with the request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the saved page is remembered in the draft (id, draft not published)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the master page for prospect pages is that page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the picker names the page and says it is a draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] there is no \"live page\" link while it is a draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Edit page asks for the same page again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after a refresh the page is still chosen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after a refresh Edit page is offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] closing without saving keeps the earlier page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a failed open is shown to the user",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no sideways overflow",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

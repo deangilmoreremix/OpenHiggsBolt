@@ -38,6 +38,7 @@ import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBu
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
 import { createInsightsGlue } from './outreach/BulkAndPages.js';
+import { hostOpenVideoPages, hostOpenMyPages } from '../lib/outreach/hostBridge.js';
 import { prospectPageColumns, isMissingPageColumn, PAGE_COLUMNS } from '../lib/outreach/prospectPage.js';
 import { SITE_LAYOUTS, previewStyles, candidatePages } from '../lib/outreach/siteLayouts.js';
 import { experienceVariables } from '../lib/outreach/experience.js';
@@ -3077,8 +3078,36 @@ export function OutreachStudio() {
     else render();
   }
 
+  // The host's own Video Pages window (all its Puck templates, the editor, saved pages). Only when the host offers it (src/lib/outreach/hostModals.ts);
+  // the page it saves is a DRAFT in Video Pages, remembered here by id so the prospect pages build on it. Nothing is published from here.
+  const hostPages = () => hostOpenVideoPages(window);
+  let hostPagesBusy = false;
+  async function openHostVideoPages() {
+    const open = hostPages();
+    if (!open || hostPagesBusy) return;
+    hostPagesBusy = true; render();
+    try {
+      const url = draft.campaign?.url || draft.video?.url || '';
+      const picked = await open({
+        video: /^https:\/\//i.test(url) ? { url, title: draft.name || 'My outreach video', thumbnail_url: draft.video?.poster || '', studio: 'outreach' } : null,
+        campaignId: draft.campaign?.id || '',
+        masterPageId: draft.hostPage?.id || draft.personalPages?.masterPageId || '',
+        customers: (draft.contacts || []).slice(0, 200).map((c) => ({ id: c.id, firstName: c.firstName, lastName: c.lastName, company: c.company, email: c.email, website: c.website, jobTitle: c.jobTitle, city: c.city })),
+      });
+      if (picked) {
+        draft.hostPage = { id: picked.id, url: picked.url, title: picked.title || '', published: !!picked.published };
+        draft.personalPages = { ...(draft.personalPages || {}), masterPageId: picked.id };
+        persist();
+        notice = picked.published ? 'Page saved in Video Pages.' : 'Page saved in Video Pages as a draft. Nothing is published until you choose it.';
+      }
+    } catch (err) {
+      notice = `Video Pages could not open: ${err?.message || err}`;
+    } finally { hostPagesBusy = false; render(); }
+  }
+
   // The landing page chooser (src/components/landing/TemplateChooser.js): your designs, or the plain video page.
   async function chooseLandingPage() {
+    if (hostPages()) return openHostVideoPages();
     if (!designs.loaded) await loadDesigns();
     const page = draft.page;
     const { openTemplateChooser } = await import('./landing/TemplateChooser.js');
@@ -3097,6 +3126,7 @@ export function OutreachStudio() {
   }
 
   function openPageEditor() {
+    if (hostPages()) return openHostVideoPages();
     if (!draft.page) return;
     const template = draft.page.template;
     import('../lib/landingPages/pickerModal.js').then(({ openLandingPagePicker }) => openLandingPagePicker({
@@ -3113,7 +3143,46 @@ export function OutreachStudio() {
    * src/components/landing/TemplateChooser.js, with your 33 designs) and "Edit page" (the visual editor
    * with your recording in it).
    */
+  function hostPagePicker() {
+    const wrap = el('div', 'flex min-w-0 flex-col gap-2');
+    wrap.setAttribute('data-outreach-my-pages', '');
+    wrap.setAttribute('data-outreach-host-pages', '');
+    const hp = draft.hostPage;
+    const row = el('div', 'flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-2.5');
+    const name = el('div', 'min-w-0 flex-1');
+    name.append(
+      el('div', 'truncate text-sm font-bold', hp ? (hp.title || 'Your Video Pages page') : 'No Video Pages page chosen'),
+      el('div', 'truncate text-[11px] text-secondary', hp ? (hp.published ? 'Published in Video Pages' : 'Draft in Video Pages. Nothing is published until you choose it.') : 'Pick from every landing page design, then edit it in the visual editor with your video in it.'),
+    );
+    const choose = button(hp ? 'Change page' : 'Choose landing page', { small: true, primary: !hp });
+    choose.setAttribute('data-outreach-choose-page', '');
+    choose.disabled = !!busy || hostPagesBusy;
+    choose.addEventListener('click', chooseLandingPage);
+    row.append(name, choose);
+    if (hp) {
+      const edit = button('Edit page', { small: true, primary: true });
+      edit.setAttribute('data-outreach-edit-page', '');
+      edit.title = 'Open this page in the Video Pages visual editor';
+      edit.disabled = !!busy || hostPagesBusy;
+      edit.addEventListener('click', openHostVideoPages);
+      row.appendChild(edit);
+    }
+    wrap.appendChild(row);
+    const links = el('div', 'flex flex-wrap items-center gap-3 px-1');
+    const mine = hostOpenMyPages(window);
+    if (mine) {
+      const all = el('button', 'text-xs font-bold text-primary underline', 'All my pages');
+      all.type = 'button'; all.setAttribute('data-outreach-my-pages-open', '');
+      all.addEventListener('click', () => mine());
+      links.appendChild(all);
+    }
+    if (hp?.url && hp.published) { const a = el('a', 'text-xs font-bold text-primary underline', 'Open the live page'); a.href = hp.url; a.target = '_blank'; a.rel = 'noopener'; links.appendChild(a); }
+    if (links.childNodes.length) wrap.appendChild(links);
+    return wrap;
+  }
+
   function pagePicker() {
+    if (hostPages()) return hostPagePicker();
     const wrap = el('div', 'flex min-w-0 flex-col gap-2');
     wrap.setAttribute('data-outreach-my-pages', '');
     if (!designs.loaded) { loadDesigns(); wrap.appendChild(el('p', 'text-xs text-secondary', 'Loading your landing pages…')); return wrap; }

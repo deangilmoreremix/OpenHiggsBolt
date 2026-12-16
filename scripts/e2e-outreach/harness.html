@@ -31,6 +31,16 @@
     if (failFor && (typeof failFor === 'string' || (Array.isArray(failFor) && failFor.indexOf(who) >= 0))) return new Promise(function (_, rej) { setTimeout(function () { rej(new Error(typeof failFor === 'string' ? failFor : 'stand-in host refused ' + who)); }, window.__ovPageDelay || 0); });
     return new Promise(function (res) { setTimeout(res, window.__ovPageDelay || 0); }).then(function () { return ({ pageId: 'StandinPg' + n, masterPageId: 'StandinMaster1', contactId: 'standin' + n + 'abcdef', url: 'https://host.standin.test/p/StandinMaster1?c=standin' + n + 'abcdef', published: false }); });
   };
+  // Opt-in (a spec calls window.__ovInstallHostModals()): the host's own windows (src/lib/outreach/hostModals.ts), as test doubles.
+  // __ovOpenVideoPages resolves with window.__ovPickPage (a page, or null for "closed without saving"), or rejects with window.__ovPagesFail.
+  log.openPages = []; log.openMyPages = 0;
+  window.__ovInstallHostModals = function () {
+    window.__ovOpenVideoPages = function (input) {
+      log.openPages.push(input);
+      return new Promise(function (res, rej) { setTimeout(function () { if (window.__ovPagesFail) rej(new Error(window.__ovPagesFail)); else res(window.__ovPickPage === undefined ? { id: 'HostPage01', url: 'https://go.standin.test/p/HostPage01', published: false, title: 'Stand-in page' } : window.__ovPickPage); }, window.__ovPageDelay || 0); });
+    };
+    window.__ovOpenMyPages = function () { log.openMyPages += 1; };
+  };
   window.__ovPageInteractions = function (id, days) { log.interactions.push([id, days]); return Promise.resolve({ available: true, rows: window.__ovEvents || [] }); };
 })();
 </script></head>

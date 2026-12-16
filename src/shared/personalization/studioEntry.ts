@@ -74,6 +74,7 @@ export type PersonalizationOriginStudio =
   | 'go-ai-studio'
   | 'zackd'
   | 'academy'
+  | 'video-outreach'
   | 'demo-personalization';
 
 /** The media a studio hands to the modal. */
