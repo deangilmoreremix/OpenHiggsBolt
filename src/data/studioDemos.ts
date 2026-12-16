@@ -217,12 +217,6 @@ const DRAFTS: readonly Draft[] = [
     summary: 'Keep email deliverability healthy by warming up your mailboxes automatically. See analytics, deliverability and every campaign from one dashboard.',
     steps: ['Open the dashboard', 'Check analytics and deliverability', 'Review your campaigns'],
   },
-  {
-    id: 'smartsales', name: 'SmartSales AI', category: 'Grow & publish', href: '/smartsales',
-    tagline: 'AI sales rehearsal and coaching',
-    summary: 'Practise sales calls with AI customers, get scored on every conversation, and level up through a 22-module academy. Free practice runs entirely in your browser; Advanced AI uses your own provider key.',
-    steps: ['Choose your industry and what you are selling', 'Pick a customer and difficulty', 'Start practising and receive coaching'],
-  },
 ];
 
 const secondsFor = (id: string): number => (durations as Record<string, number>)[id] ?? 0;
