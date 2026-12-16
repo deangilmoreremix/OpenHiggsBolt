@@ -1,11 +1,14 @@
 // HTML for the studio demo pages (/demos and /demos/<id>), in the same design as the studio guide pages.
-import { esc, img, section, topBar, footer } from './renderGuide.js';
+import { esc, escP, img, section, topBar, footer, featureCard } from './renderGuide.js';
 import { demoHref, demoLength } from './demoPages.js';
 
 const p = (s) => `<p>${esc(s)}</p>`;
 
 const demoTile = (d) =>
   `<a class="sg-tile" href="${esc(demoHref(d.id))}">${img(d.posterSrc, `${d.name} demo`)}<div><strong>${esc(d.name)}</strong><p>${esc(d.tagline)}</p><span class="count">▶ ${demoLength(d.seconds)} demo →</span></div></a>`;
+
+/** One row per feature: a quick comparison before the full write-ups below. */
+const featureTable = (features) => `<h3 style="margin:0 0 12px">Features at a glance</h3><div class="sg-scroll" style="margin-bottom:32px"><table class="sg-table"><thead><tr><th>Feature</th><th>What it does</th><th>What you need</th><th>Limits</th></tr></thead><tbody>${features.map((f) => `<tr><td><a href="#feature-${esc(f.id)}"><strong>${esc(f.name)}</strong></a></td><td>${esc(f.definition)}</td><td>${esc(f.inputRequired || 'Nothing extra')}</td><td>${esc(f.restrictions || 'None')}</td></tr>`).join('')}</tbody></table></div>`;
 
 /** Body HTML of one demo page. `groups` and `guideCount` feed the shared footer. */
 export function renderDemoHtml(page, guideCount, groups = []) {
@@ -24,6 +27,16 @@ export function renderDemoHtml(page, guideCount, groups = []) {
   add('deeper', 'Go deeper', page.deeperSteps.length && section('deeper', `Using ${d.name} in full`, 'The demo is a short version. These are the full steps in the real studio.',
     `<ol class="sg-steps">${page.deeperSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`));
 
+  add('features', `Features (${page.features.length})`, page.features.length && section('features', `Every ${d.name} feature, explained`,
+    `${page.features.length} features, each with what it is, why you would use it, what it needs and its limits.`,
+    `${page.keyFeatures.length ? `<ul class="sg-chips" aria-label="Key features" style="margin-bottom:28px">${page.keyFeatures.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}${featureTable(page.features)}${page.features.map((f, i) => featureCard(g, f, i)).join('')}`));
+
+  add('modes', 'Modes', page.modes.length && section('modes', `${d.name} modes`, 'The ways this studio can work, and when to pick each one.',
+    `<div class="sg-grid">${page.modes.map((m) => `<div class="sg-card"><h3>${esc(m.mode)}</h3><p>${escP(m.description)}</p>${m.useCase ? `<div class="meta">Best for: ${esc(m.useCase)}</div>` : ''}</div>`).join('')}</div>${page.modelCapabilities ? `<p style="margin-top:20px"><strong>Models:</strong> ${escP(page.modelCapabilities)}</p>` : ''}`));
+
+  add('inputs', 'Inputs', page.inputs.length && section('inputs', `What ${d.name} needs from you`, 'Each input, whether it is required, and when to use it.',
+    `<div class="sg-scroll"><table class="sg-table"><thead><tr><th>Input</th><th>Description</th><th>When to use</th><th>Rules</th></tr></thead><tbody>${page.inputs.map((x) => `<tr><td><strong>${esc(x.name)}</strong><br>${x.required ? '<span class="sg-req">Required</span>' : '<span class="sg-opt">Optional</span>'}</td><td>${esc(x.description)}</td><td>${esc(x.whenToUse)}</td><td>${esc(x.restrictions || x.restriction || '')}</td></tr>`).join('')}</tbody></table></div>`));
+
   add('outputs', 'What you get', page.outputs.length && section('outputs', 'What you get', `What ${d.name} gives you when it finishes.`,
     `<ul class="sg-ul">${page.outputs.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>`));
 
@@ -37,6 +50,9 @@ export function renderDemoHtml(page, guideCount, groups = []) {
 
   add('limits', 'Good to know', page.limits.length && section('limits', 'Good to know before you start', 'What can go wrong, and what to do about it.',
     `<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th>Limit</th><th>What happens</th><th>What to do</th></tr></thead><tbody>${page.limits.map((l) => `<tr><td>${esc(l.limitation)}</td><td>${esc(l.impact)}</td><td>${esc(l.workaround)}</td></tr>`).join('')}</tbody></table></div>`));
+
+  add('glossary', 'Glossary', page.glossary.length && section('glossary', 'Terms used in this studio', 'Plain-language meanings for the words you will see.',
+    `<dl class="sg-gloss">${page.glossary.map((t) => `<div><dt>${esc(t.term)}</dt><dd>${esc(t.definition)}</dd></div>`).join('')}</dl>`));
 
   add('faq', 'FAQ', page.faqs.length && section('faq', 'Frequently asked questions', '',
     `<div class="sg-faq">${page.faqs.map((q) => `<details><summary>${esc(q.question)}</summary><p>${esc(q.answer)}</p></details>`).join('')}</div>`));

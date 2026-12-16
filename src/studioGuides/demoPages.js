@@ -43,7 +43,14 @@ export function buildDemoPage(demo, guide, allDemos) {
     // The three steps shown in the video, then the studio's own fuller steps for going deeper.
     videoSteps: [...demo.steps],
     deeperSteps: g ? first(g.steps, 8) : [],
-    outputs: [...new Set(outputs)].slice(0, 5),
+    // Feature content: every feature the studio has, with its definition, why to use it, what it needs and its limits.
+    keyFeatures: g ? arr(g.keyFeatures).filter((k) => k && k.length <= 200) : [],
+    features: g ? arr(g.features).filter((f) => f && f.name && f.definition) : [],
+    modes: g ? arr(g.modes) : [],
+    inputs: g ? arr(g.inputs) : [],
+    modelCapabilities: g ? text(g.modelCapabilities) : '',
+    glossary: g ? arr(g.glossary).filter((t) => t && t.term && t.definition) : [],
+    outputs: [...new Set(outputs)].slice(0, 8),
     useCases: g ? first(g.useCases, 4).map((u) => ({ title: u.title, description: u.description || '', steps: first(u.steps, 5) })) : [],
     workflows: g ? first(g.workflows, 3).map((w) => ({ title: w.title, steps: first(w.steps, 6) })) : [],
     tips: g ? first(g.tips, 6) : [],

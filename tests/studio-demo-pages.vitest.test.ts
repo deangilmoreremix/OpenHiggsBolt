@@ -35,6 +35,18 @@ describe('studio demo pages (/demos)', () => {
     }
   });
 
+  it('explains every feature of the studio on its demo page', () => {
+    const pages = demos.map((d) => getDemoPage(d.id)).filter((p) => p && p.guide && p.guide.features.length);
+    expect(pages.length).toBeGreaterThanOrEqual(demos.length - 4);
+    for (const page of pages) {
+      const id = page.demo.id;
+      expect(page.features.length, id).toBeGreaterThan(0);
+      const html = renderDemoHtml(page, getAllGuides().length, getGuideGroups());
+      expect(html, id).toContain('id="features"');
+      for (const f of page.features) expect(html, `${id}/${f.id}`).toContain(`id="feature-${f.id}"`);
+    }
+  });
+
   it('links to the studio guide and groups the hub by category', () => {
     const groups = getDemoGroups();
     expect(groups.reduce((n, c) => n + c.demos.length, 0)).toBe(demos.length);
