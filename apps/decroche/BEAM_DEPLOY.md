@@ -244,3 +244,5 @@ Stored keys (the instance row and, hosted, each customer's `tenant_api_key` row)
 
 The key is only ever sent to `AI_BASE_URL`'s host (plus `AI_ALLOWED_CREDENTIAL_HOSTS`), over https, without following redirects.
 Evidence of what was verified, and what was not (no Docker here): `docs/SMARTSALES_VERIFICATION.md`.
+
+> Note (2026-12-16): the entrypoint now defaults `AI_BASE_URL` to `https://api.openai.com/v1` and the three models to `gpt-5.4-mini` when `AI_BASE_URL` is unset, so a forgotten variable can no longer point customer keys at the Hugging Face router. Set `AI_BASE_URL` explicitly to use another provider.

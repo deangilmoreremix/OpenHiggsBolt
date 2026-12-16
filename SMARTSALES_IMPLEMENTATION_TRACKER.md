@@ -314,7 +314,7 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 5 | R5-03 | Two unrelated customers cannot see each other's data/keys | Verified | tenant isolation PHP tests; Next key-route tests; IndexedDB isolation test |
 | 5 | R5-04 | Logout sync (POST /api/host/logout) and customer switching | Implemented | PHP endpoint tested; browser->pod cross-origin call is opt-in (NEXT_PUBLIC_SMARTSALES_LOGOUT_CORS=1); default relies on iframe teardown + 60s tokens |
 | 5 | R5-05 | Access revocation | Implemented | entitlement checked at every session mint; live revocation not exercised |
-| 5 | R5-06 | End-to-end SSO with real Clerk session and a running pod | Blocked | no deployed pod/SSO secret, no Docker daemon |
+| 5 | R5-06 | End-to-end SSO with real Clerk session and a running pod | In progress | 2026-12-16 pod half verified in the built Beam image (Docker, see evidence below): tokens minted by the real `src/lib/smartsalesToken.ts` signToken are accepted once (302 + session), replay, expired, wrong audience, wrong issuer and wrong secret all 403 with no cookie; three tenants created; each session sees only its own key/summary; no session = 401; `/register` and `/onboarding/account` 404 in hosted mode; logout kills only that session. Still untested: a real Clerk session and the Next.js route against a deployed pod |
 | 6 | R6-01 | API-settings integration: server-side key push with scoped token, masked status, replace/remove, no raw key in iframe/URL/logs | Implemented | tests/smartsales key-route 12 tests; not run against a live pod |
 | 6 | R6-02 | Native Décroche settings preserved for standalone admin | Verified | AiKeyController tests |
 | 7 | R7-01 | Free Practice: scripted branching, 25x12x3 scenarios, local scoring, zero fetch | Verified | scenario tests (900 scenarios), component test asserts no fetch |
@@ -342,14 +342,23 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 14 | R14-06 | Beam scale-to-zero test, deployment, billing | Blocked | no deployment performed (not approved); no billing access |
 | - | R-LIC | AGPL notices, SOURCE_URL, UPSTREAM.md, corresponding-source | Implemented | UPSTREAM.md/LICENSE kept; export script from reference not ported |
 
-**Counts (47 requirements):** Not started 1, In progress 2, Implemented 6, Verified 29, Blocked 9
+**Counts (47 requirements):** Not started 1, In progress 3, Implemented 6, Verified 29, Blocked 8
 
 ### Remaining blockers
 
-- No Docker daemon: Dockerfile.beam build, container healthcheck, and a running pod were not exercised.
+- Docker (resolved in part): `dockerd` runs in the sandbox. `Dockerfile.beam` built to completion (host stage `apply --apply --check`, extensions, edge-tts, Pocket TTS checksum, `dump-autoload`, asset compile, `cache:warmup`) from a temp copy that differs from the real file only by: a proxy CA install, https apt sources and `COPY vendor/` instead of `composer install` (GitHub dist downloads are blocked here), and a locally tagged frankenphp image (PHP 8.5.13, trixie) because Docker Hub rate-limited the pinned tag. The exact pinned tag was not pulled.
 - Beam API returned 401, so the live deployment's CPU/memory/keep-warm could not be read; no resource change was made or measured.
 - No SSO secret/deployed pod/provider key: end-to-end SSO, key push and hosted AI requests are untested live.
 - Web Speech recognition cannot be exercised headless (API present, needs a real microphone and the browser's speech service). WebGPU: only a software (SwiftShader) adapter was obtained, so capability detection was checked but not GPU inference.
 - `packages/Open-Poe-AI` (third-party submodule) is not fetchable here; `next build` passed only with a throwaway stub for `ai-agent`.
 - Pricing-tier decision: `main` defines `smart_sales_essential|pro|advanced` entitlements; SmartSales gating still uses `smartsalesai` only. Needs a product decision.
 - No recorded demo clip for the landing demo card (card removed; re-add with a `/demos/smartsales.mp4` + poster).
+
+### Container evidence — 2026-12-16 (built image run locally, scratch data only)
+
+- `GET /health` 200 `{"status":"ok","db":"ok"}`; framing CSP `frame-ancestors 'self' https://go.smartvid.app`.
+- Entrypoint ran the migrations and `app:install` on an empty `/data`; after `docker restart` the migration reported "Already at the latest version" and the 3 tenants and 2 stored keys were unchanged (idempotent startup, state on the disk).
+- Customer keys sit in `tenant_api_key` as ciphertext (84 chars); a recursive grep of `/data` for the plaintext test key found nothing.
+- Idle memory 42 MiB, 0% CPU (idle only). This is not a load measurement, so the 4 GB / 120 s question stays open and `beam.yaml` is unchanged.
+- Defect found and fixed: the image defaulted `AI_BASE_URL` to the Hugging Face router, so a customer's OpenAI key would have been sent to (and validated against) the wrong host when the operator forgot `AI_BASE_URL`. `docker/beam-entrypoint.sh` now defaults to `https://api.openai.com/v1` and `gpt-5.4-mini` when `AI_BASE_URL` is unset; re-run: a stored key reports provider `api.openai.com`.
+- Not exercised: validation of a key against the real OpenAI endpoint (key stored as `unverified`, host unreachable here), and any real provider request.

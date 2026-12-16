@@ -52,6 +52,15 @@ if [ "$AI_PROVIDER_MODE" = "byok" ] && [ -z "${SMARTSALES_OPENAI_KEY_ENCRYPTION_
     echo "WARNING: AI_PROVIDER_MODE=byok but no encryption key is set (SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY): customers cannot save a key, so AI stays off." >&2
 fi
 
+# SmartSales sells OpenAI: upstream's baked-in default provider is the Hugging Face router, which would receive (and reject) a customer's
+# OpenAI key because the key is only ever sent to AI_BASE_URL's host. When the operator did not choose a provider, pin OpenAI and its models.
+if [ -z "${AI_BASE_URL:-}" ]; then
+    AI_BASE_URL="https://api.openai.com/v1"
+    : "${AI_PERSONA_MODEL:=gpt-5.4-mini}" "${AI_COACH_MODEL:=gpt-5.4-mini}" "${AI_WRITER_MODEL:=gpt-5.4-mini}"
+    : "${AI_PERSONA_REASONING:=low}" "${AI_COACH_REASONING:=low}" "${AI_WRITER_REASONING:=low}"
+    export AI_BASE_URL AI_PERSONA_MODEL AI_COACH_MODEL AI_WRITER_MODEL AI_PERSONA_REASONING AI_COACH_REASONING AI_WRITER_REASONING
+fi
+
 # The host layer needs the SSO secret shared with netlify/functions/smartsales-session.js.
 # Export the default: PHP's getenv('SMARTSALES_HOSTED') only sees exported variables, so an operator who omits it would silently
 # get a non-hosted instance (public manager registration, no handshake requirement) despite the check below passing.
