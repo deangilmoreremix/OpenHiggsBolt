@@ -8,7 +8,7 @@
 //  * Clerk is signed out, so autosave/version history/saved library (owner-gated) are not part of this file.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:3111'; const OUT = process.env.E2E_OUT || require('node:os').tmpdir();
-const FAKE = 'http://127.0.0.1:54399';
+const FAKE = process.env.FAKE || 'http://127.0.0.1:54399';
 fs.mkdirSync(OUT, { recursive: true });
 const checks = []; const notTestable = [];
 const check = (vp, name, ok, detail = '') => { const v = Array.isArray(vp) ? vp : [vp]; checks.push({ vp: v, name, ok: !!ok, detail: ok ? '' : String(detail).slice(0, 900) }); console.log(`${ok ? 'PASS' : 'FAIL'}  [${v.join(',')}] ${name}${!ok && detail ? '  -> ' + String(detail).slice(0, 300) : ''}`); };
@@ -134,7 +134,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await shot(p, 'discovery-invalid-url-desktop');
     await readSite(p, 'disc-bistro.test');
     check('VP-001', 'a bare domain is accepted, https is added, and discovery is called once', S.disc.length === 1, JSON.stringify(S.disc));
-    check('VP-001', 'only the website address and the read size are sent to discovery (no page, contact or account data)', S.disc.length === 1 && JSON.stringify(S.disc[0]) === JSON.stringify({ websiteUrl: 'https://disc-bistro.test', depth: 'deep', maxPages: 6 }), JSON.stringify(S.disc[0]));
+    check('VP-001', 'only the website address, the chosen read size and its limits are sent to discovery (no page, contact or account data)', S.disc.length === 1 && JSON.stringify(S.disc[0]) === JSON.stringify({ websiteUrl: 'https://disc-bistro.test', depth: 'complete_profile', maxPages: 15, maxAssets: 100 }), JSON.stringify(S.disc[0]));
     const review = p.locator('[data-business-profile-review]'); const rtxt = await review.innerText();
     const val = (id) => p.locator(id).inputValue().catch(() => null);
     check(['VP-001', 'VP-003'], 'review shows business facts in editable fields', (await val('#bp-field-name')) === 'Disc Bistro' && (await val('#bp-field-tagline')) === 'Handmade pasta, daily' && (await val('#bp-field-phone')) === '+1 555 010 2030' && (await val('#bp-field-address')) === '12 Market Street, Austin' && (await val('#bp-field-hours')) === 'Tue-Sun 11am-10pm' && (await val('#bp-field-email')) === 'hello@disc-bistro.test' && (await val('#bp-field-industry')) === 'restaurant', rtxt.slice(0, 200));
@@ -189,6 +189,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     // approve: name, tagline, description, phone (NOT email), both services, both products
     for (const f of ['business name', 'tagline', 'description', 'phone']) await p.locator(`input[aria-label="Use ${f}"]`).check();
     for (const s of ['Catering', 'Private dining', 'Pasta box', 'Sauce jar']) await p.locator(`input[aria-label="Use ${s}"]`).check();
+    await p.locator('summary:has-text("Brand wording and fonts")').click(); await p.locator('input[aria-label="Use fonts"]').check();   // fonts only reach the page once ticked
     await rate(assetCard(p, 'logo.png'), 'owned', true);
     await rate(assetCard(p, 'dish.jpg'), 'owned', true);
     await rate(assetCard(p, 'room.jpg'), 'owned', false);          // rights confirmed but NOT approved
@@ -253,7 +254,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await p.locator('input[aria-label="Use business name"]').check();
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]');
     const second = await p.locator('[data-recommended]').allInnerTexts();
-    check('VP-014', 'ranking is deterministic: the same facts give the same three designs in the same order', JSON.stringify(first) === JSON.stringify(second), JSON.stringify([first, second]).slice(0, 300));
+    check('VP-014', 'ranking is deterministic: the same business gives the same three designs in the same order (the reasons differ with what was ticked)', JSON.stringify(first.map((t) => t.split('\n')[0].replace(/^Best fit: /, ''))) === JSON.stringify(second.map((t) => t.split('\n')[0].replace(/^Best fit: /, ''))), JSON.stringify([first, second]).slice(0, 300));
     await again(); await p.locator('[data-from-website] select').selectOption('sales'); await readSite(p, 'https://third-shop.test');
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]');
     const sales = (await p.locator('[data-recommended]').allInnerTexts()).join(' ');
@@ -319,21 +320,21 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     S.handler = (r) => json(r, { status: 'processing', jobId: 'job-2' }, 202);
     S.statusHandler = (r) => json(r, { status: 'error', result: { discoveredAssets: ASSETS.slice(0, 2) } });
     await readSite(p, 'flaky-site.test'); await p.waitForTimeout(500);
-    check('VP-002', 'fallback: a failed deep read still offers the pictures it did get, with an honest notice', /Some pictures could not be checked/.test(await modalText(p)) && (await p.locator('[data-asset]').count()) === 2, (await modalText(p)).slice(0, 200));
+    check('VP-002', 'fallback: a failed deep read still offers the pictures it did get, with an honest notice', /The read could not finish[\s\S]*Showing what was found so far/.test(await modalText(p)) && (await p.locator('[data-asset]').count()) === 2, (await modalText(p)).slice(0, 200));
     // E8 failure without salvage
     await again(); S.statusHandler = (r) => json(r, { status: 'error' }); await readSite(p, 'dead-site.test', '[data-from-website] [role=alert]');
     check('VP-002', 'fallback: a failed read with nothing salvaged ends in a clear error, not an endless spinner', /could not read that website/i.test(await modalText(p)));
     // E9 cancel and a late answer
     await again(); let release; const gate = new Promise((res) => { release = res; });
     S.handler = async (r) => { await gate; return json(r, answer()); };
-    await siteInput(p).fill('late-site.test'); await p.click('button:has-text("Read my website")'); await p.waitForSelector('[data-from-website] [role=status]:has-text("Reading your website")');
-    await p.click('[data-from-website] [role=status] button:has-text("Cancel")'); await p.waitForSelector('[data-from-website] form'); release(); await p.waitForTimeout(1500);
+    await siteInput(p).fill('late-site.test'); await p.click('button:has-text("Read my website")'); await p.waitForSelector('[data-discovery-status][data-discovery-phase="discovering"], [data-discovery-status][data-discovery-phase="starting"]');
+    await p.click('[data-discovery-status] button:has-text("Cancel")'); await p.locator('[data-read-again] summary').click(); await p.click('[data-other-site]'); await p.waitForSelector('[data-from-website] form'); release(); await p.waitForTimeout(1500);
     check(['VP-001', 'VP-032'], 'a late answer after Cancel is dropped: the form stays, no review appears', (await p.locator('[data-business-profile-review]').count()) === 0 && (await p.locator('[data-from-website] form').count()) === 1);
     // E10: a newer request wins over an older, slower one
     await again(); let rel1; const gate1 = new Promise((res) => { rel1 = res; });
     S.handler = async (r, n) => { if (S.disc[n - 1].websiteUrl.includes('old-site')) { await gate1; return json(r, { status: 'complete', discoveredAssets: [], businessProfile: { name: 'OLD SITE' } }); } return json(r, { status: 'complete', discoveredAssets: [], businessProfile: { name: 'NEW SITE' } }); };
-    await siteInput(p).fill('old-site.test'); await p.click('button:has-text("Read my website")'); await p.waitForSelector('[data-from-website] [role=status]:has-text("Reading")');
-    await p.click('[data-from-website] [role=status] button:has-text("Cancel")'); await p.waitForSelector('[data-from-website] form'); await readSite(p, 'new-site.test'); rel1(); await p.waitForTimeout(1500);
+    await siteInput(p).fill('old-site.test'); await p.click('button:has-text("Read my website")'); await p.waitForSelector('[data-discovery-status][data-discovery-phase="discovering"], [data-discovery-status][data-discovery-phase="starting"]');
+    await p.click('[data-discovery-status] button:has-text("Cancel")'); await p.locator('[data-read-again] summary').click(); await p.click('[data-other-site]'); await p.waitForSelector('[data-from-website] form'); await readSite(p, 'new-site.test'); rel1(); await p.waitForTimeout(1500);
     check(['VP-032', 'VP-001'], 'when two reads overlap only the newest answer is shown (stale answer rejected)', (await p.locator('#bp-field-name').inputValue()) === 'NEW SITE', await p.locator('#bp-field-name').inputValue());
     check('VP-001', 'no page errors across all unhappy paths', S.errs.length === 0, S.errs.join(' | '));
     await ctx.close();
@@ -365,7 +366,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check('VP-025', 'a low-contrast brand colour carries a visible warning and is not ticked by default', (await accentLabel.count()) === 1 && /Low contrast/.test(await accentLabel.innerText()) && !(await accentLabel.locator('input').isChecked()), (await accentLabel.innerText().catch(() => '')));
     // apply the ticked ones
     await scope.locator('button:has-text("Apply selected")').click(); await p.waitForTimeout(800);
-    const msg = await scope.locator('[role=status]').first().innerText(); check(['VP-015', 'VP-016'], 'Apply selected reports how many changes were made', /\d+ applied/.test(msg), msg);
+    const msg = await scope.locator('[role=status]:has-text("applied")').first().innerText(); check(['VP-015', 'VP-016'], 'Apply selected reports how many changes were made', /\d+ applied/.test(msg), msg);
     check(['VP-015', 'VP-016'], 'the editor preview now shows the approved tagline (owner-typed wording) and description', await waitPreview(p, /Pasta made by hand/, 40000) && /family kitchen/.test(await previewText(p)), (await previewText(p)).slice(0, 200));
     await shot(p, 'discovery-editor-applied-desktop', true);
     let patch = await saveEditor(p, S); let puck = patch && patch.config.puck;
@@ -377,7 +378,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check(['VP-027', 'VP-031'], 'saved: profile (with the approved pictures) is stored on the page config', patch.config.businessProfile && patch.config.businessProfile.assets.filter((a) => a.approved).length === 3, JSON.stringify(patch.config.businessProfile && patch.config.businessProfile.assets.map((a) => [a.key, a.approved])));
     // undo
     await scope.locator('button:has-text("Undo last apply")').click(); await p.waitForTimeout(800);
-    check(['VP-015', 'VP-016'], 'Undo last apply brings the original words back in the preview', await waitPreview(p, /./, 5000) && !/Pasta made by hand/.test(await previewText(p)) && /Undone/.test(await scope.locator('[role=status]').innerText()), (await previewText(p)).slice(0, 150));
+    check(['VP-015', 'VP-016'], 'Undo last apply brings the original words back in the preview', await waitPreview(p, /./, 5000) && !/Pasta made by hand/.test(await previewText(p)) && /Undone/.test(await scope.locator('[role=status]:has-text("Undone")').innerText()), (await previewText(p)).slice(0, 150));
     patch = await saveEditor(p, S);
     check(['VP-015', 'VP-016'], 'saved after undo: hero text is back to the design\'s own', ofType(patch.config.puck, 'Hero')[0].props.headline === ofType(cfg0.puck, 'Hero')[0].props.headline, ofType(patch.config.puck, 'Hero')[0].props.headline);
     // brand kit
@@ -552,7 +553,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
 
   // ---------------------------------------------------------------- what cannot be tested in a browser
   const NT = (vp, reason) => notTestable.push({ vp, reason });
-  NT('VP-002', 'Deep/authorised scope selection cannot be driven: the UI always runs a quick read and the request body carries only {websiteUrl}; there is no scope control and the deeper service upgrade is not merged. Progress, partial results and the failed-job fallback ARE browser-tested above with a stand-in job.');
+  NT('VP-002', 'Quick / Deep / Complete budgets, progress, partial results, Cancel and Retry are browser-tested (features-task01.cjs) against a stand-in worker; real crawl timings and the Complete scope on a live site were not run because no live worker run was authorised.');
   NT('VP-001', 'Live discovery of a real public site needs the shared discovery service and public internet; here only the UI behaviour against stand-in answers is tested (invalid input, request body, review, errors).');
   NT('VP-007', 'Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as a "Video" tile and is never placed). Only review/gating of the tile is browser-tested.');
   NT('VP-012', 'Reusing a profile saved by Personalization or Video Outreach (shared, private-isolated profiles) is not built, and the server-side no-new-worker-task guarantee needs the live service. Only the per-browser-session cache is browser-tested.');

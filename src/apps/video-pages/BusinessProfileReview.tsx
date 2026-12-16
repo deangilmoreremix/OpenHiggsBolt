@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { Check, X, ShieldCheck, ImageOff } from 'lucide-react'
-import { approveProfile, editBusinessField, publishable, setTestimonialPermission, RIGHTS } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { approveProfile, editBusinessField, addManualItem, publishable, setTestimonialPermission, RIGHTS } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { approvedView } from '@/src/lib/landingPages/enhance/approvedView.js'
 import { suggestTone, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
 import { ui } from './ui'
@@ -222,6 +222,20 @@ export function WorkerFacts({ profile, onChange }: { profile: any; onChange: (ne
   )
 }
 
+/** A small "add your own" row for a list the website left empty or incomplete. */
+function AddItem({ word, onAdd }: { word: string; onAdd: (name: string) => void }) {
+  const [v, setV] = useState('')
+  const add = () => { if (v.trim()) { onAdd(v); setV('') } }
+  return (
+    <div data-add-item={word} className="flex flex-wrap items-end gap-2 mt-2">
+      <label className="grid gap-1 flex-1 min-w-[10rem]"><span className="text-[10px] text-white/40">Add a {word}</span>
+        <input className={ui.input} aria-label={`Add a ${word}`} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} />
+      </label>
+      <button type="button" className={ui.ghost} disabled={!v.trim()} onClick={add}>Add</button>
+    </div>
+  )
+}
+
 function Draft({ id, label, value, onCommit, area }: { id: string; label: string; value: string; onCommit: (v: string) => void; area?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null)
   const shown = draft ?? value
@@ -257,11 +271,12 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
   }
   const renameItem = (coll: string, id: string, name: string) => onChange({ ...withItem(profile, coll, id, { name: name.trim().slice(0, 120) }), manual: { ...(profile.manual || {}), [`${coll}.${id}`]: true } })
 
-  const list = (coll: 'services' | 'products' | 'offers' | 'locations', title: string, extra?: (it: any) => ReactNode) => (profile[coll] || []).length ? (
+  const list = (coll: 'services' | 'products' | 'offers' | 'locations', title: string, extra?: (it: any) => ReactNode) => (
     <fieldset className={`${ui.panel} min-w-0`}>
       <legend className={`${ui.label} px-1`}>{title}</legend>
+      {!(profile[coll] || []).length ? <p className="text-[11px] text-white/40 mb-2">None were found on the website. Add yours below, or leave it empty.</p> : null}
       <ul className="grid gap-2">
-        {profile[coll].map((it: any) => (
+        {(profile[coll] || []).map((it: any) => (
           <li key={it.id} className="flex items-start gap-3 min-w-0">
             <input type="checkbox" aria-label={`Use ${it.name}`} checked={!!it.approved} onChange={(e) => toggleItem(coll, it.id, e.target.checked)} className="mt-2" />
             <div className="flex-1 min-w-0 grid gap-1">
@@ -272,8 +287,9 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
           </li>
         ))}
       </ul>
+      <AddItem word={title === 'Branches' ? 'branch' : title.slice(0, -1).toLowerCase()} onAdd={(name) => onChange(addManualItem(profile, coll, name))} />
     </fieldset>
-  ) : null
+  )
   const offerFacts = (o: any) => (
     <p className="text-[11px] text-white/50 break-words">{[o.terms, o.endsAt ? `Ends ${o.endsAt}${Date.parse(o.endsAt) < Date.now() ? ' (already over)' : ''}` : 'No end date was found on the website'].filter(Boolean).join(' · ')}</p>
   )

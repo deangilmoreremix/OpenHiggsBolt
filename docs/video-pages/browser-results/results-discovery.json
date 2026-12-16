@@ -20,7 +20,7 @@
    "vp": [
     "VP-001"
    ],
-   "name": "only the website address is sent to discovery (no page, contact or account data)",
+   "name": "only the website address, the chosen read size and its limits are sent to discovery (no page, contact or account data)",
    "ok": true,
    "detail": ""
   },
@@ -429,7 +429,7 @@
    "vp": [
     "VP-014"
    ],
-   "name": "ranking is deterministic: the same facts give the same three designs in the same order",
+   "name": "ranking is deterministic: the same business gives the same three designs in the same order (the reasons differ with what was ticked)",
    "ok": true,
    "detail": ""
   },
@@ -1098,7 +1098,7 @@
  "notTestable": [
   {
    "vp": "VP-002",
-   "reason": "Deep/authorised scope selection cannot be driven: the UI always runs a quick read and the request body carries only {websiteUrl}; there is no scope control and the deeper service upgrade is not merged. Progress, partial results and the failed-job fallback ARE browser-tested above with a stand-in job."
+   "reason": "Quick / Deep / Complete budgets, progress, partial results, Cancel and Retry are browser-tested (features-task01.cjs) against a stand-in worker; real crawl timings and the Complete scope on a live site were not run because no live worker run was authorised."
   },
   {
    "vp": "VP-001",

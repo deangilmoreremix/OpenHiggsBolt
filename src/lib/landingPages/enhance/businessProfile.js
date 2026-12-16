@@ -461,6 +461,21 @@ export function editBusinessField(profile, field, value) {
 }
 
 /**
+ * An item the owner typed in because the website had none (a service, product, offer or branch). It is marked manual, so a refresh
+ * never removes or renames it, and it starts approved because the owner wrote it. Nothing is invented: a blank name adds nothing.
+ */
+export const MANUAL_COLLECTIONS = Object.freeze(['services', 'products', 'offers', 'locations']);
+const MANUAL_PREFIX = { services: 'svc', products: 'prod', offers: 'offer', locations: 'loc' };
+export function addManualItem(profile, coll, name, { now = new Date().toISOString() } = {}) {
+  const label = clip(name, 120);
+  if (!label || !MANUAL_COLLECTIONS.includes(coll) || !profile || typeof profile !== 'object') return profile;
+  if (toList(profile[coll]).some((i) => String(i.name || '').toLowerCase() === label.toLowerCase())) return profile;   // already there
+  const id = `${MANUAL_PREFIX[coll]}-${hashId(`manual:${coll}:${label.toLowerCase()}`)}`;
+  const item = { id, name: label, approved: true, description: '', image: '', url: '', provenance: makeFact(label, { method: 'manual', observedAt: now, kind: 'observed' }), ...(coll === 'locations' ? { address: '', phone: '', hours: '' } : {}), ...(coll === 'products' ? { price: null, currency: '', buyUrl: '' } : {}), ...(coll === 'offers' ? { terms: '', startsAt: '', endsAt: '', validity: 'unknown' } : {}) };
+  return { ...profile, [coll]: [...toList(profile[coll]), item].slice(0, MAX[coll] || 40), manual: { ...rec(profile.manual), [`${coll}.${id}`]: true } };
+}
+
+/**
  * The owner's answer to "may we show this customer quote?". Only an explicit `granted` lets a testimonial reach a
  * page; taking permission away also un-approves it. Anything else is stored as `unconfirmed`.
  */
@@ -533,6 +548,7 @@ export function mergeRefresh(prev, next) {
   COLLECTIONS.forEach((c) => {
     const old = new Map(toList(prev[c]).map((i) => [i.id, i]));
     merged[c] = toList(merged[c]).map((i) => (old.has(i.id) ? carryDecisions(i, old.get(i.id), manual, c) : i));
+    merged[c] = keepTypedItems(merged[c], prev[c], manual, c);
   });
   const out = carryWorkerDecisions(prev, merged);
   out.approvedFields = toList(prev.approvedFields);
@@ -555,6 +571,17 @@ function carryWorkerDecisions(prev, merged) {
   out.approvedExtras = toList(prev.approvedExtras).filter((id) => {
     const now = extraApprovalValue(merged, id);
     return !!now && now === extraApprovalValue(prev, id);
+  });
+  return out;
+}
+
+/** Items the owner typed in by hand are theirs: a fresh read of the website never removes them. */
+function keepTypedItems(list, prevList, manual, coll) {
+  const out = toList(list);
+  const have = new Set(out.map((i) => i.id));
+  const names = new Set(out.map((i) => String(i.name || '').toLowerCase()));
+  toList(prevList).forEach((i) => {
+    if (manual[`${coll}.${i.id}`] && i.provenance?.method === 'manual' && !have.has(i.id) && !names.has(String(i.name || '').toLowerCase())) out.push(i);
   });
   return out;
 }
@@ -591,6 +618,7 @@ export function mergeOwnerDecisions(prev, next) {
   COLLECTIONS.forEach((c) => {
     const old = new Map(toList(prev[c]).map((i) => [i.id, i]));
     merged[c] = toList(merged[c]).map((i) => (old.has(i.id) ? carryDecisions(i, old.get(i.id), manual, c) : i));
+    merged[c] = keepTypedItems(merged[c], prev[c], manual, c);
   });
   return carryWorkerDecisions(prev, merged);
 }

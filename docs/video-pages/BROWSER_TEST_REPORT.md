@@ -2,15 +2,15 @@
 
 Real Chromium against the running app at desktop (1500px), tablet (768px) and phone (390px) widths, with a stand-in backend and a fixed signed-out test session. Nothing here ran on production, signed in, or against the live discovery service. Result files: `docs/video-pages/browser-results/`. Regenerate with `node scripts/video-pages-browser-report.mjs`.
 
-Checks: 1417 of 1417 passed. Features fully browser-tested: 83. Tested in part: 47. Not testable in a browser: 4. Failing: 1. Not covered: 1.
+Checks: 1517 of 1517 passed. Features fully browser-tested: 83. Tested in part: 47. Not testable in a browser: 4. Failing: 1. Not covered: 1.
 
 "Not testable" means the behaviour lives on the server (not wired yet, by decision), needs a signed-in session or a live third-party service, or is not rendered on Puck pages. Those features are not advertised.
 
 | ID | Feature | Status | Browser result | First reason not testable |
 |---|---|---|---|---|
-| VP-001 | Find My Business | implemented | browser-tested in part (30 checks); rest not testable | Live discovery of a real public site needs the shared discovery service and public internet; here only the UI behaviour against stand-in answers is tested (invalid input, request b |
-| VP-002 | Deep Website Discovery | partial | browser-tested in part (7 checks); rest not testable | Deep/authorised scope selection cannot be driven: the UI always runs a quick read and the request body carries only {websiteUrl}; there is no scope control and the deeper service u |
-| VP-003 | Complete Business Profile | partial | browser-tested (17 checks) |  |
+| VP-001 | Find My Business | implemented | browser-tested in part (41 checks); rest not testable | Live discovery of a real public site needs the shared discovery service and public internet; here only the UI behaviour against stand-in answers is tested (invalid input, request b |
+| VP-002 | Deep Website Discovery | implemented | browser-tested in part (45 checks); rest not testable | Quick / Deep / Complete budgets, progress, partial results, Cancel and Retry are browser-tested (features-task01.cjs) against a stand-in worker; real crawl timings and the Complete |
+| VP-003 | Complete Business Profile | implemented | browser-tested (35 checks) |  |
 | VP-004 | Product Discovery | partial | browser-tested (4 checks) |  |
 | VP-005 | Service Discovery | partial | browser-tested in part (4 checks); rest not testable | Per-service images on the page: the existing card sections have no image field, so service images stay in the saved profile only; the page-level association cannot be asserted in a |
 | VP-006 | Business Image Discovery | implemented | browser-tested (18 checks) |  |

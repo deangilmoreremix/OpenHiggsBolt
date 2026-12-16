@@ -21,6 +21,7 @@ const list = (v) => (Array.isArray(v) ? v : []);
 
 export const SOURCES = Object.freeze([
   { id: 'website', label: 'Website', hint: 'Read a public website, then review what we found.' },
+  { id: 'saved', label: 'Saved business', hint: 'A business you already saved: its whole profile, reviewed again, without reading the website again.' },
   { id: 'brand-kit', label: 'Brand kit', hint: 'A saved business: name, logo, colours and fonts only.' },
   { id: 'product', label: 'Product', hint: 'One product from a saved business, with its picture and price.' },
   { id: 'service', label: 'Service', hint: 'One service from a saved business.' },
@@ -30,7 +31,7 @@ export const SOURCES = Object.freeze([
 const KINDS = new Set(SOURCES.map((s) => s.id));
 export const isSource = (k) => KINDS.has(k);
 
-const OBJECTIVE = Object.freeze({ website: 'leads', 'brand-kit': 'awareness', product: 'sales', service: 'bookings', offer: 'bookings', prospect: 'leads' });
+const OBJECTIVE = Object.freeze({ website: 'leads', saved: 'leads', 'brand-kit': 'awareness', product: 'sales', service: 'bookings', offer: 'bookings', prospect: 'leads' });
 export const suggestedObjective = (kind) => OBJECTIVE[kind] || 'leads';
 
 const COLL = Object.freeze({ product: 'products', service: 'services', offer: 'offers' });

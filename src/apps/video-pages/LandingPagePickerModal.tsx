@@ -28,7 +28,8 @@ import DesignPreview from './DesignPreview'
 import MyTemplates from './MyTemplates'
 import MediaChooser from './MediaChooser'
 import BusinessProfileReview, { approvedView, ToneField } from './BusinessProfileReview'
-import { useBusinessDiscovery } from './useBusinessDiscovery'
+import { useBusinessDiscovery, type DiscoveryScope } from './useBusinessDiscovery'
+import DiscoveryStatus, { DiscoveryModePicker, RecoveredReadBanner } from './DiscoveryStatus'
 import { SavedProfileOffer } from './SavedProfileBridge'
 import CreateFromPanel from './CreateFromPanel'
 import { SOURCES } from '@/src/lib/landingPages/enhance/createFrom.js'
@@ -70,12 +71,13 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [siteTone, setSiteTone] = useState('')
   const [fromSource, setFromSource] = useState('website')   // Create from: website, brand-kit, product, service, offer, prospect
   const [reuseNote, setReuseNote] = useState('')   // set when the profile came from the owner's saved clients instead of a new read
-  const discovery = useBusinessDiscovery()
   const [templateId, setTemplateId] = useState('')
   const [q, setQ] = useState('')
   const [chip, setChip] = useState('all')
   const [kind, setKind] = useState('all') // page type (video sales letter, product demonstration, service proposal...)
   const { user } = useUser()
+  const [mode, setMode] = useState<DiscoveryScope>('deep')   // Quick / Deep / Complete: the page and picture budget of the read (discoveryModes.js)
+  const discovery = useBusinessDiscovery({ ownerId: user?.id || null })
   const [myTemplates, setMyTemplates] = useState<any[]>([])
   useEffect(() => { try { setMyTemplates(user?.id ? createLibraryStore(window.localStorage, user.id).read().templates : []) } catch { setMyTemplates([]) } }, [user?.id])
   const [busy, setBusy] = useState('')
@@ -101,7 +103,10 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
 
   const pageRow = useMemo(() => ({ id: 'preview', title: video?.title || '', video_url: video?.url || '', poster_url: video?.posterUrl || null }), [video])
   // Each answer of the same read (cached copy, partial result, finished job) replaces the profile but keeps what the owner already ticked.
-  useEffect(() => { if (discovery.profile) setSiteProfile((prev: any) => (prev ? mergeOwnerDecisions(prev, discovery.profile) : discovery.profile)) }, [discovery.profile])
+  // Only ever for the SAME website: an answer for another business replaces the profile, so one business's ticks and edits can never land on another.
+  useEffect(() => { if (discovery.profile) setSiteProfile((prev: any) => (prev && prev.website === discovery.profile.website ? mergeOwnerDecisions(prev, discovery.profile) : discovery.profile)) }, [discovery.profile])
+  // The owner's unsaved edits of the reviewed profile survive a reload (IndexedDB, this user only; cleared when the page is saved or they sign out).
+  useEffect(() => { if (siteProfile && siteStep === 'review' && view === 'site') discovery.remember(siteProfile) }, [siteProfile]) // eslint-disable-line react-hooks/exhaustive-deps
   const picks = useMemo(() => {
     if (!approvedSite) return []
     const r = recommendTheme(approvedSite, TEMPLATES, { objective })
@@ -111,9 +116,17 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const startSite = () => {
     const w = normalizeWebsite(siteUrl)
     if (!w.ok) { setError(w.error); return }
-    setError(''); setReuseNote(''); setSiteProfile(null); setApprovedSite(null); setSiteTone(''); setSiteStep('review'); void discovery.start(w.url, 'quick')
+    if (discovery.busy) return   // one read at a time: pressing Start again never starts a second one
+    setError(''); setReuseNote(''); setSiteProfile(null); setApprovedSite(null); setSiteTone(''); setSiteStep('review'); void discovery.start(w.url, mode)
   }
-  const closeSite = () => { discovery.cancel(); setSiteStep('form'); setView('grid'); setError('') }
+  const closeSite = () => { if (discovery.busy) void discovery.cancel(); setSiteStep('form'); setView('grid'); setError('') }
+  // Closing the window stops a read that is still running (on the server too); a reload instead keeps the job reference for "Resume".
+  const closeAll = () => { if (discovery.busy) void discovery.cancel(); discovery.forget(); onClose() }
+  const resumeRead = () => {
+    const r = discovery.recovered; if (!r) return
+    setSiteUrl(r.website); setApprovedSite(null); setSiteTone(''); setSiteProfile(null); setError(''); setReuseNote(''); setMode((['quick', 'deep', 'complete_profile'].includes(r.mode) ? r.mode : 'deep') as DiscoveryScope)
+    setView('site'); setSiteStep('review'); void discovery.resume()
+  }
   const initial = session?.cfg ?? null
   const one = choice.selected.length === 1 ? choice.selected[0] : null
   const previewTokens = choice.selected.length ? customerTokens(choice.selected[0]) : SAMPLE_TOKENS
@@ -123,7 +136,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); if (view === 'site' && !busy) closeSite(); else if (view === 'edit' && !busy) setView('grid'); else onClose(); return }
+      if (e.key === 'Escape') { e.stopPropagation(); if (view === 'site' && !busy) closeSite(); else if (view === 'edit' && !busy) setView('grid'); else closeAll(); return }
       if (e.key !== 'Tab' || !root.current) return
       const nodes = Array.from(root.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((n) => n.offsetParent !== null)
       if (!nodes.length) return
@@ -134,7 +147,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     document.addEventListener('keydown', onKey, true)
     root.current?.focus()
     return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', onKey, true) }
-  }, [view, busy, onClose])
+  }, [view, busy, onClose, discovery.busy]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (id: string, plain = false, site: any = null) => {
     if (!video) { setError('Choose a video or picture first (above the designs).'); return }
@@ -173,7 +186,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
       let contacts: any[] = []; let contactError = ''
       if (rows.length) { try { contacts = await addContacts(page.id, rows) } catch (err) { contactError = err instanceof Error ? err.message : 'Could not make the personal links' } }
       const picked: PickedPage = { id: page.id, url: pageUrl(page.id, typeof window !== 'undefined' ? window.location.origin : ''), published: !!page.published, page, contacts, contactError }
-      setSaved(picked); setView('done'); onPick?.(picked)
+      setSaved(picked); setView('done'); onPick?.(picked); discovery.forget()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the page')
     } finally { setBusy('') }
@@ -202,7 +215,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   }, [saved])
 
   const body = (
-    <div data-landing-picker className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-xl flex items-center justify-center p-2 md:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget && view !== 'edit' && view !== 'site') onClose() }}>
+    <div data-landing-picker className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-xl flex items-center justify-center p-2 md:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget && view !== 'edit' && view !== 'site') closeAll() }}>
       <div ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Landing pages" className="w-full max-w-7xl h-full max-h-[94vh] flex flex-col rounded-2xl border border-white/10 bg-panel-bg overflow-hidden focus:outline-none">
         <div className="flex items-center gap-3 px-4 md:px-6 py-3 border-b border-white/5">
           {view === 'edit' ? <button type="button" className={ui.ghost} onClick={() => setView('grid')} disabled={!!busy}><ArrowLeft size={14} /> All pages</button> : null}
@@ -210,11 +223,17 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
           <h2 className="text-sm font-black text-white uppercase tracking-widest">{view === 'done' ? 'Page saved' : view === 'site' ? 'Create from website' : view === 'edit' ? template?.name : 'Choose a landing page'}</h2>
           <div className="flex-1" />
           {view === 'grid' ? <button type="button" data-from-website-button className={ui.ghost} onClick={() => { setError(''); setSiteStep('form'); setView('site') }}><Globe size={14} /> Create from website</button> : null}
-          {view === 'grid' && openStudio ? <button type="button" data-my-pages-button className={ui.ghost} onClick={() => { onClose(); openStudio() }}>My pages</button> : null}
+          {view === 'grid' && openStudio ? <button type="button" data-my-pages-button className={ui.ghost} onClick={() => { closeAll(); openStudio() }}>My pages</button> : null}
           {view === 'edit' ? <button type="button" className={ui.primary} disabled={!!busy || !video} onClick={() => void save()}>{busy || 'Save as my page'}</button> : null}
-          <button type="button" aria-label="Close" className={ui.ghost} onClick={onClose}><X size={14} /></button>
+          <button type="button" aria-label="Close" className={ui.ghost} onClick={closeAll}><X size={14} /></button>
         </div>
         {error ? <div className="px-4 md:px-6 pt-3"><div className={ui.error} role="alert">{error}{blocked.length ? <ul className="mt-1 list-disc pl-5" data-testid="publish-blocked-issues">{blocked.map((i, n) => <li key={n}>{i.message}</li>)}</ul> : null}</div></div> : null}
+
+        {discovery.recovered && (view === 'grid' || (view === 'site' && siteStep === 'form')) ? (
+          <div className="px-4 md:px-6 pt-3">
+            <RecoveredReadBanner recovered={discovery.recovered} onResume={resumeRead} onDiscard={() => discovery.forget()} />
+          </div>
+        ) : null}
 
         {view === 'grid' ? (
           <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 md:p-6">
@@ -273,25 +292,30 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                     {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{OBJECTIVE_LABEL[k] || k}</option>)}
                   </select>
                 </label>
+                <DiscoveryModePicker value={mode} onChange={setMode} disabled={discovery.busy} />
                 <SavedProfileOffer website={siteUrl} onUse={(p, _kit, note) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setSiteStep('review') }} />
-                <div><button type="submit" className={ui.primary} disabled={!siteUrl.trim()}>Read my website</button></div>
+                <div><button type="submit" className={ui.primary} disabled={!siteUrl.trim() || discovery.busy}>Read my website</button></div>
               </form>
               </>
             ) : siteStep === 'review' ? (
               <div className="grid gap-4">
-                {discovery.status === 'discovering' || discovery.partial ? (
-                  <div role="status" data-reading className={`${ui.panel} flex items-center gap-3 text-xs text-white/70`}>
-                    <span>Reading your website{siteProfile ? ` (${siteProfile.assets.length} pictures so far)` : ''}…</span>
-                    <button type="button" className={ui.ghost} onClick={() => { discovery.cancel(); setSiteStep('form') }}>Cancel</button>
-                  </div>
+                <DiscoveryStatus d={discovery} assetsShown={siteProfile?.assets?.length} onCancel={() => void discovery.cancel()} onRetry={() => void discovery.retry()} />
+                {!discovery.busy ? (
+                  <details data-read-again className={ui.panel}>
+                    <summary className={ui.summary}>Read again, or read a different website</summary>
+                    <div className="grid gap-3 mt-3">
+                      <DiscoveryModePicker value={mode} onChange={setMode} />
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" data-read-deeper className={ui.ghost} disabled={!siteProfile?.website} onClick={() => { if (siteProfile?.website) void discovery.start(siteProfile.website, mode) }}>Read this website with the chosen depth</button>
+                        <button type="button" data-other-site className={ui.ghost} onClick={() => setSiteStep('form')}>Use a different website</button>
+                      </div>
+                    </div>
+                  </details>
                 ) : null}
-                {discovery.status === 'error' ? (
-                  <div className="grid gap-2"><div role="alert" className={ui.error}>{discovery.error}</div><div><button type="button" className={ui.ghost} onClick={() => setSiteStep('form')}>Try another address</button></div></div>
-                ) : null}
+                {discovery.phase === 'failed' && !siteProfile ? <div><button type="button" className={ui.ghost} onClick={() => setSiteStep('form')}>Try another address</button></div> : null}
                 {reuseNote && discovery.status === 'idle' ? <div role="status" data-reused-profile className="text-xs text-white/70">{reuseNote}</div> : null}
-                {discovery.status === 'reviewing' && discovery.error ? <div role="status" className="text-xs text-amber-300">{discovery.error}</div> : null}
-                {siteProfile && discovery.status !== 'error' ? (
-                  <BusinessProfileReview profile={siteProfile} onChange={setSiteProfile} busy={discovery.status === 'discovering' || discovery.partial} approveLabel="Approve and see designs" onApprove={(p) => { setApprovedSite(p); setSiteStep('pick') }} />
+                {siteProfile && (discovery.phase !== 'failed' || discovery.result?.kind === 'partial') ? (
+                  <BusinessProfileReview profile={siteProfile} onChange={setSiteProfile} busy={discovery.busy} approveLabel={discovery.result?.kind === 'partial' ? 'Approve this partial result and see designs' : 'Approve and see designs'} onApprove={(p) => { setApprovedSite(p); setSiteStep('pick') }} />
                 ) : null}
               </div>
             ) : (

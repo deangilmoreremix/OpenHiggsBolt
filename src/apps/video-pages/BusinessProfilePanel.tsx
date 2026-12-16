@@ -9,6 +9,8 @@ import { useAssetAnalysis, AssetCheckBar, ColourSuggestions } from './AssetCheck
 import BusinessProfileReview, { approvedView, ToneField, Testimonials } from './BusinessProfileReview'
 import { normalizeWebsite } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
+import DiscoveryStatus from './DiscoveryStatus'
+import Disclosure from './Disclosure'
 import { SavedProfileOffer, SaveToClients } from './SavedProfileBridge'
 import { ui } from './ui'
 
@@ -40,6 +42,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const asked = useRef(false)
   const [incoming, setIncoming] = useState<any>(null)
   const discovery = useBusinessDiscovery()
+  const [editing, setEditing] = useState(false)
 
   const preview = () => {
     const data = getData()
@@ -51,19 +54,20 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
 
   // A refresh answer arrives: keep it aside until the owner accepts the changes.
   useEffect(() => {
-    if (asked.current && discovery.status === 'reviewing' && !discovery.partial && discovery.profile) { asked.current = false; setIncoming(discovery.profile) }
-    if (asked.current && discovery.status === 'error') asked.current = false
-  }, [discovery.status, discovery.partial, discovery.profile])
+    // Only a COMPLETE read is compared with the saved profile; a stopped or failed one never replaces it (the saved profile and the owner's edits stay as they are).
+    if (asked.current && discovery.phase === 'completed' && discovery.profile && discovery.result?.kind === 'complete') { asked.current = false; setIncoming(discovery.profile) }
+    if (asked.current && (discovery.phase === 'failed' || discovery.phase === 'canceled')) asked.current = false
+  }, [discovery.phase, discovery.profile, discovery.result])
 
   const [site, setSite] = useState('')
   const [draft, setDraft] = useState<any>(null)
   const [siteError, setSiteError] = useState('')
   // A later answer for the same read (the finished job after its partial result) keeps what the owner already ticked.
-  useEffect(() => { if (!profile && discovery.profile) setDraft((d: any) => (d ? mergeOwnerDecisions(d, discovery.profile) : discovery.profile)) }, [profile, discovery.profile])
+  useEffect(() => { if (!profile && discovery.profile) setDraft((d: any) => (d && d.website === discovery.profile.website ? mergeOwnerDecisions(d, discovery.profile) : discovery.profile)) }, [profile, discovery.profile])
   if (!profile) {
     // A page with no saved business details yet: read the owner's website, review it, then save it on the page.
-    const reading = discovery.status === 'discovering'
-    const go = () => { const w = normalizeWebsite(site); if (!w.ok) { setSiteError(w.error); return } setSiteError(''); setDraft(null); void discovery.start(w.url, 'quick') }
+    const reading = discovery.busy
+    const go = () => { const w = normalizeWebsite(site); if (!w.ok) { setSiteError(w.error); return } if (discovery.busy) return; setSiteError(''); setDraft(null); void discovery.start(w.url, 'deep') }
     return (
       <section data-business-profile-panel className={ui.panel}>
         <button type="button" aria-expanded={open} className={`${ui.summary} w-full text-left`} onClick={() => setOpen(!open)}>
@@ -77,14 +81,13 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             <div className="flex flex-wrap gap-2">
               <input aria-label="Business website" className={`${ui.input} max-w-sm`} placeholder="https://example.com" value={site} onChange={(e) => setSite(e.target.value)} />
               <button type="button" className={ui.ghost} disabled={reading || !site.trim()} onClick={go}>{reading ? 'Reading…' : 'Read website'}</button>
-              {reading ? <button type="button" className={ui.ghost} onClick={() => discovery.cancel()}>Cancel</button> : null}
+              {reading ? <button type="button" className={ui.ghost} onClick={() => void discovery.cancel()}>Cancel</button> : null}
             </div>
             {siteError ? <div role="alert" className={ui.error}>{siteError}</div> : null}
             {!reading && !draft ? <SavedProfileOffer website={site} onUse={(p, _k, note) => { setDraft(p); setMessage(note) }} /> : null}
             {message && !profile ? <div role="status" className="text-xs text-primary font-bold">{message}</div> : null}
-            {discovery.status === 'error' ? <div role="alert" className={ui.error}>{discovery.error}</div> : null}
-            {reading || discovery.partial ? <div role="status" className="text-xs text-white/50">Reading your website{draft ? ` (${draft.assets.length} pictures so far)` : ''}…</div> : null}
-            {draft ? <BusinessProfileReview profile={draft} onChange={setDraft} busy={reading || discovery.partial} approveLabel="Save these details to this page" onApprove={(p: any) => { onProfile(p); setDraft(null) }} /> : null}
+            <DiscoveryStatus d={discovery} assetsShown={draft?.assets?.length} onCancel={() => void discovery.cancel()} onRetry={() => void discovery.retry()} />
+            {draft ? <BusinessProfileReview profile={draft} onChange={setDraft}  busy={reading} approveLabel={discovery.result?.kind === 'partial' ? 'Save this partial result to this page' : 'Save these details to this page'} onApprove={(p: any) => { onProfile(p); setDraft(null) }} /> : null}
           </div>
         ) : null}
       </section>
@@ -138,11 +141,11 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
         <div className="grid gap-4 mt-3">
           <p className="text-[11px] text-white/50">Saved profile for {profile.website || 'this business'} (version {profile.revision}). Nothing changes on your page until you choose it below. Buttons and links that send people to your offer are never changed automatically.</p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={ui.ghost} disabled={discovery.status === 'discovering' || discovery.partial || !profile.website} onClick={refresh}><RefreshCw size={12} /> {discovery.status === 'discovering' || discovery.partial ? 'Reading website…' : 'Refresh from website'}</button>
+            <button type="button" className={ui.ghost} disabled={discovery.busy || !profile.website} onClick={refresh}><RefreshCw size={12} /> {discovery.busy ? 'Reading website…' : 'Refresh from website'}</button>
             {last ? <button type="button" className={ui.ghost} onClick={undo}><Undo2 size={12} /> Undo last apply</button> : null}
           </div>
           <SaveToClients profile={profile} />
-          {discovery.status === 'error' ? <div role="alert" className={ui.error}>{discovery.error}</div> : null}
+          <DiscoveryStatus d={discovery} onCancel={() => void discovery.cancel()} onRetry={() => { asked.current = true; void discovery.retry() }} />
           {message ? <div role="status" className={ui.ok}>{message}</div> : null}
 
           {incoming ? (
@@ -160,7 +163,10 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             </div>
           ) : null}
 
-          <Testimonials profile={profile} onChange={onProfile} />
+          {!editing ? <Testimonials profile={profile} onChange={onProfile} /> : null}
+          <Disclosure title="Edit saved details" hint="Name, contact, hours, services, pictures" open={editing} onToggle={setEditing}>
+            {editing ? <BusinessProfileReview profile={profile} onChange={onProfile} /> : null}
+          </Disclosure>
 
           <div className="grid gap-3">
             <div className={ui.label}>Changes to this page</div>

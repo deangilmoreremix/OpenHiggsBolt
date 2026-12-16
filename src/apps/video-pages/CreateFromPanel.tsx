@@ -35,6 +35,7 @@ export default function CreateFromPanel({ source, onReady }: { source: string; o
       onReady(r.profile, r.note, suggestedObjective('prospect')); return
     }
     if (!reviewProfile) { setMsg('Choose a saved business first.'); return }
+    if (source === 'saved') { onReady(reviewProfile, `Using the profile saved for ${entry?.clientName}. We will not read the website again. Check it and approve what you want to use.`, suggestedObjective('saved')); return }
     const chosen = source === 'brand-kit' ? 'brand' : itemId
     const cut = restrictProfile(source, reviewProfile, chosen)
     if (!cut) { setMsg('That item is not available (it may have ended).'); return }
@@ -61,7 +62,7 @@ export default function CreateFromPanel({ source, onReady }: { source: string; o
               {entries.map((e) => <option key={e.clientId} value={e.clientId}>{e.clientName}</option>)}
             </select>
           </label>
-          {source !== 'brand-kit' && entry ? (
+          {source !== 'brand-kit' && source !== 'saved' && entry ? (
             items.length ? (
               <label className="grid gap-1"><span className={ui.label}>{source === 'offer' ? 'Offer' : source === 'product' ? 'Product' : 'Service'}</span>
                 <select className={ui.input} value={itemId} onChange={(e) => setItemId(e.target.value)}>
@@ -74,7 +75,7 @@ export default function CreateFromPanel({ source, onReady }: { source: string; o
         </>
       ) : <p className="text-xs text-amber-300">{user?.id ? 'No saved businesses yet. Read a website first and choose Save to my clients.' : 'Sign in to use your saved businesses.'}</p>}
       {msg ? <p role="alert" className="text-xs text-red-300">{msg}</p> : null}
-      <div><button type="button" className={ui.primary} onClick={go} disabled={source === 'prospect' ? !prospectId : !entry || (source !== 'brand-kit' && !itemId)}>Review what to use</button></div>
+      <div><button type="button" className={ui.primary} onClick={go} disabled={source === 'prospect' ? !prospectId : !entry || (source !== 'brand-kit' && source !== 'saved' && !itemId)}>Review what to use</button></div>
     </div>
   )
 }

@@ -12,8 +12,9 @@ SEED="$PWD/$HERE/seed.json" node "$HERE/fake-supabase.cjs" & FAKE=$!
 mkdir -p app/harness-e2e && cp "$HERE/harness-page.tsx" app/harness-e2e/page.tsx   # dev-only page that mounts the studio without sign-in
 mkdir -p app/harness-e2e-library && cp "$HERE/harness-library.tsx" app/harness-e2e-library/page.tsx   # dev-only page that mounts the saved-section/template panel with a fixed owner
 mkdir -p app/harness-e2e-cue && cp "$HERE/harness-cue-editor.tsx" app/harness-e2e-cue/page.tsx   # dev-only page that mounts the real PageEditor alone (visual cue editor spec)
+mkdir -p app/harness-e2e-task01 && cp "$HERE/harness-task01.tsx" app/harness-e2e-task01/page.tsx   # dev-only page: discovery panels with a fixed owner (task01 spec)
 for n in editor publish analytics drafts reply-review; do mkdir -p "app/harness-e2e-$n" && cp "$HERE/harness-$n.tsx" "app/harness-e2e-$n/page.tsx"; done   # dev-only pages for signed-in-only panels
-cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e app/harness-e2e-library app/harness-e2e-editor app/harness-e2e-publish app/harness-e2e-analytics app/harness-e2e-drafts app/harness-e2e-reply-review app/harness-e2e-cue; }
+cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e app/harness-e2e-library app/harness-e2e-editor app/harness-e2e-publish app/harness-e2e-analytics app/harness-e2e-drafts app/harness-e2e-reply-review app/harness-e2e-cue app/harness-e2e-task01; }
 trap cleanup EXIT
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_$(printf 'example.clerk.accounts.dev$' | base64)" CLERK_SECRET_KEY=sk_test_dummy \
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54399 SUPABASE_URL=http://127.0.0.1:54399 NEXT_PUBLIC_SUPABASE_ANON_KEY=fake SUPABASE_SERVICE_ROLE_KEY=fake \
@@ -28,7 +29,7 @@ node "$HERE/library.cjs"
 CLIP=""; if command -v ffmpeg >/dev/null; then ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x180:rate=15 -c:v libvpx -b:v 200k "${TMPDIR:-/tmp}/vp-clip.webm" && CLIP="${TMPDIR:-/tmp}/vp-clip.webm"; fi
 CLIP="$CLIP" node "$HERE/interactive.cjs"
 # per-feature specs (results saved to $E2E_OUT; see docs/video-pages/BROWSER_TEST_REPORT.md). A slow dev compile can time out one scenario: re-run it with ONLY=<name>.
-for spec in discovery profile-persist editor interactive publish analytics drafts events variants variant-authoring ab video-reply reply-review hls cue-editor; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
+for spec in discovery task01 profile-persist editor interactive publish analytics drafts events variants variant-authoring ab video-reply reply-review hls cue-editor; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
 node "$HERE/studio.cjs" || echo "studio.cjs reported failures"
 # interactive video runtime verification on the published page (questions, branching, playlist, transcript, cues, replay, editor round trip); needs three real clips
 if command -v ffmpeg >/dev/null; then CD="${TMPDIR:-/tmp}/vp-interactive-clips"; mkdir -p "$CD"; for n in intro:testsrc:8 buyer:testsrc2:6 seller:smptebars:6; do IFS=: read -r f src d <<< "$n"; ffmpeg -y -loglevel error -f lavfi -i "$src=duration=$d:size=320x180:rate=15" -c:v libvpx -b:v 150k -g 15 "$CD/$f.webm"; done; CLIP_DIR="$CD" SB="${SB:-http://127.0.0.1:54399}" node "$HERE/features-interactive-verify.cjs" || echo "features-interactive-verify.cjs reported failures"; fi

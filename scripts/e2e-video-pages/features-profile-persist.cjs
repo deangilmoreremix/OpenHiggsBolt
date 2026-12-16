@@ -9,7 +9,7 @@
 //    stand-in Supabase REST server.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:3111'; const OUT = process.env.E2E_OUT || require('node:os').tmpdir();
-const FAKE = 'http://127.0.0.1:54399';
+const FAKE = process.env.FAKE || 'http://127.0.0.1:54399';
 fs.mkdirSync(OUT, { recursive: true });
 const checks = [];
 const check = (vp, name, ok, detail = '') => { const v = Array.isArray(vp) ? vp : [vp]; checks.push({ vp: v, name, ok: !!ok, detail: ok ? '' : String(detail).slice(0, 900) }); console.log(`${ok ? 'PASS' : 'FAIL'}  [${v.join(',')}] ${name}${!ok && detail ? '  -> ' + String(detail).slice(0, 300) : ''}`); };
