@@ -19,13 +19,14 @@ Branches: OpenHiggsBolt `claude/focused-dirac-7mj9ta` @ 0142ef40 (pushed); remix
 - Slice 4 (remix-only files): FixCenter (one-click fixes), the raw-`{{placeholder}}` approval gate, caption translation (with variants in saved caption settings), FocusBackdrop (the renderer now draws the subject-following crop, trim and speed aware; before this, Fix cropping wrote a focus track nothing drew), and SmartTools with its panels mounted in Find business, Your video, Personalize, Preview and approve and Advanced Editing, plus the safe-zone overlay.
 
 ## Intentional differences and not ported (do not mark these complete)
-1. SmartTools: no "Speak this script", no "Send to social publishing", and the pause list has no Silero speech check (pauses come from loudness). They need remix-new-editor app code (`useSpokenLine`, `SocialPublishProvider`, `openchatcut/audio/silero-vad`).
-2. The speech-mix chain (`useSpokenLine`, `useMixSpeech`, `DubFromMix`, `LipSyncFromMix`, `lipSyncMixStyle`, `lipSyncWindow`, `runNotice`) depends on `lib/editor/agent/audioGen`, `smartSpeechModal`, `apiKeyManager`, `lib/notifications`. OpenHiggsBolt keeps its own speech panels.
-3. Free Photo Editor (`image-editor/freeEditorResult.ts`) needs `components/photo-editor`, which OpenHiggsBolt does not have.
-4. `captions/capiteStyles.ts` and `captions/captionStudioBridge.ts` are not used by anything in remix-new-editor either.
-5. Viewer capture/GIF/pop-out (`preview/webStill.ts`, `viewerAdjustStore.ts`) and the transcript-editor A/B compare tests: see above.
-6. Hunks of `PersonalizationModal.tsx` / `DemoPersonalizeProvider.tsx` left unmerged on purpose: branding, theme colours, run notices, share link, the brand-box collapse design change.
-7. Slice 5 needed no port: each OpenHiggsBolt-only file (`audio/soundLibrary.ts`, `localAI/transcribe.ts`, `backgroundRemoval/useCutoutWarmup.ts`, `localAI/runtime/*`) is OpenHiggsBolt's stand-in for something remix-new-editor already gets from its own app code, and `preview/cutout/maskFile.ts` is called by neither app. `rail/*` and `practice/*` are OpenHiggsBolt page integrations.
+Ported since the last ledger (OpenHiggsBolt, pushed, tsc exit 0, next build exit 0, real-browser check 54 ok / 0 page errors): "Speak this script" (puts the text into the spoken-line box; nothing is spoken until Preview speech), "Send to social publishing" (hands the finished video to the existing publisher), the Silero speech check on pauses (model downloaded only after consent), the speech-in-the-mix dubbing and lip-sync panels (`useMixSpeech`, `DubFromMix`, `LipSyncFromMix`, `lipSyncMixStyle`, `lipSyncWindow`), viewer Capture frame / Copy frame / Make GIF / Pop out / Mini player, and the Free Photo Editor (`components/photo-editor`, `lib/freeImageEdit`, plus `ag-psd`, `exifr`, `utif`).
+Still different on purpose:
+1. Capture frame refuses a frame that has library-animation overlays (OpenHiggsBolt's editor client has no `renderStill`; adding it means changing `apps/video-outreach`, which is out of scope).
+2. `useSpokenLine`, `runNotice` and RNE's Smart Speech pop-up are not ported; OpenHiggsBolt keeps its own spoken-line box and panel.
+3. `captions/capiteStyles.ts` and `captions/captionStudioBridge.ts` are not used by anything in remix-new-editor either.
+4. The transcript-editor A/B compare tests are not ported.
+5. Hunks of `PersonalizationModal.tsx` / `DemoPersonalizeProvider.tsx` left unmerged on purpose: branding, theme colours, run notices, share link, the brand-box collapse design change.
+6. Slice 5 needed no port: each OpenHiggsBolt-only file (`audio/soundLibrary.ts`, `localAI/transcribe.ts`, `backgroundRemoval/useCutoutWarmup.ts`, `localAI/runtime/*`) is OpenHiggsBolt's stand-in for something remix-new-editor already gets from its own app code, and `maskFile.ts` is only mentioned in comments.
 
 ## Slice 6 and 7 results (measured this session)
 - Both base branches were merged into both work branches with no conflicts (OpenHiggsBolt `main`, remix-new-editor `develop`); the earlier PRs (OpenHiggsBolt #339, remix-new-editor #502) are merged. No new PR has been opened.
@@ -39,7 +40,7 @@ Branches: OpenHiggsBolt `claude/focused-dirac-7mj9ta` @ 0142ef40 (pushed); remix
 ## Still open (needs you, or not done)
 - Beam redeploy of the worker, then the live checks, the 30- and 100-business campaigns, two real accounts for cross-device and cross-account checks, and live dubbing/lip-sync (paid). All unchanged from before.
 - Not run: caption translation in a real browser; any customer video; the live app.
-- Not ported: see "Intentional differences and not ported" above (speech-mix chain, Free Photo Editor, viewer capture/GIF/pop-out, three SmartTools parts).
+- Not ported: see "Intentional differences and not ported" above (the five on-purpose differences only).
 - The skipped tests (OpenHiggsBolt 2, remix-new-editor 10) are unchanged from the earlier review.
 
 ## Other remaining (unchanged)

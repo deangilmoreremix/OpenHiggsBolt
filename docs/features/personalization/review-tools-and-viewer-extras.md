@@ -70,7 +70,12 @@ Free, in-browser tools for checking and fixing a personalized video before it is
 - Real export (`scripts/check-personalized-export.mjs`, record `evidence/personalized-export.json`): a 9:16 export from a 4:3 clip with the crop anchored left
   and right differs by 76 of 255 grey levels at the same instant, and an export with a moving crop matches the left anchor early and the right anchor late.
   This is a fixture business with a generated clip, not a customer export.
-- Not checked: caption translation in a real browser (it needs captions on a video), the Free Photo Editor in a real browser, a real customer video, the live app, or any deployed worker.
+- Real browser, Free Photo Editor (same script, 54 checks, 0 page errors): a found photo's menu offers "Edit with AI", the image editor offers "SmartVideo GO Free
+  Editor", the free editor opens as a dialog labelled "Photo editor" with 18 tools and the photo as a layer, its Close button (after the discard question) closes it,
+  and closing the image editor returns to the found content. The photo comes from the harness's stand-in for the image download route (a generated gradient),
+  not a real website picture. Screenshot: `docs/personalization/evidence/modal-browser/04h-free-photo-editor.png`.
+- Not checked: caption translation in a real browser (it needs captions on a video), applying an edited photo from the free editor back onto the video in a real
+  browser, a real customer video, the live app, or any deployed worker.
 
 ## Not included
 - Drawing animation-library overlays onto a single captured frame (they need the studio's own renderer, which SmartVideo GO does not run on a frame). Capture and
