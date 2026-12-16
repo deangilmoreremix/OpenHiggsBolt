@@ -1306,7 +1306,9 @@ export function StoryboardStudio(options = {}) {
         const frame = queueEpoch === boardEpoch ? frames.find((f) => f.id === queued.id) : null;
         if (!frame) { generation.skipped += 1; continue; }
         try {
-          const outcome = await withRetry(() => generateFrame(frame));
+          // Bolt change (also needed in remix-new-editor): a retry starts a new paid request, so it must not run for a board that was
+          // replaced while the failed request or the retry delay was going on (it would use the new project's settings).
+          const outcome = await withRetry(() => (queueEpoch === boardEpoch ? generateFrame(frame) : 'discarded'));
           if (outcome === 'discarded' || outcome === 'busy') generation.skipped += 1;   // paid for and kept in history, but on no board: not a finished frame
           else generation.done += 1;
         } catch {

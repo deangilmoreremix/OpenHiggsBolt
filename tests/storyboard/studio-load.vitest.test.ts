@@ -547,6 +547,33 @@ describe('Storyboard studio: Load while waiting on the network', () => {
     el.cleanup?.()
   })
 
+  it('does not retry a failed frame request for a board that was replaced during the retry delay', async () => {
+    const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
+    vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
+    localStorage.setItem('storyboard_projects_v1', JSON.stringify({
+      Retry: { name: 'Retry', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ id: 'r1', prompt: 'RETRYME', shot: 'Wide' }], brief: { premise: 'a' } },
+      Other: { name: 'Other', updatedAt: '2026-01-01T00:00:00.000Z', frames: [{ id: 'r1', prompt: 'OTHERPROJ', shot: 'Wide' }], brief: { premise: 'b' } },
+    }))
+    const started: string[] = []
+    engine.generate = (prompt: unknown) => { started.push(String(prompt)); return Promise.reject(Object.assign(new Error('busy'), { status: 503 })) }
+    const el = await mount()
+    projectBox(el).value = 'Retry'
+    loadButton(el).click()
+    await flush()
+    ;[...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Generate all frames')!.click()
+    await vi.advanceTimersByTimeAsync(100)         // the first request has failed and the retry delay is running
+    expect(started).toHaveLength(1)
+    projectBox(el).value = 'Other'
+    loadButton(el).click()                         // another project (with the same frame id) is opened meanwhile
+    await flush()
+    await vi.advanceTimersByTimeAsync(20000)       // well past every retry delay
+    expect(started).toHaveLength(1)                // no second paid request was made
+    expect(frameBoxes(el).map((t) => t.value)).toEqual(['OTHERPROJ'])
+    engine.generate = null
+    vi.restoreAllMocks()
+    el.cleanup?.()
+  })
+
   it('says how many frames were not added when some of the queue finished and some were removed', async () => {
     const { apiKeyManager } = await import('../../apps/video-outreach/src/lib/apiKeyManager.js')
     vi.spyOn(apiKeyManager, 'hasMuapiKey').mockReturnValue(true)
