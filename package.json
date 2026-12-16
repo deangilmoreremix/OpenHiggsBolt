@@ -323,6 +323,7 @@
     "electron-builder": "^25.1.8",
     "eslint": "^9",
     "eslint-config-next": "^15.0.0",
+    "fake-indexeddb": "^6.2.9",
     "next": "15.5.15",
     "patch-package": "^8.0.1",
     "puppeteer": "^24.43.1",

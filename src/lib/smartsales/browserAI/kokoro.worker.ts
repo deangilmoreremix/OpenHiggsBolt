@@ -13,7 +13,9 @@ const deps: KokoroDeps = {
     return (await KokoroTTS.from_pretrained(repo, o as never)) as never;
   },
   setWasmPaths(p) {
+    // kokoro-js can carry its own transformers.js copy, so set the path on both
     void import('@huggingface/transformers').then((t) => { (t.env.backends.onnx.wasm as { wasmPaths?: string }).wasmPaths = p; });
+    void import('kokoro-js').then((k) => { (k.env as { wasmPaths?: string }).wasmPaths = p; });
   },
   async prefetchVoices(voices, onBytes) {
     // kokoro-js reads/writes voices in the "kokoro-voices" cache keyed by this exact URL
