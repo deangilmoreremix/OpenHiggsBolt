@@ -76,7 +76,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-[#0b0b0e] text-white">
       <ModeSelector mode={mode} onModeChange={choose} />
-      {panel('free', <FreePractice customerId={customerId} />)}
+      {panel('free', <FreePractice customerId={customerId} context={context} />)}
       {panel('local', <LocalAI customerId={customerId} />)}
       <div role="tabpanel" id="smartsales-panel-advanced" aria-labelledby="smartsales-tab-advanced" hidden={mode !== 'advanced'} className="min-h-0 flex-1">
         {advancedSeen && (
