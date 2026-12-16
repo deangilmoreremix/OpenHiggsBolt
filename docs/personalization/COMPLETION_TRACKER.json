@@ -1168,7 +1168,7 @@
       "freeApis": [],
       "engineReused": "extract_business_profile",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
+      "verification": "browser_verified",
       "acceptanceCriteria": "Video files and YouTube/Vimeo embeds are collected without tracking parameters.",
       "behaviorTest": [
         "services/scrapling-worker/tests/test_video_items.py::test_an_embedded_video_is_a_reference_attributed_to_the_service_it_names_and_never_importable",
@@ -1180,7 +1180,10 @@
         "discoveredVideos",
         "video_items"
       ],
-      "runtimeEvidence": [],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/modal-browser/01c-videos-tab.png",
+        "docs/personalization/evidence/modal-browser/01d-videos-approved.png"
+      ],
       "blocker": null,
       "lastVerifiedCommit": "f6097238"
     },
