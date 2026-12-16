@@ -5,6 +5,7 @@ import type { TransformersLike } from './llmCore';
 export function createWhisperEngine(loadTransformers: () => Promise<TransformersLike>, post: (m: WhisperOut) => void, now: () => number = () => performance.now()) {
   let asr: any = null;
   let wasmPaths: string | undefined;
+  let englishOnly = false;
   const err = (e: unknown) => (e instanceof Error ? e.message : String(e));
   return {
     async handle(msg: WhisperIn): Promise<void> {
@@ -12,6 +13,7 @@ export function createWhisperEngine(loadTransformers: () => Promise<Transformers
         case 'init': wasmPaths = msg.wasmPaths; return;
         case 'load': {
           const t0 = now();
+          englishOnly = /\.en$/i.test(msg.repo); // English-only checkpoints reject `language`/`task`
           const agg = createProgressAggregator(msg.expectedBytes);
           let bytes = 0;
           try {
@@ -30,7 +32,7 @@ export function createWhisperEngine(loadTransformers: () => Promise<Transformers
           if (!asr) { post({ type: 'error', id: msg.id, message: 'Whisper is not loaded.' }); return; }
           const t0 = now();
           try {
-            const out = await asr(msg.audio, { chunk_length_s: 30, stride_length_s: 5, ...(msg.language ? { language: msg.language, task: 'transcribe' } : {}) });
+            const out = await asr(msg.audio, { chunk_length_s: 30, stride_length_s: 5, ...(msg.language && !englishOnly ? { language: msg.language, task: 'transcribe' } : {}) });
             const text = (Array.isArray(out) ? out[0]?.text : out?.text) ?? '';
             post({ type: 'text', id: msg.id, text: String(text).trim(), ms: Math.round(now() - t0) });
           } catch (e) { post({ type: 'error', id: msg.id, message: err(e) }); }

@@ -4,6 +4,7 @@ import type { LlmDtype } from './modelRegistry';
 
 export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string }
 
+// NOTE: `bytesDownloaded` counts bytes read by the loader, which includes reads from Cache Storage (progress events also fire for cache hits).
 // ---------- LLM worker ----------
 export type LlmIn =
   | { type: 'init'; wasmPaths?: string }

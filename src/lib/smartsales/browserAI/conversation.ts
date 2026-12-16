@@ -54,7 +54,7 @@ export function buildMessages(persona: Persona, history: Turn[], o: ContextOptio
 
 /** Light cleanup of a small model's reply: strip role prefixes, quotes and trailing partial sentences when it ran out of tokens. */
 export function cleanReply(raw: string): string {
-  let t = raw.replace(/^\s*(customer|alex|assistant)\s*:\s*/i, '').replace(/^["“]|["”]$/g, '').replace(/\s+/g, ' ').trim();
+  let t = raw.replace(/^\s*here(?:'|’)?s (?:my|the) (?:response|reply)(?: for you)?\s*:\s*/i, '').replace(/^\s*(customer|alex|assistant)\s*:\s*/i, '').replace(/^["“]|["”]$/g, '').replace(/\s+/g, ' ').trim();
   const lastEnd = Math.max(t.lastIndexOf('.'), t.lastIndexOf('?'), t.lastIndexOf('!'));
   if (lastEnd > 20 && lastEnd < t.length - 1) t = t.slice(0, lastEnd + 1);
   return t;

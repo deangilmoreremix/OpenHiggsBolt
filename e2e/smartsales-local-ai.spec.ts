@@ -59,6 +59,10 @@ function watchNetwork(ctx: BrowserContext) {
   ctx.on('response', async (r) => { try { if (HF.test(new URL(r.url()).hostname) && r.status() === 200) { const n = Number(r.headers()['content-length'] ?? 0); state.bytes += n; } } catch { /* ignore */ } });
   return state;
 }
+/** "Offline" for model hosts only (setOffline would also block the harness server the page and its workers load from). */
+const HF_URL = /^https?:\/\/([\w-]+\.)*(huggingface\.co|hf\.co)\//;
+const blockHuggingFace = (ctx: BrowserContext) => ctx.route(HF_URL, (r) => r.abort('internetdisconnected'));
+const unblockHuggingFace = (ctx: BrowserContext) => ctx.unroute(HF_URL);
 const modelFileRequests = (s: { hfRequests: string[] }) => s.hfRequests.filter((u) => /\/resolve\//.test(u));
 
 async function newHarnessPage(ctx: BrowserContext) {
@@ -128,19 +132,20 @@ test.describe('on-device LLM (real SmolLM2-135M-Instruct, WASM q8)', () => {
     fs.writeFileSync(path.join(outDir, 'llm-reply.json'), JSON.stringify({ load, res, httpBytesFromHF: downloaded }, null, 2));
   });
 
-  test('cache hit: a second load in a fresh page works fully offline with zero Hugging Face requests', async () => {
+  test('cache hit: a second load in a fresh page works with Hugging Face blocked and zero requests to it', async () => {
     expect(await h(page, 'llmCached', MODEL, 'q8')).toBe(true);
     const page2 = await newHarnessPage(ctx);
-    await ctx.setOffline(true);
+    await blockHuggingFace(ctx);
     const before = net.hfRequests.length;
     try {
       const load = await h(page2, 'llmLoad', MODEL, { consent: false });
       console.log('CACHE-HIT LOAD (offline)', JSON.stringify({ loadMs: load.loadMs, wallMs: load.wallMs, bytesDownloaded: load.bytesDownloaded }));
       expect(net.hfRequests.length - before).toBe(0);
-      expect(load.bytesDownloaded).toBe(0);
+      // progress events also fire for cache reads, so bytesDownloaded here is bytes read from Cache Storage; the network check is the request count
+      expect(load.bytesDownloaded).toBeGreaterThan(100_000_000);
       const res = await h(page2, 'llmReply', 'Would a thirty minute demo next week work for you?');
       expect(res.reply.length).toBeGreaterThan(5);
-    } finally { await ctx.setOffline(false); await page2.close(); }
+    } finally { await unblockHuggingFace(ctx); await page2.close(); }
   });
 
   test('delete cache removes the model; loading again without consent is refused', async () => {
@@ -151,5 +156,82 @@ test.describe('on-device LLM (real SmolLM2-135M-Instruct, WASM q8)', () => {
     const err = await page.evaluate(async () => { try { await (window as any).__h.llmLoad('smollm2-135m', { consent: false }); return 'loaded'; } catch (e: any) { return e.name; } });
     expect(err).toBe('ConsentRequiredError');
     expect(net.failed.filter((f) => /resolve/.test(f)).filter((f) => !/ERR_ABORTED|ERR_FAILED/.test(f))).toEqual([]);
+  });
+});
+
+function wavFile(pcm: number[], sampleRate: number): Buffer {
+  const n = pcm.length; const b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(sampleRate, 24); b.writeUInt32LE(sampleRate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, pcm[i])) * 32767), 44 + i * 2);
+  return b;
+}
+
+test.describe('Kokoro TTS + Whisper STT (real models, WASM)', () => {
+  let browser: Browser; let ctx: BrowserContext; let page: Page; let net: ReturnType<typeof watchNetwork>;
+  const SENTENCE = 'Hello, this is a test of the speech recognition system.';
+  let pcm: { sampleRate: number; pcm: number[] };
+  test.beforeAll(async () => { browser = await launch(); ctx = await browser.newContext(); net = watchNetwork(ctx); page = await newHarnessPage(ctx); });
+  test.afterAll(async () => { await browser.close(); });
+
+  test('Kokoro refuses to download without consent', async () => {
+    const before = net.hfRequests.length;
+    const err = await page.evaluate(async () => { try { await (window as any).__h.kokoroLoad(false); return 'loaded'; } catch (e: any) { return e.message; } });
+    expect(err).toMatch(/confirmation/);
+    expect(net.hfRequests.length).toBe(before);
+  });
+
+  test('real Kokoro q8 load + non-silent PCM from a female and a male voice', async () => {
+    const b0 = net.bytes;
+    const load = await h(page, 'kokoroLoad', true);
+    console.log('KOKORO LOAD', JSON.stringify({ ...load, model: 'onnx-community/Kokoro-82M-v1.0-ONNX', dtype: 'q8', backend: 'wasm', httpBytesFromHF: net.bytes - b0 }));
+    const stats: any[] = [];
+    for (const voice of ['af_heart', 'am_michael']) {
+      const s = await h(page, 'kokoroSpeak', SENTENCE, voice);
+      console.log('KOKORO SPEAK', JSON.stringify(s));
+      expect(s.sampleRate).toBe(24000);
+      expect(s.seconds).toBeGreaterThan(1.5);
+      expect(s.peak).toBeGreaterThan(0.05);
+      expect(s.rms).toBeGreaterThan(0.01);
+      stats.push(s);
+      const p = await h(page, 'kokoroSpeakPcm', SENTENCE, voice);
+      fs.writeFileSync(path.join(outDir, `kokoro-${voice}.wav`), wavFile(p.pcm, p.sampleRate));
+      if (voice === 'af_heart') pcm = p;
+    }
+    // two different voices must not produce identical waveforms
+    expect(stats[0].rms).not.toBe(stats[1].rms);
+  });
+
+  test('Kokoro reuses the cache with Hugging Face blocked, and all curated voices were prefetched', async () => {
+    expect(await h(page, 'kokoroCached')).toBe(true);
+    const page2 = await newHarnessPage(ctx);
+    await blockHuggingFace(ctx);
+    const before = net.hfRequests.length;
+    try {
+      const load = await h(page2, 'kokoroLoad', false);
+      const s = await h(page2, 'kokoroSpeak', 'Thanks for your time today.', 'bm_george'); // a voice never used online
+      console.log('KOKORO OFFLINE', JSON.stringify({ loadMs: load.loadMs, wallMs: load.wallMs, voice: s.voice, seconds: s.seconds, peak: s.peak }));
+      expect(net.hfRequests.length - before).toBe(0);
+      expect(s.peak).toBeGreaterThan(0.05);
+    } finally { await unblockHuggingFace(ctx); await page2.close(); }
+  });
+
+  test('Whisper tiny.en transcribes the Kokoro audio on-device', async () => {
+    const err = await page.evaluate(async () => { try { await (window as any).__h.whisperLoad(false); return 'loaded'; } catch (e: any) { return e.message; } });
+    expect(err).toMatch(/confirmation/);
+    const b0 = net.bytes;
+    const load = await h(page, 'whisperLoad', true);
+    console.log('WHISPER LOAD', JSON.stringify({ ...load, model: 'Xenova/whisper-tiny.en', dtype: 'q8', backend: 'wasm', httpBytesFromHF: net.bytes - b0 }));
+    const r = await h(page, 'whisperTranscribe', pcm.pcm, pcm.sampleRate);
+    console.log('WHISPER TEXT', JSON.stringify(r));
+    expect(r.text.toLowerCase()).toMatch(/test/);
+    expect(r.text.toLowerCase()).toMatch(/speech|recognition|hello/);
+  });
+
+  test('delete removes Kokoro from the cache', async () => {
+    const removed = await h(page, 'kokoroDelete');
+    console.log('KOKORO DELETE removed entries:', removed);
+    expect(removed).toBeGreaterThan(0);
+    expect(await h(page, 'kokoroCached')).toBe(false);
   });
 });
