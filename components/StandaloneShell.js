@@ -58,7 +58,7 @@ const SmartWarmupAIStudio = dynamic(() => import('./SmartWarmupAIStudio'), { ssr
 const GoAiStudioPanel = dynamic(() => import('../src/apps/go-ai-studio/GoAiStudioPanel'), { ssr: false });
 const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralStudio'), { ssr: false });
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
-const Storyboard = dynamic(() => import('../src/apps/storyboard/Storyboard'), { ssr: false });
+const Storyboard = dynamic(() => import('../src/apps/storyboard/StoryboardFrame'), { ssr: false });
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
@@ -1063,7 +1063,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {activeTab === 'design-agent' && <DesignAgentStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} onRequestApiKey={() => setShowApiKeyPopup(true)} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={templateData} />}
          {activeTab === 'vfx-studio' && <MemoryRouter initialEntries={['/']}><VFXStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} onDismissApiKey={() => setShowApiKeyPopup(false)} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} /></MemoryRouter>}
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
-         {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} templateData={templateData} /></MemoryRouter>}
+         {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}

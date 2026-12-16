@@ -68,6 +68,48 @@
       "whyToUse": "Use it when your site has not enabled the built-in panel.",
       "inputRequired": "A link or file, depending on the screen.",
       "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF)."
+    },
+    {
+      "feature": "Permission box",
+      "explanation": "A checkbox you must tick before downloading: I have permission to download and reuse this content. Downloads from private, paid or protected sources will not work.",
+      "whyToUse": "Confirm you are allowed to use the content.",
+      "inputRequired": "Content you have the right to download.",
+      "restrictions": "Download and Download clip stay disabled until it is ticked. The choice is remembered in this browser."
+    },
+    {
+      "feature": "Error messages explained",
+      "explanation": "When a download fails, the studio shows a plain message instead of a code. They cover link problems, playlists, live streams and videos that are too long, size or rate limits, a busy service, and file problems.",
+      "whyToUse": "Understand what went wrong and what to do.",
+      "inputRequired": "A failed download.",
+      "restrictions": "Some actions have rules, for example a running download must be cancelled first: Cancel the download before deleting it."
+    },
+    {
+      "feature": "Download page and history in the embedded app",
+      "explanation": "The embedded app has a download page: Enter Video URL (one URL per line), One-Click Download, and Pause, Resume and Cancel. The history has filters All, Completed, Errors and Cancelled, with Select and Remove Selected.",
+      "whyToUse": "Manage several downloads.",
+      "inputRequired": "One or more links.",
+      "restrictions": "Remove Selected has an Also delete files option. Labels come from the app's English text and may differ in another language."
+    },
+    {
+      "feature": "Subscriptions in the embedded app",
+      "explanation": "A Subscriptions page lets you follow a feed using Add subscription and Feed URL, with Keyword filter, Auto tags, Custom directory or filename template, Auto download and Only latest. Each shows a status such as Up to date, Checking, Failed or Idle.",
+      "whyToUse": "Collect new uploads automatically.",
+      "inputRequired": "A feed link.",
+      "restrictions": "You can Refresh, Edit, Disable or Remove each subscription. Labels come from the app's English text."
+    },
+    {
+      "feature": "Transcripts in the embedded app",
+      "explanation": "A Transcripts library with Add audio or video and Transcribe. Choose the source, Video captions or AI transcript, change the model, adjust speakers, search the transcript, copy or export, and translate subtitles.",
+      "whyToUse": "Turn speech into text.",
+      "inputRequired": "An audio or video file.",
+      "restrictions": "Empty library says No transcripts yet. Retry and Stop appear while working."
+    },
+    {
+      "feature": "Settings in the embedded app",
+      "explanation": "A Settings area with General, AI, Providers, Skills, Transcription, Cookies, Metadata and About. Options include Download location, Proxy, Maximum number of active downloads, One-Click Download and Transcribe after download.",
+      "whyToUse": "Tune where and how files are saved.",
+      "inputRequired": "Nothing.",
+      "restrictions": "Labels come from the app's English text."
     }
   ],
   "howToUse": "Open SmartDownloader at /studio/smartdownloader. Paste a link you have the right to use into the Media link box and click Analyze. Then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End).\n\nTick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History. When it shows Completed, click Add to Library or Save to device.",
@@ -593,6 +635,84 @@
         "The screens inside the embedded app (queue, transcripts, summaries, chat, subscriptions, Settings) come from a vendored app that was not read.",
         "Which AI provider and model the embedded app's summaries and chat use was not confirmed."
       ]
+    },
+    {
+      "feature": "Permission box",
+      "steps": [
+        "Paste the link.",
+        "Tick the permission box.",
+        "Click Download or Download clip."
+      ],
+      "tip": "Tick it once; the browser remembers.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Error messages explained",
+      "steps": [
+        "Read the message under the link box.",
+        "Fix the link or choose a single video.",
+        "Wait and try again if the service is busy.",
+        "Cancel a running download before deleting it."
+      ],
+      "tip": "Private, paid or protected sources will not work; try another link.",
+      "notConfirmed": [
+        "The full list of error texts and exact limits (set by the service)."
+      ]
+    },
+    {
+      "feature": "Download page and history in the embedded app",
+      "steps": [
+        "Paste one URL per line.",
+        "Click One-Click Download.",
+        "Use Pause, Resume or Cancel.",
+        "Filter the history.",
+        "Select entries and click Remove Selected."
+      ],
+      "tip": "Untick Also delete files to keep the files.",
+      "notConfirmed": [
+        "Which site setting shows this app instead of the built-in panel."
+      ]
+    },
+    {
+      "feature": "Subscriptions in the embedded app",
+      "steps": [
+        "Click Add subscription.",
+        "Enter the Feed URL.",
+        "Set filters and options.",
+        "Save.",
+        "Use Refresh to check now."
+      ],
+      "tip": "Use Only latest to avoid old uploads.",
+      "notConfirmed": [
+        "How feeds from different sites behave."
+      ]
+    },
+    {
+      "feature": "Transcripts in the embedded app",
+      "steps": [
+        "Open Transcripts.",
+        "Click Add audio or video.",
+        "Click Transcribe.",
+        "Search or edit the text.",
+        "Copy or export."
+      ],
+      "tip": "Try Video captions first when they exist.",
+      "notConfirmed": [
+        "Model quality and speed."
+      ]
+    },
+    {
+      "feature": "Settings in the embedded app",
+      "steps": [
+        "Open Settings.",
+        "Pick a section.",
+        "Change Download location or Maximum number of active downloads.",
+        "Save."
+      ],
+      "tip": "Set Download location before the first download.",
+      "notConfirmed": [
+        "Which settings apply to your plan."
+      ]
     }
   ],
   "advancedFeatureExplanations": [
@@ -600,7 +720,8 @@
       "feature": "AI summary and chat (embedded app)",
       "explanation": "The embedded SmartDownloader app has AI features that summarize a downloaded video and let you chat about it. They use an AI provider configured on the site.",
       "useCase": "Get a quick summary of a video you have the right to use.",
-      "restrictions": "Which provider runs, and what it costs, is set on the site, not in this studio."
+      "restrictions": "Which provider runs, and what it costs, is set on the site, not in this studio.",
+      "inputRequired": "A video you have the right to use, already downloaded in the embedded app, and a sign-in the site allows to open it."
     }
   ],
   "academyGuidance": [

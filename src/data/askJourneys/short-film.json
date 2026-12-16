@@ -1,0 +1,135 @@
+{
+  "id": "short-film",
+  "title": "Make a short film from a story",
+  "goal": "You end up with a planned set of scenes, a cinematic still for a key scene brought to life as a short video clip, and an optional soundtrack or voice track, all saved or downloadable.",
+  "bestFor": "Anyone who has a story idea and wants to turn it into a short animated or filmed-looking clip without filming anything.",
+  "whatYouNeed": [
+    "A MuAPI key saved in the app's Settings (Cinema Studio, Audio Studio and Edit Studio all ask for it to generate).",
+    "A story or idea of a few lines, ideally one line per scene.",
+    "Optional: a reference image of a character (PNG, JPEG or WebP) for Storyboard, or an audio file for Audio Studio (mp3, wav or webm, up to 10 MB).",
+    "Be signed in, so your pictures and results are kept in the shared Library."
+  ],
+  "studios": [
+    "storyboard",
+    "cinema",
+    "audio",
+    "edit"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "studio": "storyboard",
+      "action": "Plan your story as scenes in Storyboard.",
+      "buttons": [
+        "Brief → scenes",
+        "Add Character",
+        "Shot Editor",
+        "Frame",
+        "Send to"
+      ],
+      "details": "Open /studio/storyboard. Type your story in CREATIVE BRIEF, one line per scene, pick ASPECT RATIO and CLIP LENGTH, then click Brief → scenes (click it once only, each click adds the scenes again). Optional: add a character with Add Character. Open Shot Editor and click Frame on a scene to draw its still picture. Your project is kept in this browser only.",
+      "result": "A storyboard project with scenes, optional characters and optional frames, saved in this browser.",
+      "handoff": "Click Send to (top right of the Storyboard page) and choose Cinema Studio. It switches to Cinema Studio and fills the prompt with all your scenes joined together, uses the first scene frame (or the first character reference image) as the reference image, and copies the aspect ratio if Cinema offers it. Send to is greyed out while a generation runs or when there are no scenes."
+    },
+    {
+      "n": 2,
+      "studio": "cinema",
+      "action": "Shoot a cinematic still of the key scene in Cinema Studio.",
+      "buttons": [
+        "Shoot",
+        "Library",
+        "Camera settings",
+        "Close"
+      ],
+      "details": "Cinema Studio makes still images, not video. The prompt box arrives filled with every scene joined together, so shorten it to the one scene you want to shoot now. Check the reference picture arrived, then optionally set aspect ratio, resolution and camera, lens, focal length and aperture. Click Shoot and wait for Generating... to finish. Repeat for other scenes by changing the text. If an upload fails, nothing is shown, so check the picture appears first.",
+      "result": "A cinematic still image at the top of the Cinema gallery (the 50 most recent shots are kept in this browser). Finished results are also saved to your Library.",
+      "handoff": "Click the card's Download button, or just carry on: in Edit Studio pick it with the Saved button, which lists your saved uploads and generated results. Any shot can also be reused in Cinema Studio itself with the Library button."
+    },
+    {
+      "n": 3,
+      "studio": "audio",
+      "action": "Optional: make music or a voice line in Audio Studio.",
+      "buttons": [
+        "Select Model",
+        "Generate Track",
+        "Save",
+        "New Generation"
+      ],
+      "details": "Open /studio/audio and pick a model under Audio Model. Fill the fields it shows, for example Style for Suno Create Music, or Prompt and Voice ID for a speech model. Fields the model needs are checked and named if empty. Look at Estimated cost above the button, then click Generate Track and wait for the player under Now Playing. Click Save to download an mp3. Uploaded audio must be mp3, wav or webm and under 10 MB.",
+      "result": "One audio track in the player and in Generation History (up to 30, kept in this browser). Finished results are also saved to your Library.",
+      "handoff": "Click Save to get an mp3. In Edit Studio, boxes that take audio (for example Lip Sync's Audio track) let you upload it, paste a link, or choose it with Saved."
+    },
+    {
+      "n": 4,
+      "studio": "edit",
+      "action": "Bring a still to life with Image to Video in Edit Studio.",
+      "buttons": [
+        "Image to Video",
+        "Upload image",
+        "Saved",
+        "Generate",
+        "Download",
+        "Use as input"
+      ],
+      "details": "Open /studio/edit and click the Image to Video card. Add your Cinema still by clicking Saved and picking it, or by clicking Upload image, or by pasting a link under 'or paste an image URL' and clicking Add. Optionally describe the motion in Prompt. Some models also show an Audio or Reference video box. Click Generate and wait. Click Download to keep the clip. Clips are one scene each, so repeat for each shot. Optional: Lip Sync card for talking characters with your audio.",
+      "result": "A video clip of the scene in the Result panel, with a Download link. The session strip is not kept when you leave the tool."
+    }
+  ],
+  "checkpoints": [
+    "After step 1, every scene has the right text and the scene lengths match the CLIP LENGTH (use Fit to if a warning shows).",
+    "After step 2, the Cinema picture shows your reference image and matches the one scene you want.",
+    "After step 3, you can hear the track in Now Playing and have downloaded or saved it.",
+    "After step 4, the clip plays in the Result panel and is downloaded before you leave the tool."
+  ],
+  "troubleshooting": [
+    {
+      "problem": "Send to is greyed out in Storyboard.",
+      "fix": "Add at least one scene, and wait for any running frame or storyboard video to finish."
+    },
+    {
+      "problem": "Cinema Studio opened with a very long prompt.",
+      "fix": "The prompt is every scene joined together. Delete everything except the scene you want to shoot, then click Shoot."
+    },
+    {
+      "problem": "Generate in Edit Studio or Shoot says to add a key.",
+      "fix": "Add your MuAPI key in Settings, then try again."
+    },
+    {
+      "problem": "My audio file is rejected.",
+      "fix": "Use an mp3, wav or webm file under 10 MB. The box hint mentions 20 MB but the upload check enforces 10 MB."
+    },
+    {
+      "problem": "I cannot find my Cinema picture under Saved.",
+      "fix": "Saving to the Library is best effort and needs you to be signed in. Download the picture from the Cinema card and upload it instead."
+    }
+  ],
+  "relatedJourneys": [],
+  "sourceFiles": [
+    "src/data/askKb/storyboard.json",
+    "src/data/askKb/cinema.json",
+    "src/data/askKb/audio.json",
+    "src/data/askKb/edit.json",
+    "src/apps/storyboard/pages/StoryboardPlanner.tsx",
+    "src/apps/storyboard/pages/ShotEditor.tsx",
+    "src/apps/storyboard/SendToMenu.tsx",
+    "src/shared/crossStudio.ts",
+    "packages/studio/src/storyboardHandoff.js",
+    "packages/studio/src/components/CinemaStudio.jsx",
+    "packages/studio/src/components/AudioStudio.jsx",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/lib/assetStore.js",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/editTools.js",
+    "packages/studio/src/editToolRunner.js",
+    "packages/studio/src/components/edit/EditToolPlayground.jsx",
+    "components/StandaloneShell.js"
+  ],
+  "notConfirmed": [
+    "No studio in this journey joins several clips and a soundtrack into one finished film file; no timeline or merge tool was found, so the final film is made from separate clips and tracks.",
+    "Whether Edit Studio's Image to Video models can use a separate audio track depends on the model chosen; which models show an Audio box was not enumerated.",
+    "Credit or price cost of frames, shots, tracks and clips, and how long each takes.",
+    "Which plan is needed for Storyboard frames and whether the Library button and Saved list always show brand new results (saving is best effort).",
+    "What the Storyboard Generate Storyboard video, and the Send to Video Studio and VFX Studio targets, do after hand-off (not part of this journey).",
+    "How Storyboard character reference images influence a frame was not traced."
+  ]
+}

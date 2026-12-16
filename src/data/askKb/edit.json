@@ -123,25 +123,29 @@
       "feature": "Per-tool address",
       "explanation": "Opening a tool changes the address to /studio/edit/<tool-name>; the browser Back button returns to the gallery.",
       "useCase": "Bookmark or share a specific tool.",
-      "restrictions": "Only valid tool and app names open. An unknown name shows the gallery."
+      "restrictions": "Only valid tool and app names open. An unknown name shows the gallery.",
+      "inputRequired": "Just a tool open in the gallery. To come back later you need the full address, which ends in /studio/edit/ followed by the tool's name."
     },
     {
       "feature": "Use as input",
       "explanation": "Adds a result to the first upload box of the matching kind (image, video or audio) and shows 'Added as input.'",
       "useCase": "Chain two passes of the same tool.",
-      "restrictions": "Only appears when the tool has an upload box of that type."
+      "restrictions": "Only appears when the tool has an upload box of that type.",
+      "inputRequired": "A finished result of the same kind (image, video or audio) as one of the tool's upload boxes."
     },
     {
       "feature": "This session",
       "explanation": "After a second run a strip of thumbnails appears under the Result panel; click one to view that run.",
       "useCase": "Compare variations",
-      "restrictions": "Kept only while the tool is open. It is not a saved history."
+      "restrictions": "Kept only while the tool is open. It is not a saved history.",
+      "inputRequired": "At least two runs of the same tool in the same visit."
     },
     {
       "feature": "Add to Video Page",
       "explanation": "Image and video results have an Add to Video Page button that opens the Video Pages picker with that result attached.",
       "useCase": "Put a result on a landing page.",
-      "restrictions": "Needs a hosted https result link. Otherwise the button is disabled."
+      "restrictions": "Needs a hosted https result link. Otherwise the button is disabled.",
+      "inputRequired": "A finished image or video result whose link starts with https. Audio results do not get this button."
     }
   ],
   "featureExplanations": [
@@ -298,6 +302,69 @@
       "whyToUse": "Fast styled results without writing a long prompt.",
       "inputRequired": "The upload boxes the app's model needs.",
       "restrictions": "Each app uses one fixed model. The category names are not gallery filters."
+    },
+    {
+      "feature": "Category filter",
+      "explanation": "Above the gallery, the buttons All, Image, Video and Audio narrow the cards to one kind of media. Each card also carries a small badge with its kind in the top-left corner.",
+      "whyToUse": "Find the right tool faster when you only want pictures, videos or sound.",
+      "inputRequired": "Nothing. Open the Edit Studio gallery.",
+      "restrictions": "The filter only hides cards by media kind; it is not a name search. Tools and apps are filtered together, and apps count as Image or Video, never Audio."
+    },
+    {
+      "feature": "Tool cards",
+      "explanation": "Each gallery card shows a picture, a kind badge, the tool name, a one-line hint and a footer such as 3 models, 1 model, N styles or App. Hovering reveals Open playground, and clicking the card opens that tool.",
+      "whyToUse": "Judge a tool at a glance before you open it.",
+      "inputRequired": "Nothing.",
+      "restrictions": "If a card picture does not load, the card keeps its coloured icon and still works. Apps show N styles (or App) in the footer instead of a model count."
+    },
+    {
+      "feature": "Switch tool menu",
+      "explanation": "Inside a tool, the Switch tool menu at the top right lists every tool (group Tools) and every app (group Apps). Choosing one opens it straight away. The button ← All tools returns to the gallery.",
+      "whyToUse": "Hop between tools without going back to the gallery each time.",
+      "inputRequired": "A tool open in the playground.",
+      "restrictions": "Switching opens a fresh playground: the uploads, prompt, settings and This session results of the old tool are not carried over."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "When a tool offers more than one model, a Model dropdown sits at the top of the left column with a short description of the chosen model under it. If the models are of different kinds, such as Text to image or Video to video, they are grouped in the list.",
+      "whyToUse": "Choose the engine that fits your input and goal.",
+      "inputRequired": "A tool whose card shows more than one model.",
+      "restrictions": "Not shown for a tool with a single model. Changing the model resets Settings to that model's defaults; uploaded files stay only in boxes the new model also has, and are trimmed to the number that box allows."
+    },
+    {
+      "feature": "Upload boxes",
+      "explanation": "Each tool shows the upload boxes its model needs. Click a box or drop a file on it, paste a link under the box and click Add, or click Saved to pick something you uploaded or made before. Added files show as small thumbnails with an x to remove them.",
+      "whyToUse": "Give the tool the pictures, videos or audio it works on.",
+      "inputRequired": "A file of the right kind, a link starting with http or https, or an item from Saved.",
+      "restrictions": "A box marked * is required; (optional) can be skipped; some say up to N files. Limits: images 10 MB, videos 50 MB, audio 10 MB. A wrong file kind or a link without http/https is refused with a message. Uploading needs your MuAPI key."
+    },
+    {
+      "feature": "Settings panel",
+      "explanation": "Below the prompt, the Settings panel lists the options of the chosen model, such as aspect ratio, resolution, duration or on/off switches. Fields can be dropdowns, switches, number or text boxes, or lists with + Add and Remove.",
+      "whyToUse": "Control the shape and length of the result.",
+      "inputRequired": "A model that has options; the panel is hidden otherwise.",
+      "restrictions": "The options differ for every model. Changing the model resets them to the new model's defaults, and empty values are simply not sent."
+    },
+    {
+      "feature": "Generate button and checks",
+      "explanation": "Generate starts the run. First the tool checks that every required upload box has a file, that a required Prompt is filled in and that a model is chosen. While a run is active the button reads Run again.",
+      "whyToUse": "Know why a run did not start and fix it quickly.",
+      "inputRequired": "A MuAPI key, the required inputs and, where marked *, a prompt.",
+      "restrictions": "Without a key you see Add your muapi API key to run this tool. and the key window opens. Messages: Please add: followed by the box name, Please enter a prompt., Choose a model. The button is disabled while an upload runs. Clicking Run again starts another run."
+    },
+    {
+      "feature": "Result panel and Download",
+      "explanation": "The Result panel on the right says Your result will appear here. before the first run, shows Generating... with a seconds counter and a request number while it works, a red message if it fails, and the finished image, video or audio player when done. Every result has a Download link.",
+      "whyToUse": "See the outcome and save it.",
+      "inputRequired": "A finished run.",
+      "restrictions": "Several outputs are shown side by side, each with its own buttons. Download opens the file link in a new tab for saving. The panel keeps results only while the tool is open."
+    },
+    {
+      "feature": "Personalize button",
+      "explanation": "Next to Generate there is a Personalize button. It opens the Personalization window with the newest finished image or video result, or, if there is none, the first image or video you uploaded.",
+      "whyToUse": "Turn a result into personalized content without leaving the tool.",
+      "inputRequired": "At least one image or video result, or an uploaded image or video.",
+      "restrictions": "Always visible but inactive until there is media; hovering says Upload or generate something first, then personalize it. Audio results and audio uploads are not used."
     }
   ],
   "outputs": [
@@ -673,7 +740,7 @@
         "Click \"Generate\" and wait while the \"Generating…\" timer counts up.",
         "Click \"Download\" to save the clip."
       ],
-      "tip": "",
+      "tip": "Pick the model first, then set Settings: changing the model resets Settings to that model's defaults.",
       "notConfirmed": [
         "The options under \"Settings\" depend on the chosen model."
       ]
@@ -729,7 +796,7 @@
         "Click \"Generate\" and wait for the result.",
         "Click \"Download\" to save the cleaned video."
       ],
-      "tip": "",
+      "tip": "Under the video box you can also paste a video link or pick a saved video, instead of uploading from your computer.",
       "notConfirmed": []
     },
     {
@@ -742,7 +809,7 @@
         "For an image model, click \"Upload image\" in the image box, then add the photo that has the face you want to replace.",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "Choose the model first. The video model and the image model ask for different upload boxes, so check which boxes are marked * after you pick.",
       "notConfirmed": [
         "On image models the box label may read \"Reference image\" rather than \"Face image\". Check the label on screen."
       ]
@@ -757,7 +824,7 @@
         "Describe the scene in the \"Prompt\" box. The placeholder reads \"Describe the product scene\".",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "The Prompt box is the scene description, so say where you want the product to sit. Click \"Use as input\" under a result to run a second pass on it.",
       "notConfirmed": [
         "Whether the prompt box is required depends on the model. I confirmed the label for the first model only."
       ]
@@ -787,7 +854,7 @@
         "Describe the change in the \"Prompt\" box, for example clothes or lighting.",
         "Click \"Generate\", then \"Download\" the result or \"Use as input\" to keep editing it."
       ],
-      "tip": "",
+      "tip": "Click \"Use as input\" under a result to put it back in the image box and make another edit on top of it.",
       "notConfirmed": [
         "Which edit models show a \"Mask image\" box or a required prompt depends on the model."
       ]
@@ -802,7 +869,7 @@
         "If a \"Reference image\" box appears, add an image there. If a \"Prompt\" box appears, describe the edit.",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "Pick the model first: it decides whether the Reference image and Prompt boxes appear. You can paste a video link and click \"Add\" instead of uploading.",
       "notConfirmed": [
         "Which edit models show a \"Prompt\" box or a \"Reference image\" box depends on the model."
       ]
@@ -817,7 +884,7 @@
         "If the \"Mode\" field is shown under \"Settings\", choose the mode you want.",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "The Mode setting starts on motion transfer; the other choice is objects swap. The Prompt box here is optional extra direction.",
       "notConfirmed": [
         "The \"Mode\" options are stored as motion_transfer and objects_swap. The labels on screen may differ.",
         "On the video-to-video motion model the boxes may read \"Source video\" and \"Character image\" instead."
@@ -833,7 +900,7 @@
         "If the model asks for source files, add them to the boxes shown, such as \"Source audio\".",
         "Click \"Generate\", play the result in the audio player, and click \"Download\" to save it."
       ],
-      "tip": "",
+      "tip": "Read the grey hint in the Prompt box: it comes from the chosen model and tells you what to write. Upload boxes show only for models that take source files.",
       "notConfirmed": [
         "Whether a \"Prompt\" box appears depends on the model."
       ]
@@ -969,6 +1036,125 @@
         "The boxes and options of each of the 72 apps were not checked one by one; only the shared screen logic was verified.",
         "Output quality and generation behaviour depend on the remote AI service."
       ]
+    },
+    {
+      "feature": "Category filter",
+      "steps": [
+        "Open the Edit Studio tab so the gallery headed AI tools, one click away is showing.",
+        "Look at the filter buttons above the cards.",
+        "Click Image, Video or Audio to show only that kind.",
+        "Click All to bring every card back.",
+        "Click the card you want to open it."
+      ],
+      "tip": "The kind badge on each card lets you tell a tool apart before you open it.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Tool cards",
+      "steps": [
+        "Open the gallery.",
+        "Read the name, hint and footer of a card; the footer tells you how many models or styles it has.",
+        "Hover the card to see Open playground.",
+        "Click the card to open the tool."
+      ],
+      "tip": "A higher model count means a Model dropdown with more choices inside the tool.",
+      "notConfirmed": [
+        "Which models each card lists (read from the model catalog at runtime, not enumerated here)."
+      ]
+    },
+    {
+      "feature": "Switch tool menu",
+      "steps": [
+        "Open any tool from the gallery.",
+        "Open the Switch tool menu at the top right.",
+        "Pick another tool or app under Tools or Apps.",
+        "Add the inputs the new tool asks for.",
+        "Click ← All tools to go back to the gallery."
+      ],
+      "tip": "Download a result or use Use as input before switching, because the old tool's results are cleared.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Model picker",
+      "steps": [
+        "Open a tool whose card says 2 or more models.",
+        "Open the Model dropdown.",
+        "Read the description that appears under the chosen model.",
+        "Pick another model if needed.",
+        "Check the upload boxes and Settings that appear, and add any input that was removed."
+      ],
+      "tip": "Choose the model first, then upload files, so the boxes you fill match the model.",
+      "notConfirmed": [
+        "What each model costs or how good it is (no price or quality information in this screen's code)."
+      ]
+    },
+    {
+      "feature": "Upload boxes",
+      "steps": [
+        "Click the upload box, or drop a file on it.",
+        "Or paste a link under the box and click Add.",
+        "Or click Saved to choose a file from your earlier uploads and generations.",
+        "Watch Uploading... and the percentage while the file goes up.",
+        "Click the x on a thumbnail to remove it; a single-file box then offers Replace."
+      ],
+      "tip": "Generate stays disabled while a file is still uploading, so wait for the percentage to finish.",
+      "notConfirmed": [
+        "What the Saved picker offers beyond earlier uploads and generations (it is a shared component)."
+      ]
+    },
+    {
+      "feature": "Settings panel",
+      "steps": [
+        "Choose the model first.",
+        "Scroll to the Settings panel in the left column.",
+        "Change the dropdowns, switches or numbers you need.",
+        "For list fields click + Add, or Remove on an entry.",
+        "Click Generate."
+      ],
+      "tip": "Set the model before you tweak Settings, because a model change resets them.",
+      "notConfirmed": [
+        "The exact option names and allowed values per model, and whether any option changes the cost."
+      ]
+    },
+    {
+      "feature": "Generate button and checks",
+      "steps": [
+        "Fill the boxes marked * and the Prompt if it is marked *.",
+        "Click Generate.",
+        "If a message appears, fix what it names and click again.",
+        "Watch the Result panel for Generating... and a seconds counter.",
+        "Click Run again for another variation."
+      ],
+      "tip": "Read the box name in the Please add message; it tells you exactly which upload is missing.",
+      "notConfirmed": [
+        "How long a run takes and what it costs (not shown in this code)."
+      ]
+    },
+    {
+      "feature": "Result panel and Download",
+      "steps": [
+        "Click Generate and watch the Result panel.",
+        "When the result appears, play or look at it.",
+        "Click Download to save the file.",
+        "Use Use as input or Add to Video Page if you want to continue with it.",
+        "Read the red message if the run failed and adjust your inputs."
+      ],
+      "tip": "If nothing comes back, the panel shows an error instead of an empty result; change the input and run again.",
+      "notConfirmed": [
+        "How long a result link stays available."
+      ]
+    },
+    {
+      "feature": "Personalize button",
+      "steps": [
+        "Upload an image or video, or generate a result.",
+        "Click Personalize next to Generate.",
+        "Continue in the Personalization window that opens."
+      ],
+      "tip": "Generate first if you want the new result to be the one that is sent over.",
+      "notConfirmed": [
+        "What the Personalization window offers after it opens (a separate shared window)."
+      ]
     }
   ],
   "advancedFeatureDirections": [
@@ -981,7 +1167,7 @@
         "Or use your browser's Back button to return to the gallery.",
         "To bookmark or share a tool, copy the address while that tool is open."
       ],
-      "tip": "",
+      "tip": "Copy the address while the tool is open to bookmark it; opening it later goes straight to that tool. Anyone you share it with still needs their own MuAPI key to generate.",
       "notConfirmed": []
     },
     {
@@ -1002,7 +1188,7 @@
         "A strip of thumbnails titled \"This session\" appears under the \"Result\" panel.",
         "Click a thumbnail to view that run in the \"Result\" panel."
       ],
-      "tip": "",
+      "tip": "Click \"Download\" on any result you want to keep. The strip is cleared when you leave the tool.",
       "notConfirmed": [
         "Whether the strip is cleared when you leave the tool was not checked in code."
       ]

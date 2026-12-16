@@ -13,12 +13,12 @@ export const SAVES_TO_LIBRARY = {
   'vfx-studio': 'src/apps/vfx-studio/pages/VFXGenerate.tsx',
   'thumbnail-studio': 'src/apps/thumbnail-studio/ThumbnailStudio.tsx',
   'design-agent': 'src/apps/design-agent/DesignAgent.tsx',
-  storyboard: 'src/apps/storyboard/pages/StoryboardPlanner.tsx',
 };
 
 export const SAVES_ELSEWHERE = {
   'motion-director': 'its own project library (motion-director LibraryPanel); renders are exported in the browser, so there is no link to list',
   'video-outreach': 'public.smartvideo_generations through apps/video-outreach/src/lib/generationHistory.js',
+  storyboard: 'public.smartvideo_generations through apps/video-outreach/src/lib/generationHistory.js (the studio runs in the video-outreach bundle)',
 };
 
 export const NO_MEDIA_OUTPUT = {
