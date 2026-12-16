@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 69,
+    "implemented": 70,
     "existing": 11,
-    "partial": 54,
+    "partial": 53,
     "depends": 0,
     "not_built": 0
   },
@@ -146,22 +146,22 @@
       "id": "VP-013",
       "title": "Website-to-Video-Page",
       "area": "Website to page",
-      "status": "partial",
-      "source": "LandingPagePickerModal.tsx, src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "status": "implemented",
+      "source": "LandingPagePickerModal.tsx (site, review, pick, summary, create), WebsiteFlowPanels.tsx, enhance/creationSummary.js, src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, templateRecommend.test.js, pageHeadlines.test.js, creationSummary.test.js, websiteFlow.test.tsx, features-task05.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
-      "advertisable": false
+      "limitation": "Browser-verified in Chromium against a stand-in worker and the real page-creation, publish gate and /p/ route over a fake database: the whole path from website to published page works, with a pre-creation summary of what is filled and what stays placeholder, back and cancel without losing edits, the saved-profile skip-crawl path, and owner isolation. Not run against a live worker or production. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "advertisable": true
     },
     {
       "id": "VP-014",
       "title": "Automatic Template Matching",
       "area": "Website to page",
       "status": "implemented",
-      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (recommendTheme, rankTemplates)",
-      "tests": "enhanceProfile.test.js",
+      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (recommendTheme, rankTemplates), enhance/templateRecommend.js (recommendDesigns), WebsiteFlowPanels.tsx",
+      "tests": "enhanceProfile.test.js, templateRecommend.test.js, pageHeadlines.test.js, creationSummary.test.js, websiteFlow.test.tsx, features-task05.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "",
+      "limitation": "Deterministic, no AI: ranks the 77 designs by industry, products, services, live offers, quotes, locations, video, picture count, goal and brand colour fit; every recommendation lists its reasons and the data it lacks; the top three show live previews and any design can be chosen instead.",
       "advertisable": true
     },
     {
@@ -169,10 +169,10 @@
       "title": "Automatic Page Headlines",
       "area": "Website to page",
       "status": "implemented",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, enhance/pageHeadlines.js, WebsiteFlowPanels.tsx",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, templateRecommend.test.js, pageHeadlines.test.js, creationSummary.test.js, websiteFlow.test.tsx, features-task05.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Applied only to existing text boxes as a reviewable change; nothing is invented.",
+      "limitation": "Three to five headline, sub-headline and button candidates per slot from approved facts only, each with its source, applied as an undoable change to existing text boxes; superlatives, guarantees and scarcity claims are held back; typed text is not overwritten without confirmation.",
       "advertisable": true
     },
     {

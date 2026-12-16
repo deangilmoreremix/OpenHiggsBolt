@@ -20,7 +20,7 @@ Checks: 1607 of 1607 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-010 | Location Discovery | implemented | browser-tested (1 checks) |  |
 | VP-011 | Testimonial Discovery | implemented | browser-tested (5 checks) |  |
 | VP-012 | Shared Business Profiles | partial | browser-tested in part (3 checks); rest not testable | Reusing a profile saved by Personalization or Video Outreach (shared, private-isolated profiles) is not built, and the server-side no-new-worker-task guarantee needs the live servi |
-| VP-013 | Website-to-Video-Page | partial | browser-tested (8 checks) |  |
+| VP-013 | Website-to-Video-Page | implemented | browser-tested (8 checks) |  |
 | VP-014 | Automatic Template Matching | implemented | browser-tested (9 checks) |  |
 | VP-015 | Automatic Page Headlines | implemented | browser-tested (15 checks) |  |
 | VP-016 | Automatic Page Descriptions | implemented | browser-tested (8 checks) |  |
