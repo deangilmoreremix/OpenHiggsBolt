@@ -14,6 +14,7 @@ code:
   - apps/phantomreach-brand/README.md
   - apps/phantomreach-brand/gateway/gateway.mjs
   - apps/phantomreach-brand/gateway/ssoToken.mjs
+  - apps/phantomreach-brand/gateway/keyPush.mjs
   - apps/phantomreach-brand/theme/build-theme.mjs
   - apps/phantomreach-brand/next.config.js
   - apps/phantomreach-brand/beam/app.py
@@ -23,6 +24,10 @@ code:
   - apps/phantomreach-brand/free-audit/src/browser/worker.mjs
   - apps/phantomreach-brand/free-audit/src/browser/proxy.mjs
   - apps/phantomreach-brand/free-audit/src/checks/browser.mjs
+  - apps/phantomreach-brand/free-audit/src/checks/footprint.mjs
+  - apps/phantomreach-brand/free-audit/src/public/sources.mjs
+  - apps/phantomreach-brand/free-audit/src/summary.mjs
+  - apps/phantomreach-brand/free-audit/src/narrate.mjs
   - app/api/phantomreach/session/route.ts
   - docs/PHANTOMREACH_DEPLOYMENT.md
   - apps/phantomreach-brand/Dockerfile
@@ -31,7 +36,7 @@ code:
 ## What it does
 Audits a local business from its name: Google Business Profile, reviews, competitors, website speed, tech stack and social presence in one report, with an optional AI-written summary. Reports download as PDF, DOCX, PPTX or XLSX.
 
-It also includes a **free site audit** that needs no API keys: enter any business website (sidebar > Free site audit) and the pod reads its public pages and scores search visibility, social tags, security and the TLS certificate, email domain setup (SPF/DMARC), broken links, accessibility (axe-core), conversion, content and video, brand colours and local business details, with a ranked fix list, a printable report and a JSON download. A real browser in the pod also adds desktop and phone screenshots, Lighthouse speed scores, measured colour contrast and mobile layout checks; if the browser is unavailable that part is skipped and the report says so.
+It also includes a **free site audit** that needs no API keys: enter any business website (sidebar > Free site audit) and the pod reads its public pages and scores search visibility, social tags, security and the TLS certificate, email domain setup (SPF/DMARC), broken links, accessibility (axe-core), conversion, content and video, brand colours, images and logo, the tone of the reviews on the site, and local business details, with a ranked fix list, a printable report and a JSON download. It also reads keyless public data (the address on a map, nearby competitors, Wikidata and GLEIF records, recent news, public Bluesky and Mastodon profiles) and opens each report with an "In plain English" card: strengths, weaknesses, quick wins, the services the gaps point to and a proposal outline. If the person has saved their own OpenAI key in the API settings, that card also gets a short written paragraph made with their key; without one it still appears. Auditing a site again shows how much its first screen changed. A real browser in the pod also adds desktop and phone screenshots, Lighthouse speed scores, measured colour contrast and mobile layout checks; if the browser is unavailable that part is skipped and the report says so.
 
 ## Where in the app
 Studio menu > Finish > Marketing & Outreach > Phantom Reach. Anyone can open the tab; people without SmartVideo full access see an Unlock button instead of the service.
@@ -41,6 +46,7 @@ Studio menu > Finish > Marketing & Outreach > Phantom Reach. Anyone can open the
 - `PHANTOMREACH_URL` (https origin of the service; also allowed in the CSP `frame-src`) and `PHANTOMREACH_SSO_SECRET` (at least 32 characters, the same value as the Beam secret and as on smartvid.app) on this site. `app/api/phantomreach/session` uses them to sign a 60-second token; the gateway in the pod verifies it. The pod holds no Clerk keys.
 - Upstream's data-source keys (Google Places and others), set once in the service's Settings page. Its AI-written summary is different: it reads only environment variables on the pod (`LLM_PROVIDER`, default `anthropic`, plus `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`); a key typed into Settings is tested but not used for it. Everyone with access, on both sites, shares one audit history and one set of saved keys.
 
+- The person's own OpenAI key (optional, free site audit only): this site's server reads it from their encrypted account record (`getOpenAiKeyForUser`) and passes it to the pod in `app/api/phantomreach/session` over a signed, 60-second, single-use request (`gateway/keyPush.mjs`). It never goes to the browser, is held in the pod's memory only (12 hours) and is used only for that person's audits. No platform key, no fallback; a failed push never blocks the sign-in. No new setting: it is signed with a key derived from `PHANTOMREACH_SSO_SECRET`.
 - The free site audit (`apps/phantomreach-brand/free-audit`) needs no keys and no extra settings; finished audits are kept 60 days in `/data/free-audits` on the pod's disk and each person sees only their own. `FREE_AUDIT=0` turns it off.
 
 ## Look and feel
@@ -50,8 +56,8 @@ The service is restyled to this app's dark / lime scheme by a stylesheet the gat
 - The overall score is still calculated when most data sources are unavailable (a keyless audit scores about 71/100); the Audit Coverage section says what was actually checked.
 - A few labels come from upstream's hosted edition ("Pro/Agency", "Uses 1 audit credit") and do not apply: there are no credits or plans here.
 
-- The free site audit reads the pages a site serves without running its JavaScript, so sites that draw their content in the browser are only partly visible; it does not measure colour contrast, take screenshots or include Google reviews and competitors. It refuses addresses that point to private or internal networks.
+- The free site audit reads the pages a site serves without running them, and a real browser in the pod then adds screenshots, Lighthouse and colour contrast; sites that draw their content in the browser are covered by that second look, and if the browser is unavailable the report says so. It does not include Google reviews or private analytics. It refuses addresses that point to private or internal networks. The public data sources (map, records, news, social) are keyless but rate-limited and incomplete; one that is down is skipped and noted. Map data is © OpenStreetMap contributors.
 
 ## How to test
-- `npm run test:phantomreach-gateway` (gateway, token and theme checks), `npm run test:phantomreach-free-audit` (the free audit: fetch guard, checks against fixture sites, job store and routes), `npm run verify:phantomreach -- <upstream clone>` and `npx vitest run tests/phantomreach`.
+- `npm run test:phantomreach-gateway` (gateway, token and theme checks), `npm run test:phantomreach-free-audit` (the free audit: fetch guard, checks against fixture sites, public-data sources, summary and narrator, job store and routes), `npm run verify:phantomreach -- <upstream clone>` and `npx vitest run tests/phantomreach`.
 - With `PHANTOMREACH_URL` or the secret unset the tab says it is not set up; signed out it shows Unlock; as a buyer it frames the service's Audits page.

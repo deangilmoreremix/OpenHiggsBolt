@@ -5,6 +5,8 @@ import { entitlementForbiddenResponse, requireApiEntitlement } from '@/access/ap
 import { ENTITLEMENTS } from '@/access/entitlements'
 // One signer for both sides: the gateway in the Phantom Reach pod verifies tokens with this same file (apps/phantomreach-brand/gateway).
 import { MIN_SECRET_LENGTH, SSO_AUDIENCE, TOKEN_TTL_SECONDS, signToken } from '../../../../apps/phantomreach-brand/gateway/ssoToken.mjs'
+import { pushUserKey } from '../../../../apps/phantomreach-brand/gateway/keyPush.mjs'
+import { getOpenAiKeyForUser } from '@/src/lib/openaiKeyServer'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -16,6 +18,10 @@ export const runtime = 'nodejs'
  * same rule as the tab: `smartvideo_go`, or the super user). The reply is a URL on the Phantom Reach origin carrying a token signed for
  * 60 seconds; the tab loads it in an iframe and the gateway in the pod sets its own session cookie. The same pod serves smartvid.app, which
  * signs with the same secret (netlify/functions/phantomreach-session.mjs in remix-new-editor).
+ *
+ * The person's own OpenAI key (saved encrypted with their account, read here on the server and never sent to the browser) is passed on to the
+ * pod server to server before the URL is returned, so the free audit can write its summary with it. It is held in the pod's memory only. No key
+ * means any earlier one is cleared. There is no platform key and no fallback.
  *
  * Environment: PHANTOMREACH_SSO_SECRET (>= 32 random characters, the same value as the Beam secret of that name) and PHANTOMREACH_URL
  * (https origin of the service, e.g. https://phantomreach.smartvid.app).
@@ -57,5 +63,7 @@ export async function POST() {
     { v: 1, aud: SSO_AUDIENCE, iss: 'higgs', sub: userId, iat, exp: iat + TOKEN_TTL_SECONDS, jti: randomBytes(16).toString('hex') },
     secret,
   )
+  // A failure here only means the audit has no written summary; the sign-in still works. The key is never logged or returned.
+  await pushUserKey({ origin, secret, sub: userId, key: await getOpenAiKeyForUser() })
   return NextResponse.json({ url: `${origin}/_gate/exchange?token=${encodeURIComponent(token)}` }, { headers: noStore })
 }

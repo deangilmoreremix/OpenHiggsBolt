@@ -10,6 +10,8 @@ vi.mock('@/lib/supabaseServer', () => ({ getSupabaseAdmin: vi.fn() }))
 
 const auth = vi.fn()
 const resolveSmartVideoAccessForUser = vi.fn()
+const getOpenAiKeyForUser = vi.fn()
+vi.mock('@/src/lib/openaiKeyServer', () => ({ getOpenAiKeyForUser: () => getOpenAiKeyForUser() }))
 vi.mock('@clerk/nextjs/server', () => ({ auth: () => auth() }))
 vi.mock('@/access/resolveAccess', () => ({
   grantEntitlement: vi.fn(),
@@ -17,7 +19,7 @@ vi.mock('@/access/resolveAccess', () => ({
 }))
 
 import { POST, phantomreachOrigin } from '@/app/api/phantomreach/session/route'
-import { SSO_AUDIENCE, verifyToken } from '../../apps/phantomreach-brand/gateway/ssoToken.mjs'
+import { SSO_AUDIENCE, verifyKeyPush, verifyToken } from '../../apps/phantomreach-brand/gateway/ssoToken.mjs'
 
 const SECRET = 'x'.repeat(48)
 const ORIGIN = 'https://phantomreach.smartvid.app'
@@ -28,14 +30,18 @@ const access = (over: Record<string, unknown> = {}) => ({
 const tokenOf = async (res: Response) => new URL((await res.json()).url).searchParams.get('token') as string
 
 let saved: NodeJS.ProcessEnv
+const pushed: { url: string; body: string; redirect?: string }[] = []
 beforeEach(() => {
+  pushed.length = 0
+  getOpenAiKeyForUser.mockReset(); getOpenAiKeyForUser.mockResolvedValue(null)
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init: { body: string; redirect?: string }) => { pushed.push({ url, body: init.body, redirect: init.redirect }); return { status: 204 } }))
   saved = { ...process.env }
   Object.assign(process.env, { PHANTOMREACH_SSO_SECRET: SECRET, PHANTOMREACH_URL: ORIGIN })
   auth.mockReset(); resolveSmartVideoAccessForUser.mockReset()
   auth.mockResolvedValue({ userId: 'user_1' })
   resolveSmartVideoAccessForUser.mockResolvedValue(access())
 })
-afterEach(() => { process.env = saved })
+afterEach(() => { process.env = saved; vi.unstubAllGlobals() })
 
 describe('POST /api/phantomreach/session', () => {
   it('401 when signed out', async () => {
@@ -79,6 +85,42 @@ describe('POST /api/phantomreach/session', () => {
     expect(verifyToken(a, SECRET, now)).toBeTruthy()
     expect(verifyToken(a, 'y'.repeat(48), now)).toBeNull()
     expect(verifyToken(a, SECRET, now + 61_000)).toBeNull()
+  })
+})
+
+describe('the person\'s own OpenAI key', () => {
+  const KEY = 'sk-proj-abcdefghijklmnopqrstuvwxyz0123'
+
+  it('is read on the server and pushed to the pod, signed, before the URL is returned', async () => {
+    getOpenAiKeyForUser.mockResolvedValue(KEY)
+    const res = await POST()
+    expect(res.status).toBe(200)
+    expect(pushed).toHaveLength(1)
+    expect(pushed[0].url).toBe(`${ORIGIN}/_gate/key`)
+    expect(pushed[0].redirect).toBe('error')
+    expect(verifyKeyPush(pushed[0].body, SECRET, Date.now())).toMatchObject({ sub: 'user_1', key: KEY })
+    expect(JSON.stringify(await res.json())).not.toContain(KEY)
+  })
+
+  it('a person with no key clears any earlier one on the pod', async () => {
+    await POST()
+    expect(verifyKeyPush(pushed[0].body, SECRET, Date.now())).toMatchObject({ sub: 'user_1', key: null })
+  })
+
+  it('a failed push does not stop the sign-in', async () => {
+    getOpenAiKeyForUser.mockResolvedValue(KEY)
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error(`down ${KEY}`) }))
+    const res = await POST()
+    expect(res.status).toBe(200)
+  })
+
+  it('nothing is pushed for someone who is signed out or has no access', async () => {
+    auth.mockResolvedValue({ userId: null })
+    await POST()
+    resolveSmartVideoAccessForUser.mockResolvedValue(access({ hasSmartVideoGo: false }))
+    auth.mockResolvedValue({ userId: 'user_1' })
+    await POST()
+    expect(pushed).toHaveLength(0)
   })
 })
 
