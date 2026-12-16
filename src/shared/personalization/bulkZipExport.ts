@@ -78,6 +78,65 @@ export async function createZip(entries: ZipEntry[], opts: { now?: Date } = {}):
   return { blob: new Blob(parts, { type: 'application/zip' }), index }
 }
 
+// ---- Reading an MP4's own header --------------------------------------------------------------------------------------
+
+export interface Mp4Info { durationSec: number | null; width: number | null; height: number | null }
+
+/**
+ * Duration and frame size read from the MP4's own `moov` header (mvhd + tkhd): no decoding, so it works where the browser
+ * has no H.264 decoder. Returns nulls when the file is not a readable MP4; never a guess.
+ */
+export async function describeMp4(blob: Blob): Promise<Mp4Info> {
+  const none: Mp4Info = { durationSec: null, width: null, height: null }
+  const bytesAt = async (start: number, len: number) => readBlobBytes(blob.slice(start, start + len))
+  try {
+    let pos = 0
+    while (pos + 8 <= blob.size) {
+      const head = await bytesAt(pos, 16)
+      const dv = new DataView(head.buffer, head.byteOffset, head.byteLength)
+      let size = dv.getUint32(0)
+      const type = String.fromCharCode(...head.subarray(4, 8))
+      let headerLen = 8
+      if (size === 1) { size = Number(dv.getBigUint64(8)); headerLen = 16 } else if (size === 0) size = blob.size - pos
+      if (size < headerLen) return none
+      if (type === 'moov') {
+        const moov = await bytesAt(pos + headerLen, size - headerLen)
+        return parseMoov(moov)
+      }
+      pos += size
+    }
+  } catch { /* unreadable: report nothing */ }
+  return none
+}
+
+function parseMoov(moov: Uint8Array): Mp4Info {
+  const out: Mp4Info = { durationSec: null, width: null, height: null }
+  const dv = new DataView(moov.buffer, moov.byteOffset, moov.byteLength)
+  const walk = (start: number, end: number, depth: number) => {
+    let p = start
+    while (p + 8 <= end) {
+      const size = dv.getUint32(p)
+      const type = String.fromCharCode(moov[p + 4], moov[p + 5], moov[p + 6], moov[p + 7])
+      if (size < 8 || p + size > end) return
+      const body = p + 8
+      if (type === 'mvhd') {
+        const v = moov[body]
+        const timescale = v === 1 ? dv.getUint32(body + 20) : dv.getUint32(body + 12)
+        const duration = v === 1 ? Number(dv.getBigUint64(body + 24)) : dv.getUint32(body + 16)
+        if (timescale > 0) out.durationSec = Math.round((duration / timescale) * 1000) / 1000
+      } else if (type === 'tkhd') {
+        const v = moov[body]
+        const wOff = body + (v === 1 ? 88 : 76)
+        const w = dv.getUint32(wOff) / 65536, h = dv.getUint32(wOff + 4) / 65536
+        if (w > 0 && h > 0 && out.width === null) { out.width = Math.round(w); out.height = Math.round(h) }
+      } else if (type === 'trak' && depth < 3) walk(body, p + size, depth + 1)
+      p += size
+    }
+  }
+  walk(0, moov.length, 0)
+  return out
+}
+
 // ---- Splitting ------------------------------------------------------------------------------------------------------
 
 /** Per-file overhead of a store-only entry (local header + central record + a name copy) used when packing. */

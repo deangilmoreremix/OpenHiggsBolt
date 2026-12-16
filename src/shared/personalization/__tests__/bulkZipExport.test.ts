@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { buildFactoryProjects, inferFieldMap } from '../bulkVideoFactory'
 import { createBatchRecord, createMemoryBatchStore, outputKey, readBlobBytes, sha256Hex, type BatchRecord } from '../bulkBatchStore'
-import { buildUsageReport, createZip, crc32, errorReportCsv, exportBatch, fileNameFor, planArchives, problemsOf } from '../bulkZipExport'
+import { buildUsageReport, createZip, describeMp4, crc32, errorReportCsv, exportBatch, fileNameFor, planArchives, problemsOf } from '../bulkZipExport'
 import type { PreviewInputProps } from '../preview/types'
 
 const master = { brand: { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null }, settings: { layers: [], brandColors: {} }, videoUrl: 'https://cdn.example.com/m.mp4', isImageSource: false, audioUrl: null, posterUrl: null } as unknown as PreviewInputProps
@@ -143,5 +143,19 @@ describe('exportBatch', () => {
   it('file names are stable, row-numbered and unique', () => {
     expect(fileNameFor({ rowIndex: 4, label: 'Café & Bar / Ünï', output: null })).toBe('row-005-cafe-bar-uni.mp4')
     expect(fileNameFor({ rowIndex: 0, label: '???', output: null })).toBe('row-001-video.mp4')
+  })
+})
+
+describe('describeMp4', () => {
+  it('reads duration and size from a real MP4 header, same as ffprobe (needs ffmpeg), and returns nulls for non-MP4 bytes', async () => {
+    expect(await describeMp4(new Blob(['not an mp4 at all, just text']))).toEqual({ durationSec: null, width: null, height: null })
+    let has = true; try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }) } catch { has = false }
+    if (!has) return
+    const dir = mkdtempSync(join(tmpdir(), 'mp4-'))
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=s=320x180:d=2.5:r=25', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', join(dir, 'a.mp4')])
+    const { readFileSync } = await import('node:fs')
+    const info = await describeMp4(new Blob([readFileSync(join(dir, 'a.mp4'))]))
+    expect(info).toEqual({ durationSec: 2.52, width: 320, height: 180 })
+    rmSync(dir, { recursive: true })
   })
 })
