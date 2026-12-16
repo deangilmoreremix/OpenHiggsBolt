@@ -18,11 +18,21 @@ import {
   getCachedSamples,
   hasCachedSamples,
   setCachedSamples,
+  sampleCacheKey,
   type LumaSample,
   type PlacementInput,
   type ProtectedZone,
+  type QualityIssue,
   type QualityReport,
 } from '../preview/placement'
+import { checkAccessibility, fixForIssue, withAccessibility } from '../preview/placement/a11y'
+import { useSubjectFinder, type SubjectFinder } from './useSubjectFinder'
+import { AUTO_SUBJECT_ZONE_ID } from '../preview/placement/subjectDetect'
+import { useTracking } from '../intelligence/trackStore'
+import { useOcrStore } from '../intelligence/ocrStore'
+import { clearTextShift, textCollisionIssues } from '../intelligence/textCollision'
+import { layerBoxMetrics } from './overlayGeometry'
+import { avoidPlanForLayer, mayAutoMove, trackFromStored, trackOverlapIssues } from '../intelligence/trackQuality'
 import { splitSideFor } from '../preview/imagePresets'
 import {
   compositionZones,
@@ -30,6 +40,7 @@ import {
   rightsNeedConfirmation,
   type SourceProfile,
 } from '../preview/sourceProfile'
+
 
 /** Event the overlay editor listens to, to select a layer from outside (Layout Quality "Show"). */
 export const SELECT_LAYER_EVENT = 'personalization:select-layer'
@@ -49,6 +60,12 @@ export interface LayoutQualityState {
   applyRecommended: (layerId?: string) => number
   /** Restore Recommended Placement: template position + footage adjustments; replaces hand placement, never locked layers. */
   restoreRecommended: () => number
+  /** True when a one-click fix exists for an issue the placement engine cannot fix (contrast colour, reading time, text size). */
+  canFixIssue: (issue: QualityIssue) => boolean
+  /** Applies that fix to the layer. Returns whether anything changed. */
+  applyIssueFix: (issue: QualityIssue) => boolean
+  /** Free automatic subject detection (on this device); absent where the host does not provide it. */
+  subjectFinder?: SubjectFinder
   /** Customer marks where the subject is (composition space), or clears it. */
   markSubject: (where: 'left' | 'center' | 'right' | 'clear') => void
 }
@@ -70,6 +87,8 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
   const videoUrl = inputProps?.videoUrl ?? null
   const isImageSource = Boolean(inputProps?.isImageSource)
 
+  const stored = useTracking(videoUrl && !isImageSource ? videoUrl : null)
+  const track = useMemo(() => trackFromStored(stored), [stored])
   const [samples, setSamples] = useState<LumaSample[]>([])
   const [sampling, setSampling] = useState<SamplingState>('idle')
   const [aspects, setAspects] = useState<Record<string, number>>({})
@@ -77,18 +96,21 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
   useEffect(() => {
     let live = true
     if (!videoUrl || isImageSource) { setSamples([]); setSampling('idle'); return }
-    if (hasCachedSamples(videoUrl)) {
-      const cached = getCachedSamples(videoUrl)
+    // The footage is shown with objectFit: 'cover', so it is measured on that crop; the same clip in a
+    // different frame shape is a different measurement (shared cache keyed by URL + frame shape).
+    const cacheKey = sampleCacheKey(videoUrl, settings.width, settings.height) as string
+    if (hasCachedSamples(cacheKey)) {
+      const cached = getCachedSamples(cacheKey)
       setSamples(cached ?? []); setSampling(cached ? 'done' : 'unavailable'); return
     }
     setSampling('measuring')
-    void sampleFrames(videoUrl).then((res) => {
-      setCachedSamples(videoUrl, res?.samples ?? null)
+    void sampleFrames(videoUrl, { composition: { width: settings.width, height: settings.height } }).then((res) => {
+      setCachedSamples(cacheKey, res?.samples ?? null)
       if (!live) return
       setSamples(res?.samples ?? []); setSampling(res ? 'done' : 'unavailable')
     })
     return () => { live = false }
-  }, [videoUrl, isImageSource])
+  }, [videoUrl, isImageSource, settings.width, settings.height])
 
   const imageUrls = [brand.logoUrl, brand.productUrl, brand.serviceUrl, ...settings.layers.map((l) => l.imageUrl)]
     .filter((u): u is string => !!u)
@@ -128,8 +150,12 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
   }, [cutout?.enabled, cutout?.presenter, videoUrl, settings.width, settings.height, masksTick])
 
   const zones = useMemo(
-    () => [...compositionZones(profile, settings.width, settings.height), ...(settings.protectedZones ?? []), ...presenterZones],
-    [profile, settings.width, settings.height, settings.protectedZones, presenterZones],
+    // 'cover': PersonalizationComposition fills the frame with the footage (objectFit: 'cover'), so the
+    // subject zones must be mapped with the same crop, not the letterboxed 'contain' default.
+    // With the subject followed through the whole video, the one zone merged from a few sampled frames is replaced by the real,
+    // time-aware check below (a merged zone flags overlays that the subject is never actually near).
+    () => [...compositionZones(profile, settings.width, settings.height, 'cover'), ...(settings.protectedZones ?? []).filter((z) => !(track && z.id === AUTO_SUBJECT_ZONE_ID)), ...presenterZones],
+    [profile, settings.width, settings.height, settings.protectedZones, presenterZones, track],
   )
 
   const input: PlacementInput = useMemo(
@@ -149,7 +175,23 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     [settings, brand, zones, samples, aspects, profile],
   )
 
-  const report = useMemo(() => evaluateLayoutQuality(input), [input])
+  // Free readability checks (worst-case contrast, reading speed) join the placement report; review-only, never blocking.
+  const geo = useMemo(() => ({ width: settings.width, height: settings.height, fps: settings.fps, durationInFrames: settings.durationInFrames, videoFocus: settings.videoFocus, videoFocusTrack: settings.videoFocusTrack }), [settings.width, settings.height, settings.fps, settings.durationInFrames, settings.videoFocus, settings.videoFocusTrack])
+  const ocrEntries = useOcrStore()
+  const textIssues = useMemo(() => textCollisionIssues(settings.layers, { entries: ocrEntries }, { width: settings.width, height: settings.height, durationInFrames: settings.durationInFrames }), [settings.layers, settings.width, settings.height, settings.durationInFrames, ocrEntries, ocrEntries.size])
+  const trackIssues = useMemo(() => (track ? trackOverlapIssues(track, settings.layers, geo) : []), [track, settings.layers, geo])
+  const report = useMemo(() => {
+    const base = withAccessibility(evaluateLayoutQuality(input), checkAccessibility(settings, brand))
+    const withText = textIssues.length ? { ...base, issues: [...base.issues, ...textIssues], status: base.status === 'ready' ? ('needs-adjustment' as const) : base.status } : base
+    if (!track) return withText
+    return {
+      ...withText,
+      issues: [...withText.issues, ...trackIssues],
+      status: withText.status === 'ready' && trackIssues.length ? ('needs-adjustment' as const) : withText.status,
+      notes: [...withText.notes, `Overlays were checked against the subject followed through ${Math.round(track.coverage * 100)}% of the sampled frames${track.lostSpans.length ? ', apart from the moments it could not be found' : ''}.`],
+      analysis: { ...withText.analysis, subjectVerified: true },
+    }
+  }, [input, settings, brand, track, trackIssues, textIssues])
 
   // With a VERIFIED subject area (a reviewed clip or one the customer marked), the
   // recommended placement is applied automatically so the default layout does not
@@ -199,11 +241,44 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     return result.proposals.length
   }, [input, applyPreviewPlacements])
 
+  const canFixIssue = useCallback((issue: QualityIssue) => {
+    if (issue.source === 'track') { const l = settings.layers.find((x) => x.id === issue.layerId); return Boolean(track && l && mayAutoMove(l)) }
+    if (issue.source === 'ocr') { const l = settings.layers.find((x) => x.id === issue.layerId); return Boolean(l && !l.locked && l.placementSource !== 'manual') }
+    return fixForIssue(issue, settings, brand) !== null
+  }, [settings, brand, track])
+  const applyIssueFix = useCallback((issue: QualityIssue) => {
+    if (issue.source === 'ocr') {
+      const l = settings.layers.find((x) => x.id === issue.layerId)
+      const regions = (issue as unknown as { regions?: { x: number; y: number; w: number; h: number }[] }).regions
+      if (!l || l.locked || l.placementSource === 'manual' || !regions?.length) return false
+      const m = layerBoxMetrics(l, settings.width, settings.height, l.text)
+      const shift = clearTextShift({ x: m.leftPx / settings.width, y: m.topPx / settings.height, w: m.widthPx / settings.width, h: m.heightPx / settings.height }, regions)
+      if (!shift) return false
+      updatePreviewLayer(l.id, { x: l.x + shift.dx, y: l.y + shift.dy, placementSource: 'recommended' })
+      return true
+    }
+    if (issue.source === 'track') {
+      const l = settings.layers.find((x) => x.id === issue.layerId)
+      if (!track || !l || !mayAutoMove(l)) return false
+      const plan = avoidPlanForLayer(l, track, geo)
+      if (!plan.moved) return false
+      updatePreviewLayer(l.id, { keyframes: plan.keyframes })
+      return true
+    }
+    const fix = fixForIssue(issue, settings, brand)
+    if (!fix) return false
+    updatePreviewLayer(fix.layerId, fix.patch)
+    return true
+  }, [settings, brand, updatePreviewLayer, track, geo])
+
+  const subjectFinder = useSubjectFinder({ settings, videoUrl, isImageSource, setZones: setPreviewProtectedZones })
+
   const markSubject = useCallback((where: 'left' | 'center' | 'right' | 'clear') => {
-    const others = (settings.protectedZones ?? []).filter((z) => z.id !== 'customer-subject')
+    // Marking by hand replaces any automatic result too: the customer's call wins.
+    const others = (settings.protectedZones ?? []).filter((z) => z.id !== 'customer-subject' && z.id !== 'auto-subject')
     if (where === 'clear') { setPreviewProtectedZones(others); return }
     setPreviewProtectedZones([...others, { id: 'customer-subject', label: 'Subject you marked', source: 'user', ...SUBJECT_ZONES[where] }])
   }, [settings.protectedZones, setPreviewProtectedZones])
 
-  return { report, profile, sampling, zones, rightsNeedConfirmation: rightsNeedConfirmation(profile), show, applyRecommended, restoreRecommended, markSubject }
+  return { report, profile, sampling, zones, rightsNeedConfirmation: rightsNeedConfirmation(profile), show, applyRecommended, restoreRecommended, markSubject, canFixIssue, applyIssueFix, subjectFinder }
 }

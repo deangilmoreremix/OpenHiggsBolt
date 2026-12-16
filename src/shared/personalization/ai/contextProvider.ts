@@ -49,6 +49,10 @@ export interface AIAssistContext {
     phone: string | null
     website: string | null
     brandDescription: string | null
+    address?: string | null
+    openingHours?: string | null
+    rating?: string | number | null
+    reviewCount?: string | number | null
   }
   business: {
     id: string
@@ -264,6 +268,10 @@ export function buildAIAssistContext(params: {
       phone: client.phone || null,
       website: client.website || null,
       brandDescription: client.brandDescription || null,
+      address: client.address || null,
+      openingHours: client.useBusinessProof === false ? null : client.openingHours || null,
+      rating: client.useBusinessProof === false ? null : client.rating || null,
+      reviewCount: client.useBusinessProof === false ? null : client.reviewCount || null,
     },
     business: selectedBusiness
       ? {

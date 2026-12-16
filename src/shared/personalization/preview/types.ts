@@ -189,7 +189,12 @@ export interface PersonalizationPreviewSettings {
     bodyWeight?: number
     headingStyle?: 'normal' | 'italic'
     bodyStyle?: 'normal' | 'italic'
-  }
+    /**
+   * Viewing-only adjustments (Improve Picture, caption controls) set by the viewer of a Player. Never saved and never
+   * exported: see viewerOverride.ts. Absent = the composition renders exactly as it always has.
+   */
+  viewerOverride?: import('./viewerOverride').ViewerOverride
+}
   /** Composition width in px. */
   width: number
   /** Composition height in px. */
@@ -203,6 +208,18 @@ export interface PersonalizationPreviewSettings {
   audioTracks?: import('./audioMix').AudioTrack[]
   /** Animations from the animation library: over the video, or as an intro/outro, drawn by the studio's engine (see libraryAnimations.ts). */
   libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
+  /**
+   * Where the footage is anchored when the frame is narrower than the video (0..1 from the left/top; default centre).
+   * Moves the crop toward the subject for 9:16, 1:1 and 4:5 versions; preview and export use the same value.
+   */
+  videoFocus?: { x: number; y: number }
+  /** A moving anchor that overrides `videoFocus`: the crop follows the subject over time (see focusTrack.ts). */
+  videoFocusTrack?: import('./focusTrack').FocusPoint[]
+  /** Size of the footage the focus track was planned from, so the track can be re-planned for another video shape. */
+  videoFocusSrc?: { w: number; h: number }
+  /** Fade of the footage's own sound in/out, seconds (0 or absent = none). */
+  videoFadeIn?: number
+  videoFadeOut?: number
   videoVolume?: number
   videoMuted?: boolean
   audioSolo?: string

@@ -6,6 +6,7 @@
  * every x/y pair describes the CENTER of a layer box.
  */
 
+import { normalizeFocusTrack } from './focusTrack'
 import { brandFontStack, layerWidthFactor, normalizeBrandFonts, type BrandFonts } from '../templates/brandFont'
 import { normalizeLibraryAnimations } from './libraryAnimations'
 import { normalizeCaptions } from './captions'
@@ -835,7 +836,7 @@ export function applyDesignTemplate(
   // scene. Scenes are drawn last, so they cover the video and any overlay while they play.
   const existingLayers = Array.isArray(prev.layers) ? prev.layers : []
   const others = slot === 'overlay'
-    ? existingLayers.filter((entry) => entry && isSceneLayer(entry))
+    ? existingLayers.filter((entry) => entry && (isSceneLayer(entry) || isAddedImageLayer(entry)))
     : existingLayers.filter((entry) => entry && entry.id !== layerId)
   const layers = [...(slot === 'overlay' ? [layer] : []), ...others, ...(slot === 'overlay' ? [] : [layer])].sort((a, b) => sceneOrder(a) - sceneOrder(b))
 
@@ -1422,6 +1423,18 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true
+  for (const k of ['videoFadeIn', 'videoFadeOut'] as const) {
+    const v = raw[k]
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.min(10, v)
+  }
+  const focusTrack = normalizeFocusTrack(raw.videoFocusTrack)
+  if (focusTrack) out.videoFocusTrack = focusTrack
+  const fsrc = raw.videoFocusSrc as { w?: unknown; h?: unknown } | undefined
+  if (focusTrack && fsrc && typeof fsrc.w === 'number' && typeof fsrc.h === 'number' && fsrc.w > 0 && fsrc.h > 0 && Number.isFinite(fsrc.w) && Number.isFinite(fsrc.h)) out.videoFocusSrc = { w: fsrc.w, h: fsrc.h }
+  const focus = raw.videoFocus as { x?: unknown; y?: unknown } | undefined
+  if (focus && typeof focus.x === 'number' && typeof focus.y === 'number' && Number.isFinite(focus.x) && Number.isFinite(focus.y)) {
+    out.videoFocus = { x: Math.min(1, Math.max(0, focus.x)), y: Math.min(1, Math.max(0, focus.y)) }
+  }
   if (typeof raw.audioSolo === 'string' && raw.audioSolo) out.audioSolo = raw.audioSolo
 
    // The applied Remotion design. Absent in projects saved before the design

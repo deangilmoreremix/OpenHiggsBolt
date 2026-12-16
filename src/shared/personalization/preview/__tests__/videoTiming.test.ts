@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createDefaultPreviewSettings, normalizePreviewSettings } from '../presets'
-import { clampVideoRate, maxOutputSeconds, trimBeforeFrames, videoPlaybackRate } from '../videoTiming'
+import { clampVideoRate, hasVideoRetiming, maxOutputSeconds, trimBeforeFrames, videoPlaybackRate } from '../videoTiming'
 
 describe('video trim and speed', () => {
   it('defaults to the whole clip at normal speed', () => {
@@ -41,5 +41,18 @@ describe('video trim and speed', () => {
     const plain = normalizePreviewSettings(JSON.parse(JSON.stringify({ ...createDefaultPreviewSettings(), videoTrimStart: -1, videoRate: 1 })))
     expect(plain.videoTrimStart).toBeUndefined()
     expect(plain.videoRate).toBeUndefined()
+  })
+})
+
+describe('hasVideoRetiming', () => {
+  it('is false for the whole clip at normal speed, however the settings are left blank or zero', () => {
+    expect(hasVideoRetiming({})).toBe(false)
+    expect(hasVideoRetiming({ videoTrimStart: 0, videoRate: 1 })).toBe(false)
+    expect(hasVideoRetiming({ videoTrimStart: -3, videoRate: Number.NaN })).toBe(false)
+  })
+  it('is true for a trimmed start or any other speed', () => {
+    expect(hasVideoRetiming({ videoTrimStart: 0.5 })).toBe(true)
+    expect(hasVideoRetiming({ videoRate: 1.5 })).toBe(true)
+    expect(hasVideoRetiming({ videoRate: 0.5 })).toBe(true)
   })
 })
