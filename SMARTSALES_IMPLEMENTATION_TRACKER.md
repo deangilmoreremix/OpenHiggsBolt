@@ -321,7 +321,7 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 7 | R7-02 | Local AI: capability detection, consent, download/cache/remove, worker inference, scripted fallback | Verified | real SmolLM2-135M q8 on WASM in headless Chromium: 137 MB, ~11 tok/s; cancel, cache hit offline, delete |
 | 7 | R7-03 | Local AI on WebGPU | Blocked | no GPU in sandbox; unit tests only |
 | 7 | R7-04 | Advanced AI hosted experience (discovery, scenarios, personas, coaching, team, MCP) | Implemented | vendored upstream app; lazy iframe shell tested; not run against a real provider |
-| 7 | R7-05 | Real authorized provider requests from hosted pod | Blocked | no provider key / deployed pod in session |
+| 7 | R7-05 | Real authorized provider requests from hosted pod | Blocked | BYOK: the platform holds no provider key and needs none (`AI_API_KEY` stays empty). The request path can only be exercised with a test customer's own key saved through the settings flow, plus outbound access to `api.openai.com`, neither available in this sandbox |
 | 8 | R8-01 | Kokoro voices (male/female previews), local Whisper, recorder, meter, pause/resume, playback, download, delete, typed fallback | Verified | 18 Playwright tests, real Kokoro/Whisper/fake-mic in Chromium |
 | 8 | R8-02 | Web Speech API recognition | Blocked | headless Chromium has no speech service; permission/meter/fallback paths verified only |
 | 8 | R8-03 | ONNX runtime served same-origin | Implemented | `scripts/copy-smartsales-ort.mjs` (part of `prebuild`, output git-ignored) copies the 4 ort-wasm files to `/smartsales-ort/`; `ortWasmPaths()` uses it in production builds, env override kept. Unit tests pass (167); the script ran; a production `next build` and a browser load from `/smartsales-ort/` were not run (the Playwright harness already ran with locally hosted ORT files) |
@@ -348,7 +348,7 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 
 - Docker (resolved in part): `dockerd` runs in the sandbox. `Dockerfile.beam` built to completion (host stage `apply --apply --check`, extensions, edge-tts, Pocket TTS checksum, `dump-autoload`, asset compile, `cache:warmup`) from a temp copy that differs from the real file only by: a proxy CA install, https apt sources and `COPY vendor/` instead of `composer install` (GitHub dist downloads are blocked here), and a locally tagged frankenphp image (PHP 8.5.13, trixie) because Docker Hub rate-limited the pinned tag. The exact pinned tag was not pulled.
 - Beam API returned 401, so the live deployment's CPU/memory/keep-warm could not be read; no resource change was made or measured.
-- No SSO secret/deployed pod/provider key: end-to-end SSO, key push and hosted AI requests are untested live.
+- No SSO secret/deployed pod: end-to-end SSO and key push are untested live. Hosted AI requests need a customer's own key (BYOK; no platform key is required or used) and outbound access to the provider.
 - Web Speech recognition cannot be exercised headless (API present, needs a real microphone and the browser's speech service). WebGPU: only a software (SwiftShader) adapter was obtained, so capability detection was checked but not GPU inference.
 - `packages/Open-Poe-AI` (third-party submodule) is not fetchable here; `next build` passed only with a throwaway stub for `ai-agent`.
 - Pricing-tier decision: `main` defines `smart_sales_essential|pro|advanced` entitlements; SmartSales gating still uses `smartsalesai` only. Needs a product decision.
