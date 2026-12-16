@@ -178,7 +178,7 @@ export function FeatureCard({ guide, feature, open = false, showStudio = false, 
  * The studio's guide, shown with no AI call and no key: "<studio> guide · N features" with a link to the full guide page, the
  * studio's one-line description and how-to steps, then every feature as a card.
  */
-export function StudioGuide({ guides, studioId }: { guides: GuideMap | null; studioId: string }) {
+export function StudioGuide({ guides, studioId, video }: { guides: GuideMap | null; studioId: string; video?: React.ReactNode }) {
   const g = guides?.[studioId];
   if (!g) return null;
   return (
@@ -188,15 +188,16 @@ export function StudioGuide({ guides, studioId }: { guides: GuideMap | null; stu
         {g.slug && <a href={guideHref(g)} target="_blank" rel="noopener noreferrer" className="text-[11px] hover:underline" style={{ color: colors.primary }}>Full guide ↗</a>}
       </div>
       {g.shortDescription && <p className="pt-1 text-xs" style={{ color: semantic.textSecondary }}>{g.shortDescription}</p>}
-      {g.howToSteps.length > 0 && (
-        <div className="pt-2">
-          <p className="text-xs font-semibold text-white">How to use {g.name}</p>
-          <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.9)' }}>
-            {g.howToSteps.map((step, i) => <li key={i}>{step}</li>)}
-          </ol>
-        </div>
-      )}
+      {video && <div className="pt-3">{video}</div>}
       <div className="flex flex-col gap-1.5 pt-3">
+        {g.howToSteps.length > 0 && (
+          <details className="rounded-xl border px-3 py-2" style={{ borderColor: 'rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.03)' }} data-testid="help-how-to-steps">
+            <summary className="cursor-pointer text-xs font-semibold text-white">How to use {g.name}</summary>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.9)' }}>
+              {g.howToSteps.map((step, i) => <li key={i}>{step}</li>)}
+            </ol>
+          </details>
+        )}
         {g.features.map((f) => <FeatureCard key={f.id} guide={g} feature={f} hideOpen />)}
       </div>
     </section>
@@ -533,8 +534,9 @@ export default function HelpAgent({
                     <button key={s} type="button" onClick={() => send(s)} className="rounded-lg border px-3 py-2 text-left text-xs font-semibold" style={{ borderColor: 'rgba(34,211,238,0.3)', color: colors.primary, background: 'rgba(34,211,238,0.06)' }}>{s}</button>
                   ))}
                 </div>
-                {(dive || demo || related.length > 0) && <div className="mt-4"><HowToVideo dive={dive} demo={demo} related={related} /></div>}
-                {studioId && <div className="mt-3"><StudioGuide guides={guides} studioId={studioId} /></div>}
+                {studioId && guides?.[studioId]
+                  ? <div className="mt-3"><StudioGuide guides={guides} studioId={studioId} video={(dive || demo || related.length > 0) ? <HowToVideo dive={dive} demo={demo} related={related} /> : undefined} /></div>
+                  : (dive || demo || related.length > 0) && <div className="mt-4"><HowToVideo dive={dive} demo={demo} related={related} /></div>}
                 {journeys.length > 0 && <div className="mt-4"><JourneyList journeys={journeys} guides={guides} studioId={studioId} /></div>}
               </div>
             )}

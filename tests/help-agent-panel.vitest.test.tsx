@@ -161,9 +161,20 @@ describe('studio guide (the Ask SmartVideo layout)', () => {
     const guide = await screen.findByTestId('help-studio-steps');
     expect(guide.textContent).toMatch(/guide · \d+ features/);
     expect(within(guide).getByRole('link', { name: /Full guide/ }).getAttribute('href')).toBe('/studios/smartdownloader/');
-    expect(guide.textContent).toMatch(/How to use /);
+    // the how-to steps are one collapsed dropdown, not a long list above the cards
+    const howTo = guide.querySelector('[data-testid="help-how-to-steps"]') as HTMLDetailsElement;
+    expect(howTo).toBeTruthy();
+    expect(howTo.open).toBe(false);
+    expect(howTo.textContent).toMatch(/How to use /);
+    expect(howTo.querySelectorAll('li').length).toBeGreaterThan(2);
     const cards = guide.querySelectorAll('[data-testid="help-feature-card"]');
     expect(cards.length).toBeGreaterThan(3);
+    // order: guide header, then the how-to video, then the dropdowns
+    const text = guide.textContent ?? '';
+    const header = text.search(/guide · \d+ features/);
+    const video = text.search(/Watch how to use/i);
+    expect(video).toBeGreaterThan(header);
+    expect(video).toBeLessThan(text.indexOf(howTo.querySelector('summary')!.textContent ?? '#'));
     expect(within(guide).queryByRole('link', { name: 'Open SmartDownloader' })).toBeNull(); // you are already there
     const posts = fetchMock.mock.calls.filter(([, init]) => init && (init as RequestInit).method === 'POST');
     expect(posts).toHaveLength(0);
