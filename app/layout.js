@@ -22,6 +22,12 @@ const inter = localFont({
   display: "swap",
 });
 
+// Web Push public key, exposed to the browser via a meta tag (never the private key).
+// pushManager.js reads <meta name="vapid-public-key">. It is emitted through the
+// metadata API and only when set: an explicit <head> in this layout made React
+// discard the server-rendered <head> during hydration (no title, viewport or CSS).
+const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '';
+
 export const metadata = {
   title: 'SmartVideo GO — Free AI Video Studio',
   description: 'Generate videos, VFX, and campaign assets using 200+ models — Flux, Midjourney, Kling, Veo, Seedance and more.',
@@ -30,11 +36,10 @@ export const metadata = {
       { url: '/favicon.svg', type: 'image/svg+xml' },
     ],
   },
+  ...(vapidPublicKey ? { other: { 'vapid-public-key': vapidPublicKey } } : {}),
 };
 
 const isClerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
-// Web Push public key, exposed to the browser via a meta tag (never the private key).
-const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '';
 
 export default async function RootLayout({ children }) {
   const headerList = await headers();
@@ -42,9 +47,6 @@ export default async function RootLayout({ children }) {
 
   const tree = (
     <html lang={htmlLang}>
-      <head>
-        {vapidPublicKey && <meta name="vapid-public-key" content={vapidPublicKey} />}
-      </head>
       <body className={inter.variable}>
         <GlobalModalDropBridge />
         {children}
