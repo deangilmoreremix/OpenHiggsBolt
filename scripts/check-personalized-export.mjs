@@ -52,8 +52,14 @@ const exportOnce = async (name, opts) => {
   const file = join(work, `${name}.mp4`); writeFileSync(file, Buffer.from(res.b64, 'base64')); delete res.b64
   return { file, ...res }
 }
-let oswald, plain
-try { oswald = await exportOnce('oswald', { font: 'Oswald', weight: 700 }); plain = await exportOnce('plain', {}) } finally { await browser.close(); srv.close() }
+let oswald, plain, focusL, focusR, focusT
+try {
+  oswald = await exportOnce('oswald', { font: 'Oswald', weight: 700 }); plain = await exportOnce('plain', {})
+  // Subject-following crop, 9:16 from a 4:3 source: the footage is wider than the frame, so where it is anchored decides what shows.
+  focusL = await exportOnce('focus-left', { vertical: true, focus: { x: 0, y: 0.5 } })
+  focusR = await exportOnce('focus-right', { vertical: true, focus: { x: 1, y: 0.5 } })
+  focusT = await exportOnce('focus-track', { vertical: true, focusTrack: [{ frame: 0, x: 0, y: 0.5 }, { frame: 89, x: 1, y: 0.5 }] })
+} finally { await browser.close(); srv.close() }
 
 const hz = (f) => { const p = sh('ffmpeg', ['-v', 'error', '-i', f, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-']); const a = new Int16Array(p.buffer, p.byteOffset, Math.floor(p.length / 2)); let z = 0; for (let i = 1; i < a.length; i++) if ((a[i - 1] < 0) !== (a[i] < 0)) z++; return a.length ? Math.round(z / 2 / (a.length / 8000)) : 0 }
 const frame = (f, t, out, vf) => sh('ffmpeg', ['-y', '-v', 'error', '-ss', String(t), '-i', f, '-frames:v', '1', ...(vf ? ['-vf', vf] : []), out])
@@ -75,11 +81,27 @@ const record = {
   video: v && { codec: v.codec_name, width: v.width, height: v.height, durationSec: Number(v.duration) }, audio: a && { codec: a.codec_name, durationSec: Number(a.duration), measuredHz: hz(oswald.file), speechStandInHz: 880, sourceVideoOwnToneHz: 440 },
   brandAccentPixels: accentPixels(oswald.file), headlineWidthPx: { oswald: oW, defaultFont: pW },
 }
+// Subject-following crop: frames at the SAME instant come from the same source frame, so any difference between exports is the crop.
+const small = (f, t) => sh('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', f, '-frames:v', '1', '-vf', 'scale=36:64,format=gray', '-f', 'rawvideo', '-'])
+const mad = (x, y) => { let d = 0; for (let i = 0; i < x.length; i++) d += Math.abs(x[i] - y[i]); return d / x.length }
+const fv = probe(focusT.file).find((st) => st.codec_type === 'video')
+const early = { l: small(focusL.file, 0.1), r: small(focusR.file, 0.1), t: small(focusT.file, 0.1) }
+const late = { l: small(focusL.file, 2.8), r: small(focusR.file, 2.8), t: small(focusT.file, 2.8) }
+record.focusCrop = {
+  video: fv && { width: fv.width, height: fv.height },
+  leftVsRightAtSameInstant: Math.round(mad(late.l, late.r) * 10) / 10,
+  trackEarly: { vsLeft: Math.round(mad(early.t, early.l) * 10) / 10, vsRight: Math.round(mad(early.t, early.r) * 10) / 10 },
+  trackLate: { vsLeft: Math.round(mad(late.t, late.l) * 10) / 10, vsRight: Math.round(mad(late.t, late.r) * 10) / 10 },
+  unit: 'mean absolute grey-level difference (0-255) on 36x64 downscaled frames',
+}
+frame(focusL.file, 2.8, join(ev, 'export-focus-left.png'), 'scale=270:-1'); frame(focusR.file, 2.8, join(ev, 'export-focus-right.png'), 'scale=270:-1'); frame(focusT.file, 2.8, join(ev, 'export-focus-track-late.png'), 'scale=270:-1')
 record.checks = {
   h264_1080p: !!(v && v.codec_name === 'h264' && v.width === 1920 && v.height === 1080),
   speechOnTrack: !!(a && Math.abs(record.audio.measuredHz - 880) < 20),
   brandAccentVisible: record.brandAccentPixels > 600,
   brandFontSurvivedExport: oW > 200 && pW > 200 && oW < pW * 0.9,
+  focusCropDrawnInExport: !!(fv && fv.width === 1080 && fv.height === 1920) && record.focusCrop.leftVsRightAtSameInstant > 12,
+  focusTrackFollowsInExport: record.focusCrop.trackEarly.vsLeft < record.focusCrop.trackEarly.vsRight * 0.5 && record.focusCrop.trackLate.vsRight < record.focusCrop.trackLate.vsLeft * 0.5,
 }
 record.passed = Object.values(record.checks).every(Boolean)
 writeFileSync(join(ev, 'personalized-export.json'), JSON.stringify(record, null, 2) + '\n')

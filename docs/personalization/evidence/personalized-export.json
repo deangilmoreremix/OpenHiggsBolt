@@ -1,16 +1,16 @@
 {
-  "checkedAt": "2026-12-13T11:55:25.675Z",
+  "checkedAt": "2026-12-16T07:14:34.518Z",
   "runtime": "headless Chromium via Playwright; app code: exportPersonalizedVideo (Remotion web renderer). Fixture business and stand-in speech, not a customer export.",
   "exports": {
     "oswald": {
-      "bytes": 978490,
-      "ms": 4584,
+      "bytes": 966886,
+      "ms": 4288,
       "mime": "video/mp4",
       "warning": null
     },
     "defaultFont": {
-      "bytes": 971832,
-      "ms": 4040
+      "bytes": 961736,
+      "ms": 3573
     }
   },
   "video": {
@@ -26,16 +26,34 @@
     "speechStandInHz": 880,
     "sourceVideoOwnToneHz": 440
   },
-  "brandAccentPixels": 920,
+  "brandAccentPixels": 919,
   "headlineWidthPx": {
     "oswald": 607,
     "defaultFont": 735
+  },
+  "focusCrop": {
+    "video": {
+      "width": 1080,
+      "height": 1920
+    },
+    "leftVsRightAtSameInstant": 76.1,
+    "trackEarly": {
+      "vsLeft": 11.8,
+      "vsRight": 77.4
+    },
+    "trackLate": {
+      "vsLeft": 69.1,
+      "vsRight": 20.3
+    },
+    "unit": "mean absolute grey-level difference (0-255) on 36x64 downscaled frames"
   },
   "checks": {
     "h264_1080p": true,
     "speechOnTrack": true,
     "brandAccentVisible": true,
-    "brandFontSurvivedExport": true
+    "brandFontSurvivedExport": true,
+    "focusCropDrawnInExport": true,
+    "focusTrackFollowsInExport": true
   },
   "passed": true
 }
