@@ -131,7 +131,7 @@
       "whyToUse": "Fit a channel and clean up the picture.",
       "inputRequired": "A recording.",
       "restrictions": "Runs in your browser when you click Apply edits.",
-      "details": "Edit also changes how the picture looks. Shape offers Same as recording, 16:9, 1:1, 4:5 and 9:16. You can set Rotate, Flip, Zoom, Brightness, Contrast, Saturation, Warmth and Vignette. Reset look returns the picture to its start. Background offers Keep it, Blur, Picture or Solid colour.\n\nUse these controls to fit a channel and clean up the picture. You need a recording. The changes run in your browser when you click Apply edits, so nothing is final until you do."
+      "details": "Edit also changes how the picture looks. Shape offers Same as recording, 16:9, 1:1, 4:5 and 9:16. You can set Rotate, Flip, Zoom, Brightness, Contrast, Saturation, Warmth and Vignette. Reset look returns the picture to its start. Background offers Keep it, Blur, Picture or Solid color.\n\nUse these controls to fit a channel and clean up the picture. You need a recording. The changes run in your browser when you click Apply edits, so nothing is final until you do."
     },
     {
       "feature": "Audio and music",

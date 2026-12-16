@@ -101,6 +101,13 @@ export const GUIDE_CSS = `
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .sg-chips li{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:#d4d7de}
 .sg-feature--text{grid-template-columns:1fr!important}
+.sg-feature--text>div{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:40px;align-items:start}
+.sg-feature--text>div>.sg-num,.sg-feature--text>div>h3,.sg-feature--text>div>.sg-def,.sg-feature--text>div>.sg-more{grid-column:1}
+.sg-feature--text>div>.sg-dl{grid-column:2;grid-row:1/span 4;margin-top:4px}
+.sg-feature--text>div>.sg-fclips{grid-column:1/-1}
+.sg-feature h3{margin:4px 0 12px;font-size:20px;line-height:1.3}
+.sg-more p{max-width:68ch}
+@media(max-width:860px){.sg-feature--text>div{display:block}.sg-feature--text>div>.sg-dl{margin-top:20px}}
 .sg-feature{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;padding:28px;border:1px solid var(--line);background:var(--panel);border-radius:18px;margin:0 0 20px;scroll-margin-top:80px}
 .sg-feature:nth-child(even) .sg-shot{order:2}
 .sg-feature .sg-num{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.12em}

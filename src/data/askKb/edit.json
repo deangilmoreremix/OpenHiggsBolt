@@ -251,7 +251,7 @@
       "whyToUse": "Soundtracks and voice",
       "inputRequired": "Prompt (some models also take source files)",
       "restrictions": "Output is audio, shown with an audio player.",
-      "details": "Open the 'AI Audio & Music' card and pick a model. If a 'Prompt' box appears, describe the music, voice or sound effect you want. If the model asks for source files, add them to the boxes shown, such as 'Source audio'. Click 'Generate', play the result in the audio player, and click 'Download'.\n\nUse it to create soundtracks, speech and sound effects from text. The Prompt is the main input. Some models also take source files. Read the grey hint in the Prompt box, because it comes from the chosen model and tells you what to write. The output is audio only. It is shown in an audio player, and audio results do not get the 'Add to Video Page' button."
+      "details": "Open the 'AI Audio & Music' card and pick a model. If a 'Prompt' box appears, describe the music, voice or sound effect you want. If the model asks for source files, add them to the boxes shown, such as 'Source audio'. Click 'Generate', play the result in the audio player, and click 'Download'.\n\nUse it to create soundtracks, speech and sound effects from text. The Prompt is the main input. Some models also take source files. Read the gray hint in the Prompt box, because it comes from the chosen model and tells you what to write. The output is audio only. It is shown in an audio player, and audio results do not get the 'Add to Video Page' button."
     },
     {
       "feature": "Anime Generator",
@@ -267,7 +267,7 @@
       "whyToUse": "Clean up a picture",
       "inputRequired": "Image (plus any extra box the model shows)",
       "restrictions": "Single model",
-      "details": "Open the 'Remove Object' card. Under 'Source image', click 'Upload image' and choose the photo. Under 'Mask image', add a picture that marks the area to remove. Click 'Generate' and wait for the picture to appear under 'Result'. Then click 'Download' to save the cleaned picture.\n\nUse it to erase unwanted objects from a photo and let the AI fill the gap. The 'Mask image' is required, and Generate will not run without it. This screen has no painting tool, so make the mask in another image editor first. This tool has a single model. Which colour or shape in the mask marks the area to erase is not defined, and the result quality depends on the remote AI service."
+      "details": "Open the 'Remove Object' card. Under 'Source image', click 'Upload image' and choose the photo. Under 'Mask image', add a picture that marks the area to remove. Click 'Generate' and wait for the picture to appear under 'Result'. Then click 'Download' to save the cleaned picture.\n\nUse it to erase unwanted objects from a photo and let the AI fill the gap. The 'Mask image' is required, and Generate will not run without it. This screen has no painting tool, so make the mask in another image editor first. This tool has a single model. Which color or shape in the mask marks the area to erase is not defined, and the result quality depends on the remote AI service."
     },
     {
       "feature": "Extend Image",
@@ -307,7 +307,7 @@
       "whyToUse": "Restore old photos",
       "inputRequired": "Image",
       "restrictions": "Single model",
-      "details": "Open the 'Colorize' card. Under 'Reference image', click 'Upload image' and choose your black-and-white photo. Click 'Generate' and wait for the result under 'Result'. Then click 'Download' to save the coloured photo.\n\nUse it to add full color to black-and-white photos, which helps when you restore old pictures. The image is the only required input. This screen has no color controls, so you cannot choose specific colors. The tool has a single model. The colors chosen, and the output quality, are decided by the remote AI service."
+      "details": "Open the 'Colorize' card. Under 'Reference image', click 'Upload image' and choose your black-and-white photo. Click 'Generate' and wait for the result under 'Result'. Then click 'Download' to save the colored photo.\n\nUse it to add full color to black-and-white photos, which helps when you restore old pictures. The image is the only required input. This screen has no color controls, so you cannot choose specific colors. The tool has a single model. The colors chosen, and the output quality, are decided by the remote AI service."
     },
     {
       "feature": "Add Watermark",

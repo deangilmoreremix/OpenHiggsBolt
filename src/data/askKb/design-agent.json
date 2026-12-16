@@ -254,7 +254,7 @@
       "whyToUse": "Make personal versions of a result.",
       "inputRequired": "At least one generated image or video.",
       "restrictions": "It is greyed out until there is something to personalize; hovering it says 'Upload or generate something first, then personalize it'.",
-      "details": "A 'Personalize' button sits in the prompt bar next to Templates. It uses the asset open in the viewer. If none is open, it uses the newest image or video Go-AI made. It then opens the Personalization window.\n\nUse it to make personal versions of a result. You need at least one generated image or video. Until then the button is greyed out. Hover over it and it says 'Upload or generate something first, then personalize it'."
+      "details": "A 'Personalize' button sits in the prompt bar next to Templates. It uses the asset open in the viewer. If none is open, it uses the newest image or video Go-AI made. It then opens the Personalization window.\n\nUse it to make personal versions of a result. You need at least one generated image or video. Until then the button is grayed out. Hover over it and it says 'Upload or generate something first, then personalize it'."
     },
     {
       "feature": "API key button and access prompts",

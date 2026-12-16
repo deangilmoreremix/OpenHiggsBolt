@@ -347,7 +347,7 @@
       "whyToUse": "Keep the page text, colours and tone in line with your business.",
       "inputRequired": "A website address.",
       "restrictions": "Offer buttons and links are never changed automatically. You choose what to apply, and Undo last apply reverses the last change.",
-      "details": "The Business profile panel keeps the page in line with your business. You enter your website, click Read website and review what was found. Then you click Save these details to this page. Later you can use Refresh from website, Apply selected, Undo last apply and Apply brand colours and fonts from your Brand kit.\n\nIt helps keep text, colours and tone consistent. You need a website address. Offer buttons and links are never changed automatically. You choose what to apply, so check the list before you confirm. If a change is not what you wanted, Undo last apply reverses the last change."
+      "details": "The Business profile panel keeps the page in line with your business. You enter your website, click Read website and review what was found. Then you click Save these details to this page. Later you can use Refresh from website, Apply selected, Undo last apply and Apply brand colors and fonts from your Brand kit.\n\nIt helps keep text, colors and tone consistent. You need a website address. Offer buttons and links are never changed automatically. You choose what to apply, so check the list before you confirm. If a change is not what you wanted, Undo last apply reverses the last change."
     },
     {
       "feature": "Quality check",
@@ -355,7 +355,7 @@
       "whyToUse": "Catch problems before visitors do.",
       "inputRequired": "A page with content.",
       "restrictions": "Critical issues block publishing with Fix before publishing followed by the issues. Optimise image offers Download smaller copy; Measure checks sizes.",
-      "details": "The Quality check section lists problems on your page by severity: Must fix, Worth fixing and Tips. Each item has How to fix and Go to section, so you can jump straight to the problem. Check again re-runs the check after you make changes. A Pictures and videos check tests that your media loads.\n\nUse it to catch problems before visitors do. The page needs content to check. Critical issues block publishing, and the message reads Fix before publishing followed by the issues. For heavy pictures, Optimise image offers Download smaller copy, and Measure checks sizes."
+      "details": "The Quality check section lists problems on your page by severity: Must fix, Worth fixing and Tips. Each item has How to fix and Go to section, so you can jump straight to the problem. Check again re-runs the check after you make changes. A Pictures and videos check tests that your media loads.\n\nUse it to catch problems before visitors do. The page needs content to check. Critical issues block publishing, and the message reads Fix before publishing followed by the issues. For heavy pictures, Optimize image offers Download smaller copy, and Measure checks sizes."
     },
     {
       "feature": "Link name and visibility",
