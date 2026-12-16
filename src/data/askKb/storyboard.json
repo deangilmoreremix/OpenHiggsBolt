@@ -176,133 +176,152 @@
       "explanation": "Type your idea in 'What do you want your storyboard to be about?' (example placeholder: a 30-second launch ad for a trail-running shoe). Press 'Generate storyboard'. While it works the button reads 'Planning...' and placeholder cards say 'Planning shots...'. A length written in the text such as '30 second' or '2 minute' sets the total length if you have not set it yourself.",
       "whyToUse": "Fastest way to get a full shot plan.",
       "inputRequired": "A description or a title/subject. Otherwise 'Describe what you want to make first.'",
-      "restrictions": "If frames already exist you are asked 'Replace the current frames with a new storyboard?'."
+      "restrictions": "If frames already exist you are asked 'Replace the current frames with a new storyboard?'.",
+      "details": "Type your idea in 'What do you want your storyboard to be about?' and press 'Generate storyboard'. While the studio works, the button reads 'Planning...' and placeholder cards say 'Planning shots...'. If you write a length such as '30 second' or '2 minute', the studio uses it as the total length, unless you set the length yourself.\n\nThis is the fastest way to get a full shot plan. You need a description, or a title or subject instead. Without either you see 'Describe what you want to make first.' With an OpenAI key the story is AI-written. Without one, the studio uses a built-in story-arc template and tells you so. If frames already exist, you are asked 'Replace the current frames with a new storyboard?', so check before you confirm."
     },
     {
       "feature": "Customize panel",
       "explanation": "The optional fields are 'Title or subject (optional)' and Video type. Video type offers Commercial, Brand Film, Trailer, Social Reel, Testimonial, Documentary, Short Film and Explainer. Tone offers Dramatic, Cinematic, Upbeat, Luxury, Gritty, Minimal, Emotional and Humorous.\n\n'Total length (sec)' has a minimum of 6, a maximum of 300 and a default of 60. 'Frames (3-12)' sets the number of frames. The other fields are Audience, 'Call to action (optional)' and 'Characters, setting and look (kept the same in every frame)'. Visual style, Lighting and Color grade complete the list.",
       "whyToUse": "Steer the story and keep the same character and look in every frame.",
       "inputRequired": "None.",
-      "restrictions": "Frames are clamped to 3-12. By default about one frame per 5 seconds of length."
+      "restrictions": "Frames are clamped to 3-12. By default about one frame per 5 seconds of length.",
+      "details": "The Customize panel holds optional settings that steer the story. You can set 'Title or subject (optional)', Video type, Tone, Audience and 'Call to action (optional)'. Video type offers Commercial, Brand Film, Trailer, Social Reel, Testimonial, Documentary, Short Film and Explainer. Tone offers Dramatic, Cinematic, Upbeat, Luxury, Gritty, Minimal, Emotional and Humorous. Visual style, Lighting and Color grade complete the list.\n\n'Total length (sec)' runs from 6 to 300 and defaults to 60. 'Frames (3-12)' sets the number of frames, by default about one per 5 seconds. Frames are clamped to 3-12. Fill in 'Characters, setting and look (kept the same in every frame)' whenever people or places repeat. Keep that text short and specific. Nothing here is required."
     },
     {
       "feature": "Also generate frame images",
       "explanation": "A checkbox next to the Generate button, ticked by default. When ticked and an image key is available, every frame is drawn right after planning.",
       "whyToUse": "Get pictures straight away.",
       "inputRequired": "An OpenAI key or a MuAPI key for images.",
-      "restrictions": "Untick it to plan first and draw later with 'Generate all frames'."
+      "restrictions": "Untick it to plan first and draw later with 'Generate all frames'.",
+      "details": "'Also generate frame images' is a checkbox next to the Generate button, and it is ticked by default. When it is ticked and an image key is available, the studio draws every frame right after it plans the shots. You get pictures straight away, with no second step.\n\nYou need an OpenAI key or a MuAPI key for images. If you have no key yet, a box asks for one when you first try to draw. Untick the box if you expect to edit the plan first. You can then draw later with 'Generate all frames'. Planning first and drawing second avoids paying for pictures you may replace."
     },
     {
       "feature": "Frame cards",
       "explanation": "Each frame has move earlier/later arrows, duplicate and delete buttons, and an image area. The Shot list offers Wide Shot, Medium Shot, Close-Up, Extreme Close-Up, POV, Overhead and Low Angle. The Camera list offers Static, Pan Left, Pan Right, Tilt Up, Tilt Down, Dolly In, Dolly Out, Tracking, Handheld, Crane / Drone, Zoom In and Orbit.\n\nA frame also has Seconds (1 to 60), 'What we see' ('Describe this shot...'), 'Narration / dialogue', 'Director notes' and a reference image option. A button reads 'Generate frame', or 'Regenerate' once there is an image. The actions '▶ Animate' and 'Publish' complete the card.",
       "whyToUse": "Fine control over each shot.",
       "inputRequired": "A description for each frame you want drawn ('Describe this frame first.').",
-      "restrictions": "At most 40 frames in total ('That is plenty of frames. Delete some first.'). The last frame cannot be deleted."
+      "restrictions": "At most 40 frames in total ('That is plenty of frames. Delete some first.'). The last frame cannot be deleted.",
+      "details": "Each frame on the board is a card. Arrows move it earlier or later, and there are duplicate and delete buttons. The Shot list offers Wide Shot, Medium Shot, Close-Up, Extreme Close-Up, POV, Overhead and Low Angle. The Camera list offers Static, Pan Left, Pan Right, Tilt Up, Tilt Down, Dolly In, Dolly Out, Tracking, Handheld, Crane / Drone, Zoom In and Orbit.\n\nA card also has Seconds (1 to 60), 'What we see', 'Narration / dialogue', 'Director notes' and a reference image option. The button reads 'Generate frame', or 'Regenerate' once there is an image. Each frame you want drawn needs a description, or you see 'Describe this frame first.' A board holds at most 40 frames, and the last frame cannot be deleted."
     },
     {
       "feature": "Start from shot preset",
       "explanation": "The button '✨ Start from shot preset' fills the description with a starter for the chosen shot type, for example Wide Shot becomes 'Establishing shot, wide angle, epic landscape, professional cinematography'. If the box already has text you are asked 'Replace this frame's description?'.",
       "whyToUse": "Overcome a blank page.",
       "inputRequired": "A shot type.",
-      "restrictions": "Replaces the description."
+      "restrictions": "Replaces the description.",
+      "details": "The '✨ Start from shot preset' button fills a frame's description with a starter for the chosen shot type. For example, Wide Shot becomes 'Establishing shot, wide angle, epic landscape, professional cinematography'. You then edit the text to fit your story.\n\nIt helps when you face a blank description box and do not know how to begin. It needs a shot type to be chosen. Be aware that it replaces the description. If the box already has text, you are asked 'Replace this frame's description?', so you can cancel and keep your own words."
     },
     {
       "feature": "Generate all frames / Retry failed",
       "explanation": "'Generate all frames' draws every frame with a description, two at a time (frames that already have a picture are drawn again, each as another paid request), with a progress bar and a count like '3/6 · 1 failed'. The same button becomes 'Stop'. 'Retry failed' reruns frames that failed. Finished frames are kept when you stop ('Stopped. Finished frames are kept.'). When done you see 'All frames generated' or 'N frame(s) failed. Use \"Retry failed\".'.",
       "whyToUse": "Draw the whole board in one go.",
       "inputRequired": "At least one frame with a description ('Describe at least one frame first.') and an API key.",
-      "restrictions": "Each frame is tried up to 3 times before failing and each image has a 180-second time limit."
+      "restrictions": "Each frame is tried up to 3 times before failing and each image has a 180-second time limit.",
+      "details": "'Generate all frames' draws every frame that has a description, two at a time. A progress bar and a count such as '3/6 · 1 failed' show how it is going. The same button becomes 'Stop', and finished frames are kept ('Stopped. Finished frames are kept.'). 'Retry failed' reruns only the frames that failed. When done you see 'All frames generated' or 'N frame(s) failed. Use \"Retry failed\".'\n\nUse it to draw the whole board in one go. You need at least one frame with a description and an API key. Frames that already have a picture are drawn again, and each one is another paid request. Each frame is tried up to 3 times, and each image has a 180-second time limit."
     },
     {
       "feature": "Save, Load and Export",
       "explanation": "Type a name in 'Project name' and press Save (Ctrl+S), Load or Delete. Save writes the project on this device and, when you are signed in, to your account too. Saved boards are listed under 'Saved storyboards' with an Open button. Ones that are in your account are marked with a cloud (☁). Load opens the newer of the device copy and the account copy; a newer account copy replaces the device copy, so export JSON first if you have edits that never synced. Delete asks for confirmation and removes the project from this device and your account.\n\nA small status next to the buttons says what sync is doing. It can read '☁ Synced', '☁ N in your account', 'Sign in to sync across devices', 'Saved on this device only' or 'Offline: saved on this device'.\n\nThe Export menu offers 'PDF shot sheet', 'CSV shot list' and 'JSON'. The PDF opens in a new window. If it is blocked, you see 'Popup blocked. Please allow popups to export PDF.'",
       "whyToUse": "Keep your plan, pick it up on another device, and share it.",
       "inputRequired": "A project name; frames to export ('Nothing to export yet. Generate a storyboard first.'). Sign in to sync to your account.",
-      "restrictions": "Account sync needs you to be signed in and online. Otherwise the project is saved on this device only (browser storage). Names longer than 120 characters do not sync, and an account holds up to 100 storyboards.\n\nGenerated images that come back as inline data (for example from OpenAI) are not uploaded. The toast tells you how many stay on this device only. If storage is full or blocked, you see 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved \"name\" on this device without N large image(s). Export a PDF to keep them.')."
+      "restrictions": "Account sync needs you to be signed in and online. Otherwise the project is saved on this device only (browser storage). Names longer than 120 characters do not sync, and an account holds up to 100 storyboards.\n\nGenerated images that come back as inline data (for example from OpenAI) are not uploaded. The toast tells you how many stay on this device only. If storage is full or blocked, you see 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved \"name\" on this device without N large image(s). Export a PDF to keep them.').",
+      "details": "Type a name in 'Project name', then press Save (Ctrl+S), Load or Delete. Save writes the project on this device and, if signed in, to your account. Saved boards are listed under 'Saved storyboards' with an Open button, and a cloud (☁) marks those in your account. Load opens the newer of the device copy and the account copy. A newer account copy replaces the device copy, so export JSON first if you have unsynced edits. The Export menu offers 'PDF shot sheet', 'CSV shot list' and 'JSON'.\n\nExport needs frames. Account sync needs sign-in and a connection. Names over 120 characters do not sync. An account holds up to 100 storyboards. Inline images, such as those from OpenAI, are not uploaded."
     },
     {
       "feature": "Layout, Undo and Redo",
       "explanation": "Layout list: Horizontal, Grid, Story. Undo and Redo buttons (Ctrl+Z, Ctrl+Shift+Z) step through your edits.",
       "whyToUse": "View the board your way and recover from mistakes.",
       "inputRequired": "None.",
-      "restrictions": "Keyboard undo is ignored while you are typing in a text field."
+      "restrictions": "Keyboard undo is ignored while you are typing in a text field.",
+      "details": "The Layout list changes how the board is shown. Your choices are Horizontal, Grid and Story. Pick the one that suits the way you like to review the frames. The Undo and Redo buttons step back and forward through your edits. The shortcuts are Ctrl+Z and Ctrl+Shift+Z.\n\nUse them to view the board your way and to recover from mistakes. They need no input. One thing to watch: keyboard undo is ignored while you are typing in a text field. In that case the text box handles the undo, so use the Undo button to step back through board edits."
     },
     {
       "feature": "Send to video studio and Animate",
       "explanation": "'Send to video studio ▸' opens Cinema Studio with your storyboard (its frames, lengths and aspect ratio). '▶ Animate' on a frame opens Video Studio with that frame's image, description (plus camera move) and duration. Frames that are still inline pictures are uploaded first ('Uploading your frame…').",
       "whyToUse": "Turn the plan into video.",
       "inputRequired": "A generated image on the frame to animate ('Generate this frame first, then animate it.').",
-      "restrictions": "'▶ Animate' needs a generated image ('Generate this frame first, then animate it.'). If the other studio cannot be opened you see 'Could not open the other studio from here. Your storyboard is unchanged.' The hand-off waits up to 45 seconds for the upload."
+      "restrictions": "'▶ Animate' needs a generated image ('Generate this frame first, then animate it.'). If the other studio cannot be opened you see 'Could not open the other studio from here. Your storyboard is unchanged.' The hand-off waits up to 45 seconds for the upload.",
+      "details": "These two actions turn the plan into video. 'Send to video studio ▸' opens Cinema Studio with your storyboard, including its frames, lengths and aspect ratio. '▶ Animate' on a frame opens Video Studio with that frame's image, its description (plus the camera move) and its duration. Frames that are still inline pictures are uploaded first, and you see 'Uploading your frame…'.\n\n'▶ Animate' needs a generated image on the frame. If there is none, you see 'Generate this frame first, then animate it.' The hand-off waits up to 45 seconds for the upload. If the other studio cannot be opened, you see 'Could not open the other studio from here. Your storyboard is unchanged.' Your board is safe, so try again."
     },
     {
       "feature": "Model and aspect ratio buttons",
       "explanation": "Two buttons in the toolbar open pickers: the model button opens a searchable list of text-to-image models, and the aspect ratio button opens an 'Aspect Ratio' list. Choosing a model whose ratios do not include the current one switches the ratio to the model's first ratio, and the Generation settings panel updates to what that model supports.",
       "whyToUse": "Choose the look and shape of every frame image.",
       "inputRequired": "None. A model and ratio are preselected.",
-      "restrictions": "The same model and ratio are used for every frame you draw."
+      "restrictions": "The same model and ratio are used for every frame you draw.",
+      "details": "Two buttons in the toolbar open pickers. The model button opens a searchable list of text-to-image models. The aspect ratio button opens an 'Aspect Ratio' list. Choose a model and ratio before you draw, because they set the look and shape of every frame image. The same model and ratio are used for every frame.\n\nNothing is required, since a model and ratio are preselected. Watch for one side effect. If you choose a model whose ratios do not include the current one, the ratio switches to the model's first ratio. The Generation settings panel also updates to what that model supports. If your ratio changed, choose it again after changing the model."
     },
     {
       "feature": "Drag to reorder and open a frame full screen",
       "explanation": "Besides the move earlier / later arrows you can drag a frame card onto another card to move it there (drag from the card edge, not from inside a text box). Clicking a generated frame image opens it in a full-screen preview.",
       "whyToUse": "Reorder the story quickly and inspect a drawing in detail.",
       "inputRequired": "At least two frames to reorder.",
-      "restrictions": "Reordering can be undone with Undo."
+      "restrictions": "Reordering can be undone with Undo.",
+      "details": "You can reorder frames in two ways. Use the move earlier or later arrows, or drag a frame card onto another card to move it there. Drag from the card edge, not from inside a text box. Clicking a generated frame image opens it in a full-screen preview, so you can inspect the drawing in detail.\n\nReordering is a quick way to reshape the story, and it needs at least two frames. A reorder can be undone with Undo if you do not like the result. The full-screen preview works only on frames that have a generated image."
     },
     {
       "feature": "Tools menu: Recipes and Prompts",
       "explanation": "The '⋮ Tools' menu lists '🎯 GTM Boost', '📋 Recipes', '📚 Prompts' and '⚖ Compare frames'. Recipes opens the Recipes window for Storyboard; Prompts opens the prompt gallery and puts the chosen prompt into the story box.",
       "whyToUse": "Start from a saved recipe or a ready-made prompt.",
       "inputRequired": "None.",
-      "restrictions": "Prompts fill the story box only; press 'Generate storyboard' to use them."
+      "restrictions": "Prompts fill the story box only; press 'Generate storyboard' to use them.",
+      "details": "The '⋮ Tools' menu lists '🎯 GTM Boost', '📋 Recipes', '📚 Prompts' and '⚖ Compare frames'. Recipes opens the Recipes window for Storyboard, where you can start from a saved recipe. Prompts opens the prompt gallery. When you choose a prompt, it is put into the story box.\n\nUse these when you want a ready-made starting point instead of writing from scratch. Nothing is required. Remember that a prompt only fills the story box. Nothing is generated until you press 'Generate storyboard'. You can edit the prompt first if you want to adjust it."
     },
     {
       "feature": "Thumbnail, Personalize and Video Pages",
       "explanation": "'🖼 Thumbnail' opens the thumbnail designer for the board's cover (using the current aspect ratio). 'Personalize' opens the app's Personalize window so the story or a frame can be written for one contact. 'Video Pages' opens the landing-page picker so the board's output can go on a video page.",
       "whyToUse": "Add a cover image, make the board personal to one contact, or publish it on a video page.",
       "inputRequired": "Optional.",
-      "restrictions": "All three are optional extras."
+      "restrictions": "All three are optional extras.",
+      "details": "Three optional buttons extend the board. '🖼 Thumbnail' opens the thumbnail designer for the board's cover, using the current aspect ratio. 'Personalize' opens the app's Personalize window, so the story or a frame can be written for one contact. 'Video Pages' opens the landing-page picker, so the board's output can go on a video page.\n\nUse them to add a cover image, make the board personal to one contact, or publish it on a video page. All three are optional extras. You do not need them to plan, draw, save or export a storyboard."
     },
     {
       "feature": "Timeline strip",
       "explanation": "Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds. Each block shows its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it.\n\nDrag a block's right edge to change that frame's length in whole seconds. The hint reads 'Drag a frame's right edge to change its length, or focus the edge and use ← →'. The card's seconds box, the timeline total and the summary update as you drag. With the keyboard, focus the edge, which is a slider labeled 'Frame N length'. Then press the arrow keys (Shift = 5 seconds), Home or End.",
       "whyToUse": "Retime frames visually and jump to a frame.",
       "inputRequired": "At least one frame.",
-      "restrictions": "A frame can be 1 to 60 seconds. One drag is one Undo step. Long storyboards scroll sideways inside the strip."
+      "restrictions": "A frame can be 1 to 60 seconds. One drag is one Undo step. Long storyboards scroll sideways inside the strip.",
+      "details": "Under the toolbar, a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds. Each block shows its number and shot abbreviation, with the generated picture dimmed behind. Hover to see 'Frame N: shot · camera · Ns'. Click a block to scroll to that frame card and highlight it.\n\nDrag a block's right edge to change that frame's length in whole seconds. The seconds box, the timeline total and the summary update as you drag. For the keyboard, focus the edge, a slider labeled 'Frame N length'. Use the arrow keys (Shift = 5 seconds), Home or End. A frame can be 1 to 60 seconds. One drag is one Undo step. Check the total against your target length."
     },
     {
       "feature": "Publish a frame",
       "explanation": "The 'Publish' button on a frame card opens the app's social publisher with that frame's image. A frame that is still an inline picture is uploaded first ('Uploading your frame…').",
       "whyToUse": "Share a single frame.",
       "inputRequired": "A generated image ('Generate this frame first.').",
-      "restrictions": "Publishes the still image only, not the whole board. 'Could not upload this frame for publishing.' means the upload failed; try again."
+      "restrictions": "Publishes the still image only, not the whole board. 'Could not upload this frame for publishing.' means the upload failed; try again.",
+      "details": "The 'Publish' button on a frame card opens the app's social publisher with that frame's image. If the frame is still an inline picture, it is uploaded first, and you see 'Uploading your frame…'. Use it to share a single frame.\n\nThe frame needs a generated image. If it has none, you see 'Generate this frame first.' Keep in mind that it publishes the still image only, not the whole board. If you see 'Could not upload this frame for publishing.', the upload failed, so try again."
     },
     {
       "feature": "Brief helpers: build by hand, Edit brief, New storyboard, How it works",
       "explanation": "Under the Generate button the link 'or build the frames by hand' starts a board with one blank Wide Shot frame. Once a board exists the brief collapses to a summary with 'Edit brief' and 'New storyboard' buttons. A folded 'How it works' section explains the steps, and an attachment toolbar next to the story box uploads references (toast 'Reference uploaded'). 'Saved storyboards' with an Open button lists your saved projects.",
       "whyToUse": "Skip AI planning, change the brief, or start over.",
       "inputRequired": "None.",
-      "restrictions": "Whether attachments added at the brief stage are used when planning is not confirmed in the code read."
+      "restrictions": "Whether attachments added at the brief stage are used when planning is not confirmed in the code read.",
+      "details": "Several small helpers surround the brief. The link 'or build the frames by hand' sits under the Generate button. It starts a board with one blank Wide Shot frame, so you skip AI planning. Once a board exists, the brief collapses to a summary with 'Edit brief' and 'New storyboard' buttons. A folded 'How it works' section explains the steps. 'Saved storyboards' lists your projects with an Open button.\n\nAn attachment toolbar next to the story box uploads references, and you see 'Reference uploaded'. Use these helpers to change the brief or start over. If your brief seems to vanish after generating, click 'Edit brief'."
     },
     {
       "feature": "Autosave and keyboard shortcuts",
       "explanation": "Once a project has a name (after Save or Load), edits are saved automatically about 1.5 seconds after you stop. Ctrl+S (or Cmd+S) saves, Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (undo and redo are left to the text box while you are typing in one), and Escape closes the Compare frames overlay.\n\nA board that has no name yet is kept on this device when you leave the studio, and restored the next time it opens empty ('Restored your unsaved storyboard'). Save it under a name to keep it. A kept draft older than 7 days is dropped.",
       "whyToUse": "Keep work safe and move faster.",
       "inputRequired": "A project name for autosave.",
-      "restrictions": "Saved projects live in browser storage; a full or blocked browser reports it in a message."
+      "restrictions": "Saved projects live in browser storage; a full or blocked browser reports it in a message.",
+      "details": "Once a project has a name, after Save or Load, your edits are saved automatically about 1.5 seconds after you stop. Ctrl+S (or Cmd+S) saves, Ctrl+Z undoes, and Ctrl+Shift+Z or Ctrl+Y redoes. While you type in a text box, undo and redo are left to that box. Escape closes the Compare frames overlay.\n\nA board with no name is kept on this device when you leave the studio. It is restored the next time the studio opens empty, with 'Restored your unsaved storyboard'. Save it under a name to keep it, because a draft older than 7 days is dropped. Saved projects live in browser storage. A full or blocked browser reports it in a message."
     },
     {
       "feature": "Storyboards from the old planner",
       "explanation": "Storyboards saved by the previous Storyboard planner are imported once into this studio's Load list when it first opens. Each scene becomes a frame, the brief is kept, and the old copy is left where it was.",
       "whyToUse": "Keep earlier work after the switch.",
       "inputRequired": "None.",
-      "restrictions": "Only scenes, brief, characters and aspect ratio come across; the old Shot Editor settings, sketches and storyboard videos do not."
+      "restrictions": "Only scenes, brief, characters and aspect ratio come across; the old Shot Editor settings, sketches and storyboard videos do not.",
+      "details": "Storyboards saved by the previous Storyboard planner are imported once into this studio's Load list when it first opens. Each scene becomes a frame, and the brief is kept. The old copy is left where it was, so nothing is removed. You do not need to do anything. Open the Load list and pick the project.\n\nThis keeps your earlier work after the switch. Only scenes, brief, characters and aspect ratio come across. The old Shot Editor settings, sketches and storyboard videos do not. Keep that in mind if you relied on those items in the old planner."
     },
     {
       "feature": "Who can use it",
       "explanation": "Generate storyboard, Generate frame, Generate all frames, Save and the PDF shot sheet need an active SmartVideo GO plan. Without one, an upgrade prompt appears. CSV, JSON, editing and reordering are not blocked.",
       "whyToUse": "Know why a button shows an upgrade prompt.",
       "inputRequired": "A SmartVideo GO plan.",
-      "restrictions": "Which plan unlocks the studio is not confirmed in the code (it checks the SmartVideo GO entitlement)."
+      "restrictions": "Which plan unlocks the studio is not confirmed in the code (it checks the SmartVideo GO entitlement).",
+      "details": "Some actions are tied to a plan. Generate storyboard, Generate frame, Generate all frames, Save and the PDF shot sheet need an active SmartVideo GO plan. Without one, an upgrade prompt appears. CSV export, JSON export, editing and reordering are not blocked.\n\nUse this to understand why a button shows an upgrade prompt. You need an active SmartVideo GO plan to unlock the blocked actions."
     }
   ],
   "outputs": [

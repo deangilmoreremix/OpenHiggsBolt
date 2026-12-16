@@ -173,84 +173,96 @@
       "explanation": "A dialog titled Templates with the text 'Pick a starting point — specialized workflows for common tasks.', a 'Search templates...' box, 30 template cards and a Dismiss button.",
       "whyToUse": "Start from a ready-made recipe.",
       "inputRequired": "None",
-      "restrictions": "Choose one"
+      "restrictions": "Choose one",
+      "details": "The Templates pill opens a dialog titled Templates. It invites you to pick a starting point for common tasks. It has a 'Search templates...' box, 30 template cards and a Dismiss button. You search or scroll, then click one card.\n\nUse it to start from a ready-made recipe instead of a blank prompt. You can still add your own text. Choose one template at a time. After you pick one, a chip with its id appears next to the Templates button. Esc or Dismiss closes the picker without choosing."
     },
     {
       "feature": "Recent Projects",
       "explanation": "Home screen grid with a New Project tile and up to 8 of your latest projects; hover a project to delete it.",
       "whyToUse": "Return to your projects.",
       "inputRequired": "None",
-      "restrictions": "The list is saved in this browser only; reopening a project starts with an empty chat."
+      "restrictions": "The list is saved in this browser only; reopening a project starts with an empty chat.",
+      "details": "Under the prompt on the home screen, Recent Projects shows a New Project tile and up to 8 of your latest projects. Click a tile to open that project. Hover a project to delete it.\n\nUse it to return to your earlier work. It needs no input. The list is saved in this browser only. Reopening a project starts with an empty chat, so download any assets you want to keep before you leave."
     },
     {
       "feature": "References counter",
       "explanation": "Text like '0/14 references' beside the prompt buttons.",
       "whyToUse": "Shows how many references you can still add.",
       "inputRequired": "None",
-      "restrictions": "The '+' button is disabled while uploading or at 14."
+      "restrictions": "The '+' button is disabled while uploading or at 14.",
+      "details": "The counter sits beside the prompt buttons. It reads like '0/14 references'. The first number goes up as you attach files, so you always see how much room is left.\n\nUse it to see how many more references you can add. It needs no input from you. The limit is 14. The '+' button is disabled while a file is uploading and when you reach 14. To free a slot, remove a reference chip with its x, then add another file."
     },
     {
       "feature": "Prompt box and Send",
       "explanation": "The prompt box (typing hints like 'Ask Go-AI to create a video...') takes your request. Press Enter to send or Shift+Enter for a new line, or click the arrow button 'Send message'. The same box is at the bottom of the project chat.",
       "whyToUse": "Tell Go-AI what to make or change.",
       "inputRequired": "A MuAPI key and active SmartVideo GO access. A prompt, a template or at least one reference.",
-      "restrictions": "Send stays off until there is text, a template or a reference, and while a request runs. In a project chat it is also off while a plan waits for your answer. With only references, the message becomes 'Use the attached references.'"
+      "restrictions": "Send stays off until there is text, a template or a reference, and while a request runs. In a project chat it is also off while a plan waits for your answer. With only references, the message becomes 'Use the attached references.'",
+      "details": "The prompt box takes your request. Its typing hints read like 'Ask Go-AI to create a video...'. Press Enter to send, or Shift+Enter for a new line. You can also click the arrow button 'Send message'. The same box is at the bottom of the project chat.\n\nUse it to tell Go-AI what to make or change. You need a MuAPI key and active SmartVideo GO access, plus a prompt, a template or at least one reference. Send stays off until one of those is present, and while a request runs. In a project chat it is also off while a plan waits for your answer. With only references, the message becomes 'Use the attached references.'"
     },
     {
       "feature": "Mode pills",
       "explanation": "The pills agent, generate and edit sit at the top, next to the Brand Kit button. Agent is selected first. The chosen mode is added to each message so Go-AI knows what kind of job you want.",
       "whyToUse": "Steer Go-AI between letting it decide, creating new assets or changing an existing one.",
       "inputRequired": "None.",
-      "restrictions": "One mode at a time. The image actions in the viewer switch to edit by themselves."
+      "restrictions": "One mode at a time. The image actions in the viewer switch to edit by themselves.",
+      "details": "The pills agent, generate and edit sit at the top, next to the Brand Kit button. Agent is selected first. The chosen mode is added to each message as '[Mode: <mode>]', so Go-AI knows what kind of job you want.\n\nUse them to steer Go-AI. Agent lets it decide, generate creates new assets, and edit changes an existing one. You need no other input. Only one mode can be on at a time. The image actions in the viewer switch to edit by themselves."
     },
     {
       "feature": "Upload reference media",
       "explanation": "The '+' button ('Upload reference media') opens a file chooser for images, video and audio, several files at once. Each file becomes a chip you can remove with its x. 'Uploading reference...' with a percentage shows while it works, and the counter reads like '0/14 references'.",
       "whyToUse": "Give Go-AI pictures, clips or sounds to work from.",
       "inputRequired": "Files in an accepted format, a MuAPI key and active SmartVideo GO access.",
-      "restrictions": "Up to 14 references. Images and audio up to 10 MB, video up to 50 MB. Types: jpg, png, webp, mp4, webm, mov, mp3, wav, webm audio. A file over its limit shows '<name> exceeds the <N>MB upload limit'. Other types are skipped."
+      "restrictions": "Up to 14 references. Images and audio up to 10 MB, video up to 50 MB. Types: jpg, png, webp, mp4, webm, mov, mp3, wav, webm audio. A file over its limit shows '<name> exceeds the <N>MB upload limit'. Other types are skipped.",
+      "details": "The '+' button, named 'Upload reference media', opens a file chooser for images, video and audio. You can pick several files at once. Each file becomes a chip that you can remove with its x. 'Uploading reference...' with a percentage shows while it works.\n\nUse it to give Go-AI pictures, clips or sounds to work from. You need files in an accepted format, a MuAPI key and active SmartVideo GO access. The limit is 14 references. Images and audio can be up to 10 MB, and video up to 50 MB. A file over its limit shows '<name> exceeds the <N>MB upload limit'. Other file types are skipped."
     },
     {
       "feature": "Template chip and template run",
       "explanation": "After you pick a template from the Templates picker, a blue chip with its id (for example logo-design) appears next to the Templates button. Clicking its x ('Clear template') removes it. Sending with a template runs that template instead of a plain chat message.",
       "whyToUse": "Run a ready-made recipe with your own details.",
       "inputRequired": "A template chosen from the Templates picker.",
-      "restrictions": "One template at a time. A template, text or a reference is enough to send. The chip clears after you send."
+      "restrictions": "One template at a time. A template, text or a reference is enough to send. The chip clears after you send.",
+      "details": "After you pick a template, a blue chip with its id, for example logo-design, appears next to the Templates button. Click its x, named 'Clear template', to remove it. When you send with a template chosen, Go-AI runs that template instead of a plain chat message.\n\nUse it to run a ready-made recipe with your own details. You need a template from the Templates picker. Only one template can be active at a time. A template, text or a reference is enough to send. The chip clears after you send."
     },
     {
       "feature": "Chat screen and activity lines",
       "explanation": "Opening or creating a project shows the chat screen: '← Back' at the top left, the project name, the mode pills, the Brand Kit button and the key icon. Colored activity lines above the prompt box show steps such as 'Go-AI is planning' and 'Generation complete', and 'Go-AI is working...' shows while it runs.",
       "whyToUse": "Follow what Go-AI is doing and get back to the home screen.",
       "inputRequired": "An open project.",
-      "restrictions": "An empty chat shows 'Start your design project'. Only the last four activity lines are shown. Messages are not restored when you reopen a project."
+      "restrictions": "An empty chat shows 'Start your design project'. Only the last four activity lines are shown. Messages are not restored when you reopen a project.",
+      "details": "Opening or creating a project shows the chat screen. At the top are '← Back' at the left, the project name, the mode pills, the Brand Kit button and the key icon. Colored activity lines above the prompt box show steps such as 'Go-AI is planning' and 'Generation complete'. 'Go-AI is working...' shows while it runs.\n\nUse it to follow what Go-AI is doing and to get back to the home screen. You need an open project. An empty chat shows 'Start your design project'. Only the last four activity lines are shown. Messages are not restored when you reopen a project."
     },
     {
       "feature": "Asset viewer and Download",
       "explanation": "Generated assets appear as thumbnails under Go-AI's reply. A hover download icon saves one directly. Clicking a thumbnail opens a viewer with the asset name, its type, a player for video and audio, and a 'Download' button.",
       "whyToUse": "Look at a result in full size and save it.",
       "inputRequired": "A generated asset.",
-      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "Generated assets appear as thumbnails under Go-AI's reply. A download icon on hover saves one directly. Click a thumbnail to open a viewer. It shows the asset name, its type, a player for video and audio, and a 'Download' button.\n\nUse it to look at a result at full size and save it. You need a generated asset. Chat messages are not restored when you reopen a project, so download what you want to keep."
     },
     {
       "feature": "Add to Video Page and Post to social",
       "explanation": "In the viewer, image and video assets show an 'Add to Video Page' button and a 'Post to social' button. The first sends the asset to your video page and the second starts posting it to a social network.",
       "whyToUse": "Take a finished image or video straight to the next step.",
       "inputRequired": "An image or video asset open in the viewer.",
-      "restrictions": "Not shown for audio or text results."
+      "restrictions": "Not shown for audio or text results.",
+      "details": "In the viewer, image and video assets show an 'Add to Video Page' button and a 'Post to social' button. The first sends the asset to your video page. The second starts posting it to a social network.\n\nUse them to take a finished image or video straight to the next step. You need an image or video asset open in the viewer. The buttons are not shown for audio or text results."
     },
     {
       "feature": "Personalize button",
       "explanation": "A 'Personalize' button sits in the prompt bar next to Templates. It uses the asset open in the viewer, or else the newest image or video Go-AI made, and opens the Personalization window.",
       "whyToUse": "Make personal versions of a result.",
       "inputRequired": "At least one generated image or video.",
-      "restrictions": "It is greyed out until there is something to personalize; hovering it says 'Upload or generate something first, then personalize it'."
+      "restrictions": "It is greyed out until there is something to personalize; hovering it says 'Upload or generate something first, then personalize it'.",
+      "details": "A 'Personalize' button sits in the prompt bar next to Templates. It uses the asset open in the viewer. If none is open, it uses the newest image or video Go-AI made. It then opens the Personalization window.\n\nUse it to make personal versions of a result. You need at least one generated image or video. Until then the button is grayed out. Hover over it and it says 'Upload or generate something first, then personalize it'."
     },
     {
       "feature": "API key button and access prompts",
       "explanation": "The key icon at the top right opens the API key window; it shows as set when a key is saved. If you try to send, upload or create a project without a key, the same window opens. If SmartVideo GO access is not active, an upgrade prompt opens and activity lines say 'Payment required...'.",
       "whyToUse": "Fix the two common reasons a request does not start.",
       "inputRequired": "A MuAPI key and signed-in access to SmartVideo GO.",
-      "restrictions": "Without a key nothing is sent. A failed request adds 'Error: ... Please check your API key.' to the chat."
+      "restrictions": "Without a key nothing is sent. A failed request adds 'Error: ... Please check your API key.' to the chat.",
+      "details": "The key icon at the top right opens the API key window. It shows as set when a key is saved. If you try to send, upload or create a project without a key, the same window opens. If SmartVideo GO access is not active, an upgrade prompt opens, and activity lines say 'Payment required...'.\n\nUse it to fix the two common reasons a request does not start. You need a MuAPI key and signed-in access to SmartVideo GO. Without a key nothing is sent. A failed request adds 'Error: ... Please check your API key.' to the chat."
     }
   ],
   "outputs": [

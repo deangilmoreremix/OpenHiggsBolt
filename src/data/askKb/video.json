@@ -165,105 +165,120 @@
       "explanation": "Prompt-only generation.",
       "whyToUse": "New clips",
       "inputRequired": "Prompt",
-      "restrictions": "Model-dependent"
+      "restrictions": "Model-dependent",
+      "details": "Text to video makes a new clip from your words alone. You pick a model, choose From prompt in the video mode button if it appears, type a description and click Generate. The finished video then appears at the top of the gallery.\n\nUse it when you want a new clip and have no starting picture. The prompt is the only input, and it is required. The best prompts describe subject, action, setting and camera in one or two sentences. What is possible depends on the model, since each one offers different durations, aspect ratios and resolutions."
     },
     {
       "feature": "Image to video",
       "explanation": "Animate a still.",
       "whyToUse": "Bring pictures to life",
       "inputRequired": "Image",
-      "restrictions": "10MB images"
+      "restrictions": "10MB images",
+      "details": "Image to video brings a still picture to life. You choose the Animate image mode, upload your image with the upload button in the prompt bar, and describe the motion. The prompt is optional in many animate modes.\n\nIt helps when you already have a picture you want to move. You need an image. Images must be under 10MB. Larger files are rejected with 'Image exceeds 10MB limit.' Compress the file if that happens. In some cases the format follows the source image."
     },
     {
       "feature": "Video tools",
       "explanation": "Edit, extend, motion transfer, watermark removal and similar tools.",
       "whyToUse": "Work with existing video",
       "inputRequired": "Video",
-      "restrictions": "50MB videos"
+      "restrictions": "50MB videos",
+      "details": "Video tools work on a video that already exists. They include editing, extending, motion transfer and watermark removal. You find them in the Video Tools tab of the Model picker, or through modes such as Edit video, Extend video and Transfer motion.\n\nUse them when you want to change a clip instead of creating a new one. You need to upload a video, and videos must be under 50MB. Some tools do not use a prompt, so the prompt box is disabled for them, for example when removing a watermark."
     },
     {
       "feature": "Model picker",
       "explanation": "The model button in the prompt bar shows the current model. Click it to open the 'Model' list with tabs All, Text to Video, Image to Video and Video Tools, provider icons (or All Providers) and the 'Search models...' box.",
       "whyToUse": "Choose which video model makes your clip.",
       "inputRequired": "Nothing. A model is chosen when the studio opens.",
-      "restrictions": "Which buttons appear in the bar depends on the chosen model, since controls that do not apply to a model are not shown."
+      "restrictions": "Which buttons appear in the bar depends on the chosen model, since controls that do not apply to a model are not shown.",
+      "details": "The model button in the prompt bar shows the current model. Click it to open the 'Model' list. It has the tabs All, Text to Video, Image to Video and Video Tools. You can also use the provider icons (or All Providers) and the 'Search models...' box, then click a model.\n\nThis is where you choose which model makes your clip. You do not have to set anything first, because a model is chosen when the studio opens. Choose the model first, since the other controls depend on it. Buttons that do not apply to the chosen model are not shown."
     },
     {
       "feature": "Video mode menu",
       "explanation": "For models with several ways of working, a button next to the model opens a 'Video mode' list: From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video and Transfer motion. Each item has a one-line description.",
       "whyToUse": "Say what you want to do with the model.",
       "inputRequired": "A model that offers more than one mode.",
-      "restrictions": "The button is hidden when the model has only one mode. Unavailable entries are dimmed. The upload buttons change with the mode."
+      "restrictions": "The button is hidden when the model has only one mode. Unavailable entries are dimmed. The upload buttons change with the mode.",
+      "details": "For models with several ways of working, a button next to the model opens a 'Video mode' list. The choices are From prompt, Animate image, Start & end frames, Use references, Edit video, Extend video and Transfer motion. Each item has a one-line description.\n\nUse it to say what you want to do with the model. It needs a model that offers more than one mode. If the model has only one mode, the button is hidden. Unavailable entries are dimmed. The upload buttons in the prompt bar change with the mode you pick."
     },
     {
       "feature": "Prompt box and Generate button",
       "explanation": "Type what you want in the prompt box. Its hint text changes with the mode, for example 'Describe the video you want to create', 'Describe how to edit the video' or 'Describe the motion (optional)'. Click Generate to start.",
       "whyToUse": "Describe the clip and start it.",
       "inputRequired": "A saved key. A prompt for most modes, and media for the modes that need it.",
-      "restrictions": "Generate is disabled while a video is generating, while an upload runs, and for a continue tool with no source video. Messages include 'Please enter a prompt to generate a video.', 'Please upload a video first.' and 'Please upload at least one reference image first.'"
+      "restrictions": "Generate is disabled while a video is generating, while an upload runs, and for a continue tool with no source video. Messages include 'Please enter a prompt to generate a video.', 'Please upload a video first.' and 'Please upload at least one reference image first.'",
+      "details": "You type what you want in the prompt box. Its hint text changes with the mode, for example 'Describe the video you want to create', 'Describe how to edit the video' or 'Describe the motion (optional)'. Click Generate to start.\n\nYou need a saved MuAPI key, a prompt for most modes, and media for the modes that need it. Generate is disabled while a video is generating, while an upload runs, and for a continue tool with no source video. Messages include 'Please enter a prompt to generate a video.', 'Please upload a video first.' and 'Please upload at least one reference image first.'"
     },
     {
       "feature": "Aspect Ratio and Duration",
       "explanation": "The aspect-ratio button opens an 'Aspect Ratio' list, and the duration button (for example 5s) opens a 'Duration' list. Some models show a help line under the aspect ratio, and 'Format follows the source image' appears when the format comes from your image.",
       "whyToUse": "Set the shape and length of the clip.",
       "inputRequired": "A chosen model; the options come from it.",
-      "restrictions": "Both buttons are shown only when the model offers them. Extend mode labels the duration 'Extension duration'."
+      "restrictions": "Both buttons are shown only when the model offers them. Extend mode labels the duration 'Extension duration'.",
+      "details": "The aspect-ratio button opens an 'Aspect Ratio' list. The duration button, for example 5s, opens a 'Duration' list. Some models show a help line under the aspect ratio. 'Format follows the source image' appears when the format comes from your image.\n\nUse these to set the shape and length of the clip. The options come from the chosen model. Both buttons are shown only when the model offers them. In Extend mode the duration is labeled 'Extension duration'. If a button is missing, choose another model or mode."
     },
     {
       "feature": "Resolution and Quality",
       "explanation": "The resolution button opens a 'Resolution' list. Some models also have a Quality choice under the 'Settings' button.",
       "whyToUse": "Trade picture size against the model's options.",
       "inputRequired": "A chosen model that offers resolutions.",
-      "restrictions": "Shown only when the model offers it. A note may say 'Resolution follows the source video' or 'Output resolution is not specified by this service.' Some models have a 'Use the service's default output size' button."
+      "restrictions": "Shown only when the model offers it. A note may say 'Resolution follows the source video' or 'Output resolution is not specified by this service.' Some models have a 'Use the service's default output size' button.",
+      "details": "The resolution button opens a 'Resolution' list. Some models also have a Quality choice under the 'Settings' button. Together they let you trade picture size against the model's other options.\n\nYou need a chosen model that offers resolutions. These controls are shown only when the model offers them. A note may say 'Resolution follows the source video' or 'Output resolution is not specified by this service.' Some models have a 'Use the service's default output size' button. If the resolution button is missing, try another model or mode."
     },
     {
       "feature": "Speed and Settings",
       "explanation": "Some models show a Speed button (Standard speed or Fast; for Veo, Generation Standard, Fast or Lite). The 'Settings' button opens extra options such as Quality, Seed, Generate audio, Fixed camera, and under 'Advanced' a 'Generation service' choice.",
       "whyToUse": "Fine-tune a model and pick a speed.",
       "inputRequired": "A chosen model that offers these options.",
-      "restrictions": "Which options appear differs per model. Options that do not work with the current choices are dimmed with 'Unavailable for this version'. Seed accepts -1 for random results."
+      "restrictions": "Which options appear differs per model. Options that do not work with the current choices are dimmed with 'Unavailable for this version'. Seed accepts -1 for random results.",
+      "details": "Some models show a Speed button, with Standard speed or Fast. For Veo it is called Generation, with Standard, Fast or Lite. The 'Settings' button opens extra options such as Quality, Seed, Generate audio and Fixed camera. Under 'Advanced' there is a 'Generation service' choice.\n\nUse them to fine-tune a model and pick a speed. Which options appear differs per model. Options that do not work with your current choices are dimmed with 'Unavailable for this version'. Seed accepts -1 for random results on several families. For Happy Horse, leave it blank for random."
     },
     {
       "feature": "Effect",
       "explanation": "For some image-to-video models an Effect button appears. Click it to open the 'Effect Type' list and choose an effect.",
       "whyToUse": "Apply a ready-made motion effect to your image.",
       "inputRequired": "An image to animate and a model that offers effects.",
-      "restrictions": "Shown only for models that offer effects."
+      "restrictions": "Shown only for models that offer effects.",
+      "details": "For some image-to-video models, an Effect button appears in the prompt bar. Click it to open the 'Effect Type' list and choose an effect. The effect is applied to your image as a ready-made motion.\n\nUse it when you want a finished motion style without describing it yourself. You need an image to animate and a model that offers effects. The button is shown only for models that offer effects, so switch model if you do not see it."
     },
     {
       "feature": "Reference uploads",
       "explanation": "Upload buttons in the prompt bar change with the mode and model: 'Upload start frame', 'Upload end frame', 'Upload up to N reference images', and buttons for reference videos and audio. Files show as small previews with an x to remove them. The Library button adds saved files.",
       "whyToUse": "Give the model starting pictures, clips or sound.",
       "inputRequired": "Image, video or audio files from your device or the Library.",
-      "restrictions": "Images must be under 10MB, and videos and audio under 50MB. Counts depend on the model. Drag files onto a button or the studio, but wait for a running upload to finish."
+      "restrictions": "Images must be under 10MB, and videos and audio under 50MB. Counts depend on the model. Drag files onto a button or the studio, but wait for a running upload to finish.",
+      "details": "Upload buttons in the prompt bar change with the mode and model. Examples are 'Upload start frame', 'Upload end frame' and 'Upload up to N reference images'. There are also buttons for reference videos and audio. Files show as small previews with an x to remove them. The Library button adds saved files.\n\nUse them to give the model starting pictures, clips or sound. Images must be under 10MB, and videos and audio under 50MB. The allowed counts depend on the model. You can drag files onto a button or the studio. Wait for a running upload to finish before you click Generate."
     },
     {
       "feature": "Gallery preview and fullscreen player",
       "explanation": "Each video appears as a tile with its prompt, model name, resolution and duration. Hover to play it muted, or click it to open a fullscreen player with controls and an 'Add to Video Page' button.",
       "whyToUse": "Preview results quickly and watch one large.",
       "inputRequired": "At least one finished video.",
-      "restrictions": "Tiles preview without sound. The fullscreen player starts playing and loops."
+      "restrictions": "Tiles preview without sound. The fullscreen player starts playing and loops.",
+      "details": "Each video appears in the gallery as a tile. The tile shows its prompt, model name, resolution and duration. Hover to play it muted. Click it to open a fullscreen player with controls and an 'Add to Video Page' button.\n\nUse it to check results quickly and watch one large. You need at least one finished video. Tiles preview without sound. The fullscreen player starts playing and loops."
     },
     {
       "feature": "Copy, Publish and Add to Video Page",
       "explanation": "On a wider screen, hover a tile to see 'Copy prompt', a publish button, 'Add to Video Page', an assistant button, Download and Delete. On small screens the same actions are in a menu on the tile.",
       "whyToUse": "Reuse a prompt, share a video or send it to a video page.",
       "inputRequired": "A finished video.",
-      "restrictions": "Hover buttons show only on wider screens. Delete asks 'Are you sure you want to delete this generated item?'."
+      "restrictions": "Hover buttons show only on wider screens. Delete asks 'Are you sure you want to delete this generated item?'.",
+      "details": "On a wider screen, hover a tile to see its action buttons. They are 'Copy prompt', a publish button, 'Add to Video Page', an assistant button, Download and Delete. On small screens the same actions are in a menu on the tile.\n\nUse them to reuse a prompt, share a video or send it to a video page. You need a finished video. Hover buttons show only on wider screens. Delete asks 'Are you sure you want to delete this generated item?' before it removes anything."
     },
     {
       "feature": "Personalize",
       "explanation": "A 'Personalize' button sits in the prompt bar next to Draw. It opens the Personalization modal for your uploaded video, or for your latest result.",
       "whyToUse": "Personalize a clip without leaving the studio.",
       "inputRequired": "An uploaded video or a generated video.",
-      "restrictions": "Dimmed with the tooltip 'Upload or generate something first, then personalize it' when there is no video."
+      "restrictions": "Dimmed with the tooltip 'Upload or generate something first, then personalize it' when there is no video.",
+      "details": "A 'Personalize' button sits in the prompt bar next to Draw. It opens the Personalization modal for your uploaded video, or for your latest result.\n\nUse it to personalize a clip without leaving the studio. It needs an uploaded video or a generated video. If there is no video, the button is dimmed with the tooltip 'Upload or generate something first, then personalize it'."
     },
     {
       "feature": "Video history and saved settings",
       "explanation": "The gallery holds your recent videos, and the studio remembers your model, mode, options, uploaded files, prompt and gallery in this browser.",
       "whyToUse": "Return later and carry on.",
       "inputRequired": "Nothing to set up.",
-      "restrictions": "Only the newest 30 videos are kept in this browser. Saved a moment after each change. The empty screen reads 'START CREATING WITH'."
+      "restrictions": "Only the newest 30 videos are kept in this browser. Saved a moment after each change. The empty screen reads 'START CREATING WITH'.",
+      "details": "The gallery holds your recent videos. The studio also remembers your model, mode, options, uploaded files, prompt and gallery in this browser. Everything is saved a moment after each change.\n\nThis lets you return later and carry on. There is nothing to set up. Only the newest 30 videos are kept in this browser. Older ones drop out, and the gallery may not follow you to another browser. Download any video you need to keep. The empty screen reads 'START CREATING WITH'."
     }
   ],
   "outputs": [
