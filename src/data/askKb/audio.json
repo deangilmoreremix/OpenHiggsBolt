@@ -293,6 +293,62 @@
       "whyToUse": "Remix, extend, add vocals or clone a voice from your own audio.",
       "inputRequired": "An audio file",
       "restrictions": "10 MB, and mp3, wav or webm audio, according to the upload contract."
+    },
+    {
+      "feature": "Audio Model picker",
+      "explanation": "The 'Audio Model' dropdown at the top of the left panel lists every music, speech and sound model, each with a one-line description. The chosen model's description is shown below under 'Description'.",
+      "whyToUse": "Choose what kind of audio you create.",
+      "inputRequired": "Nothing. Suno Create Music is chosen at first.",
+      "restrictions": "The fields below the dropdown change with the model. Changing the model keeps values you already typed for fields it shares."
+    },
+    {
+      "feature": "Prompt box and example prompts",
+      "explanation": "Models with a prompt field show a large box. Its hint text is the model's own description, and some models show clickable example chips below it that fill the box.",
+      "whyToUse": "Write lyrics or a description, or start from an example.",
+      "inputRequired": "A model with a prompt field.",
+      "restrictions": "Only a field named prompt gets the large box. Clicking an example chip replaces the text. Chips are cut to about 35 characters."
+    },
+    {
+      "feature": "Dropdowns, toggles and sliders",
+      "explanation": "Settings appear as toggle switches, dropdown lists ('Select option') and sliders showing a value with its min and max. A small help text may appear under a field.",
+      "whyToUse": "Fine-tune the sound.",
+      "inputRequired": "A model that offers them.",
+      "restrictions": "Fields differ per model. A dropdown opens a list; click an item to pick it. Number sliders move in steps and show their current value."
+    },
+    {
+      "feature": "Track title and file name",
+      "explanation": "Many models have a Title field. The title names the result in the player and in Generation History, and the Save button uses it for the downloaded file.",
+      "whyToUse": "Keep your tracks easy to recognise.",
+      "inputRequired": "A model with a Title field (optional).",
+      "restrictions": "Without a title the studio uses the prompt, then 'Generated <model name>'. The download is an mp3 named after the title with spaces turned into underscores, or generated_audio.mp3."
+    },
+    {
+      "feature": "Generate Track button",
+      "explanation": "The Generate Track button below the settings starts creation. While it runs it reads 'Generating Audio...' and the right side shows 'Generating Soundtrack'.",
+      "whyToUse": "Create the audio.",
+      "inputRequired": "A saved key and the model's required fields.",
+      "restrictions": "If a required field is empty, you see 'Please complete the required field: <field name>'. The button is disabled while generating. If no audio link comes back you see 'No audio URL returned by the API.'"
+    },
+    {
+      "feature": "New Generation button",
+      "explanation": "On the result screen a 'New Generation' button next to the green 'Success' badge returns you to the settings.",
+      "whyToUse": "Try another version.",
+      "inputRequired": "A finished track.",
+      "restrictions": "Your settings stay, so uploaded files do not need to be added again."
+    },
+    {
+      "feature": "Saved settings",
+      "explanation": "The studio remembers your model, field values, history and last result in this browser.",
+      "whyToUse": "Come back later and carry on.",
+      "inputRequired": "Nothing to set up.",
+      "restrictions": "Stored in this browser only, and saved a moment after each change. History keeps the latest 30 results."
+    },
+    {
+      "feature": "Template loaded bar",
+      "explanation": "When the studio opens from a style page with a prompt, a 'Template loaded' bar with a Clear button appears above the prompt box.",
+      "whyToUse": "Start from a ready style.",
+      "inputRequired": "Opening the studio from a style page.",
+      "restrictions": "Only the prompt is filled from the template. Clear removes the template."
     }
   ],
   "outputs": [
@@ -665,6 +721,97 @@
         "The box hint says \"MP3, WAV, M4A up to 20MB\", but the upload contract allows mp3, wav and webm files up to 10MB. The enforced limit was used.",
         "Dropping an audio file onto the studio fills the first audio field, but where on the page a drop is accepted was not traced."
       ]
+    },
+    {
+      "feature": "Audio Model picker",
+      "steps": [
+        "Click the Audio Model dropdown",
+        "Read the descriptions and click a model",
+        "Check the 'Description' text under the dropdown",
+        "Fill in the fields that appear"
+      ],
+      "tip": "Read the description first; it says what the model needs.",
+      "notConfirmed": [
+        "Quality and voices of each model."
+      ]
+    },
+    {
+      "feature": "Prompt box and example prompts",
+      "steps": [
+        "Pick a model with a prompt field",
+        "Type in the box, or click an example chip",
+        "Edit the text",
+        "Click Generate Track"
+      ],
+      "tip": "For Suno models the prompt is sung as lyrics, so put the sound description in Style.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Dropdowns, toggles and sliders",
+      "steps": [
+        "Find the toggle, dropdown or slider you need",
+        "Click a toggle to switch it",
+        "Click a dropdown and choose an item",
+        "Drag a slider to a value",
+        "Click Generate Track"
+      ],
+      "tip": "Read the help text under a field before changing it.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Track title and file name",
+      "steps": [
+        "Type a Title",
+        "Click Generate Track",
+        "Look for the title under 'Now Playing'",
+        "Click Save to download"
+      ],
+      "tip": "Use short titles; spaces become underscores in the file name.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Generate Track button",
+      "steps": [
+        "Fill in the required fields",
+        "Check the Estimated cost line",
+        "Click Generate Track",
+        "Wait for the player",
+        "Click Save or play it"
+      ],
+      "tip": "Fix the field named in the message and click again.",
+      "notConfirmed": [
+        "How long generation takes."
+      ]
+    },
+    {
+      "feature": "New Generation button",
+      "steps": [
+        "Click New Generation",
+        "Adjust the settings",
+        "Click Generate Track"
+      ],
+      "tip": "Change just one setting between tries to hear the difference.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Saved settings",
+      "steps": [
+        "Set up a track",
+        "Leave the studio",
+        "Return and check your settings"
+      ],
+      "tip": "Use the same browser to find your results again.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Template loaded bar",
+      "steps": [
+        "Open a style page and choose it",
+        "Check the prompt box",
+        "Click Clear if you do not want it"
+      ],
+      "tip": "You can edit the prompt after the template loads.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [

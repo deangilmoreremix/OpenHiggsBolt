@@ -224,6 +224,90 @@
       "whyToUse": "Return to earlier work.",
       "inputRequired": "none",
       "restrictions": "Stored in this browser's local storage."
+    },
+    {
+      "feature": "Message box and Generate button",
+      "explanation": "The big message box on the home screen is where you describe the film. Its hint text cycles through example requests, and four one-click example prompts sit under it before you start. The send button reads \"Generate\" for a new film and \"Send\" while you are answering the director.",
+      "whyToUse": "To start a film or to answer the director in your own words.",
+      "inputRequired": "A request, or at least one picked shot card.",
+      "restrictions": "The send button stays off until the box has text or a shot card is picked, and while the director is storyboarding or building. Clicking an example fills the box but does not send it. If your account lacks access, an upgrade prompt may appear."
+    },
+    {
+      "feature": "Aspect ratio and film length",
+      "explanation": "The pill next to Templates (it shows 16:9) opens an \"Aspect ratio\" menu. The film's length is not a button: the director reads it from your message, for example \"30 seconds\" or \"1 minute\".",
+      "whyToUse": "To shape the film for where it will play, and to ask for the right length.",
+      "inputRequired": "Nothing. Defaults are 16:9 and 20 seconds.",
+      "restrictions": "Aspect ratio offers 16:9, 9:16 and 1:1. If your message names no length, 20 seconds is used. Plans are limited to 5 to 90 seconds and 2 to 14 scenes."
+    },
+    {
+      "feature": "Templates picker",
+      "explanation": "The \"Templates\" button opens a window called \"Motion Templates\" full of shot cards. A search box (\"Search recipes...\") and category chips with counts help you find a card, and the card under the pointer plays a live preview.",
+      "whyToUse": "To choose the exact shots your film should use instead of leaving it to the director.",
+      "inputRequired": "Nothing. It is optional.",
+      "restrictions": "You can pick up to 12 cards per film. Picking a card adds it and closes the window; picking it again removes it. The film uses them in the order picked. A footer shows how many shots and categories there are."
+    },
+    {
+      "feature": "Brand Kit",
+      "explanation": "The \"Brand Kit\" button at the top opens the shared window for your business name, colors, logos and reference frames. When a brand is chosen it reads \"Brand Kit · On\" and a chip shows the brand name.",
+      "whyToUse": "To have the film use your own brand instead of a generic look.",
+      "inputRequired": "A saved brand or the details to enter in the window.",
+      "restrictions": "The brand is used for films with no site address; a site address in your message wins. Click the brand chip to clear it."
+    },
+    {
+      "feature": "Attach image, video or audio",
+      "explanation": "The attach button (\"Attach image / video / audio\") adds your own pictures, clips or music to the film. They appear as small chips above the box with an x to remove them, and a counter shows how many references you added.",
+      "whyToUse": "To put your own material into the film, such as a clip or a music track.",
+      "inputRequired": "Image, video or audio files from your computer.",
+      "restrictions": "You can choose several files at once. Files of other types are skipped without a message. Files are stored in the background; the server refuses any single file over 100 MB. The page asks before you close it while a file is still uploading. The button is off while the director is working."
+    },
+    {
+      "feature": "Starting choices from the director",
+      "explanation": "When you send a request without naming templates, the director asks how to build it and shows buttons: \"Use Ink Press\", \"Create without AI\", \"Let the director pick shots (with AI)\", \"Work it out together\" and \"Choose shot cards…\".",
+      "whyToUse": "To pick between a quick tested template, a build without AI, an AI-planned film or a step-by-step plan.",
+      "inputRequired": "A request in the message box.",
+      "restrictions": "\"Create without AI\" needs no AI key. The AI options need your key saved in settings; if it is missing, the director says so and uses the Ink Press template instead. \"Choose shot cards…\" opens the Templates window."
+    },
+    {
+      "feature": "Stop, New film and Resume",
+      "explanation": "While the director storyboards or builds, a \"■ Stop\" button cancels the work. \"↺ New film\" clears the conversation to start another. If a film was interrupted earlier, an offer lets you \"Resume\" it or \"Start over\".",
+      "whyToUse": "To stop a wrong run, start fresh, or finish an interrupted film without repeating work.",
+      "inputRequired": "A running or interrupted film.",
+      "restrictions": "Stopping a storyboard drops it; stopping a build keeps the storyboard so you can approve it again. A resume offer shows only to the account that started the film. Some interrupted films cannot be resumed and offer \"Start over\" or \"Dismiss\"."
+    },
+    {
+      "feature": "People, stock clips and preview frames",
+      "explanation": "On the storyboard step the studio may show extra choices: whether to show people and testimonials found on your site, whether to add short stock cutaway clips (B-roll on or off, with Swap and Remove for each clip), and preview frames of the first shots before any video is made.",
+      "whyToUse": "To control who appears in the film and see the look before building.",
+      "inputRequired": "A storyboard from the director.",
+      "restrictions": "People are left out unless you click \"Show people and testimonials\". Stock clips are on by default, with at most one per 15 seconds. Clicking \"B-roll on\" or \"B-roll off\" shows \"Finding clips…\" while clips are fetched."
+    },
+    {
+      "feature": "Render MP4 and Fast draft",
+      "explanation": "The FINAL FILM card turns the film into a file. \"Render MP4\" makes the full-size file, and \"Fast draft\" makes a smaller version. A \"~N min to render\" hint shows a rough time. When done you click \"Download MP4\".",
+      "whyToUse": "To get a video file you can download and share.",
+      "inputRequired": "A finished film in the chat.",
+      "restrictions": "Rendering happens in this browser tab; keep it open, because leaving cancels it and the page asks first. A \"Cancel\" button stops it. A failed render shows \"Render failed — retry\" with a plain-language reason. The time hint is for a slow computer."
+    },
+    {
+      "feature": "Export video in the Workbench",
+      "explanation": "In the Motion Workbench top bar, \"Export video\" renders your edited film. Two checkboxes, \"Without music\" and \"Fast draft (720p)\", change the file. After it finishes you can open or download it, \"Post to social\", add it to a video page or \"Export again\".",
+      "whyToUse": "To make the final file after editing shots, text and sound.",
+      "inputRequired": "A project open in the Workbench.",
+      "restrictions": "Rendering happens in this tab; \"Cancel\" stops it and leaving asks first. Failures show a plain explanation next to \"Export failed · Retry\". A rough \"~N min\" estimate is shown beside the options."
+    },
+    {
+      "feature": "Edit agent",
+      "explanation": "In the Workbench, the \"Edit agent\" button opens a chat panel on the left. You tell it in plain words what to change in the film, or ask for a whole new film. Suggestion chips are provided.",
+      "whyToUse": "To make quick edits by typing instead of using the timeline.",
+      "inputRequired": "A project open in the Workbench.",
+      "restrictions": "It understands simple commands such as \"make the text bigger\", \"set the duration to 8s\", \"slow down by 0.5x\", \"change the background to red\" and \"add a caption clip\". Its box is off while a film is storyboarding or building. Click \"×\" to hide it."
+    },
+    {
+      "feature": "Workbench top bar and shortcuts",
+      "explanation": "The Workbench top bar holds \"Back to chat\", the project name box, \"↩ Undo\", \"↪ Redo\", \"Export JSON\", \"Import\", \"Reset to sample\" and an interface language menu. The keyboard also works while the page is open.",
+      "whyToUse": "To save or reload a project file, undo mistakes and edit faster.",
+      "inputRequired": "A project open in the Workbench.",
+      "restrictions": "\"Import\" accepts a project JSON file and shows \"Import failed: not a valid project JSON\" otherwise. \"Reset to sample\" asks first and can be undone. Shortcuts do nothing while you are typing in a box."
     }
   ],
   "outputs": [
@@ -702,6 +786,163 @@
       "tip": "These tiles are stored in this browser, so they will not show on another computer.",
       "notConfirmed": [
         "How to delete a recent project tile was not confirmed on screen."
+      ]
+    },
+    {
+      "feature": "Message box and Generate button",
+      "steps": [
+        "Click an example prompt under the box, or type your own request.",
+        "Optionally set the aspect ratio, templates, Brand Kit and attachments.",
+        "Click \"Generate\".",
+        "Answer the director's question in the chat, or click one of its buttons."
+      ],
+      "tip": "Put your site address and the length you want in the message; the director uses both.",
+      "notConfirmed": [
+        "Whether pressing Enter sends the message.",
+        "Exactly which accounts see the upgrade prompt."
+      ]
+    },
+    {
+      "feature": "Aspect ratio and film length",
+      "steps": [
+        "Click the aspect ratio pill and choose 16:9, 9:16 or 1:1.",
+        "Write the length in your message, for example \"a 30 second film\".",
+        "Click \"Generate\"."
+      ],
+      "tip": "Choose the aspect ratio before you generate; the finished film is built in that shape.",
+      "notConfirmed": [
+        "How the length is shown if it is changed after the storyboard."
+      ]
+    },
+    {
+      "feature": "Templates picker",
+      "steps": [
+        "Click \"Templates\".",
+        "Type in \"Search recipes...\" or click a category chip such as All.",
+        "Hover over a card to preview it, then click it to add it.",
+        "Open Templates again to add more; click the x on a chip to remove one.",
+        "Click \"Generate\"."
+      ],
+      "tip": "You can send a film made only of picked cards, without typing anything.",
+      "notConfirmed": [
+        "The full list of categories and shot names."
+      ]
+    },
+    {
+      "feature": "Brand Kit",
+      "steps": [
+        "Click \"Brand Kit\".",
+        "Pick a saved brand or enter the business name, colors and logos.",
+        "Close the window; check the green \"Brand Kit · On\" button.",
+        "Write your request and click \"Generate\".",
+        "Click the brand chip to turn the brand off."
+      ],
+      "tip": "Put your site address in the message if you want your site's own logo and pages to win.",
+      "notConfirmed": [
+        "Everything the Brand Kit window offers."
+      ]
+    },
+    {
+      "feature": "Attach image, video or audio",
+      "steps": [
+        "Click the attach button.",
+        "Choose one or more image, video or audio files.",
+        "Check the chips above the box; click the x on a chip to remove one.",
+        "Write your request and click \"Generate\"."
+      ],
+      "tip": "Attach music if you want the cuts to follow its beat.",
+      "notConfirmed": [
+        "What happens when storage is not available (the file may then work only in this tab)."
+      ]
+    },
+    {
+      "feature": "Starting choices from the director",
+      "steps": [
+        "Send your request with \"Generate\".",
+        "Read the director's question.",
+        "Click a button that fits, for example \"Use Ink Press\".",
+        "Wait for the storyboard card."
+      ],
+      "tip": "Start with \"Use Ink Press\" for the fastest first try.",
+      "notConfirmed": [
+        "How the AI key is saved and which settings page holds it."
+      ]
+    },
+    {
+      "feature": "Stop, New film and Resume",
+      "steps": [
+        "Click \"■ Stop\" to end the current step.",
+        "Click \"↺ New film\" to clear the chat.",
+        "If a banner says a film was interrupted, click \"Resume\" or \"Start over\"."
+      ],
+      "tip": "After Stop, the director tells you what to do next; just reply in the box.",
+      "notConfirmed": [
+        "How long an interrupted film stays resumable."
+      ]
+    },
+    {
+      "feature": "People, stock clips and preview frames",
+      "steps": [
+        "Wait for the storyboard card.",
+        "Click \"Leave them out\" or \"Show people and testimonials\" if the question appears.",
+        "Click \"B-roll on\" or \"B-roll off\"; use \"Swap\" or \"Remove\" on a clip.",
+        "Look at the preview frames, then click \"Approve & build film\"."
+      ],
+      "tip": "Turn B-roll off if you want only your own site's shots.",
+      "notConfirmed": [
+        "Where the stock clips come from and any extra limits."
+      ]
+    },
+    {
+      "feature": "Render MP4 and Fast draft",
+      "steps": [
+        "Click \"Render MP4\", or \"Fast draft\" for a smaller one.",
+        "Watch \"Rendering… N%\" and keep the tab open.",
+        "Click \"Download MP4\" when it appears.",
+        "After a draft, click \"Render full\" for the full size."
+      ],
+      "tip": "Use \"Fast draft\" while you experiment and render the full size last.",
+      "notConfirmed": [
+        "Which browsers can render."
+      ]
+    },
+    {
+      "feature": "Export video in the Workbench",
+      "steps": [
+        "Tick \"Without music\" or \"Fast draft (720p)\" if you want them.",
+        "Click \"Export video\".",
+        "Watch \"Exporting N%\"; click \"Cancel\" to stop.",
+        "Click \"✓ Exported · Show file\" to open it, or \"Post to social\"."
+      ],
+      "tip": "Tick \"Fast draft (720p)\" first to check timing before the full export.",
+      "notConfirmed": [
+        "Where the downloaded file lands on your computer."
+      ]
+    },
+    {
+      "feature": "Edit agent",
+      "steps": [
+        "Click \"Edit agent\" in the top bar.",
+        "Click a suggestion, or type a change in the box.",
+        "Click \"Send\".",
+        "Use the Undo button if you do not like the change."
+      ],
+      "tip": "Select a clip first so the agent knows which one to change.",
+      "notConfirmed": [
+        "The full list of commands it understands."
+      ]
+    },
+    {
+      "feature": "Workbench top bar and shortcuts",
+      "steps": [
+        "Use \"↩ Undo\" or \"↪ Redo\" to step back and forward.",
+        "Click \"Export JSON\" to save the project file, or \"Import\" to load one.",
+        "Press Space to play, S to split a clip, Delete to remove it, Ctrl or Cmd+D to duplicate.",
+        "Click \"Back to chat\" to return."
+      ],
+      "tip": "Export JSON before big changes as a quick backup.",
+      "notConfirmed": [
+        "Interface languages offered besides English."
       ]
     }
   ],

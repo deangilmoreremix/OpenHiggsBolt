@@ -100,21 +100,21 @@
   ],
   "advancedFeatureExplanations": [
     {
-      "feature": "Deployment Guide",
+      "feature": "Deployment Guide in detail",
       "explanation": "Opens the Reseller Deployment Center at the section for that app.",
       "useCase": "Following setup steps for one app.",
       "restrictions": "Opens /reseller/deployment in the same tab.",
       "inputRequired": "Nothing. You do not need to sign in to open the Reseller Deployment Center."
     },
     {
-      "feature": "Deploy on Vercel",
+      "feature": "Deploy on Vercel in detail",
       "explanation": "Opens Vercel's import page with the app's GitHub repository filled in, in a new tab.",
       "useCase": "Putting your own copy of an app online.",
       "restrictions": "Active only for apps verified as deployable public templates; otherwise grayed out with an explanation.",
       "inputRequired": "A Vercel account, and an app whose repository is published as a deployable template. Otherwise the button is grayed out."
     },
     {
-      "feature": "Learn How to Launch This App",
+      "feature": "Learn How to Launch This App in detail",
       "explanation": "Opens that app's workshop in the Reseller Academy.",
       "useCase": "Guided launch for one app.",
       "restrictions": "The Academy page requires sign-in and training access.",
@@ -170,6 +170,55 @@
       "whyToUse": "Choose self-guided or guided.",
       "inputRequired": "None",
       "restrictions": "The package buttons open Stripe Checkout in a new tab; the price text shown is what the page displays, and the checkout page sets the actual charge."
+    },
+    {
+      "feature": "Search apps",
+      "explanation": "The box 'Search SmartVideo GO AI Apps...' above the collection filters the cards as you type. It looks at each app's name, description and category.",
+      "whyToUse": "Find an app by name or by what it does.",
+      "inputRequired": "None.",
+      "restrictions": "The list updates after a short pause of about a third of a second. If nothing matches, the page shows 'No apps found matching your criteria.'"
+    },
+    {
+      "feature": "Category filter and result count",
+      "explanation": "Below the search box, category buttons (All, Image, Video, Business, Productivity, Audio, Creative, Real Estate, Design, Lifestyle, Marketing) show one kind of app. The chosen button shows a check mark, and a line reads 'Showing N of M applications'.",
+      "whyToUse": "Browse only the kind of app you care about.",
+      "inputRequired": "None.",
+      "restrictions": "One category at a time. A 'Collaboration' button appears only when the site is set up with a Collaboration Suite address."
+    },
+    {
+      "feature": "App card preview and details",
+      "explanation": "Each app card shows a preview picture, the category in small capitals, the app name and a two-line description. While the picture loads a spinner shows; if it cannot load, a tile with the app's first letter appears. Clicking the picture opens the live demo when one exists.",
+      "whyToUse": "Recognize an app quickly before using its buttons.",
+      "inputRequired": "None.",
+      "restrictions": "Cards without a hosted demo have no clickable picture. A small footer link on each card goes to the source code, and is greyed out with 'Repository not yet published' when none exists."
+    },
+    {
+      "feature": "Reseller Deployment Center button",
+      "explanation": "At the top, the button 'Open the Reseller Deployment Center' opens the full deployment documentation at /reseller/deployment. It sits under the banner 'Your Apps. Your Brand. Your Business.'",
+      "whyToUse": "Read how to buy, set up and deploy the apps in one place.",
+      "inputRequired": "None; you do not need to sign in to open it.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+    },
+    {
+      "feature": "How It Works steps",
+      "explanation": "The 'How It Works' section shows three steps: 'Choose Your App', 'Customize & Build' and 'Launch Your Business'. Each has a short explanation of what to do at that stage.",
+      "whyToUse": "Understand the path from picking an app to starting a service.",
+      "inputRequired": "None.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+    },
+    {
+      "feature": "Reseller Setup Walkthrough",
+      "explanation": "Under 'How It Works', the 'Reseller Setup Walkthrough' link opens a guided course at /academy/reseller/launch. It takes you from setup to launch.",
+      "whyToUse": "Follow a guided course instead of figuring it out alone.",
+      "inputRequired": "Sign in with an account that has the Apps + Training package.",
+      "restrictions": "Signed-out visitors are sent to sign in. Accounts without training access see a locked panel, and a panel saying access is pending when access cannot be checked."
+    },
+    {
+      "feature": "Cards that only open an app",
+      "explanation": "Some cards, such as SmartAgentSDR (and the Collaboration entries when the site is set up for them), are link-only. They show only the 'Try Live Demo' button and have no Deployment Guide, Source Code, Deploy or launch buttons.",
+      "whyToUse": "Know why a card has fewer buttons than the others.",
+      "inputRequired": "None.",
+      "restrictions": "Link-only cards are not part of the reseller package, so guides, source code and the launch course do not apply to them."
     }
   ],
   "outputs": [
@@ -526,7 +575,7 @@
         "It opens the Reseller Academy workshop for that app.",
         "Sign in if asked. Your access is decided on the Academy page."
       ],
-      "tip": "",
+      "tip": "Sign in with the same account you used to buy, so the Academy can recognize your access.",
       "notConfirmed": [
         "Whether sign-in is requested, and what access applies, was not confirmed in the code. The knowledge file says the Academy page decides it."
       ]
@@ -543,11 +592,97 @@
       "notConfirmed": [
         "If checkout is not set up, the page shows \"Checkout is not configured yet\" and purchases stay unavailable."
       ]
+    },
+    {
+      "feature": "Search apps",
+      "steps": [
+        "Scroll to The Application Collection",
+        "Click the search box",
+        "Type a name or topic, such as logo or video",
+        "Read the line 'Showing N of M applications'",
+        "Clear the box to see every app again"
+      ],
+      "tip": "Search works together with the category buttons, so pick a category first to narrow it further.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Category filter and result count",
+      "steps": [
+        "Go to The Application Collection",
+        "Click a category button",
+        "Check the count line",
+        "Click All to see everything"
+      ],
+      "tip": "Your search words and the category both apply at once.",
+      "notConfirmed": [
+        "Whether the Collaboration button shows on the live site."
+      ]
+    },
+    {
+      "feature": "App card preview and details",
+      "steps": [
+        "Scroll through the cards",
+        "Read the name, category and description",
+        "Click the preview picture to open the demo in a new tab",
+        "Use the buttons under the description for the guide, source and launch course"
+      ],
+      "tip": "Long descriptions are cut after two lines, so open the demo to see the full app.",
+      "notConfirmed": [
+        "Whether each preview picture and demo link is online today."
+      ]
+    },
+    {
+      "feature": "Reseller Deployment Center button",
+      "steps": [
+        "Open the AI Apps page",
+        "Click 'Open the Reseller Deployment Center' under the headline",
+        "Read the sections or jump to an app's section from its card's Deployment Guide button"
+      ],
+      "tip": "Each app's Deployment Guide button jumps to that app's section in the same page.",
+      "notConfirmed": [
+        "The full contents of the deployment page beyond its overview of buying, source code, shared database setup and hosting."
+      ]
+    },
+    {
+      "feature": "How It Works steps",
+      "steps": [
+        "Scroll to 'How It Works'",
+        "Read the three steps in order",
+        "Use the collection below to choose your app",
+        "Open 'Reseller Setup Walkthrough' for guided help"
+      ],
+      "tip": "The steps are a summary only; the Deployment Center holds the detailed instructions.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Reseller Setup Walkthrough",
+      "steps": [
+        "Click 'Reseller Setup Walkthrough'",
+        "Sign in if asked",
+        "Follow the course pages",
+        "Use the Deployment Guide of your chosen app alongside it"
+      ],
+      "tip": "If the page looks locked, check you signed in with the account that bought the training package.",
+      "notConfirmed": [
+        "The lessons inside the course."
+      ]
+    },
+    {
+      "feature": "Cards that only open an app",
+      "steps": [
+        "Find a card with only one button",
+        "Click 'Try Live Demo' to open the app",
+        "Use other cards if you need the source code or launch course"
+      ],
+      "tip": "Searching for the app's name is the quickest way to find one of these cards.",
+      "notConfirmed": [
+        "Which Collaboration entries show on the live site."
+      ]
     }
   ],
   "advancedFeatureDirections": [
     {
-      "feature": "Deployment Guide",
+      "feature": "Deployment Guide in detail",
       "steps": [
         "Open the Apps studio and find the app card you want.",
         "Click 'Deployment Guide' on that card.",
@@ -558,7 +693,7 @@
       "notConfirmed": []
     },
     {
-      "feature": "Deploy on Vercel",
+      "feature": "Deploy on Vercel in detail",
       "steps": [
         "Find the app card and look at 'Deploy on Vercel'.",
         "If the button is active, click 'Deploy on Vercel'. Vercel's import page opens in a new tab with the app's GitHub repository filled in.",
@@ -571,7 +706,7 @@
       ]
     },
     {
-      "feature": "Learn How to Launch This App",
+      "feature": "Learn How to Launch This App in detail",
       "steps": [
         "Find the app card you want.",
         "Click 'Learn How to Launch This App'.",

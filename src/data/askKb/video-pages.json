@@ -310,6 +310,125 @@
       "whyToUse": "Make a page for a specific customer in one step.",
       "inputRequired": "A customer saved in the Personalization window.",
       "restrictions": "The brand and image options apply only when exactly one customer is ticked."
+    },
+    {
+      "feature": "Find a design",
+      "explanation": "In the Choose a landing page window, a Search designs box, a Page type dropdown and category chips (All, SaaS & outreach, Local business, Property & travel, Home services, Health, beauty & kids, Other, My templates) narrow the list of designs.",
+      "whyToUse": "Reach a fitting design quickly.",
+      "inputRequired": "Nothing.",
+      "restrictions": "If nothing matches you see No designs match. The Page type dropdown shows counts and is disabled on My templates."
+    },
+    {
+      "feature": "Create from website",
+      "explanation": "A button in the Choose a landing page window that builds a starting page from information you already have. Choose a Create from source (Website, Brand kit, Product, Service, Published offer or Prospect), pick a goal and click Read my website where it applies.",
+      "whyToUse": "Start from your own business details instead of a blank design.",
+      "inputRequired": "A website address or one of the other sources, and a goal.",
+      "restrictions": "Goals: Get leads, Get bookings, Introduce the business, Sell products. Nothing is added until you approve. After you review, click Approve and see designs to get the top 3 marked Best fit."
+    },
+    {
+      "feature": "My templates and saved sections",
+      "explanation": "The Saved sections and templates area lets you keep a section, add it to another page, or save the whole page as your own template, which then appears under the My templates chip.",
+      "whyToUse": "Reuse work you already like.",
+      "inputRequired": "A page you are editing.",
+      "restrictions": "Limits: 50 saved sections, 30 templates, names up to 60 characters. Stored in this browser and private to the signed-in owner. Templates leave out publish settings, website details, A/B tests, video, personal links and leads."
+    },
+    {
+      "feature": "Business profile panel",
+      "explanation": "A panel where you enter your website, click Read website, review what was found, then Save these details to this page. Later you can Refresh from website, Apply selected, Undo last apply and Apply brand colours and fonts from your Brand kit.",
+      "whyToUse": "Keep the page text, colours and tone in line with your business.",
+      "inputRequired": "A website address.",
+      "restrictions": "Offer buttons and links are never changed automatically. You choose what to apply, and Undo last apply reverses the last change."
+    },
+    {
+      "feature": "Quality check",
+      "explanation": "A Quality check section lists problems by severity: Must fix, Worth fixing and Tips, each with How to fix and Go to section. Check again re-runs it, and a Pictures and videos check tests that media loads.",
+      "whyToUse": "Catch problems before visitors do.",
+      "inputRequired": "A page with content.",
+      "restrictions": "Critical issues block publishing with Fix before publishing followed by the issues. Optimise image offers Download smaller copy; Measure checks sizes."
+    },
+    {
+      "feature": "Link name and visibility",
+      "explanation": "In Publish settings, set the Link name and choose Public, Unlisted or Private. Suggest from title fills a name for you.",
+      "whyToUse": "Control the page address and who can find it.",
+      "inputRequired": "A page title.",
+      "restrictions": "Link name is 3 to 60 characters, letters, numbers and single hyphens. A custom link is live only when custom links are switched on."
+    },
+    {
+      "feature": "Search and social card",
+      "explanation": "Fields for how the page appears in search results and when shared: Search title, Search description, social title, social description and a social picture link, with previews.",
+      "whyToUse": "Make shared links look good.",
+      "inputRequired": "Text and an https picture link.",
+      "restrictions": "Limits: search title 70 characters, search description 160, social title 70, social description 200. The social picture must be an https link."
+    },
+    {
+      "feature": "Schedule and take-down",
+      "explanation": "Set a Time zone, Go live at and Take down at date and time, a Message after it ends, and an optional Or send visitors to link. A chip shows Live, Scheduled or Expired.",
+      "whyToUse": "Run a page only for a set period.",
+      "inputRequired": "A published page.",
+      "restrictions": "Take down at must be after Go live at. The end message is up to 160 characters, and the redirect must be an https link."
+    },
+    {
+      "feature": "Embed and QR code",
+      "explanation": "Allow the page to be embedded on any website or only on an allowed list, copy the embed code with Copy embed code, and download a QR code as SVG or PNG.",
+      "whyToUse": "Show the page on another site or in print.",
+      "inputRequired": "A published page.",
+      "restrictions": "Embedding needs an https address. The QR code opens the general page, not personal links."
+    },
+    {
+      "feature": "Version history",
+      "explanation": "Saved versions of the page, each with Restore and Delete.",
+      "whyToUse": "Go back to an earlier version.",
+      "inputRequired": "A signed-in account and saved versions.",
+      "restrictions": "Keeps at most 20 versions, recorded on save, publish and unpublish. Restore asks Yes, restore. Restoring never changes the live page until you publish."
+    },
+    {
+      "feature": "Autosave and restore",
+      "explanation": "Drafts save by themselves. A status shows Unsaved changes, Saving draft..., Draft saved, Could not save the draft. Retrying... or This page changed somewhere else. On return a message offers Restore them or Discard.",
+      "whyToUse": "Avoid losing edits.",
+      "inputRequired": "Nothing.",
+      "restrictions": "Saves about 4 seconds after you stop typing."
+    },
+    {
+      "feature": "My Video Pages list and Delete",
+      "explanation": "The list shows each page with title, template, a Published or Draft chip, view count and link. Open one to edit, use Pages to go back, or Delete this page.",
+      "whyToUse": "Manage all your pages in one place.",
+      "inputRequired": "At least one page.",
+      "restrictions": "An empty list says No pages yet. Title is up to 200 characters. Delete asks Delete this page and its analytics? The link will stop working."
+    },
+    {
+      "feature": "A/B tests",
+      "explanation": "An A/B tests section lets you try versions of a headline, sub headline or button text.",
+      "whyToUse": "Learn which wording works better.",
+      "inputRequired": "A published page.",
+      "restrictions": "Up to 3 tests with up to 4 versions each. Goals: lead, play, complete or cta. Status is Not started, Running or Stopped. Share is 1 to 100. Personal links never take part. Needs publish and Running."
+    },
+    {
+      "feature": "Analytics numbers and Insights",
+      "explanation": "An Analytics tab shows Views, Plays, Play rate, Completed, Button clicks, Leads, Likes and People, plus a funnel and Insights.",
+      "whyToUse": "See how the page performs.",
+      "inputRequired": "A published page.",
+      "restrictions": "Numbers are totals, not counts of different visitors. Detailed reports appear only when detailed events exist."
+    },
+    {
+      "feature": "Leads table",
+      "explanation": "A Leads tab lists form responses with a search box, Filter by match, Filter by source and a CSV download, plus summary cards.",
+      "whyToUse": "Review and export who contacted you.",
+      "inputRequired": "A published page with a form.",
+      "restrictions": "Empty state says Publish the page to start collecting leads. Match score appears only when scoring rules exist."
+    },
+    {
+      "feature": "Form and scoring",
+      "explanation": "Build the page's form with up to 16 questions in up to 4 steps. Types: Short text, Email, Phone, Long text, Choice, Checkbox. Add show-if conditions and scoring rules.",
+      "whyToUse": "Collect the right details and spot good leads.",
+      "inputRequired": "A page with a form.",
+      "restrictions": "Up to 20 scoring rules, points -100 to 100, show-if uses earlier fields. A sample answer preview is available. Score does not predict buying."
+    },
+    {
+      "feature": "Prepare a campaign",
+      "explanation": "In the Personal links tab, add customers as contacts, review a readiness report, approve links and export them.",
+      "whyToUse": "Create personal links for many people.",
+      "inputRequired": "Customers to add.",
+      "restrictions": "Contacts are added in chunks of 5, batches up to 200. Export is Export N approved link(s) (CSV). Nothing is sent or published."
     }
   ],
   "outputDetails": [
@@ -568,6 +687,204 @@
         "Step 1 follows the box's own hint text; the Personalization window itself was not traced.",
         "Exactly what is written into the page (logo, color, name, details) was not traced in the code that applies it."
       ]
+    },
+    {
+      "feature": "Find a design",
+      "steps": [
+        "Open the Choose a landing page window.",
+        "Type in Search designs.",
+        "Pick a Page type or click a category chip.",
+        "Click My templates to see your own.",
+        "Click the design you want."
+      ],
+      "tip": "Combine a chip with search to cut the list down fast.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Create from website",
+      "steps": [
+        "Click Create from website in the Choose a landing page window.",
+        "Choose a Create from source.",
+        "Choose a goal.",
+        "Click Read my website and review what was found.",
+        "Click Approve and see designs and pick a design."
+      ],
+      "tip": "Check the tone suggestion before you approve; you can change it.",
+      "notConfirmed": [
+        "How the Best fit designs are ranked."
+      ]
+    },
+    {
+      "feature": "My templates and saved sections",
+      "steps": [
+        "Open Saved sections and templates in the page editor.",
+        "Click Save section or Save as template and name it.",
+        "Click Add to this page to put a saved section at the end.",
+        "Pick your template under My templates in the design window."
+      ],
+      "tip": "Name items clearly; there is a 60-character limit.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Business profile panel",
+      "steps": [
+        "Type your website and click Read website.",
+        "Review the details found.",
+        "Click Save these details to this page.",
+        "Later click Refresh from website, tick items and Apply selected.",
+        "Click Undo last apply if you change your mind."
+      ],
+      "tip": "Untick what you do not want before applying.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Quality check",
+      "steps": [
+        "Open Quality check.",
+        "Read the Must fix items first.",
+        "Click Go to section, and How to fix.",
+        "Click Check again.",
+        "Use Optimise image then Download smaller copy for heavy pictures."
+      ],
+      "tip": "Run Check again right before you click Publish.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Link name and visibility",
+      "steps": [
+        "Open Publish settings.",
+        "Click Suggest from title or type a Link name.",
+        "Choose Public, Unlisted or Private.",
+        "Click Publish."
+      ],
+      "tip": "Use short names that are easy to say aloud.",
+      "notConfirmed": [
+        "What Unlisted and Private mean for search engines beyond the labels."
+      ]
+    },
+    {
+      "feature": "Search and social card",
+      "steps": [
+        "Open Publish settings.",
+        "Fill the Search title and description.",
+        "Fill the social title, description and picture link.",
+        "Check the previews."
+      ],
+      "tip": "Stay inside the character limits so nothing is cut off.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Schedule and take-down",
+      "steps": [
+        "Open Publish settings.",
+        "Choose a Time zone.",
+        "Set Go live at and Take down at.",
+        "Write a Message after it ends or an Or send visitors to link.",
+        "Save and watch the status chip."
+      ],
+      "tip": "Check the Time zone first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Embed and QR code",
+      "steps": [
+        "Open Publish settings.",
+        "Choose which websites may embed it.",
+        "Click Copy embed code.",
+        "Download the QR code as SVG or PNG."
+      ],
+      "tip": "Test the embed on one page before using it widely.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Version history",
+      "steps": [
+        "Open Version history.",
+        "Pick a version.",
+        "Click Restore and confirm with Yes, restore.",
+        "Click Publish to make it live."
+      ],
+      "tip": "Restore first, check it, then publish.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Autosave and restore",
+      "steps": [
+        "Edit your page.",
+        "Watch the status near the top.",
+        "On return choose Restore them or Discard.",
+        "If it says the page changed elsewhere, reload before editing."
+      ],
+      "tip": "Wait for Draft saved before closing.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "My Video Pages list and Delete",
+      "steps": [
+        "Open the Video Pages window.",
+        "Pick a page card.",
+        "Edit the title if needed.",
+        "Click Pages to return.",
+        "Click Delete this page and confirm."
+      ],
+      "tip": "Deleting also removes analytics.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "A/B tests",
+      "steps": [
+        "Open A/B tests.",
+        "Add a test and its versions.",
+        "Pick a goal and share.",
+        "Set status to Running and publish."
+      ],
+      "tip": "Change one thing per test.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Analytics numbers and Insights",
+      "steps": [
+        "Open the Analytics tab.",
+        "Read the cards.",
+        "Open Insights.",
+        "Compare against changes you made."
+      ],
+      "tip": "Read the note that these are totals before comparing.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Leads table",
+      "steps": [
+        "Open Leads.",
+        "Use search and the two filters.",
+        "Click CSV to export."
+      ],
+      "tip": "Export regularly.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Form and scoring",
+      "steps": [
+        "Open the form section.",
+        "Add questions and pick types.",
+        "Add show-if conditions.",
+        "Add scoring rules.",
+        "Test with the sample answer preview."
+      ],
+      "tip": "Keep the form short.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Prepare a campaign",
+      "steps": [
+        "Open Personal links.",
+        "Add contacts.",
+        "Review the readiness report.",
+        "Approve or Review each item.",
+        "Click Export N approved link(s) (CSV)."
+      ],
+      "tip": "Review flagged items before exporting.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [

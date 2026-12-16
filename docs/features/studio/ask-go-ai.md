@@ -41,9 +41,13 @@ Studio shell (`StandaloneShell`, with the active tab id), Brand Studio and Photo
 
 The start screen shows the open studio's guide straight away, with no AI call and no OpenAI key: the question prompts, the studio's how-to video, then **"<studio> guide · N features"** with a **Full guide** link to `/studios/<slug>/`, the studio's one-line description and its how-to steps. Every feature is a collapsed card. Opening one shows what it is, **Why use it**, **What you need**, **Limits**, the numbered **Steps**, a **Tip**, any "Not confirmed" note, and two links: **Feature guide** (the matching section of the public guide page) and **Open <studio>**. The guide gives way to the conversation after the first question; **Clear** brings it back.
 
-Every one of the 268 cards in the 31 studio guides has what it is, why to use it, what you need, steps and a tip, and an overview image of its studio (`tests/studio-cards-complete.vitest.test.ts` keeps it that way). The two exceptions are the Limits of two SmartAgentSDR cards (Analytics, Do Not Contact), which are not documented anywhere in this repo, and SmartAgentSDR's images, because the embedded app has no screenshot or video frame here. Advanced features carry their own "What you need" field in `advancedFeatureExplanations`.
+Every one of the 599 cards in the 31 studio guides has what it is, why to use it, what you need, steps and a tip, and an overview image of its studio (`tests/studio-cards-complete.vitest.test.ts` keeps it that way). The two exceptions are the Limits of two SmartAgentSDR cards (Analytics, Do Not Contact), which are not documented anywhere in this repo, and SmartAgentSDR's images, because the embedded app has no screenshot or video frame here. Advanced features carry their own "What you need" field in `advancedFeatureExplanations`.
 
 The data is `src/data/studioSteps.json`. `scripts/build-help-index.ts` generates it from the knowledge files with the same builder as the `/studios` pages, so feature anchors and screenshots match (`--check` fails when it is stale), and the panel loads it the first time it opens.
+
+### Every control has its own card
+
+Each studio's guide covers the controls a user meets on its screen, one card each: for example the model picker, aspect ratio and resolution, prompt box and Generate button, uploads, history and saved settings, and the result actions. These were read from the studio code, not from the older descriptions. Anything the code could not confirm (embedded apps whose screens are not in this repo, what a window does after it opens) is listed under "Not confirmed" on the card, with no prices, credit costs, plan access or generation times. A question that names a studio ("how do I use Video Studio") favours that studio's own guide, in `src/lib/helpSearch.ts`.
 
 ## Make a video (walkthroughs across studios)
 

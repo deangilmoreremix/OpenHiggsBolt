@@ -40,6 +40,18 @@ describe('every studio guide card is complete', () => {
     expect(missing).toEqual(['agentsdr']);
   });
 
+  it('documents the controls of every studio, not only a few headline features', () => {
+    const thin = all.filter(([, g]) => g.features.length < 12).map(([id, g]) => `${id}:${g.features.length}`);
+    expect(thin).toEqual([]);
+  });
+
+  it('keeps card names unique inside each studio', () => {
+    for (const [id, g] of all) {
+      const names = g.features.map((c) => c.name.toLowerCase());
+      expect(names.length, id).toBe(new Set(names).size);
+    }
+  });
+
   it('names no other repository or product ("remix" alone is fine: Audio Studio has a real Remix music feature)', () => {
     for (const [id, g] of all) for (const c of g.features) {
       for (const field of [c.whyToUse, c.inputRequired, c.restrictions, c.tip ?? ''] as string[]) {

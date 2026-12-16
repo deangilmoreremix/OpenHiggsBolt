@@ -136,6 +136,62 @@
       "whyToUse": "Add on-screen captions to a clip without spending credits or sending the video to a caption service.",
       "inputRequired": "A generated clip with speech. The first time, you are asked to agree to download the speech model.",
       "restrictions": "The speech model downloads once from Hugging Face. Speed and browser support depend on your device (it uses WebGPU where available and WebAssembly otherwise). Click the button on the clip tile itself: it does not open the clip fullscreen."
+    },
+    {
+      "feature": "Paste a video link and the text box",
+      "explanation": "The wide text box at the bottom of AI Clipping (placeholder \"Describe prompt / highlights to extract\") accepts a video link. If the whole text is one link starting with http:// or https://, it moves into the source video slot and the box empties.",
+      "whyToUse": "Start from a video that is already online without downloading and uploading it again.",
+      "inputRequired": "A link that starts with http:// or https:// and has nothing else in the box.",
+      "restrictions": "The link must be the only text in the box. Any other typed text is not sent with the request, so it does not steer which highlights are found."
+    },
+    {
+      "feature": "Generate button and waiting for the result",
+      "explanation": "The Generate button at the right end of the bottom bar sends your source video, aspect ratio, highlight count and Coordinates Only choice to the clipping service. While it works the button reads \"Generating...\" and is disabled.",
+      "whyToUse": "Start the clipping run once your source video and settings are set.",
+      "inputRequired": "A source video in the bottom bar (uploaded, picked from Saved, or pasted as a link), and your MuAPI key saved.",
+      "restrictions": "With no video, a message says \"Please upload a video or paste a video URL first.\". If the run fails you see a red notice, for example \"Failed to process AI clipping.\", which you can dismiss with its x button. The studio checks for the result about every 2 seconds for up to about 30 minutes."
+    },
+    {
+      "feature": "Upload progress and Clear video",
+      "explanation": "While a file uploads, the round video button at the left of the bottom bar shows a progress ring with a percentage. After a video is loaded, a small preview with a small x button (tooltip \"Clear video\") replaces the upload button and the Saved button.",
+      "whyToUse": "See that your upload is working and swap to a different video if you picked the wrong one.",
+      "inputRequired": "A video file (MP4, WebM or MOV).",
+      "restrictions": "Files of 50 MB or less are accepted. The studio shows \"Video exceeds 100MB limit.\" for very large files and \"The file is too large for this mode. Compress or trim the video, then upload a smaller file.\" when the service rejects the size. An upload that fails shows \"Video upload failed. Please try again.\""
+    },
+    {
+      "feature": "Clips Gallery and clip preview",
+      "explanation": "In the default mode the result page shows the heading \"Extracted Video Clips\" with a card for each clip, labelled \"Clip #1\", \"Clip #2\" and so on, shaped to your chosen aspect ratio. Hovering a card plays a muted preview.",
+      "whyToUse": "Review every highlight at a glance before you download or post it.",
+      "inputRequired": "A finished run with Coordinates Only switched off.",
+      "restrictions": "If the service returns no clips, the page shows \"No video clips generated. Try re-running.\" Clicking a card does not open a larger player."
+    },
+    {
+      "feature": "Clip actions on each card",
+      "explanation": "Hovering a clip card shows a column of round buttons: copy the prompt, Copy Link, Download, free captions, post to a social network, add to a Video Page, and an assistant star button. On small screens the same actions sit in a menu on the card.",
+      "whyToUse": "Share, save or keep working with a finished clip right where you see it.",
+      "inputRequired": "A finished clip in Clips Gallery Mode.",
+      "restrictions": "Copy Link shows the message \"URL copied to clipboard!\". Download saves the clip as an MP4 named clip-1.mp4, clip-2.mp4 and so on. Add to Video Page needs a clip stored at a web link."
+    },
+    {
+      "feature": "Highlights Timeline and Seek & Play",
+      "explanation": "With Coordinates Only on, the result shows the Original Video Player on the left and a Highlights Timeline on the right with a \"Matches\" count. Each entry shows its name, a percentage score if given, the start and end time and the length in seconds.",
+      "whyToUse": "Jump straight to each suggested moment in your original video and plan your own cuts.",
+      "inputRequired": "A finished run with Coordinates Only switched on.",
+      "restrictions": "Clicking an entry (shows \"Seek & Play\" on hover) moves the player to its start time and plays. If nothing comes back the list says \"No highlights extracted.\" No clip files are made in this mode."
+    },
+    {
+      "feature": "Remembered settings and Back to History",
+      "explanation": "The studio keeps your source video link, highlight count, aspect ratio, Coordinates Only choice, history and last result in this browser. The Back to History button at the top of a result returns to the list of past runs.",
+      "whyToUse": "Come back later and continue without setting everything again.",
+      "inputRequired": "None.",
+      "restrictions": "Kept in this browser only (and separately per saved key), so another browser or device starts empty. Opening a history card also restores that run's source video, highlight count, aspect ratio and mode."
+    },
+    {
+      "feature": "Template, Skills recipe and Storyboard start",
+      "explanation": "Opening AI Clipping from a landing-page template, a Skills recipe or a Storyboard hand-off can fill the text box and the aspect ratio. A \"Template loaded\" bar with a Clear button shows when a template was applied.",
+      "whyToUse": "Begin from ideas created elsewhere in the app.",
+      "inputRequired": "A template, recipe or Storyboard send-to that targets AI Clipping.",
+      "restrictions": "Storyboard only copies the aspect ratio when it is 1:1, 16:9 or 9:16. The text it fills in is not sent to the clipping service, and you still need to add a source video."
     }
   ],
   "inputDetails": [
@@ -203,7 +259,7 @@
   ],
   "advancedFeatureExplanations": [
     {
-      "feature": "Coordinates Only",
+      "feature": "Coordinates Only results",
       "explanation": "Switch it on before clicking Generate to get a Highlights Timeline instead of rendered clips.",
       "useCase": "Marking moments for manual editing.",
       "restrictions": "No downloadable clips in this mode.",
@@ -510,7 +566,7 @@
     {
       "feature": "Source video upload and library",
       "steps": [
-        "Click \"Upload source video\" and choose a video, or drag a video onto that button. The limit is 100MB per file.",
+        "Click \"Upload source video\" and choose a video, or drag a video onto that button. The limit is 50 MB per file.",
         "To reuse a video, click \"Saved\" and pick the video you want from the \"Your library\" panel.",
         "Wait for the video to load in the \"Original Video Player\".",
         "To remove it, click \"Clear video\"."
@@ -587,11 +643,114 @@
         "The size of the speech-model download, which is shown in the browser's confirm box at run time (not fixed in the code).",
         "Whether the captions button appears on clips in every deployment: the app shell that supplies it was read, but it was not seen on screen."
       ]
+    },
+    {
+      "feature": "Paste a video link and the text box",
+      "steps": [
+        "Click the text box at the bottom of the studio",
+        "Paste one video link that starts with http:// or https://",
+        "Check that the small video preview appears at the left of the bottom bar",
+        "Pick the aspect ratio and highlights, then click Generate"
+      ],
+      "tip": "Typing a description of the moments you want will not change the result, so spend your effort on the Max Highlights and Aspect Ratio choices instead.",
+      "notConfirmed": [
+        "Which kinds of video links the clipping service can read were not checked in the code."
+      ]
+    },
+    {
+      "feature": "Generate button and waiting for the result",
+      "steps": [
+        "Add a source video",
+        "Choose Aspect Ratio, Max Highlights and, if you want, Coordinates Only",
+        "Click Generate",
+        "Wait while the button shows Generating...",
+        "Look at the result that appears above the bottom bar"
+      ],
+      "tip": "Do not close the studio tab while the button says Generating..., because the result is shown only once the check finishes.",
+      "notConfirmed": [
+        "How long a run takes was not found in the code."
+      ]
+    },
+    {
+      "feature": "Upload progress and Clear video",
+      "steps": [
+        "Click the video-camera button (tooltip \"Upload source video\") or drag a video onto it",
+        "Watch the ring fill until the preview appears",
+        "To change video, click the x button on the preview (tooltip \"Clear video\")",
+        "Upload or pick a new video"
+      ],
+      "tip": "Trim or compress long recordings first: the upload checks in the shared contract allow up to 50 MB.",
+      "notConfirmed": [
+        "The studio's own message mentions 100MB, but the shared upload check allows 50 MB, so use 50 MB as your safe size."
+      ]
+    },
+    {
+      "feature": "Clips Gallery and clip preview",
+      "steps": [
+        "Run a clip with Coordinates Only off",
+        "Wait for Extracted Video Clips to appear",
+        "Move the pointer over a card to preview it",
+        "Use the buttons that appear on the card to copy, download or share it"
+      ],
+      "tip": "If a run gives no clips, click Back to History and run it again with a different Max Highlights number.",
+      "notConfirmed": [
+        "Whether the service returns fewer clips than Max Highlights was not checked."
+      ]
+    },
+    {
+      "feature": "Clip actions on each card",
+      "steps": [
+        "Hover over a clip card",
+        "Click Copy Link to copy its web address, or Download to save the MP4",
+        "Click the post button (tooltip \"Post this to a social network\") to open the social publishing window",
+        "Use the captions button to open Caption Studio for that clip"
+      ],
+      "tip": "Download each clip you like right away, because history keeps links and old links may stop working.",
+      "notConfirmed": [
+        "What the assistant star button offers inside its window was not checked."
+      ]
+    },
+    {
+      "feature": "Highlights Timeline and Seek & Play",
+      "steps": [
+        "Switch on Coordinates Only and click Generate",
+        "Wait for the Original Video Player and Highlights Timeline",
+        "Click an entry in the Highlights Timeline",
+        "Watch the player jump to that start time and play"
+      ],
+      "tip": "If the service sends no timings, the studio fills the list with evenly spaced 15-second placeholders, so check the player before relying on the times.",
+      "notConfirmed": [
+        "How exact the service's scores and times are was not checked."
+      ]
+    },
+    {
+      "feature": "Remembered settings and Back to History",
+      "steps": [
+        "Open a finished result",
+        "Click Back to History to see all runs",
+        "Click a card to reopen it and restore its settings",
+        "Change a setting and click Generate to run again"
+      ],
+      "tip": "Opening an old card is a quick way to repeat a run with the same settings.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Template, Skills recipe and Storyboard start",
+      "steps": [
+        "Open AI Clipping from the template, recipe or Storyboard",
+        "Check the aspect ratio that was filled in",
+        "Click Clear on the Template loaded bar if you do not want it",
+        "Add your source video and click Generate"
+      ],
+      "tip": "Use this only for the aspect ratio. The text it fills in does not change the highlights.",
+      "notConfirmed": [
+        "How Skills recipes are chosen was not checked."
+      ]
     }
   ],
   "advancedFeatureDirections": [
     {
-      "feature": "Coordinates Only",
+      "feature": "Coordinates Only results",
       "steps": [
         "Choose your source video and any other settings.",
         "Click \"Coordinates Only\" so it is switched on before you generate.",

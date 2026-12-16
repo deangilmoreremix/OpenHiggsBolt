@@ -121,6 +121,62 @@
       "whyToUse": "Review, copy, download, post or delete.",
       "inputRequired": "None",
       "restrictions": "Keeps the 50 most recent shots in this browser."
+    },
+    {
+      "feature": "Scene description and Shoot button",
+      "explanation": "The text box at the bottom (placeholder \"Describe your cinema scene...\") is where you write the shot. The \"Shoot\" button next to it makes the image. Your camera, lens, focal length and aperture choices are added to your text for you.",
+      "whyToUse": "To tell the studio what to picture; everything else on the screen only shapes how it looks.",
+      "inputRequired": "A scene description. Nothing else is required.",
+      "restrictions": "\"Shoot\" is disabled while the box is empty or blank, and while an image is being made (it then reads \"Generating...\"). The studio also adds fixed wording that tells the model to avoid blurry, low quality or distorted results."
+    },
+    {
+      "feature": "Aspect Ratio and Resolution",
+      "explanation": "Two small buttons in the controls row set the shape and size of the image. The first shows the current aspect ratio (16:9 at first) and the second shows the resolution (2K at first). Each opens a list with that name.",
+      "whyToUse": "To match the picture to where you will use it, for example 9:16 for tall screens or 4K for more detail.",
+      "inputRequired": "Nothing. Both have defaults.",
+      "restrictions": "Aspect Ratio offers 16:9, 21:9, 9:16, 1:1 and 4:5. Resolution offers 1K, 2K and 4K. A list closes when you click outside it. Your choice is remembered in this browser."
+    },
+    {
+      "feature": "Automatic model choice",
+      "explanation": "Cinema Studio has no model picker. It chooses the image model for you: one for text-only shots, and an editing version of it when a reference image is attached.",
+      "whyToUse": "To know why there is no model button and what changes when you add a reference image.",
+      "inputRequired": "Nothing to choose.",
+      "restrictions": "You cannot pick a different model in this studio."
+    },
+    {
+      "feature": "Copy prompt, Download and Delete",
+      "explanation": "Each gallery card has action icons that appear when you hover over it on a computer, and a menu on the card on small screens. Copy prompt copies your scene text, Download saves the picture, and Delete removes the card.",
+      "whyToUse": "To reuse a prompt, keep a picture, or clean up the gallery.",
+      "inputRequired": "At least one finished shot in the gallery.",
+      "restrictions": "Copy prompt copies your own scene text, without the camera wording added by the studio. Download saves a JPG named like cinema-shot-..., and if saving fails the image opens in a new tab. Delete asks \"Are you sure you want to delete this generated item?\" first."
+    },
+    {
+      "feature": "Full-screen preview",
+      "explanation": "Clicking a gallery picture opens it full screen on a dark background. A round close button sits at the top right and an \"Add to Video Page\" button at the bottom.",
+      "whyToUse": "To check details of a shot at a large size.",
+      "inputRequired": "A finished shot in the gallery.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+    },
+    {
+      "feature": "Post to social, Video Page and AI assist",
+      "explanation": "Gallery cards also have a Post to social icon, an \"Add to Video Page\" icon and a star icon for AI assist. They send the picture on to posting, to a video page, or to the AI helper.",
+      "whyToUse": "To use a finished shot right away without leaving the studio.",
+      "inputRequired": "A finished shot in the gallery; posting needs the social accounts set up in the app.",
+      "restrictions": "For images, Post to social offers a single network. Adding to a Video Page uploads the picture first, and the button can show \"Try again\" if that fails."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "A \"Personalize\" button in the controls row opens the shared personalization window for your shot. It works from your reference image, or from your newest gallery image when you have no reference.",
+      "whyToUse": "To adapt a finished shot for a person or brand without leaving the studio.",
+      "inputRequired": "A reference image or at least one image in the gallery.",
+      "restrictions": "It needs a source image to work from, so it does nothing useful on an empty studio."
+    },
+    {
+      "feature": "Saved settings and gallery in this browser",
+      "explanation": "Cinema Studio remembers your scene text, aspect ratio, resolution, camera settings, reference image and gallery in this browser, so they are still there when you come back.",
+      "whyToUse": "To pick up where you left off after closing the tab.",
+      "inputRequired": "Nothing to set up.",
+      "restrictions": "The gallery keeps only the 50 newest shots. Everything is stored in this browser, so another browser or device does not show it. Deleting a card removes it for good."
     }
   ],
   "inputDetails": [
@@ -582,6 +638,106 @@
       "tip": "Only the 50 most recent shots are kept, in this browser.",
       "notConfirmed": [
         "Whether the card buttons show icons or text was not confirmed; their titles are in the code."
+      ]
+    },
+    {
+      "feature": "Scene description and Shoot button",
+      "steps": [
+        "Click the text box at the bottom of Cinema Studio.",
+        "Type what you want to see, for example the place, the subject, the mood and the light.",
+        "Optionally set the aspect ratio, resolution and camera settings.",
+        "Click \"Shoot\".",
+        "Wait while the button shows \"Generating...\"; the new image appears at the top of the gallery."
+      ],
+      "tip": "Describe the scene itself and leave the camera words to the Camera settings panel, since those choices are added to your text automatically.",
+      "notConfirmed": [
+        "How many characters the text box accepts."
+      ]
+    },
+    {
+      "feature": "Aspect Ratio and Resolution",
+      "steps": [
+        "Click the aspect ratio button (it shows 16:9 at first).",
+        "Choose a value from the \"Aspect Ratio\" list.",
+        "Click the resolution button (it shows 2K at first).",
+        "Choose 1K, 2K or 4K from the \"Resolution\" list.",
+        "Click \"Shoot\"."
+      ],
+      "tip": "Pick the aspect ratio before you shoot; an image already in the gallery keeps the shape it was made with.",
+      "notConfirmed": [
+        "Whether a higher resolution costs more or takes longer."
+      ]
+    },
+    {
+      "feature": "Automatic model choice",
+      "steps": [
+        "Type your scene in the text box.",
+        "Leave the reference picture empty for a text-only shot, or add a reference image to use the editing version.",
+        "Click \"Shoot\"."
+      ],
+      "tip": "If you want to choose between models, use a studio that has a model button instead.",
+      "notConfirmed": [
+        "Output quality differences between the two modes."
+      ]
+    },
+    {
+      "feature": "Copy prompt, Download and Delete",
+      "steps": [
+        "Hover over a gallery card (or open the card menu on a small screen).",
+        "Click \"Copy prompt\" to copy the scene text, or click \"Download\" to save the image.",
+        "To remove a card, click \"Delete\" and confirm the question.",
+        "Look for the short \"Prompt copied\" confirmation after copying."
+      ],
+      "tip": "Copy the prompt of a shot you like, paste it into the text box and change one word to get a close variation.",
+      "notConfirmed": [
+        "The exact look of the mobile card menu icon."
+      ]
+    },
+    {
+      "feature": "Full-screen preview",
+      "steps": [
+        "Click a picture in the gallery.",
+        "Look at the image full screen.",
+        "Click the round close button at the top right, or click the dark area around the picture, to go back."
+      ],
+      "tip": "Open the full-screen view before you download, to be sure the framing is what you wanted.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Post to social, Video Page and AI assist",
+      "steps": [
+        "Hover over a gallery card.",
+        "Click the Post to social icon to start posting, the Video Page icon to add it to a video page, or the star for AI assist.",
+        "Follow the window that opens."
+      ],
+      "tip": "Use the full-screen view's \"Add to Video Page\" button when you want a bigger look at the picture before adding it.",
+      "notConfirmed": [
+        "What the AI assist star offers after it opens.",
+        "Which accounts must be connected before posting works."
+      ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "Add a reference image or make a shot first.",
+        "Click \"Personalize\" in the controls row.",
+        "Follow the steps in the window that opens."
+      ],
+      "tip": "Make your shot first, then personalize it, so the newest gallery image is used.",
+      "notConfirmed": [
+        "What the personalization window offers and whether the button is disabled without an image."
+      ]
+    },
+    {
+      "feature": "Saved settings and gallery in this browser",
+      "steps": [
+        "Make a few shots.",
+        "Close the tab or reload the page.",
+        "Open Cinema Studio again; your settings and gallery are back."
+      ],
+      "tip": "Download shots you want to keep long term, because older ones drop off after 50.",
+      "notConfirmed": [
+        "Whether clearing browser data also clears the saved gallery."
       ]
     }
   ],

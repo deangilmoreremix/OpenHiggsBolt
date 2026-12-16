@@ -126,6 +126,55 @@
       "whyToUse": "Adapt the source image before generating.",
       "inputRequired": "An uploaded image",
       "restrictions": "Only the product image (or the first available image) is handed over, not the avatar and references together."
+    },
+    {
+      "feature": "Ad script box",
+      "explanation": "The large text box in the bar at the bottom of the page, with the placeholder \"Describe your ad script... Use @image1 for product, @image2 for avatar.\" You type what the ad should show and say.",
+      "whyToUse": "Tell the studio what happens in your ad.",
+      "inputRequired": "Some text. The product image is also needed to launch.",
+      "restrictions": "If it is empty when you click \"Launch\", a pop-up says \"Please enter an ad script.\" Your text is remembered in this browser."
+    },
+    {
+      "feature": "Avatar picker",
+      "explanation": "The avatar button in the bottom bar shows \"Select Avatar\" at first, or the name of the chosen preset. It opens \"Avatar Presets\", a grid with Priya, Elena, Kai, Sora, Minji, Margot, Niko and Jin. Clicking one uses it as the avatar picture.",
+      "whyToUse": "Add a person to the ad without needing your own photo.",
+      "inputRequired": "Nothing; it is optional.",
+      "restrictions": "A preset replaces any avatar you uploaded. The tick marks the current one. If you upload your own avatar, the button label stays \"Select Avatar\" because it is not a preset."
+    },
+    {
+      "feature": "Aspect ratio, resolution and duration",
+      "explanation": "Three buttons in the bottom bar open short lists: \"Aspect Ratio\" (9:16, 3:4, 4:3, 16:9, 1:1), \"Resolution\" (720p, 1080p) and \"Duration\" (4 to 15 seconds). The button shows the current choice.",
+      "whyToUse": "Match the ad to the place it will run and to the length you want.",
+      "inputRequired": "Nothing; defaults are set.",
+      "restrictions": "Defaults are 9:16, 1080p and 5s. Choosing an entry closes the list. Your choices are remembered in this browser."
+    },
+    {
+      "feature": "Launch button",
+      "explanation": "The round action button at the right end of the bottom bar. It reads \"Launch\" and, while your ad is being made, \"Generating...\". It sends your script, images, format, ratio, duration and resolution.",
+      "whyToUse": "Make the ad video once everything is chosen.",
+      "inputRequired": "An ad script, a product image and a saved key.",
+      "restrictions": "Disabled while an ad is being made. Without a script a pop-up says \"Please enter an ad script.\", without a product image it says \"Please upload a product image.\". A failed run shows an error message (shortened to 120 characters)."
+    },
+    {
+      "feature": "Result in full screen and Video Page",
+      "explanation": "When an ad is ready, it opens full screen and plays. A \"Video Page\" button at the bottom of the screen adds it to a Video Page. Clicking outside the video or the close button returns to the studio.",
+      "whyToUse": "Watch the finished ad right away and turn it into a page.",
+      "inputRequired": "A finished ad.",
+      "restrictions": "Video Page needs a hosted link for the ad; if it cannot use it, the button is disabled or shows \"Try again\" after a failed upload."
+    },
+    {
+      "feature": "Gallery card actions",
+      "explanation": "Hover over an ad card in the gallery to show round buttons for copy prompt, \"Download\", Post to social, Video Page, an AI assist star and \"Delete\". On small screens the same actions are in a menu on the card. The card shows a \"Marketing Studio\" badge and its format name.",
+      "whyToUse": "Reuse, share or remove an ad without leaving the page.",
+      "inputRequired": "At least one finished ad in the gallery.",
+      "restrictions": "\"Download\" saves an .mp4 file. \"Delete\" asks \"Are you sure you want to delete this generated item?\" before removing it. Cards are kept in this browser."
+    },
+    {
+      "feature": "Remembered between visits",
+      "explanation": "Your script, uploaded images, format, ratio, resolution, duration and ad gallery are kept in this browser and come back when you return.",
+      "whyToUse": "Pick up where you stopped without uploading everything again.",
+      "inputRequired": "Nothing; it happens on its own.",
+      "restrictions": "Saved in this browser only, so another browser or device will not show them. Clearing site data removes them."
     }
   ],
   "inputDetails": [
@@ -587,6 +636,88 @@
         "The controls inside the Personalization window and how it is closed (it is shared code and was not read in full).",
         "Where finished personalized images are saved, since Marketing Studio does not take a result back from that window."
       ]
+    },
+    {
+      "feature": "Ad script box",
+      "steps": [
+        "Click in the large box at the bottom of the page.",
+        "Describe your ad in plain sentences.",
+        "Write @image1 where the product should appear and @image2 for the avatar.",
+        "Add your product image, then click \"Launch\"."
+      ],
+      "tip": "Mention the product and the avatar with @image1 and @image2 so the right picture is used for each.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Avatar picker",
+      "steps": [
+        "Click the avatar button in the bottom bar.",
+        "Click a preset in \"Avatar Presets\" (the name shows on hover).",
+        "Check the small round picture on the button.",
+        "Write @image2 in your script where the avatar should appear."
+      ],
+      "tip": "You can also use the avatar upload button for your own person image, and the picker to switch back to a preset.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Aspect ratio, resolution and duration",
+      "steps": [
+        "Click the ratio button and choose a shape.",
+        "Click the resolution button and choose 720p or 1080p.",
+        "Click the duration button and choose the seconds.",
+        "Click \"Launch\"."
+      ],
+      "tip": "Use 720p and a short duration while you test the script, then raise them for the final ad.",
+      "notConfirmed": [
+        "What each choice costs or how long it takes."
+      ]
+    },
+    {
+      "feature": "Launch button",
+      "steps": [
+        "Type your script.",
+        "Upload the product image.",
+        "Choose format, ratio, resolution and duration.",
+        "Click \"Launch\" and wait until it stops showing \"Generating...\"."
+      ],
+      "tip": "Launch only checks the script and the product image, so fill those two first.",
+      "notConfirmed": [
+        "How long an ad takes to make."
+      ]
+    },
+    {
+      "feature": "Result in full screen and Video Page",
+      "steps": [
+        "Click \"Launch\" and wait for the ad.",
+        "Watch it in the full screen window.",
+        "Click \"Video Page\" to use it on a page.",
+        "Click outside the video or the close button to return."
+      ],
+      "tip": "Close the window and the same ad stays at the top of the gallery.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Gallery card actions",
+      "steps": [
+        "Hover over a card (or open its menu on a phone).",
+        "Click \"Download\" to save the file.",
+        "Click the share icon to post it, or the page icon for a Video Page.",
+        "Click \"Delete\" and confirm to remove it."
+      ],
+      "tip": "Copy the prompt of a good ad to use again as a starting script.",
+      "notConfirmed": [
+        "What the AI assist star does after it opens."
+      ]
+    },
+    {
+      "feature": "Remembered between visits",
+      "steps": [
+        "Fill in your script and images.",
+        "Leave the page.",
+        "Come back to Marketing Studio; your choices are shown again."
+      ],
+      "tip": "Delete old ads from the gallery to keep it tidy.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [
