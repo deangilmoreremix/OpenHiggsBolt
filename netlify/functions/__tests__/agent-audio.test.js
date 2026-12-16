@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 const muapiPost = vi.fn();
 const muapiResult = vi.fn();
 vi.mock('../_shared/cinegenProviders.js', async (orig) => ({ ...(await orig()), muapiPost: (...a) => muapiPost(...a), muapiResult: (...a) => muapiResult(...a) }));
-const { handle, buildRequest } = await import('../agent-audio.js');
+const { handle, buildRequest } = await import('../agent-audio.mjs');
 
 describe('agent-audio function', () => {
   const env = { ...process.env };
@@ -116,7 +116,7 @@ describe('agent-audio voice cloning', () => {
 
 describe('spoken language', () => {
   it('passes an allowed language to MiniMax as language_boost, and drops anything else', async () => {
-    const mod = await import('../agent-audio.js');
+    const mod = await import('../agent-audio.mjs');
     const build = mod.buildRequest || mod.default?.buildRequest;
     const es = build({ kind: 'tts', text: 'Hola', voice: 'Wise_Woman', languageBoost: 'Spanish' });
     expect(es.payload.language_boost).toBe('Spanish');

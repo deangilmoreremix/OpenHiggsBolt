@@ -13,7 +13,7 @@
 //
 // Required environment: SUPABASE_JWT_SECRET, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_URL (or VITE_SUPABASE_URL).
 import { withClerkAuth } from './_shared/clerkAuth.js';
-import { guestKeys, verifyCredential, MAX_BODY } from './guest-token.js';
+import { guestKeys, verifyCredential, MAX_BODY } from './guest-token.mjs';
 
 const json = (statusCode, body) => ({
   statusCode,

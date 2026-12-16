@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../_shared/clerkAuth.js', () => ({ withClerkAuth: (fn) => fn }));
-const { handle, buildRequest, parseOutput, SCHEMAS } = await import('../timeline-llm.js');
+const { handle, buildRequest, parseOutput, SCHEMAS } = await import('../timeline-llm.mjs');
 
 const KEY = 'sk-test0123456789abcdefghijkl';
 const okResponse = (obj, extra = {}) => new Response(JSON.stringify({ output_text: JSON.stringify(obj), usage: { input_tokens: 10, output_tokens: 5 }, ...extra }), { status: 200 });

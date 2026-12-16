@@ -6,7 +6,7 @@ import {
 
 const muapiPost = vi.fn();
 vi.mock('../_shared/cinegenProviders.js', async (orig) => ({ ...(await orig()), muapiPost: (...a) => muapiPost(...a) }));
-const { handle, buildSubmit } = await import('../zackd.js');
+const { handle, buildSubmit } = await import('../zackd.mjs');
 
 const llmMap = {
   title: 'Gum',

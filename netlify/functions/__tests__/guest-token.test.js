@@ -5,7 +5,7 @@ import { createHmac } from 'node:crypto';
 import {
   handle, v1Handler as handler, guestKeys, mintToken, mintCredential, verifyCredential, newGuestId,
   GUEST_ID_RE, TOKEN_TTL_SECONDS, CREDENTIAL_TTL_SECONDS, MAX_BODY, CREATE_LIMITS,
-} from '../guest-token.js';
+} from '../guest-token.mjs';
 
 const SECRET = 'test-jwt-secret-test-jwt-secret-1234';
 const env = { SUPABASE_JWT_SECRET: SECRET, SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service-secret' };
