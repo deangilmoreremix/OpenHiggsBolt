@@ -8,7 +8,9 @@ import { Sequence } from 'remotion'
 import { ViewerAdjustPanel, pictureOverrideCss, type ViewState } from './ViewerAdjustPanel'
 import { useViewerMirror } from './viewerMirror'
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../lib/playback/viewAdjust.js'
-import { AlertTriangle, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
+import { AlertTriangle, ChevronLeft, ChevronRight, Pause, Play, Repeat, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import { clampFrame, frameLabel, isEditableTarget, stepFrame, validateFrameRange } from '../../../lib/playback/playbackCore.js'
+import { attachMediaSession } from '../../../lib/playback/mediaSession.js'
 import { PersonalizationComposition } from './PersonalizationComposition'
 import { LibraryAnimationsLayer } from './LibraryAnimationsLayer'
 import { hasLibraryAnimations, planLibraryTimeline } from './libraryAnimations'
@@ -113,6 +115,11 @@ export function PersonalizationPlayer(
   const [comparing, setComparing] = useState(false)
   const [view, setView] = useState<ViewState>({ ...VIEW_DEFAULTS })
   const [adjustOpen, setAdjustOpen] = useState(false)
+  // Frame tools: step one frame at a time and loop a section. Review only; nothing here is saved or exported.
+  const [framesOpen, setFramesOpen] = useState(false)
+  const [section, setSection] = useState<{ start: number | null; end: number | null; on: boolean }>({ start: null, end: null, on: false })
+  const sectionRange = validateFrameRange(section.start ?? NaN, section.end ?? NaN, durationInFrames)
+  const sectionOn = section.on && sectionRange.ok
   const stageRef = useRef<HTMLDivElement | null>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const gesture = useRef<{ startZoom: number; startDist: number; panX: number; panY: number; x: number; y: number } | null>(null)
@@ -254,6 +261,69 @@ export function PersonalizationPlayer(
     } catch {
       // Autoplay policies can reject play(); the seek still applied.
     }
+  }
+
+  // Hardware media keys: only a player with a visible transport owns them, and only while playing.
+  useEffect(() => {
+    if (hideTransport || !playing) return undefined
+    const seekBy = (sec: number) => {
+      const p = ref.current
+      if (p) p.seekTo(stepFrame(p.getCurrentFrame(), Math.round(sec * fps), durationInFrames))
+    }
+    return attachMediaSession({
+      title: ariaLabel,
+      onPlay: () => ref.current?.play(),
+      onPause: () => ref.current?.pause(),
+      onSeekBy: seekBy,
+    })
+  }, [playing, hideTransport, ref, fps, durationInFrames, ariaLabel])
+
+  // Frame-accurate review: pause first so the shown frame is the one stepped to.
+  const goToFrame = (target: number) => {
+    const player = ref.current
+    if (!player) return
+    player.pause()
+    player.seekTo(clampFrame(target, durationInFrames))
+  }
+  const stepBy = (delta: number) => {
+    const player = ref.current
+    if (player) goToFrame(stepFrame(player.getCurrentFrame(), delta, durationInFrames))
+  }
+  const setSectionEdge = (edge: 'start' | 'end') => {
+    const at = ref.current?.getCurrentFrame() ?? 0
+    setSection((prev) => {
+      const next = { ...prev, [edge]: at }
+      const check = validateFrameRange(next.start ?? NaN, next.end ?? NaN, durationInFrames)
+      return { ...next, on: check.ok }
+    })
+  }
+  // Starting a section from outside it would play nothing: jump to its start.
+  useEffect(() => {
+    if (sectionOn && sectionRange.ok) {
+      const p = ref.current
+      const lo = sectionRange.inFrame ?? 0
+      const hi = sectionRange.outFrame ?? lo
+      if (p) {
+        const f = p.getCurrentFrame()
+        if (f < lo || f > hi) p.seekTo(lo)
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectionOn, sectionRange.ok ? sectionRange.inFrame : -1, sectionRange.ok ? sectionRange.outFrame : -1])
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target)) return
+    const onButton = (event.target as HTMLElement).closest?.('button')
+    const key = event.key
+    let handled = true
+    if (key === ',') stepBy(-1)
+    else if (key === '.') stepBy(1)
+    else if (key === 'k' || key === 'K' || (key === ' ' && !onButton)) handleTogglePlay()
+    else if (key === 'j' || key === 'J') stepBy(-Math.round(10 * fps))
+    else if (key === 'l' || key === 'L') stepBy(Math.round(10 * fps))
+    else if (key === 'm' || key === 'M') handleToggleMute()
+    else handled = false
+    if (handled) event.preventDefault()
   }
 
   const handleToggleMute = () => {
@@ -435,14 +505,65 @@ export function PersonalizationPlayer(
       >
         Advanced
       </button>
+      <button
+        type="button"
+        data-testid="preview-frames-toggle"
+        onClick={() => setFramesOpen((v) => !v)}
+        aria-pressed={framesOpen}
+        aria-label={framesOpen ? 'Hide frame tools' : 'Show frame tools'}
+        title="Step frame by frame and loop a section (viewing only)"
+        style={{
+          height: 32, padding: '0 10px', borderRadius: 999, fontSize: 11, cursor: 'pointer',
+          border: `1px solid ${framesOpen ? '#29d3f2' : 'rgba(148, 163, 184, 0.35)'}`,
+          background: framesOpen ? 'rgba(41, 211, 242, 0.15)' : 'rgba(15, 23, 42, 0.8)',
+          color: framesOpen ? '#e0f7ff' : '#e2e8f0',
+        }}
+      >
+        Frames
+      </button>
     </div>
   )
+
+  const framePill: React.CSSProperties = { height: 28, minWidth: 28, padding: '0 8px', borderRadius: 8, fontSize: 11, cursor: 'pointer', border: '1px solid rgba(148, 163, 184, 0.35)', background: 'rgba(15, 23, 42, 0.8)', color: '#e2e8f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }
+  const frameTools = framesOpen ? (
+    <div
+      data-testid="preview-frame-tools"
+      style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, padding: '6px 10px', background: 'rgba(5, 7, 10, 0.9)', borderTop: '1px solid rgba(148, 163, 184, 0.15)', color: '#cbd5e1', fontSize: 11 }}
+    >
+      <button type="button" style={framePill} onClick={() => goToFrame(0)} aria-label="Jump to first frame" title="First frame"><SkipBack size={14} /></button>
+      <button type="button" style={framePill} onClick={() => stepBy(-1)} aria-label="Previous frame" title="Previous frame (,)"><ChevronLeft size={16} /></button>
+      <button type="button" style={framePill} onClick={() => stepBy(1)} aria-label="Next frame" title="Next frame (.)"><ChevronRight size={16} /></button>
+      <button type="button" style={framePill} onClick={() => goToFrame(durationInFrames - 1)} aria-label="Jump to last frame" title="Last frame"><SkipForward size={14} /></button>
+      <span data-testid="preview-frame-label" style={{ fontVariantNumeric: 'tabular-nums', minWidth: 110 }}>{frameLabel(frame, durationInFrames)}</span>
+      <span style={{ flex: '1 1 auto' }} />
+      <Repeat size={13} aria-hidden="true" />
+      <button type="button" style={framePill} onClick={() => setSectionEdge('start')}>Set start</button>
+      <button type="button" style={framePill} onClick={() => setSectionEdge('end')}>Set end</button>
+      <button
+        type="button"
+        style={{ ...framePill, ...(sectionOn ? { border: '1px solid #29d3f2', color: '#e0f7ff' } : null) }}
+        disabled={!sectionRange.ok}
+        aria-pressed={sectionOn}
+        onClick={() => setSection((prev) => ({ ...prev, on: !prev.on }))}
+      >
+        Loop section
+      </button>
+      <button type="button" style={framePill} disabled={section.start === null && section.end === null} onClick={() => setSection({ start: null, end: null, on: false })}>Clear</button>
+      <span data-testid="preview-section-readout" role="status" aria-live="polite">
+        {sectionRange.ok
+          ? `Frames ${(sectionRange.inFrame ?? 0) + 1}–${(sectionRange.outFrame ?? 0) + 1} (${(((sectionRange.outFrame ?? 0) - (sectionRange.inFrame ?? 0)) / (fps || 30)).toFixed(1)}s)`
+          : section.start !== null && section.end !== null ? 'The end must be after the start.' : ''}
+      </span>
+    </div>
+  ) : null
 
   return (
     <div
       className={className}
       role="region"
       aria-label={ariaLabel}
+      tabIndex={hideTransport ? undefined : 0}
+      onKeyDown={hideTransport ? undefined : handleKeyDown}
       style={{
         width,
         height,
@@ -475,7 +596,9 @@ export function PersonalizationPlayer(
           compositionWidth={compositionWidth}
           compositionHeight={compositionHeight}
           fps={fps}
-          loop={loop}
+          loop={loop || sectionOn}
+          inFrame={sectionOn && sectionRange.ok ? sectionRange.inFrame : undefined}
+          outFrame={sectionOn && sectionRange.ok ? sectionRange.outFrame : undefined}
           controls={false}
           clickToPlay={!zoomed}
           numberOfSharedAudioTags={8}
@@ -499,6 +622,7 @@ export function PersonalizationPlayer(
         <>
           {errorBanner}
           {transportBar}
+          {frameTools}
           {adjustOpen ? (mirror?.panelHost ? createPortal(adjustPanel, mirror.panelHost) : adjustPanel) : null}
         </>
       )}
