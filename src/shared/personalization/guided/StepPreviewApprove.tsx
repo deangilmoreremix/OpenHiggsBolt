@@ -1,6 +1,8 @@
 'use client'
 
 import { ShapeExportPanel } from './ShapeExportPanel'
+import { FixCenter } from './FixCenter'
+import { collectTokens } from '../intelligence/tokenGate'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { suggestGoal } from '../templates/recommendations'
 import { publishedSignals } from '../profileSuggestions'
@@ -87,7 +89,10 @@ export function StepPreviewApprove(): React.JSX.Element {
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
-  const exportBlocked = quality.report.blocksExport
+  // A raw placeholder such as {{firstname}} must never reach a finished video: approval and export wait until it is filled or removed.
+  const rawTokens = collectTokens({ layers: previewSettings?.layers ?? [], brand: (inputProps?.brand ?? {}) as never, clientForm: (clientForm ?? {}) as Record<string, unknown> })
+  const tokenGate = rawTokens.length > 0
+  const exportBlocked = quality.report.blocksExport || tokenGate
   const [rightsConfirmed, setRightsConfirmed] = useState(false)
   const rightsGate = quality.rightsNeedConfirmation && !rightsConfirmed
   const [extraRunning, setExtraRunning] = useState(false)
@@ -315,6 +320,8 @@ export function StepPreviewApprove(): React.JSX.Element {
         belowStage={<LayoutQualityPanel compact quality={quality} layers={previewSettings.layers} />}
       />
 
+      <FixCenter inputProps={inputProps} quality={quality} />
+
       {/* ── Approve & create ────────────────────────────────────────────── */}
       <div style={{ ...panelStyle, border: `1px solid ${previewApproved ? 'rgba(40,201,139,.45)' : C.border}` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
@@ -333,7 +340,8 @@ export function StepPreviewApprove(): React.JSX.Element {
           <button data-help={previewApproved ? 'approved' : 'approve this personalization'}
             type="button"
             onClick={() => approvePersonalization()}
-            disabled={generating || previewApproved}
+            disabled={generating || previewApproved || tokenGate}
+            title={tokenGate ? `Fill or remove ${rawTokens.join(', ')} first` : undefined}
             style={{ ...secondaryButtonStyle, opacity: previewApproved ? 0.6 : 1 }}
           >
             {previewApproved ? 'Approved ✓' : 'Approve this personalization'}
@@ -433,7 +441,12 @@ export function StepPreviewApprove(): React.JSX.Element {
                   </span>
                 </label>
               )}
-              {exportBlocked && (
+              {tokenGate && (
+                <p data-testid="guided-token-blocked" style={{ ...hintStyle, color: C.danger }}>
+                  Not ready: {rawTokens.join(', ')} {rawTokens.length === 1 ? 'is' : 'are'} still a raw placeholder and would show as typed. Fill {rawTokens.length === 1 ? 'it' : 'them'} in under Find your business, or remove {rawTokens.length === 1 ? 'it' : 'them'} from the text.
+                </p>
+              )}
+              {quality.report.blocksExport && (
                 <p data-testid="guided-export-blocked" style={{ ...hintStyle, color: C.danger }}>
                   The render is blocked: {quality.report.issues.filter((i) => i.severity === 'critical').map((i) => i.message).join(' ')}
                 </p>
