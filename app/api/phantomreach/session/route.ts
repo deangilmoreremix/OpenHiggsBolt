@@ -63,7 +63,13 @@ export async function POST() {
     { v: 1, aud: SSO_AUDIENCE, iss: 'higgs', sub: userId, iat, exp: iat + TOKEN_TTL_SECONDS, jti: randomBytes(16).toString('hex') },
     secret,
   )
-  // A failure here only means the audit has no written summary; the sign-in still works. The key is never logged or returned.
-  await pushUserKey({ origin, secret, sub: userId, key: await getOpenAiKeyForUser() })
+  // A failure here only means the audit has no written summary; the sign-in still works (so reading the saved key is guarded too). The key is never logged or returned.
+  let userKey: string | null = null
+  try {
+    userKey = (await getOpenAiKeyForUser()) || null
+  } catch {
+    userKey = null
+  }
+  await pushUserKey({ origin, secret, sub: userId, key: userKey })
   return NextResponse.json({ url: `${origin}/_gate/exchange?token=${encodeURIComponent(token)}` }, { headers: noStore })
 }

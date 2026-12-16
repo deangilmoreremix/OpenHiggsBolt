@@ -41,6 +41,8 @@ code:
   - apps/phantomreach-brand/free-audit/video/ReportVideo.jsx
   - apps/phantomreach-brand/free-audit/video/main.jsx
   - apps/phantomreach-brand/patches/per-person-openai.mjs
+  - apps/phantomreach-brand/patches/files/public-only-fetch.ts
+  - apps/phantomreach-brand/gateway/auditInput.mjs
 ---
 
 ## What it does
@@ -63,6 +65,8 @@ Studio menu > Finish > Marketing & Outreach > Phantom Reach. Anyone can open the
 - The person's own OpenAI key (optional, free site audit only): this site's server reads it from their encrypted account record (`getOpenAiKeyForUser`) and passes it to the pod in `app/api/phantomreach/session` over a signed, 60-second, single-use request (`gateway/keyPush.mjs`). It never goes to the browser, is held in the pod's memory only (12 hours) and is used only for that person's audits. No platform key, no fallback; a failed push never blocks the sign-in. No new setting: it is signed with a key derived from `PHANTOMREACH_SSO_SECRET`.
 - Optional operator keys on the pod for the free audit's market context: `YOUTUBE_API_KEY`, `CENSUS_API_KEY` (`CENSUS_ACS_YEAR`), `GEONAMES_USERNAME`, `FRED_API_KEY`, `BLS_API_KEY` (BLS also works without a key). `REMOTION_LICENSE_KEY` (default `free-license`) is the Remotion licence key for the video report; set it to the company licence key. `OPENAI_TTS_MODEL` picks the voiceover model.
 - The free site audit (`apps/phantomreach-brand/free-audit`) needs no keys and no extra settings; finished audits are kept 60 days in `/data/free-audits` on the pod's disk and each person sees only their own. `FREE_AUDIT=0` turns it off.
+
+- Public addresses only: the gateway refuses a private, loopback, metadata or non-web address typed into New audit (`apps/phantomreach-brand/gateway/auditInput.mjs`), and the build-time patch adds a public-only fetch to the service (`src/lib/public-only-fetch.ts` via `src/instrumentation.ts`, on every request and redirect hop). Known gap in the service: DNS rebinding (the free audit pins the address and has none). The gateway also answers a malformed request target with 400 and limits request bodies (10 MB; 64 KB for starting an audit).
 
 ## Look and feel
 The service is restyled to this app's dark / lime scheme by a stylesheet the gateway injects into every page (`apps/phantomreach-brand/theme`), so the vendored `apps/phantomreach` is never edited. The buttons are filled lime (`#d9ff00`, dark text) in the service, in the free audit and in this tab's own Unlock button. Exported PDF / Word / PowerPoint / Excel reports of the main audit are not themed; they use the colors under the service's Settings > Report Branding (default: upstream's purple).

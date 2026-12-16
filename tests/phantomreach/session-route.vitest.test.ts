@@ -114,6 +114,14 @@ describe('the person\'s own OpenAI key', () => {
     expect(res.status).toBe(200)
   })
 
+  it('a failure reading the saved key (database or decryption error) does not stop the sign-in', async () => {
+    getOpenAiKeyForUser.mockRejectedValue(new Error('database unavailable'))
+    const res = await POST()
+    expect(res.status).toBe(200)
+    expect((await res.json()).url).toContain('/_gate/exchange?token=')
+    expect(verifyKeyPush(pushed[0].body, SECRET, Date.now())).toMatchObject({ sub: 'user_1', key: null })
+  })
+
   it('nothing is pushed for someone who is signed out or has no access', async () => {
     auth.mockResolvedValue({ userId: null })
     await POST()
