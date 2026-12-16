@@ -13,6 +13,9 @@ import { AiAssistantProvider } from '@/components/AiAssistantProvider';
 import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from './studio-tooltips/StudioTooltips';
 import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
+import { createPortal } from 'react-dom';
+import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PERSONALIZE_TOOLBAR_DISABLED_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
+import { PERSONALIZE_CHROME_STUDIOS } from '@/shared/personalization/latestCreation';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
 import { saveCompletedToAccount } from '../src/lib/accountGenerations.js';
 import { useAuthConfig } from '@/lib/authConfig';
@@ -113,24 +116,22 @@ const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
 // The prompt-bar control. It matches the other prompt controls (Draw, Recipes,
 // Library) and, unlike the result-area buttons below, is always rendered.
 // Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
-const PERSONALIZE_TOOLBAR_CLASS =
-  'h-[38px] px-2 flex items-center gap-1 shrink-0 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30';
-const PERSONALIZE_TOOLBAR_DISABLED_CLASS = 'opacity-50 cursor-not-allowed hover:bg-[#16161a]/60';
-const personalizeToolbar = (options) => (
+// A studio with no media of its own yet (Edit's tool gallery) asks for `latest`: the button then hands over the newest saved creation.
+const personalizeToolbar = (options, context) => context?.latest && !options?.media?.url ? (
+  <LatestCreationPersonalize studioTab={options?.originStudio} originStudio={options?.originStudio} />
+) : (
   <PersonalizeToolbarAction
     options={options}
     className={PERSONALIZE_TOOLBAR_CLASS}
     disabledClassName={PERSONALIZE_TOOLBAR_DISABLED_CLASS}
   >
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
-    </svg>
+    <PersonalizeSparkIcon />
     Personalize
   </PersonalizeToolbarAction>
 );
 const isToolbarPlacement = (context) => context?.placement === 'toolbar';
 
-const renderPersonalizeAction = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
+const renderPersonalizeAction = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options, context) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS}>
       Personalize
@@ -140,7 +141,7 @@ const renderPersonalizeAction = (options, context) => isToolbarPlacement(context
   </>
 );
 
-const renderPersonalizeActionVideo = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
+const renderPersonalizeActionVideo = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options, context) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS_VIDEO}>
       Personalize
@@ -150,7 +151,7 @@ const renderPersonalizeActionVideo = (options, context) => isToolbarPlacement(co
   </>
 );
 
-const renderPersonalizeActionOverlay = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
+const renderPersonalizeActionOverlay = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options, context) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS_OVERLAY}>
       Personalize
@@ -325,6 +326,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   const settingsClosedAt = useRef(0);
   const [authError, setAuthError] = useState(null);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [personalizeSlot, setPersonalizeSlot] = useState(null);
   const tabNavRef = useRef(null);
   const [hasMounted, setHasMounted] = useState(false);
   // Keep the open studio's tab visible in the scrolling tab row (the header
@@ -1005,6 +1007,9 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
           {/* Right: Actions */}
           <div className="flex-shrink-0 flex items-center gap-2 md:gap-4">
+            {/* Studios with no prompt bar of their own: one Personalize button here, handing over the latest saved image/video. */}
+            {/* The header sits above DemoPersonalizeProvider, so the button is portaled into this slot from inside it. */}
+            <div ref={setPersonalizeSlot} className="flex items-center" data-testid="studio-personalize-header-slot" />
             <div className="flex items-center gap-2 md:gap-3 bg-white/5 px-2 md:px-3 py-1.5 rounded-full border border-white/5 transition-colors">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
               <div className="flex flex-col">
@@ -1042,6 +1047,11 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       <SocialPublishProvider apiKey={apiKey} onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))}>
       <DemoPersonalizeProvider apiKey={apiKey}>
       <LandingPagePickerProvider>
+      {personalizeSlot && ((PERSONALIZE_CHROME_STUDIOS[activeTab] && activeTab !== 'brand-studio') || (activeTab === 'muapi-studio' && !apiKey)) && createPortal(
+        // GO AI Studio has its own prompt-bar button, but without a MuAPI key it shows only the "Connect your key" panel.
+        <LatestCreationPersonalize key={activeTab} studioTab={activeTab} originStudio={activeTab === 'muapi-studio' ? 'go-ai-studio' : undefined} />,
+        personalizeSlot,
+      )}
       <div className="flex-1 min-h-0 relative overflow-hidden">
          {persistentStudio('image', (active) => <ImageStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['image']} />)}
          {persistentStudio('video', (active) => <VideoStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionVideo} {...generationCallbacks['video']} />)}
