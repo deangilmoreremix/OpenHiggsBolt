@@ -72,23 +72,6 @@ function console(string $db, string $args, array $env = [], bool $quiet = false,
     return $text."\n__EXIT__".$code;
 }
 
-/**
- * The tables doctrine:schema:update would rebuild on this database.
- *
- * @return array{0: list<string>, 1: list<string>} the tables the host layer is known to leave drifting, and the ones that do
- */
-function schemaDrift(string $db): array
-{
-    $out = console($db, 'doctrine:schema:update --dump-sql', quiet: true);
-    preg_match_all('/CREATE TEMPORARY TABLE __temp__(\w+) /', $out, $m);
-    $drift = array_values(array_unique($m[1]));
-    $other = preg_match_all('/^(?:CREATE TABLE|ALTER TABLE|DROP TABLE (?!__temp__))\s*(\w+)/m', preg_replace('/CREATE TABLE (\w+) \([^;]*;/', 'CREATE TABLE $1 (...);', $out) ?? '', $o) ? $o[1] : [];
-    // Only the rebuilds of the four host-touched tables are expected; a brand-new or changed table elsewhere is not.
-    $unexpected = array_diff($other, $drift);
-
-    return [['company', 'member', 'invitation', 'tenant_api_key'], array_merge($drift, array_values($unexpected))];
-}
-
 function exitCode(string $out): int
 {
     return (int) substr($out, strrpos($out, '__EXIT__') + 8);
@@ -171,10 +154,7 @@ foreach (['company', 'member', 'invitation', 'mission', 'scenario', 'practice_ca
 check(in_array('customer_id', columns($p, 'openai_key_settings'), true), 'openai_key_settings.customer_id exists');
 check(0 === count_rows($p, 'tenant') && 0 === count_rows($p, 'company'), 'a fresh install has no legacy tenant and no company');
 $out = console($fresh, 'doctrine:schema:validate');
-// SQLite cannot ADD a foreign key to an existing table, so the host migrations add tenant_id without the ON DELETE CASCADE constraint
-// the mapping declares (and with shorter index names). Known and benign: the app never deletes a tenant. Anything beyond it is a failure.
-[$known, $drift] = schemaDrift($fresh);
-check(0 === exitCode($out) || ([] !== $drift && [] === $unexpected = array_diff($drift, $known)), 'doctrine:schema:validate: in sync, or drifting only on the known tenant foreign keys/index names ('.implode(', ', $drift).')');
+check(0 === exitCode($out), 'doctrine:schema:validate: the mapping and the migrated schema are in sync (tenant foreign keys, ON DELETE CASCADE and index names included)');
 if ($pristine) {
     say('  -- the checked-in (unpatched) tree, for comparison --');
     $pfresh = $work.'/pristine.db';
@@ -233,8 +213,23 @@ check(null === $row['customer_id'] && $instanceKey === $crypto->decrypt($row['en
 $box = $p->query('SELECT ciphertext FROM tenant_api_key')->fetchColumn();
 check($box === $legacyBox, 'the first-release tenant ciphertext is untouched by the upgrade');
 $out = console($old, 'doctrine:schema:validate', quiet: true);
-[$known, $drift] = schemaDrift($old);
-check(0 === exitCode($out) || ([] !== $drift && [] === array_diff($drift, $known)), 'doctrine:schema:validate after the upgrade: in sync, or only the known tenant foreign-key drift ('.implode(', ', $drift).')');
+check(0 === exitCode($out), 'doctrine:schema:validate after the upgrade: in sync (the corrective migration rebuilt the tenant foreign keys)');
+check(0 === count($p->query('PRAGMA foreign_key_check')->fetchAll()), 'PRAGMA foreign_key_check after the upgrade: no violation');
+
+// Deleting a tenant, on a copy of the upgraded database, must remove exactly its own rows (the delete rules a fresh install has).
+$p = null;
+copy($old, $work.'/delete.db');
+$p = pdo($work.'/delete.db');
+$p->exec('PRAGMA foreign_keys=ON');
+$other = $p->exec("INSERT INTO tenant (external_id,email,name,created_at) VALUES ('user_other','other@other.test','Other','2026-11-16 10:00:00')") ? (int) $p->lastInsertId() : 0;
+$p->exec("INSERT INTO company (name,language,website,about,offer,sectors,situations,criteria,step,tenant_id) VALUES ('Other Co','en','https://other.test','About','Offer','[]','[]','[]','done',$other)");
+$p->exec("INSERT INTO member (created_at,email,password,profile,name,role,tenant_id) VALUES ('2026-11-16 10:00:00','boss@other.test','x','p','Other Boss','manager',$other)");
+$companies = count_rows($p, 'company');
+$p->exec('DELETE FROM tenant WHERE id='.(int) $legacyTenant);
+check(1 === count_rows($p, 'company') && 1 === count_rows($p, 'member') && 0 === (int) $p->query("SELECT COUNT(*) FROM invitation")->fetchColumn(), 'deleting the legacy tenant cascades to its company, members and invitations, and leaves the other tenant alone (companies '.$companies.' -> 1)');
+check(0 === count_rows($p, 'practice_call') && 0 === count_rows($p, 'mission') && 0 === count_rows($p, 'scenario'), 'and removes the members\' calls, missions and authored scenarios: nothing orphaned, nothing leaks into the shared library');
+check(0 === count($p->query('PRAGMA foreign_key_check')->fetchAll()), 'PRAGMA foreign_key_check after the delete: no violation');
+$p = pdo($old);
 
 // ---- (iii) idempotence ------------------------------------------------------------------------------------------------
 say('');
@@ -310,7 +305,7 @@ $restored = $work.'/restored.db';
 copy($backup, $restored);
 unlink($old);
 $out = console($restored, 'doctrine:migrations:status', quiet: true);
-check(0 === exitCode($out) && str_contains($out, 'Already at latest version') && str_contains($out, 'New                  | 0'), 'doctrine:migrations:status on the restored database: already at latest version, 0 new migrations');
+check(0 === exitCode($out) && str_contains($out, 'Already at latest version') && 1 === preg_match('/\\|\\s+New\\s+\\|\\s+0\\s/', $out), 'doctrine:migrations:status on the restored database: already at latest version, 0 new migrations');
 $out = console($restored, 'doctrine:migrations:migrate --no-interaction', quiet: true);
 check(0 === exitCode($out) && str_contains($out, 'Already at the latest version'), 'migrate on the restored database is a no-op');
 $p = pdo($restored);
@@ -321,8 +316,7 @@ check($instanceKey === $cryptoB->decrypt($p->query('SELECT encrypted_key FROM op
 check($tenantKey === $cryptoB->decrypt($p->query('SELECT ciphertext FROM tenant_api_key')->fetchColumn()), 'restored: the tenant credential decrypts under key B');
 check('ok' === $p->query('PRAGMA integrity_check')->fetchColumn() && 0 === count($p->query('PRAGMA foreign_key_check')->fetchAll()), 'restored: integrity_check ok, foreign_key_check clean');
 $out = console($restored, 'doctrine:schema:validate', quiet: true);
-[$known, $drift] = schemaDrift($restored);
-check(0 === exitCode($out) || ([] !== $drift && [] === array_diff($drift, $known)), 'restored: doctrine:schema:validate: in sync, or only the known tenant foreign-key drift ('.implode(', ', $drift).')');
+check(0 === exitCode($out), 'restored: doctrine:schema:validate in sync');
 
 say('');
 say(0 === $fail ? 'ALL CHECKS PASSED' : "$fail CHECK(S) FAILED");

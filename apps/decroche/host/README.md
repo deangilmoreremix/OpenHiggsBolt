@@ -3,7 +3,7 @@
 What turns the vendored Décroche app — a **single-company** Symfony application — into one deployment that serves many
 unrelated SmartVideo customers, each signing in with their existing SmartVideo account.
 
-Upstream files are **not edited in git**. `apply.mjs` copies `overlay/` over a build copy and makes thirty-four anchored
+Upstream files are **not edited in git**. `apply.mjs` copies `overlay/` over a build copy and makes thirty-eight anchored
 insertions into upstream files; a changed anchor fails the build instead of producing a half-patched app. The Dockerfile
 does this in its `host` stage, so the running image always contains the patched tree.
 
@@ -91,7 +91,122 @@ is single-use, so reloading the link the iframe already redeemed would be refuse
 - **Sessions:** `Member::__serialize()` leaves the tenant out of the session payload, because Doctrine's native lazy objects can hold a half-initialised association. `HostRequestListener` reloads the member by id (normally an identity-map hit) and takes the tenant from that copy.
 - **Still to check:** a new upstream query that reads a table directly (rather than through the scoped methods above) is a tenant-isolation review item. `MemberRepository::hasAny()` stays global (it gates first-run onboarding, where there is no tenant yet) and `findOneByEmail()` stays global on purpose (it is the authentication lookup, and `TenantProvisioner` uses it to refuse an email already owned by another tenant). A mission with neither an assignee nor a surviving creator carries no tenant to compare, so `TeamController::removeMission` cannot attribute it; that only happens when both members were deleted.
 - **Email uniqueness** is global upstream (`member.email` unique). Two workspaces cannot share one address; the second sign-in is refused rather than merged. Fine for one-person-per-purchase; revisit for teams that resell.
-- **PostgreSQL** is not supported by the upstream migrations (SQLite DDL). See `docs/SMARTSALES_AI_DEPLOYMENT.md` §8.
+- **Database:** SQLite by default, PostgreSQL selectable with `DATABASE_URL`, with Row-Level Security as a second wall. See the next section.
+
+## Local verification versus live verification
+
+Everything below is **local**: locally signed tokens (the shared secret is a test value), the real PHP pod, the real Next route
+handlers with Clerk and Supabase stubbed, and a controlled OpenAI-compatible TLS server. Nothing here has met a live Clerk
+instance or `api.openai.com`; those two stay "awaiting live verification".
+
+- `tests/Support/live-check.mjs` drives a RUNNING pod over HTTP (php -S, FrankenPHP or the Beam image): anonymous refusals, every
+  token rejection, replay, the 30 s skew, email-owned-by-another-tenant, two sessions against each other's ids, key push with the
+  scoped token, the AI path with each tenant's own key, logout. It prints PASS/FAIL lines and fails if a raw test key shows up in
+  its own output. Start the pod with `php -d variables_order=EGPCS -S ...` (the built-in server otherwise ignores the
+  environment), `SMARTSALES_HOSTED=1`, `AI_PROVIDER_MODE=byok`, `AI_BASE_URL=https://localhost:PORT/v1` and
+  `php -d curl.cainfo=<test cert>`; run `tests/Support/provider-server.mjs` next to it.
+- `tests/smartsales/live-pod.vitest.test.ts` (skipped unless `SMARTSALES_POD_URL` is set) runs the real `session` and `key` routes
+  against that pod.
+- **Clerk organizations are not mapped.** The Next layer has no organization concept (the session route reads the Clerk user id,
+  the verified primary email and the `smartsalesai` entitlement of that user). One Clerk identity is one tenant, one company and
+  one manager; teammates are invited inside the pod. Mapping an organization id to a tenant would be a product decision (who
+  owns the subscription) and is deliberately not implemented.
+- **Logs:** the sign-in token travels in the exchange URL's query, so `LogRedactor` (a Monolog processor) masks `token=` /
+  `key=` query values in every log line. A reverse proxy's own access log is outside the pod; keep it off the exchange path or
+  mask the query there. The token is single-use and valid for 60 s, so a leaked line is short-lived.
+
+## Database: SQLite (default) or PostgreSQL
+
+`DATABASE_URL` decides. `sqlite:///...` (the default, and what the Beam entrypoint sets) keeps working unchanged; a `postgresql://` URL
+switches the app to PostgreSQL. Nothing else needs configuring: the migration history, the session setup and the row-level security
+follow the platform.
+
+| | SQLite | PostgreSQL |
+|---|---|---|
+| Migrations | `migrations/` (upstream, untouched) + `host/overlay/migrations/` | `host/overlay/migrations_pgsql/` (namespace `DoctrineMigrationsPgsql`), chosen by `PlatformMigrationFinder`; the SQLite history is never offered to PostgreSQL and vice versa |
+| Foreign keys | `PlatformMiddleware` sends `PRAGMA foreign_keys=ON` | native |
+| Tables | the one file | schema **`smartsales`** (own schema, no collision with `public` or anything else in a shared Supabase database) |
+| Types | as before | `INT GENERATED BY DEFAULT AS IDENTITY`, `JSON` (not JSONB), `TIMESTAMP(0)` without time zone (wall-clock in `APP_TIMEZONE`: **never change that on a live database**), native `BOOLEAN` |
+| Email uniqueness | unique, case-insensitive in practice (the app lower-cases) | same, and a `CHECK (email = lower(email))` on `member`, `invitation` and `tenant` makes it a database guarantee |
+| Single-use sign-in token (`jti`) | `host_sso_replay`, `INSERT ... ON CONFLICT DO NOTHING` | same statement; atomic across processes (PostgreSQL: the loser waits for the winner's commit, then conflicts) |
+| Tenant provisioning | one writer at a time | transaction + `pg_advisory_xact_lock` on the Clerk user id and the email, and an atomic `INSERT ... ON CONFLICT (external_id) DO NOTHING`, so two simultaneous first sign-ins create one tenant |
+| Row-Level Security | n/a (query filters only) | `ENABLE` + `FORCE` on `tenant`, `company`, `member`, `invitation`, `scenario`, `practice_call`, `mission`, `tenant_api_key`, `openai_key_settings` |
+
+### Pointing the app at Postgres (incl. the existing Supabase database)
+
+1. **Bootstrap once, as an administrator** (Supabase: the `postgres` role, SQL editor or `psql`). It creates the schema and two roles:
+
+   ```bash
+   psql "$ADMIN_DATABASE_URL" -v schema=smartsales -v owner=smartsales_owner -v app=smartsales_app \
+        -v owner_password="'<owner-pw>'" -v app_password="'<app-pw>'" -f host/sql/postgres-bootstrap.sql
+   ```
+
+   `owner` owns the tables and runs the migrations; `app` is the runtime role. **Both must be non-superuser; `app` must not own the tables and
+   must not have `BYPASSRLS`**, otherwise the policies do not apply to it (the migration prints a warning if it detects that). Supabase's
+   own `postgres` role has `BYPASSRLS`: do not run the app as it. The script also revokes the schema from `anon`/`authenticated` so
+   PostgREST can never expose it, and pins `search_path` per role.
+2. **Migrate, with the owner URL** (deploy step, not at app start):
+
+   ```bash
+   DATABASE_URL='postgresql://smartsales_owner:<pw>@<host>:5432/postgres?serverVersion=16&sslmode=require&search_path=smartsales' \
+     php bin/console doctrine:migrations:migrate --no-interaction
+   ```
+3. **Run the app with the runtime URL:**
+   `DATABASE_URL='postgresql://smartsales_app:<pw>@<host>:5432/postgres?serverVersion=16&sslmode=require&search_path=smartsales'`.
+   The schema comes from `search_path` in the URL, else `SMARTSALES_DB_SCHEMA`, else `smartsales`. The role the grants go to defaults to
+   `smartsales_app` (`SMARTSALES_PG_APP_ROLE` when migrating, if you named it differently).
+
+Identity: the tenant's `external_id` **is the Clerk user id** (the same `sub` the SmartVideo token carries, the same id `app_users.clerk_user_id`
+holds in the main Supabase schema). There is deliberately no cross-schema foreign key; the app never reads `public`.
+
+Use a **session-mode** connection (direct, or a pooler in session mode). The tenant is carried in session settings (`app.tenant_id`,
+`app.rls_system`); a transaction-mode pooler can hand the next request another client's session.
+
+### How the tenant reaches the database
+
+`PostgresSessionConnection` (a DBAL middleware wrapper) compares the `TenantContext` with what the session last got, before every
+statement, and issues `set_config('app.tenant_id', ..., false)` only when it changed. `TenantContext::clear()` (FrankenPHP worker reuse, tests)
+and a rollback forget the remembered state, so a reused connection never keeps the previous request's tenant: with no tenant set the
+policies show nothing. Console commands run in *system* mode (`ConsoleSystemListener`, `app.rls_system=on`) because install, migrations,
+key rotation and `app:tenant:delete` are operator actions across tenants; web requests never enter it except for the narrow
+authentication/provisioning steps (`TenantContext::runAsSystem()`).
+
+Policies: `company`, `invitation`, `tenant_api_key` by `tenant_id`; `practice_call` by the member's tenant; `mission` by its assignee's or creator's
+tenant; `scenario` by its author's tenant, plus read access to the authorless shared example library; `member` and `tenant` are readable with no
+tenant set (sign-in must look an account up before it knows the tenant) but writable only inside the tenant; `openai_key_settings` is
+system-only.
+
+**What this is and is not.** It stops a query that forgets its tenant filter, or a misrouted request, from returning another customer's rows;
+the application's own filters stay and are the primary check. It does **not** stop code that already runs as the app role from setting
+`app.tenant_id` itself (SQL injection or code execution as the runtime role): that role can issue `set_config`. Treat it as defence in depth.
+
+### Deleting a customer, backups, recovery
+
+- **Erase one customer:** `php bin/console app:tenant:delete <clerk-user-id> [--yes]` (works on SQLite and PostgreSQL; counts what it removes;
+  refuses on SQLite if foreign keys are off). Delete rules: `tenant` cascades to its company, members, invitations and API key; a `member` cascades
+  to their calls and assigned missions **and takes the scenarios they authored with them** (otherwise they would become authorless, i.e. the shared
+  library every tenant sees); `invitation.invited_by` and `mission.created_by` become NULL. Other tenants are never touched.
+- **Hosted `InstanceReset`:** upstream's "reset the instance" wiped every table. With a tenant in context it now erases that tenant only (this is
+  `InstanceResetScope`); on PostgreSQL with no tenant it wipes the tables in dependency order; on SQLite with no tenant upstream runs as before.
+- **Back up (PostgreSQL):** `pg_dump --schema=smartsales --format=custom --no-owner "$OWNER_DATABASE_URL" > smartsales.dump`; restore into an empty
+  database after the bootstrap with `pg_restore --schema=smartsales --no-owner -d ...`, then `doctrine:migrations:migrate` (a no-op when current).
+  On Supabase also keep the platform's own backups/PITR. **SQLite:** see `docs/SMARTSALES_VERIFICATION.md` section 4 (`VACUUM INTO`).
+- **Roll back a release:** `doctrine:migrations:migrate prev` (or `first`) on the matching history. `down()` of the PostgreSQL baseline drops the
+  schema's tables, so it is a development/recovery tool: for production, restore the dump instead.
+- **Recovery after a bad migration (SQLite):** the corrective rebuild runs in one explicit transaction and rolls back as a whole on any failure
+  (including an unexpected dangling `tenant_id`); the database is then at the previous migration. Take a backup first anyway.
+- **No SQLite to PostgreSQL data copy** is provided. Start a PostgreSQL deployment empty; customers re-sign in and are provisioned again.
+
+### Running it locally
+
+- `sh host/pg-test.sh` (from a patched copy with `vendor/`) starts a scratch PostgreSQL as a non-root user in a temp directory on port 54399,
+  bootstraps it, runs `phpunit --group postgres` and `--group postgres-rls`, and deletes the cluster. It prints a notice and exits 0 when there
+  are no PostgreSQL binaries (the tests skip themselves the same way). To use your own disposable instance set `SMARTSALES_TEST_PG_OWNER_URL` and
+  `SMARTSALES_TEST_PG_APP_URL`.
+- `php -S` has `variables_order=GPCS`, so `DATABASE_URL` from the environment is ignored and `.env`'s SQLite wins: run it with
+  `-d variables_order=EGPCS`. FrankenPHP and the Beam entrypoint are not affected.
+- `node host/sign-token.mjs --secret <32+ chars> --sub user_alpha --email a@x.test --name Alpha` prints a locally signed sign-in token for
+  `/api/host/sso/exchange?token=...`.
 
 ## Testing
 
@@ -106,6 +221,8 @@ is single-use, so reloading the link the iframe already redeemed would be refuse
   ```
   `tests/Host/TenantIsolationTest.php` (two unrelated customers), `TenantByokTest.php` (two tenants, two keys, rotation, legacy
   rows), `HostHardeningTest.php` (hosted lock, no session → 401/redirect, single-use sign-in, key endpoints, logout),
-  `SsoTokenTest.php`, `InvitationTenantTest.php`, `MigrationTenantTest.php`, `TrainingSummaryTest.php`.
+  `SsoTokenTest.php`, `InvitationTenantTest.php`, `MigrationTenantTest.php`, `TrainingSummaryTest.php`, `TenantDeleteCascadeTest.php` (delete rules on a
+  fresh and an earlier-schema SQLite database), and for PostgreSQL `PostgresTest.php` (group `postgres`) and `PostgresRlsIsolationTest.php` (group
+  `postgres-rls`), both skipped without a PostgreSQL (`sh host/pg-test.sh`).
 - `tests/Unit/Ai/*`, `tests/Functional/OpenAiKeySettingsTest.php`, `ProviderBootTest.php` (in the app proper) run on both trees.
 - Evidence of what was run and its output: `docs/SMARTSALES_VERIFICATION.md`.

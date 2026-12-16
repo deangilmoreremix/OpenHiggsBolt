@@ -56,6 +56,9 @@ final class HostSsoController
             $practice = null;
         }
 
+        // The rest of this request (the login, the session) runs as the customer, not unscoped.
+        TenantContext::set($member->tenant);
+
         // Programmatic login on the main firewall (the customer never sees a password form), then the practice call they
         // asked for, or the app's home page.
         $this->security->login($member, 'form_login', 'main');

@@ -40,6 +40,9 @@ const TOUCHED = [
   'tests/Functional/AccessTest.php',
   'src/Onboarding/OnboardingGuard.php',
   'src/EventListener/LocaleListener.php',
+  'src/Company/InstanceReset.php',
+  'tests/Functional/FunctionalTestCase.php',
+  'tests/Functional/CommandTest.php',
 ];
 
 function fixture() {
@@ -55,7 +58,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 27, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 52, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -314,4 +317,39 @@ test('the host layer shares the one BYOK decorator and cipher, and ships the log
   assert.match(listener, /\/api\/host\/key.*\/settings\/ai-key/s, 'key endpoints and the key page are never cached');
 
   assert.ok(existsSync(join(APP, 'host/overlay/src/Host/HostLocaleListener.php')), 'without it the moved LocaleListener leaves the translator on the default language');
+});
+
+test('the database patches land: the platform middleware, the per-tenant instance reset, and PostgreSQL-safe test helpers', () => {
+  const dir = fixture();
+  try {
+    apply({ target: dir });
+
+    const services = readFileSync(join(dir, 'config/services.yaml'), 'utf8');
+    assert.match(services, /App\\Host\\Database\\PlatformMiddleware/, 'the PRAGMA-only EnableForeignKeys middleware is replaced by the platform-aware one');
+    assert.doesNotMatch(services, /EnableForeignKeys:/, "the upstream registration is gone");
+
+    const reset = readFileSync(join(dir, 'src/Company/InstanceReset.php'), 'utf8');
+    assert.match(reset, /InstanceResetScope::handled\(\$this->em\)/, 'a hosted reset must never wipe the other tenants');
+
+    for (const file of ['tests/Functional/FunctionalTestCase.php', 'tests/Functional/CommandTest.php']) {
+      const test = readFileSync(join(dir, file), 'utf8');
+      assert.match(test, /DatabasePlatform::foreignKeys\(/, `${file} switches foreign keys through the platform helper`);
+      assert.doesNotMatch(test, /PRAGMA foreign_keys/, `${file} must not send PRAGMA to PostgreSQL`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the overlay carries both migration histories and the PostgreSQL row-level security', () => {
+  const sqlite = readFileSync(join(APP, 'host/overlay/migrations/Version20261216000000.php'), 'utf8');
+  assert.match(sqlite, /ON DELETE CASCADE/);
+  assert.match(sqlite, /isTransactional\(\): bool\s*\{\s*return false;/, 'the table rebuild manages its own transaction (PRAGMA foreign_keys is a no-op inside one)');
+
+  const rls = readFileSync(join(APP, 'host/overlay/migrations_pgsql/Version20261216100100.php'), 'utf8');
+  assert.match(rls, /FORCE ROW LEVEL SECURITY/);
+  assert.match(rls, /app\.tenant_id/);
+
+  const finder = readFileSync(join(APP, 'host/overlay/src/Host/Database/PlatformMigrationFinder.php'), 'utf8');
+  assert.match(finder, /DoctrineMigrationsPgsql/);
 });

@@ -802,6 +802,59 @@ export const PATCHES = [
     why: 'a demo manager created under a tenant context gets that tenant',
   },
   {
+    id: 'services-database-middleware',
+    file: 'config/services.yaml',
+    find: `    Doctrine\\DBAL\\Driver\\AbstractSQLiteDriver\\Middleware\\EnableForeignKeys:
+        tags: [doctrine.middleware]`,
+    replace: `    # SmartSales AI: upstream registers the SQLite-only EnableForeignKeys, which sends PRAGMA to every driver and so breaks
+    # PostgreSQL. This middleware does the same on SQLite, and on PostgreSQL sets the schema and the Row-Level-Security session.
+    App\\Host\\Database\\PlatformMiddleware:
+        tags: [doctrine.middleware]`,
+    why: 'the foreign-keys middleware must not run PRAGMA on PostgreSQL; PostgreSQL gets its schema and RLS session instead',
+  },
+  {
+    id: 'instance-reset-tenant-scope',
+    file: 'src/Company/InstanceReset.php',
+    find: `    public function reset(): void
+    {
+        $connection = $this->em->getConnection();`,
+    replace: `    public function reset(): void
+    {
+        // SmartSales AI: on a hosted instance "everything goes" must mean THIS customer's workspace, never the other tenants'
+        // (the loop below empties every table). With a tenant in context that tenant is erased; on PostgreSQL the PRAGMA below
+        // does not exist. Otherwise (SQLite, no tenant) the upstream code runs unchanged.
+        if (\\App\\Host\\InstanceResetScope::handled($this->em)) {
+            return;
+        }
+        $connection = $this->em->getConnection();`,
+    why: 'the settings "reset" must not wipe other tenants, and must not run SQLite PRAGMAs on PostgreSQL',
+  },
+  {
+    id: 'test-functional-foreign-keys',
+    file: 'tests/Functional/FunctionalTestCase.php',
+    find: `        $em->getConnection()->executeStatement('PRAGMA foreign_keys = OFF');
+        $schema->dropSchema($metadata);
+        $schema->createSchema($metadata);
+        $em->getConnection()->executeStatement('PRAGMA foreign_keys = ON');`,
+    replace: `        // SmartSales AI: the PRAGMA only exists on SQLite (the suite also runs against PostgreSQL, see host/pg-test.sh).
+        \\App\\Host\\Database\\DatabasePlatform::foreignKeys($em->getConnection(), false);
+        $schema->dropSchema($metadata);
+        $schema->createSchema($metadata);
+        \\App\\Host\\Database\\DatabasePlatform::foreignKeys($em->getConnection(), true);`,
+    why: 'the functional suite can run on PostgreSQL: PRAGMA foreign_keys is SQLite-only',
+  },
+  {
+    id: 'test-command-foreign-keys',
+    file: 'tests/Functional/CommandTest.php',
+    find: `        $em->getConnection()->executeStatement('PRAGMA foreign_keys = OFF');
+        new SchemaTool($em)->dropDatabase();
+        $em->getConnection()->executeStatement('PRAGMA foreign_keys = ON');`,
+    replace: `        \\App\\Host\\Database\\DatabasePlatform::foreignKeys($em->getConnection(), false);
+        new SchemaTool($em)->dropDatabase();
+        \\App\\Host\\Database\\DatabasePlatform::foreignKeys($em->getConnection(), true);`,
+    why: 'the install test can run on PostgreSQL: PRAGMA foreign_keys is SQLite-only',
+  },
+  {
     id: 'invitation-import-tenant',
     file: 'src/Entity/Invitation.php',
     find: 'use App\\Enum\\MemberRole;',

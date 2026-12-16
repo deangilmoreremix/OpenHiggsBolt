@@ -40,6 +40,12 @@ final class MigrationTenantTest extends TestCase
         self::assertContains('tenant_id', $this->columns('member'));
         self::assertContains('tenant_id', $this->columns('invitation'));
 
+        // The corrective migration (tenant foreign keys, SQLite table rebuild) reverts first: it sits on top of both.
+        $this->migrateDown('Version20261216000100');
+        self::assertNotContains('host_sso_replay', $this->tableNames());
+        $this->migrateDown('Version20261216000000');
+        self::assertContains('tenant_id', $this->columns('invitation'));
+
         // The invitation migration reverts on its own: the tenants and their columns are still there.
         $this->migrateDown('Version20261214130000');
         self::assertNotContains('tenant_id', $this->columns('invitation'));
