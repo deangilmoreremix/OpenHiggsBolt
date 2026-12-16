@@ -5826,9 +5826,11 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
+        "scripts/check-product-export.mts",
+        "scripts/personalized-export-check/product.tsx",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx",
         "src/shared/personalization/personalizationPlan.ts",
-        "src/shared/personalization/planApply.ts",
-        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
+        "src/shared/personalization/planApply.ts"
       ],
       "rneSources": [
         "src/features/personalization/shared/personalization/personalizationPlan.ts",
@@ -5840,17 +5842,26 @@
       "freeApis": [],
       "engineReused": "buildPlan, applyPlanItems",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
+      "verification": "export_verified",
       "acceptanceCriteria": "Products fill the photo slots in the order chosen.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::two products fill two photo slots in the order chosen, each with its own photo"
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::two products fill two photo slots in the order chosen, each with its own photo",
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::shows the chosen item’s own price on the offer line when the video has no supporting-line layer, keeping the business offer as an alternative"
       ],
       "entryPoint": [
+        "buildPlan",
+        "buildPreviewInput",
+        "exportPersonalizedVideo",
         "imported"
       ],
-      "runtimeEvidence": [],
-      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
-      "lastVerifiedCommit": "4502950e"
+      "runtimeEvidence": [
+        "docs/personalization/evidence/product-export.json",
+        "docs/personalization/evidence/export-product-walnut-desk.png",
+        "docs/personalization/evidence/export-product-oak-shelf.png",
+        "docs/personalization/evidence/export-product-furniture-assembly.png"
+      ],
+      "blocker": "Exported and inspected in headless Chromium (component level: a fixture business and generated pictures and clips, no speech). The live app with a real customer session, and a preview-versus-export frame comparison, are not done.",
+      "lastVerifiedCommit": "b3cf7942"
     },
     {
       "id": "PM-07-32",
@@ -5859,9 +5870,11 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
+        "scripts/check-product-export.mts",
+        "scripts/personalized-export-check/product.tsx",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx",
         "src/shared/personalization/personalizationPlan.ts",
-        "src/shared/personalization/planApply.ts",
-        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
+        "src/shared/personalization/planApply.ts"
       ],
       "rneSources": [
         "src/features/personalization/shared/personalization/personalizationPlan.ts",
@@ -5873,17 +5886,25 @@
       "freeApis": [],
       "engineReused": "buildPlan, applyPlanItems",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
+      "verification": "export_verified",
       "acceptanceCriteria": "Services fill the photo slots.",
       "behaviorTest": [
         "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
       ],
       "entryPoint": [
+        "buildPlan",
+        "buildPreviewInput",
+        "exportPersonalizedVideo",
         "imported"
       ],
-      "runtimeEvidence": [],
-      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
-      "lastVerifiedCommit": "4502950e"
+      "runtimeEvidence": [
+        "docs/personalization/evidence/product-export.json",
+        "docs/personalization/evidence/export-product-walnut-desk.png",
+        "docs/personalization/evidence/export-product-oak-shelf.png",
+        "docs/personalization/evidence/export-product-furniture-assembly.png"
+      ],
+      "blocker": "Exported and inspected in headless Chromium (component level: a fixture business and generated pictures and clips, no speech). The live app with a real customer session, and a preview-versus-export frame comparison, are not done.",
+      "lastVerifiedCommit": "b3cf7942"
     },
     {
       "id": "PM-07-33",

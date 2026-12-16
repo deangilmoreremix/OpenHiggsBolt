@@ -67,6 +67,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Saved business profiles on the server | personalization | beta | Personalization > Client > Saved businesses | 2026-12-10 | [page](personalization/saved-business-profiles.md) |
 | Sound effects, film looks and library lower thirds (Personalization) | personalization | beta | Personalize a video > Step 4 (Preview and approve) > Audio mix, Look presets and Add designs > Lower thirds | 2026-12-10 | [page](personalization/sound-effects-looks-and-library-lower-thirds.md) |
 | Spoken lines from the website's facts | personalization | beta | Personalization window > Personalize > Speech | 2026-12-10 | [page](personalization/spoken-lines-from-website.md) |
+| The chosen product or service shows its own price on the video | personalization | beta | Personalization window > Personalize > Prepare from the website | 2026-12-16 | [page](personalization/chosen-item-price-on-video.md) |
 | Upcoming events, website questions and font weights | personalization | beta | Personalization window > Personalize > Suggested for this video | 2026-12-11 | [page](personalization/events-and-questions.md) |
 | Video ideas, FAQs and events in the business profile | personalization | beta | Personalization window > Find business > Found on the website | 2026-12-10 | [page](personalization/video-ideas-and-faq.md) |
 | What we found, in tabs | personalization | beta | Personalization window > Simple mode > Find your business | 2026-12-10 | [page](personalization/found-content-tabs.md) |
