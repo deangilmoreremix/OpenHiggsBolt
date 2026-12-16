@@ -15,3 +15,10 @@
 | 11 | AI Influencer Studio, re-run, result captured | nano-banana-pro | $0.12 | $3.63 |
 | 12 | AI Influencer Studio re-run with a friendly look (extra-details prompt: cute, smiling, freckles, no horns/tattoos); this is the clip to use | nano-banana-pro | $0.12 | $3.75 |
 | 13 | Cinema Studio re-run to match the narration ("lone astronaut crossing a neon, rainy street"); use this clip, not the violinist | nano-banana-pro | $0.12 | $3.87 |
+| 14 | Lip Sync Studio: portrait (gen/portrait.jpg) + Piper voice line, real run (estimate $0.20, balance drop $0.24); first attempt blocked by the cost guard, no spend | infinitetalk-image-to-video | $0.24 | $4.11 |
+| 15 | Motion Control Studio: reference video (gen/source.mp4) + robot character image (flux-schnell-image $0.003, cartoon robot mascot), real run; studio wait timed out at 8 min, run finished on MuAPI at about 9 min (balance drop $2.84) | seedance-2.5-motion-control | $2.84 | $6.95 |
+| 16 | Two input stills (robot mascot, perfume bottle) | flux-schnell-image | $0.006 | $6.96 |
+| 17 | VFX: same request the studio sends (generate_wan_ai_effects, "360 Rotation", perfume still, 16:9 480p 5s medium); the studio's own generate route needs a signed-in session the local test mode lacks (401, no spend), so it was submitted straight to MuAPI | ai-video-effects | $0.30 | $7.26 |
+| 18 | AI Influencer re-run with explicit picks (Female, European, Brown eyes, freckles, long hair, tattoos off) | nano-banana-pro | $0.12 | $7.38 |
+| 19 | AI Influencer re-run (previous take had small horns); extra details "no horns, no tattoos, smooth forehead"; result is a friendly woman with freckles and long hair | nano-banana-pro | $0.12 | $7.50 |
+| 20 | Thumbnail: the studio's GPT Image 2 generate returns 404 and its Edit Image upload returns 422 in the local rig (no spend), so the same kind of request was sent straight to MuAPI: gamer still (flux-schnell-image $0.003) then nano-banana-edit with the Gaming + Neon Glow brief ($0.03) | nano-banana-edit | $0.03 | $7.53 |
