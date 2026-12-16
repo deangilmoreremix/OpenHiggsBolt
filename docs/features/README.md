@@ -30,6 +30,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Streaming (HLS) video plays in the published Video Pages player | landing | beta | Video Pages > editor > Video player > paste an .m3u8 link; shown on the published page | 2026-12-16 | [page](landing/hls-playback.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
+| Video Pages accessibility sweep (published pages) | landing | live | /p/<page> (every published Video Page design) | 2026-12-16 | [page](landing/video-pages-accessibility-sweep.md) |
 | Video reply block - visitors record a video answer on a published page | landing | beta | Video Pages > editor > Add section > Sections > "Video reply"; answers appear in Video Pages > Leads | 2026-12-16 | [page](landing/video-reply-request.md) |
 | White Label page | landing | beta | /white-label (public; linked from the landing header and its "All studios" menu) | 2026-12-13 | [page](landing/white-label-page.md) |
 | A plan per business for the chosen video | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-10 | [page](personalization/bulk-business-plans.md) |

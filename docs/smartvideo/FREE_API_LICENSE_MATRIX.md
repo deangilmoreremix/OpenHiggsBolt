@@ -20,7 +20,7 @@ Licences below were read from the installed packages' `package.json` in this rep
 | qrcode | 1.5.4 | MIT | |
 | motion | 11.18.2 | MIT | |
 | zod | 4.3.6 | MIT | |
-| axe-core | 4.11.3 | MPL-2.0 | Dev/test use |
+| axe-core | 4.11.3 | MPL-2.0 | Dev/test only (devDependency, pinned exact; never shipped to visitors). Runs in the Video Pages accessibility sweep, `scripts/e2e-video-pages/a11y-sweep.cjs`; MPL file-level copyleft applies only if axe-core files themselves were modified, and they are injected unmodified. Re-read from node_modules/axe-core/package.json: "license": "MPL-2.0" |
 
 Listed in `package.json` but not installed in the container used for this pass, so not checked: react-konva, and any of react-easy-crop, dompurify, web-vitals, papaparse, idb, dexie, meyda, jszip, pica (these are not in `package.json` at all; the product uses its own equivalents, for example `zipStore.js` for ZIP).
 

@@ -1,5 +1,5 @@
 /* Puck design 08: Local business. Warm cream + orange, green footer band. Everything scoped to .pk-d-local. */
-.pk-page.pk-d-local { --pk-line: #efe3cc; --pk-muted: #4b5a4f; --pk-radius: 16px; --lc-green: #1c3b30; --lc-orange: #d1560f; --lc-ink: #1f3a2d; --own: min(27vw, 452px); --col1: min(23.3vw, 390px);
+.pk-page.pk-d-local { --pk-line: #efe3cc; --pk-muted: #4b5a4f; --pk-radius: 16px; --lc-green: #1c3b30; --lc-orange: #c04f0e; --lc-ink: #1f3a2d; --own: min(27vw, 452px); --col1: min(23.3vw, 390px);
   --lc-hand: "Caveat Variable", "Patrick Hand", cursive; font-family: "Nunito Variable", "Nunito", system-ui, sans-serif;
   background: linear-gradient(180deg, #fbf6f1 0, #fbf3e8 460px, #fdf5e8 460px, #fdf5e8 100%); }
 .pk-d-local .pk-accent { color: inherit; }
@@ -15,7 +15,7 @@
 .pk-d-local .pk-nav-links a, .pk-d-local .pk-nav-links span { font-size: 14.5px; font-weight: 600; color: var(--lc-ink); }
 .pk-d-local .pk-nav-links li:last-child a { font-weight: 700; }
 .pk-d-local .pk-nav-login { padding: 8px 16px; border: 1.5px solid var(--lc-orange); border-radius: 8px; color: var(--lc-orange); background: #fff; font-size: 14px; font-weight: 700; }
-.pk-d-local .pk-nav-cta { background: var(--lc-orange); border-radius: 8px; font-size: 14px; }
+.pk-d-local .pk-nav-cta { background: var(--lc-orange); color: #fff; border-radius: 8px; font-size: 14px; }
 
 /* hero */
 .pk-d-local .pk-hero { max-width: 1672px; gap: 20px; padding: 16px clamp(16px, 3vw, 32px) 24px; align-items: start; }
@@ -125,7 +125,7 @@
 .pk-d-local .lc-news-text::before { content: ""; position: absolute; left: 0; top: 50%; width: 64px; height: 64px; margin-top: -32px; background: url(/landing-art/08/mail.webp) center / contain no-repeat; }
 .pk-d-local .lc-news-form { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: center; }
 .pk-d-local .lc-news-form input { width: 100%; box-sizing: border-box; min-height: 38px; padding: 6px 12px; border: 0; border-radius: 6px; background: #fff; color: #1f3326; font: 600 14px "Nunito Variable", system-ui, sans-serif; }
-.pk-d-local .lc-news-form .pk-btn--primary { min-height: 40px; padding: 0 22px; background: var(--lc-orange); border-radius: 8px; font-size: 16px; font-weight: 800; white-space: nowrap; }
+.pk-d-local .lc-news-form .pk-btn--primary { min-height: 40px; padding: 0 22px; background: var(--lc-orange); color: #fff; border-radius: 8px; font-size: 16px; font-weight: 800; white-space: nowrap; }
 .pk-d-local .lc-news-form .pk-status { grid-column: 1 / -1; }
 .pk-d-local .lc-news-cta { position: relative; padding-left: 52px; font-size: 14px; font-weight: 700; line-height: 1.25; display: grid; gap: 4px; }
 .pk-d-local .lc-news-cta::before { content: ""; position: absolute; left: 0; top: 0; width: 34px; height: 34px; background: url(/landing-art/08/play.webp) center / contain no-repeat; }

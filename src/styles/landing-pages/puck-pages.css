@@ -1,5 +1,5 @@
 /* Responsive building blocks for the editable (Puck) landing pages. Mobile first, no fixed canvas. */
-.pk-page { --pk-accent: #2563eb; --pk-bg: #fff; --pk-text: #0f172a; --pk-muted: color-mix(in srgb, var(--pk-text) 68%, var(--pk-bg)); --pk-card: color-mix(in srgb, var(--pk-bg) 94%, var(--pk-text)); --pk-line: color-mix(in srgb, var(--pk-text) 14%, transparent); --pk-radius: 14px;
+.pk-page { --pk-accent: #2563eb; --pk-bg: #fff; --pk-text: #0f172a; --pk-muted: color-mix(in srgb, var(--pk-text) 74%, var(--pk-bg)); --pk-card: color-mix(in srgb, var(--pk-bg) 94%, var(--pk-text)); --pk-line: color-mix(in srgb, var(--pk-text) 14%, transparent); --pk-radius: 14px;
   min-height: 100%; background: var(--pk-bg); color: var(--pk-text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
 .pk-page *, .pk-page *::before, .pk-page *::after { box-sizing: border-box; }
 .pk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

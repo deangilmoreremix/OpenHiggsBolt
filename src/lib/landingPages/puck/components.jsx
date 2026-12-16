@@ -704,9 +704,9 @@ export function TableCard({ columns, title, windowTitle, windowSubtitle, sidebar
         {heads.length ? <div className="pk-tr pk-tr--head" role="row">{heads.map((h, i) => <span key={i} role="columnheader">{h}</span>)}</div> : null}
         {asList(rows).map((r, i) => (
           <div key={i} className="pk-tr" role="row">
-            <span className="pk-td-who"><i className="pk-dot">{String(r.name || '?').slice(0, 1).toUpperCase()}</i><b>{t(r.name)}</b></span>
-            {r.col2 ? <span>{t(r.col2)}</span> : null}{r.col3 ? <span>{t(r.col3)}</span> : null}
-            {r.tag ? <span className="pk-pill">{t(r.tag)}</span> : null}
+            <span className="pk-td-who" role="cell"><i className="pk-dot" aria-hidden="true">{String(r.name || '?').slice(0, 1).toUpperCase()}</i><b>{t(r.name)}</b></span>
+            {r.col2 ? <span role="cell">{t(r.col2)}</span> : null}{r.col3 ? <span role="cell">{t(r.col3)}</span> : null}
+            {r.tag ? <span className="pk-pill" role="cell">{t(r.tag)}</span> : null}
           </div>
         ))}
       </div>
