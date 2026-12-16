@@ -12,6 +12,7 @@ import type { Difficulty, Scenario } from '../../lib/smartsales/scenarios';
 import { METRIC_IDS, formatTime, type CoachingReport } from './CoachingEngine';
 import { PracticeSimulator, type SimulatorResult } from './PracticeSimulator';
 import { AudioRecorder } from './AudioRecorder';
+import { VoiceProvider, useVoiceOptional } from './VoiceProvider';
 import { ScoreBar } from './charts';
 import { newSessionId, saveFinishedSession } from './sessionData';
 import { useSmartSalesStorage } from './useSmartSalesStorage';
@@ -37,7 +38,14 @@ interface Finished { report: CoachingReport; result: SimulatorResult; score: num
 
 const selectCls = 'w-full rounded-xl border border-white/15 bg-[#12131a] px-3 py-2 text-sm text-white focus:border-primary focus:outline-none';
 
-export function FreePractice({ customerId, context }: FreePracticeProps) {
+/** Works with or without an ambient <VoiceProvider>: when the page has none, the call supplies its own. */
+export function FreePractice(props: FreePracticeProps) {
+  const ambient = useVoiceOptional();
+  const inner = <FreePracticeInner {...props} />;
+  return ambient ? inner : <VoiceProvider>{inner}</VoiceProvider>;
+}
+
+function FreePracticeInner({ customerId, context }: FreePracticeProps) {
   const { storage, error: storageError } = useSmartSalesStorage(customerId);
   const initial = useMemo(() => {
     const lesson = LESSON_LIST.find((l) => l.id === context?.lessonId);

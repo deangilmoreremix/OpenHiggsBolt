@@ -103,6 +103,7 @@ export class SmartSalesStorage {
   readonly dbName: string;
   private dbPromise: Promise<IDBDatabase> | null = null;
   private closed = false;
+  private writeQueue: Promise<void> = Promise.resolve();
   /** In-memory read cache. Cleared on sign-out together with the connection. */
   private cache = new Map<string, unknown>();
 
@@ -216,10 +217,15 @@ export class SmartSalesStorage {
 
   // ---- progress (academy lessons, quizzes, exercises) -----------------------------------------------------------
   async getLessonProgress(lessonId: string): Promise<LessonProgress> { return (await this.get<LessonProgress>('progress', `lesson:${lessonId}`)) || {}; }
-  async saveLessonProgress(lessonId: string, patch: Partial<LessonProgress>): Promise<LessonProgress> {
-    const next = { ...(await this.getLessonProgress(lessonId)), ...patch };
-    await this.put('progress', `lesson:${lessonId}`, next);
-    return next;
+  /** Read-modify-write, serialised per handle so two quick saves (answer, then "complete") never overwrite each other. */
+  saveLessonProgress(lessonId: string, patch: Partial<LessonProgress>): Promise<LessonProgress> {
+    const run = this.writeQueue.then(async () => {
+      const next = { ...(await this.getLessonProgress(lessonId)), ...patch };
+      await this.put('progress', `lesson:${lessonId}`, next);
+      return next;
+    });
+    this.writeQueue = run.then(() => undefined, () => undefined);
+    return run;
   }
   async allProgress(): Promise<Record<string, LessonProgress>> {
     const out: Record<string, LessonProgress> = {};

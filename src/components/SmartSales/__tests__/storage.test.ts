@@ -148,3 +148,15 @@ describe('SmartSales storage: data', () => {
     expect((await indexedDB.databases()).map((d) => d.name)).toEqual(['smartsales:u2']);
   });
 });
+
+describe('SmartSales storage: concurrency', () => {
+  it('does not lose a lesson progress patch when two saves race', async () => {
+    const s = getStorage('u1');
+    await Promise.all([
+      s.saveLessonProgress('l01', { exercise: { answer: 'mine', savedAt: 1 } }),
+      s.saveLessonProgress('l01', { completed: true }),
+      s.saveLessonProgress('l01', { quiz: { answer: 'x', correct: true, attempts: 1, bestCorrect: true, at: 2 } }),
+    ]);
+    expect(await s.getLessonProgress('l01')).toMatchObject({ completed: true, exercise: { answer: 'mine' }, quiz: { correct: true } });
+  });
+});
