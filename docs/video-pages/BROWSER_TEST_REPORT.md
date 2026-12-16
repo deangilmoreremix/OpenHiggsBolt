@@ -24,8 +24,8 @@ Checks: 1607 of 1607 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-014 | Automatic Template Matching | implemented | browser-tested (9 checks) |  |
 | VP-015 | Automatic Page Headlines | implemented | browser-tested (15 checks) |  |
 | VP-016 | Automatic Page Descriptions | implemented | browser-tested (8 checks) |  |
-| VP-017 | Automatic Product Sections | partial | browser-tested (2 checks) |  |
-| VP-018 | Automatic Service Sections | partial | browser-tested (3 checks) |  |
+| VP-017 | Automatic Product Sections | implemented | browser-tested (2 checks) |  |
+| VP-018 | Automatic Service Sections | implemented | browser-tested (3 checks) |  |
 | VP-019 | Automatic Business Galleries | partial | browser-tested (4 checks) |  |
 | VP-020 | Automatic FAQ Sections | partial | browser-tested (2 checks) |  |
 | VP-021 | Automatic Offer Sections | partial | browser-tested (2 checks) |  |

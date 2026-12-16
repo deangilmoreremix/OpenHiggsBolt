@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 70,
+    "implemented": 72,
     "existing": 11,
-    "partial": 53,
+    "partial": 51,
     "depends": 0,
     "not_built": 0
   },
@@ -180,33 +180,33 @@
       "title": "Automatic Page Descriptions",
       "area": "Website to page",
       "status": "implemented",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, enhance/pageDescriptions.js, enhance/textFit.js, SectionsPanels.tsx",
+      "tests": "enhanceProfile.test.js, catalogSections.test.js, pageDescriptions.test.js, catalogFlow.test.tsx, sectionsPanels.test.tsx, features-task06.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "",
+      "limitation": "Deterministic description candidates for the hero, about, section intros and the search and sharing fields from approved facts only; each shows its source, formula and length; applied as an undoable change; the search description is checked at 50 to 160 characters; typed text is never overwritten without a confirmation. Browser-verified on stand-ins and the local /p/ route.",
       "advertisable": true
     },
     {
       "id": "VP-017",
       "title": "Automatic Product Sections",
       "area": "Website to page",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), applySiteProfile.js",
-      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), enhance/catalogSections.js, enhance/catalogItems.js, SectionsPanels.tsx, applySiteProfile.js",
+      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx, catalogSections.test.js, pageDescriptions.test.js, catalogFlow.test.tsx, sectionsPanels.test.tsx, features-task06.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Fills the feature cards a design already has; when it has none, adds a product cards section (picture only from a rights-cleared approved picture, price, https buy link). Unit/jsdom only; not seen in a browser.",
-      "advertisable": false
+      "limitation": "Approved products fill the design feature cards or a new cards layout with picture, price as published and excerpt; a link shows only when ticked per item; the owner picks, orders and pins items; missing fields stay empty; a Refresh from approved profile button leaves hand-edited sections alone. A design that uses its own FeaturesCard shows name, price and short text only. Browser-verified on stand-ins and the local /p/ route; hostile names are escaped.",
+      "advertisable": true
     },
     {
       "id": "VP-018",
       "title": "Automatic Service Sections",
       "area": "Website to page",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), applySiteProfile.js",
-      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), enhance/catalogSections.js, enhance/catalogItems.js, SectionsPanels.tsx, applySiteProfile.js",
+      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx, catalogSections.test.js, pageDescriptions.test.js, catalogFlow.test.tsx, sectionsPanels.test.tsx, features-task06.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Fills the feature cards a design already has; when it has none, adds a service cards section. Unit/jsdom only; not seen in a browser.",
-      "advertisable": false
+      "limitation": "Approved services fill the same sections with their approved picture, or an icon chosen deterministically by keyword when there is none; owner picks, orders and pins items; one column on phones; unapproved services are absent from the public page HTML and JSON. Browser-verified on stand-ins and the local /p/ route.",
+      "advertisable": true
     },
     {
       "id": "VP-019",
