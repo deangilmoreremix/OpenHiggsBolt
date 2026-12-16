@@ -151,6 +151,41 @@ describe('Ask GO AI shows the studio how-to video', () => {
 });
 
 describe('studio guide (the Ask SmartVideo layout)', () => {
+  it('shows what the Academy teaches for the studio: workflows, lessons, courses and example videos', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    render(<HelpAgent studioId="audio" studioLabel="Audio Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const academy = await screen.findByTestId('help-academy');
+    expect(academy.textContent).toMatch(/Create with Audio Studio/);
+    expect(within(academy).getByRole('link', { name: /Academy guide/ }).getAttribute('href')).toMatch(/^\/academy\?view=studio-reference&studio=audio/);
+    // example workflows are collapsed dropdowns with numbered steps
+    const workflows = academy.querySelectorAll('[data-testid="help-academy-workflows"] details');
+    expect(workflows.length).toBeGreaterThanOrEqual(3);
+    expect((workflows[0] as HTMLDetailsElement).open).toBe(false);
+    expect(workflows[0].querySelectorAll('li').length).toBeGreaterThan(2);
+    // lessons link into the Academy, each with the reason to take it
+    const lessons = academy.querySelectorAll('[data-testid="help-academy-lessons"] a');
+    expect(lessons.length).toBeGreaterThanOrEqual(2);
+    expect(lessons[0].getAttribute('href')).toMatch(/^\/academy\?track=/);
+    expect(academy.querySelectorAll('[data-testid="help-academy-courses"] a').length).toBeGreaterThan(0);
+    const videos = academy.querySelectorAll('[data-testid="help-academy-videos"] video');
+    expect(videos.length).toBeGreaterThan(0);
+    expect(videos[0].getAttribute('src')).toMatch(/^\/academy\/.+\.mp4$/);
+  });
+
+  it('switches the Academy content with the studio', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    const { unmount } = render(<HelpAgent studioId="image" studioLabel="Image Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    expect((await screen.findByTestId('help-academy')).textContent).toMatch(/Create with Image Studio/);
+    unmount();
+    render(<HelpAgent studioId="cinema" studioLabel="Cinema Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const second = await screen.findByTestId('help-academy');
+    expect(second.textContent).toMatch(/Create with Cinema Studio/);
+    expect(second.textContent).not.toMatch(/Create with Image Studio/);
+  });
+
   const noKey = () => fetchMock.mockImplementation(async (_u: string, init?: RequestInit) =>
     !init || init.method !== 'POST' ? new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }) : new Response('{}', { status: 409 }));
 

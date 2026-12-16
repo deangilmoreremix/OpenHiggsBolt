@@ -93,7 +93,15 @@ export type GuideFeature = {
   id: string; name: string; definition: string; whyToUse: string; inputRequired: string; restrictions: string;
   screenshot?: string; steps: string[]; tip?: string; notConfirmed?: string;
 };
-export type StudioGuideData = { name: string; slug: string; shortDescription: string; openUrl?: string; howToSteps: string[]; features: GuideFeature[] };
+/** The Academy's "Create with <studio>" content for a studio: example workflows, lessons to take, related courses and the Academy's example videos. */
+export type AcademyContent = {
+  tagline: string; guideUrl: string;
+  workflows: { title: string; steps: string[] }[];
+  lessons: { title: string; why: string; url: string }[];
+  courses: { title: string; url: string }[];
+  videos: { title: string; src: string; poster?: string }[];
+};
+export type StudioGuideData = { name: string; slug: string; shortDescription: string; openUrl?: string; howToSteps: string[]; features: GuideFeature[]; academy?: AcademyContent };
 export type GuideMap = Record<string, StudioGuideData>;
 export type GuideHit = { studioId: string; featureId: string };
 
@@ -178,6 +186,65 @@ export function FeatureCard({ guide, feature, open = false, showStudio = false, 
  * The studio's guide, shown with no AI call and no key: "<studio> guide · N features" with a link to the full guide page, the
  * studio's one-line description and how-to steps, then every feature as a card.
  */
+/** What the Academy teaches for this studio: workflows, the lessons to take, related courses and the Academy's example videos. */
+export function AcademySection({ guide }: { guide: StudioGuideData }) {
+  const a = guide.academy;
+  if (!a || (!a.workflows.length && !a.lessons.length && !a.courses.length && !a.videos.length)) return null;
+  const label = { color: semantic.textLabel };
+  return (
+    <section className="flex flex-col gap-2 pt-4" data-testid="help-academy" aria-label={`${guide.name} in the Academy`}>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wide" style={label}>From the Academy · Create with {guide.name}</h3>
+        <a href={a.guideUrl} className="text-[11px] hover:underline" style={{ color: colors.primary }}>Academy guide ↗</a>
+      </div>
+      {a.tagline && <p className="text-xs" style={{ color: semantic.textSecondary }}>{a.tagline}</p>}
+      {a.workflows.length > 0 && (
+        <div className="flex flex-col gap-1.5" data-testid="help-academy-workflows">
+          <p className="text-[11px] font-semibold" style={label}>Example workflows</p>
+          {a.workflows.map((w) => (
+            <details key={w.title} className="rounded-xl border px-3 py-2" style={{ borderColor: 'rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.03)' }}>
+              <summary className="cursor-pointer text-xs font-semibold text-white">{w.title}</summary>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.9)' }}>
+                {w.steps.map((st, i) => <li key={i}>{st}</li>)}
+              </ol>
+            </details>
+          ))}
+        </div>
+      )}
+      {a.lessons.length > 0 && (
+        <div data-testid="help-academy-lessons">
+          <p className="pb-1 text-[11px] font-semibold" style={label}>Lessons to take for this studio</p>
+          <ul className="flex flex-col gap-1">
+            {a.lessons.map((l) => (
+              <li key={l.url} className="text-xs" style={{ color: semantic.textSecondary }}>
+                <a href={l.url} className="font-semibold hover:underline" style={{ color: colors.primary }}>{l.title}</a> — {l.why}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {a.courses.length > 0 && (
+        <div className="flex flex-wrap gap-1.5" data-testid="help-academy-courses">
+          {a.courses.map((c) => <a key={c.url} href={c.url} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold" style={{ borderColor: 'rgba(34,211,238,0.3)', color: colors.primary }}>{c.title}</a>)}
+        </div>
+      )}
+      {a.videos.length > 0 && (
+        <div data-testid="help-academy-videos">
+          <p className="pb-1 text-[11px] font-semibold" style={label}>Academy example videos</p>
+          <div className="grid grid-cols-2 gap-2">
+            {a.videos.map((v) => (
+              <figure key={v.src} className="overflow-hidden rounded-xl border" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
+                <video src={v.src} poster={v.poster} controls preload="none" playsInline className="aspect-[9/16] w-full bg-black object-cover" aria-label={v.title} />
+                <figcaption className="px-2 py-1 text-[10px] leading-snug" style={{ color: semantic.textSecondary }}>{v.title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function StudioGuide({ guides, studioId, video }: { guides: GuideMap | null; studioId: string; video?: React.ReactNode }) {
   const g = guides?.[studioId];
   if (!g) return null;
@@ -200,6 +267,7 @@ export function StudioGuide({ guides, studioId, video }: { guides: GuideMap | nu
         )}
         {g.features.map((f) => <FeatureCard key={f.id} guide={g} feature={f} hideOpen />)}
       </div>
+      <AcademySection guide={g} />
     </section>
   );
 }
