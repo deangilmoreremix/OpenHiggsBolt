@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /** @type {import('next').NextConfig} */
@@ -19,7 +20,15 @@ const CHROMIUM_BIN = [
   './node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**',
 ]
 
+// Version of the ONNX Runtime files scripts/copy-smartsales-ort.mjs serves from /smartsales-ort/<version>/ (see src/lib/smartsales/browserAI/workers.ts).
+const smartsalesOrtVersion = (() => {
+  try { return JSON.parse(readFileSync(new URL('./node_modules/onnxruntime-web/package.json', import.meta.url), 'utf8')).version || ''; } catch { return ''; }
+})();
+
 const nextConfig = {
+  // Test-only: lets e2e/smartsales-production.spec.ts build the /e2e-smartsales harness page. Unset in every real build (Netlify
+  // included), so the value is '' and the page is a 404 whose harness code is not bundled. See app/e2e-smartsales/page.tsx.
+  env: { SMARTSALES_E2E_HARNESS: process.env.SMARTSALES_E2E_HARNESS === '1' ? '1' : '', NEXT_PUBLIC_SMARTSALES_ORT_VERSION: smartsalesOrtVersion },
   experimental: {
     cacheComponents: false,
   },

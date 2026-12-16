@@ -26,6 +26,7 @@ export const NO_MEDIA_OUTPUT = {
   'go-ai-viral': 'a feed of prompts that opens the other studios',
   smartwarmupai: 'email accounts and campaigns',
   agentsdr: 'leads and outreach',
+  smartsales: 'practice sessions, scores and recordings, kept in the customer\'s own browser (IndexedDB), not as media links',
   apps: 'the reseller program and app listings',
   'smartdownloader': 'downloads to the user\'s own device',
 };
