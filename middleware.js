@@ -36,6 +36,16 @@ const AGENTSDR_FRAME = (() => {
   }
 })();
 
+// Postmill (the Social page, app/social) runs on its own origin and is framed there. Only a plain https origin, taken from the same setting the sign-in uses.
+const POSTMILL_FRAME = (() => {
+  try {
+    const u = new URL(process.env.POSTMILL_URL || '');
+    return u.protocol === 'https:' ? ` ${u.origin}` : '';
+  } catch {
+    return '';
+  }
+})();
+
 const CSP = [
   "default-src 'self'",
   // cdn.jsdelivr.net: Transformers.js loads its ONNX Runtime WASM loader from there
@@ -47,7 +57,7 @@ const CSP = [
   "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com" + IMPECCABLE_LIVE_DEV,
   "font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com",
   "worker-src 'self' blob:",
-  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME,
+  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + POSTMILL_FRAME,
 ].join('; ');
 
 function cspFor(pathname = '') {

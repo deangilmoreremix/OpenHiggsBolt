@@ -1,0 +1,139 @@
+/**
+ * Mints the short-lived, scoped token the SmartVideo <-> Postmill rendering bridge needs (services/postmill/bridge, Bulk Create
+ * "Personalized video" output). Served by app/api/postmill/bridge-token/route.ts; the page calls it from the bridge's `issueToken`
+ * when the Postmill dialog says `hello`. The remix-new-editor twin is netlify/functions/postmill-bridge-token.js.
+ *
+ *   1. The customer is whoever Clerk's server-side session says (`auth()`); a user id, app id or scope sent by the browser is
+ *      never believed. The body is read for exactly three fields.
+ *   2. They must hold the same entitlement as the Postmill sign-in (netlify/functions/postmill-session.js, reused here so the two
+ *      cannot drift): Clerk Billing feature `smartvideo_full_access`, or `legacy_access` in public metadata.
+ *   3. Body `{ appId, origin, batchId }`, as the bridge's `issueToken` sends it:
+ *        appId    must be this app ('go'); the other app's endpoint refuses it and its tokens fail verification here.
+ *        origin   must be one of the configured Postmill origins (exact match, https; loopback http outside production). The
+ *                 token is bound to it.
+ *        batchId  the id Postmill chose for this dialog session (it is in every bridge message, so the token must carry the
+ *                 same one). Format-checked only.
+ *   4. Returns `{ token, expiresAt }`: an Ed25519 compact JWT (services/postmill/bridge/src/token.ts) valid for 10 minutes (the
+ *      bridge refuses anything over 15) with scope ['render'] ONLY. `generate` and a `spend` claim need a server-side spend
+ *      record, which does not exist yet, so this never issues them whatever the request says.
+ *
+ * Environment (server only):
+ *   POSTMILL_BRIDGE_PRIVATE_KEY  Ed25519 private key, PKCS8 PEM (newlines may be written as \n). NOT the SSO key: its public
+ *                                half is shipped to browsers. Unset = 503 (fails closed).
+ *   POSTMILL_BRIDGE_ORIGINS      comma-separated exact Postmill origins that may receive a token. Default: the origin of
+ *                                POSTMILL_URL. None configured = 503 (fails closed).
+ * The public key goes to the page as NEXT_PUBLIC_POSTMILL_BRIDGE_PUBLIC_KEY with NEXT_PUBLIC_POSTMILL_BRIDGE_ORIGINS.
+ */
+import { randomBytes } from 'node:crypto'
+// One definition of "who may use Postmill" for both the sign-in and this token.
+import { hasPostmillAccess, postmillOrigin } from '../../../netlify/functions/postmill-session.js'
+import { BRIDGE_AUDIENCE, normalizeOrigin, type BridgeAppId } from '../../../services/postmill/bridge/src/protocol'
+import { MAX_BRIDGE_TOKEN_TTL_SEC, signBridgeToken, type BridgeScope } from '../../../services/postmill/bridge/src/token'
+
+/** This host's id in the bridge. The other app ('smartvid') has its own copy of this file with its own value. */
+export const BRIDGE_APP_ID: BridgeAppId = 'go'
+export const BRIDGE_TOKEN_TTL_SEC = 600
+/** The only scope ever issued. `generate` needs a spend record that does not exist yet. */
+export const ISSUED_SCOPES: readonly BridgeScope[] = Object.freeze(['render'] as BridgeScope[])
+const BATCH_ID = /^[A-Za-z0-9_-]{8,64}$/
+const MAX_BODY_BYTES = 2048
+
+if (BRIDGE_TOKEN_TTL_SEC > MAX_BRIDGE_TOKEN_TTL_SEC) throw new Error('bridge token TTL above the bridge maximum')
+
+type Env = Record<string, string | undefined>
+export interface BridgeTokenDeps {
+  /** Clerk's server-side session (`auth()` from @clerk/nextjs/server). */
+  auth: () => Promise<{ userId?: string | null; sessionClaims?: Record<string, unknown> | null }>
+  /** Public metadata of the SIGNED-IN user (`currentUser()`), for `legacy_access`. Never takes an id from the request. */
+  getPublicMetadata: () => Promise<Record<string, unknown> | null | undefined>
+  env?: Env
+  now?: () => number
+}
+
+const reply = (status: number, body: unknown) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+
+/** Origins allowed to receive a token: POSTMILL_BRIDGE_ORIGINS, else the Postmill service origin. Invalid entries are dropped, never widened. */
+export function bridgeOrigins(env: Env = process.env): string[] {
+  const listed = String(env.POSTMILL_BRIDGE_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean)
+  const raw: string[] = listed.length ? listed : ([postmillOrigin(env as NodeJS.ProcessEnv)] as Array<string | null>).filter((o): o is string => !!o)
+  const out = new Set<string>()
+  for (const o of raw) {
+    const n = normalizeOrigin(o)
+    if (!n) continue
+    if (n.startsWith('http:') && (env.CONTEXT === 'production' || env.NODE_ENV === 'production')) continue
+    out.add(n)
+  }
+  return [...out]
+}
+
+const keyCache = new Map<string, { alg: 'EdDSA'; privateKey: string }>()
+function signingKey(pem: string) {
+  const normalized = String(pem).replace(/\\n/g, '\n')
+  let cfg = keyCache.get(normalized)
+  if (!cfg) { cfg = { alg: 'EdDSA', privateKey: normalized }; keyCache.set(normalized, cfg) }
+  return cfg
+}
+
+async function readBody(req: Request): Promise<Record<string, unknown> | null> {
+  const type = req.headers.get('content-type') || ''
+  if (!/^application\/json\b/i.test(type)) return null
+  let raw: string
+  try { raw = await req.text() } catch { return null }
+  if (!raw || new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return null
+  try {
+    const parsed = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null
+  } catch { return null }
+}
+
+export async function handleBridgeTokenRequest(req: Request, deps: BridgeTokenDeps): Promise<Response> {
+  const env = deps.env ?? process.env
+  const now = deps.now ?? Date.now
+
+  // The session cookie authenticates this call, so a page on another site must not be able to make the browser send it.
+  const site = req.headers.get('sec-fetch-site')
+  if (site && site !== 'same-origin' && site !== 'none') return reply(403, { error: 'cross_site' })
+
+  const session = await deps.auth()
+  const userId = session?.userId
+  if (!userId) return reply(401, { error: 'not_signed_in' })
+
+  const key = env.POSTMILL_BRIDGE_PRIVATE_KEY
+  const origins = bridgeOrigins(env)
+  if (!key || origins.length === 0) {
+    console.error('[postmill-bridge-token] not configured (POSTMILL_BRIDGE_PRIVATE_KEY, POSTMILL_BRIDGE_ORIGINS or POSTMILL_URL https)')
+    return reply(503, { error: 'not_configured' })
+  }
+
+  // Same entitlement as the Postmill sign-in. Public metadata is read only when the session token alone does not settle it.
+  const claims = session.sessionClaims ?? {}
+  let entitled = hasPostmillAccess(claims, null) as boolean
+  if (!entitled) {
+    let metadata: Record<string, unknown> | null | undefined
+    try { metadata = await deps.getPublicMetadata() } catch (err) {
+      console.error('[postmill-bridge-token]', err instanceof Error ? err.message : 'user lookup failed')
+      return reply(502, { error: 'clerk_unavailable' })
+    }
+    entitled = hasPostmillAccess(claims, { public_metadata: metadata ?? {} }) as boolean
+  }
+  if (!entitled) return reply(403, { error: 'not_entitled' })
+
+  const body = await readBody(req)
+  if (!body) return reply(400, { error: 'bad_request' })
+  if (body.appId !== BRIDGE_APP_ID) return reply(400, { error: 'wrong_app' })
+  if (typeof body.origin !== 'string' || !origins.includes(body.origin)) return reply(403, { error: 'origin_not_allowed' })
+  if (typeof body.batchId !== 'string' || !BATCH_ID.test(body.batchId)) return reply(400, { error: 'bad_batch_id' })
+
+  const iat = Math.floor(now() / 1000)
+  const exp = iat + BRIDGE_TOKEN_TTL_SEC
+  try {
+    const token = await signBridgeToken(signingKey(key), {
+      iss: BRIDGE_APP_ID, aud: BRIDGE_AUDIENCE, iat, exp, jti: randomBytes(16).toString('hex'),
+      batchId: body.batchId, origin: body.origin, scope: [...ISSUED_SCOPES], sub: userId,
+    })
+    return reply(200, { token, expiresAt: exp * 1000 })
+  } catch (err) {
+    console.error('[postmill-bridge-token] cannot sign (check POSTMILL_BRIDGE_PRIVATE_KEY):', err instanceof Error ? err.message : 'sign failed')
+    return reply(503, { error: 'not_configured' })
+  }
+}

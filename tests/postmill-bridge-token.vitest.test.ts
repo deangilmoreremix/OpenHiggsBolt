@@ -1,0 +1,217 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { generateKeyPairSync } from 'node:crypto'
+import { handleBridgeTokenRequest, bridgeOrigins, BRIDGE_APP_ID, BRIDGE_TOKEN_TTL_SEC, type BridgeTokenDeps } from '../src/lib/postmill/bridgeToken'
+// Contract check: what this mints must be accepted by the bridge's OWN verifier (host side of the Bulk Create bridge), and nothing else.
+import { MAX_BRIDGE_TOKEN_TTL_SEC, verifyBridgeToken } from '../services/postmill/bridge/src/token'
+import { createHostVerifier } from '../services/postmill/bridge/src/verifier'
+import { buildEnvelope } from '../services/postmill/bridge/src/protocol'
+// The existing Postmill sign-in: the entitlement here must be exactly its entitlement.
+// @ts-ignore plain JS module
+import { hasPostmillAccess as signInAccess } from '../netlify/functions/postmill-session.js'
+
+const { publicKey, privateKey } = generateKeyPairSync('ed25519')
+const other = generateKeyPairSync('ed25519')
+const PRIV = privateKey.export({ type: 'pkcs8', format: 'pem' }) as string
+const PUB = publicKey.export({ type: 'spki', format: 'pem' }) as string
+const POSTMILL = 'https://social.example'
+const BATCH = 'batch_0123456789'
+const NOW_MS = 1_800_000_000_000
+const NOW = NOW_MS / 1000
+const verifyKey = { alg: 'EdDSA' as const, publicKey: PUB }
+const baseEnv = () => ({ POSTMILL_BRIDGE_PRIVATE_KEY: PRIV, POSTMILL_URL: POSTMILL } as Record<string, string | undefined>)
+
+const entitled = { userId: 'user_9', sessionClaims: { fea: 'u:smartvideo_full_access' } }
+const deps = (over: Partial<BridgeTokenDeps> = {}, session: { userId?: string | null; sessionClaims?: Record<string, unknown> | null } = entitled): BridgeTokenDeps => ({
+  auth: async () => session, getPublicMetadata: async () => ({}), env: baseEnv(), now: () => NOW_MS, ...over,
+})
+const body = (over: Record<string, unknown> = {}) => ({ appId: BRIDGE_APP_ID, origin: POSTMILL, batchId: BATCH, ...over })
+const post = (b: unknown, headers: Record<string, string> = {}) => new Request('https://app.example/api/postmill/bridge-token', {
+  method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: typeof b === 'string' ? b : JSON.stringify(b),
+})
+const run = async (req: Request, d: BridgeTokenDeps = deps()) => { const r = await handleBridgeTokenRequest(req, d); const text = await r.text(); return { status: r.status, headers: r.headers, text, json: text ? JSON.parse(text) : null } }
+const want = (over: Record<string, unknown> = {}) => ({ appId: BRIDGE_APP_ID, origin: POSTMILL, batchId: BATCH, scope: 'render' as const, now: NOW + 5, ...over }) as Parameters<typeof verifyBridgeToken>[2]
+
+beforeEach(() => { vi.spyOn(console, 'error').mockImplementation(() => {}) })
+
+describe('postmill bridge token (OpenHiggsBolt)', () => {
+  it('is the "go" app', () => { expect(BRIDGE_APP_ID).toBe('go') })
+
+  it('rejects anonymous callers and cross-site requests', async () => {
+    expect((await run(post(body()), deps({}, { userId: null }))).status).toBe(401)
+    expect((await run(post(body()), deps({}, {}))).status).toBe(401)
+    const cross = await run(post(body(), { 'sec-fetch-site': 'cross-site' }))
+    expect(cross.status).toBe(403)
+    expect(cross.json.error).toBe('cross_site')
+    expect((await run(post(body(), { 'sec-fetch-site': 'same-origin' }))).status).toBe(200)
+    expect((await run(post(body(), { 'sec-fetch-site': 'same-site' }))).status).toBe(403)
+  })
+
+  it('fails closed (503) when the key or every Postmill origin is missing, or the key is bad', async () => {
+    const noKey = baseEnv(); delete noKey.POSTMILL_BRIDGE_PRIVATE_KEY
+    expect((await run(post(body()), deps({ env: noKey }))).status).toBe(503)
+    const noOrigin = baseEnv(); delete noOrigin.POSTMILL_URL
+    expect((await run(post(body()), deps({ env: noOrigin }))).status).toBe(503)
+    expect((await run(post(body({ origin: 'http://social.example' })), deps({ env: { ...baseEnv(), POSTMILL_URL: 'http://social.example' } }))).status).toBe(503)
+    const bad = await run(post(body()), deps({ env: { ...baseEnv(), POSTMILL_BRIDGE_PRIVATE_KEY: 'not a key' } }))
+    expect(bad.status).toBe(503)
+    expect(bad.text).not.toContain('not a key')
+  })
+
+  it('round trip: the bridge verifier accepts the minted token for this app, origin and batch, scope render only', async () => {
+    const r = await run(post(body()))
+    expect(r.status).toBe(200)
+    expect(r.headers.get('cache-control')).toBe('no-store')
+    expect(Object.keys(r.json).sort()).toEqual(['expiresAt', 'token'])
+    const v = await verifyBridgeToken(r.json.token, verifyKey, want())
+    expect(v.ok).toBe(true)
+    if (!v.ok) return
+    expect(v.claims).toMatchObject({ iss: 'go', aud: 'smartvideo-render-bridge', batchId: BATCH, origin: POSTMILL, scope: ['render'], sub: 'user_9' })
+    expect(v.claims.spend).toBeUndefined()
+    expect(v.claims.exp - v.claims.iat).toBe(BRIDGE_TOKEN_TTL_SEC)
+    expect(BRIDGE_TOKEN_TTL_SEC).toBeLessThanOrEqual(MAX_BRIDGE_TOKEN_TTL_SEC)
+    expect(r.json.expiresAt).toBe(v.claims.exp * 1000)
+    expect(await verifyBridgeToken(r.json.token, verifyKey, want({ scope: 'generate' }))).toMatchObject({ ok: false, code: 'token-scope' })
+  })
+
+  it('works end to end through the host verifier that a message passes', async () => {
+    const r = await run(post(body()))
+    const verifier = createHostVerifier({ apps: { go: { origins: [POSTMILL], key: verifyKey } }, now: () => NOW_MS + 5000 })
+    const msg = buildEnvelope('cancel', 'go', BATCH, {}, { now: NOW_MS + 5000, token: r.json.token })
+    expect(await verifier.verify({ origin: POSTMILL, data: msg })).toMatchObject({ ok: true })
+  })
+
+  it('expires: refused after the lifetime', async () => {
+    const r = await run(post(body()))
+    expect((await verifyBridgeToken(r.json.token, verifyKey, want({ now: NOW + BRIDGE_TOKEN_TTL_SEC - 1 }))).ok).toBe(true)
+    expect(await verifyBridgeToken(r.json.token, verifyKey, want({ now: NOW + BRIDGE_TOKEN_TTL_SEC + 1 }))).toMatchObject({ ok: false, code: 'token-expired' })
+  })
+
+  it('wrong app: the smartvid app id is refused here, and a go token is useless as smartvid', async () => {
+    const refused = await run(post(body({ appId: 'smartvid' })))
+    expect(refused.status).toBe(400)
+    expect(refused.json.error).toBe('wrong_app')
+    expect((await run(post(body({ appId: undefined })))).status).toBe(400)
+    const r = await run(post(body()))
+    expect(await verifyBridgeToken(r.json.token, verifyKey, want({ appId: 'smartvid' }))).toMatchObject({ ok: false, detail: 'wrong-app' })
+    const verifier = createHostVerifier({ apps: { smartvid: { origins: [POSTMILL], key: verifyKey } }, now: () => NOW_MS + 5000 })
+    const msg = buildEnvelope('cancel', 'smartvid', BATCH, {}, { now: NOW_MS + 5000, token: r.json.token })
+    expect(await verifier.verify({ origin: POSTMILL, data: msg })).toMatchObject({ ok: false, code: 'bad-token' })
+  })
+
+  it('a verifier holding a different key rejects it', async () => {
+    const r = await run(post(body()))
+    const otherKey = { alg: 'EdDSA' as const, publicKey: other.publicKey.export({ type: 'spki', format: 'pem' }) as string }
+    expect(await verifyBridgeToken(r.json.token, otherKey, want())).toMatchObject({ ok: false, detail: 'bad-signature' })
+  })
+
+  it('missing entitlement: no token (403), whatever the request says', async () => {
+    const none = await run(post(body()), deps({}, { userId: 'user_9', sessionClaims: {} }))
+    expect(none.status).toBe(403)
+    expect(none.json).toEqual({ error: 'not_entitled' })
+    expect(none.text).not.toContain('token')
+    expect((await run(post(body()), deps({}, { userId: 'user_9', sessionClaims: { fea: 'u:something_else' } }))).status).toBe(403)
+    expect((await run(post({ ...body(), userId: 'user_1', claims: { fea: 'u:smartvideo_full_access' }, sessionClaims: { fea: 'u:smartvideo_full_access' } }), deps({}, { userId: 'user_9', sessionClaims: {} }))).status).toBe(403)
+  })
+
+  it('has exactly the entitlement of the Postmill sign-in', async () => {
+    const cases: Array<[Record<string, unknown>, Record<string, unknown>]> = [
+      [{ fea: 'u:smartvideo_full_access,o:x' }, {}], [{ fea: ['u:smartvideo_full_access'] }, {}], [{}, { legacy_access: true }], [{}, { legacy_access: 'true' }],
+      [{ fea: 'u:something_else' }, {}], [{}, {}], [{ fea: 'u:smartvideo_full_access_extra' }, {}],
+    ]
+    for (const [claims, meta] of cases) {
+      const expected = signInAccess(claims, { public_metadata: meta }) === true
+      const r = await run(post(body()), deps({ getPublicMetadata: async () => meta }, { userId: 'u', sessionClaims: claims }))
+      expect(r.status === 200, JSON.stringify([claims, meta])).toBe(expected)
+    }
+  })
+
+  it('reads public metadata only when the session token does not settle it; a failed lookup is 502 with no details', async () => {
+    const lookup = vi.fn(async () => ({}))
+    expect((await run(post(body()), deps({ getPublicMetadata: lookup }))).status).toBe(200)
+    expect(lookup).not.toHaveBeenCalled()
+    const down = await run(post(body()), deps({ getPublicMetadata: async () => { throw new Error('secret-detail') } }, { userId: 'u', sessionClaims: {} }))
+    expect(down.status).toBe(502)
+    expect(down.text).not.toContain('secret-detail')
+  })
+
+  it('only configured Postmill origins get a token (exact match), and the token is bound to it', async () => {
+    for (const origin of ['https://evil.example', 'https://social.example.evil.com', 'https://social.example/', 'http://social.example', 'null', '*', undefined, 7]) {
+      const r = await run(post(body({ origin })))
+      expect(r.status, String(origin)).toBe(403)
+      expect(r.json).toEqual({ error: 'origin_not_allowed' })
+    }
+    const env = { ...baseEnv(), POSTMILL_BRIDGE_ORIGINS: 'https://a.example, https://b.example' }
+    expect((await run(post(body({ origin: 'https://b.example' })), deps({ env }))).status).toBe(200)
+    expect((await run(post(body({ origin: POSTMILL })), deps({ env }))).status).toBe(403)
+    const r = await run(post(body({ origin: 'https://b.example' })), deps({ env }))
+    expect(await verifyBridgeToken(r.json.token, verifyKey, want({ origin: 'https://a.example' }))).toMatchObject({ ok: false, code: 'token-origin-mismatch' })
+  })
+
+  it('batch id must be well formed and the token is bound to it', async () => {
+    for (const batchId of [undefined, '', 'short', 'has space in it', 'x'.repeat(65), 12345678, '../../etc/passwd']) {
+      expect((await run(post(body({ batchId })))).status, String(batchId)).toBe(400)
+    }
+    const r = await run(post(body()))
+    expect(await verifyBridgeToken(r.json.token, verifyKey, want({ batchId: 'batch_other_one' }))).toMatchObject({ ok: false, code: 'token-batch-mismatch' })
+  })
+
+  it('never issues generate or spend, even when the request asks for them', async () => {
+    const r = await run(post({ ...body(), scope: ['render', 'generate'], scopes: ['generate'], spend: { approved: true, maxJobs: 5, maxSpendUsd: 50 }, sub: 'user_1', exp: 9_999_999_999, ttl: 99999 }))
+    expect(r.status).toBe(200)
+    const v = await verifyBridgeToken(r.json.token, verifyKey, want())
+    if (!v.ok) throw new Error('token rejected')
+    expect(v.claims.scope).toEqual(['render'])
+    expect(v.claims.spend).toBeUndefined()
+    expect(v.claims.sub).toBe('user_9')
+    expect(v.claims.exp - v.claims.iat).toBe(BRIDGE_TOKEN_TTL_SEC)
+  })
+
+  it('refuses a missing, non-JSON, oversized or malformed body', async () => {
+    expect((await run(new Request('https://app.example/x', { method: 'POST' }))).status).toBe(400)
+    expect((await run(post('{not json'))).status).toBe(400)
+    expect((await run(post('[1]'))).status).toBe(400)
+    expect((await run(post({ ...body(), pad: 'x'.repeat(4000) }))).status).toBe(400)
+    expect((await run(post(JSON.stringify(body()), { 'content-type': 'text/plain' }))).status).toBe(400)
+  })
+
+  it('every token has a fresh id', async () => {
+    const a = await run(post(body())); const b = await run(post(body()))
+    const jti = async (t: string) => { const v = await verifyBridgeToken(t, verifyKey, want()); return v.ok ? v.claims.jti : null }
+    expect(await jti(a.json.token)).not.toBe(await jti(b.json.token))
+  })
+
+  it('bridgeOrigins: explicit list wins, falls back to POSTMILL_URL, drops invalid and (in production) http entries', () => {
+    expect(bridgeOrigins({ POSTMILL_URL: 'https://a.example/x' })).toEqual(['https://a.example'])
+    expect(bridgeOrigins({ POSTMILL_BRIDGE_ORIGINS: 'https://a.example,https://b.example/,*,null,ftp://x', POSTMILL_URL: 'https://z.example' })).toEqual(['https://a.example'])
+    expect(bridgeOrigins({ POSTMILL_BRIDGE_ORIGINS: 'http://localhost:4200' })).toEqual(['http://localhost:4200'])
+    expect(bridgeOrigins({ POSTMILL_BRIDGE_ORIGINS: 'http://localhost:4200', CONTEXT: 'production' })).toEqual([])
+    expect(bridgeOrigins({ POSTMILL_BRIDGE_ORIGINS: 'http://localhost:4200', NODE_ENV: 'production' })).toEqual([])
+    expect(bridgeOrigins({})).toEqual([])
+  })
+})
+
+describe('POST /api/postmill/bridge-token route', () => {
+  beforeEach(() => { vi.resetModules() })
+  const load = async (a: { userId: string | null; sessionClaims?: unknown }, meta: unknown = {}) => {
+    vi.resetModules()
+    vi.doMock('@clerk/nextjs/server', () => ({ auth: async () => a, currentUser: async () => (a.userId ? { publicMetadata: meta } : null) }))
+    return import('../app/api/postmill/bridge-token/route')
+  }
+  const withEnv = async <T,>(fn: () => Promise<T>) => {
+    const saved = { ...process.env }
+    process.env.POSTMILL_BRIDGE_PRIVATE_KEY = PRIV; process.env.POSTMILL_URL = POSTMILL
+    try { return await fn() } finally { process.env = saved }
+  }
+  it('signed-out is 401; a signed-in customer without access is 403; with access gets a verifiable token', async () => {
+    await withEnv(async () => {
+      expect((await (await load({ userId: null })).POST(post(body()))).status).toBe(401)
+      expect((await (await load({ userId: 'u', sessionClaims: {} })).POST(post(body()))).status).toBe(403)
+      const legacy = await (await load({ userId: 'u', sessionClaims: {} }, { legacy_access: true })).POST(post(body()))
+      expect(legacy.status).toBe(200)
+      const ok = await (await load({ userId: 'u', sessionClaims: { fea: 'u:smartvideo_full_access' } })).POST(post(body()))
+      expect(ok.status).toBe(200)
+      const { token } = await ok.json()
+      expect((await verifyBridgeToken(token, verifyKey, { appId: 'go', origin: POSTMILL, batchId: BATCH, scope: 'render', now: Math.floor(Date.now() / 1000) })).ok).toBe(true)
+    })
+  })
+})

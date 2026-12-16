@@ -7,6 +7,9 @@ import { publishOrchestrator, publishOne } from '@/shared/api/publishOrchestrato
 import { PLATFORM_ORDER, PLATFORM_SPECS, buildPublishPayload, isPublicMediaUrl, type PlatformId } from '@/shared/api/socialPayloads';
 import { uploadPublishMedia } from '@/lib/muapi';
 import { prepareThumbnailFile } from '@/lib/thumbnailUpload';
+import { isPostmillApprovalFlowEnabled } from '@/lib/postmill/approvalFlag';
+import { hashOf } from '../services/postmill/muapi/src/hash';
+import PostmillApprovalDialog from './social-publishing/PostmillApprovalDialog';
 import SocialPublishStepper from './social-publishing/SocialPublishStepper';
 import { WriteStep } from './social-publishing/steps/WriteStep';
 import ThumbnailStep from './social-publishing/steps/ThumbnailStep';
@@ -46,6 +49,32 @@ interface SocialPublishModalProps {
 
 const TOTAL_STEPS = 4;
 
+/** What the opt-in approval dialog is showing: the exact post, the destinations it covers, and what to keep of earlier results. */
+interface ApprovalRequest {
+  userId: string;
+  content: any;
+  todo: Destination[];
+  keep: PublishResult[];
+  session: number | undefined;
+  client: any;
+}
+
+/** Only the text fields the approval covers (the server whitelists the same ones). */
+function approvalCopy(copy: CopyState) {
+  const platforms: Record<string, { caption?: string; title?: string; description?: string }> = {};
+  for (const [p, v] of Object.entries(copy.platforms || {})) {
+    if (!v) continue;
+    const entry: { caption?: string; title?: string; description?: string } = {};
+    if (typeof v.caption === 'string') entry.caption = v.caption;
+    if (typeof v.title === 'string') entry.title = v.title;
+    if (typeof v.description === 'string') entry.description = v.description;
+    platforms[p] = entry;
+  }
+  const out: Record<string, unknown> = { master: copy.master || '', platforms };
+  for (const k of ['title', 'description', 'tags', 'caption', 'tiktokTitle'] as const) if (typeof copy[k] === 'string') out[k] = copy[k];
+  return out;
+}
+
 export default function SocialPublishModal({
   open,
   onClose,
@@ -83,6 +112,11 @@ export default function SocialPublishModal({
     setPublishing(false);
     setPublishError(null);
   }, [sessionId]);
+
+  // Opt-in approval flow (behind NEXT_PUBLIC_POSTMILL_APPROVAL_FLOW); null while no approval is being asked.
+  const [approvalReq, setApprovalReq] = useState<ApprovalRequest | null>(null);
+  // Per modal instance, so reopening the modal for the same media is a new post, while a double click or retry is the same post.
+  const approvalNonce = useRef(`${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
 
   const modalRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -172,6 +206,26 @@ export default function SocialPublishModal({
         const ready = await resolveAsset(asset);
         const readyThumb = usesThumbnail(todo.map((d) => d.platform)) ? await resolveThumbnail(thumbnail) : thumbnail;
         const keep = publishResults.filter((r) => !todo.some((d) => key(d) === key(r)));
+        if (isPostmillApprovalFlowEnabled()) {
+          // Opt-in path: show exactly what will be posted, and publish only after the server signs a Publish Now approval for it.
+          const { currentClerkUserId, createApprovalClient, APPROVALS_ENDPOINT } = await import('@/lib/postmill/postmillHost');
+          const userId = currentClerkUserId();
+          if (!userId) throw new Error('Sign in to approve this post.');
+          const platformsUsed = todo.map((d) => d.platform);
+          const thumbUrl = usesThumbnail(platformsUsed) && readyThumb?.imageUrl ? readyThumb.imageUrl : undefined;
+          const postId = `post_${hashOf({ n: approvalNonce.current, url: ready.url, d: todo.map(key), c: approvalCopy(copy), t: thumbUrl ?? null }).slice(0, 32)}`;
+          const content = {
+            postId,
+            asset: { type: ready.type, url: ready.url },
+            copy: approvalCopy(copy),
+            thumbnail: thumbUrl ? { imageUrl: thumbUrl } : undefined,
+            destinations: todo.map((d) => ({ id: d.id || key(d), platform: d.platform, accountId: String(d.accountId), accountName: d.accountName, enabled: true, settings: d.settings || {} })),
+          };
+          if (sessionRef.current === session) {
+            setApprovalReq({ userId, content, todo, keep, session, client: createApprovalClient({ endpoint: APPROVALS_ENDPOINT }) });
+          }
+          return;
+        }
         // Destinations whose post MuAPI already accepted (a failed poll kept the request id) are re-checked, not re-posted.
         const resumeRequestIds: Record<string, string> = {};
         for (const r of publishResults) if (r.status === 'failed' && r.requestId) resumeRequestIds[key(r)] = r.requestId;
@@ -191,6 +245,42 @@ export default function SocialPublishModal({
       }
     },
     [asset, publishing, publishResults, destinations, resolveAsset, resolveThumbnail, copy, thumbnail, apiKey, updatePublishResults, sessionId],
+  );
+
+  /** After the person pressed "Publish now to ..." and the server signed the approval: publish through MuAPI's adapter (once). */
+  const runApprovedPublish = useCallback(
+    async ({ approval }: { approval: any }) => {
+      const req = approvalReq;
+      setApprovalReq(null);
+      if (!req) return;
+      const { session, todo, keep } = req;
+      setPublishing(true);
+      setPublishError(null);
+      try {
+        const { createPostmillHost } = await import('@/lib/postmill/postmillHost');
+        const { buildPublishContent } = await import('../services/postmill/host-core/src/content');
+        const built = buildPublishContent(req.content, req.userId);
+        if (!built.ok) throw new Error(built.message);
+        updatePublishResults([...keep, ...todo.map((d) => ({ platform: d.platform, accountId: d.accountId, status: 'processing' as const, requestId: '' }))], session);
+        const host = createPostmillHost({ userId: req.userId, getApiKey: () => apiKey, approvals: req.client });
+        const result = await host.publishApproved(built.content, approval);
+        const mapped: PublishResult[] = result.results.map((r) => {
+          if (r.status === 'published') return { platform: r.platform, accountId: r.accountId, status: 'published', url: r.url || r.externalId, link: r.url ?? null, requestId: r.requestId, note: r.note };
+          const error =
+            r.status === 'uncertain'
+              ? 'MuAPI accepted the post but could not confirm it. Do not publish it again: check your account first.'
+              : (r.errors && r.errors.join(' ')) || r.error || r.note || 'Publishing failed.';
+          return { platform: r.platform, accountId: r.accountId, status: 'failed', error, requestId: r.requestId };
+        });
+        updatePublishResults([...keep, ...mapped], session);
+      } catch (err) {
+        updatePublishResults([...keep, ...todo.map((d) => ({ platform: d.platform, accountId: d.accountId, status: 'failed' as const, error: err instanceof Error ? err.message : 'Publishing failed.' }))], session);
+        if (sessionRef.current === session) setPublishError(err instanceof Error ? err.message : 'Publishing failed.');
+      } finally {
+        if (sessionRef.current === session) setPublishing(false);
+      }
+    },
+    [approvalReq, apiKey, updatePublishResults],
   );
 
   const handleRetry = useCallback(
