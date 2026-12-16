@@ -84,21 +84,25 @@ async function layerB(b, size) {
   for (const l of (await state()).leads) await fetch(`${SB}/rest/v1/landing_page_leads?id=eq.${l.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: J({ reply_review: null }) });
   const ctx = await newCtx(b, size, 'owner_r', mode); const p = await open(ctx, PAGE);
   check(tag('only the lead with a reply gets review controls'), (await p.getByTestId('reply-review-badge').count()) === 2 && (await badge(p, 'Ann Reply')) === 'Pending' && (await row(p, 'No Video').getByTestId('reply-review-badge').count()) === 0);
-  check(tag('buttons have accessible names and the state group is labelled'), (await p.getByRole('group', { name: 'Review this video reply' }).count()) === 2 && (await p.getByRole('button', { name: 'Approve this video reply' }).count()) === 2);
-  await row(p, 'Ann Reply').getByRole('button', { name: 'Approve this video reply' }).click();
+  check(tag('buttons have accessible names and the state group is labelled'), (await p.getByRole('group', { name: /^Review video reply from (Ann|Bo) Reply, Direct visit$/ }).count()) === 2 && (await p.getByRole('button', { name: /^Approve video reply from (Ann|Bo) Reply, Direct visit$/ }).count()) === 2);
+  await row(p, 'Ann Reply').getByRole('button', { name: /^Approve video reply from/ }).click();
   await p.waitForFunction(() => [...document.querySelectorAll('tr')].some((r) => /Ann Reply/.test(r.textContent) && /Approved/.test(r.textContent)));
   check(tag('Approve shows the Approved badge and an Undo button'), (await badge(p, 'Ann Reply')) === 'Approved' && (await row(p, 'Ann Reply').getByRole('button', { name: /Undo/ }).count()) === 1);
   check(tag('the request body holds only leadId and review'), J(Object.keys(ctx.patches.at(-1)).sort()) === J(['leadId', 'review']) && ctx.patches.at(-1).review === 'approved');
   await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('table');
   check(tag('the approval survives a refresh (it comes from the leads list)'), (await badge(p, 'Ann Reply')) === 'Approved' && (await badge(p, 'Bo Reply')) === 'Pending');
-  await row(p, 'Bo Reply').getByRole('button', { name: 'Reject this video reply' }).click();
+  await row(p, 'Bo Reply').getByRole('button', { name: /^Reject video reply from/ }).click();
   await p.waitForFunction(() => [...document.querySelectorAll('tr')].some((r) => /Bo Reply/.test(r.textContent) && /Rejected/.test(r.textContent)));
-  const dim = await row(p, 'Bo Reply').locator('[data-review="rejected"]').evaluate((e) => Number(getComputedStyle(e).opacity));
-  check(tag('Reject shows the Rejected badge and dims the reply'), dim < 1, String(dim));
-  await row(p, 'Bo Reply').getByRole('button', { name: 'Play video reply' }).click();
+  const dim = await row(p, 'Bo Reply').getByTestId('reply-player').evaluate((e) => Number(getComputedStyle(e).opacity));
+  const badgeDim = await row(p, 'Bo Reply').getByTestId('reply-review-badge').evaluate((e) => { let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; });
+  check(tag('Reject shows the Rejected badge and dims only the player, not the badge'), dim < 1 && badgeDim === 1, `${dim} ${badgeDim}`);
+  await p.evaluate(() => { window.__focusSeen = []; document.addEventListener('focusin', (e) => window.__focusSeen.push({ tag: e.target.tagName, label: e.target.getAttribute('aria-label') || '' })); });
+  await row(p, 'Bo Reply').getByRole('button', { name: 'Play video reply from Bo Reply' }).click();
   await p.waitForFunction(() => document.querySelector('video[aria-label^="Video reply"]') || [...document.querySelectorAll('[role=alert]')].length, null, { timeout: 15000 });
   // The stand-in file is not a real video, so the element may report an error after loading; what matters is that the owner got a signed link.
   check(tag('a rejected reply can still be played (a signed link is issued and the video element is shown)'), ctx.signed === 1 && !/no longer available/.test(await row(p, 'Bo Reply').textContent()), `${ctx.signed} ${await row(p, 'Bo Reply').textContent()}`);
+  // The stand-in file is not a real video, so the element may drop out again after an error; a focusin log still shows focus went to it.
+  check(tag('focus moved to the video once the link loaded'), await p.evaluate(() => window.__focusSeen.some((x) => x.tag === 'VIDEO' && /^Video reply from Bo Reply/.test(x.label))), await p.evaluate(() => JSON.stringify(window.__focusSeen)));
   await row(p, 'Bo Reply').getByRole('button', { name: /Undo/ }).click();
   await p.waitForFunction(() => [...document.querySelectorAll('tr')].some((r) => /Bo Reply/.test(r.textContent) && /Pending/.test(r.textContent)));
   await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('table');
@@ -107,9 +111,9 @@ async function layerB(b, size) {
   if (vp === 'phone') { const box = await row(p, 'Ann Reply').getByRole('button', { name: /Undo/ }).boundingBox(); check(tag('the review buttons stay inside the phone screen (table scrolls)'), box && box.height >= 16, J(box)); }
   // busy state
   mode.m = 'slow'; const bo = row(p, 'Bo Reply');
-  await bo.getByRole('button', { name: 'Approve this video reply' }).click();
+  await bo.getByRole('button', { name: /^Approve video reply from/ }).click();
   await p.waitForSelector('tr:has-text("Bo Reply") [role=status]:has-text("Saving")', { timeout: 5000 });
-  check(tag('while saving, both buttons are disabled'), await bo.getByRole('button', { name: 'Approve this video reply' }).isDisabled() && await bo.getByRole('button', { name: 'Reject this video reply' }).isDisabled());
+  check(tag('while saving, both buttons are disabled'), await bo.getByRole('button', { name: /^Approve video reply from/ }).isDisabled() && await bo.getByRole('button', { name: /^Reject video reply from/ }).isDisabled());
   await p.waitForFunction(() => [...document.querySelectorAll('tr')].some((r) => /Bo Reply/.test(r.textContent) && /Approved/.test(r.textContent)));
   // failure
   mode.m = 'fail'; await bo.getByRole('button', { name: /Undo/ }).click();

@@ -2,6 +2,8 @@
  * Browser client for the landing page routes (app/api/landing-pages). The signed-in owner calls use the
  * Clerk session cookie; the viewer calls (events, lead form) need no sign-in.
  */
+import { replyHeaders } from './videoReply.js';
+
 const BASE = '/api/landing-pages';
 
 async function call(path, { method = 'GET', body, keepalive = false } = {}) {
@@ -144,18 +146,17 @@ export async function fetchPageInteractionsResult(id, { days = 30 } = {}) {
 
 // video replies
 /**
- * A visitor sends one recorded (or chosen) video answer to a published page. The raw video is the body; the text answers travel in
- * the query. `onProgress(0..1)` uses XMLHttpRequest because fetch cannot report upload progress.
+ * A visitor sends one recorded (or chosen) video answer to a published page. The raw video is the body; the small text answers travel in
+ * X-Reply-* headers (never the URL). `onProgress(0..1)` uses XMLHttpRequest because fetch cannot report upload progress.
  * @param {{ pageId: string, blob: Blob, contactId?: string|null, name?: string, email?: string, message?: string, submissionId?: string, attribution?: object|null, session?: string }} reply
  */
 export function submitVideoReply({ pageId, blob, contactId = null, name = '', email = '', message = '', submissionId = '', attribution = null, session = '' }, { onProgress, signal } = {}) {
-  const q = new URLSearchParams();
-  for (const [k, v] of Object.entries({ contactId, name, email, message, submissionId, session })) if (v) q.set(k, String(v));
-  if (attribution) q.set('attribution', JSON.stringify(attribution).slice(0, 1500));
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${BASE}/${encodeURIComponent(pageId)}/response?${q}`);
+    xhr.open('POST', `${BASE}/${encodeURIComponent(pageId)}/response`);
     xhr.setRequestHeader('Content-Type', String(blob.type || 'video/webm').split(';')[0]);
+    // The small answers go in X-Reply-* headers (URL-encoded, capped; see replyHeaders), so no personal data is in the URL.
+    for (const [k, v] of Object.entries(replyHeaders({ contactId, name, email, message, submissionId, session, attribution }))) xhr.setRequestHeader(k, v);
     xhr.responseType = 'json';
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
     xhr.onerror = () => reject(Object.assign(new Error('Could not send. Check your connection and try again.'), { code: 'NETWORK' }));

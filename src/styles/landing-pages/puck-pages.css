@@ -225,5 +225,10 @@
 .pk-reply-dot { width: 10px; height: 10px; border-radius: 50%; background: #e11d48; animation: pk-reply-pulse 1s ease-in-out infinite; }
 .pk-reply-bar { width: 100%; }
 .pk-reply-err:empty { display: none; }
+/* The completion message is a live region that is always in the page; while it is empty it takes no space. */
+.pk-reply-live:empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.pk-reply-live:focus { outline: none; }
+/* The file input is visually hidden, so its label shows the focus ring (keyboard users tab onto the input). */
+.pk-reply-actions label.pk-btn:focus-within { outline: 3px solid var(--pk-accent, currentColor); outline-offset: 3px; }
 @keyframes pk-reply-pulse { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .pk-reply-dot { animation: none; } }

@@ -17,8 +17,11 @@ export async function serviceDb() {
 }
 
 export function clientIpOf(req: NextRequest): string | undefined {
-  // First x-forwarded-for entry (client behind Netlify). A direct caller can forge it, so the limit is
-  // defence in depth; unkeyed callers share one bucket (same idiom as the demo routes).
+  // Netlify sets x-nf-client-connection-ip itself (a caller cannot supply it through the platform), so it is trusted first.
+  // Otherwise the first x-forwarded-for entry; a direct caller can forge that one, so the limit is defence in depth, and
+  // unkeyed callers share one bucket (same idiom as the demo routes).
+  const trusted = req.headers.get('x-nf-client-connection-ip')?.trim()
+  if (trusted) return trusted
   const forwarded = req.headers.get('x-forwarded-for')
   if (forwarded) {
     const first = forwarded.split(',')[0].trim()

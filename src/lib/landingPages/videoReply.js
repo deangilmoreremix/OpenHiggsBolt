@@ -11,6 +11,84 @@ export const REPLY_MAX_BYTES = 25 * 1024 * 1024;
 export const REPLY_MAX_SECONDS = 120;
 export const REPLY_MIN_SECONDS = 1;
 export const REPLY_BUCKET = 'page-responses';
+/** Recorder settings chosen so a take at the longest length (2 min) stays near 23.5 MB: under REPLY_MAX_BYTES. */
+export const REPLY_VIDEO_BPS = 1_500_000;
+export const REPLY_AUDIO_BPS = 64_000;
+/** The recorder stops by itself once the chunks held reach this many bytes (a margin below REPLY_MAX_BYTES for the last chunk). */
+export const REPLY_STOP_BYTES = Math.floor(REPLY_MAX_BYTES * 0.9);
+/** At most this many reply uploads per page per hour (counted from the page's stored reply leads). */
+export const REPLY_PAGE_HOURLY_MAX = 30;
+
+/** MediaRecorder options for a take: the chosen container plus the bitrates that keep it under the size limit. */
+export const replyRecorderOptions = (mime) => ({ ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: REPLY_VIDEO_BPS, audioBitsPerSecond: REPLY_AUDIO_BPS });
+
+/**
+ * The small text answers travel as request HEADERS, not in the URL (URLs end up in access logs and referrers). Each value is
+ * URL-encoded (header values must be plain ASCII). Caps: the RAW value is cut to the length below, then the ENCODED value must
+ * be at most REPLY_HEADER_MAX characters or the header is not sent (a longer one is ignored by the server). With 7 headers the
+ * worst case is about 14 KB only if every field is full of non-ASCII text; ordinary values are a few hundred bytes.
+ */
+export const REPLY_HEADER_MAX = 2000;
+export const REPLY_FIELDS = {
+  contactId: { header: 'X-Reply-Contact', max: 40 },
+  name: { header: 'X-Reply-Name', max: 120 },
+  email: { header: 'X-Reply-Email', max: 200 },
+  message: { header: 'X-Reply-Message', max: 400 },
+  submissionId: { header: 'X-Reply-Submission', max: 80 },
+  session: { header: 'X-Reply-Session', max: 64 },
+};
+export const REPLY_ATTRIBUTION_HEADER = 'X-Reply-Attribution';
+/** Longest attribution JSON (characters) that is sent. Fields are DROPPED to fit; the JSON text is never cut. */
+export const REPLY_ATTRIBUTION_MAX = 600;
+
+/** The attribution reduced to whole fields that fit `max` characters as JSON (string / number values only). Never cuts a value or the JSON. */
+export function capAttribution(raw, max = REPLY_ATTRIBUTION_MAX) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const kept = {};
+  let size = 2;
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v !== 'string' && typeof v !== 'number') continue;
+    const cost = `${JSON.stringify(k)}:${JSON.stringify(v)},`.length;   // each field is measured whole, before it is added
+    if (size + cost > max) continue;                                   // too big for what is left: drop this field, try the next
+    kept[k] = v; size += cost;
+  }
+  return Object.keys(kept).length ? kept : null;
+}
+
+const safeEncode = (s) => { try { return encodeURIComponent(s); } catch { return ''; } };   // a lone surrogate throws URIError
+const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return ''; } };
+const clip = (s, n) => Array.from(String(s)).slice(0, n).join('');
+
+/** { 'X-Reply-Name': '<encoded>', ... } for the fields that have a value and fit the caps. */
+export function replyHeaders(fields = {}) {
+  const out = {};
+  for (const [key, spec] of Object.entries(REPLY_FIELDS)) {
+    const v = fields[key];
+    if (v === undefined || v === null || v === '') continue;
+    const enc = safeEncode(clip(v, spec.max));
+    if (enc && enc.length <= REPLY_HEADER_MAX) out[spec.header] = enc;
+  }
+  const attr = capAttribution(fields.attribution);
+  if (attr) { const enc = safeEncode(JSON.stringify(attr)); if (enc && enc.length <= REPLY_HEADER_MAX) out[REPLY_ATTRIBUTION_HEADER] = enc; }
+  return out;
+}
+
+/** The fields back from request headers (`get(name)` like Headers.get). Over-long or undecodable values are ignored. */
+export function parseReplyHeaders(get) {
+  const read = (name, max) => {
+    const v = get(name);
+    if (!v || v.length > REPLY_HEADER_MAX) return '';
+    return clip(safeDecode(v), max);
+  };
+  const out = {};
+  for (const [key, spec] of Object.entries(REPLY_FIELDS)) out[key] = read(spec.header, spec.max);
+  let attribution;
+  const raw = get(REPLY_ATTRIBUTION_HEADER);
+  const a = raw && raw.length <= REPLY_HEADER_MAX ? safeDecode(raw) : '';
+  if (a && a.length <= REPLY_ATTRIBUTION_MAX) { try { attribution = JSON.parse(a); } catch { attribution = undefined; } }   // too long = ignored whole, never cut
+  out.attribution = attribution;
+  return out;
+}
 
 /** Container types a browser can record and the owner can play back. Order = preference. */
 export const REPLY_MIME_PREFERENCE = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];

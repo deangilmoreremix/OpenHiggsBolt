@@ -6,18 +6,102 @@
 import { randomUUID } from 'node:crypto';
 import { HttpError } from './errors.js';
 import { getPublishedPage, getOwnedPage, submitLead, validPageId } from './pages.js';
-import { REPLY_KEY, REPLY_BUCKET, REPLY_MAX_BYTES, checkReply, replyBaseMime, replyPath, isReplyPathOf, parseReviewInput, reviewOf } from '../videoReply.js';
+import { REPLY_KEY, REPLY_BUCKET, REPLY_MAX_BYTES, REPLY_PAGE_HOURLY_MAX, checkReply, replyBaseMime, replyPath, isReplyPathOf, parseReviewInput, reviewOf } from '../videoReply.js';
 
 const bad = (code, message) => new HttpError(400, code, message);
 const SIGNED_SECONDS = 600;
 
-/** The first bytes must really be the container the Content-Type claims (a renamed file is refused). */
+/** MP4 brands a video can carry. Image (heic, mif1), audio (M4A ), QuickTime (qt  ) and other brands are refused. */
+const MP4_VIDEO_BRANDS = new Set(['isom', 'iso2', 'iso3', 'iso4', 'iso5', 'iso6', 'mp41', 'mp42', 'avc1', 'dash', 'M4V ']);
+const ascii = (b, from, to) => String.fromCharCode(...b.subarray(from, to));
+
+/** EBML variable-length number at `at`: { len, value } (value keeps the length marker when `keepMarker`), or null when malformed. */
+function vint(b, at, keepMarker) {
+  const first = b[at];
+  if (!first) return null;
+  let len = 1;
+  while (len <= 8 && !(first & (0x80 >> (len - 1)))) len++;
+  if (len > 8 || at + len > b.length) return null;
+  let value = keepMarker ? first : first & (0xff >> len);
+  for (let i = 1; i < len; i++) value = value * 256 + b[at + i];
+  return { len, value };
+}
+
+/** The DocType string of the EBML header (the first element of a WebM or Matroska file), or '' when the header is malformed. */
+function ebmlDocType(b) {
+  const size = vint(b, 4, false);
+  if (!size) return '';
+  let at = 4 + size.len;
+  const end = Math.min(b.length, at + size.value, at + 128);
+  while (at < end) {
+    const id = vint(b, at, true); if (!id) return '';
+    const len = vint(b, at + id.len, false); if (!len) return '';
+    const body = at + id.len + len.len;
+    if (id.value === 0x4282) return len.value <= 16 && body + len.value <= b.length ? ascii(b, body, body + len.value) : '';
+    at = body + len.value;
+  }
+  return '';
+}
+
+/**
+ * The first bytes must really be the container the Content-Type claims (a renamed file is refused).
+ * MP4: an `ftyp` box whose major brand is a video brand. WebM: an EBML header whose DocType is exactly "webm" (not Matroska).
+ */
 export function sniffReply(bytes, mime) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   const base = replyBaseMime(mime);
-  if (base === 'video/webm') return b.length > 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
-  if (base === 'video/mp4') return b.length > 12 && String.fromCharCode(b[4], b[5], b[6], b[7]) === 'ftyp';
+  if (base === 'video/webm') return b.length > 16 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3 && ebmlDocType(b) === 'webm';
+  if (base === 'video/mp4') return b.length >= 16 && ascii(b, 4, 8) === 'ftyp' && (b[0] * 2 ** 24 + (b[1] << 16) + (b[2] << 8) + b[3]) >= 16 && MP4_VIDEO_BRANDS.has(ascii(b, 8, 12));
   return false;
+}
+
+/**
+ * Reads a request body into one Uint8Array, counting bytes as they arrive and giving up (413) the moment more than `max` came,
+ * whatever the Content-Length claimed. `body` is a web ReadableStream (Request.body) or null.
+ */
+export async function readBodyCapped(body, max) {
+  if (!body) return new Uint8Array(0);
+  const reader = body.getReader();
+  const parts = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) throw new HttpError(413, 'TOO_LARGE', 'That video is too large. Please record a shorter answer.');
+      parts.push(value);
+    }
+  } catch (err) {
+    try { await reader.cancel(); } catch { /* already closed */ }
+    throw err;
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.byteLength; }
+  return out;
+}
+
+/** Deletes one stored file and never throws: a failed clean-up is logged (the file is then an orphan the owner's page delete sweeps). */
+async function discardUpload(db, path) {
+  try {
+    const res = await db.storage.from(REPLY_BUCKET).remove([path]);
+    if (res?.error) console.warn('[landing-pages] could not remove a reply upload:', res.error.message || res.error);
+  } catch (e) {
+    console.warn('[landing-pages] could not remove a reply upload:', e?.message || e);
+  }
+}
+
+/** Throws 429 when the page already took REPLY_PAGE_HOURLY_MAX replies in the last hour (counted from its stored reply leads). Fails open if the count cannot be read. */
+async function checkPageRate(db, pageId, now = Date.now()) {
+  try {
+    const since = new Date(now - 3600_000).toISOString();
+    const { data, error } = await db.from('landing_page_leads').select('data').eq('page_id', pageId).gte('created_at', since).limit(REPLY_PAGE_HOURLY_MAX * 4);
+    if (error || !Array.isArray(data)) return;
+    if (data.filter((r) => r?.data && typeof r.data[REPLY_KEY] === 'string').length >= REPLY_PAGE_HOURLY_MAX) throw new HttpError(429, 'PAGE_BUSY', 'This page is getting a lot of replies right now. Please try again later.');
+  } catch (e) {
+    if (e instanceof HttpError) throw e;
+  }
 }
 
 const text = (v, n) => (typeof v === 'string' ? v.trim().replace(/[\u0000-\u001f]/g, ' ').slice(0, n) : '');
@@ -37,21 +121,28 @@ export async function saveVideoReply(db, pageKey, reply) {
   if (!sniffReply(reply.bytes, mime)) throw bad('BAD_VIDEO', 'That file is not a WebM or MP4 video.');
   const email = text(reply.email, 200);
   if (email && !/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email)) throw bad('BAD_EMAIL', 'Enter a valid email');
+  await checkPageRate(db, page.id);
   const path = replyPath(page.id, randomUUID(), mime);
-  const up = await db.storage.from(REPLY_BUCKET).upload(path, reply.bytes, { contentType: mime, upsert: false });
-  if (up?.error) throw new HttpError(500, 'UPLOAD_FAILED', 'Could not save your video. Please try again.');
+  let up;
+  try { up = await db.storage.from(REPLY_BUCKET).upload(path, reply.bytes, { contentType: mime, upsert: false }); } catch (e) { up = { error: e || new Error('upload failed') }; }
+  if (up?.error) {
+    await discardUpload(db, path);   // a half-written object may exist
+    throw new HttpError(500, 'UPLOAD_FAILED', 'Could not save your video. Please try again.');
+  }
   const data = { [REPLY_KEY]: path, message: text(reply.message, 400) || 'Video reply' };
   const name = text(reply.name, 120); if (name) data.name = name;
   if (email) data.email = email;
+  let saved;
   try {
-    const saved = await submitLead(db, page.id, reply.contactId || null, data, 'lead-form', { submissionId: reply.submissionId, attribution: reply.attribution });
-    // A retry of the same send stores nothing new, so the file just uploaded would be an orphan.
-    if (saved.status !== 'stored') await db.storage.from(REPLY_BUCKET).remove([path]).catch(() => {});
-    return { ...saved, path };
+    saved = await submitLead(db, page.id, reply.contactId || null, data, 'lead-form', { submissionId: reply.submissionId, attribution: reply.attribution });
   } catch (err) {
-    await db.storage.from(REPLY_BUCKET).remove([path]).catch(() => {});
+    await discardUpload(db, path);   // never throws, so the lead error below is what the caller sees
     throw err;
   }
+  // A retry of the same send stores nothing new, so the file just uploaded would be an orphan.
+  if (saved.status !== 'stored') await discardUpload(db, path);
+  // pageId is the real page id even when the visitor used a custom link name: interactions and delivery are keyed by it.
+  return { ...saved, path, pageId: page.id };
 }
 
 /** A 10-minute link for the OWNER of the page to play one reply. The path must belong to this page's folder. */

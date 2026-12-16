@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Download } from 'lucide-react'
 import { fetchPageStats, fetchReplyUrl, getFormSettings, listPageLeads, reviewReply, saveFormSettings, testFormWebhooks } from '@/src/lib/landingPages/api.js'
 import { cell } from '@/src/lib/landingPages/csv.js'
@@ -168,7 +168,7 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
                     ) : r.src}
                     {r.repeatCount ? <span className="block text-[11px] text-white/40">Same e-mail sent {r.repeatCount} time{r.repeatCount === 1 ? '' : 's'} before</span> : null}
                   </td>
-                  {cols.map((c) => <td key={c} className="px-2 py-1">{c === REPLY_KEY && isReplyPathOf(pageId, r.answers[c]) ? <ReplyPlayer pageId={pageId} leadId={r.id} path={r.answers[c]} review={reviewOf(r.replyReview)} onReview={(next) => setLeads((cur) => (cur ? cur.map((x) => (x.id === r.id ? { ...x, replyReview: next } : x)) : cur))} /> : (r.answers[c] ?? '')}</td>)}
+                  {cols.map((c) => <td key={c} className="px-2 py-1">{c === REPLY_KEY && isReplyPathOf(pageId, r.answers[c]) ? <ReplyPlayer who={[r.answers.name, r.who].filter(Boolean).join(', ')} pageId={pageId} leadId={r.id} path={r.answers[c]} review={reviewOf(r.replyReview)} onReview={(next) => setLeads((cur) => (cur ? cur.map((x) => (x.id === r.id ? { ...x, replyReview: next } : x)) : cur))} /> : (r.answers[c] ?? '')}</td>)}
                 </tr>
               ))}</tbody>
             </table>
@@ -181,13 +181,13 @@ export default function LeadsTab({ pageId, published, config, onConfigChange }: 
   )
 }
 
-const REVIEW_STYLE: Record<string, string> = { pending: 'bg-white/10 text-white/70', approved: 'bg-emerald-500/20 text-emerald-200', rejected: 'bg-red-500/20 text-red-200' }
+const REVIEW_STYLE: Record<string, string> = { pending: 'bg-white/10 text-white/80', approved: 'bg-emerald-500/20 text-emerald-200', rejected: 'bg-red-500/20 text-red-200' }
 
 /**
  * One stored video reply: Play, plus the owner's review (Approve / Reject / Undo) with a state badge. The link is asked for only
  * when the owner presses Play and lasts ten minutes. A rejected reply stays listed and playable, only dimmed.
  */
-function ReplyPlayer({ pageId, leadId, path, review, onReview }: { pageId: string; leadId: string; path: string; review: 'pending' | 'approved' | 'rejected'; onReview: (next: 'pending' | 'approved' | 'rejected') => void }) {
+function ReplyPlayer({ who, pageId, leadId, path, review, onReview }: { who: string; pageId: string; leadId: string; path: string; review: 'pending' | 'approved' | 'rejected'; onReview: (next: 'pending' | 'approved' | 'rejected') => void }) {
   const [state, setState] = useState<{ url: string; error: string; busy: boolean }>({ url: '', error: '', busy: false })
   const [rev, setRev] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' })
   const load = () => {
@@ -198,21 +198,28 @@ function ReplyPlayer({ pageId, leadId, path, review, onReview }: { pageId: strin
     setRev({ busy: true, error: '' })
     reviewReply(pageId, leadId, next).then((r: { review?: string }) => { onReview(reviewOf(r?.review ?? next)); setRev({ busy: false, error: '' }) }).catch((e: Error) => setRev({ busy: false, error: e.message || 'Could not save the review' }))
   }
+  const videoRef = useRef<HTMLVideoElement>(null)
+  // The Play button is replaced by the video, so keyboard focus would be lost: move it to the video once the link has loaded.
+  useEffect(() => { if (state.url) videoRef.current?.focus() }, [state.url])
+  const name = (who || '').trim() || 'this lead'
   const suffix = review === 'pending' ? '' : ` (${REVIEW_LABEL[review].toLowerCase()})`
   return (
-    <span className={`inline-flex flex-col gap-1 ${review === 'rejected' ? 'opacity-60' : ''}`} data-review={review}>
-      {state.url
-        ? <video className="max-w-[220px] rounded" src={state.url} controls playsInline preload="metadata" aria-label={`Video reply${suffix}`} onError={() => setState({ url: '', error: 'The link expired. Press Play again.', busy: false })} />
-        : <button type="button" className={ui.ghost} disabled={state.busy} onClick={load}>{state.busy ? 'Loading…' : 'Play video reply'}</button>}
+    <span className="inline-flex flex-col gap-1" data-review={review}>
+      {/* A rejected reply is dimmed here only (the player), never the badge or buttons, so their text keeps its contrast. */}
+      <span className={`inline-flex ${review === 'rejected' ? 'opacity-60' : ''}`} data-testid="reply-player">
+        {state.url
+          ? <video ref={videoRef} tabIndex={-1} className="max-w-[220px] rounded" src={state.url} controls playsInline preload="metadata" aria-label={`Video reply from ${name}${suffix}`} onError={() => setState({ url: '', error: 'The link expired. Press Play again.', busy: false })} />
+          : <button type="button" className={ui.ghost} disabled={state.busy} onClick={load} aria-label={`Play video reply from ${name}`}>{state.busy ? 'Loading…' : 'Play video reply'}</button>}
+      </span>
       {state.error ? <span role="alert" className="text-[11px] text-red-300">{state.error}</span> : null}
-      <span className="flex flex-wrap items-center gap-1" role="group" aria-label="Review this video reply">
+      <span className="flex flex-wrap items-center gap-1" role="group" aria-label={`Review video reply from ${name}`}>
         <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${REVIEW_STYLE[review]}`} data-testid="reply-review-badge">{REVIEW_LABEL[review]}</span>
         {review === 'pending' ? (
           <>
-            <button type="button" className={ui.ghost} disabled={rev.busy} onClick={() => set('approved')} aria-label="Approve this video reply">Approve</button>
-            <button type="button" className={ui.ghost} disabled={rev.busy} onClick={() => set('rejected')} aria-label="Reject this video reply">Reject</button>
+            <button type="button" className={ui.ghost} disabled={rev.busy} onClick={() => set('approved')} aria-label={`Approve video reply from ${name}`}>Approve</button>
+            <button type="button" className={ui.ghost} disabled={rev.busy} onClick={() => set('rejected')} aria-label={`Reject video reply from ${name}`}>Reject</button>
           </>
-        ) : <button type="button" className={ui.ghost} disabled={rev.busy} onClick={() => set('pending')} aria-label={`Undo: mark this video reply pending again`}>Undo</button>}
+        ) : <button type="button" className={ui.ghost} disabled={rev.busy} onClick={() => set('pending')} aria-label={`Undo: mark video reply from ${name} pending again`}>Undo</button>}
         {rev.busy ? <span className="text-[11px] text-white/50" role="status">Saving…</span> : null}
       </span>
       {rev.error ? <span role="alert" className="text-[11px] text-red-300">{rev.error}</span> : null}

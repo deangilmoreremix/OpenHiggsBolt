@@ -1,40 +1,44 @@
 import { NextRequest, NextResponse, after } from 'next/server'
-import { saveVideoReply, signVideoReply } from '@/src/lib/landingPages/server/videoReply.js'
+import { readBodyCapped, saveVideoReply, signVideoReply } from '@/src/lib/landingPages/server/videoReply.js'
 import { recordLeadInteraction, SESSION_RE } from '@/src/lib/landingPages/server/interactions.js'
 import { deliverLead } from '@/src/lib/landingPages/server/leadsHeat.js'
-import { REPLY_MAX_BYTES } from '@/src/lib/landingPages/videoReply.js'
+import { REPLY_MAX_BYTES, parseReplyHeaders } from '@/src/lib/landingPages/videoReply.js'
 import { errorResponse, limited, publicKey, serviceDb, signedInUser, unauthenticated } from '@/src/lib/landingPages/server/http'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-const tag = (v: string | null, n: number) => (v || '').slice(0, n)
+const json = (error: string, code: string, status: number) => NextResponse.json({ error, code }, { status })
 
 /**
- * Public: a visitor of a PUBLISHED page sends one recorded video answer (the raw video is the body; the small text answers
- * travel in the query string). Limited per client; the size is checked before the body is read and again on the bytes.
+ * Public: a visitor of a PUBLISHED page sends one recorded video answer. The raw video is the body; the small text answers travel
+ * in X-Reply-* headers (URL-encoded, capped: see parseReplyHeaders), never in the URL. Limited per client (the platform's own
+ * client-IP header first, see clientIpOf) and per page (30 replies an hour). The size is bounded twice: a Content-Length is
+ * required and checked before anything is read, and the body is then read as a stream that stops at REPLY_MAX_BYTES whatever the
+ * header claimed.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const blocked = limited(publicKey('lp-reply', req), { windowMs: 10 * 60_000, max: 4 })
   if (blocked) return blocked
-  const declared = Number(req.headers.get('content-length') || 0)
-  if (declared > REPLY_MAX_BYTES) return NextResponse.json({ error: 'That video is too large. Please record a shorter answer.', code: 'TOO_LARGE' }, { status: 413 })
+  const header = req.headers.get('content-length')
+  if (header === null || header.trim() === '') return json('Send the video with a Content-Length.', 'LENGTH_REQUIRED', 411)
+  const declared = Number(header)
+  if (!Number.isInteger(declared) || declared <= 0) return json('That upload is not valid.', 'BAD_LENGTH', 400)
+  if (declared > REPLY_MAX_BYTES) return json('That video is too large. Please record a shorter answer.', 'TOO_LARGE', 413)
   try {
-    const bytes = new Uint8Array(await req.arrayBuffer())
-    const q = req.nextUrl.searchParams
+    const bytes = await readBodyCapped(req.body, REPLY_MAX_BYTES)
     const id = (await params).id
     const db = await serviceDb()
-    let attribution: unknown
-    try { attribution = JSON.parse(tag(q.get('attribution'), 1500) || 'null') } catch { attribution = undefined }
+    const f = parseReplyHeaders((name) => req.headers.get(name))
     const saved = await saveVideoReply(db, id, {
       bytes, mime: req.headers.get('content-type') || '',
-      contactId: tag(q.get('contactId'), 40) || null, name: tag(q.get('name'), 120), email: tag(q.get('email'), 200), message: tag(q.get('message'), 400),
-      submissionId: tag(q.get('submissionId'), 80), attribution,
+      contactId: f.contactId || null, name: f.name, email: f.email, message: f.message, submissionId: f.submissionId, attribution: f.attribution,
     })
     if (saved.status === 'stored') {
-      const session = tag(q.get('session'), 64)
-      if (SESSION_RE.test(session)) await recordLeadInteraction(db, id, session, saved.contactId).catch(() => false)
-      const send = () => deliverLead(db, { pageId: id, contactId: saved.contactId, data: saved.data, kind: saved.kind }).catch((e: unknown) => console.warn('[landing-pages] reply delivery failed:', (e as Error)?.message))
+      // The key in the URL may be a custom link name; everything after the save uses the real page id.
+      const pageId = saved.pageId
+      if (SESSION_RE.test(f.session)) await recordLeadInteraction(db, pageId, f.session, saved.contactId).catch(() => false)
+      const send = () => deliverLead(db, { pageId, contactId: saved.contactId, data: saved.data, kind: saved.kind }).catch((e: unknown) => console.warn('[landing-pages] reply delivery failed:', (e as Error)?.message))
       try { after(send) } catch { await send() }
     }
     return NextResponse.json({ ok: true })

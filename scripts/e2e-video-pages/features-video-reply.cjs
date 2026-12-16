@@ -23,7 +23,7 @@ async function open(b, [w, h, tag], id, { fakeCam = true } = {}) {
   await ctx.route(/clerk\.accounts\.dev|clerk\.go\.smartvid/, (r) => r.abort());
   const p = await ctx.newPage(); p.errs = []; p.reqs = [];
   p.on('pageerror', (e) => { if (!/Clerk|clerk/.test(String(e))) p.errs.push(String(e).slice(0, 200)); });
-  p.on('request', (r) => { if (/\/response/.test(r.url()) && r.method() === 'POST') p.reqs.push({ url: r.url(), type: r.headers()['content-type'], size: (r.postDataBuffer() || Buffer.alloc(0)).length }); });
+  p.on('request', (r) => { if (/\/response/.test(r.url()) && r.method() === 'POST') p.reqs.push({ url: r.url(), name: r.headers()['x-reply-name'], email: r.headers()['x-reply-email'], type: r.headers()['content-type'], size: (r.postDataBuffer() || Buffer.alloc(0)).length }); });
   await p.goto(`${BASE}/p/${id}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForSelector('.pk-reply input[type=file]', { state: 'attached', timeout: 60000 });   // the buttons appear once the browser's support is known
   return p;
@@ -37,8 +37,10 @@ async function scenario(b, size) {
   check('the block renders with no overflow', await scrollW(p), 'horizontal scroll', vp);
   const offered = [await p.locator('button:has-text("Record my reply")').count(), await p.locator('input[type=file]').count()];
   check('Record and file choice are offered', offered[0] === 1 && offered[1] === 1, `buttons=${offered[0]} files=${offered[1]}`, vp);
+  check('the file input has no capture attribute and a live status region is already in the page', (await p.locator('.pk-reply input[type=file][capture]').count()) === 0 && (await p.locator('.pk-reply p[role=status]').count()) === 1, '', vp);
   await p.click('button:has-text("Record my reply")');
   await p.waitForSelector('[role=timer]', { timeout: 15000 });
+  check('focus moved to Stop recording', await p.evaluate(() => document.activeElement?.textContent === 'Stop recording'), '', vp);
   const live = await p.evaluate(() => { const v = document.querySelector('.pk-reply-video'); return { has: !!v?.srcObject, tracks: v?.srcObject?.getTracks().length || 0 }; });
   check('the live camera preview shows a stream with video and audio', live.has && live.tracks === 2, J(live), vp);
   await wait(2600);
@@ -46,14 +48,16 @@ async function scenario(b, size) {
   check('the timer advances while recording', /0:0[2-9]/.test(clock), clock, vp);
   await p.click('button:has-text("Stop recording")');
   await p.waitForSelector('video[aria-label="Your recording"]', { timeout: 15000 });
+  check('focus moved to the recording', await p.evaluate(() => document.activeElement?.getAttribute('aria-label') === 'Your recording'), '', vp);
   const rec = await p.evaluate(async () => { const v = document.querySelector('video[aria-label="Your recording"]'); await new Promise((r) => { if (v.readyState >= 1) r(); else v.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 5000); }); const b = await (await fetch(v.src)).blob(); return { type: b.type, size: b.size, src: v.src.slice(0, 5), live: !!document.querySelector('[role=timer]') }; });
   check('the recording is a playable WebM blob and the camera view is gone', rec.src === 'blob:' && /^video\/webm/.test(rec.type) && rec.size > 1000 && !rec.live, J(rec), vp);
   await wait(300);
   check('nothing was sent before pressing Send', p.reqs.length === 0 && (await state()).leads.filter((l) => l.page_id === id).length === 0, J(p.reqs), vp);
   await p.fill('input[name=name]', 'Pat Visitor'); await p.fill('input[name=email]', `pat.${vp}@example.com`);
   await p.click('button:has-text("Send my video")');
-  await p.waitForSelector('.pk-thanks', { timeout: 30000 });
-  check('the thank-you message appears', /Thank you/.test(await p.textContent('.pk-thanks')), '', vp);
+  await p.waitForSelector('.pk-thanks:not(:empty)', { timeout: 30000 });
+  check('the thank-you message appears in the status region and has focus', /Thank you/.test(await p.textContent('.pk-thanks')) && await p.evaluate(() => document.activeElement?.getAttribute('role') === 'status'), '', vp);
+  check('the name and email travelled in X-Reply-* headers, not in the URL', p.reqs[0] && decodeURIComponent(p.reqs[0].name || '') === 'Pat Visitor' && decodeURIComponent(p.reqs[0].email || '') === `pat.${vp}@example.com` && !/[?]/.test(p.reqs[0].url) && !/Pat|example\.com/i.test(p.reqs[0].url), J(p.reqs[0]), vp);
   check('exactly one upload went to /response with a WebM body', p.reqs.length === 1 && /^video\/webm/.test(p.reqs[0].type) && p.reqs[0].size === rec.size, J(p.reqs), vp);
   const st = await state();
   const lead = st.leads.filter((l) => l.page_id === id)[0];
@@ -85,6 +89,8 @@ async function failures(b, size) {
   const r4 = await post(id, webm, 'video/webm', '?email=nope'); check('a bad email is refused (400)', r4.status === 400, String(r4.status), vp);
   const big = await fetch(`${BASE}/api/landing-pages/${id}/response`, { method: 'POST', headers: { 'content-type': 'video/webm', 'content-length': String(26 * 1024 * 1024), 'x-forwarded-for': `10.78.0.${ip++ % 250}` }, body: webm }).then((r) => r.status).catch(() => 413);
   check('an oversize upload is refused before it is read (413)', big === 413 || big === 400, String(big), vp);
+  const chunked = await fetch(`${BASE}/api/landing-pages/${id}/response`, { method: 'POST', headers: { 'content-type': 'video/webm', 'x-forwarded-for': `10.78.0.${ip++ % 250}` }, body: new ReadableStream({ start(c) { c.enqueue(webm); c.close(); } }), duplex: 'half' }).then((r) => r.status).catch(() => 0);
+  check('an upload without a Content-Length is refused (411)', chunked === 411, String(chunked), vp);
   check('refused replies stored nothing', Object.keys((await state()).storage || {}).length === before, '', vp);
   const rl = []; for (let i = 0; i < 6; i++) rl.push((await fetch(`${BASE}/api/landing-pages/${id}/response`, { method: 'POST', headers: { 'content-type': 'text/html', 'x-forwarded-for': '10.99.9.9' }, body: 'x' })).status);
   check('a client sending many replies is rate limited (429)', rl.includes(429), rl.join(','), vp);
@@ -96,7 +102,7 @@ async function failures(b, size) {
   await p.click('button:has-text("Send my video")');
   await p.waitForSelector('.pk-reply-err:not(:empty)', { timeout: 15000 });
   check('a failed upload shows the error and keeps the recording', /Could not save/.test(await p.textContent('.pk-reply-err')) && (await p.locator('video[aria-label="Your recording"]').count()) === 1, '', vp);
-  await p.click('button:has-text("Send my video")'); await p.waitForSelector('.pk-thanks', { timeout: 30000 });
+  await p.click('button:has-text("Send my video")'); await p.waitForSelector('.pk-thanks:not(:empty)', { timeout: 30000 });
   const after = (await state()).leads.filter((l) => l.page_id === id && l.data['VIDEO REPLY']);
   check('retrying stored exactly one more reply, with its file', after.length === 2, '', vp);
   await p.context().close();

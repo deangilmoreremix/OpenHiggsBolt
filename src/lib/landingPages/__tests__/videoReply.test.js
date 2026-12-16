@@ -1,14 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { pickReplyMime, replyCapabilities, checkReply, replyBaseMime, replyPath, isReplyPathOf, replyClock, REPLY_MAX_BYTES, REPLY_KEY } from '../videoReply.js';
+import { pickReplyMime, replyCapabilities, checkReply, replyBaseMime, replyPath, isReplyPathOf, replyClock, replyHeaders, parseReplyHeaders, capAttribution, replyRecorderOptions, REPLY_MAX_BYTES, REPLY_KEY, REPLY_HEADER_MAX, REPLY_ATTRIBUTION_MAX, REPLY_PAGE_HOURLY_MAX, REPLY_STOP_BYTES } from '../videoReply.js';
 
 vi.mock('../server/pages.js', () => ({
   getPublishedPage: vi.fn(), getOwnedPage: vi.fn(), submitLead: vi.fn(), validPageId: (id) => /^[A-Za-z0-9_-]{6,64}$/.test(String(id)),
 }));
 import { getPublishedPage, getOwnedPage, submitLead } from '../server/pages.js';
-import { saveVideoReply, signVideoReply, sniffReply } from '../server/videoReply.js';
+import { saveVideoReply, signVideoReply, sniffReply, readBodyCapped } from '../server/videoReply.js';
+import { removePageReplies } from '../server/replyStorage.js';
 
-const WEBM = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4, 5]);
-const MP4 = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0]);
+const ebml = (docType) => { const d = [...docType].map((c) => c.charCodeAt(0)); return new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x80 | (3 + d.length), 0x42, 0x82, 0x80 | d.length, ...d, 0x18, 0x53, 0x80, 0x67, 0x81, 0, 0, 0, 0]); };
+const WEBM = ebml('webm');
+const mp4 = (brand) => new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, ...[...brand].map((c) => c.charCodeAt(0)), 0, 0, 0, 0, 0, 0, 0, 0]);
+const MP4 = mp4('isom');
 const PAGE = 'page123456';
 
 describe('video reply helpers', () => {
@@ -58,7 +61,9 @@ const storage = () => {
     remove: async (paths) => { calls.remove.push(paths); return { error: null }; },
     createSignedUrl: async (path, s) => { calls.sign.push({ path, s }); return { data: { signedUrl: `https://files.test/${path}?t=1` }, error: null }; },
   };
-  return { db: { storage: { from: (b) => { calls.bucket = b; return bucket; } } }, calls };
+  const recent = [];   // rows the page-rate query sees
+  const from = () => { const q = { select: () => q, eq: () => q, gte: () => q, limit: async () => ({ data: recent, error: null }) }; return q; };
+  return { db: { from, storage: { from: (b) => { calls.bucket = b; return bucket; } } }, calls, recent };
 };
 
 describe('saveVideoReply', () => {
@@ -75,6 +80,22 @@ describe('saveVideoReply', () => {
     expect(data[REPLY_KEY]).toBe(calls.upload[0].path);
     expect(data).toMatchObject({ name: 'Ann', email: 'ann@example.com', message: 'Video reply' });
     expect(out.status).toBe('stored');
+  });
+  it('returns the real page id even when the visitor used a custom link name', async () => {
+    getPublishedPage.mockResolvedValue({ id: PAGE });
+    const { db } = storage();
+    const out = await saveVideoReply(db, 'my-custom-link', { bytes: WEBM, mime: 'video/webm' });
+    expect(out.pageId).toBe(PAGE);
+    expect(submitLead.mock.calls[0][1]).toBe(PAGE);
+  });
+  it('refuses with 429 once the page took its hourly cap of replies, before storing anything', async () => {
+    const { db, calls, recent } = storage();
+    for (let i = 0; i < REPLY_PAGE_HOURLY_MAX - 1; i++) recent.push({ data: { [REPLY_KEY]: `${PAGE}/x${i}.webm` } });
+    recent.push({ data: { name: 'plain lead, not a reply' } });
+    await saveVideoReply(db, PAGE, { bytes: WEBM, mime: 'video/webm' });     // 29 replies: still room
+    recent.push({ data: { [REPLY_KEY]: `${PAGE}/last.webm` } });
+    await expect(saveVideoReply(db, PAGE, { bytes: WEBM, mime: 'video/webm' })).rejects.toMatchObject({ status: 429 });
+    expect(calls.upload).toHaveLength(1);
   });
   it('refuses a page that is not published, before storing anything', async () => {
     getPublishedPage.mockResolvedValue(null);
@@ -102,6 +123,123 @@ describe('saveVideoReply', () => {
     const out = await saveVideoReply(b.db, PAGE, { bytes: WEBM, mime: 'video/webm', submissionId: 'same' });
     expect(out.status).toBe('duplicate');
     expect(b.calls.remove[0]).toEqual([b.calls.upload[0].path]);
+  });
+  it('keeps the original error when the clean-up itself fails or throws, and never fails a stored reply because of it', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const a = storage();
+    a.db.storage.from = () => ({ upload: async () => ({ error: null }), remove: () => { throw new Error('boom'); } });
+    submitLead.mockRejectedValueOnce(Object.assign(new Error('db down'), { status: 500 }));
+    await expect(saveVideoReply(a.db, PAGE, { bytes: WEBM, mime: 'video/webm' })).rejects.toThrow('db down');
+    const b = storage();
+    b.db.storage.from = () => ({ upload: async () => ({ error: null }), remove: async () => ({ error: { message: 'nope' } }) });
+    submitLead.mockResolvedValueOnce({ status: 'duplicate', contactId: null, data: {}, kind: 'lead-form' });
+    await expect(saveVideoReply(b.db, PAGE, { bytes: WEBM, mime: 'video/webm' })).resolves.toMatchObject({ status: 'duplicate' });
+    const c = storage();
+    const removed = [];
+    c.db.storage.from = () => ({ upload: async () => { throw new Error('network'); }, remove: async (p) => { removed.push(p); return { error: null }; } });
+    await expect(saveVideoReply(c.db, PAGE, { bytes: WEBM, mime: 'video/webm' })).rejects.toMatchObject({ code: 'UPLOAD_FAILED' });
+    expect(removed).toHaveLength(1);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
+describe('sniffReply', () => {
+  it('accepts MP4 with a video brand and refuses image, audio, QuickTime and unknown brands', () => {
+    for (const brand of ['isom', 'iso2', 'mp41', 'mp42', 'avc1', 'dash', 'M4V ']) expect(sniffReply(mp4(brand), 'video/mp4'), brand).toBe(true);
+    for (const brand of ['heic', 'mif1', 'M4A ', 'qt  ', 'abcd']) expect(sniffReply(mp4(brand), 'video/mp4'), brand).toBe(false);
+    expect(sniffReply(new Uint8Array([0, 0, 0, 8, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 0, 0]), 'video/mp4')).toBe(false);   // box too small
+    expect(sniffReply(mp4('isom').subarray(0, 10), 'video/mp4')).toBe(false);
+  });
+  it('accepts WebM only when the EBML DocType is "webm"', () => {
+    expect(sniffReply(ebml('webm'), 'video/webm')).toBe(true);
+    expect(sniffReply(ebml('matroska'), 'video/webm')).toBe(false);
+    expect(sniffReply(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]), 'video/webm')).toBe(false);   // magic only, no DocType
+    expect(sniffReply(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), 'video/webm')).toBe(false);   // bad length marker
+    expect(sniffReply(new Uint8Array(0), 'video/webm')).toBe(false);
+    expect(sniffReply(WEBM, 'text/html')).toBe(false);
+  });
+});
+
+describe('readBodyCapped', () => {
+  const stream = (chunks) => new ReadableStream({ start(c) { chunks.forEach((x) => c.enqueue(new Uint8Array(x))); c.close(); } });
+  it('joins the chunks in order', async () => {
+    const out = await readBodyCapped(stream([[1, 2], [3], [4, 5, 6]]), 10);
+    expect([...out]).toEqual([1, 2, 3, 4, 5, 6]);
+    expect((await readBodyCapped(null, 10)).length).toBe(0);
+  });
+  it('stops with 413 as soon as more than the cap arrived, and cancels the stream', async () => {
+    let cancelled = false; let pulled = 0;
+    const body = new ReadableStream({ pull(c) { pulled++; c.enqueue(new Uint8Array(4)); }, cancel() { cancelled = true; } });
+    await expect(readBodyCapped(body, 10)).rejects.toMatchObject({ status: 413, code: 'TOO_LARGE' });
+    expect(cancelled).toBe(true); expect(pulled).toBeLessThan(10);
+  });
+  it('allows exactly the cap', async () => { expect((await readBodyCapped(stream([[1, 2, 3, 4, 5]]), 5)).length).toBe(5); });
+});
+
+describe('reply headers (no personal data in the URL)', () => {
+  it('round-trips the answers URL-encoded, including non-ASCII text', () => {
+    const h = replyHeaders({ contactId: 'c123', name: 'Zoë Müller 李', email: 'zoe@example.com', message: 'Video reply', submissionId: 'abc12345', session: 'sess1234', attribution: { source: 'news letter', medium: 'email' } });
+    expect(Object.values(h).every((v) => /^[\x21-\x7e]+$/.test(v))).toBe(true);   // plain ASCII, safe as header values
+    const back = parseReplyHeaders((n) => h[n] ?? h[Object.keys(h).find((k) => k.toLowerCase() === n.toLowerCase())] ?? null);
+    expect(back).toMatchObject({ contactId: 'c123', name: 'Zoë Müller 李', email: 'zoe@example.com', message: 'Video reply', submissionId: 'abc12345', session: 'sess1234', attribution: { source: 'news letter', medium: 'email' } });
+  });
+  it('cuts raw values to their cap, skips empty ones, and never throws on a lone surrogate', () => {
+    const h = replyHeaders({ name: 'x'.repeat(500), email: '', contactId: null, message: '\ud800' });
+    expect(decodeURIComponent(h['X-Reply-Name'])).toHaveLength(120);
+    expect(h['X-Reply-Email']).toBeUndefined(); expect(h['X-Reply-Contact']).toBeUndefined(); expect(h['X-Reply-Message']).toBeUndefined();
+  });
+  it('ignores a header over the size cap or one that cannot be decoded', () => {
+    const get = (n) => ({ 'X-Reply-Name': 'a'.repeat(REPLY_HEADER_MAX + 1), 'X-Reply-Email': '%E0%A4%A', 'X-Reply-Attribution': '%7Bnot%20json' }[n] ?? null);
+    expect(parseReplyHeaders(get)).toMatchObject({ name: '', email: '', attribution: undefined });
+  });
+  it('caps attribution by DROPPING whole fields, never by cutting the JSON', () => {
+    const big = { source: 'a'.repeat(250), medium: 'b'.repeat(250), campaign: 'c'.repeat(250), term: 'short' };
+    const capped = capAttribution(big);
+    expect(JSON.stringify(capped).length).toBeLessThanOrEqual(REPLY_ATTRIBUTION_MAX);
+    expect(capped).toEqual({ source: 'a'.repeat(250), medium: 'b'.repeat(250), term: 'short' });       // campaign did not fit and was dropped whole
+    expect(JSON.parse(JSON.stringify(capped))).toEqual(capped);
+    expect(capAttribution({ nested: { a: 1 }, list: [1], n: 3 })).toEqual({ n: 3 });
+    expect(capAttribution(null)).toBeNull(); expect(capAttribution([1])).toBeNull(); expect(capAttribution({ source: 'x'.repeat(2000) })).toBeNull();
+    const h = replyHeaders({ attribution: big });
+    expect(JSON.parse(decodeURIComponent(h['X-Reply-Attribution']))).toEqual(capped);
+  });
+});
+
+describe('recorder settings', () => {
+  it('sets the bitrates so the longest take stays under the upload limit, and stops before the limit', () => {
+    const o = replyRecorderOptions('video/webm');
+    expect(o).toEqual({ mimeType: 'video/webm', videoBitsPerSecond: 1_500_000, audioBitsPerSecond: 64_000 });
+    expect(replyRecorderOptions('')).not.toHaveProperty('mimeType');
+    expect(((o.videoBitsPerSecond + o.audioBitsPerSecond) / 8) * 120).toBeLessThan(REPLY_MAX_BYTES);
+    expect(REPLY_STOP_BYTES).toBeLessThan(REPLY_MAX_BYTES);
+  });
+});
+
+describe('removePageReplies', () => {
+  const bucketOf = (files, { failList = false, failRemove = false } = {}) => {
+    const calls = { list: [], remove: [] };
+    return { calls, db: { storage: { from: () => ({
+      list: async (prefix, opts) => { calls.list.push({ prefix, ...opts }); return failList ? { data: null, error: new Error('list failed') } : { data: files.filter((f) => f.startsWith(`${prefix}/`)).map((f) => ({ name: f.slice(prefix.length + 1) })).slice(opts.offset, opts.offset + opts.limit), error: null }; },
+      remove: async (paths) => { calls.remove.push(paths); if (failRemove) return { error: new Error('remove failed') }; paths.forEach((p) => files.splice(files.indexOf(p), 1)); return { error: null }; },
+    }) } } };
+  };
+  it('lists and removes every file of the page folder in batches, and nothing of other pages', async () => {
+    const files = [...Array.from({ length: 230 }, (_, i) => `${PAGE}/f${i}.webm`), 'otherpage99/keep.webm'];
+    const { db, calls } = bucketOf(files);
+    const out = await removePageReplies(db, PAGE);
+    expect(out).toEqual({ removed: 230 });
+    expect(files).toEqual(['otherpage99/keep.webm']);
+    expect(calls.remove.map((r) => r.length)).toEqual([100, 100, 30]);
+    expect(calls.remove.flat().every((p) => p.startsWith(`${PAGE}/`))).toBe(true);
+  });
+  it('reports a warning instead of throwing when listing or removing fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await removePageReplies(bucketOf([`${PAGE}/a.webm`], { failList: true }).db, PAGE)).toMatchObject({ removed: 0, warning: expect.stringMatching(/could not be removed.*list failed/) });
+    expect(await removePageReplies(bucketOf([`${PAGE}/a.webm`], { failRemove: true }).db, PAGE)).toMatchObject({ warning: expect.stringMatching(/remove failed/) });
+    expect(await removePageReplies({}, PAGE)).toMatchObject({ warning: expect.any(String) });
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
 

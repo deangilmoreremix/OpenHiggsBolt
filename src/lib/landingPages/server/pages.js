@@ -11,6 +11,7 @@ import { sanitizeSavedProfile } from '../enhance/savedProfile.js';
 import { storableVariant, MAX_STORED_FIELDS_BYTES } from '../enhance/variants.js';
 import { HttpError } from './errors.js';
 import { storeLead } from './leadStore.js';
+import { removePageReplies } from './replyStorage.js';
 import { knownContactId } from './knownContact.js';
 import { sanitizeLeadAttribution } from './attribution.js';
 import { assertPublishable, assertPublishSettings } from './publishGate.js';
@@ -108,8 +109,12 @@ export async function updatePage(db, userId, id, patch = {}) {
 
 export async function deletePage(db, userId, id) {
   await getOwnedPage(db, userId, id);
+  // Stored video replies live outside the database, so deleting the row would orphan them: remove them first. A failure here is
+  // logged and reported in the result (`warning`) but never blocks the delete.
+  const replies = await removePageReplies(db, id);
   const { error } = await db.from('landing_pages').delete().eq('id', id).eq('clerk_user_id', userId);
   dbFail(error, 'Could not delete the page');
+  return replies.warning ? { warning: replies.warning } : {};
 }
 
 // ------------------------------------------------------------------ public
