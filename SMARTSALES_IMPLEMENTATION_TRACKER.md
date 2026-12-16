@@ -5,7 +5,7 @@ OpenHiggsBolt as **SmartSales AI** (`/smartsales`). Resumable across sessions.
 
 Statuses: `Not started` | `In progress` | `Implemented` | `Verified` | `Blocked`
 
-Progress bands (verified requirements / total requirements):
+Progress bands (OBSOLETE — see "Reconciliation — 2026-12-16" at the end for real statuses and counts):
 1. Existing BYOK verification: 60% (files present, not runtime-tested — no PHP on host)
 2. Database & migration verification: 0% (migration written, not executed against SQLite)
 3. OpenHiggsBolt integration: 75% (Next.js /smartsales studio built, not runtime-tested)
@@ -280,3 +280,76 @@ Progress bands (verified requirements / total requirements):
 - `OPENAI_ENCRYPTION_KEY` is empty in `.env` and `.env.docker.dist` (no usable production default committed). `.env.test` holds a test-only key. Prod must inject a real 32-byte base64 key via Beam env.
 - decroche is a **standalone site** (no link from the main app), so BYOK lives in decroche's own `/settings/ai-key`. It cannot consume the key from the main app's API modal without a cross-origin gateway/handoff (not built).
 - Unrelated pre-existing modifications in the working tree (`StandaloneShell.js`, `studioMenuGroups.js`, `middleware.js`, `src/access/*`, `apps/openchatcut/`, `docs/features/finish/`, `src/apps/ai-editor/`, `AI_EDITOR_IMPLEMENTATION_TRACKER.md`) were **not touched**.
+
+---
+
+## Reconciliation — 2026-12-16 (supersedes per-row statuses above)
+
+**Why this section exists.** The earlier rows were written before anything was run. An audit found that all 16 `src/components/SmartSales/*.js` files
+were TypeScript syntax in `.js` files (none parsed), no studio was registered, `migrations/Version20261215000001.php` had a parse error, and the PHP tests were
+stale and fatalling. Those were repaired in this pass (files are now `.tsx`/`.ts`, the studio is `/studio/smartsales`, PHP 8.5 verification was run).
+Where an earlier row disagrees with the table below, the table is correct. The earlier "progress bands" at the top are obsolete.
+
+Statuses: Not started | In progress | Implemented (built, unit-tested, not exercised live) | Verified (run, with evidence) | Blocked (cannot be done in this environment).
+
+| Phase | ID | Requirement | Status | Evidence / note |
+|---|---|---|---|---|
+| 2 | R2-01 | PHP 8.5 runtime (composer.json requires >=8.5) | Verified | php 8.5.13 installed from ondrej PPA; `php -v` |
+| 2 | R2-02 | composer install from lock | Verified | vendor/ installed; phpstan dev tools omitted (api.github.com zipball blocked); composer.json/lock unchanged in git |
+| 2 | R2-03 | php -l on every PHP file | Verified | 304 tracked files, 0 errors; found+fixed migration Version20261215000001 parse error |
+| 2 | R2-04 | Symfony container lint, Twig lint, YAML lint | Verified | lint:container/twig/yaml OK on checked-in and patched trees, AI_API_KEY empty |
+| 2 | R2-05 | PHPUnit | Verified | 538 tests/2150 assertions pass (re-run by me); 586/2449 on patched tree (agent run, docs/SMARTSALES_VERIFICATION.md) |
+| 2 | R2-06 | HTTP client decorator: request/stream/withOptions/clone/provider-specific auth | Verified | OpenAiKeyAuthClient tests with MockHttpClient |
+| 3 | R3-01 | AES-256-GCM, key length, random nonce, tag validation, tamper rejection | Verified | OpenAiKeyCryptoTest |
+| 3 | R3-02 | Key rotation (OPENAI_ENCRYPTION_KEY_PREVIOUS + app:openai-key:rotate) | Verified | RotateOpenAiKeyCommandTest; DB script |
+| 3 | R3-03 | Credential destination allow-list, https only, no redirects | Verified | unit tests: approved host gets key; other host/http/redirect do not |
+| 3 | R3-04 | byok/platform/disabled modes; BYOK never falls back to platform key | Verified | ProviderBootTest + resolver tests |
+| 3 | R3-05 | Boot with empty AI_API_KEY / no provider | Verified | kernel boot + lint:container with AI_API_KEY='' |
+| 3 | R3-06 | No plaintext key exposure (masked display, no reveal endpoint, no-store) | Verified | functional tests |
+| 4 | R4-01 | Fresh install, upgrade of pre-SmartSales DB, row preservation, idempotent re-run, down/up, backup/restore | Verified | host/verify-db.php on throwaway SQLite; output in docs/SMARTSALES_VERIFICATION.md |
+| 4 | R4-02 | Migrated DBs lack ON DELETE CASCADE on tenant FKs (SQLite ALTER limitation); schema:validate drift on company/member/invitation/tenant_api_key | In progress | documented, not fixed (table rebuild risks cascading deletes) |
+| 4 | R4-03 | PostgreSQL | Blocked | upstream migrations are SQLite DDL |
+| 5 | R5-01 | Server-side signed SSO handoff (HMAC, aud/iss/exp, 30s skew, single-use jti replay protection) | Verified | SsoTokenTest (PHP) + session-route tests (Next) |
+| 5 | R5-02 | Automatic tenant/workspace provisioning; hosted mode disables public manager registration | Verified | overlay tests (TenantIsolationTest, HostHardeningTest) |
+| 5 | R5-03 | Two unrelated customers cannot see each other's data/keys | Verified | tenant isolation PHP tests; Next key-route tests; IndexedDB isolation test |
+| 5 | R5-04 | Logout sync (POST /api/host/logout) and customer switching | Implemented | PHP endpoint tested; browser->pod cross-origin call is opt-in (NEXT_PUBLIC_SMARTSALES_LOGOUT_CORS=1); default relies on iframe teardown + 60s tokens |
+| 5 | R5-05 | Access revocation | Implemented | entitlement checked at every session mint; live revocation not exercised |
+| 5 | R5-06 | End-to-end SSO with real Clerk session and a running pod | Blocked | no deployed pod/SSO secret, no Docker daemon |
+| 6 | R6-01 | API-settings integration: server-side key push with scoped token, masked status, replace/remove, no raw key in iframe/URL/logs | Implemented | tests/smartsales key-route 12 tests; not run against a live pod |
+| 6 | R6-02 | Native Décroche settings preserved for standalone admin | Verified | AiKeyController tests |
+| 7 | R7-01 | Free Practice: scripted branching, 25x12x3 scenarios, local scoring, zero fetch | Verified | scenario tests (900 scenarios), component test asserts no fetch |
+| 7 | R7-02 | Local AI: capability detection, consent, download/cache/remove, worker inference, scripted fallback | Verified | real SmolLM2-135M q8 on WASM in headless Chromium: 137 MB, ~11 tok/s; cancel, cache hit offline, delete |
+| 7 | R7-03 | Local AI on WebGPU | Blocked | no GPU in sandbox; unit tests only |
+| 7 | R7-04 | Advanced AI hosted experience (discovery, scenarios, personas, coaching, team, MCP) | Implemented | vendored upstream app; lazy iframe shell tested; not run against a real provider |
+| 7 | R7-05 | Real authorized provider requests from hosted pod | Blocked | no provider key / deployed pod in session |
+| 8 | R8-01 | Kokoro voices (male/female previews), local Whisper, recorder, meter, pause/resume, playback, download, delete, typed fallback | Verified | 18 Playwright tests, real Kokoro/Whisper/fake-mic in Chromium |
+| 8 | R8-02 | Web Speech API recognition | Blocked | headless Chromium has no speech service; permission/meter/fallback paths verified only |
+| 8 | R8-03 | ONNX runtime assets fetched from cdn.jsdelivr.net unless NEXT_PUBLIC_SMARTSALES_ORT_PATH is set | In progress | same-origin hosting of ~21 MB wasm not added to public/ |
+| 9 | R9-01 | 22 modules, 25 industries, 12 objection categories, exercises, knowledge checks, persisted progress | Verified | content tests; ported from reference with 22 titles asserted |
+| 10 | R10-01 | Coaching metrics (17) with evidence and measured/estimated flags | Verified | 19 unit tests |
+| 10 | R10-02 | Dashboard, trends, comparison, recommendations, PDF/CSV/transcript, audio playback, IndexedDB isolation per customer | Verified | reports 10, storage 14, components 18 tests |
+| 11 | R11-01 | Practice Sales Call / Practice Selling This Video / Generate Sales Pitch / Practice Objections / Transfer to Teleprompter, provenance labels, no auto-contact | Implemented | 41 new tests; teleprompter tested to localStorage payload only; Outreach button not bundle-tested |
+| 12 | R12-01 | Lazy backend: no Beam request/iframe/prefetch before explicit Start Advanced AI | Verified | jsdom test asserts no fetch/iframe before click |
+| 12 | R12-02 | Read live Beam configuration | Blocked | api.beam.cloud returned 401 with the proxy-injected credential |
+| 12 | R12-03 | Evaluate 120 s idle timeout and 4 GB memory with measurements | Blocked | no measurement possible; configuration left at 2 CPU/8 GB/300 s |
+| 13 | R13-01 | Responsive layouts (desktop/tablet/mobile) in real browsers | Not started | tailwind responsive classes only; no viewport or device testing run |
+| 13 | R13-02 | Android/iOS browser behaviour, fullscreen, cold-start UX on real devices | Not started | not run |
+| 14 | R14-01 | next build | Verified | exit 0 with a stub for the unfetchable ai-agent submodule (Open-Poe-AI) |
+| 14 | R14-02 | TypeScript on SmartSales files | Verified | tsc --noEmit: 0 errors in smartsales/src/access files |
+| 14 | R14-03 | Full JS test suite | Verified | 14063 pass / 42 fail / 13 skipped; the failing files also fail on main (missing MCP SDK, canvas, etc.) |
+| 14 | R14-04 | Playwright against deployed studio with real Clerk account | Not started | needs QA account email-code login against a deployed preview |
+| 14 | R14-05 | Zero OpenAI and zero Beam requests in free training (browser network capture) | In progress | asserted with fetch mocks in jsdom; no real-browser network capture of the full studio |
+| 14 | R14-06 | Beam scale-to-zero test, deployment, billing | Blocked | no deployment performed (not approved); no billing access |
+| - | R-LIC | AGPL notices, SOURCE_URL, UPSTREAM.md, corresponding-source | Implemented | UPSTREAM.md/LICENSE kept; export script from reference not ported |
+
+**Counts (47 requirements):** Not started 3, In progress 3, Implemented 6, Verified 27, Blocked 8
+
+### Remaining blockers
+
+- No Docker daemon: Dockerfile.beam build, container healthcheck, and a running pod were not exercised.
+- Beam API returned 401, so the live deployment's CPU/memory/keep-warm could not be read; no resource change was made or measured.
+- No SSO secret/deployed pod/provider key: end-to-end SSO, key push and hosted AI requests are untested live.
+- Web Speech recognition and WebGPU cannot run in the sandbox's headless Chromium.
+- `packages/Open-Poe-AI` (third-party submodule) is not fetchable here; `next build` passed only with a throwaway stub for `ai-agent`.
+- Pricing-tier decision: `main` defines `smart_sales_essential|pro|advanced` entitlements; SmartSales gating still uses `smartsalesai` only. Needs a product decision.
+- No recorded demo clip for the landing demo card (card removed; re-add with a `/demos/smartsales.mp4` + poster).

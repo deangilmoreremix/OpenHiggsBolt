@@ -178,42 +178,52 @@ beam deployment stop <deployment-id>
   in BYOK mode (the default). The entrypoint no longer exits on a missing key;
   it logs a warning and AI-backed features fail gracefully until a customer key
   is saved in Settings. `AI_API_KEY` is only required in platform mode.
-- **The public URL is reissued on every deploy.** Beam assigns a fresh
-  `<stub-id>-80.app.beam.cloud` host and stops the previous revision, so any
-  value baked into `DEFAULT_URI` / `MCP_ALLOWED_HOSTS` goes stale the moment you
-  redeploy. For stable call links and a stable MCP endpoint, put the instance
-  behind a custom domain and set those two variables to it.
-- **`http://` redirects (Beam TLS termination).** Beam terminates TLS at its
-  edge and forwards plain HTTP to the container, so Symfony builds redirects from
-  the in-container scheme: `GET /` returns `302 → http://<host>/login`. Telling
-  Symfony to trust the proxy does not help, because FrankenPHP (Caddy) rewrites
-  `X-Forwarded-Proto` to the scheme it actually served. Setting
-  `TRUSTED_PROXIES=0.0.0.0/0` and `CADDY_GLOBAL_OPTIONS=trusted_proxies …` were
-  both tried; this Caddy build (in `frankenphp:1.13.5`) answers
-  `unrecognized global option: trusted_proxies` and the container crash-loops
-  (HTTP 503), so that option was removed. `/welcome`, `/login` and every other
-  page serve correctly over HTTPS; only the first hop from `/` is `http`. Fix it
-  properly with a custom domain (Caddy then owns TLS and the scheme) or by
-  shipping a Caddyfile that enables trusted proxies on a newer Caddy.
-- **Runs only on demand (scale-to-zero).** `--scale-to-zero --min-replicas 0
-  --keep-warm-seconds 300`: there is no always-on replica; the container starts on
-  the first request after idle and stops 5 minutes after the last one, so it is
-  not running (or billed) while nobody uses it. Cold start can take several
-  seconds (migration + voice prune + Pocket TTS reload). Use
-  `--keep-warm-seconds 0` to stop as soon as it is idle.
-- **One instance maximum.** SQLite, the in-process call state and the single
-  Pocket TTS server cannot be shared across replicas, so `--max-replicas 1`
-  (never scale out beyond one).
-- **Persistence works.** The `--disk decroche-data:/var/decroche:10Gi` mount is
-  writable (the container runs as root); the boot logs show the database created
-  and migrated and the voice cache pruned. Without the disk this state would live
-  in the writable layer and be lost on redeploy.
 - **Voices.** Kyutai Pocket TTS downloads its model (~700 MB) into
   `/var/decroche/hf` on first use; on a fresh disk the first call pays that
   download. Until it answers, Microsoft Edge voices (`edge-tts`) take over, and
   the browser's voice after that.
 - **HTTPS browser features.** Speech recognition and the microphone need a
   secure context; the Beam `https://…app.beam.cloud` URL provides it.
+
+## SmartSales AI hosting (lazy start, cost control)
+
+The SmartVideo studio at `/studio/smartsales` only wakes this deployment when a customer presses **Start Advanced AI**.
+Free Practice, Local AI, the Academy, quizzes, browser voices, recording, local coaching/reports and browser settings make **no request** to this
+origin (asserted by the jsdom tests in `tests/smartsales`; no real-browser network capture was run). No heartbeat, prefetch or preconnect exists.
+
+Configuration in the repo: 2 CPU, 8192 MB, shared tier, `min_replicas 0`, `max_replicas 1`, `keep_warm_seconds 300`, persistent disk
+`decroche-data:/var/decroche:10Gi`. **Not verified live:** the Beam API returned 401 from this environment, so the running deployment's actual
+settings were not read. **Not changed:** no resource reduction was made. A 120 s idle timeout or 4096 MB memory should only be adopted after
+measuring on the real deployment (peak RSS during a call with Pocket TTS loaded; first-request cold-start time). Procedure: deploy a staging copy,
+run one scripted call, read memory from Beam's metrics, repeat with `--keep-warm-seconds 120` and `--memory 4096`, and keep the smaller setting only if
+no OOM and cold start is acceptable. Coordinate with the session that owns account-wide Beam auditing before touching shared deployments.
+
+### Production environment (hosted)
+
+| Variable | Notes |
+|---|---|
+| `SMARTSALES_HOSTED=1` | disables public manager registration (entrypoint default) |
+| `SMARTSALES_SSO_SECRET` | 32+ chars, identical to the Next app's secret; handshake refuses everything without it |
+| `SMARTSALES_FRAME_ANCESTORS` | origins allowed to frame the pod (smartvid.app, go.smartvid.app) |
+| `AI_PROVIDER_MODE` | `byok` (default) / `platform` / `disabled` |
+| `OPENAI_ENCRYPTION_KEY` (or `SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY`) | base64 of 32 bytes; back it up |
+| `AI_ALLOWED_CREDENTIAL_HOSTS` | extra https hosts a customer key may be sent to (default: only `AI_BASE_URL`'s host) |
+| `DEFAULT_URI`, `MCP_ALLOWED_HOSTS`, `SOURCE_URL` | as above |
+
+Next app: `SMARTSALES_SSO_SECRET`, `SMARTSALES_URL` (https pod origin), optional `NEXT_PUBLIC_SMARTSALES_ORT_PATH`, `NEXT_PUBLIC_SMART_SALES_AI_CHECKOUT_URL`.
+
+### Deploy (needs explicit approval; nothing was deployed from this branch)
+
+1. Build with `Dockerfile.beam` (applies `host/apply.mjs --apply` and `--check` in its `host` stage).
+2. `beam deploy` with the flags above plus the hosted variables; re-run once with the printed URL for `DEFAULT_URI`/`MCP_ALLOWED_HOSTS`.
+3. `GET /health` must return 200; then sign in through the studio and press Start Advanced AI.
+4. Back up `/var/decroche` (SQLite `.backup`) before the first hosted migration: it adds tenant tables/columns and backfills a legacy tenant.
+
+### Rollback
+
+- Code: `beam deployment stop <new-id>` and redeploy the previous image; the SQLite file stays on the disk.
+- Data: restore the pre-migration backup of `/var/decroche/data*.db`. `doctrine:migrations:migrate prev` also works but drops stored credentials by design (legacy business rows are kept).
+- Studio: unset `NEXT_PUBLIC`/server `SMARTSALES_URL` (the session route answers 503 and the Advanced tab shows an unavailable notice); Free and Local modes keep working.
 
 ## Licence
 

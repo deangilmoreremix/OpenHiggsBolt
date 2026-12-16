@@ -32,8 +32,12 @@ It is a standalone web app, not a surface inside SmartVideo: the vendored source
 
 ## Depends on
 
-A language-model key (`AI_API_KEY`, e.g. a Hugging Face `hf_…` token, or any OpenAI-compatible provider with `AI_BASE_URL` and the three model vars) — the container exits at boot without it. Voice uses Kyutai Pocket TTS (downloaded into `/var/decroche/hf`) with `edge-tts` and the browser voice as fallbacks. All runtime state (SQLite database, sessions, synthesized voices, generated secrets) lives under `/var/decroche` on a durable Beam disk. Beam env: `DEFAULT_URI`, `MCP_ALLOWED_HOSTS`, `SOURCE_URL`, `DECROCHE_DEMO`, `DECROCHE_LANGUAGE`.
+A language-model key, supplied by the customer (BYOK, default), by the platform (`AI_PROVIDER_MODE=platform` + `AI_API_KEY`), or not at all (`disabled`). The container boots without any key; AI actions fail closed with a notice instead. Voice uses Kyutai Pocket TTS (downloaded into `/var/decroche/hf`) with `edge-tts` and the browser voice as fallbacks. All runtime state (SQLite database, sessions, synthesized voices, generated secrets) lives under `/var/decroche` on a durable Beam disk. Beam env: `DEFAULT_URI`, `MCP_ALLOWED_HOSTS`, `SOURCE_URL`, `DECROCHE_DEMO`, `DECROCHE_LANGUAGE`.
+
+## SmartSales AI host layer
+
+Hosted for SmartVideo customers as **SmartSales AI** (`/studio/smartsales`, see `docs/features/apps/smartsales-ai.md`). Upstream files stay unmodified in git; `apps/decroche/host/apply.mjs` overlays the multi-tenant layer at image build (34 anchored patches, 27 overlay files): per-customer tenants, SSO exchange from a 60-second signed SmartVideo token, tenant-scoped BYOK key store (AES-256-GCM, allow-listed destinations), `/api/host/*` endpoints, hosted lock on manager registration. Verification evidence and what was *not* verified: `apps/decroche/docs/SMARTSALES_VERIFICATION.md`.
 
 ## How to test
 
-`apps/decroche/tests/` (PHPUnit: `Unit/`, `Functional/`, `Fake/`). Manual: open the deployed Beam URL, complete onboarding (pick a language, create the manager account, give a website), then press **New call** and allow the microphone; speech recognition and the mic need the HTTPS context the Beam URL provides. On Firefox there is no speech recognition, so the on-screen keypad is used to type instead.
+`apps/decroche/tests/` (PHPUnit: `Unit/`, `Functional/`, `Fake/`; 538 tests pass on PHP 8.5; run `php bin/console importmap:install` first) and `node --test apps/decroche/host/apply.test.mjs`. Manual: open the deployed Beam URL, complete onboarding (pick a language, create the manager account, give a website), then press **New call** and allow the microphone; speech recognition and the mic need the HTTPS context the Beam URL provides. On Firefox there is no speech recognition, so the on-screen keypad is used to type instead.
