@@ -72,8 +72,12 @@ export function sanitizePublish(raw) {
   if (publishAt && expiresAt && Date.parse(expiresAt) <= Date.parse(publishAt)) expiresAt = '';
   const fallback = typeof r.expiredUrl === 'string' && /^https:\/\/[^\s"'<>]{1,2000}$/i.test(r.expiredUrl.trim()) ? r.expiredUrl.trim() : '';
   const origins = (Array.isArray(r.embedOrigins) ? r.embedOrigins : []).map(originOk).filter(Boolean);
+  // Which search / social texts the page wrote itself from approved facts (pageDescriptions.js): a fingerprint per field. A field whose text no longer matches was edited by hand.
+  const auto = r.autoText && typeof r.autoText === 'object' && !Array.isArray(r.autoText) ? r.autoText : {};
+  const autoText = Object.fromEntries(['seoTitle', 'metaDescription', 'ogTitle', 'ogDescription'].map((k) => [k, String(auto[k] ?? '').replace(/[^a-f0-9]/g, '').slice(0, 20)]).filter(([, v]) => v));
   return {
     slug: slug.ok ? slug.slug : '',
+    ...(Object.keys(autoText).length ? { autoText } : {}),
     seoTitle: clip(r.seoTitle, 70),
     metaDescription: clip(r.metaDescription, 160),
     ogTitle: clip(r.ogTitle, 70),

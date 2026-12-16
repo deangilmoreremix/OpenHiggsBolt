@@ -195,7 +195,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             {autosave.statusText ? <div className="text-xs text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
             <div className="flex flex-col gap-2">
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
-            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
+            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} publish={publish} onPublish={(next: any) => { setPublish(next); setDirty(true) }} />
             <Disclosure title="Quality check" open={qualityOpen} onToggle={setQualityOpen}>
               <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} profile={profile} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} serverIssues={serverIssues} onRecheck={() => setServerIssues([])} />
             </Disclosure>

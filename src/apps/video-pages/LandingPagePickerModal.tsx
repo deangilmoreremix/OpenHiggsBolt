@@ -22,7 +22,7 @@ import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
 import { normalizeWebsite, mergeOwnerDecisions } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { OBJECTIVE_KEYS } from '@/src/lib/landingPages/enhance/brand.js'
 import { recommendDesigns } from '@/src/lib/landingPages/enhance/templateRecommend.js'
-import { previewCreation } from '@/src/lib/landingPages/enhance/creationSummary.js'
+import { previewCreation as previewCreationFn } from '@/src/lib/landingPages/enhance/creationSummary.js'
 import { headlineCandidates, applyHeadline, undoHeadline } from '@/src/lib/landingPages/enhance/pageHeadlines.js'
 import { DESIGN_CATEGORIES, categorizeTemplate } from '@/src/lib/landingPages/enhance/sales.js'
 import { applySiteProfile } from '@/src/lib/landingPages/enhance/applySiteProfile.js'
@@ -38,6 +38,11 @@ import DiscoveryStatus, { DiscoveryModePicker, RecoveredReadBanner } from './Dis
 import { SavedProfileOffer } from './SavedProfileBridge'
 import CreateFromPanel from './CreateFromPanel'
 import { RecommendedDesigns, CreationSummary, HeadlinePanel } from './WebsiteFlowPanels'
+import { CatalogPicker, SectionsPanel, type CatalogSelections } from './SectionsPanels'
+import { catalogOverview as catalogOverviewFn } from '@/src/lib/landingPages/enhance/catalogSections.js'
+// The lib modules are plain JavaScript with narrowly inferred option objects; these are the documented options.
+const previewCreation: (...a: any[]) => any = previewCreationFn as any
+const catalogOverview: (...a: any[]) => any[] = catalogOverviewFn as any
 import { SOURCES } from '@/src/lib/landingPages/enhance/createFrom.js'
 import { ui } from './ui'
 import type { PickedPage } from './LandingPagePicker'
@@ -74,6 +79,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [siteUrl, setSiteUrl] = useState('')
   const [objective, setObjective] = useState('leads')
   const [siteStep, setSiteStep] = useState<'form' | 'review' | 'pick' | 'summary'>('form')
+  const [catalog, setCatalog] = useState<CatalogSelections>({})   // which approved products / services go on the page, in what order (Task 06)
   const [pendingId, setPendingId] = useState('')   // the design chosen in the pick step, shown in the summary before the page is created
   const [resume, setResume] = useState<{ cfg: any; templateId: string; site: any } | null>(null)   // an edit in progress that the owner stepped back from
   const [siteProfile, setSiteProfile] = useState<any>(null)
@@ -120,12 +126,13 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   useEffect(() => { if (siteProfile && siteStep === 'review' && view === 'site') discovery.remember(siteProfile) }, [siteProfile]) // eslint-disable-line react-hooks/exhaustive-deps
   // The recommendation (VP-014): approved facts only, the owner's goal and tone, and whether a video is already chosen. Deterministic; no AI call.
   const rec = useMemo(() => (approvedSite ? recommendDesigns(approvedSite, TEMPLATES as any[], { objective, tone: siteTone, videoPicked: !!video }) : null), [approvedSite, objective, siteTone, video])
-  const summary = useMemo(() => (approvedSite && pendingId ? previewCreation(approvedSite, pendingId, { tone: siteTone, title: video?.title || '' }) : null), [approvedSite, pendingId, siteTone, video?.title])
+  const summary = useMemo(() => (approvedSite && pendingId ? previewCreation(approvedSite, pendingId, { tone: siteTone, title: video?.title || '', catalog }) : null), [approvedSite, pendingId, siteTone, video?.title, catalog])
+  const catalogOv = useMemo(() => { const t: any = pendingId ? (TEMPLATES as any[]).find((x) => x.id === pendingId) : null; return approvedSite && t ? catalogOverview(approvedSite, t.puckData, catalog) : [] }, [approvedSite, pendingId, catalog])
   const startSite = () => {
     const w = normalizeWebsite(siteUrl)
     if (!w.ok) { setError(w.error); return }
     if (discovery.busy) return   // one read at a time: pressing Start again never starts a second one
-    setError(''); setReuseNote(''); setSiteProfile(null); setApprovedSite(null); setPendingId(''); setResume(null); setSiteTone(''); setSiteStep('review'); void discovery.start(w.url, mode)
+    setError(''); setReuseNote(''); setSiteProfile(null); setApprovedSite(null); setPendingId(''); setResume(null); setSiteTone(''); setCatalog({}); setSiteStep('review'); void discovery.start(w.url, mode)
   }
   const closeSite = () => { if (discovery.busy) void discovery.cancel(); setSiteStep('form'); setView('grid'); setError('') }
   // Closing the window stops a read that is still running (on the server too); a reload instead keeps the job reference for "Resume".
@@ -177,7 +184,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     if (one && !plain && (choice.confirmed.testimonials.length || choice.confirmed.hours)) {
       const r = applyConfirmedFacts(cfg.puck, choice.confirmed); cfg = { ...cfg, puck: r.data }; applied = [...applied, ...r.applied]
     }
-    if (site && !plain) cfg = applySiteProfile(cfg, site, siteTone)
+    if (site && !plain) cfg = (applySiteProfile as any)(cfg, site, siteTone, { catalog })
     data.current = cfg.puck || t?.puckData
     setSession((prev) => ({ cfg, applied, plain, site, n: (prev?.n || 0) + 1, baseline: cfg.puck, log: [] }))
     setResume(null); setTemplateId(id); setError(''); setView('edit')
@@ -358,7 +365,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 {discovery.phase === 'failed' && !siteProfile ? <div><button type="button" className={ui.ghost} onClick={() => setSiteStep('form')}>Try another address</button></div> : null}
                 {reuseNote && discovery.status === 'idle' ? <div role="status" data-reused-profile className="text-xs text-white/70">{reuseNote}</div> : null}
                 {siteProfile && (discovery.phase !== 'failed' || discovery.result?.kind === 'partial') ? (
-                  <BusinessProfileReview profile={siteProfile} onChange={setSiteProfile} busy={discovery.busy} approveLabel={discovery.result?.kind === 'partial' ? 'Approve this partial result and see designs' : 'Approve and see designs'} onApprove={(p) => { setApprovedSite(p); setPendingId(''); setSiteStep('pick') }} />
+                  <BusinessProfileReview profile={siteProfile} onChange={setSiteProfile} busy={discovery.busy} approveLabel={discovery.result?.kind === 'partial' ? 'Approve this partial result and see designs' : 'Approve and see designs'} onApprove={(p) => { setApprovedSite(p); setPendingId(''); setCatalog({}); setSiteStep('pick') }} />
                 ) : null}
               </div>
             ) : siteStep === 'pick' ? (
@@ -387,6 +394,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               </div>
             ) : (
               <CreationSummary summary={summary} designName={summary?.template?.name || 'the design'} hasVideo={!!video} busy={loading} onCreate={() => choose(pendingId, false, approvedSite)} onBack={() => setSiteStep('pick')}>
+                <CatalogPicker overview={catalogOv} onChange={(k, s) => setCatalog((p) => ({ ...p, [k]: s }))} />
                 {!video ? <MediaChooser profileImages={approvedProfileImages(approvedSite || siteProfile)} profileVideos={approvedProfileVideos(approvedSite)} onPick={(v) => { setVideo(v); setError('') }} /> : <p data-picked-video className="text-xs text-white/40">On the page: {video.title} <button type="button" className="underline text-white/70" onClick={() => setVideo(null)}>Change</button></p>}
               </CreationSummary>
             )}
@@ -405,6 +413,9 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               </p>
             ) : null}
             {session?.site && headlines ? <HeadlinePanel result={headlines} puck={data.current || session.cfg.puck} baseline={session.baseline} log={session.log} onApply={applyHead} onUndo={undoHead} /> : null}
+            {session?.site ? <SectionsPanel profile={session.site} baseline={session.baseline} objective={objective} prefer={{ locationId: session.site?.locationId }}
+              getDoc={() => ({ puck: data.current || session.cfg.puck, publish: session.cfg.publish || {} })}
+              setDoc={(d) => { data.current = d.puck; setSession((prev) => (prev ? { ...prev, cfg: { ...prev.cfg, puck: d.puck, ...(d.publish ? { publish: d.publish } : {}) }, n: prev.n + 1 } : prev)) }} /> : null}
             <div className="hb-puck flex-1 min-h-0 rounded-2xl border border-white/10 overflow-hidden">
               <ProfileImagesContext.Provider value={approvedProfileImages(approvedSite || siteProfile)}><ProfileVideosContext.Provider value={approvedProfileVideos(approvedSite)}><PageContext.Provider value={{ page: pageRow, tokens: previewTokens, handlers: {}, preview: true }}>
                 <Puck key={session?.n} config={puckConfig as any} data={initial.puck} onChange={(d) => { const n = sanitizePuck(d); if (n) data.current = n }} onPublish={() => void save()} />

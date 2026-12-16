@@ -19,6 +19,7 @@ import { cleanPhone, contrastRatio } from '../templates.js';
 import { assetKey, ratingLabel } from './businessProfile.js';
 import { videoPlayerSource, videoKindLabel, offerStatus, offerIsLive, offerStatusLabel, validatePhone, countryHint, contactDisplay, PROVIDER_LABEL } from './factUtils.js';
 import { plainText, httpsLink } from './profileBlocks.js';
+import { CATALOG_KINDS, approvedCatalog, buildSection, catalogTargets, readMarker, isStillAuto, selectionFromMarker, AUTO_KEY } from './catalogItems.js';
 import { choosePrimary, addressKey } from './locations.js';
 import { isUsable as quoteUsable, isAnonymousName, ratingText, aggregateShowable, PLATFORM_LABEL } from './testimonials.js';
 
@@ -52,7 +53,13 @@ export function restoreSenderOwned(before, after) {
   try {
     const out = clone(after);
     const was = new Map(componentsOf(before).map((c) => [c.props?.id, c]));
-    componentsOf(out).forEach((c) => { const w = was.get(c.props?.id); if (w && w.type === c.type) c.props = fix(w.props, c.props); });
+    componentsOf(out).forEach((c) => {
+      const w = was.get(c.props?.id);
+      if (!w || w.type !== c.type) return;
+      const ours = c.props?.[AUTO_KEY] && Array.isArray(c.props.items) ? c.props.items : null;   // an automatically filled section holds the business's own approved items: their approved links stay
+      c.props = fix(w.props, c.props);
+      if (ours) c.props.items = ours;
+    });
     return out;
   } catch { return after; }
 }
@@ -172,33 +179,20 @@ export function buildProposals(profile, puckData, opts = {}) {
     add({ path: `${textBlock.props.id}#text`, label: 'Text block (about the business)', group: 'copy', next: about, source: provenanceOf(biz.description), warnings: ['Replaces the design\'s own text in this block.'] });
   }
 
-  // ---- services / products: a feature-card section, else (with `insert`) a ProfileCards section with pictures and prices
-  const cards = first('FeaturesCard');
-  const icons = (card, i) => card.props.items?.[i]?.icon || ICON_KEYS[0] || 'check';
+  // ---- services / products: a feature-card section, else (with `insert`) a ProfileCards section with pictures and prices.
+  // The items come from catalogItems.js (VP-017/018): approved ones only, no duplicates, the owner's pick and order (read back from the section's own
+  // `autoFilled` marker when it has one), a prospect-fit item pinned first, capped to what fits. Filling a section also marks it `autoFilled` (applyProposals).
   const rightsOk = (a) => a && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights);
   const assetFor = (url) => { const k = assetKey(url); return k ? (profile?.assets || []).find((a) => a.type !== 'video' && rightsOk(a) && assetKey(a.url) === k) : null; };
-  // The first of the item's pictures the owner approved (and cleared the rights for): its main picture, else another one it published, else one the crawl linked to it.
+  // The first of an item's pictures the owner approved (and cleared the rights for): its main picture, else another one it published, else one the crawl linked to it.
   const pictureOf = (s, coll) => {
     for (const u of [s.image, ...(s.images || [])]) { const a = assetFor(u); if (a) return a; }
     return (profile?.assets || []).find((a) => a.type !== 'video' && rightsOk(a) && a.linkedTo && a.linkedTo.coll === coll && a.linkedTo.id === s.id) || null;
   };
   const priceOf = (s) => (s.price != null ? (s.priceText || `${s.currency || ''} ${s.price}`.trim()) : '');   // only a price the page published (or the owner typed)
-  const asCard = (card, list, label, group) => {
-    const items = list.slice(0, 6).map((s, i) => ({ icon: icons(card, i), title: clip(s.name, 60), text: clip(s.description, 200) + (s.price != null ? `${s.description ? ' ' : ''}${priceOf(s)}` : '') }));
-    add({ path: `${card.props.id}#items`, label, group, next: items, source: provenanceOf(list[0]?.provenance), itemIds: list.slice(0, 6).map((s) => s.id) });
-  };
-  // An approved offer that is about this product or service (its title names it) adds a badge to the card, only for the dates the offer is valid.
-  const nk = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const relatedOffer = (s) => (profile?.offers || []).filter((x) => offerStatus(x, now) !== 'expired').find((x) => { const a = nk(x.name); const b = nk(s.name); return a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a)); });
-  const catalogItem = (s) => {
-    const a = pictureOf(s, s.id && String(s.id).startsWith('prod') ? 'products' : 'services');
-    const rel = relatedOffer(s);
-    const badge = rel ? clip(rel.discount || (rel.discountPercent ? `${rel.discountPercent}% off` : '') || rel.terms, 60) : '';
-    return { image: a ? httpsLink(a.url) : '', imageAlt: a ? clip(a.alt || a.context || s.name, 120) : '', title: clip(s.name, 100), text: clip(s.description, 300), meta: clip(priceOf(s), 80), url: httpsLink(s.buyUrl || s.bookingUrl), linkLabel: s.buyUrl ? 'Buy now' : s.bookingUrl ? 'Book now' : '',
-      ...(badge ? { offerMeta: badge, ...(rel.startsAt && /^\d{4}-\d{2}-\d{2}$/.test(rel.startsAt) ? { validFrom: rel.startsAt } : {}), ...(rel.endsAt && /^\d{4}-\d{2}-\d{2}$/.test(rel.endsAt) ? { validUntil: rel.endsAt } : {}) } : {}) };
-  };
-  /** Fill the section for `role` (an existing ProfileCards, else a new one when `insert`). Returns false when there was no place. */
-  const asProfileCards = (role, heading, list, label, group = 'sections', mk = catalogItem, limit = 8) => {
+  const catalogOpt = opts.catalog || {};
+  const targets = catalogTargets(comps, { kinds: CATALOG_KINDS.filter((k) => approvedCatalog(profile, k).length), cards: CATALOG_KINDS.filter((k) => catalogOpt[k]?.layout === 'cards') });
+  const asProfileCards = (role, heading, list, label, group = 'sections', mk, limit = 8) => {
     const items = list.slice(0, limit).map(mk).filter((c) => c.title || c.text);
     if (!items.length) return true;
     const own = first('ProfileCards').find((c) => c.props.role === role);
@@ -210,17 +204,27 @@ export function buildProposals(profile, puckData, opts = {}) {
     out.push(proposal({ path: `${blk.props.id}#items`, label: `${label} (new section)`, group, old: undefined, next: items, source: src, itemIds, insert: { block: blk, before: BLOCK_ANCHORS } }));
     return true;
   };
-  const services = (profile?.services || []);
-  const products = (profile?.products || []);
-  let ci = 0;
-  const catalog = (role, heading, list, noun, label) => {
-    if (!list.length) return;
-    if (first('ProfileCards').some((c) => c.props.role === role) || !cards[ci]) {
-      if (!asProfileCards(role, heading, list, label)) unplaced.push({ what: noun, why: noun === 'Services' ? 'This design has no feature-card section for them.' : 'This design has no feature-card section left for them.' });
-    } else { asCard(cards[ci], list, label, 'sections'); ci += 1; }
+  const catalog = (kind, heading, noun, label) => {
+    const target = targets[kind];
+    if (!target) return;
+    const holder = target.id ? comps.find((c) => c.props?.id === target.id) : null;
+    const sel = catalogOpt[kind] || selectionFromMarker(holder?.props) || {};
+    const sec = buildSection(profile, kind, target, sel, { now });
+    if (!sec.items.length) return;
+    const src = provenanceOf(approvedCatalog(profile, kind)[0]?.provenance);
+    const meta = { catalog: { kind, section: target.type === 'FeaturesCard' ? 'cards' : 'section', shown: sec.shown, total: sec.total, hidden: sec.hidden, mode: sec.mode, pinned: sec.pinned.length }, autoFill: { ...sec.marker } };
+    const hand = holder && readMarker(holder.props) && !isStillAuto(holder.props);   // the owner changed this section by hand since it was filled
+    const warnings = hand ? ['You changed this section by hand. Applying it replaces your changes.'] : [];
+    if (target.id) {
+      add({ path: `${target.id}#items`, label, group: 'sections', next: sec.items, source: src, itemIds: sec.ids, warnings, ...meta });
+      return;
+    }
+    if (!insert) { unplaced.push({ what: noun, why: noun === 'Services' ? 'This design has no feature-card section for them.' : 'This design has no feature-card section left for them.' }); return; }
+    const blk = newBlock('ProfileCards', kind, { role: kind, title: heading, text: '', items: [] });
+    out.push(proposal({ path: `${blk.props.id}#items`, label: `${label} (new section)`, group: 'sections', old: undefined, next: sec.items, source: src, itemIds: sec.ids, insert: { block: blk, before: BLOCK_ANCHORS }, ...meta }));
   };
-  catalog('services', 'Our services', services, 'Services', 'Services section');
-  catalog('products', 'Our products', products, 'Products', 'Products section');
+  catalog('services', 'Our services', 'Services', 'Services section');
+  catalog('products', 'Our products', 'Products', 'Products section');
 
   // ---- team (name and role only), upcoming events, published ratings (value and count only; never a reviewer's words)
   const team = profile?.team || [];
@@ -408,6 +412,7 @@ export function applyProposals(puckData, proposals, selectedIds, { manualPaths =
       data.content.splice(at < 0 ? data.content.length : at, 0, clone(p.insert.block));
     }
     if (!setAt(data, p.path, clone(p.next))) { skipped.push({ id: p.id, reason: 'That section is no longer on the page.' }); return; }
+    if (p.autoFill) setAt(data, `${String(p.path).split('#')[0]}#${AUTO_KEY}`, clone(p.autoFill));   // the section now says it was filled automatically (and with which items), so a refresh may replace it while it still matches
     (p.also || []).forEach((a) => { setAt(data, a.path, clone(a.next)); });   // the offer's own window travels with its words
     applied.push(p.id);
   });

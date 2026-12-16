@@ -11,10 +11,13 @@
  * tree and applies it to every such section (sanitizePuck in templates.js calls it). Pure and idempotent.
  */
 import { sanitizeVideoSlot } from './embedProviders.js';
+import { ICON_KEYS } from '../siteIcons.js';
 
 export const PROFILE_BLOCK_TYPES = Object.freeze(['ProfileCards', 'ImageGallery']);
 export const PROFILE_CARD_ROLES = Object.freeze(['products', 'services', 'team', 'events', 'ratings', 'offers', 'locations']);
 export const PROFILE_BLOCK_LIMITS = Object.freeze({ cards: 12, images: 12 });
+export const AUTO_FILLED_KEY = 'autoFilled';          // props.autoFilled   = { kind, mode, ids, pin, limit, sig }   a products / services section filled from the approved profile (catalogItems.js)
+export const AUTO_TEXT_KEY = 'autoFilledText';        // props.autoFilledText = { <prop>: { sig, cid } }            a description written from the approved profile (pageDescriptions.js)
 
 const TAG = /<\/?[a-z!][^>]*>/gi;
 // eslint-disable-next-line no-control-regex
@@ -47,12 +50,33 @@ const rec = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const list = (v) => (Array.isArray(v) ? v : []);
 const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) && Number.isFinite(Date.parse(`${v}T00:00:00Z`));
 const idOf = (v) => String(v ?? '').replace(/[^a-z0-9_-]/gi, '').slice(0, 60);
+const hex = (v, n) => String(v ?? '').replace(/[^a-f0-9]/g, '').slice(0, n);
+
+/** The `autoFilled` marker of a products / services section, or null: only known keys, ids and terms cleaned and bounded. Idempotent. */
+export function sanitizeAutoFilled(raw) {
+  const m = rec(raw);
+  if (!['products', 'services'].includes(m.kind) || typeof m.sig !== 'string' || !hex(m.sig, 20)) return null;
+  const pin = list(m.pin).map((t) => plainText(t, 40)).filter((t) => t.length >= 2).filter((t, i, all) => all.indexOf(t) === i).slice(0, 5);
+  const limit = Math.max(1, Math.min(PROFILE_BLOCK_LIMITS.cards, Math.round(Number(m.limit)) || 6));
+  return { kind: m.kind, mode: m.mode === 'picked' ? 'picked' : 'auto', ids: list(m.ids).map(idOf).filter(Boolean).slice(0, PROFILE_BLOCK_LIMITS.cards), pin, limit, sig: hex(m.sig, 20) };
+}
+
+/** The `autoFilledText` marker of a section's description props: { prop: { sig, cid, lim } } for up to 4 props; null when empty. */
+export function sanitizeAutoText(raw) {
+  const m = rec(raw); const out = {};
+  Object.keys(m).slice(0, 4).forEach((k) => {
+    const prop = String(k).replace(/[^a-zA-Z]/g, '').slice(0, 24); const v = rec(m[k]);
+    if (prop && hex(v.sig, 20)) out[prop] = { sig: hex(v.sig, 20), cid: idOf(v.cid), ...(Number.isFinite(Number(v.lim)) && Number(v.lim) > 0 ? { lim: Math.min(600, Math.round(Number(v.lim))) } : {}) };
+  });
+  return Object.keys(out).length ? out : null;
+}
 
 function card(raw) {
   const c = rec(raw);
   return {
     image: httpsLink(c.image), imageAlt: plainText(c.imageAlt, 120), title: plainText(c.title, 100), text: plainText(c.text, 300),
     meta: plainText(c.meta, 80), url: contactLink(c.url), linkLabel: plainText(c.linkLabel, 40),
+    ...(ICON_KEYS.includes(c.icon) ? { icon: c.icon } : {}),   // a card without a picture may carry an icon of the fixed set
     // An offer's own published window (see enhance/offerWindow.js): dates only, and an offer badge for a product or service card.
     ...(isDay(c.validFrom) ? { validFrom: c.validFrom } : {}), ...(isDay(c.validUntil) ? { validUntil: c.validUntil } : {}), ...(plainText(c.offerMeta, 80) ? { offerMeta: plainText(c.offerMeta, 80) } : {}),
   };
@@ -69,6 +93,8 @@ export function sanitizeProfileBlockProps(type, props) {
       role: PROFILE_CARD_ROLES.includes(p.role) ? p.role : 'services',
       title: plainText(p.title, 120), text: plainText(p.text, 300),
       items: list(p.items).slice(0, PROFILE_BLOCK_LIMITS.cards).map(card).filter((c) => c.title || c.text || c.image),
+      ...(sanitizeAutoFilled(p.autoFilled) ? { autoFilled: sanitizeAutoFilled(p.autoFilled) } : {}),
+      ...(sanitizeAutoText(p.autoFilledText) ? { autoFilledText: sanitizeAutoText(p.autoFilledText) } : {}),
     };
   }
   if (type === 'ImageGallery') {

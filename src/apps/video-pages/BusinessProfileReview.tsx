@@ -250,6 +250,7 @@ function CatalogList({ profile, coll, onChange }: { profile: any; coll: 'product
                 </div>
                 {it.price == null ? <span data-no-price className="text-[10px] text-white/40">No price was published. Leave it empty if you do not want one shown.</span>
                   : <span data-price-shown className="text-[10px] text-white/50">Shown as: {it.priceText || `${it.currency ? `${it.currency} ` : ''}${it.price}`}</span>}
+                {it.buyUrl || it.bookingUrl || it.url ? <label data-item-link-approval className="flex items-start gap-2 text-[11px] text-white/70"><input type="checkbox" aria-label={`Show the link of ${it.name} on its card`} className="mt-0.5" checked={!!it.linkApproved} onChange={(e) => onChange(editItem(profile, coll, it.id, { linkApproved: e.target.checked }))} /><span>Show a link on this {one}&apos;s card: {(it.buyUrl || it.bookingUrl || it.url).replace(/^https:\/\//, '').slice(0, 60)} (off until you say so)</span></label> : null}
                 {imgs.length ? <div data-item-images className="flex flex-wrap gap-1">{imgs.map((u) => <Thumb key={u} src={u} alt={`${it.name}`} />)}</div> : null}
                 {linked.length ? <span data-item-linked className="text-[10px] text-white/40">{linked.length} picture{linked.length === 1 ? '' : 's'} from the website {linked.length === 1 ? 'is' : 'are'} linked to this {one}. Approve them in Pictures.</span> : null}
                 <span className="text-[10px] text-white/40 break-words">

@@ -12,6 +12,7 @@ import { useBusinessDiscovery } from './useBusinessDiscovery'
 import DiscoveryStatus from './DiscoveryStatus'
 import Disclosure from './Disclosure'
 import { SavedProfileOffer, SaveToClients } from './SavedProfileBridge'
+import { SectionsPanel } from './SectionsPanels'
 import { ui } from './ui'
 
 export type BusinessProfilePanelProps = {
@@ -24,12 +25,15 @@ export type BusinessProfilePanelProps = {
   brandKit?: any | null
   onBrandKit?: (kit: any) => void
   defaultOpen?: boolean
+  /** The page's search and sharing settings (config.publish) and the way to change them; the description ideas can fill them. */
+  publish?: any
+  onPublish?: (next: any) => void
 }
 
 const GROUP_LABEL: Record<string, string> = { brand: 'Brand', copy: 'Words', sections: 'Sections', gallery: 'Pictures', contact: 'Contact' }
 const show = (v: any) => (v == null ? 'nothing' : typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 80)
 
-export default function BusinessProfilePanel({ getData, applyData, profile, onProfile, rootBrand, brandKit, onBrandKit, defaultOpen = false }: BusinessProfilePanelProps) {
+export default function BusinessProfilePanel({ getData, applyData, profile, onProfile, rootBrand, brandKit, onBrandKit, defaultOpen = false, publish, onPublish }: BusinessProfilePanelProps) {
   const [open, setOpen] = useState(defaultOpen)
   const [proposals, setProposals] = useState<any[]>([])
   const [unplaced, setUnplaced] = useState<{ what: string; why: string }[]>([])
@@ -190,6 +194,9 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             {unplaced.map((u) => <p key={u.what} className="text-[11px] text-white/40">{u.what}: {u.why}</p>)}
             <div><button type="button" className={ui.primary} disabled={!selected.size} onClick={apply}>Apply selected</button></div>
           </div>
+
+          <SectionsPanel profile={profile} getDoc={() => ({ puck: getData(), publish: publish || {} })}
+            setDoc={(d) => { if (JSON.stringify(d.puck) !== JSON.stringify(getData())) applyData(d.puck); if (d.publish && JSON.stringify(d.publish) !== JSON.stringify(publish || {})) onPublish?.(d.publish) }} />
 
           <div className={`${ui.card} grid gap-2`}>
             <div className={ui.label}>Brand kit</div>

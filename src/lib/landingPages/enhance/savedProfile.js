@@ -93,14 +93,16 @@ function product(raw) {
   const e = entity(raw, 'prod');
   if (!e) return null;
   const r = rec(raw);
-  return { ...e, ...priced(r), buyUrl: safeProfileUrl(r.buyUrl) };
+  const buyUrl = safeProfileUrl(r.buyUrl);
+  return { ...e, ...priced(r), buyUrl, linkApproved: r.linkApproved === true && !!(buyUrl || e.url) };   // a card shows its link only when the owner approved it
 }
 
 function service(raw) {
   const e = entity(raw, 'svc');
   if (!e) return null;
   const r = rec(raw);
-  return { ...e, ...priced(r), bookingUrl: safeProfileUrl(r.bookingUrl) };
+  const bookingUrl = safeProfileUrl(r.bookingUrl);
+  return { ...e, ...priced(r), bookingUrl, linkApproved: r.linkApproved === true && !!(bookingUrl || e.url) };
 }
 
 function offer(raw) {

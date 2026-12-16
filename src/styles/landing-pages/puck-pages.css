@@ -226,6 +226,9 @@
 .pk-pcards-list, .pk-gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .pk-pcard { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--pk-line); border-radius: calc(var(--pk-radius) + 2px); background: var(--pk-card); }
 .pk-pcard-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; }
+.pk-pcard-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 16px 16px 0; border-radius: var(--pk-radius); background: color-mix(in srgb, var(--pk-accent) 14%, transparent); color: var(--pk-accent); }
+.pk-pcard-icon .pk-ico { width: 24px; height: 24px; }
+@media (max-width: 640px) { .pk-pcards-list { grid-template-columns: 1fr; } }
 .pk-pcard-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .pk-pcard-meta { margin: 0; font-weight: 700; color: var(--pk-accent); }
 .pk-gallery-item { margin: 0; display: grid; gap: 6px; min-width: 0; }

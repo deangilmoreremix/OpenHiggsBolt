@@ -4,7 +4,7 @@
  *
  *   previewCreation(site, templateId|template, { tone, now, objective }) -> {
  *     config,         // exactly what the picker will open in the editor (applySiteProfile output; nothing is published)
- *     filled,         // [{ id, label, group, from, sourceUrl, suggestion }]   written into the page
+ *     filled,         // [{ id, label, group, from, sourceUrl, suggestion, catalog? }]   written into the page (a products / services section also says "n of m" and whether it is a new section)
  *     reviewLater,    // [{ id, label, why }]       found, but not written until the owner ticks it in the editor (warnings, suggestions, blocked)
  *     placeholders,   // [{ id, type, title, sample }] sections that keep the design's own text (sample: made-up names / numbers / quotes)
  *     unplaced,       // [{ what, why }]            approved details this design has no place for
@@ -22,6 +22,7 @@ import { sampleSections } from '../sampleContent.js';
 import { defaultConfig, TEMPLATES } from '../templates.js';
 import { brandKitFrom } from './brand.js';
 import { assetKey } from './businessProfile.js';
+import { catalogSelections, approvedCatalog, CATALOG_KINDS } from './catalogItems.js';
 
 const KINDS = ['products', 'services', 'offers', 'testimonials', 'faqs', 'locations', 'videos', 'contacts', 'assets'];
 const LIST_LABEL = { products: 'products', services: 'services', offers: 'offers', testimonials: 'customer quotes', faqs: 'questions and answers', locations: 'locations', videos: 'videos', contacts: 'contact details', assets: 'pictures' };
@@ -53,15 +54,15 @@ const SKIP_TYPES = new Set(['NavBar', 'Footer']);
  * @param {object} site  the owner-reviewed profile (the one the picker hands to applySiteProfile)
  * @param {string|object} template  design id or template object
  */
-export function previewCreation(site, template, { tone = '', now = Date.now(), title = '' } = {}) {
+export function previewCreation(site, template, { tone = '', now = Date.now(), title = '', catalog } = {}) {
   const tpl = typeof template === 'string' ? TEMPLATES.find((t) => t.id === template) : template;
   if (!tpl) return null;
   const base = defaultConfig(tpl.id, { title });
-  const config = applySiteProfile(base, site, tone);
+  const config = applySiteProfile(base, site, tone, { catalog });
   const { approved, notUsed, view } = factCounts(site);
   const lookup = new Map();
   KINDS.concat(['sellingPoints', 'headlines', 'ratings', 'events', 'team']).forEach((k) => (view?.[k] || []).forEach((i) => { if (i?.id) lookup.set(i.id, { k, name: nameOf(i) }); }));
-  const { proposals, unplaced } = buildProposals(view, base.puck, { insert: true, prefer: { locationId: site?.locationId }, now });
+  const { proposals, unplaced } = buildProposals(view, base.puck, { insert: true, prefer: { locationId: site?.locationId }, now, catalog: catalogSelections(view, catalog) });
   const chosen = new Set(defaultSelection(proposals));
   const filled = []; const reviewLater = [];
   proposals.forEach((p) => {
@@ -69,9 +70,11 @@ export function previewCreation(site, template, { tone = '', now = Date.now(), t
       const items = (p.itemIds || []).map((id) => lookup.get(id)).filter(Boolean);
       const names = items.map((x) => x.name).filter(Boolean);
       const kinds = [...new Set(items.map((x) => LIST_LABEL[x.k] || x.k))];
+      const cat = p.catalog || null;   // a products / services section: every shown item is named, with "n of m"
       filled.push({
         id: p.id, label: p.label, group: p.group,
-        from: names.length ? `${kinds.join(', ')}: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more` : ''}` : (p.source?.kind === 'suggested' ? 'a starting point we wrote' : 'your approved business details'),
+        ...(cat ? { catalog: { kind: cat.kind, shown: cat.shown, total: cat.total, hidden: cat.hidden, mode: cat.mode, pinned: cat.pinned, newSection: !!p.insert } } : {}),
+        from: cat ? `${kinds.join(', ') || LIST_LABEL[cat.kind]}: ${names.join(', ')} (showing ${cat.shown} of ${cat.total})` : names.length ? `${kinds.join(', ')}: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more` : ''}` : (p.source?.kind === 'suggested' ? 'a starting point we wrote' : 'your approved business details'),
         sourceUrl: p.source?.sourceUrl || '', suggestion: p.source?.kind === 'suggested',
       });
     } else reviewLater.push({ id: p.id, label: p.label, why: p.status === 'blocked' ? (p.reason || 'Blocked') : (p.warnings?.[0] || (p.source?.kind === 'suggested' ? 'A suggestion. Review it in the editor before using it.' : 'Needs your review.')) });

@@ -769,6 +769,9 @@ export function editItem(profile, coll, id, patch) {
       if (n == null) next.currency = ''; else if ('currency' in p) next.currency = currency(p.currency);
     } else if ('currency' in p && next.price != null) { next.currency = currency(p.currency); next.priceText = ''; }
     if ('url' in p) next.url = httpsUrl(p.url);
+    // The link a card may show (the buy or booking address, else the item's own page) only after the owner says so. Clearing the link clears the OK.
+    if ('linkApproved' in p) next.linkApproved = p.linkApproved === true && !!(next.buyUrl || next.bookingUrl || next.url);
+    if (!(next.buyUrl || next.bookingUrl || next.url)) next.linkApproved = false;
     if ('image' in p) { const u = httpsUrl(p.image); next.images = u ? [u, ...toList(it.images).filter((x) => x !== u)].slice(0, MAX_ITEM_IMAGES) : toList(it.images).slice(1); next.image = next.images[0] || ''; }
     return next;
   };
@@ -1100,6 +1103,8 @@ function carryDecisions(fresh, old, manual, coll) {
   if (coll === 'locations' && manual[`${coll}.${old.id}`]) ['address', 'city', 'region', 'postalCode', 'country', 'phone', 'email', 'hours', 'hoursStructured', 'mapUrl', 'pageUrl', 'geo', 'timezone'].forEach((k) => { if (k in old) out[k] = old[k]; });
   if (old.rejected) out.rejected = true;
   if (old.broken) out.broken = true;
+  // The owner's OK to show a product's or service's link holds only while the link is the one they saw.
+  if (old.linkApproved === true && ['products', 'services'].includes(coll) && (old.buyUrl || old.bookingUrl || old.url) === (out.buyUrl || out.bookingUrl || out.url)) out.linkApproved = true;
   if (manual[`${coll}.${old.id}`] && old.name) out.name = old.name;
   if (manual[`${coll}.${old.id}`] && ['products', 'services'].includes(coll)) {
     ['description', 'price', 'currency', 'priceText', 'url', 'images', 'image'].forEach((k) => { if (k in old) out[k] = old[k]; });

@@ -9,6 +9,7 @@
  * published. The picker modal and the tests call this one function.
  */
 import { approvedView } from './approvedView.js';
+import { catalogSelections } from './catalogItems.js';
 import { buildProposals, applyProposals, defaultSelection, restoreSenderOwned } from './profilePatch.js';
 import { brandKitFrom, applyBrandKitToRoot } from './brand.js';
 
@@ -16,13 +17,14 @@ import { brandKitFrom, applyBrandKitToRoot } from './brand.js';
  * @param {object} cfg   a page config (defaultConfig output) with `puck`
  * @param {object} site  the owner-reviewed business profile
  * @param {string} [tone]
- * @param {{prefer?:{locationId?:string, branch?:string, city?:string}}} [opts]  the page's chosen branch / city: the matching approved location is the primary one
+ * @param {{prefer?:{locationId?:string, branch?:string, city?:string}, catalog?:Record<string,{ids?:string[],pin?:string[]|string|false,limit?:number}>}} [opts]  the page's chosen branch / city: the matching approved location is the primary one;
+ *   `catalog`: which approved products / services fill their sections, in what order, which keyword is pinned first and how many show (VP-017/018)
  */
 export function applySiteProfile(cfg, site, tone = '', opts = {}) {
   const view = approvedView(site);
   let puck = cfg.puck;
   if (puck) {
-    const { proposals } = buildProposals(view, puck, { insert: true, prefer: { locationId: site?.locationId, ...(opts.prefer || {}) } });
+    const { proposals } = buildProposals(view, puck, { insert: true, prefer: { locationId: site?.locationId, ...(opts.prefer || {}) }, catalog: catalogSelections(view, opts.catalog) });
     puck = applyProposals(puck, proposals, defaultSelection(proposals)).data;
     puck = { ...puck, root: { ...(puck.root || {}), props: applyBrandKitToRoot(puck.root?.props, brandKitFrom(view)) } };
     // The sender's own booking links, button and form destinations and phone/email are never changed by what was found on the prospect's site.
