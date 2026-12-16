@@ -81,11 +81,11 @@ Generated from current code audit of `feat/current-marketing-screenshot-inventor
 
 ## Storyboard
 - Route: `/studio/storyboard`
-- Source: `src/apps/storyboard/Storyboard.tsx`
+- Source: `src/apps/storyboard/StoryboardFrame.tsx` (host) and `apps/video-outreach/src/components/StoryboardStudio.js` (the studio)
 - Screenshot: `visual-assets/marketing-current/storyboard/full-page.png`
 - Status: CAPTURED
-- What It Does: Major project/story/scene/shot/generation functionality.
-- How To Use: Create project, add stories/scenes/shots, configure generation, export storyboard.
+- What It Does: Plans a storyboard from a written brief (3 to 12 frames), draws a picture per frame, and lets you edit, reorder, retime and export the board.
+- How To Use: Describe the story, click Generate storyboard, edit the frame cards, Generate all frames, then Save and export or send a frame to Video or Cinema Studio.
 - Example Use Case: Campaign planning, video pre-production, client presentations.
 - GTM / Service Opportunity: Storyboard-as-a-service for agencies.
 - Email Topic: Plan campaigns visually before generating footage.
