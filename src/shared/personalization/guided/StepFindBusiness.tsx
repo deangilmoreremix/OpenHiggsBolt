@@ -15,6 +15,7 @@ import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
 import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
+import { BusinessDetailsCard } from '../FinderEnhancements'
 import { FoundBusinessRow } from './FoundBusinessRow'
 import { isExpired } from '../beamProfileContent'
 import { PhotoCheck } from './PhotoCheck'
@@ -504,6 +505,7 @@ export function StepFindBusiness({
           {discoveryError && discoveredCount === 0 && !signInNeeded && (
             <p role="alert" style={{ margin: '0 0 10px', color: C.danger, fontSize: 12 }}>{discoveryError}</p>
           )}
+          {selectedBusiness && <BusinessDetailsCard business={selectedBusiness} client={clientForm} />}
           <div
             className={showFoundTabs ? 'grid grid-cols-1 lg:grid-cols-[minmax(280px,340px)_minmax(0,1fr)]' : 'grid grid-cols-1'}
             style={{ gap: 16, alignItems: 'start' }}

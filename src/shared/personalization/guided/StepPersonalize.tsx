@@ -8,6 +8,7 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { layoutOnVideo } from '../preview/designAddons'
 import { buildCtaSuggestions, ratingLine } from '../preview/ctaSuggestions'
+import { clientRatingLine, proofEnabled, ratingSourceLabel } from '../businessProof'
 import { designPrimarySlotUpdates } from '../preview/designSlots'
 import { C, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, softPanelStyle } from './tokens'
 import { ColorField } from './editor/ColorField'
@@ -155,8 +156,11 @@ export function StepPersonalize({
     website: clientForm.website || selectedBusiness?.website,
     email: clientForm.email || selectedBusiness?.email,
     instagram: clientForm.instagram || selectedBusiness?.instagram,
-    openingHours: selectedBusiness?.openingHours,
+    openingHours: proofEnabled(clientForm) ? clientForm.openingHours || selectedBusiness?.openingHours : undefined,
   })
+
+  const businessRatingText = proofEnabled(clientForm) ? clientRatingLine(clientForm) : ''
+  const hasProofFacts = !!(clientRatingLine(clientForm) || clientForm.openingHours)
 
   const foundRating = ctx.foundSignals?.rating
   const foundRatingLine = ratingLine(foundRating)
@@ -220,7 +224,28 @@ export function StepPersonalize({
               style={inputStyle}
             />
             <p style={hintStyle}>Optional — leave it empty if you would rather not show one.</p>
-            {foundRatingLine && foundRating && (
+            {hasProofFacts && (
+              <label data-testid="pz-use-proof" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.text, marginTop: 6 }}>
+                <input data-help="use business proof"
+                  type="checkbox"
+                  checked={proofEnabled(clientForm)}
+                  onChange={(event) => updateClientForm({ ...clientForm, useBusinessProof: event.target.checked })}
+                />
+                Mention their rating and opening hours in the video
+              </label>
+            )}
+            {businessRatingText && (
+              <button
+                type="button"
+                data-testid="pz-business-rating-chip"
+                title={ratingSourceLabel(clientForm) ? `From ${ratingSourceLabel(clientForm)}` : undefined}
+                onClick={() => setField('brandDescription', businessRatingText, 'tagline')}
+                style={{ ...softPanelStyle, cursor: 'pointer', padding: '3px 9px', fontSize: 11, color: C.text, marginTop: 4 }}
+              >
+                Use “{businessRatingText}”{ratingSourceLabel(clientForm) ? ` — from ${ratingSourceLabel(clientForm)}` : ''}
+              </button>
+            )}
+            {foundRatingLine && foundRating && !businessRatingText && (
               <button
                 type="button"
                 data-testid="pz-rating-chip"
