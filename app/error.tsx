@@ -9,9 +9,11 @@
 //
 // The `error` and `reset` props are provided by Next.js App Router; we never
 // render `error.message` or `error.stack` to the page so internal details
-// stay out of the UI.
+// stay out of the UI. The error's name, a truncated message and the digest are
+// written to the visitor's own browser console only (see logBoundaryError).
 
 import { useEffect } from 'react';
+import { logBoundaryError } from '@/lib/logBoundaryError';
 
 export default function Error({
   error,
@@ -21,11 +23,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Best-effort, safe logging — we intentionally do NOT include error.message
-    // here because it can contain user-controlled data or internal identifiers.
-    if (typeof console !== 'undefined' && error?.digest) {
-      console.error('App error boundary tripped (digest only):', error.digest);
-    }
+    logBoundaryError('page', error);
   }, [error]);
 
   return (
