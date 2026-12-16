@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace DoctrineMigrations;
 
 use Doctrine\DBAL\Schema\Schema;
-use Doctrine\Migrations.AbstractMigration;
+use Doctrine\Migrations\AbstractMigration;
 
 /**
  * Scope encrypted OpenAI keys per customer/workspace.
@@ -29,7 +29,7 @@ final class Version20261215000001 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        $this->addSql('DROP INDEX IDX_OPENAI_KEY_SETTINGS_CUSTOMER_ID ON openai_key_settings');
+        $this->addSql('DROP INDEX IDX_OPENAI_KEY_SETTINGS_CUSTOMER_ID');
         $this->addSql('ALTER TABLE openai_key_settings DROP COLUMN customer_id');
     }
 }
