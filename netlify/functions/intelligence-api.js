@@ -143,7 +143,7 @@ async function userOwnsContact(contactId, userId) {
   return !!data;
 }
 
-export async function handler(event, context) {
+async function handler(event, context) {
   const headers = corsHeaders();
 
   if (event.httpMethod === 'OPTIONS') {
@@ -1129,3 +1129,9 @@ function rgbToHex(r, g, b) {
 function resolveUrl(base, relative) {
   try { return new URL(relative, base).toString(); } catch { return relative; }
 }
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);

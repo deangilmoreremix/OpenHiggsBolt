@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { downloadFile, handler, MAX_DOWNLOAD_BYTES } from '../pixabay.js';
+import { downloadFile, v1Handler as handler, MAX_DOWNLOAD_BYTES } from '../pixabay.js';
 
 const fakeRes = (bytes, { ok = true, status = 200, type = 'image/jpeg', length } = {}) => ({
   ok, status,

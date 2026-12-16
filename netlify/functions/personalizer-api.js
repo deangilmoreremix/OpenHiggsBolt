@@ -6,8 +6,8 @@ import {
   downloadPersonalizationImage,
   mirrorPersonalizationAsset,
   researchBusinessWebsite,
-} from './_personalizationAssets.js';
-import { findNearbyBusinesses } from './_businessDiscovery.js';
+} from './_shared/_personalizationAssets.js';
+import { findNearbyBusinesses } from './_shared/_businessDiscovery.js';
 import { NEED_OPENAI_KEY, openAIKeyError, userOpenAIKey } from './_shared/byok.js';
 import { OPENAI_FAST_MODEL, OPENAI_TEXT_MODEL } from './_shared/openaiModels.js';
 
@@ -687,7 +687,7 @@ function normalizeRoute(rawPath) {
   return route || '/';
 }
 
-export async function handler(event, context) {
+async function handler(event, context) {
   const headers = {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': process.env.ALLOWED_ORIGINS || '*',
@@ -1814,3 +1814,9 @@ Keep it concise. Do not invent information. If unsure, say "Unknown".`;
     return { statusCode: 500, headers, body: JSON.stringify({ error: 'An internal error occurred. Please try again later.' }) };
   }
 }
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);

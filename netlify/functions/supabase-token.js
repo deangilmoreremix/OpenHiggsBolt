@@ -109,4 +109,10 @@ async function issueSupabaseToken(event) {
 
 // withClerkAuth handles OPTIONS preflight and 401s for a missing/invalid
 // Clerk session before the token is minted.
-export const handler = withClerkAuth(issueSupabaseToken);
+const handler = withClerkAuth(issueSupabaseToken);
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);
