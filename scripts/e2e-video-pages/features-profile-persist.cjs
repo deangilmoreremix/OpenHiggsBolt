@@ -129,7 +129,7 @@ async function saveEditor(p, S) { const n = S.patches.length; await p.click('but
     await quote.locator('input[aria-label="I have permission to show this quote"]').check();
     await quote.locator('input[aria-label="Use this quote"]').check();
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]', { timeout: 20000 });
-    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
+    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('[data-create-page]:not([disabled])', { timeout: 30000 }); await p.click('[data-create-page]'); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
     await p.waitForTimeout(2500);
     await p.click('button:has-text("Save as my page")'); await p.waitForSelector('text=Page saved', { timeout: 20000 });
     // the new page is titled after the video; rename the title in the row for a stable handle

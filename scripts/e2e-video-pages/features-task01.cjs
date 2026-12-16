@@ -178,7 +178,7 @@ async function closeModal(p) { await p.click('button[aria-label="Close"]'); awai
     await shot(p, 'deep-complete-desktop');
     const ov = await overflow(p); check('VP-001', 'no horizontal overflow at 1280', ov <= 1, String(ov));
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]', { timeout: 30000 });
-    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 90000 }); await p.waitForTimeout(2500);
+    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('[data-create-page]:not([disabled])', { timeout: 30000 }); await p.click('[data-create-page]'); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 90000 }); await p.waitForTimeout(2500);
     await p.click('button:has-text("Save as my page")'); await p.waitForSelector('text=Page saved', { timeout: 30000 });
     const row = db.tables.landing_pages[0]; const sp = row && row.config && row.config.businessProfile;
     check(['VP-003', 'VP-001'], 'handoff: the approved profile goes into the new page (config.businessProfile) with the edited name, the typed service, the Deep scope and the job it came from', !!sp && sp.business.name.value === `Bistro EDITED ${MARK_A}` && sp.manual && sp.manual['business.name'] === true && sp.services.some((s) => s.name === `Wine pairing ${MARK_A}` && s.approved) && sp.scope === 'deep' && /^job-/.test(sp.jobId || '') && sp.website === 'https://disc-bistro.test', JSON.stringify(sp && { scope: sp.scope, jobId: sp.jobId, manual: sp.manual }));
@@ -357,7 +357,7 @@ async function closeModal(p) { await p.click('button[aria-label="Close"]'); awai
     check(['VP-003'], 'and none of the ticks made on A carry over to B (nothing is approved on B)', (await p.locator('input[aria-label="Use business name"]').isChecked()) === false && (await p.locator('[data-asset][data-usable="true"]').count()) === 0);
     await p.locator('input[aria-label="Use business name"]').check();
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]', { timeout: 30000 });
-    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 90000 }); await p.waitForTimeout(2500);
+    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('[data-create-page]:not([disabled])', { timeout: 30000 }); await p.click('[data-create-page]'); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 90000 }); await p.waitForTimeout(2500);
     await p.click('button:has-text("Save as my page")'); await p.waitForSelector('text=Page saved', { timeout: 30000 });
     const pages = db.tables.landing_pages; const a = pages.find((r) => r.title === 'Page A'); const bRow = pages.find((r) => r !== a);
     pages.find((r) => r === bRow).title = 'Page B';

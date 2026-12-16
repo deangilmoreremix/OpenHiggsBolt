@@ -13,9 +13,10 @@ import type { SaveChange } from '@/src/shared/profileBridge/sharedProfile'
 import { findSavedProfile, importForVideoPages, saveProfileToClients, describeAge } from '@/src/shared/profileBridge/savedProfileStore'
 import { ui } from './ui'
 
-export function SavedProfileOffer({ website, previousRevision, onUse }: { website: string; previousRevision?: number; onUse: (profile: any, brandKit: any, note: string) => void }) {
+export function SavedProfileOffer({ website, previousRevision, ownerId, onUse }: { website: string; previousRevision?: number; ownerId?: string | null; onUse: (profile: any, brandKit: any, note: string) => void }) {
   const { user } = useUser()
-  const entry = useMemo(() => (user?.id && website.trim() ? findSavedProfile(user.id, website, { includeDeviceLocal: true }) : null), [user?.id, website])
+  const owner = ownerId !== undefined ? ownerId : user?.id   // the picker passes the owner it already resolved
+  const entry = useMemo(() => (owner && website.trim() ? findSavedProfile(owner, website, { includeDeviceLocal: true }) : null), [owner, website])
   if (!entry) return null
   const use = () => {
     const r = importForVideoPages(entry, { previousRevision })

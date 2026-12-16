@@ -132,7 +132,7 @@ async function newPageFromSite(p) {
 }
 async function toEditorAndSave(p) {
   await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]', { timeout: 30000 });
-  await p.locator('[data-recommended]').first().click(); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 90000 }); await p.waitForTimeout(2500);
+  await p.locator('[data-recommended]').first().click(); await p.waitForSelector('[data-create-page]:not([disabled])', { timeout: 30000 }); await p.click('[data-create-page]'); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 90000 }); await p.waitForTimeout(2500);
   await p.click('button:has-text("Save as my page")'); await p.waitForSelector('text=Page saved', { timeout: 30000 });
 }
 const panelBtn = (p) => p.locator('[data-business-profile-panel] > button').first();

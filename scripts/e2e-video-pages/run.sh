@@ -15,8 +15,9 @@ mkdir -p app/harness-e2e-library && cp "$HERE/harness-library.tsx" app/harness-e
 mkdir -p app/harness-e2e-cue && cp "$HERE/harness-cue-editor.tsx" app/harness-e2e-cue/page.tsx   # dev-only page that mounts the real PageEditor alone (visual cue editor spec)
 mkdir -p app/harness-e2e-task01 && cp "$HERE/harness-task01.tsx" app/harness-e2e-task01/page.tsx   # dev-only page: discovery panels with a fixed owner (task01 spec)
 mkdir -p app/harness-e2e-task04 && cp "$HERE/harness-task04.tsx" app/harness-e2e-task04/page.tsx   # dev-only page: the real review + shared-profile store with fixed owners (task04 spec)
+mkdir -p app/harness-e2e-task05 && cp "$HERE/harness-task05.tsx" app/harness-e2e-task05/page.tsx   # dev-only page: the real Create-from-website picker with a fixed owner (task05 spec)
 for n in editor publish analytics drafts reply-review; do mkdir -p "app/harness-e2e-$n" && cp "$HERE/harness-$n.tsx" "app/harness-e2e-$n/page.tsx"; done   # dev-only pages for signed-in-only panels
-cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e app/harness-e2e-library app/harness-e2e-editor app/harness-e2e-publish app/harness-e2e-analytics app/harness-e2e-drafts app/harness-e2e-reply-review app/harness-e2e-cue app/harness-e2e-task01 app/harness-e2e-task04; }
+cleanup() { kill "$FAKE" "${NEXT:-0}" 2>/dev/null || true; rm -rf app/harness-e2e app/harness-e2e-library app/harness-e2e-editor app/harness-e2e-publish app/harness-e2e-analytics app/harness-e2e-drafts app/harness-e2e-reply-review app/harness-e2e-cue app/harness-e2e-task01 app/harness-e2e-task04 app/harness-e2e-task05; }
 trap cleanup EXIT
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_$(printf 'example.clerk.accounts.dev$' | base64)" CLERK_SECRET_KEY=sk_test_dummy \
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:$FAKE_PORT SUPABASE_URL=http://127.0.0.1:$FAKE_PORT NEXT_PUBLIC_SUPABASE_ANON_KEY=fake SUPABASE_SERVICE_ROLE_KEY=fake \

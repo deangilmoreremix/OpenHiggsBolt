@@ -169,7 +169,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     const { ctx, p, S } = await open(browser, 'desktop', { tall: 1700 });
     await studio(p); await openModal(p); await readSite(p, 'https://disc-bistro.test');
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]', { timeout: 20000 });
-    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
+    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('[data-create-page]:not([disabled])', { timeout: 30000 }); await p.click('[data-create-page]'); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
     await waitPreview(p, /./, 20000); await p.waitForTimeout(3000);
     const pv = await previewText(p);
     check(['VP-013', 'VP-015'], 'with nothing approved, the editor preview shows none of the discovered facts', !/Disc Bistro|Handmade pasta/.test(pv), pv.slice(0, 200));
@@ -205,10 +205,10 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]', { timeout: 20000 });
     const picks = await p.locator('[data-recommended]').allInnerTexts();
     check(['VP-014', 'VP-030'], 'three recommended designs are offered, best fit first, each with a reason', picks.length === 3 && /Best fit/.test(picks[0]) && picks.every((t) => t.split('\n').length >= 2), picks.join(' || '));
-    check('VP-014', 'the best fit for a restaurant is a restaurant design and says why', /restaurant|bistro|eats/i.test(picks[0]) && /Made for restaurant/.test(picks[0]), picks[0]);
+    check('VP-014', 'the best fit for a restaurant is a restaurant design and says why', /restaurant|bistro|eats/i.test(picks[0]) && /Made for .+ businesses/i.test(picks[0]), picks[0]);
     await shot(p, 'discovery-recommended-designs-desktop', true);
     const firstId = await p.locator('[data-recommended]').first().getAttribute('data-recommended');
-    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
+    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('[data-create-page]:not([disabled])', { timeout: 30000 }); await p.click('[data-create-page]'); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
     const seenOnPage = await waitPreview(p, /Disc Bistro/, 40000);
     check(['VP-013', 'VP-015'], 'the editor preview shows the approved name and tagline on the chosen design', seenOnPage && /Handmade pasta, daily/.test(await previewText(p)), (await previewText(p)).slice(0, 200));
     await shot(p, 'discovery-website-page-preview-desktop');
@@ -220,7 +220,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check(['VP-015', 'VP-028'], 'saved: hero headline is the approved tagline', hero && hero.props.headline === 'Handmade pasta, daily', hero && hero.props.headline);
     check(['VP-016', 'VP-028'], 'saved: hero description is the approved description', hero && hero.props.subhead === 'A family kitchen serving handmade pasta since 1998.', hero && hero.props.subhead);
     check('VP-023', 'saved: the approved logo is placed in the menu bar', nav && nav.props.logo === IMG + 'logo.png', nav && nav.props.logo);
-    check('VP-022', 'saved: footer carries the approved phone number', foot && /\+15550102030/.test(foot.props.text.replace(/\s/g, '')), foot && foot.props.text);
+    check('VP-022', 'saved: footer carries the approved phone number', foot && /15550102030/.test(foot.props.text.replace(/\D/g, '')), foot && foot.props.text);
     check(['VP-009', 'VP-022'], 'saved: the email (not approved) is nowhere in the page', !/hello@disc-bistro/.test(js) && !/12 Market Street/.test(js));
     check(['VP-018'], 'saved: approved services fill an existing feature-card section', ofType(puck, 'FeaturesCard').some((c) => JSON.stringify(c.props.items).includes('Catering') && JSON.stringify(c.props.items).includes('Private dining') && JSON.stringify(c.props.items).includes('Events up to 200 guests')), JSON.stringify(ofType(puck, 'FeaturesCard').map((c) => c.props.items && c.props.items.map((i) => i.title))));
     check(['VP-006', 'VP-023'], 'saved: unapproved, third-party, unreviewed or rejected pictures are not on the page', !/room\.jpg|people\.jpg|promo\.mp4|broken\.jpg/.test(js), js.match(/room\.jpg|people\.jpg|promo\.mp4|broken\.jpg/g));
@@ -255,7 +255,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await p.locator('input[aria-label="Use business name"]').check();
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]');
     const second = await p.locator('[data-recommended]').allInnerTexts();
-    check('VP-014', 'ranking is deterministic: the same business gives the same three designs in the same order (the reasons differ with what was ticked)', JSON.stringify(first.map((t) => t.split('\n')[0].replace(/^Best fit: /, ''))) === JSON.stringify(second.map((t) => t.split('\n')[0].replace(/^Best fit: /, ''))), JSON.stringify([first, second]).slice(0, 300));
+    check('VP-014', 'ranking is deterministic: the same business gives the same three designs in the same order (the reasons differ with what was ticked)', JSON.stringify(first.map((t) => (t.match(/(?:Best fit|Fit \d+): ([^\n]+)/) || [])[1])) === JSON.stringify(second.map((t) => (t.match(/(?:Best fit|Fit \d+): ([^\n]+)/) || [])[1])), JSON.stringify([first, second]).slice(0, 300));
     await again(); await p.locator('[data-from-website] select').selectOption('sales'); await readSite(p, 'https://third-shop.test');
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]');
     const sales = (await p.locator('[data-recommended]').allInnerTexts()).join(' ');

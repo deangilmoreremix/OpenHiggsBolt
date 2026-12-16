@@ -375,6 +375,7 @@ describe('Create from website in the picker', () => {
     expect(document.querySelector('[data-site-tone]')!.textContent).toMatch(/Our guess from your website: friendly/)
     act(() => { setValue(document.querySelector('[data-site-tone] select') as HTMLSelectElement, 'premium') })
     act(() => { (document.querySelector('[data-recommended]') as HTMLElement).click() })
+    act(() => { (document.querySelector('[data-create-page]') as HTMLElement).click() })   // the summary step: what will be filled, then create
     await act(async () => { btn('Save as my page').click() }); await flush()
     const cfg = (createPage as any).mock.calls.at(-1)[0].config
     expect(cfg.brandKit).toMatchObject({ version: 1, tone: 'premium', name: 'Acme Plumbing' })
@@ -389,6 +390,7 @@ describe('Create from website in the picker', () => {
     act(() => { box('Use business name').click() })
     act(() => { btn('Approve and see designs').click() })
     act(() => { (document.querySelector('[data-recommended]') as HTMLElement).click() })
+    act(() => { (document.querySelector('[data-create-page]') as HTMLElement).click() })   // the summary step: what will be filled, then create
     await act(async () => { btn('Save as my page').click() }); await flush()
     const cfg = (createPage as any).mock.calls.at(-1)[0].config
     expect(cfg.imports?.profile).toBeUndefined()
