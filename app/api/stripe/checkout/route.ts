@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
 import { CYBER_WEEK, CYBER_BUNDLE_ENTITLEMENT } from '@/lib/cyberWeek';
 import { getCyberWeekStatus } from '@/server/cyberWeekStatus';
-import { ENTITLEMENTS } from '@/access/entitlements';
+import { UPGRADE_PRICE_ENV } from '@/lib/upgradePriceEnv';
 
 export const dynamic = "force-dynamic";
 
@@ -61,25 +61,8 @@ function getOrigin(req: NextRequest): string {
   return 'http://localhost:3000';
 }
 
-/**
- * Separately sold upgrades. Each product + billing has its own Stripe price (env key below); a yearly or monthly
- * price must be a recurring price in Stripe, GO-Viral a one-time price.
- */
-const UPGRADE_PRICE_ENV: Record<string, { entitlement: string; prices: Record<string, string> }> = {
-  'go-viral': { entitlement: ENTITLEMENTS.GO_VIRAL_AI, prices: { once: 'STRIPE_PRICE_GO_VIRAL' } },
-  'smart-warmup': {
-    entitlement: ENTITLEMENTS.SMART_WARMUP,
-    prices: { yearly: 'STRIPE_PRICE_SMART_WARMUP_YEARLY', monthly: 'STRIPE_PRICE_SMART_WARMUP_MONTHLY' },
-  },
-  'video-outreach': {
-    entitlement: ENTITLEMENTS.VIDEO_OUTREACH,
-    prices: { yearly: 'STRIPE_PRICE_VIDEO_OUTREACH_YEARLY', monthly: 'STRIPE_PRICE_VIDEO_OUTREACH_MONTHLY' },
-  },
-  'smart-agent-sdr': {
-    entitlement: ENTITLEMENTS.SMART_AGENT_SDR,
-    prices: { yearly: 'STRIPE_PRICE_SMART_AGENT_SDR_YEARLY', monthly: 'STRIPE_PRICE_SMART_AGENT_SDR_MONTHLY' },
-  },
-};
+// Separately sold upgrades: each product + billing has its own Stripe price (env key in UPGRADE_PRICE_ENV); a yearly
+// or monthly price must be a recurring price in Stripe, GO-Viral a one-time price.
 
 export async function POST(req: NextRequest) {
   if (!stripe) {
