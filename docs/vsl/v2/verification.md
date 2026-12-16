@@ -34,3 +34,11 @@ An audit of the 12 b-roll overlays against the spoken lines found most did not m
 - Narration audio is the same stream as v2.2; duration unchanged at 861.73 s; chapter times unchanged.
 - Still open for the owner: listen at the cut near 10:10, watch the full video, test chapter chips in a browser.
 - Not fixed: AI Clipping, Layers, Media Hub, Storyboard, Photo Studio, Workflows, Agents still show sample content (disclosed in the player note).
+
+## v2.4 (remaining sample scenes made real or cut)
+- Real runs recorded in the local app: AI Clipping (two runs: clips gallery, Coordinates Only timeline), Layers (own picture, layer carousel) plus client-side color grading, Photo Studio (Beauty / Water splash), Workflows (template duplicated, Run workflow, $0.97), Video Pages and Social Publishing (opened from a real AI Clipping clip; Social stopped at the Destinations step and never published).
+- Cut with their narration: Caption Studio (the in-browser transcription step was not reached in two attempts), Media Hub (production returns `media_downloader_disabled`), Storyboard (needs Supabase env), Agents (private `ai-agent` submodule missing).
+- Known mismatches kept on purpose: the Workflows narration says "Product Launch Kit" but the recorded template is Product Photoshoot and Video; the AI Clipping timeline click is not shown; the Social narration mentions Review and Publish but the recording stops at Destinations; the burned-in `STUDIO n/33` badge numbers now skip around the cut studios; the closing cards "REAL SOFTWARE. SAMPLE RESULTS." and "SAMPLES SHOW HOW IT WORKS. NO PROMISES." are read aloud in the narration and were left as they are (they describe the personalization sample business).
+- Two workflow copies made by the Duplicate button were deleted from the account afterwards.
+- Still open for the owner: listen at every cut join, watch the whole video, test the chapter chips in a browser.
+

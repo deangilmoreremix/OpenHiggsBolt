@@ -112,7 +112,7 @@ export default function VslPlayer({ vsl = VSL, sectionId = 'vsl' }: { vsl?: type
           );
         })}
       </ol>
-      <p className="mt-3 text-center text-xs text-white/40">In Parts 1 and 2 and the GO AI Studio tab the results are real MuAPI output from this account: new runs made for this video, and finished runs shown in the studio's history. Some other results in Parts 3 to 6 are sample content. Generating your own uses your own MuAPI key.</p>
+      <p className="mt-3 text-center text-xs text-white/40">The studio results shown are real MuAPI output from this account: new runs made for this video, and finished runs shown in the studio's history. The personalization walkthrough uses a sample business. Generating your own uses your own MuAPI key.</p>
     </div>
   );
 }

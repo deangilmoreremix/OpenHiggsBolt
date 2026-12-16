@@ -24,3 +24,15 @@
 | 20 | Thumbnail: the studio's GPT Image 2 generate returns 404 and its Edit Image upload returns 422 in the local rig (no spend), so the same kind of request was sent straight to MuAPI: gamer still (flux-schnell-image $0.003) then nano-banana-edit with the Gaming + Neon Glow brief ($0.03) | nano-banana-edit | $0.03 | $7.53 |
 | 21 | GO AI Studio ("Muapi Studio"): flux-schnell picked from the model list, bakery storefront prompt, real result in the gallery (quoted ~$0.003; balance moved $21.0128 to $21.0098) | $0.003 | $7.53 |
 | 22 | Found in history, not logged at the time: flux-dev "misty mountain ridge" still (08:22, from a recorder probe); approximate price | about $0.03 | $7.56 |
+| 23 | Layers Studio: own perfume picture added, real Layer Decomposition (bytedance-seedream-5.0-pro-layer, 4 layers); quoted $0.045; balance $21.0098 to $20.9648 | $0.045 | $7.61 |
+| 24 | Photo Studio: Beauty / Water splash, product picture URL, real Generate photoshoot (nano-banana-2-edit 2k via the app route); quoted $0.09; balance $20.9648 to $20.8748 | $0.09 | $7.70 |
+| 25 | Photo Studio re-run to scroll the result into view (same inputs); quoted $0.09 | $0.09 | $7.79 |
+| 26 | AI Clipping: 90 s excerpt of the VSL (own video) uploaded, 3 highlights 9:16, real ai-clipping run; quoted $0.15, actual $0.25 (balance $20.7848 to $20.5348) | $0.25 | $8.04 |
+| 27 | Workflows: template Product Photoshoot and Video (vision + nano-banana-2-edit + kling-v2.6-pro-i2v 5 s), Duplicate in the app, own perfume picture, real Run workflow; quoted $0.01 + $0.06 + $0.90 = $0.97; balance $20.5348 to $19.5648 | $0.97 | $9.01 |
+| 28 | Layers Studio re-run for the layer carousel and color grading (same perfume picture, bytedance-seedream-5.0-pro-layer); quoted $0.045; balance $19.5648 to $19.5198 | $0.045 | $9.06 |
+| 29 | Photo Studio re-run with the result scrolled into view (Beauty / Water splash, nano-banana-2-edit 2k); quoted $0.09; balance $19.5198 to $19.4298 | $0.09 | $9.15 |
+| 30 | AI Clipping re-run with a clip hover (90 s VSL excerpt, 3 highlights); quoted $0.25 (EST); balance $19.4298 to $19.1798 | $0.25 | $9.40 |
+| 31 | AI Clipping re-run with Coordinates Only (timeline); balance $19.1798 to $18.9298 | $0.25 | $9.65 |
+| 32 | AI Clipping run to open the real clip in Free AI Captions (Caption Studio); the transcribe step was never reached, so no Caption scene is used; quoted $0.25 (EST); balance $18.9298 to $18.6798 | $0.25 | $9.90 |
+| 33 | AI Clipping re-run for Caption Studio transcription: script clicked the Generate tab instead of the transcribe button, so no caption output; quoted $0.25 (EST); balance $18.6798 to $18.4298 | $0.25 | $10.15 |
+| 34 | AI Clipping run used for Video Pages (design editor with the real clip) and Social Publishing (destinations step, never published); quoted $0.25 (EST); balance $18.4298 to about $18.18 | $0.25 | $10.40 |
