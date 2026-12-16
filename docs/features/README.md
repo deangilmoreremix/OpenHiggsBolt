@@ -57,6 +57,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Per-business photo choices in a campaign | personalization | beta | Personalization window > Find business > Bulk | 2026-12-10 | [page](personalization/bulk-photo-preparation.md) |
 | Personalized thumbnails | personalization | beta | Thumbnail Studio > Design free; Studio result > Publish > Thumbnail > Design > Personalize; Video Outreach > Thumbnails | 2026-12-10 | [page](personalization/personalized-thumbnails.md) |
 | Pick the photo for each part of the video | personalization | beta | Personalization window > "For this video" | 2026-12-13 | [page](personalization/scene-photo-picker.md) |
+| Postmill Bulk Create videos that survive a reload | personalization | beta | Postmill tool window > File > Bulk Create > Output: Personalized video (SmartVideo) | 2026-12-16 | [page](personalization/postmill-bulk-create-resume.md) |
 | Prepare this video from the business's website | personalization | beta | Personalization > Personalize > Prepare this video from the business's website | 2026-12-10 | [page](personalization/prepare-video-from-website.md) |
 | Published reviews and stories, used only with permission | personalization | beta | Personalization window > Business profile | 2026-12-10 | [page](personalization/published-reviews.md) |
 | Recommended videos for this business | personalization | beta | Personalization window > Your video | 2026-12-10 | [page](personalization/recommended-videos-for-business.md) |
