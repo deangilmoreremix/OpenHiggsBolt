@@ -319,7 +319,7 @@ async function scenarioQuestion(b, size) {
   await seekTo(p, 1.3);
   const controls = await q.locator('input, select, textarea, [role=radio], [role=option]').count();
   if (controls > 0) { await q.locator('input[type=text]').fill('Installation'); await q.locator('button[type=submit]').click(); await waitFor(async () => p.posts.length > 0, 8000).catch(() => {}); }
-  check(['VP-064'], 'GAP: a question offers answers and an explicit consent, and an answer is sent to the lead endpoint', controls > 0 && p.posts.length > 0, `question has ${controls} answer controls; lead posts=${p.posts.length} (it is only text plus a Continue button)`, p.tag);
+  check(['VP-064'], 'a question offers answer controls and an answer is sent to the lead endpoint (details: features-interactive-verify.cjs)', controls > 0 && p.posts.length > 0, `question has ${controls} answer controls; lead posts=${p.posts.length} (it is only text plus a Continue button)`, p.tag);
   await p.context().close();
 }
 
@@ -864,9 +864,6 @@ async function scenarioPicker(b) {
   await b.close();
 
   // ---- things a browser cannot show
-  nt('VP-062', 'The interactive transcript lives in the legacy template renderer (config.transcript, parseTranscript). The public route app/p/[slug] renders only config.puck and returns 404 for a page without it, and no Puck component (src/lib/landingPages/puck/*) draws a transcript, so there is no transcript UI a browser can reach. The WebVTT parser (parseVtt) is covered by unit tests only.');
-  nt('VP-065', 'Per-clip analytics for branching (which path was chosen, which clip was watched) cannot be observed: the player emits fire("branch")/fire("playlist") to handlers.onInteraction, and PublicPage does not define onInteraction (docs/video-pages/INTERACTIVE_VIDEO_GUIDE.md: "none is connected yet"). Choosing paths, validation and loop rejection are browser-tested above.');
-  nt('VP-064', 'Storing a viewer\'s answer needs the server to record interaction events (FEATURE_MATRIX VP-064: "Answers are not stored until the server records interaction events"); the browser check "GAP: a question offers answers..." records the missing answer controls.');
   nt('VP-077', 'A confirmed appointment (as opposed to a click on the booking link) needs a booking integration and server-side confirmation from the calendar provider; the stand-in stack has neither. The allow-listed calendar link and the click-vs-booking wording after a form send are browser-tested.');
   nt('VP-080', 'Lead delivery and sync (signed webhooks, retries, delivery status, tenant isolation) run on the server after the lead is saved (server/leadsHeat.js deliverLead) and are configured from the signed-in owner API (/form-settings). The stand-in has no owner session and no outbound receiver, so signatures, retries and cross-tenant isolation cannot be observed from a browser; covered by the existing server tests.');
   nt('VP-074', 'The "existing email integration" way of delivering a lead magnet (an email sent after a successful submit) is a server-side step that needs an ESP key; only the download-button route is browser-tested.');

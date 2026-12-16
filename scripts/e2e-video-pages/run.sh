@@ -29,6 +29,8 @@ CLIP="$CLIP" node "$HERE/interactive.cjs"
 # per-feature specs (results saved to $E2E_OUT; see docs/video-pages/BROWSER_TEST_REPORT.md). A slow dev compile can time out one scenario: re-run it with ONLY=<name>.
 for spec in discovery profile-persist editor interactive publish analytics drafts events variants variant-authoring ab video-reply reply-review hls; do CLIP="$CLIP" node "$HERE/features-$spec.cjs" || echo "features-$spec.cjs reported failures (publish ones are the deferred server enforcement)"; done
 node "$HERE/studio.cjs" || echo "studio.cjs reported failures"
+# interactive video runtime verification on the published page (questions, branching, playlist, transcript, cues, replay, editor round trip); needs three real clips
+if command -v ffmpeg >/dev/null; then CD="${TMPDIR:-/tmp}/vp-interactive-clips"; mkdir -p "$CD"; for n in intro:testsrc:8 buyer:testsrc2:6 seller:smptebars:6; do IFS=: read -r f src d <<< "$n"; ffmpeg -y -loglevel error -f lavfi -i "$src=duration=$d:size=320x180:rate=15" -c:v libvpx -b:v 150k -g 15 "$CD/$f.webm"; done; CLIP_DIR="$CD" SB="${SB:-http://127.0.0.1:54399}" node "$HERE/features-interactive-verify.cjs" || echo "features-interactive-verify.cjs reported failures"; fi
 # owner-scenario specs A-J (docs/video-pages/ACCEPTANCE_SCENARIOS.md): cross-feature flows against the same stand-ins
 for spec in a-flow b-isolation de-leads-analytics c-mobile j-failure i-compat; do CLIP="$CLIP" node "$HERE/scenarios-$spec.cjs" || echo "scenarios-$spec.cjs reported failures"; done
 # connected features: transcript (VP-062), lazy video + speed/quality (VP-127/068), "Form and scoring" questions on the public form; editor -> save -> reopen -> published -> phone

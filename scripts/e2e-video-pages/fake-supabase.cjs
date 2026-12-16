@@ -109,4 +109,4 @@ http.createServer((req, res) => {
     if (url.pathname === '/rest/v1/rpc/landing_page_stats') return send(200, [{ views: 12, plays: 7, completes: 3, cta_clicks: 2, leads: 1, unique_contacts: 2, likes: 4 }]);
     return send(404, { message: 'not handled ' + url.pathname });
   });
-}).listen(54399, '127.0.0.1', () => console.log('fake supabase on 54399'));
+}).listen(Number(process.env.FAKE_PORT || 54399), '127.0.0.1', () => console.log('fake supabase on', process.env.FAKE_PORT || 54399));

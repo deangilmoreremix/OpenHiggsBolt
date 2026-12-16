@@ -1,0 +1,1777 @@
+{
+  "generatedAt": "2026-12-16T07:02:43.866Z",
+  "scenario": "Interactive video runtime verification",
+  "standIn": [
+    "Supabase REST (stand-in server, in memory, not Postgres)",
+    "Clerk signed out (dummy keys)",
+    "owner API routes answered in the browser for the editor round trip (the save keeps the exact body the real editor sent)",
+    "three real tiny WebM clips served from https://cdn.test by Playwright (Range supported)",
+    "Chromium only; phone = 390 px viewport, not a real phone or Safari"
+  ],
+  "total": 174,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 a question is not shown before the video starts or before its time",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the early button (0.5-1.2 s) shows first, the question does not yet",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the question appears at its time as a labelled group with answer buttons and a consent box",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the video PAUSES while the question is open (it stays at the question time)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 sending with no answer is refused with a message and nothing is posted",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 an answer without the required consent is refused and nothing is posted",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the right-path answer is posted once to the lead route with the question, answer and consent",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the box then says it was sent and the button reads Sent (disabled)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the stand-in database holds the lead: answer under the question text, Consent Yes, a \"Video question\" message",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the video resumes after the answer is sent",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 an \"answer\" analytics event (cue_click answer-q1) is recorded once, without the answer text",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 analytics: each question or cue is counted as shown once per visit (cue_shown for q1, cuePlain)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the next question (typed answer) replaces it at its time and pauses the video again",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 a typed answer is saved as a second lead under its question text",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 seeking back to the question time re-arms it: it is shown again, unanswered",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 re-arming the question pauses the video again",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the wrong-path answer is a separate lead (answer text distinguishes right from wrong; no scoring in the runtime)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 seeking back before the question time removes it again (disarmed)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "question page: no horizontal overflow",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "question page: no page errors",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 a choice question without a choice posts nothing",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 a choice question without a consent box sends on one choice",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 a question is not shown before the video starts or before its time",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the early button (0.5-1.2 s) shows first, the question does not yet",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the question appears at its time as a labelled group with answer buttons and a consent box",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the video PAUSES while the question is open (it stays at the question time)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 phone: the question box sits under the picture, inside the screen, controls reachable",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 sending with no answer is refused with a message and nothing is posted",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 an answer without the required consent is refused and nothing is posted",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the right-path answer is posted once to the lead route with the question, answer and consent",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the box then says it was sent and the button reads Sent (disabled)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the stand-in database holds the lead: answer under the question text, Consent Yes, a \"Video question\" message",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the video resumes after the answer is sent",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 an \"answer\" analytics event (cue_click answer-q1) is recorded once, without the answer text",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 analytics: each question or cue is counted as shown once per visit (cue_shown for q1, cuePlain)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the next question (typed answer) replaces it at its time and pauses the video again",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 a typed answer is saved as a second lead under its question text",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 seeking back to the question time re-arms it: it is shown again, unanswered",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 re-arming the question pauses the video again",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 the wrong-path answer is a separate lead (answer text distinguishes right from wrong; no scoring in the runtime)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 seeking back before the question time removes it again (disarmed)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "question page: no horizontal overflow",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "question page: no page errors",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 a choice question without a choice posts nothing",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-064"
+      ],
+      "name": "VP-064 a choice question without a consent box sends on one choice",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 the first clip plays first",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 a native seek inside a clip keeps the same clip and shows no choices yet",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 at the end of the clip the choices and Watch again are offered",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 Watch again on a clip with choices replays the same clip from 0 and hides the choices",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 choosing the right answer switches the source to the buyer clip and plays it",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 the buyer clip offers only Start over and Watch again",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 Start over (the \"back\" path) returns to the first clip and plays it",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 the loop (intro, buyer, start over, intro) can be walked again and the wrong answer switches to the seller clip",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 the final clip has no choices, only Watch again",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 Watch again on the final clip restarts the whole path from the first clip",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 branch analytics: one event per choice (buyer 1, seller 1, intro 1 from Start over), none duplicated",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 completion is recorded once, on the final clip only",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "branching page: no horizontal overflow",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "branching page: no page errors",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 a graph with a loop (no restart flag) is rejected: the page video plays and no choices show",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 the first clip plays first",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 a native seek inside a clip keeps the same clip and shows no choices yet",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 at the end of the clip the choices and Watch again are offered",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 phone: the choice buttons fit the screen",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 Watch again on a clip with choices replays the same clip from 0 and hides the choices",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 choosing the right answer switches the source to the buyer clip and plays it",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 the buyer clip offers only Start over and Watch again",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 Start over (the \"back\" path) returns to the first clip and plays it",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 the loop (intro, buyer, start over, intro) can be walked again and the wrong answer switches to the seller clip",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 the final clip has no choices, only Watch again",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 Watch again on the final clip restarts the whole path from the first clip",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 branch analytics: one event per choice (buyer 1, seller 1, intro 1 from Start over), none duplicated",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 completion is recorded once, on the final clip only",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "branching page: no horizontal overflow",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "branching page: no page errors",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-065"
+      ],
+      "name": "VP-065 a graph with a loop (no restart flag) is rejected: the page video plays and no choices show",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 the playlist lists Welcome, Features, Pricing; the first is current and loaded",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 at the end of clip 1 the end screen offers \"Up next: Features\" (no timer: advancing is the viewer's click)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 next: Up next loads the second clip and plays it by itself, marker moves",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 previous: choosing the first entry goes back to clip 1 and plays it",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 jumping forward to the third clip works",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 the last clip offers no \"Up next\", only Watch again",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 Watch again on the last clip starts the playlist from clip 1",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 playlist analytics: one event per chosen switch (clip2 once via Up next, clip1 once via the list, clip3 once); the automatic restart at the end is not a choice and sends none",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "playlist page: no horizontal overflow",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "playlist page: no page errors",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 the playlist lists Welcome, Features, Pricing; the first is current and loaded",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 phone: the playlist fits the screen",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 at the end of clip 1 the end screen offers \"Up next: Features\" (no timer: advancing is the viewer's click)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 next: Up next loads the second clip and plays it by itself, marker moves",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 previous: choosing the first entry goes back to clip 1 and plays it",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 jumping forward to the third clip works",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 the last clip offers no \"Up next\", only Watch again",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 Watch again on the last clip starts the playlist from clip 1",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "VP-066 playlist analytics: one event per chosen switch (clip2 once via Up next, clip1 once via the list, clip3 once); the automatic restart at the end is not a choice and sends none",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "playlist page: no horizontal overflow",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-066"
+      ],
+      "name": "playlist page: no page errors",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 the transcript lists the 4 WebVTT lines in time order with a clock",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 before playing, no line is highlighted",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 the highlighted line moves with playback (First line, then Second line) and only one is highlighted",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 clicking the 4th line seeks to its time (6.5 s) and plays",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 the clicked line becomes the highlighted one (right after the click)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 clicking an earlier line seeks backwards (0.5 s) and the highlight moves back with it",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 keyboard: Arrow keys move between lines and Enter seeks to the third line (4.5 s)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 each transcript click sends a seek event labelled \"transcript\" (no text)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "transcript page: no horizontal overflow",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "transcript page: no page errors",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 the WebVTT subtitles file becomes a real <track kind=subtitles> served from a same-origin blob with its 2 cues",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 with \"Clickable transcript\" on and no pasted text, the transcript is built from the same file",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 clicking a transcript line built from the subtitles file seeks to its time (3.5 s)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "subtitles page: no horizontal overflow",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "subtitles page: no page errors",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 the transcript lists the 4 WebVTT lines in time order with a clock",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 before playing, no line is highlighted",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 phone: the transcript box fits the screen",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 the highlighted line moves with playback (First line, then Second line) and only one is highlighted",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 clicking the 4th line seeks to its time (6.5 s) and plays",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 the clicked line becomes the highlighted one (right after the click)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 clicking an earlier line seeks backwards (0.5 s) and the highlight moves back with it",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 keyboard: Arrow keys move between lines and Enter seeks to the third line (4.5 s)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 each transcript click sends a seek event labelled \"transcript\" (no text)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "transcript page: no horizontal overflow",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "transcript page: no page errors",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 the WebVTT subtitles file becomes a real <track kind=subtitles> served from a same-origin blob with its 2 cues",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 with \"Clickable transcript\" on and no pasted text, the transcript is built from the same file",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "VP-062 clicking a transcript line built from the subtitles file seeks to its time (3.5 s)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "subtitles page: no horizontal overflow",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-062"
+      ],
+      "name": "subtitles page: no page errors",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 before its time the cues are not shown",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 seeking FORWARD into the window arms the button and hotspot",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 seeking forward past the end time disarms them",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 a cue with no end time stays up once reached",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 seeking BACKWARD removes the later cue and re-arms the earlier window",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 seeking back before everything clears all cues",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-061"
+      ],
+      "name": "VP-061 a chapter button seeks back to its time",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 analytics: re-arming a cue does not count it as shown again (cue_shown once per cue per visit)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "cue page: no horizontal overflow",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "cue page: no page errors",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 before its time the cues are not shown",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 seeking FORWARD into the window arms the button and hotspot",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 seeking forward past the end time disarms them",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 a cue with no end time stays up once reached",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 seeking BACKWARD removes the later cue and re-arms the earlier window",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 seeking back before everything clears all cues",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 phone: the timed button sits under the picture inside the screen",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-061"
+      ],
+      "name": "VP-061 a chapter button seeks back to its time",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 analytics: re-arming a cue does not count it as shown again (cue_shown once per cue per visit)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "cue page: no horizontal overflow",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "cue page: no page errors",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 the timed button shows in its window on the first run",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-060"
+      ],
+      "name": "VP-060 the in-video form opens at 3 s and pauses the video",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-060"
+      ],
+      "name": "VP-060 Skip closes the form and the video resumes",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-063"
+      ],
+      "name": "VP-063 the end screen shows the end cue and Watch again",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-063"
+      ],
+      "name": "VP-063 replay resets: end screen gone, playhead back near 0, playing",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 replay re-arms the timed button (shows again in its window)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-060"
+      ],
+      "name": "VP-060 replay re-arms the form: it opens again at 3 s (dismissal is cleared)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-063"
+      ],
+      "name": "replay page: no horizontal overflow",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-063"
+      ],
+      "name": "replay page: no page errors",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 the timed button shows in its window on the first run",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-060"
+      ],
+      "name": "VP-060 the in-video form opens at 3 s and pauses the video",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-060"
+      ],
+      "name": "VP-060 Skip closes the form and the video resumes",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-063"
+      ],
+      "name": "VP-063 the end screen shows the end cue and Watch again",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-063"
+      ],
+      "name": "VP-063 replay resets: end screen gone, playhead back near 0, playing",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057"
+      ],
+      "name": "VP-057 replay re-arms the timed button (shows again in its window)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-060"
+      ],
+      "name": "VP-060 replay re-arms the form: it opens again at 3 s (dismissal is cleared)",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-063"
+      ],
+      "name": "replay page: no horizontal overflow",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-063"
+      ],
+      "name": "replay page: no page errors",
+      "tag": "phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057",
+        "VP-061",
+        "VP-064",
+        "VP-065"
+      ],
+      "name": "persist: the editor preview already plays the choose-your-path first clip, not the page video (branching wins over the playlist)",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057",
+        "VP-061",
+        "VP-064",
+        "VP-065"
+      ],
+      "name": "persist: the saved page holds the cues, branching graph and playlist exactly as typed",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057",
+        "VP-061",
+        "VP-064",
+        "VP-065"
+      ],
+      "name": "persist: no page errors while editing and saving",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057",
+        "VP-061",
+        "VP-064",
+        "VP-065"
+      ],
+      "name": "persist: reloading the editor shows the same cues, branching and playlist in their fields",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057",
+        "VP-061",
+        "VP-064",
+        "VP-065"
+      ],
+      "name": "persist: and the reloaded preview draws the chapter list for the saved chapter cue",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057",
+        "VP-061",
+        "VP-064",
+        "VP-065"
+      ],
+      "name": "persist: the published page plays the saved branching graph (first clip) and shows the saved chapter",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "interactive-verify",
+      "vp": [
+        "VP-057",
+        "VP-061",
+        "VP-064",
+        "VP-065"
+      ],
+      "name": "persist: the saved question appears on the published page at its time and pauses",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": []
+}

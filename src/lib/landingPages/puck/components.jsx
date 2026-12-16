@@ -200,6 +200,15 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const formCue = layer && !preview && started && !ended ? activeCues(cues, time).find((c) => c.type === 'form' && !dismissed.includes(c.id)) : null;
   const formPreview = layer && preview ? cues.find((c) => c.type === 'form') : null;
   useEffect(() => { if (formCue && formId.current !== formCue.id) { formId.current = formCue.id; ref.current?.pause?.(); fire('form_open', { id: formCue.id }); } }, [formCue?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // A question holds the video while it is open (like the in-video form): it pauses when the question appears, and again each time a seek back re-arms it.
+  const questionCue = layer && !preview && started && !ended ? live.find((c) => c.type === 'question' && c.answer !== 'none') : null;
+  const questionId = useRef('');
+  useEffect(() => {
+    if (!questionCue) { questionId.current = ''; return; }
+    if (questionId.current === questionCue.id) return;
+    questionId.current = questionCue.id;
+    ref.current?.pause?.();
+  }, [questionCue?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // A cue counts as shown once per visit when it appears (ids only; the tracker keeps the once-per-visit list). Powers "click rate when shown".
   const shownIds = [...live.map((c) => c.id), ...(formCue ? [formCue.id] : [])].join('|');
   useEffect(() => { if (shownIds) shownIds.split('|').forEach((id) => fire('cue_shown', { id })); }, [shownIds]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -218,6 +227,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     const res = await (handlers.onLead?.(lead.fields, leadMeta('lead-generator', cueSubmission(`${cue.id}:${answer}`))) ?? { error: 'Could not send. Please try again.' });
     if (res?.error) return { error: 'Could not send. Please try again.' };
     fire('answer', { id: cue.id });
+    void ref.current?.play?.();   // the answer is in: keep watching
     return { ok: true };
   };
   const submissions = useRef({});

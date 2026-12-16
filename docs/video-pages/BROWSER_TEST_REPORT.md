@@ -2,7 +2,7 @@
 
 Real Chromium against the running app at desktop (1500px), tablet (768px) and phone (390px) widths, with a stand-in backend and a fixed signed-out test session. Nothing here ran on production, signed in, or against the live discovery service. Result files: `docs/video-pages/browser-results/`. Regenerate with `node scripts/video-pages-browser-report.mjs`.
 
-Checks: 928 of 928 passed. Features fully browser-tested: 80. Tested in part: 49. Not testable in a browser: 5. Failing: 1. Not covered: 1.
+Checks: 1417 of 1417 passed. Features fully browser-tested: 83. Tested in part: 47. Not testable in a browser: 4. Failing: 1. Not covered: 1.
 
 "Not testable" means the behaviour lives on the server (not wired yet, by decision), needs a signed-in session or a live third-party service, or is not rendered on Puck pages. Those features are not advertised.
 
@@ -29,11 +29,11 @@ Checks: 928 of 928 passed. Features fully browser-tested: 80. Tested in part: 49
 | VP-019 | Automatic Business Galleries | partial | browser-tested (4 checks) |  |
 | VP-020 | Automatic FAQ Sections | partial | browser-tested (2 checks) |  |
 | VP-021 | Automatic Offer Sections | partial | browser-tested (2 checks) |  |
-| VP-022 | Automatic Contact Sections | implemented | browser-tested (4 checks) |  |
+| VP-022 | Automatic Contact Sections | partial | browser-tested (4 checks) |  |
 | VP-023 | Automatic Logo Import | implemented | browser-tested (5 checks) |  |
 | VP-024 | Logo Variations | implemented | not testable in a browser | Logo variations: rankLogoVariants() exists but no screen offers logo variants or a light/dark preview, so there is nothing to drive in a browser (unit tests only). |
-| VP-025 | Brand Color Import | implemented | browser-tested (5 checks) |  |
-| VP-026 | Brand Typography Import | implemented | browser-tested (3 checks) |  |
+| VP-025 | Brand Color Import | partial | browser-tested (5 checks) |  |
+| VP-026 | Brand Typography Import | partial | browser-tested (3 checks) |  |
 | VP-027 | Brand Imagery Library | partial | browser-tested in part (3 checks); rest not testable | A brand imagery library shared across pages / the media picker is not built; only persistence of approved pictures on the page is browser-tested. |
 | VP-028 | Brand Messaging | implemented | browser-tested (4 checks) |  |
 | VP-029 | Brand Tone Suggestions | implemented | browser-tested in part (3 checks); rest not testable | Website-derived tone suggestion (inferTone) is not connected to any screen; only the manual tone choice and its guidance are browser-tested (see the failing persistence check). |
@@ -64,16 +64,16 @@ Checks: 928 of 928 passed. Features fully browser-tested: 80. Tested in part: 49
 | VP-054 | Conditional Page Content | implemented | browser-tested (12 checks) |  |
 | VP-055 | Individual Prospect Preview | existing | browser-tested (4 checks) |  |
 | VP-056 | Bulk Page Personalization | partial | browser-tested in part (71 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
-| VP-057 | Multiple Timed CTAs | implemented | browser-tested (27 checks) |  |
+| VP-057 | Multiple Timed CTAs | implemented | browser-tested (57 checks) |  |
 | VP-058 | Interactive Product Hotspots | implemented | browser-tested (11 checks) |  |
 | VP-059 | Interactive Service Hotspots | implemented | browser-tested (3 checks) |  |
-| VP-060 | Timed Lead Forms | implemented | browser-tested (8 checks) |  |
-| VP-061 | Video Chapters | implemented | browser-tested (5 checks) |  |
-| VP-062 | Interactive Transcript | existing | not testable in a browser | The interactive transcript lives in the legacy template renderer (config.transcript, parseTranscript). The public route app/p/[slug] renders only config.puck and returns 404 for a  |
-| VP-063 | Video End Screens | implemented | browser-tested (6 checks) |  |
-| VP-064 | Interactive Questions | implemented | browser-tested in part (3 checks); rest not testable | Storing a viewer's answer needs the server to record interaction events (FEATURE_MATRIX VP-064: "Answers are not stored until the server records interaction events"); the browser c |
-| VP-065 | Branching Video Experiences | implemented | browser-tested in part (10 checks); rest not testable | Per-clip analytics for branching (which path was chosen, which clip was watched) cannot be observed: the player emits fire("branch")/fire("playlist") to handlers.onInteraction, and |
-| VP-066 | Video Playlist Sections | implemented | browser-tested (9 checks) |  |
+| VP-060 | Timed Lead Forms | implemented | browser-tested (14 checks) |  |
+| VP-061 | Video Chapters | implemented | browser-tested (14 checks) |  |
+| VP-062 | Interactive Transcript | implemented | browser-tested (31 checks) |  |
+| VP-063 | Video End Screens | implemented | browser-tested (14 checks) |  |
+| VP-064 | Interactive Questions | implemented | browser-tested (55 checks) |  |
+| VP-065 | Branching Video Experiences | implemented | browser-tested (48 checks) |  |
+| VP-066 | Video Playlist Sections | implemented | browser-tested (30 checks) |  |
 | VP-067 | Picture-in-Picture Playback | implemented | browser-tested (5 checks) |  |
 | VP-068 | Advanced Playback Controls | implemented | browser-tested (7 checks) |  |
 | VP-069 | Conditional Form Fields | implemented | browser-tested (11 checks) |  |
@@ -134,7 +134,7 @@ Checks: 928 of 928 passed. Features fully browser-tested: 80. Tested in part: 49
 | VP-124 | Campaign Export | implemented | browser-tested (7 checks) |  |
 | VP-125 | Automatic Image Optimization | implemented | browser-tested (10 checks) |  |
 | VP-126 | Lazy Image Loading | implemented | browser-tested (4 checks) |  |
-| VP-127 | Lazy Video Loading | partial | browser-tested in part (1 checks); rest not testable | The lazy part (preload "none" and loading a clip only when it scrolls near the viewport, via observeNear/videoPreload) is not wired into the video player: the matrix says "the vide |
+| VP-127 | Lazy Video Loading | implemented | browser-tested in part (1 checks); rest not testable | The lazy part (preload "none" and loading a clip only when it scrolls near the viewport, via observeNear/videoPreload) is not wired into the video player: the matrix says "the vide |
 | VP-128 | Responsive Images | partial | browser-tested (3 checks) |  |
 | VP-129 | Adaptive Page Layouts | existing | browser-tested (1 checks) |  |
 | VP-130 | Page Speed Diagnostics | implemented | browser-tested (7 checks) |  |
