@@ -8,3 +8,4 @@ export { sampleFrames, getCachedSamples, hasCachedSamples, setCachedSamples, mea
 export { reflowTextCollisions, REFLOW_OVERLAP_RATIO } from './textReflow'
 export { reflowCollisions, collidingLayerIds } from './collisions'
 export * from './layoutQa'
+export * from './designCollision'

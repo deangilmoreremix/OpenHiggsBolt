@@ -23,7 +23,8 @@ import {
   useVideoConfig,
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
-import { trimBeforeFrames, videoFreezeFrames, videoPlaybackRate } from './videoTiming'
+import { planVideoSegments, sourceSecondsAtFrame, trimBeforeFrames, videoFreezeFrames, videoPlaybackRate } from './videoTiming'
+import { VideoLayersLayer } from './VideoLayersLayer'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, staggerModeFor, usesWordEntrance, wordEntrance } from './motion'
@@ -43,9 +44,10 @@ import { CaptionsLayer } from './CaptionsLayer'
 import { clearCaptions } from '../captions/captionReflow'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
 import { TextBackgroundBox } from './TextBackgroundBox'
-import { applyTextCase } from './textTypography'
+import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpacity } from './textTypography'
+import { TextOpacityGroup } from './TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, type TextStyleKind } from './textStyle'
-import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
+import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
 import { toPlayablePreviewMediaUrl } from './remoteMedia'
@@ -496,6 +498,28 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
+      const segments = planVideoSegments(settings)
+      if (segments.length) {
+        // Cut list: each stretch of the source plays in its own Sequence, back to back; the sound follows the same stretch.
+        return (
+          <>
+            {segments.map((s, i) => (
+              <Sequence key={i} from={s.from} durationInFrames={s.length} name={`Cut ${i + 1}`}>
+                <Video
+                  src={src}
+                  muted={false}
+                  volume={(f: number) => videoGainAt(settings, f + s.from)}
+                  trimBefore={s.trimBefore || undefined}
+                  playbackRate={s.rate}
+                  onError={handleMediaError}
+                  objectFit="cover"
+                  style={{ width: '100%', height: '100%', filter: lookCss }}
+                />
+              </Sequence>
+            ))}
+          </>
+        )
+      }
       if (freeze) {
         // Freeze frame: play to the freeze point, hold that one picture (sound off), then play on from where it stopped.
         const at = Math.min(freeze.start, Math.max(0, settings.durationInFrames - 1))
@@ -864,6 +888,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       brand={brandColors}
                       ImageComponent={Img as never}
                       motion={motion}
+                      aspects={urls.slice(0, 4).map((u) => settings.imageHints?.[u]?.aspect)}
                     />
                   ) : style ? (
                     <StyledBusinessImage
@@ -910,9 +935,11 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     })}
                   >
                     {/* The measured rows, so the pill is exactly as wide/tall as its box and never leaves the frame. */}
-                    {box.lines && box.lines.length > 0
-                      ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{line}</div>)
-                      : text}
+                    <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
+                      {box.lines && box.lines.length > 0
+                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                        : text}
+                    </TextOpacityGroup>
                   </span>
                 </div>
               </AbsoluteFill>
@@ -931,7 +958,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               })()
             : null
           // Strength adapts to the measured brightness of the footage behind this text at this moment.
-          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, (trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor) : 0
+          const scrimPeak = scrimBox ? withScrimFloor(scrimPeakAt(lumaSamples, scrimBox, compW, compH, sourceSecondsAtFrame(settings, frame), textColor), layer.scrimStrength) : 0
           const scrim = scrimBox && scrimPeak > 0.005 ? scrimForBox(scrimBox, compW, compH) : null
           const align = textAlignFor(layer, box, compW, text)
           // The rounded multi-line text background (and the gradient's glyph extent) come from the same measured metrics the editor uses.
@@ -959,7 +986,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // one run. Decided for the whole text, not per line: a wrapped line that holds only the Latin words of an Arabic sentence would
           // otherwise be drawn as atomic inline-blocks in a right-to-left paragraph and read backwards.
           const mixedText = hasMixedDirection(text)
-          const renderWords = (segment: string, offset: number) => {
+          const renderWords = (segment: string, offset: number, decorative = false) => {
             const mixed = mixedText
             return wordsOf(segment).map((word, i) => {
               const w = wordEntrance(offset + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
@@ -967,7 +994,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 <React.Fragment key={offset + i}>
                   {i > 0 ? ' ' : null}
                   <span
-                    data-testid="entrance-word"
+                    data-testid={decorative ? undefined : 'entrance-word'}
                     style={mixed ? { opacity: w.opacity } : { display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined }}
                   >
                     {word}
@@ -997,8 +1024,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 {typoMetrics && layer.typography?.background ? (
                   <TextBackgroundBox background={layer.typography.background} metrics={typoMetrics} align={align} rotation={layer.rotation} origin={{ leftPx: box.leftPx, topPx: box.topPx }} />
                 ) : null}
-                <div
-                  style={{
+                {(() => {
+                  const textStyle: React.CSSProperties = {
                     ...layerTextStyle(layer.kind as TextStyleKind, {
                       typography: layer.typography,
                       ink: typoMetrics ? { offsetLeftPx: (typoMetrics.inkLeftPx ?? typoMetrics.leftPx) - typoMetrics.leftPx, widthPx: typoMetrics.inkWidthPx ?? typoMetrics.widthPx, heightPx: typoMetrics.heightPx } : undefined,
@@ -1014,20 +1041,31 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     ...(textReveal.clipPath ? { clipPath: textReveal.clipPath } : {}),
                     ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
                     ...(textReveal.opacity < 1 ? { opacity: textReveal.opacity } : {}),
-                  }}
-                >
-                  {unitMode
-                    ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} />
-                    : drawLines
-                    ? drawLines.map((line, li) => (
-                        <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>
-                          {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0)) : line || '\u00A0'}
+                  }
+                  const body = (decorative: boolean) =>
+                    unitMode
+                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} />
+                      : drawLines
+                      ? drawLines.map((line, li) => (
+                          <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
+                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative) : line || '\u00A0'}
+                          </div>
+                        ))
+                      : wordMode
+                        ? renderWords(text, 0, decorative)
+                        : text
+                  return (
+                    <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
+                      {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
+                      {layer.typography && needsOutlineUnderlay(layer.typography) ? (
+                        <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
+                          <div style={{ ...textStyle, ...(outlineUnderlayCss(layer.typography, box.fontSizePx) as React.CSSProperties), ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}) }}>{body(true)}</div>
                         </div>
-                      ))
-                    : wordMode
-                      ? renderWords(text, 0)
-                      : text}
-                </div>
+                      ) : null}
+                      <div style={textStyle}>{body(false)}</div>
+                    </TextOpacityGroup>
+                  )
+                })()}
               </AbsoluteFill>
               {ruleStyle ? (
                 <AbsoluteFill
@@ -1042,6 +1080,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         })()))}
         <ShapesLayer shapes={settings.shapes} frame={frame} fps={settings.fps} compW={compW} compH={compH} fallbackFont={settings.brandFonts?.heading} />
         <LottieLayer clips={settings.lotties} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} />
+        <VideoLayersLayer layers={settings.videoLayers} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} resolveSrc={toPlayablePreviewMediaUrl} />
         <CaptionsLayer captions={clearedCaptions} compH={compH} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so

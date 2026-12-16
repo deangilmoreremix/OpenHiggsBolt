@@ -30,6 +30,7 @@ import { LookPanel } from './LookPanel'
 import { FootageTimingPanel } from './FootageTimingPanel'
 import { ShapesPanel } from './ShapesPanel'
 import { LottiePanel } from './LottiePanel'
+import { VideoLayersPanel } from './VideoLayersPanel'
 import { AudioPanel } from './AudioPanel'
 import { PersonalizationTypePicker } from './PersonalizationTypePicker'
 import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
@@ -70,7 +71,8 @@ import {
   sceneLengths,
 } from '../preview/presets'
 import { TextBackgroundBox } from '../preview/TextBackgroundBox'
-import { applyTextCase, patchTypography } from '../preview/textTypography'
+import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, patchTypography, textGroupOpacity } from '../preview/textTypography'
+import { TextOpacityGroup } from '../preview/TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, textAlignFor } from '../preview/textStyle'
 import { isRtlText } from '../preview/textLayout'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
@@ -401,7 +403,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const editableLayers = settings.layers.filter((layer) => layer.kind !== 'endCard' && !isSceneLayer(layer))
   const selected = settings.layers.find((layer) => layer.id === selectedId) || settings.layers[0] || null
   // Shapes and Lottie clips live in their own stores but are edited like layers: this is the selection and the writes for them.
-  const itemSettings = useMemo<ItemSettings>(() => ({ shapes: settings.shapes, lotties: settings.lotties, width: compW, height: compH }), [settings.shapes, settings.lotties, compW, compH])
+  const itemSettings = useMemo<ItemSettings>(() => ({ shapes: settings.shapes, lotties: settings.lotties, videoLayers: settings.videoLayers, width: compW, height: compH }), [settings.shapes, settings.lotties, settings.videoLayers, compW, compH])
   const items = useMemo(() => listOverlayItems(itemSettings), [itemSettings])
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
   const [extraItemIds, setExtraItemIds] = useState<string[]>([])
@@ -924,7 +926,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     look?.style ? (
                       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
                         {look.style.presetId === 'multi-image-collage' ? (
-                          <ImageCollage urls={imgUrls.slice(0, 4)} imageStyle={look.style} boxWidth={box.width} boxHeight={box.width} compHeight={compH} compShort={Math.min(compW, compH)} factor={factor} brand={settings.brandColors} motion={imageMotionTransform(look.style, 0, 0, 1)} />
+                          <ImageCollage urls={imgUrls.slice(0, 4)} imageStyle={look.style} boxWidth={box.width} boxHeight={box.width} compHeight={compH} compShort={Math.min(compW, compH)} factor={factor} brand={settings.brandColors} motion={imageMotionTransform(look.style, 0, 0, 1)} aspects={imgUrls.slice(0, 4).map((u) => inputProps.settings?.imageHints?.[u]?.aspect)} />
                         ) : (
                           <StyledBusinessImage
                             src={imageUrl}
@@ -960,9 +962,11 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           pointerEvents: 'none',
                         }}
                       >
-                        {box.lines && box.lines.length > 0
-                          ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
-                          : text}
+                        <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
+                          {box.lines && box.lines.length > 0
+                            ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                            : text}
+                        </TextOpacityGroup>
                       </span>
                     </div>
                   ) : (
@@ -970,8 +974,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     {textMetrics && layer.typography?.background && !repeatsName ? (
                       <TextBackgroundBox background={layer.typography.background} metrics={textMetrics} align={stageAlign} factor={factor} origin={{ leftPx: textMetrics.leftPx, topPx: textMetrics.topPx }} />
                     ) : null}
-                    <div
-                      style={{
+                    {(() => {
+                      const stageStyle: React.CSSProperties = {
                         ...layerTextStyle(isTextStyleKind(layer.kind) ? layer.kind : 'headline', {
                           typography: repeatsName ? undefined : layer.typography,
                           ink: textMetrics ? { offsetLeftPx: (textMetrics.inkLeftPx ?? textMetrics.leftPx) - textMetrics.leftPx, widthPx: textMetrics.inkWidthPx ?? textMetrics.widthPx, heightPx: textMetrics.heightPx, scale: factor } : undefined,
@@ -984,18 +988,25 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                         }),
                         pointerEvents: 'none',
                         ...(repeatsName ? { opacity: 0.45, fontStyle: 'italic', fontSize: Math.max(10, box.fontSize * 0.55) } : {}),
-                      }}
-                      data-testid={repeatsName ? 'overlay-repeat-placeholder' : undefined}
-                    >
-                      {/* The measured layout's own rows, exactly what the render draws, so the stage never wraps differently from the video. */}
-                      {box.lines && !repeatsName && stageAlign !== 'justify'
-                        ? box.lines.map((line, i) => (
-                            <div key={i} style={{ whiteSpace: 'nowrap' }}>
-                              {line || '\u00A0'}
+                      }
+                      const rows = (decorative: boolean) =>
+                        box.lines && !repeatsName && stageAlign !== 'justify'
+                          ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap' }}>{line || '\u00A0'}</div>)
+                          : decorative ? text : text
+                      return (
+                        <TextOpacityGroup opacity={repeatsName ? undefined : textGroupOpacity(layer.typography)}>
+                          {!repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (
+                            <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
+                              <div style={{ ...stageStyle, ...(outlineUnderlayCss(layer.typography, box.fontSize) as React.CSSProperties) }}>{rows(true)}</div>
                             </div>
-                          ))
-                        : text}
-                    </div>
+                          ) : null}
+                          <div style={stageStyle} data-testid={repeatsName ? 'overlay-repeat-placeholder' : undefined}>
+                            {/* The measured layout's own rows, exactly what the render draws, so the stage never wraps differently from the video. */}
+                            {rows(false)}
+                          </div>
+                        </TextOpacityGroup>
+                      )
+                    })()}
                     </>
                   )}
                 </>
@@ -1241,9 +1252,10 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
-          {inputProps.videoUrl && !inputProps.isImageSource && <FootageTimingPanel />}
+          {inputProps.videoUrl && !inputProps.isImageSource && <FootageTimingPanel videoUrl={inputProps.videoUrl} />}
           {/* Shapes and Lottie are advanced graphics: with the other option panels (Advanced Editing), not in the guided steps. */}
           {showOptionPanels && <ShapesPanel inputProps={inputProps} selectedId={selectedItem?.source === 'shape' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
+          {showOptionPanels && <VideoLayersPanel selectedId={selectedItem?.source === 'video' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
           {showOptionPanels && <LottiePanel selectedId={selectedItem?.source === 'lottie' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
           {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
           <AudioPanel />
@@ -1639,7 +1651,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   capture={() => captureTextStyle(selected, settings.brandColors)}
                   applyDisabled={Boolean(selected.locked)}
                   defaultName={`${layerLabel(selected)} style`}
-                  onApply={(s) => { if (s.kind === 'text') updatePreviewLayer(selected.id, applyTextStyle(s.style, settings.brandColors)) }}
+                  onApply={(s) => { if (s.kind === 'text') updatePreviewLayer(selected.id, applyTextStyle(s.style, settings.brandColors, selected)) }}
                 />
               )}
 

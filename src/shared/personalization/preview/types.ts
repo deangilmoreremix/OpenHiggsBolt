@@ -125,6 +125,8 @@ export interface PreviewLayer {
    * own; `recommended` = the placement engine. Absent = the template default.
    */
   placementSource?: 'manual' | 'recommended'
+  /** Optional floor (0..0.85) for the soft dark band behind this text: a readability correction that never changes the text colour. Absent = adaptive scrim only. */
+  scrimStrength?: number
 }
 
 /** A rectangle in normalized frame coordinates; (x, y) is the TOP-LEFT corner. */
@@ -197,6 +199,10 @@ export interface PersonalizationPreviewSettings {
   videoRate?: number
   /** A freeze frame on the source video: from `at` seconds into the OUTPUT the picture holds for `hold` seconds (sound muted), then plays on from where it stopped. Absent = no freeze. */
   videoFreeze?: { at: number; hold: number }
+  /** A cut list for the source video: stretches of the clip (source seconds, optional speed) played back to back in this order. When present it replaces trim, speed and freeze. Absent = the clip plays as one piece. */
+  videoSegments?: { start: number; end: number; rate?: number }[]
+  /** Extra video clips placed on the frame (picture-in-picture). Optional so saved projects restore unchanged. */
+  videoLayers?: import('./videoLayers').VideoLayer[]
   showEndCard: boolean
   /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
   brandFonts?: {

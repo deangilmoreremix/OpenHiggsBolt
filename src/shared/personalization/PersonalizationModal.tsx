@@ -102,6 +102,7 @@ import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
 import { HelpDrawer } from './HelpDrawer'
 import { OverlayEditor } from './guided/OverlayEditor'
+import { AdvancedRenderPanel } from './guided/AdvancedRenderPanel'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
@@ -1469,13 +1470,21 @@ export default function PersonalizationModal() {
       generation.status === 'error' ||
       (generation.status === 'complete' && result?.metadata?.source === 'branded-render'))
 
+  // A branded render started from Advanced Editing ("Render and download (no AI)") keeps the editor on screen, so its progress,
+  // Cancel and any error stay next to the settings (the full-page progress view has no Cancel). When it finishes the result view opens.
+  const brandedRenderInAdvanced =
+    !simpleModeActive &&
+    generation.source === 'branded-render' &&
+    (generation.status === 'generating' || generation.status === 'processing' || generation.status === 'error')
+
   // Advanced Editing is the body: on wide screens the dialog becomes a fixed
   // frame whose panes scroll on their own (see advanced/AdvancedWorkspace.tsx).
   const advancedFrame =
-    !(generation.status === 'complete' && result) &&
+    brandedRenderInAdvanced ||
+    (!(generation.status === 'complete' && result) &&
     generation.status !== 'error' &&
     !personalizationInProgress &&
-    !simpleModeActive
+    !simpleModeActive)
 
   const generateLabel = outputType === 'prompt'
     ? '✦ Personalize Prompt'
@@ -1703,14 +1712,14 @@ export default function PersonalizationModal() {
               mode={mode}
               setMode={setMode}
             />
-          ) : generation.status === 'error' ? (
+          ) : generation.status === 'error' && !brandedRenderInAdvanced ? (
             <ErrorView
               errorMessage={generation.errorMessage}
               retry={generation.failedStage === 'prompt' ? handlePersonalize : retry}
               returnToEditing={returnToEditing}
               stage={generation.failedStage}
             />
-          ) : personalizationInProgress ? (
+          ) : personalizationInProgress && !brandedRenderInAdvanced ? (
             <ProgressView
               status={generation.status}
               progress={generation.progress}
@@ -5580,6 +5589,8 @@ function AdvancedOverlaySection({ source }: { source: PersonalizationSource | nu
       <div style={{ marginTop: 16 }}>
         <OverlayEditor inputProps={inputProps} addDesigns />
       </div>
+      {/* Render and download without AI, from Advanced Mode (the same render as Simple Mode step 4). */}
+      <AdvancedRenderPanel inputProps={inputProps} />
     </section>
   )
 }

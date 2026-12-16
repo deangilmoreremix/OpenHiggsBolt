@@ -29,6 +29,7 @@ import { canvasGlyphProbe, correctionFor, detectLayoutIssues, withLayoutQa } fro
 import { effectiveLayerFont } from '../templates/brandFont'
 import { fontStackById } from '../preview/presets'
 import { splitSideFor } from '../preview/imagePresets'
+import { useDesignCollisions } from './useDesignCollisions'
 import {
   compositionZones,
   profileForSource,
@@ -160,9 +161,11 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     [settings, brand, zones, samples, aspects, profile],
   )
 
+  // Collisions inside designs and scenes, measured from the preview's own rendered text; reported with a suggested fix, never auto-moved.
+  const designIssues = useDesignCollisions(settings, brand)
   const qaIssues = useMemo(
-    () => detectLayoutIssues(input, { glyphProbe: canvasGlyphProbe, fontFor: (layer) => fontStackById(effectiveLayerFont(layer, settings.brandFonts)) }),
-    [input, settings.brandFonts],
+    () => [...detectLayoutIssues(input, { glyphProbe: canvasGlyphProbe, fontFor: (layer) => fontStackById(effectiveLayerFont(layer, settings.brandFonts)) }), ...designIssues],
+    [input, settings.brandFonts, designIssues],
   )
   const report = useMemo(() => withLayoutQa(evaluateLayoutQuality(input), qaIssues), [input, qaIssues])
 

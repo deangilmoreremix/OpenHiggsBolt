@@ -2,6 +2,7 @@
 
 import { ShapeExportPanel } from './ShapeExportPanel'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
+import { ExportSettingsPanel } from './ExportSettingsPanel'
 import { suggestGoal } from '../templates/recommendations'
 import { publishedSignals } from '../profileSuggestions'
 import { AddDesignsPanel } from './AddDesignsPanel'
@@ -340,6 +341,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           how the final video is produced below: a branded render bakes your approved overlays onto the
           selected video, while AI generation is only for changes that need new imagery.
         </p>
+        {isBrandedPath && <div style={{ marginBottom: 12 }}><ExportSettingsPanel inputProps={inputProps} disabled={generating || extraRunning || shapeExport.status === 'running'} /></div>}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <button data-help={previewApproved ? 'approved' : 'approve this personalization'}
             type="button"

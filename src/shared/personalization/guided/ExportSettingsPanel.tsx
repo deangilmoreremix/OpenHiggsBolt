@@ -1,0 +1,100 @@
+'use client'
+
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import {
+  EXPORT_FORMATS_CHOICES, EXPORT_QUALITY_LABELS, EXPORT_RESOLUTIONS, exportOutputSize, getExportPrefs, scaleForResolution, setExportPrefs, subscribeExportPrefs,
+  type ExportFormatChoice, type ExportQualityChoice,
+} from '../exportPrefs'
+import { hasLibraryAnimations } from '../preview/libraryAnimations'
+import type { PreviewInputProps } from '../preview/types'
+import type { WebExportSupport } from '../webExport'
+import { C, chipStyle, hintStyle, labelStyle, softPanelStyle } from './tokens'
+
+const FPS_CHOICES = [24, 30, 60] as const
+const QUALITY_ORDER: ExportQualityChoice[] = ['default', 'very-low', 'low', 'medium', 'high', 'very-high']
+
+/**
+ * Export settings for the in-browser render (Simple Mode step 4 and the Advanced editor share it): size, frame rate, file format,
+ * quality. The choice is stored once (`exportPrefs`) and read by the render
+ * itself, so what the panel shows is what the file gets. Formats this browser cannot encode are disabled with the reason.
+ */
+export function ExportSettingsPanel({ inputProps, disabled = false }: { inputProps: PreviewInputProps; disabled?: boolean }): React.JSX.Element | null {
+  const ctx = useDemoPersonalize()
+  const { updatePreviewComposition } = ctx
+  const prefs = useSyncExternalStore(subscribeExportPrefs, getExportPrefs, getExportPrefs)
+  const settings = inputProps.settings
+  const [support, setSupport] = useState<WebExportSupport | null>(null)
+  useEffect(() => {
+    let live = true
+    void import('../webExport').then((m) => m.probeWebExportSupport()).then((s) => { if (live) setSupport(s) })
+    return () => { live = false }
+  }, [])
+
+  const size = exportOutputSize(prefs, settings)
+  if (!settings || !size) return null // no project settings yet (nothing to export)
+  const libraryFullSize = hasLibraryAnimations(settings) && prefs.resolution !== 'source'
+  const seconds = settings.durationInFrames / Math.max(1, settings.fps)
+  const noEncoder = support && !support.mp4.ok && !support.webm.ok
+  const formatOk = (id: ExportFormatChoice) => !support || id === 'auto' || (id === 'mp4' ? support.mp4.ok : support.webm.ok)
+  const formatReason = (id: ExportFormatChoice) => (!support || id === 'auto' ? null : id === 'mp4' ? support.mp4.reason : support.webm.reason)
+  const unsupported = (['mp4', 'webm'] as const).filter((id) => !formatOk(id)).map((id) => formatReason(id)).filter(Boolean) as string[]
+  // An explicitly chosen format this browser cannot make: say so before the render, not after.
+  const chosenMissing = prefs.format !== 'auto' && !formatOk(prefs.format)
+
+  return (
+    <div data-testid="export-settings" style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ ...labelStyle, margin: 0 }}>Export settings</div>
+
+      <div>
+        <div style={labelStyle}>Size</div>
+        <div role="group" aria-label="Export size" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {EXPORT_RESOLUTIONS.map((r) => (
+            <button key={r.id} type="button" data-testid={`export-res-${r.id}`} aria-pressed={prefs.resolution === r.id} disabled={disabled} onClick={() => setExportPrefs({ resolution: r.id })} style={chipStyle(prefs.resolution === r.id)}>{r.label}</button>
+          ))}
+        </div>
+        <p data-testid="export-size-note" style={{ ...hintStyle, margin: '4px 0 0' }}>
+          File size in pixels: {size.width} × {size.height}.{prefs.resolution === '1080p' && size.width === settings.width ? ' (The project is already 1080p or smaller; it is never enlarged.)' : ''}
+          {libraryFullSize ? ' This project uses Timeline library animations, which are always drawn at full size, so the file stays full size.' : ''}
+        </p>
+      </div>
+
+      <div>
+        <label style={labelStyle} htmlFor="export-fps">Frame rate</label>
+        <div role="group" aria-label="Frame rate" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {FPS_CHOICES.map((f) => (
+            <button key={f} id={f === 30 ? 'export-fps' : undefined} type="button" data-testid={`export-fps-${f}`} aria-pressed={settings.fps === f} disabled={disabled} onClick={() => updatePreviewComposition({ fps: f })} style={chipStyle(settings.fps === f)}>{f} fps</button>
+          ))}
+        </div>
+        <p style={{ ...hintStyle, margin: '4px 0 0' }}>The same setting as “Smoothness” in the project, so the preview matches the file. The video is {seconds.toFixed(1)} s long at {settings.fps} fps; changing the rate keeps the frame count, so the length in seconds changes with it.</p>
+      </div>
+
+      <div>
+        <div style={labelStyle}>File format</div>
+        <div role="group" aria-label="File format" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {EXPORT_FORMATS_CHOICES.map((f) => {
+            const ok = formatOk(f.id)
+            return (
+              <button key={f.id} type="button" data-testid={`export-format-${f.id}`} aria-pressed={prefs.format === f.id} disabled={disabled || !ok} title={ok ? undefined : formatReason(f.id) ?? undefined} onClick={() => setExportPrefs({ format: f.id })} style={{ ...chipStyle(prefs.format === f.id), opacity: ok ? 1 : 0.45 }}>{f.label}</button>
+            )
+          })}
+        </div>
+        {!support && <p style={{ ...hintStyle, margin: '4px 0 0' }}>Checking what this browser can encode…</p>}
+        {support && unsupported.length > 0 && (
+          <p data-testid="export-format-unsupported" role="status" style={{ ...hintStyle, margin: '4px 0 0', color: noEncoder ? C.danger : '#fcd34d' }}>{unsupported[0]}</p>
+        )}
+        {chosenMissing && <p data-testid="export-format-missing" role="alert" style={{ ...hintStyle, margin: '4px 0 0', color: C.danger }}>The chosen format is not available in this browser. Choose Automatic or the other format.</p>}
+        {support && !unsupported.length && <p style={{ ...hintStyle, margin: '4px 0 0' }}>Automatic gives MP4 (H.264) when this browser can encode it, otherwise WebM. Both formats are available here.</p>}
+      </div>
+
+      <div>
+        <label style={labelStyle} htmlFor="export-quality">Quality (video bitrate)</label>
+        <select id="export-quality" data-testid="export-quality" value={prefs.quality} disabled={disabled} onChange={(e) => setExportPrefs({ quality: e.target.value as ExportQualityChoice })} style={{ ...softPanelStyle, width: '100%', maxWidth: 260, color: C.text, fontSize: 12, padding: '6px 8px' }}>
+          {QUALITY_ORDER.map((q) => <option key={q} value={q}>{EXPORT_QUALITY_LABELS[q]}</option>)}
+        </select>
+        <p style={{ ...hintStyle, margin: '4px 0 0' }}>Lower quality gives a smaller file. Not applied to the second pass of Timeline library animations.</p>
+      </div>
+
+    </div>
+  )
+}

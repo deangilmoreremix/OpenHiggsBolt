@@ -107,6 +107,7 @@ import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
 import { cancelActiveExport } from './webExport'
+import { getExportPrefs, resolveExportOptions } from './exportPrefs'
 import { ALL_ASPECT_RATIOS, exportAllAspects } from './exportAllAspects'
 import { persistEditedPersonalizationAsset } from './editedAssetPersistence'
 
@@ -1119,7 +1120,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze' | 'videoSegments' | 'videoLayers'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -6346,7 +6347,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze' | 'videoSegments' | 'videoLayers'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         let next = { ...prev, ...patch }
@@ -6456,7 +6457,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       await exportAllAspects({
         inputProps,
         signal: controller.signal,
-        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: props, onProgress, signal: controller.signal }),
+        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: props, ...resolveExportOptions(getExportPrefs(), props.settings), onProgress, signal: controller.signal }),
         onProgress: ({ aspect, progress }) => update(aspect, { status: 'rendering', progress }),
         onResult: ({ aspect, result }) => {
           if (result.ok) {
@@ -6568,6 +6569,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setGeneration({
       ...EMPTY_GENERATION_STATE,
       status: 'generating',
+      source: 'branded-render',
       progress: 5,
       progressMessage: 'Preparing your branded video…',
     })
@@ -6580,6 +6582,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
       const exported = await exportPersonalizedVideo({
         inputProps,
+        // The customer's export settings (size, format, quality); none chosen = exactly the project's own size and the best format.
+        ...resolveExportOptions(getExportPrefs(), frozenSettings),
         onProgress: (progress) => {
           // Real render progress from the web renderer, mapped into the
           // existing generation state (10..95%) so the UI stays a plain bar.
@@ -6601,6 +6605,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         setGeneration({
           ...EMPTY_GENERATION_STATE,
           status: 'error',
+          source: 'branded-render',
           errorMessage: exported.error,
         })
         return
@@ -6649,6 +6654,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'error',
+        source: 'branded-render',
         errorMessage: error instanceof Error ? error.message : 'Branded render failed',
       })
     }
