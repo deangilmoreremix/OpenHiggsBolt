@@ -65,6 +65,7 @@ const cases = [
   { name: 'caption-arabic-rtl', bboxOnly: true, captions: { text: 'رعاية لطيفة لكل أفراد العائلة طوال أيام الأسبوع', language: 'ar' } },
   { name: 'caption-portrait', aspect: '9:16', captions: { text: 'Gentle, affordable dental care for every member of your whole family' } },
   ...['animated-headline', 'lower-third', 'promo-cta', 'full-scene', 'logo-reveal'].flatMap((cat) => [0, 7, 15].map((i) => ({ name: `design-${cat}-${i}`, designCategory: cat, designIndex: i, bboxOnly: true }))),
+  ...[0, 5].map((i) => ({ name: `scene-intro-${i}`, designCategory: 'full-scene', designIndex: i, designSlot: 'intro', bboxOnly: true })),
   { name: 'moved-right-edge', layerPatch: { headline: { x: 0.95, y: 0.4 } } },
 ]
 const { chromium } = require('playwright')
@@ -73,7 +74,7 @@ const results = []
 for (const c of cases.filter((c) => !only || c.name === only)) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1920 } })
   await page.goto(`http://localhost:${srv.address().port}/`); await page.waitForFunction('window.ready===true', null, { timeout: 60000 })
-  await page.evaluate((x) => window.preview(x), c)
+  const shown = await page.evaluate((x) => window.preview(x), c)
   const pPng = join(shots, `${c.name}-preview.png`); await page.locator('#stage').screenshot({ path: pPng })
   const ex = await page.evaluate((x) => window.exportCase(x), c); await page.close()
   if (!ex.ok) { results.push({ name: c.name, error: ex.error }); console.log('EXPORT FAILED', c.name, ex.error); continue }
@@ -86,8 +87,9 @@ for (const c of cases.filter((c) => !only || c.name === only)) {
   const pl = grab(pPng), el = grab(ePng)
   const diffs = pl.map((l, i) => el[i] ? { line: i, dLeft: el[i].left - l.left, dRight: el[i].right - l.right, dTop: el[i].top - l.top, dBottom: el[i].bottom - l.bottom } : { line: i, missingInExport: true })
   const worst = Math.max(0, ...diffs.flatMap((d) => d.missingInExport ? [999] : [Math.abs(d.dLeft), Math.abs(d.dRight), Math.abs(d.dTop), Math.abs(d.dBottom)]))
-  const r = { name: c.name, previewLines: pl.length, exportLines: el.length, sameLineCount: pl.length === el.length, worstEdgeDiffPx: worst, ok: pl.length === el.length && pl.length > 0 && worst <= 6, preview: pl, export: el }
-  results.push(r); console.log(r.ok ? 'ok  ' : 'FAIL', c.name.padEnd(22), `lines preview ${pl.length} / export ${el.length}`, `worst edge diff ${worst}px`)
+  const designOk = !c.designCategory || shown.designShown // a design case only counts when the design really is on screen
+  const r = { name: c.name, designId: shown.designId, previewLines: pl.length, exportLines: el.length, sameLineCount: pl.length === el.length, worstEdgeDiffPx: worst, ok: designOk && pl.length === el.length && pl.length > 0 && worst <= 6, preview: pl, export: el }
+  results.push(r); console.log(r.ok ? 'ok  ' : 'FAIL', c.name.padEnd(22), `lines preview ${pl.length} / export ${el.length}`, `worst edge diff ${worst}px`, c.designCategory ? (designOk ? `design ${shown.designId}` : 'DESIGN NOT ON SCREEN') : '')
 }
 await browser.close(); srv.close()
 writeFileSync(join(shots, 'parity.json'), JSON.stringify(results, null, 2) + '\n'); console.log('files in', shots)
