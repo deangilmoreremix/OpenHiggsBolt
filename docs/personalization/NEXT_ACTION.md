@@ -19,6 +19,11 @@ Branches: OpenHiggsBolt `claude/focused-dirac-7mj9ta` @ 0142ef40 (pushed); remix
 4. Smart Tools (`guided/SmartTools.tsx`, 1,367 lines) additionally needs the Silero voice detector and several provider/modal fields. Not started.
 5. OpenHiggsBolt-only pieces for remix-new-editor (`localAI/runtime/*`, `transcribe.ts`, `soundLibrary.ts`, `useCutoutWarmup.ts`, `maskFile.ts`) not ported yet.
 
+### Finding from the first hand-merge attempt (viewer cluster)
+- The remix-new-editor player (`preview/PersonalizationPlayer.tsx`, `ViewerAdjustPanel.tsx`, `webStill.ts`, `viewerAdjustStore.ts`, `libraryAnimations.ts` additions) is a different viewer from OpenHiggsBolt's, not a superset. OpenHiggsBolt keeps its picture/zoom panel behind a toggle and portals it into a host element (`panelHost` in `viewerMirror.tsx`, used by `BeforeAfterPreview.tsx`). remix-new-editor builds the panel into an advanced transport bar (frame stepping, section loop, capture frame, GIF, pop-out, mini player).
+- The capture and GIF features call `renderStill` in the editor's `exportClient.js`. OpenHiggsBolt reaches the editor only through `apps/video-outreach/src/lib/editor/...` (alias `@vo`), whose `exportClient.js` has no `renderStill`. Porting capture/GIF means changing code under `apps/video-outreach`, which this work was told not to touch. Merging only the pure additions made 11 modal test files fail to load, so I reverted them; nothing was committed.
+- You asked that the old design be enhanced, not replaced. Replacing OpenHiggsBolt's viewer with remix-new-editor's would swap its panel layout. Decision needed: (a) keep OpenHiggsBolt's viewer and port only the features that need no renderer change (frame stepping, section loop, media keys, mini player), or (b) leave the viewers different and record that as an intended difference.
+
 ### Next actionable steps (in this order)
 1. Hand-merge the three big files, hunk by hunk, running `npx tsc --noEmit` (about 2 minutes) after each group.
 2. Then wire and port the remix-only finder, import and focus files that the merge makes callable; delete any that stay unused.
