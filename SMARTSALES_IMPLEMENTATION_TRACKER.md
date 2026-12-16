@@ -332,24 +332,24 @@ Statuses: Not started | In progress | Implemented (built, unit-tested, not exerc
 | 12 | R12-01 | Lazy backend: no Beam request/iframe/prefetch before explicit Start Advanced AI | Verified | jsdom test asserts no fetch/iframe before click |
 | 12 | R12-02 | Read live Beam configuration | Blocked | api.beam.cloud returned 401 with the proxy-injected credential |
 | 12 | R12-03 | Evaluate 120 s idle timeout and 4 GB memory with measurements | Blocked | no measurement possible; configuration left at 2 CPU/8 GB/300 s |
-| 13 | R13-01 | Responsive layouts (desktop/tablet/mobile) in real browsers | Not started | tailwind responsive classes only; no viewport or device testing run |
-| 13 | R13-02 | Android/iOS browser behaviour, fullscreen, cold-start UX on real devices | Not started | not run |
+| 13 | R13-01 | Responsive layouts (desktop/tablet/mobile) in real browsers | Verified | 2026-12-16: real SmartSalesPage bundled with esbuild (no Clerk) and driven in headless Chromium at desktop 1440, laptop 1280, iPad, Pixel 7 and iPhone 13 emulation: all 7 tabs open with no horizontal overflow; iPhone Free Practice/Academy/Advanced AI screenshots reviewed. Emulation only, not physical devices |
+| 13 | R13-02 | Android/iOS browser behaviour, fullscreen, cold-start UX on real devices | Blocked | emulated Pixel 7/iPhone 13 viewports pass (see R13-01); physical devices, iOS Safari and fullscreen not available in the sandbox |
 | 14 | R14-01 | next build | Verified | exit 0 with a stub for the unfetchable ai-agent submodule (Open-Poe-AI) |
 | 14 | R14-02 | TypeScript on SmartSales files | Verified | tsc --noEmit: 0 errors in smartsales/src/access files |
 | 14 | R14-03 | Full JS test suite | Verified | 14063 pass / 42 fail / 13 skipped; the failing files also fail on main (missing MCP SDK, canvas, etc.) |
 | 14 | R14-04 | Playwright against deployed studio with real Clerk account | Not started | needs QA account email-code login against a deployed preview |
-| 14 | R14-05 | Zero OpenAI and zero Beam requests in free training (browser network capture) | In progress | asserted with fetch mocks in jsdom; no real-browser network capture of the full studio |
+| 14 | R14-05 | Zero OpenAI and zero Beam requests in free training (browser network capture) | Verified | 2026-12-16: Playwright request capture over a full Free Practice call (start, two replies, end and score) plus all 7 tabs including Advanced AI (not started): 0 requests outside the page origin. Isolation: with two customer ids in one browser, A's saved call shows only for A (IndexedDB smartsales:cust-A / cust-B), B sees none, and A's history survives reload. Harness mounts the studio page, not the Clerk wrapper |
 | 14 | R14-06 | Beam scale-to-zero test, deployment, billing | Blocked | no deployment performed (not approved); no billing access |
 | - | R-LIC | AGPL notices, SOURCE_URL, UPSTREAM.md, corresponding-source | Implemented | UPSTREAM.md/LICENSE kept; export script from reference not ported |
 
-**Counts (47 requirements):** Not started 3, In progress 3, Implemented 6, Verified 27, Blocked 8
+**Counts (47 requirements):** Not started 1, In progress 2, Implemented 6, Verified 29, Blocked 9
 
 ### Remaining blockers
 
 - No Docker daemon: Dockerfile.beam build, container healthcheck, and a running pod were not exercised.
 - Beam API returned 401, so the live deployment's CPU/memory/keep-warm could not be read; no resource change was made or measured.
 - No SSO secret/deployed pod/provider key: end-to-end SSO, key push and hosted AI requests are untested live.
-- Web Speech recognition and WebGPU cannot run in the sandbox's headless Chromium.
+- Web Speech recognition cannot be exercised headless (API present, needs a real microphone and the browser's speech service). WebGPU: only a software (SwiftShader) adapter was obtained, so capability detection was checked but not GPU inference.
 - `packages/Open-Poe-AI` (third-party submodule) is not fetchable here; `next build` passed only with a throwaway stub for `ai-agent`.
 - Pricing-tier decision: `main` defines `smart_sales_essential|pro|advanced` entitlements; SmartSales gating still uses `smartsalesai` only. Needs a product decision.
 - No recorded demo clip for the landing demo card (card removed; re-add with a `/demos/smartsales.mp4` + poster).
