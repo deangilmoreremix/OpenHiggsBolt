@@ -1,0 +1,172 @@
+{
+ "checks": [
+  {
+   "vp": "desktop+native",
+   "name": "a browser with native HLS plays the playlist directly",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+native",
+   "name": "the playlist and its segments were fetched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+native",
+   "name": "it plays and decodes frames",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+native",
+   "name": "seeking into a later segment works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+native",
+   "name": "the first play was recorded as a page event",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+native",
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+native",
+   "name": "a playlist that cannot be loaded shows a message, not a silent player",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+hls.js",
+   "name": "the playlist loads through hls.js (a media source, not the playlist address)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+hls.js",
+   "name": "the playlist and its segments were fetched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+hls.js",
+   "name": "it plays and decodes frames",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+hls.js",
+   "name": "seeking into a later segment works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+hls.js",
+   "name": "the first play was recorded as a page event",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+hls.js",
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop+hls.js",
+   "name": "a playlist that cannot be loaded shows a message, not a silent player",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+native",
+   "name": "a browser with native HLS plays the playlist directly",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+native",
+   "name": "the playlist and its segments were fetched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+native",
+   "name": "it plays and decodes frames",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+native",
+   "name": "seeking into a later segment works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+native",
+   "name": "the first play was recorded as a page event",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+native",
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+native",
+   "name": "a playlist that cannot be loaded shows a message, not a silent player",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+hls.js",
+   "name": "the playlist loads through hls.js (a media source, not the playlist address)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+hls.js",
+   "name": "the playlist and its segments were fetched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+hls.js",
+   "name": "it plays and decodes frames",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+hls.js",
+   "name": "seeking into a later segment works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+hls.js",
+   "name": "the first play was recorded as a page event",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+hls.js",
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone+hls.js",
+   "name": "a playlist that cannot be loaded shows a message, not a silent player",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

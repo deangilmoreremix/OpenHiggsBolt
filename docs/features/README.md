@@ -26,6 +26,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Personalized for every business (before/after reels) | landing | live | Landing page > "Personalized for every business" (below the trust strip) | 2026-11-30 | [page](landing/personalized-reels-gallery.md) |
 | Prompt model labels (View Prompt and demo pages) | landing | live | Landing page > any demo card > View Prompt > Model; /demo/[slug] > Model | 2026-11-17 | [page](landing/prompt-model-labels.md) |
 | Sign-in, sign-up, password reset and signed-out pages look | landing | live | /sign-in, /sign-up, /forgot-password, /signed-out | 2026-12-09 | [page](landing/auth-pages-look.md) |
+| Streaming (HLS) video plays in the published Video Pages player | landing | beta | Video Pages > editor > Video player > paste an .m3u8 link; shown on the published page | 2026-12-16 | [page](landing/hls-playback.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
 | Video reply block - visitors record a video answer on a published page | landing | beta | Video Pages > editor > Add section > Sections > "Video reply"; answers appear in Video Pages > Leads | 2026-12-16 | [page](landing/video-reply-request.md) |

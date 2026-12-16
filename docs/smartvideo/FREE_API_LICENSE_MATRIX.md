@@ -43,3 +43,4 @@ Listed in `package.json` but not installed in the container used for this pass, 
 | MediaPipe selfie_segmenter, face_landmarker (.tflite) | Presenter background and framing |
 
 Models are downloaded only after the user agrees (`modelManager.js`).
+| hls.js | 1.7.5 | Apache-2.0 | Installed; dynamic import only for HLS links |

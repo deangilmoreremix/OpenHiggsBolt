@@ -10,6 +10,7 @@ import { tokenAnswers, leadKindFor } from '../leadPipeline.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../templates.js';
+import { attachHls, isHlsUrl } from './hlsSource.js';
 import { usePage, useThanks, useFormSettings, useViewer, ImageRegistry, useImageIndex, VideoRegistry, useVideoIndex } from './context.js';
 import { imageAttrs, responsiveImage, videoPreload, observeNear } from '../enhance/performance.js';
 import { ICON_PATHS } from '../siteIcons.js';
@@ -128,6 +129,15 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const slotVideoUrl = fill(slotVideo).trim();
   const baseSrc = clips.clip?.url || (isPlayableVideo(slotVideoUrl) ? httpsMedia(slotVideoUrl) : '') || pageVideo;
   const src = qualities.length && levels[quality]?.url ? levels[quality].url : baseSrc;
+  // An HLS (.m3u8) playlist is attached with hls.js where the browser cannot play it itself (Safari does, natively).
+  const hlsOn = isHlsUrl(src);
+  const [hlsError, setHlsError] = useState('');
+  useEffect(() => {
+    if (!hlsOn || !ref.current) return undefined;
+    let live = true; let handle = null; setHlsError('');
+    attachHls(ref.current, src, { onError: (m) => { if (live) setHlsError(m); } }).then((h) => { if (live) handle = h; else h.destroy(); });
+    return () => { live = false; handle?.destroy(); };
+  }, [hlsOn, src]);
   const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
   const userImage = safeImageUrl(fill(slotImage)) || pageImage;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
@@ -231,9 +241,10 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         controls={!!src}
         playsInline
         preload={videoPreload({ index: Math.max(0, videoIndex), nearViewport: near })}
-        src={src ? `${fragment ? src.replace(/#t=[^#]*$/, '') : src}${fragment}` : undefined}
+        src={src && !hlsOn ? `${fragment ? src.replace(/#t=[^#]*$/, '') : src}${fragment}` : undefined}
         poster={posterUrl || undefined}
         aria-label={still || mock ? (page?.title ? `Picture for ${page.title}` : 'Video placeholder') : (page?.title || 'Video')}
+        onError={hlsOn ? () => setHlsError((m) => m || 'This video could not be played.') : undefined}
         onLoadedMetadata={(e) => { const r = resume.current; if (!r) return; resume.current = null; const v = e.currentTarget; v.currentTime = Math.min(r.t, Number.isFinite(v.duration) ? v.duration : r.t); if (r.play) void v.play?.(); }}
         onPlay={(e) => { setNear(true); seekToStart(e.currentTarget); setStarted(true); setEnded(false); once('play', () => handlers.onPlay?.()); }}
         onTimeUpdate={(e) => {
@@ -255,6 +266,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
       </video>
+      {hlsError ? <p className="pk-status" role="alert">{hlsError}</p> : null}
       {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
       {ctaOn && !layer && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{fill(viewer.ctaLabel)}</SafeLink> : null}
       {showPlay ? <button type="button" className="pk-video-play" aria-label={src ? 'Play video' : 'Video placeholder: your video goes here'} onClick={play} tabIndex={src ? 0 : -1} /> : null}

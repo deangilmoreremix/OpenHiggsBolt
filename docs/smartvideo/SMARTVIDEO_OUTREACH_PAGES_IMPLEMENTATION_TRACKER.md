@@ -54,6 +54,7 @@ Branch `claude/sleepy-carson-v83qg0` in both repositories. Written 2026-12-16. T
 - Production verification of everything above: needs the PRs merged and deployed, which needs your approval.
 - Applying `20261216000000_page_responses_bucket.sql` and the earlier `20261215000000_reserve_white_label_slug.sql`: not applied to any database.
 - Redeploying the Beam worker (structured-fact extractor): needs authorisation.
-- Freesound, hls.js, RNNoise noise reduction, a separate response-approval state: not built (reasons above).
+- Freesound, RNNoise noise reduction, a separate response-approval state: not built (reasons above).
 - The video reply block is not ported to remix-new-editor: its Puck pages send leads to the shared Supabase `lead-capture` edge function, which has no upload action, and redeploying that function was not authorised.
 - The guides listed in section Y (recording, creation, thumbnails, lead, analytics, bulk guides and so on) were not written: they would describe features this pass did not verify. One feature page exists for the new block: `docs/features/landing/video-reply-request.md`.
+- hls.js 1.7.5 (Apache-2.0) is installed and used for HLS playback in the published video player; verified in Chromium (28/28, forced hls.js path).
