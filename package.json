@@ -48,7 +48,7 @@
     "build:workflow": "npm run build -w workflow-builder",
     "build:agent": "npm run build -w ai-agent",
     "build:studio": "npm run build -w studio",
-    "build:video-outreach": "npm --prefix apps/video-outreach install --legacy-peer-deps --no-audit --no-fund --ignore-scripts && NODE_OPTIONS=--max-old-space-size=8192 vite build -c apps/video-outreach/vite.config.mjs",
+    "build:video-outreach": "node scripts/outreach-engine-parity.mjs && npm --prefix apps/video-outreach install --legacy-peer-deps --no-audit --no-fund --ignore-scripts && NODE_OPTIONS=--max-old-space-size=8192 vite build -c apps/video-outreach/vite.config.mjs",
     "build:warmup-pages": "node scripts/build-warmup-pages.mjs",
     "build:smartwarmupai": "pnpm run build:smartwarmupai-app && pnpm run build:smartwarmupai-help",
     "build:smartwarmupai-app": "pnpm --dir apps/warmbly-web install --frozen-lockfile && cd apps/warmbly-web && VITE_DEMO=1 VITE_BASE=/smartwarmupai-app/ pnpm exec vite build && rm -rf ../../public/smartwarmupai-app && cp -r dist ../../public/smartwarmupai-app && rm -f ../../public/smartwarmupai-app/_headers ../../public/smartwarmupai-app/_redirects ../../public/smartwarmupai-app/404.html",
@@ -92,6 +92,7 @@
     "mcp:start": "node mcp/index.js",
     "test:mcp": "vitest run tests/mcp",
     "mcp:coverage": "node scripts/build-mcp-coverage.mjs",
+    "check:outreach-engine": "node scripts/outreach-engine-parity.mjs",
     "check:font-export": "node scripts/check-font-export.mjs",
     "check:image-prep": "node scripts/check-image-prep.mjs"
   },

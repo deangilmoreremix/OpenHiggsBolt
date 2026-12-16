@@ -40,6 +40,12 @@
       return new Promise(function (res, rej) { setTimeout(function () { if (window.__ovPagesFail) rej(new Error(window.__ovPagesFail)); else res(window.__ovPickPage === undefined ? { id: 'HostPage01', url: 'https://go.standin.test/p/HostPage01', published: false, title: 'Stand-in page' } : window.__ovPickPage); }, window.__ovPageDelay || 0); });
     };
     window.__ovOpenMyPages = function () { log.openMyPages += 1; };
+    // __ovOpenPersonalization resolves with window.__ovPersonalized ({images, videos, projectId}) or null, rejects with window.__ovPersonalizeFail.
+    log.openPersonalization = [];
+    window.__ovOpenPersonalization = function (input) {
+      log.openPersonalization.push(input);
+      return new Promise(function (res, rej) { setTimeout(function () { if (window.__ovPersonalizeFail) rej(new Error(window.__ovPersonalizeFail)); else res(window.__ovPersonalized === undefined ? { images: ['https://cdn.standin.test/p1.png', 'https://cdn.standin.test/p2.png'], videos: [], projectId: 'StandinProj1' } : window.__ovPersonalized); }, 100); });
+    };
   };
   window.__ovPageInteractions = function (id, days) { log.interactions.push([id, days]); return Promise.resolve({ available: true, rows: window.__ovEvents || [] }); };
 })();

@@ -1,0 +1,259 @@
+{
+  "spec": "styles",
+  "ranAt": "2026-12-16T01:12:41.314Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 50,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] before the links exist the look list has 29 styles (no QR)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no style-load error is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the gallery has a card for all 30 styles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] every card drew without an error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] every card shows a picture (not blank)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the template fonts loaded (no 404)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] there is exactly one QR code card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] choosing the QR style without links explains why and changes nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] clicking a card selects that style",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after the links exist the look list has all 30 styles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] all 30 cards draw (the QR one too)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the QR style can now be chosen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the preview shows no problem note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] gif: every prospect got a thumbnail address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] gif: the QR style was recorded on each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] gif: files were uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] gif: the main files are real GIF data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] gif: each prospect's file is different (their own name and QR)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] static: every prospect got a thumbnail address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] static: the QR style was recorded on each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] static: files were uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] static: the main files are real JPEG data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] static: each prospect's file is different (their own name and QR)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] before the links exist the look list has 29 styles (no QR)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no style-load error is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the gallery has a card for all 30 styles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] every card drew without an error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] every card shows a picture (not blank)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the template fonts loaded (no 404)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] there is exactly one QR code card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] choosing the QR style without links explains why and changes nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] clicking a card selects that style",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after the links exist the look list has all 30 styles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] all 30 cards draw (the QR one too)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the QR style can now be chosen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the preview shows no problem note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] gif: every prospect got a thumbnail address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] gif: the QR style was recorded on each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] gif: files were uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] gif: the main files are real GIF data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] gif: each prospect's file is different (their own name and QR)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] static: every prospect got a thumbnail address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] static: the QR style was recorded on each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] static: files were uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] static: the main files are real JPEG data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] static: each prospect's file is different (their own name and QR)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

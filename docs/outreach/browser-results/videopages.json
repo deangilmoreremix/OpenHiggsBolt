@@ -1,8 +1,8 @@
 {
   "spec": "videopages",
-  "ranAt": "2026-12-16T00:59:32.983Z",
+  "ranAt": "2026-12-16T01:02:32.381Z",
   "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
-  "passed": 36,
+  "passed": 56,
   "failed": 0,
   "results": [
     {
@@ -82,6 +82,56 @@
     },
     {
       "name": "[desktop] a failed open is shown to the user",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the Images tool shows in the editor toolbar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the prospect picker lists every prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] nothing is shown as made before anything is made",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the host was asked once, for the chosen prospect, with the https video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] only that prospect’s own details were sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the returned pictures are saved on that prospect only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the pictures show as thumbnails",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] another prospect does not see them",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after a refresh the pictures are still saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a refused window is explained",
       "ok": true,
       "detail": ""
     },
@@ -172,6 +222,56 @@
     },
     {
       "name": "[phone] a failed open is shown to the user",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the Images tool shows in the editor toolbar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the prospect picker lists every prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] nothing is shown as made before anything is made",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the host was asked once, for the chosen prospect, with the https video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] only that prospect’s own details were sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the returned pictures are saved on that prospect only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the pictures show as thumbnails",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] another prospect does not see them",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after a refresh the pictures are still saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a refused window is explained",
       "ok": true,
       "detail": ""
     },

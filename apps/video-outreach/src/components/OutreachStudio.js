@@ -38,7 +38,7 @@ import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBu
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
 import { createInsightsGlue } from './outreach/BulkAndPages.js';
-import { hostOpenVideoPages, hostOpenMyPages } from '../lib/outreach/hostBridge.js';
+import { hostOpenVideoPages, hostOpenMyPages, hostOpenPersonalization } from '../lib/outreach/hostBridge.js';
 import { prospectPageColumns, isMissingPageColumn, PAGE_COLUMNS } from '../lib/outreach/prospectPage.js';
 import { SITE_LAYOUTS, previewStyles, candidatePages } from '../lib/outreach/siteLayouts.js';
 import { experienceVariables } from '../lib/outreach/experience.js';
@@ -1368,7 +1368,7 @@ export function OutreachStudio() {
     brandMark.append(logo, el('span', 'text-[15px] font-extrabold', 'SmartVideo'), el('span', 'text-white/25', '/'), el('span', 'min-w-0 truncate text-sm font-semibold text-white/70', draft.name || 'Untitled dynamic video'));
     bar.appendChild(brandMark);
     bar.appendChild(el('span', 'mx-2 h-6 w-px bg-white/10'));
-    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', thumbnail: 'Thumbnail', personalize: 'Personalize', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
+    const TOOL_LABELS = { captions: 'Captions', language: 'Language', script: 'Script', trim: 'Edit', thumbnail: 'Thumbnail', personalize: 'Personalize', images: 'Images', link: 'Copy link', preview: 'Preview', checks: 'Browser check' };
     const tool = (key, k, tip, onClick, { active = false, disabled = false } = {}) => {
       const b = el('button', `inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-30 ${active ? 'border-primary/40 bg-primary/[0.1] text-white' : 'border-transparent text-white/70 hover:border-white/15 hover:text-white'}`);
       b.type = 'button'; b.innerHTML = `${icon(k)}<span>${TOOL_LABELS[key] || tip}</span>`; b.title = tip; b.setAttribute('aria-label', tip); b.disabled = disabled;
@@ -1386,6 +1386,7 @@ export function OutreachStudio() {
     tool('trim', 'cut', 'Edit: cut, look, background, audio, captions, text, B-roll, chapters', flip('trim'), { active: editorTool === 'trim', disabled: !has });
     tool('thumbnail', 'image', 'Thumbnail for your emails', openThumbnails);
     tool('personalize', 'eye', 'Personalize one video for each prospect: names, logos, pictures, headline, call to action', openPersonalized, { disabled: !has });
+    if (hostOpenPersonalization(window)) tool('images', 'image', 'Personalized images and videos for a prospect (the same window as the main app)', flip('images'), { active: editorTool === 'images', disabled: !has });
     const live = draft.campaign?.links?.[0];
     tool('link', 'link', live ? 'Copy a prospect link' : 'Links are made when you generate', async () => {
       try { await navigator.clipboard.writeText(live.pageLink || live.link); notice = 'Link copied.'; } catch { notice = 'Copy failed.'; }
@@ -1572,6 +1573,7 @@ export function OutreachStudio() {
     if (editorTool === 'trim' && has) drawer.appendChild(renderTools());
     if (editorTool === 'script') drawer.appendChild(renderScriptCard());
     if (editorTool === 'checks') drawer.appendChild(renderChecks());
+    if (editorTool === 'images' && hostOpenPersonalization(window)) drawer.appendChild(renderHostImages());
     if (editorTool === 'language') {
       const box = el('div', 'flex flex-wrap items-center gap-3 rounded-xl border border-white/10 p-4');
       box.setAttribute('data-editor-language', '');
@@ -3342,6 +3344,8 @@ export function OutreachStudio() {
 
   // `only`: contact ids to make a thumbnail for (everyone else keeps theirs).
   let failedThumbs = [];
+  // The prospect's own personal link (what a QR thumbnail encodes). '' until the links are generated.
+  const qrLinkOf = (l) => (l && /^https:\/\//i.test(l.pageLink || l.link || '') ? (l.pageLink || l.link) : '');
   async function makeThumbnails({ onProgress = () => {}, only = null, missingOnly = false } = {}) {
     const T = await import('../lib/outreach/thumbnail.js');
     const settings = T.thumbSettings(draft.email.thumb);
@@ -3393,11 +3397,12 @@ export function OutreachStudio() {
         extras.settings = { ...extras.settings, template: look };
         const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
-        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, c.website || ''].join('~')}` : ''}`;
+        const qrNeeded = (await T.templateBridge()).templateNeedsQr(look || '');
+        const key = `${T.thumbnailKey(text, site, logo)}${qrNeeded ? `|qr:${qrLinkOf(links[i])}` : ''}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, c.website || ''].join('~')}` : ''}`;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).
-          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal, contact: c });
+          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal, contact: c, qrLink: qrLinkOf(links[i]) });
           const stamp = `${Date.now().toString(36)}-${(globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, "").slice(0, 16)}`; // random: a public thumbnail address must not be guessable
           const mainUrl = await uploadWithRetry(new File([set.main], `thumb-${stamp}.${still ? 'jpg' : 'gif'}`, { type: set.main.type }));
           const stillUrl = set.still ? await uploadWithRetry(new File([set.still], `thumb-${stamp}-still.jpg`, { type: 'image/jpeg' })) : mainUrl;
@@ -3491,6 +3496,62 @@ export function OutreachStudio() {
     });
   }
 
+  // Personalized images (the host's Personalization window, src/lib/outreach/hostModals.ts): for one prospect, from the campaign video and that
+  // prospect's APPROVED business facts only (nothing researched but unapproved is sent). The finished pictures and videos are https links kept
+  // per prospect on the draft (draft.hostImages), so they survive a refresh and a switch of window.
+  let hostImagesFor = '';
+  let hostImagesBusy = false;
+  async function openHostPersonalization(contact) {
+    const open = hostOpenPersonalization(window);
+    if (!open || !contact || hostImagesBusy) return;
+    hostImagesBusy = true; render();
+    try {
+      const url = draft.campaign?.url || draft.video?.url || '';
+      const out = await open({
+        media: { url, mediaType: 'video', poster: draft.video?.poster || '' },
+        title: draft.name || 'Video Outreach',
+        prospectId: String(contact.id),
+        campaignId: draft.campaign?.id || '',
+        business: { name: contact.company || '', website: contact.website || '', city: contact.city || '', email: contact.email || '', logoUrl: logoFor(contact) || '' },
+      });
+      if (out && (out.images.length || out.videos.length)) {
+        draft.hostImages = { ...(draft.hostImages || {}), [String(contact.id)]: { images: out.images, videos: out.videos, projectId: out.projectId, at: Date.now() } };
+        persist();
+        notice = `Saved ${out.images.length} picture${out.images.length === 1 ? '' : 's'} and ${out.videos.length} video${out.videos.length === 1 ? '' : 's'} for ${contact.firstName || contact.company || 'this prospect'}.`;
+      }
+    } catch (err) {
+      notice = `Personalized images could not open: ${err?.message || err}`;
+    } finally { hostImagesBusy = false; render(); }
+  }
+
+  function renderHostImages() {
+    const box = el('div', 'flex flex-col gap-3 rounded-xl border border-white/10 p-4');
+    box.setAttribute('data-outreach-host-images', '');
+    const contacts = draft.contacts || [];
+    if (!contacts.length) { box.appendChild(el('p', 'text-sm text-white/70', 'Add prospects first (Prospects step), then make a personalized image for each.')); return box; }
+    if (!contacts.some((c) => String(c.id) === hostImagesFor)) hostImagesFor = String(contacts[0].id);
+    const row = el('div', 'flex flex-wrap items-center gap-3');
+    const sel = el('select', 'min-w-0 max-w-full rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-sm text-white');
+    sel.setAttribute('data-outreach-host-images-prospect', '');
+    contacts.slice(0, 500).forEach((c) => { const o = el('option', '', [c.firstName, c.lastName].filter(Boolean).join(' ') || c.company || c.email || 'Prospect'); o.value = String(c.id); o.selected = String(c.id) === hostImagesFor; sel.appendChild(o); });
+    sel.addEventListener('change', () => { hostImagesFor = sel.value; render(); });
+    const go = button('Open Personalized Images', { small: true, primary: true });
+    go.setAttribute('data-outreach-host-images-open', '');
+    go.disabled = hostImagesBusy || !!busy;
+    go.addEventListener('click', () => openHostPersonalization(contacts.find((c) => String(c.id) === hostImagesFor)));
+    row.append(sel, go);
+    box.appendChild(row);
+    const mine = draft.hostImages?.[hostImagesFor];
+    if (mine && (mine.images.length || mine.videos.length)) {
+      const list = el('div', 'flex flex-wrap gap-2');
+      list.setAttribute('data-outreach-host-images-list', '');
+      mine.images.forEach((u) => { const a = el('a', 'block h-20 w-32 overflow-hidden rounded-lg border border-white/10 bg-black'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; const im = el('img', 'h-full w-full object-cover'); im.src = u; im.alt = 'Personalized picture'; im.loading = 'lazy'; a.appendChild(im); list.appendChild(a); });
+      mine.videos.forEach((u) => { const a = el('a', 'flex h-20 w-32 items-center justify-center rounded-lg border border-white/10 bg-black text-xs font-bold text-primary underline', 'Video'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; list.appendChild(a); });
+      box.appendChild(list);
+    } else box.appendChild(el('p', 'text-xs text-white/50', 'Nothing made for this prospect yet. Only their approved business details are used; nothing is invented.'));
+    return box;
+  }
+
   // Personalize (src/components/outreach/PersonalizedPanel.js): per-prospect overlay fields on one source video. The text travels in each prospect's link.
   async function openPersonalized() {
     const [{ openPersonalizedPanel }, B, S] = await Promise.all([import('./outreach/PersonalizedPanel.js'), import('../lib/outreach/thumb/studioBridge.js'), import('../lib/outreach/scenes.js')]);
@@ -3514,6 +3575,7 @@ export function OutreachStudio() {
       assetsFor: thumbAssetsFor(B),
       websiteFor: (c) => siteShotFor(c),
       logoFor: (c) => logoFor(c),
+      qrLinkFor: (c) => qrLinkOf((draft.campaign?.links || []).find((l) => String(l.contactId) === String(c.id))),
       // One logo for everyone: the logo found on a website you name (the same capture as website backgrounds).
       findLogo: async (site) => {
         const url = /^https?:\/\//i.test(site) ? site : `https://${site}`;

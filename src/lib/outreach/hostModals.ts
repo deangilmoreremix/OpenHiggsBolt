@@ -82,7 +82,7 @@ export function cleanPersonalizationRequest(input: OpenPersonalizationInput | nu
   if (!url) throw new Error('Choose or record a video or picture with a permanent https link first')
   const b = (i.business && typeof i.business === 'object' ? i.business : {}) as Record<string, unknown>
   const business: Record<string, string> = {}
-  for (const k of BUSINESS_KEYS) { const x = b[k]; if (typeof x === 'string' && x.trim()) business[k] = k === 'website' || k === 'logoUrl' ? (https(x) || '') : text(x, 300) }
+  for (const k of BUSINESS_KEYS) { const x = b[k]; if (typeof x !== 'string' || !x.trim()) continue; const v = k === 'website' || k === 'logoUrl' ? https(x) : text(x, 300); if (v) business[k] = v }
   return { media: { url, mediaType: m.mediaType === 'image' ? 'image' : 'video', poster: https(m.poster) || null }, title: text(i.title, 120) || 'Video Outreach', business, prospectId: text(i.prospectId, 64), campaignId: ID_RE.test(String(i.campaignId || '')) ? String(i.campaignId) : '' }
 }
 
