@@ -2,6 +2,9 @@
  * Drives the REAL Personalization modal (real provider, real components) in headless Chromium, built by scripts/modal-browser-check.
  * Only the network is faked: /api/personalization/* answer from a saved worker output (a plumber fixture site's crawl) and every remote
  * image address answers with a generated picture. Run: npx tsx scripts/check-modal-browser.mts [--shots <dir>]
+ * The page it drives is a build of the CURRENT source, so rebuild after changing the modal (the dist folder is not committed):
+ *   npx vite build --config scripts/modal-browser-check/vite.config.mjs
+ *   npx tailwindcss -i app/globals.css -o scripts/modal-browser-check/dist/app.css
  * This is a browser run on fixture data: it does not read a real website, spend credits or touch the live worker.
  */
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process'
@@ -64,10 +67,13 @@ check(lib1.logos >= 1, `the logo is in the video's asset library (${lib1.logos})
 
 // ── Step 2: Your video ────────────────────────────────────────────────────
 await page.click('button:has-text("STEP 2")'); await page.waitForTimeout(2000); await shot('02-your-video')
+check(await page.locator('[data-testid=video-check]').first().isVisible().catch(() => false), 'step 2 shows the free on-device video check')
+check(await page.locator('[data-testid=subject-tracking]').first().isVisible().catch(() => false), 'step 2 shows the follow-the-subject panel')
 t = await bodyText(); check(/Local business promo/.test(t) && /SELECTED/.test(t), 'step 2 keeps the opened video selected')
 
 // ── Step 3: Personalize ───────────────────────────────────────────────────
 await page.click('button:has-text("STEP 3")'); await page.waitForSelector('[data-testid=personalization-plan]'); await page.waitForTimeout(1500)
+check(await page.locator('[data-testid=free-content]').first().isVisible().catch(() => false), 'step 3 offers the free content generator')
 t = await bodyText()
 check(/already on your video/.test(t) && !/No logo was found on the website/.test(t), 'step 3 says the logo is already on the video instead of "No logo was found"')
 check(/Oswald 700/.test(t) && /Poppins/.test(t), 'step 3 proposes the website fonts (Oswald headings, Poppins text) matched to embedded fonts')
@@ -107,6 +113,22 @@ console.log('toggle after click:', await page.locator('[role=button]:text-is("Be
 await page.locator('[data-testid=player-view-wrapper]').scrollIntoViewIfNeeded().catch(() => undefined)
 // play past the first second so timed text appears, then pause and capture the frame
 await page.click('button[aria-label*="Play" i], button:has(svg.lucide-play)').catch(() => undefined); await page.waitForTimeout(1800); await shot('04b-after-view')
+// Step 4 panels added from the parity port: one-click fixes, final checks, and the viewer's frame tools.
+check(await page.locator('[data-testid=fix-center]').first().isVisible().catch(() => false), 'step 4 shows the one-click fixes panel')
+check(await page.locator('[data-testid=final-checks]').first().isVisible().catch(() => false), 'step 4 shows the final checks panel')
+await page.locator('[data-testid=player-view-wrapper]').first().scrollIntoViewIfNeeded().catch(() => undefined)
+check(await page.locator('[data-testid=preview-frames-toggle]').first().isVisible().catch(() => false), 'the viewer offers Frame tools next to Advanced picture tools')
+check(!(await page.locator('[data-testid=preview-frame-tools]').first().isVisible().catch(() => false)), 'frame tools stay closed until asked for')
+await page.click('[data-testid=preview-frames-toggle]'); await page.waitForTimeout(500)
+await page.click('button[aria-label="Pause preview"]').catch(() => undefined); await page.waitForTimeout(500)   // frame stepping is for a paused video
+const f0 = (await page.locator('[data-testid=preview-frame-label]').first().innerText()).trim()
+await page.click('button[aria-label="Next frame"]'); await page.waitForTimeout(500)
+const f1 = (await page.locator('[data-testid=preview-frame-label]').first().innerText()).trim()
+const n = (x: string) => Number(/Frame (\d+)/.exec(x)?.[1] ?? NaN)
+check(n(f1) === n(f0) + 1, `Next frame moves the preview exactly one frame (${f0} -> ${f1})`)
+await page.click('button[aria-label="Jump to first frame"]'); await page.waitForTimeout(300)
+check(n((await page.locator('[data-testid=preview-frame-label]').first().innerText()).trim()) === 1, 'Jump to first frame goes to frame 1')
+await shot('04c-frame-tools')
 // The preview is a DOM stage drawn over the playing video. Find the smallest element holding each text and read the font it is really drawn in.
 const drawn = await page.evaluate(() => {
   const out: Record<string, { family: string; weight: string; w: number }> = {}
