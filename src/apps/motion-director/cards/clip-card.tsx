@@ -44,8 +44,8 @@ export const loopEnvelope = (frame: number, l: Pick<LoopLayerPlan, "fadeIn" | "f
 const LoopLayer: React.FC<{ src: string; muted: boolean; volume: number; startFrom: number; plan: LoopLayerPlan }> = ({ src, muted, volume, startFrom, plan }) => {
   const e = loopEnvelope(useCurrentFrame(), plan);
   return (
-    <Video src={src} muted={muted} volume={muted ? 0 : volume * e} trimBefore={Math.round(startFrom)}
-      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: e }} />
+    <Video src={src} muted={muted} volume={muted ? 0 : volume * e} trimBefore={Math.round(startFrom)} objectFit="cover"
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: e }} />
   );
 };
 
@@ -90,8 +90,8 @@ const ClipCardShot: React.FC<{
       </Sequence>
     ))
   ) : (
-    <Video src={src} muted={muted} volume={volume} trimBefore={Math.round(inOffset)} playbackRate={speed}
-      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+    <Video src={src} muted={muted} volume={volume} trimBefore={Math.round(inOffset)} playbackRate={speed} objectFit="cover"
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
   );
 
   return (
