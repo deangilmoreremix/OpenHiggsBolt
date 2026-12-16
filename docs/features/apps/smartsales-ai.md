@@ -22,6 +22,13 @@ code:
   - src/lib/smartsalesMessages.ts
   - src/lib/smartsalesLinks.js
   - src/lib/smartsalesHandoff.js
+  - src/lib/smartsalesNav.ts
+  - src/lib/smartsales/briefing.ts
+  - src/lib/smartsales/pitch.ts
+  - src/lib/smartsales/teleprompterTransfer.ts
+  - src/components/SmartSales/PracticeBriefingPanel.tsx
+  - src/shared/personalization/guided/PracticeCallAction.tsx
+  - src/shared/personalization/guided/VideoPracticeAction.tsx
   - apps/decroche/host/README.md
 ---
 
@@ -47,3 +54,13 @@ Nothing contacts the pod before the click: no iframe, no `/health` probe, no pre
 
 ## How to test
 `npx vitest run tests/smartsales`. Manually: open the studio signed in with `smartsalesai`, confirm the network tab shows no request to the pod until **Start Advanced AI** is clicked.
+
+## Cross-studio workflows
+Other studios hand a business to SmartSales AI for rehearsal. Every action is **practice only: no email, call, text or outreach is ever sent to the business**, and none of them starts a discovery request; they use what the studio already holds in memory. All are gated by the `smartsalesai` entitlement (`requireEntitlement`; without it the shared upgrade modal opens and nothing is saved or opened).
+- **Practice Sales Call**: on each Lead Finder result row and saved lead, and on the found-business card once a Scrapling website profile or Asset Finder results exist (`PracticeCallAction`). Hidden until the card has a business name. Link: `/studio/smartsales?intent=practice&source=leadfinder|scrapling|assetfinder&businessId=…&businessName=…`.
+- **Practice Selling This Video**: the preview/approve step of the personalization modal (`VideoPracticeAction`), `source=video`, with the saved client id as `businessId`, the saved project id as `videoId`, and the video's title in the briefing.
+- **Briefing**: only identifiers travel in the URL. The facts go through one local slot (`smartsales.briefing.v1`, `src/lib/smartsales/briefing.ts`), validated and length-capped on read (12 facts of at most 200 characters). Each fact has `provenance: 'discovered' | 'assumed'`. The Free Practice briefing shows them under "Discovered from the business's website/listing" and "AI-generated assumption"; anything not explicitly `discovered` reads as an assumption. The studio uses the briefing only when its business name matches the link, so a stale one never leaks into another practice.
+- **Generate Sales Pitch**: `src/lib/smartsales/pitch.ts`, local and deterministic (no network, no AI credits, no clock or randomness): opening, value statement, discovery questions, objection answers, close. Shown in the briefing panel, copyable. Claims about the business come only from discovered facts; industry-based guesses are listed as assumptions. Open it directly with `?intent=pitch`.
+- **Practice Handling Objections**: opens Free Practice preloaded with the industry and the most relevant objection (`?intent=objections`, or the button / chips in the briefing). Relevance = the industry's own objection list, nudged by discovered facts.
+- **Transfer Script to Teleprompter**: writes the pitch's spoken script into the existing Video Outreach recorder teleprompter store (`recorder-teleprompter`, keeping the customer's speed, font size and follow-voice) and into the approved-pitch slot, which Video Outreach's Script card offers as "Use pitch from SmartSales AI". Nothing is recorded or sent. Teleprompter text is capped at 6000 characters.
+- Tests: `tests/smartsales/cross-studio.vitest.test.tsx`, `src/shared/personalization/__tests__/videoPracticeAction.test.tsx`, `src/shared/personalization/guided/__tests__/stepFindBusinessPractice.test.tsx`.
