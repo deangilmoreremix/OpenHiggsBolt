@@ -1,0 +1,734 @@
+[
+  {
+    "name": "default",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 714,
+        "bottom": 740,
+        "left": 42,
+        "right": 579
+      },
+      {
+        "top": 801,
+        "bottom": 848,
+        "left": 40,
+        "right": 774
+      }
+    ],
+    "export": [
+      {
+        "top": 713,
+        "bottom": 741,
+        "left": 41,
+        "right": 580
+      },
+      {
+        "top": 801,
+        "bottom": 848,
+        "left": 40,
+        "right": 775
+      }
+    ]
+  },
+  {
+    "name": "long-business-name",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 714,
+        "bottom": 740,
+        "left": 42,
+        "right": 1180
+      },
+      {
+        "top": 801,
+        "bottom": 848,
+        "left": 40,
+        "right": 774
+      }
+    ],
+    "export": [
+      {
+        "top": 713,
+        "bottom": 741,
+        "left": 41,
+        "right": 1180
+      },
+      {
+        "top": 801,
+        "bottom": 848,
+        "left": 40,
+        "right": 775
+      }
+    ]
+  },
+  {
+    "name": "long-headline",
+    "previewLines": 3,
+    "exportLines": 3,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 714,
+        "bottom": 745,
+        "left": 42,
+        "right": 579
+      },
+      {
+        "top": 802,
+        "bottom": 848,
+        "left": 40,
+        "right": 1153
+      },
+      {
+        "top": 854,
+        "bottom": 901,
+        "left": 40,
+        "right": 1197
+      }
+    ],
+    "export": [
+      {
+        "top": 713,
+        "bottom": 746,
+        "left": 41,
+        "right": 580
+      },
+      {
+        "top": 802,
+        "bottom": 848,
+        "left": 40,
+        "right": 1154
+      },
+      {
+        "top": 854,
+        "bottom": 901,
+        "left": 40,
+        "right": 1197
+      }
+    ]
+  },
+  {
+    "name": "long-url",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 714,
+        "bottom": 740,
+        "left": 42,
+        "right": 579
+      },
+      {
+        "top": 801,
+        "bottom": 848,
+        "left": 40,
+        "right": 774
+      }
+    ],
+    "export": [
+      {
+        "top": 713,
+        "bottom": 740,
+        "left": 41,
+        "right": 580
+      },
+      {
+        "top": 801,
+        "bottom": 848,
+        "left": 40,
+        "right": 775
+      }
+    ]
+  },
+  {
+    "name": "international",
+    "previewLines": 3,
+    "exportLines": 3,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 704,
+        "bottom": 710,
+        "left": 469,
+        "right": 488
+      },
+      {
+        "top": 714,
+        "bottom": 740,
+        "left": 41,
+        "right": 817
+      },
+      {
+        "top": 802,
+        "bottom": 838,
+        "left": 40,
+        "right": 829
+      }
+    ],
+    "export": [
+      {
+        "top": 703,
+        "bottom": 711,
+        "left": 469,
+        "right": 489
+      },
+      {
+        "top": 713,
+        "bottom": 740,
+        "left": 41,
+        "right": 817
+      },
+      {
+        "top": 801,
+        "bottom": 838,
+        "left": 40,
+        "right": 829
+      }
+    ]
+  },
+  {
+    "name": "arabic-rtl",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 714,
+        "bottom": 740,
+        "left": 45,
+        "right": 616
+      },
+      {
+        "top": 790,
+        "bottom": 850,
+        "left": 41,
+        "right": 602
+      }
+    ],
+    "export": [
+      {
+        "top": 713,
+        "bottom": 740,
+        "left": 44,
+        "right": 617
+      },
+      {
+        "top": 789,
+        "bottom": 851,
+        "left": 41,
+        "right": 603
+      }
+    ]
+  },
+  {
+    "name": "oswald-brand-font",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 716,
+        "bottom": 740,
+        "left": 42,
+        "right": 497
+      },
+      {
+        "top": 804,
+        "bottom": 851,
+        "left": 41,
+        "right": 646
+      }
+    ],
+    "export": [
+      {
+        "top": 716,
+        "bottom": 741,
+        "left": 42,
+        "right": 497
+      },
+      {
+        "top": 804,
+        "bottom": 851,
+        "left": 40,
+        "right": 647
+      }
+    ]
+  },
+  {
+    "name": "wide-font-cinzel",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 714,
+        "bottom": 740,
+        "left": 43,
+        "right": 659
+      },
+      {
+        "top": 802,
+        "bottom": 836,
+        "left": 41,
+        "right": 910
+      }
+    ],
+    "export": [
+      {
+        "top": 714,
+        "bottom": 740,
+        "left": 43,
+        "right": 660
+      },
+      {
+        "top": 802,
+        "bottom": 837,
+        "left": 40,
+        "right": 910
+      }
+    ]
+  },
+  {
+    "name": "aspect-9x16",
+    "previewLines": 4,
+    "exportLines": 4,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 4,
+    "ok": true,
+    "preview": [
+      {
+        "top": 1268,
+        "bottom": 1338,
+        "left": 28,
+        "right": 641
+      },
+      {
+        "top": 1428,
+        "bottom": 1493,
+        "left": 26,
+        "right": 624
+      },
+      {
+        "top": 1520,
+        "bottom": 1603,
+        "left": 23,
+        "right": 714
+      },
+      {
+        "top": 1617,
+        "bottom": 1696,
+        "left": 25,
+        "right": 547
+      }
+    ],
+    "export": [
+      {
+        "top": 1268,
+        "bottom": 1342,
+        "left": 28,
+        "right": 642
+      },
+      {
+        "top": 1428,
+        "bottom": 1493,
+        "left": 26,
+        "right": 624
+      },
+      {
+        "top": 1520,
+        "bottom": 1603,
+        "left": 23,
+        "right": 715
+      },
+      {
+        "top": 1616,
+        "bottom": 1696,
+        "left": 25,
+        "right": 547
+      }
+    ]
+  },
+  {
+    "name": "aspect-1x1",
+    "previewLines": 3,
+    "exportLines": 3,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 714,
+        "bottom": 745,
+        "left": 26,
+        "right": 563
+      },
+      {
+        "top": 802,
+        "bottom": 838,
+        "left": 24,
+        "right": 602
+      },
+      {
+        "top": 855,
+        "bottom": 901,
+        "left": 23,
+        "right": 491
+      }
+    ],
+    "export": [
+      {
+        "top": 713,
+        "bottom": 746,
+        "left": 25,
+        "right": 564
+      },
+      {
+        "top": 802,
+        "bottom": 838,
+        "left": 24,
+        "right": 602
+      },
+      {
+        "top": 854,
+        "bottom": 901,
+        "left": 23,
+        "right": 491
+      }
+    ]
+  },
+  {
+    "name": "aspect-4x5",
+    "previewLines": 3,
+    "exportLines": 3,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 892,
+        "bottom": 934,
+        "left": 27,
+        "right": 701
+      },
+      {
+        "top": 1004,
+        "bottom": 1049,
+        "left": 25,
+        "right": 744
+      },
+      {
+        "top": 1069,
+        "bottom": 1128,
+        "left": 23,
+        "right": 606
+      }
+    ],
+    "export": [
+      {
+        "top": 892,
+        "bottom": 935,
+        "left": 26,
+        "right": 702
+      },
+      {
+        "top": 1004,
+        "bottom": 1050,
+        "left": 25,
+        "right": 744
+      },
+      {
+        "top": 1069,
+        "bottom": 1128,
+        "left": 23,
+        "right": 606
+      }
+    ]
+  },
+  {
+    "name": "layout-product-showcase",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 391,
+        "bottom": 438,
+        "left": 210,
+        "right": 943
+      },
+      {
+        "top": 586,
+        "bottom": 637,
+        "left": 331,
+        "right": 821
+      }
+    ],
+    "export": [
+      {
+        "top": 391,
+        "bottom": 438,
+        "left": 209,
+        "right": 944
+      },
+      {
+        "top": 585,
+        "bottom": 637,
+        "left": 331,
+        "right": 822
+      }
+    ]
+  },
+  {
+    "name": "layout-service-promotion",
+    "previewLines": 1,
+    "exportLines": 1,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 391,
+        "bottom": 438,
+        "left": 210,
+        "right": 943
+      }
+    ],
+    "export": [
+      {
+        "top": 391,
+        "bottom": 438,
+        "left": 209,
+        "right": 944
+      }
+    ]
+  },
+  {
+    "name": "layout-special-offer",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 413,
+        "bottom": 460,
+        "left": 40,
+        "right": 774
+      },
+      {
+        "top": 575,
+        "bottom": 626,
+        "left": 715,
+        "right": 1205
+      }
+    ],
+    "export": [
+      {
+        "top": 413,
+        "bottom": 460,
+        "left": 40,
+        "right": 775
+      },
+      {
+        "top": 574,
+        "bottom": 626,
+        "left": 715,
+        "right": 1206
+      }
+    ]
+  },
+  {
+    "name": "layout-branded-ending",
+    "previewLines": 1,
+    "exportLines": 1,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 304,
+        "bottom": 360,
+        "left": 42,
+        "right": 579
+      }
+    ],
+    "export": [
+      {
+        "top": 303,
+        "bottom": 361,
+        "left": 41,
+        "right": 580
+      }
+    ]
+  },
+  {
+    "name": "rotated-headline",
+    "previewLines": 1,
+    "exportLines": 1,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 761,
+        "bottom": 890,
+        "left": 43,
+        "right": 772
+      }
+    ],
+    "export": [
+      {
+        "top": 760,
+        "bottom": 890,
+        "left": 43,
+        "right": 773
+      }
+    ]
+  },
+  {
+    "name": "scaled-up-name",
+    "previewLines": 3,
+    "exportLines": 3,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 355,
+        "bottom": 740,
+        "left": 100,
+        "right": 1919
+      },
+      {
+        "top": 801,
+        "bottom": 848,
+        "left": 40,
+        "right": 774
+      },
+      {
+        "top": 906,
+        "bottom": 1079,
+        "left": 100,
+        "right": 1919
+      }
+    ],
+    "export": [
+      {
+        "top": 355,
+        "bottom": 741,
+        "left": 99,
+        "right": 1919
+      },
+      {
+        "top": 801,
+        "bottom": 848,
+        "left": 40,
+        "right": 775
+      },
+      {
+        "top": 906,
+        "bottom": 1079,
+        "left": 99,
+        "right": 1919
+      }
+    ]
+  },
+  {
+    "name": "moved-centre",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 304,
+        "bottom": 352,
+        "left": 691,
+        "right": 1229
+      },
+      {
+        "top": 413,
+        "bottom": 460,
+        "left": 594,
+        "right": 1327
+      }
+    ],
+    "export": [
+      {
+        "top": 303,
+        "bottom": 352,
+        "left": 691,
+        "right": 1229
+      },
+      {
+        "top": 413,
+        "bottom": 460,
+        "left": 593,
+        "right": 1328
+      }
+    ]
+  },
+  {
+    "name": "moved-right-edge",
+    "previewLines": 2,
+    "exportLines": 2,
+    "sameLineCount": true,
+    "worstEdgeDiffPx": 1,
+    "ok": true,
+    "preview": [
+      {
+        "top": 413,
+        "bottom": 460,
+        "left": 1085,
+        "right": 1818
+      },
+      {
+        "top": 714,
+        "bottom": 770,
+        "left": 42,
+        "right": 579
+      }
+    ],
+    "export": [
+      {
+        "top": 413,
+        "bottom": 460,
+        "left": 1084,
+        "right": 1819
+      },
+      {
+        "top": 713,
+        "bottom": 771,
+        "left": 41,
+        "right": 580
+      }
+    ]
+  }
+]
