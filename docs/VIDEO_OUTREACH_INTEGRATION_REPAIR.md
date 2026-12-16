@@ -52,14 +52,14 @@ Video Outreach runs as a separate Vite bundle (`apps/video-outreach`) in a same-
 - Vitest: `tests/outreach` + `components/social-publishing/thumbnail`: 71 files, 730 tests, all pass. `tsc --noEmit` shows no errors for the touched files.
 - Chromium (stand-in host, production-mode bundle): `videopages` 56/56, `styles` 50/50, `thumbnails` 62/62, `recorder` 24/24, `prospects` 80/80, `insights` 98/98.
 - Bundle build: Vite production build succeeds (warnings about "use client" directives are pre-existing).
-- Host `next build`: see the commit message / final report for the result.
+- Host `next build`: **failed in this container**, on `./app/agents/[agent_id]/AgentChatClient.js`: "Can't resolve 'ai-agent'". `ai-agent` is a local `file:./packages/Open-Poe-AI/packages/agents` dependency that is not installed here. It is unrelated to this work (the agents route), so the host build was not completed and is not verified. Type checking of the touched files is clean.
 - Screenshots: `docs/outreach/screenshots/vo-pages-host-chosen-*`, `vo-images-host-result-*`, `vo-styles-gallery-*`. No recordings were made.
 
 ## Known limitations
 - Real host windows not browser-verified from the iframe; no production run.
 - Personalized images and thumbnails are not yet passed into the Puck page (VO-FIX-018). The Images tool keeps them for the prospect.
 - Bulk thumbnails were run for 5 prospects, not 1/10/30/100; the existing page-run spec covers 35.
-- remix-new-editor not changed: it runs the studio natively with the full designs folder; the QR/gallery changes and host windows are not ported there.
+- remix-new-editor not changed. It runs the studio natively with the full `designs/` folder, so its Pages button is not affected by the missing-designs cause. The studio files in the two repos have **diverged in both directions** (bundle `OutreachStudio.js` / `ThumbnailDesigner.js` / `thumbnail.js` differ from remix's by about 600 / 220 / 130 lines): remix has its own older-style Layouts code (`thumbnailLayouts.js`, `linkFor` for QR) and newer commits from 2026-12-13; the bundle has the newer `ThumbnailLayoutsPane`. Only the 30 style ids and `templates.ts` are confirmed identical. A safe port needs a deliberate merge of the two, which was not attempted.
 - The migration `20261215000000_reserve_white_label_slug.sql` from the Video Pages work is written but not applied.
 - The repo has no ESLint flat config, so lint cannot run (pre-existing).
 
