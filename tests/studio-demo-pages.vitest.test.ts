@@ -43,7 +43,10 @@ describe('studio demo pages (/demos)', () => {
       expect(page.features.length, id).toBeGreaterThan(0);
       const html = renderDemoHtml(page, getAllGuides().length, getGuideGroups());
       expect(html, id).toContain('id="features"');
-      for (const f of page.features) expect(html, `${id}/${f.id}`).toContain(`id="feature-${f.id}"`);
+      for (const f of page.features) {
+        expect(html, `${id}/${f.id}`).toContain(`id="feature-${f.id}"`);
+        expect(f.details.split(/\s+/).length, `${id}/${f.id} details`).toBeGreaterThanOrEqual(35);
+      }
     }
   });
 

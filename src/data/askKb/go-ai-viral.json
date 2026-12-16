@@ -176,91 +176,104 @@
       "explanation": "Shows the preview, the full prompt text with a 'Copy' button, the original author with 'View on X', the recommended model, media type, categories, language and the curation credit.",
       "whyToUse": "Read and copy the whole prompt.",
       "inputRequired": "Click a card or 'View Prompt'",
-      "restrictions": "Close with the x button or the Escape key."
+      "restrictions": "Close with the x button or the Escape key.",
+      "details": "The 'Prompt Details' window shows one prompt in full. It has the preview, the full prompt text with a 'Copy' button, the original author with 'View on X', the recommended model, media type, categories, language and the curation credit.\n\nUse it to read and copy the whole prompt before you reuse it. To open it, click a card or 'View Prompt'. Close it with the x button or the Escape key. Reading the full text here is a good habit before you send a prompt to a studio."
     },
     {
       "feature": "Search and filters",
       "explanation": "Sidebar search, sort, category and model filters for the Feed; search, availability and language for Video Prompts. If nothing matches, 'No prompts match your current filters.' (or 'No video prompts match your current filters.') and a 'Clear all filters' button appear.",
       "whyToUse": "Find relevant prompts fast.",
       "inputRequired": "None",
-      "restrictions": "If nothing matches, 'No prompts match your current filters.' and a 'Clear all filters' button appear."
+      "restrictions": "If nothing matches, 'No prompts match your current filters.' and a 'Clear all filters' button appear.",
+      "details": "The left sidebar has search, sort, category and model filters for the Feed. For Video Prompts it has search, availability and language. You type in the Search box and click the filter buttons to narrow the list.\n\nUse them to find relevant prompts fast. Nothing needs to be prepared. If nothing matches, the studio says 'No prompts match your current filters.' or 'No video prompts match your current filters.' A 'Clear all filters' button then appears so you can start again."
     },
     {
       "feature": "Open in...",
       "explanation": "A small window listing target studios and a 'Cancel' button.",
       "whyToUse": "Send the prompt to a studio.",
       "inputRequired": "A record",
-      "restrictions": "Target list depends on whether the prompt is an image or a video."
+      "restrictions": "Target list depends on whether the prompt is an image or a video.",
+      "details": "'Open in...' is a small window that lists target studios, with a 'Cancel' button. You reach it with 'Open in Studio' in a detail window or 'Create This Style' on a card. Click a studio and it opens with the prompt passed along.\n\nUse it to send a prompt to a studio where you can generate. You need a record. The list depends on the prompt type. Image prompts offer Image Studio, Thumbnail Studio, AI Influencer Studio and Marketing Studio. Video prompts offer Video Studio and Cinema Studio. Only the prompt data is passed, so check the settings in the target studio."
     },
     {
       "feature": "Locked screen and Unlock GO-Viral button",
       "explanation": "If your account has not unlocked GO-Viral, the studio shows a locked screen titled 'GO-Viral is sold separately' with the text that you need to purchase it to browse the viral prompt feed and send prompts to your studios. A button reads 'Unlock GO-Viral'.",
       "whyToUse": "Understand why the feed is not showing and how to get access.",
       "inputRequired": "Being signed in.",
-      "restrictions": "Only buyers and the super user see the studio. Every other studio stays open. While access is being checked you briefly see 'Loading GO-Viral…'."
+      "restrictions": "Only buyers and the super user see the studio. Every other studio stays open. While access is being checked you briefly see 'Loading GO-Viral…'.",
+      "details": "If your account has not unlocked GO-Viral, the studio shows a locked screen titled 'GO-Viral is sold separately'. The text says you need to purchase it to browse the viral prompt feed and send prompts to your studios. A button reads 'Unlock GO-Viral'.\n\nThis screen explains why the feed is not showing and how to get access. You only need to be signed in. Only buyers and the super user see the studio. Every other studio stays open. While access is being checked, you briefly see 'Loading GO-Viral…'."
     },
     {
       "feature": "Feed, Video Prompts and Academy view buttons",
       "explanation": "Three buttons in the top bar: Feed (the default), Video Prompts and Academy. Next to the 'SmartVideo GO AI' title a small badge shows the number of prompts, for example '120 prompts', or a dash while it loads.",
       "whyToUse": "Switch between general image and video prompts and the dedicated video prompt list.",
       "inputRequired": "Nothing to prepare, but GO-Viral must be unlocked.",
-      "restrictions": "The sidebar changes with the view: Sort By, Categories and Recommended Model belong to Feed, while Availability and Source Language belong to Video Prompts. The badge shows the Feed total."
+      "restrictions": "The sidebar changes with the view: Sort By, Categories and Recommended Model belong to Feed, while Availability and Source Language belong to Video Prompts. The badge shows the Feed total.",
+      "details": "Three buttons in the top bar switch the view: Feed, Video Prompts and Academy. Feed is the default. Next to the 'SmartVideo GO AI' title, a small badge shows the number of prompts, for example '120 prompts', or a dash while it loads.\n\nUse them to switch between the general image and video prompts and the dedicated video prompt list. GO-Viral must be unlocked. The sidebar changes with the view. Sort By, Categories and Recommended Model belong to Feed. Availability and Source Language belong to Video Prompts. The badge shows the Feed total."
     },
     {
       "feature": "Prompt cards",
       "explanation": "Each prompt in Feed is a card with a preview picture, a category label, a heart count, the title, two lines of the prompt, an 'Open Source' link and three buttons: 'View Prompt', 'Personalize This Demo' and 'Create This Style'. 'View details' sits on the picture.",
       "whyToUse": "Scan many ideas quickly and act on the one you like.",
       "inputRequired": "Nothing to prepare.",
-      "restrictions": "If a picture cannot load the studio tries another link, then shows an icon. The heart count only shows when the post has engagement data. Clicking the card itself opens 'Prompt Details'."
+      "restrictions": "If a picture cannot load the studio tries another link, then shows an icon. The heart count only shows when the post has engagement data. Clicking the card itself opens 'Prompt Details'.",
+      "details": "Each prompt in Feed is a card. It has a preview picture, a category label, a heart count, the title, two lines of the prompt and an 'Open Source' link. Three buttons sit on it: 'View Prompt', 'Personalize This Demo' and 'Create This Style'. 'View details' sits on the picture.\n\nUse cards to scan many ideas quickly and act on the one you like. Clicking the card itself opens 'Prompt Details'. If a picture cannot load, the studio tries another link, then shows an icon. The heart count only shows when the post has engagement data."
     },
     {
       "feature": "Grid and list layouts",
       "explanation": "Under 'View' in the sidebar, two buttons switch between Grid view (cards) and List view (compact rows). A row shows a small picture, the title, the first 80 characters of the prompt, the author handle, the date and the like, repost and reply counts.",
       "whyToUse": "See more prompts at once or look at details in a calmer layout.",
       "inputRequired": "Nothing to prepare.",
-      "restrictions": "Grid view is the default. A red 'Viral' label appears in a row when a post has 50 or more likes. The layout choice applies to Feed only."
+      "restrictions": "Grid view is the default. A red 'Viral' label appears in a row when a post has 50 or more likes. The layout choice applies to Feed only.",
+      "details": "Under 'View' in the sidebar, two buttons switch between Grid view and List view. Grid shows cards. List shows compact rows. A row has a small picture, the title, the first 80 characters of the prompt, the author handle, the date and the like, repost and reply counts.\n\nUse the list to see more prompts at once. Use the grid for a calmer look at details. Grid view is the default. A red 'Viral' label appears in a row when a post has 50 or more likes. The layout choice applies to Feed only."
     },
     {
       "feature": "Video Prompts view",
       "explanation": "A separate list of video prompts that opens with the 'Video Prompts' button. Each card shows a muted video preview, a language or category label, a heart count when there is one, the prompt, a 'Play Video' link and the three card buttons.",
       "whyToUse": "Find prompts that come with a real example video.",
       "inputRequired": "Nothing to prepare.",
-      "restrictions": "'With video + prompt' is selected by default under Availability. The other choices are 'With video only' and 'All prompts'. If nothing matches you see 'No video prompts match your current filters.' and a 'Clear all filters' button."
+      "restrictions": "'With video + prompt' is selected by default under Availability. The other choices are 'With video only' and 'All prompts'. If nothing matches you see 'No video prompts match your current filters.' and a 'Clear all filters' button.",
+      "details": "Video Prompts opens a separate list of video prompts. Each card shows a muted video preview, a language or category label, a heart count when there is one, the prompt, a 'Play Video' link and the three card buttons.\n\nUse it to find prompts that come with a real example video. Under Availability, 'With video + prompt' is selected by default. The other choices are 'With video only' and 'All prompts'. If nothing matches, you see 'No video prompts match your current filters.' and a 'Clear all filters' button."
     },
     {
       "feature": "Video Prompt window",
       "explanation": "Clicking a video card opens a window titled 'Video Prompt'. It shows the video with controls (when there is one), the title, the full prompt, 'Language' and 'Slug', and four buttons: 'Open in Studio', 'View Details', 'Open Video' and 'Copy Prompt'.",
       "whyToUse": "Watch the example and take the prompt into a studio.",
       "inputRequired": "A video prompt card.",
-      "restrictions": "'View Details' and 'Open Video' only appear when the item has those links. Close the window with the x button or by clicking outside it. 'Open in Studio' offers Video Studio and Cinema Studio."
+      "restrictions": "'View Details' and 'Open Video' only appear when the item has those links. Close the window with the x button or by clicking outside it. 'Open in Studio' offers Video Studio and Cinema Studio.",
+      "details": "Clicking a video card opens a window titled 'Video Prompt'. It shows the video with controls when there is one. It also shows the title, the full prompt, 'Language' and 'Slug'. Four buttons are offered: 'Open in Studio', 'View Details', 'Open Video' and 'Copy Prompt'.\n\nUse it to watch the example and take the prompt into a studio. You need a video prompt card. 'View Details' and 'Open Video' only appear when the item has those links. Close the window with the x button or by clicking outside it. 'Open in Studio' offers Video Studio and Cinema Studio."
     },
     {
       "feature": "Copy Prompt and source links",
       "explanation": "In 'Prompt Details', a 'Copy' button above the prompt text and a 'Copy Prompt' button in the footer both copy the prompt, and the label briefly shows 'Copied!'. The author block has a 'View on X' link and the footer has 'Open on X'.",
       "whyToUse": "Take the prompt text away, and credit the original author.",
       "inputRequired": "A prompt open in 'Prompt Details'.",
-      "restrictions": "If the browser blocks copying, the window tries a fallback that selects the text. The 'Open on X' links only work when the item has a source link."
+      "restrictions": "If the browser blocks copying, the window tries a fallback that selects the text. The 'Open on X' links only work when the item has a source link.",
+      "details": "In 'Prompt Details', a 'Copy' button above the prompt text and a 'Copy Prompt' button in the footer both copy the prompt. The label briefly shows 'Copied!'. The author block has a 'View on X' link, and the footer has 'Open on X'.\n\nUse them to take the prompt text away and credit the original author. You need a prompt open in 'Prompt Details'. If the browser blocks copying, the window tries a fallback that selects the text. The 'Open on X' links only work when the item has a source link."
     },
     {
       "feature": "All Media Assets gallery",
       "explanation": "When a prompt has more than one picture, 'Prompt Details' shows an 'All Media Assets (n)' section with small thumbnails of every picture below the main preview.",
       "whyToUse": "See every picture that belongs to the prompt, not only the main one.",
       "inputRequired": "A prompt that has several pictures.",
-      "restrictions": "Shown only when the prompt has more than one media item. The pictures are thumbnails and cannot be opened larger here."
+      "restrictions": "Shown only when the prompt has more than one media item. The pictures are thumbnails and cannot be opened larger here.",
+      "details": "When a prompt has more than one picture, 'Prompt Details' shows an 'All Media Assets (n)' section. It has small thumbnails of every picture below the main preview.\n\nUse it to see every picture that belongs to the prompt, not only the main one. You need a prompt that has several pictures. The section is shown only when the prompt has more than one media item. The pictures are thumbnails and cannot be opened larger here."
     },
     {
       "feature": "Loading more and end of list messages",
       "explanation": "The Feed and Video Prompts lists load in pages of 30 as you scroll. A spinner and 'Loading more...' show while the next page loads, and the list ends with '— End of feed —' or '— End of video prompts —'.",
       "whyToUse": "Know that more items are coming, or that you have reached the end.",
       "inputRequired": "Nothing to prepare.",
-      "restrictions": "Pages load automatically when you scroll near the bottom, so there is no 'next page' button."
+      "restrictions": "Pages load automatically when you scroll near the bottom, so there is no 'next page' button.",
+      "details": "The Feed and Video Prompts lists load in pages of 30 as you scroll. While the next page loads, a spinner and 'Loading more...' show. The list ends with '— End of feed —' or '— End of video prompts —'.\n\nThese messages tell you that more items are coming, or that you have reached the end. There is nothing to prepare. Pages load automatically when you scroll near the bottom, so there is no 'next page' button to look for."
     },
     {
       "feature": "Empty and error messages (Retry, Clear all filters)",
       "explanation": "If nothing matches, the studio says 'No prompts match your current filters.' (or 'No video prompts match your current filters.') with a 'Clear all filters' button. If the list cannot load, a red message appears with a 'Retry' button.",
       "whyToUse": "Recover from a search that finds nothing or a loading problem.",
       "inputRequired": "A search or filter that returns nothing, or a loading error.",
-      "restrictions": "'Clear all filters' resets search, category, model and sort in Feed, and search, language and availability in Video Prompts. 'Retry' reloads the first page."
+      "restrictions": "'Clear all filters' resets search, category, model and sort in Feed, and search, language and availability in Video Prompts. 'Retry' reloads the first page.",
+      "details": "If nothing matches, the studio says 'No prompts match your current filters.' or 'No video prompts match your current filters.' A 'Clear all filters' button appears. If the list cannot load, a red message appears with a 'Retry' button.\n\nUse them to recover from a search that finds nothing or a loading problem. 'Clear all filters' resets search, category, model and sort in Feed. In Video Prompts it resets search, language and availability. 'Retry' reloads the first page."
     }
   ],
   "outputs": [

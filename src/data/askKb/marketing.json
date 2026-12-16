@@ -104,77 +104,88 @@
       "explanation": "Product, Avatar and References buttons.",
       "whyToUse": "Provide the pictures the ad is built from.",
       "inputRequired": "Product image",
-      "restrictions": "Up to six reference images; images only."
+      "restrictions": "Up to six reference images; images only.",
+      "details": "Three round buttons sit in the bottom bar: Product, Avatar and References. Click one to choose a file, or drag an image onto it. The product button has the tooltip 'Upload Product'. The avatar button has 'Upload Avatar'. The references button has 'Upload References'.\n\nUse them to provide the pictures the ad is built from. The product image is required. If it is missing, a popup says 'Please upload a product image.' You can add up to six reference images, and extra files are ignored. Upload accepts JPG, PNG and WEBP up to 10MB. A small red x on a button clears it."
     },
     {
       "feature": "Format presets",
       "explanation": "Six video styles chosen from \"Video Format Presets\".",
       "whyToUse": "Set the style of the ad.",
       "inputRequired": "None",
-      "restrictions": "UGC is selected at first."
+      "restrictions": "UGC is selected at first.",
+      "details": "Click the format button, which shows 'UGC' at first. A list titled 'Video Format Presets' opens. Choose UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot. Each preset sends a sample video of that style along with your request.\n\nUse it to set the style of the ad. Nothing else is needed. UGC is selected at first. Try different presets with the same script and change one thing at a time when you compare results. The preset is optional, so the ad will still be made if you leave the default."
     },
     {
       "feature": "Gallery",
       "explanation": "Cards for your recent ads.",
       "whyToUse": "Preview on hover, open full screen, download, post or delete.",
       "inputRequired": "None",
-      "restrictions": "Stored in this browser."
+      "restrictions": "Stored in this browser.",
+      "details": "The gallery shows cards for your recent ads. A new ad is added at the top. Hover over a card to preview it and see its actions. Click a card to open it full screen.\n\nUse it to preview, open, download, post or delete your ads. You need nothing to use it. The gallery is stored in this browser only. Another browser or device will not show it. Download any ad you want to keep, because clearing site data removes the gallery."
     },
     {
       "feature": "Personalize",
       "explanation": "When an image is present, the studio shows a personalize action next to the product slot (supplied by the app). It receives the product image (or the first available image), the ad ratio and duration, and your script.",
       "whyToUse": "Adapt the source image before generating.",
       "inputRequired": "An uploaded image",
-      "restrictions": "Only the product image (or the first available image) is handed over, not the avatar and references together."
+      "restrictions": "Only the product image (or the first available image) is handed over, not the avatar and references together.",
+      "details": "When an image is present, the studio shows a personalize action next to the product slot. The app supplies it. It receives the product image, or the first available image. It also receives the ad ratio, the duration and your script.\n\nUse it to adapt the source image before you generate. You need an uploaded image. Only the product image, or the first available image, is handed over. The avatar and references are not sent together with it. Check the result before you click 'Launch'."
     },
     {
       "feature": "Ad script box",
       "explanation": "The large text box in the bar at the bottom of the page, with the placeholder \"Describe your ad script... Use @image1 for product, @image2 for avatar.\" You type what the ad should show and say.",
       "whyToUse": "Tell the studio what happens in your ad.",
       "inputRequired": "Some text. The product image is also needed to launch.",
-      "restrictions": "If it is empty when you click \"Launch\", a pop-up says \"Please enter an ad script.\" Your text is remembered in this browser."
+      "restrictions": "If it is empty when you click \"Launch\", a pop-up says \"Please enter an ad script.\" Your text is remembered in this browser.",
+      "details": "The ad script box is the large text box in the bar at the bottom of the page. Its placeholder reads 'Describe your ad script... Use @image1 for product, @image2 for avatar.' You type what the ad should show and say.\n\nUse it to tell the studio what happens in your ad. You need some text. The product image is also needed to launch. If the box is empty when you click 'Launch', a popup says 'Please enter an ad script.' Keep the script short enough to fit the duration. Your text is remembered in this browser."
     },
     {
       "feature": "Avatar picker",
       "explanation": "The avatar button in the bottom bar shows \"Select Avatar\" at first, or the name of the chosen preset. It opens \"Avatar Presets\", a grid with Priya, Elena, Kai, Sora, Minji, Margot, Niko and Jin. Clicking one uses it as the avatar picture.",
       "whyToUse": "Add a person to the ad without needing your own photo.",
       "inputRequired": "Nothing; it is optional.",
-      "restrictions": "A preset replaces any avatar you uploaded. The tick marks the current one. If you upload your own avatar, the button label stays \"Select Avatar\" because it is not a preset."
+      "restrictions": "A preset replaces any avatar you uploaded. The tick marks the current one. If you upload your own avatar, the button label stays \"Select Avatar\" because it is not a preset.",
+      "details": "The avatar button in the bottom bar shows 'Select Avatar' at first, or the name of the chosen preset. It opens 'Avatar Presets', a grid with Priya, Elena, Kai, Sora, Minji, Margot, Niko and Jin. Click one to use it as the avatar picture.\n\nUse it to add a person to the ad without needing your own photo. It is optional. A preset replaces any avatar you uploaded. A tick marks the current one. If you upload your own avatar, the button label stays 'Select Avatar' because it is not a preset."
     },
     {
       "feature": "Aspect ratio, resolution and duration",
       "explanation": "Three buttons in the bottom bar open short lists: \"Aspect Ratio\" (9:16, 3:4, 4:3, 16:9, 1:1), \"Resolution\" (720p, 1080p) and \"Duration\" (4 to 15 seconds). The button shows the current choice.",
       "whyToUse": "Match the ad to the place it will run and to the length you want.",
       "inputRequired": "Nothing; defaults are set.",
-      "restrictions": "Defaults are 9:16, 1080p and 5s. Choosing an entry closes the list. Your choices are remembered in this browser."
+      "restrictions": "Defaults are 9:16, 1080p and 5s. Choosing an entry closes the list. Your choices are remembered in this browser.",
+      "details": "Three buttons in the bottom bar open short lists. 'Aspect Ratio' offers 9:16, 3:4, 4:3, 16:9 and 1:1. 'Resolution' offers 720p and 1080p. 'Duration' offers 4 to 15 seconds. Each button shows the current choice.\n\nUse them to match the ad to the place it will run and to the length you want. You need nothing, because defaults are set. They are 9:16, 1080p and 5s. Choosing an entry closes the list. Try 720p and a short duration while testing. Your choices are remembered in this browser."
     },
     {
       "feature": "Launch button",
       "explanation": "The round action button at the right end of the bottom bar. It reads \"Launch\" and, while your ad is being made, \"Generating...\". It sends your script, images, format, ratio, duration and resolution.",
       "whyToUse": "Make the ad video once everything is chosen.",
       "inputRequired": "An ad script, a product image and a saved key.",
-      "restrictions": "Disabled while an ad is being made. Without a script a pop-up says \"Please enter an ad script.\", without a product image it says \"Please upload a product image.\". A failed run shows an error message (shortened to 120 characters)."
+      "restrictions": "Disabled while an ad is being made. Without a script a pop-up says \"Please enter an ad script.\", without a product image it says \"Please upload a product image.\". A failed run shows an error message (shortened to 120 characters).",
+      "details": "The Launch button is the round action button at the right end of the bottom bar. Click it to make the ad. It sends your script, images, format, ratio, duration and resolution. While the ad is being made, it reads 'Generating...'.\n\nUse it once everything is chosen. You need an ad script, a product image and a saved key. The button is disabled while an ad is being made. Without a script, a popup says 'Please enter an ad script.' Without a product image, it says 'Please upload a product image.' A failed run shows an error message, shortened to 120 characters."
     },
     {
       "feature": "Result in full screen and Video Page",
       "explanation": "When an ad is ready, it opens full screen and plays. A \"Video Page\" button at the bottom of the screen adds it to a Video Page. Clicking outside the video or the close button returns to the studio.",
       "whyToUse": "Watch the finished ad right away and turn it into a page.",
       "inputRequired": "A finished ad.",
-      "restrictions": "Video Page needs a hosted link for the ad; if it cannot use it, the button is disabled or shows \"Try again\" after a failed upload."
+      "restrictions": "Video Page needs a hosted link for the ad; if it cannot use it, the button is disabled or shows \"Try again\" after a failed upload.",
+      "details": "When an ad is ready, it opens full screen and plays. A 'Video Page' button at the bottom of the screen adds it to a Video Page. Click outside the video, or use the close button, to return to the studio.\n\nUse it to watch the finished ad right away and turn it into a page. You need a finished ad. Video Page needs a hosted link for the ad. If it cannot use one, the button is disabled. After a failed upload it shows 'Try again'. The ad is also added to the gallery."
     },
     {
       "feature": "Gallery card actions",
       "explanation": "Hover over an ad card in the gallery to show round buttons for copy prompt, \"Download\", Post to social, Video Page, an AI assist star and \"Delete\". On small screens the same actions are in a menu on the card. The card shows a \"Marketing Studio\" badge and its format name.",
       "whyToUse": "Reuse, share or remove an ad without leaving the page.",
       "inputRequired": "At least one finished ad in the gallery.",
-      "restrictions": "\"Download\" saves an .mp4 file. \"Delete\" asks \"Are you sure you want to delete this generated item?\" before removing it. Cards are kept in this browser."
+      "restrictions": "\"Download\" saves an .mp4 file. \"Delete\" asks \"Are you sure you want to delete this generated item?\" before removing it. Cards are kept in this browser.",
+      "details": "Hover over an ad card in the gallery to show round buttons. They are copy prompt, 'Download', Post to social, Video Page, an AI assist star and 'Delete'. On small screens the same actions are in a menu on the card. The card shows a 'Marketing Studio' badge and its format name.\n\nUse them to reuse, share or remove an ad without leaving the page. You need at least one finished ad. 'Download' saves an .mp4 file. 'Delete' asks 'Are you sure you want to delete this generated item?' before removing it. Cards are kept in this browser."
     },
     {
       "feature": "Remembered between visits",
       "explanation": "Your script, uploaded images, format, ratio, resolution, duration and ad gallery are kept in this browser and come back when you return.",
       "whyToUse": "Pick up where you stopped without uploading everything again.",
       "inputRequired": "Nothing; it happens on its own.",
-      "restrictions": "Saved in this browser only, so another browser or device will not show them. Clearing site data removes them."
+      "restrictions": "Saved in this browser only, so another browser or device will not show them. Clearing site data removes them.",
+      "details": "The studio keeps your work in this browser. Your script, uploaded images, format, ratio, resolution and duration come back when you return. Your ad gallery does too. You do not need to do anything.\n\nUse it to pick up where you stopped without uploading everything again. It happens on its own. The data is saved in this browser only, so another browser or device will not show it. Clearing site data removes it. Download any ad you want to keep."
     }
   ],
   "inputDetails": [
