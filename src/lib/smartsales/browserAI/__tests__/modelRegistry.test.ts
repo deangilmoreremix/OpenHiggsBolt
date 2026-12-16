@@ -6,7 +6,7 @@ import {
 import { LlmClient } from '../llmClient';
 
 const caps = (over: Partial<BrowserCaps> = {}, gpu: Partial<BrowserCaps['gpu']> = {}): BrowserCaps => ({
-  gpu: { present: true, adapter: false, fp16: false, maxBufferSize: null, maxStorageBufferBindingSize: null, description: null, ...gpu },
+  gpu: { present: true, adapter: false, fallback: false, fp16: false, maxBufferSize: null, maxStorageBufferBindingSize: null, description: null, ...gpu },
   wasm: true, simd: true, threads: false, crossOriginIsolated: false, deviceMemoryGB: 8, cores: 8, storage: { quota: 50e9, usage: 0 },
   cacheApi: true, indexedDb: true, worker: true, speechSynthesis: true, mediaDevices: true, mediaRecorder: true, ...over,
 });
@@ -70,5 +70,18 @@ describe('consent', () => {
     await expect(client.load(m, caps(), 'wasm', { cached: false, consent: wrong })).rejects.toThrow(/confirmation/);
     expect(created).toBe(0);
     expect(posted).toEqual([]);
+  });
+});
+
+import { ortWasmPathsFor } from '../workers';
+describe('ortWasmPathsFor', () => {
+  it('production serves the versioned same-origin folder; dev/test use the library CDN default', () => {
+    expect(ortWasmPathsFor({ production: true, version: '1.22.0' })).toBe('/smartsales-ort/1.22.0/');
+    expect(ortWasmPathsFor({ production: true })).toBe('/smartsales-ort/');
+    expect(ortWasmPathsFor({ production: false, version: '1.22.0' })).toBeUndefined();
+  });
+  it('an explicit override wins in every mode', () => {
+    expect(ortWasmPathsFor({ path: '/x/', production: false })).toBe('/x/');
+    expect(ortWasmPathsFor({ path: '/x/', production: true, version: '1' })).toBe('/x/');
   });
 });

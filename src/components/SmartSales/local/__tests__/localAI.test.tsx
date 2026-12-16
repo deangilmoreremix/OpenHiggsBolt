@@ -9,12 +9,13 @@ vi.mock('@/lib/smartsales/browserAI/capabilities', async (orig) => ({ ...(await 
 const cacheState = { cached: false };
 vi.mock('@/lib/smartsales/browserAI/cache', async (orig) => ({ ...(await orig<object>()), isCached: vi.fn(async () => cacheState.cached), deleteCached: vi.fn(async () => 1) }));
 
+const failOn = { device: null as string | null };
 const load = vi.fn();
 const generate = vi.fn();
 vi.mock('@/lib/smartsales/browserAI/llmClient', () => ({
   LlmClient: class {
     ready: unknown = null;
-    async load(spec: any, c: any, device: any, o: any) { load(spec.id, o); if (o.consent === null && !o.cached) throw new Error('no consent'); o.onProgress?.({ fraction: 0.5, bytesDownloaded: 1e6, file: 'f' }); this.ready = { modelId: spec.id }; return this.ready; }
+    async load(spec: any, c: any, device: any, o: any) { load(spec.id, o, device); if (failOn.device === device) throw new Error('Failed to create WebGPU device');  if (o.consent === null && !o.cached) throw new Error('no consent'); o.onProgress?.({ fraction: 0.5, bytesDownloaded: 1e6, file: 'f' }); this.ready = { modelId: spec.id }; return this.ready; }
     async generate(messages: any, o: any) { generate(messages); for (const p of ['We ', 'have ', 'no budget.']) o.onToken?.(p); return { text: 'We have no budget.', tokens: 3, ms: 100, tokensPerSec: 30 }; }
     interrupt() {}
     cancelLoad() {}
@@ -23,7 +24,7 @@ vi.mock('@/lib/smartsales/browserAI/llmClient', () => ({
 }));
 import { LocalAI } from '../../LocalAI';
 
-beforeEach(() => { load.mockClear(); generate.mockClear(); cacheState.cached = false; localStorage.clear(); vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('network must not be used'); })); });
+beforeEach(() => { failOn.device = null; load.mockClear(); generate.mockClear(); cacheState.cached = false; localStorage.clear(); vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('network must not be used'); })); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const mount = async () => { await act(async () => { render(<LocalAI customerId="c1" />); await new Promise((r) => setTimeout(r, 30)); }); };
@@ -109,5 +110,33 @@ describe('LocalAI', () => {
     await act(async () => { fireEvent.click(screen.getByText('End call and get coaching')); await new Promise((r) => setTimeout(r, 50)); });
     await waitFor(() => expect(screen.getByTestId('coaching').textContent).toMatch(/built-in rules/));
     expect(screen.getByTestId('coaching').textContent).toMatch(/no questions/);
+  });
+
+  it('software WebGPU adapter is declined up front: CPU path, q8 weights, no WebGPU attempt', async () => {
+    caps.value = { ...supportedCaps, gpu: { ...supportedCaps.gpu, present: true, adapter: true, fallback: true, description: 'google swiftshader' } };
+    await mount();
+    await screen.findByTestId('compat-verdict');
+    expect(screen.getByTestId('compat-report').textContent).toMatch(/software renderer/);
+    fireEvent.click(screen.getByText('Download and load model'));
+    expect((await screen.findByTestId('consent-dialog')).textContent).toMatch(/q8/);
+  });
+
+  it('WebGPU that fails to start: clear message, then the CPU (WASM) path is offered with its own consent', async () => {
+    caps.value = { ...supportedCaps, gpu: { present: true, adapter: true, fallback: false, fp16: true, maxBufferSize: 1e9, maxStorageBufferBindingSize: 1e9, description: 'real gpu' } };
+    failOn.device = 'webgpu';
+    await mount();
+    await screen.findByTestId('compat-verdict');
+    fireEvent.click(screen.getByText('Download and load model'));
+    fireEvent.click(await screen.findByText(/^Download \d/));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/WebGPU could not start/);
+    expect(alert.textContent).toMatch(/CPU/);
+    expect(screen.getByTestId('engine-status').textContent).toMatch(/built-in scripted customer/);
+    // the retry uses wasm and asks again (different weights than the q4f16 download)
+    fireEvent.click(screen.getByText('Download and load model'));
+    expect((await screen.findByTestId('consent-dialog')).textContent).toMatch(/q8/);
+    fireEvent.click(screen.getByText(/^Download \d/));
+    await waitFor(() => expect(load).toHaveBeenLastCalledWith(expect.any(String), expect.anything(), 'wasm'));
+    await waitFor(() => expect(screen.getByTestId('engine-status').textContent).toMatch(/on-device AI/));
   });
 });

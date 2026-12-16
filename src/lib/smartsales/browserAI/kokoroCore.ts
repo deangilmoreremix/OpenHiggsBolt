@@ -1,4 +1,5 @@
 /** Worker-side Kokoro engine (kokoro-js 1.2.1). `loadKokoro` is injected so the protocol is unit-testable. */
+import { describeModelError } from './errors';
 import { createProgressAggregator, type KokoroIn, type KokoroOut } from './protocol';
 
 export interface KokoroLike {
@@ -14,7 +15,7 @@ export interface KokoroDeps {
 
 export function createKokoroEngine(deps: KokoroDeps, post: (m: KokoroOut) => void, voices: readonly string[], now: () => number = () => performance.now()) {
   let tts: KokoroLike | null = null;
-  const err = (e: unknown) => (e instanceof Error ? e.message : String(e));
+  const err = describeModelError;
   return {
     async handle(msg: KokoroIn): Promise<void> {
       switch (msg.type) {

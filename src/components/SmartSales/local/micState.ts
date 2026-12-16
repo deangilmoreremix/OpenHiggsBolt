@@ -21,18 +21,23 @@ export function describeMicError(err: unknown): MicErrorInfo {
       return { permission: 'denied', message: 'Microphone access is blocked. Allow it in your browser settings, or type your answer instead.' };
     case 'NotSupportedError':
       return { permission: null, message: 'The microphone cannot be used here (no permission prompt is available). Type your answer instead.' };
-    case 'NotFoundError': case 'DevicesNotFoundError': case 'OverconstrainedError':
+    case 'NotFoundError': case 'DevicesNotFoundError': case 'OverconstrainedError': case 'audio-capture':
       return { permission: null, message: 'No microphone was found (or the chosen one is unavailable). Plug one in, pick another device, or type your answer.' };
     case 'NotReadableError': case 'AbortError':
       return { permission: null, message: 'The microphone is busy in another app. Close it there and try again, or type your answer.' };
     case 'network':
       return { permission: null, message: 'Speech recognition needs a network connection in this browser. Download the on-device Whisper model, or type your answer.' };
+    case 'no-speech':
+      return { permission: null, message: 'No speech was detected. Check that the right microphone is selected and not muted, or type your answer.' };
     case 'language-not-supported':
       return { permission: null, message: 'This language is not supported by speech recognition. Type your answer instead.' };
     default:
       return { permission: null, message: `Microphone problem${name ? ` (${name})` : ''}. You can type your answer instead.` };
   }
 }
+
+/** Web Speech errors after which the browser's recogniser cannot be relied on right now (offline, speech service blocked, language missing). */
+export const isWebSpeechOutage = (code: string): boolean => code === 'network' || code === 'service-not-allowed' || code === 'language-not-supported';
 
 export function pickRecognitionEngine(o: { webSpeech: boolean; whisperReady: boolean; preferWhisper: boolean; hasMic: boolean }): RecognitionEngine {
   if (!o.hasMic) return 'none';

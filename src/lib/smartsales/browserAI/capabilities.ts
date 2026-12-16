@@ -11,6 +11,8 @@ export interface GpuInfo {
   present: boolean;
   /** requestAdapter() returned an adapter */
   adapter: boolean;
+  /** the adapter is a software renderer (SwiftShader, llvmpipe, WARP): technically WebGPU, but slower than the CPU WebAssembly path */
+  fallback: boolean;
   /** adapter exposes the shader-f16 feature (needed for q4f16/fp16 weights) */
   fp16: boolean;
   maxBufferSize: number | null;
@@ -43,13 +45,16 @@ const SIMD_PROBE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 
 type AnyGlobal = Record<string, any>;
 
 export async function probeGpu(nav: AnyGlobal | undefined): Promise<GpuInfo> {
-  const none: GpuInfo = { present: false, adapter: false, fp16: false, maxBufferSize: null, maxStorageBufferBindingSize: null, description: null };
+  const none: GpuInfo = { present: false, adapter: false, fallback: false, fp16: false, maxBufferSize: null, maxStorageBufferBindingSize: null, description: null };
   if (!nav?.gpu) return none;
   const info: GpuInfo = { ...none, present: true };
   try {
     const adapter = await nav.gpu.requestAdapter?.();
     if (!adapter) return info;
     info.adapter = true;
+    const ai0 = adapter.info;
+    // Chromium moved the flag from adapter.isFallbackAdapter to adapter.info.isFallbackAdapter; read both
+    info.fallback = adapter.isFallbackAdapter === true || ai0?.isFallbackAdapter === true;
     info.fp16 = !!adapter.features?.has?.('shader-f16');
     info.maxBufferSize = Number(adapter.limits?.maxBufferSize) || null;
     info.maxStorageBufferBindingSize = Number(adapter.limits?.maxStorageBufferBindingSize) || null;
@@ -117,9 +122,12 @@ export function assessCompatibility(c: BrowserCaps): CompatibilityReport {
   if (reasons.length) {
     return { verdict: 'unsupported', device: null, headline: 'On-device AI is not supported here. Practice uses built-in scripted replies instead.', reasons };
   }
-  const gpuOk = c.gpu.adapter;
+  // a software adapter (headless Chromium, no GPU driver) would run the model slower than WebAssembly on the CPU: decline it
+  const gpuOk = c.gpu.adapter && !c.gpu.fallback;
   const notes: string[] = [];
-  if (gpuOk) {
+  if (c.gpu.adapter && c.gpu.fallback) {
+    notes.push(`WebGPU only offers a software renderer${c.gpu.description ? ` (${c.gpu.description})` : ''}, which is slower than the CPU path, so it is not used.`);
+  } else if (gpuOk) {
     notes.push(`WebGPU is available${c.gpu.description ? ` (${c.gpu.description})` : ''}${c.gpu.fp16 ? ' with 16-bit float support' : ' without 16-bit float support, so larger 4-bit weights are used'}.`);
   } else {
     notes.push(c.gpu.present ? 'WebGPU exists but no GPU adapter is available (blocklisted or headless).' : 'No WebGPU: models run on the CPU through WebAssembly.');

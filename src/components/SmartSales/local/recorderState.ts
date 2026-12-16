@@ -9,7 +9,7 @@ export type RecorderEvent =
 export const initialRecorderState: RecorderState = { status: 'idle', error: null };
 
 const NEXT: Record<RecorderStatus, Partial<Record<RecorderEvent['type'], RecorderStatus>>> = {
-  idle: { request: 'requesting' },
+  idle: { request: 'requesting', fail: 'error' }, // a microphone test (no recording started) can fail too
   requesting: { granted: 'recording', fail: 'error', stop: 'idle' },
   recording: { pause: 'paused', stop: 'recording', finished: 'stopped', fail: 'error' },
   paused: { resume: 'recording', stop: 'paused', finished: 'stopped', fail: 'error' },

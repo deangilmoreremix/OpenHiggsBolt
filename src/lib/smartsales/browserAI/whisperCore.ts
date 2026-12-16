@@ -1,4 +1,5 @@
 /** Worker-side Whisper engine (transformers.js automatic-speech-recognition). Transformers is injected for tests. */
+import { describeModelError } from './errors';
 import { createProgressAggregator, type WhisperIn, type WhisperOut } from './protocol';
 import type { TransformersLike } from './llmCore';
 
@@ -6,7 +7,7 @@ export function createWhisperEngine(loadTransformers: () => Promise<Transformers
   let asr: any = null;
   let wasmPaths: string | undefined;
   let englishOnly = false;
-  const err = (e: unknown) => (e instanceof Error ? e.message : String(e));
+  const err = describeModelError;
   return {
     async handle(msg: WhisperIn): Promise<void> {
       switch (msg.type) {

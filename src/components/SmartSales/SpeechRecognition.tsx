@@ -13,7 +13,7 @@ import { deleteCached, isCached } from '@/lib/smartsales/browserAI/cache';
 import { WHISPER_MODEL } from '@/lib/smartsales/browserAI/modelRegistry';
 import { WhisperClient } from '@/lib/smartsales/browserAI/whisperClient';
 import { ortWasmPaths, whisperWorkerFactory } from '@/lib/smartsales/browserAI/workers';
-import { createBargeInDetector, describeMicError, joinText, levelFromTimeDomain, needsTextFallback, pickRecognitionEngine, type MicPermission, type RecognitionEngine } from './local/micState';
+import { createBargeInDetector, describeMicError, isWebSpeechOutage, joinText, levelFromTimeDomain, needsTextFallback, pickRecognitionEngine, type MicPermission, type RecognitionEngine } from './local/micState';
 import { initialModelState, modelReducer, type ModelStatus } from './local/voiceState';
 import { useVoiceOptional } from './VoiceProvider';
 
@@ -43,6 +43,8 @@ export interface SpeechRecognitionApi {
   stop(): void;
   reset(): void;
   error: string | null;
+  /** non-fatal hint (nothing heard yet, switched to on-device Whisper); cleared by the next result */
+  notice: string | null;
   /** live microphone volume, 0..1 */
   level: number;
   devices: MediaDeviceInfo[];
@@ -90,6 +92,7 @@ export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): Sp
   const [interim, setInterim] = useState('');
   const [finalText, setFinalText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [level, setLevel] = useState(0);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceIdState] = useState<string | null>(null);
@@ -116,6 +119,8 @@ export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): Sp
   const optsRef = useRef(opts); optsRef.current = opts;
   const voiceRef = useRef(voice); voiceRef.current = voice;
   const detector = useRef(createBargeInDetector());
+  const silentRounds = useRef(0);
+  const whisperReadyRef = useRef(false); whisperReadyRef.current = whisperReady;
 
   // permission state (read-only, never prompts)
   useEffect(() => {
@@ -211,6 +216,8 @@ export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): Sp
       let live = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const r = ev.results[i];
+        silentRounds.current = 0;
+        setNotice(null);
         if (r.isFinal) {
           const t = String(r[0].transcript).trim();
           if (t) { setFinalText((p) => joinText(p, t)); optsRef.current.onFinal?.(t); }
@@ -222,7 +229,24 @@ export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): Sp
       if (bargeInEnabled && v?.speaking && live.trim().length > 2) { v.cancel(); optsRef.current.onBargeIn?.(); }
     };
     rec.onerror = (ev: any) => {
-      if (ev.error === 'no-speech' || ev.error === 'aborted') return;
+      if (ev.error === 'aborted') return;
+      if (ev.error === 'no-speech') {
+        // Chrome ends a silent session with no-speech and onend restarts it; tell the user, and stop after three silent rounds instead of looping forever
+        silentRounds.current += 1;
+        if (silentRounds.current < 3) { setNotice('We did not hear anything yet. Speak closer to the microphone, or type your answer.'); return; }
+        silentRounds.current = 0;
+        wantListening.current = false; setListening(false); closeMeter();
+        setError(describeMicError(ev).message);
+        return;
+      }
+      if (isWebSpeechOutage(ev.error) && whisperReadyRef.current) {
+        // the browser's recogniser is unavailable but the on-device model is loaded: use it, free and offline
+        wantListening.current = false; setListening(false); closeMeter();
+        setPreferWhisper(true);
+        setError(null);
+        setNotice('Browser speech recognition is not available right now, so on-device Whisper will be used. Press Start talking again.');
+        return;
+      }
       const info = describeMicError(ev);
       if (info.permission) setPermission(info.permission);
       setError(info.message);
@@ -241,6 +265,8 @@ export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): Sp
   const start = useCallback(async () => {
     if (wantListening.current) return;
     setError(null);
+    silentRounds.current = 0;
+    setNotice(null);
     if (engine === 'none') { setError('Speech recognition is not available in this browser. Type your answer, or download the on-device Whisper model.'); return; }
     if (!(await openStream())) return;
     wantListening.current = true;
@@ -282,7 +308,7 @@ export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): Sp
     } else closeMeter();
   }, [closeMeter]);
 
-  const reset = useCallback(() => { setInterim(''); setFinalText(''); setError(null); }, []);
+  const reset = useCallback(() => { setInterim(''); setFinalText(''); setError(null); setNotice(null); }, []);
 
   const setDeviceId = useCallback((id: string | null) => {
     setDeviceIdState(id);
@@ -339,7 +365,7 @@ export function useSpeechRecognition(opts: UseSpeechRecognitionOptions = {}): Sp
   }, [closeMeter]);
 
   return {
-    supported: engine !== 'none', listening, interim, finalText, start, stop, reset, error, level, devices, deviceId, setDeviceId,
+    supported: engine !== 'none', listening, interim, finalText, start, stop, reset, error, notice, level, devices, deviceId, setDeviceId,
     permission, engine, whisper, setEngine: (e) => setPreferWhisper(e === 'whisper'), requestPermission, transcribing,
   };
 }
@@ -356,17 +382,17 @@ export function MicrophoneControls(props: { recognition?: SpeechRecognitionApi; 
   const submit = (e: React.FormEvent) => { e.preventDefault(); const t = typed.trim(); if (t) { props.onTranscript?.(t); setTyped(''); } };
 
   return (
-    <section aria-label="Microphone" className="space-y-3 rounded-lg border p-4" data-testid="mic-controls" data-permission={r.permission} data-engine={r.engine}>
+    <section aria-label="Microphone" className="space-y-3 rounded-lg border border-white/15 p-4" data-testid="mic-controls" data-permission={r.permission} data-engine={r.engine}>
       {!textMode && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="rounded bg-black px-3 py-1 text-sm text-white" onClick={() => void (r.listening ? r.stop() : r.start())} aria-pressed={r.listening}>
+            <button type="button" className="rounded bg-cyan-400 px-3 py-1 text-sm font-semibold text-black disabled:opacity-40" onClick={() => void (r.listening ? r.stop() : r.start())} aria-pressed={r.listening}>
               {r.listening ? 'Stop / mute' : 'Start talking'}
             </button>
-            {r.permission !== 'granted' && <button type="button" className="rounded border px-3 py-1 text-sm" onClick={() => void r.requestPermission()}>Allow microphone</button>}
+            {r.permission !== 'granted' && <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void r.requestPermission()}>Allow microphone</button>}
             <label className="flex items-center gap-2 text-sm">
               <span>Microphone</span>
-              <select aria-label="Microphone device" className="rounded border px-2 py-1" value={r.deviceId ?? ''} onChange={(e) => r.setDeviceId(e.target.value || null)}>
+              <select aria-label="Microphone device" className="rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-1" value={r.deviceId ?? ''} onChange={(e) => r.setDeviceId(e.target.value || null)}>
                 <option value="">Default</option>
                 {r.devices.map((d, i) => <option key={d.deviceId || i} value={d.deviceId}>{d.label || `Microphone ${i + 1}`}</option>)}
               </select>
@@ -374,7 +400,7 @@ export function MicrophoneControls(props: { recognition?: SpeechRecognitionApi; 
             <span className="text-xs opacity-60">Engine: {r.engine === 'web-speech' ? 'browser speech recognition' : r.engine === 'whisper' ? 'on-device Whisper' : 'none'}</span>
           </div>
           <div className="flex items-center gap-2" aria-label="Input volume">
-            <div className="h-2 flex-1 overflow-hidden rounded bg-black/10" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(r.level * 100)} data-testid="mic-level">
+            <div className="h-2 flex-1 overflow-hidden rounded bg-white/15" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(r.level * 100)} data-testid="mic-level">
               <div className="h-full bg-green-500 transition-[width] duration-75" style={{ width: `${Math.round(r.level * 100)}%` }} />
             </div>
             <span className="w-10 text-right text-xs tabular-nums">{Math.round(r.level * 100)}%</span>
@@ -389,20 +415,21 @@ export function MicrophoneControls(props: { recognition?: SpeechRecognitionApi; 
         <form onSubmit={submit} className="space-y-2" data-testid="text-fallback">
           <p className="text-sm">{r.permission === 'denied' ? 'Microphone access is blocked, so type your answer instead.' : textMode ? 'Voice input is not available here, so type your answer instead.' : 'The microphone could not be used, so you can type your answer instead.'}</p>
           <div className="flex gap-2">
-            <input aria-label="Type your answer" className="flex-1 rounded border px-2 py-1" value={typed} onChange={(e) => setTyped(e.target.value)} />
-            <button type="submit" className="rounded bg-black px-3 py-1 text-sm text-white">Send answer</button>
+            <input aria-label="Type your answer" className="flex-1 rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-1" value={typed} onChange={(e) => setTyped(e.target.value)} />
+            <button type="submit" className="rounded bg-cyan-400 px-3 py-1 text-sm font-semibold text-black disabled:opacity-40">Send answer</button>
           </div>
         </form>
       )}
-      {r.error && <p role="alert" className="text-sm text-red-600">{r.error}</p>}
+      {r.error && <p role="alert" className="text-sm text-red-300">{r.error}</p>}
+      {r.notice && !r.error && <p role="status" className="text-sm text-amber-200" data-testid="mic-notice">{r.notice}</p>}
       {props.showWhisper !== false && w.status !== 'unsupported' && (
-        <div className="rounded bg-black/5 p-3 text-sm" data-testid="whisper-panel">
+        <div className="rounded bg-white/10 p-3 text-sm" data-testid="whisper-panel">
           <div className="font-medium">On-device speech recognition (Whisper, optional)</div>
-          {w.status === 'idle' && !w.cached && (<><p>Works without a network and keeps audio on this device. {w.sizeLabel} download.</p><button type="button" className="mt-1 rounded border px-3 py-1" onClick={() => void w.download()}>Download</button></>)}
-          {w.status === 'idle' && w.cached && (<div className="flex gap-2"><button type="button" className="rounded border px-3 py-1" onClick={() => void w.download()}>Load</button><button type="button" className="rounded border px-3 py-1" onClick={() => void w.remove()}>Remove download</button></div>)}
-          {w.status === 'consent-needed' && (<div role="alertdialog" aria-label="Confirm download"><p>Download Whisper tiny ({w.sizeLabel}) from Hugging Face to this browser? It is stored on this device. No AI credits are used.</p><div className="mt-1 flex gap-2"><button type="button" className="rounded bg-black px-3 py-1 text-white" onClick={() => void w.confirm()}>Download {w.sizeLabel}</button><button type="button" className="rounded border px-3 py-1" onClick={w.decline}>Not now</button></div></div>)}
-          {w.status === 'downloading' && (<div className="space-y-1"><progress className="w-full" value={Math.round(w.progress * 100)} max={100} aria-label="Whisper download progress" /><button type="button" className="rounded border px-3 py-1" onClick={w.cancel}>Cancel ({Math.round(w.progress * 100)}%)</button></div>)}
-          {w.status === 'ready' && (<div className="flex items-center gap-3"><label className="flex items-center gap-1"><input type="checkbox" checked={r.engine === 'whisper'} onChange={(e) => r.setEngine(e.target.checked ? 'whisper' : 'web-speech')} /> Use Whisper instead of browser recognition</label><button type="button" className="rounded border px-3 py-1" onClick={() => void w.remove()}>Remove download</button></div>)}
+          {w.status === 'idle' && !w.cached && (<><p>Works without a network and keeps audio on this device. {w.sizeLabel} download.</p><button type="button" className="mt-1 rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void w.download()}>Download</button></>)}
+          {w.status === 'idle' && w.cached && (<div className="flex gap-2"><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void w.download()}>Load</button><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void w.remove()}>Remove download</button></div>)}
+          {w.status === 'consent-needed' && (<div role="alertdialog" aria-label="Confirm download"><p>Download Whisper tiny ({w.sizeLabel}) from Hugging Face to this browser? It is stored on this device. No AI credits are used.</p><div className="mt-1 flex gap-2"><button type="button" className="rounded bg-cyan-400 px-3 py-1 font-semibold text-black disabled:opacity-40" onClick={() => void w.confirm()}>Download {w.sizeLabel}</button><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={w.decline}>Not now</button></div></div>)}
+          {w.status === 'downloading' && (<div className="space-y-1"><progress className="w-full" value={Math.round(w.progress * 100)} max={100} aria-label="Whisper download progress" /><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={w.cancel}>Cancel ({Math.round(w.progress * 100)}%)</button></div>)}
+          {w.status === 'ready' && (<div className="flex items-center gap-3"><label className="flex items-center gap-1"><input type="checkbox" checked={r.engine === 'whisper'} onChange={(e) => r.setEngine(e.target.checked ? 'whisper' : 'web-speech')} /> Use Whisper instead of browser recognition</label><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void w.remove()}>Remove download</button></div>)}
           {w.status === 'error' && <p role="alert">Whisper failed: {w.error}</p>}
         </div>
       )}

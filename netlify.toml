@@ -60,6 +60,15 @@
     # pages blank.
     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.go.smartvid.app https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com; worker-src 'self' blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://clerk.go.smartvid.app https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com; font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com;"
 
+# SmartSales AI, Local AI: the ONNX Runtime files (.mjs loader + .wasm engine, about 32 MB) are copied at build time by
+# scripts/copy-smartsales-ort.mjs into /smartsales-ort/<onnxruntime-web version>/ and loaded from there by the model workers instead of
+# cdn.jsdelivr.net. The version is part of the path, so a runtime upgrade is a new URL and a one-year immutable cache is safe.
+# The site-wide Content-Security-Policy above already covers them (script-src 'self', 'unsafe-eval' for WebAssembly, worker-src 'self' blob:).
+[[headers]]
+  for = "/smartsales-ort/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # Storyboard Studio (apps/video-outreach/storyboard.html, shown in an iframe by the Storyboard tab): like remix's studio it calls OpenAI
 # straight from the browser with the user's own key (frame images, and the text that plans the storyboard), which the site-wide CSP above
 # does not allow. The page gets the same policy plus that one origin, and nothing else changes. It is listed after the site-wide rule so

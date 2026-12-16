@@ -23,6 +23,14 @@ describe('probeBrowserCaps', () => {
     expect((await probeBrowserCaps(g({}, { gpu: { requestAdapter: async () => null } }))).gpu).toMatchObject({ present: true, adapter: false, fp16: false });
     expect((await probeBrowserCaps(g({}, { gpu: { requestAdapter: async () => { throw new Error('blocklisted'); } } }))).gpu.adapter).toBe(false);
   });
+  it('flags a software (fallback) adapter, read from adapter.info or the older adapter.isFallbackAdapter', async () => {
+    const soft = (where: 'info' | 'legacy') => ({ ...adapter(false), ...(where === 'legacy' ? { isFallbackAdapter: true } : {}), info: { vendor: 'google', architecture: 'swiftshader', description: '', ...(where === 'info' ? { isFallbackAdapter: true } : {}) } });
+    for (const where of ['info', 'legacy'] as const) {
+      const c = await probeBrowserCaps(g({}, { gpu: { requestAdapter: async () => soft(where) } }));
+      expect(c.gpu).toMatchObject({ adapter: true, fallback: true });
+    }
+    expect((await probeBrowserCaps(g())).gpu.fallback).toBe(false);
+  });
   it('threads need cross-origin isolation', async () => {
     expect((await probeBrowserCaps(g({ crossOriginIsolated: true }))).threads).toBe(true);
   });
@@ -38,6 +46,13 @@ describe('assessCompatibility', () => {
   it('WebGPU adapter => supported on webgpu', async () => {
     const r = assessCompatibility(await base());
     expect(r).toMatchObject({ verdict: 'supported', device: 'webgpu' });
+  });
+  it('a software WebGPU adapter is declined: runs on wasm (CPU) and says why', async () => {
+    const c = await probeBrowserCaps(g({}, { gpu: { requestAdapter: async () => ({ ...adapter(false), info: { vendor: 'google', architecture: 'swiftshader', description: '', isFallbackAdapter: true } }) } }));
+    const r = assessCompatibility(c);
+    expect(r.device).toBe('wasm');
+    expect(r.verdict).toBe('slow');
+    expect(r.reasons.join(' ')).toMatch(/software renderer/);
   });
   it('no adapter but healthy CPU => slow on wasm with a reason', async () => {
     const r = assessCompatibility(await base({}, { gpu: undefined }));

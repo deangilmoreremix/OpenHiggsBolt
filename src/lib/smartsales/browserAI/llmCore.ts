@@ -2,6 +2,7 @@
  * Worker-side LLM engine. Takes the transformers.js module by injection so the protocol is unit-testable with a mock;
  * `llm.worker.ts` wires the real library. All inference happens here, never on the main thread.
  */
+import { describeModelError } from './errors';
 import { createProgressAggregator, type LlmIn, type LlmOut } from './protocol';
 
 export interface TransformersLike {
@@ -31,7 +32,7 @@ export function createLlmEngine(loadTransformers: () => Promise<TransformersLike
     }
     return tf;
   };
-  const errText = (e: unknown) => (e instanceof Error ? e.message : typeof e === 'number' ? `Runtime error code ${e}` : String(e));
+  const errText = describeModelError;
 
   async function load(m: Extract<LlmIn, { type: 'load' }>) {
     const t0 = now();

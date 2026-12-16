@@ -2,7 +2,7 @@
 
 /** React binding for the on-device LLM: capability report, model cache state, consent-gated download, streaming generation. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { assessCompatibility, detectBrowserCapabilities, type BrowserCaps, type CompatibilityReport } from '@/lib/smartsales/browserAI/capabilities';
+import { assessCompatibility, detectBrowserCapabilities, type BrowserCaps, type CompatibilityReport, type Device } from '@/lib/smartsales/browserAI/capabilities';
 import { deleteCached, isCached } from '@/lib/smartsales/browserAI/cache';
 import { selectReplyEngine, type EngineChoice } from '@/lib/smartsales/browserAI/fallback';
 import { LlmClient, type GenerateResult } from '@/lib/smartsales/browserAI/llmClient';
@@ -59,15 +59,17 @@ export function useLocalLLM(): LocalLLM {
   const [lastStats, setLastStats] = useState<LocalLLM['lastStats']>(null);
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const [storageUsed, setStorageUsed] = useState<number | null>(null);
+  // set when WebGPU was chosen but failed to start: later loads use the CPU (WASM) path, which needs its own consent (different weights)
+  const [deviceOverride, setDeviceOverride] = useState<Device | null>(null);
   const client = useRef<LlmClient | null>(null);
   const getClient = () => (client.current ??= new LlmClient({ workerFactory: llmWorkerFactory, wasmPaths: ortWasmPaths() }));
 
   const model = getModel(modelId) ?? LLM_MODELS[0];
-  const device = report?.device ?? null;
+  const device = deviceOverride ?? report?.device ?? null;
 
-  const refreshCache = useCallback(async (c: BrowserCaps | null, r: CompatibilityReport | null) => {
-    if (!c || !r?.device) { setCached({}); return; }
-    const dtype = dtypeFor(r.device, c);
+  const refreshCache = useCallback(async (c: BrowserCaps | null, dev: Device | null) => {
+    if (!c || !dev) { setCached({}); return; }
+    const dtype = dtypeFor(dev, c);
     const entries = await Promise.all(LLM_MODELS.map(async (m) => [m.id, await isCached(cacheFragments(m, dtype))] as const));
     setCached(Object.fromEntries(entries));
     try { const e = await navigator.storage?.estimate?.(); setStorageUsed(e?.usage ?? null); } catch { setStorageUsed(null); }
@@ -82,7 +84,7 @@ export function useLocalLLM(): LocalLLM {
       setCaps(c); setReport(r);
       const rec = recommendModel(c, r.device);
       if (rec) setModelId(rec.id);
-      await refreshCache(c, r);
+      await refreshCache(c, r.device);
     })();
     return () => { dead = true; };
   }, [refreshCache]);
@@ -102,13 +104,22 @@ export function useLocalLLM(): LocalLLM {
       });
       setLoadedId(m.id);
       setPhase('ready'); setProgress(1);
-      await refreshCache(caps, report);
+      await refreshCache(caps, device);
     } catch (e) {
       if (e instanceof Error && e.name === 'CancelledError') { setPhase('idle'); setProgress(0); client.current = null; return; }
       const msg = e instanceof Error ? e.message : String(e);
+      client.current?.dispose(); client.current = null;
+      if (device === 'webgpu') {
+        // WebGPU looked usable but would not start (driver, memory, unsupported op): offer the CPU path instead of giving up on the AI customer
+        setDeviceOverride('wasm');
+        setError(`WebGPU could not start on this device (${msg}). Choose the download button again to run the model on the CPU instead.`);
+        setPhase('error'); setProgress(0);
+        void refreshCache(caps, 'wasm');
+        return;
+      }
       setError(msg); setFailed(msg); setPhase('error');
     }
-  }, [caps, device, report, refreshCache]);
+  }, [caps, device, refreshCache]);
 
   const requestLoad = useCallback(async () => {
     if (!caps || !device) return;
@@ -137,8 +148,8 @@ export function useLocalLLM(): LocalLLM {
     if (!m) return;
     if (loadedId === m.id) { client.current?.dispose(); client.current = null; setLoadedId(null); setPhase('idle'); }
     await deleteCached(repoFragment(m));
-    await refreshCache(caps, report);
-  }, [modelId, loadedId, caps, report, refreshCache]);
+    await refreshCache(caps, device);
+  }, [modelId, loadedId, caps, device, refreshCache]);
 
   const selectModel = useCallback((id: string) => {
     if (!getModel(id)) return;
