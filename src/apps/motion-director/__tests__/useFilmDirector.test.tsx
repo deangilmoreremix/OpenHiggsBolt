@@ -423,7 +423,7 @@ describe('useFilmDirector', () => {
     media = []; // removed after the storyboard was shown
     await act(async () => { await result.current.approve(); });
     const project = onBuilt.mock.calls[0][0].project as { tracks: { clips: { cardId: string }[] }[] };
-    expect(project.tracks.flatMap((t) => t.clips).some((c) => c.cardId === 'video-clip')).toBe(true);
+    expect(project.tracks.flatMap((t) => t.clips).some((c) => c.cardId === 'clip-card')).toBe(true);
   });
 
   it('a video length probed after the storyboard does not change the approved film', async () => {
@@ -436,7 +436,7 @@ describe('useFilmDirector', () => {
     video.durationSec = 8; // the metadata probe finishes on the same attachment object
     await act(async () => { await result.current.approve(); });
     const clips = (onBuilt.mock.calls[0][0].project as { tracks: { clips: { cardId: string; duration: number }[] }[] }).tracks.flatMap((t) => t.clips);
-    expect(clips.find((c) => c.cardId === 'video-clip')?.duration).toBe(120); // 4 s at 30 fps, as approved
+    expect(clips.find((c) => c.cardId === 'clip-card')?.duration).toBe(120); // 4 s at 30 fps, as approved
   });
 
   it('Stop drops a storyboard in progress and ignores its late result', async () => {

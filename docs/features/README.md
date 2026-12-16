@@ -79,8 +79,12 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Motion Director 4x hero crop | studio | live | Studio > Motion Director (site capture for any film made from a URL) | 2026-12-11 | [page](studio/motion-director-hero-crop.md) |
 | Motion Director background AI steps | studio | live | Studio > Motion Director (any film made with your OpenAI key) | 2026-12-10 | [page](studio/motion-director-background-jobs.md) |
 | Motion Director beat check on the rendered film | studio | live | Studio > Motion Director > finished film > Render MP4 | 2026-12-11 | [page](studio/motion-director-beat-check.md) |
+| Motion Director ClipCard (real footage as a card) | studio | live | go.smartvid.app > Motion Director > film (B-roll and attached videos); workbench > Library > ui-entrance > clipcard-looping | 2026-12-16 | [page](studio/motion-director-clipcard.md) |
+| Motion Director Freesound sounds | studio | live | go.smartvid.app > Motion Director > storyboard or finished film (Sound effects panel) | 2026-12-16 | [page](studio/motion-director-freesound.md) |
+| Motion Director JianYing draft export | studio | live | go.smartvid.app > Motion Director > finished film > Download JianYing draft | 2026-12-16 | [page](studio/motion-director-jianying.md) |
 | Motion Director motion voice | studio | live | Studio > Motion Director (every film made from a site) | 2026-12-11 | [page](studio/motion-director-motion-voice.md) |
 | Motion Director people and testimonials choice | studio | live | Studio > Motion Director > storyboard | 2026-12-11 | [page](studio/motion-director-people-policy.md) |
+| Motion Director publish to social platforms | studio | live | go.smartvid.app > Motion Director > finished film > Publish… | 2026-12-16 | [page](studio/motion-director-publish.md) |
 | Motion Director review loop swaps scenes | studio | live | Studio > Motion Director (films made with AI, after the independent review) | 2026-12-11 | [page](studio/motion-director-review-scene-fixes.md) |
 | Motion Director sound inside the shots | studio | live | Studio > Motion Director (every film with recipe shots) | 2026-12-11 | [page](studio/motion-director-shot-sounds.md) |
 | Motion Director stock B-roll | studio | live | go.smartvid.app > Motion Director > storyboard (Stock B-roll panel, B-roll rows) | 2026-12-13 | [page](studio/motion-director-broll.md) |
@@ -92,7 +96,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |
 | SmartWarmupAI feature pages | studio | live | /email-warmup (hub), /email-warmup/<feature>; SmartWarmupAI studio > Features | 2026-12-09 | [page](studio/smartwarmupai-feature-pages.md) |
 | Social Publishing | studio | live | Studio result > Publish | TBD | [page](studio/social-publishing.md) |
-| Storyboard — Send to lock and exact Fit | studio | beta | Studio > Storyboard > planner | 2026-11-30 | [page](studio/storyboard-generation-lock-and-fit.md) |
+| Storyboard Studio (remix-new-editor studio) | studio | beta | Studio > Storyboard (/studio/storyboard) | 2026-12-13 | [page](studio/storyboard-studio-remix.md) |
 | Studio demo videos | studio | beta | Internal tooling (no in-app route). Output lands in video/studio-demos/out/ | 2026-11-29 | [page](studio/studio-demo-videos.md) |
 | Video Outreach | studio | live | Studio tab bar > Video Outreach (/studio/video-outreach) | 2026-12-02 | [page](studio/video-outreach.md) |
 | Video Outreach - saved profiles, duplicates, approvals and website insights | studio | beta | Video Outreach > Prospects step (saved-profile chips, duplicate notice, Review card, Research > Website insights) | 2026-12-11 | [page](studio/video-outreach-prospect-review.md) |

@@ -145,31 +145,36 @@
       "feature": "Brand-guided scenes",
       "explanation": "With a brand selected, its primary colors and imagery style are added to the prompt. They influence the backdrop and props, not the product itself. The brand's logo is sent as a second reference when it is a PNG, JPG or WebP address.",
       "useCase": "On-brand product photos.",
-      "restrictions": "If the logo cannot be read, the shot is retried with only the product image."
+      "restrictions": "If the logo cannot be read, the shot is retried with only the product image.",
+      "inputRequired": "A brand picked in the drop-down, a product image (a public link, or a PNG, JPG or WebP upload), a style, and your MuAPI key. A PNG, JPG or WebP logo address on the brand is used as a second reference."
     },
     {
       "feature": "Recent photoshoots",
       "explanation": "Earlier photos for the selected brand (or those saved without a brand when 'No brand' is selected), each with its style and category and an 'Animate' link.",
       "useCase": "Finding a previous photo.",
-      "restrictions": "The list shows the records the store returns, newest first; at most 200 are fetched."
+      "restrictions": "The list shows the records the store returns, newest first; at most 200 are fetched.",
+      "inputRequired": "At least one saved photo under the brand you chose in the drop-down, or under 'No brand'. Photos saved under a different brand will not show."
     },
     {
       "feature": "Animate",
       "explanation": "The 'Animate' button or link opens the Animate page with that photo selected, to make a short clip.",
       "useCase": "Motion versions of a product photo.",
-      "restrictions": "Needs a MuAPI key; clips are 3 to 12 seconds."
+      "restrictions": "Needs a MuAPI key; clips are 3 to 12 seconds.",
+      "inputRequired": "A saved photoshoot (from Recent photoshoots, or a new result that was saved) and your MuAPI key. On the Animate page the photo is already selected."
     },
     {
       "feature": "Personalize",
       "explanation": "A 'Personalize' button next to the brand drop-down that sends the newest photo (this session's result, or the latest from history) to the shared personalization window.",
       "useCase": "Personalizing a product photo.",
-      "restrictions": "Appears only when there is a photo."
+      "restrictions": "Appears only when there is a photo.",
+      "inputRequired": "A photo to send: a result you just made, or the latest one in Recent photoshoots. Make or open a photo first."
     },
     {
       "feature": "Brand shortcut",
       "explanation": "'Photo Studio' under a brand in the Brand Studio menu opens this page with that brand.",
       "useCase": "Brand-specific photos.",
-      "restrictions": "None shown."
+      "restrictions": "None shown.",
+      "inputRequired": "A brand already created in Brand Studio. Without one, Photo Studio still works with 'No brand'."
     }
   ],
   "featureExplanations": [
@@ -200,6 +205,48 @@
       "whyToUse": "Check and keep the photo.",
       "inputRequired": "A finished generation",
       "restrictions": "There is no download button; save the image from the new tab with your browser."
+    },
+    {
+      "feature": "Aspect ratio and Resolution",
+      "explanation": "Under the product picture box, two drop-downs set the shape and the size of the photo. \"Aspect\" starts on \"Preset\" followed by the chosen style's own ratio, for example \"Preset (4:5)\", and also offers 1:1, 4:5, 16:9 and 9:16. \"Resolution\" offers 1k, 2k and 4k.",
+      "whyToUse": "Get the photo in the shape and size you need for your shop, feed or banner.",
+      "inputRequired": "Nothing is required. A style makes the \"Preset\" label show its ratio.",
+      "restrictions": "Resolution starts on 2k. \"Aspect\" goes back to \"Preset\" whenever you change category or style. Before you pick a style, the Preset label shows a dash."
+    },
+    {
+      "feature": "Extra direction",
+      "explanation": "A text box labelled \"Extra direction (optional)\" next to Aspect and Resolution. Whatever you type is added to the scene instructions as additional direction.",
+      "whyToUse": "Add your own wishes, such as props, colors or mood, on top of the chosen style.",
+      "inputRequired": "Nothing; it is optional.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+    },
+    {
+      "feature": "Brand drop-down",
+      "explanation": "A drop-down at the top right of the page, starting on \"No brand\", lists your brands by name (or address). Picking one adds that brand's colors, imagery style and logo to the scene, saves new photos under it and shows its own \"Recent photoshoots\". A line under the controls says which brand guides the scene.",
+      "whyToUse": "Make product photos match one of your brands and keep each brand's photos together.",
+      "inputRequired": "A brand created earlier in Brand Studio (otherwise leave \"No brand\").",
+      "restrictions": "Switching brand clears the photo currently shown in the result panel. With \"No brand\" the history shows only photos saved without a brand. Opening Photo Studio from a brand's menu pre-selects that brand."
+    },
+    {
+      "feature": "Pick an image from the brand's site",
+      "explanation": "When the selected brand's website had usable pictures, a row of small thumbnails appears under the upload box with the line \"Or pick an image found on the brand's site\". Clicking one fills the product image address.",
+      "whyToUse": "Use a picture of your product that is already on your website without uploading it again.",
+      "inputRequired": "A selected brand whose analysis found site images.",
+      "restrictions": "Up to 12 thumbnails are shown. Only PNG, JPEG or WebP pictures are listed; other formats such as SVG, GIF or ICO are left out. The row is hidden when there are none."
+    },
+    {
+      "feature": "Generate photoshoot button",
+      "explanation": "The main button under the controls creates one photo from your style and product picture. A spinner shows while it works. If something is missing, the button stays disabled. Errors appear in a red box under it.",
+      "whyToUse": "Start the photo once everything is set.",
+      "inputRequired": "A style, a product image, a MuAPI key in Settings and an active plan.",
+      "restrictions": "Disabled until a style and a product image are set and a key is saved; without a key the page shows \"Add your MuAPI key in Settings to generate.\" If your access is not active, an upgrade window opens instead. One photo is made per click."
+    },
+    {
+      "feature": "Brand Studio menu around Photo Studio",
+      "explanation": "Photo Studio opens inside the Brand Studio frame. A left menu has \"New Brand\", your brands (each with Brand DNA, New Campaign and Photo Studio links when open) and a \"Tools\" group with \"Photo Studio\" and \"Animate\". On a phone it is a row of buttons. A \"SmartVideo GO\" button at the top right goes back to the studios.",
+      "whyToUse": "Move between Photo Studio, your brands and the other Brand Studio screens.",
+      "inputRequired": "Nothing; it is always shown.",
+      "restrictions": "The brand list shows the brands the app returns for you; with none, the menu says to paste a website address to create the first Brand DNA."
     }
   ],
   "outputs": [
@@ -553,6 +600,79 @@
         "The Animate page was checked in code only: it reads the photo from the link and selects it, but the page was not run.",
         "How long the generated image's address stays valid."
       ]
+    },
+    {
+      "feature": "Aspect ratio and Resolution",
+      "steps": [
+        "Pick a category and a style first.",
+        "Open \"Aspect\" and keep \"Preset\" or choose 1:1, 4:5, 16:9 or 9:16.",
+        "Open \"Resolution\" and choose 1k, 2k or 4k.",
+        "Click \"Generate photoshoot\"."
+      ],
+      "tip": "Check the small ratio printed on each style button: leave \"Preset\" unless you need a different shape.",
+      "notConfirmed": [
+        "What each resolution costs or how long it takes (the code shows neither)."
+      ]
+    },
+    {
+      "feature": "Extra direction",
+      "steps": [
+        "Pick a category and a style.",
+        "Click in \"Extra direction (optional)\".",
+        "Type a short wish, for example the surface or the light you want.",
+        "Click \"Generate photoshoot\"."
+      ],
+      "tip": "Keep it short and about the scene, not the product: the product comes from your picture.",
+      "notConfirmed": [
+        "How strictly the image model follows the extra text."
+      ]
+    },
+    {
+      "feature": "Brand drop-down",
+      "steps": [
+        "Open the drop-down at the top right.",
+        "Choose a brand, or stay on \"No brand\".",
+        "Look for the line \"Brand palette and logo of ... guide the scene.\" under the controls.",
+        "Generate your photo; it is saved under that brand."
+      ],
+      "tip": "Switch brands to compare each brand's history: the list under the result changes with the brand.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Pick an image from the brand's site",
+      "steps": [
+        "Choose a brand in the top-right drop-down.",
+        "Look under \"Product image URL\" for the row of thumbnails.",
+        "Click the picture that shows your product; it gets a highlighted border.",
+        "Choose a style and click \"Generate photoshoot\"."
+      ],
+      "tip": "If the row is missing, the brand has no usable site pictures: paste an address or click \"Upload\" instead.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Generate photoshoot button",
+      "steps": [
+        "Choose a category and a style.",
+        "Add the product picture by address, \"Upload\" or a site thumbnail.",
+        "Set Aspect, Resolution and any extra direction.",
+        "Click \"Generate photoshoot\" and wait for the spinner to stop.",
+        "Check the result panel and \"Recent photoshoots\"."
+      ],
+      "tip": "If the button is grey, check the three needs in order: style, product picture, then the key message above it.",
+      "notConfirmed": [
+        "How long a photo takes to be made."
+      ]
+    },
+    {
+      "feature": "Brand Studio menu around Photo Studio",
+      "steps": [
+        "Look at the left menu (or the row at the top on a phone).",
+        "Under \"Tools\", click \"Photo Studio\" for the plain page.",
+        "Click a brand, then its \"Photo Studio\" link, to open it with that brand chosen.",
+        "Click \"SmartVideo GO\" at the top right to leave."
+      ],
+      "tip": "Open Photo Studio from a brand's menu rather than from Tools, so the brand is already chosen.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [

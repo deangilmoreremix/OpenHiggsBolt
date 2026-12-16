@@ -214,25 +214,29 @@
       "feature": "CTR prompt engine",
       "explanation": "Before each generation the studio takes your text (or the enhanced version) and appends a fixed block of click-through-rate cues. The cues are a single dominant subject, high contrast, emotional expression, a curiosity gap, composition for small previews, a text-safe area, YouTube framing and professional lighting. A generic thumbnail style phrase is added as well.",
       "useCase": "Thumbnails that read well at small sizes in a feed.",
-      "restrictions": "Automatic; there is no on/off button."
+      "restrictions": "Automatic; there is no on/off button.",
+      "inputRequired": "Just a description of your thumbnail; Generate stays disabled while the box is empty. Generating also needs your MuAPI key and SmartVideo GO access."
     },
     {
       "feature": "AI enhance prompt",
       "explanation": "The wand button in the description box rewrites your description. The result shows as 'Enhanced:' and is used instead of your raw text.",
       "useCase": "Turning a short idea into a fuller prompt.",
-      "restrictions": "The button is disabled while the box is empty. If enhancement fails, nothing is shown and your own text is used."
+      "restrictions": "The button is disabled while the box is empty. If enhancement fails, nothing is shown and your own text is used.",
+      "inputRequired": "A short idea typed in the description box. The wand button stays disabled until there is some text."
     },
     {
       "feature": "GO-Viral hand-off",
       "explanation": "If you open Thumbnail Studio from GO-Viral (an image prompt's 'Open in...' list), the studio pre-fills the description with the hand-off text. A landing-page template can also pre-fill the description and a matching style.",
       "useCase": "Turning a viral prompt into a thumbnail.",
-      "restrictions": "Only the description is pre-filled; check the other settings yourself."
+      "restrictions": "Only the description is pre-filled; check the other settings yourself.",
+      "inputRequired": "An image prompt sent from GO-Viral with 'Open in...' (or a landing-page template). You still choose the style, size and model yourself."
     },
     {
       "feature": "Share to community",
       "explanation": "When on, each generated image is saved to the public gallery table. In the mine tab you can switch an image with 'Make private' or 'Make public'. Images are written to that table either way and are marked public or private.",
       "useCase": "Contributing to or hiding from the community tab.",
-      "restrictions": "If saving to the community fails, a notice says 'Some thumbnails saved locally but could not be shared to the community.' and your local images are kept."
+      "restrictions": "If saving to the community fails, a notice says 'Some thumbnails saved locally but could not be shared to the community.' and your local images are kept.",
+      "inputRequired": "Thumbnails you generate. The switch is under 'Advanced options', on by default, and is read when you click Generate."
     }
   ],
   "featureExplanations": [
@@ -277,6 +281,118 @@
       "whyToUse": "Changing part of an existing picture.",
       "inputRequired": "A reference image",
       "restrictions": "The help text says edit mode sends your reference image to MuAPI for image-to-image generation. The painted mask is not currently attached to the request."
+    },
+    {
+      "feature": "Studio tabs (Generate, Design free, mine, community)",
+      "explanation": "A row of four tabs at the top right of the studio: generate, Design free, mine (with a count when you have images) and community. A small badge next to the studio name shows the model that is currently chosen.",
+      "whyToUse": "Move between making a thumbnail, designing one for free, and looking at your own and shared results.",
+      "inputRequired": "Nothing to prepare. You need to be signed in to open the studio.",
+      "restrictions": "After a generation finishes, the studio jumps to the mine tab on its own."
+    },
+    {
+      "feature": "DESCRIBE YOUR THUMBNAIL box and Generate Thumbnail button",
+      "explanation": "The box under DESCRIBE YOUR THUMBNAIL is where you type what the picture should show (placeholder: 'A dramatic gaming thumbnail with a shocked face and bold text...'). The large button at the bottom starts the generation.",
+      "whyToUse": "Tell the studio what to make and start it.",
+      "inputRequired": "A description in the box, your MuAPI key saved, and SmartVideo GO access, which is checked when you click Generate.",
+      "restrictions": "The Generate button stays disabled while the box is empty or an image is being made. While it works it shows 'Generating...'."
+    },
+    {
+      "feature": "MODEL / API picker",
+      "explanation": "A dropdown under MODEL / API that shows the current model with a short description. Click it to open a list with a 'Search models' box and choose GPT Image 2, GPT Image 1, DALL·E 3 or DALL·E 2.",
+      "whyToUse": "Choose which image model makes the thumbnail.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "GPT Image 2 is selected by default. The list closes when you click outside it or press Escape. If the search finds nothing it shows 'No results'."
+    },
+    {
+      "feature": "QUALITY presets",
+      "explanation": "Three buttons under QUALITY: Draft, Standard and Best. Standard is selected by default.",
+      "whyToUse": "Pick how much effort the studio should put into the picture.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "Standard is the default. The code states that for most models quality is only a label, so the choice may not change the picture."
+    },
+    {
+      "feature": "VARIATIONS buttons",
+      "explanation": "Under 'Advanced options', VARIATIONS has four buttons: 1, 2, 3 and 4. The Generate button text changes to match, for example 'Generate 3 Thumbnails'.",
+      "whyToUse": "Get several options from one prompt.",
+      "inputRequired": "Open 'Advanced options' first.",
+      "restrictions": "1 is the default. The studio asks for 1 to 4 images per click, but how many come back is up to the service."
+    },
+    {
+      "feature": "OUTPUT FORMAT and COMPRESSION",
+      "explanation": "Also under 'Advanced options'. OUTPUT FORMAT has PNG (lossless, best quality), JPEG (smaller file, faster) and WebP (best compression). COMPRESSION is a slider from 10% to 100% that appears for JPEG and WebP, with 'Smaller file' on the left and 'Best quality' on the right.",
+      "whyToUse": "Choose the file type of your downloaded thumbnail.",
+      "inputRequired": "Open 'Advanced options' first.",
+      "restrictions": "JPEG is selected by default and the slider starts at 85%. COMPRESSION is hidden for PNG. In the code the format sets the file ending of the downloaded file name."
+    },
+    {
+      "feature": "Generation progress and error messages",
+      "explanation": "While an image is being made, a progress area under the form shows a bar with a percentage and a step message: 'Submitting to MuAPI...', 'Queued...', 'Generating your thumbnail...' and 'Finalizing image...'. If something fails, a red message appears above the Generate button.",
+      "whyToUse": "Know that the studio is working, and see why a run failed.",
+      "inputRequired": "Start a generation.",
+      "restrictions": "Messages in the code include 'No MuAPI key found. Please add your key in Settings.', 'No images returned. Please try again.' and, in Edit image mode, 'Uploading reference image...'. The generate tab cannot start a second run while one is going."
+    },
+    {
+      "feature": "Refine last result panel",
+      "explanation": "After you make an image in this visit, a 'Refine last result' panel appears on the generate tab. Open it, describe a change in the box (placeholder: 'Change the background to a dark cityscape...') and click 'Apply refinement' to make one new image from your latest result.",
+      "whyToUse": "Adjust the newest picture instead of starting over.",
+      "inputRequired": "A generated image from this visit, a MuAPI key and SmartVideo GO access.",
+      "restrictions": "The panel only shows after a generation in the current visit. The button is disabled while an image is being made or the box is empty. It makes exactly one new image and uses your chosen STYLE and size ratio."
+    },
+    {
+      "feature": "Post to social, Video Page and Enhance buttons",
+      "explanation": "Inside the 'Refine last result' panel there are three buttons for your latest image: 'Post to social', a Video Page button (add to a landing page) and 'Enhance', which opens the shared AI assistant for that image.",
+      "whyToUse": "Use the finished thumbnail straight away.",
+      "inputRequired": "A generated image from this visit.",
+      "restrictions": "They appear only with the Refine panel, which shows after a generation in this visit. The Video Page button needs a picture with a web link and shows a hint if the picture only exists in your browser."
+    },
+    {
+      "feature": "Buttons on each thumbnail in mine and community",
+      "explanation": "Hover over a picture in mine or community to see icon buttons: 'Download', 'Reuse settings', a Video Page button, 'Make private' / 'Make public' (mine only) and 'Delete' (only works in mine). The card also shows the prompt and small tags for model, quality and ratio.",
+      "whyToUse": "Download, reuse, share or remove a thumbnail with one click.",
+      "inputRequired": "At least one thumbnail in the tab.",
+      "restrictions": "'Delete' in mine removes the image at once without asking; in community it does nothing. 'Make private' and 'Make public' are not offered for community images. Download uses the format ending stored with the image."
+    },
+    {
+      "feature": "Enlarged view of a thumbnail",
+      "explanation": "Click any picture in mine or community to open it large on a dark background. It shows the prompt, the enhanced prompt (when there is one) and tags for model, quality, style, ratio and format. Buttons at the top right download it, reuse its settings, add it to a Video Page or close the view.",
+      "whyToUse": "Look at a thumbnail in detail and see exactly which settings made it.",
+      "inputRequired": "At least one thumbnail in the tab.",
+      "restrictions": "Click outside the picture or the close (x) button to leave. The enlarged view does not offer 'Make private' or 'Delete'."
+    },
+    {
+      "feature": "Design free tab",
+      "explanation": "A tab where you design a thumbnail inside the browser without an AI model or credits. It offers 30 layouts you can personalize, your video's best frames, and a quality check. A finished design is saved to mine and stays private until you share it.",
+      "whyToUse": "Make a branded thumbnail with your own text and pictures at no AI cost.",
+      "inputRequired": "Nothing to prepare. Optional: your own logo, photo or subject pictures (PNG, JPEG or WebP).",
+      "restrictions": "Pictures you upload must be PNG, JPEG or WebP and no larger than 20 MB. The design opens in the shape of your chosen CANVAS SIZE. It is saved only when you click 'Use this thumbnail'."
+    },
+    {
+      "feature": "Designer layouts, layers and background",
+      "explanation": "Inside Design free, the right-hand panel has tabs: Personalize, Layers, Video frames, Background and Checks. Layers lists everything on the canvas with undo, redo, duplicate, move, hide and lock. Background lets you choose Solid, Gradient or Picture.",
+      "whyToUse": "Fine-tune every element of your thumbnail.",
+      "inputRequired": "Open the 'Design free' tab.",
+      "restrictions": "Undo and Redo keep up to 60 steps. In the Personalize tab, a template that needs a first name or business name shows a note asking you to add it under '2. Contact details'."
+    },
+    {
+      "feature": "Use this thumbnail, file format and phone preview",
+      "explanation": "At the bottom of Design free, a phone-size preview shows how the text reads on a small screen. Choose PNG, JPEG or WebP under File format, then click 'Use this thumbnail' to export. A line 'Kept under 2 MB (YouTube limit)' is shown next to it.",
+      "whyToUse": "Finish the design and put it in your gallery.",
+      "inputRequired": "A design with its pictures fully loaded.",
+      "restrictions": "If a picture failed to load or is still loading, a message asks you to replace it or wait. The finished design is added to mine as private. The label under the export button shows the size and format."
+    },
+    {
+      "feature": "Saved designs panel",
+      "explanation": "Under the designer, 'Saved designs' lets you type a name in 'Name this design' and click 'Save'. Saved designs are listed so you can reopen an earlier version.",
+      "whyToUse": "Keep a design to continue later or reuse as a template of your own.",
+      "inputRequired": "A design on the canvas and a name of up to 80 characters.",
+      "restrictions": "Designs are kept in this browser, and also in your account when the app can sync them. If the browser blocks storage, the panel says the design will be gone when you close or reload the page."
+    },
+    {
+      "feature": "Storage-full and sharing notices",
+      "explanation": "Two notices can appear above the mine gallery. A yellow box says the browser has no room left to keep your newest thumbnails and asks you to download the ones you want. Another says 'Some thumbnails saved locally but could not be shared to the community.' Click the second notice to dismiss it.",
+      "whyToUse": "Know when your thumbnails are not safely kept or shared.",
+      "inputRequired": "Open the mine tab.",
+      "restrictions": "The studio keeps at most 100 images in this browser. When the browser is full, earlier saved thumbnails are left as they are and the newest ones are not kept."
     }
   ],
   "outputs": [
@@ -731,6 +847,207 @@
         "Which plan is needed for the Generate button, since it runs a plan check whose plan name was not confirmed.",
         "The credit cost of each edited image."
       ]
+    },
+    {
+      "feature": "Studio tabs (Generate, Design free, mine, community)",
+      "steps": [
+        "Open Thumbnail Studio",
+        "Click 'generate' to write a prompt and make a picture",
+        "Click 'Design free' to build a thumbnail in your browser",
+        "Click 'mine' to see your own results, or 'community' to browse shared ones"
+      ],
+      "tip": "Use the count in the 'mine' tab label to see how many thumbnails are saved in this browser.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "DESCRIBE YOUR THUMBNAIL box and Generate Thumbnail button",
+      "steps": [
+        "Click the box under DESCRIBE YOUR THUMBNAIL and type your idea",
+        "Choose style, model, size and quality below if you want to",
+        "Click 'Generate Thumbnail' (it reads 'Generate 2 Thumbnails' and so on when VARIATIONS is above 1)",
+        "Wait for the progress area to finish",
+        "Find your new image in the 'mine' tab"
+      ],
+      "tip": "Mention the subject, the mood and where text should go. Templates under the box give you a ready example to edit.",
+      "notConfirmed": [
+        "Price or credits used per generation (not stated in the code)."
+      ]
+    },
+    {
+      "feature": "MODEL / API picker",
+      "steps": [
+        "Click the model button under MODEL / API",
+        "Type in 'Search models' to narrow the list, if you like",
+        "Click a model in the list",
+        "Check the badge next to the studio name, which shows your choice"
+      ],
+      "tip": "Descriptions in the list such as 'Latest, best quality' or 'Fast, lower cost' are the studio's own wording, so use them as a quick guide.",
+      "notConfirmed": [
+        "Which model is really called for each choice (the generator code uses the model name as given; its results were not tested here)."
+      ]
+    },
+    {
+      "feature": "QUALITY presets",
+      "steps": [
+        "Scroll to QUALITY on the generate tab",
+        "Click Draft, Standard or Best",
+        "Click 'Generate Thumbnail'",
+        "Check the small tag in the progress area"
+      ],
+      "tip": "Try Draft for early tests and Best for the final version, then compare the results in the mine tab.",
+      "notConfirmed": [
+        "Whether Draft, Standard or Best changes the picture for the models offered here (the code says quality is only a label for some models)."
+      ]
+    },
+    {
+      "feature": "VARIATIONS buttons",
+      "steps": [
+        "Click 'Advanced options' to open the panel",
+        "Click 1, 2, 3 or 4 under VARIATIONS",
+        "Click the Generate button, now showing the number",
+        "Compare the new images in the 'mine' tab"
+      ],
+      "tip": "Use 3 or 4 variations when you are not sure of the look, then use 'Reuse settings' on the best one.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "OUTPUT FORMAT and COMPRESSION",
+      "steps": [
+        "Click 'Advanced options'",
+        "Click PNG, JPEG or WebP under OUTPUT FORMAT",
+        "For JPEG or WebP, drag the COMPRESSION slider",
+        "Generate, then download from the 'mine' tab"
+      ],
+      "tip": "Choose PNG when you need the best quality for editing, and JPEG for a smaller file to upload.",
+      "notConfirmed": [
+        "Whether the compression slider changes the generated file itself (it is saved with the request, but its effect on the service result was not found in the code)."
+      ]
+    },
+    {
+      "feature": "Generation progress and error messages",
+      "steps": [
+        "Click 'Generate Thumbnail'",
+        "Watch the step message and percentage under the form",
+        "If a red message appears, read it",
+        "Fix the cause, for example add your MuAPI key, and click Generate again"
+      ],
+      "tip": "If the key message appears, add your MuAPI key in settings and try again before changing anything else.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Refine last result panel",
+      "steps": [
+        "Make a thumbnail first",
+        "Go back to the generate tab and click 'Refine last result'",
+        "Type the change you want in the box",
+        "Click 'Apply refinement'",
+        "Find the new image in the 'mine' tab"
+      ],
+      "tip": "Make one change per refinement, for example only the background, so you can see what each step does.",
+      "notConfirmed": [
+        "Which image model is used for refinement (the code uses a fixed default model, not the one chosen in MODEL / API)."
+      ]
+    },
+    {
+      "feature": "Post to social, Video Page and Enhance buttons",
+      "steps": [
+        "Make a thumbnail",
+        "Open the generate tab and find the Refine panel",
+        "Click 'Post to social' to publish, or the Video Page button to add it to a page",
+        "Click 'Enhance' to open the assistant for the image"
+      ],
+      "tip": "The buttons act on your newest image. Make sure the one you want is the latest before clicking.",
+      "notConfirmed": [
+        "What the 'Enhance' assistant window offers (opened by shared code that was not read here)."
+      ]
+    },
+    {
+      "feature": "Buttons on each thumbnail in mine and community",
+      "steps": [
+        "Open the 'mine' tab",
+        "Hover over a thumbnail",
+        "Click 'Download', 'Reuse settings', 'Make private' or 'Delete'",
+        "After 'Reuse settings' the generate tab opens with that prompt and style loaded"
+      ],
+      "tip": "Use 'Reuse settings' to make a new version of a thumbnail you liked, then change only the prompt text.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Enlarged view of a thumbnail",
+      "steps": [
+        "Open the 'mine' or 'community' tab",
+        "Click a picture",
+        "Read the prompt and tags",
+        "Use the download, reuse or Video Page button, or click the x to close"
+      ],
+      "tip": "Check the tags in this view before you reuse settings, so you know which model and style were used.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Design free tab",
+      "steps": [
+        "Click the 'Design free' tab",
+        "Pick a layout under '1. Choose a layout', or add a Headline, Subtitle, Logo, Photo, Subject or shape with the buttons above the canvas",
+        "Edit text and pictures on the canvas and in the Layers panel",
+        "Check the 'Checks' tab for problems",
+        "Click 'Use this thumbnail' to save it to mine"
+      ],
+      "tip": "Choose your CANVAS SIZE on the generate tab first, so the designer opens in the shape you need.",
+      "notConfirmed": [
+        "How layouts look for a video you have not loaded (the studio does not pass a video to the designer)."
+      ]
+    },
+    {
+      "feature": "Designer layouts, layers and background",
+      "steps": [
+        "Click 'Design free'",
+        "Open the 'Layers' tab and click an item to select it",
+        "Use the Undo and Redo buttons or the arrow keys to move",
+        "Open the 'Background' tab and pick Solid, Gradient or Picture",
+        "Open 'Checks' to see warnings about text size or safe areas"
+      ],
+      "tip": "Click a warning in the 'Checks' tab to jump to the layer that caused it.",
+      "notConfirmed": [
+        "The full list of controls for each layer type (read only in part)."
+      ]
+    },
+    {
+      "feature": "Use this thumbnail, file format and phone preview",
+      "steps": [
+        "Finish your design",
+        "Check the phone preview on the left",
+        "Click PNG, JPEG or WebP",
+        "Click 'Use this thumbnail'",
+        "Open 'mine' to download your design"
+      ],
+      "tip": "Look at the 'How it will look' preview below the export button to see the crop on each platform.",
+      "notConfirmed": [
+        "Exact file size after export for a very large design."
+      ]
+    },
+    {
+      "feature": "Saved designs panel",
+      "steps": [
+        "Open 'Design free' and build a design",
+        "Type a name in 'Name this design'",
+        "Click 'Save'",
+        "Click a saved design in the list later to reopen it"
+      ],
+      "tip": "Saving with the same name makes a new revision of that design.",
+      "notConfirmed": [
+        "Whether designs are always synced to the account (depends on sign-in and whether the sync is available)."
+      ]
+    },
+    {
+      "feature": "Storage-full and sharing notices",
+      "steps": [
+        "Open the 'mine' tab",
+        "Read any yellow box above the gallery",
+        "Download the thumbnails you want to keep",
+        "Click the sharing notice to hide it"
+      ],
+      "tip": "Download your favourite thumbnails regularly, because the gallery lives in your browser.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [

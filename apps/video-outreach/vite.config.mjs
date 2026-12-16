@@ -67,6 +67,7 @@ export default defineConfig({
       // loaded in sandboxed iframes (opaque origin) and set their own CSP; see netlify.toml.
       input: {
         main: path.resolve(here, 'index.html'),
+        storyboard: path.resolve(here, 'storyboard.html'),
         exportRunner: path.resolve(here, 'export-runner.html'),
         codePreview: path.resolve(here, 'code-preview.html'),
       },
