@@ -22,3 +22,5 @@
 | 18 | AI Influencer re-run with explicit picks (Female, European, Brown eyes, freckles, long hair, tattoos off) | nano-banana-pro | $0.12 | $7.38 |
 | 19 | AI Influencer re-run (previous take had small horns); extra details "no horns, no tattoos, smooth forehead"; result is a friendly woman with freckles and long hair | nano-banana-pro | $0.12 | $7.50 |
 | 20 | Thumbnail: the studio's GPT Image 2 generate returns 404 and its Edit Image upload returns 422 in the local rig (no spend), so the same kind of request was sent straight to MuAPI: gamer still (flux-schnell-image $0.003) then nano-banana-edit with the Gaming + Neon Glow brief ($0.03) | nano-banana-edit | $0.03 | $7.53 |
+| 21 | GO AI Studio ("Muapi Studio"): flux-schnell picked from the model list, bakery storefront prompt, real result in the gallery (quoted ~$0.003; balance moved $21.0128 to $21.0098) | $0.003 | $7.53 |
+| 22 | Found in history, not logged at the time: flux-dev "misty mountain ridge" still (08:22, from a recorder probe); approximate price | about $0.03 | $7.56 |

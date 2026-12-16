@@ -28,3 +28,9 @@ An audit of the 12 b-roll overlays against the spoken lines found most did not m
 - Replaced 4 with real app footage from the recordings (no new MuAPI spend): the studio tab switching at 0:49, 1:06 and 2:11 for the "one tool for each thing / tabs everywhere / one tab" lines, and the GO AI Studio history gallery at 2:41.
 - Result: 6 overlays total (2 b-roll, 4 app). The narration audio is unchanged. Length 861.73 s. Frames at all 12 former b-roll windows were checked.
 - Still open for the owner: the 0:24 card says "REAL SOFTWARE. NOT MOCKUPS." while the closing card says "REAL SOFTWARE. SAMPLE RESULTS." Pick one wording.
+
+## v2.3 (real results for the mismatched scenes)
+- Audit: `docs/vsl/v2/scene-audit.md`. Frame sheets checked for every replaced window (Thumbnail 416.5, Lip Sync 438.5, Motion Control 455.5, AI Influencer 476.5, VFX 495.5, Muapi Studio 667.5 s): inputs set in the studio, then the finished real run.
+- Narration audio is the same stream as v2.2; duration unchanged at 861.73 s; chapter times unchanged.
+- Still open for the owner: listen at the cut near 10:10, watch the full video, test chapter chips in a browser.
+- Not fixed: AI Clipping, Layers, Media Hub, Storyboard, Photo Studio, Workflows, Agents still show sample content (disclosed in the player note).

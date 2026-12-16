@@ -30,3 +30,8 @@ Frame review of the studio section (355 to 712 s, one frame every 3 s). MATCH = 
 | 706-712 | Social Publishing | choose platforms, review, publish | platform picker, no post | MATCH (nothing is posted) |
 
 To fix with real runs (this round): Thumbnail, Lip Sync, Motion Control, AI Influencer, VFX, Layers, Photo Studio, Storyboard, Workflows, Muapi Studio, Media Hub (real link), and AI Clipping/Agents if cheap.
+
+
+## Result (v2.3)
+Fixed with real MuAPI output: Thumbnail (BOSS FIGHT, nano-banana-edit), Lip Sync (portrait + voice, infinitetalk), Motion Control (robot performs the reference wave), VFX (360 Rotation on a perfume still), AI Influencer (friendly freckled woman, nano-banana-pro), Muapi Studio (flux-schnell bakery storefront made live). Body Swap, Image, Video, Audio, Cinema were already real. Each fix shows the studio inputs being set, then the finished run in GO AI Studio history.
+Still sample content (not fixed, kept as is): AI Clipping, Layers (the studio's own sample parrot poster; separate-layers failed locally), Media Hub, Storyboard, Photo Studio, Workflows, Agents. Thumbnail Studio's own Generate (404) and Edit Image (422) fail in the local rig, and the VFX studio routes need a signed-in entitlement, so those two runs were submitted straight to MuAPI with the same inputs.
