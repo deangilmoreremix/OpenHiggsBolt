@@ -25,7 +25,7 @@ interface Rig {
   hits: string[]
   persistence: PersistenceEvent[]
   start(names: string[], o?: { batchId?: string; aspects?: Array<'16:9' | '9:16'> }): Promise<void>
-  send(type: 'cancel' | 'retry-row', payload: Record<string, unknown>, batchId: string): Promise<void>
+  send(type: 'cancel' | 'retry-row' | 'status', payload: Record<string, unknown>, batchId: string): Promise<void>
   done(): BridgeMessage[]
 }
 
@@ -210,5 +210,90 @@ describe('persistent Postmill host bridge', () => {
     const left = (await store.listBatches()).map((b) => b.batchId)
     expect(left).toContain('someone-elses-batch')
     expect(left).not.toContain(stale)
+  })
+})
+
+describe('persistent Postmill host bridge: cancelled rows, retry-all, status, host reload (dialog gaps)', () => {
+  const heldUntilAbort = (label: string, which: string, signal: AbortSignal) => (label === which ? new Promise<'cancel'>((resolve) => signal.addEventListener('abort', () => resolve('cancel'))) : Promise.resolve('ok' as const))
+  const rowStates = (r: Rig) => r.done().map((m) => `${(m.payload as { rowIndex: number }).rowIndex}:${(m.payload as { status: string }).status}`)
+
+  it('retries a cancelled row (in flight and never started): store and queue go back to done, attempts counted, finished rows untouched', async () => {
+    const store = createMemoryBatchStore()
+    let hold = true
+    const r = rig(store, { exporter: (label, signal) => (hold ? heldUntilAbort(label, 'Bolt', signal) : Promise.resolve('ok')) })
+    const run = r.start(['Acme', 'Bolt', 'Cask'], { batchId: 'batch_cxl_retry_01' })
+    await until(async () => r.renders.includes('Bolt|16:9'))
+    await r.send('cancel', {}, 'batch_cxl_retry_01')
+    await run
+    expect(rowStates(r)).toEqual(['0:done', '1:cancelled', '2:cancelled'])
+    await until(async () => (await store.listBatches())[0].done === 1)
+    const key = (await store.listBatches())[0].batchId
+    const before = (await store.loadBatch(key))!
+    expect(before.items.map((i) => [i.status, i.attempts])).toEqual([['done', 1], ['cancelled', 1], ['cancelled', 0]])
+
+    hold = false
+    const rendered = r.renders.length
+    await r.send('retry-row', { rowIndex: 2 }, 'batch_cxl_retry_01') // Cask never started
+    expect(r.renders.slice(rendered)).toEqual(['Cask|16:9'])
+    await r.send('retry-row', { rowIndex: 1 }, 'batch_cxl_retry_01') // Bolt was aborted mid-render
+    expect(r.renders.slice(rendered)).toEqual(['Cask|16:9', 'Bolt|16:9'])
+    expect(rowStates(r)).toEqual(['0:done', '1:cancelled', '2:cancelled', '2:done', '1:done'])
+    await until(async () => (await store.listBatches())[0].done === 3)
+    const after = (await store.loadBatch(key))!
+    expect(after.items.map((i) => [i.status, i.attempts])).toEqual([['done', 1], ['done', 2], ['done', 1]])
+    expect(after.items[0].output).toEqual(before.items[0].output) // Acme was neither rendered nor saved again
+    expect(r.posted.filter((m) => m.type === 'progress').at(-1)!.payload).toMatchObject({ state: 'finished', counts: { rendered: 3, cancelled: 0, failed: 0 } })
+  })
+
+  it('retry-all re-renders every failed and cancelled row and no finished one', async () => {
+    const store = createMemoryBatchStore()
+    let hold = true
+    const failures = new Set(['Dune'])
+    const r = rig(store, { exporter: (label, signal) => (hold ? heldUntilAbort(label, 'Bolt', signal) : Promise.resolve(failures.delete(label) ? 'encoder crashed' : 'ok')) })
+    const run = r.start(['Acme', 'Bolt', 'Cask', 'Dune'], { batchId: 'batch_retry_all_01' })
+    await until(async () => r.renders.includes('Bolt|16:9'))
+    await r.send('cancel', {}, 'batch_retry_all_01')
+    await run
+    hold = false
+    const before = r.renders.length
+    await r.send('retry-row', { all: true }, 'batch_retry_all_01')
+    expect(r.renders.slice(before)).toEqual(['Bolt|16:9', 'Cask|16:9', 'Dune|16:9'])
+    expect(ids(r, 'failed')).toEqual(['Dune'])
+    const again = r.renders.length
+    await r.send('retry-row', { all: true }, 'batch_retry_all_01')
+    expect(r.renders.slice(again)).toEqual(['Dune|16:9'])
+    await until(async () => (await store.listBatches())[0].done === 4)
+    const batch = (await store.loadBatch((await store.listBatches())[0].batchId))!
+    expect(batch.items.map((i) => [i.label, i.status, i.attempts])).toEqual([['Acme', 'done', 1], ['Bolt', 'done', 2], ['Cask', 'done', 1], ['Dune', 'done', 2]])
+  })
+
+  it('status answers for the running batch; a reloaded host (new bridge) says unknown-batch, and starting the same rows again reuses the saved files', async () => {
+    const store = createMemoryBatchStore()
+    let release: () => void = () => {}
+    const gate = new Promise<void>((res) => { release = res })
+    const r = rig(store, { exporter: (label) => (label === 'Bolt' ? gate.then(() => 'ok' as const) : Promise.resolve('ok' as const)) })
+    const run = r.start(['Acme', 'Bolt'], { batchId: 'batch_status_0001' })
+    await until(async () => r.renders.includes('Bolt|16:9'))
+    const asked = r.posted.length
+    void r.send('status', {}, 'batch_status_0001') // send() would wait for the held render to end
+    await until(async () => r.posted.length > asked)
+    expect(r.posted.at(-1)!.payload).toMatchObject({ state: 'running', current: { rowIndex: 1 } })
+    release()
+    await run
+    await until(async () => (await store.listBatches())[0].done === 2)
+    await r.send('status', {}, 'batch_status_0001')
+    expect(r.posted.filter((m) => m.type === 'progress').at(-1)!.payload).toMatchObject({ state: 'finished', counts: { rendered: 2 } })
+
+    // the host window reloads: a new bridge over the same store has never heard of that batch id
+    const reloaded = rig(store)
+    await reloaded.send('status', {}, 'batch_status_0001')
+    expect(reloaded.posted.filter((m) => m.type === 'error').map((m) => (m.payload as { code: string }).code)).toEqual(['unknown-batch'])
+    await reloaded.send('retry-row', { all: true }, 'batch_status_0001')
+    expect(reloaded.posted.filter((m) => m.type === 'error').map((m) => (m.payload as { code: string }).code)).toEqual(['unknown-batch', 'unknown-batch'])
+    // "Start a new batch" with the same rows: nothing is rendered again
+    await reloaded.start(['Acme', 'Bolt'])
+    expect(reloaded.renders).toEqual([])
+    expect(reloaded.hits).toEqual(['Acme|16:9', 'Bolt|16:9'])
+    expect(ids(reloaded, 'done')).toEqual(['Acme', 'Bolt'])
   })
 })
