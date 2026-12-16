@@ -22,7 +22,7 @@ module.exports = {
                 'card-bg': '#141414',
                 secondary: '#a1a1aa',
                 muted: '#52525b',
-                // SmartSales AI studio palette (paper and orange). Values are CSS variables declared on `.ss-theme`
+                // SmartSales AI studio palette (this app's own cyan on dark). Values are CSS variables declared on `.ss-theme`
                 // (src/components/SmartSales/smartsales-theme.css), as space-separated RGB channels so opacity modifiers work.
                 ss: {
                     bg: 'rgb(var(--ss-bg) / <alpha-value>)',
@@ -35,6 +35,7 @@ module.exports = {
                     line2: 'rgb(var(--ss-line-2) / <alpha-value>)',
                     action: 'rgb(var(--ss-action) / <alpha-value>)',
                     brand: 'rgb(var(--ss-brand) / <alpha-value>)',
+                    onaction: 'rgb(var(--ss-on-action) / <alpha-value>)',
                     brandtext: 'rgb(var(--ss-brand-text) / <alpha-value>)',
                     good: 'rgb(var(--ss-good) / <alpha-value>)',
                     warn: 'rgb(var(--ss-warn) / <alpha-value>)',

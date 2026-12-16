@@ -129,7 +129,7 @@ export function SmartSalesPracticeLibrary({ onPractice }: SmartSalesPracticeLibr
                 <div className="mt-1 flex flex-wrap gap-2">{LEVELS.map((l) => <button key={l} type="button" data-practice-difficulty={l} aria-pressed={l === chosenLevel} onClick={() => setLevelChoice((c) => ({ ...c, [industry.id]: l }))} className={`${toggle} ${l === chosenLevel ? on : off}`}>{LEVEL_LABEL[l]}</button>)}</div>
               </fieldset>
               <div><label htmlFor="pl-biz" className="mb-1 block text-xs font-semibold text-ss-ink2">Their business name (optional)</label><input id="pl-biz" value={businessName} maxLength={80} onChange={(e) => setBusinessName(e.target.value)} className="w-full rounded-xl border border-ss-line bg-ss-surface px-3 py-2 text-sm focus:border-ss-action focus:outline-none" /></div>
-              <button type="button" data-practice-start disabled={!onPractice} onClick={start} className="self-start rounded-full bg-ss-action px-5 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">Practise this call</button>
+              <button type="button" data-practice-start disabled={!onPractice} onClick={start} className="self-start rounded-full bg-ss-action px-5 py-2.5 text-sm font-bold text-ss-onaction hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">Practise this call</button>
               <p role="status" className="text-xs text-ss-good" data-practice-status>{status}</p>
             </div>
           )}

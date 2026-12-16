@@ -260,10 +260,10 @@ export function AudioRecorder(props: { onRecorded?: (r: RecordingPayload) => voi
   return (
     <section aria-label="Audio recorder" className="space-y-3 rounded-lg border border-ss-line p-4" data-testid="audio-recorder">
       <div className="flex flex-wrap items-center gap-2">
-        {!active && <button type="button" className="rounded bg-ss-bad px-3 py-1 text-sm text-white" onClick={() => void r.start()} disabled={r.status === 'requesting'}>Record</button>}
+        {!active && <button type="button" className="rounded bg-ss-bad px-3 py-1 text-sm text-ss-onaction" onClick={() => void r.start()} disabled={r.status === 'requesting'}>Record</button>}
         {r.status === 'recording' && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={r.pause}>Pause</button>}
         {r.status === 'paused' && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={r.resume}>Resume</button>}
-        {active && <button type="button" className="rounded bg-ss-action px-3 py-1 text-sm font-semibold text-white disabled:opacity-40" onClick={r.stop}>Stop</button>}
+        {active && <button type="button" className="rounded bg-ss-action px-3 py-1 text-sm font-semibold text-ss-onaction disabled:opacity-40" onClick={r.stop}>Stop</button>}
         <span className="tabular-nums text-sm" data-testid="rec-time">{fmtDuration(r.durationMs)}</span>
         <span className="text-xs opacity-60" data-testid="rec-status">{r.status}</span>
       </div>

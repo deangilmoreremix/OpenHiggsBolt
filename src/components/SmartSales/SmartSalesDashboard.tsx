@@ -110,7 +110,7 @@ export function SmartSalesDashboard({ customerId, hostedSummary, onOpenLesson, o
                       <div className="min-w-0"><p className="break-words text-sm font-semibold">{r.title}</p><p className="text-xs text-ss-ink2">{r.why}</p></div>
                       <div className="flex flex-none gap-2">
                         {onOpenLesson ? <button type="button" onClick={() => onOpenLesson(r.lessonId)} className="rounded-full border border-ss-line2 px-3 py-1.5 text-xs font-bold hover:border-ss-ink3">Open module {lesson?.number}</button> : null}
-                        {onPractice && lesson ? <button type="button" onClick={() => onPractice({ industryId: lesson.practice.industry, objectionId: lesson.practice.objection, difficulty: lesson.practice.difficulty, lessonId: lesson.id, source: 'dashboard' })} className="rounded-full bg-ss-action px-3 py-1.5 text-xs font-bold text-white hover:opacity-90">Practise</button> : null}
+                        {onPractice && lesson ? <button type="button" onClick={() => onPractice({ industryId: lesson.practice.industry, objectionId: lesson.practice.objection, difficulty: lesson.practice.difficulty, lessonId: lesson.id, source: 'dashboard' })} className="rounded-full bg-ss-action px-3 py-1.5 text-xs font-bold text-ss-onaction hover:opacity-90">Practise</button> : null}
                       </div>
                     </li>
                   );
@@ -158,7 +158,7 @@ export function SmartSalesDashboard({ customerId, hostedSummary, onOpenLesson, o
           <p className="text-xs text-ss-ink2">Calls with the hosted AI customers are scored and kept in your hosted workspace. Load them here, or open the hosted dashboard. Neither starts the hosted server on its own: Advanced AI has to be running.</p>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" data-load-hosted disabled={!podOrigin || hostedStatus === 'loading'} title={podOrigin ? undefined : 'Start Advanced AI first.'} onClick={() => void loadHosted()} className="rounded-full border border-ss-line2 px-4 py-2 text-xs font-bold text-ss-ink hover:border-ss-ink3 disabled:opacity-40">{hostedStatus === 'loading' ? 'Loading…' : 'Load Advanced AI results'}</button>
-            {onOpenHosted ? <button type="button" data-open-hosted="progress" onClick={() => onOpenHosted('progress')} className="rounded-full bg-ss-action px-4 py-2 text-xs font-bold text-white hover:opacity-90">Open hosted dashboard</button> : null}
+            {onOpenHosted ? <button type="button" data-open-hosted="progress" onClick={() => onOpenHosted('progress')} className="rounded-full bg-ss-action px-4 py-2 text-xs font-bold text-ss-onaction hover:opacity-90">Open hosted dashboard</button> : null}
             {onOpenHosted ? <button type="button" data-open-hosted="calls" onClick={() => onOpenHosted('calls')} className="rounded-full border border-ss-line2 px-4 py-2 text-xs font-bold text-ss-ink hover:border-ss-ink3">Hosted call history</button> : null}
           </div>
           {!podOrigin ? <p className="text-xs text-ss-ink3">Advanced AI is not running yet.</p> : null}

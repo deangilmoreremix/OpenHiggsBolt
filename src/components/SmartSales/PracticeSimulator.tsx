@@ -155,7 +155,7 @@ export function PracticeSimulator({ scenario, onFinish, onCancel, voiceOn, onVoi
       {ended ? (
         <div role="status" className="flex flex-col gap-2 rounded-2xl border border-ss-action/50 bg-ss-action/10 p-4">
           <p className="font-bold">{outcomeText}</p>
-          <button type="button" onClick={() => onFinish({ turns, state: dialogue, startedAt: startedAt.current })} className="self-start rounded-full bg-ss-action px-4 py-2 text-sm font-bold text-white hover:opacity-90">
+          <button type="button" onClick={() => onFinish({ turns, state: dialogue, startedAt: startedAt.current })} className="self-start rounded-full bg-ss-action px-4 py-2 text-sm font-bold text-ss-onaction hover:opacity-90">
             See my coaching report
           </button>
         </div>
@@ -174,7 +174,7 @@ export function PracticeSimulator({ scenario, onFinish, onCancel, voiceOn, onVoi
           {sr.interim ? <p className="text-xs italic text-ss-ink3" aria-live="polite">Hearing: {sr.interim}</p> : null}
           {sr.error ? <p role="alert" className="text-xs text-ss-bad">{String(sr.error)}</p> : null}
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={send} disabled={!input.trim()} className="rounded-full bg-ss-action px-4 py-2 text-sm font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">Send reply</button>
+            <button type="button" onClick={send} disabled={!input.trim()} className="rounded-full bg-ss-action px-4 py-2 text-sm font-bold text-ss-onaction hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">Send reply</button>
             {sr.supported ? (
               <button type="button" onClick={toggleMic} aria-pressed={sr.listening} className={`rounded-full border px-4 py-2 text-sm font-bold ${sr.listening ? 'border-ss-bad bg-ss-bad/15 text-ss-bad' : 'border-ss-line2 text-ss-ink hover:border-ss-ink3'}`}>
                 {sr.listening ? 'Stop microphone' : 'Speak your reply'}

@@ -122,7 +122,7 @@ export function SmartSalesSettings({ onOpenApiSettings, preferences, onOpenHoste
         </label>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={!consent || !saved || busy !== null} onClick={() => run('use', () => connectSmartVideoKey())}
-            className="rounded-lg bg-ss-action px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">
+            className="rounded-lg bg-ss-action px-4 py-2 text-xs font-semibold text-ss-onaction disabled:opacity-40">
             {busy === 'use' ? 'Connecting…' : connected ? 'Replace with my current SmartVideo key' : 'Use my SmartVideo OpenAI key for Advanced AI'}
           </button>
           <button type="button" disabled={busy !== null || !connected} onClick={() => run('remove', () => removeAdvancedKey())}

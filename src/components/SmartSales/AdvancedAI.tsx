@@ -274,7 +274,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
               Advanced AI opens the full SmartSales AI workspace: AI customers that answer back, scenarios written for your business and a scored debrief.
               It runs on a separate server that is started only when you ask, so the first start can take up to a minute. Free Practice, Local AI, the Academy and the Library never need it.
             </p>
-            <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-8 py-3 text-sm font-semibold text-white hover:opacity-90">Start Advanced AI</button>
+            <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-8 py-3 text-sm font-semibold text-ss-onaction hover:opacity-90">Start Advanced AI</button>
             {onOpenSettings && (
               <button type="button" onClick={onOpenSettings} className="text-xs text-ss-ink3 underline hover:text-ss-ink">Use my SmartVideo OpenAI key (Settings)</button>
             )}
@@ -294,8 +294,8 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
             <p className="max-w-md text-sm text-ss-ink2">{FAILURES[failure].text}</p>
             <div className="flex gap-2">
               {failure === 'payment' && onUpgrade
-                ? <button type="button" onClick={onUpgrade} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-white">See SmartSales AI</button>
-                : <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-white">Retry</button>}
+                ? <button type="button" onClick={onUpgrade} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-ss-onaction">See SmartSales AI</button>
+                : <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-ss-onaction">Retry</button>}
               <button type="button" onClick={back} className="rounded-lg border border-ss-line px-5 py-2 text-sm font-semibold hover:bg-ss-sunken">Back to free practice</button>
             </div>
           </div>

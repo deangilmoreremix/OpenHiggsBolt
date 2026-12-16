@@ -204,7 +204,7 @@ function FreePracticeInner({ customerId, context, preferences, onOpenProgress, o
             <input id="fp-business" value={businessName} maxLength={80} onChange={(e) => setBusinessName(e.target.value)} placeholder="Leave blank for a made-up one" className={selectCls} />
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:col-span-2">
-            <button type="submit" className="inline-flex items-center gap-2 rounded-lg bg-ss-action px-6 py-3.5 text-[17px] font-semibold text-white transition-colors hover:brightness-90"><Phone aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.75} />Start call</button>
+            <button type="submit" className="inline-flex items-center gap-2 rounded-lg bg-ss-action px-6 py-3.5 text-[17px] font-semibold text-ss-onaction transition-colors hover:brightness-90"><Phone aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.75} />Start call</button>
             <label className="flex items-center gap-2 text-sm text-ss-ink2">
               <input type="checkbox" checked={voiceOn} onChange={(e) => setVoiceOn(e.target.checked)} className="h-4 w-4 accent-ss-action" />
               Customer speaks aloud
@@ -260,7 +260,7 @@ function Report({ finished, scenario, onAgain, onSetup }: { finished: Finished; 
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={onSetup} className="rounded-lg border border-ss-line2 bg-ss-surface px-4 py-2.5 text-[15px] font-semibold text-ss-ink hover:border-ss-ink3">Choose another scenario</button>
-          <button type="button" onClick={onAgain} className="rounded-lg bg-ss-action px-4 py-2.5 text-[15px] font-semibold text-white hover:brightness-90">Try this scenario again</button>
+          <button type="button" onClick={onAgain} className="rounded-lg bg-ss-action px-4 py-2.5 text-[15px] font-semibold text-ss-onaction hover:brightness-90">Try this scenario again</button>
         </div>
       </header>
       <section aria-label="Score" className="ss-card grid grid-cols-1 gap-8 p-6 sm:p-8 md:grid-cols-[13rem_1fr]">

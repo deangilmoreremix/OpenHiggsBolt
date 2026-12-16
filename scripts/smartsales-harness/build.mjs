@@ -85,5 +85,5 @@ execFileSync('npx', ['tailwindcss', '-c', path.join(root, 'tailwind.config.js'),
 // The studio theme (variables, @font-face) is a plain CSS import in the app (esbuild ignores it here), so append it, and serve its self-hosted fonts.
 fs.appendFileSync(path.join(out, 'out.css'), '\n' + fs.readFileSync(path.join(root, 'src/components/SmartSales/smartsales-theme.css'), 'utf8'));
 fs.cpSync(path.join(root, 'public/fonts/smartsales'), path.join(out, 'fonts/smartsales'), { recursive: true });
-fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="out.css"></head><body style="margin:0;background:#f6f5f1"><div id="root"></div><script type="module" src="app.js"></script></body></html>');
+fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="out.css"></head><body style="margin:0;background:#050505"><div id="root"></div><script type="module" src="app.js"></script></body></html>');
 console.log('harness built in', out);

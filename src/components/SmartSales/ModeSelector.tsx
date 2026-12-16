@@ -22,7 +22,7 @@ export interface ModeSelectorProps {
   onModeChange: (mode: SmartSalesMode) => void;
 }
 
-/** The brand mark: a handset being picked up on a dark tile, with the orange ring (same mark as the hosted Advanced AI screens). */
+/** The brand mark: a handset being picked up on a dark tile, with the accent ring (same mark as the hosted Advanced AI screens). */
 export function SmartSalesMark({ size = 36 }: { size?: number }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false" className="flex-none">
@@ -32,7 +32,7 @@ export function SmartSalesMark({ size = 36 }: { size?: number }) {
         <rect x="9" y="29" width="15" height="10.5" rx="4.2" />
         <rect x="40" y="29" width="15" height="10.5" rx="4.2" />
       </g>
-      <path d="M47 15.5 53.5 10.5" stroke="#f2542d" strokeWidth="4.6" strokeLinecap="round" />
+      <path d="M47 15.5 53.5 10.5" stroke="#22d3ee" strokeWidth="4.6" strokeLinecap="round" />
     </svg>
   );
 }

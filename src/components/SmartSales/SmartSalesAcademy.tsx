@@ -204,7 +204,7 @@ export function SmartSalesAcademy({ customerId, onPractice, openLesson }: SmartS
                   <div key={k} className="rounded-xl bg-ss-surface px-3 py-2"><dt className="text-xs uppercase tracking-wide text-ss-ink3">{k}</dt><dd className="font-semibold capitalize text-ss-ink">{v}</dd></div>
                 ))}
               </dl>
-              <button type="button" data-practice disabled={!onPractice} title={onPractice ? undefined : 'Practice is unavailable here.'} onClick={practice} className="mt-1 self-start rounded-full bg-ss-action px-4 py-2 text-sm font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">Practise this scenario</button>
+              <button type="button" data-practice disabled={!onPractice} title={onPractice ? undefined : 'Practice is unavailable here.'} onClick={practice} className="mt-1 self-start rounded-full bg-ss-action px-4 py-2 text-sm font-bold text-ss-onaction hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">Practise this scenario</button>
             </section>
             <section data-section="evaluation" className={sec}><h4 className={h4}>How your practice call is graded</h4><ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-ss-ink">{lesson.evaluation.map((c) => <li key={c}>{c}</li>)}</ul></section>
             <section data-section="knowledge-check" className={sec}>

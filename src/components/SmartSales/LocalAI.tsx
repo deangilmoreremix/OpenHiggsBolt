@@ -126,7 +126,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
       {llm.report && (
         <section aria-label="Device compatibility" className="rounded-lg border border-ss-line p-3 text-sm" data-testid="compat-report">
           <div className="flex items-center gap-2 font-medium">
-            <span className={`rounded px-2 py-0.5 text-xs text-white ${llm.report.verdict === 'supported' ? 'bg-ss-good' : llm.report.verdict === 'slow' ? 'bg-ss-warn' : 'bg-ss-bad'}`} data-testid="compat-verdict">{llm.report.verdict}</span>
+            <span className={`rounded px-2 py-0.5 text-xs text-ss-onaction ${llm.report.verdict === 'supported' ? 'bg-ss-good' : llm.report.verdict === 'slow' ? 'bg-ss-warn' : 'bg-ss-bad'}`} data-testid="compat-verdict">{llm.report.verdict}</span>
             <span>{llm.report.headline}</span>
           </div>
           <ul className="mt-1 list-disc pl-5 opacity-80">{llm.report.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
@@ -160,7 +160,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
               <p>{llm.consent.message}</p>
               <p className="text-xs opacity-80">From: {llm.consent.hosts.join(', ')} · Stored in this browser · You can delete it any time.</p>
               <div className="flex gap-2">
-                <button type="button" className="rounded bg-ss-action px-3 py-1 font-semibold text-white disabled:opacity-40" disabled={!llm.consent.quotaOk} onClick={() => void llm.confirmConsent()}>Download {llm.consent.sizeLabel}</button>
+                <button type="button" className="rounded bg-ss-action px-3 py-1 font-semibold text-ss-onaction disabled:opacity-40" disabled={!llm.consent.quotaOk} onClick={() => void llm.confirmConsent()}>Download {llm.consent.sizeLabel}</button>
                 <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={llm.declineConsent}>Use scripted practice instead</button>
               </div>
             </div>
@@ -177,7 +177,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
 
           <div className="flex flex-wrap items-center gap-2">
             {llm.phase !== 'ready' && !busyLoading && llm.phase !== 'consent' && (
-              <button type="button" className="rounded bg-ss-action px-3 py-1 font-semibold text-white disabled:opacity-40" onClick={() => void llm.requestLoad()}>{llm.cached[llm.modelId] ? 'Load model' : 'Download and load model'}</button>
+              <button type="button" className="rounded bg-ss-action px-3 py-1 font-semibold text-ss-onaction disabled:opacity-40" onClick={() => void llm.requestLoad()}>{llm.cached[llm.modelId] ? 'Load model' : 'Download and load model'}</button>
             )}
             {llm.cached[llm.modelId] && !busyLoading && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={() => void llm.deleteModel()}>Delete downloaded model</button>}
             {llm.storageUsed != null && <span className="text-xs opacity-60">Browser storage in use: {fmtBytes(llm.storageUsed)}</span>}
@@ -201,7 +201,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
       </section>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="rounded bg-ss-action px-3 py-1 text-sm font-semibold text-white disabled:opacity-40" onClick={start} disabled={busy}>{turns.length ? 'Restart call' : 'Start call'}</button>
+        <button type="button" className="rounded bg-ss-action px-3 py-1 text-sm font-semibold text-ss-onaction disabled:opacity-40" onClick={start} disabled={busy}>{turns.length ? 'Restart call' : 'Start call'}</button>
         {turns.some((t) => t.speaker === 'salesperson') && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void endSession()} disabled={busy || coaching}>End call and get coaching</button>}
         <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={speakReplies} onChange={(e) => setSpeakReplies(e.target.checked)} /> Speak customer replies</label>
         <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={() => setShowVoice((s) => !s)}>{showVoice ? 'Hide voice settings' : 'Voice settings'}</button>
@@ -213,7 +213,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
         {turns.map((t, i) => (
           <div key={i} className={`text-sm ${t.speaker === 'salesperson' ? 'text-right' : ''}`}>
             <span className="text-xs opacity-60">{t.speaker === 'salesperson' ? 'You' : 'Customer'}</span>
-            <div className={`inline-block max-w-[85%] rounded-lg px-3 py-1.5 ${t.speaker === 'salesperson' ? 'bg-ss-action text-white' : 'bg-ss-sunken'}`} data-testid={`turn-${t.speaker}`}>{t.text}</div>
+            <div className={`inline-block max-w-[85%] rounded-lg px-3 py-1.5 ${t.speaker === 'salesperson' ? 'bg-ss-action text-ss-onaction' : 'bg-ss-sunken'}`} data-testid={`turn-${t.speaker}`}>{t.text}</div>
           </div>
         ))}
         {busy && (
@@ -227,7 +227,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
       {turns.length > 0 && (
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
           <input aria-label="Your reply" className="flex-1 rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type your reply or use the microphone" disabled={busy} />
-          <button type="submit" className="rounded bg-ss-action px-3 py-1 text-sm font-semibold text-white disabled:opacity-40" disabled={busy || !input.trim()}>Send</button>
+          <button type="submit" className="rounded bg-ss-action px-3 py-1 text-sm font-semibold text-ss-onaction disabled:opacity-40" disabled={busy || !input.trim()}>Send</button>
           {busy && llm.engine.engine === 'local-llm' && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={llm.interrupt}>Stop</button>}
         </form>
       )}

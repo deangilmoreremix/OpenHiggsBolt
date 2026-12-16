@@ -349,7 +349,7 @@ export function VoiceSettings() {
         {k.status === 'consent-needed' && (
           <div role="alertdialog" aria-label="Confirm download" className="space-y-2">
             <p>Download Kokoro natural voices ({k.sizeLabel}) from Hugging Face to this browser? It is stored on this device and used offline afterwards. No AI credits are used.</p>
-            <div className="flex gap-2"><button type="button" className="rounded bg-ss-action px-3 py-1 font-semibold text-white disabled:opacity-40" onClick={() => void k.confirm()}>Download {k.sizeLabel}</button><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={k.decline}>Not now</button></div>
+            <div className="flex gap-2"><button type="button" className="rounded bg-ss-action px-3 py-1 font-semibold text-ss-onaction disabled:opacity-40" onClick={() => void k.confirm()}>Download {k.sizeLabel}</button><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={k.decline}>Not now</button></div>
           </div>
         )}
         {k.status === 'downloading' && (<div className="space-y-1"><progress className="w-full" value={Math.round(k.progress * 100)} max={100} aria-label="Download progress" /><div className="flex items-center justify-between"><span>{Math.round(k.progress * 100)}%</span><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={k.cancel}>Cancel</button></div></div>)}

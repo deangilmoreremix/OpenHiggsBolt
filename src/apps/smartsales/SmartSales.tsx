@@ -32,7 +32,7 @@ export default function SmartSales({ onRequestApiKey }: SmartSalesProps) {
             Practise sales calls with AI customers, get scored on every conversation and work through a 22-module sales academy.
             SmartSales AI is an add-on.
           </p>
-          <button type="button" onClick={() => openUpgradeModal('smartsales')} className="rounded-lg bg-ss-action px-6 py-3 text-sm font-semibold text-white hover:opacity-90">
+          <button type="button" onClick={() => openUpgradeModal('smartsales')} className="rounded-lg bg-ss-action px-6 py-3 text-sm font-semibold text-ss-onaction hover:opacity-90">
             Unlock SmartSales AI
           </button>
         </div>
