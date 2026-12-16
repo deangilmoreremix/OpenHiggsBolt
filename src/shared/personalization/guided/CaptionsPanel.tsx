@@ -9,8 +9,10 @@ import { captionsToStudioInput, studioToCaptionSettings } from '../preview/capti
 import { cleanStudioCaptions, withPositionY } from '../captions/studioCaptions'
 import { transcriptText } from '../captions/textTools'
 import { clearCaptions } from '../captions/captionReflow'
+import { pagesShownInPieces } from '../captions/studioMeasure'
 import { captionAvoid, clearOf, coveredNow } from './captionAvoid'
 import { captionsToAss } from '../preview/captionAss'
+import { CaptionTypographyControls } from './CaptionTypographyControls'
 import type { PreviewInputProps } from '../preview/types'
 
 /**
@@ -53,6 +55,7 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
 
   // What the captions cover: other layers that are on screen while a caption is.
   const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: clearCaptions(caps, inputProps.brand, { width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, layers: previewSettings.layers, brandFonts: previewSettings.brandFonts }) ?? caps, brandFonts: previewSettings.brandFonts }, inputProps.brand) : null
+  const inPieces = caps?.studio ? pagesShownInPieces(caps.studio, previewSettings.width, previewSettings.height) : 0
   const covered = avoid ? coveredNow(avoid) : 0
   const clear = avoid && covered > 0 ? clearOf(avoid) : null
 
@@ -79,7 +82,8 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
           const { settings, truncated } = studioToCaptionSettings(payload, brand)
           const made = cleanStudioCaptions(payload)
           // The Studio does not know the line limit: keep the one chosen here.
-          const studio = made && caps?.studio?.style.maxLines ? { ...made, style: { ...made.style, maxLines: caps.studio.style.maxLines } } : made
+          const kept = caps?.studio?.style
+          const studio = made && kept ? { ...made, style: { ...made.style, ...(kept.maxLines ? { maxLines: kept.maxLines } : {}), ...(kept.letterSpacing ? { letterSpacing: kept.letterSpacing } : {}), ...(kept.textCase ? { textCase: kept.textCase } : {}), ...(kept.strokeWidth !== undefined ? { strokeWidth: kept.strokeWidth } : {}), ...(kept.shadow !== undefined ? { shadow: kept.shadow } : {}) } } : made
           if (settings.cues.length === 0 || !studio) { setNotice('No captions were made, so nothing was changed.'); return }
           set({ ...settings, studio, ...(caps?.language ? { language: caps.language } : {}) })
           setNotice(`${settings.cues.length} line${settings.cues.length > 1 ? 's' : ''} written from the video’s speech${truncated ? `. A project keeps at most ${MAX_CUES} lines, so the rest were left out` : ''}.`)
@@ -141,6 +145,8 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
               {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} line{n > 1 ? 's' : ''} (text shrinks to fit)</option>)}
             </select>
           </label>
+          {caps.studio && <CaptionTypographyControls style={caps.studio.style} brand={brand} onChange={(style) => set({ ...caps, studio: { ...caps.studio!, style } })} />}
+          {inPieces > 0 && <p data-testid="captions-pieces" role="status" style={{ ...hintStyle, margin: 0, color: C.text }}>{inPieces} of {caps.studio!.pages.length} captions are too long for {caps.studio!.style.maxLines} line{caps.studio!.style.maxLines === 1 ? '' : 's'} even at the smallest readable size, so each is shown in shorter pieces (the words are kept and timed as spoken). Allow more lines to show them whole.</p>}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" data-testid="captions-srt" onClick={() => downloadBlob(cuesToSrt(caps.cues), 'captions.srt', 'application/x-subrip')} style={smallButton}><Download size={11} /> Download .srt</button>
             <button type="button" data-testid="captions-vtt" onClick={() => downloadBlob(cuesToVttFile(caps.cues, { words: true }), 'captions.vtt', 'text/vtt')} style={smallButton}><Download size={11} /> Download .vtt</button>
