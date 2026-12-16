@@ -574,7 +574,7 @@ async function handleCancel(event, auth, jobId) {
 
 /* ---------- Handler ─────────────────────────────────────────────────────── */
 
-export async function handler(event) {
+async function handler(event) {
   const headers = corsHeaders();
 
   if (event.httpMethod === 'OPTIONS') {
@@ -618,3 +618,9 @@ export async function handler(event) {
 // No default export on purpose: Netlify runs a function with a default export as a request/response (v2) function, which rejects this
 // handler's { statusCode, headers, body } reply with "Function returned an unsupported value" (seen as HTTP 502 on production).
 // The named `handler` export keeps it a classic handler.
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);

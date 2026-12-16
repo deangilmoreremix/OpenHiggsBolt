@@ -154,7 +154,7 @@ export async function handle(body, { ip = 'unknown', fetchImpl = fetch, env = pr
   });
 }
 
-export async function handler(event) {
+async function handler(event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: {}, body: '' };
   if (event.httpMethod !== 'POST') return fail(405, 'method_not_allowed', 'Use POST');
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event.body || '');
@@ -165,3 +165,9 @@ export async function handler(event) {
   const ip = h['x-nf-client-connection-ip'] || h['x-forwarded-for']?.split(',')[0]?.trim() || 'unknown';
   return handle(body, { ip });
 }
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);

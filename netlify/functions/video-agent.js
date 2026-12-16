@@ -197,7 +197,7 @@ export async function step(body, { openaiKey = null } = {}) {
   return error || json(200, { ok: true, ...result });
 }
 
-export const handler = withClerkAuth(async (event) => {
+const handler = withClerkAuth(async (event) => {
   if (event.httpMethod === 'GET') {
     return json(200, { ok: true, providers: { openai: !!userOpenAIKey(event.headers), anthropic: !!process.env.ANTHROPIC_API_KEY } });
   }
@@ -213,3 +213,9 @@ export const handler = withClerkAuth(async (event) => {
     return fail(500, 'internal', 'The AI step failed.');
   }
 });
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);

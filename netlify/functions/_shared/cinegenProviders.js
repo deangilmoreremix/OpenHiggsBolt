@@ -8,7 +8,7 @@ import {
   buildVideoExtendPayload,
   buildLayerPayload,
   resultUrls,
-} from '../../src/lib/muapi/frameModels.js';
+} from '../../../src/lib/muapi/frameModels.js';
 
 const MUAPI_BASE_URL = 'https://api.muapi.ai/api/v1';
 

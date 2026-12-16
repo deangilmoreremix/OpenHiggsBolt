@@ -20,7 +20,7 @@
  *     → { ok, status: 'pending' | 'done' | 'failed', url? }
  */
 import { createHash } from 'node:crypto';
-import { muapiPost, muapiResult, extractRealUrl } from './cinegenProviders.js';
+import { muapiPost, muapiResult, extractRealUrl } from './_shared/cinegenProviders.js';
 import { buildRequest, openaiSpeech } from './agent-audio.js';
 
 export const MAX_LINE = 70; // personalized line limit (upstream: 70 characters)
@@ -174,7 +174,7 @@ export async function handle(body, { ip = 'unknown', fetchImpl = fetch } = {}) {
   }
 }
 
-export async function handler(event) {
+async function handler(event) {
   if (event.httpMethod !== 'POST') return fail(405, 'method_not_allowed', 'Use POST');
   if ((event.body || '').length > 4000) return fail(413, 'too_large', 'Request too large');
   let body;
@@ -182,3 +182,9 @@ export async function handler(event) {
   const ip = event.headers?.['x-nf-client-connection-ip'] || event.headers?.['x-forwarded-for']?.split(',')[0]?.trim() || 'unknown';
   return handle(body, { ip });
 }
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);

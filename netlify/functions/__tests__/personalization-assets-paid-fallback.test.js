@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn(async () => [{ address: '93.184.216.34', family: 4 }]) }));
 
-import { discoverBusinessAssetsFreeFirst } from '../_personalizationAssets.js';
+import { discoverBusinessAssetsFreeFirst } from '../_shared/_personalizationAssets.js';
 
 const FIRECRAWL = 'https://firecrawl.test/v2/scrape';
 let calls;

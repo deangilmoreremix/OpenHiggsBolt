@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { SignJWT, jwtVerify } from 'jose';
 import { createHmac } from 'node:crypto';
 import {
-  handle, handler, guestKeys, mintToken, mintCredential, verifyCredential, newGuestId,
+  handle, v1Handler as handler, guestKeys, mintToken, mintCredential, verifyCredential, newGuestId,
   GUEST_ID_RE, TOKEN_TTL_SECONDS, CREDENTIAL_TTL_SECONDS, MAX_BODY, CREATE_LIMITS,
 } from '../guest-token.js';
 

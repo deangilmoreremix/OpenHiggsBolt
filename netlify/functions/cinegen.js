@@ -18,7 +18,7 @@
  */
 import { withClerkAuth } from './_shared/clerkAuth.js';
 import { userMuapiKey, NEED_MUAPI_KEY, BAD_MUAPI_KEY } from './_shared/byok.js';
-import { muapiPost, muapiResult, extractRealUrl } from './cinegenProviders.js';
+import { muapiPost, muapiResult, extractRealUrl } from './_shared/cinegenProviders.js';
 
 export const TOOLS = ['fill_gap', 'extend', 'element_create', 'shot_board', 'generate'];
 export const VIDEO_MODELS = ['seedance-lite-t2v', 'seedance-pro-t2v', 'seedance-pro-t2v-fast'];
@@ -157,10 +157,16 @@ export async function handle(body, userId, { key = null, post = muapiPost, resul
   return fail(400, 'bad_request', 'Unknown action');
 }
 
-export const handler = withClerkAuth(async (event) => {
+const handler = withClerkAuth(async (event) => {
   if (event.httpMethod !== 'POST') return fail(405, 'method_not_allowed', 'Use POST');
   if ((event.body || '').length > 20_000) return fail(413, 'too_large', 'Request too large');
   let body;
   try { body = JSON.parse(event.body || '{}'); } catch { return fail(400, 'bad_request', 'Body must be JSON'); }
   return handle(body, event.auth.userId, { key: userMuapiKey(event.headers) });
 });
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);

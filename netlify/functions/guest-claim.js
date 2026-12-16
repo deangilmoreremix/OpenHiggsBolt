@@ -51,7 +51,7 @@ export async function claim({ userId, credential }, { fetchImpl = fetch, env = p
   return json(200, { ok: true, moved: { videos: Number(moved?.videos) || 0, links: Number(moved?.links) || 0, leads: Number(moved?.leads) || 0 } });
 }
 
-export const handler = withClerkAuth(async (event) => {
+const handler = withClerkAuth(async (event) => {
   if (event.httpMethod !== 'POST') return fail(405, 'method_not_allowed', 'Use POST');
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event.body || '');
   if (raw.length > MAX_BODY) return fail(413, 'too_large', 'Request too large');
@@ -59,3 +59,9 @@ export const handler = withClerkAuth(async (event) => {
   try { body = JSON.parse(raw || '{}'); } catch { return fail(400, 'bad_request', 'Body must be JSON'); }
   return claim({ userId: event.auth?.userId, credential: body?.credential });
 });
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);
