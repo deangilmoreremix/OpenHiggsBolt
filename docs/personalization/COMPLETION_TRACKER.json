@@ -11327,7 +11327,7 @@
         "planSelection"
       ],
       "runtimeEvidence": [
-        "docs/personalization/evidence/reload/reload-persistence.log",
+        "docs/personalization/evidence/reload/reload-persistence.txt",
         "docs/personalization/evidence/reload/01-before-reload.png",
         "docs/personalization/evidence/reload/02-after-reload-offer.png",
         "docs/personalization/evidence/reload/03-after-continue.png",
