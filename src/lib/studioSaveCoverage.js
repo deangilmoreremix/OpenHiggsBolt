@@ -25,6 +25,7 @@ export const NO_MEDIA_OUTPUT = {
   'brand-studio': 'a Brand DNA, kept in the brand tables',
   'go-ai-viral': 'a feed of prompts that opens the other studios',
   smartwarmupai: 'email accounts and campaigns',
+  smartchat: 'edit projects, kept by the SmartChat editor itself (its own project store), not as media links',
   agentsdr: 'leads and outreach',
   smartsales: 'practice sessions, scores and recordings, kept in the customer\'s own browser (IndexedDB), not as media links',
   apps: 'the reseller program and app listings',
