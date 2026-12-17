@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /** @type {import('next').NextConfig} */
@@ -19,7 +20,15 @@ const CHROMIUM_BIN = [
   './node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**',
 ]
 
+// Version of the ONNX Runtime files scripts/copy-smartsales-ort.mjs serves from /smartsales-ort/<version>/ (see src/lib/smartsales/browserAI/workers.ts).
+const smartsalesOrtVersion = (() => {
+  try { return JSON.parse(readFileSync(new URL('./node_modules/onnxruntime-web/package.json', import.meta.url), 'utf8')).version || ''; } catch { return ''; }
+})();
+
 const nextConfig = {
+  // Test-only: lets e2e/smartsales-production.spec.ts build the /demos/e2e-smartsales harness page. Unset in every real build (Netlify
+  // included), so the value is '' and the page is a 404 whose harness code is not bundled. See app/demos/e2e-smartsales/page.tsx.
+  env: { SMARTSALES_E2E_HARNESS: process.env.SMARTSALES_E2E_HARNESS === '1' ? '1' : '', NEXT_PUBLIC_SMARTSALES_ORT_VERSION: smartsalesOrtVersion },
   experimental: {
     cacheComponents: false,
   },
@@ -29,8 +38,8 @@ const nextConfig = {
       // Same reason as the webpack alias below: never resolve onnxruntime-node's native binaries.
       'onnxruntime-node': { browser: './scripts/empty-module.js', default: './scripts/empty-module.js' },
       '@': ['./src', './'],
-      '@/components': ['./components', './src/shared/components'],
-      '@/components/*': ['./components/*', './src/shared/components/*'],
+      '@/components': ['./components', './src/components', './src/shared/components'],
+      '@/components/*': ['./components/*', './src/components/*', './src/shared/components/*'],
       '@/api': ['./src/shared/api'],
       '@/api/*': ['./src/shared/api/*'],
       '@/types': ['./src/types', './src/shared/types'],

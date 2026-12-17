@@ -4,7 +4,7 @@
 
 import { SITE_NAME, GUIDE_CATEGORIES, hubUrl, guideUrl } from './studioGuides.core.js';
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Prose from the knowledge files: a blank line in the text starts a new paragraph. Only use inside a <p>.
@@ -101,10 +101,18 @@ export const GUIDE_CSS = `
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .sg-chips li{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:#d4d7de}
 .sg-feature--text{grid-template-columns:1fr!important}
+.sg-feature--text>div{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:40px;align-items:start}
+.sg-feature--text>div>.sg-num,.sg-feature--text>div>h3,.sg-feature--text>div>.sg-def,.sg-feature--text>div>.sg-more{grid-column:1}
+.sg-feature--text>div>.sg-dl{grid-column:2;grid-row:1/span 4;margin-top:4px}
+.sg-feature--text>div>.sg-fclips{grid-column:1/-1}
+.sg-feature h3{margin:4px 0 12px;font-size:20px;line-height:1.3}
+.sg-more p{max-width:68ch}
+@media(max-width:860px){.sg-feature--text>div{display:block}.sg-feature--text>div>.sg-dl{margin-top:20px}}
 .sg-feature{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;padding:28px;border:1px solid var(--line);background:var(--panel);border-radius:18px;margin:0 0 20px;scroll-margin-top:80px}
 .sg-feature:nth-child(even) .sg-shot{order:2}
 .sg-feature .sg-num{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.12em}
 .sg-def{color:#d4d7de;margin:0 0 16px}
+.sg-more{margin:0 0 16px}.sg-more p{margin:0 0 10px;font-size:15px;color:#d4d7de;line-height:1.65}.sg-more p:last-child{margin-bottom:0}
 .sg-dl{margin:0;display:grid;gap:12px}
 .sg-dl div{border-left:2px solid var(--line);padding-left:12px}
 .sg-dl dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -145,7 +153,7 @@ export const GUIDE_CSS = `
 .sg-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .sg-tile{display:block;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;transition:.2s}
 .sg-tile:hover{border-color:rgba(34,211,238,.6);transform:translateY(-2px)}
-.sg-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top center;background:var(--panel2)}
+.sg-tile img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top center;background:var(--panel2)}
 .sg-tile div{padding:14px 16px}
 .sg-tile strong{display:block;margin-bottom:4px}
 .sg-tile p{margin:0;font-size:14px;color:var(--mute)}
@@ -203,7 +211,7 @@ export const GUIDE_CSS = `
 @media (max-width:480px){.sg-wrap{padding:0 16px}.sg-top nav a:not(.sg-btn){display:none}}
 `;
 
-function topBar() {
+export function topBar() {
   return `<header class="sg-top"><div class="sg-wrap">
   <a class="sg-logo" href="/">SmartVideo <span>GO</span></a>
   <nav aria-label="Main">
@@ -213,7 +221,7 @@ function topBar() {
   </nav></div></header>`;
 }
 
-function footer(guides, groups = []) {
+export function footer(guides, groups = []) {
   const cats = GUIDE_CATEGORIES.map((c) => `<a href="/studios/#${esc(slugCat(c.id))}">${esc(c.title)}</a>`).join('');
   // Every guide links to every other guide from here, so link weight flows across all of them.
   const dir = groups.map((c) => `<div><strong>${esc(c.title)}</strong><ul>${c.guides.map((x) => `<li><a href="${guideHref(x.slug)}" title="${esc(`${x.name}: ${x.shortDescription}`)}">${esc(x.name)}</a></li>`).join('')}</ul></div>`).join('');
@@ -225,11 +233,11 @@ function footer(guides, groups = []) {
 
 const slugCat = (id) => 'cat-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-function img(src, alt, eager = false) {
+export function img(src, alt, eager = false) {
   return `<img src="${esc(src)}" alt="${esc(alt)}" width="1440" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
-function section(id, title, sub, body) {
+export function section(id, title, sub, body) {
   return `<section class="sg-sec" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${esc(title)}</h2>${sub ? `<p class="sg-sub">${esc(sub)}</p>` : ''}${body}</section>`;
 }
 
@@ -241,7 +249,7 @@ function clipCard(c) {
   <figcaption><strong>${esc(c.title)}<span class="sg-clip-len">${clipTime(c.seconds)}</span></strong>${c.summary ? `<p>${esc(c.summary)}</p>` : ''}</figcaption></figure>`;
 }
 
-function featureCard(g, f, i) {
+export function featureCard(g, f, i) {
   const rows = [
     f.whyToUse && `<div class="why"><dt>Why use it</dt><dd>${esc(f.whyToUse)}</dd></div>`,
     f.inputRequired && `<div class="need"><dt>What you need</dt><dd>${esc(f.inputRequired)}</dd></div>`,
@@ -253,7 +261,7 @@ function featureCard(g, f, i) {
   return `<article class="sg-feature${shot ? '' : ' sg-feature--text'}" id="feature-${esc(f.id)}">
   ${shot}
   <div><div class="sg-num">FEATURE ${String(i + 1).padStart(2, '0')}</div><h3>${esc(f.name)}</h3>
-  <p class="sg-def"><strong>What it is:</strong> ${escP(f.definition)}</p><dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
+  <p class="sg-def"><strong>What it is:</strong> ${escP(f.definition)}</p>${f.details ? `<div class="sg-more"><p>${escP(f.details)}</p></div>` : ''}<dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
 }
 
 /** The Edit Studio's apps: filterable cards (plain HTML so it prerenders) plus the preview dialog the page script opens. */

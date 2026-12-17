@@ -12,6 +12,10 @@ import {
   type StudioDemo,
 } from '@/data/studioDemos';
 import { DEMO_TO_DEEP_DIVE, STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
+import { upgradeProductFor, type UpgradeProduct } from '@/data/upgradePricing';
+import UpgradePricingModal from './UpgradePricingModal';
+import OfferExitPopup from './OfferExitPopup';
+import UpgradeCta from './UpgradeCta';
 
 
 type Tour = typeof STUDIO_TOUR;
@@ -147,6 +151,7 @@ export default function StudioDemosSection({
   const [category, setCategory] = useState<string>(ALL);
   const [selectedId, setSelectedId] = useState<string>(demos[0]?.id ?? '');
   const playerRef = useRef<HTMLDivElement>(null);
+  const [pricing, setPricing] = useState<UpgradeProduct | null>(null);
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -276,12 +281,23 @@ export default function StudioDemosSection({
                 ))}
               </ol>
 
+              {(() => {
+                const upgrade = upgradeProductFor(selected.id);
+                return upgrade ? <UpgradeCta product={upgrade} onOpen={() => setPricing(upgrade)} /> : null;
+              })()}
+
               <div className="mt-6">
                 <Link
                   href={selected.href}
                   className="fx-shine inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-white/90"
                 >
                   Open {selected.name}
+                </Link>
+                <Link
+                  href={`/demos/${selected.id}/`}
+                  className="ml-3 inline-flex rounded-full border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+                >
+                  Read the full demo
                 </Link>
                 {(() => {
                   const dive = STUDIO_DEEP_DIVES.find((d) => d.id === (DEMO_TO_DEEP_DIVE[selected.id] ?? selected.id));
@@ -335,7 +351,12 @@ export default function StudioDemosSection({
                     )}
                   </span>
                   <span className="flex flex-1 flex-col p-4">
-                    <span className="text-base font-bold leading-snug text-white">{demo.name}</span>
+                    <span className="text-base font-bold leading-snug text-white">
+                      {demo.name}
+                      {upgradeProductFor(demo.id) && (
+                        <span className="ml-2 rounded-full bg-cyan-400/15 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-cyan-200">Upgrade</span>
+                      )}
+                    </span>
                     <span className="mt-1 line-clamp-2 text-sm leading-6 text-white/55">{demo.tagline}</span>
                   </span>
                 </button>
@@ -350,6 +371,8 @@ export default function StudioDemosSection({
           Narration is an AI-generated voice.
         </p>
       </div>
+      {upgradeProductFor(selected.id) && !pricing && <OfferExitPopup key={selected.id} product={upgradeProductFor(selected.id)!} />}
+      {pricing && <UpgradePricingModal product={pricing} onClose={() => setPricing(null)} />}
     </section>
   );
 }

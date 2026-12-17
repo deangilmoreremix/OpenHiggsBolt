@@ -128,10 +128,10 @@ describe('Ask GO AI shows the studio how-to video', () => {
     expect(screen.getByRole('button', { name: 'Play the Cinema Studio demo video' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Image Studio/ })).toBeNull();
     unmount();
-    render(<HelpAgent studioId="video-outreach" studioLabel="Video Outreach" />);
+    render(<HelpAgent studioId="photo-studio" studioLabel="Photo Studio" />);
     fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
     expect(screen.queryByRole('button', { name: /Quick demo/ })).toBeNull(); // no demo for this studio, full how-to only
-    expect(screen.getByRole('button', { name: 'Play the Video Outreach how-to video' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play the Photo Studio how-to video' })).toBeTruthy();
   });
 
   it('lists related videos in the studios that host Recipes, Video Pages, Social Publishing and Caption Studio', async () => {
@@ -151,6 +151,41 @@ describe('Ask GO AI shows the studio how-to video', () => {
 });
 
 describe('studio guide (the Ask SmartVideo layout)', () => {
+  it('shows what the Academy teaches for the studio: workflows, lessons, courses and example videos', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    render(<HelpAgent studioId="audio" studioLabel="Audio Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const academy = await screen.findByTestId('help-academy');
+    expect(academy.textContent).toMatch(/Create with Audio Studio/);
+    expect(within(academy).getByRole('link', { name: /Academy guide/ }).getAttribute('href')).toMatch(/^\/academy\?view=studio-reference&studio=audio/);
+    // example workflows are collapsed dropdowns with numbered steps
+    const workflows = academy.querySelectorAll('[data-testid="help-academy-workflows"] details');
+    expect(workflows.length).toBeGreaterThanOrEqual(3);
+    expect((workflows[0] as HTMLDetailsElement).open).toBe(false);
+    expect(workflows[0].querySelectorAll('li').length).toBeGreaterThan(2);
+    // lessons link into the Academy, each with the reason to take it
+    const lessons = academy.querySelectorAll('[data-testid="help-academy-lessons"] a');
+    expect(lessons.length).toBeGreaterThanOrEqual(2);
+    expect(lessons[0].getAttribute('href')).toMatch(/^\/academy\?track=/);
+    expect(academy.querySelectorAll('[data-testid="help-academy-courses"] a').length).toBeGreaterThan(0);
+    const videos = academy.querySelectorAll('[data-testid="help-academy-videos"] video');
+    expect(videos.length).toBeGreaterThan(0);
+    expect(videos[0].getAttribute('src')).toMatch(/^\/academy\/.+\.mp4$/);
+  });
+
+  it('switches the Academy content with the studio', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }));
+    const { unmount } = render(<HelpAgent studioId="image" studioLabel="Image Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    expect((await screen.findByTestId('help-academy')).textContent).toMatch(/Create with Image Studio/);
+    unmount();
+    render(<HelpAgent studioId="cinema" studioLabel="Cinema Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const second = await screen.findByTestId('help-academy');
+    expect(second.textContent).toMatch(/Create with Cinema Studio/);
+    expect(second.textContent).not.toMatch(/Create with Image Studio/);
+  });
+
   const noKey = () => fetchMock.mockImplementation(async (_u: string, init?: RequestInit) =>
     !init || init.method !== 'POST' ? new Response(JSON.stringify({ available: true, hasKey: false }), { status: 200 }) : new Response('{}', { status: 409 }));
 
@@ -194,7 +229,7 @@ describe('studio guide (the Ask SmartVideo layout)', () => {
 
   it('every studio has a guide with a page to open and steps on every feature', async () => {
     const data = (await import('@/data/studioSteps.json')).default as Record<string, { slug: string; features: { steps: string[] }[] }>;
-    expect(Object.keys(data)).toHaveLength(31);
+    expect(Object.keys(data)).toHaveLength(32);
     for (const [id, g] of Object.entries(data)) {
       expect(g.slug, id).toBeTruthy();
       expect(g.features.length, id).toBeGreaterThan(0);
@@ -209,10 +244,52 @@ describe('studio guide (the Ask SmartVideo layout)', () => {
     fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'How do I analyze a link before I download it?' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     const local = await screen.findByTestId('help-local-answer');
-    expect(local.textContent).toMatch(/Matching features from the studio guides/);
+    expect(local.textContent).toMatch(/Matching features, Academy lessons and workflows from the studio guides/);
     expect(local.textContent).toMatch(/Analyze a link/);
     expect(local.querySelector('details')?.hasAttribute('open')).toBe(true); // the best match is open
     expect((await screen.findByTestId('help-needs-key')).textContent).toMatch(/answers come from the studio guides/);
+  });
+
+  it('a lesson in the Academy section opens to its content: time, outcome, steps, checks and mistakes', async () => {
+    noKey();
+    render(<HelpAgent studioId="photo-studio" studioLabel="Photo Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    const academy = await screen.findByTestId('help-academy');
+    const rows = academy.querySelectorAll('[data-testid="help-academy-lessons"] [data-testid="help-academy-lesson"]');
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    const row = rows[0] as HTMLDetailsElement;
+    expect(row.open).toBe(false);
+    expect(row.textContent).toMatch(/You will finish with:/);
+    for (const heading of ['What you do', 'Check yourself', 'Common mistakes']) expect(row.textContent).toContain(heading);
+    expect(row.querySelectorAll('ol li').length).toBeGreaterThan(2);
+    expect(within(row as HTMLElement).getByRole('link', { name: /Open the lesson/ }).getAttribute('href')).toMatch(/^\/academy\?track=.+&lesson=/);
+  });
+
+  it('without a key, "which lessons cover ..." answers with the Academy lesson and its content', async () => {
+    noKey();
+    render(<HelpAgent studioId="photo-studio" studioLabel="Photo Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'Which lessons cover product photography?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    const local = await screen.findByTestId('help-local-answer');
+    const first = local.querySelector('[data-testid="help-academy-lesson"]') as HTMLDetailsElement | null;
+    expect(first, 'an Academy lesson is among the matches').not.toBeNull();
+    expect(first!.open).toBe(true); // the best match is open
+    expect(first!.textContent).toMatch(/You will finish with:/);
+    expect(first!.textContent).toMatch(/product/i);
+  });
+
+  it('without a key, a question about an example workflow answers with its steps', async () => {
+    noKey();
+    render(<HelpAgent studioId="audio" studioLabel="Audio Studio" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Ask GO AI/ }));
+    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'Show me the short song with vocals workflow' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    const local = await screen.findByTestId('help-local-answer');
+    const wf = local.querySelector('[data-testid="help-academy-workflow"]') as HTMLDetailsElement | null;
+    expect(wf, 'the workflow is among the matches').not.toBeNull();
+    expect(wf!.textContent).toMatch(/Short song with vocals/);
+    expect(wf!.querySelectorAll('li').length).toBeGreaterThan(2);
   });
 
   it('Clear returns to the guide, and the conversation is kept for the tab', async () => {

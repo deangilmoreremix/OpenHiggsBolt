@@ -9,6 +9,8 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 
 | Feature | Area | Status | Where in app | Added | Details |
 |---|---|---|---|---|---|
+| Décroche (sales-call trainer) | apps | beta | Standalone app on Beam Cloud (vendored in apps/decroche; no in-app route) | 2026-12-15 | [page](apps/decroche.md) |
+| SmartSales AI (studio) | apps | beta | Studio > Finish > Marketing & Outreach > SmartSales AI (/studio/smartsales) | 2026-12-16 | [page](apps/smartsales-ai.md) |
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
 | Demo card personalize sidebar | landing | beta | / (demo cards) and any page that renders DemoMediaCard | 2026-12-03 | [page](landing/demo-card-personalize-sidebar.md) |
@@ -28,6 +30,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Sign-in, sign-up, password reset and signed-out pages look | landing | live | /sign-in, /sign-up, /forgot-password, /signed-out | 2026-12-09 | [page](landing/auth-pages-look.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
+| Upgrade pricing pop-ups and exit offers | landing | beta | Landing page > Studio demos > an upgrade demo (GO-Viral, SmartWarmupAI, Video Outreach, SmartAgentSDR) > Upgrade card | 2026-12-13 | [page](landing/upgrade-pricing-popups.md) |
 | White Label page | landing | beta | /white-label (public; linked from the landing header and its "All studios" menu) | 2026-12-13 | [page](landing/white-label-page.md) |
 | A plan per business for the chosen video | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-10 | [page](personalization/bulk-business-plans.md) |
 | Advanced media viewer and viewing-only picture tools in the personalization modal | personalization | live | Personalize a video > Step 2 (demo and template players), Step 4 (Preview and approve), result screen | 2026-12-09 | [page](personalization/advanced-media-viewer.md) |
@@ -89,7 +92,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Motion Director stock B-roll | studio | live | go.smartvid.app > Motion Director > storyboard (Stock B-roll panel, B-roll rows) | 2026-12-13 | [page](studio/motion-director-broll.md) |
 | Motion Director storyboard styleframes | studio | live | Studio > Motion Director > storyboard (before "Make the film") | 2026-12-11 | [page](studio/motion-director-storyboard-styleframes.md) |
 | Motion Studio and Vibe Motion removed | studio | live | /studio (tab row) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
-| Personalize button in every studio's prompt bar | studio | live | Studio > (Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
+| Personalize button in every studio | studio | live | Studio > (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach, AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
 | Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |

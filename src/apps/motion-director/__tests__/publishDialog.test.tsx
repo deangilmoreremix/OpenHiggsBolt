@@ -43,6 +43,9 @@ describe('Publish dialog (bring your own Upload-Post key)', () => {
     await act(async () => { q(el, 'publish-review')!.click(); });
     expect(q(el, 'publish-confirm')!.textContent).toMatch(/publicly, to YouTube/);
     expect(calls.some((c) => c.url.endsWith('/api/motion-studio/publish'))).toBe(false);
+    // Upstream: a dry run must pass before the post can be sent.
+    expect((q(el, 'publish-confirm-yes') as HTMLButtonElement).disabled).toBe(true);
+    expect(q(el, 'publish-dry-run')).toBeTruthy();
   });
 
   it('asks for a rendered film before anything can be posted', async () => {

@@ -32,84 +32,96 @@
       "explanation": "Paste a link into the Media link box (placeholder Paste a video or audio link). Press Enter or click Analyze. A card shows the thumbnail, but only when it is a secure https image. It also shows the title and a line with the platform, channel, length, the tallest resolution as up to NNNp, and an approximate file size when known.",
       "whyToUse": "Check that the link is the right one and what quality is offered before you download anything.",
       "inputRequired": "A link starting with http or https.",
-      "restrictions": "Links with a username and password, unusual ports, internal addresses or unknown sites are refused with a plain message. Playlists and live streams are shown with a warning and cannot be downloaded."
+      "restrictions": "Links with a username and password, unusual ports, internal addresses or unknown sites are refused with a plain message. Playlists and live streams are shown with a warning and cannot be downloaded.",
+      "details": "Paste a link into the Media link box, which shows the placeholder 'Paste a video or audio link'. Then press Enter or click Analyze. A card shows the title and a line with the platform, channel, length, the tallest resolution as up to NNNp, and an approximate file size when known. A thumbnail shows only when it is a secure https image.\n\nUse it to check that the link is right and what quality is offered before you download anything. It needs a link that starts with http or https. Links with a username and password, unusual ports, internal addresses or unknown sites are refused with a plain message. Playlists and live streams show a warning and cannot be downloaded."
     },
     {
       "feature": "Quick Download (video or MP3)",
       "explanation": "Choose Type: Video (MP4) or Audio only (MP3), choose a Quality, tick the permission box and click Download. The quality list is Best available, 1080p, 720p and 480p; a quality higher than the source offers is greyed out and marked (not offered). With Audio only the Quality list is disabled.",
       "whyToUse": "Get the whole file in one step.",
       "inputRequired": "An analyzed link and the ticked permission box.",
-      "restrictions": "Download stays disabled until the link is analyzed, the permission box is ticked and the media is not a playlist, a live stream or longer than the allowed length."
+      "restrictions": "Download stays disabled until the link is analyzed, the permission box is ticked and the media is not a playlist, a live stream or longer than the allowed length.",
+      "details": "On the Quick Download tab, choose Type: 'Video (MP4)' or 'Audio only (MP3)'. Then choose a Quality, tick the permission box and click Download. The quality list is Best available, 1080p, 720p and 480p. A quality higher than the source offers is grayed out and marked '(not offered)'. With Audio only, the Quality list is disabled.\n\nUse it to get the whole file in one step. It needs an analyzed link and the ticked permission box. Download stays disabled until both are done. It also stays disabled if the media is a playlist, a live stream or longer than the allowed length."
     },
     {
       "feature": "Clip a section",
       "explanation": "On the Clip tab, analyze a link and set Start and End as m:ss or h:mm:ss (for example 1:30, 90 or 01:02:03) or drag the Clip start slider and Clip end slider. The panel shows the clip length, tick Audio only (MP3) if you want sound only, then click Download clip. The defaults are 0:00 and 1:00.",
       "whyToUse": "Take just the part you need, and the only way to download a source that is longer than the allowed length.",
       "inputRequired": "An analyzed link, a start time and an end time.",
-      "restrictions": "The end must be at least 1 second after the start and inside the video. A clip that is too long shows A clip can be at most (the limit) long. Audio clips can run a few seconds longer than the range because audio is cut at segment boundaries."
+      "restrictions": "The end must be at least 1 second after the start and inside the video. A clip that is too long shows A clip can be at most (the limit) long. Audio clips can run a few seconds longer than the range because audio is cut at segment boundaries.",
+      "details": "On the Clip tab, analyze a link and set Start and End as m:ss or h:mm:ss, for example 1:30, 90 or 01:02:03. You can also drag the Clip start and Clip end sliders. The panel shows the clip length. Tick 'Audio only (MP3)' for sound only, then click 'Download clip'. The defaults are 0:00 and 1:00.\n\nUse it to take just the part you need. It is also the only way to download a source that is longer than the allowed length. The end must be at least 1 second after the start and inside the video. Audio clips can run a few seconds longer than the range because audio is cut at segment boundaries."
     },
     {
       "feature": "History and live progress",
       "explanation": "Every download becomes a row with its title, platform, type, a status label, a progress bar while it runs, and speed and time left when known. Running downloads are also shown above the other tabs so you never lose track of them. On opening the tab, your recent downloads are loaded again (up to 50) and any still running are followed automatically.",
       "whyToUse": "Leave a long download running and come back later.",
       "inputRequired": "none",
-      "restrictions": "Progress is checked by repeating a request every 1.5 seconds at first, slowing to every 5 seconds while nothing changes."
+      "restrictions": "Progress is checked by repeating a request every 1.5 seconds at first, slowing to every 5 seconds while nothing changes.",
+      "details": "Every download becomes a row in History. It shows the title, platform, type, a status label and a progress bar while it runs. It also shows speed and time left when known. Running downloads are also shown above the other tabs, so you never lose track of them. When you open the tab, your recent downloads load again, up to 50, and any still running are followed automatically.\n\nUse it to leave a long download running and come back later. It needs nothing. Progress is checked by repeating a request every 1.5 seconds at first. It slows to every 5 seconds while nothing changes."
     },
     {
       "feature": "Finished download actions",
       "explanation": "On a Completed download you can click Add to Library (copies the file into your asset library) or Save to device (opens a private, short-lived download link in a new tab). For video files you can also click the Video Page button. Failed or cancelled downloads offer Retry, which restarts with the same link, quality and clip range. Running downloads offer Cancel. Anything not running offers Delete.",
       "whyToUse": "Move the file where you need it, or remove it when you are done.",
       "inputRequired": "a finished download",
-      "restrictions": "The download link is private and expires, so the Video Page button first copies the file to your Library. Audio cannot be used on a Video Page. If the Library is unavailable you see a message to try again."
+      "restrictions": "The download link is private and expires, so the Video Page button first copies the file to your Library. Audio cannot be used on a Video Page. If the Library is unavailable you see a message to try again.",
+      "details": "On a Completed download you can click 'Add to Library', which copies the file into your asset library. You can also click 'Save to device', which opens a private, short-lived download link in a new tab. Video files also have a Video Page button. Failed or cancelled downloads offer Retry, which restarts with the same link, quality and clip range. Running downloads offer Cancel. Anything not running offers Delete.\n\nUse them to move the file where you need it, or to remove it when you are done. You need a finished download. The download link expires, so the Video Page button first copies the file to your Library. Audio cannot be used on a Video Page."
     },
     {
       "feature": "Embedded SmartDownloader",
       "explanation": "When the built-in panel is not enabled, SmartDownloader opens a full downloader app inside the page. It has its own screens for a download queue, transcripts with speaker labels, AI summaries such as overview and bullet points, an AI chat, RSS subscriptions and Settings, with a Light, Dark or System theme.",
       "whyToUse": "Use it when your site has not enabled the built-in panel.",
       "inputRequired": "A link or file, depending on the screen.",
-      "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF)."
+      "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF).",
+      "details": "When the built-in panel is not enabled on your site, the SmartDownloader tab opens a full downloader app inside the page. It has its own screens for a download queue, transcripts with speaker labels, AI summaries such as overview and bullet points, an AI chat, RSS subscriptions and Settings. The theme can be Light, Dark or System.\n\nUse it when your site has not enabled the built-in panel. It needs a link or a file, depending on the screen. Only signed-in users who are allowed on the site can open it. Some actions that a browser cannot do are not available, such as exporting a chat response as PDF. Export Markdown or use Print, then Save as PDF."
     },
     {
       "feature": "Permission box",
       "explanation": "A checkbox you must tick before downloading: I have permission to download and reuse this content. Downloads from private, paid or protected sources will not work.",
       "whyToUse": "Confirm you are allowed to use the content.",
       "inputRequired": "Content you have the right to download.",
-      "restrictions": "Download and Download clip stay disabled until it is ticked. The choice is remembered in this browser."
+      "restrictions": "Download and Download clip stay disabled until it is ticked. The choice is remembered in this browser.",
+      "details": "The permission box is a checkbox with the text 'I have permission to download and reuse this content. Downloads from private, paid or protected sources will not work.' You tick it before every download or clip. It confirms that you are allowed to use the content.\n\nIt needs content you have the right to download. Download and Download clip stay disabled until the box is ticked. Your choice is remembered in this browser, so you do not have to tick it every time."
     },
     {
       "feature": "Error messages explained",
       "explanation": "When a download fails, the studio shows a plain message instead of a code. They cover link problems, playlists, live streams and videos that are too long, size or rate limits, a busy service, and file problems.",
       "whyToUse": "Understand what went wrong and what to do.",
       "inputRequired": "A failed download.",
-      "restrictions": "Some actions have rules, for example a running download must be cancelled first: Cancel the download before deleting it."
+      "restrictions": "Some actions have rules, for example a running download must be cancelled first: Cancel the download before deleting it.",
+      "details": "When a download fails, the studio shows a plain message instead of a code. The messages cover link problems, playlists, live streams and videos that are too long. They also cover size or rate limits, a busy service and file problems. Read the message first, because it says what to do next.\n\nUse it to understand what went wrong. It applies after a failed download. Some actions have rules. For example, a running download must be cancelled first, and the message reads 'Cancel the download before deleting it.' Use Retry on failed rows so your settings are kept."
     },
     {
       "feature": "Download page and history in the embedded app",
       "explanation": "The embedded app has a download page: Enter Video URL (one URL per line), One-Click Download, and Pause, Resume and Cancel. The history has filters All, Completed, Errors and Cancelled, with Select and Remove Selected.",
       "whyToUse": "Manage several downloads.",
       "inputRequired": "One or more links.",
-      "restrictions": "Remove Selected has an Also delete files option. Labels come from the app's English text and may differ in another language."
+      "restrictions": "Remove Selected has an Also delete files option. Labels come from the app's English text and may differ in another language.",
+      "details": "The embedded app has a download page. You enter video links under 'Enter Video URL', one URL per line. You can use 'One-Click Download', and you can Pause, Resume and Cancel. The history has the filters All, Completed, Errors and Cancelled. It also has Select and 'Remove Selected'.\n\nUse it to manage several downloads. It needs one or more links. 'Remove Selected' has an 'Also delete files' option. The labels come from the app's English text and may differ in another language. This applies only when the embedded app is shown instead of the built-in panel."
     },
     {
       "feature": "Subscriptions in the embedded app",
       "explanation": "A Subscriptions page lets you follow a feed using Add subscription and Feed URL, with Keyword filter, Auto tags, Custom directory or filename template, Auto download and Only latest. Each shows a status such as Up to date, Checking, Failed or Idle.",
       "whyToUse": "Collect new uploads automatically.",
       "inputRequired": "A feed link.",
-      "restrictions": "You can Refresh, Edit, Disable or Remove each subscription. Labels come from the app's English text."
+      "restrictions": "You can Refresh, Edit, Disable or Remove each subscription. Labels come from the app's English text.",
+      "details": "A Subscriptions page in the embedded app lets you follow a feed. Click 'Add subscription' and enter the 'Feed URL'. Options include Keyword filter, Auto tags, Custom directory or filename template, Auto download and Only latest. Each subscription shows a status such as Up to date, Checking, Failed or Idle.\n\nUse it to collect new uploads automatically. It needs a feed link. You can Refresh, Edit, Disable or Remove each subscription. The labels come from the app's English text. This page exists only in the embedded app, not in the built-in panel."
     },
     {
       "feature": "Transcripts in the embedded app",
       "explanation": "A Transcripts library with Add audio or video and Transcribe. Choose the source, Video captions or AI transcript, change the model, adjust speakers, search the transcript, copy or export, and translate subtitles.",
       "whyToUse": "Turn speech into text.",
       "inputRequired": "An audio or video file.",
-      "restrictions": "Empty library says No transcripts yet. Retry and Stop appear while working."
+      "restrictions": "Empty library says No transcripts yet. Retry and Stop appear while working.",
+      "details": "The embedded app has a Transcripts library. Use 'Add audio or video' and Transcribe. You choose the source, either 'Video captions' or 'AI transcript'. You can change the model, adjust speakers, search the transcript, copy or export it, and translate subtitles.\n\nUse it to turn speech into text. It needs an audio or video file. An empty library says 'No transcripts yet.' Retry and Stop appear while the app is working. This feature belongs to the embedded app, so it is not in the built-in panel."
     },
     {
       "feature": "Settings in the embedded app",
       "explanation": "A Settings area with General, AI, Providers, Skills, Transcription, Cookies, Metadata and About. Options include Download location, Proxy, Maximum number of active downloads, One-Click Download and Transcribe after download.",
       "whyToUse": "Tune where and how files are saved.",
       "inputRequired": "Nothing.",
-      "restrictions": "Labels come from the app's English text."
+      "restrictions": "Labels come from the app's English text.",
+      "details": "The embedded app has a Settings area with General, AI, Providers, Skills, Transcription, Cookies, Metadata and About. Options include Download location, Proxy, Maximum number of active downloads, 'One-Click Download' and 'Transcribe after download'.\n\nUse it to tune where and how files are saved. It needs nothing to open. The labels come from the app's English text. This area is only available when your site shows the embedded app instead of the built-in panel."
     },
     {
       "feature": "Embedded app: Fetch, download queue and transcripts",

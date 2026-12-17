@@ -138,6 +138,18 @@ describe('the publish routes', () => {
     expect(form.get('video')).toBeInstanceOf(Blob)
   })
 
+  it('a dry run checks the key, profile and platforms and shows the fields, without uploading anything', async () => {
+    stored = { upload_post_key: 'enc:good-key-123', upload_post_user: 'acme', updated_at: 'now' }
+    const { POST } = await import('@/app/api/motion-studio/publish/route')
+    const ok = await (await POST(json('/api/motion-studio/publish', 'POST', { videoUrl: VIDEO, title: 'Meet Acme', platforms: ['youtube'], dryRun: true }))).json()
+    expect(ok).toMatchObject({ dryRun: true, ok: true, authOk: true, user: 'acme', missingPlatforms: [] })
+    expect(ok.form).toContainEqual(['platform[]', 'youtube'])
+    expect(ok.form.some(([k]: [string]) => k === 'request_id')).toBe(false)
+    const missing = await (await POST(json('/api/motion-studio/publish', 'POST', { videoUrl: VIDEO, title: 'Meet Acme', platforms: ['youtube', 'tiktok'], dryRun: true }))).json()
+    expect(missing).toMatchObject({ ok: false, missingPlatforms: ['tiktok'] })
+    expect(fetched.some((f) => f.url.endsWith('/api/upload') || f.url === VIDEO)).toBe(false)
+  })
+
   it('refuses a signed-out caller', async () => {
     userId = null
     const { POST } = await import('@/app/api/motion-studio/publish/route')

@@ -1,0 +1,17 @@
+// Server-side loader for the studio demo pages: pairs each demo with its studio guide.
+import { STUDIO_DEMOS, STUDIO_DEMO_CATEGORIES } from '../data/studioDemos';
+import { getAllGuides } from './loadGuides.js';
+import { GUIDE_ID_FOR_DEMO, buildDemoPage, groupDemos } from './demoPages.js';
+
+export const getAllDemos = () => [...STUDIO_DEMOS];
+export const getDemoGroups = () => groupDemos(STUDIO_DEMOS, [...STUDIO_DEMO_CATEGORIES]);
+
+const guideFor = (demo) => {
+  const id = GUIDE_ID_FOR_DEMO[demo.id] || demo.id;
+  return getAllGuides().find((g) => g.studioId === id);
+};
+
+export const getDemoPage = (id) => {
+  const demo = STUDIO_DEMOS.find((d) => d.id === id);
+  return demo ? buildDemoPage(demo, guideFor(demo), STUDIO_DEMOS) : null;
+};

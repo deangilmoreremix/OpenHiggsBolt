@@ -610,7 +610,7 @@ git commit -m "revert: restore path/to/file to pre-sync state"
 | `src/apps/cinema/` | Cinema studio |
 | `src/apps/design-agent/` | Design agent UI |
 | `src/apps/social-publishing/` | Social publishing |
-| `src/apps/storyboard/` | Storyboard tool |
+| `src/apps/storyboard/` | Storyboard iframe host (the studio itself is built from `apps/video-outreach`) |
 | `src/apps/thumbnail-studio/` | Thumbnail studio |
 | `src/apps/vfx-studio/` | VFX studio |
 | `app/brand-studio/` | Brand studio pages |

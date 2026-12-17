@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { DemoPersonalizeProvider } from '../../src/shared/personalization/DemoPersonalizeProvider';
 import FreeDiscoveryDemo from '../../src/components/FreeDiscoveryDemo';
+import FreeDemoDetails from '../../src/components/FreeDemoDetails';
 import Link from 'next/link';
 import VslPlayer from '../../components/landing/VslPlayer';
 
@@ -48,6 +49,7 @@ export default function FreeDiscoveryDemoPage() {
     <DemoPersonalizeProvider access="anonymous">
       <main className="min-h-screen bg-[#050505] text-white">
         <FreeDiscoveryDemo />
+        <FreeDemoDetails />
 
         <section aria-labelledby="demo-overview-video" className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
           <h2 id="demo-overview-video" className="mb-4 text-xl font-bold text-white sm:text-2xl">

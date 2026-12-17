@@ -2037,7 +2037,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
   }
 }
 
-module.exports.handler = createBrowserDiscoveryHandler()
+module.exports.v1Handler = createBrowserDiscoveryHandler()
 
 // Exported alongside the handler so the SSRF gate can also be unit-tested
 // without a browser or a network connection.
@@ -2054,3 +2054,8 @@ module.exports.SSRF_LIMITS = SSRF_LIMITS
 // fails to start must abort the run).
 module.exports.shouldUseAllowlistProxy = shouldUseAllowlistProxy
 module.exports.startAllowlistProxy = startAllowlistProxy
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler runs through
+// the adapter; it stays exported as `v1Handler` for the tests.
+const { v2: toV2Function } = require('./_shared/v2.cjs')
+module.exports.default = toV2Function(module.exports.v1Handler)
