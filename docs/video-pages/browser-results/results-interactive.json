@@ -373,7 +373,7 @@
    "vp": [
     "VP-064"
    ],
-   "name": "GAP: a question offers answers and an explicit consent, and an answer is sent to the lead endpoint",
+   "name": "a question offers answer controls and an answer is sent to the lead endpoint (details: features-interactive-verify.cjs)",
    "ok": true,
    "detail": ""
   },
@@ -1658,18 +1658,6 @@
   {
    "vp": "VP-078",
    "reason": "Server-side de-duplication (unique page + submission id; a different submission from the same e-mail is kept and flagged when the Leads list is read) exists in server/leadStore.js and is verified through the real route in features-events.cjs. This spec mocks the lead route, so here only the browser half is checked: one request per double click, one stable submission id per retry, a new id for a new visit."
-  },
-  {
-   "vp": "VP-062",
-   "reason": "The interactive transcript lives in the legacy template renderer (config.transcript, parseTranscript). The public route app/p/[slug] renders only config.puck and returns 404 for a page without it, and no Puck component (src/lib/landingPages/puck/*) draws a transcript, so there is no transcript UI a browser can reach. The WebVTT parser (parseVtt) is covered by unit tests only."
-  },
-  {
-   "vp": "VP-065",
-   "reason": "Per-clip analytics for branching (which path was chosen, which clip was watched) cannot be observed: the player emits fire(\"branch\")/fire(\"playlist\") to handlers.onInteraction, and PublicPage does not define onInteraction (docs/video-pages/INTERACTIVE_VIDEO_GUIDE.md: \"none is connected yet\"). Choosing paths, validation and loop rejection are browser-tested above."
-  },
-  {
-   "vp": "VP-064",
-   "reason": "Storing a viewer's answer needs the server to record interaction events (FEATURE_MATRIX VP-064: \"Answers are not stored until the server records interaction events\"); the browser check \"GAP: a question offers answers...\" records the missing answer controls."
   },
   {
    "vp": "VP-077",

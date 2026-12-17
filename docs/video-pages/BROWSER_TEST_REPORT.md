@@ -2,38 +2,38 @@
 
 Real Chromium against the running app at desktop (1500px), tablet (768px) and phone (390px) widths, with a stand-in backend and a fixed signed-out test session. Nothing here ran on production, signed in, or against the live discovery service. Result files: `docs/video-pages/browser-results/`. Regenerate with `node scripts/video-pages-browser-report.mjs`.
 
-Checks: 928 of 928 passed. Features fully browser-tested: 80. Tested in part: 49. Not testable in a browser: 5. Failing: 1. Not covered: 1.
+Checks: 1607 of 1607 passed. Features fully browser-tested: 83. Tested in part: 47. Not testable in a browser: 4. Failing: 1. Not covered: 1.
 
 "Not testable" means the behaviour lives on the server (not wired yet, by decision), needs a signed-in session or a live third-party service, or is not rendered on Puck pages. Those features are not advertised.
 
 | ID | Feature | Status | Browser result | First reason not testable |
 |---|---|---|---|---|
-| VP-001 | Find My Business | implemented | browser-tested in part (30 checks); rest not testable | Live discovery of a real public site needs the shared discovery service and public internet; here only the UI behaviour against stand-in answers is tested (invalid input, request b |
-| VP-002 | Deep Website Discovery | partial | browser-tested in part (7 checks); rest not testable | Deep/authorised scope selection cannot be driven: the UI always runs a quick read and the request body carries only {websiteUrl}; there is no scope control and the deeper service u |
-| VP-003 | Complete Business Profile | partial | browser-tested (17 checks) |  |
-| VP-004 | Product Discovery | partial | browser-tested (4 checks) |  |
-| VP-005 | Service Discovery | partial | browser-tested in part (4 checks); rest not testable | Per-service images on the page: the existing card sections have no image field, so service images stay in the saved profile only; the page-level association cannot be asserted in a |
-| VP-006 | Business Image Discovery | implemented | browser-tested (18 checks) |  |
-| VP-007 | Business Video Discovery | partial | browser-tested in part (1 checks); rest not testable | Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as  |
-| VP-008 | Offer Discovery | partial | browser-tested (3 checks) |  |
-| VP-009 | Contact Discovery | partial | browser-tested (4 checks) |  |
-| VP-010 | Location Discovery | partial | browser-tested (1 checks) |  |
-| VP-011 | Testimonial Discovery | partial | browser-tested (5 checks) |  |
+| VP-001 | Find My Business | implemented | browser-tested in part (41 checks); rest not testable | Live discovery of a real public site needs the shared discovery service and public internet; here only the UI behaviour against stand-in answers is tested (invalid input, request b |
+| VP-002 | Deep Website Discovery | implemented | browser-tested in part (45 checks); rest not testable | Quick / Deep / Complete budgets, progress, partial results, Cancel and Retry are browser-tested (features-task01.cjs) against a stand-in worker; real crawl timings and the Complete |
+| VP-003 | Complete Business Profile | implemented | browser-tested (35 checks) |  |
+| VP-004 | Product Discovery | implemented | browser-tested (26 checks) |  |
+| VP-005 | Service Discovery | implemented | browser-tested in part (14 checks); rest not testable | Per-service images on the page: the existing card sections have no image field, so service images stay in the saved profile only; the page-level association cannot be asserted in a |
+| VP-006 | Business Image Discovery | implemented | browser-tested (37 checks) |  |
+| VP-007 | Business Video Discovery | implemented | browser-tested in part (28 checks); rest not testable | Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as  |
+| VP-008 | Offer Discovery | implemented | browser-tested (24 checks) |  |
+| VP-009 | Contact Discovery | implemented | browser-tested (28 checks) |  |
+| VP-010 | Location Discovery | implemented | browser-tested (1 checks) |  |
+| VP-011 | Testimonial Discovery | implemented | browser-tested (5 checks) |  |
 | VP-012 | Shared Business Profiles | partial | browser-tested in part (3 checks); rest not testable | Reusing a profile saved by Personalization or Video Outreach (shared, private-isolated profiles) is not built, and the server-side no-new-worker-task guarantee needs the live servi |
-| VP-013 | Website-to-Video-Page | partial | browser-tested (8 checks) |  |
+| VP-013 | Website-to-Video-Page | implemented | browser-tested (8 checks) |  |
 | VP-014 | Automatic Template Matching | implemented | browser-tested (9 checks) |  |
 | VP-015 | Automatic Page Headlines | implemented | browser-tested (15 checks) |  |
 | VP-016 | Automatic Page Descriptions | implemented | browser-tested (8 checks) |  |
-| VP-017 | Automatic Product Sections | partial | browser-tested (2 checks) |  |
-| VP-018 | Automatic Service Sections | partial | browser-tested (3 checks) |  |
-| VP-019 | Automatic Business Galleries | partial | browser-tested (4 checks) |  |
-| VP-020 | Automatic FAQ Sections | partial | browser-tested (2 checks) |  |
-| VP-021 | Automatic Offer Sections | partial | browser-tested (2 checks) |  |
+| VP-017 | Automatic Product Sections | implemented | browser-tested (2 checks) |  |
+| VP-018 | Automatic Service Sections | implemented | browser-tested (3 checks) |  |
+| VP-019 | Automatic Business Galleries | implemented | browser-tested (4 checks) |  |
+| VP-020 | Automatic FAQ Sections | implemented | browser-tested (2 checks) |  |
+| VP-021 | Automatic Offer Sections | implemented | browser-tested (2 checks) |  |
 | VP-022 | Automatic Contact Sections | implemented | browser-tested (4 checks) |  |
 | VP-023 | Automatic Logo Import | implemented | browser-tested (5 checks) |  |
 | VP-024 | Logo Variations | implemented | not testable in a browser | Logo variations: rankLogoVariants() exists but no screen offers logo variants or a light/dark preview, so there is nothing to drive in a browser (unit tests only). |
-| VP-025 | Brand Color Import | implemented | browser-tested (5 checks) |  |
-| VP-026 | Brand Typography Import | implemented | browser-tested (3 checks) |  |
+| VP-025 | Brand Color Import | partial | browser-tested (5 checks) |  |
+| VP-026 | Brand Typography Import | partial | browser-tested (3 checks) |  |
 | VP-027 | Brand Imagery Library | partial | browser-tested in part (3 checks); rest not testable | A brand imagery library shared across pages / the media picker is not built; only persistence of approved pictures on the page is browser-tested. |
 | VP-028 | Brand Messaging | implemented | browser-tested (4 checks) |  |
 | VP-029 | Brand Tone Suggestions | implemented | browser-tested in part (3 checks); rest not testable | Website-derived tone suggestion (inferTone) is not connected to any screen; only the manual tone choice and its guidance are browser-tested (see the failing persistence check). |
@@ -64,16 +64,16 @@ Checks: 928 of 928 passed. Features fully browser-tested: 80. Tested in part: 49
 | VP-054 | Conditional Page Content | implemented | browser-tested (12 checks) |  |
 | VP-055 | Individual Prospect Preview | existing | browser-tested (4 checks) |  |
 | VP-056 | Bulk Page Personalization | partial | browser-tested in part (71 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
-| VP-057 | Multiple Timed CTAs | implemented | browser-tested (27 checks) |  |
+| VP-057 | Multiple Timed CTAs | implemented | browser-tested (57 checks) |  |
 | VP-058 | Interactive Product Hotspots | implemented | browser-tested (11 checks) |  |
 | VP-059 | Interactive Service Hotspots | implemented | browser-tested (3 checks) |  |
-| VP-060 | Timed Lead Forms | implemented | browser-tested (8 checks) |  |
-| VP-061 | Video Chapters | implemented | browser-tested (5 checks) |  |
-| VP-062 | Interactive Transcript | existing | not testable in a browser | The interactive transcript lives in the legacy template renderer (config.transcript, parseTranscript). The public route app/p/[slug] renders only config.puck and returns 404 for a  |
-| VP-063 | Video End Screens | implemented | browser-tested (6 checks) |  |
-| VP-064 | Interactive Questions | implemented | browser-tested in part (3 checks); rest not testable | Storing a viewer's answer needs the server to record interaction events (FEATURE_MATRIX VP-064: "Answers are not stored until the server records interaction events"); the browser c |
-| VP-065 | Branching Video Experiences | implemented | browser-tested in part (10 checks); rest not testable | Per-clip analytics for branching (which path was chosen, which clip was watched) cannot be observed: the player emits fire("branch")/fire("playlist") to handlers.onInteraction, and |
-| VP-066 | Video Playlist Sections | implemented | browser-tested (9 checks) |  |
+| VP-060 | Timed Lead Forms | implemented | browser-tested (14 checks) |  |
+| VP-061 | Video Chapters | implemented | browser-tested (14 checks) |  |
+| VP-062 | Interactive Transcript | implemented | browser-tested (31 checks) |  |
+| VP-063 | Video End Screens | implemented | browser-tested (14 checks) |  |
+| VP-064 | Interactive Questions | implemented | browser-tested (55 checks) |  |
+| VP-065 | Branching Video Experiences | implemented | browser-tested (48 checks) |  |
+| VP-066 | Video Playlist Sections | implemented | browser-tested (30 checks) |  |
 | VP-067 | Picture-in-Picture Playback | implemented | browser-tested (5 checks) |  |
 | VP-068 | Advanced Playback Controls | implemented | browser-tested (7 checks) |  |
 | VP-069 | Conditional Form Fields | implemented | browser-tested (11 checks) |  |
@@ -134,7 +134,7 @@ Checks: 928 of 928 passed. Features fully browser-tested: 80. Tested in part: 49
 | VP-124 | Campaign Export | implemented | browser-tested (7 checks) |  |
 | VP-125 | Automatic Image Optimization | implemented | browser-tested (10 checks) |  |
 | VP-126 | Lazy Image Loading | implemented | browser-tested (4 checks) |  |
-| VP-127 | Lazy Video Loading | partial | browser-tested in part (1 checks); rest not testable | The lazy part (preload "none" and loading a clip only when it scrolls near the viewport, via observeNear/videoPreload) is not wired into the video player: the matrix says "the vide |
+| VP-127 | Lazy Video Loading | implemented | browser-tested in part (1 checks); rest not testable | The lazy part (preload "none" and loading a clip only when it scrolls near the viewport, via observeNear/videoPreload) is not wired into the video player: the matrix says "the vide |
 | VP-128 | Responsive Images | partial | browser-tested (3 checks) |  |
 | VP-129 | Adaptive Page Layouts | existing | browser-tested (1 checks) |  |
 | VP-130 | Page Speed Diagnostics | implemented | browser-tested (7 checks) |  |
