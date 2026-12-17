@@ -41,7 +41,7 @@ export const HERO_WORKFLOW_STEPS = [
   'AI Image Editing',
   'Personalization',
   'GO AI Viral',
-  '20+ Studios',
+  '30+ Studios',
   'Social Publishing',
 ];
 
