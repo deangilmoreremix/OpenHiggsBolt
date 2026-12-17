@@ -109,6 +109,7 @@ import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { MediaViewerEmbed } from '../../components/modals/MediaViewerEmbed'
 import { StockMediaPicker } from './StockMediaPicker'
+import { FreeAiDisclosure } from '../../components/freeAI/FreeAiDisclosure'
 
 // ── Design tokens (mirror the approved HTML CSS variables) ──────────────────
 
@@ -2006,7 +2007,7 @@ export function ResultView(props: any) {
         </div>
       )}
 
-      {resultTab === 'email' && <EmailLinkPanel tokens={emailTokens} noDefaults={emailNoDefaults} />}
+      {resultTab === 'email' && <><EmailLinkPanel tokens={emailTokens} noDefaults={emailNoDefaults} /><FreeAiDisclosure accent="#22d3ee" /></>}
 
       {resultTab === 'images' && result.type === 'image' && result.url && (
         <div className="space-y-4">

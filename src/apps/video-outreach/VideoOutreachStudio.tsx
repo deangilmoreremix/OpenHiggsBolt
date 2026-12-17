@@ -10,6 +10,7 @@
  */
 import { useEffect, useMemo } from 'react'
 import VideoOutreachPreview from './VideoOutreachPreview'
+import OutreachToolsBar from './OutreachToolsBar'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
 import { installPersonalPageHooks } from '@/src/lib/outreach/personalPageHost'
@@ -46,6 +47,7 @@ function VideoOutreachFrame({ userId }: { userId: string }) {
           <span className="text-white/40">Already read and saved for you, so these websites are not read again.</span>
         </div>
       ) : null}
+      <OutreachToolsBar />
       <iframe
         title="Video Outreach"
         src={VIDEO_OUTREACH_APP_URL}
