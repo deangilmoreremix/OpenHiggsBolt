@@ -139,7 +139,7 @@ const DRAFTS: readonly Draft[] = [
     id: 'smartdownloader', name: 'SmartDownloader', category: 'Edit & transform', href: '/studio/smartdownloader',
     tagline: 'Bring in video from a link, then work with its words',
     summary: 'Paste a link to a video you have the right to use and download it, then turn what was said into a transcript with every speaker labelled. Search it, summarize it, translate it or ask questions about it with AI.',
-    steps: ['Paste a link and download the video or audio', 'Open the transcript and search what was said', 'Summarize, translate or ask questions with AI'],
+    steps: ['Paste a link and download the video or audio', 'Open the transcript and search what was said', 'Name the speakers, then add an AI provider for summaries'],
   },
 
   // ── Automate ───────────────────────────────────────────────────────────────
