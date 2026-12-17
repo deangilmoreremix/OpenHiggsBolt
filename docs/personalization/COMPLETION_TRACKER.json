@@ -12500,7 +12500,7 @@
       "engineReused": "Existing Personalization Modal",
       "implementation": "implemented_connected",
       "verification": "export_verified",
-      "acceptanceCriteria": null,
+      "acceptanceCriteria": ". The browser preview and the exported frame at the same instant agree: mean grey difference under 4 and under 1% of pixels clearly different, with and without footage clips.",
       "behaviorTest": [
         "src/shared/personalization/__tests__/fontWidth.test.ts::placement boxes match the drawn box"
       ],
@@ -12510,7 +12510,11 @@
       ],
       "runtimeEvidence": [
         "docs/personalization/evidence/font-export-check.txt",
-        "docs/personalization/evidence/personalized-export.json"
+        "docs/personalization/evidence/personalized-export.json",
+        "docs/personalization/evidence/preview-vs-export/preview-vs-export-check.json",
+        "docs/personalization/evidence/preview-vs-export/service-cut-in-side-by-side.png",
+        "docs/personalization/evidence/preview-vs-export/service-pip-side-by-side.png",
+        "docs/personalization/evidence/preview-vs-export/product-showcase-side-by-side.png"
       ],
       "blocker": "Proved for brand fonts on a canvas encoded to WebM, not for the full composition through the app's own export.",
       "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CLIP_BEHIND_Z_INDEX, CLIP_MODE_LABEL, CLIP_OVER_Z_INDEX, MAX_CLIPS, clipGroup, clipBox, clipDefaults, clipFrames, clipProblems, clipRole, forgetClipBlob, newClip, normalizeClips, registerClipBlob, type PreviewClip } from '../preview/clipLayers'
+import { CLIP_MODE_LABEL, CLIP_OVER_Z_INDEX, MAX_CLIPS, clipGroup, clipZIndex, clipBox, clipDefaults, clipFrames, clipProblems, clipRole, forgetClipBlob, newClip, normalizeClips, registerClipBlob, type PreviewClip } from '../preview/clipLayers'
 import { normalizePreviewSettings } from '../preview/presets'
 import { checkDecoding } from '../videoImport'
 
@@ -43,8 +43,9 @@ describe('where each footage role sits', () => {
 describe('stacking', () => {
   it('a cut-in sits behind every layer, an inset floats over them all and under the captions (9000) and end card (10000)', () => {
     expect(clipGroup({ mode: 'broll' })).toBe('behind'); expect(clipGroup({ mode: 'pip' })).toBe('over'); expect(clipGroup({ mode: 'window' })).toBe('over')
-    expect(CLIP_BEHIND_Z_INDEX).toBeLessThan(1000)                                                          // the lowest layer role starts at 1000
+    expect(clipZIndex({ mode: 'broll' }, 0)).toBeUndefined()                                               // painted in drawing order, as the export does
     expect(CLIP_OVER_Z_INDEX).toBeGreaterThan(6599); expect(CLIP_OVER_Z_INDEX + MAX_CLIPS).toBeLessThan(9000)
+    expect(clipZIndex({ mode: 'pip' }, 2)).toBe(CLIP_OVER_Z_INDEX + 2)
   })
 })
 

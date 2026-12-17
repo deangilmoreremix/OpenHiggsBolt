@@ -38,15 +38,16 @@ export interface PreviewClip {
 }
 
 /**
- * Where footage sits in the stack. A full-frame cut-in replaces the picture, so it sits BEHIND every layer, like a background; a picture-in-picture
- * or a window floats OVER every photo, logo and text layer (the highest of those reaches 6599) and under the captions (9000) and end card (10000).
- * The composition also draws them in that order (cut-ins before the layers, insets after), because the export stacks by drawing order while the
- * browser preview stacks by z-index: with both agreeing, a frame looks the same in the preview and in the downloaded file.
+ * Where footage sits in the stack. A full-frame cut-in replaces the picture, so it sits BEHIND every layer, like the source video it replaces; a
+ * picture-in-picture or a window floats OVER every photo, logo and text layer (the highest of those reaches 6599) and under the captions (9000) and
+ * the end card (10000). The export stacks by drawing order and the browser preview by z-index, so the composition draws cut-ins before the layers and
+ * insets after them, and a cut-in carries NO z-index of its own (it is then painted in drawing order among the layers with a low z-index, exactly as
+ * the export does) while an inset has a z-index above all the layers. With both agreeing, a frame is the same in the preview and in the downloaded file.
  */
-export const CLIP_BEHIND_Z_INDEX = 500
 export const CLIP_OVER_Z_INDEX = 7000
 export type ClipGroup = 'behind' | 'over'
 export const clipGroup = (c: Pick<PreviewClip, 'mode'>): ClipGroup => (c.mode === 'broll' ? 'behind' : 'over')
+export const clipZIndex = (c: Pick<PreviewClip, 'mode'>, index: number): number | undefined => (clipGroup(c) === 'behind' ? undefined : CLIP_OVER_Z_INDEX + index)
 export const MAX_CLIPS = 6
 export const CLIP_MODE_LABEL: Record<ClipMode, string> = { pip: 'Picture-in-picture', window: 'Framed window', broll: 'Full-screen cut-in' }
 export const CLIP_MODE_HINT: Record<ClipMode, string> = {

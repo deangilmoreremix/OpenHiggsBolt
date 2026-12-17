@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-17T09:46:36.922Z",
+  "checkedAt": "2026-12-17T09:59:13.738Z",
   "runtime": "headless Chromium via Playwright; app code: newClip/normalizeClips, buildPreviewInput, exportPersonalizedVideo (Remotion web renderer, WebCodecs); clips are generated flat-colour files; component-level, not a customer export",
   "failed": 0,
   "results": [

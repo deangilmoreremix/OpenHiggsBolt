@@ -6,7 +6,7 @@
 import React from 'react'
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from 'remotion'
 import { Video } from '@remotion/media'
-import { CLIP_BEHIND_Z_INDEX, CLIP_OVER_Z_INDEX, clipBox, clipFrames, clipGroup, type ClipGroup, type PreviewClip } from './clipLayers'
+import { clipBox, clipFrames, clipGroup, clipZIndex, type ClipGroup, type PreviewClip } from './clipLayers'
 import { toPlayablePreviewMediaUrl } from './remoteMedia'
 
 const FADE = 6
@@ -17,7 +17,7 @@ const ClipFrame: React.FC<{ clip: PreviewClip; width: number; height: number; fp
   const fade = Math.min(FADE, Math.floor(duration / 2))
   const opacity = fade > 0 ? interpolate(frame, [0, fade, duration - fade, duration], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1
   return (
-    <AbsoluteFill data-testid={`clip-${clip.id}`} data-clip-mode={clip.mode} style={{ zIndex: (clipGroup(clip) === 'behind' ? CLIP_BEHIND_Z_INDEX : CLIP_OVER_Z_INDEX) + index, pointerEvents: 'none', opacity }}>
+    <AbsoluteFill data-testid={`clip-${clip.id}`} data-clip-mode={clip.mode} style={{ zIndex: clipZIndex(clip, index), pointerEvents: 'none', opacity }}>
       <div
         style={{
           position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, overflow: 'hidden', borderRadius: box.radius, background: '#000',
