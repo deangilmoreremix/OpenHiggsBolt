@@ -52,3 +52,9 @@ Transcription models and yt-dlp updates download from the internet on first use.
 
 ## Updating
 Re-run the vendor script against a newer upstream checkout and re-test; `git diff` shows exactly what changed.
+
+## Edited directly in this copy (SmartVideo GO)
+- `packages/subscriptions-core/src/feed-resolver.ts` + `api.ts`: `upgradeYouTubeHandleFeed`, called from `SubscriptionsApi.add`, stores a YouTube `@name` subscription as the channel's `channel_id` feed (upstream's `?user=name` feed stays empty for handles).
+- `apps/desktop/src/renderer/src/components/settings/CookiesSetupPanel.tsx`: the "Browser extension" and "Read from browser" rows are removed. A server cannot read the user's browser, and the upstream extension talks to a local app; only the cookies-file row works here.
+
+`apps/extension` (the upstream cookies extension) is not shipped with the hosted editions. Its only link in the UI (the "Browser extension" row of the Cookies panel) is removed. The tray icon was replaced with the SmartVideo GO mark.
