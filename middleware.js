@@ -36,6 +36,16 @@ const AGENTSDR_FRAME = (() => {
   }
 })();
 
+// Postmill (the Social page, app/social) runs on its own origin and is framed there. Only a plain https origin, taken from the same setting the sign-in uses.
+const POSTMILL_FRAME = (() => {
+  try {
+    const u = new URL(process.env.POSTMILL_URL || '');
+    return u.protocol === 'https:' ? ` ${u.origin}` : '';
+  } catch {
+    return '';
+  }
+})();
+
 // SmartSales AI's Advanced AI (apps/decroche, docs/features/apps/smartsales-ai.md) runs on its own origin and is framed ONLY after the customer clicks
 // "Start Advanced AI". Only a plain https origin is allowed. Listing it in frame-src / connect-src does not contact it (connect-src is what lets
 // the Progress tab read the hosted training summary, and only after Advanced AI has been started).
@@ -59,7 +69,7 @@ const CSP = [
   "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com" + SMARTSALES_FRAME + IMPECCABLE_LIVE_DEV,
   "font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com",
   "worker-src 'self' blob:",
-  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + SMARTSALES_FRAME,
+  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + POSTMILL_FRAME + SMARTSALES_FRAME,
 ].join('; ');
 
 function cspFor(pathname = '') {
