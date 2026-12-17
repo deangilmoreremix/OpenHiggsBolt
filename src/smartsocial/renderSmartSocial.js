@@ -3,13 +3,22 @@
 // access is SmartVideo full access, sold where every other studio is sold. Server-rendered
 // as the Next route app/smartsocial.
 //
-// Brand files (favicon, logo, animated logo) are not here yet: the wordmark is text. When they arrive, put them in public/smartsocial/
-// and set SMARTSOCIAL_LOGO below.
+// Brand files (public/smartsocial/): favicon/app icons (cyan-violet), logo.png (icon + wordmark for dark backgrounds, transparent),
+// logo-light.png (the same on a light background). The animated logo was delivered as a still frame, so there is no animation here yet.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const SMARTSOCIAL_NAME = 'SmartSocial';
-export const SMARTSOCIAL_LOGO = null; // e.g. '/smartsocial/logo.svg'
+export const SMARTSOCIAL_LOGO = '/smartsocial/logo.png'; // icon + wordmark, 1408x275 source, shown at 34px high
+/** The page's own tab and home-screen icons (the Next route puts these in its metadata). */
+export const SMARTSOCIAL_ICONS = {
+  icon: [
+    { url: '/smartsocial/favicon.ico', sizes: '48x48' },
+    { url: '/smartsocial/favicon-32.png', type: 'image/png', sizes: '32x32' },
+    { url: '/smartsocial/icon-192.png', type: 'image/png', sizes: '192x192' },
+  ],
+  apple: [{ url: '/smartsocial/apple-touch-icon.png', sizes: '180x180' }],
+};
 export const SMARTSOCIAL_OPEN_URL = '/social';
 export const UPSTREAM_URL = 'https://github.com/postmill-ai/postmill-app';
 
@@ -56,7 +65,7 @@ export const SMARTSOCIAL_CSS = `
 .ss-wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .ss-nav{display:flex;align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
 .ss-brand{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
-.ss-brand img{height:28px;display:block}
+.ss-brand img{height:34px;width:auto;display:block}
 .ss-nav nav{display:flex;gap:16px;margin-left:auto;font-size:14px;color:var(--mute)}
 .ss-nav nav a{text-decoration:none}.ss-nav nav a:hover{color:#fff}
 .ss-btn{display:inline-block;background:#2563eb;color:#fff!important;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:15px}
@@ -89,7 +98,7 @@ export const SMARTSOCIAL_CSS = `
 `;
 
 export function renderSmartSocialHtml() {
-  const brand = SMARTSOCIAL_LOGO ? `<img src="${esc(SMARTSOCIAL_LOGO)}" alt="${SMARTSOCIAL_NAME}">` : esc(SMARTSOCIAL_NAME);
+  const brand = SMARTSOCIAL_LOGO ? `<img src="${esc(SMARTSOCIAL_LOGO)}" alt="${SMARTSOCIAL_NAME}" width="174" height="34">` : esc(SMARTSOCIAL_NAME);
   const feature = (f) => `<article class="ss-card" id="${esc(f.id)}"><h3>${esc(f.title)}</h3><p>${esc(f.body)}</p></article>`;
   const step = (s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`;
   const shot = (s) => `<figure><img src="/social-preview/${esc(s.id)}.webp" alt="${esc(s.alt)}" loading="lazy" decoding="async"><figcaption>${esc(s.alt)}</figcaption></figure>`;

@@ -1,4 +1,4 @@
-import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_CSS } from '../../src/smartsocial/renderSmartSocial.js';
+import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_CSS, SMARTSOCIAL_ICONS } from '../../src/smartsocial/renderSmartSocial.js';
 import { SITE_ORIGIN } from '../../src/studioGuides/studioGuides.core.js';
 
 // Public SmartSocial page: no sign-in (middleware.js protects only the listed routes). Static copy, our own screenshots.
@@ -9,6 +9,7 @@ export function generateMetadata() {
     description: h.description,
     keywords: h.keywords,
     alternates: { canonical: h.canonical },
+    icons: SMARTSOCIAL_ICONS,
     openGraph: { type: 'website', url: h.canonical, title: h.title, description: h.description, images: [h.image] },
     twitter: { card: 'summary_large_image', title: h.title, description: h.description, images: [h.image] },
   };

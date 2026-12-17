@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 // @ts-expect-error plain JS module
-import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL } from '../src/smartsocial/renderSmartSocial.js'
+import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_LOGO, SMARTSOCIAL_ICONS } from '../src/smartsocial/renderSmartSocial.js'
 // @ts-expect-error plain JS module
 import sitemap from '../app/sitemap.js'
 
@@ -24,6 +24,16 @@ describe('SmartSocial public page', () => {
     expect(SMARTSOCIAL_OPEN_URL).toBe('/social')
     expect(html).toContain('href="/social"')
     expect(SMARTSOCIAL_FEATURES.length).toBeGreaterThanOrEqual(6)
+  })
+  it('uses the supplied icon and logo files (they exist; the logo is a transparent PNG)', () => {
+    const pub = (u: string) => path.join(process.cwd(), 'public', u)
+    for (const i of [...SMARTSOCIAL_ICONS.icon, ...SMARTSOCIAL_ICONS.apple]) expect(fs.existsSync(pub(i.url))).toBe(true)
+    expect(SMARTSOCIAL_LOGO).toBe('/smartsocial/logo.png')
+    const buf = fs.readFileSync(pub(SMARTSOCIAL_LOGO))
+    expect(buf.subarray(1, 4).toString()).toBe('PNG')
+    expect(buf[25]).toBe(6) // RGBA
+    expect(html).toContain('src="/smartsocial/logo.png"')
+    expect(fs.existsSync(pub('/smartsocial/logo-light.png'))).toBe(true)
   })
   it('has no testimonials, prices or customer-count claims', () => {
     expect(html).not.toMatch(/\$\s?\d|per month|testimonial|trusted by|\d+\s*\+?\s*(customers|users|channels)/i)
