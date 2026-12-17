@@ -23,6 +23,7 @@ import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
 import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { foundSocialLinks } from './foundSocialLinks'
+import { foundAssetCounts } from './foundAssetCounts'
 import { verifyBusinessIdentity } from '../businessIdentity'
 
 // Simple mode has no client-asset section cards on screen, so the grid shows
@@ -141,7 +142,9 @@ export function StepFindBusiness({
   const discoveredLogos = discoveredAssets.filter(
     (asset) => !asset.rejected && asset.category === 'logo'
   )
-  const logoCount = discoveredLogos.length
+  // Discovered logos still in the review list, plus the ones a finished discovery has already placed in the library (auto-import takes them out of the list).
+  const foundCounts = foundAssetCounts({ discovered: discoveredAssets, library: assets, researchLogoUrl: businessResearch?.status === 'done' ? businessResearch.result?.logoUrl || '' : '' })
+  const logoCount = foundCounts.logos
   const cutoutIds = cutoutAssetIds(discoveredAssets)
   const selectedDiscoveredCount = discoveredAssets.filter(
     (asset) => asset.selected && !asset.rejected
@@ -150,10 +153,10 @@ export function StepFindBusiness({
   // A visitor who is not signed in can still use the photos in this video; only saving them to the library needs an account.
   const signInNeeded = Boolean(discoveryError && /authentication required|please sign in/i.test(discoveryError))
   const showFoundTabs = discoveredCount > 0 || discoveredAssets.some((a) => a.rejected) || discoveryStatus === 'discovering' || (!isAnonymous && Boolean(discoveredProfile))
-  const nonLogoCount = discoveredAssets.filter((a) => !a.rejected && a.category !== 'logo').length
+  const nonLogoCount = foundCounts.photos
   const ready: ReadyItem[] = [
-    { label: 'Logos', count: logoCount, none: 'No logo found yet' },
-    { label: 'Photos', count: nonLogoCount, none: 'No photos found yet' },
+    { label: 'Logos', count: logoCount, none: 'No logo found on the website', action: { label: 'Add a logo in Advanced Editing', onClick: () => setViewMode('advanced') } },
+    { label: 'Photos', count: nonLogoCount, none: 'No photos found on the website' },
     ...(!isAnonymous && discoveredProfile
       ? [
           { label: 'Services & products', count: (discoveredProfile.services ?? []).length + (discoveredProfile.products ?? []).length, none: 'No services published' },
@@ -507,7 +510,7 @@ export function StepFindBusiness({
                 name={businessName}
                 industry={clientForm.industry}
                 location={clientForm.location}
-                logoUrl={discoveredLogos[0] ? discoveredAssetDisplayUrl(discoveredLogos[0]) : researchSummary?.logoUrl || undefined}
+                logoUrl={discoveredLogos[0] ? discoveredAssetDisplayUrl(discoveredLogos[0]) : (assets?.primaryLogo?.uploadedUrl || assets?.primaryLogo?.url || assets?.logos?.[0]?.uploadedUrl || assets?.logos?.[0]?.url) || researchSummary?.logoUrl || undefined}
                 phone={clientForm.phone}
                 website={website}
                 title={researchSummary?.title}

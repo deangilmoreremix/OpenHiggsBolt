@@ -25,7 +25,8 @@ import {
   type QualityIssue,
   type QualityReport,
 } from '../preview/placement'
-import { canvasGlyphProbe, correctionFor, detectLayoutIssues, withLayoutQa } from '../preview/placement/layoutQa'
+import { canvasGlyphProbe, correctionFor, detectLayoutIssues, movePatch, withLayoutQa } from '../preview/placement/layoutQa'
+import type { DesignCollisionMove } from '../preview/placement/designCollisionFix'
 import { effectiveLayerFont } from '../templates/brandFont'
 import { fontStackById } from '../preview/presets'
 import { splitSideFor } from '../preview/imagePresets'
@@ -61,9 +62,29 @@ export interface LayoutQualityState {
   applyAllSafe?: () => number
   /** Restore Recommended Placement: template position + footage adjustments; replaces hand placement, never locked layers. */
   restoreRecommended: () => number
+  /**
+   * Design collisions on a layer the customer placed by hand: a manual placement is the customer's call, so these are never applied by
+   * "Apply all" on its own. The panel shows each move with a preview and applies it only on confirmation (`applyManualMoves`).
+   */
+  manualMoves: ManualDesignMove[]
+  /** Applies the confirmed manual moves (only those still planned). Returns how many layers moved. One undo step takes them back. */
+  applyManualMoves: (layerIds?: readonly string[]) => number
+  /** Undo / redo of the preview edits (the provider's own history). */
+  undo: () => void
+  canUndo: boolean
   /** Customer marks where the subject is (composition space), or clears it. */
   markSubject: (where: 'left' | 'center' | 'right' | 'clear') => void
 }
+
+export interface ManualDesignMove {
+  layerId: string
+  /** The layer's name for the person ("Headline"). */
+  label: string
+  move: DesignCollisionMove
+  message: string
+}
+
+const KIND_LABEL: Record<string, string> = { businessName: 'Business name', headline: 'Headline', tagline: 'Tagline', offer: 'Offer', cta: 'Call to action' }
 
 const EMPTY_BRAND: PreviewInputProps['brand'] = {
   businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null,
@@ -77,7 +98,7 @@ const SUBJECT_ZONES: Record<'left' | 'center' | 'right', Omit<ProtectedZone, 'id
 
 export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualityState {
   const ctx = useDemoPersonalize()
-  const { previewSettings: settings, source, setPreviewProtectedZones, applyPreviewPlacements, updatePreviewLayer } = ctx
+  const { previewSettings: settings, source, setPreviewProtectedZones, applyPreviewPlacements, updatePreviewLayer, undoPreview, canUndoPreview } = ctx
   const brand = inputProps?.brand ?? EMPTY_BRAND
   const videoUrl = inputProps?.videoUrl ?? null
   const isImageSource = Boolean(inputProps?.isImageSource)
@@ -232,13 +253,23 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     return result.proposals.length
   }, [input, applyPreviewPlacements])
 
-  const canFixIssue = useCallback((issue: QualityIssue) => correctionFor(issue, input) !== null, [input])
+  const canFixIssue = useCallback((issue: QualityIssue) => {
+    // A planned move clears a design collision; it may also move a layer the customer placed by hand (with a preview, see `manualMoves`), never a locked one.
+    if (issue.code === 'design-collision') { const l = settings.layers.find((x) => x.id === issue.layerId); return Boolean(issue.move && l && !l.locked) }
+    return correctionFor(issue, input) !== null
+  }, [input, settings.layers])
   const applyIssueFix = useCallback((issue: QualityIssue) => {
+    if (issue.code === 'design-collision') {
+      const l = settings.layers.find((x) => x.id === issue.layerId)
+      if (!issue.move || !l || l.locked || issue.move.layerId !== l.id) return false
+      updatePreviewLayer(l.id, movePatch(l, issue.move))
+      return true
+    }
     const fix = correctionFor(issue, input)
     if (!fix) return false
     updatePreviewLayer(fix.layerId, fix.patch)
     return true
-  }, [input, updatePreviewLayer])
+  }, [input, settings.layers, updatePreviewLayer])
 
   // One click for every safe correction: never a locked or hand-placed layer, one correction per layer.
   const applyAllSafe = useCallback(() => {
@@ -259,11 +290,35 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     return touched.size
   }, [report.issues, settings.layers, input, updatePreviewLayer, applyPreviewPlacements])
 
+  const manualMoves = useMemo<ManualDesignMove[]>(() => {
+    const out: ManualDesignMove[] = []
+    const seenLayer = new Set<string>()
+    for (const issue of report.issues) {
+      if (issue.code !== 'design-collision' || !issue.move || !issue.layerId || seenLayer.has(issue.layerId)) continue
+      const layer = settings.layers.find((l) => l.id === issue.layerId)
+      if (!layer || layer.locked || layer.placementSource !== 'manual') continue
+      seenLayer.add(issue.layerId)
+      out.push({ layerId: layer.id, label: KIND_LABEL[layer.kind] ?? layer.kind, move: issue.move, message: issue.message })
+    }
+    return out
+  }, [report.issues, settings.layers])
+  const applyManualMoves = useCallback((layerIds?: readonly string[]) => {
+    let n = 0
+    for (const m of manualMoves) {
+      if (layerIds && !layerIds.includes(m.layerId)) continue
+      const layer = settings.layers.find((l) => l.id === m.layerId)
+      if (!layer || layer.locked) continue
+      updatePreviewLayer(layer.id, movePatch(layer, m.move))
+      n += 1
+    }
+    return n
+  }, [manualMoves, settings.layers, updatePreviewLayer])
+
   const markSubject = useCallback((where: 'left' | 'center' | 'right' | 'clear') => {
     const others = (settings.protectedZones ?? []).filter((z) => z.id !== 'customer-subject')
     if (where === 'clear') { setPreviewProtectedZones(others); return }
     setPreviewProtectedZones([...others, { id: 'customer-subject', label: 'Subject you marked', source: 'user', ...SUBJECT_ZONES[where] }])
   }, [settings.protectedZones, setPreviewProtectedZones])
 
-  return { report, profile, sampling, zones, rightsNeedConfirmation: rightsNeedConfirmation(profile), show, applyRecommended, restoreRecommended, markSubject, canFixIssue, applyIssueFix, applyAllSafe }
+  return { report, profile, sampling, zones, rightsNeedConfirmation: rightsNeedConfirmation(profile), show, applyRecommended, restoreRecommended, markSubject, canFixIssue, applyIssueFix, applyAllSafe, manualMoves, applyManualMoves, undo: undoPreview, canUndo: canUndoPreview }
 }

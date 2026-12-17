@@ -43,7 +43,7 @@ describe('designCollisionIssues', () => {
     expect(issues).toHaveLength(1)
     expect(issues[0]).toMatchObject({ code: 'design-collision', severity: 'adjust', fixable: false, layerId: 'headline-1' })
     expect(issues[0].message).toContain('Lower third')
-    expect(issueHelp('design-collision').fix).toMatch(/Nothing inside a design is moved for you/)
+    expect(issueHelp('design-collision').fix).toMatch(/Nothing inside a design is changed/)
     // no automatic correction exists for it
     expect(correctionFor(issues[0], { layers: [], samples: [], zones: [], width: 1920, height: 1080, fps: 30, durationInFrames: 150, textColor: '#fff' })).toBeNull()
   })

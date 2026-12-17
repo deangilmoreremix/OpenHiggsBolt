@@ -4,7 +4,7 @@ import { BUNDLED_FONTS } from '../fontRecommend'
 import { brandFontId } from '../templates/brandFont'
 import { SavedStylesBar } from './SavedStylesBar'
 import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Trash2, Unlock } from 'lucide-react'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from '../preview/StyledBusinessImage'
 import { imageMotionTransform, type ImageStyle } from '../preview/imageStyle'
@@ -71,7 +71,7 @@ import {
   sceneLengths,
 } from '../preview/presets'
 import { TextBackgroundBox } from '../preview/TextBackgroundBox'
-import { OutlineStrokeUnderlay, strokeUnderlayEligible } from '../preview/OutlineStrokeUnderlay'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, strokeUnderlayEligible, strokeUnitEligible } from '../preview/OutlineStrokeUnderlay'
 import { usesWordEntrance, staggerModeFor } from '../preview/motion'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, patchTypography, textGroupOpacity } from '../preview/textTypography'
 import { TextOpacityGroup } from '../preview/TextOpacityGroup'
@@ -960,12 +960,15 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             fontSizePx: box.fontSize,
                             fontFamily: layer.fontFamily,
                             typography: layer.typography,
+                            strokeLabel: Boolean(layer.typography?.outline && box.lines && box.lines.length > 0),
                           }),
                           pointerEvents: 'none',
                         }}
                       >
                         <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
-                          {box.lines && box.lines.length > 0
+                          {layer.typography?.outline && box.lines && box.lines.length > 0 ? (
+                            <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSize} pillStyle={ctaPillStyle({ background: '#000', color: '#000', fontSizePx: box.fontSize, fontFamily: layer.fontFamily, typography: layer.typography })} lines={box.lines} defaultShadow="none" rows={() => box.lines!.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)} />
+                          ) : box.lines && box.lines.length > 0
                             ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
                             : text}
                         </TextOpacityGroup>
@@ -977,7 +980,11 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       <TextBackgroundBox background={layer.typography.background} metrics={textMetrics} align={stageAlign} factor={factor} origin={{ leftPx: textMetrics.leftPx, topPx: textMetrics.topPx }} />
                     ) : null}
                     {(() => {
-                      const strokeUnder = !repeatsName && strokeUnderlayEligible({ typography: layer.typography, lines: box.lines, align: stageAlign, rtl: isRtlText(text), mixed: hasMixedDirection(text), wordMode: usesWordEntrance(layer), unitMode: Boolean(staggerModeFor(layer)) })
+                      // The stage draws the text still (no entrance), so a per-word / per-character animation is stroked as plain rows like the video's settled frame.
+                      const eligible = { typography: layer.typography, lines: box.lines, align: stageAlign, rtl: isRtlText(text), mixed: hasMixedDirection(text), wordMode: false, unitMode: false }
+                      const strokeRows = !repeatsName && strokeUnderlayEligible(eligible)
+                      const strokeUnits = !repeatsName && !strokeRows && strokeUnitEligible(eligible)
+                      const strokeUnder = strokeRows || strokeUnits
                       const stageStyle: React.CSSProperties = {
                         ...layerTextStyle(isTextStyleKind(layer.kind) ? layer.kind : 'headline', {
                           typography: repeatsName ? undefined : layer.typography,
@@ -993,14 +1000,20 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                         pointerEvents: 'none',
                         ...(repeatsName ? { opacity: 0.45, fontStyle: 'italic', fontSize: Math.max(10, box.fontSize * 0.55) } : {}),
                       }
-                      const rows = (decorative: boolean) =>
+                      const rows = (decorative: boolean, stroke?: (t: string) => ReactNode) =>
                         box.lines && !repeatsName && stageAlign !== 'justify'
                           ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap' }}>{line || '\u00A0'}</div>)
-                          : decorative ? text : text
+                          : strokeUnits
+                            ? text.trim().split(/\s+/).filter(Boolean).map((word, i) => (
+                                <Fragment key={i}>{i > 0 ? ' ' : null}<span style={{ display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></Fragment>
+                              ))
+                            : decorative ? text : text
                       return (
                         <TextOpacityGroup opacity={repeatsName ? undefined : textGroupOpacity(layer.typography)}>
-                          {strokeUnder && layer.typography && box.lines ? (
-                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
+                          {strokeRows && layer.typography && box.lines ? (
+                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
+                          ) : strokeUnits && layer.typography ? (
+                            <OutlineStrokeUnderlay units typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => rows(true, stroke)}</OutlineStrokeUnderlay>
                           ) : !repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (
                             <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
                               <div style={{ ...stageStyle, ...(outlineUnderlayCss(layer.typography, box.fontSize) as React.CSSProperties) }}>{rows(true)}</div>

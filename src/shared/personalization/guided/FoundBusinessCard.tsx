@@ -9,7 +9,7 @@ import { C, badgeStyle, panelStyle, secondaryButtonStyle, softPanelStyle } from 
 import { SocialIcons, type SocialLinks } from '../SocialIcons'
 import { displayUrl } from '../displayUrl'
 
-export interface ReadyItem { label: string; count: number; /** Said plainly when nothing was found: not an error. */ none: string }
+export interface ReadyItem { label: string; count: number; /** Said plainly when nothing was found: not an error. */ none: string; /** A way forward when nothing was found, e.g. add one by hand. */ action?: { label: string; onClick: () => void } }
 
 interface Props {
   name: string
@@ -97,6 +97,11 @@ export function FoundBusinessCard({
             <li key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: 13, color: r.count > 0 ? C.text : C.muted2 }}>
               {r.count > 0 ? <Check size={14} color={C.green} aria-hidden /> : <span aria-hidden style={{ width: 14, textAlign: 'center' }}>–</span>}
               <span>{r.count > 0 ? `${r.label} ${r.count}` : r.none}</span>
+              {r.count === 0 && r.action && (
+                <button type="button" data-testid="ready-action" onClick={r.action.onClick} style={{ background: 'none', border: 0, padding: 0, color: C.cyan, fontSize: 12, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 2 }}>
+                  {r.action.label}
+                </button>
+              )}
             </li>
           ))}
         </ul>

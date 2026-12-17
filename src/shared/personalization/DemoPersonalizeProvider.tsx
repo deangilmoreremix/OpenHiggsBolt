@@ -6,6 +6,7 @@
 
 'use client'
 
+import { releaseLocalVideos } from './preview/localVideoFiles'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
 import { pickBestLogo } from './logoScoring'
 import {
@@ -1592,6 +1593,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   )
   // A mount prop that changes later (a landing page that learns the visitor is signed in) takes effect without remounting.
   useEffect(() => { if (accessProp) setAccess(accessProp) }, [accessProp])
+  // Extra videos chosen from the computer are object URLs for this tab; free them when the editor closes.
+  useEffect(() => () => { releaseLocalVideos() }, [])
   const triggerRef = useRef<HTMLElement | null>(null)
 
   // ── Studio hand-off options (Phase 1) ─────────────────────────────────────

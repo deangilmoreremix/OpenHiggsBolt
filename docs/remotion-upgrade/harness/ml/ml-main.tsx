@@ -3,6 +3,7 @@
  * PersonalizationComposition in the production Player (preview), renders it through the production export paths (still:
  * captureCompositionFrame, video: exportPersonalizedVideo) and measures real DOM geometry plus a canvas glyph probe.
  */
+import { registerLocalVideo } from '../../../../src/shared/personalization/preview/localVideoFiles'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Player } from '@remotion/player'
@@ -27,6 +28,8 @@ export type MlCase = {
   posterUrl?: string | null
   isImageSource?: boolean
   hints?: Record<string, unknown>
+  /** Final-file scale (0.25..1) for the second pass, like the 720p export. */
+  exportScale?: number
 }
 const svg = (w: number, h: number, body: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`
 const flat = (w: number, h: number) => svg(w, h, `<rect width="${w}" height="${h}" fill="#101820"/>`)
@@ -66,10 +69,12 @@ w.__capture = async (c: MlCase) => {
   if (!r.ok) return { ok: false, error: r.error }
   return { ok: true, width: r.width, height: r.height, png: b64(new Uint8Array(await r.blob.arrayBuffer())) }
 }
+/** Picture-in-picture from a local file, as the panel does it: the File is remembered next to its object URL. */
+w.__localVideo = async (src: string) => registerLocalVideo(new File([await (await fetch(src)).blob()], 'presenter.mp4', { type: 'video/mp4' }))
 w.__exportVideo = async (c: MlCase) => {
   const props = build(c)
   const t0 = performance.now()
-  const r = await exportPersonalizedVideo({ inputProps: props })
+  const r = await exportPersonalizedVideo({ inputProps: props, ...(c.exportScale ? { scale: c.exportScale } : {}) })
   const ms = Math.round(performance.now() - t0)
   if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms }
   const buf = new Uint8Array(await r.blob.arrayBuffer())

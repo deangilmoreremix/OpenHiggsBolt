@@ -151,6 +151,8 @@ export interface QualityIssue {
   message: string
   /** True when an automatic recommendation could fix it. */
   fixable: boolean
+  /** `design-collision` only: the planned move of the customer's own layer that clears the design (see designCollisionFix.ts). Absent when none fits. */
+  move?: import('./designCollisionFix').DesignCollisionMove
 }
 
 export interface QualityReport {

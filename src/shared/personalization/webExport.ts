@@ -30,12 +30,15 @@ import type {
 import type React from 'react'
 import type { PreviewInputProps } from './preview/types'
 import { PersonalizationComposition } from './preview/PersonalizationComposition'
+import { currentUserAgent, describeEnvironmentIssues, detectBrowser, hasEnvironmentIssue } from './browserCompat'
+import { missingLocalVideoMessage, prepareLocalVideoLayers } from './preview/localVideoFiles'
 import { totalDurationInFrames } from './preview/presets'
 import {
   PERSONALIZATION_COMPOSITION_ID,
   WEB_RENDER_EXTENSION,
   WEB_RENDER_MIME_TYPE,
   chooseWebExportProfile,
+  preferredWebRenderProfile,
   webRenderUnsupportedMessage,
   type WebExportAudioSupport,
   type WebExportPlan,
@@ -378,6 +381,11 @@ export interface WebExportSupport {
   /** Per output format: can it be produced here, and with what; otherwise the plain-language reason. */
   mp4: { ok: boolean, codec: 'h264' | null, reason: string | null }
   webm: { ok: boolean, codec: 'vp9' | 'vp8' | null, reason: string | null }
+  /**
+   * Set when the renderer's own capability check (`canRenderMediaOnWeb`) reports an environment problem (no WebCodecs, no WebGL on an
+   * OffscreenCanvas) although the encoders exist. Both formats are then unavailable and this is the message to show.
+   */
+  environment?: { ok: false, message: string, issues: string[] }
 }
 
 export function describeExportSupport(video: WebRenderCodecSupport): WebExportSupport {
@@ -389,10 +397,26 @@ export function describeExportSupport(video: WebRenderCodecSupport): WebExportSu
   }
 }
 
-export async function probeWebExportSupport(): Promise<WebExportSupport> {
+export async function probeWebExportSupport(options: { userAgent?: string } = {}): Promise<WebExportSupport> {
   try {
     const renderer = await loadWebRenderer()
-    return describeExportSupport((await detectCodecSupport(renderer)).video)
+    const codecs = await detectCodecSupport(renderer)
+    const support = describeExportSupport(codecs.video)
+    // The encoders being present is not enough: the renderer also needs WebGL on an OffscreenCanvas. Ask it for the profile we would use.
+    const profile = preferredWebRenderProfile(codecs.video)
+    if (!support.mp4.ok && !support.webm.ok) return support
+    try {
+      const cap = await renderer.canRenderMediaOnWeb({ container: profile.container, videoCodec: profile.videoCodec, width: 1280, height: 720, muted: true })
+      const errors = cap.issues.filter((i) => i.severity === 'error')
+      if (!cap.canRender && hasEnvironmentIssue(errors)) {
+        const message = describeEnvironmentIssues(errors, detectBrowser(options.userAgent ?? currentUserAgent()))
+        if (message) {
+          const blocked = { ok: false as const, codec: null, reason: message }
+          return { mp4: blocked, webm: blocked, environment: { ok: false, message, issues: errors.map((i) => i.type) } }
+        }
+      }
+    } catch { /* the export itself runs the same check and reports its own error */ }
+    return support
   } catch {
     return describeExportSupport({})
   }
@@ -403,6 +427,20 @@ export async function probeWebExportSupport(): Promise<WebExportSupport> {
  * browser. Never throws: every failure comes back as a classified result.
  */
 export async function exportPersonalizedVideo(
+  options: WebExportOptions,
+): Promise<WebExportResult> {
+  // Extra videos chosen from the computer are blob: URLs that live in this tab. A dead one used to stall the render for ~28 s and fail
+  // with a frame-extraction error; now it is re-made from the kept File for this export (and revoked after), or reported before rendering.
+  const prepared = await prepareLocalVideoLayers(options.inputProps)
+  if (prepared.missing.length) return { ok: false, reason: 'render-failed', error: missingLocalVideoMessage(prepared.missing) }
+  try {
+    return await exportPersonalizedVideoPrepared(prepared.props === options.inputProps ? options : { ...options, inputProps: prepared.props })
+  } finally {
+    prepared.cleanup()
+  }
+}
+
+async function exportPersonalizedVideoPrepared(
   options: WebExportOptions,
 ): Promise<WebExportResult> {
   const { inputProps: rawInputProps, onProgress, signal } = options
@@ -526,7 +564,9 @@ export async function exportPersonalizedVideo(
       reason === 'unsupported-browser'
         ? webRenderUnsupportedMessage(plan.profile)
         : 'The in-browser render could not be started.'
-    return { ok: false, reason, error: details || fallback }
+    // WebGL / WebCodecs problems get a message that names the browser and what to try, not the renderer's own wording.
+    const environment = describeEnvironmentIssues(capability.issues, detectBrowser(currentUserAgent()))
+    return { ok: false, reason, error: environment ?? (details || fallback) }
   }
 
   // ── Render ───────────────────────────────────────────────────────────────

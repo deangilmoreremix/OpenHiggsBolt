@@ -14,7 +14,7 @@ const issue = { code: 'text-too-small' as const, severity: 'adjust' as const, la
 const q = (r: Partial<QualityReport>, extra: Partial<LayoutQualityState> = {}): LayoutQualityState => ({
   report: { status: 'needs-adjustment', issues: [issue], blocksExport: false, notes: [], analysis, score: 90, ...r },
   sampling: 'idle', zones: [], rightsNeedConfirmation: false, profile: {} as never, canFixIssue: () => true, applyIssueFix: vi.fn(() => true),
-  show: vi.fn(), applyRecommended: vi.fn(() => 0), restoreRecommended: vi.fn(() => 0), markSubject: vi.fn(), ...extra,
+  show: vi.fn(), applyRecommended: vi.fn(() => 0), restoreRecommended: vi.fn(() => 0), markSubject: vi.fn(), manualMoves: [], applyManualMoves: vi.fn(() => 0), undo: vi.fn(), canUndo: false, ...extra,
 })
 const mounted: { root: ReturnType<typeof createRoot>; el: HTMLElement }[] = []
 function mount(state: LayoutQualityState, compact = false) {
