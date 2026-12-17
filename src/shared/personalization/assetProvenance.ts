@@ -30,7 +30,7 @@ const httpUrl = (v: unknown): string | undefined => {
 export function provenanceFromOpenverse(item: OpenverseItem, importedAt: string = new Date().toISOString()): AssetProvenance {
   const line = item.attributionRequired ? item.attribution : ''
   return {
-    provider: `openverse:${item.provider}`,
+    provider: item.source === 'wikimedia' ? 'wikimedia' : `openverse:${item.provider}`,
     assetId: item.id,
     creator: item.credit,
     creatorUrl: item.creditUrl,
