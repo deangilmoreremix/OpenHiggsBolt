@@ -39,7 +39,7 @@ Lead Finder and the Personalizer's Find a business step; Business overview in th
 
 ## Known gaps
 - The article and feed reader exists as an endpoint with no button found in the interface.
-- The brand palette, image check, marketing graphic and business video tools (`VisualAssetTools`) are built but not mounted in the Thumbnail or video designer yet, so their guides are not written.
+- The brand palette, image check, marketing graphic and business video tools (`VisualAssetTools`) are mounted as a collapsed section, "Brand colours, image check, graphics and business videos", below the export panel of the Social Publishing thumbnail designer (`components/social-publishing/thumbnail/designer/ThumbnailDesigner.tsx`). No studio guide describes that section yet, because the designer is not tied to one guide file. In this repo the graphics use the Canvas renderer (Konva is not installed) and the video report is off until `mediainfo.js` is added at the root.
 
 ## How to test
 Run a Lead Finder search with several results and open the map panel; open Audit a prospect's site while signed in; paste reviews in Business overview; open Content plan (suggestions) on a campaign; open Email kit and Free AI in Video Outreach and SmartAgentSDR. Unit tests sit beside each module under `src/lib/bizintel` and `src/lib/emailMarketing`.
