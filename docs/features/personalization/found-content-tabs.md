@@ -37,3 +37,7 @@ The first version of the modern card dropped a few things from the old Step 1. T
 - **One pill per photo**: a failed cutout (tap to retry), then Edited / Video ready, then the section it was placed in, then Auto. The source, how sure the image check was, and why a cutout changed nothing are the first line of the photo's "…" menu.
 - **No logo found** now says how to add one: a link to Advanced Editing.
 - **Website form**: stays open below the results, as before, so the site and discovery depth can be changed at any time. **Cancel** for a deep crawl is also inside the business card, so it is never below the fold.
+
+## The featured item is read from one place
+
+When you press "Feature in video" on a product or service, that choice is what the whole modal uses for "the item this video is about": the plan's scenes and copy, the photo suggestions, the suggestions for each part of the video, the spoken and translated price and link, and the suggested clip in the Videos tab. It wins over the Product or service box in the form, which is often an auto-filled list of everything the site sells. With nothing featured, the form's value is used as before. The other item's price, link, photos and footage never appear (`planUiStore.ts`: `featuredItemNames`, `firstFeaturedItem`, `withFeaturedItem`; test `selectedItemConsumers.test.tsx`).

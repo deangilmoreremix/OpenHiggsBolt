@@ -4,7 +4,7 @@ import { Mic } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { discoveredVariables } from '../profileSuggestions'
 import { fitSpeech, suggestSpeechScripts } from '../speechScripts'
-import { usePlanTone } from '../planUiStore'
+import { usePlanSelection, usePlanTone, withFeaturedItem } from '../planUiStore'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { listVariables, profileFromClient, validateTemplates, PREVIEW_DATA } from '../registry/variableRegistry'
 import { KOKORO_VOICES, VoiceError, type SynthesizeResult } from '../localAI/voice/LocalVoiceEngine'
@@ -86,18 +86,21 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   }, [])
 
   const [tone] = usePlanTone()
-  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never, new Date(), tone)), [clientForm, discoveredProfile, tone])
+  // A product or service the customer featured is the item the spoken price, link and lines are about, ahead of the form's (often auto-filled) list.
+  const [featured] = usePlanSelection()
+  const aboutClient = useMemo(() => withFeaturedItem(clientForm as { productService?: string }, featured), [clientForm, featured])
+  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, aboutClient as never, new Date(), tone)), [clientForm, aboutClient, discoveredProfile, tone])
   const videoSec = useVideoSeconds(previewVideo?.url)
   // Reviewable lines from the website's own facts, in the tone a person chose. Plain text: nothing is spoken until Preview speech.
   const suggested = useMemo(() => {
-    const c = clientForm as { businessName?: string; productService?: string; offer?: string; website?: string; location?: string; phone?: string }
+    const c = aboutClient as { businessName?: string; productService?: string; offer?: string; website?: string; location?: string; phone?: string }
     return suggestSpeechScripts({
       business: c.businessName || discoveredProfile?.name || undefined,
       item: c.productService?.split(',')[0]?.trim() || discoveredProfile?.services?.[0]?.name || discoveredProfile?.products?.[0]?.name || undefined,
       offer: c.offer || (discoveredProfile?.offers ?? []).find((o) => !o.valid_until || Date.parse(o.valid_until) >= Date.now())?.text || undefined,
       website: c.website, location: c.location, phone: c.phone, slogan: discoveredProfile?.brand?.slogan ?? undefined, tone,
     })
-  }, [clientForm, discoveredProfile, tone])
+  }, [aboutClient, discoveredProfile, tone])
   const missing = useMemo(() => validateTemplates([script], profile).filter((i) => i.severity === 'missing'), [script, profile])
   const variables = useMemo(() => listVariables().filter((v) => v.kind === 'text'), [])
   // everything the generated speech was made from; if any of it changes, the audio no longer says what the preview shows
