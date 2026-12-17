@@ -110,6 +110,13 @@
       "whyToUse": "Tune where and how files are saved.",
       "inputRequired": "Nothing.",
       "restrictions": "Labels come from the app's English text."
+    },
+    {
+      "feature": "Embedded app: Fetch, download queue and transcripts",
+      "explanation": "In the embedded SmartDownloader app, Home > Add URL > Fetch shows the title, thumbnail, channel, length and every format with its size, in Video and Audio tabs. Download adds the file to a queue with live progress. A finished download gets a transcript (Whisper Tiny on the server) with a speakers bar, a search box, and export to TXT, MD, SRT or VTT. The AI summary, Chat and Translate tabs need your own OpenAI key, which is kept in your browser only.",
+      "whyToUse": "Get the soundtrack or video from a link and read or search what was said.",
+      "inputRequired": "A link to a public video you have the right to use.",
+      "restrictions": "Music and sound effects can come out as noise in the transcript. Some links, such as archive.org pages and bare .mp4 file links, fail to Fetch."
     }
   ],
   "howToUse": "Open SmartDownloader at /studio/smartdownloader. Paste a link you have the right to use into the Media link box and click Analyze. Then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End).\n\nTick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History. When it shows Completed, click Add to Library or Save to device.",
@@ -469,6 +476,10 @@
     {
       "question": "Why does my SmartDownloader look different, with a queue, transcripts and subscriptions?",
       "answer": "When the built-in downloader is not switched on for your site, SmartDownloader shows the embedded downloader app instead."
+    },
+    {
+      "question": "Is there a video that shows SmartDownloader?",
+      "answer": "Yes. The overview video on the home page and on the free demo page (/demo) has a SmartDownloader scene at about 9:22, inside the Studio highlights chapter. It shows pasting a link and pressing Fetch (title, length and every format with its size), downloading audio with the queue progress, and a finished download's transcript with a speaker bar, search and the TXT, MD, SRT and VTT export menu. It does not show the AI summary, Chat or Translate tabs. The transcript shown is rough where there is music or sound effects; dialogue reads best."
     }
   ],
   "glossary": {

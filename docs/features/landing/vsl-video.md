@@ -31,5 +31,10 @@ Landing page hero: headline copy, then this video, then the looping animation, t
 
 - v2.5 (Dec 2026): SmartDownloader is back, as a real scene recorded on production go.smartvid.app (QA account, dark mode): paste a link, Fetch shows the title, length and every format with its size, download audio and watch the queue, then a finished download's transcript page (speaker bar, search, TXT/MD/SRT/VTT export). The AI summary, Chat and Translate tabs are not shown (they need the viewer's own OpenAI key and could not be recorded on production). The clip is a free CC-BY Blender film. New narration (same Kokoro am_michael voice) was added after the Edit Studio line; a leftover half-second flash of the old Media Hub sample frame in v2.4 was removed. The inserted scene is 34.4 s; length 848 s; the chapter chips for the recap and call to action moved to 733 s and 819 s. Record: `docs/vsl/v2/verification.md`.
 
+## Where the video appears
+- Landing page hero (`components/landing/HeroSection.js`).
+- Free demo page `/demo`, under the Find My Brand demo ("Watch the overview", same `VslPlayer`, so the same chapters and note).
+- Ask GO AI: `src/data/askKb/smartdownloader.json` and `src/data/studioKnowledgeBase.json` tell the assistant the video exists and what its SmartDownloader scene shows (help index rebuilt with `npm run build:help-index`).
+
 ## How to test
 Open the landing page, press play, click chapters. Unit test: `components/landing/__tests__/VslPlayer.test.tsx`.
