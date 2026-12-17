@@ -64,11 +64,11 @@ export type WhiteLabelVideo = { id: string; name: string; tagline: string; video
 /** The main film, shown first and larger than the rest. */
 export const WHITE_LABEL_FILM: WhiteLabelVideo = {
   id: 'film',
-  name: 'The SmartVideo GO White Label business, in six minutes',
-  tagline: 'Everything you get, the studios behind it, how it is sold and what is included.',
+  name: 'The SmartVideo GO White Label business, in four minutes',
+  tagline: 'Your own AI video business: the proof, every studio and tool, how you earn and what is included.',
   videoSrc: '/white-label/smartvideo-go-white-label.mp4',
   posterSrc: '/white-label/poster.jpg',
-  seconds: 360,
+  seconds: 249,
 };
 
 const dive = (id: string, tagline: string): WhiteLabelVideo => {
