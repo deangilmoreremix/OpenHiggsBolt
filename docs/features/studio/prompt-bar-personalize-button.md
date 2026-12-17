@@ -51,6 +51,10 @@ What it hands over: the newest saved image or video (account library via `listAc
 tooltip says to create something in an image or video studio first. Not done: handing over a studio's own media (GO-Viral video,
 Video Outreach output, SmartDownloader download). Workflows' full-screen editor hides the app header, so the button is not shown there.
 
+Every Edit Studio tool and app page (opened from a gallery thumbnail) also shows Personalize and a "Video page" button beside
+Generate. Both are always visible and disabled until the tool has an uploaded or generated image or video; "Video page" opens the
+Video Pages picker with that media (`VideoPageStep`). Same compact cyan outline as the prompt-bar button.
+
 The toolbar button is deliberately compact (icon + label, `px-2`) and Image/Video Studio use their `compact` pill variants for
 the neighbouring controls, so it stays on the same row as the other controls at desktop width instead of wrapping.
 

@@ -13425,17 +13425,21 @@
         "Progress and coaching scores",
         "Reuse your saved SmartVideo OpenAI key for Advanced AI"
       ],
-      "howToUse": "Open the SmartSales AI tab (/studio/smartsales). Start with Free Practice; use Advanced AI when you want live AI customers.",
+      "howToUse": "Open the SmartSales AI tab, then use Free Practice: pick a scenario, press Start call, reply by typing or speaking, press End call and read your coaching report. Progress keeps your history. Academy and Library teach and drill; Local AI and Advanced AI add AI customers.",
       "howToSteps": [
-        "Open the SmartSales AI tab (/studio/smartsales). Your account must include SmartSales AI; otherwise the tab offers it.",
-        "Start in Free Practice: pick a scenario and talk or type with the AI customer, then read your score.",
-        "Open Academy or Library to learn a module or rehearse an objection, then practise it.",
-        "For live AI customers, open Advanced AI and click Start Advanced AI. The first start can take up to a minute.",
-        "To let Advanced AI use your OpenAI key, open Settings and choose Use my SmartVideo OpenAI key for Advanced AI. Replace or remove it there at any time."
+        "Open the SmartSales AI tab (/studio/smartsales). If it shows an upgrade prompt, SmartSales AI is not part of your account yet.",
+        "You land on Free Practice (\"Ready for a call?\"). Choose an industry, the kind of customer (their objection) and a difficulty.",
+        "Press Start call. The customer speaks first.",
+        "Reply by typing, or press Speak your reply to use the microphone. Press Show hint if you are stuck.",
+        "Press End call when you are finished. A coaching report shows your score and what to practise next.",
+        "Open Progress to see every call you have saved on this device, with trends and your best score.",
+        "To learn first, open Academy (22 lessons). To drill one objection, open Library (25 industries, 12 objections), then practise it in Free Practice.",
+        "For an AI model on your own device, open Local AI and agree to the one-time model download. For live AI customers, open Advanced AI and click Start Advanced AI. The first start can take up to a minute."
       ],
       "gettingStarted": [
-        "Make sure SmartSales AI is part of your account and your SmartVideo email is verified.",
-        "Free Practice, Local AI, Academy, Library and Progress need no key."
+        "SmartSales AI must be part of your account, and your SmartVideo email must be verified.",
+        "Start in Free Practice. It, Local AI, Academy, Library and Progress need no API key.",
+        "Advanced AI is optional and uses your own OpenAI key."
       ],
       "tips": [
         "Practise a lesson from the Academy straight after reading it.",
@@ -13469,12 +13473,16 @@
       ],
       "faqs": [
         {
+          "question": "How do I use SmartSales AI?",
+          "answer": "Open Free Practice, choose an industry, a customer type and a difficulty, press Start call, reply by typing or speaking, then press End call to read your coaching report. Progress shows your history."
+        },
+        {
           "question": "Do I need an API key?",
-          "answer": "Not for Free Practice, Local AI, Academy, Library or Progress. Advanced AI uses the OpenAI key you saved in SmartVideo API settings."
+          "answer": "Not for Free Practice, Local AI, Academy, Library or Progress. Advanced AI uses your own OpenAI key from your SmartVideo API settings."
         },
         {
           "question": "Why does Advanced AI take a while to start?",
-          "answer": "It runs on a separate server that is started only when you click Start Advanced AI, so the first start can take up to a minute."
+          "answer": "It runs on a separate server that starts only when you click Start Advanced AI, so the first start can take up to a minute."
         }
       ],
       "relatedStudios": [
