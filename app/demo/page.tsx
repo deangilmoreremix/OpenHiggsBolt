@@ -3,6 +3,7 @@ import { DemoPersonalizeProvider } from '../../src/shared/personalization/DemoPe
 import FreeDiscoveryDemo from '../../src/components/FreeDiscoveryDemo';
 import FreeDemoDetails from '../../src/components/FreeDemoDetails';
 import Link from 'next/link';
+import VslPlayer from '../../components/landing/VslPlayer';
 
 export const metadata: Metadata = {
   title: 'Free Demo — Find My Brand and Preview Its Brand Assets | SmartVideo GO',
@@ -49,6 +50,13 @@ export default function FreeDiscoveryDemoPage() {
       <main className="min-h-screen bg-[#050505] text-white">
         <FreeDiscoveryDemo />
         <FreeDemoDetails />
+
+        <section aria-labelledby="demo-overview-video" className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
+          <h2 id="demo-overview-video" className="mb-4 text-xl font-bold text-white sm:text-2xl">
+            Watch the overview
+          </h2>
+          <VslPlayer sectionId="demo-vsl" />
+        </section>
 
         <footer className="border-t border-white/10 px-5 py-6 text-xs leading-6 text-white/40 sm:px-8">
           <p className="max-w-prose text-left">

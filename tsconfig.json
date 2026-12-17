@@ -96,6 +96,7 @@
   ],
   "exclude": [
     "node_modules",
+    "vendor/postmill",
     "dist",
     ".next"
   ]

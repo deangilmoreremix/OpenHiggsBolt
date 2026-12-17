@@ -111,6 +111,9 @@ import { ALL_ASPECT_RATIOS, exportAllAspects } from './exportAllAspects'
 import { persistEditedPersonalizationAsset } from './editedAssetPersistence'
 
 import { normalizeUrl, TRACKING_PARAMS } from './urlNormalizer'
+import { assertUsable, moveProvenance, pruneSettingsProvenance, recordProvenance } from './provenanceWiring'
+import type { AssetProvenance } from './assetProvenance'
+import type { AudioImport } from './OpenverseAudioPicker'
 import { createProjectPersistence, durableAssetUrls, loadProject, resolveRestoredAssetUrl, type LoadProjectResult, type PersonalizationProjectState } from './supabaseProjectPersistence'
 import { imageLoadsInBrowser } from './imageLoadProbe'
 import { useCutoutWarmup } from './backgroundRemoval/useCutoutWarmup'
@@ -1169,8 +1172,12 @@ export type DemoPersonalizeContextValue = {
    apiKey: string
    setPreviewAudio: (file: File) => Promise<void>
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
-   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
+   addAudioTrack: (file: File, kind: AudioTrackKind, provenance?: AssetProvenance) => Promise<void>
    removeAudioTrack: (id: string) => void
+   /** Openverse audio import: checks the licence, adds the file as a music track and saves its provenance with the project. Throws the reason when refused. */
+   addOpenverseAudio: (r: AudioImport) => Promise<void>
+   /** Openverse image pick: the next image added (file or link) is saved with this provenance. Pass nothing to cancel a pick that failed. */
+   noteImageProvenance: (line: string | null, item: unknown, provenance?: AssetProvenance) => void
    /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
    addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
    removeLibraryAnimation: (id: string) => void
@@ -1350,7 +1357,9 @@ export function retargetLayerImages(
     changed = true
     return { ...layer, imageUrl: newUrl }
   })
-  return changed ? { ...settings, layers } : settings
+  // The asset's licence record follows it from the local blob to the durable address.
+  const base = moveProvenance(settings, [...old], newUrl)
+  return changed ? { ...base, layers } : base
 }
 
 function replaceAssetInLibrary(library: AssetLibrary, asset: PersonalizationAsset): AssetLibrary {
@@ -3310,6 +3319,21 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })
   }, [])
 
+  // An Openverse image pick arrives before the file or link is added, so it is held until the next add claims it.
+  const pendingImageProvenanceRef = useRef<{ p: AssetProvenance; at: number } | null>(null)
+  const noteImageProvenance = useCallback((_line: string | null, _item: unknown, provenance?: AssetProvenance) => {
+    if (!provenance) { pendingImageProvenanceRef.current = null; return }
+    assertUsable(provenance, { willEdit: true, automated: false })
+    pendingImageProvenanceRef.current = { p: provenance, at: Date.now() }
+  }, [])
+  /** Saves the pending Openverse provenance (if fresh) under the asset's URL. Called by every image add. */
+  const claimImageProvenance = useCallback((url: string) => {
+    const pending = pendingImageProvenanceRef.current
+    pendingImageProvenanceRef.current = null
+    if (!pending || Date.now() - pending.at > 5 * 60_000 || !url) return
+    setPreviewSettings((prev) => recordProvenance(prev, url, pending.p))
+  }, [])
+
   const uploadAsset = useCallback(async (asset: PersonalizationAsset): Promise<string> => {
     // No MuAPI key is needed to save an asset: the upload service stores it
     // durably and defers the MuAPI copy to generation time.
@@ -3327,6 +3351,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // React commits the asset.
     const commitDurableUrl = (durableUrl: string) => {
       releaseJobBlobUrls(asset.id, asset, { superseded: [localBlobUrl, asset.uploadedUrl] })
+      // The asset's licence record (an Openverse pick) follows it from the local blob to the durable address.
+      if (localBlobUrl) setPreviewSettings((prev) => moveProvenance(prev, [localBlobUrl], durableUrl))
       setAssets((prev) => {
         const updater = (list: PersonalizationAsset[]) => list.map((a) => (a.id === asset.id ? { ...a, url: durableUrl, uploadedUrl: durableUrl } : a))
         return {
@@ -3756,18 +3782,20 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const newAssets = filesToAdd.map((file) => createOwnedAsset(file, 'presenter_identity', {
       isPrimary: assets.identities.length === 0,
     }))
-    newAssets.forEach((asset) => {
+    newAssets.forEach((asset, i) => {
+      if (i === 0) claimImageProvenance(asset.url)
       setAssets((prev) => updateAssetInLibrary(prev, asset))
       uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
     })
-  }, [assets.identities.length, uploadAsset, source, genOptions, createOwnedAsset])
+  }, [assets.identities.length, uploadAsset, source, genOptions, createOwnedAsset, claimImageProvenance])
 
   const addIdentityUrl = useCallback((url: string) => {
     const asset = createAssetFromUrl(url, 'presenter_identity', {
       isPrimary: assets.identities.length === 0,
     })
+    claimImageProvenance(url)
     setAssets((prev) => updateAssetInLibrary(prev, asset))
-  }, [assets.identities.length])
+  }, [assets.identities.length, claimImageProvenance])
 
   const removeIdentity = useCallback((id: string) => {
     // Only release the asset actually being removed (an unknown id used to
@@ -3805,18 +3833,20 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const newAssets = filesToAdd.map((file) => createOwnedAsset(file, 'logo', {
       isPrimary: assets.logos.length === 0,
     }))
-    newAssets.forEach((asset) => {
+    newAssets.forEach((asset, i) => {
+      if (i === 0) claimImageProvenance(asset.url)
       setAssets((prev) => updateAssetInLibrary(prev, asset))
       uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
     })
-  }, [assets.logos.length, uploadAsset, createOwnedAsset])
+  }, [assets.logos.length, uploadAsset, createOwnedAsset, claimImageProvenance])
 
   const addLogoUrl = useCallback((url: string) => {
     const asset = createAssetFromUrl(url, 'logo', {
       isPrimary: assets.logos.length === 0,
     })
+    claimImageProvenance(url)
     setAssets((prev) => updateAssetInLibrary(prev, asset))
-  }, [assets.logos.length])
+  }, [assets.logos.length, claimImageProvenance])
 
   const removeLogo = useCallback((id: string) => {
     const asset = assets.logos.find((a) => a.id === id) || (assets.primaryLogo?.id === id ? assets.primaryLogo : null)
@@ -3852,16 +3882,18 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (filesToAdd.length === 0) return
 
     const newAssets = filesToAdd.map((file) => createOwnedAsset(file, 'product_reference'))
-    newAssets.forEach((asset) => {
+    newAssets.forEach((asset, i) => {
+      if (i === 0) claimImageProvenance(asset.url)
       setAssets((prev) => updateAssetInLibrary(prev, asset))
       uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
     })
-  }, [assets.products.length, uploadAsset, createOwnedAsset])
+  }, [assets.products.length, uploadAsset, createOwnedAsset, claimImageProvenance])
 
   const addProductUrl = useCallback((url: string) => {
     const asset = createAssetFromUrl(url, 'product_reference')
+    claimImageProvenance(url)
     setAssets((prev) => updateAssetInLibrary(prev, asset))
-  }, [])
+  }, [claimImageProvenance])
 
   const removeProduct = useCallback((id: string) => {
     const asset = assets.products.find((a) => a.id === id)
@@ -3882,16 +3914,18 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (filesToAdd.length === 0) return
 
     const newAssets = filesToAdd.map((file) => createOwnedAsset(file, 'brand_reference'))
-    newAssets.forEach((asset) => {
+    newAssets.forEach((asset, i) => {
+      if (i === 0) claimImageProvenance(asset.url)
       setAssets((prev) => updateAssetInLibrary(prev, asset))
       uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
     })
-  }, [assets.brandReferences.length, uploadAsset, createOwnedAsset])
+  }, [assets.brandReferences.length, uploadAsset, createOwnedAsset, claimImageProvenance])
 
   const addBrandReferenceUrl = useCallback((url: string) => {
     const asset = createAssetFromUrl(url, 'brand_reference')
+    claimImageProvenance(url)
     setAssets((prev) => updateAssetInLibrary(prev, asset))
-  }, [])
+  }, [claimImageProvenance])
 
   const removeBrandReference = useCallback((id: string) => {
     const asset = assets.brandReferences.find((a) => a.id === id)
@@ -3924,15 +3958,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
     releaseDisplacedFrameBlob('firstFrame')
     const asset = createOwnedAsset(file, 'first_frame', { isPrimary: true })
+    claimImageProvenance(asset.url)
     setAssets((prev) => ({ ...prev, firstFrame: asset }))
     uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
-  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob])
+  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob, claimImageProvenance])
 
   const setFirstFrameUrl = useCallback((url: string) => {
     releaseDisplacedFrameBlob('firstFrame')
     const asset = createAssetFromUrl(url, 'first_frame', { isPrimary: true })
+    claimImageProvenance(url)
     setAssets((prev) => ({ ...prev, firstFrame: asset }))
-  }, [releaseDisplacedFrameBlob])
+  }, [releaseDisplacedFrameBlob, claimImageProvenance])
 
   const removeFirstFrame = useCallback(() => {
     if (assets.firstFrame) releaseJobBlobUrls(assets.firstFrame.id, assets.firstFrame, { dropOriginal: true })
@@ -3947,15 +3983,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
     releaseDisplacedFrameBlob('lastFrame')
     const asset = createOwnedAsset(file, 'last_frame', { isPrimary: true })
+    claimImageProvenance(asset.url)
     setAssets((prev) => ({ ...prev, lastFrame: asset }))
     uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
-  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob])
+  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob, claimImageProvenance])
 
   const setLastFrameUrl = useCallback((url: string) => {
     releaseDisplacedFrameBlob('lastFrame')
     const asset = createAssetFromUrl(url, 'last_frame', { isPrimary: true })
+    claimImageProvenance(url)
     setAssets((prev) => ({ ...prev, lastFrame: asset }))
-  }, [releaseDisplacedFrameBlob])
+  }, [releaseDisplacedFrameBlob, claimImageProvenance])
 
   const removeLastFrame = useCallback(() => {
     if (assets.lastFrame) releaseJobBlobUrls(assets.lastFrame.id, assets.lastFrame, { dropOriginal: true })
@@ -3970,15 +4008,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
     releaseDisplacedFrameBlob('ctaGraphic')
     const asset = createOwnedAsset(file, 'cta_graphic', { isPrimary: true })
+    claimImageProvenance(asset.url)
     setAssets((prev) => ({ ...prev, ctaGraphic: asset }))
     uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
-  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob])
+  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob, claimImageProvenance])
 
   const setCtaGraphicUrl = useCallback((url: string) => {
     releaseDisplacedFrameBlob('ctaGraphic')
     const asset = createAssetFromUrl(url, 'cta_graphic', { isPrimary: true })
+    claimImageProvenance(url)
     setAssets((prev) => ({ ...prev, ctaGraphic: asset }))
-  }, [releaseDisplacedFrameBlob])
+  }, [releaseDisplacedFrameBlob, claimImageProvenance])
 
   const removeCtaGraphic = useCallback(() => {
     if (assets.ctaGraphic) releaseJobBlobUrls(assets.ctaGraphic.id, assets.ctaGraphic, { dropOriginal: true })
@@ -6711,7 +6751,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
-  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind) => {
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind, provenance?: AssetProvenance) => {
     markSessionStarted()
     setPreviewAudioError(null)
     const blobUrl = URL.createObjectURL(file)
@@ -6729,7 +6769,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       file,
     }
     setAssets((prev) => ({ ...prev, audio: [...prev.audio, audioAsset] }))
-    setPreviewSettings((prev) => ({ ...prev, audioTracks: [...(prev.audioTracks ?? []), track].slice(0, MAX_AUDIO_TRACKS) }))
+    setPreviewSettings((prev) => pruneSettingsProvenance(recordProvenance({ ...prev, audioTracks: [...(prev.audioTracks ?? []), track].slice(0, MAX_AUDIO_TRACKS) }, blobUrl, provenance)))
     registerOwnedBlobUrl(audioAsset.id, blobUrl)
     try {
       const { url: durableUrl } = await uploadPersonalizationAsset(apiKey, { file })
@@ -6737,7 +6777,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         ...prev,
         audio: prev.audio.map((a) => (a.id === audioAsset.id ? { ...a, uploadedUrl: durableUrl, uploadStatus: 'ready' as const, url: durableUrl } : a)),
       }))
-      setPreviewSettings((prev) => ({ ...prev, audioTracks: (prev.audioTracks ?? []).map((t) => (t.id === track.id ? { ...t, url: durableUrl } : t)) }))
+      setPreviewSettings((prev) => moveProvenance({ ...prev, audioTracks: (prev.audioTracks ?? []).map((t) => (t.id === track.id ? { ...t, url: durableUrl } : t)) }, [blobUrl], durableUrl))
       releaseJobBlobUrls(audioAsset.id, audioAsset, { superseded: [blobUrl] })
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Upload failed'
@@ -6759,7 +6799,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const rest = (prev.audioTracks ?? []).filter((t) => t.id !== id)
       const next = { ...prev, audioTracks: rest.length ? rest : undefined }
       if (prev.audioSolo === id) next.audioSolo = undefined
-      return next
+      // The removed track's credit goes with it.
+      return pruneSettingsProvenance(next)
     })
   }, [releaseJobBlobUrls])
 
@@ -6800,6 +6841,13 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       libraryAnimations: (prev.libraryAnimations ?? []).map((a) => (a.id === id ? { ...a, ...patch, props: patch.props ? { ...a.props, ...patch.props } : a.props } : a)),
     }))
   }, [])
+
+  const addOpenverseAudio = useCallback(async (r: AudioImport): Promise<void> => {
+    // The video is edited (trimmed, faded, mixed), so a no-derivatives or non-commercial track is refused here as well as in the picker.
+    assertUsable(r.provenance, { willEdit: true, automated: false })
+    if ((previewSettingsRef.current?.audioTracks ?? []).length >= MAX_AUDIO_TRACKS) throw new Error(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
+    await addAudioTrack(r.file, 'music', r.provenance)
+  }, [addAudioTrack])
 
   const removePreviewAudio = useCallback(() => {
     setAssets((prev) => {
@@ -7203,6 +7251,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      setPreviewAudio,
      addAudioTrack,
      removeAudioTrack,
+     addOpenverseAudio,
+     noteImageProvenance,
      addLibraryAnimation,
      removeLibraryAnimation,
      updateLibraryAnimation,
