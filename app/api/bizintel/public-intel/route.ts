@@ -10,8 +10,8 @@
  * (Instagram, TikTok, Meta insights) are not available and the output says so. The same route exists as a Netlify function
  * on smartvid.app.
  */
+import { requireMotionStudioUser } from '../../motion-studio/lib/auth'
 import { NextRequest, NextResponse } from 'next/server'
-import { clientIpFromHeaders } from '@/server/clientIp'
 import * as net from '@/lib/networkSafety'
 import { robotsFromResponse } from '@/server/businessEnrichment/robots'
 import { createGuardedTextFetcher, createRobotsLookup, type NetSafety } from '@/lib/bizintel/content/guardedText'
@@ -32,9 +32,11 @@ const shared = {
 }
 
 export async function POST(req: NextRequest) {
+  const user = await requireMotionStudioUser(req)
+  if (!user.ok) return user.response
   let body: unknown
   try { body = await req.json() } catch { return NextResponse.json({ ok: false, error: 'Invalid JSON body' }, { status: 400, headers: { 'cache-control': 'no-store' } }) }
-  const client = clientIpFromHeaders(req.headers) ?? 'anon'
+  const client = `user:${user.userId}`
   const deps: PublicIntelDeps = { fetchText, robots: shared.robots, now: Date.now, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), cache: shared.cache, hostLimiter: shared.hostLimiter, gdeltClock: shared.gdeltClock }
   try {
     const out = await handlePublicIntel(body, client, deps)
