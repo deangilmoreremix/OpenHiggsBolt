@@ -96,6 +96,14 @@ describe('White Label page', () => {
     expect(screen.getAllByText(/AI usage and third-party costs are billed separately/).length).toBeGreaterThan(0);
   });
 
+  it('says everything is included: no upgrade, add-on or priced-separately studio claims', () => {
+    const { container } = render(<WhiteLabelPage />);
+    const text = container.textContent ?? '';
+    expect(text).not.toMatch(/priced separately/i);
+    expect(text).not.toMatch(/\b(Upgrade|Add-on)\b/);
+    expect(text).toMatch(/GO-Viral, Video Outreach, SmartWarmupAI and SmartAgentSDR/);
+  });
+
   it('links every buy button to the Stripe payment link', () => {
     render(<WhiteLabelPage />);
     for (const id of ['buy-hero', 'buy-footer']) expect(document.getElementById(id)?.getAttribute('href')).toBe(WHITE_LABEL_BUY_URL);
