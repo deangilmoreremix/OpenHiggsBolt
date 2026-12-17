@@ -26,9 +26,9 @@ Checks: 1607 of 1607 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-016 | Automatic Page Descriptions | implemented | browser-tested (8 checks) |  |
 | VP-017 | Automatic Product Sections | implemented | browser-tested (2 checks) |  |
 | VP-018 | Automatic Service Sections | implemented | browser-tested (3 checks) |  |
-| VP-019 | Automatic Business Galleries | partial | browser-tested (4 checks) |  |
-| VP-020 | Automatic FAQ Sections | partial | browser-tested (2 checks) |  |
-| VP-021 | Automatic Offer Sections | partial | browser-tested (2 checks) |  |
+| VP-019 | Automatic Business Galleries | implemented | browser-tested (4 checks) |  |
+| VP-020 | Automatic FAQ Sections | implemented | browser-tested (2 checks) |  |
+| VP-021 | Automatic Offer Sections | implemented | browser-tested (2 checks) |  |
 | VP-022 | Automatic Contact Sections | partial | browser-tested (4 checks) |  |
 | VP-023 | Automatic Logo Import | implemented | browser-tested (5 checks) |  |
 | VP-024 | Logo Variations | implemented | not testable in a browser | Logo variations: rankLogoVariants() exists but no screen offers logo variants or a light/dark preview, so there is nothing to drive in a browser (unit tests only). |

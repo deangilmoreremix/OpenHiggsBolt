@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 72,
+    "implemented": 75,
     "existing": 11,
-    "partial": 51,
+    "partial": 48,
     "depends": 0,
     "not_built": 0
   },
@@ -212,34 +212,34 @@
       "id": "VP-019",
       "title": "Automatic Business Galleries",
       "area": "Website to page",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ImageGallery)",
-      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, enhance/extraSections.js, puck/profileBlocks.jsx (ImageGallery), SectionsPanels.tsx",
+      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx, extraSections.test.js, extraSectionsDom.test.tsx, features-task07.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Fills existing image slots with approved, rights-cleared pictures; pictures left over go into a new picture gallery section. Unit/jsdom only; not seen in a browser.",
-      "advertisable": false
+      "limitation": "Approved, rights-cleared pictures fill a gallery section the owner picks and orders (grid, carousel or masonry); captions only from approved text; lazy loading, keyboard and swipe lightbox, one picture is never repeated from a design slot. Browser-verified on stand-ins and the local /p/ route; axe-core clean at desktop and phone width.",
+      "advertisable": true
     },
     {
       "id": "VP-020",
       "title": "Automatic FAQ Sections",
       "area": "Website to page",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, enhance/extraSections.js, puck/profileBlocks.jsx (FaqSection), ProfileFactsReview.tsx (FaqsReview), app/p/[slug]/PublicPage.tsx",
+      "tests": "enhanceProfile.test.js, extraSections.test.js, extraSectionsDom.test.tsx, features-task07.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Only published questions and answers; fills existing FAQ cards.",
-      "advertisable": false
+      "limitation": "Published questions and answers are reviewed, approved and shown in an accessible accordion; FAQPage data is written into the public page only for approved questions whose section is still auto-filled (it sits in the page body, not the head). The worker already extracts FAQs. Browser-verified on stand-ins and the local /p/ route.",
+      "advertisable": true
     },
     {
       "id": "VP-021",
       "title": "Automatic Offer Sections",
       "area": "Website to page",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, enhance/extraSections.js, enhance/offerWindow.js, puck/profileBlocks.jsx",
+      "tests": "enhanceProfile.test.js, extraSections.test.js, extraSectionsDom.test.tsx, features-task07.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Fills existing offer text; never invents a price or deadline.",
-      "advertisable": false
+      "limitation": "Live approved offers fill an offers section with terms and dates as published; a countdown only with a real end date; the section disappears at render time once the offer ends; expired and upcoming offers are not shown; sender destinations are never overwritten. Browser-verified on stand-ins and the local /p/ route with a faked clock.",
+      "advertisable": true
     },
     {
       "id": "VP-022",
