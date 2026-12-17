@@ -76,7 +76,7 @@ export const TAB_DESCRIPTIONS = {
   'thumbnail-studio': 'Templates, styles and sizes built for click-through',
   smartwarmupai: 'Cold email accounts, warmup and campaigns',
   agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
-  smartreports: 'Audit a local business: profile, reviews, competitors, speed and tech stack',
+  smartreports: 'Audit a local business, scan a market, and export the report as Word, PowerPoint, Excel or video',
   smartsales: 'Practise sales calls with AI customers, get scored coaching and learn in the academy',
   'video-outreach': 'One video, personalized per person, sent from your mailbox',
   workflows: 'A whole production pipeline as one reusable recipe',
