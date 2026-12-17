@@ -61,3 +61,7 @@ The worker looks a website's name up once per request, checks the answer is a pu
 
 ## Page text without the menus (main-content extraction)
 The business description is now taken from the page's main content: paragraphs inside `main`, `article` or the page's content area, with navigation, headers, footers, sidebars, cookie and newsletter banners and link lists left out. A page that is only navigation gives no description instead of menu text. This is a small built-in step (`services/scrapling-worker/main_text.py`), not an added library. Status: built and unit-tested (`tests/test_main_text.py`); not run against the live worker.
+
+## A field of the wrong type never takes a screen down
+
+Whatever the worker returns, and whatever a saved copy holds, passes through one cleaner (`cleanProfileTypes` in `savedProfile.ts`) the moment it enters the modal: when a new discovery is merged (`combineSameSite`) and when a saved profile is read back (`sanitizeProfile`). A field of the wrong type (a number where text goes, text where a list goes, a font weight of "bold" or 9999) is removed rather than guessed at, and a record that lost what makes it meaningful (a product with no name, an offer with no text, a video with no https address) is dropped while the good records beside it stay. Well-formed data comes back as the very same object. `__tests__/workerFieldByField.test.ts` traces every field of a fully filled worker response to the row, plan item or control the customer uses, and runs a response full of wrong types through the same road.
