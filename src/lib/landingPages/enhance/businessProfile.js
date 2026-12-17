@@ -145,6 +145,28 @@ export function assetKey(url) {
 export const ASSET_CATEGORIES = Object.freeze(['logo', 'hero', 'gallery', 'product', 'service', 'completed_work', 'storefront', 'office', 'branded_vehicle', 'team', 'person', 'brand', 'video', 'other']);
 export const RIGHTS = Object.freeze(['unreviewed', 'owned', 'licensed', 'third_party', 'rejected']);
 
+// Logo facts a picture may carry (VP-023 / VP-024): the scan's own hint (subtype), where on the site it was found, the owner's choice of role, an owner-kept copy of it,
+// what the browser measured, and (for a one-colour version the owner made) which logo it came from. Only these keys, only these values.
+export const LOGO_SUBTYPES = Object.freeze(['primary', 'icon', 'favicon', 'light_on_dark', 'dark_on_light', 'horizontal', 'vertical', 'secondary']);
+const LOGO_SOURCE_KEYS = ['header', 'footer', 'favicon', 'apple-touch', 'og', 'jsonld', 'page', 'upload', 'generated'];
+const LOGO_ROLE_KEYS = ['primary', 'light_on_dark', 'dark_on_light', 'icon', 'wordmark'];
+function logoFields(r, cat) {
+  const out = {};
+  const sub = clip(r.subtype, 30).toLowerCase();
+  if (cat === 'logo' && LOGO_SUBTYPES.includes(sub)) out.subtype = sub;
+  const src = clip(r.logoSource ?? r.logo_source, 20);
+  if (LOGO_SOURCE_KEYS.includes(src)) out.logoSource = src;
+  if (LOGO_ROLE_KEYS.includes(r.logoRole)) out.logoRole = r.logoRole;
+  const local = httpsUrl(r.localUrl);
+  if (local) out.localUrl = local;
+  if (typeof r.hasTransparency === 'boolean') out.hasTransparency = r.hasTransparency;
+  const lum = Number(r.meanLuminance);
+  if (r.meanLuminance != null && Number.isFinite(lum) && lum >= 0 && lum <= 1) out.meanLuminance = Math.round(lum * 1000) / 1000;
+  const g = rec(r.generated);
+  if (g.kind === 'one-colour' && /^#[0-9a-f]{6}$/i.test(g.colour || '') && clip(g.from, 80)) out.generated = { from: clip(g.from, 80).replace(/[^A-Za-z0-9_.:-]/g, ''), kind: 'one-colour', colour: String(g.colour).toLowerCase() };
+  return out;
+}
+
 /** One asset in the profile shape. Rights start as `unreviewed`: third-party imagery needs review before publishing. */
 export function normalizeAsset(raw, ctx = {}) {
   const r = rec(raw);
@@ -174,6 +196,7 @@ export function normalizeAsset(raw, ctx = {}) {
     approved: false,
     rejected: !!r.rejected || cat === 'irrelevant',
     broken: false,
+    ...logoFields(r, cat),
     ...(clip(r.relatedName || r.related_name, 120) && ['product', 'service', 'team'].includes(clip(r.relatedKind || r.related_kind, 12))
       ? { relatedName: clip(r.relatedName || r.related_name, 120), relatedKind: clip(r.relatedKind || r.related_kind, 12) } : {}),
     ...(rec(r.linkedTo).id && ['products', 'services'].includes(rec(r.linkedTo).coll) ? { linkedTo: { coll: rec(r.linkedTo).coll, id: clip(rec(r.linkedTo).id, 80) } } : {}),

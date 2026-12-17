@@ -376,7 +376,7 @@
    "business_id": null,
    "category": "logo",
    "confidence": 0.7,
-   "context_text": null,
+   "context_text": "header-logo",
    "extraction_method": "scrapling_static",
    "height": 200,
    "id": "disc_00",

@@ -83,6 +83,7 @@ export function sanitizePublish(raw) {
     ogTitle: clip(r.ogTitle, 70),
     ogDescription: clip(r.ogDescription, 200),
     ogImage: safeImageUrl(r.ogImage),
+    favicon: safeImageUrl(r.favicon),   // the browser tab icon (VP-024): an https picture only
     visibility: VISIBILITY.includes(r.visibility) ? r.visibility : 'public',
     publishAt,
     expiresAt,
@@ -151,6 +152,7 @@ export function buildMetadata(page, { personal = false, origin = '' } = {}) {
     ...(canonical && !personal ? { alternates: { canonical } } : {}),
     openGraph: { title: ogTitle, description: ogDescription || undefined, type: 'video.other', ...(image ? { images: [image] } : {}) },
     twitter: { card: image ? 'summary_large_image' : 'summary', title: ogTitle, description: ogDescription || undefined },
+    ...(pub.favicon ? { icons: { icon: pub.favicon } } : {}),
   };
 }
 

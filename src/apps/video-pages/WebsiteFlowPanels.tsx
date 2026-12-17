@@ -79,7 +79,7 @@ export function CreationSummary({ summary, designName, hasVideo, busy, onCreate,
   const samples = summary.placeholders.filter((p: any) => p.sample)
   const others = summary.placeholders.filter((p: any) => !p.sample)
   return (
-    <div data-creation-summary className="grid gap-4">
+    <div data-creation-summary className="grid gap-4 grid-cols-[minmax(0,1fr)] [&>*]:min-w-0">
       <p className="text-xs text-white/60">Before the page is created: this is what {designName} will be filled with, and what stays as the design&apos;s own text. Nothing is published, and only approved details are used.</p>
       <div className={`${ui.panel} grid gap-2`}>
         <div className={ui.label}>Filled from your approved details ({summary.filled.length})</div>
@@ -91,6 +91,13 @@ export function CreationSummary({ summary, designName, hasVideo, busy, onCreate,
         {kinds.length ? <p className="text-[11px] text-white/40">Approved: {kinds.map(([k, n]) => `${n} ${KIND_LABEL[k] || k}`).join(', ')}.</p> : null}
         {summary.brand.logo || summary.brand.colours || summary.brand.fonts ? <p data-summary-brand className="text-[11px] text-white/40">Brand taken from your approved details: {[summary.brand.logo ? 'logo' : '', summary.brand.colours ? 'colours' : '', summary.brand.fonts ? 'fonts' : ''].filter(Boolean).join(', ')}.</p> : null}
       </div>
+      {summary.logos?.length || summary.contactNote ? (
+        <div data-summary-logos className={`${ui.panel} grid gap-1`}>
+          <div className={ui.label}>Logo and contact section</div>
+          {(summary.logos || []).map((l: any) => <p key={l.slot} data-summary-logo={l.slot} className="text-xs text-white/70"><span className="font-bold text-white">{l.label}</span>: {l.reason}{l.warnings?.length ? <span className="text-amber-300"> {l.warnings[0]}</span> : null}</p>)}
+          {summary.contactNote ? <p data-summary-contact-note className="text-[11px] text-white/50">{summary.contactNote}</p> : null}
+        </div>
+      ) : null}
       {summary.reviewLater.length ? (
         <div className={`${ui.panel} grid gap-1`}>
           <div className={ui.label}>Found, but left for you to review in the editor ({summary.reviewLater.length})</div>

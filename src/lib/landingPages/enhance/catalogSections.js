@@ -16,6 +16,7 @@ import { CATALOG_KINDS, SECTION_KINDS, CATALOG_CAPS, CATALOG_LABEL, AUTO_KEY, ap
 import { refreshDescriptions, undoDescription } from './pageDescriptions.js';
 import { plainText } from './profileBlocks.js';
 import { extraOverview, applyExtra, undoExtra, refreshExtra } from './extraSections.js';
+import { refreshLogos, undoLogos, planPublishLogos } from './logos.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
 const ANCHORS = ['ContactBand', 'CtaBar', 'Footer'];   // a new section goes before the first of these
@@ -30,7 +31,7 @@ const uniqueId = (puck, base) => { let id = base; let n = 2; while (findComponen
  * @param {object} puck     the page's Puck data
  * @param {Record<string,{ids?:string[],pin?:string[]|string,limit?:number}>} [selections]  the owner's open choices (default: what each section's marker remembers)
  */
-export function catalogOverview(profile, puck, selections = {}) {
+export function catalogOverview(profile, puck, selections = {}, { prefer } = {}) {
   const v = view(profile);
   const targets = targetsFor(puck, v, selections);
   const catalog = CATALOG_KINDS.map((kind) => {
@@ -49,15 +50,15 @@ export function catalogOverview(profile, puck, selections = {}) {
     };
   });
   // Pictures, questions and offers (VP-019..021) use the same picker rows.
-  return [...catalog, ...SECTION_KINDS.map((kind) => extraOverview(v, puck, kind, selections))];
+  return [...catalog, ...SECTION_KINDS.map((kind) => extraOverview(v, puck, kind, selections, { prefer }))];
 }
 
 /**
  * Write one kind into its section. Returns { data, applied, reason?, change }.
  * reason 'edited' (the section was changed by hand) and 'unmarked' (a section the page already had, not filled by this tool) need `confirmed: true`.
  */
-export function applyCatalog(puck, profile, kind, sel = {}, { now = Date.now(), confirmed = false } = {}) {
-  if (SECTION_KINDS.includes(kind)) return applyExtra(puck, view(profile), kind, sel, { now, confirmed });
+export function applyCatalog(puck, profile, kind, sel = {}, { now = Date.now(), confirmed = false, prefer } = {}) {
+  if (SECTION_KINDS.includes(kind)) return applyExtra(puck, view(profile), kind, sel, { now, confirmed, prefer });
   if (!CATALOG_KINDS.includes(kind)) return { data: puck, applied: false, reason: 'kind', previous: puck };
   const v = view(profile);
   if (!approvedCatalog(v, kind).length) return { data: puck, applied: false, reason: 'no-items', previous: puck };
@@ -134,22 +135,35 @@ export function refreshFromProfile(doc, profile, { now = Date.now(), confirmIds 
     out.refreshed.push({ id, kind: mk.kind, label, shown: sec.shown, total: sec.total, names: sec.names });
     out.changes.push({ kind: 'catalog', catalog: mk.kind, id, inserted: false, old, sig: sec.marker.sig, label, shown: sec.shown, total: sec.total, names: sec.names });
   });
-  const x = refreshExtra(puck, v, { now, confirmIds });
+  const x = refreshExtra(puck, v, { now, confirmIds, prefer });
   puck = x.puck;
   out.refreshed.push(...x.refreshed); out.kept.push(...x.kept); out.unchanged.push(...x.unchanged); out.emptied.push(...x.emptied); out.changes.push(...x.changes);
+  const lg = refreshLogos(puck, v, { confirmIds, brandColour: (v?.brand?.colors || []).find((c) => /^#[0-9a-f]{6}$/i.test(c)) });
+  puck = lg.puck;
+  out.refreshed.push(...lg.refreshed); out.kept.push(...lg.kept); out.unchanged.push(...lg.unchanged); out.emptied.push(...lg.emptied); out.changes.push(...lg.changes);
   const d = refreshDescriptions({ puck, publish: doc?.publish }, profile, { now, prefer, objective, confirmPaths });
   out.refreshed.push(...d.refreshed.map((r) => ({ ...r, kind: 'text' })));
   out.kept.push(...d.kept.map((r) => ({ ...r, kind: 'text' })));
   out.unchanged.push(...d.unchanged.map((r) => ({ ...r, kind: 'text' })));
   out.gone.push(...d.gone.map((r) => ({ ...r, kind: 'text' })));
   out.changes.push(...d.changes);
-  return { doc: d.doc, ...out };
+  // The browser tab icon and the share image, only from the owner's own assignment (brand.logoSlots) and only into an empty field or the one this fill wrote.
+  let outDoc = d.doc;
+  planPublishLogos(v, outDoc?.publish || {}).forEach((x) => {
+    if (x.state === 'kept') { out.kept.push({ id: `publish-${x.key}`, kind: 'logo', label: x.label, why: x.why, path: `publish#${x.key}` }); return; }
+    outDoc = { ...outDoc, publish: { ...(outDoc.publish || {}), [x.key]: x.url } };
+    out.refreshed.push({ id: `publish-${x.key}`, kind: 'logo', label: x.label, shown: 1, total: 1, names: [] });
+    out.changes.push({ kind: 'publishLogo', key: x.key, old: doc?.publish?.[x.key] ?? '', next: x.url, label: x.label });
+  });
+  return { doc: outDoc, ...out };
 }
 
 /** Undo changes (newest first), each one only if its box is still exactly what was written. Returns the document and how many were put back. */
 export function undoChanges(doc, changes) {
   let cur = doc; let restored = 0; let skipped = 0;
   [...(changes || [])].reverse().forEach((c) => {
+    if (c.kind === 'logo') { const r = undoLogos(cur.puck, c); if (r.restored) { cur = { ...cur, puck: r.data }; restored += 1; } else skipped += 1; return; }
+    if (c.kind === 'publishLogo') { if ((cur.publish || {})[c.key] === c.next) { const next = { ...(cur.publish || {}) }; if (c.old) next[c.key] = c.old; else delete next[c.key]; cur = { ...cur, publish: next }; restored += 1; } else skipped += 1; return; }
     if (c.kind === 'catalog' || c.kind === 'extra') { const r = undoCatalog(cur.puck, c); if (r.restored) { cur = { ...cur, puck: r.data }; restored += 1; } else skipped += 1; return; }
     if (c.kind === 'text') {
       const r = undoDescription(cur, c); if (r.restored) { cur = r.doc; restored += 1; } else skipped += 1;

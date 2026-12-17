@@ -22,9 +22,9 @@ import { offerStatus } from './factUtils.js';
 import { clean, tidy, glyphLen, clamp, fitText, sentencesOf, joinSentences } from './textFit.js';
 
 export const CATALOG_KINDS = Object.freeze(['services', 'products']);   // the order feature-card sections are handed out in
-export const SECTION_KINDS = Object.freeze(['gallery', 'faqs', 'offers']);   // the other automatically filled sections (extraSections.js); they share the picker, the marker and the refresh
-export const SECTION_PROP = Object.freeze({ gallery: 'images', faqs: 'items', offers: 'items' });   // the prop each of those sections keeps its rows in
-const SIG_KEYS = { gallery: ['src', 'alt', 'caption'], faqs: ['q', 'a'], offers: ['title', 'text', 'meta', 'image', 'url', 'validFrom', 'validUntil'] };
+export const SECTION_KINDS = Object.freeze(['gallery', 'faqs', 'offers', 'contact']);   // the other automatically filled sections (extraSections.js); they share the picker, the marker and the refresh
+export const SECTION_PROP = Object.freeze({ gallery: 'images', faqs: 'items', offers: 'items', contact: 'items' });   // the prop each of those sections keeps its rows in
+const SIG_KEYS = { gallery: ['src', 'alt', 'caption'], faqs: ['q', 'a'], offers: ['title', 'text', 'meta', 'image', 'url', 'validFrom', 'validUntil'], contact: ['kind', 'label', 'text', 'to', 'hours', 'phoneText', 'dial'] };
 /** A short fingerprint of a gallery / question / offer section's rows as written: equal rows give an equal fingerprint, a hand edit changes it. */
 export function rowsSig(kind, rows) {
   const keys = SIG_KEYS[kind] || [];
@@ -104,7 +104,7 @@ export { cleanTerms as pinTerms };
 export function catalogSelections(view, chosen = {}) {
   const industry = cleanTerms(String(view?.business?.industry?.value ?? view?.business?.industry ?? '').replace(/[()]/g, ' '));
   const out = {};
-  [...CATALOG_KINDS, ...SECTION_KINDS].forEach((k) => { const c = chosen?.[k] || {}; out[k] = { ...c, pin: cleanTerms(c.pin).length ? cleanTerms(c.pin) : (c.pin === false ? [] : industry) }; });
+  [...CATALOG_KINDS, ...SECTION_KINDS].forEach((k) => { const c = chosen?.[k] || {}; out[k] = { ...c, pin: cleanTerms(c.pin).length ? cleanTerms(c.pin) : (c.pin === false || k === 'contact' ? [] : industry) }; });   // a contact section keeps its own order (the matching branch first), never an industry pin
   return out;
 }
 

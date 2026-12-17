@@ -13,6 +13,8 @@ import { buildMetadata, scheduleState, sanitizePublish } from '@/src/lib/landing
 import { sanitizeConfig, sanitizePuck, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
 import { filterHiddenSections } from '@/src/lib/landingPages/puck/visibilityRules.js'
 import { applyOfferWindows } from '@/src/lib/landingPages/enhance/offerWindow.js'
+import { contactJsonLd } from '@/src/lib/landingPages/enhance/extraSections.js'
+import { protectContactEmails } from '@/src/lib/landingPages/enhance/contactSections.js'
 import { CONTACT_ID_RE } from '@/src/lib/landingPages/ids.js'
 import { publicQualification } from '@/src/lib/landingPages/enhance/formRules.js'
 
@@ -112,5 +114,7 @@ export default async function Page({ params, searchParams }: Props) {
   // The form questions from "Form and scoring" go to the browser; the scoring rules stay on the server.
   const qualification = publicQualification(cfg.qualification)
   const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null, ...(qualification ? { qualification } : {}) }
-  return <PublicPage page={pub} data={data} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} />
+  // The business's own contact details (VP-022): schema.org LocalBusiness for exactly what the section shows, worked out here before a protected email is taken out of the data.
+  const contactLd = contactJsonLd(data)
+  return <PublicPage page={pub} data={protectContactEmails(data)} contactLd={contactLd} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} />
 }

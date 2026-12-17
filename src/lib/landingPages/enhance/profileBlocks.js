@@ -13,11 +13,11 @@
 import { sanitizeVideoSlot } from './embedProviders.js';
 import { ICON_KEYS } from '../siteIcons.js';
 
-export const PROFILE_BLOCK_TYPES = Object.freeze(['ProfileCards', 'ImageGallery', 'FaqSection']);
+export const PROFILE_BLOCK_TYPES = Object.freeze(['ProfileCards', 'ImageGallery', 'FaqSection', 'ContactDetails']);
 export const PROFILE_CARD_ROLES = Object.freeze(['products', 'services', 'team', 'events', 'ratings', 'offers', 'locations']);
-export const PROFILE_BLOCK_LIMITS = Object.freeze({ cards: 12, images: 24, faqs: 20 });
+export const PROFILE_BLOCK_LIMITS = Object.freeze({ cards: 12, images: 24, faqs: 20, contact: 20 });
 export const GALLERY_LAYOUTS = Object.freeze(['grid', 'carousel', 'masonry']);
-export const AUTO_KINDS = Object.freeze(['products', 'services', 'gallery', 'faqs', 'offers']);   // sections the automatic fill may mark
+export const AUTO_KINDS = Object.freeze(['products', 'services', 'gallery', 'faqs', 'offers', 'contact']);   // sections the automatic fill may mark
 export const AUTO_FILLED_KEY = 'autoFilled';          // props.autoFilled   = { kind, mode, ids, pin, limit, sig }   a products / services section filled from the approved profile (catalogItems.js)
 export const AUTO_TEXT_KEY = 'autoFilledText';        // props.autoFilledText = { <prop>: { sig, cid } }            a description written from the approved profile (pageDescriptions.js)
 
@@ -59,7 +59,7 @@ export function sanitizeAutoFilled(raw) {
   const m = rec(raw);
   if (!AUTO_KINDS.includes(m.kind) || typeof m.sig !== 'string' || !hex(m.sig, 20)) return null;
   const pin = list(m.pin).map((t) => plainText(t, 40)).filter((t) => t.length >= 2).filter((t, i, all) => all.indexOf(t) === i).slice(0, 5);
-  const max = m.kind === 'gallery' ? PROFILE_BLOCK_LIMITS.images : m.kind === 'faqs' ? PROFILE_BLOCK_LIMITS.faqs : PROFILE_BLOCK_LIMITS.cards;
+  const max = m.kind === 'gallery' ? PROFILE_BLOCK_LIMITS.images : m.kind === 'faqs' ? PROFILE_BLOCK_LIMITS.faqs : m.kind === 'contact' ? PROFILE_BLOCK_LIMITS.contact : PROFILE_BLOCK_LIMITS.cards;
   const limit = Math.max(1, Math.min(max, Math.round(Number(m.limit)) || 6));
   return { kind: m.kind, mode: m.mode === 'picked' ? 'picked' : 'auto', ids: list(m.ids).map(idOf).filter(Boolean).slice(0, max), pin, limit, sig: hex(m.sig, 20) };
 }
@@ -90,6 +90,18 @@ const count = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n
 
 /** One question and its answer: plain text only (markup, tokens and control characters removed). */
 const faq = (raw) => { const c = rec(raw); return { q: plainText(c.q, 200), a: plainText(c.a, 600) }; };
+
+const CONTACT_ROW_KINDS = ['phone', 'email', 'address', 'hours', 'page', 'form', 'location', 'social'];
+/** One row of a contact section: a known kind, plain text, an https / mailto: / tel: link. Fields are named so that none is a sender destination (profilePatch.SENDER_OWNED_KEY). */
+const contactRow = (raw) => {
+  const c = rec(raw);
+  const kind = CONTACT_ROW_KINDS.includes(c.kind) ? c.kind : '';
+  const enc = /^(?:[0-9a-f]{4}){3,120}$/.test(String(c.enc || '')) ? String(c.enc) : '';
+  const dial = /^\+?\d{7,15}$/.test(String(c.dial || '')) ? String(c.dial) : '';
+  return { kind, label: plainText(c.label, 100), text: plainText(c.text, 200), to: kind === 'social' || kind === 'page' || kind === 'form' ? httpsLink(c.to) : contactLink(c.to),
+    ...(plainText(c.hours, 200) ? { hours: plainText(c.hours, 200) } : {}), ...(plainText(c.phoneText, 40) ? { phoneText: plainText(c.phoneText, 40) } : {}), ...(dial ? { dial } : {}),
+    ...(plainText(c.note, 60) ? { note: plainText(c.note, 60) } : {}), ...(kind === 'email' && enc ? { enc } : {}) };
+};
 
 /** The pieces of an answer: plain text, and every https address in it as a link (anything that is not a clean https address stays text). Pure. */
 export function answerParts(text) {
@@ -139,10 +151,21 @@ export function sanitizeProfileBlockProps(type, props) {
       ...(sanitizeAutoFilled(p.autoFilled) ? { autoFilled: sanitizeAutoFilled(p.autoFilled) } : {}),
     };
   }
+  if (type === 'ContactDetails') {
+    return {
+      ...base,
+      title: plainText(p.title, 120), name: plainText(p.name, 120), protect: p.protect === 'yes' || p.protect === true ? 'yes' : 'no',
+      items: list(p.items).slice(0, PROFILE_BLOCK_LIMITS.contact).map(contactRow).filter((r) => r.kind && (r.label || r.text || r.enc) && (!['social', 'page', 'form'].includes(r.kind) || r.to)),
+      ...(count(p.total) ? { total: count(p.total) } : {}),
+      ...(sanitizeAutoFilled(p.autoFilled) ? { autoFilled: sanitizeAutoFilled(p.autoFilled) } : {}),
+    };
+  }
   return p;
 }
 
 /** Sanitize every ProfileCards / ImageGallery in a Puck content list (also those nested in slots). Returns a new list. */
+const cleanLogoAddress = (v) => { const t = String(v ?? '').trim(); return /^\{\{[^{}"'<>]{1,60}\}\}$/.test(t) || /^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(t) ? t : httpsLink(t); };
+
 export function sanitizePuckBlocks(content) {
   return list(content).map((c) => {
     if (!c || typeof c !== 'object') return c;
@@ -153,6 +176,8 @@ export function sanitizePuckBlocks(content) {
     Object.entries(props).forEach(([k, v]) => {
       if (Array.isArray(v) && v.length && v.every((x) => x && typeof x.type === 'string' && x.props)) { next[k] = sanitizePuckBlocks(v); changed = true; }
       // The video slot may hold an embedded video (YouTube, Vimeo, Wistia): only its canonical address is ever kept; a provider address that is not a video is dropped.
+      // A logo address (header, hero, footer) is a design token, one of the design's own pictures, or a plain https address; anything else is dropped here as well as at render time.
+      else if (k === 'logo' && typeof v === 'string' && ['NavBar', 'Hero', 'Footer'].includes(c.type)) { next[k] = cleanLogoAddress(v); if (next[k] !== v) changed = true; }
       else if (k === 'slotVideo' && typeof v === 'string') { next[k] = sanitizeVideoSlot(v); if (next[k] !== v) changed = true; }
       else next[k] = v;
     });

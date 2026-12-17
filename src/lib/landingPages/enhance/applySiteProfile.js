@@ -8,6 +8,7 @@
  * applied by default, and the whole profile stays on `config.businessProfile` (private; never rendered). Pure; nothing is
  * published. The picker modal and the tests call this one function.
  */
+import { planPublishLogos } from './logos.js';
 import { approvedView } from './approvedView.js';
 import { catalogSelections } from './catalogItems.js';
 import { buildProposals, applyProposals, defaultSelection, restoreSenderOwned } from './profilePatch.js';
@@ -31,5 +32,8 @@ export function applySiteProfile(cfg, site, tone = '', opts = {}) {
     puck = restoreSenderOwned(cfg.puck, puck);
   }
   // The kit kept with the page: approved name, tagline and logo, the site's colours and fonts, and the tone the owner chose.
-  return { ...cfg, ...(puck ? { puck } : {}), brandKit: brandKitFrom(view, { tone: tone || undefined }), businessProfile: site };
+  // The browser tab icon and the share image: only the ones the owner assigned to those slots (Task 08), and never over an address already set.
+  const logoPub = planPublishLogos(view, cfg.publish || {}).filter((p) => p.state === 'apply');
+  const publish = logoPub.length ? { ...(cfg.publish || {}), ...Object.fromEntries(logoPub.map((p) => [p.key, p.url])) } : cfg.publish;
+  return { ...cfg, ...(puck ? { puck } : {}), ...(logoPub.length ? { publish } : {}), brandKit: brandKitFrom(view, { tone: tone || undefined }), businessProfile: site };
 }

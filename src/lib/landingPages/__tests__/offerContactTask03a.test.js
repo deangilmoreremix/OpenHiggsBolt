@@ -65,7 +65,7 @@ describe('sender-owned destinations are never overwritten by discovery', () => {
   it('approved contacts from the site never change CTA urls, hero buttons or the sender phone and email', () => {
     const p = approveProfile(disc(newShape, 'https://acme.example'), (() => { const q = disc(newShape, 'https://acme.example'); return ['business.phone', 'business.email', ...q.contacts.map((c) => c.id)]; })());
     const cfg = defaultConfig('puck-pb-agent');
-    const hrefs = (puck) => JSON.stringify(componentsOf(puck).map((c) => [c.type, c.props.url, c.props.href, c.props.buttons, c.props.cta, c.props.bookingUrl, c.props.afterSubmitUrl]));
+    const hrefs = (puck) => JSON.stringify(componentsOf(puck).filter((c) => c.type !== 'ContactDetails').map((c) => [c.type, c.props.url, c.props.href, c.props.buttons, c.props.cta, c.props.bookingUrl, c.props.afterSubmitUrl]));
     const out = applySiteProfile(cfg, p);
     expect(hrefs(out.puck)).toBe(hrefs(cfg.puck));
     // hand-forged proposals for a sender path are refused too

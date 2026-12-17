@@ -38,6 +38,8 @@ import DiscoveryStatus, { DiscoveryModePicker, RecoveredReadBanner } from './Dis
 import { SavedProfileOffer } from './SavedProfileBridge'
 import CreateFromPanel from './CreateFromPanel'
 import { RecommendedDesigns, CreationSummary, HeadlinePanel } from './WebsiteFlowPanels'
+import LogoVariants from './LogoVariants'
+import { mergeLogoEdits } from '@/src/lib/landingPages/enhance/logos.js'
 import { CatalogPicker, SectionsPanel, type CatalogSelections } from './SectionsPanels'
 import { catalogOverview as catalogOverviewFn } from '@/src/lib/landingPages/enhance/catalogSections.js'
 // The lib modules are plain JavaScript with narrowly inferred option objects; these are the documented options.
@@ -127,7 +129,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   // The recommendation (VP-014): approved facts only, the owner's goal and tone, and whether a video is already chosen. Deterministic; no AI call.
   const rec = useMemo(() => (approvedSite ? recommendDesigns(approvedSite, TEMPLATES as any[], { objective, tone: siteTone, videoPicked: !!video }) : null), [approvedSite, objective, siteTone, video])
   const summary = useMemo(() => (approvedSite && pendingId ? previewCreation(approvedSite, pendingId, { tone: siteTone, title: video?.title || '', catalog }) : null), [approvedSite, pendingId, siteTone, video?.title, catalog])
-  const catalogOv = useMemo(() => { const t: any = pendingId ? (TEMPLATES as any[]).find((x) => x.id === pendingId) : null; return approvedSite && t ? catalogOverview(approvedSite, t.puckData, catalog) : [] }, [approvedSite, pendingId, catalog])
+  const catalogOv = useMemo(() => { const t: any = pendingId ? (TEMPLATES as any[]).find((x) => x.id === pendingId) : null; return approvedSite && t ? catalogOverview(approvedSite, t.puckData, catalog, { prefer: { locationId: approvedSite?.locationId } }) : [] }, [approvedSite, pendingId, catalog])
   const startSite = () => {
     const w = normalizeWebsite(siteUrl)
     if (!w.ok) { setError(w.error); return }
@@ -377,6 +379,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                     <button type="button" className={ui.ghost} onClick={() => { data.current = resume.cfg.puck; setSession((prev) => ({ cfg: resume.cfg, applied: [], plain: false, site: resume.site, n: (prev?.n || 0) + 1, baseline: prev?.baseline ?? resume.cfg.puck, log: prev?.log || [] })); setTemplateId(resume.templateId); setView('edit') }}>Continue editing</button>
                   </div>
                 ) : null}
+                <LogoVariants profile={approvedSite} onProfile={(next) => { setApprovedSite(next); setSiteProfile((prev: any) => mergeLogoEdits(prev, next)) }} />
                 <div className="flex flex-wrap gap-3">
                   <div data-site-tone className={`${ui.panel} max-w-md`}><ToneField profile={approvedSite} value={siteTone} onChange={setSiteTone} /></div>
                   <label className={`${ui.panel} grid gap-1 max-w-xs`}><span className={ui.label}>What should the page do?</span>
@@ -395,6 +398,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
             ) : (
               <CreationSummary summary={summary} designName={summary?.template?.name || 'the design'} hasVideo={!!video} busy={loading} onCreate={() => choose(pendingId, false, approvedSite)} onBack={() => setSiteStep('pick')}>
                 <CatalogPicker overview={catalogOv} onChange={(k, s) => setCatalog((p) => ({ ...p, [k]: s }))} />
+                <LogoVariants profile={approvedSite} onProfile={(next) => { setApprovedSite(next); setSiteProfile((prev: any) => mergeLogoEdits(prev, next)) }} />
                 {!video ? <MediaChooser profileImages={approvedProfileImages(approvedSite || siteProfile)} profileVideos={approvedProfileVideos(approvedSite)} onPick={(v) => { setVideo(v); setError('') }} /> : <p data-picked-video className="text-xs text-white/40">On the page: {video.title} <button type="button" className="underline text-white/70" onClick={() => setVideo(null)}>Change</button></p>}
               </CreationSummary>
             )}

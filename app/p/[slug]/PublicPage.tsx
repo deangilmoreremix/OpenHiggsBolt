@@ -19,6 +19,8 @@ import { makeSubmissionId, leadMeta } from '@/src/lib/landingPages/puck/leadMeta
 type PublicPageProps = {
   page: { id: string; title: string; video_url: string; poster_url: string | null; duration: number | null; qualification?: { fields: unknown[] } }
   data: any
+  /** LocalBusiness structured data for the contact section, worked out by the route from the approved details the page shows ('' when none). */
+  contactLd?: string
   contactId: string | null
   tokens: Record<string, string>
   /** A running A/B test: arm ids and weights only (the words of an arm are fetched for the visitor who gets it). */
@@ -31,7 +33,7 @@ type PublicPageProps = {
  * The public landing page: the same responsive components the studio edits, rendered with the page's
  * video, the viewer's personalisation tokens and tracking. No sign-in, no app shell.
  */
-export default function PublicPage({ page, data: serverData, contactId, tokens: serverTokens, ab = null, serverNow }: PublicPageProps) {
+export default function PublicPage({ page, data: serverData, contactLd = '', contactId, tokens: serverTokens, ab = null, serverNow }: PublicPageProps) {
   // With a test running the page stays hidden until this visitor's arm is applied (so the wrong arm is never painted); a visitor
   // who cannot be tested (Do Not Track, opt-out, personal link) or any failure shows the original straight away.
   const testing = !!ab && !contactId
@@ -176,6 +178,7 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
   return (
     <PageContext.Provider value={ctx}>
       {faqLd ? <script type="application/ld+json" data-faq-jsonld dangerouslySetInnerHTML={{ __html: faqLd }} /> : null}
+      {contactLd ? <script type="application/ld+json" data-contact-jsonld dangerouslySetInnerHTML={{ __html: contactLd }} /> : null}
       <a className="pk-skip" href="#pk-main" onClick={(e) => { const el = document.getElementById('pk-main'); if (el) { e.preventDefault(); el.focus(); el.scrollIntoView() } }}>Skip to content</a>
       {testing ? <noscript><style>{'[data-pk-main]{visibility:visible!important}'}</style></noscript> : null}
       <main id="pk-main" tabIndex={-1} data-pk-main data-ab={testing ? (armReady ? 'ready' : 'pending') : undefined} style={testing && !armReady ? { visibility: 'hidden' } : undefined}>

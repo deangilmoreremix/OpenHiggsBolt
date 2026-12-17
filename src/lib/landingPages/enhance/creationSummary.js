@@ -22,6 +22,8 @@ import { sampleSections } from '../sampleContent.js';
 import { defaultConfig, TEMPLATES } from '../templates.js';
 import { brandKitFrom } from './brand.js';
 import { assetKey } from './businessProfile.js';
+import { planLogos, chooseSlots, LOGO_SLOT_LABEL, logoCandidates } from './logos.js';
+import { CONTACT_SENDER_NOTE } from './contactSections.js';
 import { catalogSelections, approvedCatalog, CATALOG_KINDS } from './catalogItems.js';
 
 const KINDS = ['products', 'services', 'offers', 'testimonials', 'faqs', 'locations', 'videos', 'contacts', 'assets'];
@@ -87,7 +89,15 @@ export function previewCreation(site, template, { tone = '', now = Date.now(), t
   const kit = brandKitFrom(view || {}, {});
   const logo = (view?.assets || []).find((a) => a.id === view?.brand?.logoId) || (view?.assets || []).find((a) => a.isSiteLogo);
   const brand = { logo: !!(logo && assetKey(logo.url)), colours: (view?.brand?.colors || []).length, fonts: (view?.brand?.fonts || []).length || (kit?.fonts ? 1 : 0) };
-  return { config, template: tpl, filled, reviewLater, placeholders, unplaced: unplaced || [], notUsed, approved, brand, anyApproved: Object.values(approved).some((n) => n > 0) || filled.length > 0 };
+  // VP-023 / VP-024: which approved logo each slot of this design takes and why; owner-only slots (hero, tab icon, share image) are listed only when assigned.
+  const planned = view ? planLogos(view, base.puck, {}) : [];
+  const owned = chooseSlots(view || {}, {});
+  const logos = planned.map((p) => ({ slot: p.slot, label: LOGO_SLOT_LABEL[p.slot], assetId: p.assetId, by: p.by, reason: p.reason, warnings: p.warnings }))
+    .concat(['favicon', 'share'].filter((s) => owned[s]).map((s) => ({ slot: s, label: LOGO_SLOT_LABEL[s], assetId: owned[s].assetId, by: owned[s].by, reason: owned[s].reason, warnings: [] })));
+  const logoChoices = view ? logoCandidates(view, { approvedOnly: true }).length : 0;
+  const contactNote = componentsOf(config.puck).some((c) => c.type === 'ContactDetails') ? CONTACT_SENDER_NOTE : '';
+  if (logos.length) brand.logo = true;
+  return { config, template: tpl, filled, reviewLater, placeholders, unplaced: unplaced || [], notUsed, approved, brand, logos, logoChoices, contactNote, anyApproved: Object.values(approved).some((n) => n > 0) || filled.length > 0 };
 }
 
 /** One line per group for a compact view. */

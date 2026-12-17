@@ -257,7 +257,7 @@ describe('editor: apply, undo, refresh from the approved profile', () => {
   const base = () => defaultConfig(bare.id).puck;
   it('the picker overview covers pictures, questions and offers with the same rows as products and services', () => {
     const ov = catalogOverview(reviewed(), base(), {});
-    expect(ov.map((o) => o.kind)).toEqual(['services', 'products', 'gallery', 'faqs', 'offers']);
+    expect(ov.map((o) => o.kind)).toEqual(['services', 'products', 'gallery', 'faqs', 'offers', 'contact']);
     const g = ov.find((o) => o.kind === 'gallery');
     expect(g).toMatchObject({ label: 'Picture gallery', state: 'new', maxLimit: 24, limit: 12 }); expect(g.items[0].thumb).toMatch(/^https:/);
     expect(ov.find((o) => o.kind === 'faqs')).toMatchObject({ total: 3, shownIds: expect.any(Array) });

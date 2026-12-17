@@ -120,7 +120,7 @@ describe('Create from website: sections filled from the approved items', () => {
   it('fills the design\'s own feature cards (or adds a section) with approved items only and marks them auto-filled', () => {
     const cfg = applySiteProfile(defaultConfig(withFeatures.id), p, '', { catalog: {} });
     const marked = componentsOf(cfg.puck).filter((c) => readMarker(c.props));
-    expect(marked.map((c) => readMarker(c.props).kind).sort()).toEqual(['gallery', 'products', 'services']);
+    expect(marked.map((c) => readMarker(c.props).kind).sort()).toEqual(['contact', 'gallery', 'products', 'services']);
     const flat = JSON.stringify(cfg.puck);
     expect(flat).toContain('Margherita'); expect(flat).toContain('Dine in'); expect(flat).not.toMatch(/SECRET/);
     marked.forEach((c) => expect(isStillAuto(c.props)).toBe(true));
@@ -239,7 +239,7 @@ describe('the editor: choose, apply, undo, refresh', () => {
     expect(findComponent(r.doc.puck, 'pc-products').props.items.map((i) => i.title)).toEqual(['Olive oil', 'Tiramisu']);
     const none = reviewed(RAW, { approveNames: ['Dine in'] });
     const e = refreshFromProfile({ puck: picked }, none, { now: NOWMS });
-    expect(e.emptied.map((x) => x.kind)).toEqual(['products']); expect(findComponent(e.doc.puck, 'pc-products').props.items).toEqual([]);
+    expect(e.emptied.map((x) => x.kind)).toEqual(['products', 'contact']); expect(findComponent(e.doc.puck, 'pc-products').props.items).toEqual([]);
     expect(JSON.stringify(findComponent(e.doc.puck, 'pc-products').props)).not.toContain('Olive oil');
   });
   it('a page with no auto-filled section is left exactly as it is', () => {

@@ -21,6 +21,7 @@ import {
 } from './businessProfile.js';
 import { classifyVideoUrl, validatePhone, validateEmail, CONTACT_KINDS, phoneKey } from './factUtils.js';
 import { cleanLocation } from './locations.js';
+import { sanitizeLogoSlots } from './logos.js';
 import { cleanTestimonial, aggregateShowable } from './testimonials.js';
 
 export const SAVED_PROFILE_MAX_BYTES = 60000;
@@ -160,6 +161,7 @@ function asset(raw) {
     id: idOf(r.id, 'a', url), url, previewUrl: rejected ? '' : safeProfileUrl(r.previewUrl), category: cat, isSiteLogo: r.isSiteLogo === true,
     alt: rejected ? '' : r.alt, contextText: rejected ? '' : r.context, width: r.width, height: r.height, sourcePage: rejected ? '' : safeProfileUrl(r.sourcePage), rights, rejected,
     relatedName: rejected ? '' : r.relatedName, relatedKind: r.relatedKind, linkedTo: r.linkedTo,
+    ...(rejected ? {} : { subtype: r.subtype, logoSource: r.logoSource, logoRole: r.logoRole, localUrl: safeProfileUrl(r.localUrl), hasTransparency: r.hasTransparency, meanLuminance: r.meanLuminance, generated: r.generated }),
   });
   if (!a) return null;
   const broken = r.broken === true;
@@ -178,6 +180,7 @@ function brand(raw) {
     colors: [...new Set(toList(r.colors).slice(0, 24).map((c) => cleanHex(c)).filter(Boolean))].slice(0, PROFILE_LIMITS.colors),
     fonts: [...new Set(toList(r.fonts).slice(0, 24).map((f) => clip(f, 60)).filter(Boolean))].slice(0, PROFILE_LIMITS.fonts),
     logoId: clip(r.logoId, 80).replace(/[^A-Za-z0-9_.:-]/g, ''),
+    ...(Object.keys(sanitizeLogoSlots(r.logoSlots)).length ? { logoSlots: sanitizeLogoSlots(r.logoSlots) } : {}),   // which approved logo goes in which place (VP-024)
     tone,
     // What the worker read about the brand's wording (only keys that have a value, so older profiles keep their shape).
     ...Object.fromEntries([['slogan', 160], ['headline', 160], ['messaging', 300], ['personality', 120], ['toneOfVoice', 120]].map(([k, n]) => [k, clip(r[k], n)]).filter(([, v]) => v)),

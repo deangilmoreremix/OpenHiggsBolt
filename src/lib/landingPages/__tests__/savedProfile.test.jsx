@@ -336,7 +336,7 @@ describe('the profile is never public', () => {
     const html = renderToString(el);
     expect(props.length).toBeGreaterThan(100); expect(html.length).toBeGreaterThan(100);
     MARKS.forEach((m) => { expect(props).not.toContain(m); expect(html).not.toContain(m); });
-    expect(Object.keys(el.props).sort()).toEqual(['ab', 'contactId', 'data', 'page', 'serverNow', 'tokens']);   // ab: arm ids and weights of a running test, null here
+    expect(Object.keys(el.props).sort()).toEqual(['ab', 'contactId', 'contactLd', 'data', 'page', 'serverNow', 'tokens']);   // ab: arm ids and weights of a running test, null here
   });
   it('a running A/B test: the HTML holds only the original page, the browser gets arm ids and weights, a personal link gets no test, a draft test is not served', async () => {
     const db = fakeDb();

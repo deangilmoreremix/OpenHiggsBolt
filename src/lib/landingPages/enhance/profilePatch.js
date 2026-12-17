@@ -22,6 +22,7 @@ import { plainText, httpsLink } from './profileBlocks.js';
 import { CATALOG_KINDS, approvedCatalog, buildSection, catalogTargets, readMarker, isStillAuto, selectionFromMarker, AUTO_KEY } from './catalogItems.js';
 import { extraTarget, buildExtra, newExtraBlock, extraBlockId, extraStillAuto, EXTRA_LABEL } from './extraSections.js';
 import { choosePrimary, addressKey } from './locations.js';
+import { planLogos, LOGO_AUTO_KEY, LOGO_SLOT_LABEL, LOGO_PROPS, logoCandidates, designOwnedLogo } from './logos.js';
 import { isUsable as quoteUsable, isAnonymousName, ratingText, aggregateShowable, PLATFORM_LABEL } from './testimonials.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
@@ -141,11 +142,19 @@ export function buildProposals(profile, puckData, opts = {}) {
   // ---- brand slots (the same slots applyCustomerToPuck owns)
   const nav = first('NavBar')[0];
   if (nav && name) add({ path: `${nav.props.id}#brand`, label: 'Menu bar: business name', group: 'brand', next: name, source: provenanceOf(biz.name) });
-  const logo = (profile?.assets || []).find((a) => a.id === profile?.brand?.logoId) || (profile?.assets || []).find((a) => a.isSiteLogo);
-  if (nav && logo) {
-    const blocked = logo.rejected || logo.broken || !httpsLink(logo.url);
-    add({ path: `${nav.props.id}#logo`, label: 'Menu bar: logo', group: 'brand', next: httpsLink(logo.url), source: provenanceOf(logo.provenance), status: blocked ? 'blocked' : 'proposed', reason: blocked ? 'This logo was rejected or did not load.' : '', warnings: logo.rights === 'unreviewed' ? ['Confirm you may use this logo before publishing.'] : [] });
-  }
+  // Logos (VP-023 / VP-024): the approved logo picture(s) in the design's logo fields (menu bar, hero, footer), each with its own size limit, alt text (the business name)
+  // and a backing chip when the logo and the background would not contrast. A hand-placed logo is a warning, not a silent replacement. Only approved, rights-cleared pictures.
+  const logoAssets = logoCandidates(profile, { approvedOnly: true });
+  const logoPlan = planLogos(profile, puckData, { brandColour: (profile?.brand?.colors || []).find((c) => HEX6.test(c)) });
+  logoPlan.forEach((lp) => {
+    const a = logoAssets.find((x) => x.id === lp.assetId);
+    const holder = comps.find((c) => c.props?.id === lp.id);
+    const hand = !!String(holder?.props?.logo || '').trim() && !designOwnedLogo(holder.props.logo) && !holder.props?.[LOGO_AUTO_KEY];
+    const also = LOGO_PROPS.filter((k) => k !== 'logo').map((k) => ({ path: `${lp.id}#${k}`, next: lp.props[k] ?? '' })).filter((x) => !(x.next === '' && (getAt(puckData, x.path) ?? '') === ''));
+    also.push({ path: `${lp.id}#${LOGO_AUTO_KEY}`, next: lp.marker });
+    add({ path: `${lp.id}#logo`, label: lp.slot === 'header' ? 'Menu bar: logo' : `${LOGO_SLOT_LABEL[lp.slot]}: logo`, group: 'brand', next: lp.props.logo, source: provenanceOf(a?.provenance), itemIds: [lp.assetId], also,
+      warnings: hand ? ['This replaces a logo address you put in this design.'] : [], notes: lp.warnings, logo: { slot: lp.slot, assetId: lp.assetId, by: lp.by, reason: lp.reason, backing: lp.props.logoBacking || '' } });
+  });
   const accent = (profile?.brand?.colors || []).find((c) => HEX6.test(c));
   if (accent && puckData?.root?.props) {
     const bg = HEX6.test(puckData.root.props.background || '') ? puckData.root.props.background : '#ffffff';
@@ -238,33 +247,34 @@ export function buildProposals(profile, puckData, opts = {}) {
   // ---- locations (approved branches only). The branch that matches the page's chosen city / branch comes first and is the primary one.
   const locOrder = choosePrimary(profile?.locations || [], opts.prefer || {});
   const primaryLoc = locOrder.primary;
-  if (locOrder.ordered.length) {
+  const contactCoversLocations = locOrder.ordered.length >= 2 && (insert || comps.some((c) => c.type === 'ContactDetails'));   // the contact section shows one card per branch (VP-022), so the separate branch cards are not repeated
+  if (locOrder.ordered.length && !contactCoversLocations) {
     const locCard = (l) => ({ image: '', imageAlt: '', title: clip(l.name, 100), text: clip([l.address, l.hours && `Hours: ${l.hours}`, l.phone, l.email].filter(Boolean).join(' · '), 300), meta: l === primaryLoc ? 'Your nearest branch' : '', url: httpsLink(l.mapUrl || l.pageUrl), linkLabel: l.mapUrl ? 'Get directions' : l.pageUrl ? 'Branch page' : '' });
     if (!asProfileCards('locations', 'Our locations', locOrder.ordered, 'Locations section', 'contact', locCard, 6)) unplaced.push({ what: 'Locations', why: 'This design has no section for branches.' });
   }
 
   // ---- pictures, FAQ and offers (VP-019..021): one section each, from what the owner approved, picked / ordered / pinned like products and services
-  const EXTRA_COLL = { gallery: 'assets', faqs: 'faqs', offers: 'offers' };
+  const EXTRA_COLL = { gallery: 'assets', faqs: 'faqs', offers: 'offers', contact: 'contacts' };
   const extraSection = (kind, { exclude = [] } = {}) => {
     const target = extraTarget(comps, kind);
     const holder = target.id ? comps.find((c) => c.props?.id === target.id) : null;
     const sel = catalogOpt[kind] || selectionFromMarker(holder?.props) || {};
-    const sec = buildExtra(profile, kind, sel, { comps, now, exclude });
+    const sec = buildExtra(profile, kind, sel, { comps, now, exclude, prefer: opts.prefer });
     if (!sec.rows.length) return false;
-    const first0 = (profile?.[EXTRA_COLL[kind]] || []).find((x) => x.id === sec.ids[0]);
-    const src = provenanceOf(first0?.provenance);
-    const group = kind === 'gallery' ? 'gallery' : 'sections';
+    const first0 = (profile?.[EXTRA_COLL[kind]] || []).find((x) => x.id === sec.ids[0]) || (kind === 'contact' ? (profile?.contacts || [])[0] || (profile?.locations || [])[0] : null);
+    const src = provenanceOf(first0?.provenance || (kind === 'contact' ? (biz.phone || biz.email || biz.address) : null));
+    const group = kind === 'gallery' ? 'gallery' : kind === 'contact' ? 'contact' : 'sections';
     const label = `${EXTRA_LABEL[kind]} section`;
     const meta = { catalog: { kind, section: 'section', shown: sec.shown, total: sec.total, hidden: sec.hidden, mode: sec.mode, pinned: sec.pinned.length }, autoFill: { ...sec.marker } };
     const layout = kind === 'gallery' && ['grid', 'carousel', 'masonry'].includes(sel.layout) ? sel.layout : '';
-    const alsoFor = (id) => [{ path: `${id}#total`, next: sec.extra.total }, ...(layout ? [{ path: `${id}#layout`, next: layout }] : [])];
+    const alsoFor = (id) => [{ path: `${id}#total`, next: sec.extra.total }, ...(layout ? [{ path: `${id}#layout`, next: layout }] : []), ...(kind === 'contact' ? [{ path: `${id}#name`, next: sec.extra.name || '' }, ...(catalogOpt.contact?.protect === 'yes' ? [{ path: `${id}#protect`, next: 'yes' }] : [])] : [])];
     const hand = holder && readMarker(holder.props)?.kind === kind && !extraStillAuto(holder.props);
     if (target.id) {
       add({ path: `${target.id}#${sec.prop}`, label, group, next: sec.rows, source: src, itemIds: sec.ids, warnings: hand ? ['You changed this section by hand. Applying it replaces your changes.'] : [], also: alsoFor(target.id), ...meta });
       return true;
     }
     if (!insert) return false;
-    const blk = newExtraBlock(kind, extraBlockId(kind), [], {}, undefined, { layout });
+    const blk = newExtraBlock(kind, extraBlockId(kind), [], {}, undefined, { layout, protect: catalogOpt.contact?.protect });
     out.push(proposal({ path: `${blk.props.id}#${sec.prop}`, label: `${label} (new section)`, group, old: undefined, next: sec.rows, source: src, itemIds: sec.ids, insert: { block: blk, before: BLOCK_ANCHORS }, also: alsoFor(blk.props.id), ...meta }));
     return true;
   };
@@ -339,6 +349,10 @@ export function buildProposals(profile, puckData, opts = {}) {
   // The other approved pictures go into one gallery section (the owner picks which, in what order and the layout; the ones above are not repeated).
   const placedIds = pics.slice(0, gallery.length).map((a) => a.id);
   if (!extraSection('gallery', { exclude: placedIds }) && pics.length && !gallery.length && !insert) unplaced.push({ what: 'Pictures', why: 'This design has no picture section. Use the picture picker in a section instead.' });
+
+  // ---- contact details (VP-022): the prospect business's own approved phone, email, address, hours, branches and social links in one section. The sender's booking link,
+  // buttons, lead form and own phone / email are never written (SENDER_OWNED_KEY); this section holds none of them.
+  if (!extraSection('contact') && (profile?.contacts || []).length + (profile?.locations || []).length + (factValue(biz.phone) || factValue(biz.email) || factValue(biz.address) ? 1 : 0) > 0 && !insert) unplaced.push({ what: 'Contact details', why: 'This design has no contact section for them. Add a Contact details section from the editor.' });
 
   // ---- an approved, rights-cleared video file into the video player (opt-in: it plays INSTEAD of the page's own video, so it is never ticked for the owner)
   const playable = (profile?.videos || []).map((v) => ({ v, src: videoPlayerSource(v) })).filter((x) => x.src);

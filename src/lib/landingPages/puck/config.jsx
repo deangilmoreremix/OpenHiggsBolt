@@ -7,7 +7,7 @@ import { withImagePickers } from './ImageField.jsx';
 import { withViewerOptions } from './viewerScope.jsx';
 import { withVisibility } from './visibility.jsx';
 import { PackagesCard, CalculatorBlock, Countdown, ProposalAcceptance } from './salesBlocks.jsx';
-import { ProfileCards, ImageGallery, FaqSection } from './profileBlocks.jsx';
+import { ProfileCards, ImageGallery, FaqSection, ContactDetails } from './profileBlocks.jsx';
 import { PROFILE_CARD_ROLES } from '../enhance/profileBlocks.js';
 import { FONT_OPTIONS, fontStack } from './fontChoices.js';
 import { ICON_KEYS } from '../siteIcons.js';
@@ -90,7 +90,7 @@ export const puckConfig = {
     },
   },
   categories: {
-    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance', 'ProfileCards', 'ImageGallery', 'FaqSection', 'VideoReply'] },
+    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance', 'ProfileCards', 'ImageGallery', 'FaqSection', 'ContactDetails', 'VideoReply'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
@@ -99,7 +99,7 @@ export const puckConfig = {
     VideoReply: VideoReplyComponent,
     NavBar: {
       label: 'Menu bar',
-      fields: { brand: T('Brand name'), logo: T('Logo image (https link)'), links: linkArray('Menu links'), loginLabel: T('Log-in text (empty = none)'), loginUrl: T('Log-in link'), ctaLabel: T('Button text (scrolls to the form)') },
+      fields: { brand: T('Brand name'), logo: T('Logo image (https link)'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, logoMode: { type: 'radio', label: 'Show the logo', options: [{ label: 'With the name', value: 'name' }, { label: 'Logo only (name is read aloud)', value: 'logo' }] }, links: linkArray('Menu links'), loginLabel: T('Log-in text (empty = none)'), loginUrl: T('Log-in link'), ctaLabel: T('Button text (scrolls to the form)') },
       defaultProps: { brand: 'Your brand', logo: '', links: [{ label: 'Product', url: '' }, { label: 'Pricing', url: '' }], loginLabel: 'Log In', loginUrl: '', ctaLabel: 'Book a Demo' },
       render: (p) => <C.NavBar {...p} />,
     },
@@ -107,6 +107,7 @@ export const puckConfig = {
       label: 'Hero (headline, video, form)',
       fields: {
         variant: { type: 'radio', label: 'Arrangement', options: [{ label: 'Headline, video, form', value: 'copy-video-form' }, { label: 'Video, headline, form', value: 'video-copy-form' }, { label: 'Photo story (photo behind the headline)', value: 'story' }, { label: 'Headline + form left, big video right', value: 'duo' }] },
+        logo: T('Logo image (https link)'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] },
         background: T('Background photo (https link)'),
         eyebrow: T('Small label above the headline'),
         headline: A('Headline (wrap words in [[double brackets]] to highlight)'),
@@ -175,7 +176,7 @@ export const puckConfig = {
       render: (p) => <><ListBuilderForm {...p} kind="lead-generator" /><OptinGate config={p.config} /><PixelLoader config={p.config} /></>,
     },
     CtaBar: { label: 'Bottom button bar', fields: { text: T('Text beside the button (empty = button only)'), label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), icon: iconField, offerFrom: T('Offer text shows from (date, empty = already started)'), offerUntil: T('Offer text shows until (date, empty = no end date published)'), icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
-    Footer: { label: 'Footer', fields: { text: T('Footer text'), links: linkArray('Footer links') }, defaultProps: { text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [] }, render: (p) => <C.Footer {...p} /> },
+    Footer: { label: 'Footer', fields: { text: T('Footer text'), logo: T('Logo image (https link)'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, links: linkArray('Footer links') }, defaultProps: { text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [] }, render: (p) => <C.Footer {...p} /> },
     Showcase: {
       label: 'Text + picture (or photo banner)',
       fields: {
@@ -263,6 +264,17 @@ export const puckConfig = {
       },
       defaultProps: { title: 'Frequently asked questions', items: [] },
       render: (p) => <FaqSection {...p} />,
+    },
+
+    ContactDetails: {
+      label: 'Contact details (the business\u2019s own)',
+      fields: {
+        title: T('Heading (optional)'), name: T('Business name'),
+        protect: { type: 'radio', label: 'Hide the email address until a visitor clicks "Show"', options: [{ label: 'No', value: 'no' }, { label: 'Yes (reduces spam)', value: 'yes' }] },
+        items: { type: 'array', label: 'Details (up to 20)', arrayFields: { kind: { type: 'select', label: 'What it is', options: [{ label: 'Phone', value: 'phone' }, { label: 'Email', value: 'email' }, { label: 'Address', value: 'address' }, { label: 'Opening hours', value: 'hours' }, { label: 'Contact page', value: 'page' }, { label: 'Contact form link', value: 'form' }, { label: 'Branch', value: 'location' }, { label: 'Social profile', value: 'social' }] }, label: T('Label'), text: A('Text (the number, address, hours or link text)'), to: T('Link (https, mailto: or tel:)'), hours: T('Hours of this branch'), phoneText: T('Phone shown (branch)'), dial: T('Phone to dial (branch, digits)'), note: T('Short note (branch)') }, getItemSummary: (i) => `${i.label || i.kind || 'Detail'}: ${i.text || ''}`.slice(0, 60), defaultItemProps: { kind: 'phone', label: 'Phone', text: '', to: '' } },
+      },
+      defaultProps: { title: 'Contact us', name: '', protect: 'no', items: [] },
+      render: (p) => <ContactDetails {...p} />,
     },
 
     LeadMagnetCard: { label: 'Download / sign-up card', fields: { columns: cols, tag: T('Small label'), title: T('Title'), cover: T('Text on the book cover'), text: A('Text'), placeholder: T('Email box hint'), buttonLabel: T('Button text') }, defaultProps: { columns: 2, tag: 'FREE RESOURCE', title: 'Get the free playbook', cover: 'The Personalized Video Playbook', text: 'A short guide with templates and scripts.', placeholder: 'Enter your email', buttonLabel: 'Send me the playbook' }, render: (p) => <C.LeadMagnetCard {...p} /> },

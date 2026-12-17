@@ -13,7 +13,7 @@ import * as sections from '@/src/lib/landingPages/enhance/catalogSections.js'
 import * as texts from '@/src/lib/landingPages/enhance/pageDescriptions.js'
 import { ui } from './ui'
 
-export type CatalogSel = { ids?: string[]; pin?: string | string[] | false; limit?: number; layout?: 'cards' | 'grid' | 'carousel' | 'masonry' }
+export type CatalogSel = { protect?: 'yes' | 'no'; ids?: string[]; pin?: string | string[] | false; limit?: number; layout?: 'cards' | 'grid' | 'carousel' | 'masonry' }
 export type CatalogSelections = Record<string, CatalogSel>
 export type Doc = { puck: any; publish?: any }
 type Change = any
@@ -52,12 +52,18 @@ export function CatalogPicker({ overview, onChange, onApply, disabled }: {
         const move = (id: string, d: number) => { const cur = ids(); const i = cur.indexOf(id); const j = i + d; if (i < 0 || j < 0 || j >= cur.length) return; [cur[i], cur[j]] = [cur[j], cur[i]]; set({ ids: cur }) }
         const pin = Array.isArray(sel.pin) ? sel.pin.join(' ') : typeof sel.pin === 'string' ? sel.pin : ''
         return (
-          <fieldset key={o.kind} data-catalog-kind={o.kind} className={`${ui.panel} grid gap-2`}>
+          <fieldset key={o.kind} data-catalog-kind={o.kind} className={`${ui.panel} grid gap-2 min-w-0 grid-cols-[minmax(0,1fr)] [&>*]:min-w-0`}>
             <legend className="px-1 text-xs font-bold text-white">{o.label}</legend>
             <p data-catalog-count className="text-[11px] text-white/60">Showing {o.shownIds.length} of {o.total}. {STATE_TEXT[o.state] || ''}</p>
+            {o.kind === 'contact' ? (
+              <div className="grid gap-1">
+                {o.senderNote ? <p data-contact-sender-note className="text-[11px] text-sky-200">{o.senderNote}</p> : null}
+                <label className="flex items-center gap-2 text-[11px] text-white/70"><input type="checkbox" data-contact-protect checked={(sel.protect ?? (o.protect ? 'yes' : 'no')) === 'yes'} disabled={disabled} onChange={(e) => set({ protect: e.target.checked ? 'yes' : 'no' })} /> Hide the email address until a visitor clicks &quot;Show email&quot; (a little protection from scrapers; the address is still public once shown)</label>
+              </div>
+            ) : null}
             {o.note ? <p data-catalog-note className="text-[11px] text-amber-200">{o.note}</p> : null}
             {o.target?.type === 'FeaturesCard' ? <p data-catalog-featurelist className="text-[11px] text-white/50">This design shows them in its own feature list: the name, the price and a short text, with no pictures or links. Choose the cards layout below to show pictures and approved links.</p> : null}
-            <ul className="grid gap-1">
+            <ul className="grid gap-1 grid-cols-[minmax(0,1fr)] min-w-0">
               {rows.map((it: any) => {
                 const on = o.shownIds.includes(it.id)
                 const pos = o.shownIds.indexOf(it.id)
@@ -69,7 +75,7 @@ export function CatalogPicker({ overview, onChange, onApply, disabled }: {
                       <span className="truncate">{it.name}</span>
                       {it.pinned ? <span className={ui.chip}>first for this prospect</span> : null}
                     </label>
-                    <span className="text-[10px] text-white/40">{[it.price, o.kind === 'faqs' ? '' : it.hasPicture ? 'picture' : 'no picture', it.hasDescription ? '' : o.kind === 'gallery' ? 'no description (the business name is used)' : 'no description'].filter(Boolean).join(' · ')}</span>
+                    <span className="text-[10px] text-white/40">{[it.price, o.kind === 'faqs' || o.kind === 'contact' ? '' : it.hasPicture ? 'picture' : 'no picture', it.hasDescription ? '' : o.kind === 'gallery' ? 'no description (the business name is used)' : 'no description'].filter(Boolean).join(' · ')}</span>
                     {on ? (
                       <span className="flex gap-1">
                         <button type="button" aria-label={`Move ${it.name} up`} data-catalog-up className={ui.ghost} disabled={disabled || pos <= 0} onClick={() => move(it.id, -1)}><ArrowUp size={12} /></button>
@@ -87,7 +93,7 @@ export function CatalogPicker({ overview, onChange, onApply, disabled }: {
                     <option value="grid">Grid</option><option value="carousel">Carousel (swipe or scroll)</option><option value="masonry">Masonry (mixed heights)</option>
                   </select>
                 </label>
-              ) : o.kind === 'faqs' || o.kind === 'offers' ? null : (
+              ) : o.kind === 'faqs' || o.kind === 'offers' || o.kind === 'contact' ? null : (
               <label className="grid gap-1 text-[10px] text-white/40">Layout
                 <select data-catalog-layout className={ui.input} value={sel.layout === 'cards' ? 'cards' : 'design'} disabled={disabled} onChange={(e) => set({ layout: e.target.value === 'cards' ? 'cards' : undefined })}>
                   <option value="design">{o.target?.type === 'FeaturesCard' ? "The design's own list (name, price, short text)" : 'Cards (pictures, price, text, approved link)'}</option>
@@ -273,11 +279,11 @@ export function SectionsPanel({ profile, getDoc, setDoc, baseline, objective, pr
   const [log, setLog] = useState<Change[]>([])
   const [message, setMessage] = useState('')
   const doc = getDoc()
-  const overview = useMemo(() => (profile && doc?.puck ? catalogOverview(profile, doc.puck, sels) : []), [profile, doc?.puck, sels, tick]) // eslint-disable-line react-hooks/exhaustive-deps
+  const overview = useMemo(() => (profile && doc?.puck ? catalogOverview(profile, doc.puck, sels, { prefer }) : []), [profile, doc?.puck, sels, tick]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!profile) return null
   const apply = (kind: string, confirmed = false): void => {
     const cur = getDoc()
-    const r = applyCatalog(cur.puck, profile, kind, sels[kind] || {}, { confirmed })
+    const r = applyCatalog(cur.puck, profile, kind, sels[kind] || {}, { confirmed, prefer })
     if (!r.applied && (r.reason === 'edited' || r.reason === 'unmarked')) {
       if (!window.confirm(r.reason === 'edited' ? 'You changed this section by hand. Replace its cards with your approved items?' : 'The design already has text in this section. Replace it with your approved items?')) return
       return apply(kind, true)
@@ -295,7 +301,7 @@ export function SectionsPanel({ profile, getDoc, setDoc, baseline, objective, pr
   }
   return (
     <details data-sections-panel open={defaultOpen || undefined} className={`${ui.panel} text-xs`}>
-      <summary className="cursor-pointer font-bold text-white">Products, services, pictures, questions, offers and descriptions from your approved profile</summary>
+      <summary className="cursor-pointer font-bold text-white">Products, services, pictures, questions, offers, contact details and descriptions from your approved profile</summary>
       <div className="grid gap-3 mt-3">
         <p className="text-white/50">Only items you approved are used. Pick which ones appear and in what order, apply, and undo. Text you typed is never replaced without asking.</p>
         <CatalogPicker overview={overview} onChange={(k, s) => setSels((p) => ({ ...p, [k]: s }))} onApply={(k) => apply(k)} />

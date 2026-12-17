@@ -13,6 +13,7 @@ import DiscoveryStatus from './DiscoveryStatus'
 import Disclosure from './Disclosure'
 import { SavedProfileOffer, SaveToClients } from './SavedProfileBridge'
 import { SectionsPanel } from './SectionsPanels'
+import LogoVariants from './LogoVariants'
 import { ui } from './ui'
 
 export type BusinessProfilePanelProps = {
@@ -196,6 +197,10 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
           </div>
 
           <SectionsPanel profile={profile} getDoc={() => ({ puck: getData(), publish: publish || {} })}
+            setDoc={(d) => { if (JSON.stringify(d.puck) !== JSON.stringify(getData())) applyData(d.puck); if (d.publish && JSON.stringify(d.publish) !== JSON.stringify(publish || {})) onPublish?.(d.publish) }} />
+
+          <LogoVariants profile={profile} onProfile={onProfile}
+            getDoc={() => ({ puck: getData(), publish: publish || {} })}
             setDoc={(d) => { if (JSON.stringify(d.puck) !== JSON.stringify(getData())) applyData(d.puck); if (d.publish && JSON.stringify(d.publish) !== JSON.stringify(publish || {})) onPublish?.(d.publish) }} />
 
           <div className={`${ui.card} grid gap-2`}>

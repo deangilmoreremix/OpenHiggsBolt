@@ -73,3 +73,12 @@ Client mapping (only if `remix-new-editor` has its own Video Pages client): the 
 Rules: hours are copied as published; "open now" is never computed by the worker; a rating is copied as published and never averaged or combined; a review from a platform is flagged, never treated as owned.
 
 Deploy: not run from this task. The same owner deploy step as section 4 applies; after it, check one real site with a store-locator page and one with Review markup. Verification here is recorded fixtures and local HTML (pytest) only.
+
+## Task 08 worker change (logo candidates, VP-023 / VP-024)
+
+Backward compatible; no schema field was added. Not deployed from this task (same owner deploy step as above).
+
+1. `crawler.py` `_extract_assets` now also reads `<link rel="icon" | "shortcut icon" | "mask-icon">` (context `site-icon`, the `sizes="WxH"` hint kept as width / height when plain numbers) and `<link rel="apple-touch-icon">` (context `apple-touch-icon`). They are always category `logo` and skip the favicon junk filter; an address that still looks like a tracking pixel (`pixel`, `beacon`, `tracking`, `spacer`, `1x1`) is still dropped.
+2. An `<img>` that looks like the site's logo (class, id, alt or address says logo / wordmark / brandmark / navbar-brand) and sits inside a header, nav or footer gets context `header-logo` or `footer-logo` (new helper `_logo_region`). Ordinary pictures in a header keep their old classification and context.
+3. The client reads these contexts in `src/lib/landingPages/enhance/logos.js` (`sourceOf`) as the logo's source: header, footer, site icon, apple-touch icon, share image (`opengraph`).
+4. Tests: `tests/test_logo_candidates.py` (6 tests). The plumber scenario fixture was regenerated (`python3 tests/scenario_sites.py`) because its logo now carries `header-logo`; `PARITY_MANIFEST.json` was rewritten (`node scripts/worker-parity.mjs --write`). Worker pytest: 367 passed here.

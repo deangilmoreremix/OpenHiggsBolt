@@ -621,13 +621,35 @@ export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscri
 
 /* ---------- page sections ---------- */
 
-export function NavBar({ brand, logo, links, loginLabel, loginUrl, ctaLabel }) {
+/**
+ * A logo imported from the owner's approved business profile (VP-023): drawn through an <img> only (an SVG is never inline), at its own shape (never stretched),
+ * no taller than the slot allows, on a backing chip when the logo and the background would not contrast. A picture that fails to load is dropped (`onFail`), so the
+ * page never shows a broken image and the business name shows as text instead.
+ */
+function LogoImg({ src, alt, w, h, max, maxW, backing, onFail, className = '' }) {
+  const url = safeImageUrl(src);
+  if (!url) return null;
+  const mh = Math.max(16, Math.min(160, Number(max) || 40)); const mw = Math.max(16, Math.min(320, Number(maxW) || 200));
+  const W = Math.round(Number(w)) || 0; const H = Math.round(Number(h)) || 0;
+  const img = <img className={`pk-logo-img ${className}`.trim()} src={url} alt={alt} {...(W && H ? { width: W, height: H } : {})} decoding="async" data-logo-img style={{ width: 'auto', height: 'auto', maxHeight: mh, maxWidth: mw, objectFit: 'contain', borderRadius: 0, ...(W && H ? { aspectRatio: `${W} / ${H}` } : {}) }} onError={onFail} />;
+  return ['light', 'dark'].includes(backing) ? <span className={`pk-logo-chip pk-logo-chip--${backing}`} data-logo-backing={backing}>{img}</span> : img;
+}
+
+export function NavBar({ brand, logo, logoAlt, logoW, logoH, logoMax, logoMaxW, logoBacking, logoMode, links, loginLabel, loginUrl, ctaLabel }) {
   const t = useTokens();
+  const [failed, setFailed] = useState(false);
   const filledLogo = t(logo);   // {{companylogo}} is filled from the contact; an empty or unsafe result shows no image
   const logoUrl = safeImageUrl(filledLogo) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(filledLogo) ? filledLogo : '');
+  const imported = !!(logoUrl && (logoAlt || logoMax) && safeImageUrl(logoUrl));   // an imported logo carries its own alt text and size limit; a bare address keeps the design's 34px square
+  const name = t(brand);
+  const showLogo = imported && !failed;
+  const logoOnly = showLogo && logoMode === 'logo';
   return (
     <nav className="pk-nav" aria-label="Site">
-      <a className="pk-brand" href="#top">{logoUrl ? <img src={logoUrl} alt="" width="34" height="34" /> : null}<span>{t(brand)}</span></a>
+      <a className="pk-brand" href="#top" {...(showLogo ? { 'data-brand-logo': 'yes' } : {})}>
+        {imported ? (showLogo ? <LogoImg src={logoUrl} alt={t(logoAlt) || name} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setFailed(true)} /> : null) : (logoUrl ? <img src={logoUrl} alt="" width="34" height="34" /> : null)}
+        <span {...(showLogo ? { 'aria-hidden': 'true' } : {})} className={logoOnly ? 'pk-sr' : undefined}>{name}</span>
+      </a>
       <ul className="pk-nav-links">
         {asList(links).map((l, i) => (
           <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : <span>{t(l.label)}</span>}</li>
@@ -647,12 +669,14 @@ const cssImage = (v) => {
   return u && !/["'()\\\s<>]/.test(u) ? `url(${JSON.stringify(u)})` : '';
 };
 
-export function Hero({ variant = 'copy-video-form', background, eyebrow, headline, subhead, bullets, chip, photo, slotImage, slotVideo, bakedPlay, formOptions, formTitle, formSubtitle, submitLabel, formFields, privacy, buttons, showForm = 'yes' }) {
+export function Hero({ variant = 'copy-video-form', logo, logoAlt, logoW, logoH, logoMax, logoMaxW, logoBacking, background, eyebrow, headline, subhead, bullets, chip, photo, slotImage, slotVideo, bakedPlay, formOptions, formTitle, formSubtitle, submitLabel, formFields, privacy, buttons, showForm = 'yes' }) {
   const t = useTokens();
   const fields = asList(formFields).filter((f) => f.key && f.label).map((f) => ({ ...f, key: String(f.key).replace(/[^a-z0-9_]/gi, '').toLowerCase() }));
+  const [logoFailed, setLogoFailed] = useState(false);
   return (
     <header className={`pk-hero pk-hero--${variant}`} id="top" style={cssImage(background) ? { '--pk-hero-bg': cssImage(background) } : undefined}>
       <div className="pk-hero-copy">
+        {logo && !logoFailed ? <p className="pk-hero-logo"><LogoImg src={t(logo)} alt={t(logoAlt) || ''} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setLogoFailed(true)} /></p> : null}
         {eyebrow ? <span className="pk-eyebrow">{t(eyebrow)}</span> : null}
         <AccentText as="h1" className="pk-headline" text={headline} />
         {subhead ? <p className="pk-subhead">{t(subhead)}</p> : null}
@@ -713,10 +737,12 @@ export function ContactBand({ eyebrow, title, text, fields, submitLabel, success
   );
 }
 
-export function Footer({ text, links }) {
+export function Footer({ text, links, logo, logoAlt, logoW, logoH, logoMax, logoMaxW, logoBacking }) {
   const t = useTokens();
+  const [failed, setFailed] = useState(false);
   return (
     <footer className="pk-footer">
+      {logo && !failed ? <p className="pk-footer-logo"><LogoImg src={t(logo)} alt={t(logoAlt) || ''} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setFailed(true)} /></p> : null}
       {text ? <p>{t(text)}</p> : null}
       <ul>{asList(links).map((l, i) => <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : <span>{t(l.label)}</span>}</li>)}</ul>
     </footer>

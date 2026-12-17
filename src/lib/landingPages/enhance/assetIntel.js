@@ -276,6 +276,38 @@ export const MEASURE_EDGE = 64;
 const cache = new Map();
 
 /**
+ * A picture loaded as an <img crossorigin="anonymous">: allowed by the page's image rules (https), and readable on a canvas only when its website sends the
+ * permission header. null when it cannot load that way (the website does not allow it, or it is not a picture). Never throws.
+ */
+export function loadImageCors(url, { doc = globalThis.document, timeoutMs = 8000 } = {}) {
+  return new Promise((resolve) => {
+    try {
+      if (!doc?.createElement || !/^https:\/\/[^\s"'<>()\\]+$/i.test(String(url || ''))) return resolve(null);
+      const img = doc.createElement('img');
+      const timer = setTimeout(() => resolve(null), timeoutMs);
+      img.crossOrigin = 'anonymous';
+      img.onload = () => { clearTimeout(timer); const w = img.naturalWidth || img.width || 0; const h = img.naturalHeight || img.height || 0; resolve(w && h ? Object.assign(img, { width: w, height: h }) : null); };
+      img.onerror = () => { clearTimeout(timer); resolve(null); };
+      img.src = url;
+    } catch { resolve(null); }
+  });
+}
+
+/** An SVG (or any picture createImageBitmap refused) as a drawable with a width and a height, or null. Needs a document; never throws. */
+export async function svgBitmap(blob, win, doc) {
+  try {
+    if (!blob || !/svg/i.test(String(blob.type || '')) || !doc?.createElement || !win?.URL?.createObjectURL) return null;
+    const url = win.URL.createObjectURL(blob);
+    try {
+      const img = doc.createElement('img');
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url; });
+      const w = img.naturalWidth || img.width || 300; const h = img.naturalHeight || img.height || 150;
+      return Object.assign(img, { width: w, height: h });
+    } finally { win.URL.revokeObjectURL?.(url); }
+  } catch { return null; }
+}
+
+/**
  * Load a picture the way the browser would (https only) and analyse a 64px copy of it: transparency, brightness, palette, hash, aspect.
  * Uses fetch (CORS) + createImageBitmap + OffscreenCanvas (or a canvas element). A picture on another site that does not allow CORS
  * cannot be read: the result is `{ ok:false, reason:'cors' }` and nothing is guessed. Never throws; never calls our servers.
@@ -284,7 +316,7 @@ const cache = new Map();
  */
 export async function measureImage(source, { win = globalThis.window, doc = globalThis.document, edge = MEASURE_EDGE, fetchImpl = globalThis.fetch } = {}) {
   try {
-    let blob = source;
+    let blob = source; let bitmap = null;
     if (typeof source === 'string') {
       if (!/^https:\/\/[^\s"'<>()\\]+$/i.test(source)) return { ok: false, reason: 'blocked' };
       if (cache.has(source)) return cache.get(source);
@@ -292,11 +324,19 @@ export async function measureImage(source, { win = globalThis.window, doc = glob
         const res = await fetchImpl(source, { mode: 'cors', credentials: 'omit' });
         if (!res.ok) return { ok: false, reason: 'error' };
         blob = await res.blob();
-      } catch { return { ok: false, reason: 'cors' }; }
+      } catch {
+        // The app's own connection rules may not allow reading a picture from another website with fetch; a picture loaded as an image with the
+        // permission request is allowed by the image rules, and is readable only when its website says other sites may read it.
+        bitmap = await loadImageCors(source, { doc });
+        if (!bitmap) return { ok: false, reason: 'cors' };
+      }
     }
-    if (!win || typeof win.createImageBitmap !== 'function') return { ok: false, reason: 'unsupported' };
-    let bitmap;
-    try { bitmap = await win.createImageBitmap(blob); } catch { return { ok: false, reason: 'unsupported' }; }
+    if (!bitmap && (!win || typeof win.createImageBitmap !== 'function')) return { ok: false, reason: 'unsupported' };
+    if (!bitmap) try { bitmap = await win.createImageBitmap(blob); } catch {
+      // An SVG has no bitmap of its own in some browsers: draw it through an <img> from a local blob address instead (nothing is sent anywhere).
+      bitmap = await svgBitmap(blob, win, doc);
+      if (!bitmap) return { ok: false, reason: 'unsupported' };
+    }
     const k = Math.min(1, edge / Math.max(bitmap.width, bitmap.height, 1));
     const w = Math.max(1, Math.round(bitmap.width * k)); const h = Math.max(1, Math.round(bitmap.height * k));
     const canvas = typeof win.OffscreenCanvas === 'function' ? new win.OffscreenCanvas(w, h) : Object.assign(doc.createElement('canvas'), { width: w, height: h });
