@@ -3,7 +3,7 @@ name: Openverse free image and audio picker (with credits)
 area: personalization
 status: beta
 added: 2026-12-16
-pr: deangilmoreremix/OpenHiggsBolt#TBD
+pr: deangilmoreremix/OpenHiggsBolt#443
 route: Personalize modal > Add images / Add photos zones (free stock picker), product images zone (free audio)
 code:
   - netlify/functions/openverse.js

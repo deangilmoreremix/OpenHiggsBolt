@@ -3,7 +3,7 @@ name: SmartSocial (public pages and Social preview)
 area: landing
 status: beta
 added: 2026-12-17
-pr: deangilmoreremix/OpenHiggsBolt#TBD
+pr: deangilmoreremix/OpenHiggsBolt#443
 route: /smartsocial (public), /smartsocial-demo (public), /social (preview for visitors, workspace for buyers once the service exists)
 code:
   - app/smartsocial/page.js
