@@ -25,7 +25,7 @@ const REMIX = process.env.REMIX_NEW_EDITOR ? path.join(process.env.REMIX_NEW_EDI
 
 const SHARED_FILES = ['templates.ts', 'compile.ts', 'looks.ts', 'recommend.ts', 'resize.ts', 'gifPlan.ts', 'playButton.ts', 'brandFont.ts', 'templateFonts.ts', 'faceZones.ts', 'abTest.ts', 'batchQueue.ts', 'exportHistory.ts', 'data.ts', 'quality.ts', 'savedDesigns.ts', 'outreachBridge.ts']
 // Files that exist only in the authoritative copy, or differ by design (see the header).
-const ADAPTER_FILES = ['emailHtml.ts', 'exportMedia.ts', 'framePick.ts', 'videoFrames.ts', 'qr.ts', 'index.ts', 'cloudDesigns.ts', 'safeUrl.ts', 'tips.ts', 'useTemplateFonts.ts', 'cloudClient.ts']
+const ADAPTER_FILES = ['emailHtml.ts', 'exportMedia.ts', 'framePick.ts', 'videoFrames.ts', 'qr.ts', 'index.ts', 'cloudDesigns.ts', 'safeUrl.ts', 'tips.ts', 'useTemplateFonts.ts', 'cloudClient.ts', 'branding.ts', 'annotations.ts', 'motionRegistry.ts', 'projectDiff.ts', 'exportMp4.ts', 'exportMp4.test.ts']
 // The authoritative import line -> the lines the bundle copy uses instead.
 const IMPORT_REWRITES = {
   'data.ts': [[

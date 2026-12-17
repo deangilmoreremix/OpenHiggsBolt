@@ -11,6 +11,9 @@ code:
   - src/shared/personalization/localAI/mediapipeTelemetry.ts
   - components/social-publishing/thumbnail/designer/PersonalizePanel.tsx
   - components/social-publishing/thumbnail/designer/ExportPanel.tsx
+  - components/social-publishing/thumbnail/designer/groupOps.ts
+  - components/social-publishing/thumbnail/designer/personalized/exportMp4.ts
+  - components/social-publishing/thumbnail/designer/personalized/motionRegistry.ts
   - apps/video-outreach/src/lib/outreach/thumbnail.js
   - apps/video-outreach/src/lib/outreach/thumb/uploadedFont.js
   - components/social-publishing/thumbnail/designer/personalized/brandFont.ts
@@ -56,3 +59,15 @@ Both the free designer (Personalize > Brand font) and Video Outreach (thumbnail 
 - **Fallback is never silent.** In the free designer a notice shows when a design names a brand font this page does not have, and an export reports it. In Outreach the designer's status line, and the result line after a bulk run, say the font could not be loaded or is not on this device and that the default font (Inter) was used.
 - **Not covered.** The picture layouts of Outreach's Layouts tab keep their own bundled open fonts; the font is not attached to a saved prospect profile; only Chromium was tested.
 - **Checks.** `tests/outreach/thumb-uploaded-font.vitest.test.ts`, `components/social-publishing/thumbnail/designer/personalized/__tests__/brandFontChecks.test.ts` and `brandFontPersist.test.ts`; the Chromium spec `scripts/e2e-outreach/thumbnails.cjs` (brand font section) proves a custom font changes the drawn pixels, a download matches the preview, a bulk run keeps the font, a damaged file is refused, and a missing file shows the fallback notice.
+
+## Editor and export additions (ported from remix-new-editor)
+
+- **Canvas editing:** drag a box round several layers to select them (Shift adds, Ctrl or Cmd toggles, Escape clears), then group, ungroup, rename a group, move, scale, turn, duplicate, lock, hide and reorder it as one. Space or the Hand button moves the view, Ctrl and the wheel zooms about the pointer, Reset view returns to Fit. Layers also copy and paste, and tick boxes align, spread or delete several layers. Code: `groupOps.ts`, `layerOps.ts`, `DesignerStage.tsx`, `ThumbnailDesigner.tsx`.
+- **Compare saved versions:** tick two saved versions to see them side by side with a plain list of what changed; restoring one saves it as the newest revision, so history is never overwritten. Code: `SavedDesignsPanel.tsx`, `personalized/projectDiff.ts`.
+- **MP4 preview:** the Export panel's **Make MP4** button encodes a real H.264 MP4 of the animation in the browser (through the app's existing `mediabunny` dependency, loaded only when the button is pressed). It plays once; the GIF loops. If the browser cannot encode H.264 the button says so. Code: `personalized/exportMp4.ts`.
+- **Movement choices:** the Movement box lists only effects that change the design (play button, presenter, website, greeting fade, headline pop, text drifting, bouncing badge). Code: `personalized/motionRegistry.ts`, `personalized/compile.ts`.
+- **Branding and annotations:** co-branded thumbnails (`personalized/branding.ts`, `coLogoUrl`) and screenshot annotations (`personalized/annotations.ts`) are in the data layer and tests; their panels are not wired into this repository's Personalize panel yet.
+
+Not ported (this repository has no equivalent libraries): the Bulk tab (needs the outreach draft and zip store), the cloud saved-designs client, found-pictures from website discovery, and the picture tools. See the remix-new-editor tracker for those.
+
+Checked in a real Chromium against this repository's designer mounted on its own (not inside the full Next.js app): marquee select, group, move by exactly the drag, Ctrl+wheel zoom, compare and restore, and an H.264 MP4 (600x338, 3 s, 36 frames) read back with ffprobe.
