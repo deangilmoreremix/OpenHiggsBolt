@@ -366,6 +366,27 @@ const mediaByTrack = new Map<string, MediaEntry[]>();
 for (const m of academyMedia) mediaByTrack.set(m.track, [...(mediaByTrack.get(m.track) ?? []), m]);
 const baseName = (src: string) => src.replace(/^.*\//, '').replace(/\.[a-z0-9]+$/i, '');
 const humanize = (name: string) => { const t = name.replace(/[-_]+/g, ' ').replace(/\s+clip$/i, '').replace(/\bai\b/gi, 'AI').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+// What a lesson teaches, read from its markdown: how long it takes, what you finish with, its numbered steps, the
+// "Check yourself" items and the common mistakes. Every Academy lesson is written to this shape.
+const plain = (t: string) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+const sectionBullets = (md: string, heading: string, max: number): string[] => {
+  const m = md.match(new RegExp(`^## ${heading}\\s*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
+  return m ? m[1].split('\n').map((l) => l.match(/^\s*(?:[-*]\s+(?:\[[ x]\]\s+)?|\d+\.\s+)(.+)$/)?.[1]).filter((x): x is string => !!x).map(plain).slice(0, max) : [];
+};
+const lessonDetail = (track: string, lesson: string) => {
+  try {
+    const md = fs.readFileSync(path.join(academyRootForTitles, track, 'lessons', `${lesson}.md`), 'utf8');
+    const time = md.match(/\*\*Time:\*\*\s*([^.]+)\./)?.[1];
+    const outcome = md.match(/\*\*You will finish with:\*\*\s*([^\n]+?)\s*$/m)?.[1];
+    const steps = [...md.matchAll(/^### \d+\.\s+(.+)$/gm)].map((m) => plain(m[1])).slice(0, 8);
+    const checks = sectionBullets(md, 'Check yourself', 4);
+    const mistakes = sectionBullets(md, 'Common mistakes', 4);
+    return {
+      ...(time ? { time: plain(time) } : {}), ...(outcome ? { outcome: plain(outcome).replace(/\.$/, '') } : {}),
+      ...(steps.length ? { steps } : {}), ...(checks.length ? { checks } : {}), ...(mistakes.length ? { mistakes } : {}),
+    };
+  } catch { return {}; }
+};
 const academyVideos = (tracks: string[]) => {
   const perTrack = tracks.map((t) => (mediaByTrack.get(t) ?? []).filter((m) => m.type === 'video'));
   const picked: MediaEntry[] = [];
@@ -417,7 +438,7 @@ for (const s of kb) {
           guideUrl: academyStudioUrl(id),
           workflows: ((s.exampleWorkflows as { title: string; steps: string[] }[] | undefined) ?? []).map((w) => ({ title: w.title, steps: w.steps })),
           lessons: [
-            ...ag.lessons.map((l) => ({ title: lessonTitle(l.track, l.lesson), why: l.why, url: academyTrackUrl(l.track, l.lesson) })),
+            ...ag.lessons.map((l) => ({ title: lessonTitle(l.track, l.lesson), why: l.why, url: academyTrackUrl(l.track, l.lesson), ...lessonDetail(l.track, l.lesson) })),
             ...(ag.resellerLessons ?? []).map((l) => ({ title: `${l.id} ${l.title}`, why: 'Reseller Setup Walkthrough', url: `/academy/reseller/launch?lesson=${l.id}` })),
           ],
           courses: ag.tracks.map((t) => ({ title: trackTitle(t), url: academyTrackUrl(t) })),

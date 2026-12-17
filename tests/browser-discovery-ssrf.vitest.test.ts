@@ -905,7 +905,7 @@ describe('netlify personalization-browser-discovery: authentication', () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler(netlifyEvent({ jobId: 'job-1', websiteUrl: 'https://example.com/' }))
+    const response = await mod.v1Handler(netlifyEvent({ jobId: 'job-1', websiteUrl: 'https://example.com/' }))
 
     // No Clerk token means anonymous discovery — allowed because discovery is free.
     expect(response.statusCode).not.toBe(401)
@@ -915,7 +915,7 @@ describe('netlify personalization-browser-discovery: authentication', () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler(
+    const response = await mod.v1Handler(
       netlifyEvent({ jobId: 'job-1', websiteUrl: 'https://example.com/' }, {
         authorization: 'Basic dXNlcjpwYXNz',
       }),
@@ -928,7 +928,7 @@ describe('netlify personalization-browser-discovery: authentication', () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler(
+    const response = await mod.v1Handler(
       authenticatedEvent({ jobId: 'job-1', websiteUrl: 'https://example.com/' }, 'forged-token'),
     )
 
@@ -941,7 +941,7 @@ describe('netlify personalization-browser-discovery: authentication', () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler(
+    const response = await mod.v1Handler(
       netlifyEvent({ jobId: 'job-1', websiteUrl: 'https://example.com/' }, {
         cookie: '__session=attacker-supplied',
       }),
@@ -954,7 +954,7 @@ describe('netlify personalization-browser-discovery: authentication', () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler({ httpMethod: 'OPTIONS', headers: {}, body: '' })
+    const response = await mod.v1Handler({ httpMethod: 'OPTIONS', headers: {}, body: '' })
 
     expect(response.statusCode).toBe(204)
   })
@@ -963,7 +963,7 @@ describe('netlify personalization-browser-discovery: authentication', () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler({
+    const response = await mod.v1Handler({
       httpMethod: 'GET',
       headers: { authorization: 'Bearer session-token-valid' },
       body: '',
@@ -992,7 +992,7 @@ describe('netlify personalization-browser-discovery: SSRF gate', () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler(
+    const response = await mod.v1Handler(
       authenticatedEvent({ jobId: 'job-1', websiteUrl: url, priorityPages: [url] }, 'session-token-valid'),
     )
 
@@ -1009,7 +1009,7 @@ describe('netlify personalization-browser-discovery: SSRF gate', () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler(
+    const response = await mod.v1Handler(
       authenticatedEvent(
         { jobId: 'job-1', websiteUrl: 'http://169.254.169.254/latest/meta-data/iam/security-credentials/' },
         'session-token-valid',
@@ -1077,7 +1077,7 @@ describe('netlify personalization-browser-discovery: SSRF gate', () => {
     seams.browser.finalUrl = 'https://93.184.216.34/'
     seams.browser.candidates = [{ src: 'https://93.184.216.34/logo.png' }]
 
-    const response = await mod.handler(
+    const response = await mod.v1Handler(
       authenticatedEvent({ jobId: 'job-1', websiteUrl: 'https://93.184.216.34/' }, 'session-token-valid'),
     )
 
@@ -1109,7 +1109,7 @@ describe('netlify personalization-browser-discovery: SSRF gate', () => {
     const mod = await loadNetlifyFunction()
     seams.browser.finalUrl = 'https://93.184.216.34/'
 
-    await mod.handler(
+    await mod.v1Handler(
       authenticatedEvent({ jobId: 'job-1', websiteUrl: 'https://93.184.216.34/' }, 'session-token-valid'),
     )
 
@@ -1123,7 +1123,7 @@ describe('netlify personalization-browser-discovery: SSRF gate', () => {
     seams = installNetlifySeams()
     const mod = await loadNetlifyFunction()
 
-    const response = await mod.handler(
+    const response = await mod.v1Handler(
       authenticatedEvent({ jobId: 'job-does-not-exist', websiteUrl: 'https://example.com/' }, 'session-token-valid'),
     )
 
@@ -1140,7 +1140,7 @@ describe('netlify personalization-browser-discovery: SSRF gate', () => {
     // job with no destination to visit.
     const event = authenticatedEvent({ jobId: 'job-1' }, 'session-token-valid')
     jobWebsiteUrl = ''
-    const response = await mod.handler(event)
+    const response = await mod.v1Handler(event)
 
     expect(response.statusCode).toBe(400)
     expect(seams.browser.gotoCalls).toEqual([])
@@ -1210,7 +1210,7 @@ describe('netlify personalization-browser-discovery: subresource gate', () => {
     const mod = await loadNetlifyFunction()
     seams.browser.finalUrl = 'https://93.184.216.34/'
 
-    await mod.handler(
+    await mod.v1Handler(
       authenticatedEvent({ jobId: 'job-1', websiteUrl: 'https://93.184.216.34/' }, 'session-token-valid'),
     )
 

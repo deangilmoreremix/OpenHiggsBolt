@@ -7,8 +7,8 @@ vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ from: () => ({}
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role-test';
 
-const { sanitizeEnrichment } = await import('../intelligence-api.js');
-const { completionText } = await import('../personalizer-api.js');
+const { sanitizeEnrichment } = await import('../intelligence-api.mjs');
+const { completionText } = await import('../personalizer-api.mjs');
 
 describe('sanitizeEnrichment', () => {
   it('keeps well-typed fields and leaves omitted ones out', () => {

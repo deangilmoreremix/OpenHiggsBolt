@@ -31,6 +31,16 @@ import { muapiAuthMessage, isMuapiKeyAuthMessage } from '../lib/muapiAuthMessage
 import { shouldPromptForKeys } from '../lib/firstLoginKeyPrompt';
 import { TAB_GROUPS, groupItemIds } from './studioMenuGroups';
 import { openVideoPageFor, normalizeVideo } from '@/src/lib/landingPages/handoff.js';
+import { useNotification } from '@/components/NotificationProvider';
+import { studioCategory } from '@/lib/notifications/studioEvents';
+import NotificationBell from '@/components/notifications/NotificationBell';
+import { installMuapiHooks } from '@/lib/notifications/muapiHooks';
+
+// Install MuAPI generation hooks once (client side only) so every studio's
+// generation job is recorded in the unified notification center.
+if (typeof window !== 'undefined') installMuapiHooks();
+
+const IS_CLERK_ENABLED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 import { LandingPagePickerProvider, LandingPageAction, OPEN_VIDEO_PAGES_EVENT } from '../src/apps/video-pages/LandingPagePicker';
 
 // Lazily load the heavy `studio` package so its many studio modules are not
@@ -68,6 +78,7 @@ const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/Thumb
 const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
 const SmartDownloaderStudio = dynamic(() => import('../src/apps/smartdownloader/SmartDownloader'), { ssr: false });
 const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
+const SmartSalesStudio = dynamic(() => import('../src/apps/smartsales/SmartSales'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
 //
@@ -183,6 +194,7 @@ const TABS = [
   { id: 'vfx-studio', label: 'VFX Studio' },
   { id: 'smartwarmupai', label: 'SmartWarmupAI' },
   { id: 'agentsdr', label: 'SmartAgentSDR' },
+  { id: 'smartsales', label: 'SmartSales AI' },
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
@@ -192,6 +204,11 @@ const TABS = [
 ];
 
 function SignOutButton() {
+  if (!IS_CLERK_ENABLED) return null;
+  return <SignOutButtonAuthed />;
+}
+
+function SignOutButtonAuthed() {
   const { signOut } = useClerk();
   return (
     <button
@@ -217,6 +234,7 @@ const SLUG_TO_TAB = {
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
   agentsdr: 'agentsdr',
+  smartsales: 'smartsales',
   'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
   'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
@@ -265,11 +283,30 @@ const persistNotifications = (notifications) => {
   }
 };
 
-export default function StandaloneShell({ embedded = false, initialTab = null, demoMode = false, templateData = null, locale = 'en' } = {}) {
+export default function StandaloneShell(props = {}) {
+  if (!IS_CLERK_ENABLED) {
+    return <StandaloneShellInner {...props} authLoaded={true} isSignedIn={false} />;
+  }
+  return <StandaloneShellClerk {...props} />;
+}
+
+function StandaloneShellClerk(props) {
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  return <StandaloneShellInner {...props} authLoaded={authLoaded} isSignedIn={isSignedIn} />;
+}
+
+function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = false, templateData = null, locale = 'en', authLoaded = true, isSignedIn = false } = {}) {
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
-  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  // Unified notification bus: no-op when rendered outside <NotificationProvider>.
+  let emit, emitNotification;
+  try {
+    ({ emit, emitNotification } = useNotification());
+  } catch {
+    emit = () => {};
+    emitNotification = async () => null;
+  }
   const { openUpgradeModal } = useSmartVideoAccess();
   const auth = useAuthConfig();
   const slug = params?.slug || []; 
@@ -324,6 +361,8 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   const [settingsKeyInput, setSettingsKeyInput] = useState('');
   const [settingsOpenaiInput, setSettingsOpenaiInput] = useState('');
   const settingsClosedAt = useRef(0);
+  // RequestIds already persisted to the notification center (dedupe guard).
+  const persistedGenerations = useRef(new Set());
   const [authError, setAuthError] = useState(null);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const [personalizeSlot, setPersonalizeSlot] = useState(null);
@@ -365,11 +404,17 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
     const now = Date.now();
     const id = `notif-${now}-${Math.random()}`;
     const entry = { ...notif, id, expiresAt: now + NOTIFICATION_TTL_MS };
-    setNotifications((previous) => [
-      ...previous.filter((notification) => notification.expiresAt > now),
-      entry,
-    ].slice(-MAX_VISIBLE_NOTIFICATIONS));
-  }, []);
+    // Only surface a local toast when the user is away from the page; when the
+    // tab is visible the persistent notification center handles it.
+    if (typeof document === 'undefined' || document.hidden) {
+      setNotifications((previous) => [
+        ...previous.filter((notification) => notification.expiresAt > now),
+        entry,
+      ].slice(-MAX_VISIBLE_NOTIFICATIONS));
+    }
+    // Flow generation toasts through the unified bus.
+    emit('generation:toast', { ...entry, dedupe: id });
+  }, [emit]);
 
   const dismissNotification = useCallback((id) => {
     setNotifications((previous) => previous.filter((notification) => notification.id !== id));
@@ -540,6 +585,20 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       byTab[tabId] = {
         onGenerationStart: () => {
           setGenerationCounts((previous) => ({ ...previous, [tabId]: (previous[tabId] || 0) + 1 }));
+          try {
+            void emitNotification({
+              type: 'generation_started',
+              category: studioCategory(tabId),
+              title: `${tabLabel(tabId)} generation started`,
+              summary: `Your ${tabId} generation is running`,
+              priority: 'low',
+              actionUrl: `/studio/${tabId}`,
+              resourceType: 'generation',
+              dedupe: `gen-start:${tabId}:${Math.floor(Date.now() / 60000)}`,
+            });
+          } catch {
+            // Notification persistence is optional.
+          }
         },
         onGenerationEnd: () => {
           setGenerationCounts((previous) => {
@@ -556,6 +615,27 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
           // Every studio's finished result also goes to the account (the Library tab lists them).
           void saveCompletedToAccount(tabId, data);
           pushNotification({ type: 'success', tabId, label: tabLabel(tabId), resultUrl: data?.url || null, resultKind: data?.type === 'image' || data?.type === 'video' ? data.type : undefined });
+          // Persist to the notification center. Shared dedupe key with muapiHooks
+          // (gen-job:<requestId>) prevents duplicate rows when both fire.
+          const requestId = data?.requestId ?? data?.id ?? data?.url;
+          if (requestId && !persistedGenerations.current.has(requestId)) {
+            persistedGenerations.current.add(requestId);
+            try {
+              void emitNotification({
+                type: 'generation_complete',
+                category: studioCategory(tabId),
+                title: `${tabLabel(tabId)} generation complete`,
+                summary: `Your ${tabId} result is ready`,
+                priority: 'normal',
+                actionUrl: `/studio/${tabId}`,
+                resourceType: 'generation',
+                resourceId: requestId,
+                dedupe: `gen-job:${requestId}`,
+              });
+            } catch {
+              // Notification persistence is optional; local toast still renders.
+            }
+          }
         },
         onGenerationError: (errorOrMessage) => {
           const message = typeof errorOrMessage === 'string'
@@ -563,11 +643,25 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
             : (errorOrMessage?.message || errorOrMessage?.error || String(errorOrMessage || 'Generation failed'));
           pushNotification({ type: 'error', tabId, label: tabLabel(tabId), message });
           if (apiKeyRef.current) void fetchBalance(apiKeyRef.current);
+          try {
+            void emitNotification({
+              type: 'generation_failed',
+              category: studioCategory(tabId),
+              title: `${tabLabel(tabId)} generation failed`,
+              summary: message,
+              priority: 'high',
+              actionUrl: `/studio/${tabId}`,
+              resourceType: 'generation',
+              dedupe: `gen-fail:${tabId}:${Math.floor(Date.now() / 60000)}`,
+            });
+          } catch {
+            // Notification persistence is optional.
+          }
         },
       };
     }
     return byTab;
-  }, [fetchBalance, pushNotification, tabLabel]);
+  }, [fetchBalance, pushNotification, tabLabel, emitNotification]);
 
   const activeGenerations = TABS
     .filter((tab) => generationCounts[tab.id] > 0)
@@ -1037,6 +1131,8 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
               </button>
             )}
 
+            {!demoMode && <NotificationBell />}
+
             {!demoMode && isSignedIn && <SignOutButton />}
           </div>
         </header>
@@ -1075,6 +1171,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
+         {activeTab === 'smartsales' && <div className="absolute inset-0"><SmartSalesStudio onRequestApiKey={() => setShowApiKeyPopup(true)} /></div>}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}
          {activeTab === 'brand-studio' && (
