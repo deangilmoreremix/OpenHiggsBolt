@@ -39,3 +39,20 @@
 @media (prefers-reduced-motion: reduce) {
   .ss-theme *, .ss-theme *::before, .ss-theme *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+/*
+ * Buttons use the studio button design (the Generate and secondary buttons on smartvid.app/image): transparent, 1px border,
+ * 8px radius, bold. Primary buttons print the accent colour with a 2px accent bar on the left edge; secondary buttons are a quiet
+ * white outline. The accent is --ss-action, this app's own colour.
+ */
+.ss-theme button:not([role="tab"]):not([role="switch"]):not([class*="rounded-full"]):not([class*="ssai-"]),
+.ss-theme a[class*="bg-ss-action"] { border-radius: 8px; font-weight: 700; transition: color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease; }
+.ss-theme button[class*="bg-ss-action"], .ss-theme a[class*="bg-ss-action"] {
+  background-color: transparent; color: rgb(var(--ss-action));
+  border: 1px solid rgb(var(--ss-action) / 0.55); border-left: 2px solid rgb(var(--ss-action)); border-radius: 8px;
+}
+.ss-theme button[class*="bg-ss-action"]:hover:not(:disabled), .ss-theme a[class*="bg-ss-action"]:hover { color: #fff; box-shadow: 0 0 16px rgb(var(--ss-action) / 0.08); transform: translateY(-1px); }
+.ss-theme button[class*="bg-ss-action"]:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.ss-theme button[class*="border-ss-line"] { background-color: transparent; color: rgb(255 255 255 / 0.75); border: 1px solid rgb(255 255 255 / 0.10); border-radius: 8px; font-weight: 700; }
+.ss-theme button[class*="border-ss-line"]:hover:not(:disabled) { color: #fff; border-color: rgb(255 255 255 / 0.25); box-shadow: 0 0 10px rgb(255 255 255 / 0.04); }
+.ss-theme button:disabled { opacity: 0.4; cursor: not-allowed; }
