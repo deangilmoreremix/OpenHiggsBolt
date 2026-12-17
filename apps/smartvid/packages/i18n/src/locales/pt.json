@@ -75,7 +75,6 @@
       "documentation": "Central de ajuda",
       "documentationDescription": "Guias, FAQs e fluxos de trabalho comuns.",
       "feedback": "Feedback e problemas",
-      "feedbackDescription": "Compartilhe ideias ou reporte problemas no GitHub.",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "Relatar bugs ou solicitar recursos no GitHub.",
       "xFeedback": "Twitter",
@@ -85,9 +84,7 @@
       "faq": "FAQ",
       "faqDescription": "Perguntas frequentes e guias de solução de problemas.",
       "license": "Licença",
-      "licenseDescription": "Revise os termos da licença de código aberto.",
-      "website": "Site oficial",
-      "websiteDescription": "Destaques do produto, roadmap e notícias da comunidade."
+      "licenseDescription": "Revise os termos da licença de código aberto."
     },
     "resourcesDescription": "Links úteis para aprender mais sobre Smartvid Downloader e manter-se conectado.",
     "resourcesTitle": "Recursos",
@@ -596,8 +593,6 @@
     "cookiesHelpBrowser": "Escolha seu navegador acima para reutilizar automaticamente a sessão de login.",
     "cookiesHelpFile": "Exporte um arquivo de cookies do Netscape (consulte as perguntas frequentes do yt-dlp) e selecione-o aqui quando necessário.",
     "cookiesGuideTitle": "Precisa de um guia?",
-    "cookiesGuideDescription": "Veja um passo a passo para usar cookies no Smartvid Downloader",
-    "cookiesGuideLink": "Abrir guia de cookies",
     "openLinkError": "Falha ao abrir o link",
     "browserOptions": {
       "brave": "Brave",
@@ -1373,8 +1368,6 @@
     "rssHub": {
       "title": "Assinaturas automatizadas com RSSHub",
       "description": "Combine Smartvid Downloader com RSSHub para permitir assinaturas e downloads automatizados de várias plataformas. \nDepois de configurado, o Smartvid Downloader é executado em segundo plano e baixa automaticamente os vídeos e conteúdos mais recentes.",
-      "learnMore": "Saiba mais sobre RSSHub",
-      "openDocs": "Abra a documentação do RSSHub",
       "hint": "Não tem um URL de feed? Use o RSSHub para gerar feeds do YouTube, Twitter e milhares de outras plataformas."
     }
   },

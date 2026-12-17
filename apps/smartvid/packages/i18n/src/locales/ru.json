@@ -75,7 +75,6 @@
       "documentation": "Центр помощи",
       "documentationDescription": "Руководства, FAQ и общие рабочие процессы.",
       "feedback": "Обратная связь и проблемы",
-      "feedbackDescription": "Поделитесь идеями или сообщите о проблемах на GitHub.",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "Сообщайте об ошибках или предлагайте функции на GitHub.",
       "xFeedback": "Twitter",
@@ -85,9 +84,7 @@
       "faq": "FAQ",
       "faqDescription": "Часто задаваемые вопросы и руководства по устранению неполадок.",
       "license": "Лицензия",
-      "licenseDescription": "Ознакомьтесь с условиями лицензии с открытым исходным кодом.",
-      "website": "Официальный сайт",
-      "websiteDescription": "Основные моменты продукта, дорожная карта и новости сообщества."
+      "licenseDescription": "Ознакомьтесь с условиями лицензии с открытым исходным кодом."
     },
     "resourcesDescription": "Полезные ссылки для получения дополнительной информации о Smartvid Downloader и поддержания связи.",
     "resourcesTitle": "Ресурсы",
@@ -596,8 +593,6 @@
     "cookiesHelpBrowser": "Выберите ваш браузер выше, чтобы автоматически использовать его сеанс входа.",
     "cookiesHelpFile": "Экспортируйте файл cookie Netscape (см. FAQ yt-dlp) и выберите его здесь при необходимости.",
     "cookiesGuideTitle": "Нужна инструкция?",
-    "cookiesGuideDescription": "Посмотрите пошаговое руководство по использованию cookie в Smartvid Downloader",
-    "cookiesGuideLink": "Открыть руководство по cookie",
     "openLinkError": "Не удалось открыть ссылку",
     "browserOptions": {
       "brave": "Brave",
@@ -1373,8 +1368,6 @@
     "rssHub": {
       "title": "Автоматические подписки с RSSHub",
       "description": "Объедините Smartvid Downloader с RSSHub для включения автоматических подписок и загрузок с различных платформ. После настройки Smartvid Downloader работает в фоновом режиме и автоматически загружает последние видео и контент.",
-      "learnMore": "Узнать больше о RSSHub",
-      "openDocs": "Открыть документацию RSSHub",
       "hint": "Нет URL ленты? Используйте RSSHub, чтобы создать ленты для YouTube, Twitter и тысяч других платформ."
     }
   },

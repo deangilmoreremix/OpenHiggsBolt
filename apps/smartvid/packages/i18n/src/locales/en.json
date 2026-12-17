@@ -17,7 +17,7 @@
     "autoUpdateDescription": "Automatic updates are always enabled and new releases download in the background.",
     "microsoftStoreUpdateDescription": "Application updates are managed by Microsoft Store. Open the Store to check for updates.",
     "autoUpdateTitle": "Auto updates",
-    "description": "Download media from 1000+ sites, create searchable transcripts on your computer, and summarize, translate, or ask questions with the AI provider you choose—all in one free, open-source desktop app.",
+    "description": "Download media from 1000+ sites, create searchable transcripts, and summarize, translate, or ask questions with the AI provider you choose—all in one place.",
     "downloadEngine": {
       "status": {
         "bundled-fallback": "Bundled fallback",
@@ -78,7 +78,7 @@
       "documentation": "Help center",
       "documentationDescription": "Guides, FAQs, and common workflows.",
       "feedback": "Feedback & issues",
-      "feedbackDescription": "Share ideas or report issues on GitHub.",
+      "feedbackDescription": "Report a problem or share an idea by email.",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "Report bugs or request features on GitHub.",
       "xFeedback": "Twitter",
@@ -89,8 +89,8 @@
       "faqDescription": "Frequently asked questions and troubleshooting guides.",
       "license": "License",
       "licenseDescription": "Review the open-source license terms.",
-      "website": "Official website",
-      "websiteDescription": "Product highlights, roadmap, and community news."
+      "website": "Help and guides",
+      "websiteDescription": "Guides for downloads, transcripts, AI, subscriptions and more."
     },
     "resourcesDescription": "Useful links to learn more about Smartvid Downloader and stay connected.",
     "resourcesTitle": "Resources",
@@ -596,8 +596,8 @@
     "cookiesHelpBrowser": "Pick your browser above to reuse its signed-in session automatically.",
     "cookiesHelpFile": "Export a Netscape cookies file (see the yt-dlp FAQ) and select it here when needed.",
     "cookiesGuideTitle": "Need a walkthrough?",
-    "cookiesGuideDescription": "See step-by-step guidance for using cookies in Smartvid Downloader",
-    "cookiesGuideLink": "Open cookies guide",
+    "cookiesGuideDescription": "How to add a cookies file for videos that need a sign-in",
+    "cookiesGuideLink": "Open the guide",
     "cookiesSetup": {
       "statusNotConfigured": "Not set up",
       "statusNotConfiguredHint": "Downloads that need a signed-in account will fail until you set this up",
@@ -1373,8 +1373,8 @@
     "rssHub": {
       "title": "Automated Subscriptions with RSSHub",
       "description": "Combine Smartvid Downloader with RSSHub to enable automated subscriptions and downloads from various platforms. Once set up, Smartvid Downloader runs in the background and automatically downloads the latest videos and content.",
-      "learnMore": "Learn more about RSSHub",
-      "openDocs": "Open RSSHub Documentation",
+      "learnMore": "Read the Subscriptions guide",
+      "openDocs": "Open the Subscriptions guide",
       "hint": "Don't have a feed URL? Use RSSHub to generate feeds for YouTube, Twitter, and thousands of other platforms."
     }
   },

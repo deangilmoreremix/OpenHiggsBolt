@@ -75,7 +75,6 @@
       "documentation": "Yardım merkezi",
       "documentationDescription": "Kılavuzlar, SSS'ler ve yaygın iş akışları.",
       "feedback": "Geri bildirim & sorunlar",
-      "feedbackDescription": "Fikirlerinizi paylaşın, sorunları bildirin veya birden fazla kanal aracılığıyla geri bildirimde bulunun.",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "GitHub'da hataları bildirin veya özellikler talep edin.",
       "xFeedback": "Twitter",
@@ -85,9 +84,7 @@
       "faq": "SSS",
       "faqDescription": "SSS ve sorun giderme kılavuzları.",
       "license": "Lisans",
-      "licenseDescription": "Açık kaynak lisans koşullarını inceleyin.",
-      "website": "Resmi web sitesi",
-      "websiteDescription": "Ürün özellikleri, yol haritası ve topluluk haberleri."
+      "licenseDescription": "Açık kaynak lisans koşullarını inceleyin."
     },
     "resourcesDescription": "Smartvid Downloader hakkında daha fazla bilgi edinmek ve bağlantıda kalmak için faydalı bağlantılar.",
     "resourcesTitle": "Kaynaklar",
@@ -596,8 +593,6 @@
     "cookiesHelpBrowser": "Yukarıdan tarayıcınızı seçin, oturum bilgilerinizi otomatik yeniden kullanın.",
     "cookiesHelpFile": "Netscape çerez dosyasını dışa aktarın (yt-dlp SSS bölümüne bakın) ve gerektiğinde buradan seçin.",
     "cookiesGuideTitle": "Bir rehbere mi ihtiyacınız var?",
-    "cookiesGuideDescription": "Smartvid Downloader'de çerezleri kullanmak için adım adım kılavuzu inceleyin",
-    "cookiesGuideLink": "Çerez kılavuzunu aç",
     "openLinkError": "Bağlantı açılamadı",
     "browserOptions": {
       "brave": "Brave",
@@ -1373,8 +1368,6 @@
     "rssHub": {
       "title": "RSSHub ile Otomatik Abonelikler",
       "description": "Smartvid Downloader'yi RSSHub ile birleştirerek çeşitli platformlardan otomatik abonelik ve indirme özelliğini etkinleştirin. Kurulum tamamlandıktan sonra Smartvid Downloader arka planda çalışır ve en son videoları ve içerikleri otomatik olarak indirir.",
-      "learnMore": "RSSHub hakkında daha fazla bilgi edinin",
-      "openDocs": "RSSHub Dökümantasyonunu Aç",
       "hint": "Besleme URL’niz yok mu? RSSHub ile YouTube, Twitter ve binlerce başka platform için besleme oluşturun."
     }
   },

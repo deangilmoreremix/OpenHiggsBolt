@@ -285,7 +285,7 @@ export function AiProvidersPanel() {
   const activeProviderId = snapshot?.activeProviderId ?? null
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
+      <div className="space-y-2" hidden>
         <h3 className="px-1 font-medium text-muted-foreground text-sm">
           {t('settings.ai.smartvidCloudSection')}
         </h3>

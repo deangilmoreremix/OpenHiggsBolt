@@ -75,7 +75,6 @@
       "documentation": "ヘルプセンター",
       "documentationDescription": "ガイド、FAQ、一般的なワークフロー。",
       "feedback": "フィードバックと問題",
-      "feedbackDescription": "GitHubでアイデアを共有したり問題を報告したりしてください。",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "GitHub でバグ報告や機能要望を送ってください。",
       "xFeedback": "Twitter",
@@ -85,9 +84,7 @@
       "faq": "FAQ",
       "faqDescription": "よくある質問とトラブルシューティングガイド。",
       "license": "ライセンス",
-      "licenseDescription": "オープンソースライセンス条項を確認してください。",
-      "website": "公式ウェブサイト",
-      "websiteDescription": "製品のハイライト、ロードマップ、コミュニティニュース。"
+      "licenseDescription": "オープンソースライセンス条項を確認してください。"
     },
     "resourcesDescription": "Smartvid Downloaderについてもっと学び、つながりを保つための有用なリンク。",
     "resourcesTitle": "リソース",
@@ -596,8 +593,6 @@
     "cookiesHelpBrowser": "サインイン セッションを自動的に再利用するには、上記のブラウザーを選択してください。",
     "cookiesHelpFile": "Netscape Cookie ファイルをエクスポートし (yt-dlp FAQ を参照)、必要に応じてここで選択します。",
     "cookiesGuideTitle": "使い方の案内が必要ですか？",
-    "cookiesGuideDescription": "Smartvid Downloaderでクッキーを使う手順を確認できます",
-    "cookiesGuideLink": "Cookies ガイドを開く",
     "openLinkError": "リンクを開けませんでした",
     "browserOptions": {
       "brave": "Brave",
@@ -1373,8 +1368,6 @@
     "rssHub": {
       "title": "RSSHub による自動サブスクリプション",
       "description": "Smartvid Downloader と RSSHub を組み合わせると、さまざまなプラットフォームからの自動サブスクリプションとダウンロードが可能になります。\nセットアップが完了すると、Smartvid Downloader がバックグラウンドで実行され、最新のビデオとコンテンツが自動的にダウンロードされます。",
-      "learnMore": "RSSHub について詳しく見る",
-      "openDocs": "RSSHub ドキュメントを開く",
       "hint": "フィード URL がありませんか？RSSHub で YouTube、Twitter など数千のプラットフォーム用フィードを生成できます。"
     }
   },

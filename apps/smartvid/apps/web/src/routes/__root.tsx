@@ -33,6 +33,7 @@ export const Route = createRootRoute({
 			},
 			{ rel: "icon", type: "image/svg+xml", href: `${import.meta.env.BASE_URL}favicon.svg` },
 			{ rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico`, sizes: "any" },
+			{ rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}apple-touch-icon.png` },
 			{ rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.json` },
 		],
 		scripts: [{ children: BRAND_BOOT_SCRIPT }],

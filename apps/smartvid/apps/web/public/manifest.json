@@ -8,6 +8,11 @@
       "sizes": "any"
     },
     {
+      "src": "apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "180x180"
+    },
+    {
       "src": "favicon.ico",
       "sizes": "64x64 32x32 24x24 16x16",
       "type": "image/x-icon"
@@ -25,6 +30,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#050505",
-  "background_color": "#050505"
+  "theme_color": "#0b0a12",
+  "background_color": "#0b0a12"
 }

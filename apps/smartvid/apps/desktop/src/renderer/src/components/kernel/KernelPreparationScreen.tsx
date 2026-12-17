@@ -16,6 +16,8 @@ interface KernelPreparationScreenProps {
 /**
  * Render the full-window local kernel preparation and recovery state.
  */
+const SUPPORT_EMAIL = "support@smartvid.app"
+const SUPPORT_SUBJECT = "Smartvid Downloader"
 export function KernelPreparationScreen({ onRetry, status }: KernelPreparationScreenProps) {
   const { t } = useTranslation()
   const appInfo = useAppInfo()
@@ -99,8 +101,8 @@ export function KernelPreparationScreen({ onRetry, status }: KernelPreparationSc
                 {t(copied ? 'kernelPreparation.copied' : 'kernelPreparation.copyLog')}
               </Button>
               <Button asChild className="min-h-11" variant="outline">
-                <a href={issueUrl} rel="noreferrer" target="_blank">
-                  <Github />
+                <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`${SUPPORT_SUBJECT} download engine`)}&body=${encodeURIComponent(errorReport.slice(0, 1500))}`} rel="noreferrer" target="_blank">
+                  {null}
                   {t('kernelPreparation.reportIssue')}
                 </a>
               </Button>

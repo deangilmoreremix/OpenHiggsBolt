@@ -25,7 +25,7 @@ So the screens, features, downloads, transcripts with speaker labels, AI prompts
 | `setup-binaries.mjs` | Links the server's yt-dlp / ffmpeg / ffprobe / node into `resources/` (upstream bundles them for Electron) |
 
 ## `[host patch]` edits to upstream files
-- Icons: the logo, tab favicon (`favicon.svg`, `favicon.ico`), tray icon and web manifest use OpenHiggsBolt's SmartVideo GO favicon (`public/favicon.svg` at the repo root), in `apps/desktop/src/renderer/{public,src/assets}`, `apps/desktop/resources` and `apps/web/public`; `index.html` and `apps/web/src/routes/__root.tsx` link them.
+- Icons: the logo, tab favicon (`favicon.svg`, `favicon.ico`), tray icon and web manifest use the SmartVideo GO favicon kit (purple rounded square with a play mark, supplied by the owner), in `apps/desktop/src/renderer/{public,src/assets}`, `apps/desktop/resources` and `apps/web/public`; `index.html` and `apps/web/src/routes/__root.tsx` link them. The Help site (`brand/`) uses the same mark.
 - `src/renderer/src/lib/local-file-src.ts`: media URLs use the host `/media` route instead of `file://`.
 - (only with `HOST_THEME=1`) `src/renderer/src/assets/global.css` + new `host-theme.css`: OpenHiggsBolt cyan palette (light + dark).
 - (only with `HOST_THEME=1`) `packages/ui/src/components/ui/{button,sonner}.tsx`, `agent-chat-composer.css`: outlined, transparent buttons.

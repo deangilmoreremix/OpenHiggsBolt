@@ -75,7 +75,6 @@
       "documentation": "Pusat bantuan",
       "documentationDescription": "Panduan, FAQ, dan alur kerja umum.",
       "feedback": "Masukan & masalah",
-      "feedbackDescription": "Bagikan ide atau laporkan masalah di GitHub.",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "Laporkan bug atau minta fitur di GitHub.",
       "xFeedback": "Twitter",
@@ -85,9 +84,7 @@
       "faq": "FAQ",
       "faqDescription": "Pertanyaan yang sering diajukan dan panduan pemecahan masalah.",
       "license": "Lisensi",
-      "licenseDescription": "Tinjau ketentuan lisensi open-source.",
-      "website": "Situs web resmi",
-      "websiteDescription": "Sorotan produk, roadmap, dan berita komunitas."
+      "licenseDescription": "Tinjau ketentuan lisensi open-source."
     },
     "resourcesDescription": "Tautan berguna untuk mempelajari lebih lanjut tentang Smartvid Downloader dan tetap terhubung.",
     "resourcesTitle": "Sumber Daya",
@@ -596,8 +593,6 @@
     "cookiesHelpBrowser": "Pilih browser Anda di atas untuk menggunakan kembali sesi masuk secara otomatis.",
     "cookiesHelpFile": "Ekspor file cookie Netscape (lihat FAQ yt-dlp) dan pilih di sini saat diperlukan.",
     "cookiesGuideTitle": "Butuh panduan?",
-    "cookiesGuideDescription": "Lihat panduan langkah demi langkah untuk menggunakan cookie di Smartvid Downloader",
-    "cookiesGuideLink": "Buka panduan cookie",
     "openLinkError": "Gagal membuka tautan",
     "browserOptions": {
       "brave": "Brave",
@@ -1373,8 +1368,6 @@
     "rssHub": {
       "title": "Berlangganan Otomatis dengan RSSHub",
       "description": "Gabungkan Smartvid Downloader dengan RSSHub untuk mengaktifkan berlangganan dan unduhan otomatis dari berbagai platform. Setelah disetel, Smartvid Downloader berjalan di latar belakang dan secara otomatis mengunduh video dan konten terbaru.",
-      "learnMore": "Pelajari lebih lanjut tentang RSSHub",
-      "openDocs": "Buka Dokumentasi RSSHub",
       "hint": "Tidak punya URL umpan? Gunakan RSSHub untuk membuat umpan YouTube, Twitter, dan ribuan platform lain."
     }
   },

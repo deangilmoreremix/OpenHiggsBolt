@@ -1,7 +1,6 @@
 # Smartvid Downloader (Smartvid Downloader desktop app, run as a web app)
 
-Smartvid Downloader is **upstream's Smartvid Downloader desktop app** ([nexmoe/VidBee](https://github.com/nexmoe/VidBee), MIT) vendored in `apps/smartvid` and served to the browser, **looking exactly like upstream**
-(light theme, orange accent, upstream's buttons and layout). Every screen and feature is upstream's own code: downloads queue, transcript viewer with speaker labels, the AI skills
+Smartvid Downloader is **upstream's Smartvid Downloader desktop app** ([nexmoe/VidBee](https://github.com/nexmoe/VidBee), MIT) vendored in `apps/smartvid` and served to the browser, with upstream's layout and features, branded for SmartVideo GO. Every screen and feature is upstream's own code: downloads queue, transcript viewer with speaker labels, the AI skills
 (Overview, Bullet Points, Mindmap, FAQ, translate, …), the AI Chat agent, RSS subscriptions and Settings.
 
 **Fidelity check** (byte-for-byte against the upstream repo at commit `6542ebd`, measured before the app was renamed to Smartvid Downloader; the rename changed the name in text, package scopes and paths, nothing else): 520 of the 521 source files in the desktop app's `main`, `renderer` and `shared` folders are identical,
@@ -9,12 +8,15 @@ and `packages/`, `skills/` and `patches/` have zero differences. The one changed
 Everything else added is in `apps/smartvid/apps/desktop/host/` (see `apps/smartvid/UPSTREAM.md`). Mounted at the **Smartvid Downloader** studio tab, as an iframe of `/smartvid`.
 
 
-## Feature screenshots
-`docs/media-hub-screenshots/compare-*.png` put upstream's official screenshots (from the upstream repo's `screenshots/`, the images used on vidbee.org) next to the same screens in this app:
-downloads queue with a live progress row, transcript with four speakers, AI "Bullet Points" summary, RSS subscriptions, transcript search. `ours-*.png` are the raw captures.
-vidbee.org itself could not be opened from the build sandbox, so the upstream repo's screenshots were the reference. Titles, people, thumbnails and text in the captures are **invented demo data**
-(`apps/smartvid/apps/desktop/host/demo/`: seeded downloads and transcript, a throttled local download for real progress/speed, local RSS feeds, a stand-in AI provider). The sidebar labels differ from the reference
-because those images come from another upstream build ("Download / Transcripts / RSS" vs "Home / Chat / Subscribe" at the vendored commit).
+## Branding and Help
+Users see **Smartvid Downloader** with the SmartVideo GO favicon (purple play mark). Links that pointed at vidbee.org (docs, the RSS guide, tools, supported sites) open the original **Smartvid Downloader Help** site at `/smartviddownloader-help/`
+(sources `apps/smartvid/brand/help/*.md`, built by `apps/smartvid/brand/build-help.mjs` into the gitignored `public/smartviddownloader-help/` by `prebuild`; routed by `next.config.mjs` and `netlify.toml`). Upstream's promo cards, share buttons, GitHub and update buttons and the VidBee Cloud sign-in are removed; support is support@smartvid.app.
+The About page keeps the MIT credit to nexmoe/VidBee. Edits are made directly in `apps/smartvid` (listed in `apps/smartvid/UPSTREAM.md`).
+
+## Screenshots
+`docs/media-hub-screenshots/media-hub/`: `{dark,light}-{home,transcript,subscribe,chat,settings,about}.png` and `downloads-live.png` (a live progress row). Titles, people, thumbnails and text are **invented demo data**
+(`apps/smartvid/apps/desktop/host/demo/`: seeded downloads and transcript, a throttled local download, local RSS feeds, a stand-in AI provider); server paths are masked.
+Regenerate: `demo.sh . <data dir> 3301`, then `capture-set.cjs http://localhost:3301/smartvid/ <out dir>` (set `PLAYWRIGHT_MODULE` to a Playwright that matches your browser).
 
 ## Run it
 Needs yt-dlp, ffmpeg/ffprobe and node on the server, and pnpm 11.
@@ -66,7 +68,7 @@ real video sites, Docker.
 ## Colour scheme and light / dark mode
 Upstream's layout and components are unchanged; only its design tokens are re-coloured with this app's palette (cyan #22d3ee on dark, #0e7490 on light), in **both** a light and a dark mode, and its buttons are outlined like the rest of this app's studios
 (`host-theme.css`, the button patches and the title-bar toggle `host-theme-toggle.tsx`, all listed in `apps/smartvid/UPSTREAM.md`). Modes follow upstream's own *Settings → Theme* (Light / Dark / System), and Smartvid Downloader's own title bar has a button that cycles Light → Dark → System (top right, next to the page's actions; it saves the same `theme` setting, which is shared by everyone using the same library). Default: dark. The host pages (Smartvid Downloader tab) carry no theme controls of their own.
-Screenshots: `docs/media-hub-screenshots/theme-{dark,light}-{home,transcript,settings}.png`. Regenerate the vendored copy with: `HOST_THEME=1 PRIMARY='#22d3ee' PRIMARY_SOFT='rgb(34 211 238 / 0.12)' PRIMARY_LIGHT='#0e7490' PRIMARY_SOFT_LIGHT='rgb(14 116 144 / 0.10)' python3 vendor.py apps/smartvid`
+Screenshots: `docs/media-hub-screenshots/media-hub/{dark,light}-*.png`. Regenerate the vendored copy with: `HOST_THEME=1 PRIMARY='#22d3ee' PRIMARY_SOFT='rgb(34 211 238 / 0.12)' PRIMARY_LIGHT='#0e7490' PRIMARY_SOFT_LIGHT='rgb(14 116 144 / 0.10)' python3 vendor.py apps/smartvid`
 
 
 ## OpenGrab downloader (optional, replaces the iframe when enabled)

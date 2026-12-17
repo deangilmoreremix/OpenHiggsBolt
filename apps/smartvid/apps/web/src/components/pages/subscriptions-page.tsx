@@ -71,7 +71,7 @@ import { AppShell } from "../layout/app-shell";
 import { ServerDirectoryDialog } from "../settings/server-directory-dialog";
 
 const POLL_INTERVAL_MS = 5000;
-const RSS_DOCS_URL = "https://vidbee.org/docs/rss/";
+const RSS_DOCS_URL = "/smartviddownloader-help/rss/";
 
 const subscriptionItemStatusLabels: Record<
 	SubscriptionItemQueueStatus,

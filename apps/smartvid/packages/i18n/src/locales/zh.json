@@ -75,7 +75,6 @@
       "documentation": "帮助中心",
       "documentationDescription": "指南、常见问题和常见流程。",
       "feedback": "反馈与问题",
-      "feedbackDescription": "在 GitHub 上分享想法或报告问题。",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "在 GitHub 上报告问题或请求功能。",
       "xFeedback": "Twitter",
@@ -85,9 +84,7 @@
       "faq": "常见问题",
       "faqDescription": "常见问题和故障排除指南。",
       "license": "许可证",
-      "licenseDescription": "查阅开源许可证条款。",
-      "website": "官方网站",
-      "websiteDescription": "产品亮点、路线图与社区动态。"
+      "licenseDescription": "查阅开源许可证条款。"
     },
     "resourcesDescription": "了解 Smartvid Downloader 并保持关注的实用链接。",
     "resourcesTitle": "资源",
@@ -596,8 +593,6 @@
     "cookiesHelpBrowser": "选择上面的浏览器以自动重用其登录会话。",
     "cookiesHelpFile": "导出 Netscape Cookies 文件（请参阅 yt-dlp FAQ）并在需要时在此处选择它。",
     "cookiesGuideTitle": "需要指引吗？",
-    "cookiesGuideDescription": "查看在 Smartvid Downloader 中使用 Cookies 的分步指南",
-    "cookiesGuideLink": "打开 Cookies 指南",
     "cookiesSetup": {
       "statusNotConfigured": "尚未设置",
       "statusNotConfiguredHint": "需要登录的下载在完成设置前会失败",
@@ -1373,8 +1368,6 @@
     "rssHub": {
       "title": "使用 RSSHub 自动订阅",
       "description": "将 Smartvid Downloader 与 RSSHub 结合起来，可以从各种平台实现自动订阅和下载。\n设置完成后，Smartvid Downloader 将在后台运行并自动下载最新的视频和内容。",
-      "learnMore": "了解有关 RSSHub 的更多信息",
-      "openDocs": "打开 RSSHub 文档",
       "hint": "没有订阅链接？使用 RSSHub 为 YouTube、Twitter 和数千个其他平台生成订阅源。"
     }
   },

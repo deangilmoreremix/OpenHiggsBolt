@@ -75,7 +75,6 @@
       "documentation": "도움말 센터",
       "documentationDescription": "가이드, FAQ 및 일반적인 워크플로우.",
       "feedback": "피드백 및 문제",
-      "feedbackDescription": "GitHub에서 아이디어를 공유하거나 문제를 신고하세요.",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "GitHub에서 버그를 보고하거나 기능을 요청하세요.",
       "xFeedback": "Twitter",
@@ -85,9 +84,7 @@
       "faq": "FAQ",
       "faqDescription": "자주 묻는 질문 및 문제 해결 가이드.",
       "license": "라이선스",
-      "licenseDescription": "오픈소스 라이선스 조건을 검토하세요.",
-      "website": "공식 웹사이트",
-      "websiteDescription": "제품 하이라이트, 로드맵 및 커뮤니티 뉴스."
+      "licenseDescription": "오픈소스 라이선스 조건을 검토하세요."
     },
     "resourcesDescription": "Smartvid Downloader에 대해 더 알아보고 연결을 유지하는 유용한 링크입니다.",
     "resourcesTitle": "리소스",
@@ -596,8 +593,6 @@
     "cookiesHelpBrowser": "로그인된 세션을 자동으로 재사용하려면 위에서 브라우저를 선택하세요.",
     "cookiesHelpFile": "Netscape 쿠키 파일을 내보내고(yt-dlp FAQ 참조) 필요할 때 여기에서 선택하세요.",
     "cookiesGuideTitle": "가이드가 필요하신가요?",
-    "cookiesGuideDescription": "Smartvid Downloader에서 쿠키를 사용하는 단계별 안내를 확인하세요",
-    "cookiesGuideLink": "Cookies 가이드 열기",
     "openLinkError": "링크를 열지 못했습니다.",
     "browserOptions": {
       "brave": "Brave",
@@ -1373,8 +1368,6 @@
     "rssHub": {
       "title": "RSSHub를 통한 자동 구독",
       "description": "Smartvid Downloader를 RSSHub와 결합하면 다양한 플랫폼에서 자동 구독 및 다운로드가 가능해집니다. \n일단 설정되면 Smartvid Downloader는 백그라운드에서 실행되어 최신 비디오와 콘텐츠를 자동으로 다운로드합니다.",
-      "learnMore": "RSSHub에 대해 자세히 알아보기",
-      "openDocs": "RSSHub 문서 열기",
       "hint": "피드 URL이 없나요? RSSHub로 YouTube, Twitter 등 수천 개 플랫폼의 피드를 만들 수 있습니다."
     }
   },

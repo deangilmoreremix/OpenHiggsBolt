@@ -75,7 +75,6 @@
       "documentation": "Hilfezentrum",
       "documentationDescription": "Anleitungen, FAQs und gängige Arbeitsabläufe.",
       "feedback": "Feedback & Probleme",
-      "feedbackDescription": "Teilen Sie Ideen oder melden Sie Probleme auf GitHub.",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "Fehler melden oder Funktionen auf GitHub anfordern.",
       "xFeedback": "Twitter",
@@ -85,9 +84,7 @@
       "faq": "FAQ",
       "faqDescription": "Häufig gestellte Fragen und Troubleshooting-Anleitungen.",
       "license": "Lizenz",
-      "licenseDescription": "Überprüfen Sie die Bedingungen der Open-Source-Lizenz.",
-      "website": "Offizielle Website",
-      "websiteDescription": "Produkthighlights, Roadmap und Community-Nachrichten."
+      "licenseDescription": "Überprüfen Sie die Bedingungen der Open-Source-Lizenz."
     },
     "resourcesDescription": "Nützliche Links, um mehr über Smartvid Downloader zu erfahren und in Verbindung zu bleiben.",
     "resourcesTitle": "Ressourcen",
@@ -596,8 +593,6 @@
     "cookiesHelpBrowser": "Wählen Sie oben Ihren Browser aus, um seine angemeldete Sitzung automatisch wiederzuverwenden.",
     "cookiesHelpFile": "Exportieren Sie eine Netscape-Cookie-Datei (siehe yt-dlp FAQ) und wählen Sie sie hier bei Bedarf aus.",
     "cookiesGuideTitle": "Brauchst du eine Anleitung?",
-    "cookiesGuideDescription": "Sieh dir eine Schritt-für-Schritt-Anleitung für Cookies in Smartvid Downloader an",
-    "cookiesGuideLink": "Cookies-Anleitung öffnen",
     "openLinkError": "Link konnte nicht geöffnet werden",
     "browserOptions": {
       "brave": "Brave",
@@ -1373,8 +1368,6 @@
     "rssHub": {
       "title": "Automatische Abonnements mit RSSHub",
       "description": "Kombinieren Sie Smartvid Downloader mit RSSHub, um automatische Abonnements und Downloads von verschiedenen Plattformen zu ermöglichen. Nach der Einrichtung läuft Smartvid Downloader im Hintergrund und lädt automatisch die neuesten Videos und Inhalte herunter.",
-      "learnMore": "Mehr über RSSHub erfahren",
-      "openDocs": "RSSHub-Dokumentation öffnen",
       "hint": "Keine Feed-URL? Mit RSSHub erzeugen Sie Feeds für YouTube, Twitter und tausende weitere Plattformen."
     }
   },

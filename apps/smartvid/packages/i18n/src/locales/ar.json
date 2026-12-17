@@ -75,7 +75,6 @@
       "documentation": "مركز المساعدة",
       "documentationDescription": "أدلة، أسئلة شائعة، وسير عمل شائعة.",
       "feedback": "ملاحظات ومشاكل",
-      "feedbackDescription": "شارك الأفكار أو أبلغ عن المشاكل على GitHub.",
       "githubIssues": "GitHub",
       "githubIssuesDescription": "الإبلاغ عن الأخطاء أو طلب الميزات على GitHub.",
       "xFeedback": "تويتر",
@@ -85,9 +84,7 @@
       "faq": "FAQ",
       "faqDescription": "الأسئلة الشائعة وأدلة استكشاف الأخطاء وإصلاحها.",
       "license": "الترخيص",
-      "licenseDescription": "راجع شروط ترخيص المصدر المفتوح.",
-      "website": "الموقع الرسمي",
-      "websiteDescription": "أبرز المنتجات، خارطة الطريق، وأخبار المجتمع."
+      "licenseDescription": "راجع شروط ترخيص المصدر المفتوح."
     },
     "resourcesDescription": "روابط مفيدة لمعرفة المزيد عن Smartvid Downloader والبقاء على اتصال.",
     "resourcesTitle": "الموارد",
@@ -596,8 +593,6 @@
     "cookiesHelpBrowser": "اختر متصفحك أعلاه لإعادة استخدام جلسته الموقعة تلقائياً.",
     "cookiesHelpFile": "قم بتصدير ملف ملفات تعريف الارتباط Netscape (راجع الأسئلة الشائعة لـ yt-dlp) واختره هنا عند الحاجة.",
     "cookiesGuideTitle": "هل تحتاج إلى شرح؟",
-    "cookiesGuideDescription": "اطّلع على دليل خطوة بخطوة لاستخدام ملفات تعريف الارتباط في Smartvid Downloader",
-    "cookiesGuideLink": "فتح دليل Cookies",
     "openLinkError": "فشل في فتح الرابط",
     "browserOptions": {
       "brave": "Brave",
@@ -1373,8 +1368,6 @@
     "rssHub": {
       "title": "الاشتراكات الآلية مع RSSHub",
       "description": "اجمع Smartvid Downloader مع RSSHub لتمكين الاشتراكات والتحميلات الآلية من منصات مختلفة. بمجرد الإعداد، يعمل Smartvid Downloader في الخلفية ويحمل تلقائياً أحدث الفيديوهات والمحتوى.",
-      "learnMore": "تعرف على المزيد حول RSSHub",
-      "openDocs": "فتح وثائق RSSHub",
       "hint": "ليس لديك رابط موجز؟ استخدم RSSHub لإنشاء موجزات لـ YouTube وTwitter وآلاف المنصات الأخرى."
     }
   },

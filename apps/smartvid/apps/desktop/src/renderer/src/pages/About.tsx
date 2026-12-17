@@ -39,7 +39,7 @@ interface AboutResource {
   onClick?: () => void
 }
 
-const SUPPORT_EMAIL = 'team@smartvid.org'
+const SUPPORT_EMAIL = 'support@smartvid.app'
 
 type LatestVersionState =
   | { status: 'available'; version: string }
@@ -298,17 +298,7 @@ export function About() {
                       ) : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button asChild size="sm" variant="outline">
-                        <a
-                          aria-label={t('about.actions.openRepo')}
-                          href="https://github.com/nexmoe/vidbee"
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          <Github className="h-3.5 w-3.5" />
-                        </a>
-                      </Button>
-                      {isStoreManaged === false && updateReady.ready ? (
+                      {false ? (
                         <Button
                           className="gap-2"
                           onClick={handleRestartToUpdate}
@@ -319,7 +309,7 @@ export function About() {
                           {t('about.notifications.restartNowAction')}
                         </Button>
                       ) : null}
-                      {isStoreManaged === false && latestVersionState?.status === 'available' ? (
+                      {false ? (
                         <Button
                           className="gap-2"
                           onClick={handleGoToDownload}
@@ -330,7 +320,7 @@ export function About() {
                           {t('about.actions.goToDownload')}
                         </Button>
                       ) : null}
-                      {shouldShowCheckUpdates ? (
+                      {false ? (
                         <Button className="gap-2" onClick={handleCheckForUpdates} size="sm">
                           <RefreshCw className="h-3.5 w-3.5" />
                           {t('about.actions.checkUpdates')}
@@ -367,96 +357,16 @@ export function About() {
               )}
             </div>
             <ItemSeparator />
-            <div className="flex items-center justify-between gap-4 px-6 py-3">
-              <div className="min-w-0 space-y-1">
-                <p className="font-medium leading-none">{t('about.autoUpdateTitle')}</p>
-                <p className="text-muted-foreground text-sm">
-                  {isStoreManaged
-                    ? t('about.microsoftStoreUpdateDescription')
-                    : t('about.autoUpdateDescription')}
-                </p>
-              </div>
-              {isStoreManaged === false ? (
-                <Switch
-                  aria-label={t('about.autoUpdateTitle')}
-                  checked
-                  disabled
-                  label=""
-                  onToggle={() => undefined}
-                  size="compact"
-                />
-              ) : null}
-            </div>
-            <ItemSeparator />
             <DownloadEngineRow
               actions={
                 <Button asChild size="sm" variant="outline">
-                  <a href={withDesktopUtm(changelogUrl)} rel="noreferrer" target="_blank">
+                  <a href="https://github.com/yt-dlp/yt-dlp/releases" rel="noreferrer" target="_blank">
                     {t('about.resources.changelog')}
                   </a>
                 </Button>
               }
               status={kernelStatus}
             />
-          </CardContent>
-        </Card>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          {OTHER_PRODUCTS.map((product) => (
-            <OtherProductCard
-              description={t(`about.otherProducts.${product.id}.description`)}
-              domain={product.domain}
-              href={withDesktopCampaignUtm(product.url)}
-              key={product.id}
-              name={t(`about.otherProducts.${product.id}.name`)}
-              visitLabel={t('about.actions.visit')}
-            />
-          ))}
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('about.shareTitle')}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <p className="text-muted-foreground text-sm md:max-w-md">{t('about.shareSupport')}</p>
-              <div className="flex flex-wrap gap-2">
-                <Button className="gap-2" onClick={handleShareTwitter} size="sm" variant="outline">
-                  <Twitter className="h-4 w-4" />
-                  {t('about.shareActions.twitter')}
-                </Button>
-                <Button className="gap-2" onClick={handleShareFacebook} size="sm" variant="outline">
-                  <Facebook className="h-4 w-4" />
-                  {t('about.shareActions.facebook')}
-                </Button>
-                <Button
-                  className="gap-2"
-                  onClick={handleCopyShareLink}
-                  size="sm"
-                  variant="secondary"
-                >
-                  <LinkIcon className="h-4 w-4" />
-                  {t('about.shareActions.copy')}
-                </Button>
-              </div>
-            </div>
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <p className="text-muted-foreground text-sm md:max-w-md">
-                {t('about.followAuthorSupport')}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  className="gap-2"
-                  onClick={() => openShareUrl('https://x.com/nexmoe')}
-                  size="sm"
-                  variant="outline"
-                >
-                  <Twitter className="h-4 w-4" />
-                  {t('about.followAuthorActions.follow')}
-                </Button>
-              </div>
-            </div>
           </CardContent>
         </Card>
 

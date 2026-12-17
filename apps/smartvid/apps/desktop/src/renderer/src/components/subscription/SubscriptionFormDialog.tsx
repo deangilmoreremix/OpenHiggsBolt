@@ -49,7 +49,7 @@ export function SubscriptionFormDialog({
 
   const handleOpenRssDocs = useCallback(async () => {
     try {
-      await ipcServices.fs.openExternal(withDesktopUtm('https://vidbee.org/docs/rss/'))
+      await ipcServices.fs.openExternal(withDesktopUtm('/smartviddownloader-help/rss/'))
     } catch (error) {
       logger.error('Failed to open RSS documentation:', error)
       toast.error(t('subscriptions.notifications.openLinkError'))
