@@ -20,6 +20,7 @@ import EditRegionPanel from './EditRegionPanel';
 import PersonalizePanel from './PersonalizePanel';
 import QualityPanel from './QualityPanel';
 import ExportPanel from './ExportPanel';
+import VisualAssetToolsDisclosure from '../../../../src/components/bizintel/visual/VisualAssetToolsDisclosure';
 import SavedDesignsPanel from './SavedDesignsPanel';
 import VideoFramesPanel from './VideoFramesPanel';
 import PlayButtonPanel from './PlayButtonPanel';
@@ -497,6 +498,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
 
       <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab(p.layers.length > 0 ? 'layers' : 'personalize'); }} />
       <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={gifPictureProblem} />
+      <VisualAssetToolsDisclosure accent="#22d3ee" />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">
