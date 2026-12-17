@@ -13,7 +13,8 @@
     "AI CRM with an Action required queue: replies are classified and drafted, and a person approves each one",
     "Funnel and sequences with follow-ups, plus analytics",
     "A knowledge base the AI draws on, and an MCP server and public API",
-    "Locked preview of the real app, with sample data, before you buy"
+    "Locked preview of the real app, with sample data, before you buy",
+    "Email kit and Free AI (on this device) from the Email kit and Free AI button beside the workspace"
   ],
   "howToUse": "Open the SmartAgentSDR tab (/studio/agentsdr). You are signed in automatically if your account includes SmartAgentSDR.",
   "howToSteps": [
@@ -66,7 +67,8 @@
     "The AI needs your own OpenRouter key and enrichment needs your own provider keys.",
     "Voice and call features need a separate call worker that is not deployed by default.",
     "LinkedIn and WhatsApp open in a new tab when the app is framed.",
-    "It does not create video; use Video Outreach for that."
+    "It does not create video; use Video Outreach for that.",
+    "The Email kit and Free AI panel is separate from the SmartAgentSDR workspace and sends nothing."
   ],
   "troubleshooting": [
     "If you see the locked preview, SmartAgentSDR is not part of your account yet; add it and press Try again.",
@@ -95,6 +97,10 @@
     {
       "question": "Can my team share one workspace?",
       "answer": "Not today. Each customer gets one private workspace and invitations are not offered."
+    },
+    {
+      "question": "Does the Email kit connect to SmartAgentSDR?",
+      "answer": "No. It sits beside the workspace in its own panel. You copy the finished email or file into SmartAgentSDR or your own email tool."
     }
   ],
   "relatedStudios": [
@@ -106,7 +112,10 @@
     "app/api/smartagentsdr/session/route.ts",
     "apps/agentsdr/host/README.md",
     "docs/AGENTSDR_DEPLOYMENT.md",
-    "docs/SMARTAGENTSDR_FEATURES.md"
+    "docs/SMARTAGENTSDR_FEATURES.md",
+    "src/apps/agentsdr/AgentToolsDock.tsx",
+    "src/components/emailMarketing/EmailKitPanel.tsx",
+    "src/components/freeAI/FreeAiPanel.tsx"
   ],
   "verification": {
     "status": "code-review",
@@ -362,6 +371,14 @@
       "inputRequired": "An OpenRouter inference key and management key.",
       "restrictions": "Only owners and admins can change it. If no model is configured the AI features cannot run.",
       "details": "Settings, AI provider connects your OpenRouter account in four steps. It also sets which models are allowed, the default model and the transcription model.\n\nEvery AI feature depends on this being set. If no model is configured, the AI features cannot run. You need an OpenRouter inference key and a management key. Only owners and admins can change these settings, so ask one of them if you cannot edit the page."
+    },
+    {
+      "feature": "Email kit and Free AI beside the workspace",
+      "explanation": "The Email kit and Free AI button at the bottom right of the SmartAgentSDR page opens a panel beside the workspace. It holds the Email kit (nine branded email templates, Domain health for SPF, DKIM, DMARC, MX, certificate and registration, and Contact data quality) and Free AI (on this device) for summaries, marketing copy, proposals and captions.",
+      "whyToUse": "Prepare on-brand emails and check your sending domain and contact list before you load them into the agent.",
+      "inputRequired": "A business name and a domain or contact list to check",
+      "restrictions": "It lives beside the workspace and does not read or change anything inside SmartAgentSDR. Nothing is sent from our servers. Domain health is a readiness check, not a promise of inbox placement. Free AI drafts need review and download a small model only after you agree.",
+      "details": "The Email kit and Free AI button at the bottom right of the SmartAgentSDR page opens a panel beside the workspace. It holds the Email kit (nine branded email templates, Domain health for SPF, DKIM, DMARC, MX, certificate and registration, and Contact data quality) and Free AI (on this device) for summaries, marketing copy, proposals and captions.\n\nPrepare on-brand emails and check your sending domain and contact list before you load them into the agent. It lives beside the workspace and does not read or change anything inside SmartAgentSDR. Nothing is sent from our servers. Domain health is a readiness check, not a promise of inbox placement. Free AI drafts need review and download a small model only after you agree."
     }
   ],
   "outputDetails": [
@@ -475,7 +492,8 @@
     "Price and which plans include SmartAgentSDR; the code only checks for the smart_agent_sdr entitlement.",
     "Whether every supported enrichment provider, mailbox and Unipile channel works end to end; this was not tested against live accounts.",
     "Sending limits set by Google, LinkedIn and WhatsApp.",
-    "Whether the call worker is deployed on a given site."
+    "Whether the call worker is deployed on a given site.",
+    "Whether the floating button overlaps controls inside the workspace on small screens was not checked."
   ],
   "featureDirections": [
     {
@@ -770,6 +788,17 @@
       "notConfirmed": [
         "Screens come from the app's own docs; this build was not opened against a live account here."
       ]
+    },
+    {
+      "feature": "Email kit and Free AI beside the workspace",
+      "steps": [
+        "Click Email kit and Free AI at the bottom right of the page.",
+        "Use Email templates to copy or download a branded email, Domain health to check your sending domain and Contact data quality to clean a list.",
+        "Open Free AI (on this device), confirm any model download and review the draft before use.",
+        "Click Close tools when finished."
+      ],
+      "tip": "Run Domain health before you start a sequence so that setup problems show up early.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [
