@@ -29,7 +29,7 @@ const sb = require('./storyboard.lib.js');
 
   await a.step('4_cards', async () => {
     await a.hover(f.getByText('Frame 1').first(), 1500);
-    const shot = f.locator('select').filter({ hasText: 'Wide Shot' }).nth(1); await a.hover(shot, 900); await shot.selectOption({ label: 'Close-Up' }).catch(() => {});
+    const shot = f.locator('select').filter({ hasText: 'Wide Shot' }).nth(1); await a.hover(shot, 900); await shot.selectOption({ label: 'Close-Up' }); await shot.evaluate((el) => { if (el.selectedOptions[0].textContent.trim() !== 'Close-Up') throw new Error('shot not changed'); });
     await a.wait(900);
     const desc = f.getByLabel('Frame 1 what we see');
     await a.click(desc, 300); await desc.fill('A glowing digital alarm clock on a wooden nightstand reading 6:00 AM, golden light through the curtains'); await a.wait(1200);

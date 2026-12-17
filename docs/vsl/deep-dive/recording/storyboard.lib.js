@@ -71,7 +71,8 @@ exports.start = async (name, opts = {}) => {
   const T0 = Date.now(); const marks = [];
   const api = {
     page, ctx, state, marks,
-    frame: () => page.frameLocator('iframe').first(),
+    // By src, not title: the shell's tooltip layer removes an element's title attribute on hover.
+    frame: () => page.frameLocator('iframe[src*="/video-outreach-app/storyboard.html"]'),
     mark: (l) => { marks.push([+((Date.now() - T0) / 1000).toFixed(1), l]); console.log('MARK', marks[marks.length - 1].join(' ')); },
     shot: (l) => page.screenshot({ path: path.join(OUT, `s_${name}_${l}.png`) }),
     wait: (ms) => page.waitForTimeout(ms),
@@ -84,7 +85,8 @@ exports.start = async (name, opts = {}) => {
     unlock: async () => { await api.frame().locator('body').evaluate(() => { window.Clerk = { loaded: true, user: null }; }); },
     step: async (nm, fn) => { try { api.mark(nm); await fn(); } catch (e) { state.failures.push(nm); console.log('FAIL', nm, '::', e.message.split('\n').slice(0, 6).join(' ').slice(0, 500)); await api.shot('FAIL_' + nm.replace(/\W+/g, '_')).catch(() => {}); } },
     done: async () => {
-      fs.writeFileSync(path.join(OUT, `marks_${name}.json`), JSON.stringify(marks, null, 1));
+      // A run with a failed step must not feed assemble.py: its marks go to a .FAILED file the assembler never reads.
+      fs.writeFileSync(path.join(OUT, state.failures.length ? `marks_${name}.FAILED.json` : `marks_${name}.json`), JSON.stringify(marks, null, 1));
       console.log('OPENAI calls', JSON.stringify(state.openai)); await page.close(); const v = await page.video(); await ctx.close(); await b.close(); const p = v ? await v.path() : null; console.log('VIDEO', p);
       if (state.failures.length) { console.log('FAILURES', JSON.stringify(state.failures)); process.exitCode = 1; }
       return p;
