@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@clerk/nextjs'
 import { PostmillBulkBridgeHost } from '@/shared/personalization/PostmillBulkBridgeHost'
-import { POSTMILL_ERROR_LINES, POSTMILL_GENERIC_ERROR, requestPostmillUrl } from '@/lib/postmill/sessionClient'
+import { POSTMILL_ERROR_LINES, POSTMILL_GENERIC_ERROR, POSTMILL_STARTING_NOTE, waitForPostmillUrl } from '@/lib/postmill/sessionClient'
 
 /**
  * Social (the shared Postmill service) framed from its own origin, plus the host side of Postmill's Bulk Create "Personalized
@@ -19,7 +19,10 @@ export default function SocialPage() {
     if (!isLoaded) return
     if (!isSignedIn) { setMessage(POSTMILL_ERROR_LINES.signed_out); return }
     let cancelled = false
-    requestPostmillUrl(() => getToken()).then((result) => {
+    waitForPostmillUrl(() => getToken(), {
+      isCancelled: () => cancelled,
+      onStarting: () => setMessage(POSTMILL_STARTING_NOTE),
+    }).then((result) => {
       if (cancelled) return
       if (result.url) setFrameUrl(result.url)
       else setMessage(POSTMILL_ERROR_LINES[result.error ?? ''] || POSTMILL_GENERIC_ERROR)
