@@ -58,7 +58,7 @@ async function openCall(ctx: BrowserContext, init: string[] = []) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
   for (const s of init) await page.addInitScript(s);
-  await page.goto(`${stack.origin}/e2e-smartsales`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${stack.origin}/demos/e2e-smartsales`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('tab', { name: 'Local AI' }).click();
   await page.getByTestId('compat-report').waitFor({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Start call' }).click();
@@ -183,7 +183,7 @@ test.describe('speech synthesis (Kokoro) -> fake microphone -> on-device Whisper
       const spy = `(() => { window.__played = []; const o = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { try { const d = this.buffer.getChannelData(0); let s = 0; for (const v of d) s += v * v; window.__played.push({ rate: this.buffer.sampleRate, n: d.length, rms: Math.sqrt(s / d.length), pcm: window.__played.length < 3 ? Array.from(d) : null }); } catch (e) {} return o.apply(this, a); }; })();`;
       const page = await ctx.newPage();
       await page.addInitScript(spy);
-      await page.goto(`${stack.origin}/e2e-smartsales`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`${stack.origin}/demos/e2e-smartsales`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('tab', { name: 'Local AI' }).click();
       await page.getByTestId('compat-report').waitFor();
       await page.getByRole('button', { name: 'Voice settings' }).click();
@@ -287,7 +287,7 @@ test.describe('recording (Free Practice call) with the Chromium fake microphone'
       const page = await ctx.newPage();
       await page.addInitScript(TRACK_SPY);
       page.on('pageerror', (e) => console.log('[pageerror]', e.message));
-      await page.goto(`${stack.origin}/e2e-smartsales`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`${stack.origin}/demos/e2e-smartsales`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'Start call' }).click();
       const rec = page.getByTestId('audio-recorder');
       await rec.waitFor();

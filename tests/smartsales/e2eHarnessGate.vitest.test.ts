@@ -11,8 +11,8 @@ describe('test-only e2e harness page stays out of production', () => {
     expect(nextConfig).toMatch(/SMARTSALES_E2E_HARNESS: process\.env\.SMARTSALES_E2E_HARNESS === '1' \? '1' : ''/);
   });
   it('the page and its gate 404 / render nothing without the flag', () => {
-    expect(readFileSync('app/e2e-smartsales/page.tsx', 'utf8')).toMatch(/!== '1'\) notFound\(\)/);
-    expect(readFileSync('app/e2e-smartsales/E2EGate.tsx', 'utf8')).toMatch(/=== '1' \? dynamic\(.*: \(\) => null/);
+    expect(readFileSync('app/demos/e2e-smartsales/page.tsx', 'utf8')).toMatch(/!== '1'\) notFound\(\)/);
+    expect(readFileSync('app/demos/e2e-smartsales/E2EGate.tsx', 'utf8')).toMatch(/=== '1' \? dynamic\(.*: \(\) => null/);
   });
 });
 
