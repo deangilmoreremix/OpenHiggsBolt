@@ -17,8 +17,8 @@ const TAB_LABELS_IN_SHELL = Object.fromEntries([...tabsBlock.matchAll(/\{\s*id:\
 const TAB_IDS = [...tabsBlock.matchAll(/\{\s*id:\s*'([^']+)'/g)].map((m) => m[1]);
 
 describe('header studio menu groups', () => {
-  it('reads the 29 studio tabs from the shell', () => {
-    expect(TAB_IDS).toHaveLength(29);
+  it('reads the 30 studio tabs from the shell', () => {
+    expect(TAB_IDS).toHaveLength(30);
   });
 
   it('puts every studio tab in exactly one group, except the ones hidden on purpose', () => {
@@ -52,7 +52,7 @@ describe('header studio menu groups', () => {
     expect(video.indexOf('audio')).toBe(video.indexOf('lipsync') + 1);
     // Edit, Publish and Marketing & Outreach studios are all in Finish, in section order.
     const finish = groupItemIds(TAB_GROUPS.find((g) => g.id === 'finish'));
-    expect(finish).toEqual(['smartdownloader', 'clipping', 'edit', 'thumbnail-studio', 'smartwarmupai', 'video-outreach', 'agentsdr', 'smartsales']);
+    expect(finish).toEqual(['smartdownloader', 'clipping', 'edit', 'smartchat', 'thumbnail-studio', 'smartwarmupai', 'video-outreach', 'agentsdr', 'smartsales']);
   });
 
   it('describes every studio', () => {
