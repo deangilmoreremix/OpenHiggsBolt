@@ -12,9 +12,10 @@
  */
 import { approvedView } from './approvedView.js';
 import { componentsOf, findComponent } from './profilePatch.js';
-import { CATALOG_KINDS, CATALOG_LABEL, AUTO_KEY, approvedCatalog, buildSection, catalogTargets, readMarker, isStillAuto, selectionFromMarker, selectCatalog, sectionSig, catalogCard, catalogSelections } from './catalogItems.js';
+import { CATALOG_KINDS, SECTION_KINDS, CATALOG_CAPS, CATALOG_LABEL, AUTO_KEY, approvedCatalog, buildSection, catalogTargets, readMarker, isStillAuto, selectionFromMarker, selectCatalog, sectionSig, catalogCard, catalogSelections } from './catalogItems.js';
 import { refreshDescriptions, undoDescription } from './pageDescriptions.js';
 import { plainText } from './profileBlocks.js';
+import { extraOverview, applyExtra, undoExtra, refreshExtra } from './extraSections.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
 const ANCHORS = ['ContactBand', 'CtaBar', 'Footer'];   // a new section goes before the first of these
@@ -32,7 +33,7 @@ const uniqueId = (puck, base) => { let id = base; let n = 2; while (findComponen
 export function catalogOverview(profile, puck, selections = {}) {
   const v = view(profile);
   const targets = targetsFor(puck, v, selections);
-  return CATALOG_KINDS.map((kind) => {
+  const catalog = CATALOG_KINDS.map((kind) => {
     const list = approvedCatalog(v, kind);
     const target = targets[kind] || null;
     const holder = target?.id ? findComponent(puck, target.id) : null;
@@ -44,9 +45,11 @@ export function catalogOverview(profile, puck, selections = {}) {
     return {
       kind, label: CATALOG_LABEL[kind], total: list.length, target, state, selection: sel, mode: r.mode, limit: r.limit,
       items: list.map((s) => ({ id: s.id, name: plainText(s.name, 100), hasPicture: !!catalogCard(v, kind, s).image, price: catalogCard(v, kind, s).meta, hasDescription: !!plainText(s.description, 10), shown: r.shown.some((x) => x.id === s.id), pinned: r.pinned.includes(s.id) })),
-      shownIds: r.shown.map((s) => s.id), hiddenCount: Math.max(0, list.length - r.shown.length),
+      shownIds: r.shown.map((s) => s.id), hiddenCount: Math.max(0, list.length - r.shown.length), maxLimit: CATALOG_CAPS.max,
     };
   });
+  // Pictures, questions and offers (VP-019..021) use the same picker rows.
+  return [...catalog, ...SECTION_KINDS.map((kind) => extraOverview(v, puck, kind, selections))];
 }
 
 /**
@@ -54,6 +57,7 @@ export function catalogOverview(profile, puck, selections = {}) {
  * reason 'edited' (the section was changed by hand) and 'unmarked' (a section the page already had, not filled by this tool) need `confirmed: true`.
  */
 export function applyCatalog(puck, profile, kind, sel = {}, { now = Date.now(), confirmed = false } = {}) {
+  if (SECTION_KINDS.includes(kind)) return applyExtra(puck, view(profile), kind, sel, { now, confirmed });
   if (!CATALOG_KINDS.includes(kind)) return { data: puck, applied: false, reason: 'kind', previous: puck };
   const v = view(profile);
   if (!approvedCatalog(v, kind).length) return { data: puck, applied: false, reason: 'no-items', previous: puck };
@@ -84,6 +88,7 @@ export function applyCatalog(puck, profile, kind, sel = {}, { now = Date.now(), 
 
 /** Undo one catalog change. A section edited by hand since is left alone (restored:false). */
 export function undoCatalog(puck, change) {
+  if (change?.kind === 'extra') return undoExtra(puck, change);
   if (!change || change.kind !== 'catalog') return { data: puck, restored: false };
   const holder = findComponent(puck, change.id);
   if (!holder || sectionSig(holder.props.items) !== change.sig) return { data: puck, restored: false };
@@ -106,7 +111,7 @@ export function refreshFromProfile(doc, profile, { now = Date.now(), confirmIds 
   const v = view(profile);
   let puck = doc?.puck;
   const out = { refreshed: [], kept: [], unchanged: [], emptied: [], gone: [], changes: [] };
-  componentsOf(puck).filter((c) => (c.type === 'FeaturesCard' || c.type === 'ProfileCards') && readMarker(c.props)).forEach((c) => {
+  componentsOf(puck).filter((c) => (c.type === 'FeaturesCard' || c.type === 'ProfileCards') && CATALOG_KINDS.includes(readMarker(c.props)?.kind)).forEach((c) => {
     const id = c.props.id; const mk = readMarker(c.props);
     const cur = findComponent(puck, id); if (!cur) return;
     const label = `${CATALOG_LABEL[mk.kind]} section`;
@@ -129,6 +134,9 @@ export function refreshFromProfile(doc, profile, { now = Date.now(), confirmIds 
     out.refreshed.push({ id, kind: mk.kind, label, shown: sec.shown, total: sec.total, names: sec.names });
     out.changes.push({ kind: 'catalog', catalog: mk.kind, id, inserted: false, old, sig: sec.marker.sig, label, shown: sec.shown, total: sec.total, names: sec.names });
   });
+  const x = refreshExtra(puck, v, { now, confirmIds });
+  puck = x.puck;
+  out.refreshed.push(...x.refreshed); out.kept.push(...x.kept); out.unchanged.push(...x.unchanged); out.emptied.push(...x.emptied); out.changes.push(...x.changes);
   const d = refreshDescriptions({ puck, publish: doc?.publish }, profile, { now, prefer, objective, confirmPaths });
   out.refreshed.push(...d.refreshed.map((r) => ({ ...r, kind: 'text' })));
   out.kept.push(...d.kept.map((r) => ({ ...r, kind: 'text' })));
@@ -142,7 +150,7 @@ export function refreshFromProfile(doc, profile, { now = Date.now(), confirmIds 
 export function undoChanges(doc, changes) {
   let cur = doc; let restored = 0; let skipped = 0;
   [...(changes || [])].reverse().forEach((c) => {
-    if (c.kind === 'catalog') { const r = undoCatalog(cur.puck, c); if (r.restored) { cur = { ...cur, puck: r.data }; restored += 1; } else skipped += 1; return; }
+    if (c.kind === 'catalog' || c.kind === 'extra') { const r = undoCatalog(cur.puck, c); if (r.restored) { cur = { ...cur, puck: r.data }; restored += 1; } else skipped += 1; return; }
     if (c.kind === 'text') {
       const r = undoDescription(cur, c); if (r.restored) { cur = r.doc; restored += 1; } else skipped += 1;
     }

@@ -20,6 +20,7 @@ import { assetKey, ratingLabel } from './businessProfile.js';
 import { videoPlayerSource, videoKindLabel, offerStatus, offerIsLive, offerStatusLabel, validatePhone, countryHint, contactDisplay, PROVIDER_LABEL } from './factUtils.js';
 import { plainText, httpsLink } from './profileBlocks.js';
 import { CATALOG_KINDS, approvedCatalog, buildSection, catalogTargets, readMarker, isStillAuto, selectionFromMarker, AUTO_KEY } from './catalogItems.js';
+import { extraTarget, buildExtra, newExtraBlock, extraBlockId, extraStillAuto, EXTRA_LABEL } from './extraSections.js';
 import { choosePrimary, addressKey } from './locations.js';
 import { isUsable as quoteUsable, isAnonymousName, ratingText, aggregateShowable, PLATFORM_LABEL } from './testimonials.js';
 
@@ -242,13 +243,34 @@ export function buildProposals(profile, puckData, opts = {}) {
     if (!asProfileCards('locations', 'Our locations', locOrder.ordered, 'Locations section', 'contact', locCard, 6)) unplaced.push({ what: 'Locations', why: 'This design has no section for branches.' });
   }
 
-  // ---- FAQ (verified pairs only; suggested questions are never auto-filled)
-  const faqCard = first('FaqCard')[0];
-  const faqs = (profile?.faqs || []).filter((f) => f.source === 'site');
-  if (faqs.length) {
-    if (faqCard) add({ path: `${faqCard.props.id}#items`, label: 'FAQ (from your website)', group: 'sections', next: faqs.slice(0, 8).map((f) => ({ q: f.q, a: f.a })), source: provenanceOf(faqs[0].provenance), itemIds: faqs.slice(0, 8).map((f) => f.id) });
-    else unplaced.push({ what: 'FAQ', why: 'This design has no FAQ section.' });
-  }
+  // ---- pictures, FAQ and offers (VP-019..021): one section each, from what the owner approved, picked / ordered / pinned like products and services
+  const EXTRA_COLL = { gallery: 'assets', faqs: 'faqs', offers: 'offers' };
+  const extraSection = (kind, { exclude = [] } = {}) => {
+    const target = extraTarget(comps, kind);
+    const holder = target.id ? comps.find((c) => c.props?.id === target.id) : null;
+    const sel = catalogOpt[kind] || selectionFromMarker(holder?.props) || {};
+    const sec = buildExtra(profile, kind, sel, { comps, now, exclude });
+    if (!sec.rows.length) return false;
+    const first0 = (profile?.[EXTRA_COLL[kind]] || []).find((x) => x.id === sec.ids[0]);
+    const src = provenanceOf(first0?.provenance);
+    const group = kind === 'gallery' ? 'gallery' : 'sections';
+    const label = `${EXTRA_LABEL[kind]} section`;
+    const meta = { catalog: { kind, section: 'section', shown: sec.shown, total: sec.total, hidden: sec.hidden, mode: sec.mode, pinned: sec.pinned.length }, autoFill: { ...sec.marker } };
+    const layout = kind === 'gallery' && ['grid', 'carousel', 'masonry'].includes(sel.layout) ? sel.layout : '';
+    const alsoFor = (id) => [{ path: `${id}#total`, next: sec.extra.total }, ...(layout ? [{ path: `${id}#layout`, next: layout }] : [])];
+    const hand = holder && readMarker(holder.props)?.kind === kind && !extraStillAuto(holder.props);
+    if (target.id) {
+      add({ path: `${target.id}#${sec.prop}`, label, group, next: sec.rows, source: src, itemIds: sec.ids, warnings: hand ? ['You changed this section by hand. Applying it replaces your changes.'] : [], also: alsoFor(target.id), ...meta });
+      return true;
+    }
+    if (!insert) return false;
+    const blk = newExtraBlock(kind, extraBlockId(kind), [], {}, undefined, { layout });
+    out.push(proposal({ path: `${blk.props.id}#${sec.prop}`, label: `${label} (new section)`, group, old: undefined, next: sec.rows, source: src, itemIds: sec.ids, insert: { block: blk, before: BLOCK_ANCHORS }, also: alsoFor(blk.props.id), ...meta }));
+    return true;
+  };
+
+  // ---- FAQ (approved pairs word for word; suggested questions are never auto-filled): the design's own question card, else (with `insert`) an accordion section
+  if ((profile?.faqs || []).length && !extraSection('faqs')) unplaced.push({ what: 'FAQ', why: 'This design has no FAQ section.' });
 
   // ---- offers (approved ones only; the words, discount, price and dates are the ones the site published; an ended offer is never put on a page, an offer that has
   // not started yet is put on it WITH its start date so the page itself shows it only from then; a countdown exists only for a real published end date)
@@ -269,14 +291,10 @@ export function buildProposals(profile, puckData, opts = {}) {
       add({ path: `${bar.props.id}#text`, label: `Offer banner text${when}`, group: 'sections', next: line(o), source: provenanceOf(o.provenance), itemIds: [o.id], status: isExpired ? 'blocked' : 'proposed', reason: blockedWhy,
         warnings: !isExpired && o.validity === 'unknown' ? ['No end date was found on the site. Check the offer is still running.'] : [],
         also: isExpired ? [] : [{ path: `${bar.props.id}#offerFrom`, next: dayEnd(o.startsAt) }, { path: `${bar.props.id}#offerUntil`, next: dayEnd(o.endsAt) }] });
-    } else if (runnable.length && !asProfileCards('offers', 'Current offers', runnable, 'Offers section', 'sections', (x) => ({
-      image: pictureOf(x, 'offers') ? httpsLink(pictureOf(x, 'offers').url) : '', imageAlt: pictureOf(x, 'offers') ? clip(pictureOf(x, 'offers').alt || x.name, 120) : '',
-      title: clip(x.name, 100), text: clip([x.description, x.discount && !String(x.name).toLowerCase().includes(String(x.discount).toLowerCase()) ? x.discount : '', x.terms, x.promoCode ? `Code ${x.promoCode}` : ''].filter(Boolean).join(' · '), 300),
-      meta: clip([priceOf(x), x.endsAt ? `Until ${x.endsAt}` : ''].filter(Boolean).join(' · '), 80),
-      url: x.linkApproved ? httpsLink(x.url) : '', linkLabel: x.linkApproved && x.url ? 'See the offer' : '',   // the offer's link only when the owner approved it
-      ...(dayEnd(x.startsAt) ? { validFrom: x.startsAt } : {}), ...(dayEnd(x.endsAt) ? { validUntil: x.endsAt } : {}),
-    }), 4)) unplaced.push({ what: 'Offer', why: 'This design has no banner or card section for it.' });
-    else if (!runnable.length) unplaced.push({ what: 'Offer', why: `Every approved offer has ended${o.endsAt ? ` (the latest on ${o.endsAt})` : ''}.` });
+    }
+    // The dedicated offer section: approved offers that are running NOW, as cards (each carries its own published window, so the page hides one when it ends).
+    if (!runnable.length) unplaced.push({ what: 'Offer', why: `Every approved offer has ended${o.endsAt ? ` (the latest on ${o.endsAt})` : ''}.` });
+    else if (liveNow.length && !extraSection('offers') && !bar) unplaced.push({ what: 'Offer', why: 'This design has no banner or card section for it.' });
     // A countdown and a packages section's offer clock exist only for a REAL published end date. An offer with none gets no clock: a sample deadline the design carries is cleared.
     const ends = dayEnd(o.endsAt) ? `${o.endsAt}T23:59:00Z` : '';
     const clock = first('Countdown')[0];
@@ -318,15 +336,9 @@ export function buildProposals(profile, puckData, opts = {}) {
     const alt = clip(a.alt || a.context, 120);
     if (ok && alt) add({ path: `${gallery[i].props.id}#alt`, label: `Picture ${i + 1} description`, group: 'gallery', next: alt, source: provenanceOf(a.provenance), itemIds: [a.id] });
   });
-  // Pictures the design has no single-picture slot for go into one gallery section (rights-cleared pictures only).
-  const spare = pics.slice(gallery.length).filter(rightsOk).slice(0, 8);
-  const ownGallery = first('ImageGallery')[0];
-  if (spare.length && (ownGallery || insert)) {
-    const images = spare.map((a) => ({ src: httpsLink(a.url), alt: clip(a.alt || a.context || name, 160), caption: '' })).filter((i) => i.src);
-    const src = provenanceOf(spare[0].provenance); const itemIds = spare.map((a) => a.id);
-    if (ownGallery) add({ path: `${ownGallery.props.id}#images`, label: 'Picture gallery', group: 'gallery', next: images, source: src, itemIds });
-    else { const blk = newBlock('ImageGallery', 'gallery', { title: '', images: [] }); out.push(proposal({ path: `${blk.props.id}#images`, label: 'Picture gallery (new section)', group: 'gallery', old: undefined, next: images, source: src, itemIds, insert: { block: blk, before: BLOCK_ANCHORS } })); }
-  } else if (pics.length && !gallery.length) unplaced.push({ what: 'Pictures', why: 'This design has no picture section. Use the picture picker in a section instead.' });
+  // The other approved pictures go into one gallery section (the owner picks which, in what order and the layout; the ones above are not repeated).
+  const placedIds = pics.slice(0, gallery.length).map((a) => a.id);
+  if (!extraSection('gallery', { exclude: placedIds }) && pics.length && !gallery.length && !insert) unplaced.push({ what: 'Pictures', why: 'This design has no picture section. Use the picture picker in a section instead.' });
 
   // ---- an approved, rights-cleared video file into the video player (opt-in: it plays INSTEAD of the page's own video, so it is never ticked for the owner)
   const playable = (profile?.videos || []).map((v) => ({ v, src: videoPlayerSource(v) })).filter((x) => x.src);

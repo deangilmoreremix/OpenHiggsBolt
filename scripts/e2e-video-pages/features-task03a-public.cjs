@@ -79,7 +79,7 @@ const workerPayload = () => ({
   check('VP-008', 'both pages published through the real createPage + updatePage({published:true}) path', A.pub.published === true && B.pub.published === true, JSON.stringify([A.pub.published, B.pub.published]));
   const cfgA = JSON.stringify(full.puck); const cfgB = JSON.stringify(lean.puck);
   check('VP-008', 'saved config carries the validity window of the live offer (offerUntil on the banner) and no expired or unapproved text', /"offerUntil":"\d{4}-\d{2}-\d{2}"/.test(cfgA) && !/EXPIREDOFFER|UNAPPROVEDOFFER|REJECTEDOFFER/.test(cfgA), cfgA.slice(0, 300));
-  check('VP-008', 'cards page keeps the future offer with its start date, drops the expired and unapproved ones', /FUTUREOFFER/.test(cfgB) && /"validFrom":"\d{4}-\d{2}-\d{2}"/.test(cfgB) && !/EXPIREDOFFER|UNAPPROVEDOFFER|REJECTEDOFFER/.test(cfgB), cfgB.slice(0, 300));
+  check('VP-008', 'cards page (Task 07: live offers only) keeps the live offer with its end date, drops the upcoming, the expired and the unapproved ones', /ACTIVEOFFER/.test(cfgB) && !/FUTUREOFFER/.test(cfgB) && /"validUntil":"\d{4}-\d{2}-\d{2}"/.test(cfgB) && !/EXPIREDOFFER|UNAPPROVEDOFFER|REJECTEDOFFER/.test(cfgB), cfgB.slice(0, 300));
 
   // ---- 2. save and reopen
   const reopened = await srv.getOwnedPage(db, USER, A.id);

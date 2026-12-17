@@ -748,7 +748,7 @@ export function addManualItem(profile, coll, name, { now = new Date().toISOStrin
 
 export const CATALOG_COLLECTIONS = Object.freeze(['products', 'services']);
 /** Lists whose found items the owner can remove; a removed one is remembered in `dismissed` so a refresh does not bring it back. */
-export const DISMISSABLE_COLLECTIONS = Object.freeze(['products', 'services', 'offers', 'videos', 'contacts', 'locations', 'testimonials']);
+export const DISMISSABLE_COLLECTIONS = Object.freeze(['products', 'services', 'offers', 'videos', 'contacts', 'locations', 'testimonials', 'faqs']);
 
 /**
  * An owner edit of one product or service: name, description, price, currency, address of its page, main picture. The item is marked
@@ -849,6 +849,45 @@ export function editOffer(profile, id, patch) {
   };
   const out = { ...profile, offers: toList(profile.offers).map((o) => (o.id === id ? apply(o) : o)), manual: mark(profile, 'offers', id) };
   return error ? { profile, error } : { profile: out };
+}
+
+/**
+ * Questions and answers (VP-020). An owner edit of one FAQ: the question and the answer exactly as typed (never rewritten or shortened for the owner); both must stay
+ * non-empty. The FAQ becomes manual, so a refresh keeps what was typed.
+ * @returns {{profile:object, error?:string}}
+ */
+const qKey = (v) => String(v ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();   // letters of any script count, so two questions in Thai or Arabic are not the same question
+export function editFaq(profile, id, patch) {
+  if (!profile || !toList(profile.faqs).some((f) => f.id === id) || !patch || typeof patch !== 'object') return { profile };
+  const p = rec(patch);
+  let error = '';
+  const apply = (f) => {
+    const next = { ...f };
+    if ('q' in p) { const q = clip(p.q, 200); if (!q) error = 'A question needs some words'; else next.q = q; }
+    if ('a' in p) { const a = clip(p.a, 600); if (!a) error = 'An answer needs some words'; else next.a = a; }
+    if (!error && toList(profile.faqs).some((o) => o.id !== id && qKey(o.q) === qKey(next.q))) error = 'That question is already in the list';
+    return next;
+  };
+  const out = { ...profile, faqs: toList(profile.faqs).map((f) => (f.id === id ? apply(f) : f)), manual: mark(profile, 'faqs', id) };
+  return error ? { profile, error } : { profile: out };
+}
+
+/**
+ * Add a question and answer the owner typed. It is approved (the owner wrote it), marked manual and capped like found ones; a question already listed is refused.
+ * @returns {{profile:object, error?:string, id?:string}}
+ */
+export function addFaq(profile, question, answer, { now = new Date().toISOString() } = {}) {
+  if (!profile || typeof profile !== 'object') return { profile };
+  const q = clip(question, 200); const a = clip(answer, 600);
+  if (!q) return { profile, error: 'Type the question' };
+  if (!a) return { profile, error: 'Type the answer' };
+  const list = toList(profile.faqs);
+  if (list.some((f) => qKey(f.q) === qKey(q))) return { profile, error: 'That question is already in the list' };
+  if (list.length >= PROFILE_LIMITS.faqs) return { profile, error: `You can keep up to ${PROFILE_LIMITS.faqs} questions. Remove one first.` };
+  const id = `faq-${hashId(`manual:${q.toLowerCase()}`)}`;
+  const item = { id, q, a, source: 'manual', approved: true, provenance: makeFact(q, { method: 'manual', observedAt: now, kind: 'observed' }) };
+  const gone = { ...rec(profile.dismissed) }; delete gone[`faqs.${id}`];
+  return { profile: { ...profile, faqs: [...list, item], dismissed: gone, manual: mark(profile, 'faqs', id) }, id };
 }
 
 /** The owner's own title for a found video; the video becomes manual so a refresh keeps it. */
@@ -1084,7 +1123,7 @@ function carryWorkerDecisions(prev, merged) {
 function keepTypedItems(list, prevList, manual, coll) {
   const out = toList(list);
   const have = new Set(out.map((i) => i.id));
-  const labelOf = (i) => String(i.name || i.quote || '').toLowerCase();
+  const labelOf = (i) => String(i.name || i.quote || i.q || '').toLowerCase();
   const names = new Set(out.map(labelOf));
   toList(prevList).forEach((i) => {
     if (manual[`${coll}.${i.id}`] && i.provenance?.method === 'manual' && !have.has(i.id) && !names.has(labelOf(i))) out.push(i);
@@ -1112,6 +1151,7 @@ function carryDecisions(fresh, old, manual, coll) {
   if (manual[`${coll}.${old.id}`] && coll === 'offers') {
     ['terms', 'discount', 'promoCode', 'startsAt', 'endsAt', 'validText', 'validity', 'url'].forEach((k) => { if (k in old) out[k] = old[k]; });
   }
+  if (manual[`${coll}.${old.id}`] && coll === 'faqs') ['q', 'a'].forEach((k) => { if (k in old) out[k] = old[k]; });   // a question or answer the owner edited stays as typed
   if (old.linkedTo && !out.linkedTo) out.linkedTo = old.linkedTo;
   if (out.broken || out.rejected) out.approved = false;
   return out;

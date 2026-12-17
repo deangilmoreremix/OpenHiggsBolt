@@ -230,7 +230,7 @@
 .pk-pcard-icon .pk-ico { width: 24px; height: 24px; }
 @media (max-width: 640px) { .pk-pcards-list { grid-template-columns: 1fr; } }
 .pk-pcard-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.pk-pcard-meta { margin: 0; font-weight: 700; color: var(--pk-accent); }
+.pk-pcard-meta { margin: 0; font-weight: 700; color: var(--pk-text); border-left: 3px solid var(--pk-accent); padding-left: 8px; }
 .pk-gallery-item { margin: 0; display: grid; gap: 6px; min-width: 0; }
 .pk-gallery-item .pk-pcard-img { border-radius: var(--pk-radius); }
 .pk-gallery-cap { color: var(--pk-muted); }
@@ -253,3 +253,26 @@
 .pk-reply-actions label.pk-btn:focus-within { outline: 3px solid var(--pk-accent, currentColor); outline-offset: 3px; }
 @keyframes pk-reply-pulse { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .pk-reply-dot { animation: none; } }
+
+/* VP-019 gallery layouts: grid, carousel (scroll-snap, no script needed), masonry (grid + container query); VP-020 question list */
+.pk-gallery-box { container-type: inline-size; container-name: pkgal; min-width: 0; }
+.pk-gallery-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--pk-radius); background: color-mix(in srgb, var(--pk-line) 40%, transparent); }
+.pk-gallery-open { display: block; border-radius: var(--pk-radius); cursor: zoom-in; } .pk-gallery-open:focus-visible { outline: 3px solid var(--pk-accent); outline-offset: 2px; }
+.pk-gallery--carousel .pk-gallery-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; padding-bottom: 8px; }
+.pk-gallery--carousel .pk-gallery-item { flex: 0 0 min(80%, 360px); scroll-snap-align: start; } .pk-gallery--carousel .pk-gallery-grid:focus-visible { outline: 3px solid var(--pk-accent); outline-offset: 2px; }
+.pk-gallery-nav { display: flex; gap: 8px; }
+.pk-gallery--masonry .pk-gallery-grid { grid-auto-flow: dense; grid-auto-rows: 120px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pk-gallery--masonry .pk-gallery-item { grid-row: span 2; } .pk-gallery--masonry .pk-gallery-item--tall { grid-row: span 3; }
+.pk-gallery--masonry .pk-gallery-img { height: 100%; aspect-ratio: auto; }
+@container pkgal (min-width: 560px) { .pk-gallery--masonry .pk-gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container pkgal (min-width: 900px) { .pk-gallery--masonry .pk-gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pk-gallery-more, .pk-faqs-more { margin: 0; color: var(--pk-muted); font-size: 13px; }
+.pk-lightbox { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .88); padding: 56px 12px; touch-action: pan-y; }
+.pk-lightbox-fig { margin: 0; max-width: min(100%, 1200px); max-height: 100%; display: grid; gap: 8px; justify-items: center; }
+.pk-lightbox-img { max-width: 100%; max-height: calc(100vh - 160px); object-fit: contain; border-radius: 6px; }
+.pk-lightbox-cap { color: #fff; font-size: 14px; text-align: center; } .pk-lightbox-count { opacity: .75; }
+.pk-lightbox-btn { position: absolute; background: #fff; color: #111; border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; } .pk-lightbox-btn:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+.pk-lightbox-close { top: 8px; right: 8px; } .pk-lightbox-prev { left: 8px; top: 50%; transform: translateY(-50%); } .pk-lightbox-next { right: 8px; top: 50%; transform: translateY(-50%); }
+@media (prefers-reduced-motion: reduce) { .pk-gallery--carousel .pk-gallery-grid { scroll-behavior: auto; } .pk-lightbox, .pk-lightbox * { transition: none !important; animation: none !important; } }
+.pk-faqs { max-width: 900px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px); display: grid; gap: 12px; }
+.pk-faqs-list { display: grid; } .pk-faq--section { padding: 12px 0; font-size: 16px; } .pk-faq--section summary { padding: 4px 0; min-height: 24px; } .pk-faq--section summary:focus-visible { outline: 3px solid var(--pk-accent); outline-offset: 2px; } .pk-faq--section p { line-height: 1.6; overflow-wrap: anywhere; } .pk-faq--section a { color: var(--pk-accent); text-decoration: underline; }

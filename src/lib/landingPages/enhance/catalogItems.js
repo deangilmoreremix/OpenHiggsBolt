@@ -22,6 +22,17 @@ import { offerStatus } from './factUtils.js';
 import { clean, tidy, glyphLen, clamp, fitText, sentencesOf, joinSentences } from './textFit.js';
 
 export const CATALOG_KINDS = Object.freeze(['services', 'products']);   // the order feature-card sections are handed out in
+export const SECTION_KINDS = Object.freeze(['gallery', 'faqs', 'offers']);   // the other automatically filled sections (extraSections.js); they share the picker, the marker and the refresh
+export const SECTION_PROP = Object.freeze({ gallery: 'images', faqs: 'items', offers: 'items' });   // the prop each of those sections keeps its rows in
+const SIG_KEYS = { gallery: ['src', 'alt', 'caption'], faqs: ['q', 'a'], offers: ['title', 'text', 'meta', 'image', 'url', 'validFrom', 'validUntil'] };
+/** A short fingerprint of a gallery / question / offer section's rows as written: equal rows give an equal fingerprint, a hand edit changes it. */
+export function rowsSig(kind, rows) {
+  const keys = SIG_KEYS[kind] || [];
+  const text = (Array.isArray(rows) ? rows : []).map((r) => keys.map((k) => String(r?.[k] ?? '')).join('␟')).join('␞');
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return `${h.toString(16).padStart(8, '0')}${text.length.toString(16)}`;
+}
 export const CATALOG_LABEL = Object.freeze({ products: 'Products', services: 'Services' });
 /** Cards that fit: a feature-card section holds 6 rows; a card section shows 6 by default and at most 12 (the section's own limit). */
 export const CATALOG_CAPS = Object.freeze({ features: 6, cards: 6, max: 12, scan: 200 });
@@ -93,7 +104,7 @@ export { cleanTerms as pinTerms };
 export function catalogSelections(view, chosen = {}) {
   const industry = cleanTerms(String(view?.business?.industry?.value ?? view?.business?.industry ?? '').replace(/[()]/g, ' '));
   const out = {};
-  CATALOG_KINDS.forEach((k) => { const c = chosen?.[k] || {}; out[k] = { ...c, pin: cleanTerms(c.pin).length ? cleanTerms(c.pin) : (c.pin === false ? [] : industry) }; });
+  [...CATALOG_KINDS, ...SECTION_KINDS].forEach((k) => { const c = chosen?.[k] || {}; out[k] = { ...c, pin: cleanTerms(c.pin).length ? cleanTerms(c.pin) : (c.pin === false ? [] : industry) }; });
   return out;
 }
 
@@ -149,7 +160,7 @@ const priceOf = (s) => {
 
 const rightsOk = (a) => a && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights);
 /** The first of the item's pictures the owner approved and cleared the rights for (its main picture, another it published, else one the crawl linked to it). */
-function pictureOf(view, s, kind) {
+export function pictureOf(view, s, kind) {
   const assets = Array.isArray(view?.assets) ? view.assets : [];
   const byUrl = (u) => { const k = assetKey(u); return k ? assets.find((a) => a.type !== 'video' && rightsOk(a) && assetKey(a.url) === k) : null; };
   for (const u of [s.image, ...(Array.isArray(s.images) ? s.images : [])]) { const a = byUrl(u); if (a) return a; }
@@ -212,7 +223,7 @@ export function readMarker(props) {
   return sanitizeAutoFilled(props && typeof props === 'object' ? props[AUTO_KEY] : null);
 }
 /** Is the section still exactly what the automatic fill wrote (so a refresh may replace it)? */
-export const isStillAuto = (props) => { const m = readMarker(props); return !!m && m.sig === sectionSig(props?.items); };
+export const isStillAuto = (props) => { const m = readMarker(props); if (!m) return false; return m.sig === (SECTION_PROP[m.kind] ? rowsSig(m.kind, props?.[SECTION_PROP[m.kind]]) : sectionSig(props?.items)); };
 
 /** The owner's earlier choice, read back from a section's marker (so a refresh keeps the pick and its order). */
 export const selectionFromMarker = (props) => { const m = readMarker(props); return m ? { ...(m.mode === 'picked' ? { ids: m.ids } : {}), pin: m.pin, limit: m.limit } : null; };

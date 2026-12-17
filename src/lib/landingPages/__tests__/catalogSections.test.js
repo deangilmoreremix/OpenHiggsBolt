@@ -120,7 +120,7 @@ describe('Create from website: sections filled from the approved items', () => {
   it('fills the design\'s own feature cards (or adds a section) with approved items only and marks them auto-filled', () => {
     const cfg = applySiteProfile(defaultConfig(withFeatures.id), p, '', { catalog: {} });
     const marked = componentsOf(cfg.puck).filter((c) => readMarker(c.props));
-    expect(marked.map((c) => readMarker(c.props).kind).sort()).toEqual(['products', 'services']);
+    expect(marked.map((c) => readMarker(c.props).kind).sort()).toEqual(['gallery', 'products', 'services']);
     const flat = JSON.stringify(cfg.puck);
     expect(flat).toContain('Margherita'); expect(flat).toContain('Dine in'); expect(flat).not.toMatch(/SECRET/);
     marked.forEach((c) => expect(isStillAuto(c.props)).toBe(true));

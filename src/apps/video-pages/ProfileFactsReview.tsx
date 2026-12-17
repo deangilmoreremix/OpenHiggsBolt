@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { X, Plus, ShieldAlert } from 'lucide-react'
 import {
-  approveProfile, editBusinessField, validateBusinessField, removeItem, addManualItem, editOffer, editVideo, addVideoByUrl, setVideoRights, addContact, editContact,
+  approveProfile, editBusinessField, editFaq, addFaq, validateBusinessField, removeItem, addManualItem, editOffer, editVideo, addVideoByUrl, setVideoRights, addContact, editContact,
   confirmOwnAddress, needsOwnConfirmation, personalBusinessEmail, profileCountry, RIGHTS, PROFILE_LIMITS,
 } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { offerStatus, offerStatusLabel, videoKindLabel, videoPlayerSource, PROVIDER_LABEL, validatePhone, contactDisplay, CONTACT_KINDS, CONTACT_KIND_LABEL } from '@/src/lib/landingPages/enhance/factUtils.js'
@@ -203,6 +203,54 @@ export function OffersReview({ profile, onChange, now = Date.now() }: { profile:
 // VP-009 contact details
 
 const MAIN_FIELDS: { key: string; label: string }[] = [{ key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }, { key: 'address', label: 'Address' }, { key: 'hours', label: 'Opening hours' }]
+
+const faqKey = (v: string) => String(v || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+/**
+ * VP-020 questions and answers found on the website (or typed in): the question and the answer exactly as published, the page they came from, edit / approve / remove / add.
+ * Nothing is shortened or reworded for the owner; a repeated question is flagged; only approved ones can reach a page.
+ */
+export function FaqsReview({ profile, onChange }: { profile: any; onChange: (next: any) => void }) {
+  const faqs: any[] = profile?.faqs || []
+  const [q, setQ] = useState('')
+  const [a, setA] = useState('')
+  const [error, setError] = useState('')
+  const toggle = (id: string, on: boolean) => onChange(on ? approveProfile(profile, [id]) : withItem(profile, 'faqs', id, { approved: false }))
+  const save = (id: string, patch: any): string | void => { const r = editFaq(profile, id, patch); if (r.error) return r.error; onChange(r.profile) }
+  const firstOf = new Map<string, string>()
+  faqs.forEach((f) => { const k = faqKey(f.q); if (k && !firstOf.has(k)) firstOf.set(k, f.id) })
+  const add = () => { const r = addFaq(profile, q, a); if (r.error) { setError(r.error); return } onChange(r.profile); setQ(''); setA(''); setError('') }
+  return (
+    <fieldset data-faqs className={`${ui.panel} min-w-0`}>
+      <legend className={`${ui.label} px-1`}>Questions and answers ({faqs.length} of up to {PROFILE_LIMITS.faqs})</legend>
+      <p className="text-[11px] text-white/40 mb-2">Questions your website answers, word for word. Only the ones you approve can appear on your page. We never shorten or reword an answer for you.</p>
+      {!faqs.length ? <p className="text-[11px] text-white/40 mb-2">None were found on the website. Add yours below, or leave it empty.</p> : null}
+      <ul className="grid gap-3">
+        {faqs.map((f) => {
+          const dupOf = firstOf.get(faqKey(f.q))
+          return (
+            <li key={f.id} data-faq={f.id} data-usable={f.approved ? 'true' : 'false'} className="flex items-start gap-3 min-w-0 rounded-lg border border-white/10 p-2">
+              <input type="checkbox" aria-label={`Use the question: ${f.q}`} className="mt-2" checked={!!f.approved} onChange={(e) => toggle(f.id, e.target.checked)} />
+              <div className="flex-1 min-w-0 grid gap-1.5">
+                <CheckedDraft id={`bp-${f.id}-q`} label="Question" value={f.q} onCommit={(v) => save(f.id, { q: v })} />
+                <CheckedDraft id={`bp-${f.id}-a`} label="Answer" area value={f.a} onCommit={(v) => save(f.id, { a: v })} />
+                {dupOf && dupOf !== f.id ? <span data-faq-duplicate className="text-[11px] text-amber-300">This looks like a repeat of an earlier question. Only the first is used on a page.</span> : null}
+                <span className="text-[10px] text-white/40 break-words"><SourceLine f={f.provenance} />{f.provenance?.sourceUrl ? <> · <a href={f.provenance.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">its page</a></> : null}</span>
+                <div><button type="button" className={ui.ghost} aria-label={`Remove the question: ${f.q}`} onClick={() => onChange(removeItem(profile, 'faqs', f.id))}><X size={12} /> Remove</button></div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <div data-add-item="faq" className="grid gap-2 mt-2">
+        <label className="grid gap-1"><span className="text-[10px] text-white/40">Add a question</span><input className={ui.input} aria-label="Add a question" maxLength={200} value={q} onChange={(e) => { setQ(e.target.value); setError('') }} /></label>
+        <label className="grid gap-1"><span className="text-[10px] text-white/40">Its answer</span><textarea className={ui.input} rows={2} aria-label="Answer to the new question" maxLength={600} value={a} onChange={(e) => { setA(e.target.value); setError('') }} /></label>
+        {error ? <span role="alert" data-field-error className="text-[11px] text-red-400">{error}</span> : null}
+        <div><button type="button" className={ui.ghost} disabled={!q.trim() || !a.trim() || faqs.length >= PROFILE_LIMITS.faqs} onClick={add}><Plus size={12} /> Add question</button></div>
+      </div>
+    </fieldset>
+  )
+}
 
 function OwnAddressConfirm({ checked, onChange, id }: { checked: boolean; onChange: (on: boolean) => void; id: string }) {
   return (

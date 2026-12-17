@@ -7,7 +7,7 @@ import { withImagePickers } from './ImageField.jsx';
 import { withViewerOptions } from './viewerScope.jsx';
 import { withVisibility } from './visibility.jsx';
 import { PackagesCard, CalculatorBlock, Countdown, ProposalAcceptance } from './salesBlocks.jsx';
-import { ProfileCards, ImageGallery } from './profileBlocks.jsx';
+import { ProfileCards, ImageGallery, FaqSection } from './profileBlocks.jsx';
 import { PROFILE_CARD_ROLES } from '../enhance/profileBlocks.js';
 import { FONT_OPTIONS, fontStack } from './fontChoices.js';
 import { ICON_KEYS } from '../siteIcons.js';
@@ -90,7 +90,7 @@ export const puckConfig = {
     },
   },
   categories: {
-    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance', 'ProfileCards', 'ImageGallery', 'VideoReply'] },
+    sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage', 'PackagesCard', 'CalculatorBlock', 'Countdown', 'ProposalAcceptance', 'ProfileCards', 'ImageGallery', 'FaqSection', 'VideoReply'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
@@ -248,10 +248,21 @@ export const puckConfig = {
       label: 'Picture gallery',
       fields: {
         title: T('Heading (optional)'),
-        images: { type: 'array', label: 'Pictures (up to 12)', arrayFields: { src: T('Picture (https link)'), alt: T(ALT_LABEL), caption: T('Caption (optional)') }, getItemSummary: (i) => i.caption || i.alt || 'Picture', defaultItemProps: { src: '', alt: '', caption: '' } },
+        layout: { type: 'select', label: 'Layout', options: [{ label: 'Grid', value: 'grid' }, { label: 'Carousel (swipe or scroll)', value: 'carousel' }, { label: 'Masonry (mixed heights)', value: 'masonry' }] },
+        lightbox: { type: 'radio', label: 'Open a picture larger when it is clicked', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },
+        images: { type: 'array', label: 'Pictures (up to 24)', arrayFields: { src: T('Picture (https link)'), alt: T(ALT_LABEL), caption: T('Caption (optional)') }, getItemSummary: (i) => i.caption || i.alt || 'Picture', defaultItemProps: { src: '', alt: '', caption: '' } },
       },
-      defaultProps: { title: 'Gallery', images: [] },
+      defaultProps: { title: 'Gallery', layout: 'grid', lightbox: 'yes', images: [] },
       render: (p) => <ImageGallery {...p} />,
+    },
+    FaqSection: {
+      label: 'Questions and answers (accordion)',
+      fields: {
+        title: T('Heading (optional)'),
+        items: { type: 'array', label: 'Questions (up to 20)', arrayFields: { q: T('Question'), a: A('Answer') }, getItemSummary: (i) => i.q || 'Question', defaultItemProps: { q: 'Question?', a: 'Answer.' } },
+      },
+      defaultProps: { title: 'Frequently asked questions', items: [] },
+      render: (p) => <FaqSection {...p} />,
     },
 
     LeadMagnetCard: { label: 'Download / sign-up card', fields: { columns: cols, tag: T('Small label'), title: T('Title'), cover: T('Text on the book cover'), text: A('Text'), placeholder: T('Email box hint'), buttonLabel: T('Button text') }, defaultProps: { columns: 2, tag: 'FREE RESOURCE', title: 'Get the free playbook', cover: 'The Personalized Video Playbook', text: 'A short guide with templates and scripts.', placeholder: 'Enter your email', buttonLabel: 'Send me the playbook' }, render: (p) => <C.LeadMagnetCard {...p} /> },

@@ -216,7 +216,7 @@ describe('text and link scrubbing', () => {
     expect(clean.items).toHaveLength(1);
     expect(sanitizeProfileBlockProps('ProfileCards', clean)).toEqual(clean);
     const many = sanitizeProfileBlockProps('ImageGallery', { images: Array.from({ length: 30 }, (_, i) => ({ src: `https://a.test/${i}.jpg`, alt: 'x', evil: 1 })) });
-    expect(many.images).toHaveLength(12);
+    expect(many.images).toHaveLength(24);
     expect(many.images[0]).toEqual({ src: 'https://a.test/0.jpg', alt: 'x', caption: '' });
   });
 });

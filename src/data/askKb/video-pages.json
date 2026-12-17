@@ -10,6 +10,7 @@
     "Pick the video or picture from your library, upload a file or paste an https link.",
     "Interactive video moments: select a section with a video and use the Interactive moments timeline to add timed buttons, hotspots, chapters, a form, a question or an end screen. Drag bars to retime, click the preview to place a hotspot, and use the arrow keys for 0.1 s steps. The JSON stays under Advanced (JSON).",
     "Visual editor: click text to edit, add, remove and reorder sections, change images and links.",
+    "Sections from your approved business profile: after you review what was found on the business's website, products, services, pictures, questions and live offers can fill the page. Pick which approved items appear and in what order, choose a gallery layout (grid, carousel or masonry), apply and undo, and use Refresh from approved profile to update only the sections you have not edited by hand. Only items you approved are used; an offer disappears from the live page when it ends.",
     "Choose images from the image library inside the editor.",
     "Personalize for: tick customers from the Personalization window. Their logo, colors, name and details are written into the page, and each customer gets one personal link.",
     "Publish to a public link and copy an embed code.",

@@ -13,9 +13,11 @@
 import { sanitizeVideoSlot } from './embedProviders.js';
 import { ICON_KEYS } from '../siteIcons.js';
 
-export const PROFILE_BLOCK_TYPES = Object.freeze(['ProfileCards', 'ImageGallery']);
+export const PROFILE_BLOCK_TYPES = Object.freeze(['ProfileCards', 'ImageGallery', 'FaqSection']);
 export const PROFILE_CARD_ROLES = Object.freeze(['products', 'services', 'team', 'events', 'ratings', 'offers', 'locations']);
-export const PROFILE_BLOCK_LIMITS = Object.freeze({ cards: 12, images: 12 });
+export const PROFILE_BLOCK_LIMITS = Object.freeze({ cards: 12, images: 24, faqs: 20 });
+export const GALLERY_LAYOUTS = Object.freeze(['grid', 'carousel', 'masonry']);
+export const AUTO_KINDS = Object.freeze(['products', 'services', 'gallery', 'faqs', 'offers']);   // sections the automatic fill may mark
 export const AUTO_FILLED_KEY = 'autoFilled';          // props.autoFilled   = { kind, mode, ids, pin, limit, sig }   a products / services section filled from the approved profile (catalogItems.js)
 export const AUTO_TEXT_KEY = 'autoFilledText';        // props.autoFilledText = { <prop>: { sig, cid } }            a description written from the approved profile (pageDescriptions.js)
 
@@ -52,13 +54,14 @@ const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) && Number.isFin
 const idOf = (v) => String(v ?? '').replace(/[^a-z0-9_-]/gi, '').slice(0, 60);
 const hex = (v, n) => String(v ?? '').replace(/[^a-f0-9]/g, '').slice(0, n);
 
-/** The `autoFilled` marker of a products / services section, or null: only known keys, ids and terms cleaned and bounded. Idempotent. */
+/** The `autoFilled` marker of an automatically filled section (products, services, gallery, faqs, offers), or null: only known keys, ids and terms cleaned and bounded. Idempotent. */
 export function sanitizeAutoFilled(raw) {
   const m = rec(raw);
-  if (!['products', 'services'].includes(m.kind) || typeof m.sig !== 'string' || !hex(m.sig, 20)) return null;
+  if (!AUTO_KINDS.includes(m.kind) || typeof m.sig !== 'string' || !hex(m.sig, 20)) return null;
   const pin = list(m.pin).map((t) => plainText(t, 40)).filter((t) => t.length >= 2).filter((t, i, all) => all.indexOf(t) === i).slice(0, 5);
-  const limit = Math.max(1, Math.min(PROFILE_BLOCK_LIMITS.cards, Math.round(Number(m.limit)) || 6));
-  return { kind: m.kind, mode: m.mode === 'picked' ? 'picked' : 'auto', ids: list(m.ids).map(idOf).filter(Boolean).slice(0, PROFILE_BLOCK_LIMITS.cards), pin, limit, sig: hex(m.sig, 20) };
+  const max = m.kind === 'gallery' ? PROFILE_BLOCK_LIMITS.images : m.kind === 'faqs' ? PROFILE_BLOCK_LIMITS.faqs : PROFILE_BLOCK_LIMITS.cards;
+  const limit = Math.max(1, Math.min(max, Math.round(Number(m.limit)) || 6));
+  return { kind: m.kind, mode: m.mode === 'picked' ? 'picked' : 'auto', ids: list(m.ids).map(idOf).filter(Boolean).slice(0, max), pin, limit, sig: hex(m.sig, 20) };
 }
 
 /** The `autoFilledText` marker of a section's description props: { prop: { sig, cid, lim } } for up to 4 props; null when empty. */
@@ -81,7 +84,25 @@ function card(raw) {
     ...(isDay(c.validFrom) ? { validFrom: c.validFrom } : {}), ...(isDay(c.validUntil) ? { validUntil: c.validUntil } : {}), ...(plainText(c.offerMeta, 80) ? { offerMeta: plainText(c.offerMeta, 80) } : {}),
   };
 }
-const image = (raw) => { const c = rec(raw); return { src: httpsLink(c.src), alt: plainText(c.alt, 160), caption: plainText(c.caption, 120) }; };
+const dim = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 16 && n <= 12000 ? n : 0; };
+const image = (raw) => { const c = rec(raw); const w = dim(c.width); const h = dim(c.height); return { src: httpsLink(c.src), alt: plainText(c.alt, 160), caption: plainText(c.caption, 120), ...(w && h ? { width: w, height: h } : {}) }; };
+const count = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, 9999) : 0; };
+
+/** One question and its answer: plain text only (markup, tokens and control characters removed). */
+const faq = (raw) => { const c = rec(raw); return { q: plainText(c.q, 200), a: plainText(c.a, 600) }; };
+
+/** The pieces of an answer: plain text, and every https address in it as a link (anything that is not a clean https address stays text). Pure. */
+export function answerParts(text) {
+  const s = plainText(text, 600);
+  const out = [];
+  s.split(/(https:\/\/[^\s"'<>()\\`]+)/gi).forEach((part, i) => {
+    if (!part) return;
+    if (i % 2 === 0) { out.push({ text: part }); return; }
+    const url = part.replace(/[.,;:!?]+$/, ''); const tail = part.slice(url.length);
+    if (httpsLink(url)) { out.push({ text: url, href: url }); if (tail) out.push({ text: tail }); } else out.push({ text: part });
+  });
+  return out.reduce((acc, x) => { const last = acc[acc.length - 1]; if (last && !last.href && !x.href) last.text += x.text; else acc.push({ ...x }); return acc; }, []);
+}
 
 /** The allow-listed props of a ProfileCards or ImageGallery section. */
 export function sanitizeProfileBlockProps(type, props) {
@@ -93,6 +114,7 @@ export function sanitizeProfileBlockProps(type, props) {
       role: PROFILE_CARD_ROLES.includes(p.role) ? p.role : 'services',
       title: plainText(p.title, 120), text: plainText(p.text, 300),
       items: list(p.items).slice(0, PROFILE_BLOCK_LIMITS.cards).map(card).filter((c) => c.title || c.text || c.image),
+      ...(count(p.total) ? { total: count(p.total) } : {}),
       ...(sanitizeAutoFilled(p.autoFilled) ? { autoFilled: sanitizeAutoFilled(p.autoFilled) } : {}),
       ...(sanitizeAutoText(p.autoFilledText) ? { autoFilledText: sanitizeAutoText(p.autoFilledText) } : {}),
     };
@@ -102,6 +124,19 @@ export function sanitizeProfileBlockProps(type, props) {
       ...base,
       title: plainText(p.title, 120),
       images: list(p.images).slice(0, PROFILE_BLOCK_LIMITS.images).map(image).filter((i) => i.src),
+      layout: GALLERY_LAYOUTS.includes(p.layout) ? p.layout : 'grid',
+      lightbox: p.lightbox === 'no' || p.lightbox === false ? 'no' : 'yes',
+      ...(count(p.total) ? { total: count(p.total) } : {}),
+      ...(sanitizeAutoFilled(p.autoFilled) ? { autoFilled: sanitizeAutoFilled(p.autoFilled) } : {}),
+    };
+  }
+  if (type === 'FaqSection') {
+    return {
+      ...base,
+      title: plainText(p.title, 120),
+      items: list(p.items).slice(0, 4 * PROFILE_BLOCK_LIMITS.faqs).map(faq).filter((f) => f.q && f.a).slice(0, PROFILE_BLOCK_LIMITS.faqs),
+      ...(count(p.total) ? { total: count(p.total) } : {}),
+      ...(sanitizeAutoFilled(p.autoFilled) ? { autoFilled: sanitizeAutoFilled(p.autoFilled) } : {}),
     };
   }
   return p;

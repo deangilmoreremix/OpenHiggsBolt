@@ -11,6 +11,7 @@ import { fetchExperimentArm, recordPageEvent, recordPageHeat, recordPageInteract
 import { createTracker, trackingEnabled } from '@/src/lib/landingPages/tracker.js'
 import { createHeatCollector } from '@/src/lib/landingPages/heat.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
+import { faqJsonLd } from '@/src/lib/landingPages/enhance/extraSections.js'
 import { applyOfferWindows, hasOfferWindows, nextOfferBoundary } from '@/src/lib/landingPages/enhance/offerWindow.js'
 import { sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { makeSubmissionId, leadMeta } from '@/src/lib/landingPages/puck/leadMeta.js'
@@ -169,8 +170,12 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
     }
   }, [page, contactId, urlTokens, serverTokens, now, windowed])
 
+  // FAQPage structured data: only the approved questions this page shows word for word (a design's sample questions and hand-edited ones are never in it), computed from
+  // the data as drawn for this visitor, so a hidden section's questions are not in it. A data block is not executed, so the page's CSP is unaffected.
+  const faqLd = useMemo(() => faqJsonLd(shown), [shown])
   return (
     <PageContext.Provider value={ctx}>
+      {faqLd ? <script type="application/ld+json" data-faq-jsonld dangerouslySetInnerHTML={{ __html: faqLd }} /> : null}
       <a className="pk-skip" href="#pk-main" onClick={(e) => { const el = document.getElementById('pk-main'); if (el) { e.preventDefault(); el.focus(); el.scrollIntoView() } }}>Skip to content</a>
       {testing ? <noscript><style>{'[data-pk-main]{visibility:visible!important}'}</style></noscript> : null}
       <main id="pk-main" tabIndex={-1} data-pk-main data-ab={testing ? (armReady ? 'ready' : 'pending') : undefined} style={testing && !armReady ? { visibility: 'hidden' } : undefined}>

@@ -7,7 +7,7 @@ import { approvedView } from '@/src/lib/landingPages/enhance/approvedView.js'
 import { offerStatus } from '@/src/lib/landingPages/enhance/factUtils.js'
 import { suggestTone, TONE_GUIDE } from '@/src/lib/landingPages/enhance/brand.js'
 import { ui } from './ui'
-import { VideosReview, OffersReview, ContactsReview } from './ProfileFactsReview'
+import { VideosReview, OffersReview, FaqsReview, ContactsReview } from './ProfileFactsReview'
 import { LocationsReview, TestimonialsReview } from './ProfileLocationsQuotes'
 import Disclosure from './Disclosure'
 import { useAssetAnalysis, AssetCheckBar, ColourSuggestions } from './AssetChecks'
@@ -327,6 +327,7 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
       <CatalogList profile={profile} coll="services" onChange={onChange} />
       <CatalogList profile={profile} coll="products" onChange={onChange} />
       <OffersReview profile={profile} onChange={onChange} />
+      <FaqsReview profile={profile} onChange={onChange} />
       <VideosReview profile={profile} onChange={onChange} />
       <ContactsReview profile={profile} onChange={onChange} />
       <LocationsReview profile={profile} onChange={onChange} />

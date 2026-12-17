@@ -2,13 +2,17 @@
  * Two sections for facts discovered on a business's own website and approved by its owner (see enhance/profilePatch.js):
  *
  *   ProfileCards   products, services, team, events or ratings as cards (picture, title, text, one short fact, link)
- *   ImageGallery   a grid of the business's own pictures
+ *   ImageGallery   the business's own pictures: a grid, a carousel or a masonry layout, lazy loaded, with a keyboard-operable lightbox
+ *   FaqSection     approved questions and answers as a native disclosure list (details / summary: readable and operable without any script)
  *
  * Both are ordinary Puck components: every visible string, picture and link is a prop with a field in config.jsx, the
  * published page renders them through the same config, text is rendered as React text (escaped), links go through
  * SafeLink (http, https, mailto, tel) and pictures through safeImageUrl. Nothing here reads HTML, CSS or scripts.
  */
+import { useEffect, useRef, useState } from 'react';
 import { SafeLink, useTokens, Icon } from './components.jsx';
+import { Countdown } from './salesBlocks.jsx';
+import { answerParts } from '../enhance/profileBlocks.js';
 import { ICON_PATHS } from '../siteIcons.js';
 import { safeImageUrl } from '../templates.js';
 import { useImageIndex } from './context.js';
@@ -25,7 +29,8 @@ function Picture({ src, alt }) {
   return <img className="pk-pcard-img" src={url} alt={alt || ''} {...attrs} onError={(e) => { e.currentTarget.style.display = 'none'; }} />;
 }
 
-export function ProfileCards({ role = 'services', title, text, items }) {
+/** @param {{role?:string, title?:string, text?:string, items?:any[]}} props */
+export function ProfileCards({ role = 'services', title = '', text = '', items }) {
   const t = useTokens();
   const cards = asList(items);
   if (!cards.length && !title) return null;
@@ -40,6 +45,7 @@ export function ProfileCards({ role = 'services', title, text, items }) {
               {c.title ? <h3 className="pk-card-title">{t(c.title)}</h3> : null}
               {c.meta || c.offerMeta ? <p className="pk-pcard-meta">{t([c.meta, c.offerMeta].filter(Boolean).join(' · '))}</p> : null}
               {c.text ? <p className="pk-card-text">{t(c.text)}</p> : null}
+              {role === 'offers' && /^\d{4}-\d{2}-\d{2}$/.test(String(c.validUntil || '')) ? <Countdown label="Ends in" endsAt={`${c.validUntil}T23:59:59Z`} expiredText="This offer has ended" /> : null}   {/* a clock only for a real published end date */}
               {c.url ? <SafeLink className="pk-btn pk-btn--secondary pk-pcard-link" href={c.url}>{t(c.linkLabel) || 'Learn more'}</SafeLink> : null}
             </div>
           </li>
@@ -49,21 +55,109 @@ export function ProfileCards({ role = 'services', title, text, items }) {
   );
 }
 
-export function ImageGallery({ title, images }) {
-  const t = useTokens();
-  const pics = asList(images).filter((i) => safeImageUrl(t(i?.src)));
-  if (!pics.length) return null;
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const reducedMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Full-size viewer: a modal dialog with the focus kept inside it, Escape to close, the arrow keys (and a swipe) to move, and the focus given back to the picture that opened it. */
+function Lightbox({ pics, index, onIndex, onClose, label }) {
+  const box = useRef(null);
+  const touch = useRef(null);
+  const go = (d) => onIndex((index + d + pics.length) % pics.length);
+  useEffect(() => {
+    const was = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    box.current?.querySelector('[data-lightbox-close]')?.focus();
+    return () => { document.body.style.overflow = overflow; if (was && typeof was.focus === 'function') was.focus(); };
+  }, []);
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); return; }
+    if (e.key !== 'Tab') return;
+    const nodes = [...(box.current?.querySelectorAll(FOCUSABLE) || [])];
+    if (!nodes.length) return;
+    const first = nodes[0]; const end = nodes[nodes.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus(); } else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
+  };
+  const p = pics[index];
+  if (!p) return null;
   return (
-    <section className="pk-gallery">
+    <div className="pk-lightbox" role="dialog" aria-modal="true" aria-label={label || 'Picture viewer'} ref={box} onKeyDown={onKey} data-lightbox
+      onTouchStart={(e) => { touch.current = e.touches[0]?.clientX ?? null; }}
+      onTouchEnd={(e) => { const x0 = touch.current; touch.current = null; const x1 = e.changedTouches[0]?.clientX; if (x0 == null || x1 == null || pics.length < 2) return; if (Math.abs(x1 - x0) > 40) go(x1 < x0 ? 1 : -1); }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <button type="button" className="pk-lightbox-btn pk-lightbox-close" data-lightbox-close onClick={onClose} aria-label="Close the picture viewer">Close</button>
+      <figure className="pk-lightbox-fig">
+        <img src={p.src} alt={p.alt} className="pk-lightbox-img" />
+        <figcaption className="pk-lightbox-cap" aria-live="polite">{p.caption || p.alt}<span className="pk-lightbox-count"> ({index + 1} of {pics.length})</span></figcaption>
+      </figure>
+      {pics.length > 1 ? (
+        <>
+          <button type="button" className="pk-lightbox-btn pk-lightbox-prev" data-lightbox-prev onClick={() => go(-1)} aria-label="Previous picture">Previous</button>
+          <button type="button" className="pk-lightbox-btn pk-lightbox-next" data-lightbox-next onClick={() => go(1)} aria-label="Next picture">Next</button>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+/** @param {{title?:string, images?:any[], layout?:string, lightbox?:string, total?:number}} props */
+export function ImageGallery({ title = '', images, layout = 'grid', lightbox = 'yes', total = 0 }) {
+  const t = useTokens();
+  const [gone, setGone] = useState(() => new Set());   // pictures that failed to load: hidden, never a broken-image box
+  const [open, setOpen] = useState(-1);
+  const track = useRef(null);
+  const mode = ['carousel', 'masonry'].includes(layout) ? layout : 'grid';
+  const zoom = lightbox !== 'no' && lightbox !== false;
+  const all = asList(images).map((i) => ({ src: safeImageUrl(t(i?.src)), alt: String(t(i?.alt) || '').trim(), caption: String(t(i?.caption) || '').trim(), width: Number(i?.width) || 0, height: Number(i?.height) || 0 })).filter((i) => i.src);
+  const pics = all.filter((p) => !gone.has(p.src)).map((p) => ({ ...p, alt: p.alt || p.caption || String(t(title) || '') || 'Picture' }));   // a picture always has a description
+  if (!pics.length) return null;
+  const hide = (src) => setGone((g) => (g.has(src) ? g : new Set([...g, src])));
+  const m = Number(total) || 0;
+  const scroll = (d) => { const el = track.current; if (el) el.scrollBy({ left: d * el.clientWidth * 0.9, behavior: reducedMotion() ? 'auto' : 'smooth' }); };
+  const pic = (p, i) => {
+    const img = <img className="pk-gallery-img" src={p.src} alt={p.alt} loading="lazy" decoding="async" {...(p.width && p.height ? { width: p.width, height: p.height } : {})} style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined} onError={() => hide(p.src)} />;
+    return zoom ? <a className="pk-gallery-open" href={p.src} aria-haspopup="dialog" onClick={(e) => { e.preventDefault(); setOpen(i); }}>{img}</a> : img;
+  };
+  return (
+    <section className={`pk-gallery pk-gallery--${mode}`}>
       {title ? <h2 className="pk-h2">{t(title)}</h2> : null}
-      <ul className="pk-gallery-grid">
-        {pics.map((p, i) => (
-          <li key={i} className="pk-gallery-item">
-            <Picture src={t(p.src)} alt={t(p.alt)} />
-            {p.caption ? <small className="pk-gallery-cap">{t(p.caption)}</small> : null}
-          </li>
+      {mode === 'carousel' ? <div className="pk-gallery-nav"><button type="button" className="pk-btn pk-btn--secondary" data-gallery-prev onClick={() => scroll(-1)} aria-label="Scroll the pictures back">Back</button><button type="button" className="pk-btn pk-btn--secondary" data-gallery-next onClick={() => scroll(1)} aria-label="Scroll the pictures forward">Forward</button></div> : null}
+      <div className="pk-gallery-box">
+        <ul className="pk-gallery-grid" ref={track} {...(mode === 'carousel' ? { tabIndex: 0, 'aria-label': title ? `${t(title)} (scrollable)` : 'Pictures (scrollable)' } : {})}>
+          {pics.map((p, i) => (
+            <li key={p.src} className={`pk-gallery-item${p.width && p.height && p.height > p.width * 1.2 ? ' pk-gallery-item--tall' : ''}`}>
+              {pic(p, i)}
+              {p.caption ? <small className="pk-gallery-cap">{p.caption}</small> : null}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {m > pics.length ? <p className="pk-gallery-more" data-gallery-count>Showing {pics.length} of {m} pictures</p> : null}
+      {zoom && open >= 0 && open < pics.length ? <Lightbox pics={pics} index={open} onIndex={setOpen} onClose={() => setOpen(-1)} label={title ? `${t(title)}: picture viewer` : 'Picture viewer'} /> : null}
+    </section>
+  );
+}
+
+/** @param {{title?:string, items?:any[], total?:number}} props */
+export function FaqSection({ title = '', items, total = 0 }) {
+  const t = useTokens();
+  const rows = asList(items).map((f) => ({ q: String(t(f?.q) || '').trim(), a: String(t(f?.a) || '').trim() })).filter((f) => f.q && f.a);
+  if (!rows.length) return null;
+  const m = Number(total) || 0;
+  return (
+    <section className="pk-faqs">
+      {title ? <h2 className="pk-h2">{t(title)}</h2> : null}
+      <div className="pk-faqs-list">
+        {rows.map((f, i) => (
+          <details key={i} className="pk-faq pk-faq--section">
+            <summary>{f.q}</summary>
+            <p>{answerParts(f.a).map((x, j) => (x.href ? <a key={j} href={x.href} target="_blank" rel="noopener noreferrer nofollow ugc">{x.text}</a> : <span key={j}>{x.text}</span>))}</p>
+          </details>
         ))}
-      </ul>
+      </div>
+      {m > rows.length ? <p className="pk-faqs-more" data-faq-count>Showing {rows.length} of {m} questions</p> : null}
     </section>
   );
 }
