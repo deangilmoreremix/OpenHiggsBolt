@@ -2,6 +2,11 @@
 
 Branches: OpenHiggsBolt `claude/focused-dirac-7mj9ta` @ 0142ef40 (pushed); remix-new-editor `claude/focused-dirac-7mj9ta` @ 42081c69c (the Asset-usage fix is in the working tree until the browser run finishes, then committed).
 
+## Latest round (footage inside the video, preview-vs-export, build)
+- Discovered business footage can be placed as a picture-in-picture, a window or a full-frame cut-in (`preview/clipLayers.ts`, `ClipLayers.tsx`, `guided/ClipsPanel.tsx`), with a Background footage filter and a Media Capabilities decode note. Proven by `scripts/check-footage-export.mts`: real MP4 exports in headless Chromium, 17 checks, 0 failed, in both repos (PM-02-20 is now export-verified).
+- `scripts/check-preview-vs-export.mts` compares the browser preview with the exported frame. It found a real mismatch (a cut-in dimmed in the export only: grey difference 23), fixed by giving a cut-in no z-index of its own; four frames now differ by under 2.1 grey levels and at most 0.02% of pixels, in both repos (PM-15-19 evidence extended).
+- Checks: OpenHiggsBolt `tsc --noEmit` exit 0 and `next build` exit 0; remix-new-editor eslint 0 errors, `npm run build` exit 0, `npm run check:docs` up to date, personalization suite 546 files / 5,631 passed / 10 skipped.
+
 ## Done this session, in the directive's numbered order
 - Section 5, category 1 (website discovery): worker suite 317 passed locally; quick/deep/complete depth modes proven by `tests/test_depth_modes.py` (each deeper mode returns strictly more). Live JS-site rendering still needs the redeployed worker.
 - Section 5, category 8 (assignment): real-browser check now presses "Product" on a layout with no product slot. **Found and fixed a real defect: the button did nothing** (`guided/AssetUsagePanel.tsx`). It now adds the picture as its own layer (existing `addImageLayer`) and Remove takes it off; 2 tests per repo, browser check proves the layer changes.
