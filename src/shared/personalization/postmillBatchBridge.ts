@@ -255,6 +255,7 @@ export function createPersistentHostBridge(o: HostBridgeOptions, deps: Persisten
     postTo: (source, message, origin) => (source as Window).postMessage(message, origin),
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels, // AG-01: answers `channels.request`
+    requestNativePublish: o.requestNativePublish, // PUB-02: answers `publish.request`
   }
   return createRenderBridgeHost(runtime)
 }

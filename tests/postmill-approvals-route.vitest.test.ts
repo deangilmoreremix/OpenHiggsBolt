@@ -5,6 +5,8 @@ import { createApprovalsPost, claimsHaveFeature } from '@/lib/postmill/approvals
 import {
   ApprovalConfigError, createApprovalServiceFromEnv, createInMemoryApprovalRows, createLocalApprovalVerifier, loadApprovalPublicKey,
 } from '../services/postmill/host-core/src/server'
+import { buildNativePublishContent } from '../services/postmill/muapi/src/publish/nativeContent'
+import { verifyNativeApproval } from '../services/postmill/muapi/src/publish/nativeApproval'
 
 // Fake Clerk: a token is "valid" only if it is in this table. Nothing else about the caller is believed.
 const FULL = { fea: 'u:smartvideo_full_access' }
@@ -166,5 +168,33 @@ describe('app/api/postmill/approvals/route.ts', () => {
       if (saved.k !== undefined) process.env.POSTMILL_APPROVAL_SIGNING_KEY = saved.k
       vi.doUnmock('@clerk/nextjs/server')
     }
+  })
+})
+
+describe('POST /api/postmill/approvals: native publish (PUB-02, Bluesky)', () => {
+  const RAW = { provider: 'bluesky', organizationId: 'org_1', integrationId: 'int_1', postId: 'post_1', content: '<p>Hello</p>', media: [], settings: '{"__type":"bluesky"}' }
+  it('signs for the authenticated user only; the Postmill server verifier accepts it for that exact content and nobody else', async () => {
+    const r = await call('tok-alice', { action: 'approve_native_publish', content: RAW, approvedBy: 'user_bob', tenantId: 'user_bob' })
+    expect(r.status).toBe(200)
+    const a = r.body.approval
+    expect(a.approvedBy).toBe('user_alice')
+    const built = buildNativePublishContent(RAW, 'user_alice')
+    if (!built.ok) throw new Error('fixture')
+    const exp = (over: Record<string, unknown> = {}) => ({ signedInUser: 'user_alice', organizationId: 'org_1', provider: 'bluesky', postId: 'post_1', integrationId: 'int_1', contentHash: built.contentHash, nowMs: now, publicKey: publicKey.export({ type: 'spki', format: 'pem' }) as string, ...over })
+    expect(verifyNativeApproval(a, exp()).ok).toBe(true)
+    expect(verifyNativeApproval(a, exp({ signedInUser: 'user_bob' })).ok).toBe(false)
+    expect(verifyNativeApproval(a, exp({ contentHash: 'a'.repeat(64) })).ok).toBe(false)
+    expect(verifyNativeApproval(a, exp({ nowMs: now + 16 * 60_000 })).ok).toBe(false)
+  })
+  it('needs the same entitlement; free callers and signed-out callers get nothing signed', async () => {
+    expect((await call('tok-carol-free', { action: 'approve_native_publish', content: RAW })).status).toBe(403)
+    expect((await call(null, { action: 'approve_native_publish', content: RAW })).status).toBe(401)
+    expect(rows.rows.size).toBe(0)
+  })
+  it('refuses other providers, schedule fields and a hash that is not the server hash', async () => {
+    expect((await call('tok-alice', { action: 'approve_native_publish', content: { ...RAW, provider: 'mastodon' } })).status).toBe(422)
+    expect((await call('tok-alice', { action: 'approve_native_publish', content: { ...RAW, scheduledAt: '2030-01-01T00:00:00Z' } })).status).toBe(422)
+    expect((await call('tok-alice', { action: 'approve_native_publish', content: RAW, contentHash: 'b'.repeat(64) })).status).toBe(409)
+    expect(rows.rows.size).toBe(0)
   })
 })

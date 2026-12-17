@@ -3,8 +3,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { buildPublishContent } from '../../services/postmill/host-core/src/content'
 import {
-  costHeadline, costLines, defaultSpendCap, formatUsd, publishButtonLabel, publishFacts, spendButtonLabel, spendInputProblem,
+  costHeadline, costLines, defaultSpendCap, formatUsd, nativePublishButtonLabel, nativePublishFacts, publishButtonLabel, publishFacts,
+  spendButtonLabel, spendInputProblem,
 } from '../../services/postmill/host-core/src/dialogModel'
+import { buildNativePublishContent, type NativePublishApproval, type NativePublishDisplay, type NativePublishSummary } from '../../services/postmill/muapi/src/publish/nativeContent'
 import type { ApprovalClient } from '../../services/postmill/host-core/src/client'
 import type { PublishSummary } from '../../services/postmill/host-core/src/content'
 import type { PlanSummary } from '../../services/postmill/host-core/src/plan'
@@ -17,6 +19,9 @@ import type { SpendAuthorization } from '../../services/postmill/muapi/src/spend
 // The explicit human step in front of anything the Postmill / MuAPI layer does for you:
 //   kind="publish"  "Publish now to YouTube and TikTok", with the exact post, media, accounts and its content fingerprint.
 //   kind="spend"    "Approve spend up to $N for M jobs", with the SERVER's estimate; jobs without a price are flagged "Price unknown".
+//   kind="native-publish"  "Publish now to Bluesky" (PUB-02): ONE post that the Postmill server stored, exactly as the server will publish it.
+//                   The dialog rebuilds the content and its fingerprint itself and shows the person the text and media; it refuses to offer
+//                   the button when its fingerprint differs from the server's. The signed approval is for that fingerprint only.
 // Nothing is approved until the button is pressed, and the signed approval comes from the server
 // (app/api/postmill/approvals), never from this page. There is no schedule, calendar or "later" here: Publish Now only.
 // Same behaviour and wording as the Vite app's components/modals/PostmillApprovalDialog.jsx (both use host-core/dialogModel).
@@ -41,7 +46,18 @@ interface SpendProps extends BaseProps {
   limitUsd?: number
   onApproved: (r: { authorization: SpendAuthorization; signature: string; plan: PlanSummary }) => void
 }
-export type PostmillApprovalDialogProps = PublishProps | SpendProps
+interface NativePublishProps extends BaseProps {
+  kind: 'native-publish'
+  /** Clerk user id of the signed-in person (null = signed out: nothing can be approved). */
+  userId: string | null
+  /** The Postmill server's preview `content` for the post. */
+  content: Record<string, unknown>
+  /** The server's content hash (preview.contentHash). The dialog offers the button only when its own hash equals it. */
+  expectedHash: string
+  display?: NativePublishDisplay
+  onApproved: (r: { approval: NativePublishApproval; summary: NativePublishSummary }) => void
+}
+export type PostmillApprovalDialogProps = PublishProps | SpendProps | NativePublishProps
 
 type ErrorLike = { message?: string; code?: string; details?: { plan?: PlanSummary } }
 
@@ -97,6 +113,63 @@ function PublishBody({ userId, content, client, onApproved, onCancel }: Omit<Pub
         <button type="button" className={btnGhost} onClick={onCancel} disabled={busy}>Cancel</button>
         <button type="button" className={btnPrimary} disabled={busy} onClick={approve} data-action="approve-publish">
           {busy ? 'Approving...' : publishButtonLabel(summary)}
+        </button>
+      </div>
+    </>
+  )
+}
+
+function NativePublishBody({ userId, content, expectedHash, display, client, onApproved, onCancel }: Omit<NativePublishProps, 'open' | 'kind'>) {
+  const built = useMemo(() => buildNativePublishContent(content, userId || 'pending', display || {}), [content, userId, display])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const back = (title: string, text: string) => (
+    <>
+      <h2 id="postmill-approval-title" className="mb-2 text-lg font-bold">{title}</h2>
+      <div className={badBox} role="alert">{text}</div>
+      <div className="mt-4 flex justify-end"><button type="button" className={btnGhost} onClick={onCancel}>Back</button></div>
+    </>
+  )
+  if (!userId) return back('Sign in to publish', 'You need to be signed in to approve a post.')
+  if (!built.ok) return back('This post cannot be published yet', (built.issues?.length ? built.issues : [built.message]).join(' '))
+  // The fingerprint the server computed from ITS copy of the post must equal the one this page computes for the signed-in person.
+  // A difference means a different person, a different post or an edited post: nothing is offered for approval.
+  if (typeof expectedHash !== 'string' || built.contentHash !== expectedHash) {
+    return back('This post changed', 'The post no longer matches what the server stored. Close this window, review the post and press Post now again.')
+  }
+  const { summary } = built
+  const approve = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await client.approveNativePublish(content, { contentHash: built.contentHash, display: display || undefined })
+      if (res.approval.contentHash !== built.contentHash) throw new Error('The post changed while it was being approved. Review it and try again.')
+      onApproved({ approval: res.approval, summary: res.summary })
+    } catch (e) {
+      setError((e as ErrorLike)?.message || 'Could not approve this post.')
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <h2 id="postmill-approval-title" className="mb-1 text-lg font-bold">{nativePublishButtonLabel(summary)}?</h2>
+      <p className="mb-3 text-[13px] leading-relaxed text-white/60">
+        This posts to your connected {summary.providerLabel} account right now. Check exactly what goes out. It cannot be unsent from here.
+        Adding a post to the calendar never publishes it.
+      </p>
+      <div>
+        {nativePublishFacts(summary).map((f) => (
+          <div key={f.label} className="grid grid-cols-[120px_1fr] gap-2.5 border-t border-white/10 py-[7px] text-[12.5px] leading-snug">
+            <div className="pt-0.5 text-[10.5px] font-bold uppercase tracking-wider text-white/50">{f.label}</div>
+            <div className="break-all text-white">{f.value}</div>
+          </div>
+        ))}
+      </div>
+      {error && <div className={badBox} role="alert">{error}</div>}
+      <div className="mt-4 flex justify-end gap-2.5">
+        <button type="button" className={btnGhost} onClick={onCancel} disabled={busy}>Cancel</button>
+        <button type="button" className={btnPrimary} disabled={busy} onClick={approve} data-action="approve-native-publish">
+          {busy ? 'Approving...' : nativePublishButtonLabel(summary)}
         </button>
       </div>
     </>
@@ -221,7 +294,9 @@ export default function PostmillApprovalDialog(props: PostmillApprovalDialogProp
       <div role="dialog" aria-modal="true" aria-labelledby="postmill-approval-title" className="max-h-[90vh] w-[min(560px,100%)] overflow-y-auto rounded-2xl border border-white/10 bg-[#111] p-5 text-white">
         {props.kind === 'spend'
           ? <SpendBody plan={props.plan} limitUsd={props.limitUsd} client={props.client} onApproved={props.onApproved} onCancel={onCancel} />
-          : <PublishBody userId={props.userId} content={props.content} client={props.client} onApproved={props.onApproved} onCancel={onCancel} />}
+          : props.kind === 'native-publish'
+            ? <NativePublishBody userId={props.userId} content={props.content} expectedHash={props.expectedHash} display={props.display} client={props.client} onApproved={props.onApproved} onCancel={onCancel} />
+            : <PublishBody userId={props.userId} content={props.content} client={props.client} onApproved={props.onApproved} onCancel={onCancel} />}
       </div>
     </div>
   )
