@@ -1,10 +1,10 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { applyLayoutPreset, createDefaultPreviewSettings } from '../preview/presets'
 import type { PreviewInputProps } from '../preview/types'
 import { createMemoryBatchStore, outputKey, type BatchStore } from '../bulkBatchStore'
 import { createPersistentHostBridge, type PersistenceEvent, type RenderEvent } from '../postmillBatchBridge'
 import { signBridgeToken } from '../../../../services/postmill/bridge/src/token'
-import type { BridgeMessage } from '../../../../services/postmill/bridge/src/protocol'
+import { buildEnvelope, type BridgeMessage } from '../../../../services/postmill/bridge/src/protocol'
 import { claims, envelope, POSTMILL } from '../../../../services/postmill/bridge/test/helpers'
 
 const secret = 'q'.repeat(40)
@@ -295,5 +295,28 @@ describe('persistent Postmill host bridge: cancelled rows, retry-all, status, ho
     expect(reloaded.renders).toEqual([])
     expect(reloaded.hits).toEqual(['Acme|16:9', 'Bolt|16:9'])
     expect(ids(reloaded, 'done')).toEqual(['Acme', 'Bolt'])
+  })
+})
+
+describe('AG-01: channels.request through the persistent host bridge (stub MuAPI read)', () => {
+  it('answers Postmill with the host-supplied snapshot and never touches the render engine', async () => {
+    const posted: BridgeMessage[] = []
+    const discover = vi.fn(async () => ({ status: 'ok' as const, ignored: 0, fetchedAt: '2026-12-17T10:00:00.000Z', accounts: [{ id: '11', platform: 'youtube' as const, name: 'Main', usable: true }] }))
+    const bridge = createPersistentHostBridge({
+      verifier: { apps: { go: { origins: [POSTMILL], key: { alg: 'HS256', secret } } } },
+      issueToken: async () => { throw new Error('channels.request is tokenless; no token must be issued') },
+      masters: [], resolveMaster: async () => null,
+      discoverChannels: discover,
+    }, { store: createMemoryBatchStore(), heartbeatMs: 0, ownerId: 'tab-ag01' })
+    const win = { name: 'postmill', postMessage: (m: BridgeMessage) => { posted.push(m) } }
+    const req = buildEnvelope('channels.request', 'go', 'c0123456789abcdef', { reason: 'load' })
+    await bridge.handleEvent({ origin: POSTMILL, data: req, source: win })
+    expect(discover).toHaveBeenCalledTimes(1)
+    expect(posted.map((m) => m.type)).toEqual(['channels.snapshot'])
+    expect(posted[0].payload).toMatchObject({ status: 'ok', accounts: [{ id: '11', platform: 'youtube', usable: true }] })
+    // an origin that is not allowed is never answered and never triggers a MuAPI read
+    await bridge.handleEvent({ origin: 'https://evil.example', data: buildEnvelope('channels.request', 'go', 'c0123456789abcdee', { reason: 'load' }), source: win })
+    expect(discover).toHaveBeenCalledTimes(1)
+    expect(posted).toHaveLength(1)
   })
 })

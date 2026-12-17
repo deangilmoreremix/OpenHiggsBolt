@@ -13,7 +13,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BridgeAppId } from '../../../services/postmill/bridge/src/protocol'
 import type { HostVerifierConfig } from '../../../services/postmill/bridge/src/verifier'
-import type { startHostBridge as StartHostBridge } from '../../../services/postmill/bridge/src/hostAdapters'
+import type { startHostBridge as StartHostBridge, HostBridgeOptions } from '../../../services/postmill/bridge/src/hostAdapters'
 // Type only: the persistent bridge (and with it the render engine) is imported lazily below.
 import type { startPersistentHostBridge as StartPersistentHostBridge } from './postmillBatchBridge'
 import { getApiKey as readStoredApiKey } from '@/lib/authConfig'
@@ -57,6 +57,12 @@ export interface PostmillBulkBridgeHostProps {
   loadCatalog?: () => Promise<PostmillMasterCatalog>
   /** The customer's own storage key for uploads (never sent over the bridge). Default: the key saved in Settings. */
   getApiKey?: () => string | null
+  /**
+   * AG-01: answers Postmill's `channels.request` with the customer's connected MuAPI accounts (ids, platforms, names; never the key).
+   * Default: the signed-in customer's own key and Clerk id through this app's same-origin MuAPI route (src/lib/postmill/channelDiscovery.ts),
+   * read only when Postmill asks. No key saved = `no_key`, no network call.
+   */
+  discoverChannels?: HostBridgeOptions['discoverChannels']
   /** Test / QA seam; default loads the persistent bridge lazily so the render engine is only fetched on the page that needs it. */
   startBridge?: typeof StartHostBridge | typeof StartPersistentHostBridge
   fetchImpl?: typeof fetch
@@ -100,6 +106,10 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
           masters: catalog.masters,
           resolveMaster: (masterId) => catalog.resolve(masterId),
           getApiKey: () => (latest.current.getApiKey ? latest.current.getApiKey() : readStoredApiKey()) || null,
+          discoverChannels: p.discoverChannels ?? (async (signal) => {
+            const { createBrowserChannelDiscovery } = await import('@/lib/postmill/channelDiscovery')
+            return createBrowserChannelDiscovery()(signal)
+          }),
         })
         update(catalog.masters.length > 0 ? 'ready' : 'no-masters')
       } catch {

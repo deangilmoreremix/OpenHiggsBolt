@@ -254,6 +254,7 @@ export function createPersistentHostBridge(o: HostBridgeOptions, deps: Persisten
     revokeObjectUrl: (url) => URL.revokeObjectURL(url),
     postTo: (source, message, origin) => (source as Window).postMessage(message, origin),
     onEvent: o.onEvent,
+    discoverChannels: o.discoverChannels, // AG-01: answers `channels.request`
   }
   return createRenderBridgeHost(runtime)
 }
