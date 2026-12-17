@@ -100,10 +100,10 @@ export default function CampaignPage() {
 
         {brand && (
           <div className="mb-8">
-            <button type="button" onClick={() => setPlanOpen((v) => !v)} aria-expanded={planOpen} className="px-4 py-2 rounded-lg text-sm" style={{ background: 'transparent', border: '1px solid rgba(34,211,238,0.55)', color: '#22d3ee' }}>
+            <button type="button" onClick={() => setPlanOpen((v) => !v)} aria-expanded={planOpen} className="px-4 py-2 rounded-lg text-sm" style={{ background: 'transparent', border: '1px solid var(--color-primary)', color: 'var(--color-primary)' }}>
               Content plan (suggestions)
             </button>
-            {planOpen && <div className="mt-4"><ContentPlanPanel profile={profileFromBrand(brand)} accent="#22d3ee" /></div>}
+            {planOpen && <div className="mt-4"><ContentPlanPanel profile={profileFromBrand(brand)} accent="var(--color-primary)" /></div>}
           </div>
         )}
 
