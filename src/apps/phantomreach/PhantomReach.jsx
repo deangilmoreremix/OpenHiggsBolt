@@ -56,7 +56,7 @@ function Notice({ title, text, action }) {
 }
 
 export default function PhantomReach() {
-  const { isLoading, isPaid, isSuperUser, isSignedIn, openUpgradeModal } = useSmartVideoAccess();
+  const { isLoading, isPaid, isSuperUser, isSignedIn, userId = '', openUpgradeModal } = useSmartVideoAccess();
   const buyer = Boolean(isSignedIn && (isPaid || isSuperUser));
   // frame: null | { url, origin }; problem: '' | 'locked' | 'not_configured' | 'unavailable'
   const [frame, setFrame] = useState(null);
@@ -65,16 +65,25 @@ export default function PhantomReach() {
   const frameOriginRef = useRef('');
   const recentRef = useRef([]);
   const busyRef = useRef(false);
+  // The person this tab is for right now. A way in is only ever shown to the person it was requested for.
+  const userRef = useRef(userId);
+  userRef.current = userId;
 
-  const open = useCallback(async () => {
+  const open = useCallback(async function open() {
     if (busyRef.current) return;
     busyRef.current = true;
+    const forUser = userRef.current;
     const answer = await requestSignInUrl();
     busyRef.current = false;
+    if (forUser !== userRef.current) { // the account changed meanwhile: that answer belongs to someone else, so throw it away and ask again for the new person
+      setFrame(null); setProblem('');
+      if (userRef.current) open();
+      return;
+    }
     if (answer.url) {
       frameOriginRef.current = answer.origin;
       setProblem('');
-      setFrame(answer);
+      setFrame({ ...answer, user: forUser });
     } else {
       frameOriginRef.current = '';
       setFrame(null);
@@ -86,8 +95,10 @@ export default function PhantomReach() {
   useEffect(() => {
     if (isLoading) return;
     if (!buyer) { frameOriginRef.current = ''; setFrame(null); setProblem(''); return; }
+    // Another account signed in while the tab stayed open: the frame holds the previous account's session, so drop it and ask again.
+    if (frame && frame.user !== userId) { frameOriginRef.current = ''; setFrame(null); setProblem(''); return; }
     if (!frame && !problem && !busyRef.current) open();
-  }, [isLoading, buyer, frame, problem, open]);
+  }, [isLoading, buyer, userId, frame, problem, open]);
 
   // The frame says "ask SmartVideo for a new way in" when its session has ended. Only that frame, from the service's origin, a few times a minute.
   useEffect(() => {
