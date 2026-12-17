@@ -41,7 +41,7 @@
       "id": "storyboard_6_toolbar",
       "label": "MODEL, RATIO, LAYOUT",
       "rec": "storyboard",
-      "text": "Above the cards, choose the image model and the aspect ratio. Undo and Redo cover every edit. Add frame builds the board by hand, up to forty frames, and the layout menu changes how the cards sit."
+      "text": "Above the cards, choose the image model and the aspect ratio. Undo and Redo step back and forward through your frame edits. Add frame builds the board by hand, up to forty frames, and the layout menu changes how the cards sit."
     },
     {
       "n": 7,

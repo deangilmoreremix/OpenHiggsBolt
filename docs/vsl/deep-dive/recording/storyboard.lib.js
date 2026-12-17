@@ -23,6 +23,9 @@ exports.start = async (name, opts = {}) => {
   const W = 1440, H = 810; const record = opts.record !== false;
   const b = await chromium.launch();
   const vdir = path.join(OUT, 'vid_' + name);
+  // A new run starts clean: an older take's marks or footage must never pair with this run's output.
+  for (const f of [`marks_${name}.json`, `marks_${name}.FAILED.json`]) fs.rmSync(path.join(OUT, f), { force: true });
+  fs.rmSync(vdir, { recursive: true, force: true });
   const ctx = await b.newContext({ viewport: { width: W, height: H }, ...(record ? { recordVideo: { dir: vdir, size: { width: W, height: H } } } : {}) });
   await ctx.addCookies([{ name: '__e2e_auth_bypass', value: '1', url: ORIGIN }]);
   await ctx.addInitScript(({ LOCAL_ORIGIN, KEYS }) => {
