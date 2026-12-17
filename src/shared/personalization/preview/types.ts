@@ -203,6 +203,8 @@ export interface PersonalizationPreviewSettings {
   audioTracks?: import('./audioMix').AudioTrack[]
   /** Animations from the animation library: over the video, or as an intro/outro, drawn by the studio's engine (see libraryAnimations.ts). */
   libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
+  /** Business footage placed inside the video beside the source footage: picture-in-picture, a framed window or a full-screen cut-in (see clipLayers.ts). */
+  clips?: import('./clipLayers').PreviewClip[]
   /**
    * Where the footage is anchored when the frame is narrower than the video (0..1 from the left/top; default centre).
    * Moves the crop toward the subject for 9:16, 1:1 and 4:5 versions; preview and export use the same value.

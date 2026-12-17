@@ -11,6 +11,9 @@ code:
   - src/shared/personalization/videoImport.ts
   - src/shared/personalization/guided/DiscoveredVideosPanel.tsx
   - src/shared/personalization/bulkPlans.ts
+  - src/shared/personalization/preview/clipLayers.ts
+  - src/shared/personalization/preview/ClipLayers.tsx
+  - src/shared/personalization/guided/ClipsPanel.tsx
 ---
 
 ## What it does
@@ -22,10 +25,19 @@ When a product or service is chosen, the page suggests that item's own demonstra
 
 The link a call to action points to also follows the chosen item: a product goes to its own purchase page, a service to its own booking page, and the business as a whole to its booking link.
 
+## Footage inside the video
+A brought-in clip no longer has to replace the whole source video. Each playable video has three more buttons, enabled after the same rights tick: **Add as picture-in-picture** (a small inset in a corner), **Add as window** (a framed window in the middle) and **Add as cut-in** (full-frame footage that replaces the picture for a few seconds, behind the logo, photo and words). A video can hold up to six clips.
+
+The "Footage in your video" list (shown once a clip exists) has plain controls for each one: how it is shown, its corner, its size, when it appears, how long it stays, where in the clip it starts, and its sound (off by default). Remove takes it out. Settings are saved with the project; the file itself is not, so after a reload the list says "Bring it in again" and brings it back from the website address in one press.
+
+An inset floats over the photos, logo and words, and a cut-in sits behind them. The preview and the exported file stack them the same way, because the export draws by drawing order and the preview by z-index and the composition draws cut-ins before the layers and insets after them. Clips fade in and out over six frames, and a clip is never longer than its own file or the video.
+
+There is also a **Background footage** filter (workshop, premises and other business footage), and after a clip comes in the page asks the browser's Media Capabilities API whether it can decode that size smoothly. It only says something when the answer is no or "may play unevenly in the preview"; the exported file is not affected.
+
 ## What it does not do
 It does not bypass a site that does not allow its video to be copied; the person is told to download it and use Upload instead. It does not create any video or spend AI credits.
 
 ## Depends on
 The existing discovery worker, the source-footage slot of the video preview, and the saved project. No new service.
 
-Status: built and unit-tested (worker, field mapping, panel, import, persistence). Not yet verified in a real browser export or against the live worker.
+Status: built and unit-tested (worker, field mapping, panel, import, persistence, clip placement and controls). Footage placement is export-verified: `scripts/check-footage-export.mts` exports real MP4 files in headless Chromium with a picture-in-picture, a window, a cut-in and two clips at once, and reads the frames back (evidence in `docs/personalization/evidence/footage/`; flat-colour fixture clips, component level, not a customer's export). Not yet verified against the live worker.

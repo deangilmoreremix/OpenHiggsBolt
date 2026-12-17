@@ -7,8 +7,9 @@ import { applyPlanItems } from '@/shared/personalization/planApply'
 import { buildPreviewInput } from '@/shared/personalization/guided/buildPreviewInput'
 import { recommendVideo } from '@/shared/personalization/discoveredVideos'
 import { discoveredVariables } from '@/shared/personalization/profileSuggestions'
+import { newClip, normalizeClips } from '@/shared/personalization/preview/clipLayers'
 
-;(window as any).runProduct = async (opts: { found: { assets: any[]; profile: any }; pick: { kind: 'product' | 'service'; name: string }; noBrandFont?: boolean }) => {
+;(window as any).runProduct = async (opts: { found: { assets: any[]; profile: any }; pick: { kind: 'product' | 'service'; name: string }; noBrandFont?: boolean; clips?: Array<{ mediaUrl: string; mode: 'pip' | 'window' | 'broll'; corner?: string; sizePct?: number; startSec: number; durationSec: number; volume?: number }> }) => {
   const { found, pick } = opts
   const sel = pick.kind === 'product' ? { products: [pick.name], services: [] as string[] } : { products: [] as string[], services: [pick.name] }
   // The video the person chose decides which layers exist: a product showcase has a product photo and an offer line, a service promotion a service photo and a supporting line.
@@ -52,7 +53,14 @@ import { discoveredVariables } from '@/shared/personalization/profileSuggestions
   }
   const rec = recommendVideo(found.profile, pick.name)
   const videoUrl = rec.video?.url ?? new URL('/src.mp4', location.href).href
-  const settings = { ...base, layers: st.layers, brandColors: { ...base.brandColors, ...st.colors }, showEndCard: st.endCard, brandFonts: opts.noBrandFont ? undefined : st.fonts }
+  // Footage placed inside the video: each clip is fetched, held as a blob the way the modal holds a brought-in file, and handed to the settings through the app's own helpers.
+  const placed = []
+  for (const [i, c] of (opts.clips ?? []).entries()) {
+    const blob = await (await fetch(c.mediaUrl)).blob()
+    const clip = newClip({ id: 'clip' + i, mediaUrl: c.mediaUrl, url: URL.createObjectURL(blob), title: 'Clip ' + i, mode: c.mode, aspect: 16 / 9 })
+    placed.push({ ...clip, startSec: c.startSec, durationSec: c.durationSec, ...(c.corner ? { corner: c.corner as never } : {}), ...(c.sizePct ? { sizePct: c.sizePct } : {}), ...(c.volume !== undefined ? { volume: c.volume } : {}) })
+  }
+  const settings = { ...base, clips: placed.length ? normalizeClips(placed) : undefined, layers: st.layers, brandColors: { ...base.brandColors, ...st.colors }, showEndCard: st.endCard, brandFonts: opts.noBrandFont ? undefined : st.fonts }
   const built = buildPreviewInput({ source: null, previewSettings: settings as any, previewVideo: { url: videoUrl, poster: null, title: rec.video?.title ?? 'Source video', kind: 'uploaded' } as any, clientForm: st.form as any, assets: lib })
   const r = await exportPersonalizedVideo({ inputProps: built as any })
   const record = {

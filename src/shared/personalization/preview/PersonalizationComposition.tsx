@@ -19,6 +19,7 @@ import {
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
 import { trimBeforeFrames, videoPlaybackRate } from './videoTiming'
+import { ClipLayers } from './ClipLayers'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, usesWordEntrance, wordEntrance } from './motion'
@@ -517,6 +518,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       <Sequence from={introLen} durationInFrames={mainLen} layout="none" name="Your video">
       {renderBackground()}
       <LookLayers look={settings.look} />
+      {/* Business footage the customer brought in: picture-in-picture, framed window or full-screen cut-in, on the video's own clock. */}
+      {settings.clips && settings.clips.length > 0 && <ClipLayers clips={settings.clips} group="behind" width={compW} height={compH} fps={settings.fps} totalFrames={mainLen} />}
       {mixTracks.map((track) => {
         // A muted (or not soloed) track mounts nothing, so it costs nothing and cannot leak into the export.
         const w = trackWindow(track, settings.fps, settings.durationInFrames)
@@ -834,6 +837,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             </React.Fragment>
           )
         })()))}
+        {/* Insets float over every layer, drawn after them so the export stacks them the same way the preview does. */}
+        {settings.clips && settings.clips.length > 0 && <ClipLayers clips={settings.clips} group="over" width={compW} height={compH} fps={settings.fps} totalFrames={mainLen} />}
         <CaptionsLayer captions={settings.captions} compH={compH} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so
