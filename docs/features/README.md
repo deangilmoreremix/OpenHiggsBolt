@@ -28,6 +28,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Personalized for every business (before/after reels) | landing | live | Landing page > "Personalized for every business" (below the trust strip) | 2026-11-30 | [page](landing/personalized-reels-gallery.md) |
 | Prompt model labels (View Prompt and demo pages) | landing | live | Landing page > any demo card > View Prompt > Model; /demo/[slug] > Model | 2026-11-17 | [page](landing/prompt-model-labels.md) |
 | Sign-in, sign-up, password reset and signed-out pages look | landing | live | /sign-in, /sign-up, /forgot-password, /signed-out | 2026-12-09 | [page](landing/auth-pages-look.md) |
+| SmartSocial (public pages and Social preview) | landing | beta | /smartsocial (public), /smartsocial-demo (public), /social (preview for visitors, workspace for buyers once the service exists) | 2026-12-17 | [page](landing/smartsocial.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
 | Upgrade pricing pop-ups and exit offers | landing | beta | Landing page > Studio demos > an upgrade demo (GO-Viral, SmartWarmupAI, Video Outreach, SmartAgentSDR) > Upgrade card | 2026-12-13 | [page](landing/upgrade-pricing-popups.md) |
@@ -57,6 +58,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Landing page from a business profile | personalization | beta | Personalization > Preview and approve > Create landing page | 2026-12-10 | [page](personalization/landing-page-from-profile.md) |
 | Match lips to the spoken line | personalization | beta | Personalization window > Personalize > Spoken personalization > Match lips to this speech | 2026-12-11 | [page](personalization/lip-sync-from-modal.md) |
 | Opening and closing scenes (Personalization Step 4) | personalization | live | Personalize a video > Step 4 (Preview and approve) > Opening and closing scenes | 2026-11-20 | [page](personalization/opening-and-closing-scenes.md) |
+| Openverse free image and audio picker (with credits) | personalization | beta | Personalize modal > Add images / Add photos zones (free stock picker), product images zone (free audio) | 2026-12-16 | [page](personalization/openverse-media-picker.md) |
 | Per-business photo choices in a campaign | personalization | beta | Personalization window > Find business > Bulk | 2026-12-10 | [page](personalization/bulk-photo-preparation.md) |
 | Personalized thumbnails | personalization | beta | Thumbnail Studio > Design free; Studio result > Publish > Thumbnail > Design > Personalize; Video Outreach > Thumbnails | 2026-12-10 | [page](personalization/personalized-thumbnails.md) |
 | Pick the photo for each part of the video | personalization | beta | Personalization window > "For this video" | 2026-12-13 | [page](personalization/scene-photo-picker.md) |

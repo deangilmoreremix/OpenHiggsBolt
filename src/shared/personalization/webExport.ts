@@ -136,6 +136,8 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    /** Container metadata tags; the credits for openly licensed media go in `description` (or null for none). */
+    metadata?: { description?: string } | null
     licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
