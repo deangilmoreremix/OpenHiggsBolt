@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../_shared/clerkAuth.js', () => ({ withClerkAuth: (fn) => fn }));
 
-const { handle, buildSubmit } = await import('../timeline-ai.js');
+const { handle, buildSubmit } = await import('../timeline-ai.mjs');
 
 const KEY = 'mu_test_key_0123456789';
 const body = (res) => JSON.parse(res.body);

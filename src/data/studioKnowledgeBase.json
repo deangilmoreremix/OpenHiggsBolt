@@ -13410,6 +13410,225 @@
       }
     },
     {
+      "id": "smartsales",
+      "name": "SmartSales AI",
+      "route": "/studio/smartsales",
+      "description": "SmartSales AI lets you rehearse sales calls with AI customers, get scored coaching after every conversation, and learn in a 22-module sales academy. Free Practice, Local AI, the Academy, the Library and Progress run in your browser with no API key; Advanced AI opens a hosted workspace only when you ask. It is sold as its own add-on.",
+      "shortDescription": "Practise sales calls with AI customers, get scored coaching and learn in the academy.",
+      "fullDescription": "SmartSales AI has seven tabs. Free Practice (the default) runs scripted AI customers with browser voices and local scoring. Local AI runs a model on your own device. Advanced AI opens the full hosted SmartSales AI workspace with live AI customers; it starts only when you click Start Advanced AI, and the first start can take up to a minute. Academy has 22 sales modules, Library has scripted conversations for 25 industries and 12 objections, Progress shows your history on this device, and Settings explains which modes need a key and lets you connect the OpenAI key you already saved in SmartVideo API settings to Advanced AI.",
+      "keyFeatures": [
+        "Free Practice with no API key",
+        "Local AI on your own device",
+        "Advanced AI on a hosted workspace, started only when you ask",
+        "22-module sales academy",
+        "Practice library: 25 industries and 12 objections",
+        "Progress and coaching scores",
+        "Reuse your saved SmartVideo OpenAI key for Advanced AI"
+      ],
+      "howToUse": "Open the SmartSales AI tab, then use Free Practice: pick a scenario, press Start call, reply by typing or speaking, press End call and read your coaching report. Progress keeps your history. Academy and Library teach and drill; Local AI and Advanced AI add AI customers.",
+      "howToSteps": [
+        "Open the SmartSales AI tab (/studio/smartsales). If it shows an upgrade prompt, SmartSales AI is not part of your account yet.",
+        "You land on Free Practice (\"Ready for a call?\"). Choose an industry, the kind of customer (their objection) and a difficulty.",
+        "Press Start call. The customer speaks first.",
+        "Reply by typing, or press Speak your reply to use the microphone. Press Show hint if you are stuck.",
+        "Press End call when you are finished. A coaching report shows your score and what to practise next.",
+        "Open Progress to see every call you have saved on this device, with trends and your best score.",
+        "To learn first, open Academy (22 lessons). To drill one objection, open Library (25 industries, 12 objections), then practise it in Free Practice.",
+        "For an AI model on your own device, open Local AI and agree to the one-time model download. For live AI customers, open Advanced AI and click Start Advanced AI. The first start can take up to a minute."
+      ],
+      "gettingStarted": [
+        "SmartSales AI must be part of your account, and your SmartVideo email must be verified.",
+        "Start in Free Practice. It, Local AI, Academy, Library and Progress need no API key.",
+        "Advanced AI is optional and uses your own OpenAI key."
+      ],
+      "tips": [
+        "Practise a lesson from the Academy straight after reading it.",
+        "Use Fullscreen inside Advanced AI for longer calls."
+      ],
+      "bestPractices": [
+        "Keep your OpenAI key in SmartVideo API settings; Settings in this studio only connects it, it never asks you to type it again."
+      ],
+      "inputs": [
+        "Your voice or typed replies",
+        "A scenario, industry and objection",
+        "Your SmartVideo OpenAI key (Advanced AI only)"
+      ],
+      "requiredInputs": [
+        "SmartSales AI on your SmartVideo account"
+      ],
+      "optionalInputs": [
+        "An OpenAI key saved in SmartVideo API settings (Advanced AI only)"
+      ],
+      "outputs": [
+        "Scored coaching feedback, practice history on this device, and Advanced AI debriefs"
+      ],
+      "limitations": [
+        "Sold separately from the other SmartVideo products.",
+        "Advanced AI needs the hosted workspace to be configured; otherwise it says it is not available.",
+        "Progress for Free Practice and Local AI is stored on this device."
+      ],
+      "troubleshooting": [
+        "If Advanced AI says it is taking too long to wake up, press Retry; the second start is usually faster.",
+        "If Advanced AI says it is not available, Free Practice and Local AI still work."
+      ],
+      "faqs": [
+        {
+          "question": "How do I use SmartSales AI?",
+          "answer": "Open Free Practice, choose an industry, a customer type and a difficulty, press Start call, reply by typing or speaking, then press End call to read your coaching report. Progress shows your history."
+        },
+        {
+          "question": "Do I need an API key?",
+          "answer": "Not for Free Practice, Local AI, Academy, Library or Progress. Advanced AI uses your own OpenAI key from your SmartVideo API settings."
+        },
+        {
+          "question": "Why does Advanced AI take a while to start?",
+          "answer": "It runs on a separate server that starts only when you click Start Advanced AI, so the first start can take up to a minute."
+        }
+      ],
+      "relatedStudios": [
+        "agentsdr",
+        "video-outreach"
+      ],
+      "sourceFiles": [
+        "src/apps/smartsales/SmartSales.tsx",
+        "src/components/SmartSales/SmartSalesPage.tsx",
+        "src/components/SmartSales/AdvancedAI.tsx",
+        "app/api/smartsales/session/route.ts",
+        "app/api/smartsales/key/route.ts",
+        "docs/features/apps/smartsales-ai.md"
+      ],
+      "verification": {
+        "status": "code-review",
+        "evidence": "Read src/apps/smartsales/SmartSales.tsx, app/api/smartsales/session/route.ts and the key route; covered by unit tests, not exercised against a live hosted workspace.",
+        "verifiedAt": "2026-12-16",
+        "verifiedBy": "code review"
+      },
+      "inputDetails": [
+        {
+          "name": "Your replies",
+          "description": "What you say or type to the AI customer.",
+          "required": true,
+          "whenToUse": "In Free Practice, Local AI and Advanced AI"
+        },
+        {
+          "name": "OpenAI key",
+          "description": "The key you saved in SmartVideo API settings, connected from this studio's Settings tab.",
+          "required": false,
+          "whenToUse": "Only for Advanced AI"
+        }
+      ],
+      "generationModes": [],
+      "modeExplanations": [
+        {
+          "mode": "Free Practice",
+          "description": "Scripted AI customers, browser voices and local scoring. No key, no server."
+        },
+        {
+          "mode": "Local AI",
+          "description": "An AI model that runs on your own device after a one-time download."
+        },
+        {
+          "mode": "Advanced AI",
+          "description": "The hosted SmartSales AI workspace with live AI customers. Starts only when you click Start Advanced AI."
+        }
+      ],
+      "modelCapabilities": "",
+      "modelExplanations": "Free Practice uses scripted conversations, Local AI uses a model on your device, and Advanced AI uses your own OpenAI key on the hosted workspace.",
+      "advancedFeatures": [
+        "Advanced AI workspace"
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Advanced AI workspace",
+          "explanation": "Live AI customers, scenario writing for your business and a scored debrief on a hosted server.",
+          "whyToUse": "Rehearse a realistic call for a real prospect."
+        }
+      ],
+      "featureExplanations": [
+        {
+          "feature": "Free Practice",
+          "explanation": "Scripted AI customers with scoring that runs entirely in your browser.",
+          "whyToUse": "Practise any time without a key."
+        },
+        {
+          "feature": "Academy and Library",
+          "explanation": "22 sales modules and scripted conversations for 25 industries and 12 objections.",
+          "whyToUse": "Learn a skill, then rehearse it."
+        }
+      ],
+      "outputDetails": [
+        {
+          "outputType": "Coaching score",
+          "description": "A score and feedback after each practice conversation.",
+          "postGenerationActions": "Review it in Progress and practise the weak areas again."
+        }
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Sold separately",
+          "impact": "Without the add-on the tab shows an offer instead of the studio.",
+          "workaround": "Add SmartSales AI to your account."
+        }
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "Advanced AI says it is not available",
+          "steps": [
+            "Use Free Practice or Local AI meanwhile.",
+            "Try again in a moment."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "Advanced AI is taking a long time to start",
+          "whyItHappens": "The hosted workspace is started only when you ask, and a cold start can take up to a minute.",
+          "howToFix": "Wait for the progress message, or press Retry. Free Practice works meanwhile."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Rehearse an objection",
+          "steps": [
+            "Open the Library.",
+            "Pick an industry and an objection.",
+            "Practise it in Free Practice.",
+            "Check your score in Progress."
+          ]
+        }
+      ],
+      "useCases": [],
+      "whenToUse": [
+        "Rehearsing sales calls and handling objections before the real call"
+      ],
+      "whenToUseAnother": [
+        "Use SmartAgentSDR to run outreach, and Video Outreach to send personalized video"
+      ],
+      "bestFor": "Sellers and agencies who want to practise sales conversations with scored coaching.",
+      "targetCustomers": [],
+      "contentTypes": [],
+      "businessValue": "",
+      "competitivePositioning": "",
+      "relatedStudioGuidance": [
+        {
+          "studio": "SmartAgentSDR",
+          "relationship": "Runs AI-assisted outreach",
+          "whenToMove": "When you are ready to contact prospects",
+          "why": "SmartSales AI is for practice, not sending."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy (/academy)",
+          "whatYouLearn": "Lessons on finding and winning clients."
+        }
+      ],
+      "glossary": {
+        "Objection": "A reason a prospect gives for not buying yet."
+      },
+      "notConfirmed": []
+    },
+    {
       "id": "smartdownloader",
       "name": "SmartDownloader",
       "route": "/studio/smartdownloader",
@@ -13479,6 +13698,13 @@
           "whyToUse": "Use it when your site has not enabled the built-in panel.",
           "inputRequired": "a link or file, depending on the screen",
           "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF)."
+        },
+        {
+          "feature": "Embedded app: Fetch, download queue and transcripts",
+          "explanation": "In the embedded SmartDownloader app, Home > Add URL > Fetch shows the title, thumbnail, channel, length and every format with its size, in Video and Audio tabs. Download adds the file to a queue with live progress. A finished download gets a transcript (Whisper Tiny on the server) with a speakers bar, a search box, and export to TXT, MD, SRT or VTT. The AI summary, Chat and Translate tabs need your own OpenAI key, which is kept in your browser only.",
+          "whyToUse": "Get the soundtrack or video from a link and read or search what was said.",
+          "inputRequired": "A link to a public video you have the right to use.",
+          "restrictions": "Music and sound effects can come out as noise in the transcript. Some links, such as archive.org pages and bare .mp4 file links, fail to Fetch."
         }
       ],
       "howToUse": "Open SmartDownloader at /studio/smartdownloader, paste a link you have the right to use into the Media link box, click Analyze, then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End). Tick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History, and when it shows Completed click Add to Library or Save to device.",
@@ -13838,6 +14064,10 @@
         {
           "question": "Why does my SmartDownloader look different, with a queue, transcripts and subscriptions?",
           "answer": "When the built-in downloader is not switched on for your site, SmartDownloader shows the embedded downloader app instead."
+        },
+        {
+          "question": "Is there a video that shows SmartDownloader?",
+          "answer": "Yes. The overview video on the home page and on the free demo page (/demo) has a SmartDownloader scene at about 9:22, inside the Studio highlights chapter. It shows pasting a link and pressing Fetch (title, length and every format with its size), downloading audio with the queue progress, and a finished download's transcript with a speaker bar, search and the TXT, MD, SRT and VTT export menu. It does not show the AI summary, Chat or Translate tabs. The transcript shown is rough where there is music or sound effects; dialogue reads best."
         }
       ],
       "glossary": {

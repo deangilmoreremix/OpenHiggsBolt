@@ -1,0 +1,73 @@
+# Beam Cloud deploy descriptor for the vendored Décroche web app.
+#
+# SCHEMA NOTE: Beam Cloud does not publish an official `beam.yaml` schema. Its
+# documented interface is the CLI (`beam deploy ...`) and the Python SDK
+# (`beam.Service.from_dockerfile(...)` / `beam Pod(...)`). This file is a
+# human-readable, declarative description of the intended container deploy so
+# the settings live next to the app; it is NOT consumed by `beam deploy`
+# directly. The authoritative, copy-pasteable command is in BEAM_DEPLOY.md and
+# reproduces every field below with `beam deploy` flags.
+#
+# On top of the byte-for-byte vendored upstream, the only change is the house
+# colour scheme (see BEAM_DEPLOY.md "Reskin"): the design tokens in
+# assets/styles/app.css (and the landing page docs/index.html, the logo, the
+# manifest and the theme-color metas) use the shared palette — electric cyan
+# #22d3ee on the #050505 / #0a0a0a / #141414 near-black surfaces — instead of
+# upstream's orange. No PHP, template or feature code was changed.
+
+name: decroche
+
+build:
+  # Beam builds from this directory using the *unmodified* upstream Dockerfile
+  # (dunglas/frankenphp:1.13.5-php8.5-trixie + Kyutai Pocket TTS + edge-tts).
+  # Build context is this app directory; upstream's own .dockerignore applies.
+  context: .
+  dockerfile: Dockerfile
+
+service:
+  # FrankenPHP (Caddy) listens on :80 inside the container (ENV SERVER_NAME=:80,
+  # EXPOSE 80), so Beam routes the public URL to container port 80.
+  port: 80
+
+# Environment. AI_API_KEY is needed only in platform mode; in BYOK mode (the
+# default) the customer supplies their own OpenAI key in Settings and the
+# container boots with an empty AI_API_KEY. The rest tune the advertised URL,
+# the MCP host allow-list and the trust of beam's TLS edge. NOTE: DEFAULT_URI /
+# MCP_ALLOWED_HOSTS hold a *deploy-specific* host because Beam issues a new
+# public URL on every deploy — re-pin them (or use a custom domain) after each
+# redeploy, or generate-absolute-link features and the public MCP endpoint will
+# point at a host that no longer exists.
+env:
+  AI_API_KEY: "" # only used in platform mode; leave empty in BYOK mode
+  AI_PROVIDER_MODE: "byok" # byok | platform | disabled; default byok
+  DEFAULT_URI: "https://REPLACE_WITH_CURRENT_BEAM_URL"
+  MCP_ALLOWED_HOSTS: "localhost,127.0.0.1,REPLACE_WITH_CURRENT_BEAM_HOST"
+  TRUSTED_PROXIES: "0.0.0.0/0"
+  DECROCHE_DEMO: "0"
+  DECROCHE_LANGUAGE: "en"
+  SOURCE_URL: "https://github.com/mbetixio/decroche"
+  APP_TIMEZONE: "Europe/Paris"
+
+# All runtime state (SQLite database, sessions, synthesized voices, Pocket TTS
+# models, generated secrets) lives under /var/decroche. The durable disk is
+# mounted there and verified working: the entrypoint created the database and
+# migrated it on boot. Beam CLI maps the block below to:
+#   --disk decroche-data:/var/decroche:10Gi
+# The container runs as root, so it can write to the platform-mounted disk.
+disk:
+  name: decroche-data
+  mount_path: /var/decroche
+  size: 10Gi
+
+scaling:
+  # Scale to zero: no always-on replica. Beam starts the container on the first
+  # request and stops it after keep_warm_seconds of idleness, so it does not run
+  # (or bill) while nobody is using the app. The cost is a cold start on the first
+  # request after idle (migration + voice prune + Pocket TTS reload).
+  always_on: false
+  min_replicas: 0
+  max_replicas: 1 # one instance only: SQLite, in-process call state and the single Pocket TTS server cannot be shared
+  keep_warm_seconds: 300 # stop 5 minutes after the last request; 0 stops as soon as idle
+  cpu: 2
+  memory: 8192 # MB; the Pocket TTS model needs ~700 MB and is loaded in-process
+  cpu_tier: shared

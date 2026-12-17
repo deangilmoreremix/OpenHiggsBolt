@@ -4,6 +4,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { headers } from 'next/headers';
 import { getLocaleConfig } from '@/lib/locales';
 import GlobalModalDropBridge from '@/components/GlobalModalDropBridge';
+import { NotificationProvider } from '@/components/NotificationProvider';
 import { SmartVideoAccessProvider, NoClerkSmartVideoAccessProvider } from '@/access/SmartVideoAccessProvider';
 
 // Inter, served from the repo instead of downloaded from Google Fonts at build time.
@@ -21,6 +22,12 @@ const inter = localFont({
   display: "swap",
 });
 
+// Web Push public key, exposed to the browser via a meta tag (never the private key).
+// pushManager.js reads <meta name="vapid-public-key">. It is emitted through the
+// metadata API and only when set: an explicit <head> in this layout made React
+// discard the server-rendered <head> during hydration (no title, viewport or CSS).
+const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '';
+
 export const metadata = {
   title: 'SmartVideo GO — Free AI Video Studio',
   description: 'Generate videos, VFX, and campaign assets using 200+ models — Flux, Midjourney, Kling, Veo, Seedance and more.',
@@ -29,6 +36,7 @@ export const metadata = {
       { url: '/favicon.svg', type: 'image/svg+xml' },
     ],
   },
+  ...(vapidPublicKey ? { other: { 'vapid-public-key': vapidPublicKey } } : {}),
 };
 
 const isClerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
@@ -78,12 +86,12 @@ export default async function RootLayout({ children }) {
       }}
     >
       <AccessProvider>
-        {tree}
+        <NotificationProvider>{tree}</NotificationProvider>
       </AccessProvider>
     </ClerkProvider>
   ) : (
     <AccessProvider>
-      {tree}
+      <NotificationProvider>{tree}</NotificationProvider>
     </AccessProvider>
   );
 

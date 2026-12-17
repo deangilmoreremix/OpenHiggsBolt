@@ -102,119 +102,136 @@
       "explanation": "Click Write script to build a three-beat, five-shot script from your topic (a hook, a body reaction and a resolution). It is shown as a Script section with a narration box per beat and a scene box per shot. Until you approve it you can click Rewrite script, which replaces your edits.",
       "whyToUse": "Gives you a structure to edit.",
       "inputRequired": "topic",
-      "restrictions": "It is a generic skeleton built offline, not an AI-written script. Planned length is 3 seconds per shot."
+      "restrictions": "It is a generic skeleton built offline, not an AI-written script. Planned length is 3 seconds per shot.",
+      "details": "Type a topic in the bar at the bottom and click Write script. The studio builds a Script section with three beats and five shots. Each beat has a narration box and each shot has a scene box. The beats are a hook, a body reaction and a resolution. Until you approve it, you can click Rewrite script, which replaces your edits.\n\nIt gives you a structure to edit. It needs only your topic. Nothing is generated or charged at this point. Be aware that it is a generic skeleton built offline, not an AI-written script, so rewrite the text to fit your idea. The planned length is 3 seconds per shot."
     },
     {
       "feature": "Templates",
       "explanation": "There are three templates. They appear as buttons on the first screen, as cards under it, and in the Templates menu of the bar. The templates are Swallow gum: finished demo (Use as template), Swallow gum: script only (Use script) and Mosquito bite: script only (Use script). The menu also lists four idea topics that fill the topic box.",
       "whyToUse": "See a full example or reuse a ready script.",
       "inputRequired": "none",
-      "restrictions": "Loading asks 'Replace the current project with this template?' if you already have a script. Your chosen look and voice are kept. Loading a template does not call a paid service."
+      "restrictions": "Loading asks 'Replace the current project with this template?' if you already have a script. Your chosen look and voice are kept. Loading a template does not call a paid service.",
+      "details": "There are three templates: Swallow gum: finished demo (Use as template), Swallow gum: script only (Use script) and Mosquito bite: script only (Use script). They appear as buttons on the first screen, as cards under it and in the Templates menu of the bar. The menu also lists four idea topics that fill the topic box when clicked.\n\nUse them to see a full example or to start from a ready script. They need no input. If you already have a script, loading asks 'Replace the current project with this template?'. Your chosen look and voice are kept. Loading a template does not call a paid service."
     },
     {
       "feature": "Character sheets",
       "explanation": "Reference images of the recurring characters (two in the starter script). The action button reads Generate N character sheet(s); each card also has its own Generate or Redo button.",
       "whyToUse": "Anchors the keyframes on the same characters.",
       "inputRequired": "approved script",
-      "restrictions": "Paid image calls; the batch asks for confirmation and runs up to three at a time. If every keyframe already exists (a finished template) the sheets step is skipped."
+      "restrictions": "Paid image calls; the batch asks for confirmation and runs up to three at a time. If every keyframe already exists (a finished template) the sheets step is skipped.",
+      "details": "Character sheets are reference images of the recurring characters. The starter script has two. After you approve the script, the main action button reads Generate N character sheet(s). Each card also has its own Generate or Redo button.\n\nThey keep the keyframes anchored on the same characters. They need an approved script. These are paid image calls. The batch asks for confirmation first and runs up to three at a time. If every keyframe already exists, as in a finished template, this step is skipped."
     },
     {
       "feature": "Keyframes",
       "explanation": "One 9:16 still image per shot. The action button reads Generate N keyframe(s); each shot card has Generate or Redo.",
       "whyToUse": "The images that are animated into clips.",
       "inputRequired": "approved script",
-      "restrictions": "Paid image calls; a confirmation asks first for the batch. Redoing a keyframe discards its clip."
+      "restrictions": "Paid image calls; a confirmation asks first for the batch. Redoing a keyframe discards its clip.",
+      "details": "A keyframe is one 9:16 still image for each shot. The main action button reads Generate N keyframe(s). Each shot card has its own Generate or Redo button. Check the keyframes before you go on, because they are the images that get animated into clips.\n\nThey need an approved script. These are paid image calls, and a confirmation asks first for the batch. Be careful with Redo. Redoing a keyframe discards its clip, so you must animate that shot again."
     },
     {
       "feature": "Motion clips",
       "explanation": "Animates each keyframe into a clip with Veo 3.1. The action button reads Animate N clip(s). Each clip card plays on hover and has Redo and Redo keyframe.",
       "whyToUse": "Turn still images into video.",
       "inputRequired": "A keyframe for each shot.",
-      "restrictions": "The confirmation says this is the most expensive step. A shot's clip needs its keyframe first."
+      "restrictions": "The confirmation says this is the most expensive step. A shot's clip needs its keyframe first.",
+      "details": "This step animates each keyframe into a clip with Veo 3.1. The main action button reads Animate N clip(s). Each clip card plays when you hover over it. It has Redo and Redo keyframe buttons.\n\nIt turns still images into video. Every shot needs its keyframe first. The confirmation says this is the most expensive step, so check your keyframes before you start. Redo single cards instead of the whole batch when only one clip is wrong."
     },
     {
       "feature": "Voice and music",
       "explanation": "Appears once every shot has a clip. Narration is generated from all beat narration text joined together, using the voice chosen in the bar; music is generated from a prompt about your topic. Both are optional and have Regenerate buttons.",
       "whyToUse": "Add sound.",
       "inputRequired": "script text",
-      "restrictions": "Editing any narration text discards the generated narration so it must be regenerated. Generated narration and music turn on 'Mix in the narration and music' automatically."
+      "restrictions": "Editing any narration text discards the generated narration so it must be regenerated. Generated narration and music turn on 'Mix in the narration and music' automatically.",
+      "details": "The Voice and music section appears once every shot has a clip. Narration is made from all the beat narration text joined together, using the voice chosen in the bar. Music is made from a prompt about your topic. Both are optional and each has a Regenerate button.\n\nUse them to add sound. They need your script text. Editing any narration text discards the generated narration, so you must generate it again. Generated narration and music turn on 'Mix in the narration and music' automatically."
     },
     {
       "feature": "Final cut",
       "explanation": "Click Render final cut. The cut is rendered in your browser at 720x1280, 30 fps, with short transitions between shots and a slight punch-in on shots marked for zoom. By default each clip keeps its real length and its own sound; narration and music are mixed in only when the Advanced option is on.",
       "whyToUse": "Get the finished short.",
       "inputRequired": "A clip for every shot.",
-      "restrictions": "Needs a browser that can encode video. A progress line shows Rendering N%. The screen has no cancel button."
+      "restrictions": "Needs a browser that can encode video. A progress line shows Rendering N%. The screen has no cancel button.",
+      "details": "Click Render final cut when every shot has a clip. The cut is rendered in your browser at 720x1280 and 30 fps. It has short transitions between shots and a slight punch-in on shots marked for zoom. By default each clip keeps its real length and its own sound. Narration and music are mixed in only when the Advanced option is on.\n\nIt gives you the finished short. It needs a clip for every shot and a browser that can encode video. A progress line shows Rendering N%. The screen has no cancel button."
     },
     {
       "feature": "Captions",
       "explanation": "Captions (.srt) downloads a free caption file with six words per line. Burn captions into the video uploads your cut and adds animated word-by-word captions in a chosen language and theme for a fee.",
       "whyToUse": "Subtitles or viral-style captions.",
       "inputRequired": "A rendered video. For burned-in captions, narration must be generated and mixed into the cut.",
-      "restrictions": "The screen states about $0.20 minimum ($0.005 per second) and 2-3 minutes."
+      "restrictions": "The screen states about $0.20 minimum ($0.005 per second) and 2-3 minutes.",
+      "details": "Under the finished video there are two caption options. 'Captions (.srt)' downloads a free caption file with six words per line. 'Burn captions into the video' uploads your cut and adds animated word-by-word captions in a chosen language and theme for a fee.\n\nUse them for subtitles or viral-style captions. Both need a rendered video. Burned-in captions also need narration generated and mixed into the cut. The screen states about $0.20 minimum ($0.005 per second) and 2-3 minutes."
     },
     {
       "feature": "Topic box",
       "explanation": "The box at the top where you type one curiosity question, for example What happens when you swallow gum? It is the starting point of the whole project.",
       "whyToUse": "Tell Zack D what the short video should be about.",
       "inputRequired": "A topic of your own.",
-      "restrictions": "Up to 200 characters. The box is locked while the studio is working. Write script stays disabled until the box has text. Files dropped on it are ignored."
+      "restrictions": "Up to 200 characters. The box is locked while the studio is working. Write script stays disabled until the box has text. Files dropped on it are ignored.",
+      "details": "The topic box is the bar at the bottom where you type one curiosity question, for example 'What happens when you swallow gum?'. It is the starting point of the whole project. It tells Zack D what the short video should be about.\n\nIt needs a topic of your own, up to 200 characters. Write script stays disabled until the box has text. The box is locked while the studio is working. Files dropped on it are ignored."
     },
     {
       "feature": "Look picker",
       "explanation": "A dropdown that sets the visual style of the pictures: Plasticine clay (the default), Translucent glass or Bright toy studio.",
       "whyToUse": "Give the whole video one consistent picture style.",
       "inputRequired": "Nothing; a style is already selected.",
-      "restrictions": "The look is used in the prompts for character sheets and keyframes made after you pick it; pictures already generated are not changed."
+      "restrictions": "The look is used in the prompts for character sheets and keyframes made after you pick it; pictures already generated are not changed.",
+      "details": "The look picker is a dropdown in the bar. It sets the visual style of the pictures. The choices are Plasticine clay, which is the default, Translucent glass and Bright toy studio.\n\nUse it to give the whole video one consistent picture style. It needs nothing, because a style is already selected. Pick it before you generate. The look goes into the prompts for character sheets and keyframes made after you choose it. Pictures already generated are not changed."
     },
     {
       "feature": "Narration voice picker",
       "explanation": "A dropdown listing 13 voices, with Casual Guy selected by default. Others include Deep Voice Man, Friendly Person, Calm Woman, Lively Girl and Sweet Girl 2.",
       "whyToUse": "Pick the voice that reads your script aloud.",
       "inputRequired": "Nothing; a voice is preselected.",
-      "restrictions": "Only used when narration is generated. The speed is fixed in the studio and cannot be changed. One voice, male doc fast, is flagged in the code as not verified."
+      "restrictions": "Only used when narration is generated. The speed is fixed in the studio and cannot be changed. One voice, male doc fast, is flagged in the code as not verified.",
+      "details": "The narration voice picker is a dropdown in the bar. It lists 13 voices, with Casual Guy selected by default. Others include Deep Voice Man, Friendly Person, Calm Woman, Lively Girl and Sweet Girl 2. The chosen voice reads your script aloud.\n\nIt needs nothing, because a voice is preselected. It is only used when narration is generated. The speed is fixed and cannot be changed. Voice cloning is not supported. One voice, male doc fast, is flagged in the code as not verified."
     },
     {
       "feature": "Main action button",
       "explanation": "One large button runs the next step of the pipeline. Its label changes as you go: Write script, Approve script, Generate N character sheet(s), Generate N keyframe(s), Animate N clip(s), Render final cut, then Render again.",
       "whyToUse": "Move the project forward one step at a time.",
       "inputRequired": "A MuAPI key saved in Settings, and the previous step finished.",
-      "restrictions": "Shows Working and is disabled while busy. Without a key it is disabled with the hint Add your MuAPI key in Settings to generate media. A progress line such as Character sheets: 2/5 appears. If some items fail you see N of M failed ... Use Redo to retry them. Items run three at a time."
+      "restrictions": "Shows Working and is disabled while busy. Without a key it is disabled with the hint Add your MuAPI key in Settings to generate media. A progress line such as Character sheets: 2/5 appears. If some items fail you see N of M failed ... Use Redo to retry them. Items run three at a time.",
+      "details": "One large button at the bottom right of the bar runs the next step of the pipeline. Its label changes as you go: Write script, Approve script, Generate N character sheet(s), Generate N keyframe(s), Animate N clip(s), Render final cut, then Render again.\n\nUse it to move the project forward one step at a time. It needs a MuAPI key saved in Settings and the previous step finished. It shows Working and is disabled while busy. Without a key it shows the hint 'Add your MuAPI key in Settings to generate media'. If some items fail, use Redo to retry them."
     },
     {
       "feature": "Result cards and full-screen viewer",
       "explanation": "Each character sheet, keyframe and clip appears as a card. Hover to play a clip, click to open it large; Esc or the close button closes the viewer.",
       "whyToUse": "Check each piece closely and fix single items.",
       "inputRequired": "At least one generated item.",
-      "restrictions": "On a phone the same actions are shown without hovering. Redo and Generate regenerate only that item."
+      "restrictions": "On a phone the same actions are shown without hovering. Redo and Generate regenerate only that item.",
+      "details": "Each character sheet, keyframe and clip appears as a card. Hover over a clip card to play it. Click a card to open it large. Press Esc or use the close button to close the viewer.\n\nUse the cards to check each piece closely and fix single items. You need at least one generated item. Redo and Generate regenerate only that item. On a phone, the same actions are shown without hovering."
     },
     {
       "feature": "Post to social and Video Page",
       "explanation": "Under the finished video, Post to social sends it to your social posting tool, and a Video Page step lets you add it to a Video Page. The captioned copy also gets Open / download captioned video.",
       "whyToUse": "Publish or reuse the finished short.",
       "inputRequired": "A rendered video and a MuAPI key.",
-      "restrictions": "The label becomes Uploading... while sending, and Post (needs MP4) for a WebM file; WebM is rejected by Instagram and TikTok. Buttons are disabled when busy or no key is saved. Without a key you see Add your API key to upload the video."
+      "restrictions": "The label becomes Uploading... while sending, and Post (needs MP4) for a WebM file; WebM is rejected by Instagram and TikTok. Buttons are disabled when busy or no key is saved. Without a key you see Add your API key to upload the video.",
+      "details": "Under the finished video, 'Post to social' sends it to your social posting tool. A Video Page step lets you add it to a Video Page. The captioned copy also gets 'Open / download captioned video'.\n\nUse them to publish or reuse the finished short. They need a rendered video and a MuAPI key. The label becomes Uploading... while sending. It reads 'Post (needs MP4)' for a WebM file, which Instagram and TikTok reject. Buttons are disabled when busy or when no key is saved."
     },
     {
       "feature": "History",
       "explanation": "A History section lists past captioned videos so you can get them back.",
       "whyToUse": "Find a video you made earlier.",
       "inputRequired": "At least one captioned video made with burned-in captions.",
-      "restrictions": "Appears only when entries exist, holds at most 30 entries, and is stored in this browser only."
+      "restrictions": "Appears only when entries exist, holds at most 30 entries, and is stored in this browser only.",
+      "details": "A History section lists past captioned videos so you can get them back. Each entry comes from a video made with burned-in captions. You open or download an entry from the list.\n\nUse it to find a video you made earlier. It needs at least one captioned video. The section appears only when entries exist. It holds at most 30 entries and is stored in this browser only."
     },
     {
       "feature": "Personalize button",
       "explanation": "A toolbar button that opens the Personalization window with your newest saved video.",
       "whyToUse": "Turn a finished short into personalized versions.",
       "inputRequired": "A saved History video with a hosted link.",
-      "restrictions": "Inactive when no saved video has a hosted (non-temporary) link, which in practice means a burned-captions copy."
+      "restrictions": "Inactive when no saved video has a hosted (non-temporary) link, which in practice means a burned-captions copy.",
+      "details": "Personalize is a toolbar button. It opens the Personalization window with your newest saved video. Use it to turn a finished short into personalized versions.\n\nIt needs a saved History video with a hosted link. The button is inactive when no saved video has a hosted, non-temporary link. In practice that means a copy made with burned-in captions. Make one first if the button is grayed out."
     },
     {
       "feature": "Saved project and New project",
       "explanation": "Your topic, script and pictures are saved automatically in this browser. New project clears them and starts over. If a template was used, a banner reads Template loaded: followed by its title and can be cleared.",
       "whyToUse": "Come back later without losing work, or start fresh.",
       "inputRequired": "Nothing.",
-      "restrictions": "Saved in this browser only, separately for each API key. New project asks Start a new project? The current one will be cleared from this browser. The rendered video itself is not kept when you reload."
+      "restrictions": "Saved in this browser only, separately for each API key. New project asks Start a new project? The current one will be cleared from this browser. The rendered video itself is not kept when you reload.",
+      "details": "Your topic, script and pictures are saved automatically in this browser. New project clears them and starts over. It asks 'Start a new project? The current one will be cleared from this browser.' If you used a template, a banner reads 'Template loaded:' followed by its title, and it can be cleared.\n\nUse it to come back later without losing work, or to start fresh. Nothing needs to be prepared. The project is saved in this browser only, separately for each API key. The rendered video itself is not kept when you reload, so download it first."
     }
   ],
   "inputDetails": [

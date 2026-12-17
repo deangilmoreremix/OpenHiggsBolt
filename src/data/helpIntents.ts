@@ -29,13 +29,14 @@ export const STUDIO_INTENTS: Record<string, string[]> = {
   'muapi-studio': ['use a muapi model', 'generate with my muapi key', 'try a different image or video model', 'compare models on the same prompt', 'see the cost before I generate'],
   'smartwarmupai': ['warm up my email mailboxes', 'explore a cold email dashboard', 'see how email warmup works', 'try cold email campaigns without sending', 'open the warmup help guides'],
   'agentsdr': ['run ai outbound sales outreach', 'find and contact leads by email and linkedin', 'have ai draft replies for me to approve', 'enrich a list of leads', 'set up an ai sdr'],
+  'smartsales': ['practice a sales call with an ai customer', 'rehearse my sales pitch', 'train my sales team', 'practice handling objections', 'learn how to sell'],
   'video-pages': ['turn my video into a landing page', 'make a page for my video with a lead form', 'share a video with a link and a button', 'send a personal video page to a prospect', 'collect leads from a video', 'edit the text on my video page'],
   'ai-influencer': ['create a fictional person for my instagram', 'design a virtual model by choosing hair and eye color', 'make a consistent ai persona', 'build a character by clicking options', 'generate portraits of the same character', 'fantasy or realistic character design'],
   'go-ai-viral': ['make a viral short video', 'plan content that could go viral on tiktok', 'trending video ideas', 'produce a batch of shorts', 'turn a topic into a short form video'],
   apps: ['sell ready made ai apps to my own customers', 'start an ai software business', 'deploy one of the apps', 'how much the reseller packages cost', 'get the source code for an app', 'try a live demo of an app', 'launch my own branded app'],
   'photo-studio': ['take a professional product photo', 'make an ecommerce photo with style presets', 'food, beauty or tech product photography', 'turn my product link into a styled photo', 'photos for a brand'],
   'social-publishing': ['post my video to youtube automatically', 'connect my instagram, tiktok or facebook to publish', 'schedule a post to several platforms', 'publish what I created without downloading it', 'what to do when a publish fails', 'write the title and caption for a post'],
-  'smartdownloader': ['download a video from a link', 'save a video or audio file', 'pick the download quality', 'send a download to my video page', 'find a file I downloaded'],
+  'smartdownloader': ['download a video from a link', 'save a video or audio file', 'pick the download quality', 'send a download to my video page', 'find a file I downloaded', 'get a transcript of a video', 'search what was said in a video', 'watch a video of the downloader'],
   'video-outreach': ['make a personalised video for each prospect', 'send a video outreach campaign', 'import prospects from a CSV', 'track who watched my videos', 'make a landing page for my outreach videos'],
 };
 

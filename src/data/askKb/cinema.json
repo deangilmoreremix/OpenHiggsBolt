@@ -106,77 +106,88 @@
       "explanation": "Choose camera, lens, focal length and aperture in a scrolling panel.",
       "whyToUse": "Control the cinematic look without writing camera jargon.",
       "inputRequired": "None",
-      "restrictions": "Applied to the next shot you make with \"Shoot\"."
+      "restrictions": "Applied to the next shot you make with \"Shoot\".",
+      "details": "The 'Camera settings' panel is where you choose the camera look. Click the camera summary button on the bottom bar. It reads like 'Modular 8K Digital · Creative Tilt Lens, 35mm, f/1.4'. The panel has four columns: 'Camera', 'Lens', 'Focal length' and 'Aperture'. Scroll or drag each column until your choice sits in the highlighted middle row.\n\nUse it to control the cinematic look without writing camera jargon. Nothing is required, because every column has a default. Your choices are applied to the next shot you make with 'Shoot'. They are added to your text as wording, so a very detailed description can dominate. Change one setting at a time to see its effect."
     },
     {
       "feature": "Reference image",
       "explanation": "Attach one image to build on.",
       "whyToUse": "Keep a subject or composition from an existing picture.",
       "inputRequired": "One image",
-      "restrictions": "One image, JPG, PNG or WEBP up to 10MB; upload failures are silent."
+      "restrictions": "One image, JPG, PNG or WEBP up to 10MB; upload failures are silent.",
+      "details": "A reference image lets a shot build on a picture you already have. Click the round picture button at the left of the text box to choose a file. You can also drag an image onto that button, or click 'Library' to reuse a saved image. While it uploads, the button shows a percentage. Click the picture again to remove it.\n\nUse it to keep a subject or composition from an existing picture. You need one image. It must be JPG, PNG or WEBP, up to 10MB. Only one image can be attached. Take care, because upload failures are silent. If the button stays empty, try again with a smaller file."
     },
     {
       "feature": "Gallery",
       "explanation": "Shows your recent shots as cards.",
       "whyToUse": "Review, copy, download, post or delete.",
       "inputRequired": "None",
-      "restrictions": "Keeps the 50 most recent shots in this browser."
+      "restrictions": "Keeps the 50 most recent shots in this browser.",
+      "details": "The gallery sits on the same page as the controls. It shows your recent shots as cards, with the newest at the top. Click a card to open it full screen. Hover over it to see action icons. On small screens, the same actions are in a menu on the card.\n\nUse it to review, copy, download, post or delete your shots. You do not need to prepare anything. The gallery keeps only the 50 most recent shots in this browser. Older shots drop off. Download any shot you want to keep. Other browsers and devices will not show your gallery."
     },
     {
       "feature": "Scene description and Shoot button",
       "explanation": "The text box at the bottom (placeholder \"Describe your cinema scene...\") is where you write the shot. The \"Shoot\" button next to it makes the image. Your camera, lens, focal length and aperture choices are added to your text for you.",
       "whyToUse": "To tell the studio what to picture; everything else on the screen only shapes how it looks.",
       "inputRequired": "A scene description. Nothing else is required.",
-      "restrictions": "\"Shoot\" is disabled while the box is empty or blank, and while an image is being made (it then reads \"Generating...\"). The studio also adds fixed wording that tells the model to avoid blurry, low quality or distorted results."
+      "restrictions": "\"Shoot\" is disabled while the box is empty or blank, and while an image is being made (it then reads \"Generating...\"). The studio also adds fixed wording that tells the model to avoid blurry, low quality or distorted results.",
+      "details": "The text box at the bottom has the placeholder 'Describe your cinema scene...'. Type the shot you want there. Then click 'Shoot' to make the image. While it works, the button reads 'Generating...'. Your camera, lens, focal length and aperture choices are added to your text for you.\n\nThis is the one required input. Describe the subject, the setting and the mood. Everything else on the screen only shapes how it looks. 'Shoot' is disabled while the box is empty or blank, and while an image is being made. The studio also adds fixed wording that tells the model to avoid blurry, low quality or distorted results. You cannot edit that wording."
     },
     {
       "feature": "Aspect Ratio and Resolution",
       "explanation": "Two small buttons in the controls row set the shape and size of the image. The first shows the current aspect ratio (16:9 at first) and the second shows the resolution (2K at first). Each opens a list with that name.",
       "whyToUse": "To match the picture to where you will use it, for example 9:16 for tall screens or 4K for more detail.",
       "inputRequired": "Nothing. Both have defaults.",
-      "restrictions": "Aspect Ratio offers 16:9, 21:9, 9:16, 1:1 and 4:5. Resolution offers 1K, 2K and 4K. A list closes when you click outside it. Your choice is remembered in this browser."
+      "restrictions": "Aspect Ratio offers 16:9, 21:9, 9:16, 1:1 and 4:5. Resolution offers 1K, 2K and 4K. A list closes when you click outside it. Your choice is remembered in this browser.",
+      "details": "Two small buttons in the controls row set the shape and size of the image. The first shows the aspect ratio, 16:9 at first. The second shows the resolution, 2K at first. Each opens a list. Aspect Ratio offers 16:9, 21:9, 9:16, 1:1 and 4:5. Resolution offers 1K, 2K and 4K.\n\nUse them to match the picture to where you will use it. For example, pick 9:16 for tall screens or 4K for more detail. Nothing is required, because both have defaults. A list closes when you click outside it. Your choice is remembered in this browser. Try 1K or 2K while you experiment, and 4K when you like the framing."
     },
     {
       "feature": "Automatic model choice",
       "explanation": "Cinema Studio has no model picker. It chooses the image model for you: one for text-only shots, and an editing version of it when a reference image is attached.",
       "whyToUse": "To know why there is no model button and what changes when you add a reference image.",
       "inputRequired": "Nothing to choose.",
-      "restrictions": "You cannot pick a different model in this studio."
+      "restrictions": "You cannot pick a different model in this studio.",
+      "details": "Cinema Studio has no model picker. It chooses the image model for you. It uses nano-banana-pro for text-only shots. When you attach a reference image, it uses the edit version, nano-banana-pro-edit. You do not need to do anything to switch.\n\nThis explains why there is no model button and what changes when you add a reference image. There is nothing to choose, and you cannot pick a different model in this studio. If you need a specific model, use Image Studio instead. To change how the shot looks, adjust your text and the camera settings."
     },
     {
       "feature": "Copy prompt, Download and Delete",
       "explanation": "Each gallery card has action icons that appear when you hover over it on a computer, and a menu on the card on small screens. Copy prompt copies your scene text, Download saves the picture, and Delete removes the card.",
       "whyToUse": "To reuse a prompt, keep a picture, or clean up the gallery.",
       "inputRequired": "At least one finished shot in the gallery.",
-      "restrictions": "Copy prompt copies your own scene text, without the camera wording added by the studio. Download saves a JPG named like cinema-shot-..., and if saving fails the image opens in a new tab. Delete asks \"Are you sure you want to delete this generated item?\" first."
+      "restrictions": "Copy prompt copies your own scene text, without the camera wording added by the studio. Download saves a JPG named like cinema-shot-..., and if saving fails the image opens in a new tab. Delete asks \"Are you sure you want to delete this generated item?\" first.",
+      "details": "Each gallery card has action icons. They appear when you hover over the card on a computer. On small screens, they are in a menu on the card. 'Copy prompt' copies your scene text. 'Download' saves the picture. 'Delete' removes the card.\n\nUse them to reuse a prompt, keep a picture or clean up the gallery. You need at least one finished shot. 'Copy prompt' copies your own scene text, without the camera wording the studio adds. 'Download' saves a JPG named like cinema-shot-... If saving fails, the image opens in a new tab. 'Delete' asks 'Are you sure you want to delete this generated item?' first."
     },
     {
       "feature": "Full-screen preview",
       "explanation": "Clicking a gallery picture opens it full screen on a dark background. A round close button sits at the top right and an \"Add to Video Page\" button at the bottom.",
       "whyToUse": "To check details of a shot at a large size.",
       "inputRequired": "A finished shot in the gallery.",
-      "restrictions": "No separate limit found in the code beyond what the studio already checks."
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "Click a gallery picture to open it full screen on a dark background. A round close button sits at the top right. An 'Add to Video Page' button sits at the bottom. Close the view to return to the gallery.\n\nUse it to check the details of a shot at a large size. For example, you can look at focus, framing and texture before you decide to keep it. You need a finished shot in the gallery. No separate limit was found beyond what the studio already checks. If you like the result, download it from the card, because the gallery keeps only 50 shots."
     },
     {
       "feature": "Post to social, Video Page and AI assist",
       "explanation": "Gallery cards also have a Post to social icon, an \"Add to Video Page\" icon and a star icon for AI assist. They send the picture on to posting, to a video page, or to the AI helper.",
       "whyToUse": "To use a finished shot right away without leaving the studio.",
       "inputRequired": "A finished shot in the gallery; posting needs the social accounts set up in the app.",
-      "restrictions": "For images, Post to social offers a single network. Adding to a Video Page uploads the picture first, and the button can show \"Try again\" if that fails."
+      "restrictions": "For images, Post to social offers a single network. Adding to a Video Page uploads the picture first, and the button can show \"Try again\" if that fails.",
+      "details": "Gallery cards also have three more icons. One is Post to social. One is 'Add to Video Page'. The third is a star for AI assist. They send the picture on to posting, to a video page, or to the AI helper. This lets you use a finished shot right away without leaving the studio.\n\nYou need a finished shot in the gallery. Posting needs the social accounts set up in the app. For images, Post to social offers a single network. Adding to a Video Page uploads the picture first. If that fails, the button can show 'Try again'."
     },
     {
       "feature": "Personalize",
       "explanation": "A \"Personalize\" button in the controls row opens the shared personalization window for your shot. It works from your reference image, or from your newest gallery image when you have no reference.",
       "whyToUse": "To adapt a finished shot for a person or brand without leaving the studio.",
       "inputRequired": "A reference image or at least one image in the gallery.",
-      "restrictions": "It needs a source image to work from, so it does nothing useful on an empty studio."
+      "restrictions": "It needs a source image to work from, so it does nothing useful on an empty studio.",
+      "details": "The 'Personalize' button sits in the controls row. Click it to open the shared personalization window for your shot. It works from your reference image. If you have no reference, it uses your newest gallery image.\n\nUse it to adapt a finished shot for a person or brand without leaving the studio. You need a reference image or at least one image in the gallery. It needs a source image to work from. So it does nothing useful on an empty studio. Make a shot first, then use 'Personalize' on the result."
     },
     {
       "feature": "Saved settings and gallery in this browser",
       "explanation": "Cinema Studio remembers your scene text, aspect ratio, resolution, camera settings, reference image and gallery in this browser, so they are still there when you come back.",
       "whyToUse": "To pick up where you left off after closing the tab.",
       "inputRequired": "Nothing to set up.",
-      "restrictions": "The gallery keeps only the 50 newest shots. Everything is stored in this browser, so another browser or device does not show it. Deleting a card removes it for good."
+      "restrictions": "The gallery keeps only the 50 newest shots. Everything is stored in this browser, so another browser or device does not show it. Deleting a card removes it for good.",
+      "details": "Cinema Studio remembers your work in this browser. It keeps your scene text, aspect ratio, resolution, camera settings, reference image and gallery. When you come back, they are still there. You do not need to save anything yourself.\n\nUse it to pick up where you left off after closing the tab. Nothing needs to be set up. Remember the limits. The gallery keeps only the 50 newest shots. Everything is stored in this browser, so another browser or device does not show it. Deleting a card removes it for good, so download what you want to keep."
     }
   ],
   "inputDetails": [

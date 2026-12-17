@@ -27,6 +27,8 @@ interface SmartVideoAccessContextValue {
   hasSmartVideoViral: boolean;
   hasVideoOutreach: boolean;
   hasSmartAgentSdr: boolean;
+  hasAiEditor: boolean;
+  hasSmartSalesAI: boolean;
   isSuperUser: boolean;
   requireEntitlement: <T>(
     entitlement: string,
@@ -83,6 +85,11 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         hasSmartVideoViral: false,
         hasVideoOutreach: false,
         hasSmartAgentSdr: false,
+        hasAiEditor: false,
+        hasSmartSalesAI: false,
+        hasSmartSalesEssential: false,
+        hasSmartSalesPro: false,
+        hasSmartSalesAdvanced: false,
         isSuperUser: false,
       },
     };
@@ -120,6 +127,8 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
   const hasSmartVideoViral = Boolean(accessState?.hasSmartVideoViral);
   const hasVideoOutreach = Boolean(accessState?.hasVideoOutreach);
   const hasSmartAgentSdr = Boolean(accessState?.hasSmartAgentSdr);
+  const hasAiEditor = Boolean(accessState?.hasAiEditor);
+  const hasSmartSalesAI = Boolean(accessState?.hasSmartSalesAI);
   const isSuperUser = Boolean(accessState?.isSuperUser);
 
   const requireEntitlement = useCallback(
@@ -134,7 +143,11 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
           ? hasVideoOutreach || isSuperUser
           : entitlement === ENTITLEMENTS.SMART_AGENT_SDR
             ? hasSmartAgentSdr || isSuperUser
-            : isPaid;
+            : entitlement === ENTITLEMENTS.AI_EDITOR
+              ? hasAiEditor || isSuperUser
+              : entitlement === ENTITLEMENTS.SMART_SALES_AI
+                ? hasSmartSalesAI || isSuperUser
+                : isPaid;
       if (allowed) {
         return await onAllowed();
       } else {
@@ -143,7 +156,7 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         return undefined;
       }
     },
-    [isPaid, hasSmartVideoViral, hasVideoOutreach, hasSmartAgentSdr, isSuperUser, setUpgradeModal]
+    [isPaid, hasSmartVideoViral, hasVideoOutreach, hasSmartAgentSdr, hasAiEditor, hasSmartSalesAI, isSuperUser, setUpgradeModal]
   );
 
   const openUpgradeModal = useCallback((source?: string) => {
@@ -184,6 +197,8 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         hasSmartVideoViral,
         hasVideoOutreach,
         hasSmartAgentSdr,
+        hasAiEditor,
+        hasSmartSalesAI,
         isSuperUser,
         requireEntitlement,
         openUpgradeModal,
@@ -209,6 +224,8 @@ export function NoClerkSmartVideoAccessProvider({ children }: { children: React.
     hasSmartVideoViral: false,
     hasVideoOutreach: false,
     hasSmartAgentSdr: false,
+    hasAiEditor: false,
+    hasSmartSalesAI: false,
     isSuperUser: false,
     requireEntitlement: async (_entitlement, onAllowed) => {
       return await onAllowed();
@@ -244,6 +261,8 @@ export function useSmartVideoAccess(): SmartVideoAccessContextValue {
     hasSmartVideoViral: false,
     hasVideoOutreach: false,
     hasSmartAgentSdr: false,
+    hasAiEditor: false,
+    hasSmartSalesAI: false,
     isSuperUser: false,
     requireEntitlement: async (_entitlement, onAllowed) => onAllowed(),
     openUpgradeModal: () => {},

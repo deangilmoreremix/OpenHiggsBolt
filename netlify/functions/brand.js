@@ -402,7 +402,7 @@ async function requireBrandStudioEntitlement(event, userId) {
   };
 }
 
-module.exports = { handler: async (event) => {
+module.exports = { v1Handler: async (event) => {
   const cors = corsHeadersFor(event);
 
   if (event.httpMethod === 'OPTIONS') {
@@ -527,3 +527,8 @@ module.exports = { handler: async (event) => {
     return jsonResponse(500, { error: 'Internal error' }, cors);
   }
 }};
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler runs through
+// the adapter; it stays exported as `v1Handler` for the tests.
+const { v2: toV2Function } = require('./_shared/v2.cjs')
+module.exports.default = toV2Function(module.exports.v1Handler)

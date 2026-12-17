@@ -224,7 +224,7 @@ export default function WhiteLabelPage() {
             </ul>
           </div>
         ))}
-        <p className="mt-6 text-sm text-white/50">Studios marked Upgrade, Add-on or Reseller are priced separately from the {WHITE_LABEL_PRICE_LABEL}.</p>
+        <p className="mt-6 text-sm text-white/50">Every studio and tool above is included in the {WHITE_LABEL_PRICE_LABEL}, including GO-Viral, Video Outreach, SmartWarmupAI and SmartAgentSDR.</p>
       </section>
 
       <section id="made-in-go-ai-studio" aria-labelledby="made-title" className={SECTION}>

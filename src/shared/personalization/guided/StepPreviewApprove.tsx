@@ -29,6 +29,10 @@ import { PersonalizationOptions } from './PersonalizationOptions'
 import { MediaViewerEmbed } from '../../../components/modals/MediaViewerEmbed'
 import { openVideoPageFor } from '../../../lib/landingPages/handoff.js'
 import { landingPageVideo } from '../landingPageHandoff'
+import { VideoPracticeAction } from './VideoPracticeAction'
+import { briefingFromProfile, withVideo } from '@/src/lib/smartsales/briefing'
+// @ts-ignore -- untyped JS module; the profile/id contract is tested in tests/smartsales
+import { videoPracticeProfile } from '@/src/lib/smartsalesLinks.js'
 
 /**
  * Simple Mode step 4 — free Before/After preview, direct on-video overlay
@@ -53,6 +57,8 @@ export function StepPreviewApprove(): React.JSX.Element {
   const {
     source,
     access,
+    selectedClientId = '',
+    loadedProject = null,
     clientForm = {},
     assets,
     previewSettings,
@@ -84,6 +90,20 @@ export function StepPreviewApprove(): React.JSX.Element {
   const generating = generation?.status === 'generating' || generation?.status === 'processing' || generation?.status === 'personalizing-prompt'
   const [sceneTab, setSceneTab] = useState<Exclude<DesignSlot, 'overlay'>>('intro')
   const inputProps = buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets })
+  // The business and the saved project this video belongs to. Only ids the surface really has travel; a name alone is allowed.
+  const practiceName = clientForm.businessName || (clientForm as { name?: string }).name || null
+  const practiceProfile = videoPracticeProfile({
+    clientId: (clientForm as { id?: string }).id || selectedClientId || loadedProject?.clientId || null,
+    videoId: loadedProject?.id || null,
+    businessName: practiceName,
+  })
+  // What the modal already discovered (no new request), plus the title of the video being sold, for the SmartSales briefing.
+  const practiceBriefing = practiceName
+    ? withVideo(
+        briefingFromProfile(ctx.discoveredProfile, { source: 'video', name: practiceName, category: clientForm.industry, website: clientForm.website, businessId: practiceProfile.businessId ?? null, assetCount: (ctx.discoveredAssets ?? []).filter((a: { rejected?: boolean }) => !a.rejected).length }) as NonNullable<ReturnType<typeof briefingFromProfile>>,
+        source?.title,
+      )
+    : null
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
@@ -200,6 +220,9 @@ export function StepPreviewApprove(): React.JSX.Element {
       <div style={panelStyle}>
         <BeforeAfterPreview inputProps={inputProps} defaultMode="toggle" />
       </div>
+
+      {/* Practice the pitch for THIS video and THIS business in SmartSales AI. Navigation only. */}
+      <VideoPracticeAction profile={practiceProfile} briefing={practiceBriefing} />
 
       <PersonalizationOptions mode="review" />
 

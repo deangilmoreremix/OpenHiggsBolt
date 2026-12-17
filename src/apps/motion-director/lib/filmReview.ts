@@ -125,7 +125,7 @@ export function reviewFilm(project: ProjectData): ReviewItem[] {
   items.push({ code: 'P3', ok: claims.length === 0, text: claims.length ? `A claim on screen the brief did not give ("${claims[0].slice(0, 60)}"): check the site really says it.` : 'No numbers, rankings or guarantees that the brief did not give.' });
 
   // A8: with music, deliver it with and without.
-  if (clips.some((c) => c.cardId === 'audio-clip' && !/sfxlib/.test(String(c.props.file)))) items.push({ code: 'A8', ok: true, text: 'Render both the version with music and the one without.' });
+  if (clips.some((c) => c.cardId === 'audio-clip' && !/sfxlib/.test(String(c.props.file)) && !c.props.sfxSource)) items.push({ code: 'A8', ok: true, text: 'Render both the version with music and the one without.' });
   return [...items, ...reviewAgainstSpec(project)];
 }
 

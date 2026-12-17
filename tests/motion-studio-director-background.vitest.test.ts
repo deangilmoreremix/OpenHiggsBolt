@@ -187,7 +187,7 @@ describe('the Netlify function', () => {
     const fresh = createRequire(import.meta.url)
     const path = fresh.resolve('../netlify/functions/motion-studio-director-background.js')
     delete fresh.cache[path]
-    const handler = fresh(path).handler as (event: { headers?: Record<string, string>; body?: string }) => Promise<{ statusCode: number }>
+    const handler = fresh(path).v1Handler as (event: { headers?: Record<string, string>; body?: string }) => Promise<{ statusCode: number }>
     expect((await handler({ headers: {}, body: '{}' })).statusCode).toBe(401)
     expect((await handler({ headers: { 'x-internal-service-token': 'wrong' }, body: '{}' })).statusCode).toBe(401)
     expect((await handler({ headers: { 'x-internal-service-token': 's3cret' }, body: `{"jobId":"${JOB}","userId":"u"}` })).statusCode).toBe(400)

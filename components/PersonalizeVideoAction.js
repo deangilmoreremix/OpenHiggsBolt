@@ -45,9 +45,9 @@ export default function PersonalizeVideoAction({ options, className, children })
  * Same hand-off as {@link PersonalizeVideoAction}, but it stays on screen
  * (disabled, with a hint) when the studio has no source media yet.
  */
-export function PersonalizeToolbarAction({ options, className, disabledClassName, children }) {
+export function PersonalizeToolbarAction({ options, className, disabledClassName, emptyHint = undefined, children }) {
   return (
-    <PersonalizeToolbarButton options={options} className={className} disabledClassName={disabledClassName}>
+    <PersonalizeToolbarButton options={options} className={className} disabledClassName={disabledClassName} emptyHint={emptyHint}>
       {children ?? 'Personalize'}
     </PersonalizeToolbarButton>
   );
