@@ -15,6 +15,7 @@ The About page keeps the MIT credit to nexmoe/VidBee. Edits are made directly in
 
 ## Screenshots
 `docs/media-hub-screenshots/media-hub/`: `{dark,light}-{home,transcript,subscribe,chat,settings,about}.png` and `downloads-live.png` (a live progress row). Titles, people, thumbnails and text are **invented demo data**
+`docs/media-hub-screenshots/web-edition/`: `web-{home,transcripts,subscribe,tools,guide,settings,about}.png`, the web edition (`apps/smartvid/apps/web`) with its own API service (`SMARTVID_API_URL_INTERNAL` pointing at `apps/smartvid/apps/api`) and no downloaded media. Nothing in them is seeded.
 (`apps/smartvid/apps/desktop/host/demo/`: seeded downloads and transcript, a throttled local download, local RSS feeds, a stand-in AI provider); server paths are masked.
 Regenerate: `demo.sh . <data dir> 3301`, then `capture-set.cjs http://localhost:3301/smartvid/ <out dir>` (set `PLAYWRIGHT_MODULE` to a Playwright that matches your browser).
 
