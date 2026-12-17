@@ -1367,8 +1367,7 @@
     },
     "rssHub": {
       "title": "Berlangganan Otomatis dengan RSSHub",
-      "description": "Gabungkan Smartvid Downloader dengan RSSHub untuk mengaktifkan berlangganan dan unduhan otomatis dari berbagai platform. Setelah disetel, Smartvid Downloader berjalan di latar belakang dan secara otomatis mengunduh video dan konten terbaru.",
-      "hint": "Tidak punya URL umpan? Gunakan RSSHub untuk membuat umpan YouTube, Twitter, dan ribuan platform lain."
+      "description": "Gabungkan Smartvid Downloader dengan RSSHub untuk mengaktifkan berlangganan dan unduhan otomatis dari berbagai platform. Setelah disetel, Smartvid Downloader berjalan di latar belakang dan secara otomatis mengunduh video dan konten terbaru."
     }
   },
   "kernelPreparation": {

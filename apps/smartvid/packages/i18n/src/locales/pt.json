@@ -1367,8 +1367,7 @@
     },
     "rssHub": {
       "title": "Assinaturas automatizadas com RSSHub",
-      "description": "Combine Smartvid Downloader com RSSHub para permitir assinaturas e downloads automatizados de várias plataformas. \nDepois de configurado, o Smartvid Downloader é executado em segundo plano e baixa automaticamente os vídeos e conteúdos mais recentes.",
-      "hint": "Não tem um URL de feed? Use o RSSHub para gerar feeds do YouTube, Twitter e milhares de outras plataformas."
+      "description": "Combine Smartvid Downloader com RSSHub para permitir assinaturas e downloads automatizados de várias plataformas. \nDepois de configurado, o Smartvid Downloader é executado em segundo plano e baixa automaticamente os vídeos e conteúdos mais recentes."
     }
   },
   "kernelPreparation": {

@@ -1367,8 +1367,7 @@
     },
     "rssHub": {
       "title": "RSSHub ile Otomatik Abonelikler",
-      "description": "Smartvid Downloader'yi RSSHub ile birleştirerek çeşitli platformlardan otomatik abonelik ve indirme özelliğini etkinleştirin. Kurulum tamamlandıktan sonra Smartvid Downloader arka planda çalışır ve en son videoları ve içerikleri otomatik olarak indirir.",
-      "hint": "Besleme URL’niz yok mu? RSSHub ile YouTube, Twitter ve binlerce başka platform için besleme oluşturun."
+      "description": "Smartvid Downloader'yi RSSHub ile birleştirerek çeşitli platformlardan otomatik abonelik ve indirme özelliğini etkinleştirin. Kurulum tamamlandıktan sonra Smartvid Downloader arka planda çalışır ve en son videoları ve içerikleri otomatik olarak indirir."
     }
   },
   "kernelPreparation": {

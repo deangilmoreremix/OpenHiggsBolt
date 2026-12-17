@@ -1367,8 +1367,7 @@
     },
     "rssHub": {
       "title": "使用 RSSHub 自动订阅",
-      "description": "将 Smartvid Downloader 与 RSSHub 结合起来，可以从各种平台实现自动订阅和下载。\n设置完成后，Smartvid Downloader 将在后台运行并自动下载最新的视频和内容。",
-      "hint": "没有订阅链接？使用 RSSHub 为 YouTube、Twitter 和数千个其他平台生成订阅源。"
+      "description": "将 Smartvid Downloader 与 RSSHub 结合起来，可以从各种平台实现自动订阅和下载。\n设置完成后，Smartvid Downloader 将在后台运行并自动下载最新的视频和内容。"
     }
   },
   "kernelPreparation": {

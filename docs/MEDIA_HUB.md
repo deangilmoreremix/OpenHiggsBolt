@@ -75,3 +75,6 @@ Screenshots: `docs/media-hub-screenshots/media-hub/{dark,light}-*.png`. Regenera
 Set `MEDIA_DOWNLOADER=opengrab` (with `MEDIA_WORKER_SECRET`; the worker's address comes from the Supabase `service_endpoints` registry, not an env var) and the tab shows a native downloader (Quick Download, Clip, History) backed by the shared
 `opengrab-worker` instead of the vendored iframe above. The routes are `app/api/media-download/*` (Clerk session, per-user rate limits, a fixed allow-list of calls); the worker is only ever
 called server to server. With the variable unset nothing changes. See `docs/features/studio/media-downloader-opengrab.md`.
+
+## Subscribing to YouTube channels
+Tested with a real channel (in the sandbox, through its proxy): the feed address `https://www.youtube.com/feeds/videos.xml?channel_id=UC…` works, and `youtube.com/channel/UC…` is turned into it by `packages/subscriptions-core/src/feed-resolver.ts`. Links with `@name` are turned into `?user=name`, which YouTube does not accept for handles, so the subscription stays empty (unfixed upstream behaviour). The Add subscription hint (`subscriptions.rssHub.hint` in the `en` locale; the other locales fall back to it) and the Help page `rss.md` say so. A listed video can still be refused with "Sign in to confirm you're not a bot"; a cookies file (Settings -> Cookies) is the usual fix.

@@ -1367,8 +1367,7 @@
     },
     "rssHub": {
       "title": "الاشتراكات الآلية مع RSSHub",
-      "description": "اجمع Smartvid Downloader مع RSSHub لتمكين الاشتراكات والتحميلات الآلية من منصات مختلفة. بمجرد الإعداد، يعمل Smartvid Downloader في الخلفية ويحمل تلقائياً أحدث الفيديوهات والمحتوى.",
-      "hint": "ليس لديك رابط موجز؟ استخدم RSSHub لإنشاء موجزات لـ YouTube وTwitter وآلاف المنصات الأخرى."
+      "description": "اجمع Smartvid Downloader مع RSSHub لتمكين الاشتراكات والتحميلات الآلية من منصات مختلفة. بمجرد الإعداد، يعمل Smartvid Downloader في الخلفية ويحمل تلقائياً أحدث الفيديوهات والمحتوى."
     }
   },
   "kernelPreparation": {

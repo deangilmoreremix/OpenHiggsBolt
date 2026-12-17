@@ -1367,8 +1367,7 @@
     },
     "rssHub": {
       "title": "RSSHub による自動サブスクリプション",
-      "description": "Smartvid Downloader と RSSHub を組み合わせると、さまざまなプラットフォームからの自動サブスクリプションとダウンロードが可能になります。\nセットアップが完了すると、Smartvid Downloader がバックグラウンドで実行され、最新のビデオとコンテンツが自動的にダウンロードされます。",
-      "hint": "フィード URL がありませんか？RSSHub で YouTube、Twitter など数千のプラットフォーム用フィードを生成できます。"
+      "description": "Smartvid Downloader と RSSHub を組み合わせると、さまざまなプラットフォームからの自動サブスクリプションとダウンロードが可能になります。\nセットアップが完了すると、Smartvid Downloader がバックグラウンドで実行され、最新のビデオとコンテンツが自動的にダウンロードされます。"
     }
   },
   "kernelPreparation": {
