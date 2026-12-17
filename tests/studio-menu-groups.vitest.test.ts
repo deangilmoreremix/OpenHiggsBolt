@@ -52,7 +52,7 @@ describe('header studio menu groups', () => {
     expect(video.indexOf('audio')).toBe(video.indexOf('lipsync') + 1);
     // Edit, Publish and Marketing & Outreach studios are all in Finish, in section order.
     const finish = groupItemIds(TAB_GROUPS.find((g) => g.id === 'finish'));
-    expect(finish).toEqual(['smartdownloader', 'clipping', 'edit', 'thumbnail-studio', 'smartwarmupai', 'video-outreach', 'agentsdr', 'phantomreach', 'smartsales']);
+    expect(finish).toEqual(['smartdownloader', 'clipping', 'edit', 'thumbnail-studio', 'smartwarmupai', 'video-outreach', 'agentsdr', 'smartreports', 'smartsales']);
   });
 
   it('describes every studio', () => {

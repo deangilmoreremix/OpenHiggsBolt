@@ -36,10 +36,10 @@ const AGENTSDR_FRAME = (() => {
   }
 })();
 
-// Phantom Reach (apps/phantomreach) runs on its own origin (apps/phantomreach-brand/README.md) and is framed by the Phantom Reach tab. Only a plain https origin is allowed.
-const PHANTOMREACH_FRAME = (() => {
+// SmartReports (apps/smartreports) runs on its own origin (apps/smartreports-brand/README.md) and is framed by the SmartReports tab. Only a plain https origin is allowed.
+const SMARTREPORTS_FRAME = (() => {
   try {
-    const u = new URL(process.env.PHANTOMREACH_URL || '');
+    const u = new URL(process.env.SMARTREPORTS_URL || '');
     return u.protocol === 'https:' ? ` ${u.origin}` : '';
   } catch {
     return '';
@@ -69,7 +69,7 @@ const CSP = [
   "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com" + SMARTSALES_FRAME + IMPECCABLE_LIVE_DEV,
   "font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com",
   "worker-src 'self' blob:",
-  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + PHANTOMREACH_FRAME + SMARTSALES_FRAME,
+  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + SMARTREPORTS_FRAME + SMARTSALES_FRAME,
 ].join('; ');
 
 function cspFor(pathname = '') {
