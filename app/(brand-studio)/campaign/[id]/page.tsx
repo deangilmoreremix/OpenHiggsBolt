@@ -8,6 +8,8 @@ import { panels, buttons, semantic, optionStyle } from '@/shared/styles/designTo
 import { STUDIO_PLATFORMS, isRecommendedPlatform } from '@/src/lib/brandStudio/platforms';
 import { goalLabel } from '@/src/lib/brandStudio/goals';
 import { studio, store, loadBrand, normalizeConcept, useHasMuapiKey } from '@/src/lib/brandStudio/client';
+import { ContentPlanPanel } from '@/src/components/bizintel/content/ContentPlanPanel';
+import { profileFromBrand } from '@/src/lib/bizintel/content/profileFromBrand';
 
 export default function CampaignPage() {
   const params = useParams();
@@ -20,6 +22,7 @@ export default function CampaignPage() {
   const [assets, setAssets] = useState<any[]>([]);
   const [progress, setProgress] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const [planOpen, setPlanOpen] = useState(false);
 
   const concepts = useMemo(() => (campaign?.concepts || []).map(normalizeConcept), [campaign]);
 
@@ -94,6 +97,15 @@ export default function CampaignPage() {
             </p>
           )}
         </div>
+
+        {brand && (
+          <div className="mb-8">
+            <button type="button" onClick={() => setPlanOpen((v) => !v)} aria-expanded={planOpen} className="px-4 py-2 rounded-lg text-sm" style={{ background: 'transparent', border: '1px solid rgba(34,211,238,0.55)', color: '#22d3ee' }}>
+              Content plan (suggestions)
+            </button>
+            {planOpen && <div className="mt-4"><ContentPlanPanel profile={profileFromBrand(brand)} accent="#22d3ee" /></div>}
+          </div>
+        )}
 
         <div className="mb-8">
           <h2 className="text-lg font-semibold mb-4">Concepts</h2>
