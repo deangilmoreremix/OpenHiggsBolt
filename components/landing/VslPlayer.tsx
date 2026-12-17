@@ -112,7 +112,7 @@ export default function VslPlayer({ vsl = VSL, sectionId = 'vsl' }: { vsl?: type
           );
         })}
       </ol>
-      <p className="mt-3 text-center text-xs text-white/40">The studio results shown are real MuAPI output from this account: new runs made for this video, and finished runs shown in the studio's history. The personalization walkthrough uses a sample business. Generating your own uses your own MuAPI key.</p>
+      <p className="mt-3 text-center text-xs text-white/40">The studio results shown are real MuAPI output from this account: new runs made for this video, and finished runs shown in the studio's history. The SmartDownloader scene is the live app fetching, downloading and transcribing a free, openly licensed film. The personalization walkthrough uses a sample business. Generating your own uses your own MuAPI key.</p>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 {
-  "seconds": 813,
+  "seconds": 848,
   "chapters": [
     {
       "title": "The hook",
@@ -23,11 +23,11 @@
     },
     {
       "title": "Recap and straight answers",
-      "startSec": 699
+      "startSec": 733
     },
     {
       "title": "What to do next",
-      "startSec": 785
+      "startSec": 819
     }
   ]
 }

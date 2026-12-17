@@ -42,3 +42,14 @@ An audit of the 12 b-roll overlays against the spoken lines found most did not m
 - Two workflow copies made by the Duplicate button were deleted from the account afterwards.
 - Still open for the owner: listen at every cut join, watch the whole video, test the chapter chips in a browser.
 
+
+## v2.5 (SmartDownloader scene restored with real content)
+- Recorded on production (https://go.smartvid.app/studio/smartdownloader, QA account, browser dark mode): Add URL, Fetch (formats with sizes), Audio tab, Download, queue with live progress (Elephants Dream, CC-BY), then the transcript page of a finished Tears of Steel download (8 speakers, search "robot", export menu TXT/MD/SRT/VTT). Both are Blender open movies (CC-BY); the fetch/queue clip and the transcript clip are different films.
+- Transcripts are Whisper Tiny output: music and effects show as noise ("(dramatic music)", "[GASP]" repeated, some non-English junk), dialogue is readable. The narration says so. Sintel's transcript was mostly noise and Elephants Dream's was poor, so Tears of Steel was used.
+- NOT shown: AI summary tabs, Chat, Translate. On production the OpenAI key is typed into the browser and the call is made by SmartVid's server; the sandbox key is proxy-injected, so it cannot be used there. The repo's local apps/smartvid copy is a different build (sidebar Home/Chat/Subscribe/Tools, different look) and was not used.
+- Narration added (Kokoro am_michael via kokoro-onnx, loudnorm to the video's -16.6 LUFS): three lines, inserted at 562.35 s (silence between the Edit Studio line and "Part 4"), 34.4 s total. The old "Media Hub" wording is gone from this scene (it says SmartDownloader); S32_01 itself is not in this video.
+- Fix: v2.4 contained a ~0.5 s flash of the old Media Hub scene (sample "Spring launch reel" content, lower-third "Media Hub") at 560.5 s. v2.5 holds the last Edit Studio frame instead.
+- Re-encoded the whole video (x264 crf 18, aac 128k, 25 fps, 1280x720); length 847.6 s. Joins checked with silencedetect and frame sheets at 559-565 s and 594-600 s.
+- Product findings: archive.org links fail to Fetch in the app (yt-dlp itself handles them); bare .mp4 links fail; the history row under a new download shows a stale thumbnail from an earlier item; YouTube blocks the sandbox's own IP, production works.
+- Left on the QA account: three downloads (Sintel, Tears of Steel, Elephants Dream) and their transcripts. No keys saved.
+- Still open for the owner: listen at the join at 9:22 and at 9:57, watch the whole video, test the chapter chips in a browser.
