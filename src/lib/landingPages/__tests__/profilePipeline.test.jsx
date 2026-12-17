@@ -103,7 +103,7 @@ describe('fixture -> adaptWorkerProfile -> approved facts -> Puck props', () => 
       expect(pick(data, 'CtaBar')[0].props.text).toMatch(/^10% off/);
       expect(pick(data, 'CtaBar')[0].props.url).toBe(rich.puckData.content.find((c) => c.type === 'CtaBar').props.url);   // the sender's button is untouched
       const foot = pick(data, 'Footer')[0].props;
-      expect(foot.text).toContain('+15125550100');
+      expect(foot.text).toMatch(/\+1 \(512\) 555-0100/);
       expect(foot.links.map((l) => l.url)).toEqual(expect.arrayContaining(['https://www.facebook.com/joespizza', 'https://joes.example/book']));
       expect(data.root.props.accent).toBe('#c0392b');
     });
@@ -171,7 +171,7 @@ describe('fixture -> adaptWorkerProfile -> approved facts -> Puck props', () => 
       const withNew = buildProposals(view, lean.puckData, { insert: true });
       expect(withNew.proposals.filter((p) => p.insert).map((p) => p.insert.block.props.role).sort()).toEqual(expect.arrayContaining(['events', 'products', 'ratings', 'services', 'team']));
       const { data } = applyProposals(lean.puckData, withNew.proposals, defaultSelection(withNew.proposals));
-      expect(pick(data, 'ProfileCards', 'products')[0].props.items[0]).toMatchObject({ title: 'Margherita', meta: 'USD 12.5', image: 'https://joes.example/m.jpg', imageAlt: 'Margherita' });
+      expect(pick(data, 'ProfileCards', 'products')[0].props.items[0]).toMatchObject({ title: 'Margherita', meta: 'USD 12.50', image: 'https://joes.example/m.jpg', imageAlt: 'Margherita' });
       expect(sanitizeConfig({ template: lean.id, puck: data }).puck).toEqual(data);
       expect(() => html(data)).not.toThrow();
     });
@@ -216,7 +216,7 @@ describe('text and link scrubbing', () => {
     expect(clean.items).toHaveLength(1);
     expect(sanitizeProfileBlockProps('ProfileCards', clean)).toEqual(clean);
     const many = sanitizeProfileBlockProps('ImageGallery', { images: Array.from({ length: 30 }, (_, i) => ({ src: `https://a.test/${i}.jpg`, alt: 'x', evil: 1 })) });
-    expect(many.images).toHaveLength(12);
+    expect(many.images).toHaveLength(24);
     expect(many.images[0]).toEqual({ src: 'https://a.test/0.jpg', alt: 'x', caption: '' });
   });
 });

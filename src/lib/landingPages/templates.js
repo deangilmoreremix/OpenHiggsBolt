@@ -109,7 +109,7 @@ export function sanitizePuck(input) {
     const json = JSON.stringify({
       content: sanitizePuckBlocks(input.content.filter((c) => c && typeof c.type === 'string').slice(0, 60)),
       root: { props: plain(input.root?.props) },
-      zones: plain(input.zones),
+      zones: Object.fromEntries(Object.entries(plain(input.zones)).map(([k, v]) => [k, Array.isArray(v) ? sanitizePuckBlocks(v.filter((c) => c && typeof c.type === 'string')) : v])),
     });
     if (json.length > 150000) return null;
     return JSON.parse(json);

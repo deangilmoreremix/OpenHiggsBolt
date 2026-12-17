@@ -5,7 +5,7 @@ import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../.
 import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annotate.js';
 import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings } from '../../lib/recorder/teleprompter.js';
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
-import { createLevelMeter, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
+import { createLevelMeter, denoiseSupport, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
 
 // Camera quality. Screen recordings use the screen's own size; audio takes have none.
@@ -380,6 +380,7 @@ export class RecorderModal extends BaseModal {
         ${sw('noiseSuppression', 'Noise suppression', 'Removes steady background noise like fans, hum and keyboard clicks.')}
         ${sw('echoCancellation', 'Echo cancellation', 'Stops sound from your speakers coming back through the microphone. Leave on unless you use headphones and want the most natural sound.')}
         ${sw('autoGainControl', 'Automatic volume', 'Evens out loud and quiet speech. Turn off if your volume pumps up and down.')}
+        ${sw('reduceNoise', 'Reduce background noise', denoiseSupport().ok ? 'Uses an on-device filter (RNNoise) to take out fans, traffic and room noise from your voice as you record. It runs on this device only and loads when you turn it on. Not used by the microphone test below. If it cannot start, the take is recorded as usual.' : `Not available: ${denoiseSupport().reason}. Recordings use your normal sound.`, !denoiseSupport().ok)}
         ${sw('voiceLeveler', 'Even out my voice', 'Turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting, as you record. If your browser cannot do this, the take is recorded as usual.')}
         ${this.usesScreen() ? sw('systemAudio', 'Include computer sound', 'Records the sound of the tab or screen you share, mixed with your voice. In the share picker, tick "Share tab audio" or "Share system audio".') : ''}
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -1163,12 +1164,26 @@ export class RecorderModal extends BaseModal {
       // Register what was acquired first, so closing the window during any later step can still release the camera and microphone.
       this.liveStreams = sources.map(s => s.stream);
       this.levelerStops?.forEach((f) => f()); this.levelerStops = [];
+      // Optional on-device noise reduction (RNNoise). Runs before the leveler so the leveler sees the cleaned voice. Any failure leaves the plain microphone.
+      if (this.audio.reduceNoise && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
+        try {
+          const { denoiseSources } = await import('../../lib/recorder/denoiseStream.js');
+          const cleaned = await denoiseSources(sources, { onError: (m) => { this.notice = `Reduce background noise stopped during the take (${m}); the sound is passed through unchanged.`; this.updateBody?.(this.renderBody()); } });
+          if (this.destroyed) { cleaned.stops.forEach((f) => f()); this.stopAllStreams(); return; }
+          sources = cleaned.sources; this.levelerStops = [...this.levelerStops, ...cleaned.stops];
+          this.liveStreams = sources.map(s => s.stream);
+          if (cleaned.reason) this.notice = `Reduce background noise is not available (${cleaned.reason}), so this take uses your normal sound.`;
+        } catch (err) {
+          // The optional module would not load (offline, blocked): carry on with the normal sound rather than lose the take.
+          this.notice = `Reduce background noise could not load (${err?.message || err}), so this take uses your normal sound.`;
+        }
+      }
       if (this.audio.voiceLeveler && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
         try {
           const { levelSources } = await import('../../lib/recorder/levelStream.js');
           const leveled = await levelSources(sources);
           if (this.destroyed) { leveled.stops.forEach((f) => f()); this.stopAllStreams(); return; }
-          sources = leveled.sources; this.levelerStops = leveled.stops;
+          sources = leveled.sources; this.levelerStops = [...this.levelerStops, ...leveled.stops];
           this.liveStreams = sources.map(s => s.stream);
           if (leveled.failed) this.notice = 'Even out my voice is not available in this browser, so this take uses your normal sound.';
         } catch {

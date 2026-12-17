@@ -117,16 +117,16 @@
 /* leads overview */
 .pk-d-lead .pk-kpis { gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); } .pk-d-lead .pk-kpi-cell { font-size: 10px; }
 .pk-d-lead .pk-kpi-cell { padding: 8px 4px; border-radius: 8px; background: #eaf3ff; color: #55557a; }
-.pk-d-lead .pk-kpi-cell b { font-size: 16px; color: #2b7de9; }
-.pk-d-lead .pk-kpi-cell:nth-child(2) { background: #e6f8ee; } .pk-d-lead .pk-kpi-cell:nth-child(2) b { color: #1fa463; }
+.pk-d-lead .pk-kpi-cell b { font-size: 16px; color: #2469c4; }
+.pk-d-lead .pk-kpi-cell:nth-child(2) { background: #e6f8ee; } .pk-d-lead .pk-kpi-cell:nth-child(2) b { color: #177949; }
 .pk-d-lead .pk-kpi-cell:nth-child(3) { background: #f0ebff; } .pk-d-lead .pk-kpi-cell:nth-child(3) b { color: #6a4cf0; }
 .pk-d-lead .pk-table { font-size: 11.5px; padding: 6px 10px; border: 1px solid #ece9fa; border-radius: 12px; background: #fff; gap: 0; }
 .pk-d-lead .pk-tr { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 0; padding: 6px 0; }
 .pk-d-lead .pk-tr--head { font-size: 10px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #14143a; padding-top: 2px; }
 .pk-d-lead .pk-tr:not(.pk-tr--head) > .pk-td-who { grid-column: 1; grid-row: 1; }
 .pk-d-lead .pk-tr:not(.pk-tr--head) > span:nth-child(2):not(.pk-pill) { grid-column: 1; grid-row: 2; padding-left: 36px; margin-top: -3px; font-size: 10px; color: #55557a; }
-.pk-d-lead .pk-tr:not(.pk-tr--head) > .pk-pill { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; min-width: 74px; text-align: center; padding: 4px 10px; border-radius: 999px; background: #dff5e8; color: #1c8a55; }
-.pk-d-lead .pk-tr:nth-child(3) .pk-pill { background: #dfeeff; color: #2b6fd1; }
+.pk-d-lead .pk-tr:not(.pk-tr--head) > .pk-pill { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; min-width: 74px; text-align: center; padding: 4px 10px; border-radius: 999px; background: #dff5e8; color: #18784a; }
+.pk-d-lead .pk-tr:nth-child(3) .pk-pill { background: #dfeeff; color: #2765be; }
 .pk-d-lead .pk-tr:nth-child(4) .pk-pill { background: #ece8ff; color: #5b45e6; }
 .pk-d-lead .pk-td-who .pk-dot { width: 28px; height: 28px; color: transparent; background: #ddd8f7 center / cover no-repeat; }
 .pk-d-lead .pk-tr:nth-child(2) .pk-dot { background-image: url(/landing-art/02/a1.webp); }
