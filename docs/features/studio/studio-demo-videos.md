@@ -45,3 +45,6 @@ Not user-facing. Run it locally; the videos are marketing assets.
 3. `cd video/studio-demos && node scripts/collect-captures.mjs /tmp/demos && node scripts/render-all.mjs` (when re-collecting only some studios, add `--merge` so the others stay in `src/studios.json`).
 4. Check `video/studio-demos/out/<id>.mp4`.
 5. The combined tour: `node scripts/build-tour.mjs`, render the `tour` composition, `node scripts/publish-demos.mjs --tour`; web versions of the walkthroughs: `node scripts/publish-demos.mjs [id ...]`.
+
+## SmartDownloader demo (recorded differently)
+`public/demos/smartdownloader.mp4` (+ `.jpg`, 47.6 s) is not made by the pipeline above. SmartDownloader is the vendored downloader app, so its walkthrough is a plain screen recording of the real app running with the demo data (`apps/smartvid/apps/desktop/host/demo/demo.sh`, then `record-demo.cjs <app url> <out dir> --ai`, which draws the step captions and a cursor into the page). The `.webm` is encoded with `ffmpeg -c:v libx264 -crf 27 -pix_fmt yuv420p -r 30 -an`, so it has no narration, and it is not in the combined tour video (the tour data already trails the demo list). The text on the demo page comes from `src/data/askKb/smartdownloader.json`, like every other demo.

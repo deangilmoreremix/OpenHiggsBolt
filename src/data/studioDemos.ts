@@ -135,6 +135,12 @@ const DRAFTS: readonly Draft[] = [
     summary: 'Describe a motion video and get a storyboard of shots you can approve, then build the film. Open it in the workbench to adjust every shot, transition, caption and sound on a timeline.',
     steps: ['Describe your video', 'Review the storyboard and approve it', 'Open the film in the workbench'],
   },
+  {
+    id: 'smartdownloader', name: 'SmartDownloader', category: 'Edit & transform', href: '/studio/smartdownloader',
+    tagline: 'Bring in video from a link, then work with its words',
+    summary: 'Paste a link to a video you have the right to use and download it, then turn what was said into a transcript with every speaker labelled. Search it, summarize it, translate it or ask questions about it with AI.',
+    steps: ['Paste a link and download the video or audio', 'Open the transcript and search what was said', 'Summarize, translate or ask questions with AI'],
+  },
 
   // ── Automate ───────────────────────────────────────────────────────────────
   {
