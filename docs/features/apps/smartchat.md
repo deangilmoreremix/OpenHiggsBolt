@@ -15,6 +15,7 @@ code:
   - apps/openchatcut/src/skins.ts
   - apps/openchatcut/src/smartchat-buttons.css
   - apps/openchatcut/beam.yaml
+  - apps/openchatcut/BEAM_DEPLOY.md
 ---
 
 ## What it does
@@ -34,8 +35,8 @@ re-applied when upstream is updated. The tab's own buttons (`components/SmartCha
 ## Status: not hosted yet
 The editor is a Vite app with a Node server (project store, agent, export) and root-relative URLs for its models and fonts, so it cannot be
 served under a path of this app. It needs its own origin, like SmartAgentSDR and SmartSales AI. Until `NEXT_PUBLIC_SMARTCHAT_URL` is set, the
-tab says "SmartChat is not available yet" and loads nothing. Hosting on Beam (`apps/openchatcut/beam.yaml`) is a separate step that is not
-done. Not decided yet: whether SmartChat is gated by an entitlement, and how a signed-in customer reaches their own workspace there.
+tab says "SmartChat is not available yet" and loads nothing. Hosting on Beam is prepared but not deployed: `apps/openchatcut/BEAM_DEPLOY.md` has the exact commands and
+`apps/openchatcut/beam.yaml` records the settings. Not decided yet: whether SmartChat is gated by an entitlement, and how a signed-in customer reaches their own workspace there.
 
 ## Depends on
 - `NEXT_PUBLIC_SMARTCHAT_URL`: https origin of the hosted editor (http only for localhost). `middleware.js` adds it to the CSP `frame-src`.
