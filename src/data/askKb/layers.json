@@ -141,25 +141,29 @@
       "feature": "Layer Carousel",
       "explanation": "After decomposition, step through layers, hide/show one, view only the active layer (Solo Active) or all (Stack Mode), save one or Download All.",
       "useCase": "Review and export layers",
-      "restrictions": "Layers are PNG; they disappear when you upload or pick a new image with Saved. Download All with no layers downloads the current image instead."
+      "restrictions": "Layers are PNG; they disappear when you upload or pick a new image with Saved. Download All with no layers downloads the current image instead.",
+      "inputRequired": "An image on the canvas (a sample is loaded by default, or upload one up to 20MB or pick from Saved), your MuAPI key set, and a finished Separate layers run."
     },
     {
       "feature": "Lasso edit / Regional edit",
       "explanation": "Mark an area (a freehand outline for Lasso edit, a box for Regional edit), then type a prompt in the floating bar and press Enter. The area is sent to the layer service as a <bbox> region with your prompt and the result is shown as layers in the Layer Carousel.",
       "useCase": "Change only part of the image.",
-      "restrictions": "Needs a prompt ('Please enter a prompt for the selected region.'). A failure shows 'Edit failed: ...'."
+      "restrictions": "Needs a prompt ('Please enter a prompt for the selected region.'). A failure shows 'Edit failed: ...'.",
+      "inputRequired": "An image on the canvas, your MuAPI key set, a marked area (freehand outline or box), and a prompt typed in the floating bar."
     },
     {
       "feature": "Marker pen / Eraser / Shapes",
       "explanation": "Draw on a transparent overlay with preset colors, size slider (2 to 40), undo/redo and Clear.",
       "useCase": "Annotate; Shapes drags also mark regions for decomposition.",
-      "restrictions": "The drawing overlay is not exported by the Color Grading Download."
+      "restrictions": "The drawing overlay is not exported by the Color Grading Download.",
+      "inputRequired": "Only an image on the canvas. A sample image is loaded by default, or you can upload your own (up to 20MB) or pick one from Saved."
     },
     {
-      "feature": "Color Grading",
+      "feature": "Color Grading in detail",
       "explanation": "Seven collapsible sections, each with Reset; footer has reset-all, Download, Post to social and an Add to Video Page button.",
       "useCase": "Finish a look",
-      "restrictions": "If the image host blocks canvas access, Download falls back to the original file and Post to social posts the original image."
+      "restrictions": "If the image host blocks canvas access, Download falls back to the original file and Post to social posts the original image.",
+      "inputRequired": "An image on the canvas. A sample is loaded by default, or upload your own (up to 20MB) or pick one from Saved. The sliders themselves need nothing else."
     }
   ],
   "featureExplanations": [
@@ -168,35 +172,112 @@
       "explanation": "Separates the image into transparent layers.",
       "whyToUse": "Edit elements individually",
       "inputRequired": "Image",
-      "restrictions": "PNG output; Resolution 1K/1.5K/2K"
+      "restrictions": "PNG output; Resolution 1K/1.5K/2K",
+      "details": "Open 'Layer Decomposition' in the Tools panel and choose a Resolution of 1K, 1.5K or 2K. Drag the Layers slider, which runs from 2 to 16 and starts at 8. Click the lime 'Separate layers' button. The image is split into transparent layers that you browse in the Layer Carousel.\n\nUse it to edit the elements of a picture one by one. The only required input is the image. You can also type instructions in the prompt bar. Output is always PNG. The studio shows however many layers the service returns, which may differ from the Layers slider. Use a clear image with distinct subjects. Download your layers before you load another image."
     },
     {
       "feature": "Upscale",
       "explanation": "Enlarge the image.",
       "whyToUse": "Print or high-resolution use",
       "inputRequired": "Image",
-      "restrictions": "Options depend on model"
+      "restrictions": "Options depend on model",
+      "details": "Open 'Upscale' and click the Model box to pick Topaz, SeedVR2 or AI Upscaler. For Topaz, choose a factor of x1, x2, x4 or x8. For SeedVR2, choose 2k, 4k or 8k. AI Upscaler has no extra options. Click the 'Upscale' button. The enlarged image replaces the one on the canvas.\n\nUse it when you need a larger picture, for example for print or high-resolution use. The image is the only required input. The options depend on the model. Topaz is the default, with a factor of x1. SeedVR2 starts at 4k. The result replaces the canvas image, so download it or use Saved if you want to return to the earlier version."
     },
     {
       "feature": "Remove background",
       "explanation": "Cuts out the subject.",
       "whyToUse": "Product shots and compositing",
       "inputRequired": "Image",
-      "restrictions": "No options; result also added to the layer list."
+      "restrictions": "No options; result also added to the layer list.",
+      "details": "Open 'Remove background' and click 'Remove Background'. The tool uses AI Background Remover to cut out the subject. The result replaces the image on the canvas. It is also placed first in the layer list.\n\nUse it for product shots and compositing, where you need the subject on its own. The image is the only required input. The tool has no options. Because each result becomes the image for the next tool, you can run Remove background first and then Upscale. Download All gives you the cut-out from the layer list. Check the canvas before you run the next tool."
     },
     {
       "feature": "Expand & Outpaint",
       "explanation": "Extends the image borders.",
       "whyToUse": "Wider compositions",
       "inputRequired": "Image",
-      "restrictions": "No direction or size options in the UI."
+      "restrictions": "No direction or size options in the UI.",
+      "details": "Open 'Expand & Outpaint' and click 'Expand Image'. The tool uses AI Image Extension to extend the borders of the picture. The panel shows four corner arrows. The new, wider image replaces the one on the canvas.\n\nUse it for wider compositions, when the picture needs more room around the subject. The image is the only required input. There are no direction or size options in the screen, so you cannot choose how far or where it grows. Outpainting means extending an image beyond its borders. Because the result replaces the canvas image, download the original first if you want to keep it."
     },
     {
       "feature": "Color Grading",
       "explanation": "Adjust color and film look.",
       "whyToUse": "Final look",
       "inputRequired": "Image",
-      "restrictions": "Runs in the browser"
+      "restrictions": "Runs in the browser",
+      "details": "Open 'Color Grading' and move the sliders in each section: Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure and Film Grain. Each section has its own Reset button. The footer has a reset-all button, 'Download' and 'Post to social'. The saved file is named color_graded_image.png.\n\nUse it to finish the look of a picture. The image is the only required input, and the sliders need nothing else. Grading runs in your browser, on your device. If the image host blocks canvas access, Download falls back to the original file and Post to social posts the original image. The drawing overlay is not included in the download."
+    },
+    {
+      "feature": "Upload or change the image",
+      "explanation": "The round thumbnail on the left edge (hover shows CHANGE, tooltip \"Upload or Change Image\") and the + button in the prompt bar (tooltip \"Add Image\") both open the file picker. When the canvas is empty a \"Click or Drop Image Here\" area also takes a dropped file.",
+      "whyToUse": "Work on your own picture instead of the sample.",
+      "inputRequired": "An image file on your computer, and your MuAPI key saved.",
+      "restrictions": "Image files only, up to 20MB. Other files show \"Please upload an image file.\" and big ones show \"File too large (max 20MB)\" with the file name. Without a key you see \"Please enter your API Key to upload images.\"",
+      "details": "The round thumbnail on the left edge and the + button in the prompt bar both open the file picker. Hover over the thumbnail to see CHANGE. When the canvas is empty, a 'Click or Drop Image Here' area also takes a dropped file. The sample image is loaded by default.\n\nUse it to work on your own picture instead of the sample. You need an image file on your computer and your MuAPI key saved. Image files only, up to 20MB. Other files show 'Please upload an image file.' Large files show 'File too large (max 20MB)' with the file name. Without a key you see 'Please enter your API Key to upload images.' Uploading a new image clears the layer list."
+    },
+    {
+      "feature": "Tools panel and tool menu",
+      "explanation": "The panel on the right lists the tools: Layer Decomposition, Upscale, Color Grading, Remove background, Expand & Outpaint, Edit text, Enhancer, Relight and Angles. Click a tool to open it, the back arrow (tooltip \"Back to Tools\") to return, and the x (tooltip \"Close Panel\") to close the panel.",
+      "whyToUse": "Find and switch between all the image tools in one place.",
+      "inputRequired": "None.",
+      "restrictions": "Some tools carry a green \"New\" badge. The code has a button to close the panel but no button to open it again.",
+      "details": "The panel on the right lists the tools: Layer Decomposition, Upscale, Color Grading, Remove background, Expand & Outpaint, Edit text, Enhancer, Relight and Angles. Click a tool to open it. Click the back arrow to return to the list, and the x to close the panel.\n\nUse it to find and switch between all the image tools in one place. It needs no input. Some tools carry a green 'New' badge. Be careful with the close button. The code has a button to close the panel but no button to open it again. If you close it by mistake, reload the studio."
+    },
+    {
+      "feature": "Prompt bar",
+      "explanation": "The pill-shaped bar at the bottom of the canvas has the + Add Image button, a text box (placeholder \"Describe how to edit image or split layers...\") and a round star button (tooltip \"Run Layer Decomposition\"). Pressing Enter in the box does the same.",
+      "whyToUse": "Tell the layer service what to separate or change.",
+      "inputRequired": "An image on the canvas and your MuAPI key saved.",
+      "restrictions": "It always runs Layer Decomposition. With marked areas the placeholder changes to \"Describe layers for N marked region(s)...\". Relight, Angles and Edit text also read what you typed here.",
+      "details": "The pill-shaped bar at the bottom of the canvas has the + Add Image button, a text box and a round star button. The placeholder reads 'Describe how to edit image or split layers...'. Type your instruction and press Enter or click the star. Both run Layer Decomposition.\n\nUse it to tell the layer service what to separate or change. You need an image on the canvas and your MuAPI key saved. Text you type replaces the default instruction. With marked areas, the placeholder changes to 'Describe layers for N marked region(s)...' and your text becomes the label of each region. Relight, Angles and Edit text also read what you typed here."
+    },
+    {
+      "feature": "Sample layers card",
+      "explanation": "At the top of the Layer Decomposition panel a card shows an original picture beside \"5 Layers\" with a \"Try →\" label. Clicking it loads a ready-made image and five layers, and shows a short success message.",
+      "whyToUse": "See what the result looks like before using your own image or spending anything.",
+      "inputRequired": "None, but it replaces whatever is on the canvas.",
+      "restrictions": "Loading it replaces the current image, layers and marked areas.",
+      "details": "At the top of the Layer Decomposition panel, a card shows an original picture beside '5 Layers' with a 'Try →' label. Click it to load a ready-made image and five layers. A short success message appears. You do not have to run a decomposition.\n\nUse it to see what the result looks like before you use your own image. It needs no input. Be careful, because loading it replaces the current image, layers and marked areas. Download anything you want to keep first."
+    },
+    {
+      "feature": "Edit text",
+      "explanation": "The Edit text tool has one box (placeholder \"Enter text modification prompt...\") and a \"Run Text Edit\" button. It asks the AI to change an image using your instruction and puts the new image on the canvas.",
+      "whyToUse": "Fix or change wording and other details in a picture with a short instruction.",
+      "inputRequired": "An image on the canvas, an instruction, and your MuAPI key saved.",
+      "restrictions": "If the box is empty it uses the prompt bar text, and if that is empty too a short built-in instruction. The result replaces the image on the canvas. Failures show \"Operation failed\" with the reason.",
+      "details": "Open 'Edit text', type your instruction in the box that reads 'Enter text modification prompt...', and click 'Run Text Edit'. The AI changes the image using your instruction. The new image is placed on the canvas.\n\nUse it to fix or change wording and other details in a picture with a short instruction. You need an image on the canvas, an instruction and your MuAPI key saved. If the box is empty, the tool uses the prompt bar text. If that is empty too, a short built-in instruction is used. The result replaces the canvas image. Failures show 'Operation failed' with the reason."
+    },
+    {
+      "feature": "Enhancer",
+      "explanation": "The Enhancer tool (\"AI Enhancer\") has a single \"Enhance Image\" button and the line \"Automatically optimize lighting, sharpness, and color balance.\" The improved image replaces the one on the canvas.",
+      "whyToUse": "Get a quick overall improvement without choosing settings.",
+      "inputRequired": "An image on the canvas and your MuAPI key saved.",
+      "restrictions": "It has no options and always uses a fixed instruction about contrast, color balance, exposure and sharpness. The result replaces the canvas image with no undo button.",
+      "details": "Open 'Enhancer' (shown as 'AI Enhancer') and click 'Enhance Image'. The line under it reads 'Automatically optimize lighting, sharpness, and color balance.' The improved image replaces the one on the canvas.\n\nUse it to get a quick overall improvement without choosing settings. You need an image on the canvas and your MuAPI key saved. It has no options and always uses a fixed instruction about contrast, color balance, exposure and sharpness. The result replaces the canvas image, and there is no undo button. Check the canvas before you run another tool."
+    },
+    {
+      "feature": "Relight and Angles",
+      "explanation": "Relight (\"Apply Relight\") adjusts illumination and shadows. Angles (\"3D Angle Perspective\", button \"Apply Perspective Angle\") adjusts the camera view. Neither has its own controls: both use what you typed in the prompt bar.",
+      "whyToUse": "Change the lighting or viewpoint of a picture with a sentence.",
+      "inputRequired": "An image on the canvas, a short instruction in the prompt bar, and your MuAPI key saved.",
+      "restrictions": "With an empty prompt bar, a generic instruction is used (for example \"Apply relight image transformation.\"). The result replaces the canvas image.",
+      "details": "'Relight' adjusts illumination and shadows. 'Angles' adjusts the camera view. Neither has controls of its own. Type what you want in the prompt bar, for example the light direction or the angle. Then click 'Apply Relight' or 'Apply Perspective Angle'.\n\nUse them to change the lighting or viewpoint of a picture with a sentence. You need an image on the canvas, a short instruction in the prompt bar and your MuAPI key saved. With an empty bar, only a generic instruction is sent, so the result may not be useful. The result replaces the canvas image. Both tools send your image to the image-edit model."
+    },
+    {
+      "feature": "Zoom, pan and reset view",
+      "explanation": "The small toolbar under the canvas has a pointer tool, a hand (Pan Tool), a minus and plus button, and a percentage that you can click to reset (tooltip \"Reset Zoom & Pan\"). Zoom goes from 50% to 200% in steps of 10.",
+      "whyToUse": "Look closely at details or move a zoomed image.",
+      "inputRequired": "An image on the canvas.",
+      "restrictions": "Dragging to move the image works only with the Pan Tool selected. Clicking the percentage returns to 100% and shows \"View reset\".",
+      "details": "The small toolbar under the canvas has a pointer tool, a hand called Pan Tool, a minus and a plus button, and a percentage. Zoom goes from 50% to 200% in steps of 10. Click the percentage to reset the view to 100%. A 'View reset' message appears.\n\nUse it to look closely at details or to move a zoomed image. You only need an image on the canvas. Dragging to move the image works only with the Pan Tool selected. The tooltip on the percentage reads 'Reset Zoom & Pan'."
+    },
+    {
+      "feature": "Processing overlay and progress",
+      "explanation": "While a tool runs, a dark overlay with \"Processing Image...\" and a progress bar covers the canvas. The big button in the panel changes to text such as \"Decomposing (N%)...\", \"Upscaling (N%)...\", \"Removing background (N%)...\" or \"Expanding borders (N%)...\".",
+      "whyToUse": "Know that a job is running and when it is done.",
+      "inputRequired": "A tool started on an image.",
+      "restrictions": "The run buttons are disabled while it works. Progress is only a rough guide and success or failure appears as a small message such as \"Decomposed into N layer(s)!\".",
+      "details": "While a tool runs, a dark overlay with 'Processing Image...' and a progress bar covers the canvas. The big button in the panel changes to text such as 'Decomposing (N%)...', 'Upscaling (N%)...', 'Removing background (N%)...' or 'Expanding borders (N%)...'.\n\nUse it to know that a job is running and when it is done. It appears whenever you start a tool on an image. The run buttons are disabled while it works. Progress is only a rough guide. Success or failure appears as a small message, such as 'Decomposed into N layer(s)!'. If a tool fails, read the error toast and try again."
     }
   ],
   "outputs": [
@@ -599,7 +680,7 @@
         "Wait for \"Expanding borders (x%)...\" to finish.",
         "Review the wider image on the canvas; it replaces the previous image."
       ],
-      "tip": "",
+      "tip": "There are no settings, so click once and check the result. Each result replaces the canvas image with no undo, so running it again expands the already widened picture further.",
       "notConfirmed": [
         "The knowledge file mentions four corner arrows; the code shows four corner labels in the preview card. I did not confirm whether they can be clicked or set a direction."
       ]
@@ -616,6 +697,115 @@
       "tip": "The \"Post to social\" button sends the image with your color grading applied.",
       "notConfirmed": [
         "The knowledge file says the drawing overlay is not included in the graded download; I did not confirm this."
+      ]
+    },
+    {
+      "feature": "Upload or change the image",
+      "steps": [
+        "Click the thumbnail on the left edge or the + button in the prompt bar",
+        "Choose an image, or drop one on the Click or Drop Image Here area",
+        "Wait for the message \"Image uploaded successfully!\"",
+        "Pick a tool in the Tools panel"
+      ],
+      "tip": "A new image clears earlier layers and marked areas, so download any layers you want to keep first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Tools panel and tool menu",
+      "steps": [
+        "Look at the Tools panel on the right",
+        "Click the tool you want",
+        "Use the back arrow (Back to Tools) to see the list again",
+        "Click the x (Close Panel) only when you want more room for the canvas"
+      ],
+      "tip": "Only close the panel when you are done with the tools, since no way to bring it back was found.",
+      "notConfirmed": [
+        "How to reopen the panel after closing it was not found in the code."
+      ]
+    },
+    {
+      "feature": "Prompt bar",
+      "steps": [
+        "Type your instructions in the prompt bar",
+        "Press Enter or click the round star button",
+        "Wait for the Processing Image... overlay to finish",
+        "Look at the layers in the Layer Carousel"
+      ],
+      "tip": "Leave it empty to get an automatic split using the Layers slider number.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Sample layers card",
+      "steps": [
+        "Open Layer Decomposition in the Tools panel",
+        "Click the sample card (tooltip \"Click to load this layer decomposition example\")",
+        "Look at the layers in the Layer Carousel",
+        "Click through Previous Layer and Next Layer"
+      ],
+      "tip": "Use the sample to practise the Layer Carousel buttons first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Edit text",
+      "steps": [
+        "Open Edit text in the Tools panel",
+        "Type what you want changed in the box",
+        "Click Run Text Edit",
+        "Wait for the Processing Image... overlay to end"
+      ],
+      "tip": "Be specific, for example name the old and new wording.",
+      "notConfirmed": [
+        "How well it reads or rewrites small text was not checked."
+      ]
+    },
+    {
+      "feature": "Enhancer",
+      "steps": [
+        "Open Enhancer in the Tools panel",
+        "Click Enhance Image",
+        "Wait for the Processing Image... overlay to end",
+        "Compare with your original and download if you like it"
+      ],
+      "tip": "Save a copy of the original first (for example with Saved) so you can go back.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Relight and Angles",
+      "steps": [
+        "Type how you want the light or angle changed in the prompt bar",
+        "Open Relight or Angles in the Tools panel",
+        "Click Apply Relight or Apply Perspective Angle",
+        "Wait for the overlay to finish"
+      ],
+      "tip": "Write the change in the prompt bar first, otherwise the generic instruction gives a vague result.",
+      "notConfirmed": [
+        "The exact visual effect of the generic instruction was not checked."
+      ]
+    },
+    {
+      "feature": "Zoom, pan and reset view",
+      "steps": [
+        "Click the plus or minus button to zoom",
+        "Click the hand (Pan Tool) and drag the image to move it",
+        "Click the percentage to reset",
+        "Click the pointer to return to the normal tool"
+      ],
+      "tip": "Zoom in before drawing a box or outline for a precise area.",
+      "notConfirmed": [
+        "Whether the mouse wheel zooms was not found in the code."
+      ]
+    },
+    {
+      "feature": "Processing overlay and progress",
+      "steps": [
+        "Click the tool's run button",
+        "Watch the overlay and the button text",
+        "Wait for the success message",
+        "If you see a failure message, read the reason and try again"
+      ],
+      "tip": "Do not start a second job while the overlay is visible; the buttons are disabled anyway.",
+      "notConfirmed": [
+        "Real processing time was not found in the code."
       ]
     }
   ],
@@ -658,7 +848,7 @@
       ]
     },
     {
-      "feature": "Color Grading",
+      "feature": "Color Grading in detail",
       "steps": [
         "Open the \"Color Grading\" panel from the tools list.",
         "Expand a section (Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure or Film Grain) and adjust it.",

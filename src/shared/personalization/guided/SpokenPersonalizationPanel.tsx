@@ -14,6 +14,7 @@ import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { LipSyncPanel } from './LipSyncPanel'
 import { DubPanel } from './DubPanel'
 import { silenceTracks } from './mixMute'
+import { clearSalesHandoff, peekSalesHandoff, subscribeSalesHandoff, type VideoScriptHandoff } from '@/src/lib/smartsales/handoffs'
 
 const DEFAULT_SCRIPT = 'Hi {{first_name}}, I made this video for {{business_name}}.'
 const MODEL_MB = 93
@@ -76,6 +77,9 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const [added, setAdded] = useState(false)
   const [resultKey, setResultKey] = useState('')
   const scriptRef = useRef<HTMLTextAreaElement>(null)
+  // "Use as personalized video script" from SmartSales AI: offered here, applied only when the person presses the button.
+  const [salesScript, setSalesScript] = useState<VideoScriptHandoff | null>(() => peekSalesHandoff('video-script'))
+  useEffect(() => subscribeSalesHandoff(() => setSalesScript(peekSalesHandoff('video-script'))), [])
   useEffect(() => {
     const on = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (typeof t === 'string') { setScript(t); setOpen(true) } }
     window.addEventListener('spoken-script-draft', on)
@@ -168,6 +172,13 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           {downloading && <div role="status" data-testid="spoken-progress" style={hintStyle}>{state?.message} {Math.round((state?.progress ?? 0) * 100)}%</div>}
           <label style={labelStyle} htmlFor="spoken-script">Script</label>
           <textarea ref={scriptRef} id="spoken-script" data-testid="spoken-script" value={script} onChange={(e) => setScript(e.target.value)} rows={3} style={{ ...inputStyle, padding: 8, resize: 'vertical' }} />
+          {salesScript && (
+            <div data-testid="spoken-sales-script" style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={hintStyle}>From your SmartSales AI pitch for {salesScript.businessName}. It uses the {'{{first_name}}'} and {'{{business_name}}'} variables and states no fact about the business{salesScript.provenance.assumed.length ? '; the industry point in it is an assumption, so check it fits' : ''}.</div>
+              <div data-testid="spoken-sales-script-text" style={{ fontSize: 11, color: C.text }}>{salesScript.script}</div>
+              <button type="button" data-testid="spoken-use-sales-script" onClick={() => { setScript(salesScript.script); setOpen(true); clearSalesHandoff('video-script'); setSalesScript(null) }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, alignSelf: 'flex-start' }}>Use script from SmartSales AI</button>
+            </div>
+          )}
           {suggested.scripts.length > 0 && (
             <div data-testid="spoken-suggestions" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <div style={hintStyle}>Lines from their website, in {suggested.wording}. Pick one to edit; nothing is spoken until you press Preview speech.</div>

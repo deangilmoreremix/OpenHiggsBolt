@@ -201,25 +201,29 @@
  },
  "storyboard": {
   "features": {
-   "Brief → scenes": {
-    "src": "/studio-guides/shots/storyboard/01-brief.jpg",
-    "caption": "Step 1, Project & Creative Brief: project name, a brief box, aspect ratio and clip length, and the \"Brief → scenes\" button."
+   "Describe and generate a storyboard": {
+    "src": "/studio-guides/shots/storyboard/01-describe.jpg",
+    "caption": "'Describe your storyboard': the story box, the 'Generate storyboard' button, 'Also generate frame images' and a saved project ready to open."
    },
-   "Characters": {
-    "src": "/studio-guides/shots/storyboard/02-characters.jpg",
-    "caption": "The Characters block: name, traits and reference image fields with Upload and \"Add Character\"."
+   "Customize panel": {
+    "src": "/studio-guides/shots/storyboard/02-customize.jpg",
+    "caption": "The 'Customize (type, tone, length, frames, characters, style)' panel open under the Generate button."
    },
-   "Camera settings": {
-    "src": "/studio-guides/shots/storyboard/03-camera.jpg",
-    "caption": "The Shot Editor with a scene open: Shot type, Angle, Movement, Camera, Lens, Focal and Aperture menus."
+   "Frame cards": {
+    "src": "/studio-guides/shots/storyboard/03-frame-cards.jpg",
+    "caption": "One card per frame: Shot, Camera, Seconds, 'What we see', narration, director notes, 'Generate frame', Animate and Publish."
    },
-   "Generate Storyboard": {
-    "src": "/studio-guides/shots/storyboard/04-generate.jpg",
-    "caption": "Step 3, Generate Storyboard Video: the Generate Storyboard button under the scene list."
+   "Timeline strip": {
+    "src": "/studio-guides/shots/storyboard/04-timeline.jpg",
+    "caption": "The timeline under the frame cards: every frame drawn to scale by its seconds, above 'Generation settings'."
    },
-   "Scene Analysis": {
-    "src": "/studio-guides/shots/storyboard/05-scene-analysis.jpg",
-    "caption": "The Scene Analysis screen: project context cards for scenes, total shot time, clip length, aspect ratio, frames and characters."
+   "Tools menu: Recipes and Prompts": {
+    "src": "/studio-guides/shots/storyboard/05-tools-menu.jpg",
+    "caption": "The '⋮ Tools' menu open: GTM Boost, Recipes, Prompts and Compare frames, beside the model and aspect ratio buttons."
+   },
+   "Save, Load and Export": {
+    "src": "/studio-guides/shots/storyboard/06-export-menu.jpg",
+    "caption": "The Project name box with Save, Load and Delete, and the Export menu open: PDF shot sheet, CSV shot list and JSON."
    }
   }
  },

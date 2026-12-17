@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { DemoPersonalizeProvider } from '../../src/shared/personalization/DemoPersonalizeProvider';
 import FreeDiscoveryDemo from '../../src/components/FreeDiscoveryDemo';
+import FreeDemoDetails from '../../src/components/FreeDemoDetails';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ export default function FreeDiscoveryDemoPage() {
     <DemoPersonalizeProvider access="anonymous">
       <main className="min-h-screen bg-[#050505] text-white">
         <FreeDiscoveryDemo />
+        <FreeDemoDetails />
 
         <footer className="border-t border-white/10 px-5 py-6 text-xs leading-6 text-white/40 sm:px-8">
           <p className="max-w-prose text-left">

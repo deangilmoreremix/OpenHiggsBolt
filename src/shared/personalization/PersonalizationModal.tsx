@@ -75,6 +75,8 @@ import { chooseFinalOutputPath } from './finalOutput'
 import type { AIMissingRequirement } from './ai/types'
 import type { PersonalizationAsset, DiscoveredAsset, DiscoveredAssetCategory, AssignedSection, AssetRole, PersonalizationVisionAnalysis, BusinessDiscoveryRecord, BusinessOwnership, PersonalizationSource } from './types'
 import { LEAD_STAGES, isLeadStage } from './leadStages'
+import { PracticeCallAction } from './guided/PracticeCallAction'
+import { briefingFromLead } from '@/src/lib/smartsales/briefing'
 import { ownershipBadgeStyle, ownershipLabel } from './ownershipBadge'
 import { modelForGeneration, resolveModelCapabilities } from './modelCapabilityResolver'
 import { getModelById, getVideoModelById } from '@/packages/studio/src/models.js'
@@ -3543,6 +3545,8 @@ function ConfigurationView(props: any) {
                             }}
                           />
                           <div style={{ display: 'flex', gap: 6 }}>
+                            {/* Saved lead -> SmartSales AI: this saved record only, no new lookup. */}
+                            <PracticeCallAction briefing={briefingFromLead(lead, 'leadfinder')} compact />
                             <button
                               type="button"
                               onClick={() => handleOpenSavedLead(lead)}

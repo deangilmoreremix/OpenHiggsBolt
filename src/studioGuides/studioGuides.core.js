@@ -28,7 +28,7 @@ const CATEGORY_BY_STUDIO = {
   apps: 'Generate', 'muapi-studio': 'Generate',
   marketing: 'Brand', 'social-publishing': 'Brand', 'brand-studio': 'Brand', 'video-pages': 'Brand',
   'smartdownloader': 'Video', 'caption-studio': 'Video', 'video-outreach': 'Brand', recipes: 'Generate',
-  agents: 'Agents', 'design-agent': 'Agents', workflows: 'Agents', smartwarmupai: 'Agents', agentsdr: 'Agents',
+  agents: 'Agents', 'design-agent': 'Agents', workflows: 'Agents', smartwarmupai: 'Agents', agentsdr: 'Agents', smartsales: 'Agents',
 };
 
 // Used only for a studio with no video poster.
@@ -94,6 +94,8 @@ export function buildGuides(kbByStudio, { includeUnlisted = false } = {}, media 
       id: featureIds[i],
       name: f.feature,
       definition: f.explanation || '',
+      // A longer plain-language write-up of the feature (two short paragraphs), when one has been written.
+      details: f.details || '',
       whyToUse: f.whyToUse || '',
       inputRequired: f.inputRequired || '',
       restrictions: f.restrictions || '',

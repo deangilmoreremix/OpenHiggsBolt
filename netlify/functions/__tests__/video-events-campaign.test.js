@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
-import { handle, RECIPIENT_TOKEN } from '../video-events.js';
+import { handle, RECIPIENT_TOKEN } from '../video-events.mjs';
 
 const env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service-secret' };
 const TOKEN = 'Zk3-abcdefghijklmnopqrstuv';

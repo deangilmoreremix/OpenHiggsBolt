@@ -175,7 +175,21 @@ export interface PersonalizationPreviewSettings {
   aspectRatio: PreviewAspectRatio
   fps: number
   durationInFrames: number
+  /** Where in the source video playback starts, in seconds (a trim of the beginning). Absent = 0. Preview and export both honour it. */
+  videoTrimStart?: number
+  /** Source playback speed: 0.25 (slow motion) to 4 (fast). Absent = 1. Preview and export both honour it. */
+  videoRate?: number
   showEndCard: boolean
+  /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
+  brandFonts?: {
+    heading?: string
+    body?: string
+    /** The weight (100-800) and style the website draws each in; snapped to a face the font ships when drawn. */
+    headingWeight?: number
+    bodyWeight?: number
+    headingStyle?: 'normal' | 'italic'
+    bodyStyle?: 'normal' | 'italic'
+  }
   /** Composition width in px. */
   width: number
   /** Composition height in px. */
@@ -187,7 +201,21 @@ export interface PersonalizationPreviewSettings {
    * Optional so projects saved before the mix existed restore unchanged; `audio` above keeps working as one track.
    */
   audioTracks?: import('./audioMix').AudioTrack[]
+  /** Animations from the Timeline Editor's library, drawn over the video by the timeline's engine (see libraryAnimations.ts). */
+  libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
   videoVolume?: number
+  /**
+   * Where the footage is anchored when the frame is narrower than the video (0..1 from the left/top; default centre).
+   * Moves the crop toward the subject for 9:16, 1:1 and 4:5 versions; preview and export use the same value.
+   */
+  videoFocus?: { x: number; y: number }
+  /** A moving anchor that overrides `videoFocus`: the crop follows the subject over time (see focusTrack.ts). */
+  videoFocusTrack?: import('./focusTrack').FocusPoint[]
+  /** Size of the footage the focus track was planned from, so the track can be re-planned for another video shape. */
+  videoFocusSrc?: { w: number; h: number }
+  /** Fade of the footage's own sound in/out, seconds (0 or absent = none). */
+  videoFadeIn?: number
+  videoFadeOut?: number
   videoMuted?: boolean
   audioSolo?: string
   /**
@@ -263,6 +291,11 @@ export interface PreviewInputProps {
    * Lets text scrims scale with how bright the footage is behind the text. Absent = default strength.
    */
   lumaSamples?: import('./placement/types').LumaSample[]
+  /**
+   * Viewing-only adjustments (Improve Picture, caption controls) set by the viewer of a Player. Never saved and never
+   * exported: see viewerOverride.ts. Absent = the composition renders exactly as it always has.
+   */
+  viewerOverride?: import('./viewerOverride').ViewerOverride
 }
 
 export const DEFAULT_PREVIEW_FPS = 30
