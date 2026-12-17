@@ -4,12 +4,13 @@
  */
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { C } from './guided/tokens'
-import { searchOpenverse, creditLine, type OpenverseItem } from './openverseMedia'
+import { searchOpenverse, searchWikimedia, creditLine, type OpenverseItem } from './openverseMedia'
 import { OpenverseAudioPicker, type AudioImport } from './OpenverseAudioPicker'
 import { provenanceFromOpenverse, type AssetProvenance } from './assetProvenance'
 
 type Item = { id: string; name: string; thumb: string; src: string; kind: 'images' | 'videos'; credit: string; link: string; openverse?: OpenverseItem }
-type Source = 'pexels' | 'openverse'
+type Source = 'pexels' | 'openverse' | 'wikimedia'
+const SOURCE_LABEL: Record<Source, string> = { pexels: 'Pexels', openverse: 'Openverse', wikimedia: 'Wikimedia Commons' }
 const PHOTO_TIMEOUT_MS = 30_000
 
 export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCredit, audio, onAudio }: {
@@ -39,9 +40,10 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCr
     if (!open) return
     const ac = new AbortController()
     setStatus('loading')
-    if (source === 'openverse') {
-      // Openverse is images only here, searched through our own /api/openverse proxy (commercial-use licences only).
-      searchOpenverse('images', submitted, { signal: ac.signal }).then((r) => {
+    if (source === 'openverse' || source === 'wikimedia') {
+      // Both are images only here, searched through our own proxies (commercial-use licences only).
+      const run = source === 'wikimedia' ? searchWikimedia(submitted, { signal: ac.signal }) : searchOpenverse('images', submitted, { signal: ac.signal })
+      run.then((r) => {
         if (!r.ok) { setItems([]); setNote(r.error); setStatus('error'); return }
         setItems(r.items.map((o) => ({ id: o.id, name: o.name, thumb: o.thumb, src: o.src, kind: 'images' as const, credit: o.credit, link: o.landingUrl ?? '', openverse: o })))
         setStatus('idle')
@@ -93,7 +95,7 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCr
       <button type="button" data-testid="pz-stock-open" disabled={disabled} onClick={() => setOpen(true)}
         className="w-full rounded-[10px] border text-[10px] font-extrabold uppercase tracking-wide disabled:opacity-50"
         style={{ minHeight: 34, marginTop: 8, borderColor: 'rgba(255,255,255,.22)', background: 'transparent', color: 'rgba(255,255,255,.8)', cursor: disabled ? 'not-allowed' : 'pointer', ...style }}>
-        ▦ Free stock · Pexels &amp; Openverse
+        ▦ Free stock · Pexels, Openverse &amp; Wikimedia
       </button>
       {audio && onAudio && (
         <>
@@ -114,13 +116,13 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCr
           style={{ position: 'fixed', inset: 0, zIndex: 240, background: 'rgba(0,0,0,.7)', display: 'grid', placeItems: 'center', padding: 16 }}>
           <div style={{ width: 'min(760px, 100%)', maxHeight: '86vh', overflow: 'auto', background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <strong style={{ color: C.text, fontSize: 13, flex: 1 }}>{source === 'openverse' ? 'Openly licensed images from Openverse' : 'Free stock from Pexels'}</strong>
+              <strong style={{ color: C.text, fontSize: 13, flex: 1 }}>{source === 'pexels' ? 'Free stock from Pexels' : `Openly licensed images from ${SOURCE_LABEL[source]}`}</strong>
               <button type="button" data-testid="pz-stock-close" aria-label="Close" onClick={() => setOpen(false)} style={{ color: C.text, fontSize: 18, background: 'transparent', border: 0 }}>×</button>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
-              {(['pexels', 'openverse'] as Source[]).map((src) => (
-                <button key={src} type="button" data-testid={`pz-stock-source-${src}`} aria-pressed={source === src} onClick={() => { setSource(src); if (src === 'openverse') setKind('images'); setItems([]) }}
-                  style={{ minHeight: 28, padding: '0 10px', borderRadius: 8, fontSize: 11, fontWeight: 800, border: `1px solid ${source === src ? C.cyanBorder : C.border}`, background: source === src ? C.cyanSoft : 'transparent', color: source === src ? C.cyan : C.text }}>{src === 'pexels' ? 'Pexels' : 'Openverse'}</button>
+              {(['pexels', 'openverse', 'wikimedia'] as Source[]).map((src) => (
+                <button key={src} type="button" data-testid={`pz-stock-source-${src}`} aria-pressed={source === src} onClick={() => { setSource(src); if (src !== 'pexels') setKind('images'); setItems([]) }}
+                  style={{ minHeight: 28, padding: '0 10px', borderRadius: 8, fontSize: 11, fontWeight: 800, border: `1px solid ${source === src ? C.cyanBorder : C.border}`, background: source === src ? C.cyanSoft : 'transparent', color: source === src ? C.cyan : C.text }}>{SOURCE_LABEL[src]}</button>
               ))}
             </div>
             <form onSubmit={(e) => { e.preventDefault(); setSubmitted(query.trim()) }} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -139,12 +141,12 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCr
                   style={{ padding: 0, border: `1px solid ${C.border}`, borderRadius: 10, overflow: 'hidden', background: 'transparent', textAlign: 'left' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={it.thumb} alt={`${it.kind === 'videos' ? 'Video' : 'Photo'} by ${it.credit}`} loading="lazy" style={{ width: '100%', height: 100, objectFit: 'cover', display: 'block' }} />
-                  <div style={{ fontSize: 10, color: C.muted2, padding: '4px 6px' }}>{it.credit} · {it.openverse ? `${it.openverse.license.toUpperCase()} · Openverse` : 'Pexels'}</div>
+                  <div style={{ fontSize: 10, color: C.muted2, padding: '4px 6px' }}>{it.credit} · {it.openverse ? `${it.openverse.license.toUpperCase()} · ${SOURCE_LABEL[it.openverse.source]}` : 'Pexels'}</div>
                 </button>
               ))}
             </div>
             {note && <div role="alert" data-testid="pz-stock-note" style={{ color: '#fcd34d', fontSize: 12 }}>{note}</div>}
-            <div style={{ fontSize: 10, color: C.muted2 }}>{source === 'openverse' ? 'Only licences that allow commercial use are shown. Credit is saved with the image when the licence requires it.' : 'Photos and videos by Pexels contributors, free to use under the Pexels licence.'}</div>
+            <div style={{ fontSize: 10, color: C.muted2 }}>{source !== 'pexels' ? 'Only licences that allow commercial use are shown. Credit is saved with the image when the licence requires it.' : 'Photos and videos by Pexels contributors, free to use under the Pexels licence.'}</div>
           </div>
         </div>
       )}
