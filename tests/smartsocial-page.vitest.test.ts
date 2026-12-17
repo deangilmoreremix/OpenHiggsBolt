@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 // @ts-expect-error plain JS module
-import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_LOGO, SMARTSOCIAL_ICONS } from '../src/smartsocial/renderSmartSocial.js'
+import { renderSmartSocialHtml, smartsocialHead, SMARTSOCIAL_SCREENS, SMARTSOCIAL_FEATURES, SMARTSOCIAL_NAME, SMARTSOCIAL_OPEN_URL, SMARTSOCIAL_LOGO, SMARTSOCIAL_ICONS, SMARTSOCIAL_DEMO_URL } from '../src/smartsocial/renderSmartSocial.js'
 // @ts-expect-error plain JS module
 import sitemap from '../app/sitemap.js'
 
@@ -34,6 +34,11 @@ describe('SmartSocial public page', () => {
     expect(buf[25]).toBe(6) // RGBA
     expect(html).toContain('src="/smartsocial/logo.png"')
     expect(fs.existsSync(pub('/smartsocial/logo-light.png'))).toBe(true)
+  })
+  it('links to the public demo page, and the sitemap lists it', () => {
+    expect(SMARTSOCIAL_DEMO_URL).toBe('/smartsocial-demo/')
+    expect(html).toContain(`href="${SMARTSOCIAL_DEMO_URL}">Try the demo`)
+    expect(sitemap().some((e: { url: string }) => e.url.endsWith('/smartsocial-demo/'))).toBe(true)
   })
   it('has no testimonials, prices or customer-count claims', () => {
     expect(html).not.toMatch(/\$\s?\d|per month|testimonial|trusted by|\d+\s*\+?\s*(customers|users|channels)/i)

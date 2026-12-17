@@ -7,6 +7,7 @@ export default function sitemap() {
   return [
     { url: hubUrl(), lastModified: now },
     { url: `${SITE_ORIGIN}/smartsocial/`, lastModified: now },
+    { url: `${SITE_ORIGIN}/smartsocial-demo/`, lastModified: now },
     ...getAllGuides().map((g) => ({ url: guideUrl(g.slug), lastModified: now })),
   ];
 }
