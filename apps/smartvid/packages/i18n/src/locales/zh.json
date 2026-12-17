@@ -371,7 +371,6 @@
     "noHistory": "暂无下载历史",
     "noHistoryDescription": "完成的下载会显示在这里",
     "cookiesTipTitle": "配置 Cookies 提升下载成功率",
-    "cookiesTipDescription": "配置 Cookies 可将下载成功率从 <strong>70%</strong> 提升到 <strong>99%</strong>。",
     "cookiesTipCta": "去配置 Cookies",
     "openDownloadFolder": "打开下载文件夹",
     "openFile": "打开文件",

@@ -371,7 +371,6 @@
     "noHistory": "ダウンロード履歴はまだありません",
     "noHistoryDescription": "完了したダウンロードがここに表示されます",
     "cookiesTipTitle": "Cookie を設定して成功率を向上",
-    "cookiesTipDescription": "Cookie を設定すると成功率が <strong>70%</strong> から <strong>99%</strong> に向上します。",
     "cookiesTipCta": "Cookie を設定",
     "openDownloadFolder": "ダウンロードフォルダを開く",
     "openFile": "ファイルを開く",

@@ -374,7 +374,7 @@
     "noHistory": "No download history yet",
     "noHistoryDescription": "Your completed downloads will appear here",
     "cookiesTipTitle": "Boost download success with cookies",
-    "cookiesTipDescription": "Configure cookies to raise success rates from <strong>70%</strong> to <strong>99%</strong>.",
+    "cookiesTipDescription": "Cookies help with downloads that need a signed-in session, such as age-restricted or members-only videos.",
     "cookiesTipCta": "Set up cookies",
     "openDownloadFolder": "Open Download Folder",
     "openFile": "Open File",
