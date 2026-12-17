@@ -463,3 +463,15 @@ Notes: metric 6 counts rows whose code is complete but a live check is still req
 - `playwright.smartsales-prod.config.ts` against `next start`: `smartsales-production.spec.ts` 10 passed on the first run; the "GPU that claims to be real but cannot start" test timed out waiting 180 s for a reply on the SwiftShader software GPU (that path measured about 2.4 min per reply while the machine was loaded), and the two mobile tests did not run after it. Re-run of those three: 3 passed. `smartsales-speech.spec.ts`: 13 passed.
 - Environment note: the sandbox disk allowance ran out mid-run (ENOSPC broke a first build and a vitest run); about 18 GB of Docker images and scratch data were deleted and everything above was re-run afterwards.
 - Not re-run after the restyle: the PHPUnit suite on the patched tree beyond the 562-test checked-in run reported by the redesign agent, the PostgreSQL groups, and the 73-check harness (reported 73/73 by the redesign agent at its commit).
+
+## UI/UX porting tasks (UI-01 to UI-05)
+
+Matching IDs in both repositories. Colours stay per repo (OpenHiggsBolt cyan, remix-new-editor lime); layout, typography and structure follow upstream Décroche.
+
+| ID | Task | OpenHiggsBolt impl | OpenHiggsBolt browser check | remix impl | remix browser check | Parity | Evidence / notes |
+|----|------|--------------------|-----------------------------|------------|---------------------|--------|------------------|
+| UI-01 | Navigation and standalone workspace (one sidebar, All screens menu, full workspace, fullscreen exit) | Implemented (`8eacb9ec2`, PR #437) | Verified in Chromium on a production build against the local hosted app at 1440/1280/820/390 px | Implemented (`a863c5831`, PR #594) | Verified in Chromium on a production build at 1440/1280/820/390 px | Same behaviour, adapted per architecture (React component vs plain-JS page) | Hosted app runs locally with signed test tokens, not live Clerk/Beam. Side-by-side upstream screenshot comparison for UI-01 not yet done. |
+| UI-02 | Visual design consistency | Not started | Not started | Not started | Not started | | |
+| UI-03 | Telephone experience | Not started | Not started | Not started | Not started | | |
+| UI-04 | Coaching and customer workspace | Not started | Not started | Not started | Not started | | |
+| UI-05 | Team management and responsive design | Not started | Not started | Not started | Not started | | |
