@@ -13,6 +13,10 @@ vi.mock("../../lib/assetStore.js", () => ({
 }));
 
 import UniversalMediaUploader from "../UniversalMediaUploader.jsx";
+import { SocialPublishProvider } from "../../../../../components/SocialPublishProvider";
+
+// The library popover renders PublishStep, which needs the provider the app shell mounts.
+const withPublish = ({ children }) => <SocialPublishProvider apiKey={null}>{children}</SocialPublishProvider>;
 
 describe("UniversalMediaUploader saved-assets button", () => {
   beforeEach(() => { cleanup(); listAssets.mockClear(); localStorage.clear(); });
@@ -20,7 +24,7 @@ describe("UniversalMediaUploader saved-assets button", () => {
 
   it("fills the slot with a saved asset of the slot's media type", async () => {
     const onChange = vi.fn();
-    render(<UniversalMediaUploader apiKey="k" slot={{ mediaType: "image", maxItems: 2, label: "Ref" }} values={[]} onChange={onChange} />);
+    render(<UniversalMediaUploader apiKey="k" slot={{ mediaType: "image", maxItems: 2, label: "Ref" }} values={[]} onChange={onChange} />, { wrapper: withPublish });
     fireEvent.click(screen.getByRole("button", { name: "Saved" }));
     fireEvent.click(await screen.findByRole("button", { name: "Use a.png" }));
     expect(listAssets).toHaveBeenCalledWith({ kind: "image" });
@@ -28,7 +32,7 @@ describe("UniversalMediaUploader saved-assets button", () => {
   });
 
   it("is hidden when the slot is full", () => {
-    render(<UniversalMediaUploader apiKey="k" slot={{ mediaType: "image", maxItems: 1, label: "Ref" }} values={["https://x.test/b.png"]} onChange={() => {}} />);
+    render(<UniversalMediaUploader apiKey="k" slot={{ mediaType: "image", maxItems: 1, label: "Ref" }} values={["https://x.test/b.png"]} onChange={() => {}} />, { wrapper: withPublish });
     expect(screen.queryByRole("button", { name: "Saved" })).toBeNull();
   });
 });

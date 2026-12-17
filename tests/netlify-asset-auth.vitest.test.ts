@@ -287,14 +287,14 @@ async function loadFunction(file: string) {
   const mod: any = await import(
     fileURLToPath(new URL(`../netlify/functions/${file}.js`, import.meta.url))
   );
-  return mod.handler || mod.default?.handler;
+  return mod.v1Handler || mod.default?.v1Handler;
 }
 
 async function loadAssets() {
   const mod: any = await import(
     fileURLToPath(new URL('../netlify/functions/assets.js', import.meta.url))
   );
-  return mod.handler || mod.default?.handler;
+  return mod.v1Handler || mod.default?.v1Handler;
 }
 
 function makeEvent(options: {

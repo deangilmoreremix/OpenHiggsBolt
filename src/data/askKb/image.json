@@ -139,25 +139,29 @@
       "feature": "Draw to Edit",
       "explanation": "Opens a canvas ('DRAW TO EDIT'). Click Upload Media or Create blank, then draw, type text or insert an image on it. Choose Nano Banana 2 or Nano Banana Pro (Nano Banana Pro is selected first). Write a prompt (placeholder 'Describe what you want to generate…'). Pick an aspect ratio (16:9, 9:16, 4:3, 3:4, 1:1 or Auto) and click Generate Image. Auto sends 1:1. The drawing is flattened and sent as the reference image.",
       "useCase": "Sketch-to-image edits",
-      "restrictions": "Uses one of two fixed models and makes one image per click. The result is added to the gallery with the label 'Draw to Edit with <model>'. A 'Generations complete!' alert appears and the window closes."
+      "restrictions": "Uses one of two fixed models and makes one image per click. The result is added to the gallery with the label 'Draw to Edit with <model>'. A 'Generations complete!' alert appears and the window closes.",
+      "inputRequired": "A picture to upload, or start from a blank canvas, plus a prompt describing the change. Your saved MuAPI key must be set, because the drawing is uploaded and sent to the model."
     },
     {
       "feature": "Recipes",
       "explanation": "Opens the Skills hub at /studio/skills. Choosing a recipe there and sending it to Image Studio fills in the model, prompt, aspect ratio, resolution and any reference images.",
       "useCase": "Start from a ready-made prompt recipe.",
-      "restrictions": "Some recipes switch on a Grok Edit mode that shows a request_id box and an optional mask URL box above the prompt bar."
+      "restrictions": "Some recipes switch on a Grok Edit mode that shows a request_id box and an optional mask URL box above the prompt bar.",
+      "inputRequired": "Nothing to prepare first: pick a recipe on the Skills page and click Open in Studio. You still need your saved MuAPI key to generate, and some recipes ask for reference images or a request_id."
     },
     {
       "feature": "Library",
       "explanation": "Pick an image you uploaded or generated earlier in any studio. For models that take one reference image the pick replaces the current one; for multi-image models it is added.",
       "useCase": "Reuse files without uploading again.",
-      "restrictions": "Appears as the Library button in the prompt bar."
+      "restrictions": "Appears as the Library button in the prompt bar.",
+      "inputRequired": "You must be signed in and have saved something earlier, because the Library lists your own uploads and generations. If it is empty it says 'Nothing saved yet.'"
     },
     {
       "feature": "PARAMS",
       "explanation": "A popover of extra settings listed by the selected model (for example width and height on some models). A few models list a Seed field there.",
       "useCase": "Fine-tune a specific model",
-      "restrictions": "Only shown when the model has extra settings; the fields differ per model."
+      "restrictions": "Only shown when the model has extra settings; the fields differ per model.",
+      "inputRequired": "Choose a model first, since the PARAMS button only appears for models with extra settings. Nothing else is needed; the fields start with the model's defaults."
     }
   ],
   "featureExplanations": [
@@ -166,21 +170,96 @@
       "explanation": "Runs the same request 1 to 4 times at once.",
       "whyToUse": "Compare variations",
       "inputRequired": "None",
-      "restrictions": "Maximum 4"
+      "restrictions": "Maximum 4",
+      "details": "Batch size is a stepper in the prompt bar that shows n/4, with '-' and '+' buttons. Set a number from 1 to 4. When you click Generate, the same request runs that many times at once. Each image then appears as its own tile in the gallery.\n\nUse it to compare variations without clicking Generate again and again. It needs no other input. The maximum is 4. Be aware that a batch fails as a whole. If any image in a batch of 2 to 4 fails, none of that click's images are added to the gallery. If that happens, click Generate again, lower the batch size, or choose another model."
     },
     {
       "feature": "Reference images",
       "explanation": "Guide the result with your pictures.",
       "whyToUse": "Keep a subject or composition.",
       "inputRequired": "Image files",
-      "restrictions": "10MB each; count depends on the model."
+      "restrictions": "10MB each; count depends on the model.",
+      "details": "Click the reference-image button in the prompt bar to add pictures. You can also drag image files onto the studio or pick earlier ones with Library. The added images show as small thumbnails with an x to remove each one. With a reference image, the studio moves from text-to-image to image-to-image.\n\nUse them to keep a subject or composition from your own picture. You need image files. Each file can be up to 10MB. The alert reads 'The following images are too large (max 10MB)'. How many images you can add depends on the model. The button tooltip says 'Add up to N images'. The prompt becomes optional. Wait for the thumbnail to appear before you click Generate."
     },
     {
       "feature": "Gallery actions",
       "explanation": "Hover a tile (wider screens) for copy, publish, assistant, Download and Delete; click it for fullscreen. On small screens the actions are in a menu on the tile.",
       "whyToUse": "Review and save results",
       "inputRequired": "None",
-      "restrictions": "Delete asks for confirmation"
+      "restrictions": "Delete asks for confirmation",
+      "details": "Every new picture appears as a tile in the gallery. On wider screens, hover a tile to see buttons for copy, publish, assistant, Download and Delete. Click a tile to open it in fullscreen. On small screens, the same actions are in a menu on the tile.\n\nUse them to review your results and save the ones you like. No input is needed. Delete asks you to confirm before it removes a tile. Click Download to keep a file. The gallery is stored in this browser and holds only the newest 50 images. Download anything you need before it is replaced."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "The model button in the prompt bar shows the current model name. Click it to open the 'Model' list, where you can switch between tabs All, Text to Image and Image to Image, filter by provider icon (or All Providers) and type in the 'Search models...' box.",
+      "whyToUse": "Choose which image model creates your picture.",
+      "inputRequired": "Nothing. Image Studio opens with a model already chosen.",
+      "restrictions": "If nothing matches your search the list says 'No models found'. Picking a Text to Image entry removes any reference images you added. Changing the model also resets the aspect ratio, resolution and effect to that model's first options.",
+      "details": "The model button in the prompt bar shows the current model name. Click it to open the 'Model' list. Use the tabs All, Text to Image and Image to Image, filter by provider icon or All Providers, and type in the 'Search models...' box. Then click a model.\n\nUse it to choose which model creates your picture. You need nothing, because Image Studio opens with a model already chosen. Choose the model first, then the aspect ratio. If nothing matches your search, the list says 'No models found'. Picking a Text to Image entry removes any reference images you added. Changing the model resets the aspect ratio, resolution and effect to the first options of that model."
+    },
+    {
+      "feature": "Prompt box and Generate button",
+      "explanation": "The prompt box at the bottom takes your description, and the Generate button next to the controls starts the creation. While it runs the button reads 'Generating...' and is disabled.",
+      "whyToUse": "Describe the picture and start creating it.",
+      "inputRequired": "A saved key and a prompt. With a reference image, the prompt is optional.",
+      "restrictions": "Without reference images the studio asks 'Please enter a prompt to generate an image.' With an image-to-image model it asks 'Please upload a reference image first.' (and 'Please upload a swap face image.' for face-swap models). A model without image support says '<name> does not support image references.'",
+      "details": "Type your description in the prompt box at the bottom. The placeholder reads 'Describe the image you want to create'. Then click Generate next to the controls. While it runs, the button reads 'Generating...' and is disabled. Your images then appear in the gallery.\n\nUse it to describe the picture and start creating it. You need your saved key and a prompt. With a reference image, the prompt is optional. Without reference images, the studio asks 'Please enter a prompt to generate an image.' With an image-to-image model it asks 'Please upload a reference image first.' Face-swap models ask for a swap face image. A model without image support says '<name> does not support image references.'"
+    },
+    {
+      "feature": "Aspect Ratio and Resolution",
+      "explanation": "The aspect-ratio button in the prompt bar shows the current ratio (for example 1:1) and opens an 'Aspect Ratio' list. When the model offers sizes, a second button opens a 'Resolution' list.",
+      "whyToUse": "Set the shape and the output size of the picture.",
+      "inputRequired": "A chosen model. The choices come from that model.",
+      "restrictions": "The Resolution button appears only when the chosen model has resolution options. Switching model resets both buttons to the first option of the new model.",
+      "details": "The aspect-ratio button in the prompt bar shows the current ratio, for example 1:1. Click it to open an 'Aspect Ratio' list and choose a shape. When the model offers sizes, a second button opens a 'Resolution' list. Choose the output size there.\n\nUse them to set the shape and the output size of the picture. You need a chosen model, because the choices come from that model. The Resolution button appears only when the model has resolution options. Choose the model first. Switching model resets both buttons to the first option of the new model."
+    },
+    {
+      "feature": "Effect Type and Swap Face",
+      "explanation": "Some image-to-image models show an Effect button that opens an 'Effect Type' list, and face-swap models show an extra upload button labelled 'Face' (tooltip 'Swap Face') next to the reference image.",
+      "whyToUse": "Apply a ready-made effect or put a face from a second picture onto your reference.",
+      "inputRequired": "A reference image, and for face swap also a face image.",
+      "restrictions": "These buttons appear only for models that support them. A face-swap model will not run until you add the face image ('Please upload a swap face image.').",
+      "details": "Some image-to-image models show an Effect button. It opens an 'Effect Type' list. Face-swap models show an extra upload button labelled 'Face', with the tooltip 'Swap Face', next to the reference image. Use it to add the face that goes onto your reference.\n\nUse them to apply a ready-made effect or to put a face from a second picture onto your reference. You need a reference image. For face swap, you also need a face image. These buttons appear only for models that support them. A face-swap model will not run until you add the face image. Otherwise you see 'Please upload a swap face image.'"
+    },
+    {
+      "feature": "Reference upload panel",
+      "explanation": "The reference-image button (tooltip 'Reference image' or 'Add up to N images') opens a panel with 'Upload new' or 'Upload files', an earlier-uploads list ('No uploads yet' when empty) and a Done or 'Use Selected' button. Chosen images show as small previews with an x to remove them.",
+      "whyToUse": "Add, reuse and remove the pictures that guide your result.",
+      "inputRequired": "Image files from your device.",
+      "restrictions": "Each image must be under 10MB ('The following images are too large (max 10MB)'). How many images you can add depends on the model. You can also drag image files onto the studio.",
+      "details": "The reference-image button opens a panel. It has 'Upload new' or 'Upload files', a list of earlier uploads, and a Done or 'Use Selected' button. The earlier-uploads list says 'No uploads yet' when it is empty. Chosen images show as small previews with an x to remove them.\n\nUse it to add, reuse and remove the pictures that guide your result. You need image files from your device. Each image must be under 10MB. How many images you can add depends on the model. For multi-image models, click Done after you choose. You can also drag image files onto the studio instead of using the panel."
+    },
+    {
+      "feature": "Image history and fullscreen preview",
+      "explanation": "Every new picture appears in the gallery with its prompt, model name and aspect ratio. Click a tile to open a fullscreen preview with an 'Add to Video Page' button. Before your first picture, the studio shows 'START CREATING WITH' and the model name.",
+      "whyToUse": "Look back at earlier results and view one large.",
+      "inputRequired": "At least one finished image.",
+      "restrictions": "The studio keeps the newest 50 images in this browser. Delete removes a tile after a confirmation question.",
+      "details": "Every new picture appears in the gallery with its prompt, model name and aspect ratio. Click a tile to open a fullscreen preview, which has an 'Add to Video Page' button. Before your first picture, the studio shows 'START CREATING WITH' and the model name.\n\nUse it to look back at earlier results and view one large. You need at least one finished image. The studio keeps the newest 50 images in this browser, kept under your current key. They may not follow you to another browser. Delete removes a tile after a confirmation question. Download the images you want to keep."
+    },
+    {
+      "feature": "Copy, Publish and Add to Video Page",
+      "explanation": "Hover a tile on a wider screen to see round buttons: 'Copy prompt', 'Copy image', a publish button (tooltip 'Post this to a social network'), 'Add to Video Page', an assistant button, Download and Delete. On small screens the actions are in a menu on the tile ('Generation actions').",
+      "whyToUse": "Reuse a prompt, share a picture or send it to a video page.",
+      "inputRequired": "A finished image in the gallery.",
+      "restrictions": "The buttons show only on hover on wider screens. The copy buttons switch to 'Prompt copied' or 'Image copied' when done.",
+      "details": "Hover a tile on a wider screen to see round buttons: 'Copy prompt', 'Copy image', a publish button with the tooltip 'Post this to a social network', 'Add to Video Page', an assistant button, Download and Delete. On small screens, the actions are in a menu on the tile called 'Generation actions'.\n\nUse them to reuse a prompt, share a picture or send it to a video page. You need a finished image in the gallery. The buttons show only on hover on wider screens. The copy buttons switch to 'Prompt copied' or 'Image copied' when done. Delete asks you to confirm before it removes the tile."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "A 'Personalize' button sits in the prompt bar with Draw, Recipes and Library. It opens the Personalization modal for your first reference image, or for the latest result if you have no reference image.",
+      "whyToUse": "Turn a picture into a personalized version without leaving the studio.",
+      "inputRequired": "A reference image, or at least one generated image.",
+      "restrictions": "Without a picture the button looks dimmed and its tooltip says 'Upload or generate something first, then personalize it'.",
+      "details": "A 'Personalize' button sits in the prompt bar with Draw, Recipes and Library. Click it to open the Personalization modal. It uses your first reference image. If you have no reference image, it uses the latest result.\n\nUse it to turn a picture into a personalized version without leaving the studio. You need a reference image or at least one generated image. Without a picture, the button looks dimmed. Its tooltip says 'Upload or generate something first, then personalize it'."
+    },
+    {
+      "feature": "Saved settings",
+      "explanation": "The studio remembers your model, aspect ratio, resolution, effect, extra settings, prompt, reference images, batch size and gallery in this browser, and restores them when you return. It can also open filled in from a style page, showing a 'Template loaded' bar with a Clear button.",
+      "whyToUse": "Pick up where you stopped.",
+      "inputRequired": "Nothing to set up.",
+      "restrictions": "The saved copy lives only in this browser and is saved a moment after each change. Clear on the 'Template loaded' bar resets the template.",
+      "details": "The studio remembers your model, aspect ratio, resolution, effect, extra settings, prompt, reference images, batch size and gallery in this browser. It restores them when you return. It can also open filled in from a style page. Then it shows a 'Template loaded' bar with a Clear button.\n\nUse it to pick up where you stopped. You do not need to set anything up. The saved copy lives only in this browser, and it is saved a moment after each change. It may not follow you to another browser. Clear on the 'Template loaded' bar resets the template."
     }
   ],
   "outputs": [
@@ -526,6 +605,124 @@
       "notConfirmed": [
         "The copy, publish and other icon buttons have no visible text in the code, so only their function is described.",
         "On phones the actions appear in a separate menu, which was traced in code but not seen on screen."
+      ]
+    },
+    {
+      "feature": "Model picker",
+      "steps": [
+        "Click the model button at the bottom of the studio (it shows the current model name)",
+        "Click a tab: All, Text to Image or Image to Image",
+        "Optional: click a provider icon, or type in 'Search models...' to narrow the list",
+        "Click the model you want; the list closes and the button shows its name"
+      ],
+      "tip": "If you already added reference images and pick from the All tab, the studio keeps the image-to-image version of a model when it has one.",
+      "notConfirmed": [
+        "Which models are available to your account, and how they differ in quality."
+      ]
+    },
+    {
+      "feature": "Prompt box and Generate button",
+      "steps": [
+        "Type your description in the prompt box ('Describe the image you want to create')",
+        "Optional: add a reference image; the box then reads 'Describe how to transform this image (optional)'",
+        "Check the model, aspect ratio and other buttons in the bar",
+        "Click Generate and wait while it shows 'Generating...'",
+        "Find the new picture at the top of the gallery"
+      ],
+      "tip": "The prompt box keeps your text after a reload, so you can come back and continue.",
+      "notConfirmed": [
+        "How long a generation takes, and what it costs."
+      ]
+    },
+    {
+      "feature": "Aspect Ratio and Resolution",
+      "steps": [
+        "Click the aspect-ratio button (it shows a ratio such as 1:1)",
+        "Click the ratio you want in the 'Aspect Ratio' list",
+        "If a Resolution button is shown, click it and choose from the 'Resolution' list",
+        "Click Generate"
+      ],
+      "tip": "Choose the aspect ratio after picking the model, because changing the model resets it.",
+      "notConfirmed": [
+        "Exact pixel sizes behind each resolution label."
+      ]
+    },
+    {
+      "feature": "Effect Type and Swap Face",
+      "steps": [
+        "Upload a reference image so an image-to-image model is selected",
+        "If an Effect button appears, click it and choose a name from 'Effect Type'",
+        "If a 'Face' button appears, click it and upload the face picture",
+        "Click Generate"
+      ],
+      "tip": "The Effect button shows the chosen effect name, so you can check it before generating.",
+      "notConfirmed": [
+        "What each effect looks like and which models offer them."
+      ]
+    },
+    {
+      "feature": "Reference upload panel",
+      "steps": [
+        "Click the reference-image button in the prompt bar",
+        "Click 'Upload new' (or 'Upload files') and choose your images, or pick one from the earlier uploads",
+        "For multi-image models click Done",
+        "Click the x on a preview to remove an image",
+        "Click Generate"
+      ],
+      "tip": "Adding an image switches to an image-to-image model, and removing the last image switches back to text to image.",
+      "notConfirmed": [
+        "Accepted file formats beyond the 10MB size check."
+      ]
+    },
+    {
+      "feature": "Image history and fullscreen preview",
+      "steps": [
+        "Click Generate to create a picture",
+        "Find it at the top of the gallery under 'Generated image'",
+        "Click the tile to open the fullscreen preview",
+        "Click outside the image or the x in the corner to close it"
+      ],
+      "tip": "Tiles show the prompt text, so you can see which prompt made which picture.",
+      "notConfirmed": [
+        "Whether history is stored on a server for your account in the hosted app; the code shows the browser copy."
+      ]
+    },
+    {
+      "feature": "Copy, Publish and Add to Video Page",
+      "steps": [
+        "Hover a tile in the gallery (or open its menu on a small screen)",
+        "Click 'Copy prompt' or 'Copy image' to copy it",
+        "Click the publish button to post it to a social network",
+        "Click 'Add to Video Page' to use it on a video page"
+      ],
+      "tip": "Copy prompt is a quick way to reuse a good prompt with a different model.",
+      "notConfirmed": [
+        "What the publish and assistant steps ask you for afterwards."
+      ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "Add a reference image or generate a picture first",
+        "Click Personalize in the prompt bar",
+        "Follow the steps in the Personalization modal that opens"
+      ],
+      "tip": "Hover the button to read its tooltip when it looks dimmed.",
+      "notConfirmed": [
+        "What the Personalization modal offers and what it costs."
+      ]
+    },
+    {
+      "feature": "Saved settings",
+      "steps": [
+        "Set up your prompt and options",
+        "Leave the studio and come back later",
+        "Check that your prompt, model and gallery are still there",
+        "If a 'Template loaded' bar shows, click Clear to remove the template"
+      ],
+      "tip": "Use a different browser or device and your gallery will not be there.",
+      "notConfirmed": [
+        "Behaviour in private browsing or when browser storage is full."
       ]
     }
   ],

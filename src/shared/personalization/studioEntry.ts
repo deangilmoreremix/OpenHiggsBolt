@@ -74,6 +74,11 @@ export type PersonalizationOriginStudio =
   | 'go-ai-studio'
   | 'zackd'
   | 'academy'
+  | 'audio'
+  | 'smartwarmupai'
+  | 'agentsdr'
+  | 'go-ai-viral'
+  | 'smartdownloader'
   | 'video-outreach'
   | 'demo-personalization';
 

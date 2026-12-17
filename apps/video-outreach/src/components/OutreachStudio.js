@@ -1,4 +1,6 @@
 import { goTo } from '../lib/routeUrl.js';
+// The approved pitch SmartSales AI saves (one local slot, imported once). Shared with the studio: apps/video-outreach is a same-origin frame.
+import { peekPitch, takePitch } from '../../../../src/lib/smartsalesHandoff.js';
 // src/components/OutreachStudio.js
 //
 // Video Outreach studio (route: #/outreach), a standalone studio: record one
@@ -923,6 +925,24 @@ export function OutreachStudio() {
     const toggle = button(writer.open ? 'Close AI writer' : 'Write with AI', { small: true });
     toggle.setAttribute('data-outreach-ai-writer', '');
     toggle.addEventListener('click', () => { writer.open = !writer.open; render(); });
+    // A pitch from SmartSales AI (Generate Sales Pitch / approved practice pitch) can be dropped into the script the teleprompter reads.
+    // It is imported once and the slot is cleared, so a later campaign cannot pick up the same pitch by accident.
+    const pendingPitch = peekPitch();
+    if (pendingPitch) {
+      const take = button('Use pitch from SmartSales AI', { small: true });
+      take.setAttribute('data-smartsales-import', '');
+      take.title = pendingPitch.businessName
+        ? `From SmartSales AI for ${pendingPitch.businessName}${pendingPitch.score !== null ? ` (scored ${pendingPitch.score})` : ''}`
+        : 'From SmartSales AI';
+      take.addEventListener('click', () => {
+        const pitch = takePitch();
+        if (!pitch) return;
+        draft.script = pitch.text;
+        persist();
+        render();
+      });
+      box.append(take);
+    }
     box.append(ta, toggle);
     if (!writer.open) return box;
 

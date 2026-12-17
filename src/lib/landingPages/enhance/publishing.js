@@ -21,6 +21,7 @@ export const RESERVED_SLUGS = Object.freeze([
   'caption-looks', 'deep-dives', 'demos', 'fonts', 'landing', 'landing-art', 'layers-demo', 'lottie', 'media', 'mediapipe', 'motion-studio', 'thumbnails', 'vfx-effects', 'vfx-thumbs', 'vsl', 'zackd', 'hyperframes', 'occ-templates', 'sound-effects', 'thumbnail-fonts',
   'signed-out', 'email-warmup', 'sitemap', 'robots', 'favicon', 'manifest', 'studios', 'studio-guides', 'video-outreach-app',
   'white-label',   // added after the first migration: supabase/migrations/20261215000000_reserve_white_label_slug.sql
+  'notifications', // app/notifications is a top-level route: supabase/migrations/20261217000000_reserve_notifications_slug.sql
 ]);
 export const VISIBILITY = Object.freeze(['public', 'unlisted', 'private']);
 

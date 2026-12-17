@@ -11,7 +11,7 @@ import {
   claimsHaveFeature,
   primaryVerifiedEmail,
   loginProof,
-} from '../website-builder-session.js';
+} from '../website-builder-session.mjs';
 
 const SECRET = 'test-login-secret';
 const ENV = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service', CLERK_SECRET_KEY: 'sk_test' };

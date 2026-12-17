@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import OpenAI from "npm:openai";
+import { MissingOpenAiKeyError, openAiFromRequest } from "../_shared/openai.ts";
 // Real GTM skill prompts (gtm-skills library) used to ground generation in
 // concrete examples. Shared single source of truth with the frontend.
 import {
@@ -10,7 +11,7 @@ import {
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey, X-Openai-Key",
 };
 
 function jsonResponse(body: Record<string, unknown>, status = 200) {
@@ -24,13 +25,13 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
 // Config
 // ---------------------------------------------------------------------------
 
-const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
+// BYOK: there is deliberately no platform OpenAI key here. Every request builds its client from the
+// caller's own key (`x-openai-key` header) via openAiFromRequest(), so generations bill the user, not us.
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const GTM_MODEL = Deno.env.get("GTM_PROMPT_MODEL") || "gpt-6.1-sol";
 const GTM_VARIANT_COUNT = Number(Deno.env.get("GTM_VARIANT_COUNT") || "3");
 
-const openai = OPENAI_API_KEY ? new OpenAI({ apiKey: OPENAI_API_KEY }) : null;
 const supabase = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
   ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
   : null;
@@ -238,9 +239,7 @@ function extractUsage(json: any): { inputTokens: number; outputTokens: number } 
 // ---------------------------------------------------------------------------
 
 // Generate a single structured prompt.
-async function handleGenerate(body: Record<string, unknown>, userId?: string | null) {
-  if (!openai) return jsonResponse({ error: "Server not configured" }, 500);
-
+async function handleGenerate(openai: OpenAI, body: Record<string, unknown>, userId?: string | null) {
   const gtmParams = {
     basePrompt: String(body.basePrompt || ""),
     role: String(body.role || ""),
@@ -300,9 +299,7 @@ async function handleGenerate(body: Record<string, unknown>, userId?: string | n
 }
 
 // Multi-turn refine via previous_response_id.
-async function handleRefine(body: Record<string, unknown>, userId?: string | null) {
-  if (!openai) return jsonResponse({ error: "Server not configured" }, 500);
-
+async function handleRefine(openai: OpenAI, body: Record<string, unknown>, userId?: string | null) {
   const previousResponseId = body.previousResponseId;
   const refineInstruction = body.refineInstruction;
   if (!previousResponseId || !refineInstruction) {
@@ -355,9 +352,7 @@ async function handleRefine(body: Record<string, unknown>, userId?: string | nul
 }
 
 // Parallel variants.
-async function handleVariants(body: Record<string, unknown>, userId?: string | null) {
-  if (!openai) return jsonResponse({ error: "Server not configured" }, 500);
-
+async function handleVariants(openai: OpenAI, body: Record<string, unknown>, userId?: string | null) {
   const count = Math.min(Math.max(Number(body.count) || GTM_VARIANT_COUNT, 1), 5);
   const params = {
     basePrompt: String(body.basePrompt || ""),
@@ -377,7 +372,7 @@ async function handleVariants(body: Record<string, unknown>, userId?: string | n
   const results = await Promise.all(
     Array.from({ length: count }).map(async () => {
       try {
-        const completion = await openai!.responses.create({
+        const completion = await openai.responses.create({
           model,
           instructions: buildInstructions(),
           input: buildGTMInput(params),
@@ -428,14 +423,12 @@ async function handleVariants(body: Record<string, unknown>, userId?: string | n
 }
 
 // Streaming single generate (SSE token deltas).
-function streamGenerate(body: Record<string, unknown>, userId?: string | null): Response {
+function streamGenerate(openai: OpenAI, body: Record<string, unknown>, userId?: string | null): Response {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
       const send = (obj: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`));
       try {
-        if (!openai) throw new Error("Server not configured");
-
         const gtmParams = {
           basePrompt: String(body.basePrompt || ""),
           role: String(body.role || ""),
@@ -535,24 +528,28 @@ Deno.serve(async (req: Request) => {
   const action = typeof b.action === "string" ? b.action : "generate";
   const userId = getUserId(req);
 
-  // stream=true requests (generate action) return an SSE response.
-  if (action === "generate" && b.stream === true) {
-    if (!openai) return jsonResponse({ error: "Server not configured" }, 500);
-    return streamGenerate(b, userId);
+  // The caller's own OpenAI key. Without one the request is refused; it never falls back to a server key.
+  let openai: OpenAI;
+  try {
+    openai = openAiFromRequest(req);
+  } catch (error) {
+    if (error instanceof MissingOpenAiKeyError) return jsonResponse({ error: error.message }, 400);
+    throw error;
   }
 
-  if (!openai) {
-    return jsonResponse({ error: "Server not configured" }, 500);
+  // stream=true requests (generate action) return an SSE response.
+  if (action === "generate" && b.stream === true) {
+    return streamGenerate(openai, b, userId);
   }
 
   try {
     switch (action) {
       case "generate":
-        return await handleGenerate(b, userId);
+        return await handleGenerate(openai, b, userId);
       case "refine":
-        return await handleRefine(b, userId);
+        return await handleRefine(openai, b, userId);
       case "variants":
-        return await handleVariants(b, userId);
+        return await handleVariants(openai, b, userId);
       default:
         return jsonResponse({ error: `Unknown action ${action}` }, 400);
     }

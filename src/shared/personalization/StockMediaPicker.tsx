@@ -107,7 +107,7 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, onPicked, s
       </button>
       {open && (
         <div role="dialog" aria-label="Free stock" data-testid="pz-stock-dialog" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}
-          style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.7)', display: 'grid', placeItems: 'center', padding: 16 }}>
+          style={{ position: 'fixed', inset: 0, zIndex: 240, background: 'rgba(0,0,0,.7)', display: 'grid', placeItems: 'center', padding: 16 }}>
           <div style={{ width: 'min(760px, 100%)', maxHeight: '86vh', overflow: 'auto', background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <strong style={{ color: C.text, fontSize: 13, flex: 1 }}>Free stock from {SOURCE_LABEL[source]}</strong>

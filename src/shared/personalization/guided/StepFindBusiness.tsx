@@ -24,6 +24,8 @@ import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { foundSocialLinks } from './foundSocialLinks'
 import { verifyBusinessIdentity } from '../businessIdentity'
+import { PracticeCallAction } from './PracticeCallAction'
+import { briefingFromLead, briefingFromProfile } from '@/src/lib/smartsales/briefing'
 
 // Simple mode has no client-asset section cards on screen, so the grid shows
 // its own drop zones; dropping an asset imports it into that section.
@@ -324,6 +326,8 @@ export function StepFindBusiness({
                         </span>
                       </div>
                     )}                  </div>
+                  {/* Lead Finder -> SmartSales AI: built from this listing only; nothing is fetched. */}
+                  <PracticeCallAction briefing={briefingFromLead(business, 'leadfinder')} compact />
                   <button
                     type="button"
                     onClick={() => selectBusiness(business)}
@@ -520,6 +524,21 @@ export function StepFindBusiness({
                 onSave={() => saveClient()}
                 onRefresh={!isAnonymous && website.trim() ? () => { void runDiscoveryWorkflow(website.trim()) } : undefined}
               />
+              {/* Scrapling profile / Asset Finder results already in memory -> SmartSales AI. No new discovery request. */}
+              {!isAnonymous && (discoveredProfile || discoveredCount > 0) && businessName.trim() && (
+                <div style={{ marginTop: 10 }}>
+                  <PracticeCallAction
+                    briefing={briefingFromProfile(discoveredProfile, {
+                      source: discoveredProfile ? 'scrapling' : 'assetfinder',
+                      name: businessName,
+                      businessId: selectedBusiness?.id ?? null,
+                      category: clientForm.industry,
+                      website,
+                      assetCount: discoveredCount,
+                    })}
+                  />
+                </div>
+              )}
             </div>
 
             {showFoundTabs && (

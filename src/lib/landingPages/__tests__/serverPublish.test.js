@@ -235,9 +235,13 @@ describe('reserved words match the real routes (item 5)', () => {
     const block = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(sql)[1];
     const words = [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     // words reserved by a later migration, which re-creates the constraint with the full list
-    const LATER = ['white-label'];
+    const LATER = ['white-label', 'notifications'];
     expect([...words, ...LATER].sort()).toEqual([...RESERVED_SLUGS].sort());
-    const later = fs.readFileSync(path.join(root, 'supabase/migrations/20261215000000_reserve_white_label_slug.sql'), 'utf8');
+    // the white-label migration carried the list minus 'notifications'; the newest one carries the full list
+    const wl = fs.readFileSync(path.join(root, 'supabase/migrations/20261215000000_reserve_white_label_slug.sql'), 'utf8');
+    const wlBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(wl)[1];
+    expect([...wlBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(RESERVED_SLUGS.filter((w) => w !== 'notifications').sort());
+    const later = fs.readFileSync(path.join(root, 'supabase/migrations/20261217000000_reserve_notifications_slug.sql'), 'utf8');
     const laterBlock = /check \(slug is null or slug <> all \(array\[([\s\S]*?)\]\)\);/.exec(later)[1];
     expect([...laterBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual([...RESERVED_SLUGS].sort());
     const backfill = /w\.want <> all \(array\[([\s\S]*?)\]\);/.exec(sql)[1];
