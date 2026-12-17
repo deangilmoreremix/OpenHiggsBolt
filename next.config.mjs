@@ -26,8 +26,8 @@ const smartsalesOrtVersion = (() => {
 })();
 
 const nextConfig = {
-  // Test-only: lets e2e/smartsales-production.spec.ts build the /e2e-smartsales harness page. Unset in every real build (Netlify
-  // included), so the value is '' and the page is a 404 whose harness code is not bundled. See app/e2e-smartsales/page.tsx.
+  // Test-only: lets e2e/smartsales-production.spec.ts build the /demos/e2e-smartsales harness page. Unset in every real build (Netlify
+  // included), so the value is '' and the page is a 404 whose harness code is not bundled. See app/demos/e2e-smartsales/page.tsx.
   env: { SMARTSALES_E2E_HARNESS: process.env.SMARTSALES_E2E_HARNESS === '1' ? '1' : '', NEXT_PUBLIC_SMARTSALES_ORT_VERSION: smartsalesOrtVersion },
   experimental: {
     cacheComponents: false,

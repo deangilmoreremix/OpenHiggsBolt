@@ -2,7 +2,7 @@
  * SmartSales AI: Local AI against the PRODUCTION build (`next build` + `next start`), not the esbuild harness.
  *
  * Prerequisite (the spec refuses to run otherwise):  SMARTSALES_E2E_HARNESS=1 npx next build
- *   - that variable only enables the test-only /e2e-smartsales page (app/e2e-smartsales); a normal build, Netlify included, answers 404 there.
+ *   - that variable only enables the test-only /demos/e2e-smartsales page (app/demos/e2e-smartsales); a normal build, Netlify included, answers 404 there.
  *   - the page mounts the real <SmartSalesPage/> (no Clerk). Everything else is the production bundle: webpack-built workers,
  *     the real middleware CSP, the public/smartsales-ort/<version>/ runtime files copied by scripts/copy-smartsales-ort.mjs.
  * The server runs behind e2e/helpers/prodStack.ts, which adds the netlify.toml [[headers]] values (second CSP, immutable cache).
@@ -66,7 +66,7 @@ async function openLocalAI(ctx: BrowserContext, init?: string) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
   if (init) await page.addInitScript(init);
-  await page.goto(`${stack.origin}/e2e-smartsales`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${stack.origin}/demos/e2e-smartsales`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('tab', { name: 'Local AI' }).click();
   await page.getByTestId('compat-report').waitFor({ timeout: 30_000 });
   return page;
@@ -93,7 +93,7 @@ test.describe('production build: Local AI (SmolLM2-135M q8 on WASM)', () => {
   test.afterAll(async () => { await browser.close(); });
 
   test('serves the harness only because the build enabled it; middleware + netlify.toml both send a CSP that allows workers, wasm and Hugging Face', async () => {
-    const r = await fetch(`${stack.origin}/e2e-smartsales`);
+    const r = await fetch(`${stack.origin}/demos/e2e-smartsales`);
     expect(r.status).toBe(200);
     const joined = r.headers.get('content-security-policy') ?? ''; // fetch() joins the two policies (middleware + netlify.toml) with ", "
     evidence.cspPolicies = joined.split(/, (?=default-src)/).length;

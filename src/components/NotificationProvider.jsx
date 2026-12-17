@@ -278,7 +278,16 @@ function ClerkNotificationProvider({ children }) {
       },
     });
     syncRef.current = sync;
-    sync.start();
+    try {
+      sync.start();
+    } catch (err) {
+      // Realtime is best-effort. A misconfigured/unavailable Supabase client
+      // must never throw out of this effect: it lives in the root layout, so an
+      // uncaught error here replaces every signed-in page with the error screen.
+      if (typeof console !== 'undefined') {
+        console.warn('Notification sync unavailable:', err?.message || err);
+      }
+    }
     void refreshFromStore();
     void loadSettings(uid);
 

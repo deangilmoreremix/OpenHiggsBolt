@@ -13425,17 +13425,21 @@
         "Progress and coaching scores",
         "Reuse your saved SmartVideo OpenAI key for Advanced AI"
       ],
-      "howToUse": "Open the SmartSales AI tab (/studio/smartsales). Start with Free Practice; use Advanced AI when you want live AI customers.",
+      "howToUse": "Open the SmartSales AI tab, then use Free Practice: pick a scenario, press Start call, reply by typing or speaking, press End call and read your coaching report. Progress keeps your history. Academy and Library teach and drill; Local AI and Advanced AI add AI customers.",
       "howToSteps": [
-        "Open the SmartSales AI tab (/studio/smartsales). Your account must include SmartSales AI; otherwise the tab offers it.",
-        "Start in Free Practice: pick a scenario and talk or type with the AI customer, then read your score.",
-        "Open Academy or Library to learn a module or rehearse an objection, then practise it.",
-        "For live AI customers, open Advanced AI and click Start Advanced AI. The first start can take up to a minute.",
-        "To let Advanced AI use your OpenAI key, open Settings and choose Use my SmartVideo OpenAI key for Advanced AI. Replace or remove it there at any time."
+        "Open the SmartSales AI tab (/studio/smartsales). If it shows an upgrade prompt, SmartSales AI is not part of your account yet.",
+        "You land on Free Practice (\"Ready for a call?\"). Choose an industry, the kind of customer (their objection) and a difficulty.",
+        "Press Start call. The customer speaks first.",
+        "Reply by typing, or press Speak your reply to use the microphone. Press Show hint if you are stuck.",
+        "Press End call when you are finished. A coaching report shows your score and what to practise next.",
+        "Open Progress to see every call you have saved on this device, with trends and your best score.",
+        "To learn first, open Academy (22 lessons). To drill one objection, open Library (25 industries, 12 objections), then practise it in Free Practice.",
+        "For an AI model on your own device, open Local AI and agree to the one-time model download. For live AI customers, open Advanced AI and click Start Advanced AI. The first start can take up to a minute."
       ],
       "gettingStarted": [
-        "Make sure SmartSales AI is part of your account and your SmartVideo email is verified.",
-        "Free Practice, Local AI, Academy, Library and Progress need no key."
+        "SmartSales AI must be part of your account, and your SmartVideo email must be verified.",
+        "Start in Free Practice. It, Local AI, Academy, Library and Progress need no API key.",
+        "Advanced AI is optional and uses your own OpenAI key."
       ],
       "tips": [
         "Practise a lesson from the Academy straight after reading it.",
@@ -13469,12 +13473,16 @@
       ],
       "faqs": [
         {
+          "question": "How do I use SmartSales AI?",
+          "answer": "Open Free Practice, choose an industry, a customer type and a difficulty, press Start call, reply by typing or speaking, then press End call to read your coaching report. Progress shows your history."
+        },
+        {
           "question": "Do I need an API key?",
-          "answer": "Not for Free Practice, Local AI, Academy, Library or Progress. Advanced AI uses the OpenAI key you saved in SmartVideo API settings."
+          "answer": "Not for Free Practice, Local AI, Academy, Library or Progress. Advanced AI uses your own OpenAI key from your SmartVideo API settings."
         },
         {
           "question": "Why does Advanced AI take a while to start?",
-          "answer": "It runs on a separate server that is started only when you click Start Advanced AI, so the first start can take up to a minute."
+          "answer": "It runs on a separate server that starts only when you click Start Advanced AI, so the first start can take up to a minute."
         }
       ],
       "relatedStudios": [
@@ -13690,6 +13698,13 @@
           "whyToUse": "Use it when your site has not enabled the built-in panel.",
           "inputRequired": "a link or file, depending on the screen",
           "restrictions": "Only signed-in users who are allowed on the site can open it. Some browser-impossible actions are not available, for example exporting a chat response as PDF (export Markdown or use Print, then Save as PDF)."
+        },
+        {
+          "feature": "Embedded app: Fetch, download queue and transcripts",
+          "explanation": "In the embedded SmartDownloader app, Home > Add URL > Fetch shows the title, thumbnail, channel, length and every format with its size, in Video and Audio tabs. Download adds the file to a queue with live progress. A finished download gets a transcript (Whisper Tiny on the server) with a speakers bar, a search box, and export to TXT, MD, SRT or VTT. The AI summary, Chat and Translate tabs need your own OpenAI key, which is kept in your browser only.",
+          "whyToUse": "Get the soundtrack or video from a link and read or search what was said.",
+          "inputRequired": "A link to a public video you have the right to use.",
+          "restrictions": "Music and sound effects can come out as noise in the transcript. Some links, such as archive.org pages and bare .mp4 file links, fail to Fetch."
         }
       ],
       "howToUse": "Open SmartDownloader at /studio/smartdownloader, paste a link you have the right to use into the Media link box, click Analyze, then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End). Tick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History, and when it shows Completed click Add to Library or Save to device.",
@@ -14049,6 +14064,10 @@
         {
           "question": "Why does my SmartDownloader look different, with a queue, transcripts and subscriptions?",
           "answer": "When the built-in downloader is not switched on for your site, SmartDownloader shows the embedded downloader app instead."
+        },
+        {
+          "question": "Is there a video that shows SmartDownloader?",
+          "answer": "Yes. The overview video on the home page and on the free demo page (/demo) has a SmartDownloader scene at about 9:22, inside the Studio highlights chapter. It shows pasting a link and pressing Fetch (title, length and every format with its size), downloading audio with the queue progress, and a finished download's transcript with a speaker bar, search and the TXT, MD, SRT and VTT export menu. It does not show the AI summary, Chat or Translate tabs. The transcript shown is rough where there is music or sound effects; dialogue reads best."
         }
       ],
       "glossary": {
