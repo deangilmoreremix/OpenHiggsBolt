@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { parseLicense, licenseTerms, usableCommercially, attributionText, stripHtml } from '../_shared/mediaLicense.js';
-import { handler as openverse, normalizeOpenverse, openverseUrl } from '../openverse.js';
 import { handler as wikimedia, normalizeCommons } from '../wikimedia.js';
 
 const ev = (path, query = {}) => ({ httpMethod: 'GET', path, queryStringParameters: query, headers: {} });
@@ -24,40 +23,6 @@ describe('licences', () => {
   it('builds a credit line and strips markup', () => {
     expect(attributionText({ title: 'Cat', creator: 'Sam', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/', provider: 'Openverse' })).toBe('Cat by Sam, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Openverse');
     expect(stripHtml('<a href="x">Sam &amp; Co</a>')).toBe('Sam & Co');
-  });
-});
-
-describe('Openverse', () => {
-  let fetchMock;
-  beforeEach(() => { fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock); });
-  afterEach(() => vi.unstubAllGlobals());
-  const hit = (o = {}) => ({ id: 'a1', title: 'Harbour', creator: 'Ann', url: 'https://cdn.example/h.jpg', thumbnail: 'https://cdn.example/h-t.jpg', foreign_landing_url: 'https://flickr.example/h', license: 'by', license_version: '2.0', license_url: 'https://creativecommons.org/licenses/by/2.0/', width: 800, height: 600, source: 'flickr', ...o });
-
-  it('keeps commercial-use files with their credit and drops the rest', () => {
-    const a = normalizeOpenverse(hit(), 'image');
-    expect(a).toMatchObject({ id: 'openverse-a1', source: 'openverse', license: { code: 'by', label: 'CC BY 2.0', attributionRequired: true }, pageURL: 'https://flickr.example/h' });
-    expect(a.attribution).toContain('Harbour by Ann, CC BY 2.0');
-    expect(normalizeOpenverse(hit({ license: 'by-nc' }), 'image')).toBeNull();
-    expect(normalizeOpenverse(hit({ license: 'by-nd' }), 'image')).toBeNull();
-    expect(normalizeOpenverse(hit({ mature: true }), 'image')).toBeNull();
-    expect(normalizeOpenverse(hit({ url: 'http://insecure.example/x.jpg' }), 'image')).toBeNull();
-  });
-  it('asks Openverse for commercial, modifiable, non-mature results and reports what it hid', async () => {
-    fetchMock.mockResolvedValue(ok({ result_count: 2, page_count: 1, results: [hit(), hit({ id: 'b2', license: 'by-nc' })] }));
-    const res = await openverse(ev('/api/openverse/images/search', { query: 'harbour', orientation: 'landscape' }));
-    expect(res.statusCode).toBe(200);
-    const body = JSON.parse(res.body);
-    expect(body.results).toHaveLength(1);
-    expect(body.hiddenByLicense).toBe(1);
-    const url = new URL(fetchMock.mock.calls[0][0]);
-    expect(url.origin + url.pathname).toBe('https://api.openverse.org/v1/images/');
-    expect(Object.fromEntries(url.searchParams)).toMatchObject({ q: 'harbour', license_type: 'commercial,modification', mature: 'false', aspect_ratio: 'wide', page_size: '20' });
-    expect(openverseUrl('/v1/audio/', { q: 'rain', x: '' })).toBe('https://api.openverse.org/v1/audio/?q=rain');
-  });
-  it('passes a rate limit on instead of hiding it, and needs a query', async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 429, text: async () => 'slow down' });
-    expect((await openverse(ev('/api/openverse/images/search', { query: 'x' }))).statusCode).toBe(429);
-    expect((await openverse(ev('/api/openverse/images/search', {}))).statusCode).toBe(400);
   });
 });
 

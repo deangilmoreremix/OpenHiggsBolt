@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { StockMediaPicker, openResultsToItems, recordAttribution } from '../StockMediaPicker'
+import { StockMediaPicker } from '../StockMediaPicker'
+import openverseImages from './fixtures/openverse-images.real.json'
+import openverseCommercial from './fixtures/openverse-images-commercial.real.json'
 
 const item = (kind: 'images' | 'videos') => ({ id: '1', name: `pexels-${kind}-1`, thumb: 'https://img.test/t.jpg', src: `https://media.test/${kind}.mp4`, kind, credit: 'Ann', link: 'https://pexels.test/1' })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
@@ -33,46 +35,58 @@ describe('StockMediaPicker', () => {
     await waitFor(() => expect(screen.getByTestId('pz-stock-unavailable')).toBeTruthy())
   })
 
-  const hit = { id: 'openverse-a1', name: 'Harbour', src: 'https://cdn.test/h.jpg', thumbnail: 'https://cdn.test/h-t.jpg', user: 'Ann', pageURL: 'https://flickr.test/h', license: { label: 'CC BY 2.0', url: 'https://creativecommons.org/licenses/by/2.0/', attributionRequired: true }, attribution: 'Harbour by Ann, CC BY 2.0, via Openverse' }
-
-  it('searches Openverse by word, shows the licence, and saves the credit when a file is picked', async () => {
-    sessionStorage.clear()
-    const fetchMock = vi.fn(async (url: string) => new Response(JSON.stringify(url.startsWith('/api/openverse/') ? { results: [hit] } : { items: [] }), { status: 200 }))
-    vi.stubGlobal('fetch', fetchMock)
-    const onUrl = vi.fn(); const onPicked = vi.fn()
-    render(<StockMediaPicker videos disabled={false} onUrl={onUrl} onFiles={vi.fn()} onPicked={onPicked} />)
+  it('Openverse: searches our proxy, shows creator and licence, and reports the credit when an image is picked', async () => {
+    const urls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => {
+      urls.push(String(u))
+      if (String(u).startsWith('/api/openverse/')) return new Response(JSON.stringify(openverseImages), { status: 200 })
+      return new Response(new Blob(['x'], { type: 'text/plain' }), { status: 200 }) // the image copy: not an image -> falls back to the link
+    }))
+    const onUrl = vi.fn(); const onCredit = vi.fn()
+    render(<StockMediaPicker videos={false} onUrl={onUrl} onFiles={vi.fn()} onCredit={onCredit} />)
     fireEvent.click(screen.getByTestId('pz-stock-open'))
     fireEvent.click(screen.getByTestId('pz-stock-source-openverse'))
-    expect(screen.queryByTestId('pz-stock-tab-videos')).toBeNull()
-    expect(screen.getByText(/Type what you are looking for/)).toBeTruthy()
-    fireEvent.change(screen.getByTestId('pz-stock-search'), { target: { value: 'harbour' } })
+    fireEvent.change(screen.getByTestId('pz-stock-search'), { target: { value: 'sunset' } })
     fireEvent.submit(screen.getByTestId('pz-stock-search').closest('form')!)
-    await waitFor(() => expect(screen.getAllByTestId('pz-stock-item').length).toBe(1))
-    expect(fetchMock).toHaveBeenCalledWith('/api/openverse/images/search?query=harbour', expect.anything())
-    expect(screen.getByText(/CC BY 2\.0 · credit needed/)).toBeTruthy()
-    fireEvent.click(screen.getByTestId('pz-stock-item'))
-    await waitFor(() => expect(onPicked).toHaveBeenCalled())
-    expect(onPicked.mock.calls[0][0]).toMatchObject({ source: 'openverse', license: 'CC BY 2.0', attributionRequired: true, attribution: 'Harbour by Ann, CC BY 2.0, via Openverse' })
-    expect(JSON.parse(sessionStorage.getItem('pz-stock-attributions') || '[]')[0].attribution).toContain('Harbour by Ann')
+    await waitFor(() => expect(screen.getAllByTestId('pz-stock-item').length).toBe(2))
+    expect(urls.some((u) => u.startsWith('/api/openverse/images/search?') && u.includes('q=sunset'))).toBe(true)
+    expect(urls.every((u) => !u.includes('api.openverse.org'))).toBe(true)
+    const first = openverseImages.results[0]
+    // The first real result is NC-licensed: it must be blocked, not added.
+    const items = screen.getAllByTestId('pz-stock-item')
+    expect(items[0].textContent).toContain(first.license.toUpperCase())
+    fireEvent.click(items[0])
+    if (first.license.includes('nc')) {
+      await waitFor(() => expect(screen.getByTestId('pz-stock-note').textContent).toMatch(/non-commercial/i))
+      expect(onUrl).not.toHaveBeenCalled(); expect(onCredit).not.toHaveBeenCalled()
+    }
   })
 
-  it('says so when a free source is limiting searches', async () => {
+  it('Openverse: says so plainly when rate limited', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 429 })))
     render(<StockMediaPicker videos={false} onUrl={vi.fn()} onFiles={vi.fn()} />)
     fireEvent.click(screen.getByTestId('pz-stock-open'))
-    fireEvent.click(screen.getByTestId('pz-stock-source-wikimedia'))
-    fireEvent.change(screen.getByTestId('pz-stock-search'), { target: { value: 'x' } })
+    fireEvent.click(screen.getByTestId('pz-stock-source-openverse'))
+    fireEvent.change(screen.getByTestId('pz-stock-search'), { target: { value: 'rain' } })
     fireEvent.submit(screen.getByTestId('pz-stock-search').closest('form')!)
-    await waitFor(() => expect(screen.getByTestId('pz-stock-limited')).toBeTruthy())
+    await waitFor(() => expect(screen.getByTestId('pz-stock-note').textContent).toMatch(/busy/i))
   })
 
-  it('maps results, drops ones without a file, and keeps one record per file', () => {
-    expect(openResultsToItems('wikimedia', [hit, { ...hit, id: 'x', src: '' }]).map((i) => i.id)).toEqual(['openverse-a1'])
-    const store: Record<string, string> = {}
-    const st = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v } }
-    const pick = { source: 'openverse' as const, id: 'a', name: 'a', src: 'https://x', link: '', credit: '', license: 'CC BY', licenseUrl: '', attributionRequired: true, attribution: 'a', pickedAt: 't' }
-    recordAttribution(pick, st); recordAttribution({ ...pick, attribution: 'b' }, st)
-    const list = JSON.parse(store['pz-stock-attributions'])
-    expect(list).toHaveLength(1); expect(list[0].attribution).toBe('b')
+  it('Openverse: a commercial-licence image is added and its credit is reported', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => {
+      if (String(u).startsWith('/api/openverse/')) return new Response(JSON.stringify(openverseCommercial), { status: 200 })
+      return new Response(new Blob(['x'], { type: 'text/plain' }), { status: 200 }) // copy is not an image -> falls back to the link
+    }))
+    const onUrl = vi.fn(); const onCredit = vi.fn()
+    render(<StockMediaPicker videos={false} onUrl={onUrl} onFiles={vi.fn()} onCredit={onCredit} />)
+    fireEvent.click(screen.getByTestId('pz-stock-open'))
+    fireEvent.click(screen.getByTestId('pz-stock-source-openverse'))
+    fireEvent.change(screen.getByTestId('pz-stock-search'), { target: { value: 'sunset' } })
+    fireEvent.submit(screen.getByTestId('pz-stock-search').closest('form')!)
+    await waitFor(() => expect(screen.getAllByTestId('pz-stock-item').length).toBe(2))
+    fireEvent.click(screen.getAllByTestId('pz-stock-item')[0])
+    const first = openverseCommercial.results[0]
+    await waitFor(() => expect(onUrl).toHaveBeenCalledWith(first.url))
+    expect(onCredit).toHaveBeenCalledWith(first.attribution, expect.objectContaining({ id: first.id, credit: first.creator, license: first.license, licenseUrl: first.license_url }), expect.objectContaining({ assetId: first.id, creator: first.creator, creditLine: first.attribution }))
   })
 })

@@ -10,6 +10,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Feature | Area | Status | Where in app | Added | Details |
 |---|---|---|---|---|---|
 | Décroche (sales-call trainer) | apps | beta | Standalone app on Beam Cloud (vendored in apps/decroche; no in-app route) | 2026-12-15 | [page](apps/decroche.md) |
+| SmartChat (studio) | apps | planned | Studio > Finish > Edit > SmartChat (/studio/smartchat) | 2026-12-17 | [page](apps/smartchat.md) |
 | SmartSales AI (studio) | apps | beta | Studio > Finish > Marketing & Outreach > SmartSales AI (/studio/smartsales) | 2026-12-16 | [page](apps/smartsales-ai.md) |
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
@@ -29,6 +30,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Personalized for every business (before/after reels) | landing | live | Landing page > "Personalized for every business" (below the trust strip) | 2026-11-30 | [page](landing/personalized-reels-gallery.md) |
 | Prompt model labels (View Prompt and demo pages) | landing | live | Landing page > any demo card > View Prompt > Model; /demo/[slug] > Model | 2026-11-17 | [page](landing/prompt-model-labels.md) |
 | Sign-in, sign-up, password reset and signed-out pages look | landing | live | /sign-in, /sign-up, /forgot-password, /signed-out | 2026-12-09 | [page](landing/auth-pages-look.md) |
+| SmartSocial (public pages and Social preview) | landing | beta | /smartsocial (public), /smartsocial-demo (public), /social (preview for visitors, workspace for buyers once the service exists) | 2026-12-17 | [page](landing/smartsocial.md) |
 | Streaming (HLS) video plays in the published Video Pages player | landing | beta | Video Pages > editor > Video player > paste an .m3u8 link; shown on the published page | 2026-12-16 | [page](landing/hls-playback.md) |
 | Studio deep dives (landing page) | landing | live | Landing page > Deep dives (below Studio demos), deep link /#deep-dive-<studio id> | 2026-12-03 | [page](landing/studio-deep-dives.md) |
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
@@ -56,15 +58,16 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | For this video (role table and end screen) | personalization | beta | Personalization > Personalize > For this video | 2026-12-10 | [page](personalization/for-this-video.md) |
 | Free branded render for visitors, and AI generation on your own keys | personalization | live | Personalize a video > Step 4 (Preview and approve) > Render branded video / Generate with AI | 2026-11-23 | [page](personalization/free-branded-render-and-ai-keys.md) |
 | Free local personalization tools | personalization | beta | Personalization window > editor step (Advanced editing) > "What to personalize" | 2026-12-02 | [page](personalization/local-personalization-tools.md) |
-| Free stock search adds Openverse and Wikimedia Commons, with licence and credit kept | personalization | beta | Personalized Images window > any upload zone > "Free stock" > Openverse / Wikimedia Commons | 2026-12-16 | [page](personalization/open-stock-openverse-wikimedia.md) |
 | History, background colour, seasonal offers, demo videos and identity check | personalization | beta | Personalization window > Simple mode > Find your business | 2026-12-13 | [page](personalization/inventory-gap-facts.md) |
 | Hover help and Help drawer in the personalization window | personalization | beta | Personalization window > hover or focus any button, tab or field | 2026-12-11 | [page](personalization/hover-help.md) |
 | Landing page from a business profile | personalization | beta | Personalization > Preview and approve > Create landing page | 2026-12-10 | [page](personalization/landing-page-from-profile.md) |
 | Match lips to the spoken line | personalization | beta | Personalization window > Personalize > Spoken personalization > Match lips to this speech | 2026-12-11 | [page](personalization/lip-sync-from-modal.md) |
 | Opening and closing scenes (Personalization Step 4) | personalization | live | Personalize a video > Step 4 (Preview and approve) > Opening and closing scenes | 2026-11-20 | [page](personalization/opening-and-closing-scenes.md) |
+| Openverse free image and audio picker (with credits) | personalization | beta | Personalize modal > Add images / Add photos zones (free stock picker), product images zone (free audio) | 2026-12-16 | [page](personalization/openverse-media-picker.md) |
 | Per-business photo choices in a campaign | personalization | beta | Personalization window > Find business > Bulk | 2026-12-10 | [page](personalization/bulk-photo-preparation.md) |
 | Personalized thumbnails | personalization | beta | Thumbnail Studio > Design free; Studio result > Publish > Thumbnail > Design > Personalize; Video Outreach > Thumbnails | 2026-12-10 | [page](personalization/personalized-thumbnails.md) |
 | Pick the photo for each part of the video | personalization | beta | Personalization window > "For this video" | 2026-12-13 | [page](personalization/scene-photo-picker.md) |
+| Postmill Bulk Create videos that survive a reload | personalization | beta | Postmill tool window > File > Bulk Create > Output: Personalized video (SmartVideo) | 2026-12-16 | [page](personalization/postmill-bulk-create-resume.md) |
 | Prepare this video from the business's website | personalization | beta | Personalization > Personalize > Prepare this video from the business's website | 2026-12-10 | [page](personalization/prepare-video-from-website.md) |
 | Published reviews and stories, used only with permission | personalization | beta | Personalization window > Business profile | 2026-12-10 | [page](personalization/published-reviews.md) |
 | Recommended videos for this business | personalization | beta | Personalization window > Your video | 2026-12-10 | [page](personalization/recommended-videos-for-business.md) |
@@ -86,6 +89,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Pages - videos, offers and contact details from a website | personalization | beta | Video Pages > New page > Create from website; Video Pages editor > Business profile > Edit saved details | 2026-12-16 | [page](personalization/video-pages-videos-offers-contacts.md) |
 | Video Pages - website to page flow (template matching, summary, headline ideas) | personalization | beta | Video Pages > New page > Create from website | 2026-12-16 | [page](personalization/video-pages-website-to-page-flow.md) |
 | What we found, in tabs | personalization | beta | Personalization window > Simple mode > Find your business | 2026-12-10 | [page](personalization/found-content-tabs.md) |
+| Wikimedia Commons stock proxy with licence and credit kept | personalization | beta | Server only for now: /api/wikimedia/images/search (no picker tab yet; the Free stock picker offers Pexels and Openverse) | 2026-12-16 | [page](personalization/open-stock-openverse-wikimedia.md) |
 | Worker compute budget and usage | personalization | beta | Behind the scenes: the discovery worker's /usage route and its crawl limits | 2026-12-11 | [page](personalization/worker-compute-budget.md) |
 | Ask GO AI (help assistant) with studio how-to videos | studio | beta | every studio (floating "Ask GO AI" button, bottom right), Brand Studio, Photo Studio and the Academy | 2026-12-03 | [page](studio/ask-go-ai.md) |
 | Caption Studio | studio | live | Clipping Studio > clip > Captions; Personalization > Captions > Studio | 2026-11-20 | [page](studio/caption-studio.md) |

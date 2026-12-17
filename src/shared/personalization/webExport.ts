@@ -31,6 +31,7 @@ import type React from 'react'
 import type { PreviewInputProps } from './preview/types'
 import { PersonalizationComposition } from './preview/PersonalizationComposition'
 import { totalDurationInFrames } from './preview/presets'
+import { creditsForInput } from './provenanceWiring'
 import {
   PERSONALIZATION_COMPOSITION_ID,
   WEB_RENDER_EXTENSION,
@@ -69,6 +70,12 @@ export interface WebExportOptions {
   onProgress?: (progress: number) => void
   /** Aborting cancels the render and releases the renderer. */
   signal?: AbortSignal
+  /**
+   * Written into the file's metadata as its description (MP4 `desc`): the credits for openly licensed media used in the video
+   * (see `creditsForInput`). Absent: derived from the project's provenance; empty string writes nothing. Not carried through
+   * the library-animation second pass.
+   */
+  description?: string
 }
 
 export interface WebExportSuccess {
@@ -129,6 +136,8 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    /** Container metadata tags; the credits for openly licensed media go in `description` (or null for none). */
+    metadata?: { description?: string } | null
     licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
@@ -245,6 +254,19 @@ function renderBlocksNewOne(): boolean {
   if (!activeController) return false
   if (!activeController.signal.aborted) return true
   return Date.now() - cancelRequestedAt < CANCEL_SETTLE_GRACE_MS
+}
+
+/**
+ * Lets another renderer (a single-frame capture, or the bulk render queue) share the export's "one render at a time" rule
+ * without touching the export itself. Returns null while a render is running or still unwinding; otherwise the caller owns
+ * the slot until it calls `release()`. Same contract as remix-new-editor's webExport.ts.
+ */
+export function claimRenderSlot(): { controller: AbortController, release: () => void } | null {
+  if (renderBlocksNewOne()) return null
+  const controller = new AbortController()
+  activeController = controller
+  cancelRequestedAt = 0
+  return { controller, release: () => { if (activeController === controller) activeController = null } }
 }
 
 /** True while an export is running. */
@@ -458,6 +480,8 @@ export async function exportPersonalizedVideo(
   }
 
   const withLibrary = hasLibraryAnimations(settings)
+  // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
+  const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
   try {
     const result = await renderer.renderMediaOnWeb({
       composition: {
@@ -474,6 +498,7 @@ export async function exportPersonalizedVideo(
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
       muted: plan.muted,
+      metadata: creditsText ? { description: creditsText.slice(0, 4000) } : null,
       // Remotion 4.x asks every web render for a licence key. A company licence can be supplied through
       // NEXT_PUBLIC_REMOTION_LICENSE_KEY; otherwise the free licence applies (same as the motion-director renderer).
       licenseKey: process.env.NEXT_PUBLIC_REMOTION_LICENSE_KEY || 'free-license',
