@@ -11,6 +11,9 @@ code:
   - src/shared/personalization/localAI/mediapipeTelemetry.ts
   - components/social-publishing/thumbnail/designer/PersonalizePanel.tsx
   - components/social-publishing/thumbnail/designer/ExportPanel.tsx
+  - components/social-publishing/thumbnail/designer/groupOps.ts
+  - components/social-publishing/thumbnail/designer/personalized/exportMp4.ts
+  - components/social-publishing/thumbnail/designer/personalized/motionRegistry.ts
   - apps/video-outreach/src/lib/outreach/thumbnail.js
   - src/lib/outreach/gifEncode.js
 ---
@@ -44,3 +47,15 @@ The distinct template compositions, the new shape options (gradient, shadow, rad
 ## Local-only background removal and face finding
 
 The free cut-out and the face finder load MediaPipe in the browser. MediaPipe's engine tries to send a small usage-log request (a protobuf POST with no picture) to `odml.pa.googleapis.com`; `src/shared/personalization/localAI/mediapipeTelemetry.ts` answers that one host with an empty reply before MediaPipe loads, so a cut-out or face search makes no request outside the app. Every other request, the model and the runtime included, is untouched. It was measured in remix-new-editor with a real browser (background removed from a real portrait, zero outside requests); this repository has the same helper and a unit test (`localAI/__tests__/mediapipeTelemetry.test.ts`) but no browser run of its own yet.
+
+## Editor and export additions (ported from remix-new-editor)
+
+- **Canvas editing:** drag a box round several layers to select them (Shift adds, Ctrl or Cmd toggles, Escape clears), then group, ungroup, rename a group, move, scale, turn, duplicate, lock, hide and reorder it as one. Space or the Hand button moves the view, Ctrl and the wheel zooms about the pointer, Reset view returns to Fit. Layers also copy and paste, and tick boxes align, spread or delete several layers. Code: `groupOps.ts`, `layerOps.ts`, `DesignerStage.tsx`, `ThumbnailDesigner.tsx`.
+- **Compare saved versions:** tick two saved versions to see them side by side with a plain list of what changed; restoring one saves it as the newest revision, so history is never overwritten. Code: `SavedDesignsPanel.tsx`, `personalized/projectDiff.ts`.
+- **MP4 preview:** the Export panel's **Make MP4** button encodes a real H.264 MP4 of the animation in the browser (through the app's existing `mediabunny` dependency, loaded only when the button is pressed). It plays once; the GIF loops. If the browser cannot encode H.264 the button says so. Code: `personalized/exportMp4.ts`.
+- **Movement choices:** the Movement box lists only effects that change the design (play button, presenter, website, greeting fade, headline pop, text drifting, bouncing badge). Code: `personalized/motionRegistry.ts`, `personalized/compile.ts`.
+- **Branding and annotations:** co-branded thumbnails (`personalized/branding.ts`, `coLogoUrl`) and screenshot annotations (`personalized/annotations.ts`) are in the data layer and tests; their panels are not wired into this repository's Personalize panel yet.
+
+Not ported (this repository has no equivalent libraries): the Bulk tab (needs the outreach draft and zip store), the cloud saved-designs client, found-pictures from website discovery, and the picture tools. See the remix-new-editor tracker for those.
+
+Checked in a real Chromium against this repository's designer mounted on its own (not inside the full Next.js app): marquee select, group, move by exactly the drag, Ctrl+wheel zoom, compare and restore, and an H.264 MP4 (600x338, 3 s, 36 frames) read back with ffprobe.
