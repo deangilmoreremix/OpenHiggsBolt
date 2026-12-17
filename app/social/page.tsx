@@ -1,7 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@clerk/nextjs'
+import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
+import { SocialPreview, SOCIAL_LOCKED_ERRORS } from '@/components/social/SocialPreview'
 import { PostmillBulkBridgeHost } from '@/shared/personalization/PostmillBulkBridgeHost'
 import { POSTMILL_ERROR_LINES, POSTMILL_GENERIC_ERROR, POSTMILL_STARTING_NOTE, waitForPostmillUrl } from '@/lib/postmill/sessionClient'
 
@@ -9,15 +11,23 @@ import { POSTMILL_ERROR_LINES, POSTMILL_GENERIC_ERROR, POSTMILL_STARTING_NOTE, w
  * Social (the shared Postmill service) framed from its own origin, plus the host side of Postmill's Bulk Create "Personalized
  * video" output. The server decides access (netlify/functions/postmill-session.js); the render bridge mounts only after it
  * handed back a Postmill URL, and only on this page. Not linked from any menu yet.
+ *
+ * Signed-out visitors and people who have not bought full access (server answers signed_out / not_entitled, before the service is
+ * checked or woken) see a locked preview of real screenshots with the upgrade modal on any click. After they upgrade, or press
+ * "I have upgraded", the server is asked again and the real workspace opens without a reload.
  */
 export default function SocialPage() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
+  const { isPaid, openUpgradeModal } = useSmartVideoAccess()
   const [frameUrl, setFrameUrl] = useState<string | null>(null)
   const [message, setMessage] = useState('Opening Social…')
+  const [locked, setLocked] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const checkAgain = useCallback(() => { setLocked(false); setMessage('Opening Social…'); setAttempt((n) => n + 1) }, [])
 
   useEffect(() => {
     if (!isLoaded) return
-    if (!isSignedIn) { setMessage(POSTMILL_ERROR_LINES.signed_out); return }
+    if (!isSignedIn) { setLocked(true); return }
     let cancelled = false
     waitForPostmillUrl(() => getToken(), {
       isCancelled: () => cancelled,
@@ -25,10 +35,12 @@ export default function SocialPage() {
     }).then((result) => {
       if (cancelled) return
       if (result.url) setFrameUrl(result.url)
+      else if (SOCIAL_LOCKED_ERRORS.has(result.error ?? '')) setLocked(true)
       else setMessage(POSTMILL_ERROR_LINES[result.error ?? ''] || POSTMILL_GENERIC_ERROR)
     })
     return () => { cancelled = true }
-  }, [isLoaded, isSignedIn, getToken])
+    // isPaid: a purchase made in the upgrade modal asks the server again; the server still decides.
+  }, [isLoaded, isSignedIn, getToken, attempt, isPaid])
 
   return (
     <main style={{ display: 'flex', flexDirection: 'column', height: '100vh', background: '#09090b', color: '#fafafa' }}>
@@ -40,6 +52,8 @@ export default function SocialPage() {
           </div>
           <iframe title="Social" src={frameUrl} allow="clipboard-write; fullscreen" style={{ flex: 1, minHeight: 0, width: '100%', border: 'none', background: '#09090b' }} />
         </>
+      ) : locked ? (
+        <SocialPreview onUnlock={() => openUpgradeModal('social')} onCheckAgain={isSignedIn ? checkAgain : undefined} />
       ) : (
         <p data-social-status="" style={{ margin: 0, padding: 24, color: '#a1a1aa', fontSize: 14 }}>{message}</p>
       )}
