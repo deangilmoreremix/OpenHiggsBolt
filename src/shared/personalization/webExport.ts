@@ -18,6 +18,7 @@
  * runtime and never pull the package into a bundle.
  */
 
+import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
 import type {
   CanRenderMediaOnWebOptions,
@@ -30,6 +31,7 @@ import type React from 'react'
 import type { PreviewInputProps } from './preview/types'
 import { PersonalizationComposition } from './preview/PersonalizationComposition'
 import { totalDurationInFrames } from './preview/presets'
+import { creditsForInput } from './provenanceWiring'
 import {
   PERSONALIZATION_COMPOSITION_ID,
   WEB_RENDER_EXTENSION,
@@ -40,6 +42,7 @@ import {
   type WebExportPlan,
   type WebRenderCodecSupport,
 } from './finalOutput'
+
 
 /** Video codecs the export engine can ask the renderer for. */
 export type WebExportVideoCodec = 'h264' | 'vp9' | 'vp8'
@@ -67,6 +70,12 @@ export interface WebExportOptions {
   onProgress?: (progress: number) => void
   /** Aborting cancels the render and releases the renderer. */
   signal?: AbortSignal
+  /**
+   * Written into the file's metadata as its description (MP4 `desc`): the credits for openly licensed media used in the video
+   * (see `creditsForInput`). Absent: derived from the project's provenance; empty string writes nothing. Not carried through
+   * the library-animation second pass.
+   */
+  description?: string
 }
 
 export interface WebExportSuccess {
@@ -127,6 +136,8 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    /** Container metadata tags; the credits for openly licensed media go in `description` (or null for none). */
+    metadata?: { description?: string } | null
     licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
@@ -243,6 +254,19 @@ function renderBlocksNewOne(): boolean {
   if (!activeController) return false
   if (!activeController.signal.aborted) return true
   return Date.now() - cancelRequestedAt < CANCEL_SETTLE_GRACE_MS
+}
+
+/**
+ * Lets another renderer (a single-frame capture, or the bulk render queue) share the export's "one render at a time" rule
+ * without touching the export itself. Returns null while a render is running or still unwinding; otherwise the caller owns
+ * the slot until it calls `release()`. Same contract as remix-new-editor's webExport.ts.
+ */
+export function claimRenderSlot(): { controller: AbortController, release: () => void } | null {
+  if (renderBlocksNewOne()) return null
+  const controller = new AbortController()
+  activeController = controller
+  cancelRequestedAt = 0
+  return { controller, release: () => { if (activeController === controller) activeController = null } }
 }
 
 /** True while an export is running. */
@@ -455,6 +479,9 @@ export async function exportPersonalizedVideo(
     signal.addEventListener('abort', forwardAbort, { once: true })
   }
 
+  const withLibrary = hasLibraryAnimations(settings)
+  // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
+  const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
   try {
     const result = await renderer.renderMediaOnWeb({
       composition: {
@@ -471,15 +498,33 @@ export async function exportPersonalizedVideo(
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
       muted: plan.muted,
+      metadata: creditsText ? { description: creditsText.slice(0, 4000) } : null,
       // Remotion 4.x asks every web render for a licence key. A company licence can be supplied through
       // NEXT_PUBLIC_REMOTION_LICENSE_KEY; otherwise the free licence applies (same as the motion-director renderer).
       licenseKey: process.env.NEXT_PUBLIC_REMOTION_LICENSE_KEY || 'free-license',
       signal: controller.signal,
       onProgress: (progress) => {
-        onProgress?.(clampProgress(progress.progress))
+        // With library animations a second pass follows, so this pass fills the first 70% of the bar.
+        onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
       },
     })
     const blob = await result.getBlob()
+    if (withLibrary) {
+      // The animations run in the studio's sandboxed export page: render them over the finished video (and around it, for intros and outros).
+      const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
+        // Same container and codec as the first pass, so a browser without H.264 still works.
+        container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
+        videoCodec: plan.profile.videoCodec,
+        audioCodec: plan.audioCodec,
+        muted: plan.muted,
+        signal: controller.signal,
+        onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
+      })
+      if (!second.ok) {
+        return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
+      }
+      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning }
+    }
     return {
       ok: true,
       blob,

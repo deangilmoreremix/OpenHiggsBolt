@@ -70,8 +70,8 @@ describe('StandaloneShell — I3 regression (useIsSignedIn removed)', () => {
       path.join(process.cwd(), 'components/StandaloneShell.js'),
       'utf-8',
     );
-    // The fix lives at components/StandaloneShell.js:103.
-    expect(src).toContain('useAuth().isSignedIn');
+    // Sign-in state comes from Clerk's useAuth(), destructured (the form used since #253 adds isLoaded beside it).
+    expect(src).toMatch(/const\s*\{[^}]*\bisSignedIn\b[^}]*\}\s*=\s*useAuth\(\)/);
     expect(src).not.toMatch(/useIsSignedIn\s*\(/);
   });
 });

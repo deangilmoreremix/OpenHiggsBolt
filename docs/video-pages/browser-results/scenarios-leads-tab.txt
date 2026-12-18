@@ -1,0 +1,82 @@
+Pages
+Published
+Copy link
+Embed
+Open
+Unpublish
+SAVE
+Design
+Personal links
+Leads
+Analytics
+LEADS
+3
+LEAD GENERATOR
+3
+LIST BUILDER
+0
+PERSONALIZER
+0
+FROM PERSONAL LINKS
+1
+OF VIEWERS SIGNED UP
+60%
+LEADS FROM THIS PAGE
+All matches
+High match
+Medium match
+Low match
+All sources
+Direct or unknown
+newsletter / email
+CSV
+
+The score shows how well a lead matches your own scoring rules. It does not predict whether they will buy. Hover a score to see why.
+
+WHEN	WHO	TYPE	MATCH SCORE	SOURCE	NAME	EMAIL	COMPANY
+12/13/2026, 11:39:17 AM	Direct visit	Lead Generator	55 · Medium match
++30 Gave a company; +25 Gave a name
+	
+newsletter / email
+Same e-mail sent 1 time before
+	Vee Again	v1.mxlrsiik@example.org	Acme
+12/13/2026, 11:38:36 AM	Maya	Lead Generator	55 · Medium match
++30 Gave a company; +25 Gave a name
+	
+Direct or unknown
+	Maya	v3.mxlrsiik@example.org	Brightline
+12/13/2026, 11:38:22 AM	Direct visit	Lead Generator	55 · Medium match
++30 Gave a company; +25 Gave a name
+	
+newsletter / email
+	Vee One	v1.mxlrsiik@example.org	Acme
+FORM AND SCORING
+
+Choose the questions on your form, group them into up to 4 steps, and show a question only when an earlier answer calls for it. Scores use only the rules you write here.
+
+ADD A QUALIFICATION QUESTION
+Budget
+When do you want to start?
+What are you interested in?
+
+No questions yet. Add one below or use a qualification question above.
+
+Add a question 0 of 16
+SCORING RULES
+
+Each rule adds or removes points when an answer matches. The score shows how well a lead matches your own criteria. It does not predict whether they will buy.
+
+is
+is not
+is one of
+is filled in
+is empty
+contains
+is
+is not
+is one of
+is filled in
+is empty
+contains
+Add a scoring rule
+WHERE LEADS GO

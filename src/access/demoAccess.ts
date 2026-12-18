@@ -43,13 +43,14 @@ export const DEMO_ACCESS_RESULT: AccessResult = {
   access: {
     clerkUserId: 'demo-user',
     email: 'demo@example.com',
-    entitlements: { smartvideo_go: true, smartvideo_viral: true, go_viral_ai: true, video_outreach: true, smart_agent_sdr: true },
+    entitlements: { smartvideo_go: true, smartvideo_viral: true, go_viral_ai: true, video_outreach: true, smart_agent_sdr: true, smartsalesai: true },
     status: 'active',
     source: 'demo',
     hasSmartVideoGo: true,
     hasSmartVideoViral: true,
     hasVideoOutreach: true,
     hasSmartAgentSdr: true,
+    hasSmartSalesAI: true,
     isSuperUser: false,
   },
 } as AccessResult;

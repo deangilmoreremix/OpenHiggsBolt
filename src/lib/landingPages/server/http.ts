@@ -17,8 +17,11 @@ export async function serviceDb() {
 }
 
 export function clientIpOf(req: NextRequest): string | undefined {
-  // First x-forwarded-for entry (client behind Netlify). A direct caller can forge it, so the limit is
-  // defence in depth; unkeyed callers share one bucket (same idiom as the demo routes).
+  // Netlify sets x-nf-client-connection-ip itself (a caller cannot supply it through the platform), so it is trusted first.
+  // Otherwise the first x-forwarded-for entry; a direct caller can forge that one, so the limit is defence in depth, and
+  // unkeyed callers share one bucket (same idiom as the demo routes).
+  const trusted = req.headers.get('x-nf-client-connection-ip')?.trim()
+  if (trusted) return trusted
   const forwarded = req.headers.get('x-forwarded-for')
   if (forwarded) {
     const first = forwarded.split(',')[0].trim()
@@ -46,7 +49,7 @@ export async function readJson(req: NextRequest, maxBytes = 300_000): Promise<Re
 }
 
 export function errorResponse(err: unknown) {
-  if (err instanceof HttpError) return NextResponse.json({ error: err.message, code: err.code }, { status: err.status })
+  if (err instanceof HttpError) return NextResponse.json({ error: err.message, code: err.code, ...((err as { extra?: object }).extra || {}) }, { status: err.status })
   console.error('[landing-pages]', err instanceof Error ? err.message : 'unknown error')
   return NextResponse.json({ error: 'Something went wrong', code: 'SERVER_ERROR' }, { status: 500 })
 }

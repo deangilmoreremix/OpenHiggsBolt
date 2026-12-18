@@ -3,7 +3,12 @@
  * One definition of "which models exist and what they accept", shared by the browser (model catalog /
  * node inspector) and the Netlify function (validation), built from the app's MuAPI catalog.
  */
-import { t2iModels, i2iModels, t2vModels, i2vModels, v2vModels, lipsyncModels, audioModels, videoToolsModels } from '../models.js';
+import * as models from '../models.js';
+
+const { t2iModels, i2iModels, t2vModels, i2vModels, v2vModels, lipsyncModels, audioModels } = models;
+// The catalog has no `videoToolsModels` export (it never had one, so this list was always empty); reading it off
+// the namespace keeps that behaviour without a named import that strict bundlers (Netlify's v2 functions) reject.
+const videoToolsModels = models.videoToolsModels ?? [];
 
 export const KINDS = [
   ['t2i', t2iModels, 'image', 'image'],

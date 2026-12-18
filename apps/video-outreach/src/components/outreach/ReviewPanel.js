@@ -1,0 +1,183 @@
+// apps/video-outreach/src/components/outreach/ReviewPanel.js
+//
+// Prospect business review on the Prospects step: a duplicate-business notice (merge / skip / keep, never blocking), "saved profile" and
+// approval chips on each prospect row, and the Review card where facts, assets, script, thumbnail, message and page are approved per prospect or
+// for the whole campaign. Approvals are tied to the research profile revision (a refresh makes them "needs review" again, nothing is lost) and are
+// kept on this device (IndexedDB) and, when the account store exists, synced to the account. Nothing here sends, generates or publishes anything.
+//
+// The rules live in lib/outreach/review/*.js (pure, tested); this file only draws them with the studio's own helpers.
+import { KINDS, KIND_LABELS, STATUS_LABELS, approve, override, revoke, approveMany, statuses, staleKinds, isReady, summarize, contextFor, dropRecords } from '../../lib/outreach/review/approvals.js';
+import { findDuplicates, mergeProspects, skipProspects, describeDuplicate } from '../../lib/outreach/review/dedupe.js';
+import { businessKey, contactKey, labelOf } from '../../lib/outreach/review/business.js';
+import { recordBusiness, seedFromBusiness, knownFromRegistry, knownFromLibrary } from '../../lib/outreach/review/registry.js';
+import { savedFor, hostGetters } from '../../lib/outreach/review/savedBusiness.js';
+import { createReviewSync, emptyState, STATUS, statusText } from '../../lib/outreach/review/sync.js';
+import { createSupabaseRemote } from '../../lib/outreach/review/remote.js';
+import { mergeAll } from '../../lib/outreach/review/merge.js';
+
+const TONE = { needs_review: 'border-amber-300/40 text-amber-200', approved: 'border-emerald-400/50 text-emerald-300', exception: 'border-red-400/50 text-red-300', overridden: 'border-sky-400/50 text-sky-300' };
+const ROWS = 100;
+const SYNC_DELAY_MS = 1500;
+
+/**
+ * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, ui:{el,button,card,field,textInput}, research:object,
+ *           helpers:{ siteKey:Function, fillTemplate:Function, contactValues:Function, emailFor:Function, listLibrary:Function, libraryDraft:Function },
+ *           userId:()=>string|null, getDb:()=>Promise<object>, sync?:object }} ctx
+ */
+export function createReviewPanel({ getDraft, persist, rerender, ui, research, helpers, userId, getDb, sync = null }) {
+  const { el, button, card } = ui;
+  const draft = () => getDraft();
+  const store = sync || createReviewSync({ userId, remote: createSupabaseRemote(getDb, userId) });
+  const st = { loaded: '', businesses: {}, bsynced: {}, synced: {}, status: STATUS.local, conflicts: {}, library: null, timer: null, busy: false, showAll: false };
+  const reviews = () => draft().reviews || {};
+  const setReviews = (next) => { draft().reviews = next; changed(); };
+
+  const campaignKey = () => { const d = draft(); if (d.campaign?.id) return String(d.campaign.id); if (!d.reviewKey) { d.reviewKey = `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; } return d.reviewKey; };
+  const recOf = (c) => draft().research?.[String(c.id)];
+  const ctxOf = (c) => {
+    const d = draft(); const rec = recOf(c); const profile = rec ? research.runner.profileOf(rec) : null; const link = (d.campaign?.links || []).find((l) => String(l.contactId) === String(c.id));
+    const key = helpers.siteKey(c.website); const logo = research.approvedLogoFor?.(c) || (key && d.siteLogos?.[key]) || profile?.brand?.logos?.[0]?.value || '';
+    const bg = c.backgroundImage || rec?.selectedBackground || (key && d.siteShots?.[key]) || '';
+    return contextFor({ researchRec: rec, profile, hasLogo: !!logo, hasBackground: !!bg, assetUrls: [logo, typeof bg === 'string' ? bg : JSON.stringify(bg || '')],
+      scriptText: helpers.fillTemplate(d.greeting, helpers.contactValues(c), d.fallbacks), messageText: helpers.emailFor({ email: d.email, fallbacks: d.fallbacks, contact: c, link: link?.link || '' }).text,
+      thumbnailUrl: link?.thumbnailUrl || '', pageUrl: link?.pageLink || '' });
+  };
+  const rowsOf = () => (draft().contacts || []).map((c) => ({ c, ck: contactKey(c), bk: businessKey(c), ctx: ctxOf(c) }));
+
+  // ---- keep the registry, the device copy and the account store in step -------------------------------------------------------------------
+  function changed() {
+    persist();
+    clearTimeout(st.timer);
+    st.timer = setTimeout(() => { flush().catch(() => {}); }, SYNC_DELAY_MS);
+    rerender();
+  }
+  async function flush() {
+    const key = campaignKey(); const d = draft();
+    let biz = st.businesses;
+    for (const c of d.contacts || []) biz = recordBusiness(biz, c, recOf(c), { campaignKey: key, campaignName: d.name });
+    st.businesses = biz;
+    const state = { records: reviews(), synced: st.synced, businesses: biz, bsynced: st.bsynced };
+    await store.save(key, state);
+    const r = await store.sync(key, state);
+    st.status = r.status; st.conflicts = r.conflicts; st.synced = r.state.synced; st.businesses = r.state.businesses; st.bsynced = r.state.bsynced;
+    if (JSON.stringify(r.state.records) !== JSON.stringify(reviews())) { d.reviews = r.state.records; persist(); }
+    rerender();
+  }
+  /** Once per account and campaign: read the device copy, merge it with the draft, then try the account store. */
+  function ensureLoaded() {
+    const tag = `${userId() || ''}|${campaignKey()}`;
+    if (st.loaded === tag) return; st.loaded = tag;
+    (async () => {
+      const local = await store.load(campaignKey());
+      const m = mergeAll(reviews(), local.records, local.synced);
+      draft().reviews = m.merged; st.synced = local.synced; st.businesses = local.businesses; st.bsynced = local.bsynced;
+      st.library = null; st.status = userId() ? st.status : STATUS.signedOut;
+      await flush();
+    })().catch(() => { st.status = STATUS.error; rerender(); });
+  }
+  const library = () => {
+    if (!st.library) { try { st.library = knownFromLibrary(helpers.listLibrary().map((e) => ({ id: e.id, name: e.name, contacts: helpers.libraryDraft(e.id)?.contacts || [] })), { exceptCampaignId: draft().campaign?.id || '' }); } catch { st.library = []; } }
+    return st.library;
+  };
+
+  // ---- duplicates -------------------------------------------------------------------------------------------------------------------------
+  // Remembered while the list, the dismissed notices and the registry are unchanged (rows ask for it once each; 500 prospects must stay quick).
+  let dupMemo = null;
+  const dupGroups = () => {
+    const contacts = draft().contacts || []; const dismissed = draft().dupDismissed || [];
+    const sig = `${contacts.map((c) => `${c.id}\u0001${c.website || ''}\u0001${c.company || ''}\u0001${c.address || ''}`).join('\u0002')}|${dismissed.join(',')}|${Object.keys(st.businesses).length}|${campaignKey()}`;
+    if (dupMemo?.sig === sig && dupMemo.biz === st.businesses) return dupMemo.groups;
+    const groups = findDuplicates({ contacts, known: [...library(), ...knownFromRegistry(st.businesses, { exceptCampaignKey: campaignKey() })], dismissed });
+    dupMemo = { sig, biz: st.businesses, groups }; return groups;
+  };
+  // Saved-profile lookups read the host's saved clients; once per couple of seconds is plenty for the chips.
+  let savedMemo = null;
+  const savedMap = () => {
+    const contacts = draft().contacts || []; const sig = contacts.map((c) => `${c.id}\u0001${c.website || ''}`).join('\u0002');
+    if (savedMemo && savedMemo.sig === sig && Date.now() - savedMemo.at < 2000) return savedMemo.map;
+    const g = hostGetters(); const map = g ? savedFor(contacts, (host) => g.one(`https://${host}`)) : {};
+    savedMemo = { sig, at: Date.now(), map }; return map;
+  };
+  /** Same clean-up as the Remove button: research, selection, review records and the generated campaign of the removed prospects. */
+  const removeFromCampaign = (removedIds, before) => {
+    const d = draft(); const gone = new Set(removedIds.map(String));
+    for (const id of gone) { if (d.research) delete d.research[String(id)]; research.selected.delete(String(id)); }
+    d.campaign = null; setReviews(dropRecords(reviews(), before.filter((c) => gone.has(String(c.id))).map(contactKey)));
+  };
+  function duplicateNotice() {
+    const d = draft(); const open = dupGroups().filter((g) => !g.dismissed); if (!open.length) return null;
+    const box = el('div', 'rounded-xl border border-amber-300/30 bg-amber-300/5 p-3 flex flex-col gap-2 text-xs'); box.setAttribute('data-outreach-duplicates', '');
+    box.appendChild(el('p', 'font-bold text-amber-100', `${open.length} business${open.length === 1 ? '' : 'es'} may be in your lists twice`));
+    box.appendChild(el('p', 'text-white/55', 'This does not stop you. Two people at one business is fine; merge or skip only if you meant one prospect.'));
+    for (const g of open.slice(0, 5)) {
+      const row = el('div', 'flex flex-col gap-1 border-t border-white/5 pt-2'); row.appendChild(el('p', 'text-white/80', describeDuplicate(g, d.contacts || [])));
+      const btns = el('div', 'flex flex-wrap gap-2');
+      if (g.within.length > 1) { const m = button('Merge into one', { small: true }); m.setAttribute('data-outreach-dup-merge', g.key); m.addEventListener('click', () => { const before = d.contacts; const r = mergeProspects(before, g.within); d.contacts = r.contacts; removeFromCampaign(r.removedIds, before); }); btns.appendChild(m); }
+      const skipIds = g.within.length > 1 ? g.within.slice(1) : g.ids;
+      const s = button(g.within.length > 1 ? 'Skip the extra ones' : 'Skip this prospect', { small: true }); s.setAttribute('data-outreach-dup-skip', g.key);
+      s.addEventListener('click', () => { const before = d.contacts; const r = skipProspects(before, skipIds); d.contacts = r.contacts; removeFromCampaign(r.removedIds, before); });
+      const keep = button(g.within.length > 1 ? 'Keep both' : 'Keep anyway', { small: true }); keep.setAttribute('data-outreach-dup-keep', g.key);
+      keep.addEventListener('click', () => { d.dupDismissed = [...new Set([...(d.dupDismissed || []), g.key])]; setReviews(reviews()); });
+      btns.append(s, keep); row.appendChild(btns); box.appendChild(row);
+    }
+    if (open.length > 5) box.appendChild(el('p', 'text-white/45', `...and ${open.length - 5} more`));
+    return box;
+  }
+
+  // ---- row chips on the prospect list -----------------------------------------------------------------------------------------------------
+  const chip = (text, tone) => el('span', `rounded-full border px-2 py-0.5 text-[10px] font-semibold ${tone || 'border-white/15 text-white/60'}`, text);
+  function rowBadges(c) {
+    const wrap = el('div', 'flex flex-wrap gap-1 mt-1'); wrap.setAttribute('data-outreach-review-badges', String(c.id));
+    const saved = savedMap()[String(c.id)];
+    if (saved) { const k = chip('Saved profile', 'border-emerald-400/40 text-emerald-300'); k.title = saved.stale ? 'A saved profile for this website exists, but it may be out of date.' : 'This website is already saved: it is not read again for a Quick research.'; wrap.appendChild(k); }
+    const bk = businessKey(c); const dup = dupGroups().find((g) => g.key === bk && !g.dismissed && g.ids.includes(String(c.id)));
+    if (dup) wrap.appendChild(chip('Duplicate business', 'border-amber-300/40 text-amber-200'));
+    const s = statuses(reviews(), contactKey(c), ctxOf(c)); const n = KINDS.filter((k) => s[k] === 'approved' || s[k] === 'overridden').length;
+    if (recOf(c) || n) wrap.appendChild(chip(`${n}/${KINDS.length} reviewed`, isReady(s) ? TONE.approved : ''));
+    return wrap.childNodes.length ? wrap : null;
+  }
+
+  // ---- the Review card --------------------------------------------------------------------------------------------------------------------
+  function toggle(row, kind) {
+    const status = statuses(reviews(), row.ck, row.ctx)[kind]; const base = { businessKey: row.bk };
+    if (status === 'needs_review') { const r = approve(reviews(), row.ck, kind, row.ctx[kind], base); if (r.ok) setReviews(r.reviews); }
+    else if (status === 'approved' || status === 'overridden') setReviews(revoke(reviews(), row.ck, kind));
+    else { const why = window.prompt(`${KIND_LABELS[kind]} is missing for ${labelOf(row.c)}. Go ahead without it? Say why (kept with the approval):`, ''); if (why !== null) { const r = override(reviews(), row.ck, kind, row.ctx[kind], { ...base, reason: why }); if (r.ok) setReviews(r.reviews); else window.alert(`Not saved: ${r.reason}.`); } }
+  }
+  function render() {
+    ensureLoaded();
+    const d = draft(); const root = card('Review and approve', 'Check what each prospect will get before you generate. Click an item to approve it, click again to take it back. Missing items ask you why before you go ahead.');
+    root.setAttribute('data-outreach-review', '');
+    const rows = rowsOf(); if (!rows.length) return root;
+    const sum = summarize(reviews(), rows.map((r) => ({ ck: r.ck, ctx: r.ctx })));
+    root.appendChild(el('p', 'text-xs text-white/70', `${sum.ready} of ${sum.prospects} prospects fully reviewed · ${sum.total.approved} approved · ${sum.total.needs_review} need review · ${sum.total.exception} missing · ${sum.total.overridden} overridden`));
+    const sy = el('p', `text-xs ${st.status === STATUS.synced ? 'text-white/50' : 'text-amber-200'}`, statusText(st.status)); sy.setAttribute('data-outreach-review-sync', st.status); root.appendChild(sy);
+    const conflictKeys = Object.keys(st.conflicts || {});
+    if (conflictKeys.length) root.appendChild(el('p', 'text-xs text-amber-200', `${conflictKeys.length} prospect${conflictKeys.length === 1 ? ' was' : 's were'} changed on another device at the same time. Those items are back to "needs review".`));
+    const stale = rows.filter((r) => staleKinds(reviews(), r.ck, r.ctx).length);
+    if (stale.length) root.appendChild(el('p', 'text-xs text-amber-200', `${stale.length} prospect${stale.length === 1 ? '' : 's'} need a second look: their research was refreshed or the text changed after you approved. Your earlier approvals are kept below as "needs review".`));
+    const bar = el('div', 'flex flex-wrap gap-2');
+    const targets = rows.map((r) => ({ ck: r.ck, businessKey: r.bk, ctx: r.ctx }));
+    const all = button('Approve everything that is there', { primary: true, small: true }); all.setAttribute('data-outreach-review-approve-all', '');
+    all.addEventListener('click', () => { const r = approveMany(reviews(), targets, KINDS); setReviews(r.reviews); });
+    bar.appendChild(all);
+    for (const k of KINDS) { const b = button(`Approve all ${KIND_LABELS[k].toLowerCase()}`, { small: true }); b.addEventListener('click', () => setReviews(approveMany(reviews(), targets, [k]).reviews)); bar.appendChild(b); }
+    if (st.status !== STATUS.synced) { const rt = button('Try syncing again', { small: true }); rt.addEventListener('click', () => { store.retry(); flush().catch(() => {}); }); bar.appendChild(rt); }
+    root.appendChild(bar);
+    const list = el('div', 'flex flex-col divide-y divide-white/5 max-h-[420px] overflow-y-auto');
+    for (const r of rows.slice(0, st.showAll ? rows.length : ROWS)) {
+      const s = statuses(reviews(), r.ck, r.ctx); const line = el('div', 'flex flex-wrap items-center gap-2 py-2 text-xs'); line.setAttribute('data-outreach-review-row', String(r.c.id));
+      line.appendChild(el('span', 'w-40 truncate font-semibold text-white/90', labelOf(r.c)));
+      for (const k of KINDS) { const b = el('button', `rounded-full border px-2 py-0.5 text-[11px] font-semibold ${TONE[s[k]]}`, `${KIND_LABELS[k]}: ${STATUS_LABELS[s[k]]}`); b.type = 'button'; b.setAttribute('data-outreach-review-item', `${r.c.id}:${k}`); b.addEventListener('click', () => toggle(r, k)); line.appendChild(b); }
+      const rec = recOf(r.c); const biz = st.businesses[r.bk];
+      if (rec && biz && seedFromBusiness(rec, biz).applied.length) { const u = button('Use approved facts from before', { small: true }); u.title = 'Fill in values you already approved for this business in another campaign. Nothing you typed is replaced.'; u.addEventListener('click', () => { d.research = { ...d.research, [String(r.c.id)]: seedFromBusiness(rec, biz).rec }; setReviews(reviews()); }); line.appendChild(u); }
+      list.appendChild(line);
+    }
+    root.appendChild(list);
+    if (rows.length > ROWS && !st.showAll) { const more = button(`Show all ${rows.length}`, { small: true }); more.addEventListener('click', () => { st.showAll = true; rerender(); }); root.appendChild(more); }
+    return root;
+  }
+  /** The review state of one prospect's business facts: needs_review | approved | exception | overridden (the personal page uses only approved ones). */
+  const factsStatusOf = (c) => statuses(reviews(), contactKey(c), ctxOf(c)).facts;
+  return { render, duplicateNotice, rowBadges, flush, state: st, store, factsStatusOf };
+}

@@ -9,6 +9,7 @@ import {
   type MotionCategoryKey,
   type MotionTemplate,
 } from "@/data/motionRecipeCatalog";
+import { LIBRARY_EXTRAS } from "../lib/libraryExtras";
 import MotionRecipeCard from "../components/MotionRecipeCard";
 import { useStore } from "../store";
 import { setDragPayload } from "../dnd";
@@ -89,9 +90,8 @@ export default function LibraryPanel({
    *                 their sessions were built from */
   const source = useMemo<readonly MotionTemplate[]>(() => {
     if (tab === "templates") {
-      const list = categories?.length
-        ? MOTION_TEMPLATE_CARDS.filter((t) => categories.includes(t.category))
-        : MOTION_TEMPLATE_CARDS;
+      const all = [...MOTION_TEMPLATE_CARDS, ...LIBRARY_EXTRAS];
+      const list = categories?.length ? all.filter((t) => categories.includes(t.category)) : all;
       return list;
     }
     const out: MotionTemplate[] = [];

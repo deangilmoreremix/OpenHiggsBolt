@@ -4,6 +4,8 @@
 // Copy is written for SmartWarmupAI and only claims what the studio does (see the studio's own feature set):
 // warmup never guarantees inbox placement, and the pages must not promise anything about demo or sandbox behavior.
 
+import { DEPTH } from './depth.mjs';
+
 export const WARMUP_BASE = '/email-warmup';
 export const STUDIO_PATH = '/studio/smartwarmupai';
 export const PRODUCT = 'SmartWarmupAI';
@@ -11,10 +13,10 @@ const SHOT = (name) => `/email-warmup/img/${name}.webp`;
 
 /** @typedef {{ slug:string, nav:string, studio:string, studioLabel:string, title:string, h1:string, lead:string,
  *   shot:string, description:string, cards:{title:string, text:string}[], steps:string[], note?:string,
- *   faq:{q:string, a:string}[] }} WarmupPage */
+ *   faq:{q:string, a:string}[], sections?:{h2:string, lead:string, items:{title:string, text:string}[]}[] }} WarmupPage */
 
 /** @type {WarmupPage[]} */
-export const WARMUP_PAGES = [
+const SHORT_PAGES = [
   {
     slug: 'warmup',
     nav: 'Warmup',
@@ -406,6 +408,9 @@ export const WARMUP_PAGES = [
     faq: [{ q: 'How big should the first batch be?', a: 'Start small, check replies and placement, then widen the list.' }],
   },
 ];
+
+/** The short page data with the long-form sections from depth.mjs merged over it (a page there may also replace h1 and lead). */
+export const WARMUP_PAGES = SHORT_PAGES.map((p) => ({ ...p, ...(DEPTH[p.slug] ?? { sections: [] }) }));
 
 export const PRODUCT_PAGES = WARMUP_PAGES.filter((p) => p.group !== 'use-case');
 export const USE_CASE_PAGES = WARMUP_PAGES.filter((p) => p.group === 'use-case');

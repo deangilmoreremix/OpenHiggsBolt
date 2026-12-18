@@ -17,6 +17,12 @@ export function leadKindFor(formType) {
   return 'lead-form';
 }
 
+/**
+ * The lead route only stores answers whose key is letters, digits, space, _ . - (up to 64). A question such as "When do you want to start?"
+ * would be dropped there without a word, so its token loses the other characters first. Labels that already fit are unchanged.
+ */
+export const storableKey = (token) => String(token ?? '').replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 64);
+
 export const safeLeadKind = (kind) => (LEAD_KINDS.includes(kind) ? kind : 'lead-form');
 
 /**
@@ -31,7 +37,8 @@ export function tokenAnswers(fields, data) {
   list.forEach((f, i) => {
     const v = data?.[f.key];
     used.add(f.key);
-    if (v !== undefined && v !== null && String(v).trim() !== '') out[tokens[i]] = String(v).trim().slice(0, 2000);
+    const key = storableKey(tokens[i]) || tokens[i];
+    if (v !== undefined && v !== null && String(v).trim() !== '') out[key] = String(v).trim().slice(0, 2000);
   });
   for (const [k, v] of Object.entries(data || {})) {
     if (used.has(k) || v === undefined || v === null || String(v).trim() === '') continue;

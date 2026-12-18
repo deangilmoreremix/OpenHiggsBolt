@@ -1388,6 +1388,8 @@ export default function LipSyncStudio({
                   />
                 </div>
               )}
+              {/* Always-visible Personalize control, like Draw / Recipes / Library. */}
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
             </PromptControls>
 
             {/* Generate button */}

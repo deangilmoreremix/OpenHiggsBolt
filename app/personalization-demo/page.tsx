@@ -61,7 +61,7 @@ export default function PersonalizationDemoPage() {
     return (
       <div style={{ minHeight: '100vh', background: '#0a0a0b', color: 'white', padding: 20 }}>
         <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 8 }}>Personalization Modal — Design Preview</h1>
-        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Loading...</p>
+        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Loading…</p>
       </div>
     )
   }

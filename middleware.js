@@ -1,10 +1,10 @@
-import { withPageTracking } from './lib/pageCsp.js';
+import { withPageTracking, withEmbedProviders, pageKeyOf, isFramedLoad, withFrameAncestors, frameAncestorsLookup } from './lib/pageCsp.js';
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import { shouldBypassClerkForE2e } from './lib/e2eAuthBypass.js';
 
 const isProtectedRoute = createRouteMatcher([
-  '/studio(.*)',
+  '/studio(/.*)?',   // not '/studio(.*)': that also gated the public /studios guides
   '/vfx(.*)',
   '/account(.*)',
   '/api/vfx(.*)',
@@ -36,6 +36,48 @@ const AGENTSDR_FRAME = (() => {
   }
 })();
 
+// SmartReports (apps/smartreports) runs on its own origin (apps/smartreports-brand/README.md) and is framed by the SmartReports tab. Only a plain https origin is allowed.
+const SMARTREPORTS_FRAME = (() => {
+  try {
+    const u = new URL(process.env.SMARTREPORTS_URL || '');
+    return u.protocol === 'https:' ? ` ${u.origin}` : '';
+  } catch {
+    return '';
+  }
+})();
+
+// Postmill (the Social page, app/social) runs on its own origin and is framed there. Only a plain https origin, taken from the same setting the sign-in uses.
+const POSTMILL_FRAME = (() => {
+  try {
+    const u = new URL(process.env.POSTMILL_URL || '');
+    return u.protocol === 'https:' ? ` ${u.origin}` : '';
+  } catch {
+    return '';
+  }
+})();
+
+// SmartSales AI's Advanced AI (apps/decroche, docs/features/apps/smartsales-ai.md) runs on its own origin and is framed ONLY after the customer clicks
+// "Start Advanced AI". Only a plain https origin is allowed. Listing it in frame-src / connect-src does not contact it (connect-src is what lets
+// the Progress tab read the hosted training summary, and only after Advanced AI has been started).
+const SMARTSALES_FRAME = (() => {
+  try {
+    const u = new URL(process.env.SMARTSALES_URL || process.env.NEXT_PUBLIC_SMARTSALES_URL || '');
+    return u.protocol === 'https:' ? ` ${u.origin}` : '';
+  } catch {
+    return '';
+  }
+})();
+
+// SmartChat (apps/openchatcut, docs/features/apps/smartchat.md) runs on its own origin and is framed by the SmartChat tab. Only a plain https origin is allowed.
+const SMARTCHAT_FRAME = (() => {
+  try {
+    const u = new URL(process.env.NEXT_PUBLIC_SMARTCHAT_URL || '');
+    return u.protocol === 'https:' ? ` ${u.origin}` : '';
+  } catch {
+    return '';
+  }
+})();
+
 const CSP = [
   "default-src 'self'",
   // cdn.jsdelivr.net: Transformers.js loads its ONNX Runtime WASM loader from there
@@ -44,14 +86,14 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://clerk.go.smartvid.app https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com" + IMPECCABLE_LIVE_DEV,
+  "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com" + SMARTSALES_FRAME + IMPECCABLE_LIVE_DEV,
   "font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com",
   "worker-src 'self' blob:",
-  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME,
+  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + SMARTREPORTS_FRAME + POSTMILL_FRAME + SMARTSALES_FRAME + SMARTCHAT_FRAME,
 ].join('; ');
 
 function cspFor(pathname = '') {
-  return withPageTracking(CSP, pathname);
+  return withEmbedProviders(withPageTracking(CSP, pathname), pathname);
 }
 
 function localeFromPathname() {
@@ -142,8 +184,15 @@ const clerkHandler = clerkMiddleware(async (auth, request) => {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-locale', locale);
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  return applyResponseHeaders(response, locale, request.nextUrl.pathname);
+  requestHeaders.set('x-pathname', url.pathname); // lets app/p/[slug]/not-found.tsx say why a page is unavailable; always overwritten here, never trusted from the client
+  const response = applyResponseHeaders(NextResponse.next({ request: { headers: requestHeaders } }), locale, request.nextUrl.pathname);
+  // Embedding (VP-110): a /p/<page> loaded in a frame may only be framed by the owner's saved sites.
+  const pageKey = pageKeyOf(url.pathname);
+  if (pageKey && isFramedLoad(request.headers, url.searchParams)) {
+    const frame = await frameAncestorsLookup(url.origin, pageKey);
+    if (frame) response.headers.set('Content-Security-Policy', withFrameAncestors(response.headers.get('Content-Security-Policy') || '', frame));
+  }
+  return response;
 });
 
 // Local-only E2E bypass: must run BEFORE clerkMiddleware, because Clerk issues

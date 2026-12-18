@@ -5,7 +5,10 @@
 
 import { localMediaBlob } from './localMedia.js';
 
-export const RUNNER_URL = '/export-runner.html';
+// The sandboxed pages are built with the studio (apps/video-outreach, base `/video-outreach-app/`). `import.meta.env` only exists under
+// Vite; the personalization modal (Next.js) imports this file too, so fall back to the same folder.
+const PAGES_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/video-outreach-app/';
+export const RUNNER_URL = `${PAGES_BASE}export-runner.html`;
 
 let runner = null; // { iframe, ready: Promise }
 
@@ -63,10 +66,12 @@ export async function inlineLocalMedia(model) {
  * Render `model` to a video Blob.
  * @returns {Promise<Blob>}
  */
-export async function exportModel(model, { container = 'mp4', quality = '1080p', videoBitrate, onProgress, signal } = {}) {
+export async function exportModel(model, { container = 'mp4', videoCodec, audioCodec, muted, strictCode, quality = '1080p', videoBitrate, onProgress, signal } = {}) {
   const r = ensureRunner();
   const payload = await inlineLocalMedia(model);
   await r.ready;
+  // A cancel that came in while the media was being prepared and the runner was loading: do not start the render at all.
+  if (signal?.aborted) throw new Error('Export cancelled');
   const id = `job-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   return new Promise((resolve, reject) => {
     const cleanup = () => {
@@ -88,7 +93,7 @@ export async function exportModel(model, { container = 'mp4', quality = '1080p',
     const onAbort = () => r.iframe.contentWindow?.postMessage({ type: 'cancel', id }, '*');
     window.addEventListener('message', onMsg);
     signal?.addEventListener('abort', onAbort, { once: true });
-    r.iframe.contentWindow.postMessage({ type: 'render', id, model: payload, options: { container, quality, ...(Number.isFinite(videoBitrate) ? { videoBitrate } : {}) } }, '*');
+    r.iframe.contentWindow.postMessage({ type: 'render', id, model: payload, options: { container, ...(videoCodec ? { videoCodec } : {}), ...(audioCodec !== undefined ? { audioCodec } : {}), ...(typeof muted === 'boolean' ? { muted } : {}), ...(strictCode ? { strictCode: true } : {}), quality, ...(Number.isFinite(videoBitrate) ? { videoBitrate } : {}) } }, '*');
   });
 }
 
