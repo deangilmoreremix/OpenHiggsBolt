@@ -36,6 +36,16 @@ const AGENTSDR_FRAME = (() => {
   }
 })();
 
+// SmartReports (apps/smartreports) runs on its own origin (apps/smartreports-brand/README.md) and is framed by the SmartReports tab. Only a plain https origin is allowed.
+const SMARTREPORTS_FRAME = (() => {
+  try {
+    const u = new URL(process.env.SMARTREPORTS_URL || '');
+    return u.protocol === 'https:' ? ` ${u.origin}` : '';
+  } catch {
+    return '';
+  }
+})();
+
 // Postmill (the Social page, app/social) runs on its own origin and is framed there. Only a plain https origin, taken from the same setting the sign-in uses.
 const POSTMILL_FRAME = (() => {
   try {
@@ -79,7 +89,7 @@ const CSP = [
   "connect-src 'self' blob: https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://api.clerk.com https://muapi.ai https://*.muapi.ai https://*.supabase.co https://www.remotion.pro https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://storage.googleapis.com" + SMARTSALES_FRAME + IMPECCABLE_LIVE_DEV,
   "font-src 'self' data: https://clerk.go.smartvid.app https://fonts.gstatic.com",
   "worker-src 'self' blob:",
-  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + POSTMILL_FRAME + SMARTSALES_FRAME + SMARTCHAT_FRAME,
+  "frame-src 'self' https://clerk.go.smartvid.app https://*.clerk.accounts.dev https://challenges.cloudflare.com" + AGENTSDR_FRAME + SMARTREPORTS_FRAME + POSTMILL_FRAME + SMARTSALES_FRAME + SMARTCHAT_FRAME,
 ].join('; ');
 
 function cspFor(pathname = '') {
