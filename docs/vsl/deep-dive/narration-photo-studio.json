@@ -1,0 +1,40 @@
+{
+ "studio": "photo-studio",
+ "sections": [
+  {
+   "n": 1,
+   "id": "photo-studio_1_open",
+   "label": "PHOTO STUDIO",
+   "rec": "photo",
+   "text": "Photo Studio places your product in studio grade scenes. It lives inside Brand Studio, next to the brand list on the left."
+  },
+  {
+   "n": 2,
+   "id": "photo-studio_2_categories",
+   "label": "PHOTO STUDIO",
+   "rec": "photo",
+   "text": "There are six categories: General, Beauty, Fashion, Food and Beverage, Home and Living, and Tech and Hardware. Each one has five styles, thirty looks in all, and every style shows its default aspect ratio."
+  },
+  {
+   "n": 3,
+   "id": "photo-studio_3_setup",
+   "label": "PHOTO STUDIO",
+   "rec": "photo",
+   "text": "Pick a style, then add your product image. Paste a URL, or upload a file. Choose an aspect ratio and a resolution, and add any extra direction you want."
+  },
+  {
+   "n": 4,
+   "id": "photo-studio_4_generate",
+   "label": "PHOTO STUDIO",
+   "rec": "photo",
+   "text": "Press Generate photoshoot. When it finishes the new picture appears below, ready to open or download, or to send on to the Animate tool."
+  },
+  {
+   "n": 5,
+   "id": "photo-studio_5_brand_history",
+   "label": "PHOTO STUDIO",
+   "rec": "photo",
+   "text": "Choose a brand from the dropdown, and the shoot uses its logo and its Brand DNA. Every result is saved to a history, per brand. Personalize turns a result into a personalized video."
+  }
+ ]
+}

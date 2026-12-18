@@ -3,20 +3,12 @@ import { Component, useEffect, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useMediaQuery } from './useMediaQuery';
 import { DESKTOP_MOTION } from './gsap';
+import { canRender3D } from './canRender3D';
 
 const HeroScene = dynamic(() => import('./HeroScene'), { ssr: false });
 const ParticleField = dynamic(() => import('./ParticleField'), { ssr: false });
 
 const SCENES = { hero: HeroScene, particles: ParticleField };
-
-// three r163+ renders with WebGL 2 only, so a WebGL 1 context is not enough.
-function supportsWebGL2() {
-  try {
-    return Boolean(document.createElement('canvas').getContext('webgl2'));
-  } catch {
-    return false;
-  }
-}
 
 /** Keeps a renderer failure (lost/blocked GPU context) from reaching the page. */
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -30,8 +22,8 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 
 /**
- * Mounts a Three.js scene only on desktop-class devices with WebGL 2 and no
- * reduced-motion preference, and only after the browser is idle, so the 3D
+ * Mounts a Three.js scene only on desktop-class devices with WebGL 2 and
+ * hardware graphics (see canRender3D) and no reduced-motion preference, and only after the browser is idle, so the 3D
  * bundle never competes with the first paint. Everyone else keeps the
  * existing CSS backdrop.
  */
@@ -49,7 +41,7 @@ export default function DesktopOnly3D({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!desktop || !supportsWebGL2()) return;
+    if (!desktop || !canRender3D()) return;
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 600));
     const cancel = window.cancelIdleCallback ?? window.clearTimeout;
     const id = idle(() => setReady(true), { timeout: 2000 } as IdleRequestOptions);

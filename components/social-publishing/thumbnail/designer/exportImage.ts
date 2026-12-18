@@ -4,6 +4,8 @@
  */
 import { renderProject, type RenderAssets } from './render'
 import type { DesignProject } from './model'
+import { ensureTemplateFonts } from './personalized/templateFonts'
+import { waitForBrandFonts } from './personalized/brandFont'
 
 export type ExportFormat = 'image/png' | 'image/jpeg' | 'image/webp'
 export type Encoder = (type: ExportFormat, quality?: number) => Promise<Blob | null>
@@ -14,6 +16,8 @@ export interface Encoded {
   blob: Blob
   type: ExportFormat
   quality?: number
+  /** Set when the browser could not make the format that was asked for (Safari cannot encode WebP) and a JPEG was made instead. */
+  fellBackFrom?: ExportFormat
 }
 
 /**
@@ -26,10 +30,13 @@ export async function encodeWithinBytes(encode: Encoder, wanted: ExportFormat, m
     if (png && (maxBytes === null || png.size <= maxBytes)) return { blob: png, type: 'image/png' }
     if (maxBytes === null) return null
   }
-  const lossy: ExportFormat = wanted === 'image/webp' ? 'image/webp' : 'image/jpeg'
+  let lossy: ExportFormat = wanted === 'image/webp' ? 'image/webp' : 'image/jpeg'
+  let fellBackFrom: ExportFormat | undefined
   for (const q of EXPORT_QUALITIES) {
-    const blob = await encode(lossy, q)
-    if (blob && (maxBytes === null || blob.size <= maxBytes)) return { blob, type: lossy, quality: q }
+    let blob = await encode(lossy, q)
+    // A browser that cannot encode the format hands back a PNG instead of failing (Safari does this for WebP): never label it WebP.
+    if (blob && lossy === 'image/webp' && blob.type && blob.type !== 'image/webp') { lossy = 'image/jpeg'; fellBackFrom = 'image/webp'; blob = await encode(lossy, q) }
+    if (blob && (maxBytes === null || blob.size <= maxBytes)) return { blob, type: lossy, quality: q, ...(fellBackFrom ? { fellBackFrom } : {}) }
   }
   return null
 }
@@ -48,6 +55,8 @@ export interface ExportResult extends Encoded {
   dataUrl: string
   /** True when the picture had to be made smaller to fit the size target. */
   scaledDown: boolean
+  /** Brand fonts the design names that could not be loaded: those words were drawn in the default font. */
+  fontFallback: string[]
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -61,6 +70,8 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 
 /** Render the project at the requested width and encode it; shrinks by 15% steps (down to 40%) if the size target is missed. */
 export async function exportProject(p: DesignProject, assets: RenderAssets, opts: ExportOptions): Promise<ExportResult> {
+  await ensureTemplateFonts(); // the still is drawn with the same display fonts the preview used
+  const fontFallback = await waitForBrandFonts(p) // ... and the same uploaded brand font
   const targetW = Math.max(16, Math.round(opts.width ?? p.width))
   let scale = targetW / p.width
   let scaledDown = false
@@ -75,7 +86,7 @@ export async function exportProject(p: DesignProject, assets: RenderAssets, opts
     ctx.scale(w / p.width, h / p.height)
     renderProject(ctx, p, assets)
     const encoded = await encodeWithinBytes((type, q) => new Promise((res) => canvas.toBlob(res, type, q)), opts.format, opts.maxBytes)
-    if (encoded) return { ...encoded, width: w, height: h, dataUrl: await blobToDataUrl(encoded.blob), scaledDown }
+    if (encoded) return { ...encoded, width: w, height: h, dataUrl: await blobToDataUrl(encoded.blob), scaledDown, fontFallback }
     scale *= 0.85
     scaledDown = true
     if (scale < targetW / p.width * 0.4) break

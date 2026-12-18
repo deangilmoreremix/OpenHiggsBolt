@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { NextRequest } from 'next/server'
 
 /**
@@ -190,6 +191,53 @@ describe('the background worker', () => {
     expect(done.capture.partial).toBe(false)
   })
 
+  it('a site picture storage refuses (WebP into a bucket that only takes JPEG/PNG) is left out, not the whole capture', async () => {
+    const { findMotionAssets } = await import('../src/server/motionAssets')
+    vi.mocked(findMotionAssets).mockResolvedValueOnce({
+      assets: [
+        { body: Buffer.from('w'), contentType: 'image/webp', category: 'people', alt: 'Team', url: 'https://acme.test/team.webp' },
+        { body: Buffer.from('j'), contentType: 'image/jpeg', category: 'product', alt: 'Box', url: 'https://acme.test/box.jpg' },
+      ],
+      logo: null,
+    } as never)
+    storage.upload.mockImplementation(async (path: string, body: string | Buffer, opts?: { contentType?: string }) => {
+      if (opts?.contentType === 'image/webp') return { error: { message: 'mime type image/webp is not supported' } }
+      files.set(path, body)
+      return { error: null }
+    })
+    try {
+      const { runMotionCapture } = await import('@/src/server/motionCaptureWorker')
+      await runMotionCapture(job, storage)
+      const done = recordOf()
+      expect(done.state).toBe('done')
+      expect(done.capture.page.url).toMatch(/page\.jpg$/)
+      expect(done.capture.assets).toEqual([expect.objectContaining({ category: 'product', alt: 'Box', url: expect.stringMatching(/asset-2\.jpg$/) })])
+    } finally {
+      storage.upload.mockImplementation(async (path: string, body: string | Buffer) => {
+        files.set(path, body)
+        return { error: null }
+      })
+    }
+  })
+
+  it('a page shot storage refuses still fails the capture (nothing to build the film from)', async () => {
+    storage.upload.mockImplementation(async (path: string, body: string | Buffer) => {
+      if (String(path).endsWith('page.jpg')) return { error: { message: 'storage down' } }
+      files.set(path, body)
+      return { error: null }
+    })
+    try {
+      const { runMotionCapture } = await import('@/src/server/motionCaptureWorker')
+      await runMotionCapture(job, storage)
+      expect(recordOf()).toMatchObject({ state: 'error', code: 'CAPTURE_FAILED' })
+    } finally {
+      storage.upload.mockImplementation(async (path: string, body: string | Buffer) => {
+        files.set(path, body)
+        return { error: null }
+      })
+    }
+  })
+
   it('writes an error record when nothing could be read, or the capture throws, or the address is refused', async () => {
     const { runMotionCapture } = await import('@/src/server/motionCaptureWorker')
     capture.mockResolvedValueOnce({ ...fullCapture, page: null, title: '', content: { headline: '', description: '', headings: [], ctas: [], nav: [] } })
@@ -281,7 +329,7 @@ describe('the Netlify function', () => {
     const fresh = createRequire(import.meta.url)
     const path = fresh.resolve('../netlify/functions/motion-studio-capture-background.js')
     delete fresh.cache[path]
-    return fresh(path).handler as (event: { headers?: Record<string, string>; body?: string }) => Promise<{ statusCode: number }>
+    return fresh(path).v1Handler as (event: { headers?: Record<string, string>; body?: string }) => Promise<{ statusCode: number }>
   }
 
   it('rejects a caller without the internal token, and a malformed job', async () => {
@@ -290,6 +338,18 @@ describe('the Netlify function', () => {
     expect((await handler({ headers: { 'x-internal-service-token': 'wrong' }, body: '{}' })).statusCode).toBe(401)
     expect((await handler({ headers: { 'x-internal-service-token': 's3cret' }, body: '{"jobId":"x"}' })).statusCode).toBe(400)
     expect((await handler({ headers: { 'x-internal-service-token': 's3cret' }, body: 'not json' })).statusCode).toBe(400)
+  })
+
+  it('ships the serverless Chromium: netlify.toml bundles the function with nft, which traces it from the worker', () => {
+    // With esbuild + external_node_modules the host left @sparticuz/chromium out (it is only reached through the
+    // prebuilt worker, and externals resolve against netlify/package.json), so every capture failed with
+    // "browserType.launch: Executable doesn't exist".
+    const toml = readFileSync('netlify.toml', 'utf8')
+    const block = toml.split('[functions."motion-studio-capture-background"]')[1]?.split(/\n\[/)[0] ?? ''
+    expect(block).toMatch(/node_bundler = "nft"/)
+    expect(block).not.toMatch(/node_bundler = "esbuild"/)
+    const fn = readFileSync('netlify/functions/motion-studio-capture-background.js', 'utf8')
+    expect(fn).toMatch(/require\('\.\.\/lib\/motion-capture\.cjs'\)/)
   })
 })
 

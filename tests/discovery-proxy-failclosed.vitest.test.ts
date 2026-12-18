@@ -26,7 +26,7 @@ import path from 'node:path'
  */
 
 const nodeRequire = createRequire(import.meta.url)
-const NETLIFY_FN = '../netlify/functions/personalization-browser-discovery.js'
+const NETLIFY_FN = '../netlify/functions/personalization-browser-discovery.cjs'
 const NETLIFY_FN_DIR = 'netlify/functions'
 
 // ---------------------------------------------------------------------------
@@ -200,11 +200,13 @@ function installNetlifySeams(validToken = 'session-token-valid'): NetlifySeams {
     { id: 'playwright-core', exports: { chromium: chromiumStub(browser) } },
     { id: '@supabase/supabase-js', exports: { createClient: () => fakeSupabaseClient(supabaseCalls) } },
     {
-      id: '@clerk/backend',
+      // The worker verifies sessions through the shared JWKS verifier, not
+      // @clerk/backend (see verifyClerkSessionToken in the function).
+      id: path.resolve(NETLIFY_FN_DIR, '_shared/clerkAuth.js'),
       exports: {
-        verifyToken: async (token: string) => {
+        verifyClerkToken: async (token: string) => {
           if (token !== validToken) throw new Error('invalid token')
-          return { sub: 'user_123', sid: 'sess_1' }
+          return { userId: 'user_123', workspaceId: null, claims: { sub: 'user_123', sid: 'sess_1' } }
         },
       },
     },
@@ -586,7 +588,7 @@ describe('Netlify browser discovery: a proxy that cannot start aborts the run', 
     forceProduction()
 
     try {
-      const response = await mod.handler(
+      const response = await mod.v1Handler(
         authenticatedEvent({ websiteUrl: 'https://93.184.216.34/', jobId: 'job-1' }, 'session-token-valid'),
       )
 
@@ -613,7 +615,7 @@ describe('Netlify browser discovery: a proxy that cannot start aborts the run', 
     forceProduction()
 
     try {
-      await mod.handler(
+      await mod.v1Handler(
         authenticatedEvent({ websiteUrl: 'https://93.184.216.34/', jobId: 'job-1' }, 'session-token-valid'),
       )
 

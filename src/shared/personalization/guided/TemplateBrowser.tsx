@@ -55,6 +55,7 @@ import {
 import { C, badgeStyle, hintStyle, inputStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle, tileStyle } from './tokens'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { CardPreviewVideo } from './CardPreviewVideo'
+import { MediaViewerEmbed } from '../../../components/modals/MediaViewerEmbed'
 
 /** Map a category key to a small lucide icon so the tab bar reads at a glance. */
 const CATEGORY_ICONS: Record<MotionCategoryKey, React.ComponentType<{ size?: number; color?: string }>> = {
@@ -242,7 +243,7 @@ export function TemplateBrowser({ onSelect, onLaunch }: TemplateBrowserProps): R
               color: C.text,
             }}
           >
-            Motion Studio
+            Motion Director
           </h3>
           <span style={badgeStyle('muted')}>{cardCount} recipe cards</span>
           <span style={badgeStyle('muted')}>{clipCount} preview clips</span>
@@ -281,7 +282,7 @@ export function TemplateBrowser({ onSelect, onLaunch }: TemplateBrowserProps): R
           />
         </div>
         <p style={hintStyle}>
-          The Motion Studio library is the canonical recipe set: {MOTION_CATEGORIES.length} motion categories from
+          The Motion Director library is the canonical recipe set: {MOTION_CATEGORIES.length} motion categories from
           opening shots to outros. Each card lists the assets the recipe accepts (logo, image, text, CTA,
           …) so the in-modal preview can wire them up.
         </p>
@@ -291,7 +292,7 @@ export function TemplateBrowser({ onSelect, onLaunch }: TemplateBrowserProps): R
       <div style={panelStyle}>
         <div
           role="tablist"
-          aria-label="Motion Studio categories"
+          aria-label="Motion Director categories"
           style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}
         >
           <CategoryTab
@@ -320,12 +321,12 @@ export function TemplateBrowser({ onSelect, onLaunch }: TemplateBrowserProps): R
       {/* ── Grid ────────────────────────────────────────────────────────── */}
       <div style={panelStyle}>
         {visible.length === 0 ? (
-          <p style={hintStyle}>No Motion Studio recipes match that search. Try a different query or category.</p>
+          <p style={hintStyle}>No Motion Director recipes match that search. Try a different query or category.</p>
         ) : (
           <>
             <p style={{ ...hintStyle, marginTop: 0, marginBottom: 10 }}>
               {visible.length === cardCount
-                ? `All ${cardCount} recipe cards from the full Motion Studio library.`
+                ? `All ${cardCount} recipe cards from the full Motion Director library.`
                 : `Showing ${visible.length} of ${cardCount} recipe cards.`}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3" style={{ gap: 10 }}>
@@ -524,7 +525,7 @@ function TemplateCard({
           style={{ ...secondaryButtonStyle, minHeight: 36, fontSize: 11, padding: '0 12px' }}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <ExternalLink size={11} /> Motion Studio
+            <ExternalLink size={11} /> Motion Director
           </span>
         </button>
       </div>
@@ -558,21 +559,21 @@ function MotionTemplatePlayer({
   src: string
   poster: string | null
 }): React.JSX.Element {
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
   const [loadingSlow, setLoadingSlow] = useState(false)
 
+  // Captured when the viewer mounts: minimizing moves the <video> out of this wrapper, so a lookup when the timer
+  // fires would miss it and the hint would never show.
+  const videoElRef = useRef<HTMLVideoElement | null>(null)
+
   useEffect(() => {
-    const el = videoRef.current
-    if (el) {
-      const play = el.play()
-      if (play && typeof play.catch === 'function') play.catch(() => {})
-    }
     setFailed(false)
     setLoadingSlow(false)
+    videoElRef.current = wrapRef.current?.querySelector('video') ?? null
     const deadline = setTimeout(() => {
-      const video = videoRef.current
+      const video = videoElRef.current ?? wrapRef.current?.querySelector('video')
       // Metadata still absent after the grace period — surface the hint but
       // keep the clip loading (a cold upstream can legitimately take longer).
       if (video && video.readyState < HTMLMediaElement.HAVE_METADATA && !video.error) {
@@ -623,30 +624,20 @@ function MotionTemplatePlayer({
   }
 
   return (
-    <div style={{ position: 'relative', width: '100%' }}>
-      <video
+    <div ref={wrapRef} style={{ position: 'relative', width: '100%' }}>
+      {/* The same advanced viewer as the rest of the modal; every tool runs in the browser. */}
+      <MediaViewerEmbed
         key={attempt}
-        ref={videoRef}
-        data-testid="motion-template-player"
-        data-template-id={template.id}
         src={src}
         poster={poster ?? undefined}
-        muted
-        playsInline
+        autoplay
         loop
-        autoPlay
-        controls
-        onError={() => setFailed(true)}
-        onLoadedMetadata={() => setLoadingSlow(false)}
-        onCanPlay={() => setLoadingSlow(false)}
-        style={{
-          width: '100%',
-          aspectRatio: '16 / 9',
-          objectFit: 'contain',
-          borderRadius: 8,
-          display: 'block',
-          background: '#000',
-        }}
+        maxHeight="340px"
+        mediaTestId="motion-template-player"
+        mediaAttrs={{ 'data-template-id': template.id }}
+        ariaLabel={`${template.nameEn || 'Template'} preview`}
+        onMediaError={() => setFailed(true)}
+        onMediaReady={() => setLoadingSlow(false)}
       />
       {loadingSlow && (
         <div

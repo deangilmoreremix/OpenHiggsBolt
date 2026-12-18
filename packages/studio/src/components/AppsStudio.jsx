@@ -380,8 +380,20 @@ const COLLAB_APPS = COLLAB_SUITE_URL
     }))
   : [];
 
+// SmartAgentSDR is an internal SmartVideo GO studio, not a reseller app: link-only,
+// so no guide/workshop/download/deploy actions and never part of RESELLER_APPS.
+const AGENTSDR_APP = [{
+  id: "smartagentsdr",
+  name: "SmartAgentSDR",
+  description: "AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM.",
+  category: "Marketing",
+  hosted: "/studio/agentsdr",
+  thumbnail: "/thumbnails/studios/agentsdr.webp",
+  linkOnly: true,
+}];
+
 // Display list only. RESELLER_APPS stays the original catalog so reseller flows never see link-only entries.
-const CATALOG_APPS = [...APPS, ...COLLAB_APPS];
+const CATALOG_APPS = [...APPS, ...COLLAB_APPS, ...AGENTSDR_APP];
 
 const CATEGORIES = ["All", ...Array.from(new Set(CATALOG_APPS.map(app => app.category)))];
 

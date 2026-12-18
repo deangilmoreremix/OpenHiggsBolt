@@ -259,7 +259,6 @@ describe('crossStudio', () => {
         'cinema',
         'vfx-studio',
         'clipping',
-        'vibe-motion',
         'lipsync',
         'recast',
       ]);
@@ -286,7 +285,6 @@ describe('crossStudio', () => {
     it('does not include non-video creation studios', () => {
       expect(VIDEO_DEMO_CREATE_TARGETS).not.toContain('vfx-studio');
       expect(VIDEO_DEMO_CREATE_TARGETS).not.toContain('clipping');
-      expect(VIDEO_DEMO_CREATE_TARGETS).not.toContain('vibe-motion');
       expect(VIDEO_DEMO_CREATE_TARGETS).not.toContain('lipsync');
       expect(VIDEO_DEMO_CREATE_TARGETS).not.toContain('recast');
       expect(VIDEO_DEMO_CREATE_TARGETS).not.toContain('marketing');

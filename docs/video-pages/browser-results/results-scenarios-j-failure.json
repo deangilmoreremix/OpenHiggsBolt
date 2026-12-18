@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-12-13T11:40:36.313Z",
+  "scenario": "J failure recovery on the public page",
+  "standIn": [
+    "stand-in Supabase REST server",
+    "failures injected with browser routes (abort, HTTP 500, 404), not real network faults",
+    "delivery function is the stand-in lead-capture endpoint"
+  ],
+  "total": 19,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "missing video: the page still shows its headline, text and form without sideways scrolling",
+      "tag": "media",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "missing video: no page error (a failed video is not a crash)",
+      "tag": "media",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "missing video: the visitor can still send the form and it is stored once",
+      "tag": "media",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "missing picture: the page keeps its layout and text (no overflow, form present)",
+      "tag": "media",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "missing picture: no page error",
+      "tag": "media",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "tracking down: the visitor can still play the video and scroll, with no page error",
+      "tag": "tracking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "tracking down: the page was still asked to record (so the failure was real), and nothing broke",
+      "tag": "tracking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "tracking down: the form still works and stores the lead",
+      "tag": "tracking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "interrupted request: the form stays open with a clear message and the typed e-mail kept",
+      "tag": "lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "interrupted request: nothing was stored by the interrupted attempt",
+      "tag": "lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "interrupted request: the retry succeeds and exactly one lead is stored",
+      "tag": "lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "interrupted request: no page error",
+      "tag": "lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "server error: the visitor is told it was not sent and can try again",
+      "tag": "lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "server error: the retry is stored once",
+      "tag": "lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "delivery function down: the lead is stored and the visitor still gets the thank-you",
+      "tag": "delivery",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "unknown personal link: the generic page opens with no page error and no placeholder text such as {{firstname}}",
+      "tag": "link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "unknown personal link: a lead sent from it is stored without that contact id",
+      "tag": "link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "offline: the form says it could not send and stays open",
+      "tag": "offline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "J failure recovery on the public page",
+      "name": "offline: once the connection is back the same form sends and one lead is stored",
+      "tag": "offline",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

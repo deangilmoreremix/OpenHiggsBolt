@@ -381,30 +381,6 @@
       ]
     },
     {
-      "studio": "VibeMotionStudio",
-      "route": "/studio/vibe-motion",
-      "parityUpgrades": [
-        {
-          "feature": "toast/Toaster notifications",
-          "visualState": "Toast notification visible on error/success",
-          "desktop": true,
-          "mobile": true,
-          "productionVerified": false,
-          "screenshot": "desktop/vibe-motion/toast-validation-error.png",
-          "type": "VISUAL PROOF"
-        },
-        {
-          "feature": "i18n integration",
-          "visualState": "UI text changes with locale",
-          "desktop": true,
-          "mobile": true,
-          "productionVerified": false,
-          "screenshot": "desktop/vibe-motion/01-studio-overview.png",
-          "type": "VISUAL PROOF"
-        }
-      ]
-    },
-    {
       "studio": "LipSyncStudio",
       "route": "/studio/lipsync",
       "parityUpgrades": [

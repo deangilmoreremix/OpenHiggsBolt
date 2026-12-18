@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { Globe, Loader2, Check } from 'lucide-react';
 import { panels, buttons, semantic } from '@/shared/styles/designTokens';
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider';
+import { studio, store, getMuapiKey } from '@/src/lib/brandStudio/client';
+import LatestCreationPersonalize from '@/components/LatestCreationPersonalize';
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +34,21 @@ export default function BrandStudioLanding() {
         setError(null);
         setStep(0);
         try {
-          const res = await fetch('/api/brands', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url }),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Failed to analyze brand');
+          // Open-Pomelli pipeline when the user has a MuAPI key; the original OpenAI analyzer otherwise.
+          let data: any;
+          if (getMuapiKey()) {
+            const site = await studio('scrape', { url }).catch(() => null);
+            const dna = await studio('analyze', { url, site });
+            data = await store.create('brand', dna);
+          } else {
+            const res = await fetch('/api/brands', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url }),
+            });
+            data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to analyze brand');
+          }
           router.push(`/brand/${data.id}`);
         } catch (err: any) {
           setError(err.message);
@@ -113,6 +123,11 @@ export default function BrandStudioLanding() {
             )}
           </div>
         </form>
+
+        {/* No prompt bar here: Personalize hands over the newest saved image or video. */}
+        <div className="mt-6 flex justify-center">
+          <LatestCreationPersonalize studioTab="brand-studio" />
+        </div>
 
         <p className="mt-6 text-center text-sm" style={{ color: semantic.textMuted }}>
           Your existing brands are in the menu on the left. New brands you create appear there too.

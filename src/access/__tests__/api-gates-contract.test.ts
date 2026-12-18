@@ -35,6 +35,16 @@ const PAID_PATHS: string[] = [
   // tests/api/brand-route.test.ts and 12e0e1fde).
   'app/api/brand/route.ts',
   'app/api/brands/route.ts',
+  // Brand Studio (added in #267): owner-scoped persistence and the brand/campaign/asset endpoints, gated with the
+  // same entitlement contract. They were gated from the start; only this list was missing them.
+  'app/api/brand-studio/route.ts',
+  'app/api/brand-studio/store/route.ts',
+  // Video Outreach (sold as its own product): every handler requires the video_outreach entitlement.
+  'app/api/outreach/campaigns/route.ts',
+  'app/api/outreach/campaigns/[id]/route.ts',
+  'app/api/outreach/campaigns/[id]/recipients/route.ts',
+  // SmartAgentSDR (sold as its own product): the sign-in endpoint requires the smart_agent_sdr entitlement.
+  'app/api/smartagentsdr/session/route.ts',
   // vfx/*
   'app/api/vfx/cancel/route.ts',
   'app/api/vfx/generate/route.ts',
@@ -42,7 +52,7 @@ const PAID_PATHS: string[] = [
   'app/api/vfx/upload/route.ts',
   // photo-studio
   'app/api/photo-studio/route.ts',
-  // Ask SmartVideo help assistant: gated by SMARTVIDEO_GO, runs on the customer's own OpenAI key
+  // Ask GO AI help assistant: gated by SMARTVIDEO_GO, runs on the customer's own OpenAI key
   'app/api/help/chat/route.ts',
   // proxy/*
   'app/api/proxy/openai-image/route.ts',
@@ -111,6 +121,7 @@ const BUSINESS_ASSET_FINDER_PATHS: string[] = [
   'app/api/personalization/discover-assets/route.ts',
   // poll the discovery job for its result
   'app/api/personalization/discover-assets/status/route.ts',
+  'app/api/personalization/discover-assets/cancel/route.ts',
   // retrieve logos and images (preview + import)
   'app/api/personalization/download-image/route.ts',
   // save the imported assets to the owner-scoped saved project / library
@@ -198,6 +209,7 @@ const ALLOWLIST_PATHS: string[] = [
   'app/api/personalization/discover-assets/route.ts',
   // the discovery-job polling endpoint is part of the same free flow
   'app/api/personalization/discover-assets/status/route.ts',
+  'app/api/personalization/discover-assets/cancel/route.ts',
   'app/api/personalization/project/route.ts',
   // the anonymous demo discovery endpoint is part of the same free flow
   'app/api/demo/discover/route.ts',

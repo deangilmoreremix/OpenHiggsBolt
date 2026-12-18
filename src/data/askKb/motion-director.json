@@ -1,0 +1,1024 @@
+{
+  "id": "motion-director",
+  "name": "Motion Director",
+  "route": "/studio/motion-director",
+  "shortDescription": "Chat with an AI director that plans a storyboard for a product film. It uses your website's real pages if you give a link. It builds the film from motion shot cards. You can then render an MP4 or keep editing in the Motion Workbench.",
+  "fullDescription": "Motion Director opens on a chat page. You describe the film you want. A message with a site address makes the film use real pages from that site. You choose an aspect ratio and optionally attach images, videos or audio. You can also pick shot cards from Templates. Then click Generate.\n\nThe director then asks how to proceed. The choices are to use Ink Press, create without AI, let the director pick shots with AI, choose shot cards, or work it out together step by step. The director writes a storyboard for you to read. It builds the film only after you click Approve & build film.\n\nThe finished film plays in the chat. Buttons let you render an MP4, render a fast draft, render without music or render both versions. You can also open the film in the Motion Workbench. The Workbench is an editor with a timeline, an inspector, a library of shots, sounds and themes, and an Edit agent chat. The current project and recent films are kept in this browser's local storage.",
+  "keyFeatures": [
+    "Chat-driven film director: describe the film, answer the director, approve the storyboard",
+    "Option to Work it out together: a product check, three visual directions and a feature-to-shot map, each confirmed in chat",
+    "Decisions (visual direction, feature-to-shot map) are written into the chat before the storyboard",
+    "Create without AI: builds the film from your site's real content and the shot cards that can show it, with no OpenAI key needed",
+    "Storyboard card with Approve & build film and Revise",
+    "Real site pages: put a link in your message; a quick capture happens before the storyboard and more pages are captured when the film is built",
+    "Templates picker of shot cards with categories and search (up to 12 chosen cards per film, with a live preview of the card under the pointer)",
+    "Brand Kit button for business name, colors and logos",
+    "Attach images, videos and audio to the film",
+    "Seven-step progress strip: Product, Capture, Storyboard, Animate, Beat sync, Frame QA, Deliver",
+    "Final film player with Render MP4, Fast draft, Render without music (and Render both versions), Download MP4 and Design spec",
+    "Motion Workbench editor: Templates, My Motion Recipes, Media and Sound library tabs, timeline, inspector, Edit agent, Export video",
+    "Recent Projects tiles: New Project, Continue editing (your current project) and your recent film sessions",
+    "Leave confirmations while an MP4 is rendering and a browser prompt while files upload",
+    "Resume offer for a film that was interrupted (Resume or Start over)",
+    "Add to Video Page and Post to social after an export in the Workbench"
+  ],
+  "howToUse": "Open Motion Director from the studio list (/studio/motion-director). The chat page opens. Type what film you want, and include your site link to use its real pages. Choose the aspect ratio. Optionally attach files or pick shot cards in Templates. Then click Generate.\n\nAnswer the director's question. The choices are Use Ink Press, Create without AI, Let the director pick shots, Choose shot cards or Work it out together. Read the storyboard and click Approve & build film. Then render the MP4 or open the film in the Motion Workbench.",
+  "howToSteps": [
+    "Open Motion Director from the studio list. You see the heading Films are easier with Motion Director and a message box. Under the box are one-click example prompts.",
+    "Optional: click Brand Kit to add your business name, colors and logos (it turns into Brand Kit · On once a brand is selected; click the brand chip beside it to clear it). Optional: click the attach button (Attach image / video / audio) to add pictures, videos or music.",
+    "Type your request in the box, for example Create a 30-second promotional film from my website... (put your site address in the message to use its real pages, and say the length you want in the message, like 30 seconds; if you do not say, 20 seconds is used). Choose the aspect ratio with the 16:9 pill (the menu offers 16:9, 9:16 and 1:1).",
+    "Optional: click Templates, search with Search recipes..., open a category chip, and click a shot card to add it. You can pick several; they appear as chips next to Templates and the film uses them in order.",
+    "Click the send button, which is labeled Generate for a new film. If you gave no template or shot names, the director replies with a question and buttons. The buttons are Use Ink Press, Create without AI, Let the director pick shots (with AI), Work it out together and Choose shot cards….",
+    "If you chose Work it out together, the director first runs a Product check and asks you to confirm. Click Looks right — next, or answer in your own words. Then pick a visual direction with Use A, Use B or Use C, or with Use my recommendation. Next, check the feature-to-shot map and click Looks right — write the storyboard. You can click You decide at any step to let the director choose the rest.",
+    "Wait while the progress strip runs. A button ■ Stop cancels storyboarding or building at any time.",
+    "Read the storyboard card (scenes, lengths, and whether it uses your site). To change it, type what to change in the message box or click Revise; to accept it, click Approve & build film.",
+    "When the film is ready, a FINAL FILM card appears with a player. Click Render MP4 to make the file. The page must stay open while it renders. Click Fast draft for a smaller 2/3-size version. The button shows the size. If the film has a music track, you can also click Render without music or Render both versions.\n\nWhen rendering finishes, click Download MP4. After a draft, Render full renders the full size.",
+    "To edit shots, copy, timing and sound, click Open in Motion Workbench. Use Back to chat to return; the film stays in Recent Projects.",
+    "To start another film, click ↺ New film or type a new request."
+  ],
+  "gettingStarted": [
+    "Open Motion Director from the studio list.",
+    "Write what film you want and include your site link if you have one.",
+    "Click Generate and choose Use Ink Press when asked (a quick template path).",
+    "Read the storyboard and click Approve & build film.",
+    "Click Render MP4 and then Download MP4."
+  ],
+  "tips": [
+    "Put your site address in the message: the film then shows your real pages and logo. Without one the director uses sample pages.",
+    "Say the length in your message (for example 30 seconds). Plans are limited to 5 to 90 seconds and 2 to 14 scenes.",
+    "Use the Templates picker to force specific shot cards; up to 12 can be chosen.",
+    "Reply to the director in plain words: say looks right, you decide, or name what to change.",
+    "Use Fast draft while experimenting (it renders at 2/3 size); render the full size at the end.",
+    "Keep the tab open while an MP4 renders; closing or reloading cancels it."
+  ],
+  "bestPractices": [
+    "Give the director a clear product name and a link; answer the product check honestly because later steps use it.",
+    "Review the storyboard card before approving; revising is cheaper than rebuilding the film.",
+    "Attach your own music if you want cuts on its beat; the progress strip shows when beat sync is skipped.",
+    "After building, open the Motion Workbench for fine edits instead of starting a new film.",
+    "Render the MP4 on a desktop computer with enough memory; very long or heavy films take longer (the card shows a rough minutes estimate, noted as a slow-computer figure)."
+  ],
+  "inputDetails": [
+    {
+      "name": "film request",
+      "description": "The message you type in the box (placeholder cycles through examples like Create a 30-second promotional film from my website...).",
+      "required": true,
+      "whenToUse": "Always, to start a film.",
+      "restrictions": "Send is disabled until there is text or a picked shot card."
+    },
+    {
+      "name": "site link",
+      "description": "An address inside the message.",
+      "required": false,
+      "whenToUse": "To use real pages and the logo from your site.",
+      "restrictions": "Must be a public site; if capture fails the director continues with sample pages."
+    },
+    {
+      "name": "length",
+      "description": "Taken from your message (for example 30 seconds or 1 minute).",
+      "required": false,
+      "whenToUse": "When you want a specific length.",
+      "restrictions": "Plans use 5 to 90 seconds; 20 seconds when the message does not state a length."
+    },
+    {
+      "name": "aspect ratio",
+      "description": "A pill beside Templates with 16:9, 9:16 and 1:1.",
+      "required": false,
+      "whenToUse": "Before sending the first message.",
+      "restrictions": "Default 16:9."
+    },
+    {
+      "name": "shot cards",
+      "description": "Chosen in Templates.",
+      "required": false,
+      "whenToUse": "To force specific shots.",
+      "restrictions": "At most 12 per film."
+    },
+    {
+      "name": "attached media",
+      "description": "Images, videos and audio added with the + button.",
+      "required": false,
+      "whenToUse": "To use your own screenshots, clips or music.",
+      "restrictions": "Image, video and audio files only; each file up to 100 MB; files are stored in the app's media storage in the background so they survive a reload when storage works."
+    },
+    {
+      "name": "Brand Kit",
+      "description": "Business name, colors, logos and reference frames.",
+      "required": false,
+      "whenToUse": "When the film has no site link, or to set brand identity.",
+      "restrictions": "A site you give in the message wins over the Brand Kit company."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Ink Press template",
+      "description": "A launch-film template: the storyboard follows the Ink Press structure (title card, product shots with your pages, captions and a launch outro). If your OpenAI key is missing or the director cannot be reached, the template storyboard is built locally.",
+      "acronymExpanded": "N/A",
+      "useCase": "A quick template path to a film."
+    },
+    {
+      "mode": "Create without AI",
+      "description": "The film is assembled without the AI planner from your site's real content and the shot cards that can show it; no OpenAI key is needed.",
+      "acronymExpanded": "N/A",
+      "useCase": "When you have no OpenAI key or want no AI planning."
+    },
+    {
+      "mode": "Let the director pick shots (with AI)",
+      "description": "The director plans the film and chooses shots through your OpenAI key.",
+      "acronymExpanded": "N/A",
+      "useCase": "When you want variety."
+    },
+    {
+      "mode": "Choose shot cards",
+      "description": "You choose the shots in Templates and the film uses them in order.",
+      "acronymExpanded": "N/A",
+      "useCase": "Full control of which shots appear."
+    },
+    {
+      "mode": "Work it out together",
+      "description": "Product check, visual direction and feature-to-shot map are proposed and confirmed step by step before the storyboard.",
+      "acronymExpanded": "N/A",
+      "useCase": "Important films where you want to steer decisions."
+    },
+    {
+      "mode": "Motion Workbench editing",
+      "description": "Timeline editing of the built film with an inspector and an Edit agent chat.",
+      "acronymExpanded": "N/A",
+      "useCase": "Fine adjustments after the film is built."
+    }
+  ],
+  "modelCapabilities": "The AI director that plans and answers uses your own OpenAI key from SmartVideo GO Settings. When the key is missing, the studio says 'Add your OpenAI API key in SmartVideo GO Settings to use the Motion Studio director.' In that case, Work it out together uses the Ink Press template instead.\n\nCreate without AI needs no key. Films are built from motion shot cards. They are rendered to MP4 in your browser tab with the Remotion web renderer.",
+  "modelExplanations": "There is no model picker. The planning steps use your OpenAI key; the film itself is drawn from shot cards and the MP4 is rendered inside your browser tab.",
+  "advancedFeatures": [
+    "Work it out together guided flow",
+    "Revise a storyboard by chat",
+    "Fast draft render",
+    "Render both versions (with and without music)",
+    "Render without music",
+    "Design spec download",
+    "Edit agent in the Workbench",
+    "Export JSON and Import of a project in the Workbench"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Work it out together",
+      "explanation": "The director reads your site, runs a Product check, offers visual directions as frames, maps features to shots, and only then writes the storyboard.",
+      "useCase": "Steer a film step by step.",
+      "restrictions": "Needs your OpenAI key; without it the Ink Press template is used.",
+      "inputRequired": "A film request typed in the film chat (add your site link to use its real pages) and your OpenAI key saved in SmartVideo GO Settings."
+    },
+    {
+      "feature": "Revise",
+      "explanation": "While the storyboard card is open every message you type revises it (name shots to swap, a new length or new copy). Questions about the storyboard are answered by the director.",
+      "useCase": "Change the plan before building.",
+      "restrictions": "A message that plainly starts a different film starts a new one.",
+      "inputRequired": "An open storyboard card, so the director must have written the storyboard first, and the change you want in plain words."
+    },
+    {
+      "feature": "Render without music",
+      "explanation": "Renders the film with its sound effects but without the music bed. Render both versions makes the two files one after the other.",
+      "useCase": "Add your own music later.",
+      "restrictions": "Shown only when the film has a music track.",
+      "inputRequired": "A finished film that has a music track; the button does not appear without one."
+    },
+    {
+      "feature": "Design spec",
+      "explanation": "A Markdown file describing the film's design decisions, offered as Design spec after an MP4 is rendered.",
+      "useCase": "Keep a record of the look.",
+      "restrictions": "Only for films that carry a spec.",
+      "inputRequired": "A finished film that carries a design spec and an MP4 you have already rendered."
+    },
+    {
+      "feature": "Motion Workbench",
+      "explanation": "Editor opened with Open in Motion Workbench: library tabs (Templates, My Motion Recipes, Media, Sound), preview, timeline, inspector, Undo/Redo, Export JSON, Import, Reset to sample and the Edit agent chat. Its export button reads Export video.",
+      "useCase": "Fine editing after generation.",
+      "restrictions": "Opening it while an MP4 is rendering asks first, because leaving cancels the render.",
+      "inputRequired": "A film built in the chat, so its result card is showing. The workbench opens from that card."
+    }
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Storyboard approval",
+      "explanation": "The film is only built after you click Approve & build film.",
+      "whyToUse": "Check scenes and lengths before spending render time.",
+      "inputRequired": "a storyboard card",
+      "restrictions": "The button reads Building… while the film is built.",
+      "details": "After the director writes a storyboard, a card shows the scenes, their lengths and whether the film uses your site. The film is built only after you click 'Approve & build film'. While the film is built, the button reads 'Building…'. To change the plan first, type what to change in the message box or click 'Revise'.\n\nUse this step to check scenes and lengths before spending render time. It needs a storyboard card, so the director must have written one. Revising is cheaper than rebuilding the film. Stopping a build keeps the storyboard, so you can approve it again."
+    },
+    {
+      "feature": "Site capture",
+      "explanation": "The studio captures your site: a quick capture before the storyboard (it takes about 2 minutes and is stopped at 4), then the pages the storyboard needs are captured when the film is built.",
+      "whyToUse": "Show real pages and your logo in the film.",
+      "inputRequired": "A link in your message.",
+      "restrictions": "Public sites only; a 'Could not capture' message is shown and sample pages are used.",
+      "details": "When your message contains a site link, the studio captures that site. A quick capture happens before the storyboard. It takes about 2 minutes and is stopped at 4. The pages the storyboard needs are captured later, when the film is built.\n\nUse it to show real pages and your logo in the film. You need a link in your message. Only public sites can be captured. If capture fails, a 'Could not capture' message appears and sample pages are used. You can send the address again or attach screenshots, and the director captures again. Site capture is limited to 10 requests per 10 minutes per account."
+    },
+    {
+      "feature": "Progress strip",
+      "explanation": "Seven boxes: Product, Capture, Storyboard, Animate, Beat sync, Frame QA, Deliver, each showing Waiting, Working…, Done, Partly done, Skipped or Problem.",
+      "whyToUse": "See where the film is.",
+      "inputRequired": "none",
+      "restrictions": "Appears once a film starts.",
+      "details": "The progress strip appears once a film starts. It has seven boxes: Product, Capture, Storyboard, Animate, Beat sync, Frame QA and Deliver. Each box shows one status: Waiting, Working…, Done, Partly done, Skipped or Problem.\n\nUse it to see where the film is and what the director is doing. It needs no input from you. You can press '■ Stop' at any time to cancel storyboarding or building. The strip also shows when beat sync is skipped. That usually means no music was attached, so there is no beat to sync to."
+    },
+    {
+      "feature": "Recent Projects",
+      "explanation": "Tiles for New Project, Continue editing (your current project, when it has clips) and up to seven recent film sessions.",
+      "whyToUse": "Return to earlier work.",
+      "inputRequired": "none",
+      "restrictions": "Stored in this browser's local storage.",
+      "details": "Recent Projects is a row of tiles on the home screen. It has 'New Project', 'Continue editing' and up to seven recent film sessions. 'Continue editing' shows your current project when it has clips. You click a tile to return to earlier work.\n\nUse it when you want to find a film you started before. It needs nothing from you. The projects are stored in this browser's local storage. Another browser, or cleared site data, will not have them. To keep a safe copy, use 'Export JSON' in the Motion Workbench."
+    },
+    {
+      "feature": "Message box and Generate button",
+      "explanation": "The big message box on the home screen is where you describe the film. Its hint text cycles through example requests, and four one-click example prompts sit under it before you start. The send button reads \"Generate\" for a new film and \"Send\" while you are answering the director.",
+      "whyToUse": "To start a film or to answer the director in your own words.",
+      "inputRequired": "A request, or at least one picked shot card.",
+      "restrictions": "The send button stays off until the box has text or a shot card is picked, and while the director is storyboarding or building. Clicking an example fills the box but does not send it. If your account lacks access, an upgrade prompt may appear.",
+      "details": "The big message box on the home screen is where you describe the film. Its hint text cycles through example requests. Four one-click example prompts sit under it before you start. The send button reads 'Generate' for a new film and 'Send' while you answer the director.\n\nUse it to start a film or reply in your own words. You need a request or at least one picked shot card. The button stays off until then, and also while the director is storyboarding or building. Clicking an example fills the box but does not send it. If your account lacks access, an upgrade prompt may appear."
+    },
+    {
+      "feature": "Aspect ratio and film length",
+      "explanation": "The pill next to Templates (it shows 16:9) opens an \"Aspect ratio\" menu. The film's length is not a button: the director reads it from your message, for example \"30 seconds\" or \"1 minute\".",
+      "whyToUse": "To shape the film for where it will play, and to ask for the right length.",
+      "inputRequired": "Nothing. Defaults are 16:9 and 20 seconds.",
+      "restrictions": "Aspect ratio offers 16:9, 9:16 and 1:1. If your message names no length, 20 seconds is used. Plans are limited to 5 to 90 seconds and 2 to 14 scenes.",
+      "details": "The pill next to 'Templates' shows 16:9. It opens an 'Aspect ratio' menu with 16:9, 9:16 and 1:1. The film's length is not a button. The director reads it from your message, for example '30 seconds' or '1 minute'.\n\nUse the aspect ratio to shape the film for where it will play, and state the length you want. You do not have to set either. The defaults are 16:9 and 20 seconds. Plans are limited to 5 to 90 seconds and 2 to 14 scenes. Choose the aspect ratio before you send the first message."
+    },
+    {
+      "feature": "Templates picker",
+      "explanation": "The \"Templates\" button opens a window called \"Motion Templates\" full of shot cards. A search box (\"Search recipes...\") and category chips with counts help you find a card, and the card under the pointer plays a live preview.",
+      "whyToUse": "To choose the exact shots your film should use instead of leaving it to the director.",
+      "inputRequired": "Nothing. It is optional.",
+      "restrictions": "You can pick up to 12 cards per film. Picking a card adds it and closes the window; picking it again removes it. The film uses them in the order picked. A footer shows how many shots and categories there are.",
+      "details": "The 'Templates' button opens a window called 'Motion Templates' full of shot cards. A search box ('Search recipes...') and category chips with counts help you find a card. The card under the pointer plays a live preview. Clicking a card adds it and closes the window. Clicking it again removes it.\n\nUse it to choose the exact shots your film uses instead of leaving it to the director. It is optional. You can pick up to 12 cards per film, and the film uses them in the order picked. Extra picks are dropped, and the director says which. A footer shows how many shots and categories there are."
+    },
+    {
+      "feature": "Brand Kit",
+      "explanation": "The \"Brand Kit\" button at the top opens the shared window for your business name, colors, logos and reference frames. When a brand is chosen it reads \"Brand Kit · On\" and a chip shows the brand name.",
+      "whyToUse": "To have the film use your own brand instead of a generic look.",
+      "inputRequired": "A saved brand or the details to enter in the window.",
+      "restrictions": "The brand is used for films with no site address; a site address in your message wins. Click the brand chip to clear it.",
+      "details": "The 'Brand Kit' button at the top opens a shared window for your business name, colors, logos and reference frames. When a brand is chosen, the button reads 'Brand Kit · On' and a chip shows the brand name. Click the chip to clear it.\n\nUse it so the film uses your own brand instead of a generic look. You need a saved brand or the details to enter in the window. The brand is used for films with no site address. If your message contains a site address, the site wins over the Brand Kit company."
+    },
+    {
+      "feature": "Attach image, video or audio",
+      "explanation": "The attach button (\"Attach image / video / audio\") adds your own pictures, clips or music to the film. They appear as small chips above the box with an x to remove them, and a counter shows how many references you added.",
+      "whyToUse": "To put your own material into the film, such as a clip or a music track.",
+      "inputRequired": "Image, video or audio files from your computer.",
+      "restrictions": "You can choose several files at once. Files of other types are skipped without a message. Files are stored in the background; the server refuses any single file over 100 MB. The page asks before you close it while a file is still uploading. The button is off while the director is working.",
+      "details": "The attach button ('Attach image / video / audio') adds your own pictures, clips or music to the film. Attached files appear as small chips above the box, each with an x to remove it. A counter shows how many references you added.\n\nUse it to put your own material in the film, such as a clip or a music track. You need image, video or audio files from your computer. You can choose several at once. Files of other types are skipped without a message. The server refuses any single file over 100 MB. The page asks before you close it while a file is uploading. The button is off while the director works."
+    },
+    {
+      "feature": "Starting choices from the director",
+      "explanation": "When you send a request without naming templates, the director asks how to build it and shows buttons: \"Use Ink Press\", \"Create without AI\", \"Let the director pick shots (with AI)\", \"Work it out together\" and \"Choose shot cards…\".",
+      "whyToUse": "To pick between a quick tested template, a build without AI, an AI-planned film or a step-by-step plan.",
+      "inputRequired": "A request in the message box.",
+      "restrictions": "\"Create without AI\" needs no AI key. The AI options need your key saved in settings; if it is missing, the director says so and uses the Ink Press template instead. \"Choose shot cards…\" opens the Templates window.",
+      "details": "When you send a request without naming templates, the director asks how to build the film. It shows buttons: 'Use Ink Press', 'Create without AI', 'Let the director pick shots (with AI)', 'Work it out together' and 'Choose shot cards…'. The last one opens the Templates window.\n\nUse these choices to pick between a quick tested template, a build without AI, an AI-planned film or a step-by-step plan. You only need a request in the message box. 'Create without AI' needs no key. The AI options need your OpenAI key saved in settings. If it is missing, the director says so and uses the Ink Press template instead."
+    },
+    {
+      "feature": "Stop, New film and Resume",
+      "explanation": "While the director storyboards or builds, a \"■ Stop\" button cancels the work. \"↺ New film\" clears the conversation to start another. If a film was interrupted earlier, an offer lets you \"Resume\" it or \"Start over\".",
+      "whyToUse": "To stop a wrong run, start fresh, or finish an interrupted film without repeating work.",
+      "inputRequired": "A running or interrupted film.",
+      "restrictions": "Stopping a storyboard drops it; stopping a build keeps the storyboard so you can approve it again. A resume offer shows only to the account that started the film. Some interrupted films cannot be resumed and offer \"Start over\" or \"Dismiss\".",
+      "details": "While the director storyboards or builds, a '■ Stop' button cancels the work. The '↺ New film' button clears the conversation so you can start another. If a film was interrupted earlier, an offer lets you click 'Resume' or 'Start over'.\n\nUse them to stop a wrong run, start fresh, or finish an interrupted film without repeating work. You need a running or interrupted film. Stopping a storyboard drops it. Stopping a build keeps the storyboard, so you can approve it again. A resume offer shows only to the account that started the film. Some films cannot be resumed and offer 'Start over' or 'Dismiss'."
+    },
+    {
+      "feature": "People, stock clips and preview frames",
+      "explanation": "On the storyboard step the studio may show extra choices: whether to show people and testimonials found on your site, whether to add short stock cutaway clips (B-roll on or off, with Swap and Remove for each clip), and preview frames of the first shots before any video is made.",
+      "whyToUse": "To control who appears in the film and see the look before building.",
+      "inputRequired": "A storyboard from the director.",
+      "restrictions": "People are left out unless you click \"Show people and testimonials\". Stock clips are on by default, with at most one per 15 seconds. Clicking \"B-roll on\" or \"B-roll off\" shows \"Finding clips…\" while clips are fetched.",
+      "details": "On the storyboard step, the studio may show extra choices. You can decide whether to show people and testimonials found on your site. You can turn short stock cutaway clips on or off ('B-roll on' or 'B-roll off'), with 'Swap' and 'Remove' for each clip. You also see preview frames of the first shots before any video is made.\n\nUse them to control who appears in the film and to see the look before building. They need a storyboard from the director. People are left out unless you click 'Show people and testimonials'. Stock clips are on by default, with at most one per 15 seconds. 'Finding clips…' shows while clips are fetched."
+    },
+    {
+      "feature": "Render MP4 and Fast draft",
+      "explanation": "The FINAL FILM card turns the film into a file. \"Render MP4\" makes the full-size file, and \"Fast draft\" makes a smaller version. A \"~N min to render\" hint shows a rough time. When done you click \"Download MP4\".",
+      "whyToUse": "To get a video file you can download and share.",
+      "inputRequired": "A finished film in the chat.",
+      "restrictions": "Rendering happens in this browser tab; keep it open, because leaving cancels it and the page asks first. A \"Cancel\" button stops it. A failed render shows \"Render failed — retry\" with a plain-language reason. The time hint is for a slow computer.",
+      "details": "The FINAL FILM card turns the film into a file. 'Render MP4' makes the full-size file. 'Fast draft' makes a smaller version, at 2/3 size. A '~N min to render' hint shows a rough time. When rendering finishes, click 'Download MP4'.\n\nUse it to get a video file you can download and share. You need a finished film in the chat. Rendering happens in this browser tab. Keep it open, because leaving cancels the render and the page asks first. A 'Cancel' button stops it. A failed render shows 'Render failed — retry' with a plain reason. The time hint is for a slow computer."
+    },
+    {
+      "feature": "Export video in the Workbench",
+      "explanation": "In the Motion Workbench top bar, \"Export video\" renders your edited film. Two checkboxes, \"Without music\" and \"Fast draft (720p)\", change the file. After it finishes you can open or download it, \"Post to social\", add it to a video page or \"Export again\".",
+      "whyToUse": "To make the final file after editing shots, text and sound.",
+      "inputRequired": "A project open in the Workbench.",
+      "restrictions": "Rendering happens in this tab; \"Cancel\" stops it and leaving asks first. Failures show a plain explanation next to \"Export failed · Retry\". A rough \"~N min\" estimate is shown beside the options.",
+      "details": "In the Motion Workbench top bar, 'Export video' renders your edited film. Two checkboxes, 'Without music' and 'Fast draft (720p)', change the file. After it finishes, you can open or download it, click 'Post to social', add it to a video page, or click 'Export again'.\n\nUse it to make the final file after editing shots, text and sound. You need a project open in the Workbench. Rendering happens in this tab. 'Cancel' stops it, and leaving asks first. Failures show a plain explanation next to 'Export failed · Retry'. A rough '~N min' estimate is shown beside the options."
+    },
+    {
+      "feature": "Edit agent",
+      "explanation": "In the Workbench, the \"Edit agent\" button opens a chat panel on the left. You tell it in plain words what to change in the film, or ask for a whole new film. Suggestion chips are provided.",
+      "whyToUse": "To make quick edits by typing instead of using the timeline.",
+      "inputRequired": "A project open in the Workbench.",
+      "restrictions": "It understands simple commands such as \"make the text bigger\", \"set the duration to 8s\", \"slow down by 0.5x\", \"change the background to red\" and \"add a caption clip\". Its box is off while a film is storyboarding or building. Click \"×\" to hide it.",
+      "details": "In the Workbench, the 'Edit agent' button opens a chat panel on the left. You tell it in plain words what to change in the film, or ask for a whole new film. Suggestion chips are provided. Click '×' to hide the panel.\n\nUse it to make quick edits by typing instead of using the timeline. You need a project open in the Workbench. It understands simple commands such as 'make the text bigger', 'set the duration to 8s', 'slow down by 0.5x', 'change the background to red' and 'add a caption clip'. Its box is off while a film is storyboarding or building."
+    },
+    {
+      "feature": "Workbench top bar and shortcuts",
+      "explanation": "The Workbench top bar holds \"Back to chat\", the project name box, \"↩ Undo\", \"↪ Redo\", \"Export JSON\", \"Import\", \"Reset to sample\" and an interface language menu. The keyboard also works while the page is open.",
+      "whyToUse": "To save or reload a project file, undo mistakes and edit faster.",
+      "inputRequired": "A project open in the Workbench.",
+      "restrictions": "\"Import\" accepts a project JSON file and shows \"Import failed: not a valid project JSON\" otherwise. \"Reset to sample\" asks first and can be undone. Shortcuts do nothing while you are typing in a box.",
+      "details": "The Workbench top bar holds 'Back to chat', the project name box, '↩ Undo', '↪ Redo', 'Export JSON', 'Import', 'Reset to sample' and an interface language menu. The keyboard also works while the page is open.\n\nUse these controls to save or reload a project file, undo mistakes and edit faster. You need a project open in the Workbench. 'Import' accepts a project JSON file. Any other file shows 'Import failed: not a valid project JSON'. 'Reset to sample' asks first and can be undone. Shortcuts do nothing while you are typing in a box."
+    }
+  ],
+  "outputs": [
+    "Editable film project (Motion Workbench)",
+    "MP4 video (rendered in your browser)",
+    "Fast draft MP4 (2/3 size)",
+    "MP4 without music",
+    "Design spec (Markdown)",
+    "Project JSON (Workbench Export JSON)"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "MP4",
+      "description": "Rendered in this tab by the Remotion web renderer; Download MP4 appears when finished. In the Workbench the equivalent button reads Export video and finishes as ✓ Exported · Show file.",
+      "postGenerationActions": [
+        "Download MP4",
+        "Post to social (Workbench export)",
+        "Add to Video Page (Workbench export)",
+        "Render full size (after a draft)"
+      ]
+    },
+    {
+      "outputType": "Film project",
+      "description": "The built film as tracks and clips you can edit in the Motion Workbench.",
+      "postGenerationActions": [
+        "Open in Motion Workbench",
+        "Export JSON",
+        "Continue editing later"
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "AI planning needs your OpenAI key",
+      "impact": "Without it the AI director fails with a message asking you to add the key; Work it out together falls back to the Ink Press template.",
+      "workaround": "Add your OpenAI key in SmartVideo GO Settings, or choose Create without AI."
+    },
+    {
+      "limitation": "Generating requires paid SmartVideo GO access",
+      "impact": "Without it, clicking Generate shows the upgrade prompt.",
+      "workaround": "Check your plan."
+    },
+    {
+      "limitation": "MP4 renders in your browser tab",
+      "impact": "Closing or reloading the tab cancels the render, and leaving the page shows a confirmation.",
+      "workaround": "Keep the tab open; use Fast draft for quicker tests."
+    },
+    {
+      "limitation": "Films are 5 to 90 seconds with 2 to 14 scenes",
+      "impact": "Plans outside these limits are adjusted.",
+      "workaround": "Split a longer story into several films."
+    },
+    {
+      "limitation": "At most 12 chosen shot cards per film",
+      "impact": "Extra picks are dropped and the director says which.",
+      "workaround": "Let the director pick the rest."
+    },
+    {
+      "limitation": "Projects are saved in this browser",
+      "impact": "Another browser or cleared site data loses them.",
+      "workaround": "Use Export JSON in the Workbench to keep a copy."
+    },
+    {
+      "limitation": "Site capture works for public sites",
+      "impact": "A page that cannot be captured is replaced by sample pages with your site's own words when possible.",
+      "workaround": "Attach screenshots and send the address again."
+    },
+    {
+      "limitation": "Server rate limits",
+      "impact": "The director allows 12 requests per minute, site capture 10 per 10 minutes and file uploads 60 per 10 minutes per account; beyond that a rate-limit error is returned.",
+      "workaround": "Wait and try again."
+    },
+    {
+      "limitation": "Attached files are limited to 100 MB each",
+      "impact": "Larger files are refused by the upload step.",
+      "workaround": "Compress or trim the file."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Nothing happens when I click Generate",
+      "steps": [
+        "Make sure there is text in the box (or a picked shot card).",
+        "If an upgrade prompt appears, sign in again; if it persists, contact support so your access can be checked.",
+        "Wait if the strip shows Storyboarding… or Building the film…; press ■ Stop first to send a new request."
+      ]
+    },
+    {
+      "issue": "The director says it needs an OpenAI key",
+      "steps": [
+        "Add your OpenAI key in SmartVideo GO Settings, then send your request again.",
+        "Or click Create without AI or Use Ink Press, which do not need the guided steps."
+      ]
+    },
+    {
+      "issue": "Message starting 'Could not capture'",
+      "steps": [
+        "The film continues with sample pages (or with your site's words only). Check that the link is a public site.",
+        "Send the address again, or attach screenshots with the attach button, and the director re-captures."
+      ]
+    },
+    {
+      "issue": "MP4 render fails or says the browser cannot encode MP4",
+      "steps": [
+        "Use a recent desktop Chrome or Edge.",
+        "Try Fast draft.",
+        "Click the button that now reads Render failed — retry."
+      ]
+    },
+    {
+      "issue": "A confirmation asks about leaving",
+      "steps": [
+        "It appears when an MP4 is still rendering: 'An MP4 is still rendering. Leaving cancels it. Leave anyway?'. Click Cancel to stay and let it finish.",
+        "The browser also asks before you close or reload the tab while a render or an upload is running."
+      ]
+    },
+    {
+      "issue": "I cannot find my film",
+      "steps": [
+        "Scroll to Recent Projects and click Continue editing or the film's tile.",
+        "Use the same browser you used before."
+      ]
+    },
+    {
+      "issue": "A film was interrupted",
+      "steps": [
+        "A card offers Resume (keeps the shots already adapted) or Start over.",
+        "If it says it cannot be resumed, click Start over and send the request again."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "The film uses sample pages instead of my site",
+      "whyItHappens": "No link was in the message, or the capture failed or timed out.",
+      "howToFix": "Include the full site address in your message and send again."
+    },
+    {
+      "problem": "The film is a different length than I wanted",
+      "whyItHappens": "The length is read from the message; with none the default is 20 seconds.",
+      "howToFix": "Say the length (for example 30 seconds) or type a revision on the storyboard card."
+    },
+    {
+      "problem": "Cuts are not on the beat",
+      "whyItHappens": "No music was attached, so there is no beat to sync to.",
+      "howToFix": "Attach an audio file with the attach button before generating."
+    },
+    {
+      "problem": "My film is missing from Recent Projects",
+      "whyItHappens": "Projects and sessions are saved in this browser's local storage; another browser or cleared data does not have them.",
+      "howToFix": "Use the same browser, or keep a copy with Export JSON in the Workbench."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Product launch film from a website",
+      "steps": [
+        "Type 'Create a 30-second promotional film for https://your-product.com' (use your own link).",
+        "Click Generate, then Use Ink Press.",
+        "Read the storyboard and click Approve & build film.",
+        "Click Render MP4 and then Download MP4."
+      ]
+    },
+    {
+      "title": "Steer the film step by step",
+      "steps": [
+        "Describe the film and click Generate.",
+        "Click Work it out together.",
+        "Confirm the product check with Looks right — next, choose Use A, B or C, then click Looks right — write the storyboard.",
+        "Approve & build film."
+      ]
+    },
+    {
+      "title": "Use specific shot cards",
+      "steps": [
+        "Click Templates and click two or three shot cards.",
+        "Type a short description and click Generate.",
+        "Revise the storyboard if needed and click Approve & build film."
+      ]
+    },
+    {
+      "title": "Edit after building",
+      "steps": [
+        "Click Open in Motion Workbench on the FINAL FILM card.",
+        "Change clips on the timeline or ask the Edit agent.",
+        "Click Export video, then Post to social when it finishes."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Launch film",
+      "description": "A short film for a product launch using your real pages.",
+      "steps": [
+        "Include your link in the message.",
+        "Use Ink Press.",
+        "Approve and render."
+      ]
+    },
+    {
+      "title": "Feature reel",
+      "description": "Showcase product features with chosen shot cards.",
+      "steps": [
+        "Pick shot cards in Templates.",
+        "Describe the features.",
+        "Approve and render."
+      ]
+    },
+    {
+      "title": "Social teaser",
+      "description": "A vertical teaser.",
+      "steps": [
+        "Choose 9:16.",
+        "Say 15 seconds in the message.",
+        "Approve and render."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I open Motion Director?",
+      "answer": "From the studio list at /studio/motion-director. That page is the chat; the editor opens at /studio/motion-director/workbench."
+    },
+    {
+      "question": "What is the button to start building?",
+      "answer": "After the storyboard appears, click Approve & build film. The first message is sent with the send button labeled Generate (it is labeled Send during later steps)."
+    },
+    {
+      "question": "Do I need a website?",
+      "answer": "No. Without a link the film uses sample pages; a link or attached screenshots make it use your real pages."
+    },
+    {
+      "question": "How do I set the length?",
+      "answer": "Say it in the message (for example 30 seconds). Without a stated length 20 seconds is used."
+    },
+    {
+      "question": "What does Work it out together do?",
+      "answer": "It runs a Product check, proposes visual directions and a feature-to-shot map, and waits for your confirmation at each step before writing the storyboard."
+    },
+    {
+      "question": "How do I change the storyboard?",
+      "answer": "Type what to change in the box or click Revise."
+    },
+    {
+      "question": "How do I get an MP4?",
+      "answer": "Click Render MP4 on the FINAL FILM card (or Export video in the Workbench), wait, then click Download MP4."
+    },
+    {
+      "question": "What happens if I leave while rendering?",
+      "answer": "The render is cancelled; the studio asks you to confirm first."
+    },
+    {
+      "question": "Where is Continue editing?",
+      "answer": "Under Recent Projects. It shows your current project when it has clips."
+    },
+    {
+      "question": "Can I use my own music?",
+      "answer": "Yes. Attach an audio file with the attach button before generating."
+    },
+    {
+      "question": "How many shots can I choose?",
+      "answer": "Up to 12 shot cards per film."
+    },
+    {
+      "question": "Can I publish the film?",
+      "answer": "After an export in the Workbench, click Post to social. Add to Video Page is offered beside it."
+    },
+    {
+      "question": "Can I make a film without an OpenAI key?",
+      "answer": "Yes. Click Create without AI when the director asks how to proceed."
+    }
+  ],
+  "whenToUse": [
+    "Making a product or launch film from a website.",
+    "Producing a polished short film with real pages.",
+    "Editing a built film on a timeline.",
+    "Trying different shot styles quickly."
+  ],
+  "whenToUseAnother": [
+    "Use Video Studio for AI-generated video clips.",
+    "Use Storyboard to plan scenes and frames.",
+    "Use Design Agent for static designs."
+  ],
+  "bestFor": "Marketing teams and founders who want an editable promotional film made from their own site.",
+  "targetCustomers": [
+    "founders",
+    "marketing teams",
+    "agencies"
+  ],
+  "contentTypes": [
+    "product launch films",
+    "feature reels",
+    "social teasers"
+  ],
+  "businessValue": "Turns a link and a short brief into an editable film without a video team.",
+  "competitivePositioning": "Films are built from motion shot cards using your real site pages and rendered in your browser, then stay editable.",
+  "relatedStudios": [
+    "design-agent",
+    "video",
+    "storyboard",
+    "social-publishing"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Storyboard",
+      "relationship": "Plan scenes visually",
+      "whenToMove": "When you want to plan frames before building.",
+      "why": "It draws a still frame per scene."
+    },
+    {
+      "studio": "Video Studio",
+      "relationship": "AI video generation",
+      "whenToMove": "When you want generated footage instead of shot cards.",
+      "why": "Video Studio generates clips from prompts."
+    },
+    {
+      "studio": "Social Publishing",
+      "relationship": "Publishing window",
+      "whenToMove": "After exporting an MP4 in the Workbench.",
+      "why": "Post to social opens the Publish to social window."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Writing a film brief, choosing shots and editing a built film."
+    }
+  ],
+  "glossary": {
+    "Ink Press": "A launch-film template the director can follow.",
+    "Shot card": "A reusable motion shot you can pick in Templates.",
+    "Storyboard": "The scene plan you approve before the film is built.",
+    "Motion Workbench": "The timeline editor for a built film.",
+    "Fast draft": "A render at 2/3 size (for example 1080p to 720p) that is quicker.",
+    "Product check": "The first co-creation step where the director states what it understood about your product."
+  },
+  "sourceFiles": [
+    "src/apps/motion-director/pages/MotionStudioEntry.tsx",
+    "src/apps/motion-director/components/FilmDirectorChat.tsx",
+    "src/apps/motion-director/components/useFilmDirector.ts",
+    "src/apps/motion-director/components/MotionAgentPanel.tsx",
+    "src/apps/motion-director/MotionStudio.tsx",
+    "src/apps/motion-director/App.tsx",
+    "src/apps/motion-director/ExportButton.tsx",
+    "src/apps/motion-director/webRenderer.ts",
+    "src/apps/motion-director/i18n.ts",
+    "src/apps/motion-director/store.ts",
+    "src/apps/motion-director/lib/coCreate.ts",
+    "src/apps/motion-director/lib/filmSteps.ts",
+    "src/apps/motion-director/lib/filmChat.ts",
+    "src/apps/motion-director/lib/directorPlan.ts",
+    "src/apps/motion-director/lib/directorClient.ts",
+    "src/apps/motion-director/lib/filmPipeline.ts",
+    "src/apps/motion-director/lib/mediaUpload.ts",
+    "src/apps/motion-director/lib/exportErrors.ts",
+    "src/access/entitlements.ts",
+    "src/access/SmartVideoAccessProvider.tsx",
+    "app/api/motion-studio/director/route.ts",
+    "app/api/motion-studio/capture/route.ts",
+    "app/api/motion-studio/upload/route.ts",
+    "src/data/studioGuideLabels.json"
+  ],
+  "inputs": [
+    "film request",
+    "site link",
+    "length",
+    "aspect ratio",
+    "shot cards",
+    "attached media",
+    "Brand Kit"
+  ],
+  "requiredInputs": [
+    "film request"
+  ],
+  "optionalInputs": [
+    "site link",
+    "length",
+    "aspect ratio",
+    "shot cards",
+    "attached media",
+    "Brand Kit"
+  ],
+  "generationModes": [
+    "Ink Press template",
+    "Create without AI",
+    "Let the director pick shots (with AI)",
+    "Choose shot cards",
+    "Work it out together",
+    "Motion Workbench editing"
+  ],
+  "troubleshooting": [
+    "Nothing happens when I click Generate: Make sure there is text in the box (or a picked shot card).",
+    "The director says it needs an OpenAI key: Add your OpenAI key in SmartVideo GO Settings, then send your request again.",
+    "Message starting 'Could not capture': The film continues with sample pages (or with your site's words only). Check that the link is a public site.",
+    "MP4 render fails or says the browser cannot encode MP4: Use a recent desktop Chrome or Edge.",
+    "A confirmation asks about leaving: It appears when an MP4 is still rendering: 'An MP4 is still rendering. Leaving cancels it. Leave anyway?'. Click Cancel to stay and let it finish.",
+    "I cannot find my film: Scroll to Recent Projects and click Continue editing or the film's tile.",
+    "A film was interrupted: A card offers Resume (keeps the shots already adapted) or Start over."
+  ],
+  "limitations": [
+    "AI planning needs your OpenAI key.",
+    "Generating requires paid SmartVideo GO access.",
+    "MP4 renders in your browser tab.",
+    "Films are 5 to 90 seconds with 2 to 14 scenes.",
+    "At most 12 chosen shot cards per film.",
+    "Projects are saved in this browser.",
+    "Site capture works for public sites.",
+    "Server rate limits",
+    "Attached files are limited to 100 MB each."
+  ],
+  "description": "Chat with an AI director that plans a product film storyboard, builds it from shot cards, then render an MP4 or edit it in the Workbench.",
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read the entry page, film chat, director hook, Workbench shell, export button, i18n strings, plan limits, upload/capture/director API routes and access provider. Corrected the start options (added Create without AI), the Fast draft label, the 100 MB upload limit, the rate limits, the Render both versions button and removed unverifiable old-Motion-Studio recovery claims.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Credit or money cost of generating or rendering a film (none found in code)",
+    "Which paid plan unlocks SmartVideo GO and whether the API routes enforce it server-side (the Generate button checks the SMARTVIDEO_GO entitlement in the browser)",
+    "Typical time to storyboard or build a film (only a ~2 minute quick-capture figure and a slow-computer render estimate appear in code)",
+    "Exact shot card catalog and categories shown in Templates (built from generated data not read in full)",
+    "Which OpenAI model the director uses for your key (set in the server route and may change)",
+    "How well Ink Press adapts shots when no OpenAI key is present.",
+    "The behavior of the Remotion web renderer and browser codec support on specific devices."
+  ],
+  "featureDirections": [
+    {
+      "feature": "Storyboard approval",
+      "steps": [
+        "Describe your motion video in the box (it says \"Describe your motion video\") and click \"Generate\".",
+        "Answer the Motion Director's questions in the chat, or say \"looks right\" or \"you decide\".",
+        "When the storyboard card appears, read each scene and its length.",
+        "To change the storyboard, click \"Revise\" and describe the change.",
+        "When you are happy with it, click \"Approve & build film\"."
+      ],
+      "tip": "Nothing is built until you approve the storyboard, so check scenes and lengths first.",
+      "notConfirmed": [
+        "The button reads \"Building…\" while the film is built, as the knowledge file says. The code confirms the label."
+      ]
+    },
+    {
+      "feature": "Site capture",
+      "steps": [
+        "Put your website address in your message, for example in the description box.",
+        "Optionally attach screenshots with the \"Attach media files\" button.",
+        "Send your message. The progress strip shows \"Capturing\" with your address while the site is captured.",
+        "If capture fails, the chat says the film will use sample pages. Send the address again, or attach screenshots, to capture again."
+      ],
+      "tip": "Only public sites can be captured. Pages the storyboard needs are captured again when the film is built.",
+      "notConfirmed": [
+        "The knowledge file says a quick capture takes about 2 to 4 minutes. The code does not show a time, so it is not stated here."
+      ]
+    },
+    {
+      "feature": "Progress strip",
+      "steps": [
+        "After a film starts, look at the strip of seven boxes: Product, Capture, Storyboard, Animate, Beat sync, Frame QA and Deliver.",
+        "Read each box's status: \"Waiting\", \"Working…\", \"Done\", \"Partly done\", \"Skipped\" or \"Problem\".",
+        "If a box shows \"Problem\", read the message in the chat."
+      ],
+      "tip": "\"Partly done\" means that step finished with warnings.",
+      "notConfirmed": [
+        "The knowledge file lists the statuses as Waiting, Working…, Done, Skipped or Problem. The code also has \"Partly done\", which is included here.",
+        "Where the strip sits on the screen was not confirmed."
+      ]
+    },
+    {
+      "feature": "Recent Projects",
+      "steps": [
+        "On the Motion Director start page, find the \"Recent Projects\" section.",
+        "Click \"New Project\" to start a new film. This focuses the description box.",
+        "Click \"Continue editing\" to reopen your current project.",
+        "Click a recent film tile to reopen it. Each tile shows its message count and date."
+      ],
+      "tip": "These tiles are stored in this browser, so they will not show on another computer.",
+      "notConfirmed": [
+        "How to delete a recent project tile was not confirmed on screen."
+      ]
+    },
+    {
+      "feature": "Message box and Generate button",
+      "steps": [
+        "Click an example prompt under the box, or type your own request.",
+        "Optionally set the aspect ratio, templates, Brand Kit and attachments.",
+        "Click \"Generate\".",
+        "Answer the director's question in the chat, or click one of its buttons."
+      ],
+      "tip": "Put your site address and the length you want in the message; the director uses both.",
+      "notConfirmed": [
+        "Whether pressing Enter sends the message.",
+        "Exactly which accounts see the upgrade prompt."
+      ]
+    },
+    {
+      "feature": "Aspect ratio and film length",
+      "steps": [
+        "Click the aspect ratio pill and choose 16:9, 9:16 or 1:1.",
+        "Write the length in your message, for example \"a 30 second film\".",
+        "Click \"Generate\"."
+      ],
+      "tip": "Choose the aspect ratio before you generate; the finished film is built in that shape.",
+      "notConfirmed": [
+        "How the length is shown if it is changed after the storyboard."
+      ]
+    },
+    {
+      "feature": "Templates picker",
+      "steps": [
+        "Click \"Templates\".",
+        "Type in \"Search recipes...\" or click a category chip such as All.",
+        "Hover over a card to preview it, then click it to add it.",
+        "Open Templates again to add more; click the x on a chip to remove one.",
+        "Click \"Generate\"."
+      ],
+      "tip": "You can send a film made only of picked cards, without typing anything.",
+      "notConfirmed": [
+        "The full list of categories and shot names."
+      ]
+    },
+    {
+      "feature": "Brand Kit",
+      "steps": [
+        "Click \"Brand Kit\".",
+        "Pick a saved brand or enter the business name, colors and logos.",
+        "Close the window; check the green \"Brand Kit · On\" button.",
+        "Write your request and click \"Generate\".",
+        "Click the brand chip to turn the brand off."
+      ],
+      "tip": "Put your site address in the message if you want your site's own logo and pages to win.",
+      "notConfirmed": [
+        "Everything the Brand Kit window offers."
+      ]
+    },
+    {
+      "feature": "Attach image, video or audio",
+      "steps": [
+        "Click the attach button.",
+        "Choose one or more image, video or audio files.",
+        "Check the chips above the box; click the x on a chip to remove one.",
+        "Write your request and click \"Generate\"."
+      ],
+      "tip": "Attach music if you want the cuts to follow its beat.",
+      "notConfirmed": [
+        "What happens when storage is not available (the file may then work only in this tab)."
+      ]
+    },
+    {
+      "feature": "Starting choices from the director",
+      "steps": [
+        "Send your request with \"Generate\".",
+        "Read the director's question.",
+        "Click a button that fits, for example \"Use Ink Press\".",
+        "Wait for the storyboard card."
+      ],
+      "tip": "Start with \"Use Ink Press\" for the fastest first try.",
+      "notConfirmed": [
+        "How the AI key is saved and which settings page holds it."
+      ]
+    },
+    {
+      "feature": "Stop, New film and Resume",
+      "steps": [
+        "Click \"■ Stop\" to end the current step.",
+        "Click \"↺ New film\" to clear the chat.",
+        "If a banner says a film was interrupted, click \"Resume\" or \"Start over\"."
+      ],
+      "tip": "After Stop, the director tells you what to do next; just reply in the box.",
+      "notConfirmed": [
+        "How long an interrupted film stays resumable."
+      ]
+    },
+    {
+      "feature": "People, stock clips and preview frames",
+      "steps": [
+        "Wait for the storyboard card.",
+        "Click \"Leave them out\" or \"Show people and testimonials\" if the question appears.",
+        "Click \"B-roll on\" or \"B-roll off\"; use \"Swap\" or \"Remove\" on a clip.",
+        "Look at the preview frames, then click \"Approve & build film\"."
+      ],
+      "tip": "Turn B-roll off if you want only your own site's shots.",
+      "notConfirmed": [
+        "Where the stock clips come from and any extra limits."
+      ]
+    },
+    {
+      "feature": "Render MP4 and Fast draft",
+      "steps": [
+        "Click \"Render MP4\", or \"Fast draft\" for a smaller one.",
+        "Watch \"Rendering… N%\" and keep the tab open.",
+        "Click \"Download MP4\" when it appears.",
+        "After a draft, click \"Render full\" for the full size."
+      ],
+      "tip": "Use \"Fast draft\" while you experiment and render the full size last.",
+      "notConfirmed": [
+        "Which browsers can render."
+      ]
+    },
+    {
+      "feature": "Export video in the Workbench",
+      "steps": [
+        "Tick \"Without music\" or \"Fast draft (720p)\" if you want them.",
+        "Click \"Export video\".",
+        "Watch \"Exporting N%\"; click \"Cancel\" to stop.",
+        "Click \"✓ Exported · Show file\" to open it, or \"Post to social\"."
+      ],
+      "tip": "Tick \"Fast draft (720p)\" first to check timing before the full export.",
+      "notConfirmed": [
+        "Where the downloaded file lands on your computer."
+      ]
+    },
+    {
+      "feature": "Edit agent",
+      "steps": [
+        "Click \"Edit agent\" in the top bar.",
+        "Click a suggestion, or type a change in the box.",
+        "Click \"Send\".",
+        "Use the Undo button if you do not like the change."
+      ],
+      "tip": "Select a clip first so the agent knows which one to change.",
+      "notConfirmed": [
+        "The full list of commands it understands."
+      ]
+    },
+    {
+      "feature": "Workbench top bar and shortcuts",
+      "steps": [
+        "Use \"↩ Undo\" or \"↪ Redo\" to step back and forward.",
+        "Click \"Export JSON\" to save the project file, or \"Import\" to load one.",
+        "Press Space to play, S to split a clip, Delete to remove it, Ctrl or Cmd+D to duplicate.",
+        "Click \"Back to chat\" to return."
+      ],
+      "tip": "Export JSON before big changes as a quick backup.",
+      "notConfirmed": [
+        "Interface languages offered besides English."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Work it out together",
+      "steps": [
+        "In the film chat, describe the film you want, for example “make a promo for my product”.",
+        "When the offer appears, click “Work it out together”.",
+        "Answer each step with the buttons shown, such as “Looks right — next” or “You decide”. At the look step, you can also pick “Use A”, “Use B” or “Use C”.",
+        "When the shot plan is ready, click “Looks right — write the storyboard”.",
+        "Read the storyboard, then click “Approve & build film”."
+      ],
+      "tip": "It needs your OpenAI key, which you add in SmartVideo GO Settings; without one, the Ink Press template is used instead.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Revise",
+      "steps": [
+        "With the storyboard card open, click “Revise”.",
+        "Type the change in the chat, such as a shot to swap, a new length or new copy.",
+        "Read the updated storyboard, then click “Approve & build film”."
+      ],
+      "tip": "A message that clearly names a different film starts a new film instead of revising this one.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Render without music",
+      "steps": [
+        "Build a film that has a music track and wait for the result card.",
+        "Click “Render without music”. This button appears only when the film has music.",
+        "When the render finishes, click “Download version without music”."
+      ],
+      "tip": "Use this file if you plan to add your own music later.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Design spec",
+      "steps": [
+        "Click “Render MP4” on the finished film and wait for the render to finish.",
+        "Click “Design spec” to download the film’s design spec as a Markdown file."
+      ],
+      "tip": "The file is named after the product, ending in “-design-spec.md”.",
+      "notConfirmed": [
+        "The link appears only for films that carry a design spec; this is confirmed in code but depends on the film."
+      ]
+    },
+    {
+      "feature": "Motion Workbench",
+      "steps": [
+        "Build the film in the chat and wait for the result card.",
+        "Click “Open in Motion Workbench”.",
+        "If an MP4 is still rendering, answer the prompt before continuing: leaving cancels the render.",
+        "In the workbench, use the library tabs “Media” and “Sound” to find clips and audio.",
+        "Click “Export video” to export the film from the workbench."
+      ],
+      "tip": "Let a running MP4 render finish before you open the workbench.",
+      "notConfirmed": [
+        "The knowledge file lists library tabs “Motion” and “Themes”; the code shows “Templates”, “My Motion Recipes”, “Media” and “Sound” instead, so those names are not used here."
+      ]
+    }
+  ]
+}

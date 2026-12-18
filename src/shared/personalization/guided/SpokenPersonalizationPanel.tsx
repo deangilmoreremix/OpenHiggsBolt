@@ -1,0 +1,242 @@
+import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Mic } from 'lucide-react'
+import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { discoveredVariables } from '../profileSuggestions'
+import { fitSpeech, suggestSpeechScripts } from '../speechScripts'
+import { usePlanTone } from '../planUiStore'
+import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
+import { listVariables, profileFromClient, validateTemplates, PREVIEW_DATA } from '../registry/variableRegistry'
+import { KOKORO_VOICES, VoiceError, type SynthesizeResult } from '../localAI/voice/LocalVoiceEngine'
+import { useLocalVoice } from '../localAI/voice/useLocalVoice'
+import type { PronunciationDict } from '../localAI/voice/pronunciation'
+import { TranscriptVariableEditor } from './TranscriptVariableEditor'
+import { LipSyncPanel } from './LipSyncPanel'
+import { DubPanel } from './DubPanel'
+import { silenceTracks } from './mixMute'
+import { clearSalesHandoff, peekSalesHandoff, subscribeSalesHandoff, type VideoScriptHandoff } from '@/src/lib/smartsales/handoffs'
+
+const DEFAULT_SCRIPT = 'Hi {{first_name}}, I made this video for {{business_name}}.'
+const MODEL_MB = 93
+
+/** "Nguyen = win" per line to a dictionary. */
+export function parsePronunciations(text: string): PronunciationDict {
+  const out: PronunciationDict = {}
+  for (const line of text.split('\n')) {
+    const i = line.indexOf('=')
+    if (i > 0 && line.slice(0, i).trim() && line.slice(i + 1).trim()) out[line.slice(0, i).trim()] = line.slice(i + 1).trim()
+  }
+  return out
+}
+
+/**
+ * Spoken personalization: write a line with the same {{variables}} the overlays and captions use, pick a free local voice, preview it, and add it to the
+ * existing audio mix as a voiceover (so the preview and the browser export mix it identically). Runs in the browser: no credits, nothing uploaded.
+ * The voice is synthetic and labelled; voice cloning is not offered (no validated local engine).
+ */
+// What the visitor typed survives going to the next step and back (the panel unmounts when the step changes).
+let draft: { script: string; voice: string; speed: number; pron: string } | null = null
+
+/** Puts a reviewed line into the spoken-line box (open or not). Text only: nothing is spoken or generated until the person presses Generate. */
+export function setSpokenScriptDraft(text: string): void {
+  draft = { script: text, voice: draft?.voice ?? KOKORO_VOICES[0].id, speed: draft?.speed ?? 1, pron: draft?.pron ?? '' }
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('spoken-script-draft', { detail: text }))
+}
+
+/** The video's length in seconds, read from its metadata in the browser. Null until known (or when it cannot be read). */
+function useVideoSeconds(url: string | undefined): number | null {
+  const [sec, setSec] = useState<number | null>(null)
+  useEffect(() => {
+    setSec(null)
+    if (!url || typeof document === 'undefined') return
+    const v = document.createElement('video')
+    v.preload = 'metadata'
+    const done = () => { if (Number.isFinite(v.duration) && v.duration > 0) setSec(v.duration) }
+    v.addEventListener('loadedmetadata', done)
+    v.src = url
+    return () => { v.removeEventListener('loadedmetadata', done); v.removeAttribute('src'); v.load?.() }
+  }, [url])
+  return sec
+}
+
+export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
+  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo, updatePreviewComposition } = useDemoPersonalize()
+  const mixRef = useRef(previewSettings?.audioTracks)
+  mixRef.current = previewSettings?.audioTracks
+  const { engine, state, ensure } = useLocalVoice()
+  const [open, setOpen] = useState(defaultOpen)
+  const [script, setScript] = useState(draft?.script ?? DEFAULT_SCRIPT)
+  const [voice, setVoice] = useState(draft?.voice ?? KOKORO_VOICES[0].id)
+  const [speed, setSpeed] = useState(draft?.speed ?? 1)
+  const [pron, setPron] = useState(draft?.pron ?? '')
+  const [useSample, setUseSample] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [result, setResult] = useState<SynthesizeResult | null>(null)
+  const [url, setUrl] = useState<string | null>(null)
+  const [added, setAdded] = useState(false)
+  const [resultKey, setResultKey] = useState('')
+  const scriptRef = useRef<HTMLTextAreaElement>(null)
+  // "Use as personalized video script" from SmartSales AI: offered here, applied only when the person presses the button.
+  const [salesScript, setSalesScript] = useState<VideoScriptHandoff | null>(() => peekSalesHandoff('video-script'))
+  useEffect(() => subscribeSalesHandoff(() => setSalesScript(peekSalesHandoff('video-script'))), [])
+  useEffect(() => {
+    const on = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (typeof t === 'string') { setScript(t); setOpen(true) } }
+    window.addEventListener('spoken-script-draft', on)
+    return () => window.removeEventListener('spoken-script-draft', on)
+  }, [])
+
+  const [tone] = usePlanTone()
+  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never, new Date(), tone)), [clientForm, discoveredProfile, tone])
+  const videoSec = useVideoSeconds(previewVideo?.url)
+  // Reviewable lines from the website's own facts, in the tone a person chose. Plain text: nothing is spoken until Preview speech.
+  const suggested = useMemo(() => {
+    const c = clientForm as { businessName?: string; productService?: string; offer?: string; website?: string; location?: string; phone?: string }
+    return suggestSpeechScripts({
+      business: c.businessName || discoveredProfile?.name || undefined,
+      item: c.productService?.split(',')[0]?.trim() || discoveredProfile?.services?.[0]?.name || discoveredProfile?.products?.[0]?.name || undefined,
+      offer: c.offer || (discoveredProfile?.offers ?? []).find((o) => !o.valid_until || Date.parse(o.valid_until) >= Date.now())?.text || undefined,
+      website: c.website, location: c.location, phone: c.phone, slogan: discoveredProfile?.brand?.slogan ?? undefined, tone,
+    })
+  }, [clientForm, discoveredProfile, tone])
+  const missing = useMemo(() => validateTemplates([script], profile).filter((i) => i.severity === 'missing'), [script, profile])
+  const variables = useMemo(() => listVariables().filter((v) => v.kind === 'text'), [])
+  // everything the generated speech was made from; if any of it changes, the audio no longer says what the preview shows
+  useEffect(() => { draft = { script, voice, speed, pron } }, [script, voice, speed, pron])
+  const inputKey = JSON.stringify([script, profile, voice, speed, pron, useSample])
+  const stale = !!result && resultKey !== inputKey
+  const fit = result && !result.preview ? fitSpeech(result.durationSec, videoSec, speed) : null
+  // the same audio that would be added to the video, for the optional lip-sync step
+  const speechBlob = useMemo(() => (result && engine ? engine.toWav(result) : null), [result, engine])
+  const consent = state?.consent ?? false
+  const downloading = state?.status === 'downloading'
+
+  const useLine = (text: string) => {
+    const mine = script.trim() !== '' && script !== DEFAULT_SCRIPT && !suggested.scripts.some((x) => x.text === script.trim())
+    setScript(mine ? `${script.trim()} ${text}` : text)
+  }
+  const insert = (key: string) => {
+    const el = scriptRef.current, token = `{{${key}}}`
+    if (!el) { setScript((s) => `${s} ${token}`); return }
+    const a = el.selectionStart ?? script.length, b = el.selectionEnd ?? script.length
+    setScript(script.slice(0, a) + token + script.slice(b))
+  }
+  const run = async (label: string, fn: () => Promise<void>) => {
+    setBusy(label); setError(null)
+    try { await fn() } catch (e) { if (e instanceof VoiceError && e.code === 'cancelled') return; setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(null) }
+  }
+  const download = () => run('download', async () => {
+    if (!window.confirm(`Local voices need a one-time ${MODEL_MB} MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?`)) throw new Error('The voice model was not downloaded.')
+    const e = await ensure(); await e.prepare()
+  })
+  const preview = () => run('speak', async () => {
+    const spokenFrom = inputKey
+    const e = await ensure()
+    const r = await e.synthesize({ script, profile, voice, speed, pronunciations: parsePronunciations(pron), preview: useSample, onProgress: (m) => setBusy(m) })
+    if (url) URL.revokeObjectURL(url)
+    setResult(r); setResultKey(spokenFrom); setAdded(false); setUrl(URL.createObjectURL(e.toWav(r)))
+  })
+  const addToVideo = () => run('add', async () => {
+    if (!result || !engine || stale) return
+    if ((previewSettings?.audioTracks?.length ?? 0) + (previewVideo?.audioUrl && !previewSettings?.audioTracks?.length ? 1 : 0) >= MAX_AUDIO_TRACKS) throw new Error(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`)
+    if (fit && !fit.fits && !globalThis.confirm?.(`This speech is ${result.durationSec.toFixed(1)}s but the video is ${videoSec?.toFixed(1)}s, so the end will be cut off. Add it anyway? (You can speed it up or shorten the line instead.)`)) return
+    if (!globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) return
+    // a Recast's own soundtrack lives outside the audio mix and stops playing once any mix track exists, so bring it into the mix first
+    const existing = previewSettings?.audioTracks ?? []
+    const separate = previewVideo?.audioUrl
+    if (separate && existing.length === 0) {
+      if (MAX_AUDIO_TRACKS < 2) throw new Error('The audio mix has no room for the video\'s own soundtrack.')
+      let blob: Blob
+      try { blob = await (await fetch(separate)).blob() } catch { throw new Error('Could not read the video\'s own soundtrack, so the speech was not added (it would have silenced it).') }
+      await addAudioTrack(new File([blob], 'Video soundtrack', { type: blob.type || 'audio/mpeg' }), 'music')
+    }
+    await addAudioTrack(new File([engine.toWav(result)], `Spoken ${result.spokenText.slice(0, 24)}.wav`, { type: 'audio/wav' }), 'voiceover')
+    setAdded(true)
+  })
+
+  return (
+    <div data-testid="spoken-panel" style={{ ...panelStyle, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <Mic size={14} color={C.cyan} aria-hidden />
+        <button type="button" data-testid="spoken-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 10px', flex: 1, textAlign: 'left' }}>Spoken personalization</button>
+        <span style={badgeStyle('green')} title="Runs in your browser: no credits. Audio is only saved to the project when you add it to the video.">Free · local</span>
+      </div>
+      {open && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {!consent && !downloading && (
+            <div data-testid="spoken-download" style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ fontSize: 11, color: C.text }}>This needs a one-time {MODEL_MB} MB voice model (Kokoro, Apache-2.0), downloaded to this browser only when you press the button.</div>
+              <button type="button" data-testid="spoken-download-btn" disabled={busy !== null} onClick={() => void download()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 11 }}>Download voice model</button>
+            </div>
+          )}
+          {downloading && <div role="status" data-testid="spoken-progress" style={hintStyle}>{state?.message} {Math.round((state?.progress ?? 0) * 100)}%</div>}
+          <label style={labelStyle} htmlFor="spoken-script">Script</label>
+          <textarea ref={scriptRef} id="spoken-script" data-testid="spoken-script" value={script} onChange={(e) => setScript(e.target.value)} rows={3} style={{ ...inputStyle, padding: 8, resize: 'vertical' }} />
+          {salesScript && (
+            <div data-testid="spoken-sales-script" style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={hintStyle}>From your SmartSales AI pitch for {salesScript.businessName}. It uses the {'{{first_name}}'} and {'{{business_name}}'} variables and states no fact about the business{salesScript.provenance.assumed.length ? '; the industry point in it is an assumption, so check it fits' : ''}.</div>
+              <div data-testid="spoken-sales-script-text" style={{ fontSize: 11, color: C.text }}>{salesScript.script}</div>
+              <button type="button" data-testid="spoken-use-sales-script" onClick={() => { setScript(salesScript.script); setOpen(true); clearSalesHandoff('video-script'); setSalesScript(null) }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, alignSelf: 'flex-start' }}>Use script from SmartSales AI</button>
+            </div>
+          )}
+          {suggested.scripts.length > 0 && (
+            <div data-testid="spoken-suggestions" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={hintStyle}>Lines from their website, in {suggested.wording}. Pick one to edit; nothing is spoken until you press Preview speech.</div>
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {suggested.scripts.map((x) => (
+                  <button key={x.id} type="button" data-testid={`spoken-line-${x.id}`} title={x.text} onClick={() => useLine(x.text)} style={{ ...chipStyle(script.trim() === x.text), minHeight: 24, fontSize: 10 }}>{x.label}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+            <select data-testid="spoken-insert" aria-label="Insert a variable" value="" onChange={(e) => { if (e.target.value) insert(e.target.value) }} style={{ ...inputStyle, minHeight: 26, width: 'auto', fontSize: 11 }}>
+              <option value="">Insert variable…</option>{variables.map((v) => <option key={v.key} value={v.key}>{v.label}</option>)}
+            </select>
+            <select data-testid="spoken-voice" aria-label="Voice" value={voice} onChange={(e) => setVoice(e.target.value)} style={{ ...inputStyle, minHeight: 26, width: 'auto', fontSize: 11 }}>{KOKORO_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}</select>
+            <label style={{ fontSize: 10, color: C.muted2, display: 'flex', alignItems: 'center', gap: 4 }}>Speed
+              <input data-testid="spoken-speed" type="number" aria-label="Speech speed" min={0.6} max={1.5} step={0.05} value={speed} onChange={(e) => setSpeed(Math.min(1.5, Math.max(0.6, Number(e.target.value) || 1)))} style={{ ...inputStyle, minHeight: 26, width: 64, padding: '0 6px', fontSize: 11 }} />
+            </label>
+          </div>
+          <label style={labelStyle} htmlFor="spoken-pron">Pronunciation (one per line: Name = how to say it)</label>
+          <textarea id="spoken-pron" data-testid="spoken-pron" value={pron} onChange={(e) => setPron(e.target.value)} rows={2} placeholder="Nguyen = win" style={{ ...inputStyle, padding: 8, resize: 'vertical', fontSize: 11 }} />
+          {missing.length > 0 && (
+            <div role="alert" data-testid="spoken-missing" style={{ color: '#fca5a5', fontSize: 11 }}>
+              Missing: {missing.map((m) => m.key).join(', ')}. Fill these in the business details, or{' '}
+              <button type="button" data-testid="spoken-sample" aria-pressed={useSample} onClick={() => setUseSample((v) => !v)} style={{ ...chipStyle(useSample), minHeight: 22, fontSize: 10 }}>preview with sample data</button>
+              {useSample && <span style={hintStyle}> (e.g. {PREVIEW_DATA.firstName}, {PREVIEW_DATA.businessName})</span>}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <button type="button" data-testid="spoken-preview-btn" disabled={busy !== null || downloading || (missing.length > 0 && !useSample) || !consent} onClick={() => void preview()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, padding: '0 12px', borderColor: C.cyan, color: C.cyan }}>{busy && busy !== 'download' && busy !== 'add' ? 'Speaking…' : 'Preview speech'}</button>
+            {busy && busy !== 'add' && <button type="button" data-testid="spoken-cancel" onClick={() => engine?.cancelAll()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Cancel</button>}
+            <button type="button" data-testid="spoken-add-btn" disabled={!result || stale || result.preview || busy !== null} title={result?.preview ? 'Sample-data previews cannot be added to the video' : stale ? 'The script or details changed. Preview the speech again first.' : undefined} onClick={() => void addToVideo()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, padding: '0 12px' }}>Add to video as voiceover</button>
+          </div>
+          {result && url && (
+            <div data-testid="spoken-result" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <audio data-testid="spoken-audio" controls src={url} style={{ width: '100%' }} />
+              <div style={hintStyle}>“{result.spokenText}” · {result.durationSec.toFixed(1)}s{result.fromCache ? ' · from cache' : ''}{result.preview ? ' · sample data' : ''}{added ? ' · added to the audio mix' : ''}</div>
+              {fit && !fit.fits && (
+                <div role="alert" data-testid="spoken-overrun" style={{ color: '#fcd34d', fontSize: 11 }}>
+                  This speech is {result.durationSec.toFixed(1)}s, {fit.overBySec}s longer than the video ({videoSec?.toFixed(1)}s), so the end would be cut off.{' '}
+                  {fit.speed
+                    ? <button type="button" data-testid="spoken-fit-speed" onClick={() => setSpeed(fit.speed!)} style={{ ...chipStyle(false), minHeight: 22, fontSize: 10 }}>Speed up to {fit.speed}× then preview again</button>
+                    : <>Even the fastest speed is too slow, so shorten the line (the “Closing” or “Introduction” lines above are shorter).</>}
+                </div>
+              )}
+              {stale && <div role="status" data-testid="spoken-stale" style={{ color: '#fcd34d', fontSize: 11 }}>The script or business details changed. Preview the speech again before adding it.</div>}
+            </div>
+          )}
+          {error && <div role="alert" data-testid="spoken-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
+          <p data-testid="spoken-cost" style={{ ...hintStyle, margin: 0 }}>
+            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is its own step below. It uses credits on the same account, shows the provider's estimate first and only starts when you press Start (the local voices are English only, so a dub comes from the provider).
+          </p>
+          <p style={{ ...hintStyle, margin: 0 }}>Synthetic voice: the audio is AI generated and sounds like the chosen voice, not the person in your video. Voice cloning is not done by this local voice; the dubbing step below clones the voice in your video through the provider, with your confirmation.</p>
+          {result && !result.preview && <LipSyncPanel audio={speechBlob} sampleAudio={!!result.preview} stale={stale} speechSec={result.durationSec} videoSec={videoSec} />}
+          <DubPanel videoSec={videoSec} audio={result && !result.preview ? speechBlob : null} sampleAudio={!!result?.preview} stale={stale} speechSec={result?.durationSec} onPersonalizedApplied={() => silenceTracks(() => mixRef.current, updatePreviewComposition, (mixRef.current ?? []).filter((t) => t.kind === 'voiceover').map((t) => t.id))} />
+          <TranscriptVariableEditor profile={profile} />
+        </div>
+      )}
+    </div>
+  )
+}

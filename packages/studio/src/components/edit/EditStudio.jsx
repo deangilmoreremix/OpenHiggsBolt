@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Toaster } from "react-hot-toast";
 import {
+  EDIT_APPS,
   EDIT_TOOLS,
   EDIT_TOOL_CATEGORIES,
   getEditToolBySlug,
@@ -24,6 +25,7 @@ function readSlugFromLocation() {
 
 export function EditToolCard({ tool, onOpen }) {
   const modelCount = useMemo(() => getEditToolModels(tool).length, [tool]);
+  const presetCount = tool.isApp ? tool.app.presets.length : 0;
   // Gradient + icon show until the AI thumbnail loads, and stay if it fails.
   const [thumbnailState, setThumbnailState] = useState("loading");
   return (
@@ -74,7 +76,13 @@ export function EditToolCard({ tool, onOpen }) {
           <h3 className="text-sm font-bold text-white">{tool.name}</h3>
           <p className="text-xs text-white/50">{tool.hint}</p>
           <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-white/30">
-            {modelCount === 1 ? "1 model" : `${modelCount} models`}
+            {tool.isApp
+              ? presetCount > 0
+                ? `${presetCount} styles`
+                : "App"
+              : modelCount === 1
+                ? "1 model"
+                : `${modelCount} models`}
           </p>
         </div>
       </button>
@@ -82,9 +90,18 @@ export function EditToolCard({ tool, onOpen }) {
   );
 }
 
-export function EditToolGallery({ onOpen }) {
+// No tool is open yet, so there is no media of its own: ask the app for the Personalize control that hands over the
+// newest saved image or video (`latest`); the app shows it disabled when the library is empty.
+const GALLERY_PERSONALIZE_OPTIONS = {
+  originStudio: "edit",
+  studioProjectId: "gallery",
+  media: { mediaType: "image", url: null },
+};
+
+export function EditToolGallery({ onOpen, renderPersonalizeAction }) {
   const [category, setCategory] = useState("All");
-  const tools = category === "All" ? EDIT_TOOLS : EDIT_TOOLS.filter((tool) => tool.media === category);
+  const matches = (tool) => category === "All" || tool.media === category;
+  const tools = [...EDIT_TOOLS, ...EDIT_APPS].filter(matches);
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
       <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -95,6 +112,8 @@ export function EditToolGallery({ onOpen }) {
           </h1>
           <p className="mt-1 text-sm text-white/50">Pick a tool to open its playground.</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {renderPersonalizeAction?.(GALLERY_PERSONALIZE_OPTIONS, { placement: "toolbar", latest: true })}
         <div data-help="category filter" className="flex flex-wrap gap-2" role="tablist" aria-label="Filter tools">
           {EDIT_TOOL_CATEGORIES.map((name) => (
             <button
@@ -112,6 +131,7 @@ export function EditToolGallery({ onOpen }) {
               {name}
             </button>
           ))}
+        </div>
         </div>
       </header>
       <section aria-labelledby="edit-gallery-heading" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -131,6 +151,7 @@ export default function EditStudio({
   onGenerationEnd,
   onGenerationComplete,
   onGenerationError,
+  renderPersonalizeAction,
 }) {
   const [slug, setSlug] = useState(() => readSlugFromLocation() || (getEditToolBySlug(initialTool) ? initialTool : null));
 
@@ -176,9 +197,10 @@ export default function EditStudio({
           onGenerationEnd={onGenerationEnd}
           onGenerationComplete={onGenerationComplete}
           onGenerationError={onGenerationError}
+          renderPersonalizeAction={renderPersonalizeAction}
         />
       ) : (
-        <EditToolGallery onOpen={navigate} />
+        <EditToolGallery onOpen={navigate} renderPersonalizeAction={renderPersonalizeAction} />
       )}
       <Toaster
         position="top-right"

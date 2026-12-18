@@ -1,0 +1,40 @@
+{
+ "studio": "apps",
+ "sections": [
+  {
+   "n": 1,
+   "id": "apps_1_open_apps",
+   "label": "AI APPS",
+   "rec": "ap",
+   "text": "SmartVideo GO AI Apps is a reseller program. The page opens with Your Apps, Your Brand, Your Business, and a link to the Reseller Deployment Center."
+  },
+  {
+   "n": 2,
+   "id": "apps_2_packages",
+   "label": "AI APPS",
+   "rec": "ap",
+   "text": "Two packages are on offer. DIY App Builder is 197 dollars one time, and includes every application, the source files and setup documentation, and deployment and customization resources. Apps plus Training is 597 dollars, marked Most Complete, and adds instructor led training and guided launch walkthroughs. Each button opens Stripe Checkout in a new tab, so we only hover them here. A third button upgrades from DIY to Training for 400 dollars, and we do not click it either."
+  },
+  {
+   "n": 3,
+   "id": "apps_3_how_it_works",
+   "label": "AI APPS",
+   "rec": "ap",
+   "text": "How It Works has three steps. Choose your app, customize and build, and launch your business. A Reseller Setup Walkthrough link sits underneath."
+  },
+  {
+   "n": 4,
+   "id": "apps_4_search_and_filters",
+   "label": "AI APPS",
+   "rec": "ap",
+   "text": "The application collection has a search box and category buttons, such as Image, Video and Marketing. Type headshot and only the headshot app remains. Pick a category and the list narrows to it, and All shows every application again. There are 38 applications in total."
+  },
+  {
+   "n": 5,
+   "id": "apps_5_app_card",
+   "label": "AI APPS",
+   "rec": "ap",
+   "text": "Every app card shows a thumbnail, its category, and a short description. Below are Try Live Demo, Deployment Guide, Source Code, Deploy on Vercel, and Learn How to Launch This App. The demo, source and Vercel buttons lead to external sites, so we only hover them and never follow them."
+  }
+ ]
+}

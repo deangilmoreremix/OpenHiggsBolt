@@ -90,7 +90,6 @@ const STUDIO_ROUTES: { route: string; label: string }[] = [
   { route: '/studio/video', label: 'Video' },
   { route: '/studio/audio', label: 'Audio' },
   { route: '/studio/clipping', label: 'Clipping' },
-  { route: '/studio/vibe-motion', label: 'Vibe Motion' },
   { route: '/studio/lipsync', label: 'Lip Sync' },
   { route: '/studio/cinema', label: 'Cinema' },
   { route: '/studio/marketing', label: 'Marketing' },

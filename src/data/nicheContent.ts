@@ -23,6 +23,18 @@ export const NICHE_CONTENT: NicheConfig[] = [
     studioTab: 'marketing',
   },
   {
+    id: 'ugc',
+    label: 'UGC & Creator Ads',
+    heading: 'Every Kind of UGC Video, Made Without a Creator',
+    subtext:
+      'Vlogs, get-ready-with-me clips, product reviews, talking-head testimonials and selfie-style ads, all made without a creator, a shoot or a studio. Browse the styles, then use any one as your starting point and create your own version with SmartVideo GO AI.',
+    ctaHeading: 'Personalize This AI UGC Video Demo',
+    ctaBody:
+      'You’re watching an <strong>AI UGC video demo</strong>. Upload your product photo or brand asset and see how this creator-style video could become a personalized ad for you, your business, or a client.',
+    ctaButton: 'Personalize This UGC Demo',
+    studioTab: 'video',
+  },
+  {
     id: 'restaurants-food',
     label: 'Restaurants & Food',
     heading: 'Create Food Videos That Stop the Scroll',

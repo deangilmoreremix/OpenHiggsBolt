@@ -182,6 +182,87 @@ describe('zz-stripe: checkout session creation', () => {
     expect(JSON.stringify(body)).not.toContain('sk_test_');
   });
 
+  it('trims a padded secret key and price before calling Stripe', async () => {
+    setEnv({ secret: '  sk_test_123\n', price: ' price_smartvideo_go_lifetime \n' });
+    const route = await loadRoute();
+
+    const res = await route.POST(request() as any);
+
+    expect(res.status).toBe(200);
+    const params = mockStripe.createSession.mock.calls[0][0];
+    expect(params.line_items).toEqual([{ price: 'price_smartvideo_go_lifetime', quantity: 1 }]);
+    expect(params.metadata.entitlement).toBe('smartvideo_go');
+  });
+
+  it('returns Stripe\'s error code and param, but never its message', async () => {
+    mockStripe.createSession.mockRejectedValue(
+      Object.assign(new Error('No such price: price_x; key sk_live_secret_value'), {
+        type: 'StripeInvalidRequestError',
+        code: 'resource_missing',
+        param: 'line_items[0][price]',
+      }),
+    );
+    const route = await loadRoute();
+
+    const res = await route.POST(request() as any);
+
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body).toEqual({
+      error: 'Failed to start checkout. Please try again.',
+      code: 'resource_missing',
+      param: 'line_items[0][price]',
+    });
+    expect(JSON.stringify(body)).not.toContain('sk_live_');
+  });
+
+  it('returns the Stripe error type when the error has no code', async () => {
+    mockStripe.createSession.mockRejectedValue(
+      Object.assign(new Error('Invalid API Key provided: sk_live_x'), { type: 'StripeAuthenticationError' }),
+    );
+    const route = await loadRoute();
+
+    const body = await (await route.POST(request() as any)).json();
+
+    expect(body).toEqual({ error: 'Failed to start checkout. Please try again.', code: 'StripeAuthenticationError' });
+  });
+
+  it('logs a non-Stripe error with its message, and a Stripe error without it', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      mockStripe.createSession.mockRejectedValueOnce(new TypeError('Cannot read properties of undefined'));
+      let route = await loadRoute();
+      await route.POST(request() as any);
+      expect(log).toHaveBeenLastCalledWith(
+        '[stripe checkout] failed to create session:',
+        'Cannot read properties of undefined',
+      );
+
+      mockStripe.createSession.mockRejectedValueOnce(
+        Object.assign(new Error('Invalid API Key provided: sk_live_secret_value'), { type: 'StripeAuthenticationError' }),
+      );
+      route = await loadRoute();
+      await route.POST(request() as any);
+      expect(log).toHaveBeenLastCalledWith('[stripe checkout] failed to create session:', {
+        type: 'StripeAuthenticationError',
+      });
+      expect(JSON.stringify(log.mock.calls)).not.toContain('sk_live_');
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('still starts checkout when the product map is not valid JSON', async () => {
+    setEnv();
+    process.env.STRIPE_PRODUCT_MAP = '{not json';
+    const route = await loadRoute();
+
+    const res = await route.POST(request() as any);
+
+    expect(res.status).toBe(200);
+    expect(mockStripe.createSession.mock.calls[0][0].metadata.entitlement).toBe('smartvideo_go');
+  });
+
   it('falls back to smartvideo_go when the map has no entry for the configured price', async () => {
     setEnv({ price: 'price_unmapped' });
     const route = await loadRoute();

@@ -5,7 +5,9 @@ import toast from "react-hot-toast";
 import { uploadFile } from "../../muapi.js";
 import { getUploadAcceptAttribute, isAllowedUploadMimeType } from "../../uploadContract.js";
 import {
+  EDIT_APPS,
   EDIT_TOOLS,
+  buildEditAppPrompt,
   editToolModelKey,
   getDefaultEditToolModel,
   getEditToolModels,
@@ -21,6 +23,11 @@ import {
 import { ModelParameterFields } from "../ModelParameterControls.jsx";
 import EditToolIcon from "./EditToolIcon.jsx";
 import AssetLibraryButton from "../AssetLibraryButton.jsx";
+import { VideoPageStep } from "../../../../../components/VideoPageStep";
+
+// Same compact cyan-outlined look as the Personalize control in the prompt bars.
+const VIDEO_PAGE_TOOLBAR_CLASS =
+  "h-[38px] px-2 flex items-center gap-1 shrink-0 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#16161a]/60";
 
 const CATALOG_LABELS = {
   t2i: "Text to image",
@@ -182,6 +189,11 @@ export default function EditToolPlayground({
   onGenerationEnd,
   onGenerationComplete,
   onGenerationError,
+  /**
+   * Optional renderer for the shared Personalization Modal hand-off, injected
+   * by the app root. Called as `renderPersonalizeAction(options, { placement: "toolbar" })`.
+   */
+  renderPersonalizeAction,
 }) {
   const models = useMemo(() => getEditToolModels(tool), [tool]);
   const [modelKey, setModelKey] = useState(() => editToolModelKey(getDefaultEditToolModel(tool)));
@@ -194,6 +206,13 @@ export default function EditToolPlayground({
   const fields = useMemo(() => getEditToolFields(catalog, model), [catalog, model]);
 
   const [prompt, setPrompt] = useState("");
+  const app = tool.isApp ? tool.app : null;
+  const [preset, setPreset] = useState(() => (app?.presets?.[0] && !app.sliders.length ? app.presets[0] : app?.presets?.length ? "Custom" : ""));
+  const [sliderValues, setSliderValues] = useState(() =>
+    Object.fromEntries((app?.sliders || []).map((slider) => [slider.key, slider.default])),
+  );
+  // Apps compose their final prompt from the base prompt, style and adjustments.
+  const effectivePrompt = app ? buildEditAppPrompt(tool, { preset, sliders: sliderValues, extra: prompt }) : prompt;
   const [uploads, setUploads] = useState({});
   const [uploading, setUploading] = useState({});
   const [values, setValues] = useState(() => getDefaultEditToolValues(catalog, model));
@@ -278,14 +297,14 @@ export default function EditToolPlayground({
       requireApiKey();
       return;
     }
-    const problem = validateEditToolInput(catalog, model, { prompt, uploads });
+    const problem = validateEditToolInput(catalog, model, { prompt: effectivePrompt, uploads });
     if (problem) {
       toast.error(problem);
       return;
     }
     const runId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     setRuns((previous) => [
-      { id: runId, status: "running", modelName: model.name, prompt, outputs: [], requestId: null, startedAt: Date.now() },
+      { id: runId, status: "running", modelName: model.name, prompt: effectivePrompt, outputs: [], requestId: null, startedAt: Date.now() },
       ...previous,
     ]);
     setActiveRunId(runId);
@@ -294,7 +313,7 @@ export default function EditToolPlayground({
       const result = await runEditTool(apiKey, {
         catalog,
         model,
-        prompt,
+        prompt: effectivePrompt,
         uploads,
         values,
         onRequestId: (requestId) => {
@@ -322,6 +341,37 @@ export default function EditToolPlayground({
   };
 
   const activeRun = runs.find((run) => run.id === activeRunId) || runs[0] || null;
+
+  // ── Personalization hand-off ─────────────────────────────────────────────
+  // The newest finished image/video result wins; otherwise the first uploaded
+  // image/video. Audio and non-media results are not personalizable.
+  const personalizeSource = useMemo(() => {
+    for (const run of runs) {
+      if (run.status !== "done") continue;
+      const output = run.outputs.find((item) => item?.url && item.type !== "audio");
+      if (output) return { url: output.url, mediaType: output.type === "video" ? "video" : "image" };
+    }
+    for (const slot of slots) {
+      if (slot.kind !== "image" && slot.kind !== "video") continue;
+      const url = uploads[slot.key]?.[0];
+      if (url) return { url, mediaType: slot.kind };
+    }
+    return { url: null, mediaType: "image" };
+  }, [runs, slots, uploads]);
+  const studioPersonalizeOptions = useMemo(
+    () => ({
+      originStudio: "edit",
+      studioProjectId: [
+        tool.slug,
+        model?.id || "model",
+        personalizeSource.url ? personalizeSource.url.split("/").pop() : "no-media",
+      ].join(":"),
+      title: `${tool.name} result`,
+      media: { mediaType: personalizeSource.mediaType, url: personalizeSource.url },
+      prompt: { text: effectivePrompt, model: model?.id, modelName: model?.name },
+    }),
+    [tool.slug, tool.name, model, personalizeSource, effectivePrompt],
+  );
   const firstSlotFor = (type) => slots.find((slot) => slot.kind === type);
 
   const multipleCatalogs = new Set(models.map((entry) => entry.catalog)).size > 1;
@@ -356,11 +406,20 @@ export default function EditToolPlayground({
             onChange={(event) => onOpenTool(event.target.value)}
             className="rounded-lg border border-white/10 bg-[#111] px-2 py-1.5 text-xs text-white outline-none"
           >
-            {EDIT_TOOLS.map((entry) => (
-              <option key={entry.slug} value={entry.slug}>
-                {entry.name}
-              </option>
-            ))}
+            <optgroup label="Tools">
+              {EDIT_TOOLS.map((entry) => (
+                <option key={entry.slug} value={entry.slug}>
+                  {entry.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Apps">
+              {EDIT_APPS.map((entry) => (
+                <option key={entry.slug} value={entry.slug}>
+                  {entry.name}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>
       </div>
@@ -414,11 +473,63 @@ export default function EditToolPlayground({
             </div>
           )}
 
-          {promptConfig.show && (
+          {app && app.presets.length > 0 && (
+            <div className={PANEL}>
+              <span className={LABEL}>{app.sliders.length ? "Preset" : "Style"}</span>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Style">
+                {(app.sliders.length ? ["Custom", ...app.presets] : app.presets).map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    role="radio"
+                    aria-checked={preset === name}
+                    onClick={() => setPreset(name)}
+                    className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                      preset === name
+                        ? "border-[#22d3ee] bg-[#22d3ee]/15 text-[#22d3ee]"
+                        : "border-white/10 bg-white/5 text-white/60 hover:text-white"
+                    }`}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {app && app.sliders.length > 0 && (
+            <div className={`${PANEL} space-y-3`}>
+              <span className={LABEL}>Adjustments</span>
+              {app.sliders.map((slider) => (
+                <label key={slider.key} className="block text-xs text-white/70">
+                  <span className="mb-1 flex justify-between">
+                    <span>{slider.label}</span>
+                    <span className="font-semibold text-[#22d3ee]">
+                      {sliderValues[slider.key]}
+                      {slider.unit || ""}
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    min={slider.min}
+                    max={slider.max}
+                    step={slider.step || 1}
+                    value={sliderValues[slider.key]}
+                    onChange={(event) =>
+                      setSliderValues((previous) => ({ ...previous, [slider.key]: Number(event.target.value) }))
+                    }
+                    className="w-full accent-[#22d3ee]"
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+
+          {(promptConfig.show || (app && app.requiresPrompt)) && (
             <div className={PANEL}>
               <label className={LABEL} htmlFor={`edit-prompt-${tool.slug}`}>
-                Prompt
-                {promptConfig.required ? <span className="text-[#22d3ee]"> *</span> : <span className="normal-case text-white/30"> (optional)</span>}
+                {app ? "Extra details" : "Prompt"}
+                {promptConfig.required && !app ? <span className="text-[#22d3ee]"> *</span> : <span className="normal-case text-white/30"> (optional)</span>}
               </label>
               <textarea
                 id={`edit-prompt-${tool.slug}`}
@@ -442,14 +553,40 @@ export default function EditToolPlayground({
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleGenerate}
-            disabled={Object.keys(uploading).length > 0}
-            className="rounded-xl bg-[#22d3ee] px-4 py-3 text-sm font-black text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {running ? "Run again" : "Generate"}
-          </button>
+          <div className="flex items-stretch gap-2">
+            {/* Always-visible Personalize control (disabled until there is media). */}
+            {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
+            {/* Always-visible Video Page control too: disabled until there is an image or video. */}
+            {personalizeSource.url ? (
+              <VideoPageStep
+                mediaUrl={personalizeSource.url}
+                mediaType={personalizeSource.mediaType}
+                title={tool.name}
+                studio="edit"
+                label="Video page"
+                className={VIDEO_PAGE_TOOLBAR_CLASS}
+              />
+            ) : (
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                data-video-page-step
+                title="Upload or generate an image or video first, then put it on a Video Page"
+                className={VIDEO_PAGE_TOOLBAR_CLASS}
+              >
+                Video page
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={Object.keys(uploading).length > 0}
+              className="flex-1 rounded-xl bg-[#22d3ee] px-4 py-3 text-sm font-black text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {running ? "Run again" : "Generate"}
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
@@ -498,6 +635,15 @@ export default function EditToolPlayground({
                           >
                             Use as input
                           </button>
+                        )}
+                        {(output.type === "image" || output.type === "video") && (
+                          <VideoPageStep
+                            mediaUrl={output.url}
+                            mediaType={output.type}
+                            title={tool.name}
+                            studio="edit"
+                            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 hover:text-white disabled:opacity-50"
+                          />
                         )}
                       </div>
                     </div>

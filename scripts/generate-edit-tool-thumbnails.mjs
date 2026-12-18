@@ -54,6 +54,20 @@ export const THUMBNAIL_PROMPTS = {
     'Left: a dim floating holographic panel of abstract glowing prompt lines. Right: studio headphones and a vivid flowing multicolor sound waveform with musical energy bursting out of a mixing desk.',
   'anime-generator':
     'Left: a real photograph of a girl with a bicycle on a Tokyo street at dusk. Right: the same scene redrawn as a beautiful hand-painted anime illustration with soft pastel sky.',
+  'remove-object':
+    'Left: a beach photo with a stranger standing in the middle of a pristine shoreline. Right: the same beach, the stranger seamlessly erased and the sand and waves filled in.',
+  'extend-image':
+    'Left: a tightly cropped portrait of a hiker on a trail. Right: the same hiker with the frame widened by AI, revealing a vast mountain valley and sky on every side.',
+  'reframe':
+    'Left: a square photo of a city skyline at dusk. Right: the same skyline recomposed as a wide cinematic 21:9 frame.',
+  'change-dress':
+    'Left: a woman in a plain grey t-shirt. Right: the same woman, same pose and background, wearing an elegant emerald evening gown.',
+  'enhance-skin':
+    'Left: a close-up portrait with uneven skin and blemishes. Right: the same portrait with natural, polished, professionally retouched skin that still keeps pores and texture.',
+  'colorize':
+    'Left: a black-and-white vintage photo of a street market. Right: the same photo in rich natural full color.',
+  'add-watermark':
+    'Left: a clean landscape photograph of a lake at sunrise. Right: the same photograph with a subtle semi-transparent logo mark in the bottom-right corner.',
 };
 
 function parseArgs(argv) {

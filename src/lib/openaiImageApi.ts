@@ -12,8 +12,8 @@ export const UPSTREAM_TIMEOUT_MS = 180_000;
 export const REFERENCE_TIMEOUT_MS = 15_000;
 export const MAX_REFERENCE_BYTES = 20 * 1024 * 1024;
 
-export function errorJson(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
+export function errorJson(message: string, status: number, extra?: Record<string, unknown>) {
+  return NextResponse.json({ error: message, ...(extra || {}) }, { status });
 }
 
 /** gpt-image models take three sizes; pick the one closest to the requested ratio. */
@@ -70,14 +70,30 @@ export async function loadImage(source: string, index: number): Promise<ImagePar
   return { blob: new Blob([buffer], { type }), filename: `reference-${index}.${extensionFor(type)}` };
 }
 
+export interface ModerationDetails {
+  moderation_stage?: 'input' | 'output' | 'unknown';
+  categories?: string[];
+}
+
+/** A plain-language reason for a blocked request. Blocked requests are user errors and are not retried automatically. */
+export function moderationMessage(details?: ModerationDetails): string {
+  const where = details?.moderation_stage === 'input' ? 'your prompt or picture' : details?.moderation_stage === 'output' ? 'the picture it made' : 'this request';
+  const why = details?.categories?.length ? ` (${details.categories.join(', ')})` : '';
+  return `OpenAI's content filter blocked ${where}${why}. Change the prompt or picture and try again; it is not retried automatically.`;
+}
+
 export type OpenAiImageResponse = {
   data?: { url?: string; b64_json?: string; revised_prompt?: string }[];
   error?: { message?: string; code?: string };
   output_format?: string;
+  usage?: unknown;
 };
 
-export function toUrls(payload: OpenAiImageResponse): { urls: string[]; revised?: string } {
-  const format = payload.output_format || 'png';
+/** File type in a data URL for each output format (svg is image/svg+xml). */
+export const mimeSubtype = (format: string) => (format === 'svg' ? 'svg+xml' : format);
+
+export function toUrls(payload: OpenAiImageResponse): { urls: string[]; revised?: string; usage?: unknown } {
+  const format = mimeSubtype(payload.output_format || 'png');
   const urls: string[] = [];
   let revised: string | undefined;
   for (const item of payload.data || []) {
@@ -85,7 +101,7 @@ export function toUrls(payload: OpenAiImageResponse): { urls: string[]; revised?
     else if (item.url) urls.push(item.url);
     if (!revised && item.revised_prompt) revised = item.revised_prompt;
   }
-  return { urls, revised };
+  return { urls, revised, ...(payload.usage ? { usage: payload.usage } : {}) };
 }
 
 export async function readUpstream(res: Response): Promise<OpenAiImageResponse> {
@@ -99,7 +115,9 @@ export async function readUpstream(res: Response): Promise<OpenAiImageResponse> 
 
 export function upstreamError(res: Response, payload: OpenAiImageResponse) {
   if (payload.error?.code === 'moderation_blocked') {
-    return errorJson('Content moderation blocked this request. Please revise the prompt.', 400);
+    const details = (payload.error as { moderation_details?: ModerationDetails }).moderation_details
+      ?? (payload as { moderation_details?: ModerationDetails }).moderation_details;
+    return errorJson(moderationMessage(details), 400, { code: 'moderation_blocked', ...(details ? { moderation_details: details } : {}) });
   }
   const message = payload.error?.message || `OpenAI image error (${res.status})`;
   // 401 from OpenAI means the stored key is wrong, not that the user is signed out.
@@ -114,6 +132,13 @@ export interface ExtraImageOptions {
   background?: string;
   outputFormat?: string;
   outputCompression?: number;
+  /** 'auto' (standard) or 'low' (less restrictive). */
+  moderation?: string;
+  /** Privacy-preserving end-user id (see safetyIdentifier.ts). */
+  safetyIdentifier?: string;
+  /** gif only. */
+  frameCount?: number;
+  frameDurationMs?: number;
 }
 
 /** Fields shared by generations (JSON) and edits (multipart). `complexity` exists only on Images 2.6. */
@@ -124,10 +149,16 @@ export function extraFields(model: string, extra?: ExtraImageOptions): Record<st
   if (extra.background) out.background = extra.background;
   if (extra.outputFormat) out.output_format = extra.outputFormat;
   if (extra.outputCompression !== undefined) out.output_compression = extra.outputCompression;
+  if (extra.moderation) out.moderation = extra.moderation;
+  if (extra.safetyIdentifier) out.safety_identifier = extra.safetyIdentifier;
+  if (extra.outputFormat === 'gif') {
+    if (extra.frameCount !== undefined) out.frame_count = extra.frameCount;
+    if (extra.frameDurationMs !== undefined) out.frame_duration_ms = extra.frameDurationMs;
+  }
   return out;
 }
 
-export async function edits(key: string, model: string, prompt: string, aspectRatio: string, n: number, quality: string, images: ImagePart[], mask?: ImagePart, extra?: ExtraImageOptions) {
+export async function edits(key: string, model: string, prompt: string, aspectRatio: string, n: number, quality: string, images: ImagePart[], mask?: ImagePart, extra?: ExtraImageOptions, markup?: ImagePart, streamPartials?: number): Promise<{ urls?: string[]; revised?: string; usage?: unknown; error?: NextResponse; stream?: Response }> {
   const form = new FormData();
   form.append('model', model);
   form.append('prompt', prompt);
@@ -138,6 +169,12 @@ export async function edits(key: string, model: string, prompt: string, aspectRa
   for (const image of images) form.append('image[]', image.blob, image.filename);
   // Transparent pixels in the mask mark the region to repaint.
   if (mask) form.append('mask', mask.blob, mask.filename);
+  // Images 2.6 markup layer: a transparent PNG of arrows/notes drawn over the first image (cannot be combined with a mask).
+  if (markup) form.append('markup', markup.blob, markup.filename);
+  if (streamPartials !== undefined) {
+    form.append('stream', 'true');
+    form.append('partial_images', String(streamPartials));
+  }
 
   const res = await fetch(`${OPENAI_BASE}/images/edits`, {
     method: 'POST',
@@ -145,6 +182,7 @@ export async function edits(key: string, model: string, prompt: string, aspectRa
     body: form,
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
+  if (streamPartials !== undefined && res.ok) return { stream: res };
   const payload = await readUpstream(res);
   if (!res.ok) return { error: upstreamError(res, payload) };
   return toUrls(payload);

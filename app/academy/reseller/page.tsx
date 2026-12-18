@@ -8,6 +8,7 @@ import {
   type TrainingEntitlementGap,
 } from '@/lib/resellerAccess';
 import ResellerAcademyView from '@/components/reseller/ResellerAcademyView';
+import HelpAgent from '@/components/help/HelpAgent';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,7 +48,10 @@ export default async function ResellerAcademyPage() {
     const tracks = getAllTracks();
 
     return (
-      <ResellerAcademyView entitled={entitled} gap={gap} tracks={tracks} />
+      <>
+        <ResellerAcademyView entitled={entitled} gap={gap} tracks={tracks} />
+        {entitled && <HelpAgent studioId="apps" studioLabel="the Reseller Training Academy" />}
+      </>
     );
   } catch {
     return (

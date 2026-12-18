@@ -1,0 +1,14 @@
+{"studio":"motion-control","sections":[
+{"n":1,"id":"motion-control_1_open","label":"MOTION CONTROL","rec":"mcontrol","text":"Now, Motion Control. Take a reference video, a character picture, and make your character perform the exact same moves."},
+{"n":2,"id":"motion-control_2_modes","label":"MOTION CONTROL","rec":"mcontrol","text":"There are two modes. Motion Transfer extracts the motion and choreography from your video, and rebuilds the scene with your character. Objects Swap keeps the video scene unchanged, and swaps outfits, characters, or products. We will use Motion Transfer."},
+{"n":3,"id":"motion-control_3_video","label":"MOTION CONTROL","rec":"mcontrol","text":"First, the reference video, the movement to copy. Upload an MP4, WebM or MOV file, up to one hundred megabytes."},
+{"n":4,"id":"motion-control_4_images","label":"MOTION CONTROL","rec":"mcontrol","text":"Next, add your character images. Upload a picture of the person who should perform the moves, and add more pictures with the plus button."},
+{"n":5,"id":"motion-control_5_prompt","label":"MOTION CONTROL","rec":"mcontrol","text":"The prompt is optional. Use it for extra scene details, lighting, or motion nuances, like a sunlit loft studio with soft golden light."},
+{"n":6,"id":"motion-control_6_model","label":"MOTION CONTROL","rec":"mcontrol","text":"The model selector lists the Seedance Motion Control models, each with a short description. Seedance two point five is the default."},
+{"n":7,"id":"motion-control_7_aspect","label":"MOTION CONTROL","rec":"mcontrol","text":"Pick the aspect ratio, such as sixteen by nine, nine by sixteen, square, or ultra wide. Here we choose nine by sixteen for vertical video."},
+{"n":8,"id":"motion-control_8_duration","label":"MOTION CONTROL","rec":"mcontrol","text":"Duration is a slider with quick presets from five seconds up to thirty. Drag it, or click a preset. We choose ten seconds."},
+{"n":9,"id":"motion-control_9_options","label":"MOTION CONTROL","rec":"mcontrol","text":"Turn on Generate Audio to get sound with the video. The sliders button opens advanced options. On Seedance two point five, High Bitrate gives enhanced video encoding fidelity, and Seed lets you repeat a result. Leave it at minus one for a random seed."},
+{"n":10,"id":"motion-control_10_quality","label":"MOTION CONTROL","rec":"mcontrol","text":"Switch to Seedance two point zero, and the advanced options change. Now there is a Quality switch between High and Basic."},
+{"n":11,"id":"motion-control_11_generate","label":"MOTION CONTROL","rec":"mcontrol","text":"Press Generate Motion. Your video arrives in the gallery. Hover over it to download it, post it, use it as a new reference video, or delete it."},
+{"n":12,"id":"motion-control_12_library","label":"MOTION CONTROL","rec":"mcontrol","text":"The Library button gives you your saved videos, images and results, so you can reuse them with one click."}
+]}

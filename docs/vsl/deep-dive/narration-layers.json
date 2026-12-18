@@ -1,0 +1,82 @@
+{
+ "studio": "layers",
+ "sections": [
+  {
+   "n": 1,
+   "id": "layers_1_open",
+   "label": "LAYERS STUDIO",
+   "rec": "layers",
+   "text": "Layers Studio is a canvas editor for finished pictures. Your image sits in the middle, the tools panel is on the right, and a toolbar floats under the canvas. It opens on a sample poster, so you can start exploring right away."
+  },
+  {
+   "n": 2,
+   "id": "layers_2_tools_menu",
+   "label": "LAYERS STUDIO",
+   "rec": "layers",
+   "text": "Press the back arrow to open the tools menu. You get Layer Decomposition, Upscale, Color Grading, Remove background, Expand and Outpaint, Edit text, Enhancer, Relight and Angles. Nine tools, one canvas."
+  },
+  {
+   "n": 3,
+   "id": "layers_3_decompose",
+   "label": "LAYERS STUDIO",
+   "rec": "layers",
+   "text": "Layer Decomposition splits a flat image into separate layers. Choose a resolution, one K, one point five K or two K, then drag the layers slider anywhere from two to sixteen. Describe how to split the picture and press Separate layers. In this recording the result is the studio's own sample set of five layers."
+  },
+  {
+   "n": 4,
+   "id": "layers_4_carousel",
+   "label": "LAYERS STUDIO",
+   "rec": "layers",
+   "text": "The layers arrive in a carousel. Step through them with the arrows, hide one with the eye button, or switch on Solo Active to see only the layer you picked while the rest are dimmed. Save downloads a single layer, and Download All takes them together."
+  },
+  {
+   "n": 5,
+   "id": "layers_5_upscale",
+   "label": "LAYERS STUDIO",
+   "rec": "layers",
+   "text": "Upscale gives you three models: Topaz, SeedVR2 and AI Upscaler. With Topaz, pick a factor, times one, times two, times four or times eight, and the output size is shown above the buttons. SeedVR2 works by target resolution instead. The upscaled picture replaces the canvas."
+  },
+  {
+   "n": 6,
+   "id": "layers_6_color_grading",
+   "label": "LAYERS STUDIO",
+   "rec": "layers_b",
+   "text": "Color Grading has seven sections with a live preview: Color Correct, Soften Details, Bloom, Halation, Lens Instructions, Exposure and Film Grain. Open a card, drag a slider, and the canvas updates instantly. Each card has its own reset, and the bar at the bottom adds Reset All, Download and Post to social."
+  },
+  {
+   "n": 7,
+   "id": "layers_7_remove_bg",
+   "label": "LAYERS STUDIO",
+   "rec": "layers",
+   "text": "Remove Background runs the AI Background Remover. The panel previews the cutout, built for clean edges on hair, fur and fine contours, with a transparent PNG as the output. One click, and it is done."
+  },
+  {
+   "n": 8,
+   "id": "layers_8_expand",
+   "label": "LAYERS STUDIO",
+   "rec": "layers_b",
+   "text": "Expand and Outpaint grows the borders of your picture, matching the lighting, style and texture, and continues the edges automatically. Press Expand Image and the canvas extends."
+  },
+  {
+   "n": 9,
+   "id": "layers_9_text_enhance_relight_angles",
+   "label": "LAYERS STUDIO",
+   "rec": "layers",
+   "text": "Four quick edits. Edit text takes a plain instruction, like change Wild Beauty to Wild Planet. Enhancer tunes lighting, sharpness and color balance. Relight adjusts the light and shadows. Angles changes the perspective and camera angle."
+  },
+  {
+   "n": 10,
+   "id": "layers_10_canvas_tools",
+   "label": "LAYERS STUDIO",
+   "rec": "layers",
+   "text": "The toolbar under the canvas holds the hands on tools. Pan and zoom with plus and minus, or reset the view. The Marker pen draws on the image, with an eraser, undo and redo. Shapes gives you line, arrow, rectangle and circle in eight colors, and each one becomes a marked region you can describe. Lasso Edit and Regional Edit select an area and take a prompt for just that region."
+  },
+  {
+   "n": 11,
+   "id": "layers_11_upload_saved",
+   "label": "LAYERS STUDIO",
+   "rec": "layers",
+   "text": "Add Image uploads your own picture onto the canvas, and Saved opens your library of uploads and generations. Close the panel, and the canvas gets the full width."
+  }
+ ]
+}

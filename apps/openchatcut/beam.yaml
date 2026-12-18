@@ -1,0 +1,49 @@
+# Beam Cloud deploy descriptor for SmartChat (the vendored OpenChatCut editor, SmartVideo GO cyan build).
+#
+# SCHEMA NOTE: Beam does not read a `beam.yaml`. Its interface is the CLI
+# (`beam deploy ...`) or the Python SDK. This file is a human-readable record of
+# the intended settings; BEAM_DEPLOY.md has the exact commands and is the source of
+# truth. Keep the two in step.
+#
+# STATUS: NOT DEPLOYED. An earlier version of this file described a deployment from
+# 2026-12-14 with a live URL. That deployment is not part of this repository and was
+# not verified, so it is not recorded here. Deploy with the steps in BEAM_DEPLOY.md.
+
+name: smartchat-go
+
+build:
+  context: .
+  # Upstream Dockerfile plus a root-start entrypoint that fixes disk ownership.
+  dockerfile: Dockerfile.beam
+
+service:
+  port: 5199
+
+env:
+  # Lets Vite accept Beam's hostname.
+  OPENCHATCUT_ALLOWED_HOSTS: ".app.beam.cloud"
+  # Set to the service's own public URL after the first deploy (see BEAM_DEPLOY.md).
+  # Without it the editor refuses writes that arrive under a public hostname.
+  # OPENCHATCUT_EDITOR_URL: "https://<id>-5199.app.beam.cloud"
+
+# All editor state (projects, uploads, settings, saved provider keys, MCP token,
+# custom skills) lives here. docker/beam-entrypoint.sh gives the mount to the
+# `node` user at boot, which fixes the earlier "SQLITE_ERROR: unable to open
+# database file".
+disk:
+  name: smartchat-go-data
+  mount_path: /home/node/.openchatcut
+  size: 10Gi
+
+scaling:
+  min_replicas: 0         # scale to zero when idle
+  max_replicas: 1         # one instance: SQLite and in-process editor state cannot be shared
+  keep_warm_seconds: 600
+  cpu: 2
+  memory: 4Gi
+  cpu_tier: shared
+  rollout: replace        # a writable disk needs the old version stopped first
+
+# Provider keys: save them in the editor's Settings screen (kept on the disk) or
+# create Beam secrets and list them here. Never put keys in `env`.
+secrets: []

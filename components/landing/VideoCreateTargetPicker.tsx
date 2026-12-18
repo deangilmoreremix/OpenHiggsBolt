@@ -1,5 +1,6 @@
 'use client'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { VideoDemo } from '@/data/types'
 
 const VIDEO_DEMO_CREATE_TARGETS = [
@@ -16,6 +17,12 @@ export interface VideoCreateTargetPickerProps {
 }
 
 export function VideoCreateTargetPicker({ demo, onClose, triggerElement }: VideoCreateTargetPickerProps) {
+  // Rendered into <body>: carousels and the 3D reel move cards with transforms,
+  // which would otherwise trap this fixed full-screen overlay inside the card.
+  // (React events still bubble through the component tree as before.)
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
   const handleSelect = useCallback(
     (target: TargetId) => {
       if (!demo.sourceRepo) {
@@ -76,16 +83,18 @@ export function VideoCreateTargetPicker({ demo, onClose, triggerElement }: Video
 
     container.addEventListener('keydown', onTab)
     return () => container.removeEventListener('keydown', onTab)
-  }, [])
+  }, [mounted])
 
   useEffect(() => {
     const firstButton = document.querySelector('[data-video-create-target="video"]')
     if (firstButton instanceof HTMLElement) {
       firstButton.focus()
     }
-  }, [])
+  }, [mounted])
 
-  return (
+  if (!mounted) return null
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -120,6 +129,7 @@ export function VideoCreateTargetPicker({ demo, onClose, triggerElement }: Video
           Cancel
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

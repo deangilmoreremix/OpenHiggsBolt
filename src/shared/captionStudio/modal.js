@@ -10,11 +10,13 @@
 //   onComplete(url)                                 the video with captions burned in (blob: URL)
 //   onApply({ captions, captionStyle, srt, vtt })   hand the captions to a timeline / project
 //   applyLabel ('Add captions to timeline'), fonts (the ONLY fonts allowed, e.g. the one font a host can draw and export; every look is forced onto them)
+//   theme ({ scheme: 'light' | 'dark', bg, card, ink, mute, line, field, bezel }: the host's own surface colours as #hex / rgb() / rgba(); anything else is ignored)
 //   onError(err), onClose()
 import {
   ENGINES, WHISPER_MODELS, CAPTION_LANGUAGES, detectCapabilities, recommendEngine, recommendModel, transcribeMedia,
 } from './engines.js';
 import { paintCaptions, ensureCaptionFont } from './painter.js';
+import { WEIGHTS, EMBEDDED_FONTS } from './fonts/captionFonts.js';
 import { captionLines, setLineText, removeLine, setLineTiming, nudgeLine, findReplace, changeCase, captionsToPlain } from './lines.js';
 import { captionsToTxt, captionsToAss } from './exports.js';
 import { burnCaptions } from './burn.js';
@@ -28,7 +30,7 @@ import { loadVideos, addVideo, subscribeNewVideos, captureFrame, announceVideo, 
 import { languageLabel } from './language.js';
 import { saveJob, updateJob, listJobs, getJob, deleteJob, clearJobs, formatBytes, formatDuration } from './history.js';
 
-const FONTS = [...new Set([...BASE_FONTS, ...Object.values(CAPITE_PRESETS).map((p) => p.fontFamily)])];
+const FONTS = [...new Set([...BASE_FONTS, ...EMBEDDED_FONTS.map((f) => f.name), ...Object.values(CAPITE_PRESETS).map((p) => p.fontFamily)])];
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const secs = (ms) => (Math.round(ms / 10) / 100).toFixed(2);
 const toHex = (c) => {
@@ -36,15 +38,28 @@ const toHex = (c) => {
   const m = /rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/i.exec(c || '');
   return m ? `#${[m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('')}` : '#000000';
 };
+const FRAME_FPS = 30;
 const hexToRgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 const TABS = [['generate', '1 · Captions'], ['style', '2 · Style'], ['edit', '3 · Edit'], ['export', '4 · Export']];
 /** The Capite look behind a preset key, only for `capite-*` keys (the basic presets 'classic', 'karaoke' and 'minimal' share names with Capite ids). */
 const capiteOf = (key) => (typeof key === 'string' && key.startsWith('capite-') ? capiteStyleById(key.slice(7)) : undefined);
 const SAMPLE = [' Free', ' captions', ' that', ' run', ' on', ' your', ' device'].map((text, i) => ({ text, startMs: i * 450, endMs: i * 450 + 450, timestampMs: i * 450 + 225, confidence: null }));
 
+/** The host's surface colours, reduced to the few variables the modal uses. Only plain colours get through (they end up in a style attribute). */
+const SURFACE_KEYS = ['bg', 'card', 'ink', 'mute', 'line', 'field', 'bezel'];
+const PLAIN_COLOR = /^(#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}(\s*,\s*\d{1,3}){2}(\s*,\s*(0|1|0?\.\d+))?\s*\))$/i;
+/** Surfaces for scheme 'light' (a warm paper look); anything the host passes on top of it wins. */
+const LIGHT_SURFACES = { bg: '#faf7f2', card: '#ffffff', ink: '#1d1b17', mute: 'rgba(29,27,23,.62)', line: 'rgba(0,0,0,.1)', field: 'rgba(0,0,0,.04)', bezel: '#d8d2c6' };
+export function surfaceTheme(theme) {
+  const out = {};
+  if (theme && typeof theme === 'object' && theme.scheme === 'light') Object.assign(out, LIGHT_SURFACES, { wash: '0 0 0' });
+  if (theme && typeof theme === 'object') SURFACE_KEYS.forEach((k) => { if (typeof theme[k] === 'string' && PLAIN_COLOR.test(theme[k].trim())) out[k] = theme[k].trim(); });
+  return out;
+}
+
 const STYLE_TEXT = `
 .csm-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.7);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-.csm-dialog{--ink:#e5edf5;--mute:rgba(229,237,245,.62);--line:rgba(255,255,255,.1);--card:#0f151c;--field:rgba(0,0,0,.4);position:relative;display:flex;flex-direction:column;width:min(1480px,100%);height:min(930px,100%);background:#0a0e13;color:var(--ink);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6);outline:none}
+.csm-dialog{--ink:#e5edf5;--mute:rgba(229,237,245,.62);--line:rgb(var(--wash,255 255 255) / .1);--card:#0f151c;--field:rgba(0,0,0,.4);position:relative;display:flex;flex-direction:column;width:min(1480px,100%);height:min(930px,100%);background:var(--bg,#0a0e13);color:var(--ink);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6);outline:none}
 .csm-dialog.full{width:100%;height:100%;border-radius:0}
 .csm-head{display:flex;align-items:flex-start;gap:16px;padding:20px 26px 16px;border-bottom:1px solid var(--line)}
 .csm-icon{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--app-soft,rgba(217,255,0,.12));color:var(--app-primary,#d9ff00);border:1px solid var(--app-line,rgba(217,255,0,.25))}
@@ -52,7 +67,7 @@ const STYLE_TEXT = `
 .csm-titles h2{margin:0;font-size:19px;font-weight:700}
 .csm-titles p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);max-width:820px}
 .csm-iconbtn{flex:none;height:34px;min-width:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-.csm-iconbtn:hover{border-color:rgba(255,255,255,.35)}
+.csm-iconbtn:hover{border-color:rgb(var(--wash,255 255 255) / .35)}
 .csm-body{flex:1;min-height:0;overflow:auto;padding:18px 26px}
 .csm-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 26px;border-top:1px solid var(--line)}
 .csm{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.05fr);gap:22px;font-size:12.5px;align-items:start}
@@ -61,26 +76,26 @@ const STYLE_TEXT = `
 .csm-stage{position:relative;background:#000;border-radius:18px;overflow:hidden;margin:0 auto;box-shadow:0 0 0 1px var(--line)}
 .csm-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
 .csm-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.csm-stage.phone{border-radius:38px;box-shadow:0 0 0 7px #151b24,0 0 0 8px var(--line),0 24px 60px rgba(0,0,0,.5)}
+.csm-stage.phone{border-radius:38px;box-shadow:0 0 0 7px var(--bezel,#151b24),0 0 0 8px var(--line),0 24px 60px rgba(0,0,0,.5)}
 .csm-stage.phone::before{content:"";position:absolute;top:8px;left:50%;width:28%;height:15px;margin-left:-14%;border-radius:99px;background:#05070a;z-index:3}
 .csm-handle{position:absolute;right:8px;width:30px;height:30px;margin-top:-15px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.65);border:1px solid var(--app-primary,#d9ff00);color:var(--app-primary,#d9ff00);cursor:ns-resize;touch-action:none;font-size:15px;z-index:2}
 .csm-speed{display:flex;align-items:center;gap:6px;justify-content:center}
-.csm-seg3{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:rgba(255,255,255,.03)}
+.csm-seg3{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:rgb(var(--wash,255 255 255) / .03)}
 .csm-seg3 button{border:0;background:transparent;color:var(--mute);padding:5px 11px;border-radius:999px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
 .csm-seg3 button.on{background:var(--app-soft,rgba(217,255,0,.12));color:var(--app-primary,#d9ff00)}
 .csm-final{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
-.csm-final-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05);font-size:18px}
+.csm-final-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgb(var(--wash,255 255 255) / .05);font-size:18px}
 .csm-final-text{flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px}
 .csm-final-text strong{font-size:13.5px}
 .csm-final-text span{color:var(--mute);font-size:11.5px}
 .csm-final-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .csm-tip{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);color:var(--mute);font-size:12px}
 .csm-tip strong{color:var(--ink)}
-.csm-tip kbd{margin-left:auto;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.07);font:inherit;font-size:11px}
+.csm-tip kbd{margin-left:auto;padding:3px 8px;border-radius:7px;background:rgb(var(--wash,255 255 255) / .07);font:inherit;font-size:11px}
 .csm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.csm-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.csm-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgb(var(--wash,255 255 255) / .03);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .csm-tab.on{border-color:var(--app-primary,#d9ff00);color:var(--app-primary,#d9ff00);background:var(--app-soft,rgba(217,255,0,.12))}
-.csm-badge{min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;display:inline-grid;place-items:center;border-radius:999px;font-size:11px;background:rgba(255,255,255,.08)}
+.csm-badge{min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;display:inline-grid;place-items:center;border-radius:999px;font-size:11px;background:rgb(var(--wash,255 255 255) / .08)}
 .csm-tab.on .csm-badge{background:var(--app-soft,rgba(217,255,0,.18))}
 .csm-section{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:16px 18px}
 .csm-sec-title{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
@@ -89,49 +104,54 @@ const STYLE_TEXT = `
 .csm-sec-title button{text-transform:none;letter-spacing:0;font-weight:600}
 .csm h4{margin:16px 0 6px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
 .csm-row{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:8px;margin:7px 0}
-.csm select,.csm input[type=text],.csm input[type=number]{width:100%;box-sizing:border-box;background:var(--field);color:inherit;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 10px;font:inherit}
+.csm select,.csm input[type=text],.csm input[type=number]{width:100%;box-sizing:border-box;background:var(--field);color:inherit;border:1px solid rgb(var(--wash,255 255 255) / .14);border-radius:10px;padding:8px 10px;font:inherit}
 .csm input[type=color]{width:44px;height:28px;border:0;background:none;padding:0;cursor:pointer}
 .csm input[type=range]{width:100%;accent-color:var(--app-primary,#d9ff00)}
-.csm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
-.csm-btn:hover{border-color:rgba(255,255,255,.4)}
+.csm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:10px;border:1px solid rgb(var(--wash,255 255 255) / .16);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.csm-btn:hover{border-color:rgb(var(--wash,255 255 255) / .4)}
 .csm-btn.primary{border-color:var(--app-primary,#d9ff00);color:var(--app-primary,#d9ff00);background:var(--app-soft,rgba(217,255,0,.1))}
 .csm-btn:disabled{opacity:.4;cursor:not-allowed}
 .csm-chips{display:flex;flex-wrap:wrap;gap:7px}
 .csm-center{justify-content:center}
-.csm-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:12px;font-weight:600}
+.csm-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid rgb(var(--wash,255 255 255) / .14);background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:12px;font-weight:600}
 .csm-chip.on{border-color:var(--app-primary,#d9ff00);color:var(--app-primary,#d9ff00);background:var(--app-soft,rgba(217,255,0,.1))}
 .csm-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:10px}
-.csm-preset{position:relative;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:inherit;font:inherit;cursor:pointer;min-width:0}
-.csm-preset:hover{border-color:rgba(255,255,255,.3)}
+.csm-preset{position:relative;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgb(var(--wash,255 255 255) / .025);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.csm-preset:hover{border-color:rgb(var(--wash,255 255 255) / .3)}
 .csm-preset.on{border-color:var(--app-primary,#d9ff00);background:var(--app-soft,rgba(217,255,0,.1))}
 .csm-preset b{display:block;font-size:12.5px;padding-right:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .csm-preset span{display:block;margin-top:3px;font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.csm-preset i{position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
-.csm-drop{border:1.5px dashed rgba(255,255,255,.22);border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer}
+.csm-preset i{position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px rgb(var(--wash,255 255 255) / .25)}
+.csm-drop{border:1.5px dashed rgb(var(--wash,255 255 255) / .22);border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer}
 .csm-drop.over,.csm-drop:hover{border-color:var(--app-primary,#d9ff00)}
 .csm-hint{opacity:.7;font-size:11.5px;line-height:1.5;margin:6px 0}
-.csm-note{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);margin:0 0 12px}
+.csm-note{padding:9px 12px;border-radius:12px;background:rgb(var(--wash,255 255 255) / .06);margin:0 0 12px}
 .csm-err{padding:9px 12px;border-radius:12px;background:rgba(239,68,68,.14);color:#fca5a5;margin:0 0 12px}
-.csm-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0}
+.csm-steps{display:flex;gap:6px;list-style:none;margin:6px 0 2px;padding:0;font-size:11px;color:var(--mute)}
+.csm-steps li{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+.csm-steps li.done{color:var(--ink)}
+.csm-steps li.done::before{content:"✓";color:var(--app-primary,#d9ff00)}
+.csm-steps li.on{border-color:var(--app-primary,#d9ff00);color:var(--app-primary,#d9ff00);background:var(--app-soft,rgba(217,255,0,.1))}
+.csm-bar{height:6px;border-radius:99px;background:rgb(var(--wash,255 255 255) / .1);overflow:hidden;margin:8px 0}
 .csm-bar>i{display:block;height:100%;background:var(--app-primary,#d9ff00);transition:width .2s}
 .csm-toggles{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
 .csm-toggles label{display:flex;gap:6px;align-items:center}
 .csm-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}
 .csm-tools input[type=text]{width:140px}
 .csm-segs{display:flex;flex-direction:column;gap:10px;max-height:min(52vh,520px);overflow:auto;padding-right:4px;margin-top:6px}
-.csm-seg{border:1px solid var(--line);border-radius:16px;padding:11px 13px;background:rgba(255,255,255,.02)}
+.csm-seg{border:1px solid var(--line);border-radius:16px;padding:11px 13px;background:rgb(var(--wash,255 255 255) / .02)}
 .csm-seg.speaking{border-color:var(--app-primary,#d9ff00);background:var(--app-soft,rgba(217,255,0,.07))}
 .csm-seg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .csm-seg-head .grow{flex:1}
-.csm-time{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.09);color:inherit;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
+.csm-time{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:0;background:rgb(var(--wash,255 255 255) / .09);color:inherit;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
 .csm-seg.speaking .csm-time{background:var(--app-primary,#d9ff00);color:#000}
 .csm-dur{color:var(--mute);font-size:11px}
 .csm-speaking{color:var(--app-primary,#d9ff00);font-size:11px;font-weight:700}
 .csm-mini{padding:3px 8px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--mute);font:inherit;font-size:11px;cursor:pointer}
 .csm-mini:hover{border-color:var(--line);color:var(--ink)}
 .csm-seg-words{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-.csm-word{padding:3px 8px;border-radius:7px;border:1px solid transparent;background:rgba(255,255,255,.07);color:inherit;font:inherit;cursor:pointer}
-.csm-word:hover{border-color:rgba(255,255,255,.3)}
+.csm-word{padding:3px 8px;border-radius:7px;border:1px solid transparent;background:rgb(var(--wash,255 255 255) / .07);color:inherit;font:inherit;cursor:pointer}
+.csm-word:hover{border-color:rgb(var(--wash,255 255 255) / .3)}
 .csm-word.on{background:var(--app-primary,#d9ff00);color:#000}
 .csm-word-edit{width:auto!important;min-width:60px;padding:2px 6px!important}
 .csm-lineedit{display:grid;grid-template-columns:62px 62px 1fr;gap:6px;margin-top:9px}
@@ -140,20 +160,20 @@ const STYLE_TEXT = `
 .csm-row input[type=search]{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:inherit;font:inherit}
 .csm-src{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
 .csm-vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-height:300px;overflow:auto;padding-right:4px;margin-top:8px}
-.csm-vcard{display:flex;flex-direction:column;gap:5px;padding:7px;text-align:left;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;min-width:0}
-.csm-vcard:hover{border-color:rgba(255,255,255,.3)}
+.csm-vcard{display:flex;flex-direction:column;gap:5px;padding:7px;text-align:left;border-radius:14px;border:1px solid var(--line);background:rgb(var(--wash,255 255 255) / .03);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.csm-vcard:hover{border-color:rgb(var(--wash,255 255 255) / .3)}
 .csm-vcard.on{border-color:#22c55e;background:rgba(34,197,94,.08);box-shadow:0 0 0 1px #22c55e}
 .csm-vthumb{position:relative;display:block;aspect-ratio:16/10;border-radius:9px;overflow:hidden;background:#000}
 .csm-vthumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .csm-vbadge{position:absolute;top:5px;right:5px;padding:1px 7px;border-radius:999px;background:#22c55e;color:#04130a;font-size:10px;font-weight:800}
 .csm-vtitle{font-size:12px;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .csm-vmeta{font-size:10.5px;color:var(--mute)}
-.csm-vempty{padding:22px 12px;text-align:center;border:1px dashed rgba(255,255,255,.2);border-radius:14px;color:var(--mute)}
+.csm-vempty{padding:22px 12px;text-align:center;border:1px dashed rgb(var(--wash,255 255 255) / .2);border-radius:14px;color:var(--mute)}
 .csm-pic{display:grid;place-items:end center;aspect-ratio:16/8;border-radius:9px;overflow:hidden;margin-bottom:8px;padding-bottom:6%;background-size:cover;background-position:center;background-color:#000}
 .csm-pic-img{display:block;width:100%;height:auto;object-fit:cover;aspect-ratio:16/9;padding:0;background:#000}
 .csm-pic span{display:block;max-width:94%;text-align:center;font-size:12px;line-height:1.1}
 .csm-jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
-.csm-job{display:flex;flex-direction:column;gap:9px;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.csm-job{display:flex;flex-direction:column;gap:9px;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgb(var(--wash,255 255 255) / .025)}
 .csm-job h5{margin:0;font-size:13.5px;overflow-wrap:anywhere}
 .csm-job dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
 .csm-job dt{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
@@ -188,6 +208,9 @@ class ModalShell {
     this.onKey = (e) => {
       if (e.key === 'Escape') { e.stopPropagation(); this.close(); return; }
       if (e.key === ' ' && this.onSpace) { this.onSpace(e); return; }
+      if ([',', '.', 'ArrowLeft', 'ArrowRight'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && this.srcUrl && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || '') && !e.target?.isContentEditable) {
+        e.preventDefault(); this.stepFrame(e.key === ',' || e.key === 'ArrowLeft' ? -1 : 1); return;
+      }
       if (e.key !== 'Tab') return;
       const items = [...o.querySelectorAll(FOCUSABLE)].filter((el) => el.getClientRects().length);
       if (!items.length) return;
@@ -239,6 +262,7 @@ export class CaptionStudioModal extends ModalShell {
   constructor(options = {}) {
     super({ title: 'Free AI Captions', subtitle: 'Add captions on your device — free, no credits. Upload a finished video, edit the script, pick a motion style, then export SRT, VTT, TXT or ASS, or render the captions into the video.' });
     this.accent = /^#[0-9a-f]{6}$/i.test(options.accentColor || '') ? options.accentColor : '#d9ff00';
+    this.theme = surfaceTheme(options.theme);
     this.opts = options;
     this.tab = 'generate';
     this.caps = null;
@@ -257,7 +281,7 @@ export class CaptionStudioModal extends ModalShell {
     this.result = null; // { url, ext, engine }
     this.live = null; // { handle, interim, mode, recorder }
     this.shift = 0;
-    this.speed = 1; this.backdrop = 'cinematic'; this.view = 'lines'; this.styleFilter = 'all'; this.autoScroll = true; this.editingLine = -1; this.fr = { find: '', replace: '', matchCase: false };
+    this.speed = 1; this.viewResult = false; this.backdrop = 'cinematic'; this.view = 'lines'; this.styleFilter = 'all'; this.autoScroll = true; this.editingLine = -1; this.fr = { find: '', replace: '', matchCase: false };
     this.renderQuality = 'high'; this.renderSize = 'original'; this._wi = -1;
     // "Your videos" (everything the host reports + videos finished in this tab) and the history of caption jobs
     this.source = 'library'; this.library = []; this.libraryLoading = true; this.libQuery = ''; this.libStudio = 'all'; this.libLimit = 24;
@@ -268,7 +292,8 @@ export class CaptionStudioModal extends ModalShell {
 
   // ---------------------------------------------------------------- theme / chrome
   get themeStyle() {
-    return `--app-primary:${this.accent};--app-soft:${hexToRgba(this.accent, 0.12)};--app-line:${hexToRgba(this.accent, 0.3)}`;
+    const theme = Object.entries(this.theme).map(([k, v]) => `--${k}:${v}`).join(';');
+    return `--app-primary:${this.accent};--app-soft:${hexToRgba(this.accent, 0.12)};--app-line:${hexToRgba(this.accent, 0.3)}${theme ? `;${theme}` : ''}`;
   }
 
   start() {
@@ -346,6 +371,7 @@ export class CaptionStudioModal extends ModalShell {
 
   loop() {
     if (this._raf === -1) return;
+    if (this.viewResult && !this.result) this.setView(false); // the render is gone (new words or look): back to the original
     const c = this.canvas;
     if (c && this.stage?.isConnected) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -354,8 +380,8 @@ export class CaptionStudioModal extends ModalShell {
         if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
         const ctx = c.getContext('2d');
         ctx.clearRect(0, 0, W, H);
-        const hasCaptions = this.captions.length > 0;
-        const showSample = !hasCaptions && (!this.srcUrl || this.tab === 'style');
+        const hasCaptions = this.captions.length > 0 && !this.viewResult;
+        const showSample = !hasCaptions && !this.viewResult && (!this.srcUrl || this.tab === 'style');
         const list = hasCaptions ? this.captions : showSample ? SAMPLE : [];
         const ms = showSample ? ((this.video.currentTime * 1000) % 3150) : this.video.currentTime * 1000;
         const st = !this.srcUrl && this.style.position === 'top' && !Number.isFinite(this.style.positionY) ? { ...this.style, positionY: 0.13 } : this.style; // clear of the phone notch
@@ -393,6 +419,27 @@ export class CaptionStudioModal extends ModalShell {
     if (!this.srcUrl || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target?.tagName || '')) return;
     e.preventDefault();
     if (this.video.paused) this.video.play().catch(() => {}); else this.video.pause();
+  }
+
+  /** Move the player by whole frames (a video does not say its frame rate, so 30 fps is assumed). Pauses first, like an editor does. */
+  stepFrame(dir) {
+    const v = this.video;
+    if (!this.srcUrl || !v) return;
+    v.pause();
+    const end = Number.isFinite(v.duration) ? v.duration : Infinity;
+    v.currentTime = Math.max(0, Math.min(end, v.currentTime + dir / FRAME_FPS));
+  }
+
+  /** Show the original video with the live caption overlay, or the rendered video with the captions burned in. */
+  setView(captioned) {
+    if (!this.video || !this.srcUrl) return;
+    const want = !!captioned && !!this.result;
+    if (want === this.viewResult) return;
+    const t = this.video.currentTime; const wasPlaying = !this.video.paused;
+    this.viewResult = want;
+    this.video.addEventListener('loadedmetadata', () => { this.video.currentTime = t; if (wasPlaying) this.video.play().catch(() => {}); }, { once: true });
+    this.video.src = want ? this.result.url : this.srcUrl;
+    this.refresh();
   }
 
   fontText() { return this.captions.map((c) => c.text).join(''); }
@@ -446,7 +493,7 @@ export class CaptionStudioModal extends ModalShell {
     if (this.srcBlob && this.srcUrl) URL.revokeObjectURL(this.srcUrl);
     if (fileOrUrl instanceof Blob) { this.srcBlob = fileOrUrl; this.srcUrl = URL.createObjectURL(fileOrUrl); this.srcName = name || fileOrUrl.name || 'video'; }
     else { this.srcBlob = null; this.srcUrl = String(fileOrUrl || ''); this.srcName = name || this.srcUrl.split('?')[0].split('/').pop(); }
-    this.result = null; this.errMsg = ''; this.note = ''; this.captions = []; this.jobId = '';
+    this.result = null; this.viewResult = false; this.errMsg = ''; this.note = ''; this.captions = []; this.jobId = '';
     if (!(fileOrUrl instanceof Blob)) this.selectedUrl = this.srcUrl;
     this.loadFrame(this.srcUrl);
     this.restore();
@@ -481,10 +528,10 @@ export class CaptionStudioModal extends ModalShell {
       <div class="csm-left">
         <div data-stage-slot></div>
         ${noVideo ? `<div class="csm-chips csm-center">${['top', 'middle', 'bottom'].map((q) => `<button type="button" class="csm-chip${this.style.position === q && !Number.isFinite(this.style.positionY) ? ' on' : ''}" data-act="pos" data-p="${q}">${q[0].toUpperCase()}${q.slice(1)}</button>`).join('')}</div><p class="csm-hint" style="text-align:center">Drag ⇕ on the preview to reposition. Add a video to see your own footage.</p>` : `
-        <div class="csm-speed"><span class="csm-hint" style="margin:0">Speed</span><div class="csm-seg3">${[0.75, 1, 1.25, 1.5].map((v) => `<button type="button" class="${v === this.speed ? 'on' : ''}" data-act="speed" data-v="${v}">${v}×</button>`).join('')}</div></div>`}
+        <div class="csm-speed"><span class="csm-hint" style="margin:0">Frame</span><div class="csm-seg3"><button type="button" data-act="frame" data-d="-1" title="Back one frame (, or ←)" aria-label="Back one frame">◀︎ −1</button><button type="button" data-act="frame" data-d="1" title="Forward one frame (. or →)" aria-label="Forward one frame">+1 ▶︎</button></div><span class="csm-hint" style="margin:0">Speed</span><div class="csm-seg3">${[0.75, 1, 1.25, 1.5].map((v) => `<button type="button" class="${v === this.speed ? 'on' : ''}" data-act="speed" data-v="${v}">${v}×</button>`).join('')}</div></div>`}
         ${this.live ? `<div class="csm-live" aria-live="polite">${esc(this.live.interim || 'Listening…')}</div>` : ''}
         ${this.renderFinal()}
-        <div class="csm-tip"><span aria-hidden="true">✦</span><span><strong>Tip:</strong> click a word to jump there, double-click it to fix the spelling.</span><kbd>Space = play / pause</kbd></div>
+        <div class="csm-tip"><span aria-hidden="true">✦</span><span><strong>Tip:</strong> click a word to jump there, double-click it to fix the spelling.</span><kbd>Space play · , . frame</kbd></div>
       </div>
       <div class="csm-right">
         <div class="csm-tabs" role="tablist">${tabs.map(([id, label, glyph, n]) => `<button type="button" role="tab" class="csm-tab${this.tab === id ? ' on' : ''}" data-act="tab" data-tab="${id}"><span aria-hidden="true">${glyph}</span>${label}${n ? `<span class="csm-badge">${n}</span>` : ''}</button>`).join('')}</div>
@@ -507,6 +554,7 @@ export class CaptionStudioModal extends ModalShell {
       <div class="csm-final-actions">
         ${this.busy?.kind === 'render' ? '' : `<button type="button" class="csm-btn primary" data-act="render" ${has && this.srcUrl ? '' : 'disabled'}>${r ? '↻ Render again' : '⬇ Render video — free'}</button>`}
         ${r ? `<a class="csm-btn" href="${esc(r.url)}" download="captioned-${esc((this.srcName || 'video').replace(/\.[^.]+$/, ''))}.${r.ext}">Download .${esc(r.ext)}</a>` : ''}
+        ${r ? `<div class="csm-seg3" role="group" aria-label="Preview"><button type="button" class="${this.viewResult ? '' : 'on'}" data-act="view" data-v="original">Original</button><button type="button" class="${this.viewResult ? 'on' : ''}" data-act="view" data-v="captioned">Captioned</button></div>` : ''}
         ${r && this.opts.onComplete ? '<button type="button" class="csm-btn" data-act="use">Use this video</button>' : ''}
       </div>
       ${this.busy?.kind === 'render' ? `<div style="flex-basis:100%">${this.progressHtml()}</div>` : ''}
@@ -516,7 +564,128 @@ export class CaptionStudioModal extends ModalShell {
 
   progressHtml() {
     const b = this.busy;
-    return `<div role="status"><div>${esc(b.text)}</div><div class="csm-bar"><i style="width:${Math.round((b.progress || 0) * 100)}%"></i></div><button type="button" class="csm-btn" data-act="cancel">Cancel</button></div>`;
+    const steps = b.kind === 'render' ? ['Prepare', 'Render', 'Finalize'] : b.kind === 'transcribe' ? ['Read audio', 'Speech model', 'Transcribe', 'Finish'] : null;
+    const at = b.kind === 'render' ? ((b.progress || 0) < 0.02 ? 0 : (b.progress || 0) < 0.98 ? 1 : 2) : /^Reading/.test(b.text) ? 0 : /^Downloading/.test(b.text) ? 1 : 2;
+    const strip = steps ? `<ol class="csm-steps" aria-label="Steps">${steps.map((n, i) => `<li class="${i < at ? 'done' : i === at ? 'on' : ''}">${n}</li>`).join('')}</ol>` : '';
+    return `<div role="status">${strip}<div>${esc(b.text)}</div><div class="csm-bar"><i style="width:${Math.round((b.progress || 0) * 100)}%"></i></div><button type="button" class="csm-btn" data-act="cancel">Cancel</button></div>`;
+  }
+
+  // ---------------------------------------------------------------- your videos
+  /** Source of the clip: "Your videos" (everything made in the app, no upload) or a file from this computer. */
+  renderSource() {
+    const chips = `<div class="csm-src">${[['library', '🎞 Your videos', this.library.length], ['upload', '📁 Upload a file', null]].map(([id, l, n]) => `<button type="button" class="csm-chip${this.source === id ? ' on' : ''}" data-act="src" data-s="${id}">${l}${n ? `<span class="csm-badge">${n}</span>` : ''}</button>`).join('')}</div>`;
+    const upload = `<div class="csm-drop" data-act="pick" data-drop>
+        <input type="file" accept="video/*,audio/*" hidden data-file />
+        ${this.srcName && this.source === 'upload' ? `<strong>${esc(this.srcName)}</strong><div class="csm-hint">Click or drop to replace</div>` : '<strong>Drop a finished video here or click to browse</strong><div class="csm-hint">MP4, MOV, WebM, MP3, WAV…</div>'}
+      </div>`;
+    return chips + (this.source === 'library' ? this.renderLibrary() : upload);
+  }
+
+  renderLibrary() {
+    if (!this.library.length) return `<div class="csm-vempty" data-testid="csm-vempty">${this.libraryLoading ? 'Looking for your videos…' : 'No videos made yet. Create one in any studio and it shows up here, or upload a file.'}</div>`;
+    const list = filterVideos(this.library, { query: this.libQuery, studio: this.libStudio });
+    const shown = list.slice(0, this.libLimit);
+    const cards = shown.map((v) => `<button type="button" class="csm-vcard${this.selectedUrl === v.url ? ' on' : ''}" data-act="pick-video" data-id="${esc(v.id)}" data-testid="csm-vcard" aria-pressed="${this.selectedUrl === v.url}"><span class="csm-vthumb"><video src="${esc(v.url)}#t=0.1" preload="metadata" muted playsinline tabindex="-1"></video>${this.captionedUrls.has(v.url) ? '<span class="csm-vbadge">Captioned</span>' : ''}</span><span class="csm-vtitle">${esc(v.title)}</span><span class="csm-vmeta">${esc(v.label)} · ${esc(new Date(v.createdAt).toLocaleDateString())}</span></button>`).join('');
+    return `<div class="csm-chips">${studioCounts(this.library).map(([id, l, n]) => `<button type="button" class="csm-chip${this.libStudio === id ? ' on' : ''}" data-act="lib-studio" data-v="${esc(id)}">${esc(l)}<span class="csm-badge">${n}</span></button>`).join('')}</div>
+      <label class="csm-row"><span>Search</span><input type="search" data-lib-q placeholder="Search your videos…" value="${esc(this.libQuery)}" /></label>
+      <p class="csm-hint">Showing ${shown.length} of ${this.library.length} videos · pick one to caption it, nothing is uploaded</p>
+      <div class="csm-vgrid" data-testid="csm-vgrid">${cards || '<div class="csm-vempty">No video matches.</div>'}</div>
+      ${list.length > shown.length ? `<button type="button" class="csm-mini" data-act="lib-more">Show more (${list.length - shown.length})</button>` : ''}`;
+  }
+
+  /** Every video made in the app (host list + this visit) with the clip the Studio was opened with first and picked. */
+  async loadLibrary() {
+    const current = this.opts.videoUrl ? { url: this.opts.videoUrl, title: this.srcName } : null;
+    this.library = await loadVideos({ current, load: this.opts.videoLibrary });
+    this.libraryLoading = false;
+    if (!this.srcUrl && this.library[0]) this.selectVideo(this.library[0]);
+    if (!this.library.length && !this.srcUrl) this.source = 'upload';
+    if (this.overlay && !this.busy) this.refresh();
+  }
+
+  selectVideo(card) {
+    this.selectedUrl = card.url;
+    if (card.url !== this.srcUrl) this.setSource(card.url, card.title);
+  }
+
+  pickVideo(id) {
+    const card = this.library.find((v) => v.id === id);
+    if (card) this.selectVideo(card);
+  }
+
+  /** A video was just made: add it, and pick it when nothing is picked yet. */
+  onNewVideo(card) {
+    this.library = addVideo(this.library, card);
+    if (!this.srcUrl && this.source === 'library') this.selectVideo(card);
+    else if (this.overlay && !this.busy && this.tab === 'generate') this.refresh();
+  }
+
+  async loadFrame(url) {
+    this.frame = '';
+    const still = await captureFrame(url);
+    if (this.srcUrl !== url || !still) return;
+    this.frame = still;
+    if (this.overlay && !this.busy && (this.tab === 'style' || this.tab === 'generate')) this.refresh();
+  }
+
+  /** The look drawn over a real picture: the picked video's own frame, else the host's sample image. Nothing made-up. */
+  lookPic(p, key) {
+    const real = typeof this.opts.lookImage === 'function' ? this.opts.lookImage(key) : '';
+    if (real) return `<img class="csm-pic csm-pic-img" src="${esc(real)}" alt="${esc(p.label)} caption look" loading="lazy" decoding="async" />`;
+    const img = this.frame || this.opts.sampleImage;
+    if (!img) return '';
+    const u = String(img).replace(/["'\\\n()]/g, ''); // goes inside style="…": no quotes or brackets
+    const stroke = p.stroke ? `-webkit-text-stroke:1px ${esc(p.strokeColor || '#000')};paint-order:stroke fill;` : '';
+    const box = p.boxed ? `background:${esc(p.highlightColor)};padding:0 4px;border-radius:4px;` : '';
+    return `<span class="csm-pic" style="background-image:url('${u}')"><span style="font-family:${esc(p.fontFamily)},system-ui,sans-serif;font-weight:${p.bold ? 800 : 500};${p.italic ? 'font-style:italic;' : ''}color:${esc(p.color)};${p.uppercase ? 'text-transform:uppercase;' : ''}${stroke}${box}">Make it pop</span></span>`;
+  }
+
+  // ---------------------------------------------------------------- history
+  async refreshJobs() {
+    try { this.jobs = (await listJobs()).map((j) => ({ ...j, hasVideo: !!j.video })); } catch { this.jobs = []; }
+    this.captionedUrls = new Set(this.jobs.map((j) => j.sourceUrl).filter(Boolean));
+    if (this.overlay && !this.busy && (this.tab === 'history' || this.tab === 'generate')) this.refresh();
+  }
+
+  async saveCurrentJob(extra = {}) {
+    if (!this.captions.length) return;
+    const last = this.captions[this.captions.length - 1];
+    const rec = await saveJob({
+      id: this.jobId || undefined, title: this.srcName || 'Untitled video', durationSec: this.video?.duration > 0 && Number.isFinite(this.video.duration) ? this.video.duration : last.endMs / 1000,
+      language: this.language, languageLabel: languageLabel(this.language, this.captions.map((c) => c.text).join('')), lookName: this.lookName(), processingMs: this.processingMs || 0, fileSize: this.srcBlob?.size || 0,
+      sourceUrl: this.srcBlob || /^blob:/.test(this.srcUrl) ? '' : this.srcUrl, captions: this.captions, style: this.style, ...(this.srcBlob ? { video: this.srcBlob } : {}), ...extra,
+    });
+    this.jobId = rec.id;
+    this._jobSig = JSON.stringify([this.captions, this.style]);
+    this.refreshJobs();
+  }
+
+  renderHistory() {
+    if (!this.jobs.length) return '<h3 class="csm-sec-title"><span class="glyph">🕘</span>Caption history</h3><div class="csm-vempty" data-testid="csm-history-empty">No caption jobs yet. They are kept in this browser only.</div>';
+    const cards = this.jobs.map((j) => `<article class="csm-job" data-testid="csm-job"><h5>${esc(j.title || 'Untitled video')}</h5><dl>`
+      + `<div><dt>Duration</dt><dd>${formatDuration(j.durationSec)}</dd></div><div><dt>Language</dt><dd>${esc(j.languageLabel || j.language || '—')}</dd></div><div><dt>Caption style</dt><dd>${esc(j.lookName || '—')}</dd></div>`
+      + `<div><dt>Processing time</dt><dd>${j.processingMs ? `${(j.processingMs / 1000).toFixed(1)}s` : '—'}</dd></div><div><dt>File size</dt><dd>${formatBytes(j.fileSize)}</dd></div><div><dt>Created</dt><dd>${esc(new Date(j.createdAt).toLocaleString())}</dd></div></dl>`
+      + `<div class="csm-chips"><button type="button" class="csm-btn primary" data-act="job-open" data-id="${esc(j.id)}">${j.hasVideo ? 'Open &amp; edit' : 'Open script'}</button><button type="button" class="csm-mini" data-act="job-srt" data-id="${esc(j.id)}">SRT</button><button type="button" class="csm-mini" data-act="job-del" data-id="${esc(j.id)}">Delete</button></div></article>`).join('');
+    return `<h3 class="csm-sec-title"><span class="glyph">🕘</span>Caption history<span class="grow"></span><button type="button" class="csm-mini" data-act="job-clear">Clear all</button></h3><div class="csm-jobs" data-testid="csm-jobs">${cards}</div>`;
+  }
+
+  async openJob(id) {
+    const j = await getJob(id);
+    if (!j) return;
+    // a job without a kept video must not stay attached to the video that was picked before: clear it (and any render) first
+    if (j.video) this.setSource(j.video, j.title); else if (j.sourceUrl) this.setSource(j.sourceUrl, j.title); else { this.setSource('', j.title); this.selectedUrl = ''; }
+    this.captions = sortCaptions(j.captions || []);
+    this.style = this.coerceFont({ ...this.style, ...(j.style || {}) });
+    ensureCaptionFont(this.style, this.fontText());
+    this._jobSig = JSON.stringify([this.captions, this.style]);
+    this.jobId = j.id; this.processingMs = j.processingMs || 0; this.language = CAPTION_LANGUAGES.some(([v]) => v === j.language) ? j.language : 'auto'; // the code, never the display label
+    this.note = `Opened “${j.title}” from your history.`;
+    this.tab = 'edit'; this.refresh();
+  }
+
+  async exportJob(id) {
+    const j = await getJob(id);
+    if (j) this.download(`${(j.title || 'captions').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_')}.srt`, captionsToSrt(sortCaptions(j.captions || []), { combineMs: (j.style || this.style).combineMs }), 'application/x-subrip');
   }
 
   // ---------------------------------------------------------------- your videos
@@ -675,6 +844,8 @@ export class CaptionStudioModal extends ModalShell {
       <div class="csm-presets">${shown.map(card).join('')}</div>
       <h4>Customize</h4>
       <label class="csm-row"><span>Font</span><select data-style="fontFamily">${this.fontList().map((f) => `<option ${f === s.fontFamily ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
+      <label class="csm-row"><span>Weight</span><select data-style="weight"><option value="">Look default</option>${Object.keys(WEIGHTS).map((k) => `<option value="${k}" ${k === s.weight ? 'selected' : ''}>${k.replace('-', ' ').replace(/^./, (c) => c.toUpperCase())}</option>`).join('')}</select></label>
+      <label class="csm-row"><span>Weight motion</span><select data-style="weightTransition"><option value="">None</option><option value="light-to-bold" ${s.weightTransition === 'light-to-bold' ? 'selected' : ''}>Light → bold (spoken word)</option><option value="bold-to-light" ${s.weightTransition === 'bold-to-light' ? 'selected' : ''}>Bold → light (spoken word)</option></select></label>
       ${this.opts.fonts?.length ? `<p class="csm-hint" style="margin:0">Captions here use the editor's built-in font (${esc(this.fontList().join(', '))}) so the preview and the exported video always match.</p>` : ''}
       <label class="csm-row"><span>Size</span><input type="range" min="2" max="14" step="0.5" value="${esc(s.fontSize)}" data-style="fontSize" data-kind="num" /></label>
       <label class="csm-row"><span>Position</span><select data-style="position">${CAPTION_POSITIONS.map((q) => `<option value="${q}" ${q === s.position && !Number.isFinite(s.positionY) ? 'selected' : ''}>${q[0].toUpperCase() + q.slice(1)}</option>`).join('')}${Number.isFinite(s.positionY) ? '<option value="custom" selected>Custom (dragged)</option>' : ''}</select></label>
@@ -853,6 +1024,8 @@ export class CaptionStudioModal extends ModalShell {
       'dl-txt': () => this.download('transcript.txt', captionsToTxt(this.captions, { combineMs: this.style.combineMs }), 'text/plain'),
       'dl-ass': () => this.download('captions.ass', captionsToAss(this.captions, this.style, { width: this.video.videoWidth || 1080, height: this.video.videoHeight || 1920 }), 'text/x-ssa'),
       backdrop: () => { this.backdrop = el.dataset.b; this.refresh(); },
+      frame: () => this.stepFrame(Number(el.dataset.d)),
+      view: () => this.setView(el.dataset.v === 'captioned'),
       speed: () => { this.speed = Number(el.dataset.v); this.video.playbackRate = this.speed; this.refresh(); },
       pos: () => { this.style = { ...this.style, position: el.dataset.p }; delete this.style.positionY; this.queueSave(); this.refresh(); },
       filter: () => { this.styleFilter = el.dataset.f; this.refresh(); },
@@ -890,7 +1063,9 @@ export class CaptionStudioModal extends ModalShell {
       if (k === 'position' && t.value === 'custom') return;
       this.style = { ...this.style, [k]: kind === 'bool' ? t.checked : kind === 'num' ? Number(t.value) : kind === 'pct' ? Number(t.value) / 100 : kind === 'rgba' ? hexToRgba(t.value, 0.6) : t.value };
       if (k === 'position') { delete this.style.positionY; this.refresh(); }
-      if (k === 'fontFamily' || k === 'bold' || k === 'italic') ensureCaptionFont(this.style, this.fontText());
+      if (k === 'weight' && !this.style.weight) delete this.style.weight;
+      if (k === 'weightTransition' && !this.style.weightTransition) delete this.style.weightTransition;
+      if (k === 'fontFamily' || k === 'bold' || k === 'italic' || k === 'weight') ensureCaptionFont(this.style, this.fontText());
       this.queueSave();
       return;
     }

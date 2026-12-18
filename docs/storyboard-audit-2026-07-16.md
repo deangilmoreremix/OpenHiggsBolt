@@ -1,5 +1,7 @@
 # Storyboard Studio — Feature Audit (current state)
 
+> **Superseded (2026-12-16).** This audit describes the old React storyboard planner (`src/apps/storyboard/pages/*`, `StoryboardContext`, `src/shared/api/storyboard.ts`), which was replaced by the Storyboard Studio from remix-new-editor and deleted. Its file paths no longer exist. For the current studio see [`docs/features/studio/storyboard-studio-remix.md`](features/studio/storyboard-studio-remix.md). Kept as a record of the earlier state only.
+
 > Re-audit performed 2026-07-16. **Supersedes `docs/storyboard-audit.md`**, which was written
 > against an earlier stub and is now stale — the app was substantially rewritten after that
 > audit (a `StoryboardContext`, a real `src/shared/api/storyboard.ts` client, and an

@@ -259,7 +259,6 @@ describe('crossStudio', () => {
         'cinema',
         'vfx-studio',
         'clipping',
-        'vibe-motion',
         'lipsync',
         'recast',
       ]);

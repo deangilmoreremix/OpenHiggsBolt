@@ -80,7 +80,12 @@ export function textureOverrides(screens: readonly unknown[] = [], crops: readon
   const out: Record<string, string> = {};
   if (pages.length) PAGE_TEXTURES.forEach((file, i) => { out[file] = pages[i % pages.length]; });
   if (cards.length) {
-    CROP_TEXTURES.forEach((file, i) => { out[file] = cards[i % cards.length]; });
+    // card4 (the close-up several shots zoom into) takes the first crop; the others follow by card number, so with
+    // fewer crops than slots the repeats never sit side by side (card3 and card4 used to get the same picture).
+    CROP_TEXTURES.forEach((file) => {
+      const k = Number(/card(\d+)/.exec(file)?.[1] ?? 0);
+      out[file] = cards[(((k - 4) % cards.length) + cards.length) % cards.length];
+    });
     out['card4-hires.png'] = out['card4.png'];
     // Every card of the clip, numbered: recipes that draw many cards show this many distinct pictures.
     cards.forEach((url, i) => { out[`card:${i}`] = url; });

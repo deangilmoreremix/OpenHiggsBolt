@@ -1,0 +1,10 @@
+{"studio":"vfx-studio","sections":[
+{"n":1,"id":"vfx-studio_1_open","label":"VFX STUDIO","rec":"vfx","text":"Now, VFX Studio. Hollywood camera moves, explosive effects and AI transformations, all from a single image."},
+{"n":2,"id":"vfx-studio_2_tabs","label":"VFX STUDIO","rec":"vfx","text":"The catalog below is split into three tabs. AI Effects, with sixty four effects. Motion Controls, with forty seven camera moves. And VFX, with nine big screen effects. Every card shows a preview of the look."},
+{"n":3,"id":"vfx-studio_3_search","label":"VFX STUDIO","rec":"vfx","text":"Search effects by name. Type Pixar, and the grid narrows to match. Click the card to select it, and its name appears at the top of the input panel."},
+{"n":4,"id":"vfx-studio_4_image","label":"VFX STUDIO","rec":"vfx","text":"Now add the source image, the picture the effect is applied to. Upload a file, or paste an image link. You can also add an optional subject, like a smiling young woman."},
+{"n":5,"id":"vfx-studio_5_settings","label":"VFX STUDIO","rec":"vfx","text":"Four settings sit under the image. Aspect, nine by sixteen portrait, sixteen by nine landscape, or one by one square. Duration, five or ten seconds. Size, four eighty p or seven twenty p. And Quality, medium or high."},
+{"n":6,"id":"vfx-studio_6_generate","label":"VFX STUDIO","rec":"vfx","text":"Press Generate. A progress status shows while it works, and then a Your video is ready window plays the result. Close it to see the result panel."},
+{"n":7,"id":"vfx-studio_7_actions","label":"VFX STUDIO","rec":"vfx","text":"The result panel has a player and a set of actions. Download the video. Copy its URL. Post it to social. Enhance it with the AI assistant. Regenerate it. Or start fresh with New Video."},
+{"n":8,"id":"vfx-studio_8_regen","label":"VFX STUDIO","rec":"vfx","text":"Regenerate runs the same effect again for a new take. And New Video clears the panel, ready for your next image and effect."}
+]}

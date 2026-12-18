@@ -1,12 +1,18 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import AnimatedHeadline from './AnimatedHeadline';
 import AnimatedLine from './AnimatedLine';
 import Magnetic from './fx/Magnetic';
+import { CyberWeekCta } from './CyberWeek';
+import VslPlayer from './VslPlayer';
+import { STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
+import { formatDemoLength } from '@/data/studioDemos';
 import DesktopOnly3D from './fx/DesktopOnly3D';
+import AmbientGlow from './fx/AmbientGlow';
+import useHeroVideoReady from './useHeroVideoReady';
 import { gsap, SplitText, MOTION_OK, DESKTOP_MOTION } from './fx/gsap';
 import {
   HERO_ANIMATED_CREATION_TYPES,
@@ -24,17 +30,46 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : () 
 
 /**
  * Hero. Same copy and links as before, enhanced with:
- * - GSAP SplitText: the headline rises line by line behind a mask.
+ * - GSAP SplitText: the headline lines settle into place (visible from the first paint).
  * - GSAP timeline: the supporting copy, offer card and workflow chips stagger in.
  * - GSAP ScrollTrigger (desktop): the content drifts up and fades as you scroll on.
  * - React Three Fiber + Drei (desktop): holographic demo panes behind the copy.
  * - Motion: magnetic, springy CTAs.
+ * - A cinematic AI-generated background loop (after load; poster only under reduced motion).
  *
- * Content is hidden by the `hero-pending` class until the entrance starts;
- * a CSS fallback reveals it after 2.5s if JavaScript never runs.
+ * Content (except the headline) is hidden by the `hero-pending` class until the
+ * entrance starts; a CSS fallback reveals it after 2.5s if JavaScript never runs.
+ * The headline is never hidden, so it counts as the page's main content at once.
  */
+const VIRAL_DEEP_DIVE = STUDIO_DEEP_DIVES.find((d) => d.id === 'go-ai-viral');
+
 export default function HeroSection() {
   const rootRef = useRef(null);
+  const heroVideoRef = useRef(null);
+  const heroVideoReady = useHeroVideoReady();
+
+  // Once ready, the <source> is added: load it and start playing (muted, so autoplay is allowed).
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!heroVideoReady || !video) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    video.load();
+    video.play?.()?.catch?.(() => {});
+  }, [heroVideoReady]);
+
+  // Turning on reduced motion mid-visit pauses the loop on its current frame.
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return;
+    const onChange = () => {
+      const video = heroVideoRef.current;
+      if (!video) return;
+      if (mq.matches) video.pause();
+      else if (heroVideoReady) video.play?.()?.catch?.(() => {});
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [heroVideoReady]);
   const contentRef = useRef(null);
   const headlineRef = useRef(null);
 
@@ -53,7 +88,6 @@ export default function HeroSection() {
       headline.classList.remove('landing-gradient-text');
       const split = SplitText.create(headline, {
         type: 'lines',
-        mask: 'lines',
         linesClass: 'landing-gradient-text',
       });
 
@@ -65,8 +99,9 @@ export default function HeroSection() {
         },
       });
       tl.from(root.querySelector('[data-hero-pill]'), { y: 16, opacity: 0, duration: 0.9 })
-        .from(split.lines, { yPercent: 115, duration: 1.3, stagger: 0.12 }, '<0.1')
-        .from(root.querySelector('[data-hero-rotator]'), { yPercent: 40, opacity: 0, filter: 'blur(10px)', duration: 1.2 }, '<0.35')
+        // No opacity and no mask: the lines are on screen from the first paint and only settle.
+        .from(split.lines, { y: 18, filter: 'blur(6px)', duration: 0.9, stagger: 0.08 }, '<0.1')
+        .from(root.querySelector('[data-hero-rotator]'), { yPercent: 30, filter: 'blur(8px)', duration: 1 }, '<0.2')
         .from(root.querySelectorAll('[data-hero-reveal]'), { y: 26, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '<0.25')
         .from(root.querySelectorAll('[data-hero-step]'), { y: 12, opacity: 0, scale: 0.9, duration: 0.6, stagger: 0.05, ease: 'back.out(2)' }, '<0.3');
 
@@ -99,7 +134,31 @@ export default function HeroSection() {
     <section ref={rootRef} className="hero-pending relative isolate mx-auto max-w-7xl px-6 pb-20 pt-20 md:pb-32 md:pt-28">
       <div className="landing-orb" style={{ left: '-6rem', top: '6rem', height: '18rem', width: '18rem', background: '#22d3ee' }} aria-hidden="true" />
       <div className="landing-orb" style={{ right: 0, top: '10rem', height: '24rem', width: '24rem', background: '#a855f7' }} aria-hidden="true" />
+      {/* Background video wall: 16 of our own personalized business videos (public/landing/
+          personalized) drifting in columns, so the first screen shows what personalization looks
+          like. The poster paints first; the loop (1.35 MB, 490 KB on phones) is added after load.
+          A dark wash keeps the headline's contrast, and the bottom fades into the page. */}
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 -z-20 h-[100svh] max-h-[1000px] min-h-[640px] w-screen -translate-x-1/2 overflow-hidden">
+        <video
+          ref={heroVideoRef}
+          className="h-full w-full object-cover opacity-55"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          poster="/landing/hero-bg-poster.jpg"
+          tabIndex={-1}
+        >
+          {heroVideoReady && <source src="/landing/hero-bg-sm.mp4" type="video/mp4" media="(max-width: 767px)" />}
+          {heroVideoReady && <source src="/landing/hero-bg.mp4" type="video/mp4" />}
+        </video>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_60%_at_50%_42%,rgba(0,0,0,0.82),rgba(0,0,0,0.45)_75%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-b from-transparent to-black" />
+      </div>
       <DesktopOnly3D scene="hero" fullBleed className="-z-10 opacity-90 [mask-image:radial-gradient(ellipse_40%_50%_at_50%_42%,rgba(0,0,0,0.15)_30%,black_85%)]" />
+      {/* Phones and tablets, where the 3D scene above never renders. */}
+      <AmbientGlow variant="hero" className="-z-10" />
 
       <div ref={contentRef} className="relative mx-auto max-w-4xl text-center">
         <p data-hero-pill className="mb-5 inline-flex rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-cyan-200">
@@ -139,26 +198,22 @@ export default function HeroSection() {
         </div>
       </div>
 
+      {/* Main overview video (play-arrow overlay); the looping animation sits directly under it */}
+      <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl">
+        <VslPlayer />
+      </div>
+
       {/* Breaks out of the text column so the video's labels read at full size */}
-      <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl shadow-purple-500/10">
-        <video
-          className="block aspect-video w-full motion-reduce:hidden"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/landing/hero-converge-poster.jpg"
-          aria-label="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
-        >
-          <source src="/landing/hero-converge.mp4" type="video/mp4" />
-        </video>
+      <div data-hero-reveal className="landing-frame relative mx-auto mt-8 max-w-6xl bg-black">
+        {/* A still now (the animated version, hero-converge.mp4, is kept in /public);
+            the moving picture is the cinematic loop behind the headline. */}
         <Image
-          className="hidden aspect-video w-full motion-reduce:block"
+          className="block aspect-video w-full"
           src="/landing/hero-converge-poster.jpg"
           width={1600}
           height={900}
-          alt="SmartVideo GO turns a business's assets into personalized videos, ads, graphics, viral campaigns and 20+ AI Studios"
+          sizes="(min-width: 1152px) 1152px, 100vw"
+          alt="SmartVideo GO pulls a business's branding, photos, products, services, people and offers into personalized videos, ads, graphics, viral campaigns and 30+ AI Studios"
         />
       </div>
 
@@ -182,7 +237,7 @@ export default function HeroSection() {
               <span>Offers</span>
             </span>
           </p>
-          <p>Clean up their assets, personalize their content, and turn everything into videos, ads, graphics and social media content using 20+ AI Studios.</p>
+          <p>Clean up their assets, personalize their content, and turn everything into videos, ads, graphics and social media content using 30+ AI Studios.</p>
         </div>
 
         <div data-hero-reveal className="hero-offer mx-auto mt-8 max-w-2xl rounded-3xl border border-cyan-500/20 bg-cyan-500/[0.04] p-6 text-center backdrop-blur-sm">
@@ -192,7 +247,28 @@ export default function HeroSection() {
           <p className="mt-2 text-white/60">
             Turn what&apos;s already getting attention into branded campaigns built around the actual business you&apos;re promoting.
           </p>
-          <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <figure className="mt-5">
+            <div className="landing-frame bg-black">
+              {/* Nothing downloads until play (preload="none"); the poster shows first. */}
+              <video
+                className="block aspect-video w-full bg-black"
+                controls
+                playsInline
+                preload="none"
+                poster={VIRAL_DEEP_DIVE.posterSrc}
+                aria-label="GO AI Viral deep dive video"
+              >
+                <source src={VIRAL_DEEP_DIVE.videoSrc} type="video/mp4" />
+              </video>
+            </div>
+            <figcaption className="mt-2 text-xs text-white/40">
+              GO AI Viral deep dive{VIRAL_DEEP_DIVE.seconds > 0 ? ` · ${formatDemoLength(VIRAL_DEEP_DIVE.seconds)}` : ''}: personalize a viral concept for a business, start to finish. Results shown are sample content.
+            </figcaption>
+          </figure>
+          <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <Magnetic className="w-full sm:w-auto">
+              <CyberWeekCta className="w-full sm:w-auto" />
+            </Magnetic>
             <Magnetic className="w-full sm:w-auto">
               <Link
                 href="/studio/go-ai-viral"
