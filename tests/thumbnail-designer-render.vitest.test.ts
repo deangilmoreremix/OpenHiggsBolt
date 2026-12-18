@@ -13,7 +13,7 @@ function recorder() {
       if (key === 'save') return () => { stack.push({ ...state }) }
       if (key === 'restore') return () => { const s = stack.pop(); if (s) { for (const k of Object.keys(state)) delete state[k]; Object.assign(state, s) } }
       if (key === 'measureText') return (t: string) => ({ width: t.length * 10 })
-      if (key === 'createLinearGradient') return (...args: any[]) => { calls.push({ fn: key, args, state: { ...state } }); return { addColorStop: (...a: any[]) => calls.push({ fn: 'addColorStop', args: a, state: { ...state } }) } }
+      if (key === 'createLinearGradient' || key === 'createRadialGradient' || key === 'createConicGradient') return (...args: any[]) => { calls.push({ fn: key, args, state: { ...state } }); return { addColorStop: (...a: any[]) => calls.push({ fn: 'addColorStop', args: a, state: { ...state } }) } }
       if (key in state) return state[key]
       return (...args: any[]) => { calls.push({ fn: key, args, state: { ...state } }) }
     },

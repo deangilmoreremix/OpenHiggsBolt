@@ -23,7 +23,7 @@ vi.mock('@/components/social-publishing/thumbnail/designer/designerAssets', asyn
 import ThumbnailDesigner from '@/components/social-publishing/thumbnail/designer/ThumbnailDesigner';
 
 beforeAll(() => {
-  const ctx: any = new Proxy({}, { get(_t, key: string) { if (key === 'measureText') return (t: string) => ({ width: t.length * 10 }); if (key === 'createLinearGradient') return () => ({ addColorStop() {} }); return () => {}; }, set() { return true; } });
+  const ctx: any = new Proxy({}, { get(_t, key: string) { if (key === 'measureText') return (t: string) => ({ width: t.length * 10 }); if (key === 'createLinearGradient' || key === 'createRadialGradient' || key === 'createConicGradient') return () => ({ addColorStop() {} }); return () => {}; }, set() { return true; } });
   (HTMLCanvasElement.prototype as any).getContext = () => ctx;
 });
 beforeEach(() => {
@@ -35,10 +35,18 @@ afterEach(cleanup);
 
 const exportBtn = () => screen.getByRole('button', { name: /Use this thumbnail/ });
 
+// A new design opens on the layouts (Personalize) tab; these tests work in the Layers tab.
+const renderOnLayers = (ui: React.ReactElement) => {
+  const r = render(ui);
+  const tab = screen.queryByRole('tab', { name: /Layers/ });
+  if (tab) fireEvent.click(tab);
+  return r;
+};
+
 describe('export waits for the pictures it needs', () => {
   it('does not export while the background is still loading, then exports once it is ready', async () => {
     const onDone = vi.fn();
-    render(<ThumbnailDesigner backgroundImageUrl="data:image/png;base64,SLOW" aspectRatio="16:9" onDone={onDone} />);
+    renderOnLayers(<ThumbnailDesigner backgroundImageUrl="data:image/png;base64,SLOW" aspectRatio="16:9" onDone={onDone} />);
     fireEvent.click(exportBtn());
     await screen.findByText(/Wait for the pictures to finish loading/);
     expect(mocks.exportProject).not.toHaveBeenCalled();
@@ -52,7 +60,7 @@ describe('export waits for the pictures it needs', () => {
 
   it('refuses to export when a picture failed to load', async () => {
     const onDone = vi.fn();
-    render(<ThumbnailDesigner backgroundImageUrl="data:image/png;base64,BAD" aspectRatio="16:9" onDone={onDone} />);
+    renderOnLayers(<ThumbnailDesigner backgroundImageUrl="data:image/png;base64,BAD" aspectRatio="16:9" onDone={onDone} />);
     await new Promise((r) => setTimeout(r, 20)); // the load rejects
     fireEvent.click(exportBtn());
     await screen.findByText(/failed to load/);
@@ -75,7 +83,7 @@ describe('designer lifecycle and stale state', () => {
     let finish!: () => void;
     const result = { blob: new Blob(['x'], { type: 'image/png' }), type: 'image/png', width: 1280, height: 720, dataUrl: 'data:image/png;base64,eA==', scaledDown: false };
     mocks.exportProject.mockImplementation(() => new Promise((res) => { finish = () => res(result); }));
-    const { unmount } = render(<ThumbnailDesigner backgroundImageUrl="data:image/png;base64,GOOD" aspectRatio="16:9" onDone={onDone} />);
+    const { unmount } = renderOnLayers(<ThumbnailDesigner backgroundImageUrl="data:image/png;base64,GOOD" aspectRatio="16:9" onDone={onDone} />);
     await new Promise((r) => setTimeout(r, 20));
     fireEvent.click(exportBtn());
     await waitFor(() => expect(mocks.exportProject).toHaveBeenCalled());
@@ -86,7 +94,7 @@ describe('designer lifecycle and stale state', () => {
   });
 
   it('forgets a load error once its picture is no longer part of the design', async () => {
-    render(<ThumbnailDesigner backgroundImageUrl="data:image/png;base64,BAD" aspectRatio="16:9" onDone={vi.fn()} />);
+    renderOnLayers(<ThumbnailDesigner backgroundImageUrl="data:image/png;base64,BAD" aspectRatio="16:9" onDone={vi.fn()} />);
     await new Promise((r) => setTimeout(r, 20));
     fireEvent.click(screen.getByRole('tab', { name: /Checks/ }));
     await screen.findByText('Could not load that picture.');
