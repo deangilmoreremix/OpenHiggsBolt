@@ -58,7 +58,7 @@ const layerOf = <T,>(r: DesignerResult, name: string) => r.project.layers.find((
 beforeEach(() => {
   mocks.exportProject.mockReset();
   mocks.cutOut.mockReset();
-  mocks.exportProject.mockImplementation(async (_p: unknown, _a: unknown, opts: { format: string }) => ({ blob: new Blob(['x'], { type: opts.format }), type: opts.format, width: 1280, height: 720, dataUrl: `data:${opts.format};base64,eA==`, scaledDown: false }));
+  mocks.exportProject.mockImplementation(async (_p: unknown, _a: unknown, opts: { format: string }) => ({ blob: new Blob(['x'], { type: opts.format }), type: opts.format, width: 1280, height: 720, dataUrl: `data:${opts.format};base64,eA==`, scaledDown: false, fontFallback: [] }));
 });
 afterEach(cleanup);
 

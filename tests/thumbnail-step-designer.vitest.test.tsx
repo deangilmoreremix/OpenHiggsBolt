@@ -29,9 +29,10 @@ function setup(thumbnail: any = {}) {
 afterEach(cleanup);
 
 describe('ThumbnailStep designer entry', () => {
-  it('is disabled until there is a picture to design on', () => {
+  it('opens on the layouts without a picture, but editing a region needs a picture', () => {
     setup({});
-    expect((screen.getByRole('button', { name: /Design this thumbnail/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /Design this thumbnail/ }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: /Edit a region/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('opens the designer seeded with the chosen picture and the aspect ratio', () => {

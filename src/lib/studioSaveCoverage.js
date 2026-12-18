@@ -27,6 +27,7 @@ export const NO_MEDIA_OUTPUT = {
   smartwarmupai: 'email accounts and campaigns',
   smartchat: 'edit projects, kept by the SmartChat editor itself (its own project store), not as media links',
   agentsdr: 'leads and outreach',
+  smartreports: 'audit and market reports, kept in the SmartReports service; its PDF, Word, PowerPoint and Excel files are downloads, not media links',
   smartsales: 'practice sessions, scores and recordings, kept in the customer\'s own browser (IndexedDB), not as media links',
   apps: 'the reseller program and app listings',
   'smartdownloader': 'downloads to the user\'s own device',
