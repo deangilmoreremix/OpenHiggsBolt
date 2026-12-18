@@ -25,6 +25,8 @@ import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { foundSocialLinks } from './foundSocialLinks'
 import { verifyBusinessIdentity } from '../businessIdentity'
 import { PracticeCallAction } from './PracticeCallAction'
+import { SiteAuditPanel } from '../../../components/bizintel/audit/SiteAuditPanel'
+import { DiscoveryIntelPanel } from '../../../components/bizintel/discovery/DiscoveryIntelPanel'
 import { briefingFromLead, briefingFromProfile } from '@/src/lib/smartsales/briefing'
 
 // Simple mode has no client-asset section cards on screen, so the grid shows
@@ -345,6 +347,7 @@ export function StepFindBusiness({
             })}
           </div>
         )}
+        {businessSearchResults.length > 1 && <DiscoveryIntelPanel businesses={businessSearchResults} radiusMiles={searchRadius} location={searchLocation} niche={searchNiche} />}
         {!isAnonymous && businessSearchResults.length > 1 && (
           <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
@@ -415,6 +418,7 @@ export function StepFindBusiness({
         <p style={hintStyle}>
           We read the public page for your logo, photos and business details. Nothing is generated and nothing is charged.
         </p>
+        {!isAnonymous && website.trim() && <SiteAuditPanel website={website} accent={C.cyan} />}
         {websiteHint && (
           <p style={{ ...hintStyle, color: C.danger }}>{websiteHint}</p>
         )}

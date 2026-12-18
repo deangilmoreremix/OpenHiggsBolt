@@ -73,6 +73,13 @@ const nextConfig = {
     'got-scraping',
     'get-stream',
     '@crawlee/cheerio',
+    // Site audit (app/api/bizintel/site-audit): loaded from node_modules at runtime, not bundled (html-validate uses import.meta).
+    'html-validate',
+    'jsdom',
+    'axe-core',
+    '@mozilla/readability',
+    'rss-parser',
+    'compromise',
   ],
   // Same root as turbopack.root: tracing must resolve against this worktree,
   // not the parent monorepo whose lockfile Next.js otherwise prefers.
