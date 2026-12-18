@@ -31,6 +31,14 @@ const friendly = (status: number, body: any) => {
   if (status === 429) return 'Too many reads in a short time. Wait a minute and try again.'
   return typeof body?.error === 'string' && body.error ? body.error : `We could not read that website (HTTP ${status}).`
 }
+/**
+ * The message for a failed read. Only a message the server wrote for a known failure (its code starts with DISCOVERY_: a site that
+ * blocks automated readers, a read that timed out, a lost read) is shown; anything else is the generic line, so worker text never reaches the page.
+ */
+export const failureMessage = (body: any): string =>
+  typeof body?.errorMessage === 'string' && body.errorMessage && typeof body?.errorCode === 'string' && body.errorCode.startsWith('DISCOVERY_')
+    ? body.errorMessage
+    : 'We could not read that website. Check the address and try again.'
 const readJson = async (res: Response) => { try { return await res.json() } catch { return {} } }
 const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
   if (signal.aborted) { reject(new DOMException('Aborted', 'AbortError')); return }
@@ -55,6 +63,8 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 150, ownerId = 
   const [phase, setPhase] = useState<DiscoveryPhase>('idle')
   const [profile, setProfile] = useState<any>(null)
   const [error, setError] = useState('')
+  /** True while the server starts a lost read again, so the page can say so instead of looking stuck. */
+  const [restartingRaw, setRestartingRaw] = useState(false)
   const [notice, setNotice] = useState('')
   const [result, setResult] = useState<DiscoveryResult>(null)
   const [progress, setProgress] = useState<DiscoveryProgress>({ pagesDone: null, pagesBudget: 0, assets: null, sharedCrawl: false })
@@ -155,7 +165,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 150, ownerId = 
     const stale = () => isStaleRequest(token, current.current)
     setRequested(scope); gotPartial.current = false
     const budget = modeLimits(scope).maxPages
-    setProgress({ pagesDone: null, pagesBudget: budget, assets: null, sharedCrawl: false })
+    setProgress({ pagesDone: null, pagesBudget: budget, assets: null, sharedCrawl: false }); setRestartingRaw(false)
     setResult(null); setJobId(resumeJob)
 
     const entry: { key: string; promise: Promise<void> } = { key, promise: Promise.resolve() }
@@ -231,6 +241,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 150, ownerId = 
           if (stale()) return
           const js = typeof sdata?.status === 'string' ? sdata.status : 'unknown'
           const pr = progressOf(sdata)
+          setRestartingRaw(js !== 'complete' && js !== 'error' && sdata?.restarting === true)
           setProgress((g) => ({ ...g, pagesDone: pr.pagesDone ?? g.pagesDone, assets: pr.assets ?? g.assets, sharedCrawl: pr.sharedCrawl || g.sharedCrawl }))
           if (js === 'complete') {
             activeJob.current = ''; release()
@@ -245,7 +256,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 150, ownerId = 
               keepPartial(sdata, id, 'This read was stopped.'); setNotice('This read was stopped from another window.'); setPhase('canceled'); return
             }
             const kept = keepPartial(sdata, id, 'The read could not finish.')
-            setError(kept ? 'The read could not finish. What was found so far is kept, but it is not complete.' : 'We could not read that website. Check the address and try again.')
+            setError(kept ? 'The read could not finish. What was found so far is kept, but it is not complete.' : failureMessage(sdata))
             setPhase('failed'); return
           }
           if (Array.isArray(sdata?.partialAssets) && sdata.partialAssets.length) { setShown(build({ ...sdata, discoveredAssets: sdata.partialAssets }, { jobId: id })); setPhase('partial') }
@@ -308,5 +319,7 @@ export function useBusinessDiscovery({ pollMs = 2000, maxPolls = 150, ownerId = 
         : 'idle'
   const partial = phase === 'partial' || ((phase === 'discovering' || phase === 'starting') && !!profile)
 
-  return { status, phase, busy, profile, error, notice, partial, result, progress, requested, jobId, recovered, start, cancel, retry, refresh, remember, forget, resume, dismissRecovery: forget }
+  const restarting = busy && restartingRaw
+
+  return { status, phase, busy, restarting, profile, error, notice, partial, result, progress, requested, jobId, recovered, start, cancel, retry, refresh, remember, forget, resume, dismissRecovery: forget }
 }

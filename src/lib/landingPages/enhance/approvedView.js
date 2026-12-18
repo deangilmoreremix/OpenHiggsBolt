@@ -32,6 +32,8 @@ export function approvedView(profile) {
     videos: ticked(profile.videos).filter((v) => ['owned', 'licensed'].includes(v.rights) && !!classifyVideoUrl(v.url)),
     contacts: ticked(profile.contacts).filter((c) => !needsOwnConfirmation(profile, c)),
     socialProfiles: Object.fromEntries(Object.entries(profile.socialProfiles || {}).filter(([k]) => okExtra.has(`social.${k}`))),
+    // Questions the site asked with no answer are for the owner's review only: they never reach a page.
+    openQuestions: [],
     extras,
   };
 }

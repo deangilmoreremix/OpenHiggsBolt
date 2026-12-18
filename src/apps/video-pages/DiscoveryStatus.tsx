@@ -31,6 +31,7 @@ export function DiscoveryModePicker({ value, onChange, disabled }: { value: Disc
 
 export type StatusSource = {
   phase: string; busy: boolean; error: string; notice: string
+  restarting?: boolean
   progress: { pagesDone: number | null; pagesBudget: number; assets: number | null; sharedCrawl: boolean }
   result: { kind: 'complete' | 'partial'; scope: string; requested: string; fromCache: boolean; note: string } | null
   requested: string
@@ -66,6 +67,7 @@ export default function DiscoveryStatus({ d, assetsShown, onCancel, onRetry, onU
         {active && d.phase !== 'canceling' ? <button type="button" className={ui.ghost} onClick={onCancel}>Cancel</button> : null}
       </div>
       {active && pages !== null && d.progress.pagesBudget ? <progress aria-label="Pages read" className="w-full h-1" max={d.progress.pagesBudget} value={Math.min(pages, d.progress.pagesBudget)} /> : null}
+      {active && d.restarting ? <p data-restarting role="status" className="text-[11px] text-white/50">Restarting the website read. This can take a little longer.</p> : null}
       {d.progress.sharedCrawl && active ? <p className="text-[11px] text-white/50">This site is already being read for another request, so this read shares it.</p> : null}
       {!active && (d.phase === 'completed' || d.phase === 'canceled' || d.phase === 'failed') && (pages !== null || assets !== null) ? <p data-final-counters className="text-white/60">Pages read: {pages ?? 'unknown'}. Pictures found: {assets ?? 'unknown'}.</p> : null}
       {partial ? <p data-partial-label role="note" className="text-amber-300">Partial result ({SCOPE_LABEL[d.result!.scope] || d.result!.scope}). {d.result!.note}</p> : null}

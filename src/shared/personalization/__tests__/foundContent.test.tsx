@@ -30,6 +30,24 @@ const profile: BeamBusinessProfile = {
 const photos = <div data-testid="photos-slot">photos</div>
 const asset = (o: Partial<DiscoveredAsset>): DiscoveredAsset => ({ id: 'a', previewUrl: 'https://x/a.jpg', sourceUrl: 'https://x/a.jpg', sourceType: 'WEBSITE', category: 'product', selected: false, recommended: false, rejected: false, ...o } as DiscoveredAsset)
 
+describe('FoundContentTabs: questions found with no answer', () => {
+  const open: BeamBusinessProfile = { name: 'Riverside Tea', unanswered_questions: [{ question: 'Do you deliver?', source_url: S, method: 'json-ld' }] }
+  it('lists them as "question found, answer needed" under Reviews, with no answer text', () => {
+    render(<FoundContentTabs profile={open} photos={photos} photoCount={0} onApply={vi.fn()} initialTab="reviews" />)
+    expect(screen.getByText('Do you deliver?')).toBeTruthy()
+    expect(screen.getByText(/Questions found, answers needed/)).toBeTruthy()
+    expect(screen.getByText(/Question found, answer needed/)).toBeTruthy()
+  })
+  it('the customer can write the answer, which is sent as their own edit', () => {
+    const onEdit = vi.fn()
+    render(<FoundContentTabs profile={open} photos={photos} photoCount={0} onApply={vi.fn()} onEdit={onEdit} initialTab="reviews" />)
+    fireEvent.click(screen.getByRole('button', { name: /edit/i }))
+    fireEvent.change(screen.getByTestId('found-row-edit-input'), { target: { value: 'Yes, locally.' } })
+    fireEvent.keyDown(screen.getByTestId('found-row-edit-input'), { key: 'Enter' })
+    expect(onEdit).toHaveBeenCalledWith({ kind: 'faq_answer', original: 'Do you deliver?', value: 'Yes, locally.' })
+  })
+})
+
 describe('FoundContentTabs', () => {
   it('shows only the tabs that have content, with counts, and opens on Photos', () => {
     render(<FoundContentTabs profile={{}} photos={photos} photoCount={4} onApply={vi.fn()} />)
