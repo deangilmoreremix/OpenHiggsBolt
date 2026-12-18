@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { handler as openverse, openverseUrl } from '../openverse.js';
+import { v1Handler as openverse, openverseUrl } from '../openverse.mjs';
 
 const ev = (path, query = {}, headers = {}) => ({ httpMethod: 'GET', path, queryStringParameters: query, headers });
 const ok = (body) => ({ ok: true, json: async () => body, text: async () => JSON.stringify(body) });

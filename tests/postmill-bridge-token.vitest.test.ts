@@ -7,7 +7,7 @@ import { createHostVerifier } from '../services/postmill/bridge/src/verifier'
 import { buildEnvelope } from '../services/postmill/bridge/src/protocol'
 // The existing Postmill sign-in: the entitlement here must be exactly its entitlement.
 // @ts-ignore plain JS module
-import { hasPostmillAccess as signInAccess } from '../netlify/functions/postmill-session.js'
+import { hasPostmillAccess as signInAccess } from '../netlify/functions/postmill-session.mjs'
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519')
 const other = generateKeyPairSync('ed25519')

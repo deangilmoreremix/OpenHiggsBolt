@@ -13,7 +13,7 @@ code:
   - src/smartsocial/SmartSocialDemo.tsx
   - components/social/SocialPreview.tsx
   - src/lib/postmill/sessionClient.ts
-  - netlify/functions/postmill-session.js
+  - netlify/functions/postmill-session.mjs
   - public/favicon.svg
 ---
 

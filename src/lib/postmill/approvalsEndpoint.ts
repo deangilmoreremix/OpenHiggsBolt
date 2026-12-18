@@ -9,7 +9,7 @@
  *
  *   1. The Clerk session is verified server side (`auth()`); `approvedBy` is that user and nothing the browser sends. A tenant,
  *      price, estimate, plan hash or approver in the body is never believed.
- *   2. The customer needs the same entitlement as the Postmill sign-in (netlify/functions/postmill-session.js): the Clerk Billing
+ *   2. The customer needs the same entitlement as the Postmill sign-in (netlify/functions/postmill-session.mjs): the Clerk Billing
  *      feature `smartvideo_full_access` in the session claims, or `legacy_access` in public metadata.
  *   3. The content hash and the generation plan are RECOMPUTED here (MuAPI's own computeContentHash / planner).
  *   4. The document is signed with Ed25519 and stored in public.postmill_approvals (service role) for atomic single-use redemption.
@@ -31,7 +31,7 @@ const noStore = { 'Cache-Control': 'no-store' }
 
 type Claims = Record<string, unknown> | null | undefined
 
-/** Mirrors netlify/functions/postmill-session.js: the billing feature in the session claims, or legacy access in public metadata. */
+/** Mirrors netlify/functions/postmill-session.mjs: the billing feature in the session claims, or legacy access in public metadata. */
 export function claimsHaveFeature(claims: Claims, feature = FULL_ACCESS_FEATURE): boolean {
   const raw = claims?.fea
   const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? raw.split(',') : []
