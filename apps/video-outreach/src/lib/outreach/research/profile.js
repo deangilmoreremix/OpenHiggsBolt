@@ -172,7 +172,7 @@ export function normalizeBeam(resp, { website = '', now = new Date().toISOString
   p.testimonials = keep((bp.testimonials || []).map((t) => (!cleanText(t?.text, 400) ? null : m({ quote: cleanText(t.text, 400), attribution: cleanText(t.author, 80) || undefined, permission: 'unknown' }, t.source_url, undefined, t.confidence))));
   p.videos = keep((bp.videos || []).map((u) => (safeUrl(u) ? m({ url: safeUrl(u) }, u) : null)));
   // Read from a page's own structured data only (the worker never infers these). Each keeps the page it came from.
-  p.faqs = keep((bp.faqs || []).map((f) => (!cleanText(f?.question, 200) ? null : m({ question: cleanText(f.question, 200), answer: cleanText(f.answer, 400) || undefined }, f.source_url))));
+  p.faqs = keep([...(bp.faqs || []), ...(bp.unanswered_questions || [])].map((f) => (!cleanText(f?.question, 200) ? null : m({ question: cleanText(f.question, 200), answer: cleanText(f.answer, 400) || undefined }, f.source_url))));
   p.jobs = keep((bp.jobs || []).map((j) => (!cleanText(j?.title, 160) ? null : m({ title: cleanText(j.title, 160), posted: cleanText(j.posted, 40) || undefined }, j.source_url))));
   p.menuItems = keep((bp.menu_items || []).map(offering));
   p.listings = keep((bp.listings || []).map(offering));

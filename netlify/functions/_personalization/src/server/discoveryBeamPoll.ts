@@ -5,7 +5,7 @@
  * the client's existing polling works for deep discovery.
  */
 import type { DiscoveredAsset, DiscoveredAssetCategory } from '../shared/personalization/types'
-import type { BeamDiscoveryResponse } from './discoveryBeamClient'
+import type { BeamDiscoveryResponse, BeamJobUsage } from './discoveryBeamClient'
 
 const CATEGORIES: ReadonlySet<string> = new Set<DiscoveredAssetCategory>([
   'person', 'logo', 'product', 'service', 'completed_work', 'storefront',
@@ -46,6 +46,18 @@ export function normalizeBeamAsset(a: BeamAsset): DiscoveredAsset | null {
   }
 }
 
+const count = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : undefined)
+
+/**
+ * The worker's per-job metering (Phase 26) in the app's camelCase. `undefined` when the deployed worker predates it, so a
+ * missing key never turns into a fake zero. Metering only: nothing here prices anything.
+ */
+export function normalizeBeamUsage(u: BeamJobUsage | null | undefined): { pagesCrawled?: number; bytesFetched?: number; durationMs?: number; pagesBlocked?: number } | undefined {
+  if (!u || typeof u !== 'object') return undefined
+  const out = { pagesCrawled: count(u.pages_crawled), bytesFetched: count(u.bytes_fetched), durationMs: count(u.duration_ms), pagesBlocked: count(u.pages_blocked) }
+  return Object.values(out).some((v) => v !== undefined) ? out : undefined
+}
+
 export function normalizeBeamResult(result: BeamDiscoveryResponse | undefined | null): Record<string, unknown> | null {
   if (!result) return null
   const assets = (Array.isArray(result.discovered_assets) ? result.discovered_assets : [])
@@ -59,7 +71,11 @@ export function normalizeBeamResult(result: BeamDiscoveryResponse | undefined | 
     rawCandidates: result.raw_candidates,
     cacheHit: result.cache_hit,
     duration: result.duration_ms,
+    // Passed through whole: Phase 26 adds faqs (with method/confidence), ratings, events, team_members, headlines and
+    // industry_hints to it, each row with source_url/method/confidence. workerProfile.js maps them.
     businessProfile: result.business_profile ?? null,
+    usage: normalizeBeamUsage(result.usage),
+    blockedReason: typeof result.blocked_reason === 'string' && result.blocked_reason ? result.blocked_reason : undefined,
     discoveredAssets: assets,
     count: assets.length,
   }

@@ -68,3 +68,18 @@ describe('combineSameSite', () => {
     expect(combineSameSite(earlier, null)).toBeNull()
   })
 })
+
+describe('mergeProfiles: questions found with no answer', () => {
+  const U = 'https://x.test/faq'
+  it('joins them without duplicates and drops one the other profile answers', () => {
+    const a: BeamBusinessProfile = { unanswered_questions: [{ question: 'Do you deliver?', source_url: U }, { question: 'Parking?', source_url: U }] }
+    const b: BeamBusinessProfile = { faqs: [{ question: 'do you deliver?', answer: 'Yes.', source_url: U }], unanswered_questions: [{ question: 'Parking?', source_url: U }, { question: 'Hours?', source_url: U }] }
+    const m = mergeProfiles(a, b)!
+    expect(m.unanswered_questions!.map((q) => q.question)).toEqual(['Parking?', 'Hours?'])
+    expect(m.faqs).toHaveLength(1)
+  })
+  it('omits the key when nothing is left open', () => {
+    const m = mergeProfiles({ unanswered_questions: [{ question: 'A?', source_url: U }] }, { faqs: [{ question: 'A?', answer: 'x', source_url: U }] })!
+    expect(m.unanswered_questions).toBeUndefined()
+  })
+})

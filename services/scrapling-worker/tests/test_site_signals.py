@@ -236,3 +236,47 @@ def test_extract_site_signals_across_pages_survives_garbage():
     out = extract_site_signals(pages)
     assert set(out) == {"faqs", "ratings", "events", "team_members", "headlines", "industry_hints"}
     assert out["headlines"][0]["text"] == "Smile" and out["industry_hints"][0]["value"] == "Dentist"
+
+
+# ── Questions with no answer: kept as unanswered_questions, never given an invented answer ──
+
+def _crawler_with(pages: dict):
+    from crawler import CrawlConfig, ScraplingCrawler
+    c = ScraplingCrawler(CrawlConfig())
+    c._pages = pages
+    return c
+
+
+def test_answerless_json_ld_question_goes_to_unanswered_questions_not_faqs():
+    from schemas import BusinessProfile
+    c = _crawler_with({U: '<html><body><h1>Acme</h1></body></html>'})
+    p = BusinessProfile()
+    c._merge_site_signals(p, [
+        {"question": "Do you deliver?", "answer": None, "source_url": U, "method": "json-ld", "confidence": 0.95},
+        {"question": "Are you open Sundays?", "answer": "Yes, 10 to 4.", "source_url": U, "method": "json-ld", "confidence": 0.95},
+    ])
+    assert [f.question for f in p.faqs] == ["Are you open Sundays?"] and p.faqs[0].answer == "Yes, 10 to 4."
+    assert [q.question for q in p.unanswered_questions] == ["Do you deliver?"]
+    assert not hasattr(p.unanswered_questions[0], "answer")  # nothing to put an invented answer in
+    assert p.unanswered_questions[0].source_url == U and p.unanswered_questions[0].method == "json-ld"
+
+
+def test_an_answered_row_is_never_displaced_by_a_higher_confidence_answerless_one():
+    from schemas import BusinessProfile, FaqItem
+    c = _crawler_with({})
+    p = BusinessProfile(faqs=[FaqItem(question="Do you deliver?", answer="Within 5 miles.", source_url=U, method="page-markup", confidence=0.5)])
+    c._merge_site_signals(p, [{"question": "do you deliver?", "answer": None, "source_url": U, "method": "json-ld", "confidence": 0.95}])
+    assert len(p.faqs) == 1 and p.faqs[0].answer == "Within 5 miles."
+    assert p.unanswered_questions == []  # already answered, so not listed as open
+
+
+def test_unanswered_questions_are_deduped_and_need_a_source_page():
+    from schemas import BusinessProfile
+    c = _crawler_with({})
+    p = BusinessProfile()
+    c._merge_site_signals(p, [
+        {"question": "Parking?", "answer": None, "source_url": U, "method": "json-ld", "confidence": 0.9},
+        {"question": "PARKING?", "answer": None, "source_url": U + "faq", "method": "json-ld", "confidence": 0.95},
+        {"question": "No source?", "answer": None, "source_url": "", "method": "json-ld", "confidence": 0.9},
+    ])
+    assert len(p.unanswered_questions) == 1 and p.unanswered_questions[0].confidence == 0.95

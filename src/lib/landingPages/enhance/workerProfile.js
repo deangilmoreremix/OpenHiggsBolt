@@ -57,7 +57,7 @@ const sourced = (it, extra = {}) => {
 /** Fonts from the worker's `typography` (one comma separated string of CSS family names). */
 const fontList = (t) => str(t).split(',').map((f) => f.replace(/^["'\s]+|["'\s]+$/g, '')).filter(Boolean);
 
-const isWorkerShaped = (bp) => ['opening_hours', 'about_text', 'social_profiles', 'multi_location', 'content_hash', 'extraction_method', 'selling_points', 'menu_items', 'team_members', 'industry_hints', 'video_items', 'contact_points'].some((k) => k in bp)
+const isWorkerShaped = (bp) => ['opening_hours', 'about_text', 'social_profiles', 'multi_location', 'content_hash', 'extraction_method', 'selling_points', 'menu_items', 'team_members', 'industry_hints', 'video_items', 'contact_points', 'unanswered_questions'].some((k) => k in bp)
   || (bp.phone && typeof bp.phone === 'object') || (bp.email && typeof bp.email === 'object') || (bp.brand && 'source_url' in rec(bp.brand))
   || list(bp.products).some((p) => rec(p).source_url !== undefined) || list(bp.services).some((p) => rec(p).source_url !== undefined)
   || list(bp.ctas).length > 0 || list(bp.videos).length > 0;
@@ -105,6 +105,9 @@ export function adaptWorkerProfile(bp) {
   brandOffers.forEach((t) => { if (!offerRows.some((o) => o.text === t)) offerRows.push({ name: t, text: t, sourceUrl: str(brand.source_url), confidence: num(brand.confidence) }); });
   out.offers = offerRows;
   out.faqs = list(src.faqs).map((f) => ({ q: rec(f).question, a: rec(f).answer, ...sourced(f) }));
+  // Questions the site published with NO answer text ("question found, answer needed"). Kept apart from `faqs`: no answer is invented or
+  // guessed, and none of these can reach a page. Needs the redeployed worker; absent key = empty list.
+  out.openQuestions = list(src.unanswered_questions).map((f) => ({ question: str(rec(f).question), ...sourced(f) })).filter((f) => f.question);
   // A branch: address parts, phone, email, hours (as published text, else the structured days), map and page links, coordinates and a time zone only when published (Task 04, VP-010).
   out.locations = list(src.locations).map((l) => { const r = rec(l); return {
     ...r, locationId: r.location_id, email: str(r.email), sourceUrl: r.source_url, postalCode: str(r.postal_code), pageUrl: str(r.page_url), mapUrl: str(r.map_url), timezone: str(r.timezone),

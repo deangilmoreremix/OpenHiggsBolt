@@ -99,7 +99,7 @@ export function suggestOpportunities(profile, { now = Date.now() } = {}) {
   const priced = (f) => (f.value.price ? ` (${f.value.price})` : '');
   const hasMenu = content('VO-O07', p.menuItems || [], 'menu item', (f) => `Menu item: ${f.value.name}${priced(f)}`, ['Prices and availability change: check the menu before you mention a dish.']);
   const hasJobs = content('VO-O11', p.jobs || [], 'job post', (f) => `Job post: ${f.value.title}${f.value.posted ? ` (posted ${f.value.posted})` : ''}`, ['A post may be filled or old: check it is still open before mentioning it.']);
-  const hasFaq = content('VO-O12', p.faqs || [], 'question and answer', (f) => `FAQ: ${f.value.question}`, ['The answers are the business’s own words; do not restate them as your claims.']);
+  const hasFaq = content('VO-O12', p.faqs || [], 'question and answer', (f) => `FAQ: ${f.value.question}${f.value.answer ? '' : ' (question found, answer needed)'}`, ['The answers are the business’s own words; do not restate them as your claims.']);
   content('VO-O06', p.listings || [], 'listing', (f) => `Listing: ${f.value.name}${priced(f)}`, ['Listings sell or let quickly: check one is still available. Listing details belong to whoever published them.']);
   if (!hasMenu) byPage('VO-O07', 'menu', 'menu');
   byPage('VO-O10', 'events', 'events');
