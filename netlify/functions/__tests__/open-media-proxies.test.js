@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { parseLicense, licenseTerms, usableCommercially, attributionText, stripHtml } from '../_shared/mediaLicense.js';
-import { handler as wikimedia, normalizeCommons } from '../wikimedia.js';
+import { v1Handler as wikimedia, normalizeCommons } from '../wikimedia.mjs';
 
 const ev = (path, query = {}) => ({ httpMethod: 'GET', path, queryStringParameters: query, headers: {} });
 const ok = (body) => ({ ok: true, json: async () => body, text: async () => JSON.stringify(body) });

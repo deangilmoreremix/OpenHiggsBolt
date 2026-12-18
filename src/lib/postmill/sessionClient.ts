@@ -1,6 +1,6 @@
 /**
  * Browser helper for the Social page: asks the Postmill sign-in function for a URL on the Postmill origin carrying a 60-second
- * signed token (netlify/functions/postmill-session.js: Clerk session + existing full access + verified email).
+ * signed token (netlify/functions/postmill-session.mjs: Clerk session + existing full access + verified email).
  * Resolves to `{ url }` or `{ error }` (a server error code, or `signed_out` / `network` / `http_<status>`).
  */
 export const POSTMILL_SESSION_ENDPOINT = '/.netlify/functions/postmill-session'

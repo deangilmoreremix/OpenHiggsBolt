@@ -92,4 +92,10 @@ export const routes = [
   [/^health$/, async () => ({ status: 'ok', baseUrl: OPENVERSE_BASE_URL, hasServerToken: Boolean((process.env.OPENVERSE_API_TOKEN || '').trim()) })],
 ];
 
-export const handler = makeHandler('openverse', routes, { cacheSeconds: 300 });
+const handler = makeHandler('openverse', routes, { cacheSeconds: 300 });
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler above runs
+// through the adapter; it stays exported as `v1Handler` for the tests.
+import { v2 } from './_shared/v2.mjs';
+export { handler as v1Handler };
+export default v2(handler);
