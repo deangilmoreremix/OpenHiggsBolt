@@ -2,6 +2,8 @@
  * Browser client for the landing page routes (app/api/landing-pages). The signed-in owner calls use the
  * Clerk session cookie; the viewer calls (events, lead form) need no sign-in.
  */
+import { replyHeaders } from './videoReply.js';
+
 const BASE = '/api/landing-pages';
 
 async function call(path, { method = 'GET', body, keepalive = false } = {}) {
@@ -75,9 +77,13 @@ export const syncPush = (pageId, groupId, offset = 0) => sync('POST', { action: 
 
 // leads, delivery settings and heat maps
 export const listPageLeads = async (id) => (await call(`/${encodeURIComponent(id)}/leads`)).leads;
+/** Owner: approve / reject / reset one video reply. Resolves to { leadId, review } as stored. */
+export const reviewReply = (pageId, leadId, review) => call(`/${encodeURIComponent(pageId)}/leads`, { method: 'PATCH', body: { leadId, review } });
 export const getFormSettings = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings`)).settings;
 export const saveFormSettings = async (id, settings) => (await call(`/${encodeURIComponent(id)}/form-settings`, { method: 'PUT', body: { settings } })).settings;
 export const testFormWebhooks = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings/test`, { method: 'POST', body: {} })).results;
+export const testOwnerEmailAlert = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings/email-test`, { method: 'POST', body: {} })).result;
+export const fetchDeliveryLog = async (id) => (await call(`/${encodeURIComponent(id)}/form-settings/deliveries`)).deliveries;
 export const fetchPageHeat = async (id, { days = 30, viewport = 'all' } = {}) => (await call(`/${encodeURIComponent(id)}/heat?days=${days}&viewport=${encodeURIComponent(viewport)}`)).heat;
 
 /**
@@ -139,3 +145,32 @@ export async function fetchPageInteractionsResult(id, { days = 30 } = {}) {
     return { available: false, rows: [] };
   }
 }
+
+// video replies
+/**
+ * A visitor sends one recorded (or chosen) video answer to a published page. The raw video is the body; the small text answers travel in
+ * X-Reply-* headers (never the URL). `onProgress(0..1)` uses XMLHttpRequest because fetch cannot report upload progress.
+ * @param {{ pageId: string, blob: Blob, contactId?: string|null, name?: string, email?: string, message?: string, submissionId?: string, attribution?: object|null, session?: string }} reply
+ */
+export function submitVideoReply({ pageId, blob, contactId = null, name = '', email = '', message = '', submissionId = '', attribution = null, session = '' }, { onProgress, signal } = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${BASE}/${encodeURIComponent(pageId)}/response`);
+    xhr.setRequestHeader('Content-Type', String(blob.type || 'video/webm').split(';')[0]);
+    // The small answers go in X-Reply-* headers (URL-encoded, capped; see replyHeaders), so no personal data is in the URL.
+    for (const [k, v] of Object.entries(replyHeaders({ contactId, name, email, message, submissionId, session, attribution }))) xhr.setRequestHeader(k, v);
+    xhr.responseType = 'json';
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
+    xhr.onerror = () => reject(Object.assign(new Error('Could not send. Check your connection and try again.'), { code: 'NETWORK' }));
+    xhr.onabort = () => reject(Object.assign(new Error('Cancelled'), { code: 'ABORTED' }));
+    xhr.onload = () => {
+      const data = xhr.response || {};
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      else reject(Object.assign(new Error(xhr.status === 429 ? 'Too many tries. Please wait a few minutes.' : (data.error || `Request failed (${xhr.status})`)), { status: xhr.status, code: data.code }));
+    };
+    signal?.addEventListener('abort', () => xhr.abort(), { once: true });
+    xhr.send(blob);
+  });
+}
+/** Owner: a short-lived link to play one stored reply. */
+export const fetchReplyUrl = async (pageId, path) => (await call(`/${encodeURIComponent(pageId)}/response?path=${encodeURIComponent(path)}`)).url;

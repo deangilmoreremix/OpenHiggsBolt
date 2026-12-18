@@ -9,7 +9,7 @@
 //    stand-in Supabase REST server.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:3111'; const OUT = process.env.E2E_OUT || require('node:os').tmpdir();
-const FAKE = 'http://127.0.0.1:54399';
+const FAKE = process.env.FAKE || 'http://127.0.0.1:54399';
 fs.mkdirSync(OUT, { recursive: true });
 const checks = [];
 const check = (vp, name, ok, detail = '') => { const v = Array.isArray(vp) ? vp : [vp]; checks.push({ vp: v, name, ok: !!ok, detail: ok ? '' : String(detail).slice(0, 900) }); console.log(`${ok ? 'PASS' : 'FAIL'}  [${v.join(',')}] ${name}${!ok && detail ? '  -> ' + String(detail).slice(0, 300) : ''}`); };
@@ -129,7 +129,7 @@ async function saveEditor(p, S) { const n = S.patches.length; await p.click('but
     await quote.locator('input[aria-label="I have permission to show this quote"]').check();
     await quote.locator('input[aria-label="Use this quote"]').check();
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]', { timeout: 20000 });
-    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
+    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('[data-create-page]:not([disabled])', { timeout: 30000 }); await p.click('[data-create-page]'); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
     await p.waitForTimeout(2500);
     await p.click('button:has-text("Save as my page")'); await p.waitForSelector('text=Page saved', { timeout: 20000 });
     // the new page is titled after the video; rename the title in the row for a stable handle
@@ -196,7 +196,8 @@ async function saveEditor(p, S) { const n = S.patches.length; await p.click('but
     const id = row().id;
     const gate = await srv.updatePage(db, USER, id, { published: true }).then(() => 'ok', (e) => `${e.code}: ${e.message}`);
     const pageRow = JSON.parse(JSON.stringify(row()));
-    check(['VP-006'], 'the server publish gate reads the saved profile (a page with no rejected picture on it publishes)', gate === 'ok' && row().published === true, gate);
+    check(['VP-006', 'VP-011'], 'the server publish gate reads the saved profile: step 3 withdrew the permission for the quote that is on the page, so publishing is refused for that reason (not for a picture)', /PUBLISH_BLOCKED/.test(gate) && /quote/i.test(gate) && row().published !== true, gate);
+    row().published = true;   // the public-page check below needs a published row; it is seeded into the stand-in backend directly
     const marked = JSON.stringify(row().config.businessProfile);
     check('VP-031', 'the stored profile does contain the private research (so the next check means something)', marked.includes(MARK) && marked.includes('hello@disc-bistro.test'));
     await fetch(`${FAKE}/__seed`, { method: 'POST', body: JSON.stringify({ pages: { [id]: { ...pageRow, published: true } } }) });

@@ -23,7 +23,7 @@ function internalSecretOk(event) {
  * the reviews), run as a background function (the `-background` suffix: the caller gets 202 at once and this keeps
  * running for up to 15 minutes). The code is TypeScript compiled to CommonJS by `scripts/build-motion-capture.mjs`.
  */
-exports.handler = async (event) => {
+exports.v1Handler = async (event) => {
   if (!internalSecretOk(event)) return { statusCode: 401, body: 'unauthorized' }
   // eslint-disable-next-line global-require
   const worker = require('../lib/motion-director.cjs')
@@ -38,3 +38,8 @@ exports.handler = async (event) => {
   await worker.runDirectorJob(job, storage)
   return { statusCode: 202 }
 }
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler runs through
+// the adapter; it stays exported as `v1Handler` for the tests.
+const { v2: toV2Function } = require('./_shared/v2.cjs')
+module.exports.default = toV2Function(module.exports.v1Handler)

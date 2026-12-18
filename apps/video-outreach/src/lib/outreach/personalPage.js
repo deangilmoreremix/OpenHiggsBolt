@@ -105,7 +105,7 @@ export function createPageMaker({ getDraft, recOf, profileOf, factsStatusOf, hos
     const done = await createPersonalPage({
       prospect: contact, rec, profile, factsStatus: factsStatusOf(contact), host: host(),
       master: { pageId: draft.personalPages?.masterPageId || draft.campaign?.page?.id || '', template: draft.page?.template || '', title: draft.name || '', videoUrl: video, duration: draft.video?.duration },
-      extras: { video, thumbnail: (draft.campaign?.links || []).find((l) => String(l.contactId) === String(contact.id))?.thumbnailUrl || '', bookingUrl: draft.cta?.url || '', ctaLabel: draft.cta?.label || '' },
+      extras: { video, personalImage: getDraft().hostImages?.[String(contact.id)]?.images?.[0] || '', thumbnail: (draft.campaign?.links || []).find((l) => String(l.contactId) === String(contact.id))?.thumbnailUrl || '', bookingUrl: draft.cta?.url || '', ctaLabel: draft.cta?.label || '' },
       now: now(),
     });
     if (!done.ok) return done;

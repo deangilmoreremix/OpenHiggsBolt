@@ -8,6 +8,7 @@
  */
 import type { OverlayMediaRole } from '../mediaRoles'
 import type { NormRect, PreviewLayer, ProtectedZone } from '../types'
+import type { BrandFonts } from '../../templates/brandFont'
 
 export type { NormRect, ProtectedZone }
 
@@ -51,6 +52,8 @@ export interface PlacementLayer {
 }
 
 export interface PlacementInput {
+  /** The website's fonts: a wide brand font gets a wider text box, as the video draws it. */
+  brandFonts?: BrandFonts
   width: number
   height: number
   fps: number
@@ -127,6 +130,8 @@ export interface QualityIssue {
   message: string
   /** True when an automatic recommendation could fix it. */
   fixable: boolean
+  /** `track` = found by following the subject through the video (can be fixed with keyframes). */
+  source?: 'track' | 'ocr'
 }
 
 export interface QualityReport {

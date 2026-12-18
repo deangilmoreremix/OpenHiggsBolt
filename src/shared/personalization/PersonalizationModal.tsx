@@ -75,6 +75,8 @@ import { chooseFinalOutputPath } from './finalOutput'
 import type { AIMissingRequirement } from './ai/types'
 import type { PersonalizationAsset, DiscoveredAsset, DiscoveredAssetCategory, AssignedSection, AssetRole, PersonalizationVisionAnalysis, BusinessDiscoveryRecord, BusinessOwnership, PersonalizationSource } from './types'
 import { LEAD_STAGES, isLeadStage } from './leadStages'
+import { PracticeCallAction } from './guided/PracticeCallAction'
+import { briefingFromLead } from '@/src/lib/smartsales/briefing'
 import { ownershipBadgeStyle, ownershipLabel } from './ownershipBadge'
 import { modelForGeneration, resolveModelCapabilities } from './modelCapabilityResolver'
 import { getModelById, getVideoModelById } from '@/packages/studio/src/models.js'
@@ -108,6 +110,10 @@ import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { MediaViewerEmbed } from '../../components/modals/MediaViewerEmbed'
 import { StockMediaPicker } from './StockMediaPicker'
+import { FreeAiDisclosure } from '../../components/freeAI/FreeAiDisclosure'
+import type { OpenverseItem } from './openverseMedia'
+import type { AssetProvenance } from './assetProvenance'
+import type { AudioImport } from './OpenverseAudioPicker'
 
 // ── Design tokens (mirror the approved HTML CSS variables) ──────────────────
 
@@ -313,6 +319,8 @@ function UploadZone({
   collapsed = false,
   addLabel = '+ Add more',
   stock = true,
+  onCredit,
+  onAudio,
 }: {
   primary: string
   secondary?: string
@@ -328,6 +336,10 @@ function UploadZone({
   addLabel?: string
   /** Offer free stock (Pexels) under the drop zone. */
   stock?: boolean
+  /** Openverse image picks: the credit line and typed provenance, saved with the asset (see noteImageProvenance). May throw to refuse. */
+  onCredit?: (line: string | null, item: OpenverseItem, provenance: AssetProvenance) => void
+  /** Offer the free Openverse audio picker here; the imported track is added to the audio mix. */
+  onAudio?: (r: AudioImport) => void | Promise<void>
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragOver, setIsDragOver] = useState(false)
@@ -371,7 +383,7 @@ function UploadZone({
   }, [handleUrlSubmit])
 
   const stockPicker = stock && onUrl ? (
-    <StockMediaPicker videos={accept.includes('video')} disabled={disabled} onUrl={onUrl} onFiles={onFiles} />
+    <StockMediaPicker videos={accept.includes('video')} disabled={disabled} onUrl={onUrl} onFiles={onFiles} onCredit={onCredit} audio={Boolean(onAudio)} onAudio={onAudio} />
   ) : null
 
   if (collapsed && !expanded) {
@@ -2013,7 +2025,7 @@ export function ResultView(props: any) {
         </div>
       )}
 
-      {resultTab === 'email' && <EmailLinkPanel tokens={emailTokens} noDefaults={emailNoDefaults} />}
+      {resultTab === 'email' && <><EmailLinkPanel tokens={emailTokens} noDefaults={emailNoDefaults} /><FreeAiDisclosure accent="#22d3ee" /></>}
 
       {resultTab === 'images' && result.type === 'image' && result.url && (
         <div className="space-y-4">
@@ -2192,6 +2204,8 @@ function ConfigurationView(props: any) {
     cropDiscoveredAsset: ctxCropDiscoveredAsset,
     promptNotice,
     updatePreviewComposition: ctxUpdatePreviewComposition,
+    noteImageProvenance: ctxNoteImageProvenance,
+    addOpenverseAudio: ctxAddOpenverseAudio,
   } = useDemoPersonalize()
   const isAuto = (key: AutoFillKey) => Boolean(autoFilledKeys?.has(key))
   // Contexts without the tab API (partial test doubles) still get a working
@@ -3541,6 +3555,8 @@ function ConfigurationView(props: any) {
                             }}
                           />
                           <div style={{ display: 'flex', gap: 6 }}>
+                            {/* Saved lead -> SmartSales AI: this saved record only, no new lookup. */}
+                            <PracticeCallAction briefing={briefingFromLead(lead, 'leadfinder')} compact />
                             <button
                               type="button"
                               onClick={() => handleOpenSavedLead(lead)}
@@ -4029,7 +4045,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Upload one or more photos of the person who should appear in the content.</p>
               </div>
             </div>
-            <UploadZone primary="Add Photos" secondary="Drag & drop or browse" collapsed={assets.identities.length > 0} addLabel="+ Add more photos" onFiles={handleIdentityUpload} multiple disabled={assets.identities.length >= capabilities.maxImages && capabilities.maxImages > 0} onUrl={handleIdentityUrl} urlLabel="Add Photo URL" urlPlaceholder="Paste image URL and press Enter" />
+            <UploadZone primary="Add Photos" secondary="Drag & drop or browse" collapsed={assets.identities.length > 0} addLabel="+ Add more photos" onFiles={handleIdentityUpload} multiple disabled={assets.identities.length >= capabilities.maxImages && capabilities.maxImages > 0} onUrl={handleIdentityUrl} urlLabel="Add Photo URL" urlPlaceholder="Paste image URL and press Enter"  onCredit={ctxNoteImageProvenance} />
             {capabilities.maxImages > 1 && (
               <div style={{ marginTop: 8, fontSize: 10, color: C.muted }}>{assets.identities.length} / {capabilities.maxImages} images uploaded</div>
             )}
@@ -4099,7 +4115,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Upload the client&apos;s exact logo for exact branding.</p>
               </div>
             </div>
-            <UploadZone primary="Upload Logo" secondary="Drag & drop or browse" collapsed={assets.logos.length > 0} addLabel="+ Add another logo" onFiles={handleLogoUpload} onUrl={handleLogoUrl} urlLabel="Add Logo URL" urlPlaceholder="Paste logo URL and press Enter" />
+            <UploadZone primary="Upload Logo" secondary="Drag & drop or browse" collapsed={assets.logos.length > 0} addLabel="+ Add another logo" onFiles={handleLogoUpload} onUrl={handleLogoUrl} urlLabel="Add Logo URL" urlPlaceholder="Paste logo URL and press Enter"  onCredit={ctxNoteImageProvenance} />
             {logoQualityNotes(assets.primaryLogo).map((note) => (
               <p key={note} data-testid="pz-logo-note" style={{ margin: '8px 0 0', color: C.muted, fontSize: 10, lineHeight: 1.4 }}>⚠ {note}</p>
             ))}
@@ -4245,7 +4261,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Add products, finished work, locations or service images.</p>
               </div>
             </div>
-            <UploadZone primary="Add Images" secondary="Drag & drop or browse" collapsed={assets.products.length > 0} onFiles={handleProductUpload} multiple onUrl={handleProductUrl} urlLabel="Add Image/Video URL" urlPlaceholder="Paste image or video URL and press Enter" accept="image/*,video/*" />
+            <UploadZone primary="Add Images" secondary="Drag & drop or browse" collapsed={assets.products.length > 0} onFiles={handleProductUpload} multiple onUrl={handleProductUrl} urlLabel="Add Image/Video URL" urlPlaceholder="Paste image or video URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} onAudio={ctxAddOpenverseAudio} />
             <div className="asset-label" style={{ marginTop: 13, marginBottom: 8, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted }}>Uploaded Images</div>
             <div className="flex flex-wrap gap-2">
               {assets.products.length > 0 ? (
@@ -4304,7 +4320,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Show SmartVideo what the client&apos;s business and brand look like.</p>
               </div>
             </div>
-            <UploadZone primary="Add Images" secondary="Drag & drop or browse" collapsed={assets.brandReferences.length > 0} onFiles={handleBrandRefUpload} multiple onUrl={handleBrandRefUrl} urlLabel="Add Image/Video URL" urlPlaceholder="Paste image or video URL and press Enter" accept="image/*,video/*" />
+            <UploadZone primary="Add Images" secondary="Drag & drop or browse" collapsed={assets.brandReferences.length > 0} onFiles={handleBrandRefUpload} multiple onUrl={handleBrandRefUrl} urlLabel="Add Image/Video URL" urlPlaceholder="Paste image or video URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} />
             <div className="asset-label" style={{ marginTop: 13, marginBottom: 8, fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted }}>Brand Images</div>
             <div className="flex flex-wrap gap-2">
               {assets.brandReferences.length > 0 ? (
@@ -4364,7 +4380,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Control how the personalized video begins.</p>
               </div>
             </div>
-            <UploadZone primary="Upload Image" collapsed={Boolean(assets.firstFrame)} addLabel="Replace image" onFiles={handleFirstFrameUpload} onUrl={handleFirstFrameUrl} urlLabel="Add Image URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*" />
+            <UploadZone primary="Upload Image" collapsed={Boolean(assets.firstFrame)} addLabel="Replace image" onFiles={handleFirstFrameUpload} onUrl={handleFirstFrameUrl} urlLabel="Add Image URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} />
             <div
               className="frame-preview"
               draggable={!!assets.firstFrame}
@@ -4467,7 +4483,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Control how the personalized video ends.</p>
               </div>
             </div>
-            <UploadZone primary="Upload Image" collapsed={Boolean(assets.lastFrame)} addLabel="Replace image" onFiles={handleLastFrameUpload} onUrl={handleLastFrameUrl} urlLabel="Add Image URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*" />
+            <UploadZone primary="Upload Image" collapsed={Boolean(assets.lastFrame)} addLabel="Replace image" onFiles={handleLastFrameUpload} onUrl={handleLastFrameUrl} urlLabel="Add Image URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} />
             <div
               className="frame-preview"
               draggable={!!assets.lastFrame}
@@ -4933,7 +4949,7 @@ function ConfigurationView(props: any) {
           }}
         >
           <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted, marginBottom: 8 }}>CTA Graphic</div>
-          <UploadZone primary="Upload CTA Graphic" secondary="Drag & drop or browse" collapsed={Boolean(assets.ctaGraphic)} addLabel="Replace graphic" onFiles={handleCtaUpload} onUrl={handleCtaUrl} urlLabel="Add CTA URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*" />
+          <UploadZone primary="Upload CTA Graphic" secondary="Drag & drop or browse" collapsed={Boolean(assets.ctaGraphic)} addLabel="Replace graphic" onFiles={handleCtaUpload} onUrl={handleCtaUrl} urlLabel="Add CTA URL" urlPlaceholder="Paste image URL and press Enter" accept="image/*,video/*"  onCredit={ctxNoteImageProvenance} />
           {assets.ctaGraphic?.url && (
             <div className="mt-3" style={{ maxWidth: 200 }}>
               <ThumbUploaded

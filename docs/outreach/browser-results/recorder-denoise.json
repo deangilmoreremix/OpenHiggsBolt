@@ -1,0 +1,124 @@
+{
+  "spec": "recorder-denoise",
+  "ranAt": "2026-12-16T05:37:22.192Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 23,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the Settings panel has a \"Reduce background noise\" switch with its help text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "it starts off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "it is enabled in this browser (AudioWorklet and WebAssembly present)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing from RNNoise was requested while it is off (loaded lazily)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "take 1, switch off: the recording has audio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "take 1, switch off: still nothing from RNNoise requested",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "turning it on is saved with the other recorder audio settings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "take 2, switch on: the RNNoise worklet was fetched only now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "take 2, switch on: the recording has audio, with the voice still clearly there (within 6 dB of the plain take)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "take 2, switch on: the noise floor of the recording is at least 10 dB lower than the plain take (measured, see run log)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after the take the RNNoise audio context is closed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no notice about a fallback on a take that worked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "turning it off again is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "take 3, switch off again: back to the plain path (no new RNNoise context, no RNNoise request) and the noise floor returns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "take 3: the recording still has audio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "take 3 opened no further worklet contexts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "closing the recorder ends every microphone track the page opened",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing left the machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "worklet blocked: a visible message says Reduce background noise is not available and the take used the normal sound",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "worklet blocked: the take is still recorded, with audio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no WebAssembly: the switch is disabled with a visible reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the switch is visible and inside the screen",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

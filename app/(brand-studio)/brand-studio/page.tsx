@@ -6,6 +6,7 @@ import { Globe, Loader2, Check } from 'lucide-react';
 import { panels, buttons, semantic } from '@/shared/styles/designTokens';
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider';
 import { studio, store, getMuapiKey } from '@/src/lib/brandStudio/client';
+import LatestCreationPersonalize from '@/components/LatestCreationPersonalize';
 
 export const dynamic = "force-dynamic";
 
@@ -122,6 +123,11 @@ export default function BrandStudioLanding() {
             )}
           </div>
         </form>
+
+        {/* No prompt bar here: Personalize hands over the newest saved image or video. */}
+        <div className="mt-6 flex justify-center">
+          <LatestCreationPersonalize studioTab="brand-studio" />
+        </div>
 
         <p className="mt-6 text-center text-sm" style={{ color: semantic.textMuted }}>
           Your existing brands are in the menu on the left. New brands you create appear there too.
