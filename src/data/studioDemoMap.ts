@@ -37,7 +37,6 @@ export const ALL_KNOWN_STUDIO_TABS = [
   'video',
   'audio',
   'clipping',
-  'vibe-motion',
   'lipsync',
   'cinema',
   'storyboard',

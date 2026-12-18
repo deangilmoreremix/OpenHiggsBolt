@@ -1,6 +1,7 @@
 'use client'
 
 import { AssetUsagePanel } from './AssetUsagePanel'
+import { CopySuggestionsPanel } from './CopySuggestionsPanel'
 import { useEffect, useRef, useState } from 'react'
 import { LayoutTemplate, Palette } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -12,8 +13,11 @@ import { C, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, s
 import { ColorField } from './editor/ColorField'
 import { LayoutThumbnails } from './LayoutThumbnails'
 import { CaptionsPanel } from './CaptionsPanel'
+import { PersonalizationOptions } from './PersonalizationOptions'
+import { PrepareFromWebsite } from './PrepareFromWebsite'
 import { buildPreviewInput } from './buildPreviewInput'
-import type { ClientProfile } from '../types'
+import { researchedPalette } from '../researchHelpers'
+import type { ClientProfile, DiscoveredAsset } from '../types'
 import type { PreviewLayerKind, PreviewLayoutId } from '../preview/types'
 
 const LAYER_LABELS: Record<PreviewLayerKind, string> = {
@@ -59,6 +63,8 @@ export interface StepPersonalizeProps {
    * survives leaving and returning to step 3 (whose component unmounts).
    */
   layoutChosenByUser?: boolean
+  /** Opens the existing image editor on a discovered photo (hidden when not signed in). */
+  onEditAsset?: (asset: DiscoveredAsset) => void
   /** Called when the visitor picks a layout chip, so the wizard can remember it. */
   onChooseLayout?: () => void
 }
@@ -66,6 +72,7 @@ export interface StepPersonalizeProps {
 export function StepPersonalize({
   layoutChosenByUser: chosenByWizard,
   onChooseLayout,
+  onEditAsset,
 }: StepPersonalizeProps = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
@@ -88,9 +95,14 @@ export function StepPersonalize({
   // below stops overriding their choice for the rest of this visit. Falls back
   // to local state when the component is used outside the wizard.
   const [localChosenByUser, setLocalChosenByUser] = useState(false)
+  // The website's own colours, offered as one-click swatches. Which colour a
+  // swatch sets is the visitor's pick (primary by default).
+  const sitePalette = researchedPalette(ctx.businessResearch?.result?.brandColors)
+  const [swatchTarget, setSwatchTarget] = useState<'primary' | 'accent' | 'text'>('primary')
   const layoutChosenByUser = chosenByWizard || localChosenByUser
 
   const layers = previewSettings.layers
+
   const logoAvailable = Boolean(assets?.primaryLogo)
   const productAvailable = (assets?.products?.length || 0) > 0
   const taglineLayer = layers.find((item) => item.kind === 'tagline')
@@ -169,6 +181,7 @@ export function StepPersonalize({
         </p>
       </div>
 
+      <PrepareFromWebsite onEditAsset={onEditAsset} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
       <AssetUsagePanel />
 
       {/* ── Editable content ────────────────────────────────────────────── */}
@@ -268,6 +281,7 @@ export function StepPersonalize({
             <p style={hintStyle}>Shown on the branded end card.</p>
           </div>
         </div>
+        <CopySuggestionsPanel client={clientForm} onPick={(field, value, layer) => setField(field, value, layer)} />
       </div>
 
       {/* ── Brand colors ────────────────────────────────────────────────── */}
@@ -278,6 +292,61 @@ export function StepPersonalize({
             Brand colors
           </h3>
         </div>
+        {sitePalette.length > 0 && (
+          <div data-testid="pz-site-palette" style={{ ...softPanelStyle, marginBottom: 12, padding: '8px 10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: C.text }}>From the website</span>
+              <div role="group" aria-label="Website colors" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {sitePalette.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    data-testid={`pz-site-swatch-${hex.slice(1)}`}
+                    aria-label={`Use ${hex} as the ${swatchTarget} color`}
+                    title={`Use ${hex} as the ${swatchTarget} color`}
+                    aria-pressed={previewSettings.brandColors[swatchTarget].toLowerCase() === hex}
+                    onClick={() => updatePreviewBrandColors({ [swatchTarget]: hex })}
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: 6,
+                      background: hex,
+                      cursor: 'pointer',
+                      border: previewSettings.brandColors[swatchTarget].toLowerCase() === hex
+                        ? `2px solid ${C.text}`
+                        : `1px solid ${C.borderStrong}`,
+                    }}
+                  />
+                ))}
+              </div>
+              <div role="group" aria-label="Apply a website color to" style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
+                {(['primary', 'accent', 'text'] as const).map((target) => (
+                  <button
+                    key={target}
+                    type="button"
+                    data-testid={`pz-site-swatch-target-${target}`}
+                    aria-pressed={swatchTarget === target}
+                    onClick={() => setSwatchTarget(target)}
+                    style={{
+                      ...softPanelStyle,
+                      cursor: 'pointer',
+                      padding: '2px 8px',
+                      fontSize: 10,
+                      textTransform: 'capitalize',
+                      color: swatchTarget === target ? C.text : C.muted2,
+                      fontWeight: swatchTarget === target ? 800 : 500,
+                    }}
+                  >
+                    {target}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p style={{ ...hintStyle, marginTop: 6 }}>
+              Pick where a color goes, then click a swatch. You can still fine-tune every color below.
+            </p>
+          </div>
+        )}
         <div className="grid grid-cols-2 md:grid-cols-4" style={{ gap: 12 }}>
           {(
             [
@@ -342,6 +411,8 @@ export function StepPersonalize({
       </div>
 
       {/* ── Captions (optional): the free on-device Caption Studio, the same one as in the Step 4 editor ── */}
+      <PersonalizationOptions mode="choose" />
+
       <div style={softPanelStyle} data-testid="step3-captions">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Captions (optional)</span>
@@ -395,7 +466,7 @@ export function StepPersonalize({
         )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 7, color: C.text, fontSize: 12, cursor: 'pointer' }}>
-            <input
+            <input data-help="show end card"
               type="checkbox"
               checked={previewSettings.showEndCard}
               onChange={(event) => updatePreviewComposition({ showEndCard: event.target.checked })}

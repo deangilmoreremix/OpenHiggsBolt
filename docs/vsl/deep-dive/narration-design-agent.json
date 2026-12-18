@@ -1,0 +1,47 @@
+{
+ "studio": "design-agent",
+ "sections": [
+  {
+   "n": 1,
+   "id": "design-agent_1_open",
+   "label": "GO-AI DESIGN AGENT",
+   "rec": "design",
+   "text": "Go-AI is a design agent you chat with. Describe what you want, and it plans the work, then makes the assets."
+  },
+  {
+   "n": 2,
+   "id": "design-agent_2_templates",
+   "label": "GO-AI DESIGN AGENT",
+   "rec": "design",
+   "text": "The Templates button opens a picker of thirty ready made workflows, with a search box. Type logo, or thumbnail, and the list narrows. Pick one, and it is attached to your message."
+  },
+  {
+   "n": 3,
+   "id": "design-agent_3_modes_brandkit",
+   "label": "GO-AI DESIGN AGENT",
+   "rec": "design_b",
+   "text": "Three mode pills set the behavior: Agent, Generate and Edit. Brand Kit opens a form for your logo, colors, fonts, tone and style, and when it is switched on, those details travel with every request."
+  },
+  {
+   "n": 4,
+   "id": "design-agent_4_references",
+   "label": "GO-AI DESIGN AGENT",
+   "rec": "design",
+   "text": "Attach up to fourteen reference files, images, video or audio. Each one shows as a chip you can remove, and a counter tracks how many you have used."
+  },
+  {
+   "n": 5,
+   "id": "design-agent_5_chat_plan",
+   "label": "GO-AI DESIGN AGENT",
+   "rec": "design",
+   "text": "Send your request. Go-AI answers with an execution plan, listing every step and its credit cost. If it is not right, press Reject or Revise, and tell it what to change."
+  },
+  {
+   "n": 6,
+   "id": "design-agent_6_approve_assets",
+   "label": "GO-AI DESIGN AGENT",
+   "rec": "design",
+   "text": "Approve and Generate runs the plan, and the assets appear in the chat. Open one to see the actions: Edit with Go-AI, Upscale, Remove background, Vectorize, Download, Post to social and Enhance."
+  }
+ ]
+}

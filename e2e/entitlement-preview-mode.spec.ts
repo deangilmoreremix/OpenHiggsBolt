@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openStudio, studioLink } from './helpers/studioMenu';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext, Page } from '@playwright/test';
@@ -95,7 +96,7 @@ test.describe('Entitlement preview mode (signed-in, unpaid)', () => {
     await page.goto(`${BASE}/studio`);
     await expect(page.getByText('Preview Mode', { exact: true })).toBeVisible();
     // Not a full-screen paywall: the studio navigation is still usable.
-    await expect(page.getByRole('button', { name: 'Image Studio' })).toBeVisible();
+    await expect(studioLink(page, 'image')).toBeVisible();
   });
 
   test('navigates image → video → vfx → go-ai-viral → academy with the dashboard always visible (no full-screen paywall)', async ({
@@ -105,15 +106,15 @@ test.describe('Entitlement preview mode (signed-in, unpaid)', () => {
 
     // A tab bar button staying visible across every switch proves the dashboard
     // is never replaced by a hard paywall overlay.
-    const imageTab = page.getByRole('button', { name: 'Image Studio' });
+    const imageTab = studioLink(page, 'image');
 
-    await page.getByRole('button', { name: 'Video Studio' }).click();
+    await openStudio(page, 'video');
     await expect(imageTab).toBeVisible();
 
-    await page.getByRole('button', { name: 'VFX', exact: true }).click();
+    await openStudio(page, 'vfx-studio');
     await expect(imageTab).toBeVisible();
 
-    await page.getByRole('button', { name: 'GO-Viral' }).click();
+    await openStudio(page, 'go-ai-viral');
     await expect(imageTab).toBeVisible();
 
     // The upgrade modal must not be on screen for a plain preview navigation.
@@ -152,7 +153,7 @@ test.describe('Entitlement preview mode (signed-in, unpaid)', () => {
     // Continue Exploring dismisses it and the dashboard is fully intact.
     await page.getByRole('button', { name: 'Continue Exploring' }).click();
     await expect(page.getByText('Unlock SmartVideo GO AI')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Image Studio' })).toBeVisible();
+    await expect(studioLink(page, 'image')).toBeVisible();
   });
 
   test('opens the personalization modal from the GO-Viral studio (unpaid preview still shows the modal)', async ({

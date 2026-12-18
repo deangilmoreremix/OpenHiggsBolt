@@ -1,0 +1,8 @@
+{"studio":"media","sections":[
+{"n":1,"id":"media_1_open","label":"MEDIA HUB","rec":"media","text":"The Smartvid Downloader is where you bring in video from a link. It has three tabs: Quick Download, Clip, and History. Paste a link to a video you have the right to use, then press Analyze."},
+{"n":2,"id":"media_2_analyze","label":"MEDIA HUB","rec":"media","text":"Analyze reads the link and shows the title, the source, the length and the file size, with a thumbnail, before anything is saved."},
+{"n":3,"id":"media_3_quick_download","label":"MEDIA HUB","rec":"media","text":"Choose the type, video as MP4 or audio only, and the quality: best available, 1080p, 720p or 480p. You must tick the box confirming you have permission to download this content. The Download button stays off until you do. Then press it and the job starts, with a progress bar and a Cancel button while it runs."},
+{"n":4,"id":"media_4_job_actions","label":"MEDIA HUB","rec":"media","text":"When the job completes, the History tab shows three actions: Add to Library, Save to device, and Delete."},
+{"n":5,"id":"media_5_clip","label":"MEDIA HUB","rec":"media","text":"The Clip tab downloads just part of a video. Set a start and an end time, or drag the range slider, and the clip length updates. You can pick a quality, or tick Audio only for an MP3. Confirm permission, press Download clip, and it appears in History as a clip with its time range."},
+{"n":6,"id":"media_6_history_manage","label":"MEDIA HUB","rec":"media","text":"History keeps every download in one list. Delete removes a job you no longer need. In this demo the download service is simulated with sample data."}
+]}

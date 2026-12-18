@@ -154,7 +154,7 @@ export default function AnimatedLine({
   });
 
   return (
-    <span className={className} aria-live="polite" style={{ textWrap: 'balance' }}>
+    <span className={className} aria-live="polite" style={{ display: 'block', textAlign: 'center', textWrap: 'balance' }}>
       {nodes}
     </span>
   );

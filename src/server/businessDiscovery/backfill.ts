@@ -91,7 +91,7 @@ export function normalizeBusinessName(name: string): string {
 function normalizeAddress(r: BusinessDiscoveryRecord): string {
   return [r.address, r.city, r.postalCode].filter(Boolean).join(' ').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
 }
-function phoneDigits(p: string | undefined): string | null {
+export function phoneDigits(p: string | undefined): string | null {
   const d = (p ?? '').replace(/\D/g, '')
   return d.length >= 10 ? d.slice(-10) : null
 }
@@ -101,9 +101,13 @@ export function identityKeys(r: BusinessDiscoveryRecord): string[] {
   const keys: string[] = []
   if (r.osmType && r.osmId) keys.push(`osm:${r.osmType}/${r.osmId}`)
   const site = websiteIdentity(r.website)
-  if (site) keys.push(`domain:${site}`)
+  // A site alone is not identity: the branches of one chain share a corporate domain. It identifies a business only
+  // together with where it is (postal code, else city), so distinct locations stay distinct.
+  const place = (r.postalCode || r.city || '').toLowerCase().trim()
+  if (site && place) keys.push(`domain:${site}|${place}`)
   const phone = phoneDigits(r.phone)
-  if (phone) keys.push(`phone:${phone}`)
+  // A phone number alone is not identity either: distinct storefronts can share one switchboard line. Same place required.
+  if (phone && place) keys.push(`phone:${phone}|${place}`)
   const name = normalizeBusinessName(r.name)
   const addr = normalizeAddress(r)
   if (name && addr) keys.push(`na:${name}|${addr}`)

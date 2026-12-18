@@ -1,0 +1,61 @@
+{
+ "studio": "edit",
+ "sections": [
+  {
+   "n": 1,
+   "id": "edit_1_open",
+   "label": "EDIT STUDIO",
+   "rec": "edit",
+   "text": "Edit Studio is a shelf of fourteen one purpose tools. Each card opens its own playground, with just the inputs that tool needs."
+  },
+  {
+   "n": 2,
+   "id": "edit_2_filters",
+   "label": "EDIT STUDIO",
+   "rec": "edit",
+   "text": "Filter the shelf with the chips at the top: All, Image, Video or Audio."
+  },
+  {
+   "n": 3,
+   "id": "edit_3_image_generator",
+   "label": "EDIT STUDIO",
+   "rec": "edit",
+   "text": "Open AI Image Generator. Pick from ninety one models in the dropdown, type your prompt, set the options that model offers, and press Generate. Press it again for another take."
+  },
+  {
+   "n": 4,
+   "id": "edit_4_upscale_chain",
+   "label": "EDIT STUDIO",
+   "rec": "edit",
+   "text": "Switch tool from the dropdown at the top. Image Upscale takes a reference image and a model. When the result lands, Use as input sends it back as the new input, so you can chain runs. The This session strip keeps every result."
+  },
+  {
+   "n": 5,
+   "id": "edit_5_background_remover",
+   "label": "EDIT STUDIO",
+   "rec": "edit",
+   "text": "Background Remover has one model and one input. Upload a picture, press Generate, and download the clean cutout."
+  },
+  {
+   "n": 6,
+   "id": "edit_6_video_tools",
+   "label": "EDIT STUDIO",
+   "rec": "edit",
+   "text": "On the video side, AI Video Generator offers a list of one hundred and twenty one models, with duration, resolution and aspect ratio settings. Image to Video animates a still image with your prompt."
+  },
+  {
+   "n": 7,
+   "id": "edit_7_face_swap_lipsync",
+   "label": "EDIT STUDIO",
+   "rec": "edit",
+   "text": "Face Swap takes a source video and a face image. Lip Sync takes a source video and an audio track, and offers a choice of models."
+  },
+  {
+   "n": 8,
+   "id": "edit_8_more_tools",
+   "label": "EDIT STUDIO",
+   "rec": "edit",
+   "text": "The rest of the shelf. Watermark Remover cleans a video. Product Shot places your product photo into a described scene. AI Image Editor and AI Video Editor change your media from a prompt. Motion Controls drives a character with a reference video. AI Audio and Music writes a track, and Anime Generator makes anime artwork."
+  }
+ ]
+}

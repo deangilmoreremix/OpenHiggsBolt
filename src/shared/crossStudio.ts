@@ -18,7 +18,6 @@ export type StudioTarget =
   | 'ai-influencer'
   | 'marketing'
   | 'clipping'
-  | 'vibe-motion'
   | 'lipsync'
   | 'recast'
 
@@ -38,9 +37,10 @@ export interface StudioHandoff {
   /** Which studio should receive this payload. */
   target: StudioTarget
   /** Source studio identifier, for diagnostics. */
-  from: 'storyboard' | 'go-ai-viral' | 'demo-personalization'
+  from: 'storyboard' | 'go-ai-viral' | 'demo-personalization' | 'smartsales'
   projectName: string
-  aspectRatio: '16:9' | '9:16' | '1:1' | null
+  /** '4:5' is only read by Cinema Studio; the other studios ignore a ratio they do not offer. */
+  aspectRatio: '16:9' | '9:16' | '1:1' | '4:5' | null
   episodeDuration: number
   /** Generated video URL (if any). */
   videoUrl: string | null
@@ -84,7 +84,6 @@ export const TARGET_SLUG: Record<StudioTarget, string> = {
   'ai-influencer': 'ai-influencer',
   marketing: 'marketing',
   'clipping': 'clipping',
-  'vibe-motion': 'vibe-motion',
   'lipsync': 'lipsync',
   'recast': 'recast',
 }
@@ -98,7 +97,6 @@ export const TARGET_LABEL: Record<StudioTarget, string> = {
   'ai-influencer': 'AI Influencer Studio',
   marketing: 'Marketing Studio',
   clipping: 'Clipping Studio',
-  'vibe-motion': 'Vibe Motion',
   lipsync: 'Lip Sync',
   recast: 'Recast',
 }
@@ -185,7 +183,7 @@ export type ViralSourceMedia = 'image' | 'video'
 /** Which creation studios are relevant for a given source media type. */
 export const VIRAL_TARGETS_BY_MEDIA: Record<ViralSourceMedia, StudioTarget[]> = {
   image: ['image', 'thumbnail-studio', 'ai-influencer', 'marketing'],
-  video: ['video', 'cinema', 'vfx-studio', 'clipping', 'vibe-motion', 'lipsync', 'recast'],
+  video: ['video', 'cinema', 'vfx-studio', 'clipping', 'lipsync', 'recast'],
 }
 
 /**

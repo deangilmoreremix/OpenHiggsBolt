@@ -17,6 +17,7 @@ import {
   motionControlModels,
   audioModels,
 } from './models.js';
+import editApps from './editApps.json';
 
 export const EDIT_CATALOGS = Object.freeze({
   t2i: t2iModels,
@@ -40,6 +41,14 @@ export const CATALOG_OUTPUT = Object.freeze({
   motion: 'video',
   audio: 'audio',
 });
+
+// OpenHiggsBolt's own studio art, kept as-is for these four tools.
+const OWN_ART = {
+  'ai-video-generator': '/demos/video.jpg',
+  'lip-sync': '/demos/lipsync.jpg',
+  'motion-controls': '/demos/motion-control.jpg',
+  'ai-audio-music': '/demos/audio.jpg',
+};
 
 const byIds = (catalog, ids) => ids.map((id) => ({ catalog, id }));
 const where = (catalog, predicate) =>
@@ -201,10 +210,130 @@ export const EDIT_TOOLS = Object.freeze([
     gradient: 'from-rose-300/40 via-pink-500/30 to-violet-800/40',
     models: () => [...byIds('t2i', ['ai-anime-generator']), ...byIds('i2i', ['ai-ghibli-style'])],
   },
-].map((tool) => ({ thumbnail: `${EDIT_TOOL_THUMBNAIL_DIR}/${tool.slug}.webp`, ...tool })));
+  {
+    slug: 'remove-object',
+    name: 'Remove Object',
+    hint: 'Erase unwanted objects',
+    description: 'Paint over anything you want gone and the AI fills the gap.',
+    media: 'Image',
+    icon: 'eraser',
+    gradient: 'from-slate-300/30 via-slate-500/30 to-slate-800/40',
+    models: () => byIds('i2i', ['ai-object-eraser']),
+  },
+  {
+    slug: 'extend-image',
+    name: 'Extend Image',
+    hint: 'AI outpainting beyond the frame',
+    description: 'Upload a photo and the AI paints in more scene around its edges.',
+    media: 'Image',
+    icon: 'expand',
+    gradient: 'from-amber-400/40 via-orange-500/30 to-rose-700/40',
+    models: () => byIds('i2i', ['ai-image-extension']),
+  },
+  {
+    slug: 'reframe',
+    name: 'Reframe',
+    hint: 'Change the aspect ratio',
+    description: 'Re-crop and re-compose an image for a new aspect ratio.',
+    media: 'Image',
+    icon: 'expand',
+    gradient: 'from-cyan-400/40 via-teal-600/30 to-emerald-800/40',
+    models: () => byIds('i2i', ['ideogram-v3-reframe']),
+  },
+  {
+    slug: 'change-dress',
+    name: 'Change Dress',
+    hint: 'AI outfit and clothing swap',
+    description: 'Upload a photo of a person and the outfit to put on them.',
+    media: 'Image',
+    icon: 'box',
+    gradient: 'from-pink-400/40 via-rose-600/30 to-red-800/40',
+    models: () => byIds('i2i', ['ai-dress-change']),
+  },
+  {
+    slug: 'enhance-skin',
+    name: 'Enhance Skin',
+    hint: 'Natural portrait retouching',
+    description: 'Professional, natural-looking skin retouching for portraits.',
+    media: 'Image',
+    icon: 'face',
+    gradient: 'from-rose-300/40 via-pink-500/30 to-violet-800/40',
+    models: () => byIds('i2i', ['ai-skin-enhancer']),
+  },
+  {
+    slug: 'colorize',
+    name: 'Colorize',
+    hint: 'Add color to B&W photos',
+    description: 'Bring black-and-white photos to life in full color.',
+    media: 'Image',
+    icon: 'star',
+    gradient: 'from-fuchsia-500/40 via-purple-600/30 to-indigo-700/40',
+    models: () => byIds('i2i', ['ai-color-photo']),
+  },
+  {
+    slug: 'add-watermark',
+    name: 'Add Watermark',
+    hint: 'Overlay your logo on images',
+    description: 'Place a watermark or logo on any image.',
+    media: 'Image',
+    icon: 'sparkles',
+    gradient: 'from-lime-400/40 via-green-600/30 to-emerald-800/40',
+    models: () => byIds('i2i', ['add-image-watermark']),
+  },
+].map((tool) => ({ thumbnail: OWN_ART[tool.slug] || `${EDIT_TOOL_THUMBNAIL_DIR}/${tool.slug}.webp`, ...tool })));
+
+// ---------------------------------------------------------------------------
+// Apps: prompt-template tools (styles, ads, trends) from the remix-new-editor
+// Edit Studio. Each is one model plus an original prompt and style presets, so
+// the playground only has to compose the prompt. Cover art lives in
+// /thumbnails/muapi-apps (see NOTICE.md there).
+// ---------------------------------------------------------------------------
+export const EDIT_APP_THUMBNAIL_DIR = '/thumbnails/muapi-apps';
+const APP_SLIDER_PHRASES = editApps.sliderPhrases || {};
+const APP_GRADIENTS = {
+  image: 'from-indigo-400/40 via-violet-600/30 to-purple-900/40',
+  video: 'from-sky-500/40 via-blue-600/30 to-indigo-800/40',
+};
+
+export const EDIT_APPS = Object.freeze(
+  editApps.apps.map((app) => ({
+    slug: `app-${app.id}`,
+    isApp: true,
+    app,
+    name: app.name,
+    hint: app.description,
+    description: app.description,
+    media: app.kind === 'video' ? 'Video' : 'Image',
+    category: app.tab,
+    icon: app.kind === 'video' ? 'film' : 'sparkles',
+    gradient: APP_GRADIENTS[app.kind],
+    thumbnail: `${EDIT_APP_THUMBNAIL_DIR}/${app.id}.webp`,
+    models: () => byIds(app.route, [app.model]),
+  })),
+);
+
+export const EDIT_APP_CATEGORIES = Object.freeze([...new Set(editApps.apps.map((app) => app.tab))]);
+
+/** The text sent to the model: the app's base prompt with the style, moved sliders and the user's words slotted in. */
+export function buildEditAppPrompt(tool, { preset = '', sliders = {}, extra = '' } = {}) {
+  const app = tool?.app;
+  if (!app) return String(extra || '').trim();
+  const parts = [];
+  if (preset && preset !== 'Custom') parts.push(app.presetPhrases?.[preset] || preset);
+  for (const slider of app.sliders) {
+    const value = sliders[slider.key];
+    if (value === undefined || Number(value) === Number(slider.default)) continue;
+    const phrase = APP_SLIDER_PHRASES[slider.key];
+    if (phrase) parts.push(phrase.split('{value}').join(String(value)));
+  }
+  if (String(extra).trim()) parts.push(String(extra).trim());
+  const filled = parts.join('. ');
+  const base = app.promptBase || '{prompt}';
+  return base.includes('{prompt}') ? base.split('{prompt}').join(filled).trim() : `${base} ${filled}`.trim();
+}
 
 export function getEditToolBySlug(slug) {
-  return EDIT_TOOLS.find((tool) => tool.slug === slug) || null;
+  return EDIT_TOOLS.find((tool) => tool.slug === slug) || EDIT_APPS.find((tool) => tool.slug === slug) || null;
 }
 
 /** Resolves a tool's model references to `{ catalog, model }`, dropping unknown ids. */

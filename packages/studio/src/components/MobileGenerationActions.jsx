@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { isHostedUrl } from "../../../../components/VideoPageStep";
+import { useLandingPagePicker } from "../../../../src/apps/video-pages/LandingPagePicker";
 
 async function getClipboardPngBlob(url) {
   const response = await fetch(url);
@@ -248,6 +250,16 @@ function ActionIcon({ kind }) {
     );
   }
 
+  if (kind === "videopage") {
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="7" rx="1.5" />
+        <rect x="3" y="14" width="8" height="7" rx="1.5" />
+        <path d="M15 14h6M15 18h6" />
+      </svg>
+    );
+  }
+
   if (kind === "copy") {
     return (
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -270,8 +282,26 @@ export default function MobileGenerationActions({
   prompt,
   imageUrl,
   onCopyError,
+  videoPage,
 }) {
   const [open, setOpen] = useState(false);
+  const { open: openVideoPage } = useLandingPagePicker();
+  // Phones have no hover buttons, so this menu carries "Add to Video Page" too. Only a hosted (https) result can go on a page.
+  const videoPageAction = isHostedUrl(videoPage?.mediaUrl)
+    ? {
+        kind: "videopage",
+        label: "Add to Video Page",
+        onSelect: () =>
+          openVideoPage({
+            video: {
+              url: videoPage.mediaUrl,
+              kind: videoPage.mediaType || "video",
+              name: videoPage.title,
+              studio: videoPage.studio,
+            },
+          }),
+      }
+    : null;
   const copyActions = [
     prompt
       ? {
@@ -304,7 +334,7 @@ export default function MobileGenerationActions({
         }
       : null,
   ];
-  const availableActions = [...copyActions, ...actions].filter(Boolean);
+  const availableActions = [...copyActions, videoPageAction, ...actions].filter(Boolean);
 
   if (availableActions.length === 0) return null;
 

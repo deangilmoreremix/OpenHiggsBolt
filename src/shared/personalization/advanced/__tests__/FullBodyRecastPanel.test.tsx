@@ -9,6 +9,14 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { screen, fireEvent, within } from '@testing-library/react'
 import { DemoPersonalizeProvider, useDemoPersonalize } from '../../DemoPersonalizeProvider'
+import { beforeAll as beforeAllLoadModal } from 'vitest'
+import { loadPersonalizationModal } from '../../lazyModal'
+
+// The provider loads the modal on first open (lazyModal.tsx); load it up
+// front here so these tests render it synchronously, as before.
+beforeAllLoadModal(async () => {
+  await loadPersonalizationModal()
+})
 
 // The PersonalizationModal is intentionally NOT rendered by this file's trees:
 // `DemoPersonalizeProvider` renders it (only while open), and mounting a second

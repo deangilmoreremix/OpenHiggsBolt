@@ -41,12 +41,13 @@ vi.mock('../lib/directorClient', async (orig) => {
     captureSite: vi.fn(async (url: string) => ({ url, title: 'Acme', page: { url: 'p', width: 1920, height: 4000 }, crops: ['c1'], brand: {}, content: { headline: 'Ship faster', ctas: ['Start free'] } })),
     requestBrief: vi.fn(async () => { if (!guidedOn) throw new real.DirectorError('No key.', 'OPENAI_KEY_REQUIRED', 401); return { rows: [{ item: 'Positioning', judgment: 'Fast shipping tool', evidence: 'headline' }], questions: ['Lead with the headline? I would recommend yes.'] }; }),
     requestDirections: vi.fn(async () => ({ directions: [{ name: 'Clean product', claim: 'Quiet and precise', keywords: ['calm'], look: 'light', motion: 'slow pushes', why: 'fits', tradeoff: 'less energy' }, { name: 'Bold launch', claim: 'Loud', keywords: [], look: 'dark', motion: 'fast', why: 'x', tradeoff: 'y' }], recommended: 0 })),
+    fetchSfx: vi.fn(async () => null),
     requestMapping: vi.fn(async () => [{ feature: 'Ship faster', firstShot: shot('DeckDealFlyin'), altShot: '', expresses: 'speed', pageState: 'hero' }, { feature: 'Rows', firstShot: shot('RowEmbed'), altShot: '', expresses: 'depth', pageState: 'features' }]),
   };
 });
 let guidedOn = true;
 
-import { useFilmDirector } from '../components/useFilmDirector';
+import { picksCanBeSent, useFilmDirector } from '../components/useFilmDirector';
 import { completeStage, newRun, startStage } from '../lib/productionRun';
 import { saveCheckpoint } from '../lib/runStore';
 import type { MotionTemplate } from '@/data/motionRecipeCatalog';
@@ -214,6 +215,29 @@ describe('useFilmDirector', () => {
     act(() => { result.current.send('Add the shot cards I picked: Hit Counter'); });
     await flush();
     expect(calls[1].recipes).toContain('HitCounter');
+  });
+
+  it('shot cards picked with "Choose shot cards…" answer the mode question and make the film (Fracture, production QA run)', async () => {
+    calls.length = 0;
+    const picked = [MOTION_TEMPLATES.find((t) => t.componentName === 'HitCounter')!];
+    let picks: typeof picked = [];
+    const { result } = renderHook(() => useFilmDirector({ settings: () => ({ ...settings(), pickedRecipes: picks }) }));
+    act(() => { result.current.send('make a promo for acme.io'); });
+    expect(result.current.stage).toBe('offer');
+    picks = picked;
+    // What the entry composer sends when only picks are selected.
+    let handled = false;
+    act(() => { handled = result.current.send('Use the shot cards I picked'); });
+    await flush();
+    expect(handled).toBe(true);
+    expect(result.current.stage).not.toBe('offer');
+    expect(calls[0].recipes).toContain('HitCounter');
+  });
+
+  it('picks alone can be sent while the mode question is open (Send stayed disabled there)', () => {
+    expect(picksCanBeSent('offer')).toBe(true);
+    for (const stage of ['idle', 'plan', 'film'] as const) expect(picksCanBeSent(stage)).toBe(true);
+    for (const stage of ['storyboarding', 'building'] as const) expect(picksCanBeSent(stage)).toBe(false);
   });
 
   it('with editFallback, a non-answer to the Ink Press question goes back as an edit', async () => {
@@ -400,7 +424,28 @@ describe('useFilmDirector', () => {
     media = []; // removed after the storyboard was shown
     await act(async () => { await result.current.approve(); });
     const project = onBuilt.mock.calls[0][0].project as { tracks: { clips: { cardId: string }[] }[] };
-    expect(project.tracks.flatMap((t) => t.clips).some((c) => c.cardId === 'video-clip')).toBe(true);
+    expect(project.tracks.flatMap((t) => t.clips).some((c) => c.cardId === 'clip-card')).toBe(true);
+  });
+
+  it('sources the sound effects from Freesound by default (upstream), and not when the bundled library is chosen', async () => {
+    const { fetchSfx } = await import('../lib/directorClient');
+    const sfx = vi.mocked(fetchSfx);
+    sfx.mockClear();
+    const onBuilt = vi.fn();
+    const first = renderHook(() => useFilmDirector({ settings: () => settings(), onBuilt }));
+    act(() => { first.result.current.send('Make a launch film for acme.io with the Ink Press template', { force: true }); });
+    await flush();
+    await act(async () => { await first.result.current.approve(); });
+    expect(sfx).toHaveBeenCalled();
+    // Freesound found nothing here, so every cue keeps the bundled sound.
+    const clips = (onBuilt.mock.calls[0][0].project as { tracks: { clips: { cardId: string; props: Record<string, unknown> }[] }[] }).tracks.flatMap((t) => t.clips);
+    expect(clips.some((c) => c.cardId === 'audio-clip' && /sfxlib/.test(String(c.props.file)))).toBe(true);
+    sfx.mockClear();
+    const second = renderHook(() => useFilmDirector({ settings: () => ({ ...settings(), sounds: 'library' as const }), onBuilt: vi.fn() }));
+    act(() => { second.result.current.send('Make a launch film for acme.io with the Ink Press template', { force: true }); });
+    await flush();
+    await act(async () => { await second.result.current.approve(); });
+    expect(sfx).not.toHaveBeenCalled();
   });
 
   it('a video length probed after the storyboard does not change the approved film', async () => {
@@ -413,7 +458,7 @@ describe('useFilmDirector', () => {
     video.durationSec = 8; // the metadata probe finishes on the same attachment object
     await act(async () => { await result.current.approve(); });
     const clips = (onBuilt.mock.calls[0][0].project as { tracks: { clips: { cardId: string; duration: number }[] }[] }).tracks.flatMap((t) => t.clips);
-    expect(clips.find((c) => c.cardId === 'video-clip')?.duration).toBe(120); // 4 s at 30 fps, as approved
+    expect(clips.find((c) => c.cardId === 'clip-card')?.duration).toBe(120); // 4 s at 30 fps, as approved
   });
 
   it('Stop drops a storyboard in progress and ignores its late result', async () => {

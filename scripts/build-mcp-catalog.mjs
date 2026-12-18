@@ -59,10 +59,6 @@ for (const [kind, [list, studios]] of Object.entries(KINDS)) {
 const S = (title, description) => ({ type: 'string', title, description });
 const AR = ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'];
 const fixed = (e) => entries.push({ hasPrompt: true, fixedRoute: true, ...e, key: e.key || e.id, name: e.name, endpoint: e.endpoint });
-fixed({ id: 'motion-graphics', kind: 'graphics', studios: ['vibe-motion'], name: 'Motion graphics', endpoint: 'motion-graphics',
-  inputs: { prompt: { ...S('Prompt', 'Describe the motion graphic.'), required: true }, aspect_ratio: { type: 'string', title: 'Aspect ratio', enum: AR, default: '16:9' }, duration_seconds: { type: 'integer', title: 'Duration (s)', default: 6 } } });
-fixed({ id: 'motion-graphics-edit', kind: 'graphics', studios: ['vibe-motion'], name: 'Motion graphics: edit a previous clip', endpoint: 'motion-graphics-edit', hasPrompt: false,
-  inputs: { request_id: { ...S('Request id', 'request_id of the clip to edit.'), required: true }, edit_prompt: { ...S('Edit prompt', 'The change to make.'), required: true }, aspect_ratio: { type: 'string', title: 'Aspect ratio', enum: AR, default: '16:9' }, duration_seconds: { type: 'integer', title: 'Duration (s)', default: 6 } } });
 fixed({ id: 'ai-clipping', kind: 'clipping', studios: ['clipping'], name: 'AI Clipping', endpoint: 'ai-clipping', hasPrompt: false,
   inputs: { video_url: { ...S('Video', 'Public https video URL.'), required: true }, num_highlights: { type: 'integer', title: 'Highlights', default: 3 }, aspect_ratio: { type: 'string', title: 'Aspect ratio', enum: AR, default: '9:16' }, return_coordinates_only: { type: 'boolean', title: 'Coordinates only' } } });
 for (const [id, endpoint, name] of [['marketing-ad', 'seedance-2-vip-omni-reference', 'Marketing ad (omni reference)'], ['marketing-ad-1080p', 'sd-2-vip-omni-reference-1080p', 'Marketing ad 1080p (omni reference)']]) {

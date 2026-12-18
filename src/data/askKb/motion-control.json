@@ -1,0 +1,841 @@
+{
+  "id": "motion-control",
+  "name": "Motion Control",
+  "route": "/studio/motion-control",
+  "description": "Upload a reference video and one or more character images. The studio rebuilds the video with your characters while keeping the original motion (Motion Transfer). It can also swap outfits, characters or products in the same scene (Objects Swap).",
+  "keyFeatures": [
+    "Two modes: Motion Transfer and Objects Swap.",
+    "Reference video upload (up to 50 MB; MP4, WebM or MOV) plus several character or performer images (up to 10 MB each; PNG, JPEG or WebP)",
+    "Model selector with four Seedance Motion Control models (2.5, 2.0, 2.5 Intl and 2.5 Spicy); the maximum duration, number of images and aspect ratios depend on the chosen model.",
+    "Aspect ratio choice that depends on the model, default 16:9.",
+    "Duration slider starting at 4 seconds with quick presets (5s, 10s, 15s, 20s, 30s up to the model maximum), default 5s.",
+    "Generate Audio toggle, High Bitrate (2.5 models), Quality (2.0 model) and Seed options.",
+    "Library of your earlier videos, images and results, plus Saved (your shared library)",
+    "Gallery of results with download, post, reuse as reference video and delete."
+  ],
+  "howToUse": "Open Motion Control at /studio/motion-control and choose Motion Transfer or Objects Swap. Upload a reference video and at least one character image. Optionally add a short instruction, and adjust the model, aspect ratio, duration and options. Then click Generate Motion.",
+  "inputs": [
+    "reference video",
+    "character images",
+    "prompt",
+    "mode",
+    "model",
+    "aspect ratio",
+    "duration",
+    "Generate Audio",
+    "advanced options"
+  ],
+  "requiredInputs": [
+    "reference video",
+    "character images"
+  ],
+  "optionalInputs": [
+    "prompt",
+    "mode",
+    "model",
+    "aspect ratio",
+    "duration",
+    "Generate Audio",
+    "advanced options"
+  ],
+  "generationModes": [
+    "Motion Transfer",
+    "Objects Swap"
+  ],
+  "modelCapabilities": "Four Seedance Motion Control models are offered in the Model menu. They are Seedance 2.5 Motion Control (default), Seedance 2.0 Motion Control, Seedance 2.5 Intl Motion Control and Seedance 2.5 Spicy Motion Control.\n\nThe three 2.5 models support 4 to 30 seconds and up to 30 images. They support the aspect ratios adaptive, 16:9, 9:16, 1:1, 4:3, 3:4, 21:9 and 9:21. They also support audio generation, High Bitrate and Seed.\n\nSeedance 2.0 Motion Control supports 4 to 15 seconds and up to 9 images. It supports the aspect ratios 16:9, 9:16, 4:3, 1:1, 3:4 and 21:9. It also supports audio generation, a Quality setting and Seed.",
+  "advancedFeatures": [
+    "Seed",
+    "High Bitrate",
+    "Quality",
+    "Generate Audio"
+  ],
+  "outputs": [
+    "motion control video"
+  ],
+  "limitations": [
+    "Reference video limited to 50 MB.",
+    "Each image limited to 10 MB.",
+    "Image count and duration depend on the model.",
+    "Minimum duration is 4 seconds.",
+    "Library and gallery are kept in this browser."
+  ],
+  "troubleshooting": [
+    "Video or image upload fails.",
+    "Generation failed",
+    "Generate Motion shows a missing video or image message."
+  ],
+  "relatedStudios": [
+    "video",
+    "recast",
+    "lipsync"
+  ],
+  "sourceFiles": [
+    "packages/studio/src/components/MotionControlStudio.jsx",
+    "packages/studio/src/messages/en/motionControlStudio.json",
+    "packages/studio/src/models.js",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/uploadContract.js",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/lib/assetStore.js",
+    "components/StandaloneShell.js",
+    "components/SocialPublishProvider.tsx",
+    "app/api/v1/[...slug]/route.ts",
+    "src/data/studioGuideLabels.json"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read MotionControlStudio.jsx, messages/en/motionControlStudio.json, models.js (motionControlModels), muapi.js (processMotionControl, uploadFile) and uploadContract.js. Confirmed modes, defaults (5s, 16:9, Seedance 2.5, Motion Transfer), duration range 4 to 15 or 30, image limits of 9 or 30, option visibility and all quoted labels. Corrected the upload limits (the shared upload contract caps videos at 50 MB and images at 10 MB, below the studio's own 100 MB and 20 MB checks) and added the two 2.5 variants (Intl and Spicy) that were not described.",
+    "verifiedAt": "2026-12-08",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "shortDescription": "Upload a reference video and one or more character images. The studio rebuilds the video with your characters while keeping the original motion (Motion Transfer). It can also swap outfits, characters or products in the same scene (Objects Swap).",
+  "fullDescription": "Motion Control uses Seedance Motion Control models. You supply a reference video that holds the movement, choreography and camera work you want. You also supply one or more character or performer images.\n\nIn Motion Transfer mode the studio extracts the motion from the video and rebuilds the scene with your characters. In Objects Swap mode the video scene is kept unchanged. Outfits, characters or products are swapped for those in your images.\n\nAn optional text box adds extra scene, lighting or motion notes. You choose the model, aspect ratio, duration, audio and advanced options in the bottom bar. Then you click Generate Motion. Finished videos are shown in a gallery that is kept in your browser.",
+  "whenToUse": [
+    "You have a video with the movement you want and images of the character to use.",
+    "You want to swap outfits, characters or products in an existing video."
+  ],
+  "whenToUseAnother": [
+    "Use Video Studio to create video from a text prompt or a single image.",
+    "Use Lip Sync studio to make a face speak audio.",
+    "Use Body Swap studio to replace the character in a video with one image."
+  ],
+  "bestFor": "Creators and marketers who want to reuse a recorded movement with their own character or product.",
+  "featureExplanations": [
+    {
+      "feature": "Motion Transfer",
+      "explanation": "Your character images take over the movement and camera work of the reference video.",
+      "whyToUse": "Reuse a performance or choreography with a different character.",
+      "inputRequired": "A reference video and at least one character image.",
+      "restrictions": "Limits depend on the model.",
+      "details": "Motion Transfer is one of the two modes at the top of the bottom bar. It is the default. You upload a reference video and at least one character image. The studio extracts the movement, choreography and camera work from the video and rebuilds the scene with your character. Then you click Generate Motion.\n\nUse it to reuse a performance or choreography with a different character. It needs a reference video and at least one character image. Limits such as duration and image count depend on the model you pick, so check the Model menu first."
+    },
+    {
+      "feature": "Objects Swap",
+      "explanation": "The reference scene stays as filmed while characters, outfits or products are replaced from your images.",
+      "whyToUse": "Swap a product or outfit without re-shooting.",
+      "inputRequired": "A reference video and at least one image.",
+      "restrictions": "Limits depend on the model.",
+      "details": "Objects Swap is the second mode at the top of the bottom bar. The reference scene stays as filmed. Characters, outfits or products are replaced with the ones in your images. You upload the reference video and at least one image, then click Generate Motion.\n\nUse it to swap a product or an outfit without re-shooting. It needs a reference video and at least one image. Pick it when the scene should stay exactly as filmed. Limits depend on the model, such as the number of images and the maximum duration."
+    },
+    {
+      "feature": "Library",
+      "explanation": "The Library button opens an Asset Library with Videos, Images and Results tabs holding items you uploaded or generated in this studio. Use as Video (videos and results), Add as Image (images), Enlarge preview and Delete from Library are available per item.",
+      "whyToUse": "Reuse earlier uploads and results without uploading again.",
+      "inputRequired": "none",
+      "restrictions": "Kept in this browser (local storage, not tied to your account) with no count limit in the code. When the image count is already at the model limit, Add as Image does nothing. The separate Saved button opens your shared library across studios (videos and images).",
+      "details": "The Library button opens an Asset Library with Videos, Images and Results tabs. They hold items you uploaded or generated in this studio. For each item you can choose 'Use as Video' for videos and results, 'Add as Image' for images, 'Enlarge preview' or 'Delete from Library'.\n\nUse it to reuse earlier uploads and results without uploading again. It needs nothing. The Library is kept in this browser and is not tied to your account. When the image count is already at the model limit, 'Add as Image' does nothing. The separate 'Saved' button opens your shared library across studios."
+    },
+    {
+      "feature": "Use a result as the next reference",
+      "explanation": "On a result card, the Use as Video button loads that video as the reference video.",
+      "whyToUse": "Chain a second pass on an earlier result.",
+      "inputRequired": "a finished result",
+      "restrictions": "You still need character images.",
+      "details": "On a result card in the gallery, the 'Use as Video' button loads that video as the reference video. You then continue as usual and click Generate Motion.\n\nUse it to chain a second pass on an earlier result. It needs a finished result. You still need at least one character image, because only the video is loaded. The same option is available in the Library for videos and results."
+    },
+    {
+      "feature": "Reference video upload",
+      "explanation": "The round video button at the left of the bottom bar holds the reference video, the clip whose movement is copied. Once it is ready the button shows a small preview of the video.",
+      "whyToUse": "To tell the studio which motion, choreography or camera move to follow.",
+      "inputRequired": "A video file in MP4, WebM or MOV format.",
+      "restrictions": "The upload is checked against a 50 MB limit for video. The studio's own message says \"Video exceeds 100MB limit.\", but the upload step stops files above 50 MB. A failed upload shows \"Video upload failed: ...\". Only one reference video is used.",
+      "details": "The round video button at the left of the bottom bar holds the reference video. This is the clip whose movement is copied. Click it to choose a file, or drag a video onto it. You can also pick one from Library or Saved. When it is ready, the button shows a small preview.\n\nIt tells the studio which motion, choreography or camera move to follow. It needs an MP4, WebM or MOV file. Uploads over 50 MB are refused. A failed upload shows 'Video upload failed: ...'. Only one reference video is used."
+    },
+    {
+      "feature": "Character images",
+      "explanation": "The image button next to the video button holds the performer or character pictures. After the first picture a + button lets you add more, and each thumbnail has a small button to remove it.",
+      "whyToUse": "To say who or what should do the movement from the reference video.",
+      "inputRequired": "At least one image in PNG, JPEG or WebP format.",
+      "restrictions": "At least one image is required. Each file is checked against a 10 MB limit; the studio's own message says \"Image exceeds 20MB limit.\" The number of images depends on the model: up to 9 for Seedance 2.0 and up to 30 for the 2.5 models. Going over shows \"Maximum {max} images allowed for this model.\"",
+      "details": "The image button next to the video button holds the performer or character pictures. You can pick several files at once. After the first picture, a + button lets you add more. Each thumbnail has a small button to remove it.\n\nThey say who or what should do the movement from the reference video. You need at least one image in PNG, JPEG or WebP format. Each uploaded file can be up to 10 MB. The number of images depends on the model: up to 9 for Seedance 2.0 and up to 30 for the 2.5 models. Going over shows 'Maximum n images allowed for this model'."
+    },
+    {
+      "feature": "Scene notes box",
+      "explanation": "The text box in the bottom bar (placeholder \"Optional — describe additional scene details, lighting, or motion nuances...\") lets you add words that guide the new video.",
+      "whyToUse": "To fine-tune lighting, setting or motion when the video and images are not enough.",
+      "inputRequired": "Nothing. It is optional.",
+      "restrictions": "Optional. If left empty, the gallery card is labelled with the mode name (Motion Transfer or Objects Swap).",
+      "details": "The text box in the bottom bar takes an optional note. Its placeholder reads 'Optional — describe additional scene details, lighting, or motion nuances...'. What you type is added to guide the new video. The studio already adds its own instruction for the chosen mode before your text.\n\nUse it to fine-tune lighting, setting or motion when the video and images are not enough. It needs nothing, because it is optional. If you leave it empty, the gallery card is labelled with the mode name, Motion Transfer or Objects Swap."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "The model button (Seedance 2.5 by default) opens a \"Model\" menu with four Motion Control models. Each entry shows a short description.",
+      "whyToUse": "To pick the model that allows the duration, image count and aspect ratios you need.",
+      "inputRequired": "Nothing. A default model is already selected.",
+      "restrictions": "The 2.0 model allows up to 15 seconds and 9 images. The 2.5, 2.5 Intl and 2.5 Spicy models allow up to 30 seconds and 30 images. Switching model can lower your duration and change your aspect ratio automatically.",
+      "details": "The model button in the bottom bar shows Seedance 2.5 at first. Click it to open the 'Model' menu with four Motion Control models: Seedance 2.5, Seedance 2.0, Seedance 2.5 Intl and Seedance 2.5 Spicy. Each entry shows a short description.\n\nPick the model that allows the duration, image count and aspect ratios you need. A default model is already selected. The 2.0 model allows up to 15 seconds and 9 images. The three 2.5 models allow up to 30 seconds and 30 images. Switching model can lower your duration and change your aspect ratio automatically."
+    },
+    {
+      "feature": "Aspect ratio",
+      "explanation": "The aspect ratio button (16:9 by default) opens an \"Aspect Ratio\" menu that sets the shape of the new video.",
+      "whyToUse": "To match the video to where you will post or play it.",
+      "inputRequired": "Nothing. A default is selected.",
+      "restrictions": "Which shapes are offered depends on the model. The 2.5 models include adaptive, 16:9, 9:16, 1:1, 4:3, 3:4, 21:9 and 9:21. The 2.0 model has 16:9, 9:16, 4:3, 1:1, 3:4 and 21:9. If your choice is not offered after changing model, the first offered one is used.",
+      "details": "The aspect ratio button shows 16:9 by default. Click it to open the 'Aspect Ratio' menu. It sets the shape of the new video, so you can match where you will post or play it.\n\nA default is already selected. The shapes offered depend on the model. The 2.5 models include adaptive, 16:9, 9:16, 1:1, 4:3, 3:4, 21:9 and 9:21. The 2.0 model has 16:9, 9:16, 4:3, 1:1, 3:4 and 21:9. If your choice is not offered after you change model, the first offered one is used."
+    },
+    {
+      "feature": "Duration",
+      "explanation": "The duration button (5s by default) opens a panel with a slider and quick buttons. It sets how long the new video is.",
+      "whyToUse": "To choose how many seconds of motion you want.",
+      "inputRequired": "Nothing. A default of 5 seconds is selected.",
+      "restrictions": "The slider starts at 4 seconds. The longest value depends on the model: 15 seconds for Seedance 2.0 and 30 for the 2.5 models. Quick buttons 5s, 10s, 15s, 20s and 30s only show up to the model's maximum.",
+      "details": "The duration button shows 5s by default. Click it to open a panel with a slider and quick buttons. It sets how long the new video is, so you choose how many seconds of motion you want.\n\nA default of 5 seconds is already selected. The slider starts at 4 seconds. The longest value depends on the model: 15 seconds for Seedance 2.0 and 30 for the 2.5 models. The quick buttons 5s, 10s, 15s, 20s and 30s only show up to the model's maximum. Start with 5s before you run long ones."
+    },
+    {
+      "feature": "Generate Motion button and checks",
+      "explanation": "\"Generate Motion\" at the right of the bottom bar starts the video. While it works the button reads \"Generating...\". A message appears if something required is missing.",
+      "whyToUse": "To start the video and learn what is missing when nothing happens.",
+      "inputRequired": "A reference video and at least one character image.",
+      "restrictions": "Messages: \"Please upload or select a reference video first.\" and \"Please upload or select at least one character/performer image.\" The button is off while a video is being made. A failure shows its reason, or \"Motion control video generation failed\".",
+      "details": "'Generate Motion' sits at the right of the bottom bar. Click it to start the video. While it works, the button reads 'Generating...'. If something required is missing, a message tells you what to add.\n\nIt needs a reference video and at least one character image. The messages are 'Please upload or select a reference video first.' and 'Please upload or select at least one character/performer image.' The button is off while a video is being made. A failure shows its reason, or 'Motion control video generation failed'."
+    },
+    {
+      "feature": "Gallery card actions",
+      "explanation": "Each result card plays a muted preview when you hover over it. Icons on the card (a menu on small screens) copy the prompt, download the video, post it, add it to a Video Page, reuse it as a reference or delete it.",
+      "whyToUse": "To save, share or build on a finished video.",
+      "inputRequired": "At least one finished video in the gallery.",
+      "restrictions": "Download saves an MP4 named like motion-control-.... Delete asks \"Are you sure you want to delete this generated item?\" first. The card shows the mode, the duration and the aspect ratio.",
+      "details": "Each result card plays a muted preview when you hover over it. Icons on the card, or a menu on small screens, let you copy the prompt, download the video, post it, add it to a Video Page, reuse it as a reference or delete it. The card shows the mode, the duration and the aspect ratio.\n\nUse them to save, share or build on a finished video. You need at least one finished video in the gallery. Download saves an MP4 named like motion-control-.... Delete asks 'Are you sure you want to delete this generated item?' first."
+    },
+    {
+      "feature": "Saved results in this browser",
+      "explanation": "Finished videos stay in the gallery, and the videos and images you uploaded and your results are also kept in the Library, all in this browser.",
+      "whyToUse": "To come back later and keep working with the same material.",
+      "inputRequired": "Nothing to set up.",
+      "restrictions": "Stored in this browser only, so another browser or device does not show them. The code reads no limit on how many results are kept.",
+      "details": "Finished videos stay in the gallery. The videos and images you uploaded, and your results, are also kept in the Library. All of this is stored in this browser, so you can come back later and keep working with the same material.\n\nNothing needs to be set up. Because the storage is in this browser only, another browser or device does not show these items. The code reads no limit on how many results are kept. Download any result you want to keep for sure."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "A \"Personalize\" button in the controls row opens the shared personalization window. It uses your reference video as the source; the character images are not handed over.",
+      "whyToUse": "To adapt the reference video for a person or brand.",
+      "inputRequired": "An uploaded reference video.",
+      "restrictions": "It needs a reference video. Only the video is passed on.",
+      "details": "A 'Personalize' button in the controls row opens the shared personalization window. It uses your reference video as the source. Use it to adapt the reference video for a person or brand.\n\nIt needs an uploaded reference video. Only the video is passed on. The character images are not handed over. If no reference video is loaded, add one first."
+    }
+  ],
+  "inputDetails": [
+    {
+      "name": "reference video",
+      "description": "The video button on the left of the bottom bar (tooltip Upload reference video (MP4/WebM/MOV) or drag and drop). Click it to choose a file or drag a video onto it. When a video is loaded the button shows a preview; click it again to clear it.",
+      "required": true,
+      "whenToUse": "Always. It supplies the motion, choreography and camera movement (or the scene to keep in Objects Swap).",
+      "restrictions": "Uploads over 50 MB are refused (a file over 100 MB shows Video exceeds 100MB limit.; one between 50 and 100 MB shows an upload failed message with a File too large reason). MP4, WebM and MOV only. A video chosen from Library or Saved is used as it is."
+    },
+    {
+      "name": "character images",
+      "description": "The image button next to the video button (tooltip Upload character or performer images (PNG/JPEG/WebP)). You can pick several at once. Thumbnails appear with a x button (tooltip Remove image) and a + button adds more.",
+      "required": true,
+      "whenToUse": "Always: at least one image of the character, performer, outfit or product to put into the video.",
+      "restrictions": "Each uploaded image up to 10 MB (PNG, JPEG or WebP; a file over 20 MB shows Image exceeds 20MB limit.). The maximum number depends on the selected model; when you upload past the limit you see Maximum n images allowed for this model."
+    },
+    {
+      "name": "prompt",
+      "description": "The text box with the placeholder Optional — describe additional scene details, lighting, or motion nuances...",
+      "required": false,
+      "whenToUse": "To add extra detail on top of the built-in instruction for the selected mode.",
+      "restrictions": "Optional. The studio adds its own instruction for the chosen mode before your text."
+    },
+    {
+      "name": "mode",
+      "description": "Two buttons at the top of the bottom bar: Motion Transfer and Objects Swap.",
+      "required": false,
+      "whenToUse": "Motion Transfer to put your characters into the reference motion; Objects Swap to keep the scene and swap outfits, characters or products.",
+      "restrictions": "Default is Motion Transfer."
+    },
+    {
+      "name": "model",
+      "description": "A button in the bottom bar (shows Seedance 2.5 at first; Seedance 2.0, Seedance 2.5 Intl or Seedance 2.5 Spicy after you change it) opening a Model menu with names and short descriptions.",
+      "required": false,
+      "whenToUse": "Choose by the maximum duration and image count you need.",
+      "restrictions": "Changing the model lowers the duration to the model's maximum and changes the aspect ratio to the model's first option if the old one is not supported."
+    },
+    {
+      "name": "aspect ratio",
+      "description": "A button showing the current ratio (default 16:9) opening an Aspect Ratio menu with the ratios the selected model supports.",
+      "required": false,
+      "whenToUse": "Match your target platform.",
+      "restrictions": "The 2.5 models also offer adaptive and 9:21; Seedance 2.0 does not."
+    },
+    {
+      "name": "duration",
+      "description": "A button showing the current length (default 5s). Its popover has a slider (labelled Duration) and preset buttons 5s, 10s, 15s, 20s and 30s, limited to the model maximum.",
+      "required": false,
+      "whenToUse": "Match the length of the reference motion.",
+      "restrictions": "Minimum 4 seconds; the maximum depends on the model (15s for Seedance 2.0 Motion Control, 30s for the 2.5 models)."
+    },
+    {
+      "name": "Generate Audio",
+      "description": "A toggle button (off by default).",
+      "required": false,
+      "whenToUse": "When you want the model to create sound for the video.",
+      "restrictions": "Off unless you turn it on."
+    },
+    {
+      "name": "advanced options",
+      "description": "A sliders icon button opens a popover (headed Mode & Model Options) with High Bitrate (shown for the 2.5 models), Quality with High or Basic (shown for Seedance 2.0 Motion Control only) and Seed.",
+      "required": false,
+      "whenToUse": "To fine-tune encoding or to repeat a result with a fixed seed.",
+      "restrictions": "Seed -1 means random."
+    }
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Motion Transfer",
+      "description": "Extract motion and choreography from the video and rebuild the scene with your character.",
+      "acronymExpanded": "N/A",
+      "useCase": "Making your character perform a recorded movement."
+    },
+    {
+      "mode": "Objects Swap",
+      "description": "Keep the video scene unchanged and swap outfits, characters or products using your images.",
+      "acronymExpanded": "N/A",
+      "useCase": "Changing a person, clothing or product in an existing shot."
+    }
+  ],
+  "modelExplanations": "Pick a model from the Model menu. The menu shows each model name with the start of its description (first 80 characters). The default is Seedance 2.5 Motion Control.\n\nSeedance 2.0 Motion Control has a lower limit of 15 seconds and 9 images. It offers a High or Basic Quality choice. The 2.5 models allow up to 30 seconds and 30 images, and they offer a High Bitrate switch.\n\nSeedance 2.5 Intl Motion Control and Seedance 2.5 Spicy Motion Control have the same limits and options as the default 2.5 model. Their menu descriptions say the first is the international-region version. The second applies a bolder creative treatment.",
+  "howToSteps": [
+    "Open Motion Control: choose Motion Control in the studio list, or go to /studio/motion-control.",
+    "At the top of the bottom bar choose Motion Transfer (rebuild the scene with your character using the video motion) or Objects Swap (keep the scene and swap outfits, characters or products).",
+    "Add the reference video. Click the video button at the left (tooltip Upload reference video (MP4/WebM/MOV) or drag and drop) and pick an MP4, WebM or MOV file up to 50 MB. You can also drag a video onto it, or click Library or Saved and choose a video. A preview shows when it is ready.",
+    "Add at least one character image. Click the image button (tooltip Upload character or performer images (PNG/JPEG/WebP)) and choose one or more PNG, JPEG or WebP images up to 10 MB each. You can also pick images from Library (Add as Image) or Saved. Click the + button to add more. Click the x on a thumbnail (tooltip Remove image) to remove one.",
+    "Optional: type extra scene, lighting or motion notes in the text box (the placeholder starts with Optional — describe additional scene details).",
+    "Optional: click the model button (Seedance 2.5 by default) and choose a model from the Model menu. Remember the 2.0 model allows at most 9 images and 15 seconds, and the Intl and Spicy models are 2.5 variants with the 2.5 limits.",
+    "Click the aspect ratio button (16:9 by default) and choose from the Aspect Ratio menu. Click the duration button (5s by default) and drag the slider (starts at 4 seconds) or click a preset such as 10s.",
+    "Optional: click Generate Audio to turn sound generation on. Click the sliders icon to set High Bitrate, Quality or Seed.",
+    "Click Generate Motion. The button shows Generating... while the video is made.",
+    "When it finishes, a new card appears in the gallery. Hover over it to preview, click it to watch fullscreen, and use the download button (tooltip Download) to save it. Use Use as Video on the card to make it the next reference video."
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Seed",
+      "explanation": "A number box in the advanced popover; -1 means random and sends no seed.",
+      "useCase": "Trying to reproduce a result.",
+      "restrictions": "Not guaranteed to give an identical video.",
+      "inputRequired": "The usual reference video and at least one character image, plus the seed number you want to try. Leave it at -1 if you do not need to repeat a result."
+    },
+    {
+      "feature": "High Bitrate",
+      "explanation": "Switch in the advanced popover for the 2.5 models (including Intl and Spicy): Enhanced video encoding fidelity.",
+      "useCase": "Higher encoding quality",
+      "restrictions": "2.5 models only",
+      "inputRequired": "A Seedance 2.5 model selected (the default one counts), plus the usual reference video and at least one character image."
+    },
+    {
+      "feature": "Quality",
+      "explanation": "High (highest cinematic detail and motion consistency, the default) or Basic (faster generation, standard resolution) for Seedance 2.0 Motion Control.",
+      "useCase": "Faster Basic runs or highest detail with High.",
+      "restrictions": "Seedance 2.0 Motion Control only.",
+      "inputRequired": "Seedance 2.0 Motion Control selected, plus the usual reference video and at least one character image (up to 9 images on this model)."
+    },
+    {
+      "feature": "Generate Audio",
+      "explanation": "Toggle in the bottom bar.",
+      "useCase": "Getting sound with the video.",
+      "restrictions": "Off by default",
+      "inputRequired": "Only the usual reference video and at least one character image. No audio file is needed."
+    }
+  ],
+  "outputDetails": [
+    {
+      "outputType": "motion control video",
+      "description": "A video card in the gallery showing the prompt text (or the mode name when no prompt was typed), a Motion Transfer or Objects Swap badge, the duration and aspect ratio. The gallery has no count limit in the code and is kept in this browser.",
+      "postGenerationActions": [
+        "Hover to preview, click to watch fullscreen (the full-screen view has a Video Page button)",
+        "Copy prompt",
+        "Download",
+        "Post this to a social network (publish button)",
+        "Video page button",
+        "Use as Video",
+        "Delete (asks for confirmation)"
+      ]
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Put your character into a dance video",
+      "steps": [
+        "Choose Motion Transfer.",
+        "Upload the dance clip as the reference video.",
+        "Upload a character image.",
+        "Click Generate Motion and Download the result."
+      ]
+    },
+    {
+      "title": "Swap a product in a shot",
+      "steps": [
+        "Choose Objects Swap.",
+        "Upload the original video and a clear image of the new product.",
+        "Type a short note in the text box if needed.",
+        "Click Generate Motion."
+      ]
+    },
+    {
+      "title": "Second pass on a result",
+      "steps": [
+        "Open the gallery card and click Use as Video.",
+        "Add a different character image.",
+        "Change the duration or toggle Generate Audio.",
+        "Click Generate Motion."
+      ]
+    }
+  ],
+  "tips": [
+    "Use a clear image of your character; add more images if the model should see other angles or items (up to the model limit).",
+    "Start with 5s and a short reference video before running long ones.",
+    "Use Objects Swap when the scene should stay exactly as filmed.",
+    "Use the Seed box to try repeating a good result; leave -1 for random.",
+    "Download results you want to keep: the gallery is stored in this browser."
+  ],
+  "commonProblems": [
+    {
+      "problem": "A message says Please upload or select a reference video first.",
+      "whyItHappens": "No reference video is loaded.",
+      "howToFix": "Upload a video or choose one from Library or Saved."
+    },
+    {
+      "problem": "A message says Please upload or select at least one character/performer image.",
+      "whyItHappens": "No character image has been added.",
+      "howToFix": "Add at least one image with the image button, Library or Saved."
+    },
+    {
+      "problem": "Maximum images message appears",
+      "whyItHappens": "You reached the image limit of the selected model (9 for Seedance 2.0 Motion Control, 30 for the 2.5 models).",
+      "howToFix": "Remove an image or switch to a model with a higher limit."
+    },
+    {
+      "problem": "My duration or aspect ratio changed after switching model.",
+      "whyItHappens": "The new model does not support the old value, so the studio picked a supported one.",
+      "howToFix": "Set the duration and aspect ratio again after choosing the model."
+    },
+    {
+      "problem": "High Bitrate or Quality is not in the options popover.",
+      "whyItHappens": "High Bitrate shows only for the three 2.5 models and Quality only for Seedance 2.0 Motion Control.",
+      "howToFix": "Choose the model that has the option."
+    }
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Video or image upload fails.",
+      "steps": [
+        "Check the video is under 50 MB (MP4, WebM or MOV) and each image under 10 MB (PNG, JPEG or WebP). Files over 100 MB or 20 MB show the messages Video exceeds 100MB limit. and Image exceeds 20MB limit.; files between the limits fail with an upload failed message.",
+        "Try again; an error message shows the reason.",
+        "Use MP4, WebM or MOV for video and PNG, JPEG or WebP for images."
+      ]
+    },
+    {
+      "issue": "Generation failed",
+      "steps": [
+        "Read the error message that appears at the top right.",
+        "If generation is blocked, open the API keys settings and check your MuAPI key.",
+        "Try a shorter duration, fewer images, or a different model, then click Generate Motion again."
+      ]
+    },
+    {
+      "issue": "Generate Motion shows a missing video or image message.",
+      "steps": [
+        "Load a reference video (the video button should show a preview).",
+        "Add at least one character image (a count appears on the image button).",
+        "Click Generate Motion again."
+      ]
+    }
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Reference video limited to 50 MB.",
+      "impact": "Larger uploads are refused.",
+      "workaround": "Trim or compress the video."
+    },
+    {
+      "limitation": "Each image limited to 10 MB.",
+      "impact": "Larger uploads are refused.",
+      "workaround": "Resize or compress the image (PNG, JPEG or WebP)."
+    },
+    {
+      "limitation": "Image count and duration depend on the model.",
+      "impact": "Seedance 2.0 Motion Control: 9 images and 15 seconds. The 2.5 models (Seedance 2.5, 2.5 Intl and 2.5 Spicy): 30 images and 30 seconds.",
+      "workaround": "Choose the model that fits."
+    },
+    {
+      "limitation": "Minimum duration is 4 seconds.",
+      "impact": "The slider starts at 4.",
+      "workaround": "Trim the result afterwards if you need shorter."
+    },
+    {
+      "limitation": "Library and gallery are kept in this browser.",
+      "impact": "They do not follow you to another browser.",
+      "workaround": "Download results; use Saved for assets shared across studios."
+    }
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Video Studio",
+      "relationship": "Generated video",
+      "whenToMove": "When you want video from prompts or images without a motion reference.",
+      "why": "Video Studio generates new video."
+    },
+    {
+      "studio": "Body Swap Studio",
+      "relationship": "Character replacement",
+      "whenToMove": "When you want to replace a person in a video using a different workflow.",
+      "why": "Body Swap (Recast) is a separate studio for replacing the character in a video using a video and a character image."
+    },
+    {
+      "studio": "Lip Sync Studio",
+      "relationship": "Speech",
+      "whenToMove": "When the character should speak audio.",
+      "why": "Lip Sync is for matching mouth movement to audio."
+    }
+  ],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "General background on choosing reference footage and character images; the lessons themselves were not checked against this studio."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I open Motion Control?",
+      "answer": "Choose Motion Control in the studio list, or go to /studio/motion-control."
+    },
+    {
+      "question": "What is the difference between Motion Transfer and Objects Swap?",
+      "answer": "Motion Transfer rebuilds the scene with your character using the motion of the video. Objects Swap keeps the video scene unchanged and swaps outfits, characters or products."
+    },
+    {
+      "question": "What do I need before I can generate?",
+      "answer": "A reference video and at least one character image. Without them you get messages asking you to add them."
+    },
+    {
+      "question": "What are the file size limits?",
+      "answer": "Uploaded reference videos can be up to 50 MB and each uploaded image up to 10 MB."
+    },
+    {
+      "question": "How many images and how many seconds can I use?",
+      "answer": "It depends on the model: Seedance 2.0 Motion Control allows up to 9 images and 15 seconds; the three 2.5 models allow up to 30 images and 30 seconds. The shortest duration is 4 seconds."
+    },
+    {
+      "question": "Is the text box required?",
+      "answer": "No. It is optional; the studio already adds an instruction for the selected mode."
+    },
+    {
+      "question": "What does the seed do?",
+      "answer": "The Seed box in the sliders popover is -1 (random) by default. Enter a number to use a fixed seed; -1 sends no seed."
+    },
+    {
+      "question": "What is the Library button for?",
+      "answer": "It opens an Asset Library with Videos, Images and Results you used or created in this studio. Saved opens your shared library across studios."
+    },
+    {
+      "question": "How do I use a result as the next reference video?",
+      "answer": "Click Use as Video on the result card."
+    },
+    {
+      "question": "Where is my gallery stored?",
+      "answer": "In this browser only. Download the videos you want to keep."
+    }
+  ],
+  "targetCustomers": [
+    "content creators",
+    "marketers",
+    "agencies",
+    "brand teams",
+    "video editors"
+  ],
+  "contentTypes": [
+    "character performance videos",
+    "dance and choreography clips",
+    "outfit swaps",
+    "product swaps"
+  ],
+  "businessValue": "Motion Control reuses real motion with new characters or products so you can make variations without re-filming.",
+  "competitivePositioning": "Motion Control is a focused reference-video plus character-images tool built on Seedance Motion Control models, with mode, model and duration choices in one bar.",
+  "gettingStarted": [
+    "Open Motion Control from the studio list (/studio/motion-control).",
+    "Leave the mode on Motion Transfer for your first try.",
+    "Upload a short reference video (under 50 MB) and one clear character image.",
+    "Keep the default model, 16:9 and 5s.",
+    "Click Generate Motion and wait for Generating... to finish.",
+    "Preview and Download the result from the gallery."
+  ],
+  "bestPractices": [
+    "Pick the model first, then set images and duration within its limits.",
+    "Match the duration to the length of the movement you want copied.",
+    "Keep the text box short; the studio already adds an instruction for the chosen mode.",
+    "Use Library or Saved to reuse assets instead of uploading again."
+  ],
+  "useCases": [
+    {
+      "title": "Brand character performance",
+      "description": "Make a brand character perform a recorded movement.",
+      "steps": [
+        "Motion Transfer mode.",
+        "Reference video of the performance.",
+        "Character image.",
+        "Generate Motion."
+      ],
+      "expectedOutput": "A video of the character with the original motion.",
+      "businessImpact": "New character videos from existing footage."
+    },
+    {
+      "title": "Outfit or product swap",
+      "description": "Show the same shot with another outfit or product.",
+      "steps": [
+        "Objects Swap mode.",
+        "Original footage as reference.",
+        "Image of the new outfit or product.",
+        "Generate Motion."
+      ],
+      "expectedOutput": "The same scene with swapped items.",
+      "businessImpact": "Variations without re-shooting."
+    }
+  ],
+  "glossary": {
+    "Reference video": "The video that provides the motion and camera movement (or the scene to keep).",
+    "Motion Transfer": "Mode that rebuilds the scene with your character using the reference motion.",
+    "Objects Swap": "Mode that keeps the scene and swaps outfits, characters or products.",
+    "Seed": "A number that fixes randomness; -1 means random.",
+    "High Bitrate": "Option on the 2.5 models for higher encoding fidelity."
+  },
+  "notConfirmed": [
+    "How each Seedance model behaves (motion fidelity, what Basic or High Bitrate change in the output, real generation time), which runs on the MuAPI service and not in this repo.",
+    "Credit or price cost per generation, which likely varies with duration and model.",
+    "Whether the 4 second minimum and the model maximums (15s, 30s) are all the limits the service enforces on reference video length and resolution.",
+    "What the Intl and Spicy variants do beyond their one-line menu descriptions.",
+    "Which plan grants the SmartVideo GO access that the API proxy checks for generation requests.",
+    "How long an uploaded link stays valid (the code comment says the upload address expires after about an hour), so Library entries may stop working.",
+    "Content of the Academy lessons mentioned in academyGuidance."
+  ],
+  "featureDirections": [
+    {
+      "feature": "Motion Transfer",
+      "steps": [
+        "Click \"Motion Control\" in the top tab bar.",
+        "At the bottom, click \"Motion Transfer\" in the mode switch. It is selected by default.",
+        "Click the round reference video button and choose your reference video (MP4, WebM or MOV), or drop it on the page.",
+        "Click the round character button and choose one or more character images (PNG, JPEG or WebP). Click the \"+\" button to add more.",
+        "Optional: type extra scene details in the prompt box.",
+        "Click \"Generate Motion\" and wait for the result to appear."
+      ],
+      "tip": "Clicking the round character button again opens the list, where you can remove images.",
+      "notConfirmed": [
+        "The number of character images allowed depends on the model."
+      ]
+    },
+    {
+      "feature": "Objects Swap",
+      "steps": [
+        "Click \"Motion Control\" in the top tab bar.",
+        "At the bottom, click \"Objects Swap\" in the mode switch.",
+        "Click the round reference video button and choose the video. Its scene stays as filmed.",
+        "Click the round character button and add the images of the outfit, character or product you want to swap in.",
+        "Click \"Generate Motion\" and wait for the result to appear."
+      ],
+      "tip": "Use Objects Swap when the scene should stay the same and only the outfit or product should change.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Library",
+      "steps": [
+        "Click \"Motion Control\" in the top tab bar.",
+        "In the bottom bar, click \"Library\".",
+        "Pick a tab: \"Videos\", \"Images\" or \"Results\".",
+        "Click \"Use as Video\" on a video or result, or \"Add as Image\" on an image, to use it in this studio.",
+        "To preview an item, use its \"Enlarge preview\" button. To remove it, use its \"Delete from Library\" button."
+      ],
+      "tip": "For uploads and results from other studios, use the \"Saved\" button next to \"Library\".",
+      "notConfirmed": [
+        "If a tab has no items, the popover shows \"No assets found\"."
+      ]
+    },
+    {
+      "feature": "Use a result as the next reference",
+      "steps": [
+        "Generate a motion video and wait for its card to appear in the results.",
+        "On a computer, hover over the finished card to show its buttons.",
+        "Click the round \"Use as Video\" button (the one with two arrows).",
+        "Check that the reference video circle now shows your result. A toast reads \"Loaded video as reference motion!\".",
+        "Add character images if you need them, then click \"Generate Motion\"."
+      ],
+      "tip": "On a phone the result card only shows \"Download\" and \"Delete\", so open \"Library\" and use the \"Results\" tab instead.",
+      "notConfirmed": [
+        "I did not confirm the phone layout of the result card beyond the Download and Delete actions in the code."
+      ]
+    },
+    {
+      "feature": "Reference video upload",
+      "steps": [
+        "Click the video button (tooltip \"Upload reference video (MP4/WebM/MOV) or drag and drop\"), or drag a video onto it.",
+        "Watch the percentage while it uploads.",
+        "Check the small preview inside the button.",
+        "To swap it, click the button again to clear it and add another."
+      ],
+      "tip": "Use a short clip that shows the movement clearly; you can also reuse a past result with \"Use as Video\".",
+      "notConfirmed": [
+        "Which video length the models accept."
+      ]
+    },
+    {
+      "feature": "Character images",
+      "steps": [
+        "Click the image button (tooltip \"Upload character or performer images (PNG/JPEG/WebP)\"), or drag images onto it.",
+        "Pick one or more images.",
+        "Click the + button to add more, up to the model's limit.",
+        "Click the x on a thumbnail (tooltip \"Remove image\") to take one out."
+      ],
+      "tip": "Watch the counter in the panel (for example 2/30) to see how many images the model still allows.",
+      "notConfirmed": [
+        "How the order of images affects the result."
+      ]
+    },
+    {
+      "feature": "Scene notes box",
+      "steps": [
+        "Click the text box.",
+        "Type a short note about the scene, light or movement.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Describe only what the video and images do not already show.",
+      "notConfirmed": [
+        "The longest note the box accepts."
+      ]
+    },
+    {
+      "feature": "Model picker",
+      "steps": [
+        "Click the model button.",
+        "Read the descriptions in the \"Model\" menu and click one.",
+        "Check that the duration and aspect ratio still suit you.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Choose the model before the duration; a lower maximum can shorten your clip.",
+      "notConfirmed": [
+        "Which model gives the best result."
+      ]
+    },
+    {
+      "feature": "Aspect ratio",
+      "steps": [
+        "Click the aspect ratio button.",
+        "Choose a shape from the \"Aspect Ratio\" menu.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Pick the shape that matches your reference video to avoid cropping surprises.",
+      "notConfirmed": [
+        "What \"adaptive\" does exactly."
+      ]
+    },
+    {
+      "feature": "Duration",
+      "steps": [
+        "Click the duration button.",
+        "Drag the slider, or click a quick button such as \"10s\".",
+        "The panel closes after a quick button; click \"Generate Motion\"."
+      ],
+      "tip": "A short clip is a good first test before you ask for the longest length.",
+      "notConfirmed": [
+        "Whether longer clips cost more."
+      ]
+    },
+    {
+      "feature": "Generate Motion button and checks",
+      "steps": [
+        "Add the reference video.",
+        "Add at least one character image.",
+        "Choose mode, model, aspect ratio and duration.",
+        "Click \"Generate Motion\".",
+        "Wait while the button reads \"Generating...\"."
+      ],
+      "tip": "If the button seems to do nothing, look for the pop-up message in the top right.",
+      "notConfirmed": [
+        "How long a video takes to make."
+      ]
+    },
+    {
+      "feature": "Gallery card actions",
+      "steps": [
+        "Hover over a card to preview it, or click it to open it full screen.",
+        "Click \"Download\" to save the video.",
+        "Click the Video Page or post icons to share it.",
+        "Click \"Delete\" and confirm to remove it."
+      ],
+      "tip": "Open the full-screen view and use its \"Video Page\" button when you want a bigger look first.",
+      "notConfirmed": [
+        "Whether the small-screen menu offers every icon the computer view has."
+      ]
+    },
+    {
+      "feature": "Saved results in this browser",
+      "steps": [
+        "Make a video.",
+        "Close the tab or reload the page.",
+        "Open Motion Control again; your results are still in the gallery."
+      ],
+      "tip": "Download the videos you cannot lose, because browser data can be cleared.",
+      "notConfirmed": [
+        "Whether the browser runs out of room after many results."
+      ]
+    },
+    {
+      "feature": "Personalize",
+      "steps": [
+        "Upload the reference video.",
+        "Click \"Personalize\".",
+        "Follow the steps in the window."
+      ],
+      "tip": "Add the reference video first so the button has something to work with.",
+      "notConfirmed": [
+        "What the window offers and whether the button is disabled without a video."
+      ]
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Seed",
+      "steps": [
+        "In Motion Control, click the sliders icon to open the advanced options. The popover is titled \"Mode & Model Options\".",
+        "Find the \"Seed\" box. It shows \"Random (-1)\" when no seed is set.",
+        "Type a whole number to fix the seed, or leave it at -1 for a random result.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Use the same seed and settings to try to repeat a result. The output may still differ.",
+      "notConfirmed": [
+        "The sliders icon has no text label, so the step describes it by its icon."
+      ]
+    },
+    {
+      "feature": "High Bitrate",
+      "steps": [
+        "Choose a Seedance 2.5 model: \"Seedance 2.5 Motion Control\", the Intl version or the Spicy version.",
+        "Click the sliders icon to open the advanced options.",
+        "Turn on the \"High Bitrate\" switch.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "The \"High Bitrate\" switch only appears for the Seedance 2.5 models.",
+      "notConfirmed": [
+        "The description \"Enhanced video encoding fidelity\" is in the knowledge file only; the code shows just the label \"High Bitrate\"."
+      ]
+    },
+    {
+      "feature": "Quality",
+      "steps": [
+        "Choose \"Seedance 2.0 Motion Control\" as the model.",
+        "Click the sliders icon to open the advanced options.",
+        "Under \"Quality\", click \"High\" or \"Basic\". High is selected by default.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "Basic gives faster generation at standard resolution. High gives the most cinematic detail and motion consistency.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Generate Audio",
+      "steps": [
+        "In the bottom bar of Motion Control, find the \"Generate Audio\" toggle.",
+        "Click it to turn sound on. It is off by default.",
+        "Click \"Generate Motion\"."
+      ],
+      "tip": "The toggle's setting is sent with the next generation.",
+      "notConfirmed": []
+    }
+  ]
+}

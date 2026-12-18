@@ -42,6 +42,7 @@ function Select<T extends string | number>({
       <span className="text-[10px] font-bold uppercase tracking-wider text-white/40">{label}</span>
       <select
         aria-label={label}
+        data-help={label === 'Size' ? 'resolution' : undefined} // "Size" is the resolution control
         className={SELECT_CLASS}
         value={String(value)}
         onChange={(e) => {
@@ -194,7 +195,7 @@ export default function VfxInputBar(props: VfxInputBarProps) {
                 'Pick an effect below, add an image, then Generate.'
               )}
             </span>
-            {shownImage && props.personalizeAction}
+            {props.personalizeAction}
           </div>
           <textarea
             rows={2}

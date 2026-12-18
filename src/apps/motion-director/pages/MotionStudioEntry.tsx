@@ -34,7 +34,7 @@ import { drawsSampleScreen, isProductTextureShot } from '../lib/productShots';
 import { personalizableLabel } from '../lib/recipeContract';
 import { isSlowToExport } from '../lib/exportCost';
 import { FilmDirectorChat } from '../components/FilmDirectorChat';
-import { useFilmDirector } from '../components/useFilmDirector';
+import { picksCanBeSent, useFilmDirector } from '../components/useFilmDirector';
 import { MAX_PICKED_SHOTS } from '../lib/filmChat';
 import {
   searchMotionTemplates,
@@ -172,7 +172,7 @@ function OptionPill<T extends string | number>({ label, options, value, onChange
   );
 }
 
-export default function MotionStudioEntry() {
+export default function MotionStudioEntry({ renderPersonalizeAction }: { renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode } = {}) {
   const t = useT();
   const navigate = useNavigate();
   const location = useLocation();
@@ -200,12 +200,27 @@ export default function MotionStudioEntry() {
   const [previewRecipe, setPreviewRecipe] = useState<string | null>(null);
   /** 提示词条上选的本地素材（object URL）——生成工程时一起带进新工程 */
   const [media, setMedia] = useState<MediaAttachment[]>([]);
+
+  // Personalize hand-off: the first image or video the user attached as a reference
+  // (null when there is none, so the control disables itself). A finished film is a
+  // local render, not a hosted file, so it is not offered here.
+  const personalizeSource = media.find((m) => m.kind === 'image' || m.kind === 'video') ?? null;
+  const studioPersonalizeOptions = {
+    originStudio: 'motion-director' as const,
+    studioProjectId: `${personalizeSource?.name ?? 'no-media'}:${aspectRatio}`,
+    title: personalizeSource?.name || 'Motion Director reference',
+    media: {
+      mediaType: personalizeSource?.kind === 'video' ? ('video' as const) : ('image' as const),
+      url: personalizeSource?.url ?? null,
+      poster: null,
+      aspectRatio,
+    },
+    prompt: { text: description },
+  };
   const fileRef = useRef<HTMLInputElement>(null);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const placeholder = useTypingPlaceholder(PLACEHOLDERS, Boolean(description));
-  // The removed Motion Studio's flag counts too: its saved project opens here (see store.ts).
-  const hasSeenEntry = typeof window !== 'undefined' &&
-    !!(window.localStorage.getItem('motion-director:entry-seen-v1') || window.localStorage.getItem('motion-studio:entry-seen-v1'));
+  const hasSeenEntry = typeof window !== 'undefined' && !!window.localStorage.getItem('motion-director:entry-seen-v1');
   const hasCurrentProject = hasSeenEntry && project.tracks.some((track) => track.clips.length > 0);
 
   const searchResults = useMemo(() => {
@@ -319,7 +334,7 @@ export default function MotionStudioEntry() {
   };
 
   const selectedTemplates = selectedRecipes.map((id) => TEMPLATE_BY_ID[id]).filter(Boolean);
-  const canCreate = Boolean(description.trim()) || (['idle', 'plan', 'film'].includes(director.stage) && selectedRecipes.length > 0);
+  const canCreate = Boolean(description.trim()) || (picksCanBeSent(director.stage) && selectedRecipes.length > 0);
 
   /** 本地素材 → object URL（不上传）；生成工程时再接进新工程 */
   const handleFiles = (files: FileList | null) => {
@@ -529,6 +544,7 @@ export default function MotionStudioEntry() {
                 <SelectedChip key={tpl.id} label={motionTemplateTitle(tpl)} onClear={() => setSelectedRecipes((prev) => prev.filter((id) => id !== tpl.id))} clearLabel={`Remove ${motionTemplateTitle(tpl)}`} />
               ))}
               <OptionPill<AspectRatio> label="Aspect ratio" options={ASPECT_RATIOS} value={aspectRatio} onChange={setAspectRatio} format={(v) => v} />
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: 'toolbar' })}
               <span className="text-[10px]" style={{ color: semantic.textMuted }}>{media.length} references</span>
               <div className="flex-1" />
               <SendButton onClick={handleCreate} disabled={!canCreate || busy} active={canCreate} label={director.stage === 'idle' || director.stage === 'film' ? 'Generate' : 'Send'} />
@@ -536,7 +552,7 @@ export default function MotionStudioEntry() {
           </PromptCard>
           {!conversing && <div className="flex flex-wrap gap-2 pt-1">
             {EXAMPLE_PROMPTS.map((example) => (
-              <button
+              <button data-help="example prompt"
                 key={example}
                 type="button"
                 onClick={() => { setDescription(example); promptRef.current?.focus(); }}

@@ -1,5 +1,8 @@
 {
-  "files": ["app/layout.js"],
+  "files": [
+    "app/layout.js"
+  ],
   "insertBefore": "</body>",
-  "commentSyntax": "jsx"
+  "commentSyntax": "jsx",
+  "cspChecked": true
 }

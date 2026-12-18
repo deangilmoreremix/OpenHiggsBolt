@@ -8,7 +8,6 @@ import { academyAssets, type AcademyAsset } from '@/data/academyAssets';
 import { academyTemplates } from '@/data/academyTemplates';
 import type { AcademyTrack } from '@/lib/academyLessons';
 import manifest from '@/data/academyMediaManifest.json';
-import studioKnowledgeBase from '@/data/studioKnowledgeBase.json';
 import { panels, buttons, semantic, appWrapper, optionStyle, colors } from '@/shared/styles/designTokens';
 import { academyStudioUrl, academyTrackUrl, getStudioGuide, BUILD_WITH_AI_TRACK } from '@/data/academyStudioGuides';
 import { LessonPlayer } from './player/LessonPlayer';
@@ -140,7 +139,26 @@ interface StudioKnowledgeBase {
   studios: Studio[];
 }
 
-const STUDIOS: Studio[] = (studioKnowledgeBase as any as StudioKnowledgeBase).studios;
+// The studio guides are ~690 KB of JSON that only the Studio Reference tab reads, so they load
+// when that tab opens instead of with every Academy visit. Cached once loaded.
+let studiosCache: Studio[] | null = null;
+let studiosLoading: Promise<Studio[]> | null = null;
+function loadStudios(): Promise<Studio[]> {
+  if (studiosCache) return Promise.resolve(studiosCache);
+  // One load at a time, even if "Try again" is clicked repeatedly; a failed load may be retried.
+  studiosLoading ??= import('@/data/studioKnowledgeBase.json').then(
+    (m) => {
+      studiosCache = ((m.default ?? m) as unknown as StudioKnowledgeBase).studios;
+      studiosLoading = null;
+      return studiosCache;
+    },
+    (err) => {
+      studiosLoading = null;
+      throw err;
+    },
+  );
+  return studiosLoading;
+}
 
 const STUDIO_TABS: { id: StudioTab; label: string }[] = [
   { id: 'create', label: 'Create with this studio' },
@@ -1251,6 +1269,40 @@ function StudioDetailPanel({
 }
 
 function StudioReferenceView({ onBack, tracks = [], initial }: { onBack: () => void; tracks?: AcademyTrack[]; initial?: AcademyInitialState }) {
+  // The page forgets the deep link after its first render, so keep the one this view opened with
+  // for when the guides arrive.
+  const [openedWith] = React.useState(initial);
+  const [studios, setStudios] = React.useState<Studio[] | null>(studiosCache);
+  const [failed, setFailed] = React.useState(false);
+  const [attempt, setAttempt] = React.useState(0);
+  React.useEffect(() => {
+    if (studios) return undefined;
+    let live = true;
+    setFailed(false);
+    loadStudios().then((list) => { if (live) setStudios(list); }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [studios, attempt]);
+
+  if (!studios) {
+    return (
+      <div className="py-16 text-center" role="status" aria-live="polite">
+        {failed ? (
+          <>
+            <p className="text-sm" style={{ color: semantic.textSecondary }}>The studio guides could not load.</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="mt-3 rounded-lg px-4 py-2 text-sm font-semibold" style={buttons.ghost}>
+              Try again
+            </button>
+          </>
+        ) : (
+          <p className="text-sm" style={{ color: semantic.textMuted }}>Loading studio guides…</p>
+        )}
+      </div>
+    );
+  }
+  return <StudioReferenceList studios={studios} onBack={onBack} tracks={tracks} initial={openedWith} />;
+}
+
+function StudioReferenceList({ studios: STUDIOS, onBack, tracks = [], initial }: { studios: Studio[]; onBack: () => void; tracks?: AcademyTrack[]; initial?: AcademyInitialState }) {
   const [search, setSearch] = React.useState('');
   const [selectedStudio, setSelectedStudioState] = React.useState<Studio | null>(
     () => STUDIOS.find((x) => x.id === initial?.studio) ?? null,
@@ -1276,7 +1328,7 @@ function StudioReferenceView({ onBack, tracks = [], initial }: { onBack: () => v
         s.shortDescription.toLowerCase().includes(q) ||
         s.keyFeatures.some((f) => f.toLowerCase().includes(q))
     );
-  }, [search]);
+  }, [search, STUDIOS]);
 
   return (
     <div>

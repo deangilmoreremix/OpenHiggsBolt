@@ -328,7 +328,7 @@ describe('TemplateBrowser (recipe-card grid)', () => {
     const input = screen.getByPlaceholderText(/search by name/i)
     fireEvent.change(input, { target: { value: 'zzzzzz-no-match' } })
     expect(screen.queryAllByTestId('motion-template-card').length).toBe(0)
-    expect(screen.getByText(/no motion studio recipes match/i)).toBeTruthy()
+    expect(screen.getByText(/no motion director recipes match/i)).toBeTruthy()
   })
 
   it('calls the provider with the card\'s representative shot on "Use this template"', () => {

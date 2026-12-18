@@ -4,9 +4,7 @@
 `parser.py`, `spiders/*`, `engines/*`) against what OpenHiggsBolt can do on its **existing** stack
 (Next.js route handlers on Netlify, Cheerio, Crawlee, Playwright/Chromium, Supabase). 
 
-**What this is not.** OpenHiggsBolt does **not** run or call the Scrapling library. Everything below marked
-*Implemented* is a TypeScript reimplementation of the **technique**, inspired by Scrapling. No Python hosting, Docker,
-GitHub Actions, new backend or separate scraping service was added.
+**What this is.** The Netlify discovery engine (quick) re-implements Scrapling's ideas in TypeScript and does not call the library. Deep and Complete profile discovery run the real Scrapling library (v0.5.1) in `services/scrapling-worker/` on Beam, where it is used as the HTML parser (`Selector`) and, when `SCRAPLING_RENDER_JS=1`, as the browser fetcher (`StealthyFetcher`) for pages that are empty without JavaScript. Pages are otherwise fetched with `httpx`. Everything below marked as TypeScript is the quick engine.
 
 ## Status table
 
@@ -21,11 +19,11 @@ GitHub Actions, new backend or separate scraping service was added.
 | AutoThrottle (latency-driven delay, Retry-After, block backoff ×2) (`throttle.py`) | **Implemented (new)** | `businessEnrichment/throttle.ts` |
 | Per-domain + global concurrency (`CapacityLimiter`, `engine.py`) | **Implemented (new)** | `DomainThrottle` (+ `p-limit` batch pool in the route) |
 | Retry with backoff (`engines/static.py`) | **Implemented (new)** | `businessEnrichment/retry.ts` backoff + jitter, circuit breaker |
-| `find_similar` / adaptive relocation scoring (`parser.py`) | **Implemented (new)** | `businessEnrichment/similarity.ts` (`similarityScore`, `selectResilient`, `findSimilar`) |
+| `find_similar` / adaptive relocation scoring (`parser.py`) | **Implemented (new)** | Quick engine: `businessEnrichment/similarity.ts`. Deep / Complete: the real library, with the opening-hours block remembered between crawls in Supabase (`adaptive_store.py`, migration `20261210000300`, not applied until approved). Only that one element is tracked. |
 | LinkExtractor allow/deny rules → contact-page discovery | **Implemented (new)** | `businessEnrichment/contactPages.ts` |
 | `find_by_text` / `find_by_regex` / `get_all_text` | Partial | Equivalent regex/text extraction in `extract.ts`; no general-purpose selector API exposed |
-| Response cache by request fingerprint (`cache.py`) | Partial | Existing in-memory `businessDiscoveryCache` for finder results; **enrichment results are not cached or persisted** |
-| Checkpoint / resume (`checkpoint.py`) | Partial | Not a durable job: work is chunked (≤5 businesses per request, client sends follow-ups). The existing `discoveryJobs` background-worker path was **not** extended |
+| Response cache by request fingerprint (`cache.py`) | Partial | Existing in-memory `businessDiscoveryCache` for finder results; Deep / Complete profiles are saved per user on the server (`personalization_business_profiles`, migration not applied until approved) and reused by campaigns. The quick engine's enrichment results are still not cached |
+| Checkpoint / resume (`checkpoint.py`) | Partial | Quick engine: not a durable job (≤5 businesses per request, client sends follow-ups). Deep / Complete: the worker resumes an interrupted crawl from a Supabase checkpoint, and campaigns of up to 500 businesses are queued on the server (`bulk_campaigns`, drained every minute). Both need their migrations applied and a live Beam run, neither done yet |
 | Stealth / anti-bot browsers, fingerprint spoofing, proxy rotation (`_stealth.py`, `_browsers/*`) | **Unavailable by design** | Evading access controls conflicts with "respect website access restrictions". A site that blocks us is reported, not circumvented |
 | MCP/AI server, CLI/shell, Scrapy integration, lxml/w3lib/protego | Unavailable | Python-only or out of scope; equivalents re-implemented where useful (robots) |
 

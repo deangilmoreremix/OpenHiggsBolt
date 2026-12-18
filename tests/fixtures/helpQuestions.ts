@@ -1,5 +1,5 @@
 /**
- * Natural-language questions a customer might type into "Ask SmartVideo", with where the answer lives.
+ * Natural-language questions a customer might type into "Ask GO AI", with where the answer lives.
  * None of the studio questions name the studio, because real users rarely do.
  * Used by tests/help-natural-language.vitest.test.ts to guard retrieval quality.
  */
@@ -29,8 +29,6 @@ export const STUDIO_QUESTIONS: HelpQuestion[] = [
   { q: 'generate background music for my video', studio: 'audio' },
   { q: 'cut a long podcast into short clips', studio: 'clipping' },
   { q: 'find the best moments in a long video', studio: 'clipping' },
-  { q: 'make an animated title graphic', studio: 'vibe-motion' },
-  { q: 'create motion graphics without after effects', studio: 'vibe-motion' },
   { q: 'make a character copy the moves from my video', studio: 'motion-control' },
   { q: 'transfer dance motion onto my character', studio: 'motion-control' },
   { q: 'make a photo talk with my recording', studio: 'lipsync' },

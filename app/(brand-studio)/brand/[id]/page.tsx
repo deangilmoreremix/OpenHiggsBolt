@@ -4,7 +4,10 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Save, Loader2, Check, Plus, X, Camera, Sparkles } from 'lucide-react';
 import { panels, buttons, semantic } from '@/shared/styles/designTokens';
-import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
+import Link from 'next/link';
+import { store } from '@/src/lib/brandStudio/client';
+import { goalLabel } from '@/src/lib/brandStudio/goals';
+import { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import type { StudioPersonalizeOptions } from '@/shared/personalization/studioEntry';
 
 type Brand = {
@@ -35,6 +38,7 @@ export default function BrandPage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [campaigns, setCampaigns] = useState<any[]>([]);
 
   const [form, setForm] = useState({
     brand_name: '',
@@ -85,6 +89,10 @@ export default function BrandPage() {
       });
   }, [params.id]);
 
+  useEffect(() => {
+    if (params.id) store.list('campaign', { brand_id: String(params.id) }).then(setCampaigns).catch(() => {});
+  }, [params.id]);
+
   const update = (field: string, value: any) => setForm((prev) => ({ ...prev, [field]: value }));
 
   // ── Shared Personalization hand-off ──────────────────────────────────────
@@ -92,21 +100,19 @@ export default function BrandPage() {
   // page only builds the hand-off payload and renders the trigger. The brand
   // screenshot is Brand Studio's own media; the trigger appears only when
   // there is one (PersonalizeStep renders nothing without `media.url`).
-  const studioPersonalizeOptions: StudioPersonalizeOptions | null = brand?.screenshot_url
-    ? {
+  const studioPersonalizeOptions: StudioPersonalizeOptions = {
         originStudio: 'brand-studio',
-        studioProjectId: `${params.id} : ${brand.url || form.brand_name || 'brand'} : ${String(brand.screenshot_url).split('/').pop()}`,
+        studioProjectId: `${params.id} : ${brand?.url || form.brand_name || 'brand'} : ${String(brand?.screenshot_url || 'no-screenshot').split('/').pop()}`,
         title: `${form.brand_name || 'Untitled Brand'} Brand DNA`,
         category: 'brand-studio',
         media: {
           mediaType: 'image',
-          url: brand.screenshot_url,
+          url: brand?.screenshot_url || null,
           poster: null,
           aspectRatio: '16:9',
         },
-        prompt: { text: form.tagline || form.value_proposition || brand.tagline || '' },
-      }
-    : null;
+        prompt: { text: form.tagline || form.value_proposition || brand?.tagline || '' },
+      };
 
   const save = async () => {
     if (!params.id) return;
@@ -177,11 +183,9 @@ export default function BrandPage() {
               <Camera size={14} className="mr-1.5 inline" />
               Photo Studio
             </a>
-            {studioPersonalizeOptions && (
-              <PersonalizeVideoAction options={studioPersonalizeOptions} className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold text-white/70 hover:text-white hover:border-[#22d3ee]/60 transition-colors">
-                Personalize
-              </PersonalizeVideoAction>
-            )}
+            <PersonalizeToolbarAction options={studioPersonalizeOptions} className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors" disabledClassName="opacity-50 cursor-not-allowed">
+              Personalize
+            </PersonalizeToolbarAction>
             <button onClick={save} disabled={saving} className="rounded-lg px-4 py-2 font-semibold flex items-center gap-2 disabled:opacity-50" style={buttons.primary}>
               {saving ? <Loader2 size={16} className="animate-spin" /> : saved ? <Check size={16} /> : <Save size={16} />}
               {saved ? 'Saved' : 'Save'}
@@ -240,15 +244,33 @@ export default function BrandPage() {
                 <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Imagery Style</label>
                 <input value={form.imagery_style} onChange={(e) => update('imagery_style', e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
               </div>
-              {form.logo_url && (
-                <div className="mt-4">
-                  <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Logo</label>
-                  <img src={form.logo_url} alt="logo" className="max-h-24 object-contain" />
-                </div>
-              )}
+              <div className="mt-4">
+                <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Layout Style</label>
+                <input data-field="layout_style" value={form.layout_style} onChange={(e) => update('layout_style', e.target.value)} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+              </div>
+              <div className="mt-4">
+                <label className="block text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: semantic.textLabel }}>Logo URL</label>
+                <input data-field="logo_url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} placeholder="https://…/logo.png" className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
+                <p className="mt-1 text-[11px]" style={{ color: semantic.textMuted }}>PNG, JPG or WebP logos are used as a reference when generating creatives; SVG logos are shown but skipped.</p>
+                {form.logo_url && <img src={form.logo_url} alt="logo" className="mt-3 max-h-24 object-contain" />}
+              </div>
             </section>
           </div>
         </div>
+
+        {campaigns.length > 0 && (
+          <section className="mt-8 rounded-xl p-6" style={panels.glass}>
+            <h2 className="text-base font-semibold mb-4">Past Campaigns</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {campaigns.map((c) => (
+                <Link key={c.id} href={`/campaign/${c.id}`} className="rounded-lg p-4 block" style={panels.card}>
+                  <p className="font-medium">{goalLabel(c.goal)}</p>
+                  <p className="text-xs mt-1" style={{ color: semantic.textMuted }}>{(c.concepts || []).length} concepts · {c.created_at ? new Date(c.created_at).toLocaleDateString() : ''}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

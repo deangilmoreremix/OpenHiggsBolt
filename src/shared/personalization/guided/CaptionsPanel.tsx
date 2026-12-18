@@ -28,7 +28,7 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
   const set = (c: CaptionSettings | undefined) => updatePreviewComposition({ captions: c })
 
   // What the captions cover: other layers that are on screen while a caption is.
-  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps }, inputProps.brand) : null
+  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps, brandFonts: previewSettings.brandFonts }, inputProps.brand) : null
   const covered = avoid ? coveredNow(avoid) : 0
   const clear = avoid && covered > 0 ? clearOf(avoid) : null
 
@@ -46,6 +46,9 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
         captions: start.words.map((w, i) => ({ text: (i ? ' ' : '') + w.text, startMs: w.startMs, endMs: w.endMs })),
         style: start.style,
         accentColor: C.cyan,
+        // The modal wears this app's own surfaces, so it looks like the Personalization modal it opens from.
+        theme: { bg: C.modal, card: C.panel, field: C.field, bezel: C.panel, line: C.border, ink: C.text, mute: C.muted },
+        lookImage: (key: string) => `/caption-looks/${key}.webp`,
         applyLabel: 'Use these captions in the video',
         onApply: ({ captions, captionStyle }: { captions: unknown[]; captionStyle: Record<string, unknown> }) => {
           const payload = studioPayload(captions, captionStyle)

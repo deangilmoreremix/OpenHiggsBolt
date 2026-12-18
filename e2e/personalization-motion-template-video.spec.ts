@@ -43,7 +43,7 @@ async function openStep2(page: Page) {
   await clickViaElement(continueBtn);
 
   // Step 2 renders the source-picker tablist.
-  await expect(dialog.getByRole('tab', { name: /Motion Studio/i })).toBeVisible({ timeout: 10000 });
+  await expect(dialog.getByRole('tab', { name: /Motion Director/i })).toBeVisible({ timeout: 10000 });
   return dialog;
 }
 
@@ -58,7 +58,7 @@ test.describe('Personalization Modal — Motion Studio template video', () => {
     const dialog = await openStep2(page);
 
     // Open the Motion Studio tab.
-    const motionTab = dialog.getByRole('tab', { name: /Motion Studio/i });
+    const motionTab = dialog.getByRole('tab', { name: /Motion Director/i });
     await clickViaElement(motionTab);
 
     // The full recipe-card library renders (124 cards).
@@ -196,7 +196,7 @@ test.describe('Personalization Modal — Motion Studio template video', () => {
     const dialog = await openStep2(page);
 
     // Open the Motion Studio tab and pick the first recipe card.
-    await clickViaElement(dialog.getByRole('tab', { name: /Motion Studio/i }));
+    await clickViaElement(dialog.getByRole('tab', { name: /Motion Director/i }));
     const firstTemplate = MOTION_TEMPLATE_CARDS[0];
     const firstCard = dialog.locator(
       `[data-testid="motion-template-card"][data-template-id="${firstTemplate.id}"]`,

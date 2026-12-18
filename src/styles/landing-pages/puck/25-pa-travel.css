@@ -1,4 +1,4 @@
-.pk-d-pa-travel { --pk-bg-grad: linear-gradient(180deg,#d9eefb 0%,#eef6fb 45%,#fbfdff 100%); --pk-hero-shade: rgba(70,163,224,.0); --pk-hero-fallback: linear-gradient(180deg,#3f9ee0 0%,#7cc4ee 45%,rgba(214,238,250,.0) 100%); --pk-tile: #10324a; --pk-bar: #f39a1e; --pk-bar-text: #fff; font-family: "Plus Jakarta Sans Variable", "Inter Variable", system-ui, sans-serif; }
+.pk-d-pa-travel { --pk-bg-grad: linear-gradient(180deg,#d9eefb 0%,#eef6fb 45%,#fbfdff 100%); --pk-hero-shade: rgba(70,163,224,.0); --pk-hero-fallback: linear-gradient(180deg,#3f9ee0 0%,#7cc4ee 45%,rgba(214,238,250,.0) 100%); --pk-tile: #10324a; --pk-bar: #f39a1e; --pk-bar-text: #0b0f19; font-family: "Plus Jakarta Sans Variable", "Inter Variable", system-ui, sans-serif; }
 .pk-d-pa-travel .pk-brand img { width: 28px; height: 28px; object-fit: cover; border-radius: 6px; }
 .pk-d-pa-travel .pk-hero--story { color: #ffffff; background-position: right top; background-size: auto 280px; }
 .pk-d-pa-travel .pk-hero--story .pk-hero-copy { max-width: 62%; gap: 8px; }

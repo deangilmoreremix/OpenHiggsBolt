@@ -1,0 +1,11 @@
+{"studio":"recast","sections":[
+{"n":1,"id":"recast_1_open","label":"BODY SWAP","rec":"recast","text":"Now, Body Swap, also called Recast. Take any video of a performance, and swap in a different character who performs it."},
+{"n":2,"id":"recast_2_video","label":"BODY SWAP","rec":"recast","text":"First, the source video. This is the performance, the motion you want to keep. Upload a video file."},
+{"n":3,"id":"recast_3_image","label":"BODY SWAP","rec":"recast","text":"Second, the character image. This is the new person who will take over the performance. Upload a clear picture of them."},
+{"n":4,"id":"recast_4_orientation","label":"BODY SWAP","rec":"recast","text":"Add an optional prompt to describe the motion or scene. The default model, Kling three point zero Pro Motion Control, also has an Orientation setting. Image orientation follows your picture, for videos up to ten seconds. Video orientation follows the source video, for videos up to thirty seconds."},
+{"n":5,"id":"recast_5_models","label":"BODY SWAP","rec":"recast","text":"The model selector offers three models, each with a short description. Kling three point zero Pro Motion Control, Runway Act Two, and Wan two point two Animate."},
+{"n":6,"id":"recast_6_runway","label":"BODY SWAP","rec":"recast","text":"Pick Runway Act Two, and the Orientation control is replaced by an Aspect Ratio control. Choose the frame that suits where the video will be posted. We pick nine by sixteen."},
+{"n":7,"id":"recast_7_wan","label":"BODY SWAP","rec":"recast","text":"Wan two point two Animate is built for animating a character, or replacing a character in an existing clip. It needs no extra settings."},
+{"n":8,"id":"recast_8_generate","label":"BODY SWAP","rec":"recast","text":"Press Swap Body, and your new video appears in the gallery. Hover to download it, post it, or delete it."},
+{"n":9,"id":"recast_9_library","label":"BODY SWAP","rec":"recast","text":"The Library button holds your saved videos and images, so you can reuse a performance or a character without uploading again."}
+]}

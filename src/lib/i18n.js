@@ -7,6 +7,7 @@ const translations = {
         'nav.cinema': 'Cinema Studio',
         'nav.workflows': 'Workflows',
         'nav.agents': 'Agents',
+        'nav.smartsales': 'SmartSales AI',
         'nav.settings': 'Settings',
 
         // Sidebar

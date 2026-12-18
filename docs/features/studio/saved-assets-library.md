@@ -13,7 +13,6 @@ code:
   - supabase/migrations/20261106000000_user_assets.sql
   - packages/studio/src/components/UniversalMediaUploader.jsx
   - src/apps/motion-director/components/MotionPromptBar.jsx
-  - src/apps/motion-studio/components/MotionPromptBar.jsx
   - components/social-publishing/thumbnail/ReferenceUploadZone.tsx
 ---
 
@@ -21,7 +20,7 @@ code:
 Every image, video or audio file you upload, and every result a studio generates, is saved to your account. A "Library" or "Saved" button in the studio lets you pick any of them again instead of uploading the file twice. Saved copies are kept in your own storage, so they keep working after the one-hour address the upload service gives out has expired.
 
 ## Where in the app
-A "Library" (Image, Video, Cinema, Lip Sync, Clipping, Layers, Edit tools) or "Saved" (Motion Control, Recast, Marketing, Motion Studio, Motion Director, the shared media uploader, and the reference picker in the publish dialog's thumbnail step) button next to the upload controls. Choosing an item fills the input the way an upload would. The x on an item removes it from your library.
+A "Library" (Image, Video, Cinema, Lip Sync, Clipping, Layers, Edit tools) or "Saved" (Motion Control, Recast, Marketing, Motion Director, the shared media uploader, and the reference picker in the publish dialog's thumbnail step) button next to the upload controls. Choosing an item fills the input the way an upload would. The x on an item removes it from your library.
 
 ## Depends on
 - Table `public.user_assets` (migration `20261106000000_user_assets.sql`; RLS on, server access only).

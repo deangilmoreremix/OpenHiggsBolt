@@ -1,0 +1,12 @@
+{"studio":"cinema","sections":[
+{"n":1,"id":"cinema_1_open","label":"CINEMA STUDIO","rec":"cinema","text":"Next, Cinema Studio. Instead of only describing a scene, you choose the actual camera, lens, focal length and aperture, like a director of photography."},
+{"n":2,"id":"cinema_2_shoot","label":"CINEMA STUDIO","rec":"cinema","text":"Describe your scene, here a lone astronaut walking across a neon lit rainy street at night. Press Shoot, and your cinematic image lands in the gallery."},
+{"n":3,"id":"cinema_3_gallery","label":"CINEMA STUDIO","rec":"cinema","text":"Hover over a shot to copy the prompt, copy the image, post it, download it, or delete it. Each card also notes which camera took the shot."},
+{"n":4,"id":"cinema_4_panel","label":"CINEMA STUDIO","rec":"cinema","text":"The camera button at the bottom opens Camera settings. Four columns: Camera, Lens, Focal length and Aperture. Each one is a scrolling wheel."},
+{"n":5,"id":"cinema_5_bodies","label":"CINEMA STUDIO","rec":"cinema","text":"The Camera column has six camera bodies, from a modular eight K digital camera to a classic sixteen millimeter film camera. The Lens column has eleven lenses, such as anamorphic, vintage prime, extreme macro, and a creative tilt lens. Click any one to bring it into the center."},
+{"n":6,"id":"cinema_6_focal","label":"CINEMA STUDIO","rec":"cinema","text":"Focal length runs from eight millimeter ultra wide to eighty five millimeter portrait. Aperture offers f one point four for creamy shallow focus, f four for balance, and f eleven for deep focus. Press Escape and your setup is saved on the button."},
+{"n":7,"id":"cinema_7_aspect","label":"CINEMA STUDIO","rec":"cinema","text":"Choose your frame. Sixteen by nine, ultra wide twenty one by nine, vertical nine by sixteen, square, or four by five. We pick ultra wide for a true cinema look."},
+{"n":8,"id":"cinema_8_resolution","label":"CINEMA STUDIO","rec":"cinema","text":"And the resolution. One K, two K, or four K for the sharpest result."},
+{"n":9,"id":"cinema_9_reference","label":"CINEMA STUDIO","rec":"cinema","text":"You can also add one optional reference image. Upload a product shot, describe the cinematic treatment you want, and press Shoot. The model reworks your picture with the camera you chose."},
+{"n":10,"id":"cinema_10_library","label":"CINEMA STUDIO","rec":"cinema","text":"The Library button holds your saved images, shared across every studio, ready to use as a reference."}
+]}

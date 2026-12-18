@@ -1,0 +1,117 @@
+{
+  "id": "photo-to-clip",
+  "title": "Turn a photo into an animated video clip",
+  "goal": "You end up with a short video clip in which a picture you made (or already had) comes to life, saved as a video file.",
+  "bestFor": "Anyone who wants a moving clip from a single picture, such as a product shot, a character or a social post, without filming anything.",
+  "whatYouNeed": [
+    "Your own MuAPI key added in the app's settings. Image Studio, Edit Studio and Video Studio all need it to generate anything.",
+    "Either a short description of the picture you want, or your own photo (JPG, PNG or WebP, 10MB or less).",
+    "A short idea of the movement you want, for example a slow camera push or hair moving in the wind."
+  ],
+  "studios": [
+    "image",
+    "edit",
+    "video"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "studio": "image",
+      "action": "Create your starting picture in Image Studio (skip this step if you already have a photo you like).",
+      "buttons": [
+        "Image Studio",
+        "Generate",
+        "Download"
+      ],
+      "details": "Open the Image Studio tab. Type what you want to see in the prompt box at the bottom, for example a single clear subject with a simple background. Pick a model and an aspect ratio if you want to change them, then click Generate. Your pictures appear in the gallery above the prompt bar. Hover over a tile to show the Download button. If you set the batch stepper to 2 to 4 and one request fails, none of that batch is added to the gallery, so try 1 first.",
+      "result": "One or more generated images in the Image Studio gallery (the gallery keeps the newest 50 in this browser). A downloaded image file if you click Download.",
+      "handoff": "Click Download on the tile you like and keep the file. Next you can upload it in Edit Studio. If you are signed in, finished generations may also be added to your Library automatically, so you can pick the picture there with the Saved button."
+    },
+    {
+      "n": 2,
+      "studio": "edit",
+      "action": "Optional: polish the picture in Edit Studio before animating it.",
+      "buttons": [
+        "Edit Studio",
+        "Image Upscale",
+        "AI Image Editor",
+        "Background Remover",
+        "Upload image",
+        "Saved",
+        "Generate",
+        "Download"
+      ],
+      "details": "Open the Edit Studio tab and click a card. Image Upscale makes a low quality picture larger and sharper. AI Image Editor changes things in a photo from a short description of the change. Background Remover cuts out the subject. In the card, click Upload image and choose your file (JPG, PNG or WebP, 10MB or less), or click Saved to pick something from your library, or paste an image link and click Add. Then click Generate and wait. If AI Image Editor shows a Mask image box, it is required for that model.",
+      "result": "An improved picture shown in the Result panel of the Edit Studio card.",
+      "handoff": "Click Download under the result and keep the file. In Video Studio you can then add it with the upload button, or pick it with Library if it was saved there."
+    },
+    {
+      "n": 3,
+      "studio": "video",
+      "action": "Animate the picture in Video Studio and download the clip.",
+      "buttons": [
+        "Video Studio",
+        "Library",
+        "Video mode",
+        "Animate image",
+        "Generate",
+        "Download"
+      ],
+      "details": "Open the Video Studio tab. Add your picture with the image upload button in the prompt bar (its tooltip says how many reference images the model takes) or click Library and pick the picture. Use the video mode button and choose Animate image if it is not already selected. Describe the movement in the prompt box (optional for some models, required for others). Change Duration, Aspect Ratio or Resolution if those buttons are shown, then click Generate. Images must be 10MB or less. The clip appears in the gallery on top.",
+      "result": "A finished video in the Video Studio gallery (the newest 30 are kept in this browser). A downloaded .mp4 file after you click Download on the tile."
+    }
+  ],
+  "checkpoints": [
+    "After step 1 or 2, the picture shows exactly what you want to animate (clear subject, nothing you do not want moving).",
+    "Before you click Generate in Video Studio, your picture shows as a small preview in the prompt bar and the mode says Animate image.",
+    "After Generate, the clip plays in the gallery. If it is wrong, change the motion description and generate again."
+  ],
+  "troubleshooting": [
+    {
+      "problem": "Generate does nothing, or a message says to add your muapi API key.",
+      "fix": "Add your MuAPI key in the app settings, then click Generate again. In Image Studio a missing prompt shows 'Please enter a prompt to generate an image.'"
+    },
+    {
+      "problem": "My picture is refused when I upload it.",
+      "fix": "Use a JPG, PNG or WebP file of 10MB or less. Image Studio shows 'The following images are too large (max 10MB)' and Video Studio shows 'Image exceeds 10MB limit.'"
+    },
+    {
+      "problem": "Video Studio says 'Please upload at least one reference image first.'",
+      "fix": "Add your picture with the image upload button or Library, and set the video mode to Animate image."
+    },
+    {
+      "problem": "I cannot find my earlier picture in Library.",
+      "fix": "Library may be empty if you are signed out or nothing has been saved yet. Upload the downloaded file again instead."
+    },
+    {
+      "problem": "The Generate button in Edit Studio is greyed out.",
+      "fix": "An upload is still running ('Uploading... N%'). Wait for it to finish."
+    }
+  ],
+  "relatedJourneys": [
+    "talking-video"
+  ],
+  "sourceFiles": [
+    "src/data/askKb/image.json",
+    "src/data/askKb/edit.json",
+    "src/data/askKb/video.json",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/lib/assetStore.js",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/uploadContract.js",
+    "components/StandaloneShell.js",
+    "packages/studio/src/components/ImageStudio.jsx",
+    "packages/studio/src/components/VideoStudio.jsx",
+    "packages/studio/src/components/edit/EditToolPlayground.jsx",
+    "packages/studio/src/editTools.js",
+    "packages/studio/src/messages/en/imageStudio.json",
+    "packages/studio/src/messages/en/videoStudio.json"
+  ],
+  "notConfirmed": [
+    "Which video model animates photos best, and which durations, resolutions, aspect ratios and reference counts each model allows (read from the model catalog at run time).",
+    "Whether finished generations are always added to Library: the code saves them on a best effort basis and the Library server route was not read, so signed-in versus signed-out behaviour is not verified. Downloading and uploading is the safe route.",
+    "Price or credit cost, how long generation takes, and which plan unlocks each studio (none found in the code read).",
+    "Whether the video mode switches to Animate image by itself when you add a picture (code suggests it picks a model that takes images, not traced to the screen).",
+    "Exact prompt placeholder wording in Video Studio for Animate image, which depends on the model."
+  ]
+}

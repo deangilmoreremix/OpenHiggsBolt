@@ -24,6 +24,12 @@
     ],
     "baseUrl": ".",
     "paths": {
+      "@vo/*": [
+        "./apps/video-outreach/src/*"
+      ],
+      "@cinegen/*": [
+        "./apps/video-outreach/src/cinegen/*"
+      ],
       "@/*": [
         "./src/*",
         "./*"
@@ -90,6 +96,7 @@
   ],
   "exclude": [
     "node_modules",
+    "vendor/postmill",
     "dist",
     ".next"
   ]

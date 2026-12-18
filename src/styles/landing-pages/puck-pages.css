@@ -1,5 +1,5 @@
 /* Responsive building blocks for the editable (Puck) landing pages. Mobile first, no fixed canvas. */
-.pk-page { --pk-accent: #2563eb; --pk-bg: #fff; --pk-text: #0f172a; --pk-muted: color-mix(in srgb, var(--pk-text) 68%, var(--pk-bg)); --pk-card: color-mix(in srgb, var(--pk-bg) 94%, var(--pk-text)); --pk-line: color-mix(in srgb, var(--pk-text) 14%, transparent); --pk-radius: 14px;
+.pk-page { --pk-accent: #2563eb; --pk-bg: #fff; --pk-text: #0f172a; --pk-muted: color-mix(in srgb, var(--pk-text) 74%, var(--pk-bg)); --pk-card: color-mix(in srgb, var(--pk-bg) 94%, var(--pk-text)); --pk-line: color-mix(in srgb, var(--pk-text) 14%, transparent); --pk-radius: 14px;
   min-height: 100%; background: var(--pk-bg); color: var(--pk-text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
 .pk-page *, .pk-page *::before, .pk-page *::after { box-sizing: border-box; }
 .pk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -169,6 +169,24 @@
 
 /* Video slot: the play button drawn over the picture, the editor's "your video goes here" mock, and the still picture. */
 .pk-video { position: relative; }
+/* Embedded video (YouTube, Vimeo, Wistia): a click-to-load facade, then the provider's own player, in the same 16:9 slot as a video file. */
+.pk-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--pk-radius); overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+.pk-embed-stage { position: absolute; inset: 0; }
+.pk-embed-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pk-embed-facade { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: linear-gradient(135deg, #1e293b 0%, #334155 55%, #475569 100%); cursor: pointer; display: block; color: #fff; }
+.pk-embed-facade:disabled { cursor: progress; }
+.pk-embed-facade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pk-embed-facade:hover .pk-video-play { transform: translate(-50%, -50%) scale(1.07); background: rgba(8,12,24,.72); }
+.pk-embed-facade:focus-visible { outline: 3px solid var(--pk-accent, #fff); outline-offset: -3px; }
+.pk-embed-badge { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(8,12,24,.7); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; }
+.pk-embed-loading { position: absolute; right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(8,12,24,.7); color: #fff; font-size: 12px; font-weight: 600; }
+.pk-embed-error { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; background: #0f172a; color: #fff; overflow: auto; }
+.pk-embed-error-title { margin: 0; font-size: clamp(14px, 2.4vw, 18px); font-weight: 700; }
+.pk-embed-error a { color: inherit; text-decoration: underline; }
+.pk-embed-error .pk-btn { text-decoration: none; }
+.pk-embed-source { margin: 0; font-size: 12px; opacity: .8; overflow-wrap: anywhere; }
+.pk-embed-note { margin: 8px 0 0; font-size: 12px; opacity: .75; }
+.pk-video--embed { max-width: 100%; }
 .pk-video-play { position: absolute; left: 50%; top: 50%; width: clamp(56px, 9%, 96px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid rgba(255,255,255,.92); background: rgba(8,12,24,.55); backdrop-filter: blur(2px); cursor: pointer; padding: 0; box-shadow: 0 8px 28px rgba(0,0,0,.4); transition: transform .15s ease, background .15s ease; }
 .pk-video-play::before { content: ""; position: absolute; left: 53%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: .62em 0 .62em 1em; border-color: transparent transparent transparent #fff; font-size: clamp(14px, 2.2vw, 24px); }
 .pk-video-play:hover { transform: translate(-50%, -50%) scale(1.07); background: rgba(8,12,24,.72); }
@@ -188,3 +206,93 @@
 @media (prefers-reduced-motion: reduce) { .pk-pointer-arrow { animation: none; } }
 .pk-privacy a { color: inherit; text-decoration: underline; }
 .pk-gate-card .pk-form { margin: 0; }
+
+/* Video viewer extras: text on the video, and a button that appears at a chosen moment */
+.pk-video-overlay { position: absolute; left: 12px; top: 12px; max-width: 70%; z-index: 2; padding: 6px 12px; border-radius: 999px; background: rgba(8,12,24,.62); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
+.pk-video-cta { position: absolute; right: 12px; bottom: 52px; z-index: 2; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+
+/* ---------- long unbroken words never push the page sideways (VP-129) ----------
+   A grid or flex child defaults to min-width:auto, i.e. as wide as its longest word, and an implicit grid column is
+   "auto" for the same reason. Zero-specificity :where() rules let every design inherit this and still override it. */
+.pk-page :where(div, section, article, header, footer, nav, ul, ol, li, form, figure, blockquote, details, summary) { min-width: 0; }
+.pk-page :where(h1, h2, h3, h4, h5, h6, p, li, span, b, strong, i, em, small, a, label, blockquote, figcaption, summary, td, th, dt, dd, button, .pk-headline, .pk-subhead) { overflow-wrap: anywhere; }
+.pk-page :where(.pk-hero, .pk-hero-copy) { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .pk-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 1100px) { .pk-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, .9fr); } }
+
+/* Profile cards and image gallery (sections filled from approved website facts; see puck/profileBlocks.jsx) */
+.pk-pcards, .pk-gallery { max-width: 1480px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px); display: grid; gap: 16px; }
+.pk-pcards-head { display: grid; gap: 8px; }
+.pk-pcards-list, .pk-gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.pk-pcard { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--pk-line); border-radius: calc(var(--pk-radius) + 2px); background: var(--pk-card); }
+.pk-pcard-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; }
+.pk-pcard-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 16px 16px 0; border-radius: var(--pk-radius); background: color-mix(in srgb, var(--pk-accent) 14%, transparent); color: var(--pk-accent); }
+.pk-pcard-icon .pk-ico { width: 24px; height: 24px; }
+@media (max-width: 640px) { .pk-pcards-list { grid-template-columns: 1fr; } }
+.pk-pcard-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.pk-pcard-meta { margin: 0; font-weight: 700; color: var(--pk-text); border-left: 3px solid var(--pk-accent); padding-left: 8px; }
+.pk-gallery-item { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.pk-gallery-item .pk-pcard-img { border-radius: var(--pk-radius); }
+.pk-gallery-cap { color: var(--pk-muted); }
+
+/* Video reply block */
+.pk-reply { display: grid; gap: 12px; max-width: 640px; margin: 0 auto; padding: 24px 16px; text-align: center; }
+.pk-reply-h { margin: 0; }
+.pk-reply-sub, .pk-reply-note { margin: 0; opacity: .8; font-size: 14px; }
+.pk-reply-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.pk-reply-stage { display: grid; gap: 10px; justify-items: center; }
+.pk-reply-video { width: 100%; max-height: 60vh; border-radius: 12px; background: #000; object-fit: contain; }
+.pk-reply-clock { margin: 0; font-variant-numeric: tabular-nums; display: inline-flex; gap: 6px; align-items: center; }
+.pk-reply-dot { width: 10px; height: 10px; border-radius: 50%; background: #e11d48; animation: pk-reply-pulse 1s ease-in-out infinite; }
+.pk-reply-bar { width: 100%; }
+.pk-reply-err:empty { display: none; }
+/* The completion message is a live region that is always in the page; while it is empty it takes no space. */
+.pk-reply-live:empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.pk-reply-live:focus { outline: none; }
+/* The file input is visually hidden, so its label shows the focus ring (keyboard users tab onto the input). */
+.pk-reply-actions label.pk-btn:focus-within { outline: 3px solid var(--pk-accent, currentColor); outline-offset: 3px; }
+@keyframes pk-reply-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .pk-reply-dot { animation: none; } }
+
+/* VP-019 gallery layouts: grid, carousel (scroll-snap, no script needed), masonry (grid + container query); VP-020 question list */
+.pk-gallery-box { container-type: inline-size; container-name: pkgal; min-width: 0; }
+.pk-gallery-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--pk-radius); background: color-mix(in srgb, var(--pk-line) 40%, transparent); }
+.pk-gallery-open { display: block; border-radius: var(--pk-radius); cursor: zoom-in; } .pk-gallery-open:focus-visible { outline: 3px solid var(--pk-accent); outline-offset: 2px; }
+.pk-gallery--carousel .pk-gallery-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; padding-bottom: 8px; }
+.pk-gallery--carousel .pk-gallery-item { flex: 0 0 min(80%, 360px); scroll-snap-align: start; } .pk-gallery--carousel .pk-gallery-grid:focus-visible { outline: 3px solid var(--pk-accent); outline-offset: 2px; }
+.pk-gallery-nav { display: flex; gap: 8px; }
+.pk-gallery--masonry .pk-gallery-grid { grid-auto-flow: dense; grid-auto-rows: 120px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pk-gallery--masonry .pk-gallery-item { grid-row: span 2; } .pk-gallery--masonry .pk-gallery-item--tall { grid-row: span 3; }
+.pk-gallery--masonry .pk-gallery-img { height: 100%; aspect-ratio: auto; }
+@container pkgal (min-width: 560px) { .pk-gallery--masonry .pk-gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container pkgal (min-width: 900px) { .pk-gallery--masonry .pk-gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pk-gallery-more, .pk-faqs-more { margin: 0; color: var(--pk-muted); font-size: 13px; }
+.pk-lightbox { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .88); padding: 56px 12px; touch-action: pan-y; }
+.pk-lightbox-fig { margin: 0; max-width: min(100%, 1200px); max-height: 100%; display: grid; gap: 8px; justify-items: center; }
+.pk-lightbox-img { max-width: 100%; max-height: calc(100vh - 160px); object-fit: contain; border-radius: 6px; }
+.pk-lightbox-cap { color: #fff; font-size: 14px; text-align: center; } .pk-lightbox-count { opacity: .75; }
+.pk-lightbox-btn { position: absolute; background: #fff; color: #111; border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; } .pk-lightbox-btn:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+.pk-lightbox-close { top: 8px; right: 8px; } .pk-lightbox-prev { left: 8px; top: 50%; transform: translateY(-50%); } .pk-lightbox-next { right: 8px; top: 50%; transform: translateY(-50%); }
+@media (prefers-reduced-motion: reduce) { .pk-gallery--carousel .pk-gallery-grid { scroll-behavior: auto; } .pk-lightbox, .pk-lightbox * { transition: none !important; animation: none !important; } }
+.pk-faqs { max-width: 900px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px); display: grid; gap: 12px; }
+.pk-faqs-list { display: grid; } .pk-faq--section { padding: 12px 0; font-size: 16px; } .pk-faq--section summary { padding: 4px 0; min-height: 24px; } .pk-faq--section summary:focus-visible { outline: 3px solid var(--pk-accent); outline-offset: 2px; } .pk-faq--section p { line-height: 1.6; overflow-wrap: anywhere; } .pk-faq--section a { color: var(--pk-accent); text-decoration: underline; }
+/* Contact details (VP-022) and imported logos (VP-023): readable on any page colour, no fixed widths, links underlined (not colour alone). */
+.pk-contact { max-width: 900px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px); display: grid; gap: 12px; overflow-wrap: anywhere; }
+.pk-contact-name { margin: 0; font-weight: 700; font-size: 18px; }
+.pk-contact-list { margin: 0; display: grid; gap: 10px; }
+.pk-contact-row { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: 4px 16px; align-items: baseline; }
+.pk-contact-row dt { font-weight: 600; color: var(--pk-muted); } .pk-contact-row dd { margin: 0; line-height: 1.5; }
+.pk-contact a { color: var(--pk-accent); text-decoration: underline; text-underline-offset: 3px; } .pk-contact a:focus-visible, .pk-contact-reveal:focus-visible { outline: 3px solid var(--pk-accent); outline-offset: 2px; }
+.pk-contact-reveal { font: inherit; background: none; border: 1px solid currentColor; border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; color: inherit; }
+.pk-contact-places .pk-h3 { margin: 8px 0; font-size: 18px; }
+.pk-contact-locs { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.pk-contact-loc { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 12px; padding: 14px; display: grid; gap: 6px; align-content: start; }
+.pk-contact-loc p { margin: 0; line-height: 1.5; } .pk-contact-loc-name { margin: 0; font-size: 16px; }
+.pk-contact-badge { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.pk-contact-social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.pk-contact-hours { white-space: pre-line; }
+@media (max-width: 640px) { .pk-contact-row { grid-template-columns: 1fr; gap: 0; } }
+.pk-logo-img { display: block; max-width: 100%; }
+.pk-logo-chip { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 10px; } .pk-logo-chip--light { background: #ffffff; } .pk-logo-chip--dark { background: #0f172a; }
+.pk-hero-logo, .pk-footer-logo { margin: 0 0 12px; display: flex; }
+

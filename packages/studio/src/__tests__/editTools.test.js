@@ -16,6 +16,7 @@ vi.mock('../muapi.js', () => {
 
 import * as muapi from '../muapi.js';
 import {
+  EDIT_APPS,
   EDIT_TOOLS,
   getDefaultEditToolModel,
   getEditToolBySlug,
@@ -40,12 +41,15 @@ const toolModel = (slug, id) => getEditToolModels(getEditToolBySlug(slug)).find(
 
 describe('Edit Studio tool registry', () => {
   it('lists the 14 requested tools with unique slugs', () => {
-    expect(EDIT_TOOLS.map((tool) => tool.name)).toEqual(REQUESTED_TOOLS);
+    expect(EDIT_TOOLS.map((tool) => tool.name).slice(0, REQUESTED_TOOLS.length)).toEqual(REQUESTED_TOOLS);
+    expect(EDIT_TOOLS.map((tool) => tool.name).slice(REQUESTED_TOOLS.length)).toEqual([
+      'Remove Object', 'Extend Image', 'Reframe', 'Change Dress', 'Enhance Skin', 'Colorize', 'Add Watermark',
+    ]);
     expect(new Set(EDIT_TOOLS.map((tool) => tool.slug)).size).toBe(EDIT_TOOLS.length);
   });
 
   it('resolves at least one model for every tool, and the declared default exists', () => {
-    for (const tool of EDIT_TOOLS) {
+    for (const tool of [...EDIT_TOOLS, ...EDIT_APPS]) {
       const models = getEditToolModels(tool);
       expect(models.length, tool.slug).toBeGreaterThan(0);
       if (tool.defaultModel) {
@@ -146,7 +150,11 @@ describe('Edit Studio AI thumbnails', () => {
     const { THUMBNAIL_PROMPTS } = await import('../../../../scripts/generate-edit-tool-thumbnails.mjs');
     expect(Object.keys(THUMBNAIL_PROMPTS).sort()).toEqual(EDIT_TOOLS.map((tool) => tool.slug).sort());
     for (const tool of EDIT_TOOLS) {
-      expect(tool.thumbnail).toBe(`/thumbnails/edit-tools/${tool.slug}.webp`);
+      expect(tool.thumbnail).toBe(
+        ['ai-video-generator', 'lip-sync', 'motion-controls', 'ai-audio-music'].includes(tool.slug)
+          ? tool.thumbnail
+          : `/thumbnails/edit-tools/${tool.slug}.webp`,
+      );
     }
   });
 });

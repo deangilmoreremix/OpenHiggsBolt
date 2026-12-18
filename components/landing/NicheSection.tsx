@@ -1,7 +1,9 @@
 'use client';
 import DemoCarousel from './DemoCarousel';
+import Reveal from './Reveal';
 import { getDemosForNiche } from '@/data/nicheDemos';
 import { type NicheConfig } from '@/data/nicheContent';
+import { withoutLogoClips } from '@/data/landingBranding';
 
 type NicheSectionProps = {
   niche: NicheConfig;
@@ -17,7 +19,9 @@ type NicheSectionProps = {
  * attached to each demo card.
  */
 export default function NicheSection({ niche, demos, withAnchor = true }: NicheSectionProps) {
-  const activeDemos = demos ?? getDemosForNiche(niche.id);
+  // Logo-bearing clips are kept off the landing page (see docs/audits/landing-demo-videos.md).
+  const activeDemos = withoutLogoClips(demos ?? getDemosForNiche(niche.id));
+  if (activeDemos.length === 0) return null;
 
   return (
     <section className="border-y border-white/10 bg-[#030303] py-24" id={withAnchor ? `niche-${niche.id}` : undefined}>
@@ -29,12 +33,14 @@ export default function NicheSection({ niche, demos, withAnchor = true }: NicheS
           <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">
             {niche.heading}
           </h2>
-          <p className="mt-5 text-lg leading-8 text-white/60">{niche.subtext}</p>
+          <Reveal delay={80}>
+            <p className="mt-5 text-lg leading-8 text-white/60">{niche.subtext}</p>
+          </Reveal>
         </div>
 
-        <div className="mt-10">
+        <Reveal delay={160} className="mt-10">
           <DemoCarousel demos={activeDemos} label={`${niche.label} demos`} />
-        </div>
+        </Reveal>
       </div>
     </section>
   );

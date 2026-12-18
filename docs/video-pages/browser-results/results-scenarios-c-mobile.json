@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-12-13T11:39:59.584Z",
+  "scenario": "C interactive video on a phone (touch)",
+  "standIn": [
+    "stand-in Supabase REST server",
+    "touch emulation in desktop Chromium (not a real phone or Safari)",
+    "example.com destinations stubbed"
+  ],
+  "total": 17,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the page opens with no horizontal overflow and no page error",
+      "tag": "layout",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the browser is in touch mode (coarse pointer)",
+      "tag": "setup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: tapping a chapter moves the video to that chapter (2 s)",
+      "tag": "chapters",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the timed button shows at its time",
+      "tag": "cta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the timed button is a comfortable tap target (>= 40 px tall) and inside the screen",
+      "tag": "cta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: tapping the timed button opens its destination in a new tab",
+      "tag": "cta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the tap is recorded as a button click",
+      "tag": "cta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the hotspot is a real button of at least 32 px on each side",
+      "tag": "hotspot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: tapping the hotspot opens its link",
+      "tag": "hotspot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the end screen shows its text, link and a Watch again button",
+      "tag": "end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the end screen fits the screen (no overflow)",
+      "tag": "end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: tapping Watch again clears the end screen and plays from the start",
+      "tag": "end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: no page error during the whole run",
+      "tag": "layout",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the timed form opens at its cue and pauses the video",
+      "tag": "form",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: the timed form fits the screen width",
+      "tag": "form",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: sending the timed form stores a lead with the typed e-mail",
+      "tag": "form",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "C interactive video on a phone (touch)",
+      "name": "phone: no page error in the form run",
+      "tag": "form",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

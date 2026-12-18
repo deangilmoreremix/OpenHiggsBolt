@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useLenis, scrollToTarget } from './fx/SmoothScroll';
 import { type NicheConfig } from '@/data/nicheContent';
 
@@ -13,6 +13,7 @@ import { type NicheConfig } from '@/data/nicheContent';
  */
 export default function IndustryNav({ niches }: { niches: NicheConfig[] }) {
   const lenis = useLenis();
+  const reducedMotion = useReducedMotion();
   const [viewportRef, embla] = useEmblaCarousel({ dragFree: true, containScroll: 'trimSnaps', align: 'start' });
   const [active, setActive] = useState<string | null>(null);
 
@@ -43,8 +44,8 @@ export default function IndustryNav({ niches }: { niches: NicheConfig[] }) {
   return (
     <nav
       aria-label="Jump to an industry"
-      className="sticky z-30 border-b border-white/10 bg-black/75 backdrop-blur-xl"
-      style={{ top: 'var(--landing-header-h, 60px)' }}
+      className="sticky z-30 border-b border-white/10 bg-black/75 backdrop-blur-xl motion-safe:transition-[top] motion-safe:duration-300"
+      style={{ top: 'var(--landing-header-visible, var(--landing-header-h, 60px))' }}
     >
       <div className="mx-auto max-w-7xl px-6 py-3">
         <div className="embla-viewport" ref={viewportRef}>
@@ -71,7 +72,7 @@ export default function IndustryNav({ niches }: { niches: NicheConfig[] }) {
                       <motion.span
                         layoutId="industry-nav-active"
                         className="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }}
                       />
                     )}
                     <span className="relative">{n.label}</span>

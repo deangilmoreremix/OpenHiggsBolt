@@ -40,3 +40,27 @@ verify_jwt = false
 # (`x-internal-service-token` = INTERNAL_FUNCTION_SECRET, 401 UNAUTHORIZED
 # otherwise). Direct public calls are rejected.
 verify_jwt = false
+
+[functions.outreach-alerts]
+# Mirrors the deployed setting on the shared project; auth is enforced in-function.
+verify_jwt = false
+
+[functions.lead-capture]
+# Mirrors the deployed setting on the shared project; auth is enforced in-function.
+verify_jwt = false
+
+[functions.muapi-proxy]
+# Mirrors the deployed setting on the shared project; auth is enforced in-function.
+verify_jwt = false
+
+[functions.process-upload]
+# Mirrors the deployed setting on the shared project; auth is enforced in-function.
+verify_jwt = false
+
+[functions.ai-cinematic-prompt-generator]
+# Mirrors the deployed setting on the shared project; auth is enforced in-function.
+verify_jwt = false
+
+[functions.ai-thumbnail-generator]
+# Mirrors the deployed setting on the shared project; auth is enforced in-function.
+verify_jwt = false

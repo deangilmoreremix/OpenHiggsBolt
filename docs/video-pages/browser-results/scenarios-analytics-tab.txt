@@ -1,0 +1,141 @@
+Pages
+Published
+Copy link
+Embed
+Open
+Unpublish
+SAVE
+Design
+Personal links
+Leads
+Analytics
+VIEWS
+5
+PLAYS
+4
+PLAY RATE
+80%
+COMPLETED
+2
+BUTTON CLICKS
+2
+LEADS
+3
+LIKES
+0
+PEOPLE (PERSONAL LINKS)
+1
+A/B TESTS
+compare two versions of this page
+INSIGHTS
+
+Based on 5 visits with detailed events.
+
+FUNNEL BY VISIT
+Viewed the page
+5 (100%)
+Started the video
+4 (80%)
+Watched half
+2 (40%)
+Finished the video
+2 (40%)
+Clicked a button
+1 (20%)
+Submitted the form
+1 (20%)
+Funnel by visit
+STEP	VISITS	OF ALL VISITS	OF THE STEP BEFORE
+Viewed the page	5	100%	–
+Started the video	4	80%	80%
+Watched half	2	40%	50%
+Finished the video	2	40%	100%
+Clicked a button	1	20%	50%
+Submitted the form	1	20%	100%
+WHAT TO LOOK AT
+Only 5 visits so far. Reports become useful around 30 or more.
+VIDEO RETENTION
+0%
+25%
+50%
+75%
+100%
+0s
+Time in the video (seconds)
+Viewers still watching
+
+A biggest drop-off is named once at least 20 viewers have watched (4 so far).
+
+Show as a table
+BUTTONS
+Button performance
+BUTTON	PAGE VERSION	CLICKS	VISITS THAT CLICKED	CLICK RATE WHEN SHOWN
+button-1	0	2	2	not tracked
+FORM
+Form completion
+MEASURE	VALUE
+Started the form	3
+Sent the form	3
+Started but did not send	0
+Abandonment of those who started	0%
+Visitors who sent it	60%
+
+Counts only. What people typed is never part of this report.
+
+WHERE VISITORS STOP IN THE FORM
+
+3 visits started it, 3 sent it, 0 stopped part way.
+
+Box 1
+3 (100%)
+Box 2
+2 (66.7%)
+Box 3
+2 (66.7%)
+Where visitors stopped in form 1
+BOX	VISITS THAT REACHED IT	STOPPED HERE WITHOUT SENDING
+Box 1	3	0
+Box 2	2	0
+Box 3	2	0
+
+A box is counted when a visitor clicks or taps into it. Only the box number is kept, never what was typed.
+
+SCROLL DEPTH
+25% down
+60% (3)
+50% down
+60% (3)
+75% down
+60% (3)
+100% down
+60% (3)
+Scroll depth
+DEPTH	VISITS	SHARE
+25%	3	60%
+50%	3	60%
+75%	3	60%
+100%	3	60%
+DEVICES
+Views by device
+DEVICE	VIEWS
+desktop	5
+SOURCES
+Views by source
+SOURCE	VIEWS
+newsletter / email	2
+Direct or unknown	2
+google.com	1
+HEAT MAPS
+Clicks
+Scroll depth
+Video watched
+Personal links
+All devices
+Desktop
+Tablet
+Mobile
+Last 7 days
+Last 30 days
+Last 90 days
+
+Not enough visits yet. A spot or second appears once at least 3 different visitors reached it, so no single visitor can be picked out.
