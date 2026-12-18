@@ -36,6 +36,26 @@ async function loadLatestCandidates() {
   return [...account, ...live];
 }
 
+/** The hand-off payload for the newest saved image/video, refreshed when the window regains focus. */
+export function useLatestCreationOptions(studioTab, originStudio) {
+  const [items, setItems] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () => {
+      loadLatestCandidates().then((list) => { if (!cancelled) setItems(list); });
+    };
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => { cancelled = true; window.removeEventListener('focus', refresh); };
+  }, [studioTab]);
+
+  return useMemo(
+    () => latestCreationToPersonalizeOptions(items, originStudio || PERSONALIZE_CHROME_STUDIOS[studioTab] || 'apps'),
+    [items, studioTab, originStudio],
+  );
+}
+
 /**
  * @param {object} props
  * @param {string} props.studioTab shell tab id (a key of PERSONALIZE_CHROME_STUDIOS), or any id when `originStudio` is given
@@ -49,22 +69,7 @@ export default function LatestCreationPersonalize({
   className = PERSONALIZE_TOOLBAR_CLASS,
   disabledClassName = PERSONALIZE_TOOLBAR_DISABLED_CLASS,
 }) {
-  const [items, setItems] = useState([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    const refresh = () => {
-      loadLatestCandidates().then((list) => { if (!cancelled) setItems(list); });
-    };
-    refresh();
-    window.addEventListener('focus', refresh);
-    return () => { cancelled = true; window.removeEventListener('focus', refresh); };
-  }, [studioTab]);
-
-  const options = useMemo(
-    () => latestCreationToPersonalizeOptions(items, originStudio || PERSONALIZE_CHROME_STUDIOS[studioTab] || 'apps'),
-    [items, studioTab, originStudio],
-  );
+  const options = useLatestCreationOptions(studioTab, originStudio);
 
   return (
     <PersonalizeToolbarAction

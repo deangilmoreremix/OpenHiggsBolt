@@ -41,6 +41,6 @@ describe('latestCreationToPersonalizeOptions', () => {
   })
   it('covers every studio without a prompt bar', () => {
     expect(Object.keys(PERSONALIZE_CHROME_STUDIOS).sort()).toEqual(
-      ['agents', 'agentsdr', 'apps', 'audio', 'brand-studio', 'go-ai-viral', 'smartdownloader', 'smartwarmupai', 'video-outreach', 'workflows'])
+      ['agents', 'agentsdr', 'apps', 'audio', 'brand-studio', 'go-ai-viral', 'library', 'smartchat', 'smartdownloader', 'smartreports', 'smartsales', 'smartwarmupai', 'video-outreach', 'workflows'])
   })
 })

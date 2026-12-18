@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { normalizeVideo } from '@/src/lib/landingPages/handoff.js'
 import { ui } from './ui'
+import { listLibraryMedia } from './libraryMedia'
 
 export type Video = { url: string; posterUrl: string | null; title: string; source: Record<string, unknown> }
 
@@ -17,14 +18,8 @@ export default function MediaChooser({ onPick, profileImages = [], profileVideos
 
   useEffect(() => {
     let live = true
-    // Everything a studio saved that can become a page: videos and pictures, newest first.
-    import('studio/src/lib/assetStore.js')
-      .then(async (m) => {
-        const list = m.listAssets as (o: { kind?: string; limit?: number }) => Promise<any[]>
-        const [videos, images] = await Promise.all([list({ kind: 'video', limit: 60 }).catch(() => []), list({ kind: 'image', limit: 60 }).catch(() => [])])
-        const when = (a: any) => String(a?.created_at || a?.createdAt || '')
-        return [...(videos || []).map((a) => ({ ...a, kind: 'video' })), ...(images || []).map((a) => ({ ...a, kind: 'image' }))].sort((a, b) => when(b).localeCompare(when(a)))
-      })
+    // Everything a studio saved or reported as finished (asset library + account Library), videos and pictures, newest first.
+    listLibraryMedia()
       .then((rows) => { if (live) setLibrary(rows || []) })
       .catch(() => { if (live) setLibrary([]) })
     return () => { live = false }

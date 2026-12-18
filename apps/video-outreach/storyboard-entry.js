@@ -45,6 +45,24 @@ window.openModal = (id, options = {}) => {
     .finally(() => { publishing = false; });
 };
 
+// A frame's "Add to Video Page" button: same upload-then-hand-off as Publish, but to the host's Video Pages picker
+// (window.parent.__ovOpenVideoPage, set by StoryboardFrame). The picker needs a web URL, so an inline (data:) frame is uploaded first.
+let addingToVideoPage = false;
+window.__ovOpenVideoPage = (options = {}) => {
+  if (addingToVideoPage) return;
+  const open = window.parent !== window ? window.parent.__ovOpenVideoPage : null;
+  if (typeof open !== 'function') { showToast('Video Pages is not available here.', 'error'); return; }
+  addingToVideoPage = true;
+  if (typeof options.mediaUrl === 'string' && options.mediaUrl.startsWith('data:')) showToast('Uploading your frame…', 'info');
+  durableImage(options.mediaUrl, handOffDeps)
+    .then((mediaUrl) => {
+      if (!mediaUrl) { showToast('Could not upload this frame for a Video Page.', 'error'); return; }
+      open({ ...options, mediaUrl });
+    })
+    .catch(() => showToast('Could not open Video Pages from here.', 'error'))
+    .finally(() => { addingToVideoPage = false; });
+};
+
 // "cinema-template" goes to the host in memory and handOff() uploads inline (data:) frame images first, so the studio need not strip them.
 window.__ovHandOffUploadsImages = true;
 const HANDOFF_PAGES = ['animate', 'cinema-template'];

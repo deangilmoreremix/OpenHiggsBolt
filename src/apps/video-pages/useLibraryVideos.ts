@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { normalizeVideo } from '@/src/lib/landingPages/handoff.js'
+import { listLibraryMedia } from './libraryMedia'
 
 export type CampaignVideo = { id: string; url: string; businessKey: string; label?: string }
 
@@ -15,8 +16,7 @@ export function useLibraryVideos(enabled: boolean): CampaignVideo[] {
   useEffect(() => {
     if (!enabled) return
     let live = true
-    import('studio/src/lib/assetStore.js')
-      .then((m) => (m.listAssets as (o: { kind?: string; limit?: number }) => Promise<any[]>)({ kind: 'video', limit: 60 }))
+    listLibraryMedia({ kinds: ['video'] })
       .then((rows) => {
         if (!live) return
         const seen = new Set<string>()

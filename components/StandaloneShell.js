@@ -14,6 +14,7 @@ import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from './studio-tooltips/StudioTooltips';
 import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import { createPortal } from 'react-dom';
+import LatestCreationVideoPage from '@/components/LatestCreationVideoPage';
 import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PERSONALIZE_TOOLBAR_DISABLED_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
 import { PERSONALIZE_CHROME_STUDIOS } from '@/shared/personalization/latestCreation';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
@@ -131,7 +132,10 @@ const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
 // Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
 // A studio with no media of its own yet (Edit's tool gallery) asks for `latest`: the button then hands over the newest saved creation.
 const personalizeToolbar = (options, context) => context?.latest && !options?.media?.url ? (
-  <LatestCreationPersonalize studioTab={options?.originStudio} originStudio={options?.originStudio} />
+  <>
+    <LatestCreationPersonalize studioTab={options?.originStudio} originStudio={options?.originStudio} />
+    <LatestCreationVideoPage studioTab={options?.originStudio} originStudio={options?.originStudio} />
+  </>
 ) : (
   <PersonalizeToolbarAction
     options={options}
@@ -1151,7 +1155,10 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
       <LandingPagePickerProvider>
       {personalizeSlot && ((PERSONALIZE_CHROME_STUDIOS[activeTab] && activeTab !== 'brand-studio') || (activeTab === 'muapi-studio' && !apiKey)) && createPortal(
         // GO AI Studio has its own prompt-bar button, but without a MuAPI key it shows only the "Connect your key" panel.
-        <LatestCreationPersonalize key={activeTab} studioTab={activeTab} originStudio={activeTab === 'muapi-studio' ? 'go-ai-studio' : undefined} />,
+        <div key={activeTab} className="flex items-center gap-2">
+          <LatestCreationPersonalize studioTab={activeTab} originStudio={activeTab === 'muapi-studio' ? 'go-ai-studio' : undefined} />
+          <LatestCreationVideoPage studioTab={activeTab} originStudio={activeTab === 'muapi-studio' ? 'go-ai-studio' : undefined} />
+        </div>,
         personalizeSlot,
       )}
       <div className="flex-1 min-h-0 relative overflow-hidden">

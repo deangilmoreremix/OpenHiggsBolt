@@ -98,3 +98,54 @@ export function VideoPageStep({
 }
 
 export default VideoPageStep;
+
+/**
+ * Always-visible "Video page" control for a toolbar: the real button when there is media, otherwise the same
+ * button greyed out with the reason (so the control is discoverable before anything is made).
+ */
+export function VideoPageButton({
+  mediaUrl,
+  mediaType = 'image',
+  title,
+  studio,
+  posterUrl,
+  resolveUrl,
+  label = 'Video page',
+  className,
+}: {
+  mediaUrl?: string | null;
+  mediaType?: 'image' | 'video';
+  title?: string;
+  studio?: string;
+  posterUrl?: string | null;
+  resolveUrl?: () => Promise<string | null | undefined>;
+  label?: string;
+  className?: string;
+}) {
+  if (mediaUrl || resolveUrl) {
+    return (
+      <VideoPageStep
+        mediaUrl={mediaUrl}
+        mediaType={mediaType}
+        title={title}
+        studio={studio}
+        posterUrl={posterUrl}
+        resolveUrl={resolveUrl}
+        label={label}
+        className={className}
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      disabled
+      aria-disabled="true"
+      data-video-page-step
+      title="Upload or generate an image or video first, then put it on a Video Page"
+      className={className || DEFAULT_CLASS}
+    >
+      {label}
+    </button>
+  );
+}

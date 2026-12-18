@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { store } from '@/src/lib/brandStudio/client';
 import { goalLabel } from '@/src/lib/brandStudio/goals';
 import { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
+import { VideoPageButton } from '@/components/VideoPageStep';
 import type { StudioPersonalizeOptions } from '@/shared/personalization/studioEntry';
 
 type Brand = {
@@ -186,6 +187,7 @@ export default function BrandPage() {
             <PersonalizeToolbarAction options={studioPersonalizeOptions} className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors" disabledClassName="opacity-50 cursor-not-allowed">
               Personalize
             </PersonalizeToolbarAction>
+            <VideoPageButton mediaUrl={brand?.screenshot_url} title={`${form.brand_name || 'Untitled Brand'} Brand DNA`} studio="brand-studio" className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors" />
             <button onClick={save} disabled={saving} className="rounded-lg px-4 py-2 font-semibold flex items-center gap-2 disabled:opacity-50" style={buttons.primary}>
               {saving ? <Loader2 size={16} className="animate-spin" /> : saved ? <Check size={16} /> : <Save size={16} />}
               {saved ? 'Saved' : 'Save'}
