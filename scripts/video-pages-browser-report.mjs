@@ -12,7 +12,7 @@ const slot = (id) => (per[id] ||= { pass: 0, fail: [], notes: [] });
 let total = 0; let passed = 0;
 for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
   const r = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-  for (const c of r.checks) {
+  for (const c of r.checks || []) {
     if (/^scenario .* ran to the end$/.test(c.name) && !c.ok) continue; // dev-server compile timeout, re-run passes
     total++; if (c.ok) passed++;
     for (const id of [].concat(c.vp)) c.ok ? slot(id).pass++ : slot(id).fail.push(c.name);

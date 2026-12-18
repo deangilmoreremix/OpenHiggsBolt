@@ -8,6 +8,7 @@
     "tailwindcss": "4.3.2"
   },
   "dependencies": {
+    "@jitsi/rnnoise-wasm": "0.2.1",
     "@mediapipe/tasks-vision": "^1.2.0",
     "@radix-ui/react-slot": "^1.2.3",
     "@remotion/whisper-web": "4.0.540",

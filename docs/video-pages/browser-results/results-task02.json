@@ -1,0 +1,315 @@
+{
+  "stand_in": "discovery worker answers simulated inside the spec; no live worker, site or paid AI",
+  "checks": [
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "products from the read are listed once each: the same product found twice is merged (3 products, not 4)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "a product shows its name, description, published price and currency, picture, the page it came from and when it was read",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "a product with no published price and no description stays empty (nothing is invented) and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "a price with no currency code keeps the text the page showed and no currency is guessed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-005"
+      ],
+      "name": "a service shows its description, picture and source; one the page said little about stays empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "pictures: category, dimensions, source page and the product it belongs to are shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "a service picture says which service it belongs to; the count follows PROFILE_LIMITS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "the grid offers a filter per category (logo, hero, product, service, gallery, other) and it narrows the grid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "choosing Hero shows only the hero picture; All brings every picture back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "a picture address that does not load is shown as unavailable, cannot be approved and says why",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "the owner can type a description, price and currency for a product that had none",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "a product can be removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-005"
+      ],
+      "name": "a service the site did not list can be added, and it starts approved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-005"
+      ],
+      "name": "approval is per item: the two ticked products and the ticked service are approved, the unticked service is not",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "a picture is ready to use only with approval AND a rights choice (hero approved without rights is not ready)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-005"
+      ],
+      "name": "saved profile: edited and approved products and services with their prices, descriptions, images and sources",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "saved profile: the removed product is remembered as removed, the typed service and edits are manual",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "saved profile: picture rights, approval, size, category, source and the link to the product or service",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-005",
+        "VP-006"
+      ],
+      "name": "the page handoff reads the approved items: approved products and services (and the typed price) are in the page; the unapproved ones are not",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "only rights-cleared approved pictures are on the page: tea and drain are; the unreviewed hero, the third-party gallery picture, the broken one and the unapproved extra product picture are not",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "no page errors while reviewing and creating",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-005"
+      ],
+      "name": "after a reload the saved products and services are back with their edits and approvals",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "after a reload the picture decisions are back (tea owned + approved; hero not ready; the broken one still unusable)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "the Puck page shows the approved pictures and no unapproved one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "the media chooser (\"Choose from my library\") of a picture field lists the approved business pictures first, and only those",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "choosing a business picture fills the picture field with its address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "the refresh reports the new product and the changed description, and never lists the removed product as new",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-005"
+      ],
+      "name": "after the refresh: the owner's typed product edits, the typed service and the removal are kept; the new product waits for approval",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-005",
+        "VP-006"
+      ],
+      "name": "saved after the refresh: version up, manual edits and removal kept, approved pictures still approved with their rights",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "a refresh never writes into the page itself",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-006"
+      ],
+      "name": "a second reload shows the refreshed catalogue and the same picture approvals",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "no page errors on reopen and refresh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-005",
+        "VP-006"
+      ],
+      "name": "Business A's review shows A's products, services and pictures only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-005",
+        "VP-006"
+      ],
+      "name": "Business B shows only B's products, services and pictures (nothing of Business A)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004",
+        "VP-006"
+      ],
+      "name": "the page saved for B holds nothing of A (and A's saved page, when there is one, nothing of B)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006"
+      ],
+      "name": "pictures are bounded at 120 and the review says some were left out",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-004"
+      ],
+      "name": "products are bounded at 40 and the review says how many were left out",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

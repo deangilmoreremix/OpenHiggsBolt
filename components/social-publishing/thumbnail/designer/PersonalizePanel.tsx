@@ -50,6 +50,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', landingUrl: '' });
   const [qr, setQr] = useState('');
   const [fontFamily, setFontFamily] = useState('');
+  const [fontOk, setFontOk] = useState(false);
   useEffect(() => {
     let live = true;
     if (!form.landingUrl.trim()) { setQr(''); return undefined; }
@@ -58,7 +59,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   }, [form.landingUrl]);
   const uploadFont = async (file: File) => {
     setError(null);
-    try { setFontFamily(await loadBrandFont(file)); } catch (e) { setError(e instanceof Error ? e.message : 'That font could not be loaded.'); }
+    try { setFontFamily(await loadBrandFont(file, document, { confirmed: fontOk })); } catch (e) { setError(e instanceof Error ? e.message : 'That font could not be loaded.'); }
   };
   const [pics, setPics] = useState<Partial<Record<PicKey, Pic>>>({});
   const [query, setQuery] = useState('');
@@ -244,7 +245,10 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         {form.brandColor && <button type="button" onClick={() => setForm((f) => ({ ...f, brandColor: '' }))} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/60 hover:bg-white/10">Use each template&rsquo;s own colours</button>}
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <label className="flex cursor-pointer items-center gap-1.5 self-end rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${fontFamily ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
+        <label className="flex cursor-pointer items-center gap-1.5 self-end rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10">
+          <input type="checkbox" checked={fontOk} onChange={(e) => setFontOk(e.target.checked)} aria-label="I confirm I may use this font" data-testid="brand-font-licence" />I may use this font
+        </label>
+        <label className="flex cursor-pointer items-center gap-1.5 self-end rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${fontFamily ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}`, opacity: fontOk ? 1 : 0.6 }}>
           <Upload size={11} />{fontFamily ? 'Brand font ✓' : 'Brand font'}
           <input type="file" accept=".woff,.woff2,.ttf,.otf" className="sr-only" aria-label="Upload brand font" onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadFont(file); e.target.value = ''; }} />
         </label>
