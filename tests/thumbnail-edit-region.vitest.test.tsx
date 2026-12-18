@@ -30,7 +30,7 @@ beforeAll(() => {
   const ctx: any = new Proxy({}, {
     get(_t, key: string) {
       if (key === 'measureText') return (t: string) => ({ width: t.length * 10 });
-      if (key === 'createLinearGradient') return () => ({ addColorStop() {} });
+      if (key === 'createLinearGradient' || key === 'createRadialGradient' || key === 'createConicGradient') return () => ({ addColorStop() {} });
       return () => {};
     },
     set() { return true; },
