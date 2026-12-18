@@ -13,6 +13,8 @@ import type { PronunciationDict } from '../localAI/voice/pronunciation'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { LipSyncPanel } from './LipSyncPanel'
 import { DubPanel } from './DubPanel'
+import { silenceTracks } from './mixMute'
+import { clearSalesHandoff, peekSalesHandoff, subscribeSalesHandoff, type VideoScriptHandoff } from '@/src/lib/smartsales/handoffs'
 
 const DEFAULT_SCRIPT = 'Hi {{first_name}}, I made this video for {{business_name}}.'
 const MODEL_MB = 93
@@ -58,7 +60,9 @@ function useVideoSeconds(url: string | undefined): number | null {
 }
 
 export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
-  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
+  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo, updatePreviewComposition } = useDemoPersonalize()
+  const mixRef = useRef(previewSettings?.audioTracks)
+  mixRef.current = previewSettings?.audioTracks
   const { engine, state, ensure } = useLocalVoice()
   const [open, setOpen] = useState(defaultOpen)
   const [script, setScript] = useState(draft?.script ?? DEFAULT_SCRIPT)
@@ -73,6 +77,9 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const [added, setAdded] = useState(false)
   const [resultKey, setResultKey] = useState('')
   const scriptRef = useRef<HTMLTextAreaElement>(null)
+  // "Use as personalized video script" from SmartSales AI: offered here, applied only when the person presses the button.
+  const [salesScript, setSalesScript] = useState<VideoScriptHandoff | null>(() => peekSalesHandoff('video-script'))
+  useEffect(() => subscribeSalesHandoff(() => setSalesScript(peekSalesHandoff('video-script'))), [])
   useEffect(() => {
     const on = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (typeof t === 'string') { setScript(t); setOpen(true) } }
     window.addEventListener('spoken-script-draft', on)
@@ -165,6 +172,13 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           {downloading && <div role="status" data-testid="spoken-progress" style={hintStyle}>{state?.message} {Math.round((state?.progress ?? 0) * 100)}%</div>}
           <label style={labelStyle} htmlFor="spoken-script">Script</label>
           <textarea ref={scriptRef} id="spoken-script" data-testid="spoken-script" value={script} onChange={(e) => setScript(e.target.value)} rows={3} style={{ ...inputStyle, padding: 8, resize: 'vertical' }} />
+          {salesScript && (
+            <div data-testid="spoken-sales-script" style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={hintStyle}>From your SmartSales AI pitch for {salesScript.businessName}. It uses the {'{{first_name}}'} and {'{{business_name}}'} variables and states no fact about the business{salesScript.provenance.assumed.length ? '; the industry point in it is an assumption, so check it fits' : ''}.</div>
+              <div data-testid="spoken-sales-script-text" style={{ fontSize: 11, color: C.text }}>{salesScript.script}</div>
+              <button type="button" data-testid="spoken-use-sales-script" onClick={() => { setScript(salesScript.script); setOpen(true); clearSalesHandoff('video-script'); setSalesScript(null) }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, alignSelf: 'flex-start' }}>Use script from SmartSales AI</button>
+            </div>
+          )}
           {suggested.scripts.length > 0 && (
             <div data-testid="spoken-suggestions" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <div style={hintStyle}>Lines from their website, in {suggested.wording}. Pick one to edit; nothing is spoken until you press Preview speech.</div>
@@ -215,11 +229,11 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           )}
           {error && <div role="alert" data-testid="spoken-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p data-testid="spoken-cost" style={{ ...hintStyle, margin: 0 }}>
-            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is not offered yet (the local voices are English only).
+            What this uses: the Kokoro voice runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is its own step below. It uses credits on the same account, shows the provider's estimate first and only starts when you press Start (the local voices are English only, so a dub comes from the provider).
           </p>
           <p style={{ ...hintStyle, margin: 0 }}>Synthetic voice: the audio is AI generated and sounds like the chosen voice, not the person in your video. Voice cloning is not done by this local voice; the dubbing step below clones the voice in your video through the provider, with your confirmation.</p>
           {result && !result.preview && <LipSyncPanel audio={speechBlob} sampleAudio={!!result.preview} stale={stale} speechSec={result.durationSec} videoSec={videoSec} />}
-          <DubPanel videoSec={videoSec} />
+          <DubPanel videoSec={videoSec} audio={result && !result.preview ? speechBlob : null} sampleAudio={!!result?.preview} stale={stale} speechSec={result?.durationSec} onPersonalizedApplied={() => silenceTracks(() => mixRef.current, updatePreviewComposition, (mixRef.current ?? []).filter((t) => t.kind === 'voiceover').map((t) => t.id))} />
           <TranscriptVariableEditor profile={profile} />
         </div>
       )}

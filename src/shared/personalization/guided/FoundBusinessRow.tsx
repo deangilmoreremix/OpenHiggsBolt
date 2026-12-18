@@ -5,7 +5,7 @@
  * and the "social page only" note are the ones the search always showed; only the look changed.
  */
 import { Clock, Globe, Mail, Phone } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { C, secondaryButtonStyle } from './tokens'
 import { ownershipBadgeStyle, ownershipLabel } from '../ownershipBadge'
 import { displayHost } from '../displayUrl'
@@ -29,6 +29,8 @@ interface Props {
   socialOnly?: boolean
   ownership?: BusinessOwnership
   active: boolean
+  /** An extra action beside Use this (the Practice call button). */
+  extra?: ReactNode
   onUse: () => void
 }
 
@@ -45,7 +47,7 @@ export function hoursLabel(raw?: string): string | undefined {
   return t.length > 34 ? `${t.slice(0, 33).trimEnd()}…` : t
 }
 
-export function FoundBusinessRow({ name, category, place, phone, website, address, email, openingHours, socialLinks, socialOnly, ownership, active, onUse }: Props) {
+export function FoundBusinessRow({ name, category, place, phone, website, address, email, openingHours, socialLinks, socialOnly, ownership, active, extra, onUse }: Props) {
   const initials = (name || '?').split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
   const sub = [category, place].filter(Boolean).join(' · ')
   const hours = hoursLabel(openingHours)
@@ -71,6 +73,7 @@ export function FoundBusinessRow({ name, category, place, phone, website, addres
         )}
         {socialOnly && <div style={{ color: C.muted2, fontSize: 11, marginTop: 4 }}>Social page only — we'll look for its website</div>}
       </div>
+      {extra}
       <button
         type="button"
         onClick={onUse}

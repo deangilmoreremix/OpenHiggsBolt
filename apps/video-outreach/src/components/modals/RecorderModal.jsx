@@ -5,7 +5,7 @@ import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../.
 import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annotate.js';
 import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings } from '../../lib/recorder/teleprompter.js';
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
-import { createLevelMeter, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
+import { createLevelMeter, denoiseSupport, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
 
 // Camera quality. Screen recordings use the screen's own size; audio takes have none.
@@ -126,7 +126,9 @@ const RECORDER_STYLES = `
   .rec-btn:disabled { opacity: .5; cursor: default; }
   .rec-keys { font-size: 11px; color: var(--muted); }
   @media (max-width: 900px) {
-    .rec-main { flex-direction: column; }
+    /* On a phone the page scrolls (modal-body): the stage and the side panel keep their own height instead of being squeezed over the record bar. */
+    .recorder-container { flex: none; min-height: auto; }
+    .rec-main { flex: none; flex-direction: column; }
     .rec-side { width: auto; max-height: none; }
     .preview-viewport { width: 100%; }
     .rec-bar { grid-template-columns: 1fr; justify-items: center; }
@@ -169,6 +171,8 @@ export class RecorderModal extends BaseModal {
     // A script passed in (Video Outreach's Script card) wins over the last one used.
     this.prompter = teleprompterSettings({ ...loadTeleprompter(), ...(options.script ? { script: options.script, on: true } : {}) });
     this.onScriptChange = options.onScriptChange || null;
+    // Research notes about the prospect (Video Outreach research card): shown beside the script in the setup panel only, never over the preview and never recorded.
+    this.researchNotes = Array.isArray(options.notes) ? options.notes.map((n) => String(n ?? '').slice(0, 160)).filter(Boolean).slice(0, 8) : [];
     this.showPrompterPanel = false;
     this.prompterClock = createTeleprompterClock();
     this.prompterClock.onFrame((ms) => this.paintPrompter(ms));
@@ -376,6 +380,7 @@ export class RecorderModal extends BaseModal {
         ${sw('noiseSuppression', 'Noise suppression', 'Removes steady background noise like fans, hum and keyboard clicks.')}
         ${sw('echoCancellation', 'Echo cancellation', 'Stops sound from your speakers coming back through the microphone. Leave on unless you use headphones and want the most natural sound.')}
         ${sw('autoGainControl', 'Automatic volume', 'Evens out loud and quiet speech. Turn off if your volume pumps up and down.')}
+        ${sw('reduceNoise', 'Reduce background noise', denoiseSupport().ok ? 'Uses an on-device filter (RNNoise) to take out fans, traffic and room noise from your voice as you record. It runs on this device only and loads when you turn it on. Not used by the microphone test below. If it cannot start, the take is recorded as usual.' : `Not available: ${denoiseSupport().reason}. Recordings use your normal sound.`, !denoiseSupport().ok)}
         ${sw('voiceLeveler', 'Even out my voice', 'Turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting, as you record. If your browser cannot do this, the take is recorded as usual.')}
         ${this.usesScreen() ? sw('systemAudio', 'Include computer sound', 'Records the sound of the tab or screen you share, mixed with your voice. In the share picker, tick "Share tab audio" or "Share system audio".') : ''}
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -476,6 +481,7 @@ export class RecorderModal extends BaseModal {
         ${fx.mode === 'blur' ? `<label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Blur amount</span><input type="range" min="0" max="1" step="0.05" value="${fx.blur}" data-fx-blur style="flex:1;"></label>` : ''}
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Touch-up</span><input type="range" min="0" max="1" step="0.05" value="${fx.touchUp}" data-fx-touchup style="flex:1;"></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Mirror</span><input type="checkbox" ${fx.mirror ? 'checked' : ''} data-fx-mirror></label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;" title="Crops in on your head and follows it smoothly. Uses the same on-device model as background blur."><span style="opacity:.7;width:84px;">Face framing</span><input type="checkbox" ${fx.frame ? 'checked' : ''} data-fx-frame><span style="opacity:.55;">Keep my face centred</span></label>
         <span style="font-size:11px;opacity:.5;">Effects run on your device and are recorded into the video.</span>
       </div>`;
   }
@@ -584,6 +590,7 @@ export class RecorderModal extends BaseModal {
           <button class="preview-toggle" data-tp-reset>Back to start</button>
           ${typeof window !== 'undefined' && 'documentPictureInPicture' in window ? `<button class="preview-toggle" data-tp-popout>${this.pipWin ? 'Close floating script' : 'Float over other windows'}</button>` : ''}
         </div>
+        ${this.researchNotes.length ? `<details data-tp-research style="font-size:12px;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:6px 10px;"><summary style="cursor:pointer;opacity:.8;">Notes about this business (not shown on screen or recorded)</summary><ul style="margin:6px 0 0 16px;padding:0;">${this.researchNotes.map((n) => `<li>${escAttr(n)}</li>`).join('')}</ul></details>` : ''}
         <span style="font-size:11px;opacity:.5;">Scrolls on its own when you start recording; pauses with the recording.${this.recordingType === 'screen' || this.recordingType === 'both' ? ' Sharing another window? Float the script so it stays on top while you record.' : ''}</span>
       </div>`;
   }
@@ -739,6 +746,7 @@ export class RecorderModal extends BaseModal {
     on('[data-fx-blur]', 'input', (e) => this.setEffects({ blur: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-touchup]', 'input', (e) => this.setEffects({ touchUp: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-mirror]', 'change', (e) => this.setEffects({ mirror: e.target.checked }));
+    on('[data-fx-frame]', 'change', (e) => this.setEffects({ frame: e.target.checked }));
 
     on('[data-action="toggle-settings"]', 'click', () => {
       this.showSettings = !this.showSettings;
@@ -1156,12 +1164,26 @@ export class RecorderModal extends BaseModal {
       // Register what was acquired first, so closing the window during any later step can still release the camera and microphone.
       this.liveStreams = sources.map(s => s.stream);
       this.levelerStops?.forEach((f) => f()); this.levelerStops = [];
+      // Optional on-device noise reduction (RNNoise). Runs before the leveler so the leveler sees the cleaned voice. Any failure leaves the plain microphone.
+      if (this.audio.reduceNoise && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
+        try {
+          const { denoiseSources } = await import('../../lib/recorder/denoiseStream.js');
+          const cleaned = await denoiseSources(sources, { onError: (m) => { this.notice = `Reduce background noise stopped during the take (${m}); the sound is passed through unchanged.`; this.updateBody?.(this.renderBody()); } });
+          if (this.destroyed) { cleaned.stops.forEach((f) => f()); this.stopAllStreams(); return; }
+          sources = cleaned.sources; this.levelerStops = [...this.levelerStops, ...cleaned.stops];
+          this.liveStreams = sources.map(s => s.stream);
+          if (cleaned.reason) this.notice = `Reduce background noise is not available (${cleaned.reason}), so this take uses your normal sound.`;
+        } catch (err) {
+          // The optional module would not load (offline, blocked): carry on with the normal sound rather than lose the take.
+          this.notice = `Reduce background noise could not load (${err?.message || err}), so this take uses your normal sound.`;
+        }
+      }
       if (this.audio.voiceLeveler && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
         try {
           const { levelSources } = await import('../../lib/recorder/levelStream.js');
           const leveled = await levelSources(sources);
           if (this.destroyed) { leveled.stops.forEach((f) => f()); this.stopAllStreams(); return; }
-          sources = leveled.sources; this.levelerStops = leveled.stops;
+          sources = leveled.sources; this.levelerStops = [...this.levelerStops, ...leveled.stops];
           this.liveStreams = sources.map(s => s.stream);
           if (leveled.failed) this.notice = 'Even out my voice is not available in this browser, so this take uses your normal sound.';
         } catch {

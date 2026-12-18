@@ -1,5 +1,14 @@
+// Video Pages studio, end to end in a real browser (harness-page.tsx mounts the studio with the picker provider, no sign-in).
+//   node scripts/e2e-video-pages/studio.cjs        (dev server on :3111, copied harness at app/harness-e2e; run.sh does both)
+// Covers, with every API call mocked in the browser and the sent payloads checked:
+//   page list (status, views) -> New page opens the picker dialog (the picker lives outside the studio) -> library video chosen ->
+//   a design (more than 30) opens the visual editor -> Save as my page (video, title and sanitized page data are sent) ->
+//   Publish and copy link -> Done -> the page opens from the list -> editor chrome in the dark theme, title edit and Save ->
+//   AI rewrite (only ids, roles and texts leave; structure unchanged; {{tokens}} untouched) and Undo ->
+//   Personal links: CSV import with auto mapping, skipped bad and duplicate rows, only mapped fields sent, remove a contact ->
+//   MailerLite connect (masked key, token sent once) and push (page id and group only) -> Analytics numbers -> no page errors.
 const { chromium } = require('playwright'); const fs = require('fs');
-const BASE = 'http://127.0.0.1:3111'; const results = [];
+const BASE = process.env.BASE || 'http://localhost:3111'; const results = [];
 const check = (n, ok, x = '') => { results.push(!!ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${x && !ok ? '  [' + x + ']' : ''}`); };
 const seed = JSON.parse(fs.readFileSync(__dirname + '/seed.json', 'utf8'));
 (async () => {
@@ -44,15 +53,23 @@ const seed = JSON.parse(fs.readFileSync(__dirname + '/seed.json', 'utf8'));
   await p.waitForSelector('text=Existing page', { timeout: 30000 });
   check('the page list shows existing pages with their status and views', (await p.locator('text=Published').count()) >= 1 && (await p.locator('text=9 views').count()) === 1);
   await p.screenshot({ path: require('node:path').join(process.env.E2E_OUT || require('node:os').tmpdir(), 'studio-list.png') });
-  await p.click('text=New page'); await p.waitForSelector('text=Launch video', { timeout: 20000 });
-  check('the new-page flow lists library videos and the designs', (await p.locator('button[aria-pressed]').count()) >= 34, String(await p.locator('button[aria-pressed]').count()));
+  await p.click('button:has-text("New page")'); const dlg = p.getByRole('dialog', { name: 'Landing pages' }); await dlg.waitFor({ timeout: 30000 });
+  await dlg.locator('button:has-text("Launch video")').waitFor({ timeout: 20000 });
+  check('New page opens the picker dialog with the library videos', (await dlg.locator('button:has-text("Launch video")').count()) >= 1);
+  await dlg.locator('button:has-text("Launch video")').first().click(); await dlg.locator('[data-picked-media]').waitFor({ timeout: 10000 });
+  const designs = await dlg.locator('.grid button:has(.text-xs.font-bold)').count();
+  check('the picker lists the designs (more than 30)', designs > 30, String(designs));
   await p.screenshot({ path: require('node:path').join(process.env.E2E_OUT || require('node:os').tmpdir(), 'studio-new.png') });
-  await p.click('button:has-text("Launch video")'); await p.waitForSelector('text=Change');
-  await p.click('button[aria-pressed]:has-text("VideoSpark")').catch(async () => { await p.locator('button[aria-pressed]').nth(5).click(); });
-  await p.click('button:has-text("Create page")'); await p.waitForSelector('input[aria-label="Page title"]', { timeout: 30000 });
-  check('creating a page sends the video, title and a sanitized puck config', writes[0]?.[0] === 'create' && writes[0][1].videoUrl === 'https://cdn.test/launch.mp4' && writes[0][1].config?.puck?.content?.length > 3, JSON.stringify(writes[0]).slice(0, 160));
+  await dlg.locator('.grid button:has(.text-xs.font-bold)').nth(5).click(); await p.waitForSelector('iframe', { timeout: 60000 });
+  check('choosing a design mounts the visual editor with a preview frame', true);
+  await dlg.locator('button:has-text("Save as my page")').click(); await dlg.locator('text=Saved to Video Pages').waitFor({ timeout: 30000 });
+  check('saving from the picker sends the video, title and a sanitized puck config', writes[0]?.[0] === 'create' && writes[0][1].videoUrl === 'https://cdn.test/launch.mp4' && writes[0][1].config?.puck?.content?.length > 3, JSON.stringify(writes[0]).slice(0, 160));
+  await dlg.locator('button:has-text("Publish and copy link")').click(); await dlg.locator('text=/Saved to Video Pages.*published/').waitFor({ timeout: 15000 });
+  check('Publish sends published=true (after the sample-content confirm)', writes.some((w) => w[0] === 'patch' && w[1].published === true));
+  await dlg.locator('button:has-text("Done")').click(); await p.waitForSelector('text=Launch video', { timeout: 20000 });
+  await p.click('button:has(div:text-is("Launch video"))'); await p.waitForSelector('input[aria-label="Page title"]', { timeout: 60000 });
   await p.waitForSelector('iframe', { timeout: 60000 });
-  check('the visual editor mounts with a preview frame', true);
+  check('the created page opens in the editor from the list', true);
   await p.waitForTimeout(2000); await p.screenshot({ path: require('node:path').join(process.env.E2E_OUT || require('node:os').tmpdir(), 'studio-editor.png') });
   const editor = p.locator('.hb-puck'); const bg = await editor.evaluate((e) => getComputedStyle(e).backgroundColor);
   check('the editor chrome uses the app dark theme', bg === 'rgb(10, 10, 10)', bg);
@@ -76,8 +93,6 @@ const seed = JSON.parse(fs.readFileSync(__dirname + '/seed.json', 'utf8'));
   await p.click('button:has-text("Undo last rewrite")'); await p.waitForSelector('text=Restored the text', { timeout: 5000 }); await p.waitForTimeout(500);
   await p.click('button:has-text("Save")'); await p.waitForTimeout(1200);
   check('undo restores the original text', !JSON.stringify(writes.filter((w) => w[0] === 'patch').at(-1)[1].config.puck).includes('(AI)'));
-  await p.click('button:has-text("Publish")'); await p.waitForTimeout(1500);
-  check('Publish sends published=true (after the sample-content confirm)', writes.some((w) => w[0] === 'patch' && w[1].published === true));
   check('a published page shows its link actions', (await p.locator('text=Copy link').count()) === 1);
   await p.click('button:has-text("Personal links")'); await p.waitForSelector('text=No contacts yet', { timeout: 10000 });
   await p.setInputFiles('input[type=file][accept*=csv]', { name: 'leads.csv', mimeType: 'text/csv', buffer: Buffer.from('First Name,Company,Email,Notes\nMaya,Brightline,maya@x.io,hi\nSam,Acme,sam@x.io,yo\nBad,Co,not-an-email,x\nMaya,Brightline,maya@x.io,dup\n') });

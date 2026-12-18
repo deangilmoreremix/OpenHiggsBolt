@@ -83,7 +83,8 @@ export function assignPictures(plan: DirectorPlan, catalogue: readonly Picture[]
   };
 
   return plan.scenes.map((scene, index) => {
-    if (scene.kind === 'title') return { screens: [], crops: [], ids: [] };
+    // Title cards and stock B-roll show none of the site's pictures (a B-roll scene uses its stock clip).
+    if (scene.kind === 'title' || scene.recipeId === 'brand/broll') return { screens: [], crops: [], ids: [] };
     const stem = resolveMotionTemplate(scene.recipeId)?.componentName ?? '';
     const page = pageFor(scene, index);
     if (page) usedPages.add(page.id);

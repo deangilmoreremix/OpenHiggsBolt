@@ -1,0 +1,486 @@
+{
+  "checks": [
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-056"
+      ],
+      "name": "desktop: Maya's link shows her headline, subhead, services and products",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "VP-056"
+      ],
+      "name": "desktop: Maya's video is her https video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-048"
+      ],
+      "name": "desktop: Maya's hero picture is used",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-047"
+      ],
+      "name": "desktop: Maya's accent colour reaches the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-054",
+        "VP-056"
+      ],
+      "name": "desktop: Maya (Brightline) still sees the company-only section; no overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "desktop: her own page never carries her email or private notes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "desktop: another contact without a variant shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "desktop: the plain URL shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "desktop: an unknown contact id shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "desktop: a malformed contact id shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "desktop: a contact id of a different page shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "desktop: a section hidden for this contact stays hidden when the contact has a variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "desktop: Joe's page does not contain Maya's variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "desktop: a stale variant (newer business profile) falls back to the generic page (status 200, no error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "desktop: a variant that is not an object falls back to the generic page (status 200, no error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "desktop: an oversized variant falls back to the generic page (status 200, no error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "VP-056"
+      ],
+      "name": "desktop: an insecure (http) variant video is dropped and the page video plays; the text part still applies",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-052",
+        "VP-053"
+      ],
+      "name": "desktop: an ended offer is not shown; the headline still applies (button text applies only where the design has a button bar)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-056"
+      ],
+      "name": "tablet: Maya's link shows her headline, subhead, services and products",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "VP-056"
+      ],
+      "name": "tablet: Maya's video is her https video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-048"
+      ],
+      "name": "tablet: Maya's hero picture is used",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-047"
+      ],
+      "name": "tablet: Maya's accent colour reaches the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-054",
+        "VP-056"
+      ],
+      "name": "tablet: Maya (Brightline) still sees the company-only section; no overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "tablet: her own page never carries her email or private notes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "tablet: another contact without a variant shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "tablet: the plain URL shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "tablet: an unknown contact id shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "tablet: a malformed contact id shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "tablet: a contact id of a different page shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "tablet: a section hidden for this contact stays hidden when the contact has a variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "tablet: Joe's page does not contain Maya's variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "tablet: a stale variant (newer business profile) falls back to the generic page (status 200, no error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "tablet: a variant that is not an object falls back to the generic page (status 200, no error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "tablet: an oversized variant falls back to the generic page (status 200, no error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "VP-056"
+      ],
+      "name": "tablet: an insecure (http) variant video is dropped and the page video plays; the text part still applies",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-052",
+        "VP-053"
+      ],
+      "name": "tablet: an ended offer is not shown; the headline still applies (button text applies only where the design has a button bar)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-050",
+        "VP-051",
+        "VP-056"
+      ],
+      "name": "mobile: Maya's link shows her headline, subhead, services and products",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "VP-056"
+      ],
+      "name": "mobile: Maya's video is her https video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-048"
+      ],
+      "name": "mobile: Maya's hero picture is used",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-047"
+      ],
+      "name": "mobile: Maya's accent colour reaches the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-054",
+        "VP-056"
+      ],
+      "name": "mobile: Maya (Brightline) still sees the company-only section; no overflow or page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "mobile: her own page never carries her email or private notes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "mobile: another contact without a variant shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "mobile: the plain URL shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "mobile: an unknown contact id shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "mobile: a malformed contact id shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056",
+        "VP-047"
+      ],
+      "name": "mobile: a contact id of a different page shows the generic page and none of the variant text is in its HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "mobile: a section hidden for this contact stays hidden when the contact has a variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "mobile: Joe's page does not contain Maya's variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "mobile: a stale variant (newer business profile) falls back to the generic page (status 200, no error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "mobile: a variant that is not an object falls back to the generic page (status 200, no error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "mobile: an oversized variant falls back to the generic page (status 200, no error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-049",
+        "VP-056"
+      ],
+      "name": "mobile: an insecure (http) variant video is dropped and the page video plays; the text part still applies",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-052",
+        "VP-053"
+      ],
+      "name": "mobile: an ended offer is not shown; the headline still applies (button text applies only where the design has a button bar)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "personal-link page with a variant is noindex",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "raw server HTML of a contact page contains that contact's variant (rendered on the server, not injected later) and not the generic headline",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": []
+}

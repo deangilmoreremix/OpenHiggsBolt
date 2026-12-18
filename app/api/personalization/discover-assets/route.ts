@@ -265,7 +265,7 @@ export async function POST(req: NextRequest) {
     const rawDepth = typeof body?.depth === 'string' ? body.depth : 'quick'
     const depth = rawDepth === 'quick' || rawDepth === 'deep' || rawDepth === 'complete_profile' ? rawDepth : 'quick'
     const rawMaxPages = typeof body?.maxPages === 'number' && Number.isFinite(body.maxPages) ? Math.max(1, Math.min(50, Math.floor(body.maxPages))) : undefined
-    const rawMaxAssets = typeof body?.maxAssets === 'number' ? body.maxAssets : undefined
+    const rawMaxAssets = typeof body?.maxAssets === 'number' && Number.isFinite(body.maxAssets) ? Math.max(6, Math.min(200, Math.floor(body.maxAssets))) : undefined
     const sectionList = (v: unknown): string[] | undefined => Array.isArray(v)
       ? v.filter((x): x is string => typeof x === 'string' && /^\/?[a-z0-9_-]{1,40}$/i.test(x)).slice(0, 10)
       : undefined

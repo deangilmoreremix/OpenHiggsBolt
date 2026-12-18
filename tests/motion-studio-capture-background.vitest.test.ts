@@ -329,7 +329,7 @@ describe('the Netlify function', () => {
     const fresh = createRequire(import.meta.url)
     const path = fresh.resolve('../netlify/functions/motion-studio-capture-background.js')
     delete fresh.cache[path]
-    return fresh(path).handler as (event: { headers?: Record<string, string>; body?: string }) => Promise<{ statusCode: number }>
+    return fresh(path).v1Handler as (event: { headers?: Record<string, string>; body?: string }) => Promise<{ statusCode: number }>
   }
 
   it('rejects a caller without the internal token, and a malformed job', async () => {

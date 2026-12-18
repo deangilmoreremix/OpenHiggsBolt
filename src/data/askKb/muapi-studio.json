@@ -172,29 +172,156 @@
     {
       "feature": "Per-model options",
       "explanation": "Each model shows its own settings, such as aspect ratio, resolution, duration or reference inputs. Settings the studio does not recognise appear under Additional Parameters.",
-      "whyToUse": "Get the result you want without trial and error."
+      "whyToUse": "Get the result you want without trial and error.",
+      "useCase": "Tune the result to what that model can do, such as shape, quality, length or reference inputs.",
+      "inputRequired": "A model chosen, a prompt if it needs one, and a reference file or link for models that take them.",
+      "restrictions": "Generate stays off while a required prompt is empty or an input is marked red. Upload limits: video 50 MB, pictures and audio 10 MB; use a link for bigger files."
     },
     {
       "feature": "Enhance",
       "explanation": "The Enhance button beside the prompt section switches on an enhanced version of your prompt, shown as Enhanced Prompt under the box. That version is what is sent.",
-      "whyToUse": "Give a short prompt more detail."
+      "whyToUse": "Give a short prompt more detail.",
+      "useCase": "Add quality wording to a short prompt without typing it yourself.",
+      "inputRequired": "A model with a prompt box and some prompt text typed in.",
+      "restrictions": "It only adds a fixed ending (highly detailed, professional quality, 8k resolution, masterpiece); it does not rewrite your idea. Models without a prompt box do not show the button."
     },
     {
       "feature": "Add to Video Page",
       "explanation": "A finished picture or video on a hosted link gets an Add to Video Page button on its card.",
-      "whyToUse": "Send a result straight to the Video Pages flow."
+      "whyToUse": "Send a result straight to the Video Pages flow.",
+      "useCase": "Put a finished picture or video on a landing page without downloading and uploading it again.",
+      "inputRequired": "A finished picture or video run whose result is on a hosted https link.",
+      "restrictions": "Only pictures and videos get the button, not audio or 3D. A result that is not on a hosted https link does not show it."
     }
   ],
   "featureExplanations": [
     {
       "feature": "Estimated price",
       "explanation": "Each model row shows its price ('from' when it varies, or Dynamic when no price is listed). Beside Generate you see a ~price for the run you have set up. Finished runs show their cost on the card.",
-      "whyToUse": "Plan batches and avoid surprises."
+      "whyToUse": "Plan batches and avoid surprises.",
+      "inputRequired": "A model picked and its options filled in. The ~price appears beside Generate once the studio has an estimate for that setup.",
+      "restrictions": "The ~price only shows when an estimate above zero comes back; otherwise nothing is shown. It is an estimate, and the finished card shows the cost of the run.",
+      "details": "Each model row in the picker shows its price. It reads 'from' when the price varies, or Dynamic when no price is listed. Beside Generate you see a ~price for the run you have set up. Finished runs show their cost on the card.\n\nUse it to plan batches and avoid surprises. You need a model picked and its options filled in. The ~price appears once the studio has an estimate for that setup. It only shows when an estimate above zero comes back. Otherwise nothing is shown. It is an estimate, so check the finished card for the cost of the run."
     },
     {
       "feature": "Generations panel",
       "explanation": "Your runs are read from your MuAPI history, so they follow your key. You can filter, search, retry, reuse a prompt or hide a run.",
-      "whyToUse": "Reopen and compare earlier results."
+      "whyToUse": "Reopen and compare earlier results.",
+      "inputRequired": "Your saved MuAPI key, because the list follows the key, and at least one earlier run.",
+      "restrictions": "Retry shows on finished or failed cards; Reuse prompt only on finished ones. Delete hides a run in this browser only; it stays in your MuAPI history.",
+      "details": "The generations panel lists your runs. They are read from your MuAPI history, so the list follows your key. You can filter the list and search it. Each card also has buttons to retry, reuse a prompt or hide a run.\n\nUse it to reopen and compare earlier results. You need your saved MuAPI key and at least one earlier run. Retry shows on finished or failed cards. Reuse prompt shows only on finished ones. Delete hides a run in this browser only. The run stays in your MuAPI history."
+    },
+    {
+      "feature": "Connect your MuAPI key",
+      "explanation": "Until a key is saved, the studio shows a 'Connect your MuAPI key' screen with an Add API key button. If MuAPI refuses the key, a red banner says 'Your MuAPI key was rejected' with an Update key button.",
+      "whyToUse": "Nothing can be generated without your own key, so this is the first thing to sort out.",
+      "inputRequired": "A MuAPI key from your own MuAPI account.",
+      "restrictions": "The studio only works with your own key. Updating a key resets the model list, the generations list for this session and the balance, because they belong to the key.",
+      "details": "Until a key is saved, the studio shows a 'Connect your MuAPI key' screen. Click the Add API key button and save your key. If MuAPI refuses the key, a red banner says 'Your MuAPI key was rejected'. It has an Update key button.\n\nDo this first, because nothing can be generated without your own key. You need a MuAPI key from your own MuAPI account. The studio only works with your own key. Updating a key resets the model list, the generations list for this session and the balance, because they belong to the key."
+    },
+    {
+      "feature": "Mode rail",
+      "explanation": "A vertical rail on the left switches between Image, Video, Audio, Avatar, 3D and Tools. Only the active mode shows its name; hovering any button shows the mode name and how many models it holds.",
+      "whyToUse": "Jump to the right kind of model before you choose one.",
+      "inputRequired": "A loaded model catalog (needs your key).",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "A vertical rail on the left switches between Image, Video, Audio, Avatar, 3D and Tools. Click a mode to see its models. Only the active mode shows its name. Hover over any button to see the mode name and how many models it holds.\n\nUse it to jump to the right kind of model before you choose one. Image covers pictures and photo packs. Video covers video, video-tool, video-edit and effects models. Audio covers music and audio. Avatar covers avatar and lip-sync. The rail needs a loaded model catalog, which needs your key."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "The Model box opens a list you can search with 'Search models...'. Each row shows the model name, a short description, its family and a price, which reads 'from' a price for variable pricing or 'Dynamic' when no price is set.",
+      "whyToUse": "Compare models by description and cost before you spend anything.",
+      "inputRequired": "A key and a mode with models.",
+      "restrictions": "Models are listed per mode only. 'No models found.' appears when your search matches nothing. Escape or a click outside closes the list.",
+      "details": "The Model box opens a list of models. You can type in 'Search models...' to narrow it. Each row shows the model name, a short description, its family and a price. The price reads 'from' a price for variable pricing, or 'Dynamic' when no price is set.\n\nUse it to compare models by description and cost before you spend anything. You need a key and a mode with models. Models are listed per mode only. 'No models found.' appears when your search matches nothing. Press Escape or click outside to close the list."
+    },
+    {
+      "feature": "Example prompts",
+      "explanation": "When a model provides sample prompts, an Example Prompts row shows up to four buttons above the options. Clicking one fills the prompt field.",
+      "whyToUse": "See how a model likes to be asked and start from a working prompt.",
+      "inputRequired": "A selected model that offers examples.",
+      "restrictions": "Only some models provide examples, and at most four are shown.",
+      "details": "Some models provide sample prompts. When one does, an Example Prompts row appears above the options. It shows up to four buttons. Click a button to fill the prompt field with that text.\n\nUse it to see how a model likes to be asked and to start from a working prompt. You can then edit the text to suit your idea. You need a selected model that offers examples. Only some models provide them, and at most four are shown. If you do not see the row, the model has no examples."
+    },
+    {
+      "feature": "Prompt bar",
+      "explanation": "The bar at the bottom holds your prompt, the estimated price when known, and the Generate button. Enter starts the run and Shift+Enter adds a new line; while a run is going the button reads 'Generating...'.",
+      "whyToUse": "Write and send a prompt without scrolling to the options form.",
+      "inputRequired": "A key, a selected model with a loaded form, and a prompt if the model needs one.",
+      "restrictions": "Only one paid run goes at a time. Generate stays disabled while the form loads or an input is marked in red. Notices appear under the bar, such as 'Enter a prompt first.'",
+      "details": "The bar at the bottom of the studio holds your prompt. It also shows the estimated price when known, and the Generate button. Press Enter to start the run. Press Shift+Enter to add a new line. While a run is going, the button reads 'Generating...'.\n\nUse it to write and send a prompt without scrolling to the options form. You need a key, a selected model with a loaded form, and a prompt if the model needs one. Only one paid run goes at a time. Generate stays disabled while the form loads or an input is marked in red. Notices appear under the bar, such as 'Enter a prompt first.'"
+    },
+    {
+      "feature": "Reference files",
+      "explanation": "Models that take pictures, videos or audio show an upload box with Upload and URL tabs. Upload accepts a file by clicking or dropping it ('Drop image or click to upload'); URL takes a link and an Add URL button. Added items show with a remove button.",
+      "whyToUse": "Give a model something to work from, such as a start image, a video or a voice sample.",
+      "inputRequired": "A model that has a file field, plus a file or a link to one.",
+      "restrictions": "Files from your device can be up to 50 MB for video and 10 MB for pictures and audio; larger ones are refused with a message to paste a link instead. Files over 4.5 MB need you to be signed in.",
+      "details": "Models that take pictures, videos or audio show an upload box with Upload and URL tabs. On Upload, click the box or drop a file ('Drop image or click to upload'). On URL, paste a link and click 'Add URL'. Added items show with a remove button.\n\nUse it to give a model something to work from, such as a start image, a video or a voice sample. You need a model with a file field. Files from your device can be up to 50 MB for video and 10 MB for pictures and audio. Larger files are refused with a message to paste a link instead. Files over 4.5 MB need you to be signed in."
+    },
+    {
+      "feature": "Advanced options toggle",
+      "explanation": "When a model has advanced fields, an Advanced button appears under the form. It shows those fields, tagged Advanced, and changes to Less to hide them again.",
+      "whyToUse": "Keep the form short by default but still reach every setting.",
+      "inputRequired": "A model with advanced fields.",
+      "restrictions": "Required inputs stay visible even when Advanced is closed. The button does not appear if the model has no advanced fields.",
+      "details": "When a model has advanced fields, an Advanced button appears under the form. Click it to show those fields. Each one is tagged Advanced. The button then changes to Less, and you click it to hide them again.\n\nUse it to keep the form short by default but still reach every setting. You need a model that has advanced fields. The button does not appear if the model has none. Required inputs stay visible even when Advanced is closed, so you never miss something the model needs."
+    },
+    {
+      "feature": "Seed and randomize",
+      "explanation": "Models with a seed field show a number box labelled with a 'Random' hint and a dice button. The dice picks a random seed inside the model's allowed range.",
+      "whyToUse": "Repeat a result by reusing a number, or try variations by randomizing.",
+      "inputRequired": "A model that has a seed field.",
+      "restrictions": "Without a declared range the dice picks a whole number up to 2147483647. Leaving the box empty keeps it on Random.",
+      "details": "Some models have a seed field. It shows a number box with a 'Random' hint and a dice button. Type a number to set the seed. Click the dice to pick a random seed inside the model's allowed range.\n\nUse it to repeat a result by reusing a number, or to try variations by randomizing. You need a model that has a seed field. Without a declared range, the dice picks a whole number up to 2147483647. Leaving the box empty keeps the seed on Random, so each run can differ."
+    },
+    {
+      "feature": "Reset",
+      "explanation": "Reset sits at the bottom of the options form next to the price. It puts every option back to the model's default and clears the prompt bar.",
+      "whyToUse": "Start clean after changing many options.",
+      "inputRequired": "A selected model with a loaded form.",
+      "restrictions": "Reset only affects the form and the prompt bar, not your generations list.",
+      "details": "Reset sits at the bottom of the options form, next to the price. Click it to put every option back to the model's default. It also clears the prompt bar.\n\nUse it to start clean after changing many options. You need a selected model with a loaded form. Reset only affects the form and the prompt bar. It does not touch your generations list, so earlier runs stay where they are. If you only want to change one option, change it directly instead."
+    },
+    {
+      "feature": "MuAPI balance",
+      "explanation": "When the balance can be read, the header shows 'Balance:' with the amount in dollars. It refreshes after runs.",
+      "whyToUse": "Check that you have enough credit before a long or costly run.",
+      "inputRequired": "A saved MuAPI key that MuAPI accepts.",
+      "restrictions": "The balance only shows when it can be read; if it is missing, check your MuAPI account.",
+      "details": "When the balance can be read, the header shows 'Balance:' with the amount in dollars. It refreshes after runs, so you can watch it go down as you generate.\n\nUse it to check that you have enough credit before a long or costly run. You need a saved MuAPI key that MuAPI accepts. The balance only shows when it can be read. If it is missing, check your MuAPI account. An empty balance is one reason a run can fail straight away. Add balance in your MuAPI account."
+    },
+    {
+      "feature": "Retry, Reuse prompt and Delete",
+      "explanation": "Each card in the generations panel has small buttons: Retry (circular arrow) for finished or failed runs, Reuse prompt (arrow) on completed runs, and Delete (bin). Delete asks you to confirm.",
+      "whyToUse": "Repeat, adjust or tidy up runs without retyping.",
+      "inputRequired": "At least one run in the generations panel.",
+      "restrictions": "Retry starts a new run with the same inputs and can cost again. Delete only hides the run from your list in this browser; it stays in your MuAPI account history.",
+      "details": "Each card in the generations panel has small buttons. Retry (a circular arrow) shows on finished or failed runs. Reuse prompt (an arrow) shows on completed runs. Delete (a bin) asks you to confirm.\n\nUse them to repeat, adjust or tidy up runs without retyping. You need at least one run in the generations panel. Retry starts a new run with the same inputs, and it can cost again. Delete only hides the run from your list in this browser. It stays in your MuAPI account history."
+    },
+    {
+      "feature": "Result viewer and multiple results",
+      "explanation": "Click a finished picture to open a full-size viewer with Open original and Close buttons; Escape or a click outside also closes it. Videos and audio play on the card. If a run returns several results, arrows with a '1 / 3' counter move between them.",
+      "whyToUse": "Look at results closely and step through every output of a run.",
+      "inputRequired": "A completed run.",
+      "restrictions": "3D results show an 'Open 3D model' link instead of a preview. Results with an unknown type show 'Open output'.",
+      "details": "Click a finished picture to open a full-size viewer. It has Open original and Close buttons. Escape or a click outside also closes it. Videos and audio play on the card. If a run returns several results, arrows with a counter such as '1 / 3' move between them.\n\nUse it to look at results closely and to step through every output of a run. You need a completed run. 3D results show an 'Open 3D model' link instead of a preview. Results with an unknown type show 'Open output'."
+    },
+    {
+      "feature": "Load more history",
+      "explanation": "Past generations from your MuAPI account are listed in the panel. When more are available, a Load more history button appears at the end of the list.",
+      "whyToUse": "Find older runs without leaving the studio.",
+      "inputRequired": "A key that MuAPI accepts.",
+      "restrictions": "The button shows only when another page exists. Runs still processing when you open the studio are waited for and update on their own.",
+      "details": "The generations panel lists past generations from your MuAPI account. When more are available, a 'Load more history' button appears at the end of the list. Click it to fetch the next page.\n\nUse it to find older runs without leaving the studio. You need a key that MuAPI accepts. The button shows only when another page exists. Runs that are still processing when you open the studio are waited for. They update on their own, so you do not need to refresh."
+    },
+    {
+      "feature": "JSON and list inputs",
+      "explanation": "Some models ask for a structured input. These show a text box that takes JSON (an object or a list), and repeatable groups with an Add item button and Remove for each item.",
+      "whyToUse": "Fill advanced inputs such as several text items or scenes.",
+      "inputRequired": "A model with a structured field.",
+      "restrictions": "JSON must be valid or the field is marked in red and Generate is blocked ('Fix the input marked in red before generating'). A list field needs [ ... ], an object field needs { ... }.",
+      "details": "Some models ask for a structured input. These show a text box that takes JSON, either an object or a list. Others show repeatable groups with an 'Add item' button and a Remove button for each item.\n\nUse them to fill advanced inputs such as several text items or scenes. You need a model with a structured field. The JSON must be valid. If it is not, the field is marked in red and Generate is blocked with the message 'Fix the input marked in red before generating'. A list field needs [ ... ]. An object field needs { ... }."
     }
   ],
   "outputDetails": [
@@ -347,6 +474,173 @@
       "tip": "Files that are links work at any size the model accepts.",
       "notConfirmed": [
         "The file types and sizes each model accepts are set by the model and were not checked."
+      ]
+    },
+    {
+      "feature": "Connect your MuAPI key",
+      "steps": [
+        "Open GO AI Studio",
+        "If you see 'Connect your MuAPI key', click Add API key and save your key",
+        "If a banner says the key was rejected, click Update key and check it or add a new one",
+        "Wait for the models to load, then pick a mode"
+      ],
+      "tip": "Paste the key without spaces or line breaks; the app rejects keys that contain spaces or control characters.",
+      "notConfirmed": [
+        "Where exactly the key is stored beyond what the app's key window shows."
+      ]
+    },
+    {
+      "feature": "Mode rail",
+      "steps": [
+        "Look at the rail on the far left",
+        "Click Image, Video, Audio, Avatar, 3D or Tools",
+        "Hover a button to see the model count in its tooltip",
+        "Pick a model in the Model box for that mode"
+      ],
+      "tip": "If a mode says 'No models are available in this category yet', click another mode on the rail.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Model picker",
+      "steps": [
+        "Click the Model box",
+        "Type in 'Search models...' to filter by name, description, family or category",
+        "Look at the badges and price on each row",
+        "Click a model to select it; the options form below changes to match"
+      ],
+      "tip": "Badges such as FAST, BUDGET, BEST, 4K, AUDIO and LoRA are guessed from the model's name and description, so treat them as hints.",
+      "notConfirmed": [
+        "How the badges are chosen beyond the name and description check."
+      ]
+    },
+    {
+      "feature": "Example prompts",
+      "steps": [
+        "Select a model",
+        "Look for the Example Prompts row above the options",
+        "Click an example to put it in the prompt field",
+        "Edit the text, then click Generate"
+      ],
+      "tip": "Click an example, then change a few words, so you can see what each part of the prompt does.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Prompt bar",
+      "steps": [
+        "Select a mode and a model",
+        "Type your prompt in the bar that says 'Enter your prompt here...'",
+        "Check the ~ price beside Generate",
+        "Click Generate or press Enter"
+      ],
+      "tip": "If Generate stays grey, wait for the form to finish loading or fix the field marked in red.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Reference files",
+      "steps": [
+        "Pick a model that shows an upload field",
+        "Choose the Upload tab and click or drop a file, or choose URL",
+        "For a link, paste it and click Add URL",
+        "Remove an item with its x button if you chose the wrong one",
+        "Click Generate"
+      ],
+      "tip": "A public link avoids the size limits entirely, so use one for large videos.",
+      "notConfirmed": [
+        "Whether a field accepts more than one file depends on the model."
+      ]
+    },
+    {
+      "feature": "Advanced options toggle",
+      "steps": [
+        "Select a model and scroll below the form",
+        "Click Advanced",
+        "Change the fields tagged Advanced",
+        "Click Less to collapse them"
+      ],
+      "tip": "Leave Advanced closed for a first try; the defaults are already filled in.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Seed and randomize",
+      "steps": [
+        "Open the model's options and find the seed box",
+        "Type a number to fix it, or click the dice button to randomize",
+        "Click Generate",
+        "Write the seed down to repeat the result later"
+      ],
+      "tip": "Keep the same seed and prompt while you change one option, so you can see only that option's effect.",
+      "notConfirmed": [
+        "Whether a given model reproduces the exact result from the same seed."
+      ]
+    },
+    {
+      "feature": "Reset",
+      "steps": [
+        "Look at the bottom of the options form",
+        "Click Reset",
+        "Check that the options show their defaults and the prompt bar is empty"
+      ],
+      "tip": "Use Reset before switching to a very different idea so no old option carries over.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "MuAPI balance",
+      "steps": [
+        "Open GO AI Studio with your key saved",
+        "Look at the right side of the header",
+        "Read the Balance amount",
+        "Compare it with the ~ price beside Generate"
+      ],
+      "tip": "Look at the balance before big batches; the bar's estimate may be a guide, not a guarantee.",
+      "notConfirmed": [
+        "Exact billing rules; check your MuAPI account."
+      ]
+    },
+    {
+      "feature": "Retry, Reuse prompt and Delete",
+      "steps": [
+        "Find the run's card in the generations panel",
+        "Click Retry to run it again, or Reuse prompt to put its prompt in the prompt bar",
+        "Click Delete and confirm to remove it from your list",
+        "Edit the reused prompt and click Generate"
+      ],
+      "tip": "Use Reuse prompt instead of Retry when you want to change the wording first.",
+      "notConfirmed": [
+        "Whether a hidden run can be brought back."
+      ]
+    },
+    {
+      "feature": "Result viewer and multiple results",
+      "steps": [
+        "Click a finished picture to open the viewer",
+        "Click Open original to open the file in a new tab",
+        "Press Escape or click Close",
+        "Use the arrows under a card to see other results of the same run"
+      ],
+      "tip": "Use Open original to save the full-quality file.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Load more history",
+      "steps": [
+        "Scroll to the end of the generations list",
+        "Click Load more history",
+        "Use the filters or Search generations... to narrow the list"
+      ],
+      "tip": "Search by model name or prompt text to find an old run faster.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "JSON and list inputs",
+      "steps": [
+        "Select a model that shows a JSON or repeatable field",
+        "Type the JSON or click Add item for each group",
+        "Fix any error message under the field",
+        "Click Generate"
+      ],
+      "tip": "Read the hint under the box; it lists the keys each item needs.",
+      "notConfirmed": [
+        "Which models show these fields."
       ]
     }
   ],

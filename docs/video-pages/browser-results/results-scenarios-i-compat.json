@@ -1,0 +1,173 @@
+{
+  "generatedAt": "2026-12-13T11:52:41.486Z",
+  "scenario": "I existing templates and pages still open and render",
+  "standIn": [
+    "stand-in Supabase REST server",
+    "owner API routes answered in the browser from the seeded rows (read only)"
+  ],
+  "total": 23,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "desktop: all 77 starter templates open (HTTP 200) and render the page",
+      "tag": "templates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "desktop: no starter template throws a page error",
+      "tag": "templates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "desktop: every starter template shows its own first headline",
+      "tag": "templates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "desktop: older page shape \"Old shape no puck\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "desktop: older page shape \"Old shape no root\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "desktop: older page shape \"Old unknown template\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "desktop: older page shape \"Old legacy keys\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "desktop: older page shape \"Old empty config\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "phone: all 77 starter templates open (HTTP 200) and render the page",
+      "tag": "templates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "phone: no starter template throws a page error",
+      "tag": "templates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "phone: every starter template shows its own first headline",
+      "tag": "templates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "phone: no starter template scrolls sideways",
+      "tag": "templates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "phone: older page shape \"Old shape no puck\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "phone: older page shape \"Old shape no root\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "phone: older page shape \"Old unknown template\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "phone: older page shape \"Old legacy keys\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "phone: older page shape \"Old empty config\" still opens without a page error",
+      "tag": "older",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "editor: \"Compat puck-starter\" opens in the studio and shows no page error",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "editor: \"Compat puck-neon\" opens in the studio and shows no page error",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "editor: \"Compat puck-pc-insurance\" opens in the studio and shows no page error",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "editor: \"Old shape no puck\" opens in the studio and shows no page error",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "editor: \"Old legacy keys\" opens in the studio and shows no page error",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "I existing templates and pages still open and render",
+      "name": "editor: \"Old empty config\" opens in the studio and shows no page error",
+      "tag": "editor",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

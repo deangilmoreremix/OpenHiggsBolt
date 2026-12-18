@@ -67,6 +67,16 @@ export interface BeamDiscoveryResponse {
   duration_ms: number
   cache_hit: boolean
   error?: string
+  /** Phase 26 (additive; absent on a worker that has not been redeployed). */
+  usage?: BeamJobUsage
+  blocked_reason?: string | null
+}
+
+export interface BeamJobUsage {
+  pages_crawled?: number
+  bytes_fetched?: number
+  duration_ms?: number
+  pages_blocked?: number
 }
 
 export interface BeamJobStatus {
@@ -75,8 +85,15 @@ export interface BeamJobStatus {
   progress?: number
   pages_discovered: number
   pages_completed: number
+  /** True once the job holds results for the pages read so far, before it has finished. */
+  partial_results?: boolean
+  /** True when the job's progress is saved so an interrupted run can continue. */
+  checkpoint_available?: boolean
+  /** True when this request is reading another request's crawl of the same site. */
+  shared_crawl?: boolean
   result?: BeamDiscoveryResponse
   error?: string
+  usage?: BeamJobUsage
 }
 
 /**

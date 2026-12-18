@@ -9,6 +9,10 @@ import { memoryHistoryKV, type HistoryKV } from './exportHistory'
 
 export interface SavedDesign { id: string; name: string; at: number; width: number; height: number; project: DesignProject; /** Uploaded brand fonts the design uses (family -> data URL), so it reopens with the same type. */ fonts?: Record<string, string> }
 export const SAVED_LIMIT = 30
+/** Over SAVED_LIMIT a save keeps every design (some exist only on this device), but never beyond this many, so storage cannot grow without bound. */
+export const SAVED_HARD_LIMIT = SAVED_LIMIT * 2
+/** Slots an account sync can always use for the account's own designs, even when designs that exist only on this device fill the list. */
+const MIN_REMOTE_SLOTS = 10
 export const REVISIONS_PER_NAME = 10
 const KEY = 'thumbnail-saved-designs'
 
@@ -68,10 +72,17 @@ async function saveNow(name: string, project: DesignProject, kv: HistoryKV | und
     const store = kv ?? (await defaultKV())
     const fonts = fontsUsedBy(project)
     const design: SavedDesign = { id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name: clean, at, width: project.width, height: project.height, project: structuredClone(project), ...(Object.keys(fonts).length ? { fonts } : {}) }
+    let full = false
     await mutate(store, (all) => {
       let seen = 0
-      return [design, ...all].filter((d) => d.name !== clean || ++seen <= REVISIONS_PER_NAME).slice(0, SAVED_LIMIT)
+      // Up to SAVED_LIMIT the oldest entry goes, as it always did. After an account merge the list can already be over the limit and hold
+      // designs that exist only on this device, so a save then adds one and drops nothing; the next sync re-trims the account's own copies.
+      const cap = all.length > SAVED_LIMIT ? all.length + 1 : SAVED_LIMIT
+      const pruned = [design, ...all].filter((d) => d.name !== clean || ++seen <= REVISIONS_PER_NAME)
+      if (pruned.length > SAVED_HARD_LIMIT) { full = true; return all }
+      return pruned.slice(0, cap)
     })
+    if (full) return { ok: false, message: `This browser already holds at least ${SAVED_HARD_LIMIT} saved designs. Delete some you no longer need and save again.` }
     return { ok: true, design, durable: store.durable !== false }
   } catch (e) {
     const quota = (e as Error)?.name === 'QuotaExceededError' || /quota/i.test(String((e as Error)?.message))
@@ -82,3 +93,30 @@ async function saveNow(name: string, project: DesignProject, kv: HistoryKV | und
 export function deleteDesign(id: string, kv?: HistoryKV): Promise<void> {
   return serial(async () => { try { const store = kv ?? (await defaultKV()); await mutate(store, (all) => all.filter((d) => d.id !== id)) } catch { /* ignore */ } })
 }
+
+/** Adds designs that came from the cloud copy and drops ones deleted elsewhere, in one read-and-write. Newest first, same limits as a local save. */
+export function applyRemoteDesigns(add: SavedDesign[], removeIds: string[], kv?: HistoryKV, keep: ReadonlySet<string> = new Set()): Promise<void> {
+  return serial(async () => {
+    const store = kv ?? (await defaultKV())
+    await mutate(store, (all) => {
+      const drop = new Set(removeIds)
+      const have = new Set(all.map((d) => d.id))
+      const merged = [...all.filter((d) => !drop.has(d.id)), ...add.filter((d) => !have.has(d.id) && !drop.has(d.id) && ok(d))].sort((a, b) => b.at - a.at)
+      // Designs that exist only on this device (too large for the account) are protected from both limits; remote ones fill the rest.
+      // Designs that exist nowhere else are never dropped, and a few slots are always left for the account's designs.
+      const kept = merged.filter((d) => keep.has(d.id))
+      const rest = merged.filter((d) => !keep.has(d.id))
+      const seen = new Map<string, number>()
+      const fit = rest.filter((d) => { const n = (seen.get(d.name) ?? 0) + 1; seen.set(d.name, n); return n <= REVISIONS_PER_NAME }).slice(0, Math.max(MIN_REMOTE_SLOTS, SAVED_LIMIT - kept.length))
+      return [...kept, ...fit].sort((a, b) => b.at - a.at)
+    })
+  })
+}
+
+/** Empties this browser's saved designs (used when a different account signs in and the user chooses to start over). */
+export function clearDesigns(kv?: HistoryKV): Promise<void> {
+  return serial(async () => { const store = kv ?? (await defaultKV()); await mutate(store, () => []) })
+}
+
+/** The browser store used for saved designs (also holds the pending cloud deletes). */
+export const designStore = defaultKV

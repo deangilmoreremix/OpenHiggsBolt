@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { rolesOfPreview } from '../roleSuggestions'
+import { discoveryJobNote } from '../discoveryJobNotes'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
 import { Building2, Globe, Search, Star } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -16,12 +17,19 @@ import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
 import { FoundBusinessRow } from './FoundBusinessRow'
 import { isExpired } from '../beamProfileContent'
+import { PhotoCheck } from './PhotoCheck'
 import { FoundContentTabs } from './FoundContentTabs'
 import { requestFullscreenOnce } from '../modalFullscreen'
 import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
 import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { foundSocialLinks } from './foundSocialLinks'
+import { foundAssetCounts } from './foundAssetCounts'
+import { verifyBusinessIdentity } from '../businessIdentity'
+import { PracticeCallAction } from './PracticeCallAction'
+import { SiteAuditPanel } from '../../../components/bizintel/audit/SiteAuditPanel'
+import { DiscoveryIntelPanel } from '../../../components/bizintel/discovery/DiscoveryIntelPanel'
+import { briefingFromLead, briefingFromProfile } from '@/src/lib/smartsales/briefing'
 
 // Simple mode has no client-asset section cards on screen, so the grid shows
 // its own drop zones; dropping an asset imports it into that section.
@@ -76,6 +84,7 @@ export function StepFindBusiness({
     businessSearchResults = [],
     businessSearchError,
     selectedBusiness,
+    editProfileFact,
     businessResearch,
     contactSources,
     findBusinesses,
@@ -101,6 +110,7 @@ export function StepFindBusiness({
     discoveryCategories = [],
     setDiscoveryCategories,
     discoveryPagesCrawled = 0,
+    discoveryJobFlags,
     discoveredProfile = null,
     applyProfileFact,
     savedProfile = null,
@@ -139,7 +149,9 @@ export function StepFindBusiness({
   const discoveredLogos = discoveredAssets.filter(
     (asset) => !asset.rejected && asset.category === 'logo'
   )
-  const logoCount = discoveredLogos.length
+  // Discovered logos still in the review list, plus the ones a finished discovery has already placed in the library (auto-import takes them out of the list).
+  const foundCounts = foundAssetCounts({ discovered: discoveredAssets, library: assets, researchLogoUrl: businessResearch?.status === 'done' ? businessResearch.result?.logoUrl || '' : '' })
+  const logoCount = foundCounts.logos
   const cutoutIds = cutoutAssetIds(discoveredAssets)
   const selectedDiscoveredCount = discoveredAssets.filter(
     (asset) => asset.selected && !asset.rejected
@@ -149,7 +161,7 @@ export function StepFindBusiness({
   const signInNeeded = Boolean(discoveryError && /authentication required|please sign in/i.test(discoveryError))
   const showFoundTabs = discoveredCount > 0 || discoveredAssets.some((a) => a.rejected) || discoveryStatus === 'discovering' || (!isAnonymous && Boolean(discoveredProfile))
   // With results on screen the website form folds into one line; Change brings it back (same fields, same handlers).
-  const nonLogoCount = discoveredAssets.filter((a) => !a.rejected && a.category !== 'logo').length
+  const nonLogoCount = foundCounts.photos
   const ready: ReadyItem[] = [
     { label: 'Logos', count: logoCount, none: 'No logo found yet', action: { label: 'Add one in Advanced Editing', onClick: () => setViewMode('advanced') } },
     { label: 'Photos', count: nonLogoCount, none: 'No photos found yet' },
@@ -327,6 +339,7 @@ export function StepFindBusiness({
                   socialOnly={!isOwnedWebsite(business.website) && Boolean(business.facebook || business.instagram || business.website)}
                   ownership={business.ownership}
                   active={selectedBusiness?.id === business.id}
+                  extra={<PracticeCallAction briefing={briefingFromLead(business, 'leadfinder')} compact />}
                   onUse={() => selectBusiness(business)}
                 />
               ))}
@@ -338,6 +351,7 @@ export function StepFindBusiness({
             )}
           </>
         )}
+        {businessSearchResults.length > 1 && <DiscoveryIntelPanel businesses={businessSearchResults} radiusMiles={searchRadius} location={searchLocation} niche={searchNiche} />}
         {!isAnonymous && businessSearchResults.length > 1 && (
           <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
@@ -400,11 +414,15 @@ export function StepFindBusiness({
                 Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
               </button>
             )}
+            {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && discoveryJobNote(discoveryJobFlags) && (
+              <p data-testid="discovery-job-note" style={hintStyle}>{discoveryJobNote(discoveryJobFlags)}</p>
+            )}
           </>
         )}
         <p style={hintStyle}>
           We read the public page for your logo, photos and business details. Nothing is generated and nothing is charged.
         </p>
+        {!isAnonymous && website.trim() && <SiteAuditPanel website={website} accent={C.cyan} />}
         {websiteHint && (
           <p style={{ ...hintStyle, color: C.danger }}>{websiteHint}</p>
         )}
@@ -501,7 +519,7 @@ export function StepFindBusiness({
                 name={businessName}
                 industry={clientForm.industry}
                 location={clientForm.location}
-                logoUrl={discoveredLogos[0] ? discoveredAssetDisplayUrl(discoveredLogos[0]) : researchSummary?.logoUrl || undefined}
+                logoUrl={discoveredLogos[0] ? discoveredAssetDisplayUrl(discoveredLogos[0]) : (assets?.primaryLogo?.uploadedUrl || assets?.primaryLogo?.url || assets?.logos?.[0]?.uploadedUrl || assets?.logos?.[0]?.url) || researchSummary?.logoUrl || undefined}
                 phone={clientForm.phone}
                 website={website}
                 title={researchSummary?.title}
@@ -516,11 +534,28 @@ export function StepFindBusiness({
                 onCancel={discoveryStatus === 'discovering' && discoveryDepth !== 'quick' ? cancelDiscovery : undefined}
                 pagesScanned={discoveryPagesCrawled}
               />
+              {/* Scrapling profile / Asset Finder results already in memory -> SmartSales AI. No new discovery request. */}
+              {!isAnonymous && (discoveredProfile || discoveredCount > 0) && businessName.trim() && (
+                <div style={{ marginTop: 10 }}>
+                  <PracticeCallAction
+                    briefing={briefingFromProfile(discoveredProfile, {
+                      source: discoveredProfile ? 'scrapling' : 'assetfinder',
+                      name: businessName,
+                      businessId: selectedBusiness?.id ?? null,
+                      category: clientForm.industry,
+                      website,
+                      assetCount: discoveredCount,
+                    })}
+                  />
+                </div>
+              )}
             </div>
 
             {showFoundTabs && (
               <div style={{ ...panelStyle, border: `1px solid ${C.cyanBorder}`, minWidth: 0 }}>
                 <FoundContentTabs
+                  onEdit={isAnonymous ? undefined : editProfileFact}
+                  identity={!isAnonymous && selectedBusiness && discoveredProfile ? verifyBusinessIdentity({ name: selectedBusiness.name, phone: selectedBusiness.phone, address: selectedBusiness.address, city: selectedBusiness.city }, discoveredProfile) : null}
                   profile={isAnonymous ? null : discoveredProfile}
                   photoCount={discoveredCount}
                   photosTabAlways={discoveredAssets.length > 0}
@@ -542,7 +577,7 @@ export function StepFindBusiness({
                         onEdit={onEditAsset}
                         onRevert={revertDiscoveredAssetEdit}
                         onCrop={isAnonymous ? undefined : cropDiscoveredAsset}
-                        cropLabel={`Crop to ${ctx.previewSettings.aspectRatio}`}
+                        cropLabel={`Crop to ${ctx.previewSettings?.aspectRatio ?? "the video shape"}`}
                         cutout={autoCutout}
                         onSaveToAssets={isAnonymous ? undefined : (id) => importDiscoveredAssets({ ids: [id] })}
                         onRemoveFromSection={removeDiscoveredAssetFromSection}
@@ -553,6 +588,7 @@ export function StepFindBusiness({
                           void importDiscoveredAssets({ ids: [id], section })
                         }}
                       />
+                      {!isAnonymous && <PhotoCheck assets={discoveredAssets} onCategoryChange={updateDiscoveredAssetCategory} />}
                       {signInNeeded && (
                         <p data-testid="sign-in-note" style={{ margin: '12px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>
                           Sign in to keep these photos in your library. You can still use them in this video.

@@ -7,9 +7,7 @@ import { KOKORO_VOICES } from '../localAI/voice/LocalVoiceEngine'
 import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
 import { loadClients } from '../clientProfile'
-import { profileFromClient } from '../registry/variableRegistry'
-import { discoveredVariables } from '../profileSuggestions'
-import { restoreProfile } from '../savedProfile'
+import { batchRecordsFromClients, suggestBatchLines } from '../localAI/batch/clientRecords'
 
 const STATE_KEY = 'personalization.batch.speech.v1'
 const blobs = idbBlobStore()
@@ -38,8 +36,9 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
 
   const records: BatchRecord[] = useMemo(() => {
     if (!open) return []
-    return loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c, discoveredVariables(restoreProfile(c.savedProfile, c.website), c)), label: String(c.businessName || c.name || c.id) }))
+    return batchRecordsFromClients(loadClients())
   }, [open])
+  const lines = useMemo(() => suggestBatchLines(records), [records])
   const missing = useMemo(() => records.filter((r) => validateTemplates([script], r.profile).some((i) => i.severity === 'missing')).length, [records, script])
   const consent = state?.consent ?? false
 
@@ -117,6 +116,16 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
             <>
               <label style={labelStyle} htmlFor="batch-script">Line for each contact</label>
               <textarea id="batch-script" data-testid="batch-script" rows={2} value={script} onChange={(e) => setScript(e.target.value)} style={{ ...inputStyle, padding: 8, resize: 'vertical' }} />
+              {lines.length > 1 && (
+                <div data-testid="batch-lines" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {lines.map((l) => (
+                    <button key={l.id} type="button" data-testid={`batch-line-${l.id}`} aria-pressed={script === l.text} onClick={() => setScript(l.text)} title={l.text}
+                      style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 11, padding: '0 8px' }}>
+                      {l.label} · {l.ready} of {l.total}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                 <select data-testid="batch-voice" aria-label="Voice" value={voice} onChange={(e) => setVoice(e.target.value)} style={{ ...inputStyle, minHeight: 28, width: 'auto', fontSize: 11 }}>
                   {KOKORO_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}

@@ -107,34 +107,39 @@
   ],
   "advancedFeatureExplanations": [
     {
-      "feature": "Shuffle",
+      "feature": "Shuffle in detail",
       "explanation": "Picks a random tile in every group in one click.",
       "useCase": "Exploring looks quickly.",
-      "restrictions": "Overwrites all your current selections (use 'Reset' to go back to first options). The random choice can include 'None' on limb groups."
+      "restrictions": "Overwrites all your current selections (use 'Reset' to go back to first options). The random choice can include 'None' on limb groups.",
+      "inputRequired": "Nothing to prepare, Shuffle works on its own. To turn the new mix into an image you then need your own MuAPI key saved."
     },
     {
       "feature": "Hand-off from GO-Viral / Storyboard",
       "explanation": "When the studio is opened from GO-Viral or Storyboard it can pre-fill the extra-details text and set the aspect ratio to one of 3:4, 1:1, 9:16 or 16:9.",
       "useCase": "Starting from a prompt you found elsewhere.",
-      "restrictions": "Only the text and aspect ratio are transferred; the tiles stay as they were."
+      "restrictions": "Only the text and aspect ratio are transferred; the tiles stay as they were.",
+      "inputRequired": "A prompt sent from GO-Viral or Storyboard. Only a ratio of 3:4, 1:1, 9:16 or 16:9 is applied. To generate you also need your MuAPI key saved."
     },
     {
       "feature": "Template pre-fill",
       "explanation": "When opened from a landing-page template, the prompt text and aspect ratio can be filled in and a 'Template loaded' banner with a 'Clear' button appears.",
       "useCase": "Create-this-style flows.",
-      "restrictions": "Clear removes the banner state."
+      "restrictions": "Clear removes the banner state.",
+      "inputRequired": "A landing-page template opened with 'Create This Style', with AI Influencer chosen as the studio. To generate you also need your MuAPI key saved."
     },
     {
       "feature": "Skills recipe pre-fill",
       "explanation": "When the studio is opened from a recipe in the Skills browser, the recipe's first step fills the extra-details text and can set the aspect ratio.",
       "useCase": "Starting from a ready-made prompt recipe.",
-      "restrictions": "Only the text and aspect ratio are filled; the tiles stay as they were."
+      "restrictions": "Only the text and aspect ratio are filled; the tiles stay as they were.",
+      "inputRequired": "A recipe in the Skills browser, opened with 'Open in Studio'. To generate you also need your MuAPI key saved."
     },
     {
       "feature": "Result buttons",
       "explanation": "Under the preview, Save downloads a .webp. Post to social opens the publishing dialog. The star button opens the shared assistant. Video Page opens the Video Pages picker with the image attached. Personalize hands the image to the personalization window. Landing page puts it on a landing page.",
       "useCase": "Use the portrait elsewhere",
-      "restrictions": "The content of the dialogs they open belongs to other components."
+      "restrictions": "The content of the dialogs they open belongs to other components.",
+      "inputRequired": "A generated character showing in the preview. The buttons act on the image shown, so you can also pick an older one in the Generated column first."
     }
   ],
   "featureExplanations": [
@@ -143,28 +148,136 @@
       "explanation": "Three tabs listing groups of picture tiles.",
       "whyToUse": "Design the character step by step.",
       "inputRequired": "One tile per group",
-      "restrictions": "Always one selected per group."
+      "restrictions": "Always one selected per group.",
+      "details": "The Builder panel on the left has three tabs at the top: Face, Body and Style. Each tab lists groups of picture tiles. Face holds groups such as Character Type, Gender and Eye Color. Body holds Body Type and the limb groups. Style holds Hair / Head Growth, Accessories & Markings and Rendering Style. You click one tile in a group to choose it, and the chosen tile gets a check badge.\n\nUse the tabs to design the character step by step instead of writing a long prompt. Exactly one tile is always selected in every group, and the first tile is the default. Defaults still go into the prompt, so look through every group on all three tabs before you generate."
     },
     {
       "feature": "Shuffle",
       "explanation": "Random tile in every group.",
       "whyToUse": "Inspiration.",
       "inputRequired": "None",
-      "restrictions": "Replaces all choices."
+      "restrictions": "Replaces all choices.",
+      "details": "'Shuffle' sits in the toolbar above the preview. One click picks a random tile in every Builder group, so you get a full new character combination at once. You can click it again for another mix, then change single groups by hand.\n\nIt is a quick way to find inspiration when you do not know what look you want. It needs no input. Be aware that it replaces all your current choices. The random pick can also select 'None' on the four limb groups. Use 'Reset' if you want to return to the first option in every group."
     },
     {
       "feature": "Reset",
       "explanation": "Sets every group back to its first option.",
       "whyToUse": "Start over.",
       "inputRequired": "None",
-      "restrictions": "Does not clear the extra-details text or the history."
+      "restrictions": "Does not clear the extra-details text or the history.",
+      "details": "'Reset' is at the top of the Builder panel. One click puts every group back to its first option, which is the default tile in each group. Use it when you have changed many groups and want a clean start.\n\nIt needs no input. Note what it does not touch: the extra-details text stays as you typed it, and the 'Generated' column keeps your earlier images. If you want a random mix instead of the defaults, use 'Shuffle' in the toolbar above the preview."
     },
     {
       "feature": "Generated column",
       "explanation": "All images made since the studio opened, newest first, numbered #1, #2 and so on. Click one to show it in the preview.",
       "whyToUse": "Compare results.",
       "inputRequired": "None",
-      "restrictions": "Kept in memory only; not saved after a reload."
+      "restrictions": "Kept in memory only; not saved after a reload.",
+      "details": "The 'Generated' column on the right is the history of this studio. Every image you make is added to it, newest first, and numbered #1, #2 and so on. A count such as '1 characters' shows how many you have. Click a thumbnail to show that image again in the center preview.\n\nIt helps you compare results after you change one group at a time. It needs no input. Watch out: the column is kept in memory only. If you reload the page, it is empty. Click 'Save' on every image you want to keep before you leave."
+    },
+    {
+      "feature": "Character Type, Gender and Origin tiles",
+      "explanation": "The first three groups on the Face tab: Character Type (for example Human, Elf, Alien, Reptile, Bee), Gender (Female, Male, Non-binary, Trans Man, Trans Woman) and Ethnicity / Origin (African, Asian, European, Indian, Middle Eastern, Mixed).",
+      "whyToUse": "Set who your character is before you fine-tune the details.",
+      "inputRequired": "Nothing to prepare. Open the Face tab in the Builder panel.",
+      "restrictions": "One tile is always chosen in each group. The defaults are the first tiles: Human, Female and African. There is no way to switch a group off.",
+      "details": "These are the first three groups on the Face tab. Character Type includes Human, Elf, Alien, Reptile and Bee. Gender offers Female, Male, Non-binary, Trans Man and Trans Woman. Ethnicity / Origin offers African, Asian, European, Indian, Middle Eastern and Mixed. You open the Face tab and click one tile in each group.\n\nSet these first, because they define who the character is before you fine-tune details. Nothing needs to be prepared. One tile is always chosen in each group. The defaults are Human, Female and African, and you cannot switch a group off. Change them if you want something else."
+    },
+    {
+      "feature": "Eye tiles (Eye Color, Eye Type, Eye Features)",
+      "explanation": "Three groups on the Face tab that control the eyes: Eye Color (12 options such as Blue, Amber, Red, Solid Black), Eye Type (Human, Reptile, Mechanical) and Eye Features (Heterochromia, Blind Eye, Scarred Eye, Glowing Eye).",
+      "whyToUse": "Give your character a distinctive look in the eyes.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "Eye Features has no 'none' tile. Heterochromia is always selected until you pick another feature, and it is added to the prompt each time.",
+      "details": "Three groups on the Face tab control the eyes. Eye Color has 12 options such as Blue, Amber, Red and Solid Black. Eye Type offers Human, Reptile and Mechanical. Eye Features offers Heterochromia, Blind Eye, Scarred Eye and Glowing Eye. You click one tile in each group.\n\nUse them to give your character a distinctive look in the eyes. Nothing needs to be prepared. Eye Features has no 'none' tile. Heterochromia is selected by default and is added to the prompt every time, until you pick another feature. Check this group if your character has odd eyes you did not ask for."
+    },
+    {
+      "feature": "Mouth, Ears and Horns tiles",
+      "explanation": "Three groups on the Face tab. Mouth & Teeth has Small Mouth, Large Mouth, No Teeth, Unique Teeth, Sharp Teeth, Forked Tongue and Two Tongues. Ears has Human, Elf Ears, No Ears and Wing Ears. Horns has Small Horns, Big Horns and Antlers.",
+      "whyToUse": "Shape the head of fantasy, creature or elf characters.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "Horns has no 'none' tile, so Small Horns is selected by default and is part of the prompt unless you choose Big Horns or Antlers.",
+      "details": "Three groups on the Face tab shape the head. Mouth & Teeth offers Small Mouth, Large Mouth, No Teeth, Unique Teeth, Sharp Teeth, Forked Tongue and Two Tongues. Ears offers Human, Elf Ears, No Ears and Wing Ears. Horns offers Small Horns, Big Horns and Antlers. You click one tile in each.\n\nThey are most useful for fantasy, creature or elf characters. Nothing needs to be prepared. Horns has no 'none' tile, so Small Horns is selected by default and is part of the prompt unless you choose Big Horns or Antlers. Check this group even for a human character."
+    },
+    {
+      "feature": "Skin Conditions, Face Skin Material and Skin Pattern",
+      "explanation": "Skin choices spread over two tabs. On the Face tab, Skin Conditions has Vitiligo, Pigmentation, Freckles, Birthmarks, Scars, Burns, Albinism, Cracked Skin and Wrinkled. On the Body tab, Face Skin Material (Human Skin, Scales, Fur, Amphibian, Fish Skin, Metallic) and Skin Pattern (Solid, Stripes, Spots, Chess, Veins, Gradient, Giraffe).",
+      "whyToUse": "Control the skin look from realistic details to full creature skin.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "Skin Conditions has no 'none' tile, so Vitiligo is selected by default. Face Skin Material starts on Human Skin and Skin Pattern starts on Solid.",
+      "details": "Skin choices are spread over two tabs. On the Face tab, Skin Conditions offers Vitiligo, Pigmentation, Freckles, Birthmarks, Scars, Burns, Albinism, Cracked Skin and Wrinkled. On the Body tab, Face Skin Material offers Human Skin, Scales, Fur, Amphibian, Fish Skin and Metallic. Skin Pattern offers Solid, Stripes, Spots, Chess, Veins, Gradient and Giraffe.\n\nUse them to control the skin, from realistic detail to full creature skin. Nothing needs to be prepared. Skin Conditions has no 'none' tile, so Vitiligo is selected by default. Face Skin Material starts on Human Skin and Skin Pattern starts on Solid."
+    },
+    {
+      "feature": "Body Type and limb tiles",
+      "explanation": "On the Body tab, Body Type offers Slim, Lean, Athletic, Muscular, Curvy, Heavy and Skinny. Left Arm, Right Arm, Left Leg and Right Leg each offer Normal, Cute Prosthetic, Robotic, Prosthetic, Mechanical and None.",
+      "whyToUse": "Change the build and give the character prosthetic, robotic or missing limbs.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "Each limb group is set on its own, so pick all four if you want a matching look. Normal is the default. The Shuffle button can also pick None for a limb.",
+      "details": "On the Body tab, Body Type offers Slim, Lean, Athletic, Muscular, Curvy, Heavy and Skinny. Left Arm, Right Arm, Left Leg and Right Leg each offer Normal, Cute Prosthetic, Robotic, Prosthetic, Mechanical and None. You click one tile in each group.\n\nUse them to change the build and to give the character prosthetic, robotic or missing limbs. Nothing needs to be prepared. Each limb group is set on its own, so pick all four if you want a matching look. Normal is the default. 'None' is only available on the limb groups, and 'Shuffle' can also pick it."
+    },
+    {
+      "feature": "Hair, Accessories and Rendering Style tiles",
+      "explanation": "The Style tab has Hair / Head Growth (Bald, Short Hair, Long Hair, Afro, Punk, Fur / Mane, Tentacles, Spines), Accessories & Markings (Tattoos, Piercings, Scarification, Symbols / Markings, Cyber Markings) and Rendering Style (Hyper-Realistic, Anime, Cartoon, 2D Illustration).",
+      "whyToUse": "Finish the look and decide whether the picture is photo-like or drawn.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "Accessories & Markings has no 'none' tile, so Tattoos is selected by default. Rendering Style starts on Hyper-Realistic.",
+      "details": "The Style tab has three groups. Hair / Head Growth offers Bald, Short Hair, Long Hair, Afro, Punk, Fur / Mane, Tentacles and Spines. Accessories & Markings offers Tattoos, Piercings, Scarification, Symbols / Markings and Cyber Markings. Rendering Style offers Hyper-Realistic, Anime, Cartoon and 2D Illustration.\n\nUse them to finish the look and to decide whether the picture is photo-like or drawn. Nothing needs to be prepared. Accessories & Markings has no 'none' tile, so Tattoos is selected by default. Rendering Style starts on Hyper-Realistic. Change both if you do not want those defaults."
+    },
+    {
+      "feature": "Aspect ratio buttons",
+      "explanation": "Four buttons in the toolbar above the preview: 3:4, 1:1, 9:16 and 16:9. The preview frame changes to match the chosen shape.",
+      "whyToUse": "Make the portrait fit where you will use it, such as a profile picture or a vertical video cover.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "3:4 is selected by default. The ratio is read when you click 'Generate Character', so change it before generating.",
+      "details": "Four buttons in the toolbar above the preview set the picture shape: 3:4, 1:1, 9:16 and 16:9. When you click one, the preview frame changes to match. For example, use 9:16 for vertical profile images and 16:9 for wide banners.\n\nChoose the ratio that fits where you will use the portrait, such as a profile picture or a vertical video cover. Nothing needs to be prepared. 3:4 is selected by default. The ratio is read when you click 'Generate Character', so change it before you generate. If the shape is wrong, pick another ratio and generate again."
+    },
+    {
+      "feature": "Extra details text bar",
+      "explanation": "A single text line at the bottom of the center area with the placeholder 'Add extra details… e.g. neon cyberpunk lighting, dramatic shadows'. What you type is added to the end of the prompt.",
+      "whyToUse": "Add lighting, mood or any detail that the tiles do not cover.",
+      "inputRequired": "Nothing required. It is optional.",
+      "restrictions": "The text is added after all your tile choices. 'Reset' and 'Shuffle' do not clear it. If you open the studio from a template or another studio, the line may already be filled in.",
+      "details": "The text bar at the bottom of the center area takes one optional line. The placeholder reads 'Add extra details… e.g. neon cyberpunk lighting, dramatic shadows'. What you type is added to the end of the prompt, after all your tile choices.\n\nUse it for lighting, mood or any detail that the tiles do not cover. Keep it short and visual. It is optional. 'Reset' and 'Shuffle' do not clear it. If you opened the studio from a template or another studio, the line may already be filled in, so read it before you generate."
+    },
+    {
+      "feature": "Selected option pills",
+      "explanation": "Small labels above the text bar that list your current choice in every group. Hover over a pill to see its picture, and click a pill to jump to the Builder tab that holds it. After the first 7, a 'show more' button reveals the rest, and 'hide' folds them again.",
+      "whyToUse": "Check all 20 choices at a glance without scrolling through every tab.",
+      "inputRequired": "Nothing to prepare.",
+      "restrictions": "The pills show choices only. They cannot be removed from here, so change the choice in the Builder panel.",
+      "details": "Small labels above the text bar list your current choice in every group. The first 7 are shown. A 'show more' button reveals the rest, and 'hide' folds them again. Hover over a pill to see its picture. Click a pill to jump to the Builder tab that holds it.\n\nUse them to check all 20 choices at a glance without opening every tab. Nothing needs to be prepared. The pills only show choices. You cannot remove a choice from here, so go to the Builder panel and select a different tile instead."
+    },
+    {
+      "feature": "Generate Character button",
+      "explanation": "The main button in the toolbar. It turns your tile choices, aspect ratio and extra details into one prompt and makes an image. While it works it reads 'Generating…' and the preview shows 'Generating your AI influencer…'.",
+      "whyToUse": "Create the portrait from everything you chose.",
+      "inputRequired": "Your MuAPI key saved in settings. Tile choices are optional because the first tile in each group is already selected.",
+      "restrictions": "The button is disabled while an image is being made. If it fails you see a message such as 'Generation failed. Please try again.', or 'Insufficient credits. Please top up your wallet.' when the balance is too low.",
+      "details": "'Generate Character' is the main button in the toolbar. It turns your tile choices, the aspect ratio and your extra details into one prompt and makes one image. While it works, the button reads 'Generating…' and the preview shows 'Generating your AI influencer…'. The result appears in the preview and in the 'Generated' column.\n\nIt needs your MuAPI key saved in settings. Tile choices are optional because the first tile in each group is already selected. The button is disabled while an image is being made. If it fails, you may see 'Generation failed. Please try again.' or 'Insufficient credits. Please top up your wallet.'"
+    },
+    {
+      "feature": "Save button",
+      "explanation": "The 'Save' button on the lower edge of the preview image downloads the picture to your device as a .webp file named like ai-influencer-1234567890.webp.",
+      "whyToUse": "Keep a copy of the character outside the studio.",
+      "inputRequired": "A generated or selected image in the preview.",
+      "restrictions": "The file is saved as .webp. If the download cannot be started in the page, the image opens in a new browser tab instead.",
+      "details": "The 'Save' button sits on the lower edge of the preview image. One click downloads the picture to your device as a .webp file, named like ai-influencer-1234567890.webp.\n\nUse it to keep a copy of the character outside the studio. It needs a generated or selected image in the preview. If the download cannot be started in the page, the image opens in a new browser tab instead. Save every result you want to keep, because the 'Generated' column is lost when you reload the page."
+    },
+    {
+      "feature": "Copy prompt and copy image buttons",
+      "explanation": "When you hover over a thumbnail in the 'Generated' column on a desktop screen, two small buttons appear: one copies the full prompt that made the image, the other copies the image itself.",
+      "whyToUse": "Reuse the exact wording elsewhere, or paste the picture into another app.",
+      "inputRequired": "At least one image in the 'Generated' column, and a desktop screen with a mouse.",
+      "restrictions": "Only available when hovering on desktop screens. If copying fails you see 'Could not copy the prompt to the clipboard.' or 'Could not copy the image. Image copy requires HTTPS or localhost.'",
+      "details": "When you hover over a thumbnail in the 'Generated' column on a desktop screen, two small buttons appear. One copies the full prompt that made the image. The other copies the image itself.\n\nUse them to reuse the exact wording elsewhere or to paste the picture into another app. You need at least one image in the column and a desktop screen with a mouse. If copying fails, you see 'Could not copy the prompt to the clipboard.' or 'Could not copy the image. Image copy requires HTTPS or localhost.'"
+    },
+    {
+      "feature": "Actions menu on phones and small screens",
+      "explanation": "On screens without hover, each thumbnail in the 'Generated' column has a small menu button in its top right corner. The menu is labelled 'Generation actions' and lists Add to Video Page, Copy prompt, Copy image and Download.",
+      "whyToUse": "Reach the same thumbnail actions when you cannot hover.",
+      "inputRequired": "At least one image in the 'Generated' column on a phone or small screen.",
+      "restrictions": "Add to Video Page works only for pictures that have a web link. Pictures kept only in your browser show a note instead.",
+      "details": "On screens without hover, each thumbnail in the 'Generated' column has a small menu button in its top right corner. The menu is labelled 'Generation actions'. It lists Add to Video Page, Copy prompt, Copy image and Download.\n\nUse it to reach the same thumbnail actions when you cannot hover. You need at least one image in the 'Generated' column on a phone or small screen. Add to Video Page works only for pictures that have a web link. Pictures kept only in your browser show a note instead."
     }
   ],
   "outputs": [
@@ -499,11 +612,173 @@
         "The hover buttons were taken from the shared generation actions component; the desktop hover behavior was not confirmed.",
         "That the column is cleared when the page reloads was not confirmed in code."
       ]
+    },
+    {
+      "feature": "Character Type, Gender and Origin tiles",
+      "steps": [
+        "Click the 'Face' tab at the top of the Builder panel",
+        "Find the group 'Character Type' and click the tile you want",
+        "Click a tile in 'Gender' and one in 'Ethnicity / Origin'",
+        "Check the selected tile, which shows a check badge",
+        "Click 'Generate Character' when you are happy with the mix"
+      ],
+      "tip": "If you want a fantasy or creature look, pick the Character Type first, because it is the biggest change to the result.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Eye tiles (Eye Color, Eye Type, Eye Features)",
+      "steps": [
+        "Open the 'Face' tab",
+        "Click a tile in 'Eye Color'",
+        "Click a tile in 'Eye Type' (Human, Reptile or Mechanical)",
+        "Click a tile in 'Eye Features' and check the selected one",
+        "Click 'Generate Character'"
+      ],
+      "tip": "Because Eye Features always has one tile selected, pick Glowing Eye or Scarred Eye on purpose if you do not want Heterochromia.",
+      "notConfirmed": [
+        "How strongly each eye option shows up in the final picture (the picture is made by the image service)."
+      ]
+    },
+    {
+      "feature": "Mouth, Ears and Horns tiles",
+      "steps": [
+        "Open the 'Face' tab and scroll to 'Mouth & Teeth'",
+        "Click the mouth tile you want",
+        "Click a tile in 'Ears'",
+        "Click a tile in 'Horns' (one is always selected)",
+        "Click 'Generate Character'"
+      ],
+      "tip": "Use the pills above the text bar to check which horn, ear and mouth options are currently selected.",
+      "notConfirmed": [
+        "Whether a human-looking character still shows the Small Horns default in the picture (this depends on the image service)."
+      ]
+    },
+    {
+      "feature": "Skin Conditions, Face Skin Material and Skin Pattern",
+      "steps": [
+        "Open the 'Face' tab and click a tile in 'Skin Conditions'",
+        "Open the 'Body' tab",
+        "Click a tile in 'Face Skin Material'",
+        "Click a tile in 'Skin Pattern'",
+        "Click 'Generate Character'"
+      ],
+      "tip": "Choose Freckles or Wrinkled in Skin Conditions if you want a subtle skin detail instead of the default Vitiligo.",
+      "notConfirmed": [
+        "How the image service combines a skin condition with a skin material."
+      ]
+    },
+    {
+      "feature": "Body Type and limb tiles",
+      "steps": [
+        "Open the 'Body' tab",
+        "Click a tile in 'Body Type'",
+        "Click a tile in 'Left Arm' and 'Right Arm'",
+        "Click a tile in 'Left Leg' and 'Right Leg'",
+        "Click 'Generate Character'"
+      ],
+      "tip": "The result is a portrait, so limb choices may only show if the picture frames the whole body. Try the 9:16 shape for a taller frame.",
+      "notConfirmed": [
+        "How much of the body and limbs is visible in the finished picture (depends on the image service and the aspect ratio)."
+      ]
+    },
+    {
+      "feature": "Hair, Accessories and Rendering Style tiles",
+      "steps": [
+        "Click the 'Style' tab",
+        "Click a tile in 'Hair / Head Growth'",
+        "Click a tile in 'Accessories & Markings'",
+        "Click a tile in 'Rendering Style' (for example Anime)",
+        "Click 'Generate Character'"
+      ],
+      "tip": "Change only the Rendering Style to see the same character as a photo, an anime picture and a cartoon.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Aspect ratio buttons",
+      "steps": [
+        "Look at the four buttons at the top of the center area",
+        "Click 3:4, 1:1, 9:16 or 16:9",
+        "Check that the preview frame changes shape",
+        "Click 'Generate Character'"
+      ],
+      "tip": "Changing the ratio after a result exists does not change that picture. Generate again to get the new shape.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Extra details text bar",
+      "steps": [
+        "Click the text bar at the bottom of the center area",
+        "Type your extra details",
+        "Click 'Generate Character'"
+      ],
+      "tip": "Keep it short and about the scene or light, because the tiles already describe the face and body.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Selected option pills",
+      "steps": [
+        "Look at the pills above the text bar",
+        "Click 'show more' to see all of them",
+        "Hover over a pill to preview its picture",
+        "Click a pill to open the Builder tab where you can change it",
+        "Click 'hide' to fold the list"
+      ],
+      "tip": "Use the pill click as a shortcut when you want to change one thing without hunting through the tabs.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Generate Character button",
+      "steps": [
+        "Choose your tiles, aspect ratio and extra details",
+        "Click 'Generate Character'",
+        "Wait while the preview shows 'Generating your AI influencer…'",
+        "Look at the new image in the preview and in the 'Generated' column"
+      ],
+      "tip": "If a message mentions your key or session, check your MuAPI key in settings before trying again.",
+      "notConfirmed": [
+        "How long a generation takes and what it costs (not stated in the code)."
+      ]
+    },
+    {
+      "feature": "Save button",
+      "steps": [
+        "Generate a character, or click a thumbnail in the 'Generated' column",
+        "Click 'Save' on the preview image",
+        "Open your downloads folder to find the .webp file"
+      ],
+      "tip": "Click an older thumbnail in the 'Generated' column first, then 'Save', to download an earlier result.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Copy prompt and copy image buttons",
+      "steps": [
+        "Make at least one character",
+        "Move the mouse over a thumbnail in the 'Generated' column",
+        "Click the copy-prompt button, or the copy-image button",
+        "Paste with Ctrl+V or Cmd+V where you want it"
+      ],
+      "tip": "The copied prompt includes all your tile phrases, so it is a good way to see exactly what the studio sent.",
+      "notConfirmed": [
+        "Which apps accept the copied image (depends on your browser)."
+      ]
+    },
+    {
+      "feature": "Actions menu on phones and small screens",
+      "steps": [
+        "Make a character",
+        "Tap the menu button at the top right of a thumbnail",
+        "Tap 'Download', 'Copy prompt', 'Copy image' or 'Add to Video Page'",
+        "Tap outside the menu, or its close control, to hide it"
+      ],
+      "tip": "Use 'Download' here when you want the file straight from the history without opening the large preview.",
+      "notConfirmed": [
+        "Exact behaviour of 'Add to Video Page' when the picture has no web link (only the button hint was read)."
+      ]
     }
   ],
   "advancedFeatureDirections": [
     {
-      "feature": "Shuffle",
+      "feature": "Shuffle in detail",
       "steps": [
         "Open the AI Influencer studio.",
         "Click 'Shuffle' in the toolbar at the top, next to 'Generate Character'. Every option group gets a random choice.",
@@ -567,7 +842,7 @@
         "Click 'Personalize' to open the personalization window, or 'Landing page' to put the image on a landing page.",
         "Click the star icon to open the AI assistant with the image."
       ],
-      "tip": "",
+      "tip": "Click 'Save' on any image you want to keep before leaving. The Generated column is not kept after a reload.",
       "notConfirmed": [
         "The star icon has no text label. 'Personalize' and 'Landing page' are added by the app shell, so they show only where it provides them.",
         "The dialogs these buttons open belong to other components and were not checked."

@@ -2,25 +2,53 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, Copy, ExternalLink, Search, X } from 'lucide-react'
+import { ArrowLeft, Copy, ExternalLink, Globe, Search, X } from 'lucide-react'
 import { Puck } from '@puckeditor/core'
+import { useUser } from '@clerk/nextjs'
 import '@puckeditor/core/no-external.css'
 import '@/src/lib/landingPages/puck/designCss.js'
 import '@/src/styles/landing-pages/studio-puck-theme.css'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
-import { PageContext } from '@/src/lib/landingPages/puck/context.js'
-import { TEMPLATES, defaultConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
+import { PageContext, ProfileImagesContext, ProfileVideosContext } from '@/src/lib/landingPages/puck/context.js'
+import { approvedProfileImages } from '@/src/lib/landingPages/enhance/profileImages.js'
+import { approvedProfileVideos } from '@/src/lib/landingPages/enhance/profileVideos.js'
+import { TEMPLATES, defaultConfig, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
+import { createLibraryStore, templateToDraftConfig } from '@/src/lib/landingPages/enhance/library.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { createPage, updatePage, addContacts } from '@/src/lib/landingPages/api.js'
+import { publishErrorFor } from '@/src/lib/landingPages/enhance/publishing.js'
 import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
 import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
+import { normalizeWebsite, mergeOwnerDecisions } from '@/src/lib/landingPages/enhance/businessProfile.js'
+import { OBJECTIVE_KEYS } from '@/src/lib/landingPages/enhance/brand.js'
+import { recommendDesigns } from '@/src/lib/landingPages/enhance/templateRecommend.js'
+import { previewCreation as previewCreationFn } from '@/src/lib/landingPages/enhance/creationSummary.js'
+import { headlineCandidates, applyHeadline, undoHeadline } from '@/src/lib/landingPages/enhance/pageHeadlines.js'
+import { DESIGN_CATEGORIES, categorizeTemplate } from '@/src/lib/landingPages/enhance/sales.js'
+import { applySiteProfile } from '@/src/lib/landingPages/enhance/applySiteProfile.js'
 import { applyConfirmedFacts, applyCustomerToPuck, brandForConfig, customerTokens, toContactFields } from '@/src/lib/landingPages/customerProfile.js'
 import CustomerPanel, { useCustomerChoice } from './CustomerPanel'
 import { useCustomers } from './useCustomers'
 import DesignPreview from './DesignPreview'
+import MyTemplates from './MyTemplates'
 import MediaChooser from './MediaChooser'
+import BusinessProfileReview, { approvedView, ToneField } from './BusinessProfileReview'
+import { useBusinessDiscovery, type DiscoveryScope } from './useBusinessDiscovery'
+import DiscoveryStatus, { DiscoveryModePicker, RecoveredReadBanner } from './DiscoveryStatus'
+import { SavedProfileOffer } from './SavedProfileBridge'
+import CreateFromPanel from './CreateFromPanel'
+import { RecommendedDesigns, CreationSummary, HeadlinePanel } from './WebsiteFlowPanels'
+import LogoVariants from './LogoVariants'
+import { mergeLogoEdits } from '@/src/lib/landingPages/enhance/logos.js'
+import { CatalogPicker, SectionsPanel, type CatalogSelections } from './SectionsPanels'
+import { catalogOverview as catalogOverviewFn } from '@/src/lib/landingPages/enhance/catalogSections.js'
+// The lib modules are plain JavaScript with narrowly inferred option objects; these are the documented options.
+const previewCreation: (...a: any[]) => any = previewCreationFn as any
+const catalogOverview: (...a: any[]) => any[] = catalogOverviewFn as any
+import { SOURCES } from '@/src/lib/landingPages/enhance/createFrom.js'
 import { ui } from './ui'
 import type { PickedPage } from './LandingPagePicker'
+import { applyPageCopyToPuck, clearSalesHandoff, peekSalesHandoff, type PageCopyHandoff } from '@/src/lib/smartsales/handoffs'
 
 import type { Video } from './MediaChooser'
 const SAMPLE_TOKENS = { firstname: 'Alex', lastname: 'Rivera', company: 'Brightline', role: 'Head of Growth' }
@@ -33,24 +61,48 @@ const CHIPS: { id: string; label: string; match: (id: string) => boolean }[] = [
   { id: 'care', label: 'Health, beauty & kids', match: (id) => /^puck-pc-(vet|vision|preschool)$/.test(id) || /^puck-pd-(dental|chiro|medspa|salon)$/.test(id) },
   { id: 'more', label: 'Other', match: (id) => /^puck-(pa-(business|learn|creative)|results|pc-insurance)$/.test(id) },
 ]
+const OBJECTIVE_LABEL: Record<string, string> = { leads: 'Get leads', bookings: 'Get bookings', awareness: 'Introduce the business', sales: 'Sell products' }
+
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
-export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect }: {
+export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect, ownerId: ownerOverride }: {
   video: Video | null
   customers?: any[]
   preselect?: 'active' | 'all'
+  /** The signed-in owner's id. Normally read from Clerk; given only by the e2e harness, whose browser is signed out. */
+  ownerId?: string | null
   onPick?: (p: PickedPage) => void
   onClose: () => void
   openStudio?: () => void
 }) {
   // The video or picture going on the page: given by the studio, or chosen here (library, upload or link).
   const [video, setVideo] = useState<Video | null>(initialVideo)
-  const [view, setView] = useState<'grid' | 'edit' | 'done'>('grid')
+  const [view, setView] = useState<'grid' | 'edit' | 'done' | 'site'>('grid')
+  // "Create from website": address + goal -> read the site -> owner reviews -> recommended designs
+  const [siteUrl, setSiteUrl] = useState('')
+  const [objective, setObjective] = useState('leads')
+  const [siteStep, setSiteStep] = useState<'form' | 'review' | 'pick' | 'summary'>('form')
+  const [catalog, setCatalog] = useState<CatalogSelections>({})   // which approved products / services go on the page, in what order (Task 06)
+  const [pendingId, setPendingId] = useState('')   // the design chosen in the pick step, shown in the summary before the page is created
+  const [resume, setResume] = useState<{ cfg: any; templateId: string; site: any } | null>(null)   // an edit in progress that the owner stepped back from
+  const [siteProfile, setSiteProfile] = useState<any>(null)
+  const [approvedSite, setApprovedSite] = useState<any>(null)
+  const [siteTone, setSiteTone] = useState('')
+  const [fromSource, setFromSource] = useState('website')   // Create from: website, brand-kit, product, service, offer, prospect
+  const [reuseNote, setReuseNote] = useState('')   // set when the profile came from the owner's saved clients instead of a new read
   const [templateId, setTemplateId] = useState('')
   const [q, setQ] = useState('')
   const [chip, setChip] = useState('all')
+  const [kind, setKind] = useState('all') // page type (video sales letter, product demonstration, service proposal...)
+  const { user } = useUser()
+  const ownerId = ownerOverride !== undefined ? ownerOverride : (user?.id || null)
+  const [mode, setMode] = useState<DiscoveryScope>('deep')   // Quick / Deep / Complete: the page and picture budget of the read (discoveryModes.js)
+  const discovery = useBusinessDiscovery({ ownerId })
+  const [myTemplates, setMyTemplates] = useState<any[]>([])
+  useEffect(() => { try { setMyTemplates(ownerId ? createLibraryStore(window.localStorage, ownerId).read().templates : []) } catch { setMyTemplates([]) } }, [ownerId])
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [blocked, setBlocked] = useState<{ message: string }[]>([])   // critical problems the server found when it refused to publish
   const [saved, setSaved] = useState<PickedPage | null>(null)
   const [note, setNote] = useState('')
   const data = useRef<any>(null)
@@ -59,15 +111,49 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const { customers, activeId, loading } = useCustomers(given)
   const choice = useCustomerChoice(customers, activeId, preselect)
   // The page being edited: the design, with the chosen customer's brand written in when asked for.
-  const [session, setSession] = useState<{ cfg: any; applied: string[]; plain: boolean; n: number } | null>(null)
+  const [session, setSession] = useState<{ cfg: any; applied: string[]; plain: boolean; site: any; n: number; baseline: any; log: { slot: string; path: string; old: string; next: string; from: string }[]; salesCopy?: { copy: PageCopyHandoff; applied: string[] } | null } | null>(null)
   const template = useMemo(() => TEMPLATES.find((t: any) => t.id === templateId), [templateId])
+  const kindOf = useMemo(() => new Map((TEMPLATES as any[]).map((t) => [t.id, categorizeTemplate(t) as string])), [])
+  const kindCount = useMemo(() => { const n: Record<string, number> = {}; kindOf.forEach((k) => { n[k] = (n[k] || 0) + 1 }); return n }, [kindOf])
   const list = useMemo(() => {
     const m = CHIPS.find((c) => c.id === chip) || CHIPS[0]
     const s = q.trim().toLowerCase()
-    return (TEMPLATES as any[]).filter((t) => m.match(t.id) && (!s || `${t.name} ${t.description}`.toLowerCase().includes(s)))
-  }, [q, chip])
+    return (TEMPLATES as any[]).filter((t) => m.match(t.id) && (kind === 'all' || kindOf.get(t.id) === kind) && (!s || `${t.name} ${t.description}`.toLowerCase().includes(s)))
+  }, [q, chip, kind, kindOf])
 
   const pageRow = useMemo(() => ({ id: 'preview', title: video?.title || '', video_url: video?.url || '', poster_url: video?.posterUrl || null }), [video])
+  // Each answer of the same read (cached copy, partial result, finished job) replaces the profile but keeps what the owner already ticked.
+  // Only ever for the SAME website: an answer for another business replaces the profile, so one business's ticks and edits can never land on another.
+  useEffect(() => { if (discovery.profile) setSiteProfile((prev: any) => (prev && prev.website === discovery.profile.website ? mergeOwnerDecisions(prev, discovery.profile) : discovery.profile)) }, [discovery.profile])
+  // The owner's unsaved edits of the reviewed profile survive a reload (IndexedDB, this user only; cleared when the page is saved or they sign out).
+  useEffect(() => { if (siteProfile && siteStep === 'review' && view === 'site') discovery.remember(siteProfile) }, [siteProfile]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The recommendation (VP-014): approved facts only, the owner's goal and tone, and whether a video is already chosen. Deterministic; no AI call.
+  const rec = useMemo(() => (approvedSite ? recommendDesigns(approvedSite, TEMPLATES as any[], { objective, tone: siteTone, videoPicked: !!video }) : null), [approvedSite, objective, siteTone, video])
+  const summary = useMemo(() => (approvedSite && pendingId ? previewCreation(approvedSite, pendingId, { tone: siteTone, title: video?.title || '', catalog }) : null), [approvedSite, pendingId, siteTone, video?.title, catalog])
+  const catalogOv = useMemo(() => { const t: any = pendingId ? (TEMPLATES as any[]).find((x) => x.id === pendingId) : null; return approvedSite && t ? catalogOverview(approvedSite, t.puckData, catalog, { prefer: { locationId: approvedSite?.locationId } }) : [] }, [approvedSite, pendingId, catalog])
+  const startSite = () => {
+    const w = normalizeWebsite(siteUrl)
+    if (!w.ok) { setError(w.error); return }
+    if (discovery.busy) return   // one read at a time: pressing Start again never starts a second one
+    setError(''); setReuseNote(''); setSiteProfile(null); setApprovedSite(null); setPendingId(''); setResume(null); setSiteTone(''); setCatalog({}); setSiteStep('review'); void discovery.start(w.url, mode)
+  }
+  const closeSite = () => { if (discovery.busy) void discovery.cancel(); setSiteStep('form'); setView('grid'); setError('') }
+  // Closing the window stops a read that is still running (on the server too); a reload instead keeps the job reference for "Resume".
+  // Unsaved edits are never thrown away silently: leaving the editor with changes asks first.
+  const dirty = () => view === 'edit' && !!session && !!data.current && JSON.stringify(data.current) !== JSON.stringify(session.baseline)   // changed since the design was opened
+  const closeAll = () => {
+    if (dirty() && !window.confirm('This page has changes that are not saved yet. Close and lose them?')) return
+    if (discovery.busy) void discovery.cancel(); discovery.forget(); onClose()
+  }
+  // Back from the editor keeps the edit: with a website page it returns to the designs and offers "Continue editing".
+  const backFromEdit = () => {
+    if (session?.site) { setResume({ cfg: { ...session.cfg, puck: data.current || session.cfg.puck }, templateId, site: session.site }); setView('site'); setSiteStep('pick') } else setView('grid')
+  }
+  const resumeRead = () => {
+    const r = discovery.recovered; if (!r) return
+    setSiteUrl(r.website); setApprovedSite(null); setPendingId(''); setResume(null); setSiteTone(''); setSiteProfile(null); setError(''); setReuseNote(''); setMode((['quick', 'deep', 'complete_profile'].includes(r.mode) ? r.mode : 'deep') as DiscoveryScope)
+    setView('site'); setSiteStep('review'); void discovery.resume()
+  }
   const initial = session?.cfg ?? null
   const one = choice.selected.length === 1 ? choice.selected[0] : null
   const previewTokens = choice.selected.length ? customerTokens(choice.selected[0]) : SAMPLE_TOKENS
@@ -77,7 +163,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); if (view === 'edit' && !busy) setView('grid'); else onClose(); return }
+      if (e.key === 'Escape') { e.stopPropagation(); if (view === 'site' && !busy) { if (siteStep === 'summary') setSiteStep('pick'); else closeSite() } else if (view === 'edit' && !busy) backFromEdit(); else closeAll(); return }
       if (e.key !== 'Tab' || !root.current) return
       const nodes = Array.from(root.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((n) => n.offsetParent !== null)
       if (!nodes.length) return
@@ -88,9 +174,9 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     document.addEventListener('keydown', onKey, true)
     root.current?.focus()
     return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', onKey, true) }
-  }, [view, busy, onClose])
+  }, [view, busy, onClose, discovery.busy, siteStep, session, templateId]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const choose = (id: string, plain = false) => {
+  const choose = (id: string, plain = false, site: any = null) => {
     if (!video) { setError('Choose a video or picture first (above the designs).'); return }
     const t = (TEMPLATES as any[]).find((x) => x.id === id)
     const withBrand = !!one && choice.brand && !plain
@@ -101,14 +187,54 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     if (one && !plain && (choice.confirmed.testimonials.length || choice.confirmed.hours)) {
       const r = applyConfirmedFacts(cfg.puck, choice.confirmed); cfg = { ...cfg, puck: r.data }; applied = [...applied, ...r.applied]
     }
+    if (site && !plain) cfg = (applySiteProfile as any)(cfg, site, siteTone, { catalog })
+    // "Use as Video Pages copy" from SmartSales AI: the customer's own approved pitch fills the hero's text (the Puck editor still edits everything).
+    const salesCopy = peekSalesHandoff('page-copy')
+    let salesApplied: { copy: PageCopyHandoff; applied: string[] } | null = null
+    if (salesCopy && cfg.puck) { const r = applyPageCopyToPuck(cfg.puck, salesCopy); if (r.applied.length) { cfg = { ...cfg, puck: r.data }; salesApplied = { copy: salesCopy, applied: r.applied } } }
     data.current = cfg.puck || t?.puckData
-    setSession((prev) => ({ cfg, applied, plain, n: (prev?.n || 0) + 1 }))
-    setTemplateId(id); setError(''); setView('edit')
+    setSession((prev) => ({ cfg, applied, plain, site, n: (prev?.n || 0) + 1, baseline: cfg.puck, log: [], salesCopy: salesApplied }))
+    setResume(null); setTemplateId(id); setError(''); setView('edit')
+  }
+
+  const chooseMine = (t: any) => {
+    if (!video) { setError('Choose a video or picture first (above the designs).'); return }
+    const cfg = templateToDraftConfig(t, { sanitize: sanitizeConfig })
+    if (!cfg) { setError('That template could not be opened'); return }
+    data.current = cfg.puck
+    setSession((prev) => ({ cfg, applied: [], plain: true, site: null, n: (prev?.n || 0) + 1, baseline: cfg.puck, log: [] }))
+    setTemplateId(cfg.template || 'clean'); setError(''); setView('edit')
+  }
+
+  // VP-015: headline ideas for the page's existing text boxes (approved facts only). Applied as one reviewable, undoable change; typed text asks first.
+  const headlines = useMemo(() => (session?.site ? headlineCandidates(session.site, session.cfg.puck, { objective, prefer: { locationId: session.site?.locationId } }) : null), [session?.n, session?.site, objective]) // eslint-disable-line react-hooks/exhaustive-deps
+  const applyHead = (slot: string, text: string, from: string) => {
+    if (!session) return
+    const cur = data.current || session.cfg.puck
+    const last = [...session.log].reverse().find((c) => c.slot === slot)
+    const cand = { text, from, formula: 'edited' }
+    let r = applyHeadline(cur, slot, cand, { baseline: session.baseline, lastApplied: last?.next || '' })
+    if (!r.applied && r.reason === 'typed') {
+      if (!window.confirm(`You typed the current text. Replace it?\n\nNow: "${r.change?.old}"\nNew: "${text}"`)) return
+      r = applyHeadline(cur, slot, cand, { baseline: session.baseline, lastApplied: last?.next || '', confirmed: true })
+    }
+    if (!r.applied || !r.change) { setError('That text box is no longer on the page.'); return }
+    setError(''); data.current = r.data
+    const change = r.change
+    setSession((prev) => (prev ? { ...prev, cfg: { ...prev.cfg, puck: r.data }, n: prev.n + 1, log: [...prev.log, change] } : prev))
+  }
+  const undoHead = () => {
+    if (!session || !session.log.length) return
+    const last = session.log[session.log.length - 1]
+    const u = undoHeadline(data.current || session.cfg.puck, last)
+    if (!u.restored) { setError('You changed that text after applying the idea, so it was left as it is.'); setSession((prev) => (prev ? { ...prev, log: prev.log.slice(0, -1) } : prev)); return }
+    setError(''); data.current = u.data
+    setSession((prev) => (prev ? { ...prev, cfg: { ...prev.cfg, puck: u.data }, n: prev.n + 1, log: prev.log.slice(0, -1) } : prev))
   }
 
   const save = async () => {
     if (!video || !initial) return
-    setBusy('Saving…'); setError('')
+    setBusy('Saving…'); setError(''); setBlocked([])
     try {
       const puck = sanitizePuck(data.current) || initial.puck
       const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck } })
@@ -117,7 +243,8 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
       let contacts: any[] = []; let contactError = ''
       if (rows.length) { try { contacts = await addContacts(page.id, rows) } catch (err) { contactError = err instanceof Error ? err.message : 'Could not make the personal links' } }
       const picked: PickedPage = { id: page.id, url: pageUrl(page.id, typeof window !== 'undefined' ? window.location.origin : ''), published: !!page.published, page, contacts, contactError }
-      setSaved(picked); setView('done'); onPick?.(picked)
+      clearSalesHandoff('page-copy') // used: a later page never picks up the same copy by accident
+      setSaved(picked); setView('done'); onPick?.(picked); discovery.forget()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the page')
     } finally { setBusy('') }
@@ -128,14 +255,15 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     const tpl: any = template
     const samples = tpl ? sampleSections(saved.page.config?.puck, tpl.puckData, tpl.sampleTypes || []) : []
     if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return
-    setBusy('Publishing…'); setError('')
+    setBusy('Publishing…'); setError(''); setBlocked([])
     try {
       const page = await updatePage(saved.id, { published: true })
       const next = { ...saved, published: !!page.published, page }
       setSaved(next); onPick?.(next)
       try { await navigator.clipboard.writeText(next.url); setNote('Link copied') } catch { setNote('Published') }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not publish')
+      const e = publishErrorFor(err)
+      if (e.field === 'quality') { setBlocked(e.issues); setError('This page cannot be published yet. It stays a draft. Open it in My pages and fix:') } else setError(e.message || 'Could not publish')
     } finally { setBusy('') }
   }
 
@@ -145,17 +273,25 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   }, [saved])
 
   const body = (
-    <div data-landing-picker className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-xl flex items-center justify-center p-2 md:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget && view !== 'edit') onClose() }}>
+    <div data-landing-picker className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-xl flex items-center justify-center p-2 md:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget && view !== 'edit' && view !== 'site') closeAll() }}>
       <div ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Landing pages" className="w-full max-w-7xl h-full max-h-[94vh] flex flex-col rounded-2xl border border-white/10 bg-panel-bg overflow-hidden focus:outline-none">
         <div className="flex items-center gap-3 px-4 md:px-6 py-3 border-b border-white/5">
-          {view === 'edit' ? <button type="button" className={ui.ghost} onClick={() => setView('grid')} disabled={!!busy}><ArrowLeft size={14} /> All pages</button> : null}
-          <h2 className="text-sm font-black text-white uppercase tracking-widest">{view === 'done' ? 'Page saved' : view === 'edit' ? template?.name : 'Choose a landing page'}</h2>
+          {view === 'edit' ? <button type="button" data-back-from-edit className={ui.ghost} onClick={backFromEdit} disabled={!!busy}><ArrowLeft size={14} /> {session?.site ? 'Back to designs' : 'All pages'}</button> : null}
+          {view === 'site' ? <button type="button" className={ui.ghost} onClick={() => { if (siteStep === 'summary') setSiteStep('pick'); else closeSite() }}><ArrowLeft size={14} /> {siteStep === 'summary' ? 'Back to designs' : 'All pages'}</button> : null}
+          <h2 className="text-sm font-black text-white uppercase tracking-widest">{view === 'done' ? 'Page saved' : view === 'site' ? 'Create from website' : view === 'edit' ? template?.name : 'Choose a landing page'}</h2>
           <div className="flex-1" />
-          {view === 'grid' && openStudio ? <button type="button" data-my-pages-button className={ui.ghost} onClick={() => { onClose(); openStudio() }}>My pages</button> : null}
+          {view === 'grid' ? <button type="button" data-from-website-button className={ui.ghost} onClick={() => { setError(''); setSiteStep('form'); setView('site') }}><Globe size={14} /> Create from website</button> : null}
+          {view === 'grid' && openStudio ? <button type="button" data-my-pages-button className={ui.ghost} onClick={() => { closeAll(); openStudio() }}>My pages</button> : null}
           {view === 'edit' ? <button type="button" className={ui.primary} disabled={!!busy || !video} onClick={() => void save()}>{busy || 'Save as my page'}</button> : null}
-          <button type="button" aria-label="Close" className={ui.ghost} onClick={onClose}><X size={14} /></button>
+          <button type="button" aria-label="Close" className={ui.ghost} onClick={closeAll}><X size={14} /></button>
         </div>
-        {error ? <div className="px-4 md:px-6 pt-3"><div className={ui.error}>{error}</div></div> : null}
+        {error ? <div className="px-4 md:px-6 pt-3"><div className={ui.error} role="alert">{error}{blocked.length ? <ul className="mt-1 list-disc pl-5" data-testid="publish-blocked-issues">{blocked.map((i, n) => <li key={n}>{i.message}</li>)}</ul> : null}</div></div> : null}
+
+        {discovery.recovered && (view === 'grid' || (view === 'site' && siteStep === 'form')) ? (
+          <div className="px-4 md:px-6 pt-3">
+            <RecoveredReadBanner recovered={discovery.recovered} onResume={resumeRead} onDiscard={() => discovery.forget()} />
+          </div>
+        ) : null}
 
         {view === 'grid' ? (
           <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 md:p-6">
@@ -170,16 +306,21 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 </div>
                 <button type="button" className={ui.ghost} onClick={() => setVideo(null)}>Change</button>
               </div>
-            ) : <MediaChooser onPick={(v) => { setVideo(v); setError('') }} />}
+            ) : <MediaChooser profileImages={approvedProfileImages(approvedSite || siteProfile)} profileVideos={approvedProfileVideos(approvedSite)} onPick={(v) => { setVideo(v); setError('') }} />}
             <CustomerPanel customers={customers} loading={loading} choice={choice} />
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <label className="relative flex-1 min-w-[12rem] max-w-sm">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" />
                 <input className={`${ui.input} pl-9`} placeholder="Search designs" aria-label="Search designs" value={q} onChange={(e) => setQ(e.target.value)} />
               </label>
-              {CHIPS.map((c) => <button key={c.id} type="button" aria-pressed={chip === c.id} className={ui.pill(chip === c.id).replace('flex-1 ', 'px-3 ')} onClick={() => setChip(c.id)}>{c.label}</button>)}
+              <select className={`${ui.input.replace('w-full ', '')} w-auto pr-8`} aria-label="Page type" value={kind} disabled={chip === 'mine'} onChange={(e) => setKind(e.target.value)}>
+                <option value="all">All page types</option>
+                {(DESIGN_CATEGORIES as readonly { id: string; label: string }[]).filter((c) => kindCount[c.id]).map((c) => <option key={c.id} value={c.id}>{`${c.label} (${kindCount[c.id]})`}</option>)}
+              </select>
+              {[...CHIPS, ...(myTemplates.length ? [{ id: 'mine', label: 'My templates' }] : [])].map((c) => <button key={c.id} type="button" aria-pressed={chip === c.id} className={ui.pill(chip === c.id).replace('flex-1 ', 'px-3 ')} onClick={() => setChip(c.id)}>{c.label}</button>)}
             </div>
             {video ? <p className="text-xs text-white/40 mb-4">Click a design to see the full page with your video in it, edit every word, then save.</p> : null}
+            {chip === 'mine' ? <MyTemplates templates={myTemplates} disabled={loading} onChoose={chooseMine} /> : (
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {list.map((t: any) => (
                 <button key={t.id} type="button" disabled={loading} onClick={() => choose(t.id)} className={`${ui.card} text-left hover:border-primary/50 transition-colors`}>
@@ -189,11 +330,96 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 </button>
               ))}
               {!list.length ? <div className="text-xs text-white/40 col-span-full">No designs match.</div> : null}
-            </div>
+            </div>)}
+          </div>
+        ) : view === 'site' ? (
+          <div data-from-website className="flex-1 min-h-0 w-full overflow-y-auto custom-scrollbar p-4 md:p-6 grid gap-4 content-start max-w-4xl mx-auto">
+            {siteStep === 'form' ? (
+              <>
+              <div role="group" aria-label="Create from" data-create-from-choices className="flex flex-wrap gap-2">
+                {(SOURCES as readonly { id: string; label: string }[]).map((s) => <button key={s.id} type="button" aria-pressed={fromSource === s.id} className={ui.pill(fromSource === s.id).replace('flex-1 ', 'px-3 ')} onClick={() => { setError(''); setFromSource(s.id) }}>{s.label}</button>)}
+              </div>
+              {fromSource !== 'website' ? <CreateFromPanel source={fromSource} onReady={(p, note, goal) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setObjective(goal); setSiteStep('review') }} /> : null}
+              <form className="grid gap-3 max-w-xl" hidden={fromSource !== 'website'} onSubmit={(e) => { e.preventDefault(); startSite() }}>
+                <p className="text-xs text-white/50">Enter your business website. We read the public pages, show you what we found, and add only what you approve.</p>
+                <label className="grid gap-1"><span className={ui.label}>Website</span>
+                  <input className={ui.input} inputMode="url" autoComplete="url" placeholder="yourbusiness.com" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} />
+                </label>
+                <label className="grid gap-1"><span className={ui.label}>What should the page do?</span>
+                  <select className={ui.input} value={objective} onChange={(e) => setObjective(e.target.value)}>
+                    {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{OBJECTIVE_LABEL[k] || k}</option>)}
+                  </select>
+                </label>
+                <DiscoveryModePicker value={mode} onChange={setMode} disabled={discovery.busy} />
+                <SavedProfileOffer website={siteUrl} ownerId={ownerId} onUse={(p, _kit, note) => { discovery.cancel(); setError(''); setApprovedSite(null); setPendingId(''); setResume(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setSiteStep('review') }} />
+                <div><button type="submit" className={ui.primary} disabled={!siteUrl.trim() || discovery.busy}>Read my website</button></div>
+              </form>
+              </>
+            ) : siteStep === 'review' ? (
+              <div className="grid gap-4">
+                <DiscoveryStatus d={discovery} assetsShown={siteProfile?.assets?.length} onCancel={() => void discovery.cancel()} onRetry={() => void discovery.retry()} />
+                {!discovery.busy ? (
+                  <details data-read-again className={ui.panel}>
+                    <summary className={ui.summary}>Read again, or read a different website</summary>
+                    <div className="grid gap-3 mt-3">
+                      <DiscoveryModePicker value={mode} onChange={setMode} />
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" data-read-deeper className={ui.ghost} disabled={!siteProfile?.website} onClick={() => { if (siteProfile?.website) void discovery.start(siteProfile.website, mode) }}>Read this website with the chosen depth</button>
+                        <button type="button" data-other-site className={ui.ghost} onClick={() => setSiteStep('form')}>Use a different website</button>
+                      </div>
+                    </div>
+                  </details>
+                ) : null}
+                {discovery.phase === 'failed' && !siteProfile ? <div><button type="button" className={ui.ghost} onClick={() => setSiteStep('form')}>Try another address</button></div> : null}
+                {reuseNote && discovery.status === 'idle' ? <div role="status" data-reused-profile className="text-xs text-white/70">{reuseNote}</div> : null}
+                {siteProfile && (discovery.phase !== 'failed' || discovery.result?.kind === 'partial') ? (
+                  <BusinessProfileReview profile={siteProfile} onChange={setSiteProfile} busy={discovery.busy} approveLabel={discovery.result?.kind === 'partial' ? 'Approve this partial result and see designs' : 'Approve and see designs'} onApprove={(p) => { setApprovedSite(p); setPendingId(''); setCatalog({}); setSiteStep('pick') }} />
+                ) : null}
+              </div>
+            ) : siteStep === 'pick' ? (
+              <div className="grid gap-4">
+                <p className="text-xs text-white/50">Best fits for {approvedSite?.business?.name?.value || 'your business'}, ranked from your approved details only. You see what will be filled before the page is created, and you can pick any other design.</p>
+                {resume ? (
+                  <div data-resume-edit className={`${ui.panel} flex flex-wrap items-center gap-3`}>
+                    <span className="text-xs text-white/70">You have an edit in progress ({(TEMPLATES as any[]).find((t) => t.id === resume.templateId)?.name || 'your page'}). Nothing was lost.</span>
+                    <button type="button" className={ui.ghost} onClick={() => { data.current = resume.cfg.puck; setSession((prev) => ({ cfg: resume.cfg, applied: [], plain: false, site: resume.site, n: (prev?.n || 0) + 1, baseline: prev?.baseline ?? resume.cfg.puck, log: prev?.log || [] })); setTemplateId(resume.templateId); setView('edit') }}>Continue editing</button>
+                  </div>
+                ) : null}
+                <LogoVariants profile={approvedSite} onProfile={(next) => { setApprovedSite(next); setSiteProfile((prev: any) => mergeLogoEdits(prev, next)) }} />
+                <div className="flex flex-wrap gap-3">
+                  <div data-site-tone className={`${ui.panel} max-w-md`}><ToneField profile={approvedSite} value={siteTone} onChange={setSiteTone} /></div>
+                  <label className={`${ui.panel} grid gap-1 max-w-xs`}><span className={ui.label}>What should the page do?</span>
+                    <select data-pick-objective className={ui.input} value={objective} onChange={(e) => setObjective(e.target.value)}>
+                      {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{OBJECTIVE_LABEL[k] || k}</option>)}
+                    </select>
+                  </label>
+                </div>
+                {!video ? <MediaChooser profileImages={approvedProfileImages(approvedSite || siteProfile)} profileVideos={approvedProfileVideos(approvedSite)} onPick={(v) => { setVideo(v); setError('') }} /> : <p data-picked-video className="text-xs text-white/40">On the page: {video.title} <button type="button" className="underline text-white/70" onClick={() => setVideo(null)}>Change</button></p>}
+                {rec ? <RecommendedDesigns rec={rec as any} templates={TEMPLATES as any[]} disabled={loading} onChoose={(id) => { setPendingId(id); setError(''); setSiteStep('summary') }} /> : null}
+                <div className="flex gap-2">
+                  <button type="button" className={ui.ghost} onClick={() => setSiteStep('review')}>Back to review</button>
+                  <button type="button" className={ui.ghost} onClick={() => setView('grid')}>Browse all designs</button>
+                </div>
+              </div>
+            ) : (
+              <CreationSummary summary={summary} designName={summary?.template?.name || 'the design'} hasVideo={!!video} busy={loading} onCreate={() => choose(pendingId, false, approvedSite)} onBack={() => setSiteStep('pick')}>
+                <CatalogPicker overview={catalogOv} onChange={(k, s) => setCatalog((p) => ({ ...p, [k]: s }))} />
+                <LogoVariants profile={approvedSite} onProfile={(next) => { setApprovedSite(next); setSiteProfile((prev: any) => mergeLogoEdits(prev, next)) }} />
+                {!video ? <MediaChooser profileImages={approvedProfileImages(approvedSite || siteProfile)} profileVideos={approvedProfileVideos(approvedSite)} onPick={(v) => { setVideo(v); setError('') }} /> : <p data-picked-video className="text-xs text-white/40">On the page: {video.title} <button type="button" className="underline text-white/70" onClick={() => setVideo(null)}>Change</button></p>}
+              </CreationSummary>
+            )}
           </div>
         ) : view === 'edit' && initial ? (
           <div className="flex-1 min-h-0 p-3 md:p-4 flex flex-col gap-2">
             <p className="text-xs text-white/40">Click any text to edit it. Use the left panel to add, remove or reorder sections.</p>
+            {session?.salesCopy ? (
+              <p data-smartsales-copy-note className="text-xs text-white/70">
+                From your SmartSales AI pitch for {session.salesCopy.copy.businessName}: {session.salesCopy.applied.join(', ')} filled in.{' '}
+                {session.salesCopy.copy.provenance.assumed.length
+                  ? <span className="text-amber-300">The wording is a draft. It states no fact about the business; the industry points it is based on are assumptions, so check them before you publish.</span>
+                  : <span>It states no fact about the business.</span>}
+              </p>
+            ) : null}
             {choice.selected.length ? (
               <p data-personalized-note className="text-xs text-primary flex flex-wrap items-center gap-2">
                 <span>
@@ -201,13 +427,17 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                     ? `Personalized for ${one.label}${session.applied.length ? `: ${session.applied.join(', ')} filled in` : ''}. Previewing as ${choice.selected[0].label}.`
                     : one ? `Plain design. Previewing as ${one.label}.` : `${choice.selected.length} personal links will be made when you save. Previewing as ${choice.selected[0].label}.`}
                 </span>
-                {session && !session.plain && one && (choice.brand || choice.image) ? <button type="button" className="underline text-white" onClick={() => choose(templateId, true)}>Use the plain design</button> : null}
+                {session && !session.plain && one && (choice.brand || choice.image) ? <button type="button" className="underline text-white" onClick={() => choose(templateId, true, session?.site)}>Use the plain design</button> : null}
               </p>
             ) : null}
+            {session?.site && headlines ? <HeadlinePanel result={headlines} puck={data.current || session.cfg.puck} baseline={session.baseline} log={session.log} onApply={applyHead} onUndo={undoHead} /> : null}
+            {session?.site ? <SectionsPanel profile={session.site} baseline={session.baseline} objective={objective} prefer={{ locationId: session.site?.locationId }}
+              getDoc={() => ({ puck: data.current || session.cfg.puck, publish: session.cfg.publish || {} })}
+              setDoc={(d) => { data.current = d.puck; setSession((prev) => (prev ? { ...prev, cfg: { ...prev.cfg, puck: d.puck, ...(d.publish ? { publish: d.publish } : {}) }, n: prev.n + 1 } : prev)) }} /> : null}
             <div className="hb-puck flex-1 min-h-0 rounded-2xl border border-white/10 overflow-hidden">
-              <PageContext.Provider value={{ page: pageRow, tokens: previewTokens, handlers: {}, preview: true }}>
+              <ProfileImagesContext.Provider value={approvedProfileImages(approvedSite || siteProfile)}><ProfileVideosContext.Provider value={approvedProfileVideos(approvedSite)}><PageContext.Provider value={{ page: pageRow, tokens: previewTokens, handlers: {}, preview: true }}>
                 <Puck key={session?.n} config={puckConfig as any} data={initial.puck} onChange={(d) => { const n = sanitizePuck(d); if (n) data.current = n }} onPublish={() => void save()} />
-              </PageContext.Provider>
+              </PageContext.Provider></ProfileVideosContext.Provider></ProfileImagesContext.Provider>
             </div>
           </div>
         ) : saved ? (

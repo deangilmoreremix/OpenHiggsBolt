@@ -159,6 +159,7 @@
     "smartwarmupai": "Embedded dashboard and Help site running on recorded demo data; it has no generation to expose.",
     "agentsdr": "Framed external app (SmartAgentSDR, built on AgentSDR) with its own service, sign-in and data; it generates no media to expose.",
     "smartdownloader": "Own app (VidBee media hub) with its own host; not exposed yet.",
+    "smartchat": "Own app (OpenChatCut chat-driven editor) on its own origin with its own agent and project store; not exposed yet.",
     "video-outreach": "Campaign and recipient manager (own /api/outreach routes); it generates nothing itself, so nothing to expose."
   }
 }

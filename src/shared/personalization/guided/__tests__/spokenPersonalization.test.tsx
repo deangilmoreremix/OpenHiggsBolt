@@ -199,7 +199,7 @@ describe('Transcript editor in this app (sourceMedia is a URL string)', () => {
 
   it('says what this uses: no credits for the local voice, and that dubbing and lip-sync are separate', () => {
     open()
-    expect(screen.getByTestId('spoken-cost').textContent).toMatch(/no credits[\s\S]*lips[\s\S]*only starts when you press Start[\s\S]*Dubbing into another language is not offered yet/)
+    expect(screen.getByTestId('spoken-cost').textContent).toMatch(/no credits[\s\S]*lips[\s\S]*only starts when you press Start[\s\S]*Dubbing into another language is its own step below[\s\S]*estimate first/)
   })
 
   it('warns when the speech is longer than the video, offers the speed that fits, and asks before adding it anyway', async () => {
@@ -224,5 +224,28 @@ describe('Transcript editor in this app (sourceMedia is a URL string)', () => {
       if (real) Object.defineProperty(HTMLMediaElement.prototype, 'src', real); else delete (HTMLMediaElement.prototype as unknown as Record<string, unknown>).src
       if (dur) Object.defineProperty(HTMLMediaElement.prototype, 'duration', dur)
     }
+  })
+})
+
+describe('Script from SmartSales AI', () => {
+  it('offers the hand-off script, applies it only when asked, and clears the slot', async () => {
+    const { saveSalesHandoff, peekSalesHandoff, videoScriptFrom } = await import('@/src/lib/smartsales/handoffs')
+    const { briefingFromProfile } = await import('@/src/lib/smartsales/briefing')
+    localStorage.clear()
+    const b = briefingFromProfile({ name: 'Bright Smile Dental', category: 'Dentist', services: [{ name: 'Implants' }] }, {})!
+    saveSalesHandoff(videoScriptFrom(b))
+    open()
+    expect(screen.getByTestId('spoken-sales-script').textContent).toContain('SmartSales AI pitch for Bright Smile Dental')
+    expect((screen.getByTestId('spoken-script') as HTMLTextAreaElement).value).not.toContain('If it is useful')
+    fireEvent.click(screen.getByTestId('spoken-use-sales-script'))
+    expect((screen.getByTestId('spoken-script') as HTMLTextAreaElement).value).toContain('If it is useful, reply')
+    expect(screen.queryByTestId('spoken-sales-script')).toBeNull()
+    expect(peekSalesHandoff('video-script')).toBeNull()
+    expect(h.synthesize).not.toHaveBeenCalled() // nothing is spoken until Preview speech
+  })
+  it('shows no offer when there is no hand-off', () => {
+    localStorage.clear()
+    open()
+    expect(screen.queryByTestId('spoken-sales-script')).toBeNull()
   })
 })

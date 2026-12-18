@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { listPages, getOwnedPage, createPage, updatePage, deletePage, getPublishedPage, getContactTokens, recordEvent, submitLead, pageStats, addContacts, listContacts, removeContact, contactStats, HttpError } from '../server/pages.js';
 import { defaultConfig } from '../templates.js';
+import { clearKnownContactCache } from '../server/knownContact.js';
 
 /** Minimal in-memory stand-in for the supabase-js query builder (only what the data layer uses). */
 function fakeDb(seed = {}) {
@@ -62,6 +63,25 @@ describe('landing pages server data layer', () => {
     await deletePage(db, 'user_a', a.id);
     expect(db.tables.landing_pages.some((p) => p.id === a.id)).toBe(false);
   });
+  it('deletePage removes the page\'s stored video replies first, and still deletes when that fails (with a warning)', async () => {
+    const files = []; let failRemove = false;
+    const withStorage = (db) => Object.assign(db, { storage: { from: () => ({
+      list: async (prefix) => ({ data: files.filter((f) => f.startsWith(`${prefix}/`)).map((f) => ({ name: f.split('/')[1] })), error: null }),
+      remove: async (paths) => { if (failRemove) return { error: new Error('storage down') }; paths.forEach((p) => files.splice(files.indexOf(p), 1)); return { error: null }; },
+    }) } });
+    const db = withStorage(fakeDb());
+    const a = await createPage(db, 'user_a', input()); const b = await createPage(db, 'user_a', input());
+    files.push(`${a.id}/one.webm`, `${a.id}/two.mp4`, `${b.id}/keep.webm`);
+    expect(await deletePage(db, 'user_a', a.id)).toEqual({});
+    expect(files).toEqual([`${b.id}/keep.webm`]);
+    expect(db.tables.landing_pages.some((p) => p.id === a.id)).toBe(false);
+    failRemove = true;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = await deletePage(db, 'user_a', b.id);
+    expect(out.warning).toMatch(/video replies could not be removed/);
+    expect(db.tables.landing_pages.some((p) => p.id === b.id)).toBe(false);   // the page is gone regardless
+    warn.mockRestore();
+  });
   it('rejects bad ids and empty updates; owners cannot change owner or view count', async () => {
     const db = fakeDb();
     const a = await createPage(db, 'user_a', input());
@@ -91,7 +111,8 @@ describe('landing pages server data layer', () => {
     expect(await getContactTokens(db, a.id, 'nope')).toEqual({});
   });
   it('records only known events with clean ids', async () => {
-    const db = fakeDb();
+    const db = fakeDb({ landing_page_contacts: [{ id: 'contactMaya1', page_id: 'abcdefgh12', fields: {} }] });
+    clearKnownContactCache();
     await recordEvent(db, 'abcdefgh12', 'play', 'contactMaya1');
     expect(db.rpcCalls[0]).toEqual(['landing_page_record_event', { p_page_id: 'abcdefgh12', p_kind: 'play', p_contact_id: 'contactMaya1' }]);
     await recordEvent(db, 'abcdefgh12', 'view', "x'; drop table");
@@ -99,11 +120,29 @@ describe('landing pages server data layer', () => {
     await rejects(recordEvent(db, 'abcdefgh12', 'hack', null), 400, 'BAD_KIND');
     await rejects(recordEvent(db, '../x', 'view', null), 400, 'BAD_PAGE');
   });
+  it('does not tie an event or a lead to a contact id that is not a contact of this page (a made-up ?c= value)', async () => {
+    clearKnownContactCache();
+    const db = fakeDb({ landing_pages: [{ id: 'abcdefgh12', clerk_user_id: 'user_a', published: true, title: 'T', video_url: 'https://cdn.x.io/v.mp4', config: {} }], landing_page_contacts: [{ id: 'realContact1', page_id: 'abcdefgh12', fields: {} }, { id: 'otherPageCt1', page_id: 'zzzzzzzzzz', fields: {} }] });
+    await recordEvent(db, 'abcdefgh12', 'view', 'madeUpId1234');
+    await recordEvent(db, 'abcdefgh12', 'view', 'otherPageCt1');   // a real contact, but of another page
+    await recordEvent(db, 'abcdefgh12', 'view', 'realContact1');
+    expect(db.rpcCalls.map((c) => c[1].p_contact_id)).toEqual([null, null, 'realContact1']);
+    const lead = await submitLead(db, 'abcdefgh12', 'madeUpId1234', { EMAIL: 'a@b.co' });
+    expect(lead.contactId).toBeNull();
+    expect((await submitLead(db, 'abcdefgh12', 'realContact1', { EMAIL: 'c@d.co' })).contactId).toBe('realContact1');
+  });
+  it('keeps the contact id when the lookup itself fails (no attribution is lost to a database hiccup)', async () => {
+    clearKnownContactCache();
+    const db = fakeDb(); db.from = () => { throw new Error('db down'); };
+    await recordEvent(db, 'abcdefgh12', 'view', 'realContact1');
+    expect(db.rpcCalls[0][1].p_contact_id).toBe('realContact1');
+  });
   it('stores leads for published pages only, with cleaned fields', async () => {
     const db = fakeDb();
     const a = await createPage(db, 'user_a', input());
     await rejects(submitLead(db, a.id, null, { name: 'A', email: 'a@x.io' }), 404);
     await updatePage(db, 'user_a', a.id, { published: true });
+    clearKnownContactCache(); db.tables.landing_page_contacts.push({ id: 'contactMaya1', page_id: a.id, fields: {} });
     await submitLead(db, a.id, 'contactMaya1', { 'FIRST NAME': ' Maya ', EMAIL: 'maya@x.io', 'bad/key': 'x', n: 5, long: 'y'.repeat(2000) }, 'list-builder');
     const lead = db.tables.landing_page_leads[0];
     // answers are keyed by the timeline's box tokens and carry the form kind

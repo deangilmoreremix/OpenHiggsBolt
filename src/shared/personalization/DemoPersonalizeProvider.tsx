@@ -6,6 +6,7 @@
 
 'use client'
 
+import { releaseLocalVideos } from './preview/localVideoFiles'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
 import { pickBestLogo } from './logoScoring'
 import {
@@ -100,15 +101,22 @@ import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord, DiscoveryDepth } from './types'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
+import { combineSameSite } from './profileMerge'
+import { jobFlagsFromStatus, NO_JOB_FLAGS, type DiscoveryJobFlags } from './discoveryJobNotes'
 import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotForSave, type RequestScope, type SavedBusinessProfile } from './savedProfile'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
 import { cancelActiveExport } from './webExport'
+import { getExportPrefs, resolveExportOptions } from './exportPrefs'
+import { convertFrameRate } from './preview/fpsRetime'
 import { ALL_ASPECT_RATIOS, exportAllAspects } from './exportAllAspects'
 import { persistEditedPersonalizationAsset } from './editedAssetPersistence'
 
 import { normalizeUrl, TRACKING_PARAMS } from './urlNormalizer'
+import { assertUsable, moveProvenance, pruneSettingsProvenance, recordProvenance } from './provenanceWiring'
+import type { AssetProvenance } from './assetProvenance'
+import type { AudioImport } from './OpenverseAudioPicker'
 import { createProjectPersistence, durableAssetUrls, loadProject, resolveRestoredAssetUrl, type LoadProjectResult, type PersonalizationProjectState } from './supabaseProjectPersistence'
 import { imageLoadsInBrowser } from './imageLoadProbe'
 import { useCutoutWarmup } from './backgroundRemoval/useCutoutWarmup'
@@ -152,7 +160,8 @@ import { RECAST_MODEL, clampRecastDuration, loadRecastVideos, recastOwnerKey, sa
 import { useRecastJob } from './recast/useRecastJob'
 import { registerGeneratedVideo } from './supabaseGeneratedVideos'
 import { resolveContentSelection, scopeOfSelection } from './discoveryContent'
-import { clampPageLimit } from './DiscoveryDepthControl'
+import { clampAssetLimit, clampPageLimit } from './DiscoveryDepthControl'
+import { applyProfileEdits, profileEditKey, upsertEdit, type ProfileEdit } from './profileEdits'
 import {
   autoFilledKeysOf,
   businessContentFromResearch,
@@ -385,7 +394,7 @@ function clampPreviewLayer(layer: PreviewLayer): PreviewLayer {
 /** The demo's own aspect ratio when it is one the preview can render. */
 function sourceAspectRatio(source: PersonalizationSource): PreviewAspectRatio {
   const ratio = source.aspectRatio
-  return ratio === '9:16' || ratio === '1:1' || ratio === '4:5' ? ratio : '16:9'
+  return ratio === '9:16' || ratio === '1:1' || ratio === '4:5' || ratio === '4:3' || ratio === '21:9' ? ratio : '16:9'
 }
 
 /** Default preview composition seeded from a freshly opened source. */
@@ -928,10 +937,16 @@ export type DemoPersonalizeContextValue = {
   /** Advanced mode: the most pages a Deep or Complete crawl may read. Null = the depth's default. */
   discoveryMaxPages: number | null
   setDiscoveryMaxPages: (n: number | null) => void
+  discoveryMaxAssets: number | null
+  setDiscoveryMaxAssets: (n: number | null) => void
   /** Pages crawled so far by an extended discovery, when reported. */
   discoveryPagesCrawled: number
+  /** What the worker reports about the running deep crawl: first results are in, progress is saved, the crawl is shared. */
+  discoveryJobFlags: DiscoveryJobFlags
   /** Reusable profile from Deep / Complete discovery (facts with sources). Review-only until the user applies a fact. */
   discoveredProfile: BeamBusinessProfile | null
+  /** Correct one found fact by hand; the correction survives a refresh of the same website and is saved with the business. */
+  editProfileFact: (edit: ProfileEdit) => void
   /** Apply ONE reviewed fact to the client form (explicit user action; may replace that field). */
   applyProfileFact: (item: ApplicableFact) => void
   /** The profile saved on the selected client (item 24), if any. */
@@ -1110,7 +1125,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles' | 'brandFonts'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze' | 'videoSegments' | 'videoLayers'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -1160,8 +1175,12 @@ export type DemoPersonalizeContextValue = {
    apiKey: string
    setPreviewAudio: (file: File) => Promise<void>
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
-   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
+   addAudioTrack: (file: File, kind: AudioTrackKind, provenance?: AssetProvenance) => Promise<void>
    removeAudioTrack: (id: string) => void
+   /** Openverse audio import: checks the licence, adds the file as a music track and saves its provenance with the project. Throws the reason when refused. */
+   addOpenverseAudio: (r: AudioImport) => Promise<void>
+   /** Openverse image pick: the next image added (file or link) is saved with this provenance. Pass nothing to cancel a pick that failed. */
+   noteImageProvenance: (line: string | null, item: unknown, provenance?: AssetProvenance) => void
    /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
    addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
    removeLibraryAnimation: (id: string) => void
@@ -1341,7 +1360,9 @@ export function retargetLayerImages(
     changed = true
     return { ...layer, imageUrl: newUrl }
   })
-  return changed ? { ...settings, layers } : settings
+  // The asset's licence record follows it from the local blob to the durable address.
+  const base = moveProvenance(settings, [...old], newUrl)
+  return changed ? { ...base, layers } : base
 }
 
 function replaceAssetInLibrary(library: AssetLibrary, asset: PersonalizationAsset): AssetLibrary {
@@ -1581,6 +1602,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   )
   // A mount prop that changes later (a landing page that learns the visitor is signed in) takes effect without remounting.
   useEffect(() => { if (accessProp) setAccess(accessProp) }, [accessProp])
+  // Extra videos chosen from the computer are object URLs for this tab; free them when the editor closes.
+  useEffect(() => () => { releaseLocalVideos() }, [])
   const triggerRef = useRef<HTMLElement | null>(null)
 
   // ── Studio hand-off options (Phase 1) ─────────────────────────────────────
@@ -1753,12 +1776,27 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveryDepth, setDiscoveryDepth] = useState<DiscoveryDepth>('quick')
   const [discoveryCategories, setDiscoveryCategories] = useState<string[]>([])
   const [discoveryMaxPages, setDiscoveryMaxPages] = useState<number | null>(null)
+  const [discoveryMaxAssets, setDiscoveryMaxAssets] = useState<number | null>(null)
   /** The job the user is waiting on, so Cancel can stop the paid worker too, not just ignore its results. */
   const activeDiscoveryJobRef = useRef<string | null>(null)
   const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
-  const [discoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
+  const [discoveryJobFlags, setDiscoveryJobFlags] = useState<DiscoveryJobFlags>(NO_JOB_FLAGS)
+  const [rawDiscoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
+  /** Corrections the customer made by hand to found facts. Tied to one website, applied over every fresh crawl of it. */
+  const [profileEditState, setProfileEditState] = useState<{ key: string; list: ProfileEdit[] }>({ key: '', list: [] })
+  const discoveredProfile = useMemo(() => {
+    const key = profileEditKey(rawDiscoveredProfile)
+    return key && profileEditState.key === key ? applyProfileEdits(rawDiscoveredProfile, profileEditState.list) : rawDiscoveredProfile
+  }, [rawDiscoveredProfile, profileEditState])
+  const editProfileFact = useCallback((edit: ProfileEdit) => {
+    const key = profileEditKey(rawDiscoveredProfile)
+    if (!key) return
+    setProfileEditState((prev) => ({ key, list: upsertEdit(prev.key === key ? prev.list : [], edit) }))
+  }, [rawDiscoveredProfile])
   // The profile object last put on screen from a saved business (not from a new discovery).
   const restoredProfileRef = useRef<BeamBusinessProfile | null>(null)
+  const currentProfileRef = useRef<BeamBusinessProfile | null>(null)
+  currentProfileRef.current = rawDiscoveredProfile
   /** What the run that produced `discoveredProfile` was asked to read, so a filtered run is saved as filtered. */
   const discoveredScopeRef = useRef<RequestScope>({})
   /** The depth the run that produced `discoveredProfile` was asked for. The selector can be changed afterwards, and that must not relabel a finished run when it is saved. */
@@ -3016,7 +3054,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       // Photo references come from this run's photos; with none loaded (a profile reopened from storage) the saved ones are kept.
       const photoRefs = discoveredAssets.length > 0 ? refsFromAssets(discoveredAssets) : (base.savedProfile?.assets ?? null)
       // A profile that was only reopened from storage was not discovered now: keep its own snapshot (time, depth) as it was.
-      const savedProfile = snapshotForSave(discoveredProfile, restoredProfileRef.current, discoveredDepthRef.current, base.website, base.savedProfile, new Date(), photoRefs, discoveredScopeRef.current)
+      const savedProfile = snapshotForSave(discoveredProfile, restoredProfileRef.current, discoveredDepthRef.current, base.website, base.savedProfile, new Date(), photoRefs, discoveredScopeRef.current, userScopeProp || base.savedProfile?.ownerId)
       const partial: Partial<ClientProfile> = savedProfile ? { ...base, savedProfile } : base
       let saved: ClientProfile
       if (selectedClientId && clients.some((c) => c.id === selectedClientId)) {
@@ -3033,7 +3071,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     } catch {
       return null
     }
-  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveredAssets, access])
+  }, [clientForm, selectedClientId, clients, discoveredProfile, discoveredAssets, access, userScopeProp])
 
   const updateClient = useCallback((client: ClientProfile) => {
     const saved = saveClientRecord(client)
@@ -3286,6 +3324,21 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })
   }, [])
 
+  // An Openverse image pick arrives before the file or link is added, so it is held until the next add claims it.
+  const pendingImageProvenanceRef = useRef<{ p: AssetProvenance; at: number } | null>(null)
+  const noteImageProvenance = useCallback((_line: string | null, _item: unknown, provenance?: AssetProvenance) => {
+    if (!provenance) { pendingImageProvenanceRef.current = null; return }
+    assertUsable(provenance, { willEdit: true, automated: false })
+    pendingImageProvenanceRef.current = { p: provenance, at: Date.now() }
+  }, [])
+  /** Saves the pending Openverse provenance (if fresh) under the asset's URL. Called by every image add. */
+  const claimImageProvenance = useCallback((url: string) => {
+    const pending = pendingImageProvenanceRef.current
+    pendingImageProvenanceRef.current = null
+    if (!pending || Date.now() - pending.at > 5 * 60_000 || !url) return
+    setPreviewSettings((prev) => recordProvenance(prev, url, pending.p))
+  }, [])
+
   const uploadAsset = useCallback(async (asset: PersonalizationAsset): Promise<string> => {
     // No MuAPI key is needed to save an asset: the upload service stores it
     // durably and defers the MuAPI copy to generation time.
@@ -3303,6 +3356,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // React commits the asset.
     const commitDurableUrl = (durableUrl: string) => {
       releaseJobBlobUrls(asset.id, asset, { superseded: [localBlobUrl, asset.uploadedUrl] })
+      // The asset's licence record (an Openverse pick) follows it from the local blob to the durable address.
+      if (localBlobUrl) setPreviewSettings((prev) => moveProvenance(prev, [localBlobUrl], durableUrl))
       setAssets((prev) => {
         const updater = (list: PersonalizationAsset[]) => list.map((a) => (a.id === asset.id ? { ...a, url: durableUrl, uploadedUrl: durableUrl } : a))
         return {
@@ -3732,18 +3787,20 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const newAssets = filesToAdd.map((file) => createOwnedAsset(file, 'presenter_identity', {
       isPrimary: assets.identities.length === 0,
     }))
-    newAssets.forEach((asset) => {
+    newAssets.forEach((asset, i) => {
+      if (i === 0) claimImageProvenance(asset.url)
       setAssets((prev) => updateAssetInLibrary(prev, asset))
       uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
     })
-  }, [assets.identities.length, uploadAsset, source, genOptions, createOwnedAsset])
+  }, [assets.identities.length, uploadAsset, source, genOptions, createOwnedAsset, claimImageProvenance])
 
   const addIdentityUrl = useCallback((url: string) => {
     const asset = createAssetFromUrl(url, 'presenter_identity', {
       isPrimary: assets.identities.length === 0,
     })
+    claimImageProvenance(url)
     setAssets((prev) => updateAssetInLibrary(prev, asset))
-  }, [assets.identities.length])
+  }, [assets.identities.length, claimImageProvenance])
 
   const removeIdentity = useCallback((id: string) => {
     // Only release the asset actually being removed (an unknown id used to
@@ -3781,18 +3838,20 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const newAssets = filesToAdd.map((file) => createOwnedAsset(file, 'logo', {
       isPrimary: assets.logos.length === 0,
     }))
-    newAssets.forEach((asset) => {
+    newAssets.forEach((asset, i) => {
+      if (i === 0) claimImageProvenance(asset.url)
       setAssets((prev) => updateAssetInLibrary(prev, asset))
       uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
     })
-  }, [assets.logos.length, uploadAsset, createOwnedAsset])
+  }, [assets.logos.length, uploadAsset, createOwnedAsset, claimImageProvenance])
 
   const addLogoUrl = useCallback((url: string) => {
     const asset = createAssetFromUrl(url, 'logo', {
       isPrimary: assets.logos.length === 0,
     })
+    claimImageProvenance(url)
     setAssets((prev) => updateAssetInLibrary(prev, asset))
-  }, [assets.logos.length])
+  }, [assets.logos.length, claimImageProvenance])
 
   const removeLogo = useCallback((id: string) => {
     const asset = assets.logos.find((a) => a.id === id) || (assets.primaryLogo?.id === id ? assets.primaryLogo : null)
@@ -3828,16 +3887,18 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (filesToAdd.length === 0) return
 
     const newAssets = filesToAdd.map((file) => createOwnedAsset(file, 'product_reference'))
-    newAssets.forEach((asset) => {
+    newAssets.forEach((asset, i) => {
+      if (i === 0) claimImageProvenance(asset.url)
       setAssets((prev) => updateAssetInLibrary(prev, asset))
       uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
     })
-  }, [assets.products.length, uploadAsset, createOwnedAsset])
+  }, [assets.products.length, uploadAsset, createOwnedAsset, claimImageProvenance])
 
   const addProductUrl = useCallback((url: string) => {
     const asset = createAssetFromUrl(url, 'product_reference')
+    claimImageProvenance(url)
     setAssets((prev) => updateAssetInLibrary(prev, asset))
-  }, [])
+  }, [claimImageProvenance])
 
   const removeProduct = useCallback((id: string) => {
     const asset = assets.products.find((a) => a.id === id)
@@ -3858,16 +3919,18 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (filesToAdd.length === 0) return
 
     const newAssets = filesToAdd.map((file) => createOwnedAsset(file, 'brand_reference'))
-    newAssets.forEach((asset) => {
+    newAssets.forEach((asset, i) => {
+      if (i === 0) claimImageProvenance(asset.url)
       setAssets((prev) => updateAssetInLibrary(prev, asset))
       uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
     })
-  }, [assets.brandReferences.length, uploadAsset, createOwnedAsset])
+  }, [assets.brandReferences.length, uploadAsset, createOwnedAsset, claimImageProvenance])
 
   const addBrandReferenceUrl = useCallback((url: string) => {
     const asset = createAssetFromUrl(url, 'brand_reference')
+    claimImageProvenance(url)
     setAssets((prev) => updateAssetInLibrary(prev, asset))
-  }, [])
+  }, [claimImageProvenance])
 
   const removeBrandReference = useCallback((id: string) => {
     const asset = assets.brandReferences.find((a) => a.id === id)
@@ -3900,15 +3963,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
     releaseDisplacedFrameBlob('firstFrame')
     const asset = createOwnedAsset(file, 'first_frame', { isPrimary: true })
+    claimImageProvenance(asset.url)
     setAssets((prev) => ({ ...prev, firstFrame: asset }))
     uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
-  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob])
+  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob, claimImageProvenance])
 
   const setFirstFrameUrl = useCallback((url: string) => {
     releaseDisplacedFrameBlob('firstFrame')
     const asset = createAssetFromUrl(url, 'first_frame', { isPrimary: true })
+    claimImageProvenance(url)
     setAssets((prev) => ({ ...prev, firstFrame: asset }))
-  }, [releaseDisplacedFrameBlob])
+  }, [releaseDisplacedFrameBlob, claimImageProvenance])
 
   const removeFirstFrame = useCallback(() => {
     if (assets.firstFrame) releaseJobBlobUrls(assets.firstFrame.id, assets.firstFrame, { dropOriginal: true })
@@ -3923,15 +3988,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
     releaseDisplacedFrameBlob('lastFrame')
     const asset = createOwnedAsset(file, 'last_frame', { isPrimary: true })
+    claimImageProvenance(asset.url)
     setAssets((prev) => ({ ...prev, lastFrame: asset }))
     uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
-  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob])
+  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob, claimImageProvenance])
 
   const setLastFrameUrl = useCallback((url: string) => {
     releaseDisplacedFrameBlob('lastFrame')
     const asset = createAssetFromUrl(url, 'last_frame', { isPrimary: true })
+    claimImageProvenance(url)
     setAssets((prev) => ({ ...prev, lastFrame: asset }))
-  }, [releaseDisplacedFrameBlob])
+  }, [releaseDisplacedFrameBlob, claimImageProvenance])
 
   const removeLastFrame = useCallback(() => {
     if (assets.lastFrame) releaseJobBlobUrls(assets.lastFrame.id, assets.lastFrame, { dropOriginal: true })
@@ -3946,15 +4013,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
     releaseDisplacedFrameBlob('ctaGraphic')
     const asset = createOwnedAsset(file, 'cta_graphic', { isPrimary: true })
+    claimImageProvenance(asset.url)
     setAssets((prev) => ({ ...prev, ctaGraphic: asset }))
     uploadAsset(asset).catch((error) => { console.error('Upload failed:', error) })
-  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob])
+  }, [uploadAsset, createOwnedAsset, releaseDisplacedFrameBlob, claimImageProvenance])
 
   const setCtaGraphicUrl = useCallback((url: string) => {
     releaseDisplacedFrameBlob('ctaGraphic')
     const asset = createAssetFromUrl(url, 'cta_graphic', { isPrimary: true })
+    claimImageProvenance(url)
     setAssets((prev) => ({ ...prev, ctaGraphic: asset }))
-  }, [releaseDisplacedFrameBlob])
+  }, [releaseDisplacedFrameBlob, claimImageProvenance])
 
   const removeCtaGraphic = useCallback(() => {
     if (assets.ctaGraphic) releaseJobBlobUrls(assets.ctaGraphic.id, assets.ctaGraphic, { dropOriginal: true })
@@ -4620,6 +4689,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     discoveryRequestRef.current += 1
     setDiscoveredProfile(null)
     setDiscoveryPagesCrawled(0)
+    setDiscoveryJobFlags(NO_JOB_FLAGS)
     setDiscoveredAssetsState([])
     setDiscoveryStatus('idle')
     setDiscoveryError(null)
@@ -5159,7 +5229,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const res = await fetch('/api/personalization/discover-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories), ...(clampPageLimit(discoveryDepth, discoveryMaxPages) ? { maxPages: clampPageLimit(discoveryDepth, discoveryMaxPages) } : {}) } : {}) }),
+        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories), ...(clampPageLimit(discoveryDepth, discoveryMaxPages) ? { maxPages: clampPageLimit(discoveryDepth, discoveryMaxPages) } : {}), ...(clampAssetLimit(discoveryMaxAssets) ? { maxAssets: clampAssetLimit(discoveryMaxAssets) } : {}) } : {}) }),
         credentials: 'same-origin',
       })
 
@@ -5227,6 +5297,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
               const statusData = await statusRes.json()
               const jobStatus = typeof statusData?.status === 'string' ? statusData.status : 'unknown'
               if (typeof statusData?.pagesCrawled === 'number') live(setDiscoveryPagesCrawled)(statusData.pagesCrawled)
+              live(setDiscoveryJobFlags)(jobStatus === 'complete' || jobStatus === 'error' ? NO_JOB_FLAGS : jobFlagsFromStatus(statusData))
 
               // Assets found so far arrive while a deep crawl is still running; show them as they come.
               if (jobStatus !== 'complete' && Array.isArray(statusData?.partialAssets) && statusData.partialAssets.length > 0) {
@@ -5242,7 +5313,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
                 live(mergeBeamProfileIntoClientForm)(statusData?.result?.businessProfile)
                 live((scope: RequestScope) => { discoveredScopeRef.current = scope })(askedScope)
                 live((depth: DiscoveryDepth) => { discoveredDepthRef.current = depth })(discoveryDepth)
-                live(setDiscoveredProfile)(statusData?.result?.businessProfile ?? null)
+                live(setDiscoveredProfile)(combineSameSite(currentProfileRef.current, statusData?.result?.businessProfile ?? null))
                 if (finalAssets.length > 0) {
                   setFoundAssets(finalAssets)
                   setStatus('reviewing')
@@ -5321,7 +5392,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setError(error instanceof Error ? error.message : 'Discovery failed')
       setStatus('idle')
     }
-  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories, discoveryMaxPages])
+  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories, discoveryMaxPages, discoveryMaxAssets])
 
 
   /**
@@ -6320,10 +6391,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles' | 'brandFonts'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'audioDuck' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition' | 'videoRate' | 'videoTrimStart' | 'videoFreeze' | 'videoSegments' | 'videoLayers'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
-        let next = { ...prev, ...patch }
+        // A new frame rate keeps every duration: the frame counts scale with it (see preview/fpsRetime.ts).
+        const rated = patch.fps !== undefined && patch.fps !== prev.fps ? convertFrameRate(prev, patch.fps) : prev
+        let next = { ...rated, ...patch }
         if (patch.aspectRatio) {
           const dimensions = getCompositionDimensions(patch.aspectRatio)
           next.width = dimensions.width
@@ -6430,7 +6503,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       await exportAllAspects({
         inputProps,
         signal: controller.signal,
-        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: props, onProgress, signal: controller.signal }),
+        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: props, ...resolveExportOptions(getExportPrefs(), props.settings), onProgress, signal: controller.signal }),
         onProgress: ({ aspect, progress }) => update(aspect, { status: 'rendering', progress }),
         onResult: ({ aspect, result }) => {
           if (result.ok) {
@@ -6542,6 +6615,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setGeneration({
       ...EMPTY_GENERATION_STATE,
       status: 'generating',
+      source: 'branded-render',
       progress: 5,
       progressMessage: 'Preparing your branded video…',
     })
@@ -6554,6 +6628,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
       const exported = await exportPersonalizedVideo({
         inputProps,
+        // The customer's export settings (size, format, quality); none chosen = exactly the project's own size and the best format.
+        ...resolveExportOptions(getExportPrefs(), frozenSettings),
         onProgress: (progress) => {
           // Real render progress from the web renderer, mapped into the
           // existing generation state (10..95%) so the UI stays a plain bar.
@@ -6575,6 +6651,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         setGeneration({
           ...EMPTY_GENERATION_STATE,
           status: 'error',
+          source: 'branded-render',
           errorMessage: exported.error,
         })
         return
@@ -6596,7 +6673,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       downloadWebExportBlob(exported.blob, fileName)
 
       const brandedResult: GenerationResult = {
-        type: 'video',
+        // An animated GIF is shown and saved as a picture (a <video> cannot play it).
+        type: exported.extension === 'gif' ? 'image' : 'video',
         url: objectUrl,
         metadata: {
           source: 'branded-render',
@@ -6609,7 +6687,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }
       lastResultRef.current = brandedResult
       setResult(brandedResult)
-      setResultTab('videos')
+      setResultTab(exported.extension === 'gif' ? 'images' : 'videos')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'complete',
@@ -6623,6 +6701,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'error',
+        source: 'branded-render',
         errorMessage: error instanceof Error ? error.message : 'Branded render failed',
       })
     }
@@ -6685,7 +6764,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
-  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind) => {
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind, provenance?: AssetProvenance) => {
     markSessionStarted()
     setPreviewAudioError(null)
     const blobUrl = URL.createObjectURL(file)
@@ -6703,7 +6782,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       file,
     }
     setAssets((prev) => ({ ...prev, audio: [...prev.audio, audioAsset] }))
-    setPreviewSettings((prev) => ({ ...prev, audioTracks: [...(prev.audioTracks ?? []), track].slice(0, MAX_AUDIO_TRACKS) }))
+    setPreviewSettings((prev) => pruneSettingsProvenance(recordProvenance({ ...prev, audioTracks: [...(prev.audioTracks ?? []), track].slice(0, MAX_AUDIO_TRACKS) }, blobUrl, provenance)))
     registerOwnedBlobUrl(audioAsset.id, blobUrl)
     try {
       const { url: durableUrl } = await uploadPersonalizationAsset(apiKey, { file })
@@ -6711,7 +6790,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         ...prev,
         audio: prev.audio.map((a) => (a.id === audioAsset.id ? { ...a, uploadedUrl: durableUrl, uploadStatus: 'ready' as const, url: durableUrl } : a)),
       }))
-      setPreviewSettings((prev) => ({ ...prev, audioTracks: (prev.audioTracks ?? []).map((t) => (t.id === track.id ? { ...t, url: durableUrl } : t)) }))
+      setPreviewSettings((prev) => moveProvenance({ ...prev, audioTracks: (prev.audioTracks ?? []).map((t) => (t.id === track.id ? { ...t, url: durableUrl } : t)) }, [blobUrl], durableUrl))
       releaseJobBlobUrls(audioAsset.id, audioAsset, { superseded: [blobUrl] })
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Upload failed'
@@ -6733,7 +6812,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const rest = (prev.audioTracks ?? []).filter((t) => t.id !== id)
       const next = { ...prev, audioTracks: rest.length ? rest : undefined }
       if (prev.audioSolo === id) next.audioSolo = undefined
-      return next
+      // The removed track's credit goes with it.
+      return pruneSettingsProvenance(next)
     })
   }, [releaseJobBlobUrls])
 
@@ -6774,6 +6854,13 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       libraryAnimations: (prev.libraryAnimations ?? []).map((a) => (a.id === id ? { ...a, ...patch, props: patch.props ? { ...a.props, ...patch.props } : a.props } : a)),
     }))
   }, [])
+
+  const addOpenverseAudio = useCallback(async (r: AudioImport): Promise<void> => {
+    // The video is edited (trimmed, faded, mixed), so a no-derivatives or non-commercial track is refused here as well as in the picker.
+    assertUsable(r.provenance, { willEdit: true, automated: false })
+    if ((previewSettingsRef.current?.audioTracks ?? []).length >= MAX_AUDIO_TRACKS) throw new Error(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
+    await addAudioTrack(r.file, 'music', r.provenance)
+  }, [addAudioTrack])
 
   const removePreviewAudio = useCallback(() => {
     setAssets((prev) => {
@@ -6939,7 +7026,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (!lastResultRef.current?.url) return
     const link = document.createElement('a')
     link.href = lastResultRef.current.url
-    link.download = `personalized-${lastResultRef.current.type}-${Date.now()}.${lastResultRef.current.type === 'video' ? 'mp4' : 'png'}`
+    link.download = `personalized-${lastResultRef.current.type}-${Date.now()}.${typeof lastResultRef.current.metadata?.extension === 'string' ? lastResultRef.current.metadata.extension : lastResultRef.current.type === 'video' ? 'mp4' : 'png'}`
     link.click()
   }, [])
 
@@ -7034,8 +7121,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setDiscoveryCategories,
     discoveryMaxPages,
     setDiscoveryMaxPages,
+    discoveryMaxAssets,
+    setDiscoveryMaxAssets,
     discoveryPagesCrawled,
+    discoveryJobFlags,
     discoveredProfile,
+    editProfileFact,
     applyProfileFact,
     savedProfile: clients.find((c) => c.id === selectedClientId)?.savedProfile ?? null,
     visionStatus,
@@ -7173,6 +7264,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      setPreviewAudio,
      addAudioTrack,
      removeAudioTrack,
+     addOpenverseAudio,
+     noteImageProvenance,
      addLibraryAnimation,
      removeLibraryAnimation,
      updateLibraryAnimation,

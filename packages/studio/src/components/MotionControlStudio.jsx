@@ -1510,6 +1510,8 @@ export default function MotionControlStudio({
                 }
               }}
             />
+            {/* Always-visible Personalize control, like Draw / Recipes / Library. */}
+            {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
           </PromptControls>
 
           {/* Action Generate Button */}

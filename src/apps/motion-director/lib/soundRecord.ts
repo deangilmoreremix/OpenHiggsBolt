@@ -37,16 +37,19 @@ export interface SoundRecord {
   unexpected: number;
   /** How many things are wrong: the sound stage fails on this alone. */
   problems: number;
-  licence: { source: 'bundled library'; record: string; perProjectSourcing: false };
+  licence: { source: 'bundled library' | 'freesound' | 'bundled library and freesound'; record: string; perProjectSourcing: boolean };
 }
 
 /** A transition kind that is itself a planned action (it has a hit or a styled move) and so needs its sound. */
 export const ACTION_TRANSITIONS: ReadonlySet<string> = new Set(['flash', 'glitch', 'whip', 'wipe', 'barn', 'line', 'ink', 'push', 'window', 'portal', 'iris', 'dip', 'leak']);
 
 const isAudio = (c: ClipData) => c.cardId === 'audio-clip';
-const isSfx = (c: ClipData) => isAudio(c) && /sfxlib/.test(String(c.props?.file ?? ''));
+/** A sound effect: from the bundled library, or sourced from Freesound for this film (lib/freesound). */
+const isSfx = (c: ClipData) => isAudio(c) && (/sfxlib/.test(String(c.props?.file ?? '')) || Boolean(c.props?.sfxSource));
 const isMusic = (c: ClipData) => isAudio(c) && /bgmlib|^blob:/.test(String(c.props?.file ?? ''));
-const lagF = (file: string, fps: number) => {
+const lagF = (file: string, fps: number, peakMs?: unknown) => {
+  // A sourced sound carries its own measured peak.
+  if (typeof peakMs === 'number' && Number.isFinite(peakMs)) return (peakMs / 1000) * fps;
   const name = file.replace(/^.*sfxlib\//, '').replace(/\.mp3$/, '');
   return ((SFX_PEAKS[name]?.peakMs ?? 0) / 1000) * fps;
 };
@@ -61,7 +64,7 @@ export function soundRecord(project: ProjectData, opts: { plan?: DirectorPlan; s
     const file = String(c.props?.file ?? '');
     const intent = (c.props?.intent as SoundIntent | undefined) ?? null;
     const trim = Number((c as { inOffset?: number }).inOffset ?? 0);
-    const peakFrame = c.start - trim + lagF(file, fps) + OUTPUT_AUDIO_OFFSET_F;
+    const peakFrame = c.start - trim + lagF(file, fps, c.props?.peakMs) + OUTPUT_AUDIO_OFFSET_F;
     return { file, label: String(c.label ?? ''), frame: c.start, second: Math.round((c.start / fps) * 100) / 100, intent, peakFrame: Math.round(peakFrame * 10) / 10, offBy: intent ? Math.round((peakFrame - intent.frame) * 10) / 10 : null };
   });
   const mistimed = cues.filter((q) => q.offBy !== null && Math.abs(q.offBy) > TOLERANCE_F).map((q) => ({ file: q.file, second: q.second, offBy: q.offBy as number }));
@@ -100,6 +103,12 @@ export function soundRecord(project: ProjectData, opts: { plan?: DirectorPlan; s
     silentFilm,
     unexpected,
     problems,
-    licence: { source: 'bundled library', record: 'public/motion-studio/sfxlib/ATTRIBUTION.md', perProjectSourcing: false },
+    licence: (() => {
+      const sourced = all.filter(isSfx).filter((c) => c.props?.sfxSource).length;
+      const library = all.filter(isSfx).length - sourced;
+      return sourced
+        ? { source: library ? 'bundled library and freesound' as const : 'freesound' as const, record: library ? 'public/motion-studio/sfxlib/ATTRIBUTION.md and the film notes (Freesound credits)' : 'the film notes (Freesound credits)', perProjectSourcing: true }
+        : { source: 'bundled library' as const, record: 'public/motion-studio/sfxlib/ATTRIBUTION.md', perProjectSourcing: false };
+    })(),
   };
 }

@@ -23,6 +23,7 @@ import { seamFrames, type SeamKind } from './seams';
 import { SHOT_FACTS } from '../demosrc/_generated/shotFacts';
 import { SHOT_HITS, type ShotHitKind } from '../demosrc/_generated/shotHits';
 import { luma } from './palette';
+import { footageCamera, isFootage } from './footage';
 
 export interface FilmCapture {
   /** Captured page URLs (1920 CSS px wide, 2x). */
@@ -423,23 +424,39 @@ export function planToProject(
     sfx.push(pinSfx(pair[turn % 2], at, { tailMs: hit ? 900 : 500, volume: 0.6, label: hit ? 'Impact' : 'Whoosh', intent: { action: hit ? 'impact' : 'whoosh', anchor: 'cut', need: kind === 'cut' ? 'optional' : 'required' } }));
   };
   let wipes = 0;
+  // Real footage (stock B-roll, attached videos) plays as upstream's ClipCard: the clip in a rounded card inside a
+  // camera move made for cards. Each next piece of footage takes the other move, so one technique is not repeated (P4);
+  // a clip shorter than its shot loops with a crossfade instead of freezing.
+  let footage = 0;
+  const footageClip = (file: string, start: number, frames: number, p: { muted: boolean; caption?: string; durationSec?: number; credit?: string }, meta: { label: string }) =>
+    clip('clip-card', start, frames, {
+      file,
+      camera: footageCamera(footage++),
+      muted: p.muted,
+      ...(p.caption ? { caption: p.caption } : {}),
+      ...(p.durationSec && p.durationSec > 0 ? { loopDurationInFrames: Math.round(p.durationSec * FPS) } : {}),
+      accent: palette.accent,
+      ink: '#ffffff',
+      ...(p.credit ? { credit: p.credit } : {}),
+    }, meta);
 
   scenes.forEach((scene, i) => {
     // Attached videos play just before the closing scene (or at the end of a one-scene film).
     if (i === lastIndex && lastIndex > 0) {
       for (const v of videos) {
         const frames = Math.round(videoSceneSec(v) * FPS);
-        shots.push(clip('video-clip', at, frames, { file: v.url, fit: 'cover', muted: Boolean(opts.music?.url) }, { label: v.name.slice(0, 32) }));
+        shots.push(footageClip(v.url, at, frames, { muted: Boolean(opts.music?.url), durationSec: v.durationSec }, { label: v.name.slice(0, 32) }));
         at += frames;
         cut('cut', 0);
       }
     }
     const frames = Math.max(2, Math.round(durations[i] * FPS));
     // A recipe that cannot be drawn is shown as a title card, never dropped: the film keeps its length, seams and sound.
-    const undrawable = scene.kind !== 'title' && !isBrandScene(scene.recipeId) && (() => {
+    // A stock B-roll scene whose clip was never found is shown as a title card too.
+    const undrawable = scene.kind !== 'title' && (scene.recipeId === 'brand/broll' ? !scene.broll?.url : !isBrandScene(scene.recipeId) && (() => {
       const found = resolveMotionTemplate(scene.recipeId);
       return !found || !CARDS[motionCardId(found)];
-    })();
+    })());
     if (scene.kind === 'title' || undrawable) {
       sfx.push(pinSfx('text/typewriter-hit-soft', at + 8, { tailMs: 250, volume: 0.4, label: 'Stamp', intent: { action: 'stamp', anchor: 'title', need: 'optional' } }));
       shots.push(
@@ -453,7 +470,10 @@ export function planToProject(
           ...voice,
         }, { label: scene.headline.replace(/\*/g, '').slice(0, 24) }),
       );
-    } else if (isBrandScene(scene.recipeId)) {
+    } else if (scene.recipeId === 'brand/broll' && scene.broll?.url) {
+      // Stock B-roll: the clip as a card (upstream ClipCard) inside a camera move, muted (the film's music and the seam's sound carry it), with the scene's caption.
+      shots.push(footageClip(scene.broll.url, at, frames, { muted: true, caption: scene.caption, durationSec: scene.broll.durationSec, credit: `Stock video by ${scene.broll.credit.author || 'a Pexels contributor'} on Pexels: ${scene.broll.credit.pexelsUrl}` }, { label: `B-roll · ${scene.broll.query}`.slice(0, 32) }));
+    } else if (isBrandScene(scene.recipeId) && scene.recipeId !== 'brand/broll') {
       const page = screens[0] ?? crops[0] ?? '';
       const look = { bg: palette.background, ink: palette.text, accent: palette.accent, ...(opts.brand?.font ? { font: opts.brand.font } : {}), ...voice };
       const title = scene.headline.replace(/\*/g, '');
@@ -548,7 +568,7 @@ export function planToProject(
     for (const v of videos) {
       cut('cut', 0);
       const frames = Math.round(videoSceneSec(v) * FPS);
-      shots.push(clip('video-clip', at, frames, { file: v.url, fit: 'cover', muted: Boolean(opts.music?.url) }, { label: v.name.slice(0, 32) }));
+      shots.push(footageClip(v.url, at, frames, { muted: Boolean(opts.music?.url), durationSec: v.durationSec }, { label: v.name.slice(0, 32) }));
       at += frames;
     }
   }
@@ -560,7 +580,7 @@ export function planToProject(
   for (const s of seams) {
     const out = shots.find((c) => c.start + c.duration === s.at);
     const inc = shots.find((c) => c.start === s.at);
-    if (!out || !inc || out.cardId === 'video-clip' || inc.cardId === 'video-clip') continue;
+    if (!out || !inc || isFootage(out.cardId) || isFootage(inc.cardId)) continue;
     const kind = s.kind as SeamKind;
     const half = seamFrames(kind, out.duration, inc.duration) / 2;
     if (half < 2) continue;

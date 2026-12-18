@@ -45,28 +45,50 @@ function hostFromClerkKey(key) {
   return decodeClerkKey(key, `${key.slice(0, 3)}${match[1]}_`);
 }
 
+/** A usable Clerk frontend-API host: dotted hostname, no spaces or odd characters. */
+function isPlausibleHost(host) {
+  return typeof host === 'string' && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(host);
+}
+
+/** The value as an absolute https URL string, or null when it cannot be one (a bare host gets https://). */
+function asHttpsUrl(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const url = new URL(candidate);
+    return isPlausibleHost(url.hostname) ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Resolve the Clerk JWKS URL for this deployment. Order:
  *   1. CLERK_JWKS_URL (explicit override)
  *   2. CLERK_ISSUER (issuer base; appends /.well-known/jwks.json)
- *   3. Frontend API host encoded in CLERK_PUBLISHABLE_KEY / VITE_CLERK_PUBLISHABLE_KEY
- *   4. Frontend API host encoded in CLERK_SECRET_KEY
+ *   3. Frontend API host encoded in the publishable key (CLERK_PUBLISHABLE_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY or
+ *      VITE_CLERK_PUBLISHABLE_KEY)
+ *   4. Frontend API host encoded in CLERK_SECRET_KEY (only for setups whose secret key encodes one)
+ * A setting that does not make a valid URL is skipped, so one bad value no longer turns every signed-in request into
+ * "Invalid URL" when a later setting would have worked.
  */
 export function resolveJwksUrl() {
   const env = process.env || {};
 
-  if (env.CLERK_JWKS_URL) return env.CLERK_JWKS_URL;
+  const explicit = asHttpsUrl(env.CLERK_JWKS_URL);
+  if (explicit) return explicit;
+  if (env.CLERK_JWKS_URL) console.error('[clerkAuth] CLERK_JWKS_URL is set but is not a usable URL; trying the next setting');
 
-  if (env.CLERK_ISSUER) {
-    return `${env.CLERK_ISSUER.replace(/\/+$/, '')}/.well-known/jwks.json`;
-  }
+  const issuer = asHttpsUrl(env.CLERK_ISSUER);
+  if (issuer) return `${issuer.replace(/\/+$/, '')}/.well-known/jwks.json`;
 
-  const publishable = env.CLERK_PUBLISHABLE_KEY || env.VITE_CLERK_PUBLISHABLE_KEY;
+  const publishable = env.CLERK_PUBLISHABLE_KEY || env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || env.VITE_CLERK_PUBLISHABLE_KEY;
   const secret = env.CLERK_SECRET_KEY;
 
   for (const key of [publishable, secret]) {
     const host = hostFromClerkKey(key);
-    if (host) return `https://${host}/.well-known/jwks.json`;
+    if (isPlausibleHost(host)) return `https://${host}/.well-known/jwks.json`;
   }
 
   return null;
@@ -76,7 +98,14 @@ let jwksCache = null;
 function getJwks() {
   const url = resolveJwksUrl();
   if (!url) return null;
-  if (!jwksCache) jwksCache = createRemoteJWKSet(new URL(url));
+  if (!jwksCache) {
+    try {
+      jwksCache = createRemoteJWKSet(new URL(url));
+    } catch (err) {
+      console.error('[clerkAuth] could not use the Clerk JWKS URL:', err?.message || err);
+      return null;
+    }
+  }
   return jwksCache;
 }
 
@@ -150,7 +179,8 @@ export async function verifyClerkToken(token) {
 
   // Issuer check only when we know the instance frontend API origin.
   let issuer = null;
-  if (env.CLERK_ISSUER) issuer = env.CLERK_ISSUER;
+  const configuredIssuer = asHttpsUrl(env.CLERK_ISSUER);
+  if (configuredIssuer) issuer = configuredIssuer.replace(/\/+$/, '');
   else {
     const jwksUrl = resolveJwksUrl();
     if (jwksUrl) issuer = jwksUrl.replace(/\/\.well-known\/jwks\.json$/, '');

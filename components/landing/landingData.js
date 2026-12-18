@@ -8,6 +8,7 @@ export const NAV_ITEMS = [
   { label: 'Studio', href: '#studio' },
   { label: 'Workflow', href: '#workflow' },
   { label: 'Pricing', href: '#pricing' },
+  { label: 'White Label', href: '/white-label' },
   { label: 'FAQ', href: '#faq' }
 ];
 

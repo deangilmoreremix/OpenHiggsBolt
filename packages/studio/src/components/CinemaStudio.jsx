@@ -1421,6 +1421,8 @@ export default function CinemaStudio({
                   {settings.camera} · {formatSummaryValue()}
                 </span>
               </button>
+              {/* Always-visible Personalize control, like Draw / Recipes / Library. */}
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
             </PromptControls>
 
             {/* Generate Button */}

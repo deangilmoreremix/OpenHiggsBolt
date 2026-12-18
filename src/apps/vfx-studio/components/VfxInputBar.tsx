@@ -195,7 +195,7 @@ export default function VfxInputBar(props: VfxInputBarProps) {
                 'Pick an effect below, add an image, then Generate.'
               )}
             </span>
-            {shownImage && props.personalizeAction}
+            {props.personalizeAction}
           </div>
           <textarea
             rows={2}

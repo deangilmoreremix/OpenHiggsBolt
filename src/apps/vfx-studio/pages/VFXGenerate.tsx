@@ -20,6 +20,7 @@ import {
   type VFXCategoryId,
 } from '@/apps/vfx-studio/effectCatalog';
 import { readStoryboardHandoff } from '@/shared/crossStudio';
+import { saveCompletedToAccount } from '@/lib/accountGenerations.js';
 import { PublishStep } from '@/components/SocialPublishProvider';
 import { VideoPageStep } from '@/components/VideoPageStep';
 import { AssistStep } from '@/components/AiAssistantProvider';
@@ -64,7 +65,7 @@ export default function VFXGenerate({ apiKey, onRequestApiKey, onDismissApiKey, 
   onRequestApiKey?: () => void;
   onDismissApiKey?: () => void;
   templateData?: { prompt?: string; aspectRatio?: string; [key: string]: any };
-  renderPersonalizeAction?: (options: unknown) => React.ReactNode;
+  renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode;
 }) {
   const saved = loadUIState();
 
@@ -133,6 +134,13 @@ export default function VFXGenerate({ apiKey, onRequestApiKey, onDismissApiKey, 
     reset,
     setError,
   } = useVideoGeneration(apiKey || undefined);
+
+  // A finished effect video also goes to the account (the Library tab lists it).
+  useEffect(() => {
+    if (status === 'completed' && videoUrl) {
+      void saveCompletedToAccount('vfx-studio', { url: videoUrl, type: 'video', model: selectedEffectId || 'vfx', prompt: '' });
+    }
+  }, [status, videoUrl]); // eslint-disable-line react-hooks/exhaustive-deps
 
    const selectedEffect = useMemo(
      () => ALL_EFFECTS.find((e) => e.id === selectedEffectId) || null,
@@ -487,9 +495,7 @@ export default function VFXGenerate({ apiKey, onRequestApiKey, onDismissApiKey, 
           loading={loading}
           onGenerate={handleGenerate}
           onCancel={cancelVideo}
-          personalizeAction={
-            studioPersonalizeOptions.media.url ? renderPersonalizeAction?.(studioPersonalizeOptions) : null
-          }
+          personalizeAction={renderPersonalizeAction?.(studioPersonalizeOptions, { placement: 'toolbar' })}
         />
 
         {/* Finished video */}

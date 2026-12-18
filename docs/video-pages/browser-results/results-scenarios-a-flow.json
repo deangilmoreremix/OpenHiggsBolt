@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-12-13T11:37:38.486Z",
+  "scenario": "A create from website, edit, save, reopen, publish",
+  "standIn": [
+    "website discovery replaced by its structured result (covered by features-discovery.cjs)",
+    "owner API routes replaced by calling the real server functions directly (no Clerk)",
+    "stand-in Supabase REST server"
+  ],
+  "total": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "create: the page is saved as a private draft with the website result as its source",
+      "tag": "create",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "create: the unpublished page is not visible to the public (404)",
+      "tag": "create",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "edit + save: the draft holds the edited headline and title",
+      "tag": "save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "edit + save: the saved page row itself still has the original headline (a draft is not a publish)",
+      "tag": "save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "reopen: a new session reads the same draft back",
+      "tag": "reopen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "reopen: another owner cannot read that draft",
+      "tag": "reopen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "save: a version of the edit is listed in the history",
+      "tag": "save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "publish: loading the draft gives the edited headline and title for the editor (nothing is written yet)",
+      "tag": "publish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "publish: publishing with a slug, title and description is accepted",
+      "tag": "publish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "publish: the public page opens at its slug with the edited headline in the server-rendered HTML",
+      "tag": "publish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "publish: the page title carries the SEO title",
+      "tag": "publish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "edit after publishing: an unsaved-to-live draft does not change the public page",
+      "tag": "publish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "A create from website, edit, save, reopen, publish",
+      "name": "unpublish: the page stops being public (404)",
+      "tag": "publish",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

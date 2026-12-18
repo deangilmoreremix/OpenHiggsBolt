@@ -47,7 +47,7 @@ const DRAFTS: readonly Draft[] = [
   { id: 'edit', index: 13, name: 'Edit Studio', family: 'Edit and finish', href: '/studio/edit', tagline: 'A shelf of single-purpose editing tools' },
   { id: 'caption', index: 29, name: 'Caption Studio', family: 'Edit and finish', href: '/studio/clipping', tagline: 'Free captions, generated on your own device' },
   { id: 'media', index: 31, name: 'SmartDownloader', family: 'Edit and finish', href: '/studio/smartdownloader', tagline: 'Bring in video you have the right to use from a link' },
-  { id: 'storyboard', index: 14, name: 'Storyboard', family: 'Plan and brand', href: '/studio/storyboard', tagline: 'Plan a short video: brief, characters, scenes and shots' },
+  { id: 'storyboard', index: 14, name: 'Storyboard', family: 'Plan and brand', href: '/studio/storyboard', tagline: 'Turn a brief into a board of frames you can edit, draw and time' },
   { id: 'motion-director', index: 23, name: 'Motion Director', family: 'Plan and brand', href: '/studio/motion-director', tagline: 'Turn a product into an editable cinematic film' },
   { id: 'brand-studio', index: 18, name: 'Brand Studio', family: 'Plan and brand', href: '/brand-studio', tagline: 'Paste a website and get a Brand DNA to build campaigns on' },
   { id: 'photo-studio', index: 17, name: 'Photo Studio', family: 'Plan and brand', href: '/brand-studio', tagline: 'Place your product in studio-grade scenes' },
@@ -62,6 +62,7 @@ const DRAFTS: readonly Draft[] = [
   { id: 'social', index: 28, name: 'Social Publishing', family: 'Publish and grow', href: '/studio/video', tagline: 'Write, pick a thumbnail and post from any result' },
   { id: 'outreach', index: 30, name: 'Video Outreach', family: 'Publish and grow', href: '/studio/video-outreach', tagline: 'One video, personalized per person, from your own mailbox' },
   { id: 'smartwarmupai', index: 32, name: 'SmartWarmupAI', family: 'Publish and grow', href: '/studio/smartwarmupai', tagline: 'Cold email workspace: accounts, warmup and campaigns' },
+  { id: 'agentsdr', index: 33, name: 'SmartAgentSDR', family: 'Publish and grow', href: '/studio/agentsdr', tagline: 'AI sales rep: leads, outreach sequences, inbox and pipeline' },
 ];
 
 export const STUDIO_DEEP_DIVES: readonly StudioDeepDive[] = DRAFTS.map((d) => ({
@@ -75,6 +76,7 @@ export const STUDIO_DEEP_DIVES: readonly StudioDeepDive[] = DRAFTS.map((d) => ({
 export const DEMO_TO_DEEP_DIVE: Readonly<Record<string, string>> = {
   'caption-studio': 'caption',
   'video-pages': 'videopages',
+  'video-outreach': 'outreach',
   'social-publishing': 'social',
 };
 

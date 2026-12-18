@@ -48,3 +48,7 @@ Status: built and unit-tested, not live-verified. Not checked in a browser; expo
 
 ## Fonts read from the page a browser showed
 For a page the worker has to open in a headless browser (one that is empty until JavaScript runs), the worker also asks the browser what it actually drew: the font family, weight and style of the first heading and of the page body. These fill the brand's heading and body fonts first, so they win over the stylesheet rules; the stylesheet fills whatever the browser did not report. A page that was fetched as plain HTML is not opened in a browser, so for those sites the fonts still come from the CSS rules only. A system font (Arial, Roboto, system-ui and the like) is never reported as a brand font, and nothing is guessed. Needs the redeployed worker; not yet run against a real site.
+
+## How the weight and italic are checked in a real browser
+
+`node scripts/check-font-render.mjs` draws one headline through the app's own brand-font code in Chromium (Inter, Poppins, Oswald, Anton) and compares the pixels. It checks that a brand font's weight and italic really change what is drawn, that a weight or italic the font does not ship is drawn as the nearest real face (never as a fake bold or a fake slant the browser would add), and that no network request is made. It draws on a canvas, so it covers the font code and the embedded faces; it is not an exported video file.

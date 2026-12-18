@@ -233,14 +233,10 @@ export const STUDIO_HELP = {
   'clear drawings': h('Clear Drawings', 'Remove your drawings from the image.'),
   'clear marked regions': h('Clear Marked Regions', 'Remove the regions you marked.'),
   'upload or change image': h('Upload or Change Image', 'Choose the image to edit.'),
-  // Thumbnail, DesignAgent, Storyboard, Agents, Skills
+  // Thumbnail, DesignAgent, Agents, Skills
   'thumbnail quality': h('Quality', 'Faster drafts or slower, higher-quality results.'),
   'brand kit settings': h('Brand Kit', 'Set your logo, colours and fonts.', 'When it is on, they are added to each request you send the agent.'),
-  'export json': h('Export JSON', 'Download the storyboard as a JSON file.'),
-  'export pdf': h('Export PDF', 'Download the storyboard as a PDF.'),
-  'switch project': h('Switch project', 'Open another storyboard project.'),
-  'delete current project': h('Delete project', 'Delete this project and its scenes.', 'This cannot be undone.'),
-  'send to': h('Send to', 'Send this shot to another studio.'),
+  'export json': h('Export JSON', 'Download this project as a JSON file.'),
   'add character': h('Add Character', 'Add this character to your library.'),
   'analysis': h('Analysis', 'Open the analysis for this scene.'),
   'example prompt': h('Example prompt', 'Click to use this example.'),
@@ -279,7 +275,6 @@ export const STUDIO_HELP = {
   'design mode edit': h('Edit', 'Ask the agent to edit an existing design.'),
   'skill category': h('Category', 'Show only this kind of skill.'),
   'lipsync video mode': h('Video', 'Use a video as the source instead of a portrait image.'),
-  'add scene': h('Add', 'Add the scene you typed to the storyboard.'),
   'upload reference image': h('Upload', 'Upload a reference image from your device.', 'You can also paste an image URL.'),
   // Motion Director's own title text for the button
   'brand kit': h('Brand Kit', 'Business name, colors, logos, images and reference frames.'),
@@ -302,7 +297,6 @@ export const STUDIO_HELP = {
   'ai enhance prompt': h('AI enhance prompt', 'Let AI expand your prompt.'),
   'image url': h('Image URL', 'Paste a link to the image instead of uploading.'),
   'vfx subject': h('Subject', 'Describe the subject in the image.', 'Optional.'),
-  'quick add scene': h('Quick add', 'Type a scene to add it to the storyboard.'),
   'attach image / video / audio': h('Attach', 'Add an image, video or audio file.'),
 
   // ── Text fields (matched by their placeholder) ──────────────────────────────

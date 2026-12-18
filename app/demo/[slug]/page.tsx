@@ -12,6 +12,7 @@ import { MINIMAX_H3_DEMOS } from '@/data/minimaxH3Demos';
 import { SEEDANCE_25_DEMOS } from '@/data/seedance25Demos';
 import { SEEDANCE_1_DEMOS } from '@/data/seedance1Demos';
 import { PROMPTFEED_DEMOS } from '@/data/promptFeedDemos';
+import { pickRelatedDemos } from './relatedDemos';
 
 const ALL_DEMOS: VideoDemo[] = [
   ...MINIMAX_H3_DEMOS,
@@ -19,6 +20,47 @@ const ALL_DEMOS: VideoDemo[] = [
   ...SEEDANCE_1_DEMOS,
   ...PROMPTFEED_DEMOS,
 ];
+
+const RASTER_POSTER = /\.(jpe?g|png|webp|avif|gif)(\?|#|$)/i;
+
+/**
+ * Related-card thumbnail. Many demos (all the MiniMax H3 ones) only have a generated SVG gradient as a poster,
+ * which looks empty, so those show a real frame of the clip instead; the clip only plays while the card is hovered or focused.
+ */
+/** Plays the card's preview clip (if it has one) while the card is hovered or focused; keyboard focus lands on the card button, so the handlers live there. */
+const previewVideo = (card: HTMLElement) => card.querySelector<HTMLVideoElement>('video[data-related-thumb="video"]');
+const playPreview = (card: HTMLElement) => { void previewVideo(card)?.play().catch(() => {}); };
+// Hover and keyboard focus are independent triggers: only pause once neither is still active.
+const stopPreview = (card: HTMLElement) => {
+  if (card.matches(':hover') || card.matches(':focus-visible') || card.matches(':focus')) return;
+  const v = previewVideo(card);
+  if (v) { v.pause(); v.currentTime = 0.5; }
+};
+
+function RelatedThumb({ item }: { item: VideoDemo }) {
+  const hasRealPoster = !!item.posterSrc && RASTER_POSTER.test(item.posterSrc);
+  if (hasRealPoster || !item.videoSrc) {
+    return item.posterSrc ? (
+      <img src={item.posterSrc} alt="" loading="lazy" className="h-full w-full object-cover" />
+    ) : (
+      <div className="flex h-full items-center justify-center text-white/40">No preview</div>
+    );
+  }
+  return (
+    <video
+      src={`${item.videoSrc}#t=0.5`}
+      poster={item.posterSrc || undefined}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-hidden="true"
+      tabIndex={-1}
+      data-related-thumb="video"
+      className="h-full w-full object-cover"
+    />
+  );
+}
 
 function DemoDetailPageInner() {
   const params = useParams();
@@ -59,15 +101,7 @@ function DemoDetailPageInner() {
 
   useEffect(() => {
     if (!demo) return;
-    const sameCategory = ALL_DEMOS.filter(
-      (d) => d.category === demo.category && d.slug !== demo.slug,
-    );
-    const sameSource = ALL_DEMOS.filter(
-      (d) => d.sourceRepo === demo.sourceRepo && d.slug !== demo.slug,
-    );
-    const combined = [...sameCategory, ...sameSource];
-    const unique = Array.from(new Map(combined.map((d) => [`${d.sourceRepo}|${d.slug}`, d])).values());
-    setRelated(unique.slice(0, 6));
+    setRelated(pickRelatedDemos(demo, ALL_DEMOS));
   }, [demo]);
 
   const handleCreateStyle = useCallback(() => {
@@ -97,15 +131,6 @@ function DemoDetailPageInner() {
     } catch {
       setCopied(false);
     }
-  }, [demo]);
-
-  useEffect(() => {
-    if (!demo) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
   }, [demo]);
 
   if (lookupFailed && !demo) {
@@ -260,15 +285,15 @@ function DemoDetailPageInner() {
                     key={`${item.sourceRepo}|${item.slug}`}
                     type="button"
                     onClick={() => router.push(`/demo/${item.slug}`)}
+                    onMouseEnter={(e) => playPreview(e.currentTarget)}
+                    onMouseLeave={(e) => stopPreview(e.currentTarget)}
+                    onFocus={(e) => playPreview(e.currentTarget)}
+                    onBlur={(e) => stopPreview(e.currentTarget)}
                     className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left transition hover:border-white/20 hover:bg-white/[0.06]"
                     aria-label={`View related demo: ${item.title}`}
                   >
                     <div className="aspect-video w-full overflow-hidden rounded-xl bg-black/40">
-                      {item.posterSrc ? (
-                        <img src={item.posterSrc} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-white/40">No preview</div>
-                      )}
+                      <RelatedThumb item={item} />
                     </div>
                     <p className="mt-2 line-clamp-2 text-xs font-semibold leading-5 text-white/85">{item.title}</p>
                     <p className="mt-1 text-[11px] text-white/50">{item.aspectRatio || 'Demo'}</p>
