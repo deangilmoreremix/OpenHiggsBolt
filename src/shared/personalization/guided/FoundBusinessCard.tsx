@@ -28,6 +28,9 @@ interface Props {
   ready: ReadyItem[]
   onSave: () => void
   onRefresh?: () => void
+  /** A deep crawl in progress can be stopped from here, so Cancel is never below the results. */
+  onCancel?: () => void
+  pagesScanned?: number
 }
 
 const chip = {
@@ -36,7 +39,7 @@ const chip = {
 } as const
 
 export function FoundBusinessCard({
-  name, industry, location, logoUrl, phone, website, title, description, socialLinks, socialTitles, found, discovering, ready, onSave, onRefresh,
+  name, industry, location, logoUrl, phone, website, title, description, socialLinks, socialTitles, found, discovering, ready, onSave, onRefresh, onCancel, pagesScanned = 0,
 }: Props) {
   const place = [industry, location].filter(Boolean).join(' · ')
   const initials = (name || '?').split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
@@ -106,6 +109,14 @@ export function FoundBusinessCard({
           ))}
         </ul>
       </div>
+
+      {onCancel && (
+        <div style={{ marginTop: 14 }}>
+          <button type="button" data-testid="card-cancel" onClick={onCancel} style={{ ...secondaryButtonStyle, minHeight: 34 }}>
+            Cancel{pagesScanned > 0 ? ` (${pagesScanned} pages scanned)` : ''}
+          </button>
+        </div>
+      )}
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
         <button type="button" onClick={onSave} style={{ ...secondaryButtonStyle, minHeight: 36 }}>Save this business</button>
