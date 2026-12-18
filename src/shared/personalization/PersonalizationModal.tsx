@@ -104,6 +104,7 @@ import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
 import { HelpDrawer } from './HelpDrawer'
 import { OverlayEditor } from './guided/OverlayEditor'
+import { AdvancedRenderPanel } from './guided/AdvancedRenderPanel'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
@@ -1481,13 +1482,21 @@ export default function PersonalizationModal() {
       generation.status === 'error' ||
       (generation.status === 'complete' && result?.metadata?.source === 'branded-render'))
 
+  // A branded render started from Advanced Editing ("Render and download (no AI)") keeps the editor on screen, so its progress,
+  // Cancel and any error stay next to the settings (the full-page progress view has no Cancel). When it finishes the result view opens.
+  const brandedRenderInAdvanced =
+    !simpleModeActive &&
+    generation.source === 'branded-render' &&
+    (generation.status === 'generating' || generation.status === 'processing' || generation.status === 'error')
+
   // Advanced Editing is the body: on wide screens the dialog becomes a fixed
   // frame whose panes scroll on their own (see advanced/AdvancedWorkspace.tsx).
   const advancedFrame =
-    !(generation.status === 'complete' && result) &&
+    brandedRenderInAdvanced ||
+    (!(generation.status === 'complete' && result) &&
     generation.status !== 'error' &&
     !personalizationInProgress &&
-    !simpleModeActive
+    !simpleModeActive)
 
   const generateLabel = outputType === 'prompt'
     ? '✦ Personalize Prompt'
@@ -1715,14 +1724,14 @@ export default function PersonalizationModal() {
               mode={mode}
               setMode={setMode}
             />
-          ) : generation.status === 'error' ? (
+          ) : generation.status === 'error' && !brandedRenderInAdvanced ? (
             <ErrorView
               errorMessage={generation.errorMessage}
               retry={generation.failedStage === 'prompt' ? handlePersonalize : retry}
               returnToEditing={returnToEditing}
               stage={generation.failedStage}
             />
-          ) : personalizationInProgress ? (
+          ) : personalizationInProgress && !brandedRenderInAdvanced ? (
             <ProgressView
               status={generation.status}
               progress={generation.progress}
@@ -4991,11 +5000,11 @@ function ConfigurationView(props: any) {
           Free browser-based Remotion preview of the personalized composition
           plus the direct on-video overlay editor. Renders only for video and
           image sources, and only when the provider exposes the guided API. */}
-      {(source?.mediaType === 'video' || source?.mediaType === 'image') && (
+      {(source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && (
         <AdvancedOverlaySection source={source} />
       )}
 
-      {!(source?.mediaType === 'video' || source?.mediaType === 'image') && (
+      {!(source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && (
         <div style={{ margin: '16px 0', color: C.muted, fontSize: 12 }}>On-video overlays are available for video and image demos.</div>
       )}
       </AdvancedSectionPanel>
@@ -5408,7 +5417,7 @@ function ConfigurationView(props: any) {
           <AdvancedPreviewColumn>
             {!isAnonymous && <ReadinessChecklist requirements={requirements} onFix={fixRequirement} />}
             {/* The source demo shows here whenever the live preview cannot. */}
-            {!((source?.mediaType === 'video' || source?.mediaType === 'image') && ctxPreviewSettings) && (
+            {!((source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && ctxPreviewSettings) && (
               <>
         {/* Source Demo */}
         <div className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: 18 }}>
@@ -5479,7 +5488,7 @@ function ConfigurationView(props: any) {
 
               </>
             )}
-            {(source?.mediaType === 'video' || source?.mediaType === 'image') && (
+            {(source?.mediaType === 'video' || source?.mediaType === 'image' || Boolean(ctxPreviewVideo?.url)) && (
               <AdvancedLivePreview source={source} />
             )}
        {/* ── WHAT SMARTVIDEO WILL USE ─────────────────────────────── */}
@@ -5596,6 +5605,8 @@ function AdvancedOverlaySection({ source }: { source: PersonalizationSource | nu
       <div style={{ marginTop: 16 }}>
         <OverlayEditor inputProps={inputProps} addDesigns />
       </div>
+      {/* Render and download without AI, from Advanced Mode (the same render as Simple Mode step 4). */}
+      <AdvancedRenderPanel inputProps={inputProps} />
     </section>
   )
 }

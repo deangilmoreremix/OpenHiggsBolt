@@ -226,6 +226,9 @@ importers:
       '@remotion/player':
         specifier: 4.0.540
         version: 4.0.540(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@remotion/rounded-text-box':
+        specifier: 4.0.540
+        version: 4.0.540(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@remotion/shapes':
         specifier: 4.0.540
         version: 4.0.540(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -3298,6 +3301,9 @@ packages:
     peerDependencies:
       react: '>=16.8.0'
       react-dom: '>=16.8.0'
+
+  '@remotion/rounded-text-box@4.0.540':
+    resolution: {integrity: sha512-+TDdckUmbD45tJ0U2tAi7RB4UqAMzpUetV5G2Sv84nBju6dA08/fA2RTP8aeo87Z+KR/322Be5/MVr4Ytzgitg==}
 
   '@remotion/shapes@4.0.540':
     resolution: {integrity: sha512-RMw8Inoaa9rUOY0iv6J/nSLHpyVsiPFPMm0Kd2+8gIOxIN9kC50AUNPoamJANeqwnjj1a/De1B8ZB26SpEkJeg==}
@@ -12269,6 +12275,14 @@ snapshots:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
       remotion: 4.0.540(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+
+  '@remotion/rounded-text-box@4.0.540(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      '@remotion/layout-utils': 4.0.540
+      '@remotion/paths': 4.0.540(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+    transitivePeerDependencies:
+      - react
+      - react-dom
 
   '@remotion/shapes@4.0.540(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
