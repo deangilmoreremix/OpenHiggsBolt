@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Palette, Camera, Film, Plus, ArrowLeft, ChevronRight, Globe } from 'lucide-react';
 import { semantic, appWrapper } from '@/shared/styles/designTokens';
 import { DemoPersonalizeProvider } from '@/shared/personalization';
+import { LandingPagePickerProvider } from '@/src/apps/video-pages/LandingPagePicker';
 import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from '@/components/studio-tooltips/StudioTooltips';
 
@@ -270,7 +271,7 @@ export default function BrandStudioLayout({ children }: { children: React.ReactN
               <Camera size={12} /> Photo Studio
             </Link>
           </div>
-          <DemoPersonalizeProvider>{children}</DemoPersonalizeProvider>
+          <DemoPersonalizeProvider><LandingPagePickerProvider>{children}</LandingPagePickerProvider></DemoPersonalizeProvider>
         </main>
       </div>
       {/* Hover help for every control (cyan/purple scheme of this app); the studio shell mounts the same layer. */}

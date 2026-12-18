@@ -80,6 +80,10 @@ export type PersonalizationOriginStudio =
   | 'go-ai-viral'
   | 'smartdownloader'
   | 'video-outreach'
+  | 'smartchat'
+  | 'smartreports'
+  | 'smartsales'
+  | 'library'
   | 'demo-personalization';
 
 /** The media a studio hands to the modal. */
