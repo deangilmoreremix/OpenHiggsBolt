@@ -73,11 +73,13 @@ export function brandFamiliesIn(p: DesignProject): string[] {
  * use the same letters. Returns the families that could not be loaded: those text layers are drawn in the fallback font, and the caller
  * must say so.
  */
-export async function waitForBrandFonts(p: DesignProject, doc: Document = document): Promise<string[]> {
+export async function waitForBrandFonts(p: DesignProject, docArg?: Document): Promise<string[]> {
   const failed: string[] = []
+  // Looked up only when a brand font is used, so a design without one also exports where there is no document (tests, workers).
+  const doc = docArg ?? (typeof document !== 'undefined' ? document : undefined)
   for (const family of brandFamiliesIn(p)) {
-    let ok = loaded.has(family)
-    if (ok) { try { await doc.fonts.load?.(`16px "${family}"`); ok = doc.fonts.check ? doc.fonts.check(`16px "${family}"`) : true } catch { ok = false } }
+    let ok = loaded.has(family) && !!doc
+    if (ok && doc) { try { await doc.fonts.load?.(`16px "${family}"`); ok = doc.fonts.check ? doc.fonts.check(`16px "${family}"`) : true } catch { ok = false } }
     if (!ok) failed.push(family)
   }
   return failed

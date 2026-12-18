@@ -29,7 +29,7 @@ beforeAll(() => {
 beforeEach(() => {
   mocks.release = null;
   mocks.exportProject.mockReset();
-  mocks.exportProject.mockResolvedValue({ blob: new Blob(['x'], { type: 'image/png' }), type: 'image/png', width: 1280, height: 720, dataUrl: 'data:image/png;base64,eA==', scaledDown: false });
+  mocks.exportProject.mockResolvedValue({ blob: new Blob(['x'], { type: 'image/png' }), type: 'image/png', width: 1280, height: 720, dataUrl: 'data:image/png;base64,eA==', scaledDown: false, fontFallback: [] });
 });
 afterEach(cleanup);
 
@@ -81,7 +81,7 @@ describe('designer lifecycle and stale state', () => {
   it('discards an export that finishes after the designer unmounted (no onDone)', async () => {
     const onDone = vi.fn();
     let finish!: () => void;
-    const result = { blob: new Blob(['x'], { type: 'image/png' }), type: 'image/png', width: 1280, height: 720, dataUrl: 'data:image/png;base64,eA==', scaledDown: false };
+    const result = { blob: new Blob(['x'], { type: 'image/png' }), type: 'image/png', width: 1280, height: 720, dataUrl: 'data:image/png;base64,eA==', scaledDown: false, fontFallback: [] };
     mocks.exportProject.mockImplementation(() => new Promise((res) => { finish = () => res(result); }));
     const { unmount } = renderOnLayers(<ThumbnailDesigner backgroundImageUrl="data:image/png;base64,GOOD" aspectRatio="16:9" onDone={onDone} />);
     await new Promise((r) => setTimeout(r, 20));

@@ -105,7 +105,7 @@ export function StockMediaPicker({ videos, disabled, onUrl, onFiles, style, onCr
             ♪ Free audio · Openverse
           </button>
           {audioOpen && (
-            <div data-testid="pz-audio-dialog" onClick={(e) => { if (e.target === e.currentTarget) setAudioOpen(false) }} style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.7)', display: 'grid', placeItems: 'center', padding: 16 }}>
+            <div data-testid="pz-audio-dialog" onClick={(e) => { if (e.target === e.currentTarget) setAudioOpen(false) }} style={{ position: 'fixed', inset: 0, zIndex: 245, background: 'rgba(0,0,0,.7)', display: 'grid', placeItems: 'center', padding: 16 }}>
               <OpenverseAudioPicker onClose={() => setAudioOpen(false)} onImport={onAudio} />
             </div>
           )}

@@ -27,7 +27,7 @@ export const useSmartSalesHelp = (rootRef: RefObject<HTMLElement | null>): void 
     card.dataset.ssHelpCard = 'true';
     card.hidden = true;
     Object.assign(card.style, {
-      position: 'fixed', zIndex: '2147483000', maxWidth: '280px', pointerEvents: 'none',
+      position: 'fixed', zIndex: '249', maxWidth: '280px', pointerEvents: 'none',
       padding: '10px 12px', borderRadius: '10px', fontSize: '12px', lineHeight: '1.45',
       background: 'rgb(var(--ss-surface))', color: 'rgb(var(--ss-ink))',
       border: '1px solid rgb(var(--ss-brand))', boxShadow: 'var(--ss-shadow)',

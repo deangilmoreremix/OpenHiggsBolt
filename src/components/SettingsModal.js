@@ -15,6 +15,10 @@ const OPENAI_KEY_API = '/api/auth/openai-key';
 // Never surface a raw JSON parse error when the host answers with an HTML
 // error page (e.g. a 504 timeout); return a readable message instead.
 async function readJsonResponse(res) {
+    // Real fetch responses expose text(); minimal fakes only have json().
+    if (typeof res.text !== 'function' && typeof res.json === 'function') {
+        try { return await res.json(); } catch { return {}; }
+    }
     const text = await res.text();
     try {
         return text ? JSON.parse(text) : {};

@@ -253,7 +253,9 @@ describe('form box names (names and counts only)', () => {
     [em, em, ph, pw, none, msg, em].forEach(focus);
     tr.flush();
     expect(touches()).toEqual(['ff-1-email', 'ff-1-phone', 'ff-1-your_message', 'ff-1-email']);
-    expect(JSON.stringify(sent)).not.toMatch(/dana|555|hunter|Secret|pw/i);
+    // The random session id is base36, so a short word like 'pw' or '555' can occur in it by chance: match the typed values, and check the password box by name.
+    expect(JSON.stringify(sent)).not.toMatch(/dana@example|555 0100|hunter2|Secret note/i);
+    expect(touches().join(' ')).not.toMatch(/pw|password/i);
   });
   it('is capped so one visit cannot flood the table', () => {
     document.body.innerHTML = `<form>${Array.from({ length: 60 }, (_, i) => `<input name="f${i}">`).join('')}</form>`;
