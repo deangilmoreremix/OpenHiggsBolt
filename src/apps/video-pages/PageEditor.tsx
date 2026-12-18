@@ -8,7 +8,9 @@ import '@puckeditor/core/no-external.css'
 import '@/src/lib/landingPages/puck/designCss.js'
 import '@/src/styles/landing-pages/studio-puck-theme.css'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
-import { PageContext } from '@/src/lib/landingPages/puck/context.js'
+import { PageContext, ProfileImagesContext, ProfileVideosContext } from '@/src/lib/landingPages/puck/context.js'
+import { approvedProfileImages } from '@/src/lib/landingPages/enhance/profileImages.js'
+import { approvedProfileVideos } from '@/src/lib/landingPages/enhance/profileVideos.js'
 import { getTemplate, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { deletePage, updatePage, listContacts } from '@/src/lib/landingPages/api.js'
@@ -61,6 +63,8 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   // Qualification rules, form steps and experiments edited in the Leads and Analytics tabs; saved with the page.
   const [extras, setExtras] = useState<any>({ qualification: page.config?.qualification, experiments: page.config?.experiments })
   const [profile, setProfile] = useState<any>(savedProfileOf(page.config))
+  const profileVideos = useMemo(() => approvedProfileVideos(profile), [profile])   // approved videos with a rights decision, offered in the video fields
+  const profileImages = useMemo(() => approvedProfileImages(profile), [profile])   // approved, rights-cleared business pictures offered in every picture field
   const [brandKit, setBrandKit] = useState<any>(page.config?.brandKit || null)   // colours, fonts, logo, tagline and the chosen tone
   // An older page (no Puck data yet, or an empty config) opens on the same complete starter content the public page shows, not on a crash.
   const startPuck = useMemo(() => startingPuck(page.config), [])   // eslint-disable-line react-hooks/exhaustive-deps
@@ -191,7 +195,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             {autosave.statusText ? <div className="text-xs text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
             <div className="flex flex-col gap-2">
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
-            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
+            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} publish={publish} onPublish={(next: any) => { setPublish(next); setDirty(true) }} />
             <Disclosure title="Quality check" open={qualityOpen} onToggle={setQualityOpen}>
               <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} profile={profile} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} serverIssues={serverIssues} onRecheck={() => setServerIssues([])} />
             </Disclosure>
@@ -202,10 +206,12 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
               <VersionHistory versions={history.versions} onDelete={(v: any) => { void history.remove(v).then((ok) => { if (!ok) setNote({ kind: 'error', text: 'Could not delete that version. Try again.' }) }) }} onRestore={(v: any) => { history.resolve(v).then((r) => { applyData(r.puck); if (r.title) setTitle(r.title) }).catch(() => setNote({ kind: 'error', text: 'Could not load that version. Try again.' })) }} />
             </Disclosure>
             <Disclosure title="Saved sections and templates">
-              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { businessProfile: profile } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} />
+              <LibraryPanel ownerId={userId} getData={() => data.current} getConfig={() => ({ ...page.config, puck: data.current, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(profile ? { businessProfile: profile } : {}), ...(brandKit ? { brandKit } : {}) })} applyData={applyData} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} />
             </Disclosure>
             </div>
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
+              <ProfileImagesContext.Provider value={profileImages}>
+              <ProfileVideosContext.Provider value={profileVideos}>
               <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>
                 <Puck
                   key={rev}
@@ -216,6 +222,8 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
                   onPublish={() => void save()}
                 />
               </PageContext.Provider>
+              </ProfileVideosContext.Provider>
+              </ProfileImagesContext.Provider>
             </div>
             <button type="button" className={`${ui.danger} self-start mt-4`} onClick={() => void remove()}>Delete this page</button>
           </div>

@@ -68,6 +68,7 @@ const EditStudio = loadStudio('EditStudio');
 const DesignAgentStudio = dynamic(() => import('../src/apps/design-agent/DesignAgent'), { ssr: false });
 const VFXStudio = dynamic(() => import('../src/apps/vfx-studio/VFXStudio'), { ssr: false });
 const SmartWarmupAIStudio = dynamic(() => import('./SmartWarmupAIStudio'), { ssr: false });
+const SmartChatStudio = dynamic(() => import('./SmartChatStudio'), { ssr: false });
 const GoAiStudioPanel = dynamic(() => import('../src/apps/go-ai-studio/GoAiStudioPanel'), { ssr: false });
 const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralStudio'), { ssr: false });
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
@@ -78,6 +79,7 @@ const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/Thumb
 const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
 const SmartDownloaderStudio = dynamic(() => import('../src/apps/smartdownloader/SmartDownloader'), { ssr: false });
 const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
+const SmartReportsStudio = dynamic(() => import('../src/apps/smartreports/SmartReports'), { ssr: false });
 const SmartSalesStudio = dynamic(() => import('../src/apps/smartsales/SmartSales'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
@@ -192,8 +194,10 @@ const TABS = [
   { id: 'agents', label: 'Agents' },
   { id: 'design-agent', label: 'Design Agent' },
   { id: 'vfx-studio', label: 'VFX Studio' },
+  { id: 'smartchat', label: 'SmartChat' },
   { id: 'smartwarmupai', label: 'SmartWarmupAI' },
   { id: 'agentsdr', label: 'SmartAgentSDR' },
+  { id: 'smartreports', label: 'SmartReports' },
   { id: 'smartsales', label: 'SmartSales AI' },
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
@@ -233,7 +237,9 @@ const SLUG_TO_TAB = {
   workflows: 'workflows', agents: 'agents', 'design-agent': 'design-agent',
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
+  smartchat: 'smartchat',
   agentsdr: 'agentsdr',
+  smartreports: 'smartreports',
   smartsales: 'smartsales',
   'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
   'muapi-studio': 'muapi-studio',
@@ -1165,12 +1171,14 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {persistentStudio('agents', (active) => <AgentStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={active ? templateData : null} locale={locale} />)}
          {activeTab === 'design-agent' && <DesignAgentStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} onRequestApiKey={() => setShowApiKeyPopup(true)} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={templateData} />}
          {activeTab === 'vfx-studio' && <MemoryRouter initialEntries={['/']}><VFXStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} onDismissApiKey={() => setShowApiKeyPopup(false)} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} /></MemoryRouter>}
+         {activeTab === 'smartchat' && <div className="absolute inset-0"><SmartChatStudio /></div>}
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
+         {activeTab === 'smartreports' && <div className="absolute inset-0"><SmartReportsStudio /></div>}
          {activeTab === 'smartsales' && <div className="absolute inset-0"><SmartSalesStudio onRequestApiKey={() => setShowApiKeyPopup(true)} /></div>}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}

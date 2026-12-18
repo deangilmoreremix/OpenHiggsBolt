@@ -53,6 +53,28 @@ describe('EditStudio', () => {
   });
 });
 
+describe('EditStudio tool playgrounds', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/studio/edit'));
+  afterEach(() => cleanup());
+
+  it('shows Personalize and Video page next to Generate in every tool and app, disabled with no media', () => {
+    const renderPersonalizeAction = (options, context) =>
+      context?.placement === 'toolbar' ? (
+        <button type="button" data-testid="personalize" disabled={!options.media.url}>Personalize</button>
+      ) : null;
+    for (const tool of [...EDIT_TOOLS, ...EDIT_APPS]) {
+      window.history.replaceState(null, '', `/studio/edit/${tool.slug}`);
+      const { unmount } = render(<EditStudio apiKey="" renderPersonalizeAction={renderPersonalizeAction} />);
+      expect(screen.getByTestId('personalize'), tool.slug).toBeDefined();
+      const videoPage = document.querySelector('[data-video-page-step]');
+      expect(videoPage, tool.slug).not.toBeNull();
+      expect(videoPage.hasAttribute('disabled')).toBe(true);
+      expect(videoPage.textContent).toContain('Video page');
+      unmount();
+    }
+  });
+});
+
 describe('EditStudio thumbnails', () => {
   afterEach(() => cleanup());
 

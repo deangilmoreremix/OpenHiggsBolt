@@ -4,6 +4,7 @@
 // or service picture, business background, and opening and closing text; give one prospect their own video; and preview exactly what they will see.
 // All decisions live in src/lib/outreach/experience.js. Nothing here calls a paid service: AI voice and lip-sync stay behind their own buttons.
 import * as X from '../../lib/outreach/experience.js';
+import { readSharedProfile, contactFieldsFrom } from '../../lib/outreach/review/sharedProfile.js';
 import { trapFocus } from '../../lib/outreach/focusTrap.js';
 
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
@@ -100,6 +101,8 @@ export function openPersonalizedPanel({ draft, save = () => {}, assetsFor = () =
         w.appendChild(el('span', 'text-[10px] text-white/35', `Now: ${f.value ? `${SRC_LABEL[f.source]}` : SRC_LABEL.missing}`));
         grid.appendChild(w);
       }
+      const shared = sharedBlock(c, exp);
+      if (shared) grid.appendChild(shared);
       const vid = el('div', 'flex flex-col gap-1 text-[11px] text-white/50 sm:col-span-2');
       vid.appendChild(el('span', '', 'Give this prospect their own video (leave empty to use the shared one)'));
       const vr = el('div', 'flex flex-wrap items-center gap-2');
@@ -114,6 +117,32 @@ export function openPersonalizedPanel({ draft, save = () => {}, assetsFor = () =
       }
       vid.appendChild(vr); grid.appendChild(vid); box.appendChild(grid);
     }
+    return box;
+  }
+
+  // The shared Video Pages profile of THIS prospect's business (approved and rights-cleared items only; read through the host, this owner's saves only).
+  // It only offers values for the business name and the pictures. The call to action and every sender destination are never touched.
+  function sharedBlock(c, exp) {
+    if (!c?.website) return null;
+    const payload = readSharedProfile(c.website);
+    const f = payload ? contactFieldsFrom(payload, c) : null;
+    if (!f) return null;
+    const box = el('div', 'flex flex-col gap-2 rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-2 text-[11px] text-white/70 sm:col-span-2'); box.setAttribute('data-shared-profile', String(c.id));
+    box.appendChild(el('span', 'font-bold text-white', `Saved Video Pages profile: ${f.company || f.website}`));
+    const facts = [f.locationName && `${f.isPrimaryBranch ? 'Nearest branch' : 'Branch'}: ${f.locationName}`, f.address, f.phone, f.quote && `\u201c${f.quote.text}\u201d`].filter(Boolean);
+    if (facts.length) box.appendChild(el('span', '', facts.join(' · ')));
+    const row = el('div', 'flex flex-wrap gap-2');
+    const offer = (label, key, value) => {
+      if (!value) return;
+      const b = el('button', PLAIN, label); b.type = 'button'; b.setAttribute('data-shared-fill', key);
+      b.addEventListener('click', () => commit(X.setField(get(), c.id, key, value)));
+      row.appendChild(b);
+    };
+    offer('Use their business name', 'businessName', f.company);
+    offer('Use their logo', 'logo', f.logoUrl);
+    offer('Use their product picture', 'productImage', f.productImageUrl);
+    offer('Use their service picture', 'serviceImage', f.serviceImageUrl);
+    if (row.childNodes.length) box.appendChild(row);
     return box;
   }
 

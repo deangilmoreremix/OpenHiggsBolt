@@ -7,33 +7,63 @@ import '@/src/lib/landingPages/puck/designCss.js'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { PageContext } from '@/src/lib/landingPages/puck/context.js'
 import { tokensFromQuery } from '@/src/lib/landingPages/templates.js'
-import { fetchExperimentArm, recordPageEvent, recordPageHeat, recordPageInteractions, submitPageLead } from '@/src/lib/landingPages/api.js'
+import { fetchExperimentArm, recordPageEvent, recordPageHeat, recordPageInteractions, submitPageLead, submitVideoReply } from '@/src/lib/landingPages/api.js'
 import { createTracker, trackingEnabled } from '@/src/lib/landingPages/tracker.js'
 import { createHeatCollector } from '@/src/lib/landingPages/heat.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
+import { faqJsonLd } from '@/src/lib/landingPages/enhance/extraSections.js'
+import { applyOfferWindows, hasOfferWindows, nextOfferBoundary } from '@/src/lib/landingPages/enhance/offerWindow.js'
 import { sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { makeSubmissionId, leadMeta } from '@/src/lib/landingPages/puck/leadMeta.js'
 
 type PublicPageProps = {
   page: { id: string; title: string; video_url: string; poster_url: string | null; duration: number | null; qualification?: { fields: unknown[] } }
   data: any
+  /** LocalBusiness structured data for the contact section, worked out by the route from the approved details the page shows ('' when none). */
+  contactLd?: string
   contactId: string | null
   tokens: Record<string, string>
   /** A running A/B test: arm ids and weights only (the words of an arm are fetched for the visitor who gets it). */
   ab?: { id: string; arms: { id: string; weight: number }[] } | null
+  /** The server's clock when it drew the page (ms). The first client render uses it, so the HTML and the first paint agree; the browser's own clock takes over right after. */
+  serverNow?: number
 }
 
 /**
  * The public landing page: the same responsive components the studio edits, rendered with the page's
  * video, the viewer's personalisation tokens and tracking. No sign-in, no app shell.
  */
-export default function PublicPage({ page, data: serverData, contactId, tokens: serverTokens, ab = null }: PublicPageProps) {
+export default function PublicPage({ page, data: serverData, contactLd = '', contactId, tokens: serverTokens, ab = null, serverNow }: PublicPageProps) {
   // With a test running the page stays hidden until this visitor's arm is applied (so the wrong arm is never painted); a visitor
   // who cannot be tested (Do Not Track, opt-out, personal link) or any failure shows the original straight away.
   const testing = !!ab && !contactId
   const [armReady, setArmReady] = useState(!testing)
   const [data, setData] = useState<any>(serverData)
   useEffect(() => { setData(serverData) }, [serverData])
+  // Offers have a published validity window. The server removed what had ended or not started when it drew the page; a page that was cached, left open
+  // or restored from the back button is checked again here, right after it is shown and then at the next start or end of an offer (and on a slow tick,
+  // because a sleeping tab's timers do not fire on time). An offer that has ended is removed; the rest of the page stays as it is.
+  const [now, setNow] = useState<number>(typeof serverNow === 'number' ? serverNow : 0)
+  const windowed = useMemo(() => hasOfferWindows(data), [data])
+  useEffect(() => {
+    if (!windowed) return undefined
+    const tick = () => setNow(Date.now())
+    tick()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const arm = () => {
+      const next = nextOfferBoundary(data, Date.now())
+      if (timer) clearTimeout(timer)
+      if (Number.isFinite(next)) timer = setTimeout(() => { tick(); arm() }, Math.min(Math.max(next - Date.now() + 50, 50), 2 ** 31 - 1))
+    }
+    arm()
+    const slow = setInterval(() => { tick(); arm() }, 30000)
+    const onShow = () => { tick(); arm() }
+    document.addEventListener('visibilitychange', onShow)
+    window.addEventListener('pageshow', onShow)
+    window.addEventListener('focus', onShow)
+    return () => { if (timer) clearTimeout(timer); clearInterval(slow); document.removeEventListener('visibilitychange', onShow); window.removeEventListener('pageshow', onShow); window.removeEventListener('focus', onShow) }
+  }, [windowed, data])
+  const shown = useMemo(() => (windowed && now ? applyOfferWindows(data, now) : data), [data, windowed, now])
   // URL tokens (?firstname=Ann) are read after mount so the server and first client render match.
   const [urlTokens, setUrlTokens] = useState<Record<string, string>>({})
   const trackerRef = useRef<ReturnType<typeof createTracker> | null>(null)
@@ -91,25 +121,39 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
 
   const ctx = useMemo(() => {
     const tr = () => trackerRef.current
-    const track = (kind: string, componentId?: string) => {
+    const track = (kind: string, componentId?: string, extra?: Record<string, unknown>) => {
       if (!trackingEnabled(window)) return
       void recordPageEvent(page.id, { kind, contactId })
-      tr()?.track(kind, componentId ? { componentId } : {})
+      tr()?.track(kind, { ...(componentId ? { componentId } : {}), ...(extra || {}) })
     }
+    // An embedded video (YouTube, Vimeo, Wistia) reports through the same events as a video file, plus which provider it was.
+    const via = (d?: { provider?: string }): [string | undefined, Record<string, unknown> | undefined] => (d?.provider ? [`embed-${d.provider}`, { provider: d.provider }] : [undefined, undefined])
     return {
       page,
       tokens: { ...urlTokens, ...serverTokens },
       preview: false,
       // Lets a section be shown only on a personal link (section visibility). Device rules are CSS, so no device is needed here.
       personalLink: !!contactId,
+      now: windowed && now ? now : undefined,
       handlers: {
-        onPlay: () => track('play'),
-        onProgress: (kind: string) => track(kind),
-        onComplete: () => track('complete'),
+        onPlay: (d?: { provider?: string }) => track('play', ...via(d)),
+        onProgress: (kind: string, d?: { provider?: string }) => track(kind, ...via(d)),
+        onComplete: (d?: { provider?: string }) => track('complete', ...via(d)),
         onCta: () => track('cta_click', 'video-button'),
         onLike: () => track('like'),
         // Interactive video (chapters, hotspots, questions, branches, forms): kind + id only, never an answer or value.
         onInteraction: (kind: string, detail?: Record<string, unknown>) => tr()?.interaction(kind, detail),
+        // A visitor's recorded video answer: stored privately and shown in the owner's Leads tab (never played to other visitors).
+        onVideoReply: async (blob: Blob, who: { name?: string; email?: string; submissionId?: string }, hooks?: { onProgress?: (n: number) => void }) => {
+          try {
+            const t = tr()
+            const attribution = t?.enabled ? { ...(leadMeta('lead-form', who.submissionId || '').attribution || {}), ...t.attribution } : undefined
+            await submitVideoReply({ pageId: page.id, blob, contactId, name: who.name, email: who.email, message: 'Video reply', submissionId: who.submissionId, attribution, session: t?.enabled ? t.session : '' }, { onProgress: hooks?.onProgress })
+            return { ok: true }
+          } catch (err) {
+            return { error: err instanceof Error ? err.message : 'Could not send. Please try again.' }
+          }
+        },
         onLead: async (fields: Record<string, string>, meta?: { kind?: string; submissionId?: string; attribution?: Record<string, string> }) => {
           try {
             const sig = JSON.stringify([meta?.kind || '', fields])
@@ -126,14 +170,19 @@ export default function PublicPage({ page, data: serverData, contactId, tokens: 
         },
       },
     }
-  }, [page, contactId, urlTokens, serverTokens])
+  }, [page, contactId, urlTokens, serverTokens, now, windowed])
 
+  // FAQPage structured data: only the approved questions this page shows word for word (a design's sample questions and hand-edited ones are never in it), computed from
+  // the data as drawn for this visitor, so a hidden section's questions are not in it. A data block is not executed, so the page's CSP is unaffected.
+  const faqLd = useMemo(() => faqJsonLd(shown), [shown])
   return (
     <PageContext.Provider value={ctx}>
+      {faqLd ? <script type="application/ld+json" data-faq-jsonld dangerouslySetInnerHTML={{ __html: faqLd }} /> : null}
+      {contactLd ? <script type="application/ld+json" data-contact-jsonld dangerouslySetInnerHTML={{ __html: contactLd }} /> : null}
       <a className="pk-skip" href="#pk-main" onClick={(e) => { const el = document.getElementById('pk-main'); if (el) { e.preventDefault(); el.focus(); el.scrollIntoView() } }}>Skip to content</a>
       {testing ? <noscript><style>{'[data-pk-main]{visibility:visible!important}'}</style></noscript> : null}
       <main id="pk-main" tabIndex={-1} data-pk-main data-ab={testing ? (armReady ? 'ready' : 'pending') : undefined} style={testing && !armReady ? { visibility: 'hidden' } : undefined}>
-        <Render config={puckConfig as any} data={data} />
+        <Render config={puckConfig as any} data={shown} />
       </main>
     </PageContext.Provider>
   )

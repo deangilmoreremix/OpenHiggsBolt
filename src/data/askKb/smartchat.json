@@ -1,0 +1,297 @@
+{
+  "id": "smartchat",
+  "name": "SmartChat",
+  "route": "/studio/smartchat",
+  "description": "Describe the video edit you want in chat, let the agent work on a timeline, then fine-tune it by hand: cut, trim, caption and export. SmartChat opens inside this app once it is hosted for your site; until then the tab says it is not available yet.",
+  "keyFeatures": [
+    "A chat-driven video editor: describe the finished video, or pick a starter such as Clean talking-head edit, Motion package, Long-form highlights, Product story, AI visual or Knowledge video",
+    "A timeline you can also edit by hand, with a media panel (My Media, Sequences, Library, Transcript, Captions, Skills), a preview and tracks",
+    "Opens in its own frame inside this app. While the editor is not hosted for the site, the tab shows SmartChat is not available yet and loads nothing",
+    "If the editor is slow to open, a Try again button reloads it after about 20 seconds",
+    "Buttons use the outline-only SmartVideo GO design: a transparent surface, a thin border, and cyan text on the primary action"
+  ],
+  "shortDescription": "Describe the video edit you want in chat, let the agent work on a timeline, then fine-tune it by hand: cut, trim, caption and export. SmartChat opens inside this app once it is hosted for your site; until then the tab says it is not available yet.",
+  "fullDescription": "SmartChat is a video editor you talk to. You describe what you want, the agent edits on a timeline, and you can take over at any point with the normal editing tools. It is the OpenChatCut editor, shown here with SmartVideo GO's colours and buttons. The editor needs its own server for projects and the agent, so it runs on its own address and this tab frames it. When that address is not set up for the site, the tab shows the message SmartChat is not available yet and loads nothing. When it is set up, the tab shows Opening SmartChat… until the editor loads; if that takes longer than about 20 seconds, a Try again button appears. This guide covers the tab and how it behaves today. The editor's own screens and what its agent can do are described only in general terms because they live in the hosted editor, not in this app.",
+  "whenToUse": [
+    "You want to edit a video by describing the result instead of working every control yourself",
+    "You want an agent to do a first cut, captions or a motion package, and then adjust it on a timeline",
+    "You want one place to cut, caption and export once the editor is hosted for your site"
+  ],
+  "whenToUseAnother": [
+    "Use Edit Studio for single-purpose tools such as trimming, captions or background removal",
+    "Use AI Clipping when you want highlights picked for you from one long video",
+    "Use SmartDownloader to bring in a video you have the right to use from a link before editing it"
+  ],
+  "bestFor": "Creators, editors and marketers who would rather direct an edit in plain language and then fine-tune it.",
+  "featureExplanations": [
+    {
+      "feature": "Open SmartChat",
+      "explanation": "Choose SmartChat in the Edit part of the Finish menu. The tab frames the hosted editor, or says SmartChat is not available yet when no editor is set up for the site.",
+      "whyToUse": "Reach the editor without leaving the app.",
+      "inputRequired": "none",
+      "restrictions": "The editor must be hosted for the site; until then nothing loads."
+    },
+    {
+      "feature": "Loading and Try again",
+      "explanation": "While the editor loads the tab shows Opening SmartChat…. After about 20 seconds without a load, a Try again button appears and reloads the frame.",
+      "whyToUse": "Recover when the editor is still starting up.",
+      "inputRequired": "none",
+      "restrictions": "Try again reloads the same address; it cannot fix an editor that is down."
+    }
+  ],
+  "howToUse": "Open SmartChat from Finish > Edit in the studio menu. If you see SmartChat is not available yet, the editor is not hosted for this site and there is nothing to do yet. If you see Opening SmartChat…, wait for the editor to load; if a Try again button appears, click it.",
+  "howToSteps": [
+    "Open the studio menu and go to Finish, then Edit, then SmartChat (or go to /studio/smartchat).",
+    "If the tab says SmartChat is not available yet, the editor is not set up for this site. Check back later.",
+    "Otherwise wait for Opening SmartChat… to finish and the editor to appear.",
+    "If a Try again button shows, click it to reload the editor.",
+    "In the editor, describe the video you want in the chat box, or pick a starter, then adjust the result on the timeline."
+  ],
+  "gettingStarted": [
+    "Open SmartChat at /studio/smartchat.",
+    "Wait for the editor to load.",
+    "Pick a starter such as Clean talking-head edit, or describe the finished video in the chat box.",
+    "Adjust the result on the timeline."
+  ],
+  "inputs": [
+    "a description of the edit you want",
+    "media in the editor's My Media panel"
+  ],
+  "requiredInputs": [
+    "a description of the edit you want"
+  ],
+  "optionalInputs": [
+    "media in the editor's My Media panel"
+  ],
+  "inputDetails": [
+    {
+      "name": "a description of the edit you want",
+      "description": "Plain-language text in the editor's chat box, for example the finished video you want, or one of the starter workflows.",
+      "required": true,
+      "whenToUse": "To tell the agent what to build.",
+      "restrictions": "The agent needs a model key configured inside the editor; without one the editor shows that some capabilities are not configured."
+    },
+    {
+      "name": "media in the editor's My Media panel",
+      "description": "Clips, images and audio you bring into the project.",
+      "required": false,
+      "whenToUse": "When the edit should use your own footage.",
+      "restrictions": "What can be imported and exported depends on the hosted editor."
+    }
+  ],
+  "generationModes": [
+    "Agent chat",
+    "Timeline editing"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Agent chat",
+      "description": "You describe the edit and the agent makes it on the timeline.",
+      "acronymExpanded": "N/A",
+      "useCase": "A first cut, captions, titles and transitions from a description"
+    },
+    {
+      "mode": "Timeline editing",
+      "description": "You cut, trim and arrange clips on tracks yourself.",
+      "acronymExpanded": "N/A",
+      "useCase": "Fine adjustments after the agent's pass"
+    }
+  ],
+  "modelCapabilities": "The editor's agent uses an AI model you configure inside the editor with your own key. Which models are offered is defined by the hosted editor, not by this app.",
+  "modelExplanations": "This app does not choose or call a model for SmartChat. The editor shows its own model picker; without a configured key it reports that capabilities such as transcript, image, voice, video, music and sound effect generation are not configured.",
+  "outputs": [
+    "an edited video project",
+    "an exported video"
+  ],
+  "outputDetails": [
+    {
+      "outputType": "edited video",
+      "description": "A project on the timeline that can be exported from the editor's Export button.",
+      "postGenerationActions": [
+        "Export",
+        "Keep editing on the timeline"
+      ]
+    }
+  ],
+  "limitations": [
+    "The editor is not hosted yet, so the tab currently shows SmartChat is not available yet",
+    "Projects, the agent and export run in the hosted editor, not in this app",
+    "The agent needs a model key configured in the editor",
+    "Not covered by this app's Library or credits"
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "The editor is not hosted yet",
+      "impact": "The tab says SmartChat is not available yet and loads nothing.",
+      "workaround": "Use Edit Studio for editing in the meantime."
+    },
+    {
+      "limitation": "The agent needs a model key",
+      "impact": "Without one the editor reports that some capabilities are not configured.",
+      "workaround": "Open the editor's settings and add a key."
+    }
+  ],
+  "troubleshooting": [
+    "The tab says SmartChat is not available yet",
+    "The editor does not load",
+    "A Try again button appears"
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "The tab says SmartChat is not available yet",
+      "steps": [
+        "This means the editor is not hosted for this site yet.",
+        "There is nothing to fix on your side; check back later.",
+        "Use Edit Studio for editing in the meantime."
+      ]
+    },
+    {
+      "issue": "The editor does not load",
+      "steps": [
+        "Wait for Opening SmartChat… to finish; it can take a moment to start.",
+        "If a Try again button appears, click it.",
+        "If it still does not load, reload the page and open SmartChat again."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "SmartChat is not available yet",
+      "whyItHappens": "No editor address is set up for this site.",
+      "howToFix": "Nothing to do on your side. Use Edit Studio meanwhile."
+    },
+    {
+      "problem": "Opening SmartChat… stays on screen",
+      "whyItHappens": "The editor is slow to start or is down.",
+      "howToFix": "Click Try again when it appears, or reload the page."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Clean up a talking-head video",
+      "steps": [
+        "Open SmartChat and wait for the editor.",
+        "Add your clip to My Media.",
+        "Choose Clean talking-head edit, or describe the cleanup in the chat box.",
+        "Check the cut on the timeline and fix anything by hand.",
+        "Click Export."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Direct an edit in plain language",
+      "description": "Say what the finished video should be and let the agent build the first version.",
+      "steps": [
+        "Describe the video in the chat box.",
+        "Review the timeline.",
+        "Adjust and export."
+      ],
+      "expectedOutput": "An edited video.",
+      "businessImpact": "Faster first cuts."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do I open SmartChat?",
+      "answer": "In the studio menu under Finish > Edit, or at /studio/smartchat."
+    },
+    {
+      "question": "Why does it say SmartChat is not available yet?",
+      "answer": "The editor is not hosted for this site yet."
+    },
+    {
+      "question": "Is SmartChat the same as Edit Studio?",
+      "answer": "No. Edit Studio is a shelf of single-purpose tools; SmartChat is a chat-driven editor with a full timeline."
+    }
+  ],
+  "glossary": {
+    "Agent": "The part of the editor that makes edits from your description.",
+    "Timeline": "The tracks where clips, titles and audio are arranged over time.",
+    "Starter": "A ready-made workflow you can pick instead of writing a description."
+  },
+  "tips": [
+    "Pick a starter if you are not sure what to ask for.",
+    "Let the agent make a first pass, then fix details on the timeline."
+  ],
+  "bestPractices": [
+    "Add your media to My Media before asking for an edit.",
+    "Check the timeline after each agent pass."
+  ],
+  "relatedStudios": [
+    "edit",
+    "clipping",
+    "smartdownloader"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Edit Studio",
+      "relationship": "Single-purpose editing tools",
+      "whenToMove": "When you only need one operation such as trimming or captions",
+      "why": "Edit Studio is quicker for one job; SmartChat is for a whole edit."
+    },
+    {
+      "studio": "AI Clipping",
+      "relationship": "Highlights picked for you",
+      "whenToMove": "When you want short clips chosen from a long video",
+      "why": "SmartChat edits what you direct; AI Clipping finds the moments."
+    },
+    {
+      "studio": "SmartDownloader",
+      "relationship": "Bring footage in",
+      "whenToMove": "When the footage you want to edit is behind a link you have the right to use",
+      "why": "Download it first, then edit it."
+    }
+  ],
+  "sourceFiles": [
+    "components/SmartChatStudio.jsx",
+    "components/SmartChatStudio.test.jsx",
+    "components/StandaloneShell.js",
+    "components/studioMenuGroups.js",
+    "apps/openchatcut/SMARTVIDEO-CHANGES.md",
+    "docs/features/apps/smartchat.md"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read SmartChatStudio.jsx (the not-available state, the loading state, the 20 second Try again, the frame address from NEXT_PUBLIC_SMARTCHAT_URL), StandaloneShell.js and studioMenuGroups.js (tab id smartchat, Finish > Edit), apps/openchatcut/SMARTVIDEO-CHANGES.md and the editor's starter list. The hosted editor itself was not run against a backend.",
+    "verifiedAt": "2026-12-17",
+    "verifiedBy": "Code review (LLM-assisted)"
+  },
+  "notConfirmed": [
+    "Where and when the editor will be hosted",
+    "Which AI models the hosted editor's agent offers, and what it costs",
+    "Whether SmartChat will need a paid plan or add-on",
+    "How a signed-in customer will reach their own workspace in the editor",
+    "What formats and lengths the hosted editor can import and export",
+    "Whether finished exports are added to this app's Library"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Open SmartChat",
+      "steps": [
+        "Open the studio menu and choose Finish, then Edit, then \"SmartChat\".",
+        "If the tab says \"SmartChat is not available yet\", the editor is not hosted for this site yet.",
+        "Otherwise wait for \"Opening SmartChat…\" to finish. If a \"Try again\" button appears, click it."
+      ],
+      "tip": "While SmartChat is not available, Edit Studio covers single editing jobs."
+    },
+    {
+      "feature": "Loading and Try again",
+      "steps": [
+        "Open SmartChat. While the editor loads the tab shows \"Opening SmartChat…\".",
+        "Wait for the editor to appear.",
+        "If it takes longer than about 20 seconds, the message \"This is taking longer than usual\" and a \"Try again\" button appear.",
+        "Click \"Try again\" to reload the editor."
+      ],
+      "tip": "If it still does not load after Try again, reload the page and open SmartChat again."
+    }
+  ],
+  "advancedFeatureExplanations": [],
+  "academyGuidance": [
+    {
+      "resource": "SmartVideo GO Academy",
+      "whatYouLearn": "Lessons on fitting an edit into a repeatable production pipeline and assembling clips, titles and sound into a finished piece."
+    }
+  ],
+  "advancedFeatureDirections": []
+}

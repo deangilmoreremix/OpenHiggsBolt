@@ -118,7 +118,7 @@ function ReachQuotesCard({ columns, heading, quotes }) {
       {heading ? <h3 className="pk-card-title"><AccentText text={heading} /></h3> : null}
       <div className="rc-q-stage">
         <button type="button" className="rc-q-arrow rc-q-prev" onClick={() => go(-1)} aria-label="Previous testimonials"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1.5 3.5 6 8 10.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
-        <div className="rc-q-track" ref={track} onScroll={onScroll}>
+        <div className="rc-q-track" ref={track} onScroll={onScroll} role="region" aria-label="Testimonials" tabIndex={0}>
           {qs.map((q, i) => (
             <figure key={i} className="pk-quote">
               <blockquote>{`“${t(q.text)}”`}</blockquote>

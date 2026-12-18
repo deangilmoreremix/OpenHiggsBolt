@@ -24,6 +24,8 @@ interface SmartVideoAccessContextValue {
   isAuthenticatedUnpaid: boolean;
   isSignedOut: boolean;
   isSignedIn: boolean | undefined;
+  /** The signed-in Clerk user's id, or '' when signed out. Lets a framed service notice an account switch. */
+  userId: string;
   hasSmartVideoViral: boolean;
   hasVideoOutreach: boolean;
   hasSmartAgentSdr: boolean;
@@ -194,6 +196,7 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
         isAuthenticatedUnpaid,
         isSignedOut,
         isSignedIn: isSignedInBoolean,
+        userId: user?.id || '',
         hasSmartVideoViral,
         hasVideoOutreach,
         hasSmartAgentSdr,
@@ -221,6 +224,7 @@ export function NoClerkSmartVideoAccessProvider({ children }: { children: React.
     isAuthenticatedUnpaid: false,
     isSignedOut: true,
     isSignedIn: false,
+    userId: '',
     hasSmartVideoViral: false,
     hasVideoOutreach: false,
     hasSmartAgentSdr: false,
@@ -258,6 +262,7 @@ export function useSmartVideoAccess(): SmartVideoAccessContextValue {
     isAuthenticatedUnpaid: false,
     isSignedOut: true,
     isSignedIn: false,
+    userId: '',
     hasSmartVideoViral: false,
     hasVideoOutreach: false,
     hasSmartAgentSdr: false,

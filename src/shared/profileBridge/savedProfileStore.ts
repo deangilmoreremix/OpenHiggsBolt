@@ -18,6 +18,7 @@ import { SAVED_PROFILE_SCHEMA_VERSION, hostOf, isProfileStale, profileAgeDays, r
 import type { BeamBusinessProfile } from '@/src/shared/personalization/beamProfileContent'
 import type { ClientProfile } from '@/src/shared/personalization/types'
 import { beamToVideoPages, brandKitFromBeam, videoPagesToBeam, type BridgeBrandKit } from './profileBridge'
+import { applyResolution, previewSave, validateSharedPayload, businessIdentity, type Resolve, type SaveChange } from './sharedProfile'
 
 /** Same cut-off as the Personalization saved profile ("stale" means the same thing everywhere). */
 export { SAVED_PROFILE_MAX_AGE_DAYS } from '@/src/shared/personalization/savedProfile'
@@ -84,41 +85,86 @@ export function importForVideoPages(entry: SavedProfileEntry, opts: { previousRe
   return profile ? { profile, brandKit: brandKitFromBeam(entry.profile, { website: entry.website }) } : null
 }
 
-export type SaveResult = { ok: true; clientId: string; created: boolean } | { ok: false; reason: 'no-user' | 'no-profile' | 'too-big' | 'storage' }
+export type SaveResult =
+  | { ok: true; clientId: string; created: boolean; changes: SaveChange[]; status: 'new' | 'same' | 'update' | 'conflict' }
+  | { ok: false; reason: 'no-user' | 'no-profile' | 'too-big' | 'storage' }
+  | { ok: false; reason: 'conflict'; changes: SaveChange[]; clientId: string }
 
 /**
- * "Save to my clients": write the owner's Video Pages profile as a saved client the Personalization Modal and Video
- * Outreach can start from. An existing client of THIS owner for the same host is updated (its form fields are not
- * touched, what it already knew is kept); another owner's client is never touched; otherwise a client is created.
+ * The shared profile of ONE business for the signed-in owner, as the typed payload other tools (Video Outreach's campaign editor) may read.
+ * Only a snapshot stamped with THIS owner's id is used: a device-local snapshot (no owner recorded) or another owner's is never shared, and a
+ * profile for another website never answers. Reading never writes. Null when there is nothing the owner approved to share.
  */
-export function saveProfileToClients(ownerId: string | null | undefined, vpProfile: unknown, opts: { now?: Date; adoptDeviceLocal?: boolean } = {}): SaveResult {
+export function sharedPayloadFor(ownerId: string | null | undefined, website: string): ReturnType<typeof validateSharedPayload> {
+  const owner = typeof ownerId === 'string' ? ownerId.trim() : ''
+  const host = businessIdentity(website)
+  if (!owner || !host) return null
+  for (const c of loadClients()) {
+    const s = c?.savedProfile as SavedBusinessProfile | undefined
+    if (!s || s.ownerId !== owner || s.host !== host || hostOf(websiteOfClient(c)) !== host) continue
+    const payload = validateSharedPayload((s.profile as any)?.video_pages?.shared)
+    if (payload && payload.host === host) return payload
+  }
+  return null
+}
+
+/** What "Save to my clients" would do, without writing: new, same, an update, or a conflict (both sides edited), with the field-by-field diff. */
+export function previewSaveToClients(ownerId: string | null | undefined, vpProfile: unknown, opts: { now?: Date; adoptDeviceLocal?: boolean } = {}): { status: 'new' | 'same' | 'update' | 'conflict'; changes: SaveChange[] } | null {
+  const plan = planSave(ownerId, vpProfile, opts)
+  return plan ? { status: plan.preview.status, changes: plan.preview.changes } : null
+}
+
+function planSave(ownerId: string | null | undefined, vpProfile: unknown, opts: { now?: Date; adoptDeviceLocal?: boolean }) {
+  const owner = typeof ownerId === 'string' ? ownerId.trim() : ''
+  if (!owner) return null
+  const host = hostOf(typeof (vpProfile as any)?.website === 'string' ? (vpProfile as any).website : '')
+  if (!host) return null
+  const clients = loadClients()
+  // A client of the same host that belongs to someone else (or to no one) is left exactly as it is.
+  const mine = clients.find((c) => c.savedProfile && hostOf(websiteOfClient(c)) === host && c.savedProfile.host === host
+    && (c.savedProfile.ownerId === owner || (opts.adoptDeviceLocal === true && !c.savedProfile.ownerId)))
+  const existing = mine?.savedProfile ? restoreProfile(mine.savedProfile, websiteOfClient(mine)) : null
+  const now = (opts.now ?? new Date()).toISOString()
+  const incoming = videoPagesToBeam(vpProfile, { now })
+  const ext: any = (mine?.savedProfile?.profile as any)?.video_pages
+  const otherEditedAfter = !!mine && (!ext?.updatedAt || Date.parse(mine.savedProfile!.savedAt) - Date.parse(ext.updatedAt) > 1000)
+  const preview = incoming ? previewSave(existing, incoming, {
+    mineManual: Object.keys((vpProfile as any)?.manual || {}).filter((k) => (vpProfile as any).manual[k] === true).map((k) => k.replace(/^locations\./, 'locations.')),
+    otherEditedAfter, mineUpdatedAt: now, theirsUpdatedAt: mine?.savedProfile?.savedAt,
+  }) : { status: 'new' as const, changes: [] as SaveChange[] }
+  return { mine, existing, incoming, preview, now, owner, host }
+}
+
+/**
+ * "Save to my clients": write the owner's Video Pages profile as a saved client the Personalization Modal and Video Outreach can start from. An existing
+ * client of THIS owner for the same host is updated (its form fields are not touched, what it already knew is kept); another owner's client is never
+ * touched; otherwise a client is created. When both sides edited the same field the result says so (`reason: 'conflict'` with the diff) and nothing is
+ * written until the caller says which side wins (`resolve: 'mine' | 'theirs'`) or accepts the automatic rule (`'auto'`: a hand-typed value wins, else the newer write).
+ */
+export function saveProfileToClients(ownerId: string | null | undefined, vpProfile: unknown, opts: { now?: Date; adoptDeviceLocal?: boolean; resolve?: Resolve } = {}): SaveResult {
   const owner = typeof ownerId === 'string' ? ownerId.trim() : ''
   if (!owner) return { ok: false, reason: 'no-user' }
-  const now = opts.now ?? new Date()
-  const website = typeof (vpProfile as any)?.website === 'string' ? (vpProfile as any).website : ''
-  const host = hostOf(website)
-  if (!host) return { ok: false, reason: 'no-profile' }
   try {
-    const clients = loadClients()
-    const mine = clients.find((c) => c.savedProfile && hostOf(websiteOfClient(c)) === host && c.savedProfile.host === host
-      && (c.savedProfile.ownerId === owner || (opts.adoptDeviceLocal === true && !c.savedProfile.ownerId)))
-    // A client of the same host that belongs to someone else (or to no one) is left exactly as it is.
-    const existing = mine?.savedProfile && restoreProfile(mine.savedProfile, websiteOfClient(mine))
-    const beam = videoPagesToBeam(vpProfile, { existing: existing || null })
-    const clean = beam && sanitizeProfile(beam)
+    const plan = planSave(ownerId, vpProfile, opts)
+    if (!plan || !plan.incoming) return { ok: false, reason: 'no-profile' }
+    const { mine, existing, incoming, preview, now, host } = plan
+    if (mine && preview.status === 'conflict' && !opts.resolve) return { ok: false, reason: 'conflict', changes: preview.changes, clientId: mine.id }
+    const merged = videoPagesToBeam(vpProfile, { existing: existing || null, now })
+    const resolved = merged && existing ? applyResolution(merged, existing, incoming, preview.changes, opts.resolve || 'auto') : merged
+    const clean = resolved && sanitizeProfile(resolved as BeamBusinessProfile)
     if (!clean || !(Object.keys(clean).length)) return { ok: false, reason: 'no-profile' }
     const snapshot: SavedBusinessProfile = {
-      schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth: (vpProfile as any)?.scope === 'complete_profile' ? 'complete_profile' : 'deep',
+      schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now, depth: (vpProfile as any)?.scope === 'complete_profile' ? 'complete_profile' : 'deep',
       host, profile: clean, ownerId: owner, origin: 'video-pages',
     }
     if (JSON.stringify(snapshot).length > MAX_SNAPSHOT_CHARS) return { ok: false, reason: 'too-big' }
-    if (mine) { saveClient({ ...mine, savedProfile: snapshot }); return { ok: true, clientId: mine.id, created: false } }
+    if (mine) { saveClient({ ...mine, savedProfile: snapshot }); return { ok: true, clientId: mine.id, created: false, changes: preview.changes, status: preview.status } }
     const c = clean as any
     const created = createClient({
       name: c.name || host, businessName: c.name || '', industry: c.category || '', location: c.address || '', phone: c.phone?.value || '',
       website: (vpProfile as any).website, brandDescription: c.about_text || '', savedProfile: snapshot,
     })
-    return { ok: true, clientId: created.id, created: true }
+    return { ok: true, clientId: created.id, created: true, changes: [], status: 'new' }
   } catch {
     return { ok: false, reason: 'storage' }
   }
