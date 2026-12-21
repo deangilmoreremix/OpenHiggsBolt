@@ -57,7 +57,7 @@ describe('EditStudio tool playgrounds', () => {
   beforeEach(() => window.history.replaceState(null, '', '/studio/edit'));
   afterEach(() => cleanup());
 
-  it('shows Personalize and Video page next to Generate in every tool and app, disabled with no media', () => {
+  it('shows Personalize and Video page next to Generate in every tool and app, clickable with no media', () => {
     const renderPersonalizeAction = (options, context) =>
       context?.placement === 'toolbar' ? (
         <button type="button" data-testid="personalize" disabled={!options.media.url}>Personalize</button>
@@ -68,7 +68,7 @@ describe('EditStudio tool playgrounds', () => {
       expect(screen.getByTestId('personalize'), tool.slug).toBeDefined();
       const videoPage = document.querySelector('[data-video-page-step]');
       expect(videoPage, tool.slug).not.toBeNull();
-      expect(videoPage.hasAttribute('disabled')).toBe(true);
+      expect(videoPage.hasAttribute('disabled')).toBe(false);
       expect(videoPage.textContent).toContain('Video page');
       unmount();
     }

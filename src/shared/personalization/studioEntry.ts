@@ -19,6 +19,10 @@
  */
 
 import {
+  Fragment,
+  Suspense,
+  lazy,
+  useState,
   createElement,
   useCallback,
   useContext,
@@ -42,6 +46,8 @@ import type {
 } from './types';
 
 export type { PersonalizationCompletion };
+
+const PersonalizeSourcePicker = lazy(() => import('./PersonalizeSourcePicker'));
 
 /**
  * Which studio (or surface) opened the modal.
@@ -374,41 +380,65 @@ export function PersonalizeStep({
  * Personalize control for a studio's prompt bar (next to Generate).
  *
  * Unlike {@link PersonalizeStep}, which renders nothing without source media,
- * this is ALWAYS visible so the modal is discoverable from the input itself.
- * With no media to hand over it is `aria-disabled` and says why, rather than
- * silently doing nothing.
+ * this is ALWAYS visible and ALWAYS clickable. With media it opens the modal on
+ * it; with none it opens a picker over the user's library (plus upload / pasted
+ * link) and personalizes whatever they choose.
  */
 export function PersonalizeToolbarButton({
   options,
   children,
   className,
-  disabledClassName,
-  emptyHint = 'Upload or generate something first, then personalize it',
+  emptyHint = 'Choose a video or picture from your library to personalize',
 }: {
   options: StudioPersonalizeOptions
   children?: ReactNode
   className?: string
+  /** @deprecated the button is no longer greyed out; kept so existing callers still compile. */
   disabledClassName?: string
   emptyHint?: string
 }) {
   const { open } = useStudioPersonalize()
+  const [choosing, setChoosing] = useState(false)
   const hasMedia = Boolean(options?.media?.url)
 
-  return createElement(
+  const button = createElement(
     'button',
     {
       type: 'button',
-      'aria-disabled': !hasMedia,
       title: hasMedia ? 'Open the Personalization modal' : emptyHint,
       'data-help': 'personalize',
       'data-testid': 'studio-personalize-toolbar-button',
       onClick: (event: MouseEvent<HTMLButtonElement>) => {
         event.stopPropagation()
-        if (!hasMedia) return
+        if (!hasMedia) { setChoosing(true); return }
         void open({ ...options, trigger: event.currentTarget })
       },
-      className: hasMedia ? className : [className, disabledClassName].filter(Boolean).join(' '),
+      className,
     },
     children ?? 'Personalize',
+  )
+  if (!choosing) return button
+
+  return createElement(
+    Fragment,
+    null,
+    button,
+    createElement(
+      Suspense,
+      { fallback: null },
+      createElement(PersonalizeSourcePicker, {
+        onClose: () => setChoosing(false),
+        onPick: (video: { url: string; posterUrl: string | null; title: string; source?: Record<string, unknown> }) => {
+          setChoosing(false)
+          const mediaType = video.source?.kind === 'image' ? 'image' : 'video'
+          void open({
+            ...options,
+            title: video.title || options?.title,
+            studioProjectId: undefined,
+            media: { mediaType, url: video.url, poster: video.posterUrl ?? undefined },
+          })
+        },
+      }),
+    ),
   )
 }

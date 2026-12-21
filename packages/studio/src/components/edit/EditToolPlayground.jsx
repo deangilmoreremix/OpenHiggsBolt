@@ -23,7 +23,7 @@ import {
 import { ModelParameterFields } from "../ModelParameterControls.jsx";
 import EditToolIcon from "./EditToolIcon.jsx";
 import AssetLibraryButton from "../AssetLibraryButton.jsx";
-import { VideoPageStep } from "../../../../../components/VideoPageStep";
+import { VideoPageStep, VideoPageLibraryButton } from "../../../../../components/VideoPageStep";
 
 // Same compact cyan-outlined look as the Personalize control in the prompt bars.
 const VIDEO_PAGE_TOOLBAR_CLASS =
@@ -554,9 +554,9 @@ export default function EditToolPlayground({
           )}
 
           <div className="flex items-stretch gap-2">
-            {/* Always-visible Personalize control (disabled until there is media). */}
+            {/* Always-visible Personalize control (clickable without media: opens the library picker). */}
             {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
-            {/* Always-visible Video Page control too: disabled until there is an image or video. */}
+            {/* Always-visible Video Page control too: with no image or video yet it opens the library picker. */}
             {personalizeSource.url ? (
               <VideoPageStep
                 mediaUrl={personalizeSource.url}
@@ -567,16 +567,7 @@ export default function EditToolPlayground({
                 className={VIDEO_PAGE_TOOLBAR_CLASS}
               />
             ) : (
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                data-video-page-step
-                title="Upload or generate an image or video first, then put it on a Video Page"
-                className={VIDEO_PAGE_TOOLBAR_CLASS}
-              >
-                Video page
-              </button>
+              <VideoPageLibraryButton label="Video page" className={VIDEO_PAGE_TOOLBAR_CLASS} />
             )}
             <button
               type="button"

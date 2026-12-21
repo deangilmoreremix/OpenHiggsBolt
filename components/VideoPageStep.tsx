@@ -100,8 +100,8 @@ export function VideoPageStep({
 export default VideoPageStep;
 
 /**
- * Always-visible "Video page" control for a toolbar: the real button when there is media, otherwise the same
- * button greyed out with the reason (so the control is discoverable before anything is made).
+ * Always-visible "Video page" control for a toolbar: the real button when there is media, otherwise a button
+ * that opens the Video Pages picker on the user's library.
  */
 export function VideoPageButton({
   mediaUrl,
@@ -136,16 +136,23 @@ export function VideoPageButton({
       />
     );
   }
+  return <VideoPageLibraryButton label={label} className={className} />;
+}
+
+/** The Video page button with no media of its own: opens the picker on the user's library (or upload / pasted link). */
+export function VideoPageLibraryButton({ label = 'Video page', className }: { label?: string; className?: string }) {
+  const { open } = useLandingPagePicker();
   return (
     <button
       type="button"
-      disabled
-      aria-disabled="true"
       data-video-page-step
-      title="Upload or generate an image or video first, then put it on a Video Page"
+      data-testid="studio-video-page-toolbar-button"
+      onClick={() => open({})}
+      title="Choose a video or picture from your library for a Video Page"
       className={className || DEFAULT_CLASS}
     >
-      {label}
+      <LayoutTemplate size={14} className="text-[#22d3ee]" aria-hidden="true" />
+      <span>{label}</span>
     </button>
   );
 }

@@ -37,7 +37,7 @@ describe('latestCreationToPersonalizeOptions', () => {
   it('has no media when the library is empty, so the button stays disabled', () => {
     const o = latestCreationToPersonalizeOptions([audio], 'agents')
     expect(o.media.url).toBeNull()
-    expect(LATEST_CREATION_EMPTY_HINT).toMatch(/image or video studio/)
+    expect(LATEST_CREATION_EMPTY_HINT).toMatch(/from your library/)
   })
   it('covers every studio without a prompt bar', () => {
     expect(Object.keys(PERSONALIZE_CHROME_STUDIOS).sort()).toEqual(

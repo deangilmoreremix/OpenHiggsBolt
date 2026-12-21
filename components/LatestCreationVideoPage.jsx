@@ -3,13 +3,12 @@
 /**
  * "Video page" button for the studios that have no result area of their own (the header of Audio, Workflows,
  * Agents, SmartChat, ... and Edit Studio's tool gallery). Sits next to <LatestCreationPersonalize> and hands the
- * newest saved image or video to the Video Pages picker. Always visible; disabled, with the reason, until
- * something has been saved.
+ * newest saved image or video to the Video Pages picker. Always visible and always clickable: with nothing saved yet it
+ * opens the Video Pages picker on the library, upload and link chooser.
  */
 
-import { VideoPageStep } from '@/components/VideoPageStep';
-import { useLatestCreationOptions, PERSONALIZE_TOOLBAR_CLASS, PERSONALIZE_TOOLBAR_DISABLED_CLASS } from '@/components/LatestCreationPersonalize';
-import { LATEST_CREATION_EMPTY_HINT } from '@/shared/personalization/latestCreation';
+import { VideoPageStep, VideoPageLibraryButton } from '@/components/VideoPageStep';
+import { useLatestCreationOptions, PERSONALIZE_TOOLBAR_CLASS } from '@/components/LatestCreationPersonalize';
 
 /**
  * @param {object} props
@@ -34,17 +33,5 @@ export default function LatestCreationVideoPage({ studioTab, originStudio, class
       />
     );
   }
-  return (
-    <button
-      type="button"
-      disabled
-      aria-disabled="true"
-      data-video-page-step
-      data-testid="studio-video-page-toolbar-button"
-      title={LATEST_CREATION_EMPTY_HINT.replace('personalize it', 'put it on a Video Page')}
-      className={[className, PERSONALIZE_TOOLBAR_DISABLED_CLASS].join(' ')}
-    >
-      Video page
-    </button>
-  );
+  return <VideoPageLibraryButton className={className} />;
 }

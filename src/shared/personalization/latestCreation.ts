@@ -25,9 +25,9 @@ export interface LibraryItem {
   parameters?: Record<string, unknown>
 }
 
-/** Tooltip while there is nothing in the library to hand over. */
+/** Tooltip while there is nothing saved to hand over: the button then opens the library picker. */
 export const LATEST_CREATION_EMPTY_HINT =
-  'Create something in an image or video studio first, then personalize it'
+  'Choose a video or picture from your library to personalize'
 
 /** Shell tab id -> the origin studio recorded on the Personalization project. */
 export const PERSONALIZE_CHROME_STUDIOS: Record<string, PersonalizationOriginStudio> = {
