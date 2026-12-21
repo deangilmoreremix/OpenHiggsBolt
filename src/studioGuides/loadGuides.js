@@ -45,22 +45,23 @@ function load() {
   const media = {};
   for (const id of Object.keys(kb)) {
     const dive = STUDIO_DEEP_DIVES.find((d) => d.id === DIVE_ALIAS[id]) || deepDiveForStudio(id);
-    if (!dive) continue;
+    const demo = demoForStudio(DEMO_ALIAS[id] || id);
+    // A studio with a short demo but no narrated how-to yet (SmartSales AI) still gets its promo and a hero image from the demo's poster.
+    if (!dive && !demo) continue;
     // Where the poster frame is nearly empty, a better frame of the same video lives in public/studio-guides/.
-    const frame = `/studio-guides/${dive.id}.jpg`;
-    const image = publicImageExists(frame) ? frame : dive.posterSrc;
+    const frame = dive ? `/studio-guides/${dive.id}.jpg` : '';
+    const image = dive ? (publicImageExists(frame) ? frame : dive.posterSrc) : demo.posterSrc;
     // A screenshot of the studio itself (public/studio-guides/shots/<studio>.jpg) is the hero when one exists.
     const sh = SHOTS[id] || {};
     const shot = sh.hero || `/studio-guides/shots/${id}.jpg`;
     const hero = publicImageExists(shot) ? shot : image;
-    const demo = demoForStudio(DEMO_ALIAS[id] || id);
     media[id] = {
-      video: dive.videoSrc,
+      video: dive ? dive.videoSrc : '',
       poster: image,
       image: hero,
       featureShots: sh.features || {},
-      seconds: dive.seconds,
-      tagline: dive.tagline,
+      seconds: dive ? dive.seconds : 0,
+      tagline: dive ? dive.tagline : kb[id].shortDescription || '',
       promo: demo ? { name: kb[id].name || id, src: demo.videoSrc, poster: demo.posterSrc, seconds: Math.round(demo.seconds) } : null,
       videos: CAPTION_ON.has(id) ? captionVideos() : [],
       videosIntro: 'Screen recordings of this studio in use. Results shown in the recordings are sample media.',
