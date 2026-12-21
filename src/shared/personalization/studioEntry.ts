@@ -19,10 +19,6 @@
  */
 
 import {
-  Fragment,
-  Suspense,
-  lazy,
-  useState,
   createElement,
   useCallback,
   useContext,
@@ -46,8 +42,6 @@ import type {
 } from './types';
 
 export type { PersonalizationCompletion };
-
-const PersonalizeSourcePicker = lazy(() => import('./PersonalizeSourcePicker'));
 
 /**
  * Which studio (or surface) opened the modal.
@@ -122,6 +116,9 @@ export interface StudioPersonalizePrompt {
 
 /** The full studio → modal hand-off payload. */
 export interface StudioPersonalizeOptions {
+  /** Open the modal with no source media (a prompt-only project): the user adds images, videos and brand assets inside it. */
+  openEmpty?: boolean;
+
   /** Which studio is handing off. Lands in `PersonalizationProjectState.originStudio`. */
   originStudio: PersonalizationOriginStudio;
 
@@ -187,7 +184,7 @@ export function assertStudioPersonalizeOptions(options: StudioPersonalizeOptions
     throw new TypeError('StudioPersonalizeOptions.originStudio is required');
   }
   const url = typeof options.media?.url === 'string' ? options.media.url.trim() : '';
-  if (!url) {
+  if (!url && !options.openEmpty) {
     throw new TypeError('StudioPersonalizeOptions.media.url is required');
   }
 }
@@ -234,7 +231,7 @@ export function buildStudioPersonalizeSource(
     sourceType: 'studio-project',
     id: `${options.originStudio}:${projectKey}`,
     title: options.title?.trim() || 'Personalization',
-    mediaType: options.media.mediaType,
+    mediaType: !mediaUrl && options.openEmpty ? 'prompt-only' : options.media.mediaType,
     sourceMedia: options.media.url ?? null,
     // An image source needs a poster: the composition draws an image source
     // through its poster (`sourceMedia` is fed to `<Video>`, which cannot
@@ -380,15 +377,15 @@ export function PersonalizeStep({
  * Personalize control for a studio's prompt bar (next to Generate).
  *
  * Unlike {@link PersonalizeStep}, which renders nothing without source media,
- * this is ALWAYS visible and ALWAYS clickable. With media it opens the modal on
- * it; with none it opens a picker over the user's library (plus upload / pasted
- * link) and personalizes whatever they choose.
+ * this is ALWAYS visible and ALWAYS clickable, and it always opens the
+ * Personalization modal. With media the modal opens on it; with none it opens
+ * as a blank project, where the user adds their own images, videos and brand assets.
  */
 export function PersonalizeToolbarButton({
   options,
   children,
   className,
-  emptyHint = 'Choose a video or picture from your library to personalize',
+  emptyHint = 'Open Personalization: add your own images, videos and brand assets',
 }: {
   options: StudioPersonalizeOptions
   children?: ReactNode
@@ -398,10 +395,9 @@ export function PersonalizeToolbarButton({
   emptyHint?: string
 }) {
   const { open } = useStudioPersonalize()
-  const [choosing, setChoosing] = useState(false)
   const hasMedia = Boolean(options?.media?.url)
 
-  const button = createElement(
+  return createElement(
     'button',
     {
       type: 'button',
@@ -410,35 +406,10 @@ export function PersonalizeToolbarButton({
       'data-testid': 'studio-personalize-toolbar-button',
       onClick: (event: MouseEvent<HTMLButtonElement>) => {
         event.stopPropagation()
-        if (!hasMedia) { setChoosing(true); return }
-        void open({ ...options, trigger: event.currentTarget })
+        void open({ ...options, ...(hasMedia ? {} : { openEmpty: true }), trigger: event.currentTarget })
       },
       className,
     },
     children ?? 'Personalize',
-  )
-  if (!choosing) return button
-
-  return createElement(
-    Fragment,
-    null,
-    button,
-    createElement(
-      Suspense,
-      { fallback: null },
-      createElement(PersonalizeSourcePicker, {
-        onClose: () => setChoosing(false),
-        onPick: (video: { url: string; posterUrl: string | null; title: string; source?: Record<string, unknown> }) => {
-          setChoosing(false)
-          const mediaType = video.source?.kind === 'image' ? 'image' : 'video'
-          void open({
-            ...options,
-            title: video.title || options?.title,
-            studioProjectId: undefined,
-            media: { mediaType, url: video.url, poster: video.posterUrl ?? undefined },
-          })
-        },
-      }),
-    ),
   )
 }

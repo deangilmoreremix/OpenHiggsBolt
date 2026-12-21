@@ -37,15 +37,17 @@ async function mount(tab: string) {
 }
 
 describe('LatestCreationPersonalize', () => {
-  it('is enabled when the library is empty and opens the library picker instead of the modal', async () => {
+  it('is enabled when the library is empty and opens the modal as a blank project', async () => {
     list.mockResolvedValue([])
     const button = await mount('audio')
     expect(button.hasAttribute('aria-disabled')).toBe(false)
-    expect(button.title).toMatch(/from your library/)
+    expect(button.title).toMatch(/Open Personalization/)
     await act(async () => { button.click() })
-    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
-    expect(document.querySelector('[data-personalize-source-picker]')).not.toBeNull()
-    expect(openPersonalize).not.toHaveBeenCalled()
+    expect(openPersonalize).toHaveBeenCalledTimes(1)
+    const arg = openPersonalize.mock.calls[0][0]
+    expect(arg.originStudio).toBe('audio')
+    expect(arg.source.mediaType).toBe('prompt-only')
+    expect(arg.source.sourceMedia).toBeNull()
   })
 
   it('hands over the newest library image/video', async () => {

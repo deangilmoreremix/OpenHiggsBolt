@@ -25,9 +25,9 @@ export interface LibraryItem {
   parameters?: Record<string, unknown>
 }
 
-/** Tooltip while there is nothing saved to hand over: the button then opens the library picker. */
+/** Tooltip while there is nothing saved to hand over: the button then opens the modal as a blank project. */
 export const LATEST_CREATION_EMPTY_HINT =
-  'Choose a video or picture from your library to personalize'
+  'Open Personalization: add your own images, videos and brand assets'
 
 /** Shell tab id -> the origin studio recorded on the Personalization project. */
 export const PERSONALIZE_CHROME_STUDIOS: Record<string, PersonalizationOriginStudio> = {

@@ -34,7 +34,7 @@ code:
 Puts a Personalize button next to the other prompt-bar controls (Draw, Recipes, Library, Generate) in every studio, so the
 Personalization window can be opened from the input itself. Before, the only trigger sat in the reference-image row and
 appeared only after you uploaded a source, so it was missing after a plain text-to-image run. The button is always visible.
-It is never greyed out. With nothing to personalize yet, clicking it opens "Choose what to personalize" (`PersonalizeSourcePicker`): the user's saved library, an upload or a pasted link, and whatever they pick opens in the Personalization modal.
+It is never greyed out and always opens the Personalization modal. With nothing to personalize yet the modal opens as a blank prompt-only project (`openEmpty` in `studioEntry.ts`), where the user adds their own images, videos and brand assets.
 
 ## Where in the app
 The prompt bar of each studio. Image and Video Studio hand over the uploaded reference first, otherwise the newest result.
@@ -47,7 +47,7 @@ and Edit Studio's tool gallery (before a tool is open) shows it next to the cate
 
 What it hands over: the newest saved image or video (account library via `listAccountGenerations()` plus this browser's
 `liveStudioHistory()`), mapped by `latestCreationToPersonalizeOptions` with `originStudio` = the studio and
-`studioProjectId` = `latest-creation:<id>`. Audio items are skipped. With nothing saved the button stays clickable and opens the library picker; the
+`studioProjectId` = `latest-creation:<id>`. Audio items are skipped. With nothing saved the button stays clickable and opens the modal as a blank project; the
 tooltip says to choose something from the library. Not done: handing over a studio's own media (GO-Viral video,
 Video Outreach output, SmartDownloader download). Workflows' full-screen editor hides the app header, so the button is not shown there.
 
@@ -58,7 +58,7 @@ Video page button inside Brand Studio (`/brand/[id]`, `/photo-studio`) silently 
 beside Animate and Publish (`window.__ovOpenVideoPage`, bound in `StoryboardFrame.tsx`).
 
 Every Edit Studio tool and app page (opened from a gallery thumbnail) also shows Personalize and a "Video page" button beside
-Generate. Both are always visible and clickable (with no image or video yet, each opens the library chooser); "Video page" opens the
+Generate. Both are always visible and clickable (with no image or video yet, Personalize opens the modal blank, Video page opens the Video Pages picker); "Video page" opens the
 Video Pages picker with that media (`VideoPageStep`). Same compact cyan outline as the prompt-bar button.
 
 The toolbar button is deliberately compact (icon + label, `px-2`) and Image/Video Studio use their `compact` pill variants for
