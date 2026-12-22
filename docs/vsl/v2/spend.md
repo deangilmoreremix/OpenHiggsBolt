@@ -36,3 +36,24 @@
 | 32 | AI Clipping run to open the real clip in Free AI Captions (Caption Studio); the transcribe step was never reached, so no Caption scene is used; quoted $0.25 (EST); balance $18.9298 to $18.6798 | $0.25 | $9.90 |
 | 33 | AI Clipping re-run for Caption Studio transcription: script clicked the Generate tab instead of the transcribe button, so no caption output; quoted $0.25 (EST); balance $18.6798 to $18.4298 | $0.25 | $10.15 |
 | 34 | AI Clipping run used for Video Pages (design editor with the real clip) and Social Publishing (destinations step, never published); quoted $0.25 (EST); balance $18.4298 to about $18.18 | $0.25 | $10.40 |
+| 35 | B-roll w01 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $10.58 |
+| 36 | B-roll w02 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $10.76 |
+| 37 | B-roll w03 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $10.94 |
+| 38 | B-roll w04 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $11.12 |
+| 39 | B-roll w05a (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $11.30 |
+| 40 | B-roll w05b (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $11.48 |
+| 41 | B-roll w07 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $11.66 |
+| 42 | B-roll w08 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $11.84 |
+| 43 | B-roll w01b (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $12.02 |
+| 44 | B-roll w09 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $12.20 |
+| 45 | B-roll w12 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $12.38 |
+| 46 | B-roll w03b (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $12.56 |
+| 47 | B-roll w13 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $12.74 |
+| 48 | B-roll w03c (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $12.92 |
+| 49 | B-roll w14 (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $13.10 |
+| 50 | B-roll w03d (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $13.28 |
+| 51 | B-roll w04b (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $13.46 |
+| 52 | B-roll w08b (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $13.64 |
+| 53 | B-roll w08c (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $13.82 |
+| 54 | B-roll w13b (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $14.00 |
+- Note: the per-row price for runs 35-54 is the quoted $0.18 each; the balance went from $18.15 to $14.55 ($3.60). The two batches ran in parallel, so per-run balance differences overlapped and were not used.

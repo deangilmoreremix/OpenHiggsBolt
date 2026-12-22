@@ -53,3 +53,7 @@ An audit of the 12 b-roll overlays against the spoken lines found most did not m
 - Product findings: archive.org links fail to Fetch in the app (yt-dlp itself handles them); bare .mp4 links fail; the history row under a new download shows a stale thumbnail from an earlier item; YouTube blocks the sandbox's own IP, production works.
 - Left on the QA account: three downloads (Sintel, Tears of Steel, Elephants Dream) and their transcripts. No keys saved.
 - Still open for the owner: listen at the join at 9:22 and at 9:57, watch the whole video, test the chapter chips in a browser.
+
+## v2.6 b-roll
+- 20 generated clips, each reviewed against its narration line in a contact sheet before use; the audio stream is byte-identical to v2.5 (md5 checked) and silence-start count is unchanged (272).
+- Not done: stock footage (no Pexels key; OpenMontage's keyless sources returned unusable clips), OpenMontage's own generation tools (no provider keys, so MuAPI was called directly). Owner-only checks still open: listen at the cut joins, watch the whole video, test the chapter chips in a browser.
