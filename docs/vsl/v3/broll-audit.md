@@ -25,3 +25,12 @@ About 85 of 96 lines matched. Problems found, and what was done:
 - 710-718 s ("generation runs on your own MuAPI key"): shows the Recipes and AI Apps catalogs; there is no footage of the price prompt at that moment.
 - The AI Clipping player is now a blank dark panel next to the timeline, which is accurate but plain.
 - About a third of the composed clips are marked filler: nearest related footage with the label hidden, because the footage was used up and nothing is replayed.
+
+## Flow pass (narration and scenes)
+Measured on the final file:
+- Narration pauses of 1.0 s or more: about 60 before, **2** after (longest 1.15 s). Silences of 1.0 s or more in the middle section are cut to about half a second.
+- All 45 narration cuts land in silence (loudest audio within 0.12 s of a cut: -60.8 dB). No cut falls inside a word and none clicks.
+- Audio and video lengths agree to 0.04 s; each part is cut on the 1/30 s frame grid.
+- Picture that does not change for 2.5 s or more: about 250 s before, **13 s** after. Static walkthrough screens get a slow 3% push-in so the scene keeps moving while the narrator talks. The push-in resets at each cut.
+- Black frames: three of 0.3 s (186 s, 350 s, 551 s).
+- Length 763.6 s (12:44).

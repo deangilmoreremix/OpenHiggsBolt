@@ -24,8 +24,10 @@ A_END, C_START = 177.0, 733.0
 FPS = 30
 PLAN = json.loads((REPO / "docs/vsl/v3/broll-plan.json").read_text())
 WORDS = json.loads((PROJ / "artifacts/transcript_words.json").read_text())
-SIL = json.loads((PROJ / "artifacts/silences_1.3s.json").read_text())
-KEEP = 0.5  # seconds of silence kept on each side of a removed gap -> every pause is about one second
+SIL = json.loads((PROJ / "artifacts/silences_1.0s.json").read_text())
+FREEZE = json.loads((PROJ / "artifacts/freezes_1.5s.json").read_text())
+KEEP = 0.28  # seconds of silence kept on each side of a removed gap -> every pause is about half a second
+ZMIN, ZOOM = 2.5, 0.03  # picture that is static for at least ZMIN seconds gets a slow push-in of ZOOM (3%)
 
 
 def sh(cmd, **kw):
@@ -218,50 +220,93 @@ PATCHES = [(177.10, 178.30, 178.5), (438.76, 440.16, 443.0), (476.96, 478.28, 47
            (618.64, 619.2, 623.0), (620.8, 621.28, 624.0), (641.4, 643.96, 645.0)]
 
 
+def q(x):
+    """Snap a time to the 1/30 s frame grid so audio and video parts have identical lengths."""
+    return round(x * FPS) / FPS
+
+
 def anchor_segments():
+    """Returns (audio_pieces, segs). audio_pieces: (a, b) master ranges cut only inside silences. segs: (aud_a, aud_b, pic_a, pic_b)
+    picture parts; they also split at black-frame patches and static stretches (picture only, the narration stays continuous)."""
     sil = [tuple(x) for x in SIL if x[0] >= A_END and x[1] <= C_START]
     base, cur = [], A_END
     for s, e in sil:
-        base.append((cur, s + KEEP))
+        base.append((q(cur), q(s + KEEP)))
         cur = e - KEEP
-    base.append((cur, C_START))
-    segs = []
+    base.append((q(cur), q(C_START)))
+    segs, placed = [], set()
     for a, b in base:
         cur = a
         for bs, be, ps in sorted(PATCHES):
-            bs, be = bs - 0.10, be + 0.12
+            bs, be = q(bs - 0.10), q(be + 0.12)
             if a <= bs and be <= b:
                 if bs > cur:
                     segs.append((cur, bs, cur, bs))
-                segs.append((bs, be, ps, ps + (be - bs)))
+                segs.append((bs, be, q(ps), q(ps) + (be - bs)))
+                placed.add(bs)
                 cur = be
         segs.append((cur, b, cur, b))
-    return segs
+    missed = [pp for pp in PATCHES if q(pp[0] - 0.10) not in placed]
+    if missed:
+        print("WARN patches not placed (they straddle a cut):", missed)
+    # split picture-only parts where the screen is static, so those pieces can get the push-in
+    out = []
+    for aa, ab, pa, pb in segs:
+        if pa != aa:
+            out.append((aa, ab, pa, pb))
+            continue
+        cuts = [aa]
+        for fs, fe in FREEZE:
+            if fe - fs >= ZMIN:
+                for x in (q(max(fs, aa)), q(min(fe, ab))):
+                    if aa < x < ab and min(fe, ab) - max(fs, aa) >= ZMIN:
+                        cuts.append(x)
+        cuts = sorted(set(cuts + [ab]))
+        out += [(x, y, x, y) for x, y in zip(cuts, cuts[1:]) if y - x > 0.05]
+    return base, out
+
+
+def is_static(aa, ab):
+    return any(fs <= aa + 0.05 and ab - 0.05 <= fe and fe - fs >= ZMIN for fs, fe in FREEZE) and ab - aa >= ZMIN - 0.1
 
 
 def anchor():
-    segs = anchor_segments()
+    base, segs = anchor_segments()
     tmp = PROJ / "assets/video/anchor_parts"
     tmp.mkdir(parents=True, exist_ok=True)
-    files = []
-    for i, (aa, ab, pa, pb) in enumerate(segs):  # one small ffmpeg per segment (keeps memory low); picture and narration may differ
-        f = tmp / f"p{i:02d}.mp4"
+    for old in tmp.glob("p*.mp4"):
+        old.unlink()
+    files, nzoom = [], 0
+    for i, (aa, ab, pa, pb) in enumerate(segs):  # video-only parts (small ffmpeg runs keep memory low)
+        f = tmp / f"p{i:03d}.mp4"
+        d = ab - aa
+        n = round(d * FPS)
         vf = f"fps={FPS},scale=1280:720"
         for b0, b1, bx, by, bw, bh in BOXES:  # cover the leaked text card where this part's picture overlaps it
             if pa < b1 and pb > b0:
                 vf += f",drawbox=x={bx}:y={by}:w={bw}:h={bh}:color=0x06090d:t=fill:enable='between(t,{max(0, b0 - pa):.2f},{b1 - pa:.2f})'"
+        if pa == aa and is_static(aa, ab):  # static screen: slow push-in (alternating in/out) so it never sits dead
+            nzoom += 1
+            z = f"1+{ZOOM}*on/{n}" if nzoom % 2 else f"1+{ZOOM}*(1-on/{n})"
+            vf += f",scale=2560:1440,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1280x720:fps={FPS}"
         vf += ",format=yuv420p"
-        sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", pa, "-t", ab - aa, "-i", MASTER, "-ss", aa, "-t", ab - aa, "-i", MASTER,
-            "-map", "0:v", "-map", "1:a", "-vf", vf, "-c:v", "libx264", "-crf", "17", "-preset", "fast",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-ar", "44100", f])
+        sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", pa, "-i", MASTER, "-frames:v", n, "-an", "-vf", vf,
+            "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p", f])
         files.append(f)
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{f}'\n" for f in files))
+    vid = PROJ / "assets/video/anchor_video.mp4"
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", vid])
+    # narration: one pass, cut only inside silences
+    parts = "".join(f"[0:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,aresample=44100[a{i}];" for i, (a, b) in enumerate(base))
+    fc = parts + "".join(f"[a{i}]" for i in range(len(base))) + f"concat=n={len(base)}:v=0:a=1[a]"
+    aud = PROJ / "assets/audio/anchor_audio.m4a"
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", MASTER, "-filter_complex", fc, "-map", "[a]", "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-ar", "44100", aud])
     out = PROJ / "assets/video/anchor_cut.mp4"
-    sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", vid, "-i", aud, "-map", "0:v", "-map", "1:a", "-c", "copy", out])
     json.dump(segs, open(PROJ / "artifacts/anchor_segments.json", "w"))
     total = sum(x[1] - x[0] for x in segs)
-    print(f"anchor: {len(segs)} segments, {total:.2f}s kept of {C_START - A_END:.2f}s (cut {C_START - A_END - total:.2f}s of dead air)")
+    print(f"anchor: {len(segs)} picture parts ({nzoom} with push-in), {len(base)} narration pieces, {total:.2f}s kept of {C_START - A_END:.2f}s (cut {C_START - A_END - total:.2f}s of dead air)")
 
 
 # ---------------------------------------------------------------- assemble
@@ -291,7 +336,7 @@ def assemble():
     if not res.success:
         raise SystemExit("video_stitch failed")
     # chapter map: master time -> new time
-    segs = anchor_segments()
+    _, segs = anchor_segments()
     def new_t(t):
         if t < A_END:
             return t
