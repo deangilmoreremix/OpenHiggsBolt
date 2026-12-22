@@ -1,0 +1,375 @@
+{
+ "clips": [
+  {
+   "t": 0.0,
+   "d": 4.0,
+   "ms": 363.0,
+   "label": "CREATE MEDIA",
+   "w": "IMG_RES",
+   "match": true
+  },
+  {
+   "t": 4.0,
+   "d": 3.54,
+   "ms": 355.0,
+   "label": "CREATE MEDIA",
+   "w": "IMG_TYPE",
+   "match": false
+  },
+  {
+   "t": 7.54,
+   "d": 1.54,
+   "ms": 440.4,
+   "label": "CHARACTERS + PERFORMANCE",
+   "w": "LIP",
+   "match": true
+  },
+  {
+   "t": 9.08,
+   "d": 1.28,
+   "ms": 553.0,
+   "label": "EDIT + FINISH",
+   "w": "SHELF",
+   "match": true
+  },
+  {
+   "t": 10.36,
+   "d": 1.22,
+   "ms": 605.0,
+   "label": "PLAN + BRAND",
+   "w": "GOVIRAL",
+   "match": true
+  },
+  {
+   "t": 11.58,
+   "d": 0.7,
+   "ms": 629.3,
+   "label": "AUTOMATE",
+   "w": "WF_CANVAS",
+   "match": true
+  },
+  {
+   "t": 12.28,
+   "d": 1.82,
+   "ms": 681.0,
+   "label": "PUBLISH + GROW",
+   "w": "VP_PAGE",
+   "match": true
+  },
+  {
+   "t": 14.1,
+   "d": 5.56,
+   "ms": 205.0,
+   "label": "FREE PERSONALIZATION",
+   "w": "STEP1_ASSETS",
+   "match": true
+  },
+  {
+   "t": 19.66,
+   "d": 2.44,
+   "ms": 308.0,
+   "label": "BRANDED VIDEO",
+   "w": "RESULT",
+   "match": true
+  },
+  {
+   "t": 22.1,
+   "d": 3.46,
+   "ms": 358.54,
+   "label": "REAL SOFTWARE",
+   "w": "IMG_TYPE",
+   "match": true
+  },
+  {
+   "t": 25.56,
+   "d": 2.38,
+   "ms": 371.0,
+   "label": "REAL SOFTWARE",
+   "w": "VID",
+   "match": false
+  },
+  {
+   "t": 27.94,
+   "d": 3.76,
+   "ms": 653.0,
+   "label": "SAMPLE RESULTS",
+   "w": "MUAPI",
+   "match": true
+  },
+  {
+   "t": 31.7,
+   "d": 3.24,
+   "ms": 656.76,
+   "label": "THE PRICE SHOWS FIRST",
+   "w": "MUAPI",
+   "match": true
+  },
+  {
+   "t": 34.94,
+   "d": 4.62,
+   "ms": 373.38,
+   "label": "THE PRICE SHOWS FIRST",
+   "w": "VID",
+   "match": false
+  },
+  {
+   "t": 39.56,
+   "d": 2.74,
+   "ms": 383.0,
+   "label": "THE PRICE SHOWS FIRST",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 42.3,
+   "d": 1.54,
+   "ms": 209.0,
+   "label": "FREE PERSONALIZATION",
+   "w": "STEP1_ASSETS",
+   "match": true
+  },
+  {
+   "t": 43.84,
+   "d": 4.06,
+   "ms": 310.44,
+   "label": "FREE BRANDED RENDER",
+   "w": "RESULT",
+   "match": true
+  },
+  {
+   "t": 47.9,
+   "d": 3.32,
+   "ms": 385.74,
+   "label": "YOUR PROMPTS",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 51.22,
+   "d": 3.88,
+   "ms": 389.06,
+   "label": "YOUR RESULT",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 55.1,
+   "d": 5.0,
+   "ms": 407.0,
+   "label": "NOT A PROMISE",
+   "w": "CAM",
+   "match": true
+  },
+  {
+   "t": 60.1,
+   "d": 0.82,
+   "ms": 392.94,
+   "label": "NOT A PROMISE",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 60.92,
+   "d": 2.08,
+   "ms": 554.28,
+   "label": "NO EDITING SKILLS NEEDED",
+   "w": "SHELF",
+   "match": true
+  },
+  {
+   "t": 63.0,
+   "d": 1.18,
+   "ms": 188.0,
+   "label": "THE BUSINESS",
+   "w": "STEP1_URL",
+   "match": true
+  },
+  {
+   "t": 64.18,
+   "d": 0.94,
+   "ms": 49.3,
+   "label": "PICK A STUDIO",
+   "w": "TABS",
+   "match": true
+  },
+  {
+   "t": 65.12,
+   "d": 2.24,
+   "ms": 393.76,
+   "label": "FOLLOW THE STEPS",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 67.36,
+   "d": 1.64,
+   "ms": 441.94,
+   "label": "FOLLOW THE STEPS",
+   "w": "LIP",
+   "match": false
+  },
+  {
+   "t": 69.0,
+   "d": 8.3,
+   "ms": 210.54,
+   "label": "THEIR OWN WEBSITE",
+   "w": "STEP1_ASSETS",
+   "match": true
+  },
+  {
+   "t": 77.3,
+   "d": 5.38,
+   "ms": 443.58,
+   "label": "A FREE GENERATOR",
+   "w": "LIP",
+   "match": false
+  },
+  {
+   "t": 82.68,
+   "d": 5.12,
+   "ms": 211.0,
+   "label": "A REAL BUSINESS",
+   "w": "STEP1_ASSETS",
+   "match": true
+  },
+  {
+   "t": 87.8,
+   "d": 1.76,
+   "ms": 50.24,
+   "label": "DOOR ONE: TAB CHAOS",
+   "w": "TABS",
+   "match": true
+  },
+  {
+   "t": 89.56,
+   "d": 3.04,
+   "ms": 448.96,
+   "label": "DOOR ONE: TAB CHAOS",
+   "w": "LIP",
+   "match": false
+  },
+  {
+   "t": 92.6,
+   "d": 2.46,
+   "ms": 423.0,
+   "label": "DOOR ONE: TAB CHAOS",
+   "w": "THUMB",
+   "match": false
+  },
+  {
+   "t": 95.06,
+   "d": 2.04,
+   "ms": 665.0,
+   "label": "DOOR TWO: ONE PLACE",
+   "w": "APPS",
+   "match": true
+  },
+  {
+   "t": 97.1,
+   "d": 3.46,
+   "ms": 189.18,
+   "label": "STARTING FROM A REAL BUSINESS",
+   "w": "STEP1_URL",
+   "match": true
+  },
+  {
+   "t": 100.56,
+   "d": 3.94,
+   "ms": 314.5,
+   "label": "YOUR NEXT CLIENT",
+   "w": "RESULT",
+   "match": true
+  },
+  {
+   "t": 104.5,
+   "d": 5.5,
+   "ms": 178.5,
+   "label": "CLICK THE BUTTON ON THIS PAGE",
+   "w": "STEP0",
+   "match": true
+  },
+  {
+   "t": 110.0,
+   "d": 1.18,
+   "ms": 216.12,
+   "label": "CLICK THE BUTTON ON THIS PAGE",
+   "w": "STEP1_ASSETS",
+   "match": false
+  },
+  {
+   "t": 111.18,
+   "d": 3.5,
+   "ms": 313.0,
+   "label": "THEIR NAME ON IT",
+   "w": "RESULT",
+   "match": true
+  }
+ ],
+ "caps": [
+  {
+   "t": 0.0,
+   "d": 2.8,
+   "text": "THE RECAP"
+  },
+  {
+   "t": 14.1,
+   "d": 2.8,
+   "text": "STARTS FROM A REAL BUSINESS"
+  },
+  {
+   "t": 22.1,
+   "d": 2.8,
+   "text": "REAL SOFTWARE. SAMPLE RESULTS."
+  },
+  {
+   "t": 31.7,
+   "d": 2.8,
+   "text": "YOUR OWN MUAPI KEY"
+  },
+  {
+   "t": 42.3,
+   "d": 2.8,
+   "text": "FREE IN YOUR BROWSER"
+  },
+  {
+   "t": 47.9,
+   "d": 2.8,
+   "text": "YOUR PROMPTS. YOUR ASSETS."
+  },
+  {
+   "t": 55.1,
+   "d": 2.8,
+   "text": "HOW THE TOOLS WORK"
+  },
+  {
+   "t": 63.0,
+   "d": 2.8,
+   "text": "START FROM THE BUSINESS"
+  },
+  {
+   "t": 69.0,
+   "d": 2.8,
+   "text": "WHATEVER THE BUSINESS IS"
+  },
+  {
+   "t": 77.3,
+   "d": 2.8,
+   "text": "A BLANK BOX VS A REAL BUSINESS"
+  },
+  {
+   "t": 87.8,
+   "d": 2.8,
+   "text": "DOOR ONE. DOOR TWO."
+  },
+  {
+   "t": 97.1,
+   "d": 2.8,
+   "text": "YOUR NEXT CLIENT"
+  },
+  {
+   "t": 104.5,
+   "d": 2.8,
+   "text": "START WITH THE FREE PERSONALIZATION"
+  }
+ ]
+}

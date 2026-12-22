@@ -1,0 +1,606 @@
+{
+ "clips": [
+  {
+   "t": 0.0,
+   "d": 2.7,
+   "ms": 49.3,
+   "label": "ONE LOGIN",
+   "w": "TABS",
+   "match": true
+  },
+  {
+   "t": 2.7,
+   "d": 2.5,
+   "ms": 355.0,
+   "label": "ONE LOGIN",
+   "w": "IMG_TYPE",
+   "match": false
+  },
+  {
+   "t": 5.2,
+   "d": 0.9,
+   "ms": 357.5,
+   "label": "IMAGE STUDIO",
+   "w": "IMG_TYPE",
+   "match": true
+  },
+  {
+   "t": 6.1,
+   "d": 0.9,
+   "ms": 371.0,
+   "label": "VIDEO STUDIO",
+   "w": "VID",
+   "match": true
+  },
+  {
+   "t": 7.0,
+   "d": 0.9,
+   "ms": 383.0,
+   "label": "AUDIO STUDIO",
+   "w": "AUD",
+   "match": true
+  },
+  {
+   "t": 7.9,
+   "d": 4.62,
+   "ms": 308.0,
+   "label": "A BRANDED VIDEO",
+   "w": "RESULT",
+   "match": true
+  },
+  {
+   "t": 12.52,
+   "d": 1.69,
+   "ms": 677.0,
+   "label": "VIDEO PAGES",
+   "w": "VP_GRID",
+   "match": true
+  },
+  {
+   "t": 14.21,
+   "d": 1.69,
+   "ms": 693.0,
+   "label": "SOCIAL PUBLISHING",
+   "w": "SOCIAL",
+   "match": true
+  },
+  {
+   "t": 15.9,
+   "d": 2.52,
+   "ms": 178.5,
+   "label": "ONE PLACE",
+   "w": "STEP0",
+   "match": true
+  },
+  {
+   "t": 18.42,
+   "d": 3.38,
+   "ms": 188.0,
+   "label": "THEIR REAL WEBSITE",
+   "w": "STEP1_URL",
+   "match": true
+  },
+  {
+   "t": 21.8,
+   "d": 2.2,
+   "ms": 358.4,
+   "label": "30+ STUDIOS",
+   "w": "IMG_TYPE",
+   "match": false
+  },
+  {
+   "t": 24.0,
+   "d": 1.52,
+   "ms": 653.0,
+   "label": "200+ MODELS",
+   "w": "MUAPI",
+   "match": true
+  },
+  {
+   "t": 25.52,
+   "d": 3.5,
+   "ms": 665.0,
+   "label": "ONE LOGIN",
+   "w": "APPS",
+   "match": true
+  },
+  {
+   "t": 29.02,
+   "d": 0.16,
+   "ms": 360.6,
+   "label": "ONE LOGIN",
+   "w": "IMG_TYPE",
+   "match": false
+  },
+  {
+   "t": 29.18,
+   "d": 1.24,
+   "ms": 360.76,
+   "label": "REAL SOFTWARE",
+   "w": "IMG_TYPE",
+   "match": true
+  },
+  {
+   "t": 30.42,
+   "d": 1.68,
+   "ms": 371.9,
+   "label": "REAL SOFTWARE",
+   "w": "VID",
+   "match": false
+  },
+  {
+   "t": 32.1,
+   "d": 2.98,
+   "ms": 181.02,
+   "label": "FREE PERSONALIZATION",
+   "w": "STEP0",
+   "match": true
+  },
+  {
+   "t": 35.08,
+   "d": 3.36,
+   "ms": 205.0,
+   "label": "FREE PERSONALIZATION",
+   "w": "STEP1_ASSETS",
+   "match": false
+  },
+  {
+   "t": 38.44,
+   "d": 2.96,
+   "ms": 373.58,
+   "label": "THE OLD WAY",
+   "w": "VID",
+   "match": false
+  },
+  {
+   "t": 41.4,
+   "d": 5.8,
+   "ms": 709.0,
+   "label": "A NEW CLIENT",
+   "w": "OUTREACH",
+   "match": true
+  },
+  {
+   "t": 47.2,
+   "d": 1.46,
+   "ms": 376.54,
+   "label": "IMAGES",
+   "w": "VID",
+   "match": false
+  },
+  {
+   "t": 48.66,
+   "d": 1.62,
+   "ms": 383.9,
+   "label": "IMAGES",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 50.28,
+   "d": 0.72,
+   "ms": 385.52,
+   "label": "VIDEO",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 51.0,
+   "d": 0.63,
+   "ms": 386.24,
+   "label": "MUSIC",
+   "w": "AUD",
+   "match": true
+  },
+  {
+   "t": 51.63,
+   "d": 0.63,
+   "ms": 389.0,
+   "label": "VOICE",
+   "w": "AUD",
+   "match": true
+  },
+  {
+   "t": 52.26,
+   "d": 0.64,
+   "ms": 440.4,
+   "label": "LIP SYNC",
+   "w": "LIP",
+   "match": true
+  },
+  {
+   "t": 52.9,
+   "d": 0.62,
+   "ms": 553.0,
+   "label": "CAPTIONS",
+   "w": "SHELF",
+   "match": true
+  },
+  {
+   "t": 53.52,
+   "d": 0.7,
+   "ms": 423.0,
+   "label": "THUMBNAILS",
+   "w": "THUMB",
+   "match": true
+  },
+  {
+   "t": 54.22,
+   "d": 0.54,
+   "ms": 519.0,
+   "label": "CLIPPING",
+   "w": "CLIP_UI",
+   "match": true
+  },
+  {
+   "t": 54.76,
+   "d": 0.54,
+   "ms": 545.0,
+   "label": "EDITING",
+   "w": "GRADE",
+   "match": true
+  },
+  {
+   "t": 55.3,
+   "d": 1.38,
+   "ms": 678.69,
+   "label": "LANDING PAGES",
+   "w": "VP_GRID",
+   "match": true
+  },
+  {
+   "t": 56.68,
+   "d": 1.06,
+   "ms": 694.69,
+   "label": "SCHEDULING",
+   "w": "SOCIAL",
+   "match": true
+  },
+  {
+   "t": 57.74,
+   "d": 5.2,
+   "ms": 714.8,
+   "label": "EMAIL OUTREACH",
+   "w": "OUTREACH",
+   "match": true
+  },
+  {
+   "t": 62.94,
+   "d": 2.86,
+   "ms": 389.63,
+   "label": "EMAIL OUTREACH",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 65.8,
+   "d": 1.24,
+   "ms": 392.49,
+   "label": "TABS EVERYWHERE",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 67.04,
+   "d": 4.0,
+   "ms": 577.0,
+   "label": "FILES EVERYWHERE",
+   "w": "DL_QUEUE",
+   "match": true
+  },
+  {
+   "t": 71.04,
+   "d": 0.62,
+   "ms": 393.73,
+   "label": "FILES EVERYWHERE",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 71.66,
+   "d": 6.24,
+   "ms": 569.0,
+   "label": "EXPORT. UPLOAD. EXPORT.",
+   "w": "DL_FORMATS",
+   "match": true
+  },
+  {
+   "t": 77.9,
+   "d": 1.65,
+   "ms": 394.35,
+   "label": "A BLANK PROMPT BOX",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 79.55,
+   "d": 1.87,
+   "ms": 441.04,
+   "label": "A BLANK PROMPT BOX",
+   "w": "LIP",
+   "match": false
+  },
+  {
+   "t": 81.42,
+   "d": 2.78,
+   "ms": 371.0,
+   "label": "AGAIN",
+   "w": "VID",
+   "match": true
+  },
+  {
+   "t": 84.2,
+   "d": 4.0,
+   "ms": 383.0,
+   "label": "AND AGAIN",
+   "w": "AUD",
+   "match": true
+  },
+  {
+   "t": 88.2,
+   "d": 2.86,
+   "ms": 363.0,
+   "label": "GENERIC OUTPUT",
+   "w": "IMG_RES",
+   "match": true
+  },
+  {
+   "t": 91.06,
+   "d": 3.38,
+   "ms": 88.3,
+   "label": "THE SAME GLOSSY LOOK",
+   "w": "THRONE",
+   "match": true
+  },
+  {
+   "t": 94.44,
+   "d": 4.22,
+   "ms": 373.78,
+   "label": "ANY BUSINESS ON EARTH",
+   "w": "VID",
+   "match": true
+  },
+  {
+   "t": 98.66,
+   "d": 3.94,
+   "ms": 387.0,
+   "label": "ANY BUSINESS ON EARTH",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 102.6,
+   "d": 4.56,
+   "ms": 390.94,
+   "label": "MORE TABS",
+   "w": "AUD",
+   "match": false
+  },
+  {
+   "t": 107.16,
+   "d": 5.46,
+   "ms": 629.3,
+   "label": "MORE NODES",
+   "w": "WF_CANVAS",
+   "match": true
+  },
+  {
+   "t": 112.62,
+   "d": 1.68,
+   "ms": 585.0,
+   "label": "SUNDAY NIGHT RENDERING",
+   "w": "DL_TX",
+   "match": true
+  },
+  {
+   "t": 114.3,
+   "d": 6.88,
+   "ms": 553.62,
+   "label": "A BAG OF TOOLS",
+   "w": "SHELF",
+   "match": true
+  },
+  {
+   "t": 121.18,
+   "d": 2.72,
+   "ms": 442.91,
+   "label": "A BAG OF TOOLS",
+   "w": "LIP",
+   "match": false
+  },
+  {
+   "t": 123.9,
+   "d": 6.37,
+   "ms": 445.63,
+   "label": "SMARTVIDEO GO",
+   "w": "LIP",
+   "match": false
+  },
+  {
+   "t": 130.27,
+   "d": 0.53,
+   "ms": 423.7,
+   "label": "SMARTVIDEO GO",
+   "w": "THUMB",
+   "match": false
+  },
+  {
+   "t": 130.8,
+   "d": 0.747,
+   "ms": 365.86,
+   "label": "IMAGES",
+   "w": "IMG_RES",
+   "match": true
+  },
+  {
+   "t": 131.547,
+   "d": 0.747,
+   "ms": 424.23,
+   "label": "VIDEO",
+   "w": "THUMB",
+   "match": false
+  },
+  {
+   "t": 132.293,
+   "d": 0.747,
+   "ms": 424.977,
+   "label": "VOICE",
+   "w": "THUMB",
+   "match": false
+  },
+  {
+   "t": 133.04,
+   "d": 0.94,
+   "ms": 425.723,
+   "label": "CAPTIONS",
+   "w": "THUMB",
+   "match": false
+  },
+  {
+   "t": 133.98,
+   "d": 3.91,
+   "ms": 426.663,
+   "label": "THUMBNAILS",
+   "w": "THUMB",
+   "match": true
+  },
+  {
+   "t": 137.89,
+   "d": 3.91,
+   "ms": 695.75,
+   "label": "PUBLISH",
+   "w": "SOCIAL",
+   "match": true
+  },
+  {
+   "t": 141.8,
+   "d": 4.62,
+   "ms": 191.38,
+   "label": "THEIR WEBSITE",
+   "w": "STEP1_URL",
+   "match": true
+  },
+  {
+   "t": 146.42,
+   "d": 6.56,
+   "ms": 208.36,
+   "label": "THEIR WEBSITE",
+   "w": "STEP1_ASSETS",
+   "match": false
+  },
+  {
+   "t": 152.98,
+   "d": 5.42,
+   "ms": 214.92,
+   "label": "LOGO + COLORS + PHOTOS",
+   "w": "STEP1_ASSETS",
+   "match": true
+  },
+  {
+   "t": 158.4,
+   "d": 5.64,
+   "ms": 312.62,
+   "label": "BRANDED CONTENT OUT",
+   "w": "RESULT",
+   "match": true
+  },
+  {
+   "t": 164.04,
+   "d": 5.36,
+   "ms": 681.0,
+   "label": "ONE LOOP",
+   "w": "VP_PAGE",
+   "match": true
+  },
+  {
+   "t": 169.4,
+   "d": 7.6,
+   "ms": 213.0,
+   "label": "IT KNOWS THE BUSINESS",
+   "w": "STEP1_ASSETS",
+   "match": true
+  }
+ ],
+ "caps": [
+  {
+   "t": 0.0,
+   "d": 2.8,
+   "text": "STOP SCROLLING"
+  },
+  {
+   "t": 7.9,
+   "d": 2.8,
+   "text": "VIDEOS. ADS. POSTS."
+  },
+  {
+   "t": 15.9,
+   "d": 2.8,
+   "text": "ONE PLACE. NOT A BLANK BOX."
+  },
+  {
+   "t": 21.8,
+   "d": 2.8,
+   "text": "30+ STUDIOS \u00b7 200+ MODELS \u00b7 ONE LOGIN"
+  },
+  {
+   "t": 32.1,
+   "d": 2.8,
+   "text": "FIRST THING: FREE"
+  },
+  {
+   "t": 41.4,
+   "d": 2.8,
+   "text": "NEW CLIENT. NOW WHAT?"
+  },
+  {
+   "t": 47.2,
+   "d": 2.8,
+   "text": "A DOZEN TOOLS"
+  },
+  {
+   "t": 65.8,
+   "d": 2.8,
+   "text": "TAB CHAOS"
+  },
+  {
+   "t": 77.9,
+   "d": 2.8,
+   "text": "EXPLAIN IT AGAIN. AND AGAIN."
+  },
+  {
+   "t": 88.2,
+   "d": 2.8,
+   "text": "GENERIC"
+  },
+  {
+   "t": 102.6,
+   "d": 2.8,
+   "text": "MORE CLIENTS = MORE TABS"
+  },
+  {
+   "t": 114.3,
+   "d": 2.8,
+   "text": "NOT TALENT. SETUP."
+  },
+  {
+   "t": 123.9,
+   "d": 2.8,
+   "text": "SMARTVIDEO GO"
+  },
+  {
+   "t": 141.8,
+   "d": 2.8,
+   "text": "START FROM A REAL BUSINESS"
+  },
+  {
+   "t": 158.4,
+   "d": 2.8,
+   "text": "LOOKS LIKE THEM. NOBODY ELSE."
+  },
+  {
+   "t": 169.4,
+   "d": 2.8,
+   "text": "FREE. RIGHT NOW."
+  }
+ ]
+}
