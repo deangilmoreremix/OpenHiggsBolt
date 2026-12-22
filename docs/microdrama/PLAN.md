@@ -1,6 +1,7 @@
 # MicroDrama Studio: upstream audit and plan (Phase 1)
 
-Status: waiting for approval. Nothing has been built, run, migrated or generated.
+Status: **superseded in part.** The owner chose to use the upstream code itself, not a rewrite (see `apps/microdrama/UPSTREAM.md`). Sections 3-5 no longer apply.
+At the time of the audit: Nothing has been built, run, migrated or generated.
 Method: static reading of source. No tests, live database or paid MuAPI calls.
 
 ## 1. Upstream
