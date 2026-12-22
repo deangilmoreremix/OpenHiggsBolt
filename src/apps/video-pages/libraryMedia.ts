@@ -18,6 +18,8 @@ export type LibraryMedia = {
   thumbnail_url?: string | null
   studio?: string
   created_at: string
+  /** The provider link an account copy was made from (the asset library keeps that one). */
+  sourceUrl?: string
 }
 
 type Kind = 'video' | 'image'
@@ -47,7 +49,8 @@ export async function listLibraryMedia({ kinds = ['video', 'image'], limit = 60 
         .filter((a) => (a?.type === 'video' || a?.type === 'image') && kinds.includes(a.type))
         .map((a): LibraryMedia => ({
           id: String(a.id ?? a.url ?? ''), url: String(a.url ?? ''), kind: a.type, name: String(a.prompt || '').slice(0, 80),
-          thumbnail_url: a.thumbnail_url ?? null, studio: a.studio, created_at: String(a.timestamp ?? ''),
+          thumbnail_url: a.thumbnail_url ?? null, studio: a.studio, created_at: String(a.created_at ?? a.timestamp ?? ''),
+          sourceUrl: typeof a.parameters?.source_url === 'string' ? a.parameters.source_url : undefined,
         }))
     })
     .catch(() => [] as LibraryMedia[])
@@ -55,9 +58,10 @@ export async function listLibraryMedia({ kinds = ['video', 'image'], limit = 60 
   const [assets, account] = await Promise.all([fromAssets, fromAccount])
   const seen = new Set<string>()
   const merged: LibraryMedia[] = []
-  // Assets first so an upload keeps its file name when the account list has the same link.
+  // Assets first so an upload keeps its file name when the account list has the same link. An account copy is stored
+  // under a new address and remembers the provider link it came from, so match on that too.
   for (const item of [...assets, ...account]) {
-    if (!item.url || seen.has(item.url)) continue
+    if (!item.url || seen.has(item.url) || (item.sourceUrl && seen.has(item.sourceUrl))) continue
     seen.add(item.url)
     merged.push(item)
   }
