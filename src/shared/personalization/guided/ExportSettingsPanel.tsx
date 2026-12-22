@@ -1,22 +1,25 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Download, Image as ImageIcon, Loader2, X } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import {
   EXPORT_FORMATS_CHOICES, EXPORT_QUALITY_LABELS, EXPORT_RESOLUTIONS, exportOutputSize, getExportPrefs, scaleForResolution, setExportPrefs, subscribeExportPrefs,
   type ExportFormatChoice, type ExportQualityChoice,
 } from '../exportPrefs'
 import { gifBlocker } from '../gifPlan'
+import { STILL_FORMATS, pngBlobToJpeg, stillFileName, type StillFormat } from '../preview/stillFormats'
+import { captureCompositionFrame } from '../preview/webStill'
 import type { PreviewInputProps } from '../preview/types'
 import type { WebExportSupport } from '../webExport'
-import { C, chipStyle, hintStyle, labelStyle, softPanelStyle } from './tokens'
+import { C, chipStyle, hintStyle, labelStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 
 const FPS_CHOICES = [24, 30, 60] as const
 const QUALITY_ORDER: ExportQualityChoice[] = ['default', 'very-low', 'low', 'medium', 'high', 'very-high']
 
 /**
  * Export settings for the in-browser render (Simple Mode step 4 and the Advanced editor share it): size, frame rate, file format,
- * quality. The choice is stored once (`exportPrefs`) and read by the render
+ * quality, and a still picture (PNG / JPEG) of the finished frame. The choice is stored once (`exportPrefs`) and read by the render
  * itself, so what the panel shows is what the file gets. Formats this browser cannot encode are disabled with the reason.
  */
 export function ExportSettingsPanel({ inputProps, disabled = false }: { inputProps: PreviewInputProps; disabled?: boolean }): React.JSX.Element | null {
@@ -100,6 +103,68 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
         <p style={{ ...hintStyle, margin: '4px 0 0' }}>Lower quality gives a smaller file. {isGif ? 'Not used for an animated GIF.' : 'Timeline library animations follow the same size and quality.'}</p>
       </div>
 
+      <StillExport inputProps={inputProps} disabled={disabled} />
+      <p style={{ ...hintStyle, margin: 0 }}>The GIF button under the video preview still makes a quick 2-second GIF preview of one section.</p>
+    </div>
+  )
+}
+
+/** One finished frame as PNG or JPEG, with a thumbnail of what will be saved. */
+function StillExport({ inputProps, disabled }: { inputProps: PreviewInputProps; disabled: boolean }): React.JSX.Element {
+  const settings = inputProps.settings
+  const prefs = useSyncExternalStore(subscribeExportPrefs, getExportPrefs, getExportPrefs)
+  const [busy, setBusy] = useState(false)
+  const [format, setFormat] = useState<StillFormat>('png')
+  const [thumb, setThumb] = useState<{ url: string; w: number; h: number; bytes: number; format: StillFormat; blob: Blob; frame: number } | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
+  useEffect(() => () => { abortRef.current?.abort() }, [])
+  useEffect(() => () => { if (thumb) URL.revokeObjectURL(thumb.url) }, [thumb])
+
+  const frame = Math.max(0, Math.min(settings.durationInFrames - 1, Math.round(settings.durationInFrames * 0.4)))
+  const make = async () => {
+    if (busy) return
+    const ac = new AbortController(); abortRef.current = ac
+    setBusy(true); setNote(null)
+    try {
+      const scale = prefs.resolution === 'source' ? 1 : scaleForResolution(settings, prefs.resolution)
+      const shot = await captureCompositionFrame({ inputProps, frame, scale, signal: ac.signal })
+      if (!shot.ok) { setNote(shot.reason === 'cancelled' ? 'Cancelled.' : shot.error); return }
+      let blob = shot.blob
+      if (format === 'jpeg') {
+        const jpeg = await pngBlobToJpeg(shot.blob)
+        if (!jpeg.ok) { setNote(jpeg.error); return }
+        blob = jpeg.blob
+      }
+      setThumb({ url: URL.createObjectURL(blob), w: shot.width, h: shot.height, bytes: blob.size, format, blob, frame: shot.frame })
+    } finally { setBusy(false); abortRef.current = null }
+  }
+  const save = () => {
+    if (!thumb) return
+    const a = document.createElement('a')
+    a.href = thumb.url; a.download = stillFileName(thumb.frame, thumb.format); a.rel = 'noopener'
+    document.body.appendChild(a); a.click(); a.remove()
+  }
+  return (
+    <div data-testid="export-still">
+      <div style={labelStyle}>Still picture (one finished frame)</div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div role="group" aria-label="Still format" style={{ display: 'flex', gap: 6 }}>
+          {STILL_FORMATS.map((f) => <button key={f.id} type="button" data-testid={`export-still-${f.id}`} aria-pressed={format === f.id} disabled={busy} onClick={() => { setFormat(f.id); setThumb(null) }} style={chipStyle(format === f.id)}>{f.label}</button>)}
+        </div>
+        <button type="button" data-testid="export-still-make" disabled={disabled || busy} onClick={() => void make()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {busy ? <Loader2 size={12} className="animate-spin" /> : <ImageIcon size={12} />} {busy ? 'Drawing the frame…' : 'Make still'}
+        </button>
+        {busy && <button type="button" data-testid="export-still-cancel" onClick={() => abortRef.current?.abort()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }}><X size={12} /> Cancel</button>}
+        {thumb && <button type="button" data-testid="export-still-save" onClick={save} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }}><Download size={12} /> Save {thumb.format.toUpperCase()}</button>}
+      </div>
+      {thumb && (
+        <div data-testid="export-still-thumb" style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8 }}>
+          <img src={thumb.url} alt="Thumbnail of the saved frame" style={{ width: 120, height: 'auto', borderRadius: 6, border: `1px solid ${C.border}` }} />
+          <span style={hintStyle}>{thumb.w} × {thumb.h} {thumb.format.toUpperCase()}, {(thumb.bytes / 1024).toFixed(0)} KB, frame {thumb.frame + 1}. Same renderer as the video.</span>
+        </div>
+      )}
+      {note && <p role="status" data-testid="export-still-note" style={{ ...hintStyle, margin: '6px 0 0', color: C.danger }}>{note}</p>}
     </div>
   )
 }

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { CheckCircle2, Loader2, PlayCircle, ShieldCheck, X } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { collectTokens } from './rawTokens'
 import { severeBeforeExport } from '../preview/placement/layoutQa'
 import type { PreviewInputProps } from '../preview/types'
 import { ExportSettingsPanel } from './ExportSettingsPanel'
@@ -12,18 +13,20 @@ import { C, badgeStyle, hintStyle, panelStyle, primaryButtonStyle, secondaryButt
 /**
  * Advanced Editing: render and download the branded video WITHOUT AI. It is the same in-browser render as Simple Mode step 4
  * (`createFinalVideo({ path: 'branded-render' })` -> `exportPersonalizedVideo`), over the same shared state, with the same gates
- * (confirmed critical failures, clip rights) and the same export settings. One click approves the layout as it is now and
+ * (raw placeholders, confirmed critical failures, clip rights) and the same export settings. One click approves the layout as it is now and
  * renders it; nothing is generated, charged or uploaded.
  */
 export function AdvancedRenderPanel({ inputProps }: { inputProps: PreviewInputProps }): React.JSX.Element {
   const ctx = useDemoPersonalize()
-  const { previewSettings, generation, createFinalVideo, cancelExport, previewApproved } = ctx
+  const { previewSettings, clientForm = {}, generation, createFinalVideo, cancelExport, previewApproved } = ctx
   const quality = useLayoutQuality(inputProps)
   const [rightsConfirmed, setRightsConfirmed] = useState(false)
   const [severeAck, setSevereAck] = useState('')
   const [showSevere, setShowSevere] = useState(false)
 
-  const blocked = quality.report.blocksExport
+  const rawTokens = collectTokens({ layers: previewSettings?.layers ?? [], brand: (inputProps?.brand ?? {}) as Record<string, unknown>, clientForm: (clientForm ?? {}) as Record<string, unknown> })
+  const tokenGate = rawTokens.length > 0
+  const blocked = quality.report.blocksExport || tokenGate
   const rightsGate = quality.rightsNeedConfirmation && !rightsConfirmed
   const severe = severeBeforeExport(quality.report)
   const severeKey = severe.map((i) => `${i.code}:${i.layerId ?? ''}`).join('|')
@@ -78,6 +81,7 @@ export function AdvancedRenderPanel({ inputProps }: { inputProps: PreviewInputPr
           <span>{quality.profile.rightsNote} I confirm I have the right to use this video commercially in my own personalized video.</span>
         </label>
       )}
+      {tokenGate && <p data-testid="adv-token-blocked" style={{ ...hintStyle, color: C.danger }}>Not ready: {rawTokens.join(', ')} {rawTokens.length === 1 ? 'is' : 'are'} still a raw placeholder and would show as typed. Fill {rawTokens.length === 1 ? 'it' : 'them'} in first.</p>}
       {quality.report.blocksExport && <p data-testid="adv-export-blocked" style={{ ...hintStyle, color: C.danger }}>The render is blocked: {quality.report.issues.filter((i) => i.severity === 'critical').map((i) => i.message).join(' ')}</p>}
       {showSevere && !severeAcked && severe.length > 0 && (
         <div data-testid="adv-severe-warning" role="alert" style={{ ...hintStyle, color: '#fcd34d', border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>

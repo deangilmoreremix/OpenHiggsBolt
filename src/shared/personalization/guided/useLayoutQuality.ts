@@ -30,6 +30,7 @@ import type { DesignCollisionMove } from '../preview/placement/designCollisionFi
 import { effectiveLayerFont } from '../templates/brandFont'
 import { fontStackById } from '../preview/presets'
 import { splitSideFor } from '../preview/imagePresets'
+import { checkAccessibility, fixForIssue, withAccessibility } from '../preview/placement/a11y'
 import { useDesignCollisions } from './useDesignCollisions'
 import {
   compositionZones,
@@ -188,7 +189,8 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     () => [...detectLayoutIssues(input, { glyphProbe: canvasGlyphProbe, fontFor: (layer) => fontStackById(effectiveLayerFont(layer, settings.brandFonts)) }), ...designIssues],
     [input, settings.brandFonts, designIssues],
   )
-  const report = useMemo(() => withLayoutQa(evaluateLayoutQuality(input), qaIssues), [input, qaIssues])
+  // Free readability checks (worst-case contrast, reading speed) join the placement report; review-only, never blocking.
+  const report = useMemo(() => withLayoutQa(withAccessibility(evaluateLayoutQuality(input), checkAccessibility(settings, brand)), qaIssues), [input, settings, brand, qaIssues])
 
   // With a VERIFIED subject area (a reviewed clip or one the customer marked), the
   // recommended placement is applied automatically so the default layout does not
@@ -256,8 +258,8 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
   const canFixIssue = useCallback((issue: QualityIssue) => {
     // A planned move clears a design collision; it may also move a layer the customer placed by hand (with a preview, see `manualMoves`), never a locked one.
     if (issue.code === 'design-collision') { const l = settings.layers.find((x) => x.id === issue.layerId); return Boolean(issue.move && l && !l.locked) }
-    return correctionFor(issue, input) !== null
-  }, [input, settings.layers])
+    return correctionFor(issue, input) !== null || fixForIssue(issue, settings, brand) !== null
+  }, [input, settings, brand])
   const applyIssueFix = useCallback((issue: QualityIssue) => {
     if (issue.code === 'design-collision') {
       const l = settings.layers.find((x) => x.id === issue.layerId)
@@ -265,11 +267,11 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
       updatePreviewLayer(l.id, movePatch(l, issue.move))
       return true
     }
-    const fix = correctionFor(issue, input)
+    const fix = correctionFor(issue, input) ?? fixForIssue(issue, settings, brand)
     if (!fix) return false
     updatePreviewLayer(fix.layerId, fix.patch)
     return true
-  }, [input, settings.layers, updatePreviewLayer])
+  }, [input, settings, brand, updatePreviewLayer])
 
   // One click for every safe correction: never a locked or hand-placed layer, one correction per layer.
   const applyAllSafe = useCallback(() => {
@@ -279,7 +281,7 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
       if (!id || touched.has(id) || issue.fixable) continue
       const layer = settings.layers.find((l) => l.id === id)
       if (!layer || layer.locked || layer.placementSource === 'manual') continue
-      const fix = correctionFor(issue, input)
+      const fix = correctionFor(issue, input) ?? fixForIssue(issue, settings, brand)
       if (!fix) continue
       updatePreviewLayer(fix.layerId, fix.patch)
       touched.add(id)
@@ -288,7 +290,7 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     const items = result.proposals.filter((p) => p.moved && !touched.has(p.layerId))
     if (items.length) { applyPreviewPlacements(items); for (const p of items) touched.add(p.layerId) }
     return touched.size
-  }, [report.issues, settings.layers, input, updatePreviewLayer, applyPreviewPlacements])
+  }, [report.issues, settings, brand, input, updatePreviewLayer, applyPreviewPlacements])
 
   const manualMoves = useMemo<ManualDesignMove[]>(() => {
     const out: ManualDesignMove[] = []

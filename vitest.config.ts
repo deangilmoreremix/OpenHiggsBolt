@@ -57,6 +57,7 @@ export default defineConfig({
       'components/**/*.test.{js,jsx,ts,tsx}',
       'packages/**/*.test.{js,jsx,ts,tsx}',
       'src/apps/**/__tests__/*.{js,jsx,ts,tsx}',
+      'apps/video-outreach/src/**/*.test.{js,jsx,ts,tsx}',
       'tests/**/*.test.{js,jsx,ts,tsx}',
       'netlify/functions/__tests__/**/*.test.{js,mjs,ts}',
       'app/api/reseller/**/*.test.{js,jsx,ts,tsx}',

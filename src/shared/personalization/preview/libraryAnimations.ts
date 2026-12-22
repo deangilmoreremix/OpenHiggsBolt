@@ -54,6 +54,11 @@ export function normalizeLibraryAnimations(raw: unknown): LibraryAnimation[] | u
   return out.length ? out : undefined
 }
 
+/** Are there animations that are drawn OVER the video (as opposed to intros and outros, which are separate scenes)? */
+export function hasLibraryOverlays(settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations'> | undefined | null): boolean {
+  return (settings?.libraryAnimations ?? []).some((a) => (a.placement ?? 'overlay') === 'overlay')
+}
+
 export function hasLibraryAnimations(settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations'> | undefined | null): boolean {
   return (settings?.libraryAnimations?.length ?? 0) > 0
 }
@@ -303,6 +308,74 @@ export async function addLibraryAnimationsToVideo(
     if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     const message = error instanceof Error ? error.message : String(error)
     return { ok: false, reason: 'render-failed', error: `The animations could not be added: ${message}` }
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+/**
+ * The timeline model for ONE captured frame: the finished frame is the picture, and the overlay animations are drawn over it.
+ * Intros and outros are separate scenes before and after the video, so a still of the video never includes them.
+ */
+export async function libraryStillModel(
+  stillUrl: string,
+  settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations' | 'fps'>,
+  size: { width: number; height: number; durationInFrames: number },
+): Promise<Record<string, unknown>> {
+  const fps = settings.fps > 0 ? settings.fps : 30
+  const overlays = (settings.libraryAnimations ?? []).filter((a) => placementOf(a) === 'overlay')
+  const layers = await libraryAnimationLayers(overlays, fps, (a) => a.startFrame, true)
+  return {
+    fps,
+    width: size.width,
+    height: size.height,
+    durationInFrames: size.durationInFrames,
+    durationInSeconds: size.durationInFrames / fps,
+    background: '#0b0b0b',
+    layers: [{ id: 'personalized-frame', kind: 'image', trackIndex: 0, from: 0, durationInFrames: size.durationInFrames, effects: [], keyframes: null, src: stillUrl }, ...layers],
+    fonts: [],
+  }
+}
+
+export type LibraryStillResult = { ok: true; blob: Blob } | { ok: false; error: string; cancelled?: boolean }
+
+/**
+ * Draws the overlay animations over a captured frame (PNG in, PNG out) with the timeline's sandboxed engine, so "Capture complete
+ * composition", the clipboard copy and the GIF match what the player and the MP4 show. `scale` resizes the result (the GIF is small).
+ */
+export async function compositeLibraryOverStill(
+  still: Blob,
+  settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations' | 'fps'>,
+  size: { width: number; height: number; durationInFrames: number },
+  frame: number,
+  scale = 1,
+  signal?: AbortSignal,
+): Promise<LibraryStillResult> {
+  if (!(settings.libraryAnimations ?? []).some((a) => placementOf(a) === 'overlay')) return { ok: true, blob: still }
+  const cancelled: LibraryStillResult = { ok: false, error: 'Capture cancelled.', cancelled: true }
+  if (signal?.aborted) return cancelled
+  const url = URL.createObjectURL(still)
+  try {
+    const { renderStill } = await import('@vo/lib/editor/remotion/exportClient.js')
+    const model = await libraryStillModel(url, settings, size)
+    if (signal?.aborted) return cancelled
+    const { blob: jpeg, codeErrors } = (await renderStill(model, frame)) as { blob: Blob; codeErrors?: Record<string, unknown> }
+    if (signal?.aborted) return cancelled
+    // A block that could not load (a missing file, a failed script) is reported here, not thrown: never save an image without its animation.
+    const fatal = Object.values(codeErrors ?? {}).map(String).filter((m) => !m.startsWith('[hyperframes:note] ')).map((m) => m.replace('[hyperframes:error] ', ''))
+    if (fatal.length) return { ok: false, error: `The animations could not be drawn on the frame: ${fatal.join(' ')}` }
+    const bitmap = await createImageBitmap(jpeg)
+    const w = Math.max(2, Math.round((size.width * scale) / 2) * 2)
+    const h = Math.max(2, Math.round((size.height * scale) / 2) * 2)
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, w, h)
+    bitmap.close?.()
+    const png: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+    return png ? { ok: true, blob: png } : { ok: false, error: 'The animations could not be drawn on the frame.' }
+  } catch (error) {
+    return { ok: false, error: `The animations could not be drawn on the frame: ${error instanceof Error ? error.message : String(error)}` }
   } finally {
     URL.revokeObjectURL(url)
   }
