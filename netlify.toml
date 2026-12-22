@@ -154,6 +154,45 @@
   status = 200
   force = true
 
+# Smartvid Downloader Help (apps/smartvid/brand/build-help.mjs writes public/smartviddownloader-help/<page>/index.html). Same trap
+# as the Help folders below: Netlify redirects a directory URL to its trailing-slash form and Next strips it again. Forced rules
+# serve each index.html directly; the icon is a real file and must come first so :slug never rewrites it.
+[[redirects]]
+  from = "/smartviddownloader-help/icon.svg"
+  to = "/smartviddownloader-help/icon.svg"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartviddownloader-help"
+  to = "/smartviddownloader-help/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartviddownloader-help/"
+  to = "/smartviddownloader-help/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartviddownloader-help/index.html"
+  to = "/smartviddownloader-help/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartviddownloader-help/:slug"
+  to = "/smartviddownloader-help/:slug/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/smartviddownloader-help/:slug/"
+  to = "/smartviddownloader-help/:slug/index.html"
+  status = 200
+  force = true
+
 # SmartWarmupAI Help (apps/smartwarmupai-help/build.mjs writes public/smartwarmupai-help/**/index.html). Same trap as /email-warmup
 # above: Netlify redirects a directory URL to its trailing-slash form and Next strips it again, so the Help button looped
 # ("redirected you too many times"). Forced rules serve each index.html directly. Sections whose folders hold only pages use a

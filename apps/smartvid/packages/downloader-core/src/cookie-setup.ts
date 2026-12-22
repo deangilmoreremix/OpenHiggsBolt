@@ -86,7 +86,7 @@ export interface NetscapeCookieInput {
   expirationDate?: number
 }
 
-export const COOKIES_GUIDE_URL = 'https://vidbee.org/docs/cookies/'
+export const COOKIES_GUIDE_URL = '/smartviddownloader-help/cookies/'
 export const COOKIES_CHROME_EXTENSION_URL =
   'https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc'
 export const COOKIES_FIREFOX_EXTENSION_URL =
