@@ -18,7 +18,7 @@ export async function getAgentComposerOptions(): Promise<AgentComposerOptions> {
             label: model.name,
             description: `${model.multiplier}×`
           }))
-        : [{ value: 'cloud', label: 'Smartvid Downloader Cloud' }]),
+        : (snapshot.providers.length ? [] : [{ value: 'cloud', label: 'Add an AI provider in Settings → Providers' }])),
       ...snapshot.providers.map((provider) => ({
         value: provider.id,
         label: provider.modelId || provider.name,
