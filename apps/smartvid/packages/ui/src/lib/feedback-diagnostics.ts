@@ -46,9 +46,9 @@ export interface FeedbackDiagnostics {
   userAgent?: string
 }
 
-export const FEEDBACK_REPORT_FILENAME = 'smartvid-diagnostics.txt'
+export const FEEDBACK_REPORT_FILENAME = 'smartviddownloader-diagnostics.txt'
 export const FEEDBACK_GITHUB_URL = 'https://github.com/nexmoe/VidBee/issues/new/choose'
-export const FEEDBACK_EMAIL = 'team@smartvid.org'
+export const FEEDBACK_EMAIL = 'support@smartvid.app'
 const MAILTO_PREFIX = `mailto:${FEEDBACK_EMAIL}?subject=Smartvid Downloader%20feedback&body=`
 const MAX_MAILTO_LENGTH = 1900
 const SENSITIVE_QUERY_KEY =
