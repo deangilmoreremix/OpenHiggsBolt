@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
 import type { SaveChange } from '@/src/shared/profileBridge/sharedProfile'
 import { findSavedProfile, importForVideoPages, saveProfileToClients, claimDeviceLocalProfile, describeAge, DEVICE_LOCAL_LABEL, CLAIM_LABEL } from '@/src/shared/profileBridge/savedProfileStore'
+import { planSavedImport } from '@/src/shared/profileBridge/profileSync'
 import { ui } from './ui'
 
 export function SavedProfileOffer({ website, previousRevision, ownerId, onUse }: { website: string; previousRevision?: number; ownerId?: string | null; onUse: (profile: any, brandKit: any, note: string) => void }) {
@@ -80,6 +81,30 @@ export function SaveToClients({ profile }: { profile: any }) {
           </div>
         </div>
       ) : null}
+    </div>
+  )
+}
+
+/**
+ * A page that already has a business profile: compare it with the profile saved for the same website (from the Personalization Modal, Video Outreach or another page).
+ * Differences open in the same review as "Refresh from website"; a saved copy older than the page's profile is reported and never applied; nothing is read from the website.
+ */
+export function SavedProfileUpdate({ profile, ownerId, onIncoming }: { profile: any; ownerId?: string | null; onIncoming: (next: any) => void }) {
+  const { user } = useUser()
+  const owner = ownerId !== undefined ? ownerId : user?.id
+  const [note, setNote] = useState('')
+  const entry = useMemo(() => (owner && profile?.website ? findSavedProfile(owner, profile.website) : null), [owner, profile?.website])
+  if (!entry) return null
+  const compare = () => {
+    const plan = planSavedImport(profile, entry)
+    setNote(plan.note || 'We could not read the saved profile.')
+    if (plan.status === 'changes' && plan.next) onIncoming(plan.next)
+  }
+  return (
+    <div data-compare-saved-profile className="flex flex-wrap items-center gap-2">
+      <button type="button" className={ui.ghost} onClick={compare}>Compare with saved profile</button>
+      <span className="text-[11px] text-white/40">{entry.clientName}. {describeAge(entry)}</span>
+      {note ? <span role="status" data-compare-note className="text-xs text-primary font-bold">{note}</span> : null}
     </div>
   )
 }

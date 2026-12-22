@@ -11,7 +11,8 @@ import { normalizeWebsite } from '@/src/lib/landingPages/enhance/businessProfile
 import { useBusinessDiscovery } from './useBusinessDiscovery'
 import DiscoveryStatus from './DiscoveryStatus'
 import Disclosure from './Disclosure'
-import { SavedProfileOffer, SaveToClients } from './SavedProfileBridge'
+import { SavedProfileOffer, SaveToClients, SavedProfileUpdate } from './SavedProfileBridge'
+import { finishSavedImport } from '@/src/shared/profileBridge/profileSync'
 import { SectionsPanel } from './SectionsPanels'
 import LogoVariants from './LogoVariants'
 import { ui } from './ui'
@@ -46,6 +47,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const analysis = useAssetAnalysis(profile, { only: (a: any) => a.isSiteLogo || a.category === 'logo' || a.approved })
   const asked = useRef(false)
   const [incoming, setIncoming] = useState<any>(null)
+  const incomingFromSaved = useRef(false)
   const discovery = useBusinessDiscovery()
   const [editing, setEditing] = useState(false)
 
@@ -60,7 +62,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   // A refresh answer arrives: keep it aside until the owner accepts the changes.
   useEffect(() => {
     // Only a COMPLETE read is compared with the saved profile; a stopped or failed one never replaces it (the saved profile and the owner's edits stay as they are).
-    if (asked.current && discovery.phase === 'completed' && discovery.profile && discovery.result?.kind === 'complete') { asked.current = false; setIncoming(discovery.profile) }
+    if (asked.current && discovery.phase === 'completed' && discovery.profile && discovery.result?.kind === 'complete') { asked.current = false; incomingFromSaved.current = false; setIncoming(discovery.profile) }
     if (asked.current && (discovery.phase === 'failed' || discovery.phase === 'canceled')) asked.current = false
   }, [discovery.phase, discovery.profile, discovery.result])
 
@@ -103,7 +105,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const toApply = changes.filter((c: any) => c.kind !== 'kept')
 
   const refresh = () => { setIncoming(null); setMessage(''); asked.current = true; void discovery.refresh({ website: profile.website, scope: profile.scope }) }
-  const acceptRefresh = () => { onProfile(mergeRefresh(profile, incoming)); setIncoming(null); setMessage('Updated. New items wait for your approval.') }
+  const acceptRefresh = () => { onProfile(incomingFromSaved.current ? finishSavedImport(profile, incoming) : mergeRefresh(profile, incoming)); incomingFromSaved.current = false; setIncoming(null); setMessage('Updated. New items wait for your approval.') }
 
   const apply = () => {
     const current = getData()
@@ -150,12 +152,13 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             {last ? <button type="button" className={ui.ghost} onClick={undo}><Undo2 size={12} /> Undo last apply</button> : null}
           </div>
           <SaveToClients profile={profile} />
+          <SavedProfileUpdate profile={profile} onIncoming={(next) => { incomingFromSaved.current = true; setIncoming(next) }} />
           <DiscoveryStatus d={discovery} onCancel={() => void discovery.cancel()} onRetry={() => { asked.current = true; void discovery.retry() }} />
           {message ? <div role="status" className={ui.ok}>{message}</div> : null}
 
           {incoming ? (
             <div data-refresh-changes className={`${ui.card} grid gap-2`}>
-              <div className={ui.label}>What changed on your website</div>
+              <div className={ui.label}>{incomingFromSaved.current ? 'What differs in your saved profile' : 'What changed on your website'}</div>
               {!changes.length ? <p className="text-xs text-white/50">Nothing is different.</p> : null}
               <ul className="grid gap-1 text-xs text-white/70">
                 {toApply.map((c: any) => { const d = describeChange(c); return <li key={c.path}>{d.verb}: {d.what}{d.detail ? ` (${d.detail})` : ''}</li> })}
