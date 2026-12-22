@@ -56,6 +56,20 @@ export function applyProfileEdits(profile: BeamBusinessProfile | null, edits: re
   next.selling_points = items(profile.selling_points, 'selling_point', (s) => s.text, (_s, v) => ({ text: v })) ?? profile.selling_points
   next.ctas = items(profile.ctas, 'cta', (c) => c.text, (_c, v) => ({ text: v })) ?? profile.ctas
   next.faqs = items(profile.faqs, 'faq_answer', (f) => f.question, (_f, v) => ({ answer: v })) ?? profile.faqs
+  // A question the site published with no answer becomes a normal question and answer ONLY when the customer wrote the answer (an edit).
+  // The answer is theirs, marked edited; without an edit the question stays open and no answer text exists anywhere.
+  if (profile.unanswered_questions?.length) {
+    const answered = (next.faqs ?? []).map((f) => norm(f.question))
+    const stillOpen: typeof profile.unanswered_questions = []
+    const promoted: NonNullable<BeamBusinessProfile['faqs']> = []
+    for (const q of profile.unanswered_questions) {
+      const e = get('faq_answer', q.question)
+      if (e && !answered.includes(norm(q.question))) promoted.push(mark({ ...q, answer: '' }, q.question, { answer: e.value }))
+      else if (!e) stillOpen.push(q)
+    }
+    if (promoted.length) next.faqs = [...(next.faqs ?? []), ...promoted]
+    next.unanswered_questions = stillOpen
+  }
   return edited.length ? { ...next, edited_fields: edited, edited_originals: originals } : next
 }
 

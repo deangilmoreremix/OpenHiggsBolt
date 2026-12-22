@@ -28,10 +28,13 @@ const pad = (n) => String(n).padStart(2, '0');
 
 export function Countdown({ label, endsAt, expiredText }) {
   const t = useTokens();
+  const { now: pageNow } = usePage();
   const enabled = !!String(endsAt || '').trim();
   const now = useNow(enabled);
   const st = countdownState({ enabled, endsAt }, now ?? Date.now());
   if (st.state === 'off') return null;
+  // Before the clock starts ticking (server HTML, first paint) the page's own time decides: a deadline that has already passed never shows "ends soon".
+  if (now === null && Number.isFinite(pageNow) && countdownState({ enabled, endsAt }, pageNow).state === 'expired') return <p className="pk-count-wrap" role="status">{t(expiredText) || 'This offer has ended'}</p>;
   if (now === null) return <p className="pk-count-wrap"><span className="pk-count">{label ? t(label) : 'Offer ends soon'}</span></p>;
   if (st.state === 'expired') return <p className="pk-count-wrap" role="status">{t(expiredText) || st.label}</p>;
   const p = st.parts;

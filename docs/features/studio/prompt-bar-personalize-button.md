@@ -51,6 +51,12 @@ What it hands over: the newest saved image or video (account library via `listAc
 tooltip says to create something in an image or video studio first. Not done: handing over a studio's own media (GO-Viral video,
 Video Outreach output, SmartDownloader download). Workflows' full-screen editor hides the app header, so the button is not shown there.
 
+The same header slot and Edit's gallery also show a "Video page" button next to Personalize (`LatestCreationVideoPage`): it hands the
+newest saved image or video to the Video Pages picker, and is disabled with a hint until something is saved. SmartChat, SmartReports,
+SmartSales and Library now get both (they were missing). Brand Studio's layout now mounts `LandingPagePickerProvider`; without it every
+Video page button inside Brand Studio (`/brand/[id]`, `/photo-studio`) silently did nothing. Storyboard frames have "Add to Video Page"
+beside Animate and Publish (`window.__ovOpenVideoPage`, bound in `StoryboardFrame.tsx`).
+
 Every Edit Studio tool and app page (opened from a gallery thumbnail) also shows Personalize and a "Video page" button beside
 Generate. Both are always visible and disabled until the tool has an uploaded or generated image or video; "Video page" opens the
 Video Pages picker with that media (`VideoPageStep`). Same compact cyan outline as the prompt-bar button.

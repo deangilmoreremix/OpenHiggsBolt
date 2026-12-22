@@ -11,6 +11,7 @@ http.createServer((req, res) => {
   let file;
   if (p === '/harness.html') file = path.join(__dirname, 'harness.html');
   else if (p.startsWith('/mediapipe/')) file = path.join(__dirname, '../../public/mediapipe', p.slice(11)); // the host app's own model files
+  else if (p.startsWith('/thumbnail-fonts/')) file = path.join(__dirname, '../../public/thumbnail-fonts', p.slice(17)); // the host app's own template fonts
   else if (p.startsWith('/standin/')) file = path.join(process.env.OV_ASSETS || path.join(__dirname, 'assets'), p.slice(9));
   else if (p.startsWith('/video-outreach-app/')) file = path.join(BUILD, p.slice('/video-outreach-app/'.length));
   else if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }

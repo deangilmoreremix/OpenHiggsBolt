@@ -4,13 +4,23 @@ const state = { pages: {}, contacts: {}, leads: [], events: [], landing_page_dra
 const modes = {};   // POST /__mode {capture:'fail'} makes the shared lead-capture function answer 500 (delivery failure)
 let leadId = 0;
 const seedFile = process.env.SEED; if (seedFile && fs.existsSync(seedFile)) Object.assign(state, JSON.parse(fs.readFileSync(seedFile, 'utf8')));
+const files = {};   // storage objects: '<bucket>/<path>' -> { bytes, contentType }; the listing in state.storage keeps only sizes
 http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://x'); let body = '';
-  req.on('data', (c) => (body += c)); req.on('end', () => {
+  const url = new URL(req.url, 'http://x'); let body = ''; const chunks = [];
+  req.on('data', (c) => { chunks.push(c); body += c; }); req.on('end', () => {
+    const raw = Buffer.concat(chunks);
     const send = (status, obj, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', ...headers }); res.end(JSON.stringify(obj)); };
     const wantObject = (req.headers.accept || '').includes('pgrst.object');
     const eq = (k) => { const v = url.searchParams.get(k); return v && v.startsWith('eq.') ? decodeURIComponent(v.slice(3)) : null; };
+    // Storage (Supabase Storage REST): upload, remove, sign and read back, so video replies can be checked byte for byte.
+    const obj = url.pathname.match(/^\/storage\/v1\/object\/(?:(sign)\/)?([^/]+)\/(.+)$/);
+    if (obj && req.method === 'POST' && !obj[1]) { const k = `${obj[2]}/${decodeURIComponent(obj[3])}`; if (files[k] && req.headers['x-upsert'] !== 'true') return send(409, { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' }); files[k] = { bytes: raw, contentType: req.headers['content-type'] }; (state.storage = state.storage || {})[k] = { size: raw.length, contentType: req.headers['content-type'], head: raw.subarray(0, 4).toString('hex') }; return send(200, { Key: k }); }
+    if (obj && req.method === 'POST' && obj[1]) { const k = `${obj[2]}/${decodeURIComponent(obj[3])}`; return files[k] ? send(200, { signedURL: `/object/sign/${obj[2]}/${obj[3]}?token=t` }) : send(404, { statusCode: '404', error: 'not_found', message: 'Object not found' }); }
+    if (obj && req.method === 'GET' && obj[1]) { const f = files[`${obj[2]}/${decodeURIComponent(obj[3])}`]; if (!f) return send(404, { error: 'not_found' }); res.writeHead(200, { 'content-type': f.contentType, 'content-length': f.bytes.length, 'access-control-allow-origin': '*' }); return res.end(f.bytes); }
+    const del = url.pathname.match(/^\/storage\/v1\/object\/([^/]+)$/);
+    if (del && req.method === 'DELETE') { for (const p of (JSON.parse(body || '{}').prefixes || [])) { delete files[`${del[1]}/${p}`]; if (state.storage) delete state.storage[`${del[1]}/${p}`]; } return send(200, []); }
     if (url.pathname === '/__state') return send(200, state);
+    if (url.pathname === '/__reset' && req.method === 'POST') { Object.keys(state).forEach((k) => { if (Array.isArray(state[k])) state[k].length = 0; else Object.keys(state[k]).forEach((x) => delete state[k][x]); }); return send(200, { ok: true }); } // benchmarks start every scenario from an empty stand-in
     if (url.pathname === '/__mode' && req.method === 'POST') { Object.assign(modes, JSON.parse(body || '{}')); return send(200, modes); }
     // The shared lead-capture function the lead route hands each stored lead to for delivery (webhooks, e-mail, ESP). Stand-in: it only records what it was sent.
     if (url.pathname === '/functions/v1/lead-capture' && req.method === 'POST') { const b = JSON.parse(body || '{}'); state.captures.push(b); return modes.capture === 'fail' ? send(500, { ok: false }) : send(200, { ok: true }); }
@@ -85,7 +95,7 @@ http.createServer((req, res) => {
       const cs = url.searchParams.get('data'); if (cs && cs.startsWith('cs.')) { const want = JSON.parse(cs.slice(3)); rows = rows.filter((l) => Object.entries(want).every(([k, v]) => l.data && l.data[k] === v)); }
       return send(200, rows);
     }
-    if (url.pathname === '/rest/v1/landing_page_leads' && req.method === 'PATCH') { const id = eq('id'); const row = state.leads.find((l) => String(l.id) === id); if (row) Object.assign(row, JSON.parse(body)); return send(200, row ? [row] : []); }
+    if (url.pathname === '/rest/v1/landing_page_leads' && req.method === 'PATCH') { const id = eq('id'); const pid = eq('page_id'); const row = state.leads.find((l) => String(l.id) === id && (pid === null || l.page_id === pid)); if (row) Object.assign(row, JSON.parse(body)); return send(200, row ? [row] : []); }
     if (url.pathname === '/rest/v1/landing_page_interactions' && req.method === 'POST') { if (process.env.NO_INTERACTIONS) return send(404, { code: '42P01', message: 'relation "public.landing_page_interactions" does not exist' }); const b = JSON.parse(body); (Array.isArray(b) ? b : [b]).forEach((r) => state.interactions.push({ ...r, ts: new Date().toISOString() })); return send(201, []); }
     if (url.pathname === '/rest/v1/rpc/record_page_interaction') {
       // The real function validates; the stand-in keeps what it is sent so a spec can check nothing else leaked through.
@@ -100,4 +110,4 @@ http.createServer((req, res) => {
     if (url.pathname === '/rest/v1/rpc/landing_page_stats') return send(200, [{ views: 12, plays: 7, completes: 3, cta_clicks: 2, leads: 1, unique_contacts: 2, likes: 4 }]);
     return send(404, { message: 'not handled ' + url.pathname });
   });
-}).listen(54399, '127.0.0.1', () => console.log('fake supabase on 54399'));
+}).listen(Number(process.env.FAKE_PORT) || 54399, '127.0.0.1', () => console.log('fake supabase on ' + (process.env.FAKE_PORT || 54399)));

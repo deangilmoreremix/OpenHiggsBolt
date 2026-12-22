@@ -1784,6 +1784,20 @@ export function StoryboardStudio(options = {}) {
     actions.append(animateBtn, publishBtn);
     card.appendChild(actions);
 
+    // Same hand-off as Publish, but to the app's Video Pages picker (the host binds window.parent.__ovOpenVideoPage).
+    const videoPageBtn = document.createElement('button');
+    videoPageBtn.type = 'button';
+    videoPageBtn.setAttribute('data-video-page-step', '');
+    videoPageBtn.className = 'bg-white/5 border border-white/10 text-white py-2 rounded-lg text-xs font-bold hover:bg-white/10 hover:border-[#22d3ee]/40 transition-all';
+    videoPageBtn.textContent = 'Add to Video Page';
+    videoPageBtn.title = 'Put this frame on a landing page: pick a design, edit it, personalize it';
+    videoPageBtn.onclick = () => {
+      if (!frame.imageUrl) { showToast('Generate this frame first.', 'warning'); return; }
+      if (typeof window.__ovOpenVideoPage !== 'function') { showToast('Video Pages is not available here.', 'error'); return; }
+      window.__ovOpenVideoPage({ mediaUrl: frame.imageUrl, mediaType: 'image', title: frame.title || frame.description || 'Storyboard frame' });
+    };
+    card.appendChild(videoPageBtn);
+
     frameRefs.set(frame.id, { imageArea, genBtn: genFrameBtn, card });
     paintImage(frame);
     return card;

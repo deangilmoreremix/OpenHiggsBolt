@@ -1,0 +1,506 @@
+{
+  "stand_in": "discovery worker simulated inside the spec; no live worker, site or paid AI",
+  "checks": [
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "the three modes are offered with their real budgets and Deep is the default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "Start sends one request with only the address and the clamped Deep budget",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "the sent budget never exceeds the server limits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "real progress from the status values: phase \"partial\", pages read 2 of up to 15, pictures found 3 (no timers)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "partial results are already reviewable while the read continues, and Cancel is offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "counters follow the server: 7 pages, 8 pictures",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001",
+        "VP-002"
+      ],
+      "name": "the read completes: Finished, with the final counters (12 pages, 10 pictures), and it is labelled complete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "polling stops once the job is complete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "results are editable fields filled from the read (name, tagline, phone, address, email, description, industry)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "a service the site did not list can be typed in, and it starts approved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "no horizontal overflow at 1280",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003",
+        "VP-001"
+      ],
+      "name": "handoff: the approved profile goes into the new page (config.businessProfile) with the edited name, the typed service, the Deep scope and the job it came from",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "only approved items are approved: the phone is, the unticked email is not",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "provenance is kept: the phone carries its source page and method, the read has a time",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "no page errors in the Deep scenario",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "invalid addresses (text, localhost, private IP, ftp, javascript:, credentials, loopback port, cloud metadata, odd port) show a message, start nothing and send nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "an http address with www, capitals, a query and a fragment is normalised to one https identity before it is sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "Quick sends 4/40, Deep 15/100, Complete 30/200 (each inside the limits, all with the one depth that returns business facts)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "a deeper request is not answered from a shallower saved read (3 requests for 3 modes)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "Cancel calls the authorised server cancel endpoint with the job id, and the stand-in job is cancelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "the real result is shown: Stopped, 7 pages read, 8 pictures kept, labelled Partial (Quick), never \"Finished\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "polling stopped for good after Cancel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "the partial pictures stay reviewable after a stop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "Read again starts a new request for the same site and mode",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "and the second read completes (complete label, 12 pages)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "no page errors around cancel and retry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "a failed Deep read reports Could not finish and the worker's message (non-2xx handled explicitly)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "the Quick result is preserved and labelled Partial (Quick) - not the full Deep read - and is not called Finished",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "the Quick review is still on screen to use",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "Try again runs the Deep read again and, when it finishes, the label becomes complete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "a job that fails after finding pictures keeps them, labelled Partial (Quick), and says it could not finish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "a 500 from the status route ends polling with a readable failure",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "and polling does not continue after the failure",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001",
+        "VP-002"
+      ],
+      "name": "the second discovery of the same business makes no new crawl or status call and says it reused the earlier read",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "\"Read again\" skips the saved read and crawls again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002",
+        "VP-003"
+      ],
+      "name": "start A, switch to B: A's late response is ignored - the review stays B's and shows nothing of A",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "two clicks on Start while a read runs send only one request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "after a reload the saved page reopens with the edited name, the typed service and the saved version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "an edit made on the saved page is saved with the page and marked as typed by the owner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "Refresh reads the saved address with the saved depth and shows a visible diff: the website's new phone is offered, the owner's typed name and address are marked \"Kept your edit\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "nothing was overwritten before the owner chose: the saved profile still has the typed name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "after accepting the refresh: the typed name and address survive, the phone is the website's, the version went up, the typed service is still there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "a refresh never writes into the page content itself",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "reading business B right after A shows only B: none of A's text, pictures or addresses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "and none of the ticks made on A carry over to B (nothing is approved on B)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003",
+        "VP-001"
+      ],
+      "name": "two businesses stay fully separate in storage: page A's profile has none of B's data and B's has none of A's (assets, variables, text)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "owner-only: both pages belong to the signed-in owner id only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "reopening page B shows B's profile only (no trace of A in the panel text or markup)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "while a read runs the job reference is stored for this user in IndexedDB (no cookies, tokens or credentials in it)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "after a reload the banner offers to resume the read that was running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "Resume polls the SAME server job (the server stays authoritative) and starts no new crawl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "the resumed read finishes with the real counters",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "a finished read leaves no job reference behind to resume",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "unsaved profile edits are offered back after a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "Restore brings the owner's edit back intact",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "another signed-in user in the same browser sees no banner and cannot read this user's record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "signing out clears that user's recovery record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "and a signed-out browser recovers nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "at 390 px the progress panel and Cancel fit on screen with no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-002"
+      ],
+      "name": "the stopped state with its partial label and Read again also fits at 390 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003"
+      ],
+      "name": "the editable profile review fits at 390 px (fields reachable, no overflow)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "no page errors on the phone",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -14,3 +14,12 @@ export function hostHook(name, win = globalThis.window) {
 
 export const hostCreatePersonalPage = (win) => hostHook('__ovCreatePersonalPage', win);
 export const hostPageInteractions = (win) => hostHook('__ovPageInteractions', win);
+
+// The host's own windows (src/lib/outreach/hostModals.ts): the same Video Pages template library + Puck editor, and the same Personalization modal, the
+// main app uses. Each returns a promise; a missing function means "not available here" and the caller falls back to the embedded flow.
+//   window.__ovOpenVideoPages({ video, campaignId, prospectId, masterPageId, customers }) -> { id, url, published, title } | null
+//   window.__ovOpenPersonalization({ media, business, title, projectId })                -> { images, videos, projectId } | null
+//   window.__ovOpenMyPages()                                                              -> void
+export const hostOpenVideoPages = (win) => hostHook('__ovOpenVideoPages', win);
+export const hostOpenPersonalization = (win) => hostHook('__ovOpenPersonalization', win);
+export const hostOpenMyPages = (win) => hostHook('__ovOpenMyPages', win);

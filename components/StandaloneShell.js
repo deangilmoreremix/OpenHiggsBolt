@@ -14,6 +14,7 @@ import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from './studio-tooltips/StudioTooltips';
 import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import { createPortal } from 'react-dom';
+import LatestCreationVideoPage from '@/components/LatestCreationVideoPage';
 import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PERSONALIZE_TOOLBAR_DISABLED_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
 import { PERSONALIZE_CHROME_STUDIOS } from '@/shared/personalization/latestCreation';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
@@ -68,6 +69,7 @@ const EditStudio = loadStudio('EditStudio');
 const DesignAgentStudio = dynamic(() => import('../src/apps/design-agent/DesignAgent'), { ssr: false });
 const VFXStudio = dynamic(() => import('../src/apps/vfx-studio/VFXStudio'), { ssr: false });
 const SmartWarmupAIStudio = dynamic(() => import('./SmartWarmupAIStudio'), { ssr: false });
+const SmartChatStudio = dynamic(() => import('./SmartChatStudio'), { ssr: false });
 const GoAiStudioPanel = dynamic(() => import('../src/apps/go-ai-studio/GoAiStudioPanel'), { ssr: false });
 const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralStudio'), { ssr: false });
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
@@ -78,6 +80,7 @@ const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/Thumb
 const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
 const SmartDownloaderStudio = dynamic(() => import('../src/apps/smartdownloader/SmartDownloader'), { ssr: false });
 const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
+const SmartReportsStudio = dynamic(() => import('../src/apps/smartreports/SmartReports'), { ssr: false });
 const SmartSalesStudio = dynamic(() => import('../src/apps/smartsales/SmartSales'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
@@ -129,7 +132,10 @@ const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
 // Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
 // A studio with no media of its own yet (Edit's tool gallery) asks for `latest`: the button then hands over the newest saved creation.
 const personalizeToolbar = (options, context) => context?.latest && !options?.media?.url ? (
-  <LatestCreationPersonalize studioTab={options?.originStudio} originStudio={options?.originStudio} />
+  <>
+    <LatestCreationPersonalize studioTab={options?.originStudio} originStudio={options?.originStudio} />
+    <LatestCreationVideoPage studioTab={options?.originStudio} originStudio={options?.originStudio} />
+  </>
 ) : (
   <PersonalizeToolbarAction
     options={options}
@@ -192,8 +198,10 @@ const TABS = [
   { id: 'agents', label: 'Agents' },
   { id: 'design-agent', label: 'Design Agent' },
   { id: 'vfx-studio', label: 'VFX Studio' },
+  { id: 'smartchat', label: 'SmartChat' },
   { id: 'smartwarmupai', label: 'SmartWarmupAI' },
   { id: 'agentsdr', label: 'SmartAgentSDR' },
+  { id: 'smartreports', label: 'SmartReports' },
   { id: 'smartsales', label: 'SmartSales AI' },
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
@@ -233,7 +241,9 @@ const SLUG_TO_TAB = {
   workflows: 'workflows', agents: 'agents', 'design-agent': 'design-agent',
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
+  smartchat: 'smartchat',
   agentsdr: 'agentsdr',
+  smartreports: 'smartreports',
   smartsales: 'smartsales',
   'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
   'muapi-studio': 'muapi-studio',
@@ -282,6 +292,24 @@ const persistNotifications = (notifications) => {
     // Notification persistence is optional; rendering still works without storage.
   }
 };
+
+// Reads a JSON API response without ever surfacing a raw parse error. When the
+// host returns an HTML error page instead (e.g. a 504 timeout), callers get a
+// readable message rather than "Unexpected token '<' ... is not valid JSON".
+async function readJsonResponse(res) {
+  const text = await res.text();
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    const busy = res.status === 502 || res.status === 503 || res.status === 504;
+    return {
+      ok: false,
+      error: busy
+        ? 'The server took too long to respond. Please wait a moment and try again.'
+        : `Unexpected server response (${res.status}). Please try again.`,
+    };
+  }
+}
 
 export default function StandaloneShell(props = {}) {
   if (!IS_CLERK_ENABLED) {
@@ -776,7 +804,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
           credentials: 'same-origin',
           body: JSON.stringify({ key: trimmed }),
         });
-        const muData = await muRes.json();
+        const muData = await readJsonResponse(muRes);
         if (!muRes.ok || !muData.ok) {
           throw new Error(muData.error || 'Failed to save MuAPI key');
         }
@@ -1145,7 +1173,10 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
       <LandingPagePickerProvider>
       {personalizeSlot && ((PERSONALIZE_CHROME_STUDIOS[activeTab] && activeTab !== 'brand-studio') || (activeTab === 'muapi-studio' && !apiKey)) && createPortal(
         // GO AI Studio has its own prompt-bar button, but without a MuAPI key it shows only the "Connect your key" panel.
-        <LatestCreationPersonalize key={activeTab} studioTab={activeTab} originStudio={activeTab === 'muapi-studio' ? 'go-ai-studio' : undefined} />,
+        <div key={activeTab} className="flex items-center gap-2">
+          <LatestCreationPersonalize studioTab={activeTab} originStudio={activeTab === 'muapi-studio' ? 'go-ai-studio' : undefined} />
+          <LatestCreationVideoPage studioTab={activeTab} originStudio={activeTab === 'muapi-studio' ? 'go-ai-studio' : undefined} />
+        </div>,
         personalizeSlot,
       )}
       <div className="flex-1 min-h-0 relative overflow-hidden">
@@ -1165,12 +1196,14 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {persistentStudio('agents', (active) => <AgentStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={active ? templateData : null} locale={locale} />)}
          {activeTab === 'design-agent' && <DesignAgentStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} onRequestApiKey={() => setShowApiKeyPopup(true)} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={templateData} />}
          {activeTab === 'vfx-studio' && <MemoryRouter initialEntries={['/']}><VFXStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} onDismissApiKey={() => setShowApiKeyPopup(false)} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} /></MemoryRouter>}
+         {activeTab === 'smartchat' && <div className="absolute inset-0"><SmartChatStudio /></div>}
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
+         {activeTab === 'smartreports' && <div className="absolute inset-0"><SmartReportsStudio /></div>}
          {activeTab === 'smartsales' && <div className="absolute inset-0"><SmartSalesStudio onRequestApiKey={() => setShowApiKeyPopup(true)} /></div>}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}
@@ -1408,7 +1441,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
                           credentials: 'same-origin',
                           body: JSON.stringify({ key: trimmed }),
                         });
-                        const data = await res.json();
+                        const data = await readJsonResponse(res);
                         if (!res.ok || !data.ok) {
                           throw new Error(data.error || 'Failed to save MuAPI key');
                         }

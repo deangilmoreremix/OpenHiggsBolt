@@ -118,7 +118,7 @@ function installFetch() {
         }
         return { request_id: 'req-1', status: 'completed', outputs: ['https://example.com/out.mp4'] };
       },
-      async text() { return '{}'; },
+      async text() { return JSON.stringify(await this.json()); },
     };
   };
 }

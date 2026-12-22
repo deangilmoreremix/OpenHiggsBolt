@@ -4,18 +4,18 @@
   "route": "/studio/smartsales",
   "description": "SmartSales AI lets you rehearse sales calls with AI customers, get scored coaching after every conversation, and learn in a 22-module sales academy. Free Practice, Local AI, the Academy, the Library and Progress run in your browser with no API key; Advanced AI opens a hosted workspace only when you ask. It is sold as its own add-on.",
   "shortDescription": "Practise sales calls with AI customers, get scored coaching and learn in the academy.",
-  "fullDescription": "SmartSales AI has seven tabs. Free Practice (the default) runs scripted AI customers with browser voices and local scoring. Local AI runs a model on your own device. Advanced AI opens the full hosted SmartSales AI workspace with live AI customers; it starts only when you click Start Advanced AI, and the first start can take up to a minute. Academy has 22 sales modules, Library has scripted conversations for 25 industries and 12 objections, Progress shows your history on this device, and Settings explains which modes need a key and lets you connect the OpenAI key you already saved in SmartVideo API settings to Advanced AI.",
+  "fullDescription": "SmartSales AI is a sales-call practice studio. Rehearse a call out loud against an AI customer who knows things you do not, then get graded by a coach and follow your progress. It has seven tabs. Free Practice (the default) runs scripted customers with browser voices and local scoring, with no key and no cost. Local AI runs an AI model on your own device. Advanced AI opens the full hosted practice workspace, where the customer is a live AI built from your own company's offer: you get a briefing, a real phone screen, a hidden brief to uncover, and a graded debrief. Academy has 22 lessons, Library drills one objection at a time across 25 industries and 12 objections, Progress keeps your history on this device, and Settings connects your own OpenAI key.",
   "keyFeatures": [
-    "Free Practice with no API key",
-    "Local AI on your own device",
-    "Advanced AI on a hosted workspace, started only when you ask",
-    "22-module sales academy",
-    "Practice library: 25 industries and 12 objections",
-    "Progress and coaching scores",
-    "Reuse your saved SmartVideo OpenAI key for Advanced AI",
-    "Open any original Advanced AI screen (team, business profile, calls, progress) from the studio",
-    "Saved preferences: voice, default difficulty, speech mode and animations",
-    "Turn your sales pitch into a video script, Video Pages copy, image text or thumbnail prompt"
+    "Free Practice with scripted customers, no API key and nothing sent anywhere",
+    "Local AI: an AI customer that runs on your own device",
+    "Advanced AI: a hosted workspace with live AI customers built from your own offer",
+    "A briefing before every call: the person, a CRM-style document, three objectives and your sheet",
+    "A real phone screen with mute, sound, captions, keypad and a timer",
+    "A hidden brief: the customer's real budget, pain, decision maker and objections, which only the right questions reveal",
+    "A graded debrief with your score, the objectives, the best and worst lines you said and a better alternative",
+    "Progress with a trend, your personal best, the criteria to work on and recommended exercises",
+    "Academy with 22 lessons, and a Library of 25 industries and 12 objections",
+    "Practice from other studios: Lead Finder, Asset Finder, the personalization modal and the teleprompter"
   ],
   "howToUse": "Open the SmartSales AI tab, then use Free Practice: pick a scenario, press Start call, reply by typing or speaking, press End call and read your coaching report. Progress keeps your history. Academy and Library teach and drill; Local AI and Advanced AI add AI customers.",
   "howToSteps": [
@@ -35,10 +35,15 @@
   ],
   "tips": [
     "Practise a lesson from the Academy straight after reading it.",
-    "Use Fullscreen inside Advanced AI for longer calls."
+    "Use Fullscreen inside Advanced AI for longer calls.",
+    "Ask questions before you pitch. The customer only gives away their real budget and pain to the right questions.",
+    "Keep Captions on while you learn, so you can see what the customer said.",
+    "Use the hint when you are stuck, then try the call again without it.",
+    "Replay your worst line from the debrief and say the better alternative out loud."
   ],
   "bestPractices": [
-    "Keep your OpenAI key in SmartVideo API settings; Settings in this studio only connects it, it never asks you to type it again."
+    "Keep your OpenAI key in SmartVideo API settings; Settings in this studio only connects it, it never asks you to paste it again.",
+    "Pick one criterion at a time from Progress and train only that."
   ],
   "inputs": [
     "Your voice or typed replies",
@@ -66,15 +71,35 @@
   "faqs": [
     {
       "question": "How do I use SmartSales AI?",
-      "answer": "Open Free Practice, choose an industry, a customer type and a difficulty, press Start call, reply by typing or speaking, then press End call to read your coaching report. Progress shows your history."
+      "answer": "Open Free Practice, choose an industry, a customer type and a difficulty, press Start call, reply by typing or speaking, then press End call and score to read your coaching report. Progress shows your history."
     },
     {
       "question": "Do I need an API key?",
-      "answer": "Not for Free Practice, Local AI, Academy, Library or Progress. Advanced AI uses your own OpenAI key from your SmartVideo API settings."
+      "answer": "Not for Free Practice, Local AI, Academy, Library or Progress. Advanced AI uses your own OpenAI key from your SmartVideo API settings. It never uses a SmartVideo key."
     },
     {
-      "question": "Why does Advanced AI take a while to start?",
-      "answer": "It runs on a separate server that starts only when you click Start Advanced AI, so the first start can take up to a minute."
+      "question": "What is the hidden brief?",
+      "answer": "The customer's real budget, pain, decision maker and objections. They only give it away to the right questions, and the debrief reveals it with the question that would have found it."
+    },
+    {
+      "question": "Can I use it without a microphone?",
+      "answer": "Yes. Use the keypad to type your lines. Speech recognition works in Chrome, Edge and Safari; Firefox has none, so you type there."
+    },
+    {
+      "question": "Where is my practice history kept?",
+      "answer": "Free Practice history is saved on this device, separately for each signed-in customer, and Progress can download it as CSV, PDF and transcripts."
+    },
+    {
+      "question": "Why is Advanced AI slow to start?",
+      "answer": "It starts only when you press Start Advanced AI, so nothing runs until you ask. The first start can take a little while to wake up; press Retry if it times out."
+    },
+    {
+      "question": "Does it contact the businesses I practise on?",
+      "answer": "No. Practice from Lead Finder or the personalization modal only prepares a script. Nothing is sent to the business."
+    },
+    {
+      "question": "How is it different from Free Practice?",
+      "answer": "Free Practice uses scripted customers on your device. Advanced AI uses a live AI customer built from your own offer, with a hidden brief and a graded debrief."
     }
   ],
   "relatedStudios": [
@@ -138,13 +163,83 @@
   "featureExplanations": [
     {
       "feature": "Free Practice",
-      "explanation": "Scripted AI customers with scoring that runs entirely in your browser.",
-      "whyToUse": "Practise any time without a key."
+      "explanation": "Scripted AI customers with browser voices and scoring that run entirely in your browser.",
+      "details": "Pick an industry, the kind of customer (their objection) and a difficulty, then press Start call. The customer speaks first and reacts to what you actually say. Reply by typing or with Speak your reply. When you end the call you get a coaching report with a score, each skill with its evidence, what the customer was really thinking and what to practise next.",
+      "whyToUse": "Practise any time, for free, with nothing sent anywhere.",
+      "inputRequired": "Your typed or spoken replies.",
+      "restrictions": "The customer is scripted, so it is not open-ended. Use Local AI or Advanced AI for free conversation."
+    },
+    {
+      "feature": "Local AI",
+      "explanation": "An AI customer that runs on your own device after a one-time model download.",
+      "details": "Local AI checks your device, shows how big the download is, and asks before it downloads anything. Once the model is cached it answers in the conversation and coaches you without a server. You can remove the model at any time. On a device that cannot run it, you get the scripted Free Practice customer instead of a paid fallback.",
+      "whyToUse": "Open-ended practice with no key and no cost per call.",
+      "inputRequired": "A one-time download you approve.",
+      "restrictions": "Needs a recent browser and enough memory. A small model gives simpler replies than Advanced AI."
+    },
+    {
+      "feature": "Advanced AI call",
+      "explanation": "The hosted practice workspace, with a live AI customer built from your own offer and a graded debrief.",
+      "details": "Advanced AI starts only when you press Start Advanced AI, so nothing runs while you use the other tabs. On the first visit it reads your website and writes your offer sheet and 14 to 18 call situations. Each New call draws one at random and writes a unique scenario: a person, a company, the document in front of you, three objectives and a hidden brief.",
+      "whyToUse": "Calls drawn from your own business, with the realism of a person who has their own agenda.",
+      "inputRequired": "Your own OpenAI key, saved in SmartVideo API settings and connected from Settings.",
+      "restrictions": "The first start can take a little while to wake up. It never uses a SmartVideo key: without your key it does not make AI requests."
+    },
+    {
+      "feature": "The briefing and the phone screen",
+      "explanation": "The situation, the document and your objectives before the call, then a real phone screen.",
+      "details": "The briefing shows who is calling or being called, the document you have in front of you laid out like a CRM record, three objectives and your sheet. On the phone screen you talk out loud: Mute, Sound, Captions, a keypad for typing instead, a My sheet panel and a timer. The customer's reply is streamed and voiced sentence by sentence, and you can interrupt. Hang up ends the call.",
+      "whyToUse": "It feels like the real call, so the habit carries over.",
+      "inputRequired": "Your microphone, or the keypad.",
+      "restrictions": "Speech recognition works in Chrome, Edge and Safari. Firefox has none, so you type on the keypad there."
+    },
+    {
+      "feature": "The hidden brief",
+      "explanation": "The customer's real budget, pain, decision maker, objections and what would get a yes, which only the right questions reveal.",
+      "details": "While the call is on, the brief never leaves the server, so the customer cannot give the answers away. The progress bars on the phone screen show how much you have uncovered. After the call the whole brief is revealed with what you missed and the question that would have found it.",
+      "whyToUse": "It trains discovery: asking, not pitching.",
+      "inputRequired": "None.",
+      "restrictions": "Only in Advanced AI calls."
+    },
+    {
+      "feature": "The graded debrief",
+      "explanation": "A score out of 100 on your scorecard, with the evidence from your own call.",
+      "details": "The debrief grades each criterion, judges the three objectives one by one, reveals the hidden brief, quotes your best and worst lines word for word with a better alternative, gives three tips, and shows your talk share and filler words. You can replay the call from any of your lines, or train on this point with a new call built around your weak spot. It also shows what the customer looked up during the call and the files they had at hand.",
+      "whyToUse": "Specific feedback you can act on, not a vague score.",
+      "inputRequired": "A finished call.",
+      "restrictions": "Scores come from a coach model reading your transcript, so treat them as guidance."
+    },
+    {
+      "feature": "Progress",
+      "explanation": "Your history, score trend, personal best and the skill to work on next.",
+      "details": "Free Practice calls are saved on this device and kept separate for each signed-in customer. Progress shows calls, average score, personal best, the trend, skill averages, results by situation, recommended exercises, and downloads as CSV, PDF and transcripts. The difficulty of your next calls follows your last five scores, with no points or badges.",
+      "whyToUse": "See what is improving and the one criterion to work on.",
+      "inputRequired": "None.",
+      "restrictions": "Free Practice history lives on this device. Clearing browser data removes it."
     },
     {
       "feature": "Academy and Library",
-      "explanation": "22 sales modules and scripted conversations for 25 industries and 12 objections.",
-      "whyToUse": "Learn a skill, then rehearse it."
+      "explanation": "22 lessons, and drills for 25 industries and 12 objections.",
+      "details": "The Academy has three tracks of short lessons from sales fundamentals to white-label software sales, each with an exercise and a knowledge check. The Library lets you pick an industry and an objection and rehearse exactly that.",
+      "whyToUse": "Learn a skill, then rehearse it straight away.",
+      "inputRequired": "None.",
+      "restrictions": "None."
+    },
+    {
+      "feature": "Practice from other studios",
+      "explanation": "Start a practice call from a business you have already found.",
+      "details": "From Lead Finder, Asset Finder or the personalization modal you can practise the sales call, practise selling a video, generate a sales pitch, practise handling objections, or send the script to the teleprompter. Real business details are labelled as discovered, and anything the AI suggests is labelled as an assumption. Nothing is sent to the business.",
+      "whyToUse": "Rehearse the exact call you are about to make.",
+      "inputRequired": "A business or video already in SmartVideo.",
+      "restrictions": "Does not contact anyone."
+    },
+    {
+      "feature": "Rehearse from Claude (MCP)",
+      "explanation": "The hosted workspace also offers an MCP server so Claude can prepare a call from an email or notes.",
+      "details": "With Claude connected to a mailbox, you can ask it to get you ready for tomorrow's meeting. It passes the email to prepare_call, and a rehearsal of that meeting opens in your browser. It also reads your debriefs and progress.",
+      "whyToUse": "Rehearse the real client call that is coming.",
+      "inputRequired": "An MCP address from your account in the workspace.",
+      "restrictions": "Not confirmed for the hosted SmartVideo version, so check Settings in the workspace before relying on it."
     }
   ],
   "outputDetails": [
@@ -159,6 +254,21 @@
       "limitation": "Sold separately",
       "impact": "Without the add-on the tab shows an offer instead of the studio.",
       "workaround": "Add SmartSales AI to your account."
+    },
+    {
+      "limitation": "Advanced AI needs your own OpenAI key",
+      "impact": "Without it the hosted workspace makes no AI requests.",
+      "workaround": "Save your key in SmartVideo API settings, or use Free Practice and Local AI."
+    },
+    {
+      "limitation": "Speech recognition depends on the browser",
+      "impact": "Firefox has none.",
+      "workaround": "Type on the keypad, or use Chrome, Edge or Safari."
+    },
+    {
+      "limitation": "Local AI needs a capable device",
+      "impact": "Weak devices cannot load the model.",
+      "workaround": "Use the scripted Free Practice customer."
     }
   ],
   "troubleshootingSteps": [
@@ -179,6 +289,16 @@
   ],
   "exampleWorkflows": [
     {
+      "title": "Your first call in five minutes",
+      "steps": [
+        "Open Free Practice.",
+        "Choose an industry, a customer type and Medium difficulty.",
+        "Press Start call and answer the customer by typing.",
+        "Press End call and score.",
+        "Open Progress to see the call saved."
+      ]
+    },
+    {
       "title": "Rehearse an objection",
       "steps": [
         "Open the Library.",
@@ -186,16 +306,64 @@
         "Practise it in Free Practice.",
         "Check your score in Progress."
       ]
+    },
+    {
+      "title": "A full Advanced AI session",
+      "steps": [
+        "Connect your OpenAI key in Settings.",
+        "Press Start Advanced AI and finish the onboarding.",
+        "Run New call and talk out loud.",
+        "Read the debrief, then train on the point you missed."
+      ]
     }
   ],
-  "useCases": [],
+  "useCases": [
+    {
+      "title": "Rehearse the call you have tomorrow",
+      "description": "Practise a real meeting before it happens.",
+      "steps": [
+        "Open Advanced AI.",
+        "Press New call or prepare a call from your notes.",
+        "Read the briefing, then talk through it out loud.",
+        "Read the debrief and replay your worst moment."
+      ]
+    },
+    {
+      "title": "Fix one weak skill",
+      "description": "Drill the exact objection that trips you up.",
+      "steps": [
+        "Open Progress and find the criterion to work on.",
+        "Open the Library and pick your industry and that objection.",
+        "Practise it until the score improves.",
+        "Check the trend in Progress."
+      ]
+    },
+    {
+      "title": "Learn, then practise",
+      "description": "Go from a lesson to a rehearsal in one sitting.",
+      "steps": [
+        "Read an Academy lesson.",
+        "Do its exercise and the knowledge check.",
+        "Run a Free Practice call on the same topic."
+      ]
+    },
+    {
+      "title": "Prepare an outreach call",
+      "description": "Practise a call to a business you found in Lead Finder.",
+      "steps": [
+        "Open the business in Lead Finder.",
+        "Choose Practice Sales Call.",
+        "Practise, then send the script to the teleprompter."
+      ]
+    }
+  ],
   "whenToUse": [
     "Rehearsing sales calls and handling objections before the real call"
   ],
   "whenToUseAnother": [
     "Use SmartAgentSDR to run outreach, and Video Outreach to send personalized video"
   ],
-  "bestFor": "Sellers and agencies who want to practise sales conversations with scored coaching.",
+  "bestFor": "Sellers, agencies and resellers who want to rehearse real sales calls out loud and get specific, scored coaching.",
   "targetCustomers": [],
   "contentTypes": [],
   "businessValue": "",
@@ -215,20 +383,99 @@
     }
   ],
   "glossary": {
-    "Objection": "A reason a prospect gives for not buying yet."
+    "Objection": "A reason a prospect gives for not buying yet.",
+    "Hidden brief": "What the customer is really thinking: their budget, pain, who decides, objections and what would get a yes. It is revealed after the call.",
+    "Situation": "A call setup drawn from your own business, such as a price request, an angry client or a renewal with a discount request.",
+    "Scorecard": "The list of criteria the coach grades your call against, such as discovery, objection handling and closing.",
+    "Objective": "One of three goals for the call, judged one by one in the debrief.",
+    "Debrief": "The graded report after a call: score, criteria, objectives, the brief, your best and worst lines and tips.",
+    "Barge-in": "Interrupting the customer while they are speaking.",
+    "Talk share": "The share of the call you spoke, compared with the customer.",
+    "Keypad": "Typing your lines instead of speaking, for devices without speech recognition.",
+    "My sheet": "Your notes and offer details, shown during the call.",
+    "Offer sheet": "A summary of what your company sells, written from your website.",
+    "Local AI": "An AI model that runs on your own device after a one-time download.",
+    "BYOK": "Bring your own key: Advanced AI uses your OpenAI key, never a shared one."
   },
   "notConfirmed": [
-    "Layout inside the hosted Advanced AI workspace is not confirmed from this repository."
+    "The MCP connection from Claude is part of the upstream workspace and is not confirmed for the hosted SmartVideo version.",
+    "Team management in the hosted version shows only your own workspace."
   ],
   "featureDirections": [
     {
       "feature": "Free Practice",
       "steps": [
         "Open the Free Practice tab.",
-        "Choose a scenario.",
-        "Talk or type with the AI customer, then read your score."
+        "Choose an industry, a customer type and a difficulty.",
+        "Press Start call, then reply by typing or with Speak your reply.",
+        "Press End call and score, then read the report."
       ],
       "tip": "Free Practice needs no key.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "Local AI",
+      "steps": [
+        "Open the Local AI tab.",
+        "Read the device check, then press Download and load model.",
+        "Confirm the download.",
+        "Start a call once the model says it is ready."
+      ],
+      "tip": "You can remove the model at any time.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "Advanced AI call",
+      "steps": [
+        "Save your OpenAI key in SmartVideo API settings.",
+        "Open the Advanced AI tab and press Start Advanced AI.",
+        "On the first visit, give your website so it can write your offer and situations.",
+        "Press New call, read the briefing, allow the microphone and talk.",
+        "Hang up to read the debrief."
+      ],
+      "tip": "The first start can take a little while.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "The briefing and the phone screen",
+      "steps": [
+        "Press New call in Advanced AI and read the briefing: the person, the document, your three objectives and My sheet.",
+        "Allow the microphone and talk. Use Mute, Sound, Captions or the keypad as you need.",
+        "Press Hang up to end the call and open the debrief."
+      ],
+      "tip": "Captions are on by default so you can read the customer's replies.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "The hidden brief",
+      "steps": [
+        "Ask open questions about budget, pain and who decides.",
+        "Watch the brief bars on the phone screen fill as you uncover things.",
+        "Open the debrief to see the whole brief and the question that would have found what you missed."
+      ],
+      "tip": "Discovery beats pitching.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "The graded debrief",
+      "steps": [
+        "After you hang up, read your score and the criteria.",
+        "Check each objective and the hidden brief.",
+        "Read your best and worst lines and the better alternative.",
+        "Press Train on this point for a new call built around your weak spot."
+      ],
+      "tip": "Replay your worst line out loud.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "Progress",
+      "steps": [
+        "Open the Progress tab.",
+        "Read your calls, average, personal best and trend.",
+        "Follow the recommended exercises.",
+        "Download a CSV or PDF report, or a transcript."
+      ],
+      "tip": "Pick one criterion at a time.",
       "notConfirmed": ""
     },
     {
@@ -236,9 +483,29 @@
       "steps": [
         "Open the Academy tab and pick one of the 22 modules.",
         "Read the lesson, then finish its exercise and knowledge check.",
-        "Open the Practice Library, choose an industry and an objection, and start a scripted practice conversation."
+        "Open the Library, choose an industry and an objection, and rehearse it in Free Practice."
       ],
-      "tip": "Progress is saved on this device for your account.",
+      "tip": "Practise a lesson straight after reading it.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "Practice from other studios",
+      "steps": [
+        "Open a business in Lead Finder, or open a video in the personalization modal.",
+        "Choose Practice Sales Call, Practice Selling This Video or Practice Handling Objections.",
+        "Practise, then send the script to the teleprompter if you like."
+      ],
+      "tip": "Nothing is sent to the business.",
+      "notConfirmed": ""
+    },
+    {
+      "feature": "Rehearse from Claude (MCP)",
+      "steps": [
+        "Open Settings in the hosted workspace and create your MCP address.",
+        "Add it to Claude as a custom connector.",
+        "Ask Claude to prepare you for tomorrow's meeting."
+      ],
+      "tip": "Not confirmed for the hosted SmartVideo version.",
       "notConfirmed": ""
     }
   ],

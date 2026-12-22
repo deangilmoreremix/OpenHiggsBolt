@@ -1,90 +1,49 @@
-# Beam Cloud deploy descriptor for the vendored OpenChatCut web editor.
+# Beam Cloud deploy descriptor for SmartChat (the vendored OpenChatCut editor, SmartVideo GO cyan build).
 #
-# SCHEMA NOTE: Beam Cloud does not publish an official `beam.yaml` schema. Its
-# documented interface is the CLI (`beam deploy ...`) and the Python SDK
-# (`beam.Service.from_dockerfile(...)`). This file is a human-readable,
-# declarative description of the intended container deploy so the settings live
-# next to the app; it is NOT consumed by `beam deploy` directly. The
-# authoritative, copy-pasteable commands are in BEAM_DEPLOY.md and reproduce
-# every field below with `beam deploy` flags.
+# SCHEMA NOTE: Beam does not read a `beam.yaml`. Its interface is the CLI
+# (`beam deploy ...`) or the Python SDK. This file is a human-readable record of
+# the intended settings; BEAM_DEPLOY.md has the exact commands and is the source of
+# truth. Keep the two in step.
 #
-# STATUS: DEPLOYED AND RUNNING on Beam Cloud (2026-12-14).
-#   Live URL: https://be06fa0a-bad2-40a1-80c0-5bbeb082c3bd-5199.app.beam.cloud
-#   Deployment id (active, v3): cb4076f5-8eb6-48e7-a216-6475338f584c
-#   Stub id: be06fa0a-bad2-40a1-80c0-5bbeb082c3bd
-# On top of the byte-for-byte vendored upstream, three env-gated integration
-# patches were applied (config/vite.config.ts, server/editor-auth.ts,
-# server/project-store-http-auth.ts); each is a no-op when its env is unset.
-# This file and BEAM_DEPLOY.md are the docs added on top of the upstream tree.
+# STATUS: NOT DEPLOYED. An earlier version of this file described a deployment from
+# 2026-12-14 with a live URL. That deployment is not part of this repository and was
+# not verified, so it is not recorded here. Deploy with the steps in BEAM_DEPLOY.md.
 
-name: openchatcut
+name: smartchat-go
 
 build:
-  # Beam builds from this directory using the *unmodified* upstream Dockerfile
-  # (FROM node:24-bookworm-slim). Build context is this app directory.
   context: .
-  dockerfile: Dockerfile
+  # Upstream Dockerfile plus a root-start entrypoint that fixes disk ownership.
+  dockerfile: Dockerfile.beam
 
 service:
-  # Public HTTP port. No host override is required: the upstream entrypoint's
-  # socat listener already binds 0.0.0.0:5199 and relays to Vite on
-  # 127.0.0.1:5198 (see docker/entrypoint.sh). So the container is already
-  # reachable on 0.0.0.0:5199, which is what Beam requires.
   port: 5199
 
-# Environment. The OPENCHATCUT_* values below are already baked into the
-# Dockerfile; they are repeated here for documentation. The two deploy-specific
-# vars make the editor's loopback + Host/Origin trust check (server/editor-auth.ts
-# and server/project-store-http-auth.ts) accept requests arriving through Beam's
-# proxy: OPENCHATCUT_TRUSTED_HOST_SUFFIX trusts Host under the suffix and honors
-# x-forwarded-proto; OPENCHATCUT_ALLOWED_HOSTS feeds Vite's server.allowedHosts.
-# NOTE: OPENCHATCUT_EDITOR_URL is SUPERSEDED by these two vars — the per-deploy
-# Beam URL is dynamic, so the suffix approach avoids pinning a changing URL.
 env:
-  PORT: "5199"
-  OPENCHATCUT_PORT: "5199"
-  OPENCHATCUT_INTERNAL_PORT: "5198"
-  OPENCHATCUT_DATA_DIR: /home/node/.openchatcut
-  OPENCHATCUT_SETTINGS_FILE: /home/node/.openchatcut/settings.env
-  BROWSER: none
-  OPENCHATCUT_TRUSTED_HOST_SUFFIX: ".app.beam.cloud"
+  # Lets Vite accept Beam's hostname.
   OPENCHATCUT_ALLOWED_HOSTS: ".app.beam.cloud"
+  # Set to the service's own public URL after the first deploy (see BEAM_DEPLOY.md).
+  # Without it the editor refuses writes that arrive under a public hostname.
+  # OPENCHATCUT_EDITOR_URL: "https://<id>-5199.app.beam.cloud"
 
-# All editor state (projects, versions, uploads, generation jobs, settings, LLM
-# keys saved in the Settings UI, the external MCP token, custom skills) lives
-# under this path. CAVEAT: the live deployment currently runs WITHOUT a durable
-# disk — mounting one here caused "SQLITE_ERROR: unable to open database file"
-# at boot (the Beam disk is not writable by the `node` uid). Data therefore
-# lives in the container's writable layer and is LOST on redeploy/restart. The
-# block below is the intended fix (a disk writable by uid 1000); Beam CLI maps
-# it to:  --disk openchatcut-data:/home/node/.openchatcut:10Gi
-volumes:
-  - name: openchatcut-data
-    mount_path: /home/node/.openchatcut
-    size: 10Gi
+# All editor state (projects, uploads, settings, saved provider keys, MCP token,
+# custom skills) lives here. docker/beam-entrypoint.sh gives the mount to the
+# `node` user at boot, which fixes the earlier "SQLITE_ERROR: unable to open
+# database file".
+disk:
+  name: smartchat-go-data
+  mount_path: /home/node/.openchatcut
+  size: 10Gi
 
-# Scaling. Target config: scale to zero — no always-on replica; Beam starts the
-# container on the first request and stops it after keep_warm_seconds of
-# idleness, so it does not run (or bill) while nobody uses the editor.
-#
-# BLOCKER (data loss): the live deployment runs WITHOUT a durable disk — editor
-# state lives in the container's writable layer and is LOST on every
-# redeploy/restart. Enabling scale-to-zero stops and restarts the container,
-# which would wipe that state. The volumes block below is the intended fix, but
-# it currently fails at boot with "SQLITE_ERROR: unable to open database file"
-# because the Beam disk is not writable by the `node` uid (uid 1000). Resolve
-# that writable-by-uid-1000 issue BEFORE deploying this scaling block, or editor
-# data will be lost on every scale-down. Until then this deployment must stay
-# always-on.
 scaling:
-  always_on: false        # target; BLOCKED by the uid-1000 disk issue above
-  min_replicas: 0
-  max_replicas: 1         # one instance: SQLite + in-process editor state cannot be shared
-  keep_warm_seconds: 120  # stop 2 minutes after the last request (cold start on first request after idle)
-  cpu: 1
-  memory: 2048            # MB
-  cpu_tier: shared        # not preemptible
+  min_replicas: 0         # scale to zero when idle
+  max_replicas: 1         # one instance: SQLite and in-process editor state cannot be shared
+  keep_warm_seconds: 600
+  cpu: 2
+  memory: 4Gi
+  cpu_tier: shared
+  rollout: replace        # a writable disk needs the old version stopped first
 
-# LLM/provider API keys may be supplied as Beam secrets (mapped to env) or saved
-# at runtime in the app's Settings UI, which persists them into the volume above.
+# Provider keys: save them in the editor's Settings screen (kept on the disk) or
+# create Beam secrets and list them here. Never put keys in `env`.
 secrets: []

@@ -40,7 +40,7 @@ describe('useBusinessDiscovery', () => {
     mount(<Probe />)
     await act(async () => { await probe.start('acme.test') }); await flush()
     expect(probe.status).toBe('reviewing'); expect(fetch).toHaveBeenCalledTimes(1)
-    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'complete_profile', maxPages: 4 })
+    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'complete_profile', maxPages: 4, maxAssets: 40 })
     await act(async () => { await probe.start('https://www.acme.test/') }); await flush()
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(probe.profile.business.name.value).toBe('Acme Plumbing')
@@ -191,7 +191,7 @@ describe('useBusinessDiscovery: refresh and cache', () => {
     expect(fetch).not.toHaveBeenCalled()
     await act(async () => { await probe.refresh({ website: 'https://acme.test', scope: 'quick' }) }); await flush()
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'complete_profile', maxPages: 4 })
+    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'complete_profile', maxPages: 4, maxAssets: 40 })
     expect(probe.status).toBe('reviewing')
   })
 
@@ -212,7 +212,7 @@ describe('BusinessProfileReview sections', () => {
     const cur = stateful(p0)
     const text = document.body.textContent || ''
     expect(text).toContain('Offers'); expect(text).toContain('Branches'); expect(text).toContain('Customer quotes')
-    expect(text).toContain('Free call-out'); expect(text).toContain('No end date was found'); expect(text).not.toMatch(/\$|price/i)
+    expect(text).toContain('Free call-out'); expect(text).toContain('No end date published'); expect(text).not.toMatch(/[$€£]\s?\d|\b[A-Z]{3}\s\d|\d+\.\d\d/)   // no amount is shown (the empty Price field and its "No price was published" note are fine)
     expect(document.querySelector('input[value="Downtown"]')).not.toBeNull(); expect(document.querySelector('input[value="Airport"]')).not.toBeNull()
     expect(text).toContain('Best plumber ever.')
     expect(Array.from(document.querySelectorAll('input[type=checkbox]')).every((c) => !(c as HTMLInputElement).checked)).toBe(true)
@@ -271,7 +271,7 @@ describe('BusinessProfilePanel: saved profile', () => {
     const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Refresh from website')) as HTMLElement
     await act(async () => { btn.click() }); await flush()
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'complete_profile', maxPages: 4 })
+    expect(JSON.parse((fetch as any).mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.test', depth: 'complete_profile', maxPages: 4, maxAssets: 40 })
     const diff = (document.querySelector('[data-refresh-changes]') as HTMLElement).textContent || ''
     expect(diff).toContain('Changed: phone (555 123 4567 to 555 999 0000)')
     expect(diff).toContain('New: service "Wine pairing"')
@@ -352,7 +352,7 @@ describe('Create from website in the picker', () => {
       await readSite()
       const review = () => document.querySelector('[data-business-profile-review]') as HTMLElement
       expect(review()).not.toBeNull()
-      expect(document.querySelector('[data-from-website] [role=status]')!.textContent).toMatch(/Reading your website \(2 pictures so far\)/)
+      expect(document.querySelector('[data-from-website] [role=status]')!.textContent).toMatch(/Reading your website[\s\S]*Pictures found: 2/)
       act(() => { box('Use business name').click() })
       act(() => { const sel = review().querySelector('[data-asset] select') as HTMLSelectElement; setValue(sel, 'owned') })
       act(() => { box('Use Spring check-up').click() })
@@ -375,6 +375,7 @@ describe('Create from website in the picker', () => {
     expect(document.querySelector('[data-site-tone]')!.textContent).toMatch(/Our guess from your website: friendly/)
     act(() => { setValue(document.querySelector('[data-site-tone] select') as HTMLSelectElement, 'premium') })
     act(() => { (document.querySelector('[data-recommended]') as HTMLElement).click() })
+    act(() => { (document.querySelector('[data-create-page]') as HTMLElement).click() })   // the summary step: what will be filled, then create
     await act(async () => { btn('Save as my page').click() }); await flush()
     const cfg = (createPage as any).mock.calls.at(-1)[0].config
     expect(cfg.brandKit).toMatchObject({ version: 1, tone: 'premium', name: 'Acme Plumbing' })
@@ -389,6 +390,7 @@ describe('Create from website in the picker', () => {
     act(() => { box('Use business name').click() })
     act(() => { btn('Approve and see designs').click() })
     act(() => { (document.querySelector('[data-recommended]') as HTMLElement).click() })
+    act(() => { (document.querySelector('[data-create-page]') as HTMLElement).click() })   // the summary step: what will be filled, then create
     await act(async () => { btn('Save as my page').click() }); await flush()
     const cfg = (createPage as any).mock.calls.at(-1)[0].config
     expect(cfg.imports?.profile).toBeUndefined()
@@ -401,13 +403,13 @@ describe('Create from website in the picker', () => {
 import { discoveryRequestBody } from '../useBusinessDiscovery'
 describe('discoveryRequestBody', () => {
   it('always asks for the complete profile (the only depth that returns business facts) with a bounded page budget', () => {
-    expect(discoveryRequestBody('https://a.test', 'quick')).toEqual({ websiteUrl: 'https://a.test', depth: 'complete_profile', maxPages: 4 })
-    expect(discoveryRequestBody('https://a.test', 'deep')).toEqual({ websiteUrl: 'https://a.test', depth: 'complete_profile', maxPages: 5 })
-    expect(discoveryRequestBody('https://a.test', 'complete_profile')).toEqual({ websiteUrl: 'https://a.test', depth: 'complete_profile' })
+    expect(discoveryRequestBody('https://a.test', 'quick')).toEqual({ websiteUrl: 'https://a.test', depth: 'complete_profile', maxPages: 4, maxAssets: 40 })
+    expect(discoveryRequestBody('https://a.test', 'deep')).toEqual({ websiteUrl: 'https://a.test', depth: 'complete_profile', maxPages: 15, maxAssets: 100 })
+    expect(discoveryRequestBody('https://a.test', 'complete_profile')).toEqual({ websiteUrl: 'https://a.test', depth: 'complete_profile', maxPages: 30, maxAssets: 200 })
   })
-  it('never sends anything but the website address, depth and a page budget', () => {
+  it('never sends anything but the website address, depth and a page and picture budget', () => {
     for (const scope of ['quick', 'deep', 'complete_profile'] as const) {
-      expect(Object.keys(discoveryRequestBody('https://a.test', scope)).every((k) => ['websiteUrl', 'depth', 'maxPages'].includes(k))).toBe(true)
+      expect(Object.keys(discoveryRequestBody('https://a.test', scope)).every((k) => ['websiteUrl', 'depth', 'maxPages', 'maxAssets'].includes(k))).toBe(true)
     }
   })
 })

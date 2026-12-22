@@ -20,6 +20,9 @@ export const RESERVED_SLUGS = Object.freeze([
   'animate', 'asset', 'brand', 'brand-studio', 'campaign', 'photo-studio',
   'caption-looks', 'deep-dives', 'demos', 'fonts', 'landing', 'landing-art', 'layers-demo', 'lottie', 'media', 'mediapipe', 'motion-studio', 'thumbnails', 'vfx-effects', 'vfx-thumbs', 'vsl', 'zackd', 'hyperframes', 'occ-templates', 'sound-effects', 'thumbnail-fonts',
   'signed-out', 'email-warmup', 'sitemap', 'robots', 'favicon', 'manifest', 'studios', 'studio-guides', 'video-outreach-app',
+  'white-label',   // added after the first migration: supabase/migrations/20261215000000_reserve_white_label_slug.sql
+  'notifications', // app/notifications is a top-level route: supabase/migrations/20261217000000_reserve_notifications_slug.sql,
+  'smartwarmupai-app', 'smartwarmupai-help', 'smartsocial', 'smartsocial-demo', 'social', 'smartsales-ort', 'social-preview',
 ]);
 export const VISIBILITY = Object.freeze(['public', 'unlisted', 'private']);
 
@@ -71,13 +74,18 @@ export function sanitizePublish(raw) {
   if (publishAt && expiresAt && Date.parse(expiresAt) <= Date.parse(publishAt)) expiresAt = '';
   const fallback = typeof r.expiredUrl === 'string' && /^https:\/\/[^\s"'<>]{1,2000}$/i.test(r.expiredUrl.trim()) ? r.expiredUrl.trim() : '';
   const origins = (Array.isArray(r.embedOrigins) ? r.embedOrigins : []).map(originOk).filter(Boolean);
+  // Which search / social texts the page wrote itself from approved facts (pageDescriptions.js): a fingerprint per field. A field whose text no longer matches was edited by hand.
+  const auto = r.autoText && typeof r.autoText === 'object' && !Array.isArray(r.autoText) ? r.autoText : {};
+  const autoText = Object.fromEntries(['seoTitle', 'metaDescription', 'ogTitle', 'ogDescription'].map((k) => [k, String(auto[k] ?? '').replace(/[^a-f0-9]/g, '').slice(0, 20)]).filter(([, v]) => v));
   return {
     slug: slug.ok ? slug.slug : '',
+    ...(Object.keys(autoText).length ? { autoText } : {}),
     seoTitle: clip(r.seoTitle, 70),
     metaDescription: clip(r.metaDescription, 160),
     ogTitle: clip(r.ogTitle, 70),
     ogDescription: clip(r.ogDescription, 200),
     ogImage: safeImageUrl(r.ogImage),
+    favicon: safeImageUrl(r.favicon),   // the browser tab icon (VP-024): an https picture only
     visibility: VISIBILITY.includes(r.visibility) ? r.visibility : 'public',
     publishAt,
     expiresAt,
@@ -146,6 +154,7 @@ export function buildMetadata(page, { personal = false, origin = '' } = {}) {
     ...(canonical && !personal ? { alternates: { canonical } } : {}),
     openGraph: { title: ogTitle, description: ogDescription || undefined, type: 'video.other', ...(image ? { images: [image] } : {}) },
     twitter: { card: image ? 'summary_large_image' : 'summary', title: ogTitle, description: ogDescription || undefined },
+    ...(pub.favicon ? { icons: { icon: pub.favicon } } : {}),
   };
 }
 

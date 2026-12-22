@@ -17,7 +17,7 @@ const full = {
 };
 
 describe('create-from sources', () => {
-  it('lists the six entry points', () => { expect(SOURCES.map((s) => s.id)).toEqual(['website', 'brand-kit', 'product', 'service', 'offer', 'prospect']); expect(isSource('product')).toBe(true); expect(isSource('x')).toBe(false); });
+  it('lists the seven entry points', () => { expect(SOURCES.map((s) => s.id)).toEqual(['website', 'saved', 'brand-kit', 'product', 'service', 'offer', 'prospect']); expect(isSource('product')).toBe(true); expect(isSource('x')).toBe(false); });
   it('lists items; ended offers are not offered', () => {
     expect(listSourceItems('product', full).map((i) => i.id)).toEqual(['prod-1', 'prod-2']);
     expect(listSourceItems('offer', full).map((i) => i.id)).toEqual(['o-1']);

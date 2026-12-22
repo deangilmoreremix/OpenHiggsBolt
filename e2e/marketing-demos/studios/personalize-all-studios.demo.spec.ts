@@ -15,6 +15,9 @@ const NO_PROMPT_BAR_TABS = [
   'go-ai-viral',
   'smartdownloader',
   'video-outreach',
+  'smartchat',
+  'smartreports',
+  'smartsales',
   'apps',
   'brand-studio',
 ];

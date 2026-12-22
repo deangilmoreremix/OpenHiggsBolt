@@ -1,0 +1,467 @@
+{
+  "label": "LOCAL STAND-IN MEASUREMENTS (not production)",
+  "node": "v22.23.5",
+  "platform": "linux/x64",
+  "cpus": 4,
+  "totalMemGB": 15.7,
+  "simulatedLatencyMsPerRequest": 30,
+  "standInPid": 10689,
+  "when": "2026-12-15T19:24:39.282Z",
+  "outreach": {
+    "full-30": {
+      "n": 30,
+      "mode": "full",
+      "wallMs": 2628,
+      "final": {
+        "total": 30,
+        "queued": 0,
+        "running": 0,
+        "done": 30,
+        "failed": 0,
+        "cancelled": 0,
+        "deferred": 0
+      },
+      "state": "complete",
+      "savedRunKB": 3,
+      "peakRssMB": 134,
+      "peakHeapMB": 28.1,
+      "hostCalls": 61,
+      "flakyEvery": 0,
+      "standIn": {
+        "contacts": 30,
+        "pages": 1,
+        "withVariant": 30
+      }
+    },
+    "full-100": {
+      "n": 100,
+      "mode": "full",
+      "wallMs": 9196,
+      "final": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 100,
+        "failed": 0,
+        "cancelled": 0,
+        "deferred": 0
+      },
+      "state": "complete",
+      "savedRunKB": 9.7,
+      "peakRssMB": 142.4,
+      "peakHeapMB": 37.6,
+      "hostCalls": 201,
+      "flakyEvery": 0,
+      "standIn": {
+        "contacts": 100,
+        "pages": 1,
+        "withVariant": 100
+      }
+    },
+    "full-250": {
+      "n": 250,
+      "mode": "full",
+      "wallMs": 23709,
+      "final": {
+        "total": 250,
+        "queued": 0,
+        "running": 0,
+        "done": 250,
+        "failed": 0,
+        "cancelled": 0,
+        "deferred": 0
+      },
+      "state": "complete",
+      "savedRunKB": 24.1,
+      "peakRssMB": 156.2,
+      "peakHeapMB": 49.4,
+      "hostCalls": 501,
+      "flakyEvery": 0,
+      "standIn": {
+        "contacts": 250,
+        "pages": 1,
+        "withVariant": 250
+      }
+    },
+    "full-500": {
+      "n": 500,
+      "mode": "full",
+      "wallMs": 46804,
+      "final": {
+        "total": 500,
+        "queued": 0,
+        "running": 0,
+        "done": 500,
+        "failed": 0,
+        "cancelled": 0,
+        "deferred": 0
+      },
+      "state": "complete",
+      "savedRunKB": 48,
+      "peakRssMB": 167.9,
+      "peakHeapMB": 64.5,
+      "hostCalls": 1001,
+      "flakyEvery": 0,
+      "standIn": {
+        "contacts": 500,
+        "pages": 1,
+        "withVariant": 500
+      }
+    },
+    "cancel-resume-100": {
+      "n": 100,
+      "mode": "cancel-resume",
+      "cancelSettleMs": 244,
+      "afterCancel": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 40,
+        "failed": 0,
+        "cancelled": 60,
+        "deferred": 0
+      },
+      "runStateAfterCancel": "cancelled",
+      "resumeMs": 5260,
+      "wallMs": 8994,
+      "final": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 100,
+        "failed": 0,
+        "cancelled": 0,
+        "deferred": 0
+      },
+      "state": "complete",
+      "savedRunKB": 9.7,
+      "peakRssMB": 140.7,
+      "peakHeapMB": 37.5,
+      "hostCalls": 201,
+      "flakyEvery": 0
+    },
+    "reload-recovery-100": {
+      "killedProcess": true,
+      "recordsOnStandInAtKill": 35,
+      "afterRecovery": {
+        "n": 100,
+        "mode": "recover",
+        "beforeRecover": {
+          "counts": {
+            "total": 100,
+            "queued": 60,
+            "running": 10,
+            "done": 30,
+            "failed": 0,
+            "cancelled": 0,
+            "deferred": 0
+          },
+          "interrupted": true,
+          "canContinue": true
+        },
+        "recoverMs": 6100,
+        "wallMs": 6100,
+        "final": {
+          "total": 100,
+          "queued": 0,
+          "running": 0,
+          "done": 100,
+          "failed": 0,
+          "cancelled": 0,
+          "deferred": 0
+        },
+        "state": "complete",
+        "savedRunKB": 9.8,
+        "peakRssMB": 137,
+        "peakHeapMB": 31.8,
+        "hostCalls": 136,
+        "flakyEvery": 0
+      },
+      "contactsOnStandInAfter": 101,
+      "duplicateRecordsAfter": 1,
+      "withVariantAfter": 100
+    },
+    "injected-failures-100": {
+      "n": 100,
+      "mode": "full",
+      "wallMs": 8214,
+      "final": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 89,
+        "failed": 11,
+        "cancelled": 0,
+        "deferred": 0
+      },
+      "state": "complete",
+      "savedRunKB": 9.6,
+      "peakRssMB": 133.7,
+      "peakHeapMB": 37.2,
+      "hostCalls": 179,
+      "flakyEvery": 9,
+      "retryMs": 915,
+      "afterRetry": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 99,
+        "failed": 1,
+        "cancelled": 0,
+        "deferred": 0
+      }
+    }
+  },
+  "videoPages": {
+    "full-30": {
+      "n": 30,
+      "mode": "full",
+      "requestedContacts": 30,
+      "maxBatch": 200,
+      "contactsAdded": {
+        "total": 30,
+        "queued": 0,
+        "running": 0,
+        "done": 30,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "prepareMs": 1,
+      "prepared": 30,
+      "readiness": 30,
+      "variantSaveMs": 214,
+      "variantsSaved": {
+        "total": 30,
+        "queued": 0,
+        "running": 0,
+        "done": 30,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "peakParallelRequests": 5,
+      "wallMs": 471,
+      "requests": 36,
+      "savedRunKB": 3.6,
+      "flakyEvery": 0,
+      "peakRssMB": 94,
+      "peakHeapMB": 14.2
+    },
+    "full-100": {
+      "n": 100,
+      "mode": "full",
+      "requestedContacts": 100,
+      "maxBatch": 200,
+      "contactsAdded": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 100,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "prepareMs": 5,
+      "prepared": 100,
+      "readiness": 100,
+      "variantSaveMs": 703,
+      "variantsSaved": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 100,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "peakParallelRequests": 5,
+      "wallMs": 1443,
+      "requests": 120,
+      "savedRunKB": 11.4,
+      "flakyEvery": 0,
+      "peakRssMB": 97.6,
+      "peakHeapMB": 17.2
+    },
+    "full-250": {
+      "n": 250,
+      "mode": "full",
+      "requestedContacts": 250,
+      "maxBatch": 200,
+      "contactsAdded": {
+        "total": 200,
+        "queued": 0,
+        "running": 0,
+        "done": 200,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "prepareMs": 3,
+      "prepared": 200,
+      "readiness": 200,
+      "variantSaveMs": 1435,
+      "variantsSaved": {
+        "total": 200,
+        "queued": 0,
+        "running": 0,
+        "done": 200,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "peakParallelRequests": 5,
+      "wallMs": 2950,
+      "requests": 240,
+      "savedRunKB": 22.9,
+      "flakyEvery": 0,
+      "peakRssMB": 99.2,
+      "peakHeapMB": 20.4
+    },
+    "full-500": {
+      "n": 500,
+      "mode": "full",
+      "requestedContacts": 500,
+      "maxBatch": 200,
+      "contactsAdded": {
+        "total": 200,
+        "queued": 0,
+        "running": 0,
+        "done": 200,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "prepareMs": 5,
+      "prepared": 200,
+      "readiness": 200,
+      "variantSaveMs": 1409,
+      "variantsSaved": {
+        "total": 200,
+        "queued": 0,
+        "running": 0,
+        "done": 200,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "peakParallelRequests": 5,
+      "wallMs": 2830,
+      "requests": 240,
+      "savedRunKB": 22.9,
+      "flakyEvery": 0,
+      "peakRssMB": 100.1,
+      "peakHeapMB": 20.3
+    },
+    "cancel-resume-100": {
+      "n": 100,
+      "mode": "cancel-resume",
+      "requestedContacts": 100,
+      "maxBatch": 200,
+      "cancelSettleMs": 34,
+      "afterCancel": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 45,
+        "failed": 0,
+        "cancelled": 55
+      },
+      "resumeMs": 382,
+      "contactsAdded": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 100,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "prepareMs": 3,
+      "prepared": 100,
+      "readiness": 100,
+      "variantSaveMs": 692,
+      "variantsSaved": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 100,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "peakParallelRequests": 5,
+      "wallMs": 1494,
+      "requests": 120,
+      "savedRunKB": 11.4,
+      "flakyEvery": 0,
+      "peakRssMB": 97.8,
+      "peakHeapMB": 17.4
+    },
+    "reload-recovery-100": {
+      "killedProcess": true,
+      "recordsOnStandInAtKill": 35,
+      "afterRecovery": {
+        "n": 100,
+        "mode": "recover",
+        "requestedContacts": 100,
+        "maxBatch": 200,
+        "recoverMs": 518,
+        "contactsAdded": {
+          "total": 100,
+          "queued": 0,
+          "running": 0,
+          "done": 100,
+          "failed": 0,
+          "cancelled": 0
+        },
+        "prepareMs": 3,
+        "prepared": 100,
+        "readiness": 100,
+        "variantSaveMs": 694,
+        "variantsSaved": {
+          "total": 100,
+          "queued": 0,
+          "running": 0,
+          "done": 100,
+          "failed": 0,
+          "cancelled": 0
+        },
+        "peakParallelRequests": 5,
+        "wallMs": 1218,
+        "requests": 114,
+        "savedRunKB": 11.4,
+        "flakyEvery": 0,
+        "peakRssMB": 98.5,
+        "peakHeapMB": 17.5
+      },
+      "contactsOnStandInAfter": 100,
+      "duplicateRecordsAfter": 0,
+      "withVariantAfter": 100
+    },
+    "injected-failures-100": {
+      "n": 100,
+      "mode": "full",
+      "requestedContacts": 100,
+      "maxBatch": 200,
+      "retryMs": 88,
+      "contactsAdded": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 100,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "prepareMs": 3,
+      "prepared": 100,
+      "readiness": 100,
+      "variantSaveMs": 794,
+      "variantsSaved": {
+        "total": 100,
+        "queued": 0,
+        "running": 0,
+        "done": 99,
+        "failed": 1,
+        "cancelled": 0
+      },
+      "peakParallelRequests": 5,
+      "wallMs": 1633,
+      "requests": 133,
+      "savedRunKB": 11.6,
+      "flakyEvery": 9,
+      "peakRssMB": 96.1,
+      "peakHeapMB": 17.5
+    }
+  }
+}

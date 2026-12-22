@@ -7,6 +7,7 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { SocialPublishContext } from '@/components/SocialPublishProvider'
+import { useLandingPagePicker } from '../video-pages/LandingPagePicker'
 import { useDemoPersonalize } from '@/shared/personalization/DemoPersonalizeProvider'
 import { buildStudioPersonalizeSource, type StudioPersonalizeOptions } from '@/shared/personalization/studioEntry'
 import type { PersonalizationSource } from '@/shared/personalization/types'
@@ -165,6 +166,17 @@ export default function StoryboardFrame({ apiKey, templateData, onRequestApiKey 
     }
     return () => { delete host.__ovOpenPublish }
   }, [social])
+
+  // A frame's "Add to Video Page" opens the app's Video Pages picker with that picture attached.
+  const { open: openVideoPages } = useLandingPagePicker()
+  useEffect(() => {
+    const host = window as unknown as { __ovOpenVideoPage?: (opts: { mediaUrl?: string; mediaType?: string; title?: string }) => void }
+    host.__ovOpenVideoPage = (opts) => {
+      if (typeof opts?.mediaUrl !== 'string' || !/^https:\/\//i.test(opts.mediaUrl)) return
+      openVideoPages({ video: { url: opts.mediaUrl, kind: opts.mediaType === 'video' ? 'video' : 'image', name: opts.title, studio: 'storyboard' } })
+    }
+    return () => { delete host.__ovOpenVideoPage }
+  }, [openVideoPages])
 
   const frameRef = useRef<HTMLIFrameElement | null>(null)
 

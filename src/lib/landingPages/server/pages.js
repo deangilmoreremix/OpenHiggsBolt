@@ -11,13 +11,16 @@ import { sanitizeSavedProfile } from '../enhance/savedProfile.js';
 import { storableVariant, MAX_STORED_FIELDS_BYTES } from '../enhance/variants.js';
 import { HttpError } from './errors.js';
 import { storeLead } from './leadStore.js';
+import { removePageReplies } from './replyStorage.js';
 import { knownContactId } from './knownContact.js';
 import { sanitizeLeadAttribution } from './attribution.js';
+import { sanitizeVideoSlot } from '../enhance/embedProviders.js';
 import { assertPublishable, assertPublishSettings } from './publishGate.js';
 import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugKey, slugOfConfig, SLUG_TAKEN_MESSAGE } from './slugs.js';
 
 export const OWNER_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at';
-export const PUBLIC_COLUMNS = 'id, title, video_url, poster_url, duration, config, updated_at';
+// `published` must stay in this list: accessFor() treats a row without it as unpublished and every non-owner would get a 404.
+export const PUBLIC_COLUMNS = 'id, title, video_url, poster_url, duration, config, published, updated_at';
 
 export { HttpError };
 const bad = (code, message) => new HttpError(400, code, message);
@@ -46,12 +49,14 @@ export async function getOwnedPage(db, userId, id) {
 
 export async function createPage(db, userId, input = {}) {
   if (!isHttps(input.videoUrl)) throw bad('BAD_VIDEO_URL', 'The video needs a permanent https link before it can be published');
+  const videoUrl = sanitizeVideoSlot(input.videoUrl);   // a YouTube / Vimeo / Wistia video is kept in its canonical form; another address on those sites is refused
+  if (!videoUrl) throw bad('BAD_VIDEO_URL', 'That address is not a video YouTube, Vimeo or Wistia can show. Paste the video\'s own address.');
   const duration = Number(input.duration);
   const row = {
     id: makeSlug(10),
     clerk_user_id: userId,
     title: String(input.title || 'Untitled page').slice(0, 200),
-    video_url: input.videoUrl,
+    video_url: videoUrl,
     poster_url: safeImageUrl(input.posterUrl) || null,
     duration: Number.isFinite(duration) && duration >= 0 ? duration : null,
     source: input.source && typeof input.source === 'object' && !Array.isArray(input.source) ? input.source : {},
@@ -108,8 +113,12 @@ export async function updatePage(db, userId, id, patch = {}) {
 
 export async function deletePage(db, userId, id) {
   await getOwnedPage(db, userId, id);
+  // Stored video replies live outside the database, so deleting the row would orphan them: remove them first. A failure here is
+  // logged and reported in the result (`warning`) but never blocks the delete.
+  const replies = await removePageReplies(db, id);
   const { error } = await db.from('landing_pages').delete().eq('id', id).eq('clerk_user_id', userId);
   dbFail(error, 'Could not delete the page');
+  return replies.warning ? { warning: replies.warning } : {};
 }
 
 // ------------------------------------------------------------------ public

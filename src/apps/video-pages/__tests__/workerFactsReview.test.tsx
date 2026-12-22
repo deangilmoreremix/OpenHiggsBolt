@@ -31,7 +31,7 @@ describe('Video Pages review: worker facts', () => {
   it('shows each group inside the existing Disclosure sections, with a source link on every fact', () => {
     const h = mount()
     const titles = [...h.querySelectorAll('[data-worker-facts] details > summary')].map((s) => s.textContent)
-    ;['Selling points', 'Calls to action', 'Videos', 'Social profiles', 'Brand wording and fonts', 'Jobs', 'Credentials and awards'].forEach((t) => expect(titles.some((x) => x?.startsWith(t))).toBe(true))
+    ;['Selling points', 'Calls to action', 'Social profiles', 'Brand wording and fonts', 'Jobs', 'Credentials and awards'].forEach((t) => expect(titles.some((x) => x?.startsWith(t))).toBe(true))
     const facts = [...h.querySelectorAll('[data-worker-fact]')]
     expect(facts.length).toBeGreaterThanOrEqual(10)
     facts.forEach((f) => { expect(f.querySelector('input[type="checkbox"]')).toBeTruthy(); expect(f.textContent).toMatch(/from/) })
@@ -62,7 +62,7 @@ describe('Video Pages review: worker facts', () => {
     const h = mount()
     expect(JSON.stringify(approvedView(current).sellingPoints)).toBe('[]')
     click(box('Use selling point: Family owned and licensed since 1999.'))
-    click(box('Use video: joes.example'))
+    click(box('Use video: joes.example'))   // the Videos section (VideosReview) is outside the worker-facts group since Task 03
     click(box('Use facebook profile'))
     click(box('Use personality'.replace('Use personality', 'Use brand personality')))
     let v = approvedView(current)
@@ -71,12 +71,12 @@ describe('Video Pages review: worker facts', () => {
     expect(v.socialProfiles).toEqual({ facebook: 'https://www.facebook.com/joespizza' })
     expect(v.brand.personality).toBe('warm'); expect(v.brand.messaging).toBeUndefined(); expect(v.brand.toneOfVoice).toBeUndefined()
     expect(v.ctas).toEqual([]); expect(v.extras.jobs).toEqual([])
-    expect(h.querySelector('[data-worker-fact^="vid-"] [data-usable]')!.textContent).toBe('Confirm your rights to use it')
-    const select = h.querySelector('[data-worker-fact^="vid-"] select') as HTMLSelectElement
+    expect(h.querySelector('[data-video] [data-video-status]')!.textContent).toBe('Confirm you own it or have a licence to use it')
+    const select = h.querySelector('[data-video] select') as HTMLSelectElement
     act(() => { select.value = 'owned'; select.dispatchEvent(new Event('change', { bubbles: true })) })
     v = approvedView(current)
     expect(v.videos).toHaveLength(1)
-    expect(h.querySelector('[data-worker-fact^="vid-"] [data-usable]')!.textContent).toBe('Ready to use')
+    expect(h.querySelector('[data-video] [data-video-status]')!.textContent).toMatch(/^Ready to use/)
     act(() => { select.value = 'rejected'; select.dispatchEvent(new Event('change', { bubbles: true })) })
     expect(approvedView(current).videos).toEqual([]); expect(current.videos[0].approved).toBe(false)
     expect(box('Use video: joes.example').disabled).toBe(true)

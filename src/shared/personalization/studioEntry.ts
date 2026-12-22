@@ -27,6 +27,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import toast from 'react-hot-toast';
+import { ensureHostedMedia, isBrowserOnlyUrl, isHostedHttps } from './hostedMedia';
 import { SmartVideoAccessContext } from '../../access/SmartVideoAccessProvider';
 import { ENTITLEMENTS } from '../../access/entitlements';
 import { useDemoPersonalize } from './DemoPersonalizeProvider';
@@ -80,6 +82,10 @@ export type PersonalizationOriginStudio =
   | 'go-ai-viral'
   | 'smartdownloader'
   | 'video-outreach'
+  | 'smartchat'
+  | 'smartreports'
+  | 'smartsales'
+  | 'library'
   | 'demo-personalization';
 
 /** The media a studio hands to the modal. */
@@ -287,26 +293,39 @@ export function useStudioPersonalize(): {
         return Promise.resolve(undefined)
       }
 
-      const source = buildStudioPersonalizeSource(options)
+      const hosted = isBrowserOnlyUrl(options.media.url)
 
-      const run = () => {
+      const run = async (opts: StudioPersonalizeOptions) => {
+        const source = buildStudioPersonalizeSource(opts)
         openPersonalize({
           source,
-          trigger: options.trigger ?? null,
-          access: options.access ?? 'authenticated',
-          originStudio: options.originStudio,
-          initialAssets: options.initialAssets,
-          onComplete: options.onComplete,
-          returnTo: options.returnTo,
-          returnPayload: options.returnPayload,
+          trigger: opts.trigger ?? null,
+          access: opts.access ?? 'authenticated',
+          originStudio: opts.originStudio,
+          initialAssets: opts.initialAssets,
+          onComplete: opts.onComplete,
+          returnTo: opts.returnTo,
+          returnPayload: opts.returnPayload,
         })
+      }
+
+      // A result that only lives in the browser is uploaded first, so the modal gets a link the server can read.
+      const prepare = async () => {
+        if (!hosted) return run(options)
+        const url = await ensureHostedMedia(options.media.url, options.media.mediaType)
+        if (!url) {
+          toast.error('Could not upload this for personalizing. Save or upload it first, then try again.')
+          return undefined
+        }
+        const poster = isHostedHttps(options.media.poster) ? options.media.poster : null
+        return run({ ...options, media: { ...options.media, url, poster } })
       }
 
       // Same gate every studio uses for its own generate action
       // (src/apps/cinema/pages/CinemaGenerate.tsx, src/apps/thumbnail-studio,
       // app/(brand-studio)/photo-studio, …). The modal's own 401/403 handling
       // stays unchanged — this only raises the UpgradeModal up-front.
-      return requireEntitlement(ENTITLEMENTS.SMARTVIDEO_GO, run)
+      return requireEntitlement(ENTITLEMENTS.SMARTVIDEO_GO, prepare)
     },
     [openPersonalize, requireEntitlement],
   )
