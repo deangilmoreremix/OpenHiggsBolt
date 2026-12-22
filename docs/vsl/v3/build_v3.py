@@ -69,12 +69,25 @@ UI_POOL = ["IMG_TYPE", "VID", "AUD", "LIP", "THUMB", "SHELF", "RECIPES", "APPS",
            "OUTREACH", "WARMUP", "LAYERS", "GRADE", "DL_FORMATS", "DL_TX", "DL_QUEUE", "GOVIRAL", "TABS", "IMG_RES", "MOT", "BODY", "VFX_RES", "CAM", "CIN_RES"]
 BIZ_POOL = ["STEP1_ASSETS", "STEP1_URL", "STEP0", "RESULT"]
 MIN_PIECE = 0.8
+# When a tool's own footage runs out, fall back to the nearest related footage before anything generic.
+FALLBACK = {
+    "IMG_TYPE": ["IMG_RES", "CAM", "CIN_RES", "THUMB"], "IMG_RES": ["IMG_TYPE", "CIN_RES"],
+    "VID": ["CIN_RES", "CAM", "MOT", "VFX_RES"], "AUD": ["DL_TX", "DL_QUEUE"], "LIP": ["MOT", "BODY", "INFL_RES"],
+    "THUMB": ["INFL_RES", "IMG_RES"], "TABS": ["DL_QUEUE", "DL_FORMATS", "DL_TX"], "SHELF": ["GRADE", "LAYERS"],
+    "MUAPI": ["RECIPES", "APPS"], "APPS": ["RECIPES", "MUAPI"], "GRADE": ["LAYERS", "SHELF"], "CLIP_UI": ["LAYERS"],
+    "SOCIAL": ["VP_PAGE", "VP_GRID"], "OUTREACH": ["WARMUP", "SOCIAL"], "VP_GRID": ["VP_PAGE"], "WF_CANVAS": ["WF_RUN", "RECIPES"],
+    "DL_TX": ["DL_FORMATS", "DL_QUEUE"], "DL_QUEUE": ["DL_FORMATS", "DL_URL"], "DL_FORMATS": ["DL_QUEUE", "DL_URL"],
+}
+# The AI Clipping recording used a text-card video ("FREE. RIGHT NOW.") as its input. It cannot be re-recorded for $0, so the
+# card is covered with the player's dark background: (master start, master end, x, y, w, h) in 1280x720 pixels.
+BOXES = [(521.9, 525.7, 780, 330, 500, 175), (527.9, 534.7, 170, 255, 610, 110)]
 
 
 def take(c, d, wins, used, seg, warns):
     """Cover d seconds of screen time with never-replayed footage. Returns pieces [{d, ms, w}]."""
     first = [x for x in c["w"].split("|")]
-    pool = first + [w for w in (BIZ_POOL if first[0] in BIZ else UI_POOL) if w not in first]
+    near = [x for x in FALLBACK.get(first[0], []) if x not in first]
+    pool = first + near + [w for w in (BIZ_POOL if first[0] in BIZ else UI_POOL) if w not in first + near]
     pieces, need, off_topic = [], d, False
     for k, w in enumerate(pool):
         if need <= 0.02:
@@ -233,8 +246,13 @@ def anchor():
     files = []
     for i, (aa, ab, pa, pb) in enumerate(segs):  # one small ffmpeg per segment (keeps memory low); picture and narration may differ
         f = tmp / f"p{i:02d}.mp4"
+        vf = f"fps={FPS},scale=1280:720"
+        for b0, b1, bx, by, bw, bh in BOXES:  # cover the leaked text card where this part's picture overlaps it
+            if pa < b1 and pb > b0:
+                vf += f",drawbox=x={bx}:y={by}:w={bw}:h={bh}:color=0x06090d:t=fill:enable='between(t,{max(0, b0 - pa):.2f},{b1 - pa:.2f})'"
+        vf += ",format=yuv420p"
         sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", pa, "-t", ab - aa, "-i", MASTER, "-ss", aa, "-t", ab - aa, "-i", MASTER,
-            "-map", "0:v", "-map", "1:a", "-vf", f"fps={FPS},scale=1280:720,format=yuv420p", "-c:v", "libx264", "-crf", "17", "-preset", "fast",
+            "-map", "0:v", "-map", "1:a", "-vf", vf, "-c:v", "libx264", "-crf", "17", "-preset", "fast",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-ar", "44100", f])
         files.append(f)
     lst = tmp / "list.txt"

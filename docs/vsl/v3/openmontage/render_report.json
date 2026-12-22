@@ -10,21 +10,23 @@
    "duration_seconds": 789.31,
    "codec": "h264",
    "audio_codec": "aac",
-   "file_size_bytes": 37882170,
+   "file_size_bytes": 38756774,
    "platform_target": "landing page hero (VslPlayer)"
   }
  ],
  "warnings": [
-  "AI Clipping studio still shows the 'FREE. RIGHT NOW.' text card from the original recording (cannot be removed without re-recording)",
   "Narration is the unchanged v2.5 voice track; claims such as '30+ studios' and '142 templates' were not edited",
-  "Three 0.33s near-black frames remain at joins (186.3s, 358.8s, 570.7s); the master had them"
+  "Three 0.33s near-black frames remain at joins (186.3s, 358.8s, 570.7s); the master had them",
+  "AI Clipping: the sample input clip is a 'FREE. RIGHT NOW.' text card. It is covered with the player's dark background at master 521.9-525.7 s and 527.9-534.7 s; the recording itself is unchanged",
+  "Weak b-roll remains on a few cues: see docs/vsl/v3/broll-audit.md"
  ],
  "verification_notes": [
   "silencedetect -40dB/1.3s: 0 gaps (master had 11, 70.2s total)",
   "visual_qa probe: validation_passed true, 1280x720 h264/aac yuv420p",
   "audio_levels: mean -16.7 to -22.1 dB across 11 timestamps; act joins within 2 dB",
   "repeat/loop of the personalized result video (master 326-346s) removed",
-  "joined with OpenMontage video_stitch (concat_demuxer, cut)"
+  "joined with OpenMontage video_stitch (concat_demuxer, cut)",
+  "b-roll audit: transcribed the final audio, reviewed 3-5 frames for each of the 96 spoken lines, and checked all 103 composed clips against their labels; see broll-audit.md"
  ],
  "metadata": {
   "pipeline": "hybrid",

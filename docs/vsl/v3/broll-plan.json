@@ -1,125 +1,739 @@
 {
-  "_about": "VSL v3 b-roll plan. One entry per narrated line (seg = start second of the line in the v2.5 master). clips[].src = [start, end] seconds in the v2.5 master (public/vsl/smartvideo-go-vsl.mp4) of real app footage that shows what the line says. at_word = switch to this clip when the narrator says that word (first match after the previous cue). label = tool name shown on screen. cap = on-screen phrase (kept from the v2.5 text cards).",
-  "windows": {
-    "TABS": [49.3, 52.0],
-    "THRONE": [88.3, 92.0],
-    "STEP0": [178.5, 184.0],
-    "STEP1_URL": [188.0, 196.0],
-    "STEP1_ASSETS": [205.0, 226.0],
-    "RESULT": [308.0, 326.0],
-    "IMG_TYPE": [355.0, 362.0],
-    "IMG_RES": [363.0, 367.0],
-    "VID": [371.0, 378.0],
-    "AUD": [383.0, 396.0],
-    "CIN_RES": [403.0, 406.0],
-    "CAM": [407.0, 412.0],
-    "THUMB": [423.0, 433.0],
-    "LIP": [440.4, 452.0],
-    "MOT": [459.0, 463.0],
-    "BODY": [467.0, 473.0],
-    "INFL_UI": [479.0, 486.0],
-    "INFL_RES": [487.0, 494.0],
-    "VFX_UI": [499.0, 504.0],
-    "VFX_RES": [507.0, 510.0],
-    "CLIP_UI": [519.0, 522.5],
-    "LAYERS": [535.0, 545.0],
-    "GRADE": [545.0, 552.0],
-    "SHELF": [553.0, 560.5],
-    "DL_URL": [565.0, 569.0],
-    "DL_FORMATS": [569.0, 576.0],
-    "DL_QUEUE": [577.0, 581.0],
-    "DL_TX": [585.0, 595.0],
-    "PHOTO": [601.0, 604.5],
-    "GOVIRAL": [605.0, 613.0],
-    "WF_RUN": [621.5, 628.0],
-    "WF_CANVAS": [629.3, 640.0],
-    "RECIPES": [645.0, 652.0],
-    "MUAPI": [653.0, 660.0],
-    "APPS": [665.0, 668.5],
-    "VP_GRID": [677.0, 680.5],
-    "VP_PAGE": [681.0, 692.0],
-    "SOCIAL": [693.0, 711.0],
-    "OUTREACH": [709.0, 720.0],
-    "WARMUP": [721.0, 732.0]
-  },
-  "act_a": [
-    {"seg": 0.0,   "cap": "STOP SCROLLING", "clips": [
-      {"w": "TABS", "label": "ONE LOGIN"}, {"w": "IMG_TYPE", "label": "IMAGE STUDIO", "at_word": "tools"},
-      {"w": "VID", "label": "VIDEO STUDIO"}, {"w": "AUD", "label": "AUDIO STUDIO"}]},
-    {"seg": 7.9,   "cap": "VIDEOS. ADS. POSTS.", "clips": [
-      {"w": "RESULT", "label": "A BRANDED VIDEO", "at_word": "videos"}, {"w": "VP_GRID", "label": "VIDEO PAGES", "at_word": "ads"},
-      {"w": "SOCIAL", "label": "SOCIAL PUBLISHING", "at_word": "posts"}]},
-    {"seg": 15.9,  "cap": "ONE PLACE. NOT A BLANK BOX.", "clips": [
-      {"w": "STEP0", "label": "ONE PLACE"}, {"w": "STEP1_URL", "label": "THEIR REAL WEBSITE", "at_word": "starting"}]},
-    {"seg": 21.8,  "cap": "30+ STUDIOS · 200+ MODELS · ONE LOGIN", "clips": [
-      {"w": "TABS", "label": "30+ STUDIOS"}, {"w": "MUAPI", "label": "200+ MODELS", "at_word": "over"},
-      {"w": "APPS", "label": "ONE LOGIN", "at_word": "one"}, {"w": "IMG_TYPE", "label": "REAL SOFTWARE", "at_word": "real"}]},
-    {"seg": 32.1,  "cap": "FIRST THING: FREE", "clips": [
-      {"w": "STEP0", "label": "FREE PERSONALIZATION"}, {"w": "TABS", "label": "THE OLD WAY", "at_word": "old"}]},
-    {"seg": 41.4,  "cap": "NEW CLIENT. NOW WHAT?", "clips": [
-      {"w": "OUTREACH", "label": "A NEW CLIENT"}]},
-    {"seg": 47.2,  "cap": "A DOZEN TOOLS", "clips": [
-      {"w": "IMG_TYPE", "label": "IMAGES", "at_word": "images"}, {"w": "VID", "label": "VIDEO", "at_word": "video"},
-      {"w": "AUD", "label": "MUSIC", "at_word": "music"}, {"w": "AUD", "label": "VOICE", "at_word": "voice", "off": 6.0},
-      {"w": "LIP", "label": "LIP SYNC", "at_word": "lip"}, {"w": "SHELF", "label": "CAPTIONS", "at_word": "captions"},
-      {"w": "THUMB", "label": "THUMBNAILS", "at_word": "thumbnails"}, {"w": "CLIP_UI", "label": "CLIPPING", "at_word": "clipping"},
-      {"w": "GRADE", "label": "EDITING", "at_word": "editing"}, {"w": "VP_GRID", "label": "LANDING PAGES", "at_word": "landing"},
-      {"w": "SOCIAL", "label": "SCHEDULING", "at_word": "scheduling"}, {"w": "OUTREACH", "label": "EMAIL OUTREACH", "at_word": "email"}]},
-    {"seg": 65.8,  "cap": "TAB CHAOS", "clips": [
-      {"w": "TABS", "label": "TABS EVERYWHERE", "at_word": "tabs"}, {"w": "DL_QUEUE", "label": "FILES EVERYWHERE", "at_word": "files"},
-      {"w": "DL_FORMATS", "label": "EXPORT. UPLOAD. EXPORT.", "at_word": "export"}]},
-    {"seg": 77.9,  "cap": "EXPLAIN IT AGAIN. AND AGAIN.", "clips": [
-      {"w": "IMG_TYPE", "label": "A BLANK PROMPT BOX", "at_word": "doesn't"}, {"w": "VID", "label": "AGAIN", "at_word": "realtor", "off": 0.0},
-      {"w": "AUD", "label": "AND AGAIN", "at_word": "explain", "off": 0.0}]},
-    {"seg": 88.2,  "cap": "GENERIC", "clips": [
-      {"w": "IMG_RES", "label": "GENERIC OUTPUT"}, {"w": "THRONE", "label": "THE SAME GLOSSY LOOK", "at_word": "glossy"},
-      {"w": "VID", "label": "ANY BUSINESS ON EARTH", "at_word": "belong"}]},
-    {"seg": 102.6, "cap": "MORE CLIENTS = MORE TABS", "clips": [
-      {"w": "TABS", "label": "MORE TABS", "at_word": "now"}, {"w": "WF_CANVAS", "label": "MORE NODES", "at_word": "more"},
-      {"w": "DL_TX", "label": "SUNDAY NIGHT RENDERING", "at_word": "sunday"}]},
-    {"seg": 114.3, "cap": "NOT TALENT. SETUP.", "clips": [
-      {"w": "SHELF", "label": "A BAG OF TOOLS", "at_word": "bag"}]},
-    {"seg": 123.9, "cap": "SMARTVIDEO GO", "clips": [
-      {"w": "TABS", "label": "SMARTVIDEO GO"}, {"w": "IMG_RES", "label": "IMAGES", "at_word": "images"},
-      {"w": "VID", "label": "VIDEO", "at_word": "video"}, {"w": "AUD", "label": "VOICE", "at_word": "voice"},
-      {"w": "LIP", "label": "CAPTIONS", "at_word": "captions"}, {"w": "THUMB", "label": "THUMBNAILS", "at_word": "thumbnails"},
-      {"w": "SOCIAL", "label": "PUBLISH", "at_word": "publish"}]},
-    {"seg": 141.8, "cap": "START FROM A REAL BUSINESS", "clips": [
-      {"w": "STEP1_URL", "label": "THEIR WEBSITE", "at_word": "starting"}, {"w": "STEP1_ASSETS", "label": "LOGO + COLORS + PHOTOS", "at_word": "logo"}]},
-    {"seg": 158.4, "cap": "LOOKS LIKE THEM. NOBODY ELSE.", "clips": [
-      {"w": "RESULT", "label": "BRANDED CONTENT OUT", "at_word": "work"}, {"w": "VP_PAGE", "label": "ONE LOOP", "at_word": "loop"}]},
-    {"seg": 169.4, "cap": "FREE. RIGHT NOW.", "clips": [
-      {"w": "STEP1_ASSETS", "label": "IT KNOWS THE BUSINESS", "off": 8.0}]}
+ "_about": "VSL v3 b-roll plan. One entry per narrated line (seg = start second of the line in the v2.5 master). clips[].src = [start, end] seconds in the v2.5 master (public/vsl/smartvideo-go-vsl.mp4) of real app footage that shows what the line says. at_word = switch to this clip when the narrator says that word (first match after the previous cue). label = tool name shown on screen. cap = on-screen phrase (kept from the v2.5 text cards).",
+ "windows": {
+  "TABS": [
+   49.3,
+   52.0
   ],
-  "act_c": [
-    {"seg": 733.5, "cap": "THE RECAP", "clips": [
-      {"w": "IMG_RES", "label": "CREATE MEDIA", "at_word": "create"}, {"w": "LIP", "label": "CHARACTERS + PERFORMANCE", "at_word": "characters"},
-      {"w": "SHELF", "label": "EDIT + FINISH", "at_word": "edit"}, {"w": "GOVIRAL", "label": "PLAN + BRAND", "at_word": "plan"},
-      {"w": "WF_CANVAS", "label": "AUTOMATE", "at_word": "automate"}, {"w": "VP_PAGE", "label": "PUBLISH + GROW", "at_word": "publish"}]},
-    {"seg": 747.1, "cap": "STARTS FROM A REAL BUSINESS", "clips": [
-      {"w": "STEP1_ASSETS", "label": "FREE PERSONALIZATION"}, {"w": "RESULT", "label": "BRANDED VIDEO", "at_word": "now"}]},
-    {"seg": 755.1, "cap": "REAL SOFTWARE. SAMPLE RESULTS.", "clips": [
-      {"w": "IMG_TYPE", "label": "REAL SOFTWARE"}, {"w": "MUAPI", "label": "SAMPLE RESULTS", "at_word": "sample"}]},
-    {"seg": 764.7, "cap": "YOUR OWN MUAPI KEY", "clips": [
-      {"w": "MUAPI", "label": "THE PRICE SHOWS FIRST"}]},
-    {"seg": 775.3, "cap": "FREE IN YOUR BROWSER", "clips": [
-      {"w": "STEP1_ASSETS", "label": "FREE PERSONALIZATION", "off": 4.0}, {"w": "RESULT", "label": "FREE BRANDED RENDER", "at_word": "branded"}]},
-    {"seg": 780.9, "cap": "YOUR PROMPTS. YOUR ASSETS.", "clips": [
-      {"w": "IMG_TYPE", "label": "YOUR PROMPTS"}, {"w": "IMG_RES", "label": "YOUR RESULT", "at_word": "depends"}]},
-    {"seg": 788.1, "cap": "HOW THE TOOLS WORK", "clips": [
-      {"w": "CAM", "label": "NOT A PROMISE"}, {"w": "SHELF", "label": "NO EDITING SKILLS NEEDED", "at_word": "video"}]},
-    {"seg": 796.0, "cap": "START FROM THE BUSINESS", "clips": [
-      {"w": "STEP1_URL", "label": "THE BUSINESS"}, {"w": "TABS", "label": "PICK A STUDIO", "at_word": "pick"},
-      {"w": "VID", "label": "FOLLOW THE STEPS", "at_word": "follow"}]},
-    {"seg": 802.0, "cap": "WHATEVER THE BUSINESS IS", "clips": [
-      {"w": "STEP1_ASSETS", "label": "THEIR OWN WEBSITE"}]},
-    {"seg": 810.3, "cap": "A BLANK BOX VS A REAL BUSINESS", "clips": [
-      {"w": "IMG_TYPE", "label": "A FREE GENERATOR"}, {"w": "STEP1_ASSETS", "label": "A REAL BUSINESS", "at_word": "starts", "off": 6.0}]},
-    {"seg": 820.8, "cap": "DOOR ONE. DOOR TWO.", "clips": [
-      {"w": "TABS", "label": "DOOR ONE: TAB CHAOS", "at_word": "one"}, {"w": "APPS", "label": "DOOR TWO: ONE PLACE", "at_word": "two"}]},
-    {"seg": 830.1, "cap": "YOUR NEXT CLIENT", "clips": [
-      {"w": "STEP1_URL", "label": "STARTING FROM A REAL BUSINESS"}, {"w": "RESULT", "label": "YOUR NEXT CLIENT", "at_word": "next"}]},
-    {"seg": 837.5, "cap": "START WITH THE FREE PERSONALIZATION", "clips": [
-      {"w": "STEP0", "label": "CLICK THE BUTTON ON THIS PAGE"}, {"w": "RESULT", "label": "THEIR NAME ON IT", "at_word": "watch", "off": 5.0}]}
+  "THRONE": [
+   88.3,
+   92.0
+  ],
+  "STEP0": [
+   178.5,
+   184.0
+  ],
+  "STEP1_URL": [
+   188.0,
+   196.0
+  ],
+  "STEP1_ASSETS": [
+   205.0,
+   226.0
+  ],
+  "RESULT": [
+   308.0,
+   326.0
+  ],
+  "IMG_TYPE": [
+   355.0,
+   363.0
+  ],
+  "IMG_RES": [
+   363.5,
+   367.8
+  ],
+  "VID": [
+   368.0,
+   379.0
+  ],
+  "AUD": [
+   379.5,
+   397.0
+  ],
+  "CIN_RES": [
+   403.0,
+   406.0
+  ],
+  "CAM": [
+   404.0,
+   412.0
+  ],
+  "THUMB": [
+   423.0,
+   433.0
+  ],
+  "LIP": [
+   442.0,
+   455.5
+  ],
+  "MOT": [
+   456.0,
+   463.0
+  ],
+  "BODY": [
+   467.0,
+   473.0
+  ],
+  "INFL_UI": [
+   479.0,
+   486.0
+  ],
+  "INFL_RES": [
+   487.0,
+   494.0
+  ],
+  "VFX_UI": [
+   499.0,
+   504.0
+  ],
+  "VFX_RES": [
+   507.0,
+   510.0
+  ],
+  "CLIP_UI": [
+   519.0,
+   522.5
+  ],
+  "LAYERS": [
+   535.0,
+   545.0
+  ],
+  "GRADE": [
+   545.0,
+   552.0
+  ],
+  "SHELF": [
+   553.0,
+   560.5
+  ],
+  "DL_URL": [
+   565.0,
+   569.0
+  ],
+  "DL_FORMATS": [
+   569.0,
+   576.0
+  ],
+  "DL_QUEUE": [
+   577.0,
+   581.0
+  ],
+  "DL_TX": [
+   585.0,
+   595.0
+  ],
+  "PHOTO": [
+   601.0,
+   604.5
+  ],
+  "GOVIRAL": [
+   605.0,
+   613.0
+  ],
+  "WF_RUN": [
+   621.5,
+   628.0
+  ],
+  "WF_CANVAS": [
+   629.3,
+   640.0
+  ],
+  "RECIPES": [
+   645.0,
+   652.0
+  ],
+  "MUAPI": [
+   653.0,
+   660.0
+  ],
+  "APPS": [
+   665.0,
+   668.5
+  ],
+  "VP_GRID": [
+   677.0,
+   680.5
+  ],
+  "VP_PAGE": [
+   681.0,
+   692.0
+  ],
+  "SOCIAL": [
+   693.0,
+   711.0
+  ],
+  "OUTREACH": [
+   709.0,
+   720.0
+  ],
+  "WARMUP": [
+   721.0,
+   732.0
   ]
+ },
+ "act_a": [
+  {
+   "seg": 0.0,
+   "cap": "STOP SCROLLING",
+   "clips": [
+    {
+     "w": "TABS",
+     "label": "ONE LOGIN"
+    },
+    {
+     "w": "IMG_TYPE",
+     "label": "IMAGE STUDIO",
+     "at_word": "tools"
+    },
+    {
+     "w": "VID",
+     "label": "VIDEO STUDIO"
+    },
+    {
+     "w": "AUD",
+     "label": "AUDIO STUDIO"
+    }
+   ]
+  },
+  {
+   "seg": 7.9,
+   "cap": "VIDEOS. ADS. POSTS.",
+   "clips": [
+    {
+     "w": "RESULT",
+     "label": "A BRANDED VIDEO",
+     "at_word": "videos"
+    },
+    {
+     "w": "VP_GRID",
+     "label": "VIDEO PAGES",
+     "at_word": "ads"
+    },
+    {
+     "w": "SOCIAL",
+     "label": "SOCIAL PUBLISHING",
+     "at_word": "posts"
+    }
+   ]
+  },
+  {
+   "seg": 15.9,
+   "cap": "ONE PLACE. NOT A BLANK BOX.",
+   "clips": [
+    {
+     "w": "STEP0",
+     "label": "ONE PLACE"
+    },
+    {
+     "w": "STEP1_URL",
+     "label": "THEIR REAL WEBSITE",
+     "at_word": "starting"
+    }
+   ]
+  },
+  {
+   "seg": 21.8,
+   "cap": "30+ STUDIOS \u00b7 200+ MODELS \u00b7 ONE LOGIN",
+   "clips": [
+    {
+     "w": "TABS",
+     "label": "30+ STUDIOS"
+    },
+    {
+     "w": "MUAPI",
+     "label": "200+ MODELS",
+     "at_word": "over"
+    },
+    {
+     "w": "APPS",
+     "label": "ONE LOGIN",
+     "at_word": "one"
+    },
+    {
+     "w": "IMG_TYPE",
+     "label": "REAL SOFTWARE",
+     "at_word": "real"
+    }
+   ]
+  },
+  {
+   "seg": 32.1,
+   "cap": "FIRST THING: FREE",
+   "clips": [
+    {
+     "w": "STEP0",
+     "label": "FREE PERSONALIZATION"
+    },
+    {
+     "w": "TABS",
+     "label": "THE OLD WAY",
+     "at_word": "old"
+    }
+   ]
+  },
+  {
+   "seg": 41.4,
+   "cap": "NEW CLIENT. NOW WHAT?",
+   "clips": [
+    {
+     "w": "OUTREACH",
+     "label": "A NEW CLIENT"
+    }
+   ]
+  },
+  {
+   "seg": 47.2,
+   "cap": "A DOZEN TOOLS",
+   "clips": [
+    {
+     "w": "IMG_TYPE",
+     "label": "IMAGES",
+     "at_word": "images"
+    },
+    {
+     "w": "VID",
+     "label": "VIDEO",
+     "at_word": "video"
+    },
+    {
+     "w": "AUD",
+     "label": "MUSIC",
+     "at_word": "music"
+    },
+    {
+     "w": "AUD",
+     "label": "VOICE",
+     "at_word": "voice",
+     "off": 6.0
+    },
+    {
+     "w": "LIP",
+     "label": "LIP SYNC",
+     "at_word": "lip"
+    },
+    {
+     "w": "SHELF",
+     "label": "CAPTIONS",
+     "at_word": "captions"
+    },
+    {
+     "w": "THUMB",
+     "label": "THUMBNAILS",
+     "at_word": "thumbnails"
+    },
+    {
+     "w": "CLIP_UI",
+     "label": "CLIPPING",
+     "at_word": "clipping"
+    },
+    {
+     "w": "GRADE",
+     "label": "EDITING",
+     "at_word": "editing"
+    },
+    {
+     "w": "VP_GRID",
+     "label": "LANDING PAGES",
+     "at_word": "landing"
+    },
+    {
+     "w": "SOCIAL",
+     "label": "SCHEDULING",
+     "at_word": "scheduling"
+    },
+    {
+     "w": "OUTREACH",
+     "label": "EMAIL OUTREACH",
+     "at_word": "email"
+    }
+   ]
+  },
+  {
+   "seg": 65.8,
+   "cap": "TAB CHAOS",
+   "clips": [
+    {
+     "w": "TABS",
+     "label": "TABS EVERYWHERE",
+     "at_word": "tabs"
+    },
+    {
+     "w": "DL_QUEUE",
+     "label": "FILES EVERYWHERE",
+     "at_word": "files"
+    },
+    {
+     "w": "DL_FORMATS",
+     "label": "EXPORT. UPLOAD. EXPORT.",
+     "at_word": "export"
+    }
+   ]
+  },
+  {
+   "seg": 77.9,
+   "cap": "EXPLAIN IT AGAIN. AND AGAIN.",
+   "clips": [
+    {
+     "w": "IMG_TYPE",
+     "label": "A BLANK PROMPT BOX",
+     "at_word": "doesn't"
+    },
+    {
+     "w": "VID",
+     "label": "AGAIN",
+     "at_word": "realtor",
+     "off": 0.0
+    },
+    {
+     "w": "AUD",
+     "label": "AND AGAIN",
+     "at_word": "explain",
+     "off": 0.0
+    }
+   ]
+  },
+  {
+   "seg": 88.2,
+   "cap": "GENERIC",
+   "clips": [
+    {
+     "w": "IMG_RES",
+     "label": "GENERIC OUTPUT"
+    },
+    {
+     "w": "THRONE",
+     "label": "THE SAME GLOSSY LOOK",
+     "at_word": "glossy"
+    },
+    {
+     "w": "VID",
+     "label": "ANY BUSINESS ON EARTH",
+     "at_word": "belong"
+    }
+   ]
+  },
+  {
+   "seg": 102.6,
+   "cap": "MORE CLIENTS = MORE TABS",
+   "clips": [
+    {
+     "w": "TABS",
+     "label": "MORE TABS",
+     "at_word": "now"
+    },
+    {
+     "w": "WF_CANVAS",
+     "label": "MORE NODES",
+     "at_word": "more"
+    },
+    {
+     "w": "DL_TX",
+     "label": "SUNDAY NIGHT RENDERING",
+     "at_word": "sunday"
+    }
+   ]
+  },
+  {
+   "seg": 114.3,
+   "cap": "NOT TALENT. SETUP.",
+   "clips": [
+    {
+     "w": "SHELF",
+     "label": "A BAG OF TOOLS",
+     "at_word": "bag"
+    }
+   ]
+  },
+  {
+   "seg": 123.9,
+   "cap": "SMARTVIDEO GO",
+   "clips": [
+    {
+     "w": "RECIPES",
+     "label": "SMARTVIDEO GO"
+    },
+    {
+     "w": "PHOTO",
+     "label": "IMAGES",
+     "at_word": "images"
+    },
+    {
+     "w": "VFX_RES",
+     "label": "VIDEO",
+     "at_word": "video"
+    },
+    {
+     "w": "AUD",
+     "label": "VOICE",
+     "at_word": "voice"
+    },
+    {
+     "w": "DL_TX",
+     "label": "CAPTIONS",
+     "at_word": "captions"
+    },
+    {
+     "w": "THUMB",
+     "label": "THUMBNAILS",
+     "at_word": "thumbnails"
+    },
+    {
+     "w": "SOCIAL",
+     "label": "PUBLISH",
+     "at_word": "publish"
+    }
+   ]
+  },
+  {
+   "seg": 141.8,
+   "cap": "START FROM A REAL BUSINESS",
+   "clips": [
+    {
+     "w": "STEP1_URL",
+     "label": "THEIR WEBSITE",
+     "at_word": "starting"
+    },
+    {
+     "w": "STEP1_ASSETS",
+     "label": "LOGO + COLORS + PHOTOS",
+     "at_word": "logo"
+    }
+   ]
+  },
+  {
+   "seg": 158.4,
+   "cap": "LOOKS LIKE THEM. NOBODY ELSE.",
+   "clips": [
+    {
+     "w": "RESULT",
+     "label": "BRANDED CONTENT OUT",
+     "at_word": "work"
+    },
+    {
+     "w": "VP_PAGE",
+     "label": "ONE LOOP",
+     "at_word": "loop"
+    }
+   ]
+  },
+  {
+   "seg": 169.4,
+   "cap": "FREE. RIGHT NOW.",
+   "clips": [
+    {
+     "w": "STEP1_ASSETS",
+     "label": "IT KNOWS THE BUSINESS",
+     "off": 8.0
+    }
+   ]
+  }
+ ],
+ "act_c": [
+  {
+   "seg": 733.5,
+   "cap": "THE RECAP",
+   "clips": [
+    {
+     "w": "IMG_RES",
+     "label": "CREATE MEDIA",
+     "at_word": "create"
+    },
+    {
+     "w": "LIP",
+     "label": "CHARACTERS + PERFORMANCE",
+     "at_word": "characters"
+    },
+    {
+     "w": "SHELF",
+     "label": "EDIT + FINISH",
+     "at_word": "edit"
+    },
+    {
+     "w": "GOVIRAL",
+     "label": "PLAN + BRAND",
+     "at_word": "plan"
+    },
+    {
+     "w": "WF_CANVAS",
+     "label": "AUTOMATE",
+     "at_word": "automate"
+    },
+    {
+     "w": "VP_PAGE",
+     "label": "PUBLISH + GROW",
+     "at_word": "publish"
+    }
+   ]
+  },
+  {
+   "seg": 747.1,
+   "cap": "STARTS FROM A REAL BUSINESS",
+   "clips": [
+    {
+     "w": "STEP1_ASSETS",
+     "label": "FREE PERSONALIZATION"
+    },
+    {
+     "w": "RESULT",
+     "label": "BRANDED VIDEO",
+     "at_word": "now"
+    }
+   ]
+  },
+  {
+   "seg": 755.1,
+   "cap": "REAL SOFTWARE. SAMPLE RESULTS.",
+   "clips": [
+    {
+     "w": "IMG_TYPE",
+     "label": "REAL SOFTWARE"
+    },
+    {
+     "w": "MUAPI",
+     "label": "SAMPLE RESULTS",
+     "at_word": "sample"
+    }
+   ]
+  },
+  {
+   "seg": 764.7,
+   "cap": "YOUR OWN MUAPI KEY",
+   "clips": [
+    {
+     "w": "MUAPI",
+     "label": "THE PRICE SHOWS FIRST"
+    }
+   ]
+  },
+  {
+   "seg": 775.3,
+   "cap": "FREE IN YOUR BROWSER",
+   "clips": [
+    {
+     "w": "STEP1_ASSETS",
+     "label": "FREE PERSONALIZATION",
+     "off": 4.0
+    },
+    {
+     "w": "RESULT",
+     "label": "FREE BRANDED RENDER",
+     "at_word": "branded"
+    }
+   ]
+  },
+  {
+   "seg": 780.9,
+   "cap": "YOUR PROMPTS. YOUR ASSETS.",
+   "clips": [
+    {
+     "w": "IMG_TYPE",
+     "label": "YOUR PROMPTS"
+    },
+    {
+     "w": "IMG_RES",
+     "label": "YOUR RESULT",
+     "at_word": "depends"
+    }
+   ]
+  },
+  {
+   "seg": 788.1,
+   "cap": "HOW THE TOOLS WORK",
+   "clips": [
+    {
+     "w": "CAM",
+     "label": "NOT A PROMISE"
+    },
+    {
+     "w": "SHELF",
+     "label": "NO EDITING SKILLS NEEDED",
+     "at_word": "video"
+    }
+   ]
+  },
+  {
+   "seg": 796.0,
+   "cap": "START FROM THE BUSINESS",
+   "clips": [
+    {
+     "w": "STEP1_URL",
+     "label": "THE BUSINESS"
+    },
+    {
+     "w": "TABS",
+     "label": "PICK A STUDIO",
+     "at_word": "pick"
+    },
+    {
+     "w": "VID",
+     "label": "FOLLOW THE STEPS",
+     "at_word": "follow"
+    }
+   ]
+  },
+  {
+   "seg": 802.0,
+   "cap": "WHATEVER THE BUSINESS IS",
+   "clips": [
+    {
+     "w": "STEP1_ASSETS",
+     "label": "THEIR OWN WEBSITE"
+    }
+   ]
+  },
+  {
+   "seg": 810.3,
+   "cap": "A BLANK BOX VS A REAL BUSINESS",
+   "clips": [
+    {
+     "w": "IMG_TYPE",
+     "label": "A FREE GENERATOR"
+    },
+    {
+     "w": "STEP1_ASSETS",
+     "label": "A REAL BUSINESS",
+     "at_word": "starts",
+     "off": 6.0
+    }
+   ]
+  },
+  {
+   "seg": 820.8,
+   "cap": "DOOR ONE. DOOR TWO.",
+   "clips": [
+    {
+     "w": "TABS",
+     "label": "DOOR ONE: TAB CHAOS",
+     "at_word": "one"
+    },
+    {
+     "w": "APPS",
+     "label": "DOOR TWO: ONE PLACE",
+     "at_word": "two"
+    }
+   ]
+  },
+  {
+   "seg": 830.1,
+   "cap": "YOUR NEXT CLIENT",
+   "clips": [
+    {
+     "w": "STEP1_URL",
+     "label": "STARTING FROM A REAL BUSINESS"
+    },
+    {
+     "w": "RESULT",
+     "label": "YOUR NEXT CLIENT",
+     "at_word": "next"
+    }
+   ]
+  },
+  {
+   "seg": 837.5,
+   "cap": "START WITH THE FREE PERSONALIZATION",
+   "clips": [
+    {
+     "w": "STEP0",
+     "label": "CLICK THE BUTTON ON THIS PAGE"
+    },
+    {
+     "w": "RESULT",
+     "label": "THEIR NAME ON IT",
+     "at_word": "watch",
+     "off": 5.0
+    }
+   ]
+  }
+ ]
 }

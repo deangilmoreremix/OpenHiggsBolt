@@ -2,15 +2,15 @@
  "clips": [
   {
    "t": 0.0,
-   "d": 4.0,
-   "ms": 363.0,
+   "d": 4.3,
+   "ms": 363.5,
    "label": "CREATE MEDIA",
    "w": "IMG_RES",
    "match": true
   },
   {
-   "t": 4.0,
-   "d": 3.54,
+   "t": 4.3,
+   "d": 3.24,
    "ms": 355.0,
    "label": "CREATE MEDIA",
    "w": "IMG_TYPE",
@@ -19,7 +19,7 @@
   {
    "t": 7.54,
    "d": 1.54,
-   "ms": 440.4,
+   "ms": 442.0,
    "label": "CHARACTERS + PERFORMANCE",
    "w": "LIP",
    "match": true
@@ -74,18 +74,18 @@
   },
   {
    "t": 22.1,
-   "d": 3.46,
-   "ms": 358.54,
+   "d": 4.76,
+   "ms": 358.24,
    "label": "REAL SOFTWARE",
    "w": "IMG_TYPE",
    "match": true
   },
   {
-   "t": 25.56,
-   "d": 2.38,
-   "ms": 371.0,
+   "t": 26.86,
+   "d": 1.08,
+   "ms": 404.0,
    "label": "REAL SOFTWARE",
-   "w": "VID",
+   "w": "CAM",
    "match": false
   },
   {
@@ -106,18 +106,18 @@
   },
   {
    "t": 34.94,
-   "d": 4.62,
-   "ms": 373.38,
+   "d": 7.0,
+   "ms": 645.0,
    "label": "THE PRICE SHOWS FIRST",
-   "w": "VID",
+   "w": "RECIPES",
    "match": false
   },
   {
-   "t": 39.56,
-   "d": 2.74,
-   "ms": 383.0,
+   "t": 41.94,
+   "d": 0.36,
+   "ms": 665.0,
    "label": "THE PRICE SHOWS FIRST",
-   "w": "AUD",
+   "w": "APPS",
    "match": false
   },
   {
@@ -139,33 +139,41 @@
   {
    "t": 47.9,
    "d": 3.32,
-   "ms": 385.74,
+   "ms": 405.08,
    "label": "YOUR PROMPTS",
-   "w": "AUD",
+   "w": "CAM",
    "match": false
   },
   {
    "t": 51.22,
-   "d": 3.88,
-   "ms": 389.06,
+   "d": 3.0,
+   "ms": 403.0,
    "label": "YOUR RESULT",
-   "w": "AUD",
+   "w": "CIN_RES",
+   "match": false
+  },
+  {
+   "t": 54.22,
+   "d": 0.88,
+   "ms": 368.0,
+   "label": "YOUR RESULT",
+   "w": "VID",
    "match": false
   },
   {
    "t": 55.1,
-   "d": 5.0,
-   "ms": 407.0,
+   "d": 3.6,
+   "ms": 408.4,
    "label": "NOT A PROMISE",
    "w": "CAM",
    "match": true
   },
   {
-   "t": 60.1,
-   "d": 0.82,
-   "ms": 392.94,
+   "t": 58.7,
+   "d": 2.22,
+   "ms": 368.88,
    "label": "NOT A PROMISE",
-   "w": "AUD",
+   "w": "VID",
    "match": false
   },
   {
@@ -194,19 +202,11 @@
   },
   {
    "t": 65.12,
-   "d": 2.24,
-   "ms": 393.76,
+   "d": 3.88,
+   "ms": 371.1,
    "label": "FOLLOW THE STEPS",
-   "w": "AUD",
-   "match": false
-  },
-  {
-   "t": 67.36,
-   "d": 1.64,
-   "ms": 441.94,
-   "label": "FOLLOW THE STEPS",
-   "w": "LIP",
-   "match": false
+   "w": "VID",
+   "match": true
   },
   {
    "t": 69.0,
@@ -219,9 +219,9 @@
   {
    "t": 77.3,
    "d": 5.38,
-   "ms": 443.58,
+   "ms": 423.0,
    "label": "A FREE GENERATOR",
-   "w": "LIP",
+   "w": "THUMB",
    "match": false
   },
   {
@@ -242,24 +242,24 @@
   },
   {
    "t": 89.56,
-   "d": 3.04,
-   "ms": 448.96,
+   "d": 4.0,
+   "ms": 577.0,
    "label": "DOOR ONE: TAB CHAOS",
-   "w": "LIP",
+   "w": "DL_QUEUE",
    "match": false
   },
   {
-   "t": 92.6,
-   "d": 2.46,
-   "ms": 423.0,
+   "t": 93.56,
+   "d": 1.5,
+   "ms": 569.0,
    "label": "DOOR ONE: TAB CHAOS",
-   "w": "THUMB",
+   "w": "DL_FORMATS",
    "match": false
   },
   {
    "t": 95.06,
    "d": 2.04,
-   "ms": 665.0,
+   "ms": 665.36,
    "label": "DOOR TWO: ONE PLACE",
    "w": "APPS",
    "match": true
