@@ -101,21 +101,72 @@
       "explanation": "The two required inputs.",
       "whyToUse": "Tell the model what motion to keep and who should perform it.",
       "inputRequired": "Both",
-      "restrictions": "Video under 50MB, image under 10MB."
+      "restrictions": "Video under 50MB, image under 10MB.",
+      "details": "These are the two required inputs, set with the two round buttons at the left of the bottom bar. The first button takes the source video, the clip whose motion is kept. The second takes the character image, the person or character who should appear instead. Click a button, choose a file, or drag a file onto it.\n\nTogether they tell the model what motion to keep and who should perform it. Both are required. A video must be under 50MB, as MP4, WEBM or MOV. An image must be under 10MB, as JPG, PNG or WEBP. A character image where the whole character is clearly visible works best. If one is missing, a popup asks for it."
     },
     {
       "feature": "Model-specific controls",
       "explanation": "Aspect ratio for Runway Act Two; Orientation for Kling 3.0 Pro Motion Control.",
       "whyToUse": "Fine-tune the output for the chosen model.",
       "inputRequired": "None",
-      "restrictions": "Only shown for those models."
+      "restrictions": "Only shown for those models.",
+      "details": "Some controls appear only for certain models. Runway Act Two shows an aspect ratio button, which opens an 'Aspect Ratio' list. Kling 3.0 Pro Motion Control shows an 'Orientation:' button, which opens an 'Orientation' list. Wan2.2 Animate shows neither.\n\nUse them to fine-tune the output for the chosen model. They need no other input. Choose the model first, because the matching button then appears. If you cannot find the Aspect Ratio or Orientation button, check the model in the 'Model' list. The aspect ratio options are 16:9, 9:16, 1:1, 4:3, 3:4 and 21:9, with 16:9 as the default. Orientation offers 'Image' or 'Video'."
     },
     {
       "feature": "Gallery",
       "explanation": "Recent results as cards. Hover for icons: copy prompt, Download, post to social, video page, assistant and Delete (asks you to confirm); click a card for full screen.",
       "whyToUse": "Preview, download, post or delete.",
       "inputRequired": "None",
-      "restrictions": "Keeps 30 results in this browser."
+      "restrictions": "Keeps 30 results in this browser.",
+      "details": "The gallery at the top of the page shows your recent results as cards. Hover over a card to see icons for copy prompt, Download, post to social, video page, assistant and Delete. Click a card to open it in full screen. Hovering also previews the video.\n\nUse it to preview, download, post or delete your results. It needs no input. Delete asks you to confirm. The gallery keeps your 30 most recent results in this browser. Click Download for any result you want to keep. The file is saved as bodyswap-<id>.mp4. The video links must still work for the results to play."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "The model button in the bottom bar (it shows the current model name, with a small R icon) opens a \"Model\" list with three choices: Kling 3.0 Pro Motion Control, Runway Act Two and Wan2.2 Animate. Each entry has a short description.",
+      "whyToUse": "Choose the engine that does the body swap.",
+      "inputRequired": "None.",
+      "restrictions": "Kling 3.0 Pro Motion Control is selected at first. Picking a model changes which extra controls appear: Runway Act Two adds an aspect ratio button and Kling adds Orientation.",
+      "details": "The model button in the bottom bar shows the current model name, with a small R icon. Click it to open the 'Model' list. It has three choices: Kling 3.0 Pro Motion Control, Runway Act Two and Wan2.2 Animate. Each entry has a short description.\n\nUse it to choose the engine that does the body swap. It needs no other input. Kling 3.0 Pro Motion Control is selected at first. Picking a model changes which extra controls appear. Runway Act Two adds an aspect ratio button. Kling adds Orientation. The note box works only with Kling and Wan2.2 Animate."
+    },
+    {
+      "feature": "Optional note box",
+      "explanation": "The wide text box in the bottom bar (placeholder \"Optional — describe the motion or scene...\") lets you add a short description to send with your video and image.",
+      "whyToUse": "Give the model a hint about the motion or scene.",
+      "inputRequired": "None, it is optional.",
+      "restrictions": "Only Kling 3.0 Pro Motion Control and Wan2.2 Animate use the note. Runway Act Two ignores it. The note appears under each result in the gallery.",
+      "details": "The wide text box in the bottom bar has the placeholder 'Optional — describe the motion or scene...'. Type a short description there. It is sent along with your video and image. The note also appears under each result in the gallery.\n\nUse it to give the model a hint about the motion or scene. It is optional, so you can leave it empty. Only Kling 3.0 Pro Motion Control and Wan2.2 Animate use the note. Runway Act Two ignores it. If your text seems to have no effect, check which model you picked. Switch to Kling or Wan2.2 Animate if you need the note."
+    },
+    {
+      "feature": "Upload progress and clearing an upload",
+      "explanation": "The two round buttons at the left of the bottom bar (video and character image) show a progress ring with a percentage while a file uploads. When ready, the button shows a small preview with a x, and clicking it again clears that upload.",
+      "whyToUse": "See that an upload worked and replace it with a different file.",
+      "inputRequired": "A video file and an image file.",
+      "restrictions": "A video must be under 50MB and an image under 10MB. Larger files show \"Video exceeds 50MB limit.\" or \"Image exceeds 10MB limit.\", and failed uploads show \"Video upload failed\" or \"Image upload failed\" with the reason.",
+      "details": "While a file uploads, the round button shows a progress ring with a percentage. When it is ready, the button shows a small preview with an x. Click the button again to clear that upload. You can then add a different file.\n\nUse it to see that an upload worked and to replace it. You need a video file and an image file. A video must be under 50MB and an image under 10MB. Larger files show 'Video exceeds 50MB limit.' or 'Image exceeds 10MB limit.' Failed uploads show 'Video upload failed' or 'Image upload failed' with the reason."
+    },
+    {
+      "feature": "Character orientation (Kling)",
+      "explanation": "When Kling 3.0 Pro Motion Control is chosen, a button \"Orientation:\" appears in the bottom bar. Its \"Orientation\" list offers Image (\"Use image orientation (Max 10s video)\") and Video (\"Use video orientation (Max 30s video)\").",
+      "whyToUse": "Decide whether the character faces the way it does in the picture or the way the person does in the video.",
+      "inputRequired": "Kling 3.0 Pro Motion Control selected.",
+      "restrictions": "Image is chosen at first. The list states a maximum video length of 10 seconds for Image and 30 seconds for Video.",
+      "details": "When Kling 3.0 Pro Motion Control is chosen, an 'Orientation:' button appears in the bottom bar. Its 'Orientation' list offers 'Image' ('Use image orientation (Max 10s video)') and 'Video' ('Use video orientation (Max 30s video)'). After you choose, the button shows image or video.\n\nUse it to decide whether the character faces the way it does in the picture or the way the person does in the video. It needs Kling 3.0 Pro Motion Control selected. 'Image' is chosen at first, and it allows a video of up to 10 seconds. Choose 'Video' for longer clips, up to 30 seconds. Match the setting to your clip length."
+    },
+    {
+      "feature": "Swap Body button and generation",
+      "explanation": "The Swap Body button at the right end of the bottom bar starts the body swap with your video, character image, model and settings. While it works it reads \"Swapping...\" and is disabled.",
+      "whyToUse": "Create the swapped video once both files are loaded.",
+      "inputRequired": "A source video, a character image, and your MuAPI key saved.",
+      "restrictions": "If a file is missing you see \"Please upload a source video first.\" or \"Please upload a character image first.\" Failures show \"Body swap generation failed\" or the reason. A reply without a video link is treated as an error.",
+      "details": "The 'Swap Body' button sits at the right end of the bottom bar. Click it to start the body swap with your video, character image, model and settings. While it works, it reads 'Swapping...' and is disabled. The new video then appears at the top of the gallery.\n\nUse it once both files are loaded. You need a source video, a character image and your MuAPI key saved. If a file is missing, you see 'Please upload a source video first.' or 'Please upload a character image first.' Failures show 'Body swap generation failed' or the reason. A reply without a video link is treated as an error. Try a shorter clip or another model."
+    },
+    {
+      "feature": "Remembered settings and results",
+      "explanation": "The studio keeps your chosen model, aspect ratio, orientation, loaded video and image, note text and up to 30 results in this browser, so they are still there when you return.",
+      "whyToUse": "Pick up where you left off.",
+      "inputRequired": "None.",
+      "restrictions": "Stored only in this browser, so another browser or device starts empty. The video and image links must still work for them to play.",
+      "details": "The studio keeps your chosen model, aspect ratio, orientation, loaded video and image, note text and up to 30 results in this browser. When you return, they are still there. You do not need to do anything to save them.\n\nUse it to pick up where you left off. It needs no input. The data is stored only in this browser, so another browser or device starts empty. The video and image links must still work for them to play. Download any result you want to keep. For files across devices, use the 'Saved' button instead of 'Library'."
     }
   ],
   "inputDetails": [
@@ -187,25 +238,29 @@
       "feature": "Library",
       "explanation": "The \"Library\" button opens an \"Asset Library\" with \"Videos\", \"Images\" and \"Results\" tabs listing files you uploaded or generated in this studio on this browser. Click \"Use\" to select one, click an item's preview to enlarge it, or use the trash icon to remove it.",
       "useCase": "Reuse a previous clip, character or result.",
-      "restrictions": "Keeps up to 30 per tab in this browser (local storage, not tied to your account); the trash icon (\"Delete from Library\") removes an entry. Files picked through \"Saved\" are not added to it."
+      "restrictions": "Keeps up to 30 per tab in this browser (local storage, not tied to your account); the trash icon (\"Delete from Library\") removes an entry. Files picked through \"Saved\" are not added to it.",
+      "inputRequired": "At least one video, image or result already uploaded or generated in this studio on this browser; the tabs are empty until then."
     },
     {
       "feature": "Saved",
       "explanation": "The \"Saved\" button opens your saved uploads and generations (shared across all studios).",
       "useCase": "Reuse files from other studios.",
-      "restrictions": "Videos and Images tabs."
+      "restrictions": "Videos and Images tabs.",
+      "inputRequired": "At least one video or image already saved from an earlier upload or generation in any studio."
     },
     {
       "feature": "Results as source",
       "explanation": "In \"Library\" > \"Results\" click \"Use\" to load a previous result as the source video.",
       "useCase": "Chain swaps.",
-      "restrictions": "Result must still be available at its link."
+      "restrictions": "Result must still be available at its link.",
+      "inputRequired": "A finished Recast result in the Library's Results tab, so generate one first."
     },
     {
       "feature": "Drag and drop",
       "explanation": "Drag a video or image onto the matching button, or onto the studio.",
       "useCase": "Faster than the file picker.",
-      "restrictions": "Dropped files go to the matching slot by type (only video and image files are used). Each upload is still checked for size and type."
+      "restrictions": "Dropped files go to the matching slot by type (only video and image files are used). Each upload is still checked for size and type.",
+      "inputRequired": "A video file (MP4, WEBM or MOV, up to 50MB) and/or an image file (JPG, PNG or WEBP, up to 10MB) on your computer."
     }
   ],
   "outputDetails": [
@@ -533,10 +588,82 @@
         "Click the button titled \"Download\" to save the result as bodyswap followed by its id, with an .mp4 extension.",
         "To remove a result, click the button titled \"Delete\" and confirm \"Are you sure you want to delete this generated item?\"."
       ],
-      "tip": "",
+      "tip": "Deleting a card only removes it from the gallery. The result stays in Library under Results, so you can still reuse it as a source video.",
       "notConfirmed": [
         "The knowledge file says the gallery keeps the 30 most recent results; the code has a 30-item limit on a list, but I did not confirm that it is this gallery."
       ]
+    },
+    {
+      "feature": "Model picker",
+      "steps": [
+        "Click the model button in the bottom bar",
+        "Read the short descriptions in the Model list",
+        "Click the model you want",
+        "Check the new controls that appear next to it"
+      ],
+      "tip": "Try the same video and image with another model if the first result is not what you wanted.",
+      "notConfirmed": [
+        "How the three models differ in quality or speed was not checked."
+      ]
+    },
+    {
+      "feature": "Optional note box",
+      "steps": [
+        "Pick Kling 3.0 Pro Motion Control or Wan2.2 Animate",
+        "Click the text box",
+        "Type a short note about the motion or scene",
+        "Click Swap Body"
+      ],
+      "tip": "Keep the note short and about movement or setting, since the video already provides the performance.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Upload progress and clearing an upload",
+      "steps": [
+        "Click the video or image round button, or drag a file onto it",
+        "Watch the ring until the preview shows",
+        "Click the preview button again to clear it (tooltip shows the file name and \"click to clear\")",
+        "Upload another file"
+      ],
+      "tip": "Hover over a loaded button to read the file name before you clear it.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Character orientation (Kling)",
+      "steps": [
+        "Pick Kling 3.0 Pro Motion Control as the model",
+        "Click the \"Orientation:\" button",
+        "Choose Image or Video from the Orientation list",
+        "Click Swap Body"
+      ],
+      "tip": "Choose Video if your clip is longer than 10 seconds.",
+      "notConfirmed": [
+        "Whether the limits are enforced for longer clips was not found in the code."
+      ]
+    },
+    {
+      "feature": "Swap Body button and generation",
+      "steps": [
+        "Add the source video and character image",
+        "Choose the model and any extra settings",
+        "Click Swap Body",
+        "Wait until the new video appears at the top of the gallery"
+      ],
+      "tip": "Check both previews before you click Swap Body.",
+      "notConfirmed": [
+        "Generation time and cost were not found in the code."
+      ]
+    },
+    {
+      "feature": "Remembered settings and results",
+      "steps": [
+        "Close the studio or refresh the page",
+        "Open Body Swap again",
+        "Check the loaded video, image and settings",
+        "Change anything and click Swap Body again"
+      ],
+      "tip": "Click a loaded button to clear it before starting a new project.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [

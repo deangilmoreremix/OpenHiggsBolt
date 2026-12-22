@@ -588,7 +588,7 @@ describe('Netlify browser discovery: a proxy that cannot start aborts the run', 
     forceProduction()
 
     try {
-      const response = await mod.handler(
+      const response = await mod.v1Handler(
         authenticatedEvent({ websiteUrl: 'https://93.184.216.34/', jobId: 'job-1' }, 'session-token-valid'),
       )
 
@@ -615,7 +615,7 @@ describe('Netlify browser discovery: a proxy that cannot start aborts the run', 
     forceProduction()
 
     try {
-      await mod.handler(
+      await mod.v1Handler(
         authenticatedEvent({ websiteUrl: 'https://93.184.216.34/', jobId: 'job-1' }, 'session-token-valid'),
       )
 

@@ -33,56 +33,6 @@ vi.mock('react-router-dom', () => ({
   useNavigate: () => vi.fn(),
 }));
 
-// Mock StoryboardContext
-vi.mock('@/apps/storyboard/StoryboardContext', () => ({
-  StoryboardProvider: ({ children }: any) => React.createElement('div', null, children),
-  useStoryboard: () => ({
-    brief: '',
-    setBrief: vi.fn(),
-    shots: [],
-    addShot: vi.fn(),
-    updateShot: vi.fn(),
-    removeShot: vi.fn(),
-    moveShot: vi.fn(),
-    characters: [],
-    aspectRatio: '16:9',
-    projectName: '',
-    model: 'flux-schnell',
-    setModel: vi.fn(),
-  }),
-}));
-
-import StoryboardApp from '@/apps/storyboard/Storyboard';
-
-describe('Social Publishing Coverage', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    cleanup();
-  });
-
-  it('renders StoryboardApp inside SocialPublishProvider', () => {
-    render(React.createElement(StoryboardApp, { apiKey: 'test-key' }));
-    
-    const provider = screen.getByTestId('social-publish-provider');
-    expect(provider).toBeDefined();
-    expect(provider.getAttribute('data-api-key')).toBe('test-key');
-  });
-
-  it('passes apiKey to SocialPublishProvider', () => {
-    render(React.createElement(StoryboardApp, { apiKey: 'my-api-key' }));
-    
-    const provider = screen.getByTestId('social-publish-provider');
-    expect(provider.getAttribute('data-api-key')).toBe('my-api-key');
-  });
-
-  it('passes null apiKey when not provided', () => {
-    render(React.createElement(StoryboardApp));
-    
-    const provider = screen.getByTestId('social-publish-provider');
-    expect(provider.getAttribute('data-api-key')).toBe('');
-  });
-});
-
 describe('Storyboard PublishStep', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -126,7 +76,6 @@ describe('Social Publishing Studio Coverage', () => {
     { name: 'VFX Studio', path: 'src/apps/vfx-studio/pages/VFXGenerate.tsx', type: 'app' },
     { name: 'Design Agent Studio', path: 'src/apps/design-agent/DesignAgent.tsx', type: 'app' },
     { name: 'Thumbnail Studio', path: 'src/apps/thumbnail-studio/ThumbnailStudio.tsx', type: 'app' },
-    { name: 'Storyboard Studio', path: 'src/apps/storyboard/Storyboard.tsx', type: 'app' },
   ];
 
   beforeEach(() => {

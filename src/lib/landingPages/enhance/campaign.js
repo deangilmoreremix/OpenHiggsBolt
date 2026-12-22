@@ -66,7 +66,9 @@ export function readinessReport(items) {
  */
 const INSECURE = 'the video link is not secure (https)';
 export function assignVideos(contacts, videos, overrides = {}) {
-  const byId = new Map((videos || []).map((v) => [v.id, v])); const byKey = new Map((videos || []).map((v) => [v.businessKey, v]));
+  // A video with no business key (one from the owner's library) is manual-only: it is never matched by company, so it
+  // can only reach a contact the owner picks it for, and it never reaches a contact whose company is blank.
+  const byId = new Map((videos || []).map((v) => [v.id, v])); const byKey = new Map((videos || []).filter((v) => v.businessKey).map((v) => [v.businessKey, v]));
   const assigned = {}; const rejected = [];
   (contacts || []).forEach((c) => {
     const ov = overrides[c.id];
@@ -74,7 +76,7 @@ export function assignVideos(contacts, videos, overrides = {}) {
     const v = byKey.get(businessKey(c)); if (!v) return;
     if (/^https:\/\//i.test(v.url)) assigned[c.id] = v.url; else rejected.push({ contactId: c.id, videoId: v.id, reason: INSECURE });
   });
-  (videos || []).forEach((v) => { if (!(contacts || []).some((c) => businessKey(c) === v.businessKey)) rejected.push({ videoId: v.id, reason: 'No contact for this video\'s business' }); });
+  (videos || []).forEach((v) => { if (v.businessKey && !(contacts || []).some((c) => businessKey(c) === v.businessKey)) rejected.push({ videoId: v.id, reason: 'No contact for this video\'s business' }); });
   return { assigned, rejected };
 }
 

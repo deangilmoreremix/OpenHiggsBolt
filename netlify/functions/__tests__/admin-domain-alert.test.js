@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fakeSupabase } from './_fakeSupabase.js';
 import { sendDomainAlerts, parseRecipients, buildDomainAlertEmail, MAX_ATTEMPTS } from '../_shared/domainAlert.js';
-import { handle } from '../admin-domain-alert.js';
+import { handle } from '../admin-domain-alert.mjs';
 import { run as sweep } from '../domain-alert-sweep.mjs';
 
 const NOW = new Date('2026-11-20T12:00:00Z');

@@ -112,25 +112,29 @@
       "feature": "Publish / Unpublish",
       "explanation": "The Publish button in the canvas top bar saves the workflow and toggles whether it is published; a toast says 'Published successfully' or 'Unpublished successfully'. Published workflows are what the Community tab lists.",
       "useCase": "Sharing a finished workflow",
-      "restrictions": "Shown only on workflows you own."
+      "restrictions": "Shown only on workflows you own.",
+      "inputRequired": "A workflow you own, open on the canvas. Publishing saves it first."
     },
     {
       "feature": "Duplicate",
       "explanation": "On a workflow you do not own the canvas is locked (the lock button shows 'This workflow can't be edited.') and the top bar shows Duplicate instead of Publish and Run All. Duplicate creates your own copy and opens it.",
       "useCase": "Customizing a template",
-      "restrictions": "Not shown on workflows you own."
+      "restrictions": "Not shown on workflows you own.",
+      "inputRequired": "A workflow you do not own, open on the canvas. You do not need to prepare anything else."
     },
     {
       "feature": "Zen mode",
       "explanation": "The expand icon (title 'Enter Zen Mode') hides the top bar and shows a floating control with a back arrow, Play, Builder and Exit Zen.",
       "useCase": "More room for the canvas or results.",
-      "restrictions": "None"
+      "restrictions": "None",
+      "inputRequired": "A workflow open in the studio, in either the Playground or the Full Workflow view."
     },
     {
       "feature": "Settings menu (Make Template, Category)",
       "explanation": "A Settings button appears in the canvas top bar only when the server flags your account to see it. It offers Make Template (or Undo Template when already a template) and Category, which opens 'Edit Workflow Category' with a Save Category button.",
       "useCase": "Organizing templates",
-      "restrictions": "Not shown to most accounts; what enables it is decided on the server."
+      "restrictions": "Not shown to most accounts; what enables it is decided on the server.",
+      "inputRequired": "An account the server allows to see Settings, and a workflow you own open on the canvas."
     }
   ],
   "featureExplanations": [
@@ -139,21 +143,120 @@
       "explanation": "Cards under Templates, My Workflows and Community. My Workflows cards have a three-dot menu with Rename and Delete.",
       "whyToUse": "Find, open, rename or delete workflows.",
       "inputRequired": "None",
-      "restrictions": "Rename/Delete appear only on My Workflows."
+      "restrictions": "Rename/Delete appear only on My Workflows.",
+      "details": "The Workflows page opens on a list of cards. Three tabs sort them: Templates, My Workflows and Community. Each card shows a category and a name. You click a card to open the workflow. On My Workflows, each card also has a three-dot menu with Rename and Delete.\n\nUse the list to find, open, rename or delete workflows. No input is needed. Rename and Delete appear only on My Workflows, so templates and community cards cannot be changed this way. If a tab is empty, you see 'No workflows found in this section.' Delete asks you to confirm before it removes the workflow."
     },
     {
       "feature": "Playground",
       "explanation": "Run a workflow from a simple form and view the results. Results come from the workflow's own outputs.",
       "whyToUse": "Use a workflow without touching the canvas.",
       "inputRequired": "The workflow's inputs",
-      "restrictions": "Run Workflow is disabled while running and for a workflow that has no id."
+      "restrictions": "Run Workflow is disabled while running and for a workflow that has no id.",
+      "details": "The Playground lets you run a workflow from a simple form. The form sits on the left and the results appear on the right. You fill in the fields, click Run Workflow and wait for the output. The results come from the workflow's own outputs.\n\nUse it when you want to work with a workflow like an app, without touching the canvas. You need to supply the workflow's inputs. Run Workflow is disabled while a run is going and for a workflow that has no id. If you open the workflow from the list, it has an id. Try a template here first to see what inputs and outputs look like."
     },
     {
       "feature": "Full Workflow canvas",
       "explanation": "Add nodes with the + button or right-click, connect them, configure them, then Run All, Publish, or click the name to Save Workflow. Press Delete to remove selected nodes.",
       "whyToUse": "Build or edit pipelines.",
       "inputRequired": "A workflow you own",
-      "restrictions": "Locked for workflows you do not own ('This workflow can't be edited.')"
+      "restrictions": "Locked for workflows you do not own ('This workflow can't be edited.')",
+      "details": "The Full Workflow canvas is where you build or edit a pipeline. You add nodes with the + button or by right-click, connect them and set each one up. Then you click Run All, click Publish, or click the workflow name to open Save Workflow. To remove selected nodes, press Delete.\n\nUse it when you want to build or change the steps of a workflow. You need a workflow you own. A workflow you do not own is locked, and the lock shows 'This workflow can't be edited.' In that case, click Duplicate to make your own copy and edit that one instead."
+    },
+    {
+      "feature": "Create Workflow and starting presets",
+      "explanation": "The Create Workflow button at the top right of the list makes a new 'Untitled Workflow' and opens it on the canvas. An empty canvas first shows 'Select a Workflow' with preset cards and a 'Dismiss & Enter Empty Canvas' button.",
+      "whyToUse": "Start a new pipeline from a preset or from nothing.",
+      "inputRequired": "A MuAPI key so the new workflow can be created.",
+      "restrictions": "Presets only show while the canvas has no nodes and you own the workflow. If creating fails, the studio shows 'Failed to initialize workflow:' followed by the reason.",
+      "details": "Create Workflow is the button at the top right of the list. It makes a new 'Untitled Workflow' and opens it on the canvas. An empty canvas first shows 'Select a Workflow' with preset cards and a 'Dismiss & Enter Empty Canvas' button. You pick a preset or start with nothing.\n\nUse it to start a new pipeline from a preset or from a blank canvas. You need a MuAPI key so the new workflow can be created. Presets show only while the canvas has no nodes and you own the workflow. If creating fails, the studio shows 'Failed to initialize workflow:' followed by the reason."
+    },
+    {
+      "feature": "Configuration fields",
+      "explanation": "In the Playground, the left panel under 'Configuration' shows one field for each input the workflow defines. Long text inputs are boxes, inputs with fixed choices are dropdowns, and other inputs are single-line boxes.",
+      "whyToUse": "Give the workflow your own text, links or choices before running it.",
+      "inputRequired": "A workflow open in the Playground that defines inputs.",
+      "restrictions": "Fields start with the workflow's default or first example. Empty fields are not sent. A workflow with no defined inputs shows no fields.",
+      "details": "In the Playground, the left panel under 'Configuration' shows one field for each input the workflow defines. Long text inputs are boxes. Inputs with fixed choices are dropdowns. Other inputs are single-line boxes. Labels use the input's title or its key.\n\nUse the fields to give the workflow your own text, links or choices before you run it. You need a workflow open in the Playground that defines inputs. Fields start with the workflow's default or first example. Empty fields are not sent. A workflow with no defined inputs shows no fields. Image and video inputs are text boxes, so paste a link instead of choosing a file."
+    },
+    {
+      "feature": "Workflow Results and Add to Video Page",
+      "explanation": "When a run finishes, the right side shows 'Workflow Results' with a COMPLETED badge and one card per output (image, video with controls, or text). Image and video cards have an 'Add to Video Page' button at the top left; hovering a card shows its id and a link button that opens the file in a new tab.",
+      "whyToUse": "Check what the workflow made and send a result on to your video page.",
+      "inputRequired": "A finished Playground run.",
+      "restrictions": "If the run fails, an 'Execution Error' panel with the error text shows instead of results. Playground stops waiting after about 30 minutes and shows 'Workflow timed out after polling.'",
+      "details": "When a run finishes, the right side shows 'Workflow Results' with a COMPLETED badge. You get one card per output: an image, a video with controls, or text. Image and video cards have an 'Add to Video Page' button at the top left. Hover a card to see its id and a link button that opens the file in a new tab.\n\nUse the results to check what the workflow made and send a result on to your video page. You need a finished Playground run. If the run fails, an 'Execution Error' panel shows the error text. Playground stops waiting after about 30 minutes and shows 'Workflow timed out after polling.'"
+    },
+    {
+      "feature": "Node menu",
+      "explanation": "On the Full Workflow canvas, the '+' button at the left (or a right-click on empty canvas) opens a menu with a 'Search nodes or models' box. It lists Input Models, Text (LLMs), Utilities, Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio and Api Node. A toolbox button adds Prompt Concatenator or Video Combiner nodes.",
+      "whyToUse": "Add the steps your pipeline needs.",
+      "inputRequired": "A workflow you own, open in Full Workflow.",
+      "restrictions": "The canvas is locked for workflows you do not own. Dragging out from a node handle and releasing on empty canvas opens the same menu showing only nodes that can connect.",
+      "details": "The node menu is how you add steps on the Full Workflow canvas. Click the '+' button at the left, or right-click on empty canvas. A menu opens with a 'Search nodes or models' box. It lists Input Models, Text (LLMs), Utilities, Generate Image, Edit Image, Generate Video, Edit Video, Generate Audio and Api Node. A toolbox button adds Prompt Concatenator or Video Combiner nodes.\n\nUse it to add the steps your pipeline needs. You need a workflow you own, open in Full Workflow. Dragging out from a node handle and releasing on empty canvas opens the same menu, showing only nodes that can connect."
+    },
+    {
+      "feature": "Connecting and removing nodes",
+      "explanation": "Drag from an output handle on one node to an input handle on another to connect them. Click a connecting line to remove it. Select a node and press Delete to remove it, and Shift lets you select several.",
+      "whyToUse": "Pass one step's result into the next step and tidy the pipeline.",
+      "inputRequired": "Two or more nodes on a canvas you own.",
+      "restrictions": "A node cannot connect to itself, and only matching handle types connect; other drops are refused. Pressing Delete also removes the lines attached to the deleted node.",
+      "details": "You link steps together by dragging from an output handle on one node to an input handle on another. That passes one step's result into the next. Click a connecting line to remove it. Select a node and press Delete to remove it. Shift lets you select several nodes.\n\nUse it to build and tidy the pipeline. You need two or more nodes on a canvas you own. A node cannot connect to itself. Only matching handle types connect, and other drops are refused. Pressing Delete also removes the lines attached to the deleted node, so check the connections afterward."
+    },
+    {
+      "feature": "Node Properties panel",
+      "explanation": "Click one node and a 'Properties' panel opens on the right. It has a Model dropdown with a 'Search models...' box, the model's own fields, a 'Mark as Output' switch and a Generate button that runs just that node. The x at the top right closes it.",
+      "whyToUse": "Choose a model, set its options and test one step without running everything.",
+      "inputRequired": "A node selected on a canvas you own.",
+      "restrictions": "The panel opens only when exactly one node is selected, and not for a Prompt Concatenator. Generate shows '$' and an amount, or 'Free', when a cost is reported. Without a model it shows 'Please select a model first'.",
+      "details": "Click one node and a 'Properties' panel opens on the right. It has a Model dropdown with a 'Search models...' box and the model's own fields. It also has a 'Mark as Output' switch and a Generate button that runs just that node. The x at the top right closes the panel.\n\nUse it to choose a model, set its options and test one step without running everything. You need a node selected on a canvas you own. The panel opens only when exactly one node is selected, and not for a Prompt Concatenator. Generate shows '$' and an amount, or 'Free', when a cost is reported. Without a model it shows 'Please select a model first'."
+    },
+    {
+      "feature": "Run All",
+      "explanation": "Run All at the top right saves the workflow and runs every node. The button reads 'Running...' while it works, and adds a dollar amount in brackets when the nodes report a total cost above zero. Node results appear on the nodes as they finish.",
+      "whyToUse": "Run the whole pipeline in one click.",
+      "inputRequired": "A workflow you own with nodes set up, and your MuAPI key.",
+      "restrictions": "The button is disabled while a run is going. A toast says 'Workflow failed on some nodes' if any node fails, and 'Failed to get workflow status' if progress cannot be read. Progress is checked every 3 seconds.",
+      "details": "Run All is at the top right of the canvas. It saves the workflow and runs every node in one click. The button reads 'Running...' while it works. It adds a dollar amount in brackets when the nodes report a total cost above zero. Node results appear on the nodes as they finish.\n\nUse it to run the whole pipeline. You need a workflow you own with nodes set up, and your MuAPI key. The button is disabled while a run is going. A toast says 'Workflow failed on some nodes' if any node fails, and 'Failed to get workflow status' if progress cannot be read. Progress is checked every 3 seconds. Check the cost first before big runs."
+    },
+    {
+      "feature": "Save Workflow and workflow name",
+      "explanation": "The workflow name at the top of the canvas, shown with a small edit icon, opens a 'Save Workflow' box. It has a 'Workflow Name' field (placeholder 'Enter Workflow Name') with Cancel and Save buttons.",
+      "whyToUse": "Give the workflow a clear name and save your changes.",
+      "inputRequired": "A workflow you own, open in Full Workflow.",
+      "restrictions": "The name button is disabled on workflows you do not own. A failed save shows a message starting 'Failed:' or 'Error:'.",
+      "details": "The workflow name at the top of the canvas is shown with a small edit icon. Click it to open a 'Save Workflow' box. The box has a 'Workflow Name' field with the placeholder 'Enter Workflow Name', plus Cancel and Save buttons. Type a name and click Save.\n\nUse it to give the workflow a clear name and keep your changes. You need a workflow you own, open in Full Workflow. The name button is disabled on workflows you do not own. A failed save shows a message starting 'Failed:' or 'Error:'. Run All and Publish both save the workflow first, so you do not have to save before running."
+    },
+    {
+      "feature": "Canvas view controls",
+      "explanation": "The round toolbar on the left of the canvas has icon buttons: Zoom in, Zoom out, fit the whole workflow into view, and a pointer button that switches between dragging a selection box and panning the canvas. The canvas zooms between 0.1 and 4 times.",
+      "whyToUse": "Move around and see big workflows.",
+      "inputRequired": "A workflow open in Full Workflow.",
+      "restrictions": "The buttons carry icons only, with no text labels. On a workflow you do not own, a lock button shows 'This workflow can't be edited.'",
+      "details": "A round toolbar on the left of the canvas helps you move around. It has icon buttons for Zoom in and Zoom out. It has a button that fits the whole workflow into view. It also has a pointer button that switches between dragging a selection box and panning the canvas. The canvas zooms between 0.1 and 4 times.\n\nUse the controls to move around and see big workflows. You only need a workflow open in Full Workflow. The buttons carry icons only, with no text labels. On a workflow you do not own, a lock button shows 'This workflow can't be edited.' Use fit-to-view if you lose track of where your nodes are."
+    },
+    {
+      "feature": "Upload input nodes",
+      "explanation": "Input nodes under 'Input Models' let you add your own image, video or audio to a workflow. The node shows a drop area with the hint 'Hint: drag and drop file(s) here', an 'Uploading... N%' progress, and the file's dimensions and size once loaded.",
+      "whyToUse": "Start a pipeline from your own file.",
+      "inputRequired": "An image, video or audio file in an accepted format.",
+      "restrictions": "Images: jpeg, png, webp, gif, avif. Video: mp4, webm. Audio: mpeg, wav, webm. Other types show 'Please upload a valid <type> file'. A failed upload shows 'Upload failed.'",
+      "details": "Input nodes under 'Input Models' let you add your own image, video or audio to a workflow. The node shows a drop area with the hint 'Hint: drag and drop file(s) here'. While the file loads you see 'Uploading... N%'. Once loaded, the node shows the file's dimensions and size.\n\nUse them to start a pipeline from your own file. You need an image, video or audio file in an accepted format. Images: jpeg, png, webp, gif, avif. Video: mp4, webm. Audio: mpeg, wav, webm. Other types show 'Please upload a valid <type> file'. A failed upload shows 'Upload failed.' Uploads happen on the canvas, not in the Playground."
+    },
+    {
+      "feature": "Node history and options menu",
+      "explanation": "Each image or video node has a three-dot menu with Duplicate, Download (when there is a result), Set Thumbnail (image nodes) and Delete Node. A counter such as 1/3 with arrows steps through earlier results, with a delete button for one entry.",
+      "whyToUse": "Copy a node, save its result, set a cover picture and review earlier runs.",
+      "inputRequired": "A node that has produced a result, on a workflow you own.",
+      "restrictions": "Delete Node and deleting a history entry both ask you to confirm. Set Thumbnail shows 'Cover image updated successfully' when it works.",
+      "details": "Each image or video node has a three-dot menu. It offers Duplicate, Download when there is a result, Set Thumbnail for image nodes and Delete Node. A counter such as 1/3 with arrows steps through earlier results. A delete button removes one entry.\n\nUse it to copy a node, save its result, set a cover picture and review earlier runs. You need a node that has produced a result, on a workflow you own. Delete Node and deleting a history entry both ask you to confirm. Set Thumbnail shows 'Cover image updated successfully' when it works. Download only appears once the node has a result."
+    },
+    {
+      "feature": "AI Assistant chat in the canvas",
+      "explanation": "On a workflow you own, a round chat button at the bottom right opens an 'AI Assistant' panel. It says 'Welcome!' and offers four suggestions, such as creating a workflow that makes an image and then a video. You type in 'Type a message...' and press Enter to send.",
+      "whyToUse": "Ask for help building or changing a pipeline in plain words.",
+      "inputRequired": "A workflow you own, open on the canvas.",
+      "restrictions": "Sending saves the workflow first. If something goes wrong the assistant answers 'Sorry, I encountered an error processing your request.' Not shown on workflows you do not own.",
+      "details": "On a workflow you own, a round chat button sits at the bottom right of the canvas. It opens an 'AI Assistant' panel that says 'Welcome!' and offers four suggestions, such as creating a workflow that makes an image and then a video. You type in 'Type a message...' and press Enter to send.\n\nUse it to ask for help building or changing a pipeline in plain words. You need a workflow you own, open on the canvas. Sending saves the workflow first. If something goes wrong, the assistant answers 'Sorry, I encountered an error processing your request.' The chat is not shown on workflows you do not own."
     }
   ],
   "outputs": [
@@ -501,6 +604,160 @@
       "notConfirmed": [
         "Connecting nodes by dragging from a handle was not traced in the code; the step follows the canvas labels only."
       ]
+    },
+    {
+      "feature": "Create Workflow and starting presets",
+      "steps": [
+        "Open the Workflows tab and click Create Workflow",
+        "Wait for the canvas to open with the title 'Select a Workflow'",
+        "Click a preset card to load its nodes, or click 'Dismiss & Enter Empty Canvas' to start blank",
+        "Click the workflow name at the top and save it with a clear name"
+      ],
+      "tip": "Loading a preset fills the canvas with ready-made nodes and connections, so you only change their settings.",
+      "notConfirmed": [
+        "The names and contents of the preset cards; they come from the canvas code and were not listed here."
+      ]
+    },
+    {
+      "feature": "Configuration fields",
+      "steps": [
+        "Open a workflow and stay on the Playground tab",
+        "Read the label above each field under Configuration",
+        "Type in text boxes, pick from dropdowns, and paste a link into any image or video field",
+        "Click Run Workflow when the fields look right"
+      ],
+      "tip": "Image and video inputs here are plain text boxes, so paste a link to the file instead of looking for an upload button.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Workflow Results and Add to Video Page",
+      "steps": [
+        "Click Run Workflow and wait for 'Running Pipeline' to finish",
+        "Look through the cards under 'Workflow Results'",
+        "Hover a card and click the link button to open the file in a new tab",
+        "Click 'Add to Video Page' on an image or video card to use it there"
+      ],
+      "tip": "Text outputs show as plain text in the card, so check the output node in Full Workflow if you expected an image.",
+      "notConfirmed": [
+        "What the video page does with the added result after the click."
+      ]
+    },
+    {
+      "feature": "Node menu",
+      "steps": [
+        "Open a workflow you own and click Full Workflow",
+        "Click the '+' button on the left, or right-click an empty part of the canvas",
+        "Type in 'Search nodes or models', or hover a group to see its models",
+        "Click a model to place its node on the canvas",
+        "For helper nodes, click the toolbox button and choose Prompt Concatenator or Video Combiner"
+      ],
+      "tip": "Type part of a model name in the search box instead of opening each group.",
+      "notConfirmed": [
+        "Which models appear in each group; they are loaded for each workflow from the server."
+      ]
+    },
+    {
+      "feature": "Connecting and removing nodes",
+      "steps": [
+        "Drag from the output handle of one node to a matching input handle of another",
+        "Click a line once to remove it",
+        "Click a node to select it, or hold Shift and click several",
+        "Press Delete to remove the selected nodes"
+      ],
+      "tip": "A single node also has a three-dot menu with Delete Node, which asks you to confirm first.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Node Properties panel",
+      "steps": [
+        "Click one node on the canvas",
+        "Open the Model dropdown and search or pick a model",
+        "Fill in the fields that appear",
+        "Turn on 'Mark as Output' for a node whose result you want treated as an output",
+        "Click Generate to run only this node"
+      ],
+      "tip": "Generate saves the workflow first, so you can test a node before using Run All.",
+      "notConfirmed": [
+        "What each model's fields mean; they come from the server's model list.",
+        "Exactly where a node marked as output shows up in the Playground results."
+      ]
+    },
+    {
+      "feature": "Run All",
+      "steps": [
+        "Open your workflow on the Full Workflow tab",
+        "Check the total in brackets next to Run All, if shown",
+        "Click Run All",
+        "Watch each node fill in its result and wait for the button to return to Run All"
+      ],
+      "tip": "You do not have to save first; Run All saves for you.",
+      "notConfirmed": [
+        "The real cost of any run; the total is whatever the nodes report."
+      ]
+    },
+    {
+      "feature": "Save Workflow and workflow name",
+      "steps": [
+        "Click the workflow name at the top of the canvas",
+        "Type a name in 'Enter Workflow Name'",
+        "Click Save",
+        "Click All Workflows or the back arrow when finished"
+      ],
+      "tip": "Run All, Publish and the Generate button also save, so you rarely need to save by hand.",
+      "notConfirmed": [
+        "Whether the typed name replaces the old name in the list straight away."
+      ]
+    },
+    {
+      "feature": "Canvas view controls",
+      "steps": [
+        "Open Full Workflow",
+        "Click the zoom icons to make the canvas larger or smaller",
+        "Click the fit icon to show every node",
+        "Click the pointer icon to switch between selecting and panning"
+      ],
+      "tip": "After adding nodes, use the fit icon to bring them all back into view.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Upload input nodes",
+      "steps": [
+        "Add an input node from Input Models in the node menu",
+        "Drag a file onto the node, or click the upload icon to choose one",
+        "Wait for 'Uploading... N%' to finish",
+        "Connect the node's output to the node that should use the file"
+      ],
+      "tip": "Pick the input node that matches your file type, since each one only takes its own kind of file.",
+      "notConfirmed": [
+        "Maximum file size for these nodes.",
+        "The exact names of the input nodes in the menu."
+      ]
+    },
+    {
+      "feature": "Node history and options menu",
+      "steps": [
+        "Click the three-dot button on a node",
+        "Choose Duplicate, Download, Set Thumbnail or Delete Node",
+        "Use the arrows next to the 1/3 style counter to look at earlier results",
+        "Delete a history entry with its delete button and confirm"
+      ],
+      "tip": "Set Thumbnail makes the node's image the workflow's cover picture.",
+      "notConfirmed": [
+        "Where the cover picture shows besides the workflow card."
+      ]
+    },
+    {
+      "feature": "AI Assistant chat in the canvas",
+      "steps": [
+        "Open your workflow on Full Workflow",
+        "Click the chat button at the bottom right",
+        "Click a suggestion or type in 'Type a message...' and press Enter",
+        "Use Wide View to enlarge the panel and Clear Chat History to start over"
+      ],
+      "tip": "Shift+Enter adds a new line without sending.",
+      "notConfirmed": [
+        "How the assistant changes the canvas, and any limits on its use."
+      ]
     }
   ],
   "advancedFeatureDirections": [
@@ -538,7 +795,7 @@
         "Use the floating control at the top: the back arrow goes to All Workflows, Play opens the playground, and Builder opens the builder.",
         "Click Exit Zen to bring the top bar back."
       ],
-      "tip": "",
+      "tip": "Use Play and Builder in the floating control to switch views without leaving Zen mode, and click Exit Zen to bring the top bar back.",
       "notConfirmed": []
     },
     {
@@ -550,7 +807,7 @@
         "In the Edit Workflow Category window, type a name in the box marked Enter category....",
         "Click Save Category."
       ],
-      "tip": "",
+      "tip": "Make Template saves the workflow first and shows the same \"Published successfully\" message as Publish, so check that the item now reads Undo Template.",
       "notConfirmed": [
         "Whether a given account sees the Settings button depends on a server flag that was not traced."
       ]

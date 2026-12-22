@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../_shared/clerkAuth.js', () => ({ withClerkAuth: (fn) => fn }));
-const { handle, buildSession, sanitizeTools } = await import('../timeline-voice.js');
+const { handle, buildSession, sanitizeTools } = await import('../timeline-voice.mjs');
 const KEY = 'sk-test0123456789abcdefghijkl';
 
 describe('timeline-voice (Realtime client secret, user key)', () => {
@@ -32,7 +32,7 @@ describe('timeline-voice (Realtime client secret, user key)', () => {
 
 describe('timeline-voice — Voice Director session (CineGen port)', () => {
   it('forwards the WebRTC offer with the user key and returns the answer SDP', async () => {
-    const { realtimeCall } = await import('../timeline-voice.js');
+    const { realtimeCall } = await import('../timeline-voice.mjs');
     const calls = [];
     const fetchImpl = async (url, init) => { calls.push({ url, auth: init.headers.Authorization, form: init.body }); return new Response('v=0 answer', { status: 200 }); };
     const r = await realtimeCall({ sdp: 'v=0 offer', voice: 'marin' }, { key: 'sk-user', fetchImpl });
@@ -42,7 +42,7 @@ describe('timeline-voice — Voice Director session (CineGen port)', () => {
     expect(JSON.parse(calls[0].form.get('session')).audio.output.voice).toBe('marin');
   });
   it('needs the user key', async () => {
-    const { realtimeCall } = await import('../timeline-voice.js');
+    const { realtimeCall } = await import('../timeline-voice.mjs');
     expect((await realtimeCall({ sdp: 'x' }, { key: '' })).statusCode).toBe(401);
   });
 });

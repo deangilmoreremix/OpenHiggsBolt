@@ -19,7 +19,7 @@ describe('FeaturePriceList', () => {
     const el = await screen.findByTestId('feature-price-list');
     await screen.findByText('Upgrades');
     const rows = el.querySelectorAll('li');
-    const core = STUDIO_DEMOS.filter((d) => d.id !== 'go-ai-viral' && d.id !== 'smartwarmupai').length;
+    const core = STUDIO_DEMOS.filter((d) => !['go-ai-viral', 'smartwarmupai', 'video-outreach', 'agentsdr'].includes(d.id)).length;
     expect(rows).toHaveLength(core + 4);
     // the static count behind the struck-out total must match the real list
     const { FEATURE_COUNT, TOTAL_VALUE } = await import('@/lib/cyberWeek');

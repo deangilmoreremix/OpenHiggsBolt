@@ -134,37 +134,43 @@
       "feature": "Storyboard hand-off",
       "explanation": "If you used Send to in Storyboard and chose VFX Studio, the combined scene prompt (or project name) fills the prompt box and the aspect ratio is copied.",
       "useCase": "Continue a storyboard as an effect clip.",
-      "restrictions": "Only prompt and aspect ratio are used; you still add an image and pick an effect."
+      "restrictions": "Only prompt and aspect ratio are used; you still add an image and pick an effect.",
+      "inputRequired": "A storyboard with a scene prompt or project name, sent with 'Send to' and VFX Studio. You still add your own image (JPEG, PNG or WebP, up to 10 MB) and choose an effect."
     },
     {
       "feature": "Landing-page template",
       "explanation": "Opening VFX Studio from a template fills the prompt and, if present, the aspect ratio.",
       "useCase": "Start from a template idea.",
-      "restrictions": "You still add an image and pick an effect."
+      "restrictions": "You still add an image and pick an effect.",
+      "inputRequired": "Open VFX Studio from a landing-page template. You still add your own image (JPEG, PNG or WebP, up to 10 MB) and choose an effect."
     },
     {
       "feature": "Post to social",
       "explanation": "Opens the Publish to social window with the finished video.",
       "useCase": "Publish the result.",
-      "restrictions": "Opens the Publish to social window; what it offers is defined by the Social Publishing component, see its guide."
+      "restrictions": "Opens the Publish to social window; what it offers is defined by the Social Publishing component, see its guide.",
+      "inputRequired": "A finished video in the result area. The button only appears once the video is ready, and it shows YouTube, Instagram and TikTok icons."
     },
     {
       "feature": "Enhance",
       "explanation": "Button next to the result that opens the AI assistant with the video.",
       "useCase": "Improve or continue with the finished video.",
-      "restrictions": "Exact assistant options not verified."
+      "restrictions": "Exact assistant options not verified.",
+      "inputRequired": "A finished video in the result area. The button only appears once the video is ready."
     },
     {
       "feature": "Add to Video Page",
       "explanation": "Button next to the result that opens the Video Pages picker with the finished video attached.",
       "useCase": "Put the clip on a landing page",
-      "restrictions": "Needs a hosted https video link"
+      "restrictions": "Needs a hosted https video link",
+      "inputRequired": "A finished video whose link starts with https. If the result is stored only in your browser, the button is greyed out and its hover text says to save or upload it first."
     },
     {
       "feature": "Personalize",
       "explanation": "When an image is loaded, a Personalize button appears next to the Effect: line and hands the image to the personalization window.",
       "useCase": "Personalize the source image",
-      "restrictions": "The personalization window is a separate component"
+      "restrictions": "The personalization window is a separate component",
+      "inputRequired": "An image loaded in the input bar (added, dropped or pasted as a link). Without an image the button does not appear."
     }
   ],
   "featureExplanations": [
@@ -173,28 +179,96 @@
       "explanation": "Cards grouped in three tabs; each tab label shows its count (64, 47 and 9), and Search effects... filters the open tab by name.",
       "whyToUse": "Find the right look quickly.",
       "inputRequired": "none",
-      "restrictions": "The catalogue is fixed."
+      "restrictions": "The catalogue is fixed.",
+      "details": "The effect catalogue is a set of named preset cards below the input panel. They are grouped in three tabs: AI Effects, Motion Controls and VFX. Each tab label shows its card count (64, 47 and 9). The search box, Search effects..., filters the open tab by name. If nothing matches, the page says No effects match.\n\nUse it to find the right look quickly. No input is needed. Remember that the catalogue is fixed, so you cannot add your own preset. Search only looks inside the tab you are on, so switch tabs if you cannot find a name. The preset name decides the look of the video."
     },
     {
       "feature": "Image input",
       "explanation": "Add image, drag and drop, or paste an image URL.",
       "whyToUse": "Supply the picture that the effect transforms.",
       "inputRequired": "an image",
-      "restrictions": "JPEG, PNG or WebP up to 10 MB."
+      "restrictions": "JPEG, PNG or WebP up to 10 MB.",
+      "details": "The image input is the picture that the effect transforms. You click the Add image square on the left of the input panel, drag a file onto it, or paste an https:// link into the image URL box and press Enter. When the image shows in the square, it is loaded. The Remove image button clears it if you picked the wrong one.\n\nYou need an image. Files must be JPEG, PNG or WebP, up to 10 MB. A pasted link must have a path that ends in .jpg, .jpeg, .png or .webp. Without an image, Generate shows 'Upload an image or paste an image URL first'."
     },
     {
       "feature": "Settings row",
       "explanation": "Aspect, Duration, Size and Quality.",
       "whyToUse": "Control the shape, length and detail of the video.",
       "inputRequired": "none (defaults are set)",
-      "restrictions": "Only the listed options are offered."
+      "restrictions": "Only the listed options are offered.",
+      "details": "The settings row sits under the input panel. It has four choices: Aspect, Duration, Size and Quality. Aspect is 9:16 Portrait, 16:9 Landscape or 1:1 Square. Duration is 5s or 10s. Size is 480p or 720p. Quality is Medium or High.\n\nUse it to control the shape, length and detail of the video. You do not have to set anything, because defaults are set: 16:9 Landscape, 5s, 480p and Medium. Only the listed options are offered. Test an effect with the defaults, then raise Size and Quality for the final version. Choose Aspect before you generate, because changing it means regenerating."
     },
     {
       "feature": "Cancel",
       "explanation": "A Cancel button appears in the input panel while the video is queued or processing. It stops the studio from waiting and discards the result.",
       "whyToUse": "Stop a generation you do not need.",
       "inputRequired": "none",
-      "restrictions": "Only while running. The code notes MuAPI has no public cancel endpoint, so the stop on the provider side is best effort."
+      "restrictions": "Only while running. The code notes MuAPI has no public cancel endpoint, so the stop on the provider side is best effort.",
+      "details": "A Cancel button appears in the input panel while the video is queued or processing. Clicking it stops the studio from waiting and discards the result. Use it to stop a generation you do not need.\n\nNothing needs to be prepared. The button is shown only while a job is running. Be aware that the code notes MuAPI has no public cancel endpoint. So the stop on the provider side is best effort, and a job may still finish there. Cancel early only when you do not need the result. If you want a different take after cancelling, change your settings and click Generate again."
+    },
+    {
+      "feature": "Choosing an effect card",
+      "explanation": "Each effect is a card with a preview picture and its name at the bottom. Clicking a card selects it, gives it a bright outline, and the input panel then reads \"Effect:\" followed by the name.",
+      "whyToUse": "Decide which look or camera move is applied to your image.",
+      "inputRequired": "None.",
+      "restrictions": "One effect is used at a time; picking another card replaces the first. Until you pick one the panel says \"Pick an effect below, add an image, then Generate.\" and Generate shows \"Select an effect first\".",
+      "details": "Each effect is a card with a preview picture and its name at the bottom. You click a card to select it. The card gets a bright outline, and the input panel reads 'Effect:' followed by the name. Until you pick one, the panel says 'Pick an effect below, add an image, then Generate.'\n\nUse it to decide which look or camera move is applied to your image. No other input is needed. Only one effect is used at a time, so picking another card replaces the first. Without a choice, Generate shows 'Select an effect first'. The preview is only a sample, and your result depends on your image."
+    },
+    {
+      "feature": "Optional description box",
+      "explanation": "The text box in the input panel (placeholder \"Optional: describe the subject (e.g. \"a red sports car\")\") lets you add a few words about what is in the picture.",
+      "whyToUse": "Help the effect understand the subject.",
+      "inputRequired": "None, it is optional.",
+      "restrictions": "What you type is added on top of the chosen effect; the effect name still picks the look. A Storyboard or template hand-off can fill this box.",
+      "details": "The optional description box is in the input panel. Its placeholder starts with 'Optional: describe the subject'. You type a few words about what is in the picture, for example a red sports car. The text is added on top of the chosen effect.\n\nUse it to help the effect understand the subject. It is optional, and you can leave it empty at first. The effect name still picks the look, so the box will not change the style. For a different look, choose a different card. A Storyboard or template hand-off can fill this box for you, and you can edit the text before you generate."
+    },
+    {
+      "feature": "Generate button and your key",
+      "explanation": "The Generate ✨ button at the right of the settings row starts the video. While it works it reads \"Generating…\". If no MuAPI key is set, the studio asks for it and starts the video once you add it.",
+      "whyToUse": "Create the video from your image, effect and settings.",
+      "inputRequired": "An image, a chosen effect, and a saved MuAPI key.",
+      "restrictions": "Without an effect you see \"Select an effect first\"; without an image \"Upload an image or paste an image URL first\". The server also needs SmartVideo GO access and allows 10 requests per 60 seconds for one key.",
+      "details": "The Generate button is at the right of the settings row. Click it to start the video. While it works, it reads 'Generating…'. If no MuAPI key is set, the studio asks for it and starts the video once you add it.\n\nYou need an image, a chosen effect and a saved MuAPI key. Without an effect you see 'Select an effect first'. Without an image you see 'Upload an image or paste an image URL first'. The server routes also check for SmartVideo GO access. They allow 10 requests per 60 seconds for one key. If you go over, wait a minute and try again."
+    },
+    {
+      "feature": "Generating window and progress",
+      "explanation": "After you click Generate, a window titled \"⏳ Generating your video...\" shows a progress bar and the Request ID. The input panel also shows a status line such as \"Processing video... N%\". On failure the window shows \"Error:\" and the reason.",
+      "whyToUse": "See how the job is going and find out when it is done.",
+      "inputRequired": "A started generation.",
+      "restrictions": "The percentage is an estimate. The studio checks every 5 seconds for about 15 minutes, then shows \"Generation timed out. Please try again.\" The × in the window's corner closes it and clears the result.",
+      "details": "After you click Generate, a window titled 'Generating your video...' opens. It shows a progress bar and the Request ID. The input panel also shows a status line such as 'Processing video... N%'. If the job fails, the window shows 'Error:' and the reason.\n\nUse it to see how the job is going and when it is done. You only need a started generation. The percentage is an estimate. The studio checks every 5 seconds for about 15 minutes, then shows 'Generation timed out. Please try again.' The video is ready when the window says 'Your video is ready!'. The x in the corner closes the window and clears the result."
+    },
+    {
+      "feature": "Download and Copy URL",
+      "explanation": "Under the finished video, \"Download\" saves an MP4 and \"Copy URL\" copies the video's web address (the button briefly shows \"Copied\"). The same Download button is in the ready window.",
+      "whyToUse": "Keep the video or share its link.",
+      "inputRequired": "A finished video.",
+      "restrictions": "The download file is named from the effect, such as vfx-Fire.mp4. If saving fails the video opens in a new tab instead.",
+      "details": "Under the finished video, Download saves an MP4 file. Copy URL copies the video's web address, and the button briefly shows 'Copied'. The same Download button is also in the ready window.\n\nUse them to keep the video or share its link. You need a finished video. The download file is named from the effect, such as vfx-Fire.mp4. If saving fails, the video opens in a new tab instead, and you can save it from there. The studio also saves the video to your account, so it can appear in the Library tab."
+    },
+    {
+      "feature": "Regenerate and New Video",
+      "explanation": "In the result panel, \"Regenerate\" runs the same image, effect and settings again. \"New Video\" clears the image, effect, description and result so you can start fresh.",
+      "whyToUse": "Try another take or begin a different video.",
+      "inputRequired": "A finished video.",
+      "restrictions": "Regenerate only works after a generation in the current visit, otherwise it shows \"No previous generation to retry\". New Video does not delete your downloaded files.",
+      "details": "Both buttons are in the result panel. Regenerate runs the same image, effect and settings again. New Video clears the image, effect, description and result so you can start fresh.\n\nUse them to try another take or to begin a different video. You need a finished video. Regenerate only works after a generation in the current visit. Otherwise it shows 'No previous generation to retry'. New Video does not delete your downloaded files. Choose Regenerate when you like the setup but want another take, and New Video for a new image or effect."
+    },
+    {
+      "feature": "Remembered settings and refresh recovery",
+      "explanation": "The studio remembers your category tab, effect, image link, description, Aspect, Size, Duration and Quality in this browser. If you refresh while a video is being made, it picks up the running job again.",
+      "whyToUse": "Keep working after a refresh or when you come back later.",
+      "inputRequired": "None.",
+      "restrictions": "Stored in this browser only. Only video jobs that are queued or processing are resumed after a refresh.",
+      "details": "The studio remembers your category tab, effect, image link, description, Aspect, Size, Duration and Quality in this browser. If you refresh the page while a video is being made, the studio picks up the running job again. You do not have to do anything.\n\nUse it to keep working after a refresh or when you come back later. No input is needed. The data is stored in this browser only. Only video jobs that are queued or processing are resumed after a refresh. If you see your last settings and want a clean start, click New Video after a result, or change the values by hand."
+    },
+    {
+      "feature": "Saved to your account library",
+      "explanation": "When a video finishes, the studio also saves it to your account so it can appear in the Library tab.",
+      "whyToUse": "Find your effect videos again without keeping the page open.",
+      "inputRequired": "A finished video and a signed-in account.",
+      "restrictions": "No separate limit found in the code beyond what the studio already checks.",
+      "details": "When a video finishes, the studio also saves it to your account. It can then appear in the Library tab. You do not need to press anything.\n\nUse it to find your effect videos again without keeping the page open. You need a finished video and a signed-in account. Do not rely on it as the only copy of an important clip. Click Download to keep an MP4 yourself."
     }
   ],
   "outputs": [
@@ -622,6 +696,103 @@
       "tip": "Cancel is only available while a video is running.",
       "notConfirmed": [
         "That the button label returns to \"Generate ✨\" after a cancel, and what the progress window shows, were not confirmed in code."
+      ]
+    },
+    {
+      "feature": "Choosing an effect card",
+      "steps": [
+        "Choose a tab: AI Effects, Motion Controls or VFX",
+        "Click a card you like",
+        "Check the Effect: name above the text box",
+        "Add your image and click Generate"
+      ],
+      "tip": "Pick the card first so you can read its name in the Effect: line before spending time on other settings.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Optional description box",
+      "steps": [
+        "Click the text box in the input panel",
+        "Type a short phrase about your subject",
+        "Click Generate"
+      ],
+      "tip": "Keep it to the subject, such as \"a red sports car\", and let the effect card decide the style.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Generate button and your key",
+      "steps": [
+        "Add an image and pick an effect",
+        "Choose Aspect, Duration, Size and Quality",
+        "Click Generate ✨",
+        "Add your MuAPI key when asked",
+        "Wait for the Generating your video... window"
+      ],
+      "tip": "Fix any red message under the panel before clicking again.",
+      "notConfirmed": [
+        "Whether the 10 per minute limit applies to every plan was not checked."
+      ]
+    },
+    {
+      "feature": "Generating window and progress",
+      "steps": [
+        "Click Generate ✨",
+        "Watch the progress bar and status text",
+        "When the window says \"Your video is ready!\", click Download or Close",
+        "If it shows Error:, click Close and try again"
+      ],
+      "tip": "Use Close, not the ×, if you want to keep the result panel below.",
+      "notConfirmed": [
+        "Real waiting time was not found in the code."
+      ]
+    },
+    {
+      "feature": "Download and Copy URL",
+      "steps": [
+        "Wait for \"Your video is ready!\"",
+        "Click Download in the window, or Close and use the result panel",
+        "Click Copy URL to copy the link",
+        "Paste the link where you need it"
+      ],
+      "tip": "Download soon after it finishes, because links from the provider may not last forever.",
+      "notConfirmed": [
+        "How long the video link stays valid was not found in the code."
+      ]
+    },
+    {
+      "feature": "Regenerate and New Video",
+      "steps": [
+        "Finish a video first",
+        "Click Regenerate to try the same settings again",
+        "Click New Video to clear everything",
+        "Add a new image and effect"
+      ],
+      "tip": "Change one setting, such as Quality, before using Regenerate if you want a different result.",
+      "notConfirmed": [
+        "Whether a new take costs the same as the first was not found in the code."
+      ]
+    },
+    {
+      "feature": "Remembered settings and refresh recovery",
+      "steps": [
+        "Make your choices",
+        "Refresh the page or come back later",
+        "Check the effect, image and settings",
+        "Click Generate ✨ when ready"
+      ],
+      "tip": "Click New Video if you want the studio to forget your old choices.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Saved to your account library",
+      "steps": [
+        "Finish a video",
+        "Open the Library tab in the studio list",
+        "Look for the new video there"
+      ],
+      "tip": "Use the Library tab to reopen videos from earlier sessions.",
+      "notConfirmed": [
+        "The Library tab's own layout was not read for this guide."
       ]
     }
   ],

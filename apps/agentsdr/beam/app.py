@@ -28,6 +28,9 @@ pod = Pod(
     disks=[DurableDisk(name="agentsdr-data", size="20Gi", mount_path="/data")],
     secrets=SECRETS,
     env={"APP_URL": APP_URL},
-    keep_warm_seconds=1800,  # scheduled jobs pause while the pod is scaled to zero; keep it warm longer than the default
+    keep_warm_seconds=300,  # was 1800 (30 min): scale down 5 min after the last request.
+                            # scheduled jobs pause while the pod is scaled to zero, and this is a shared
+                            # service that wakes other workers, so do not go below ~300s without checking
+                            # the job schedule; keep_warm_seconds=0 would stop as soon as idle.
     authorized=False,  # the browser reaches it directly (agentsdr.smartvid.app); AgentSDR has its own sign-in
 )

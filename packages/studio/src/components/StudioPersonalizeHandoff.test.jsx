@@ -177,4 +177,20 @@ describe('studio → Personalization Modal hand-off', () => {
     expect(toolbarOptions.originStudio).toBe('edit');
     expect(toolbarOptions.media.url).toBeNull();
   });
+
+  it('EditStudio offers the latest-creation control on its tool gallery too', async () => {
+    window.history.replaceState(null, '', '/studio/edit');
+    let ctx = null;
+    const render = (options, context) => {
+      ctx = context;
+      return renderPersonalizeAction(options, context);
+    };
+    const { container, root } = mount(<EditStudio apiKey="fake-key" renderPersonalizeAction={render} />);
+    roots.push({ container, root });
+    await flush();
+
+    expect(container.querySelector(`#${TOOLBAR_TRIGGER_ID}`)).not.toBeNull();
+    expect(ctx).toEqual({ placement: 'toolbar', latest: true });
+    expect(toolbarOptions.originStudio).toBe('edit');
+  });
 });

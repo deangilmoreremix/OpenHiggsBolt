@@ -1,3 +1,4 @@
+import { isFootage } from './footage';
 import { motionCardId, resolveMotionTemplate } from '@/data/motionRecipeCatalog';
 import { BRAND_SCENES, isBrandScene, type DirectorPlan } from './directorPlan';
 import { isMusicTrack, projectEndFrame, type ClipData, type ProjectData } from '../types';
@@ -25,7 +26,7 @@ export function checkAssembly(project: ProjectData, plan: DirectorPlan, opts: { 
   const issues: string[] = [];
   const warnings: string[] = [];
   const clips = project.tracks.flatMap((t) => t.clips);
-  const isShot = (c: ClipData) => c.cardId.startsWith('demo:') || c.cardId === 'inkpress-title-card' || c.cardId === 'video-clip' || Object.values(BRAND_SCENES).some((b) => b.cardId === c.cardId);
+  const isShot = (c: ClipData) => c.cardId.startsWith('demo:') || c.cardId === 'inkpress-title-card' || isFootage(c.cardId) || Object.values(BRAND_SCENES).some((b) => b.cardId === c.cardId);
   const shotTrack = sceneTrackOf(project);
   const shots = (shotTrack?.clips ?? []).filter(isShot).sort((a, b) => a.start - b.start);
 
@@ -61,7 +62,7 @@ export function checkAssembly(project: ProjectData, plan: DirectorPlan, opts: { 
     if (boundary === undefined) return;
     const next = shots[i + 1];
     const prev = shots[i];
-    if (prev?.cardId === 'video-clip' || next?.cardId === 'video-clip') return;
+    if (isFootage(prev?.cardId ?? '') || isFootage(next?.cardId ?? '')) return;
     if (!seams.some((s) => Math.abs(s.start + s.duration / 2 - boundary) <= 3)) warnings.push(`The ${scene.transition} transition after scene ${i + 1} has no seam in the film.`);
   });
 

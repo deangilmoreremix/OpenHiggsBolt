@@ -12,6 +12,7 @@
  * kept unchanged for backwards compatibility with existing saved projects/palettes.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { isLibraryExtra } from "./lib/libraryExtras";
 import { useNavigate } from "react-router-dom";
 import { PillButton } from "@/apps/design-agent/ui";
 import LibraryPanel from "./panels/LibraryPanel";
@@ -138,6 +139,8 @@ export const App: React.FC = () => {
 
   /** Clicking a recipe goes to the chat with it picked (films are made there); "Add" still puts it on the timeline. */
   const handleSelectRecipe = (recipe: MotionTemplate) => {
+    // A library-only card (upstream's ClipCard demo) is not a recipe a film can be planned from: it goes on the timeline.
+    if (isLibraryExtra(recipe)) return handleAddToTimeline(recipe);
     if (confirmLeaveWhileRendering(t("export.leaveConfirm"))) navigate("/new", { state: { pickRecipe: recipe.id } });
   };
 

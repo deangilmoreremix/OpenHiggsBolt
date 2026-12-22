@@ -8,7 +8,7 @@
 //  * Clerk is signed out, so autosave/version history/saved library (owner-gated) are not part of this file.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:3111'; const OUT = process.env.E2E_OUT || require('node:os').tmpdir();
-const FAKE = 'http://127.0.0.1:54399';
+const FAKE = process.env.FAKE || 'http://127.0.0.1:54399';
 fs.mkdirSync(OUT, { recursive: true });
 const checks = []; const notTestable = [];
 const check = (vp, name, ok, detail = '') => { const v = Array.isArray(vp) ? vp : [vp]; checks.push({ vp: v, name, ok: !!ok, detail: ok ? '' : String(detail).slice(0, 900) }); console.log(`${ok ? 'PASS' : 'FAIL'}  [${v.join(',')}] ${name}${!ok && detail ? '  -> ' + String(detail).slice(0, 300) : ''}`); };
@@ -134,7 +134,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await shot(p, 'discovery-invalid-url-desktop');
     await readSite(p, 'disc-bistro.test');
     check('VP-001', 'a bare domain is accepted, https is added, and discovery is called once', S.disc.length === 1, JSON.stringify(S.disc));
-    check('VP-001', 'only the website address and the read size are sent to discovery (no page, contact or account data)', S.disc.length === 1 && JSON.stringify(S.disc[0]) === JSON.stringify({ websiteUrl: 'https://disc-bistro.test', depth: 'deep', maxPages: 6 }), JSON.stringify(S.disc[0]));
+    check('VP-001', 'only the website address, the chosen read size and its limits are sent to discovery (no page, contact or account data)', S.disc.length === 1 && JSON.stringify(S.disc[0]) === JSON.stringify({ websiteUrl: 'https://disc-bistro.test', depth: 'complete_profile', maxPages: 15, maxAssets: 100 }), JSON.stringify(S.disc[0]));
     const review = p.locator('[data-business-profile-review]'); const rtxt = await review.innerText();
     const val = (id) => p.locator(id).inputValue().catch(() => null);
     check(['VP-001', 'VP-003'], 'review shows business facts in editable fields', (await val('#bp-field-name')) === 'Disc Bistro' && (await val('#bp-field-tagline')) === 'Handmade pasta, daily' && (await val('#bp-field-phone')) === '+1 555 010 2030' && (await val('#bp-field-address')) === '12 Market Street, Austin' && (await val('#bp-field-hours')) === 'Tue-Sun 11am-10pm' && (await val('#bp-field-email')) === 'hello@disc-bistro.test' && (await val('#bp-field-industry')) === 'restaurant', rtxt.slice(0, 200));
@@ -147,16 +147,17 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     const cards = await p.locator('[data-asset]').count();
     const dish = await p.locator('[data-asset] img[src*="dish"]').count();
     check('VP-006', 'duplicate pictures (tracking parameter, size suffix) collapse to one', dish === 1, `dish tiles=${dish}`);
-    check('VP-006', 'non-https and javascript: pictures are dropped (6 usable of 10 found)', cards === 6 && !(await p.locator('img[src^="http:"], img[src^="javascript:"]').count()), `cards=${cards}`);
+    check('VP-006', 'non-https and javascript: pictures are dropped (6 usable of 10 found, plus the 3 product and service pictures the site published: 9 cards)', cards === 9 && !(await p.locator('img[src^="http:"], img[src^="javascript:"]').count()), `cards=${cards}`);
     const states = []; for (const c of await p.locator('[data-asset]').all()) states.push(await usable(c));
-    check('VP-006', 'every picture starts as not usable (rights not checked, not approved)', states.length === 6 && states.every((s) => s === 'false'), states.join(','));
+    check('VP-006', 'every picture starts as not usable (rights not checked, not approved)', states.length === 9 && states.every((s) => s === 'false'), states.join(','));
     check('VP-007', 'a discovered video appears as a reviewable tile, not placed on the page', (await p.locator('[data-asset]:has-text("Video")').count()) === 1);
     const unseen = []; for (const t of ['Spring tasting menu', 'walk-ins', 'Best pasta in Austin', 'Downtown', 'Airport']) { const inText = rtxt.includes(t); const inInput = await p.locator(`input[value*="${t}"], textarea:has-text("${t}")`).count(); if (!inText && !inInput) unseen.push(t); }
     check('VP-008', 'the offer found on the website can be reviewed before use', !unseen.includes('Spring tasting menu'), 'The review screen has no section for offers, so a discovered offer can never be seen or approved');
     check('VP-010', 'the branches found on the website can be reviewed and one chosen', !unseen.includes('Downtown') && !unseen.includes('Airport'), 'The review screen has no section for locations/branches (discovery data holds 2 branches; none shown, no branch picker)');
     check('VP-011', 'the testimonial found on the website can be reviewed and permission confirmed', !unseen.includes('Best pasta in Austin'), 'The review screen has no testimonial section, so quotes can neither be seen nor marked as permitted');
     check('VP-009', 'phone and email are separate facts the owner can tick individually', ids.some((x) => /phone/i.test(x.l)) && ids.some((x) => /email/i.test(x.l)));
-    const broken = assetCard(p, 'broken.jpg'); const brokenNote = (await broken.innerText()).toLowerCase();
+    const broken = assetCard(p, 'broken.jpg'); await broken.scrollIntoViewIfNeeded(); await p.waitForTimeout(1500);   // pictures load lazily; the review is longer now (videos, offers, contacts sit above the grid), so bring the tile into view first
+    const brokenNote = (await broken.innerText()).toLowerCase();
     check('VP-006', 'a picture that fails to load is flagged as unavailable', /unavailable|could not load|did not load|broken|failed/.test(brokenNote), `tile text: ${brokenNote.replace(/\s+/g, ' ')}`);
     await shot(p, 'discovery-review-desktop');
     check('VP-001', 'no page errors on the review screen', S.errs.length === 0, S.errs.join(' | '));
@@ -168,7 +169,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     const { ctx, p, S } = await open(browser, 'desktop', { tall: 1700 });
     await studio(p); await openModal(p); await readSite(p, 'https://disc-bistro.test');
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]', { timeout: 20000 });
-    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
+    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('[data-create-page]:not([disabled])', { timeout: 30000 }); await p.click('[data-create-page]'); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
     await waitPreview(p, /./, 20000); await p.waitForTimeout(3000);
     const pv = await previewText(p);
     check(['VP-013', 'VP-015'], 'with nothing approved, the editor preview shows none of the discovered facts', !/Disc Bistro|Handmade pasta/.test(pv), pv.slice(0, 200));
@@ -189,6 +190,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     // approve: name, tagline, description, phone (NOT email), both services, both products
     for (const f of ['business name', 'tagline', 'description', 'phone']) await p.locator(`input[aria-label="Use ${f}"]`).check();
     for (const s of ['Catering', 'Private dining', 'Pasta box', 'Sauce jar']) await p.locator(`input[aria-label="Use ${s}"]`).check();
+    await p.locator('summary:has-text("Brand wording and fonts")').click(); await p.locator('input[aria-label="Use fonts"]').check();   // fonts only reach the page once ticked
     await rate(assetCard(p, 'logo.png'), 'owned', true);
     await rate(assetCard(p, 'dish.jpg'), 'owned', true);
     await rate(assetCard(p, 'room.jpg'), 'owned', false);          // rights confirmed but NOT approved
@@ -203,10 +205,10 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]', { timeout: 20000 });
     const picks = await p.locator('[data-recommended]').allInnerTexts();
     check(['VP-014', 'VP-030'], 'three recommended designs are offered, best fit first, each with a reason', picks.length === 3 && /Best fit/.test(picks[0]) && picks.every((t) => t.split('\n').length >= 2), picks.join(' || '));
-    check('VP-014', 'the best fit for a restaurant is a restaurant design and says why', /restaurant|bistro|eats/i.test(picks[0]) && /Made for restaurant/.test(picks[0]), picks[0]);
+    check('VP-014', 'the best fit for a restaurant is a restaurant design and says why', /restaurant|bistro|eats/i.test(picks[0]) && /Made for .+ businesses/i.test(picks[0]), picks[0]);
     await shot(p, 'discovery-recommended-designs-desktop', true);
     const firstId = await p.locator('[data-recommended]').first().getAttribute('data-recommended');
-    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
+    await p.locator('[data-recommended]').first().click(); await p.waitForSelector('[data-create-page]:not([disabled])', { timeout: 30000 }); await p.click('[data-create-page]'); await p.waitForSelector('button:has-text("Save as my page")', { timeout: 60000 });
     const seenOnPage = await waitPreview(p, /Disc Bistro/, 40000);
     check(['VP-013', 'VP-015'], 'the editor preview shows the approved name and tagline on the chosen design', seenOnPage && /Handmade pasta, daily/.test(await previewText(p)), (await previewText(p)).slice(0, 200));
     await shot(p, 'discovery-website-page-preview-desktop');
@@ -218,7 +220,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check(['VP-015', 'VP-028'], 'saved: hero headline is the approved tagline', hero && hero.props.headline === 'Handmade pasta, daily', hero && hero.props.headline);
     check(['VP-016', 'VP-028'], 'saved: hero description is the approved description', hero && hero.props.subhead === 'A family kitchen serving handmade pasta since 1998.', hero && hero.props.subhead);
     check('VP-023', 'saved: the approved logo is placed in the menu bar', nav && nav.props.logo === IMG + 'logo.png', nav && nav.props.logo);
-    check('VP-022', 'saved: footer carries the approved phone number', foot && /\+15550102030/.test(foot.props.text.replace(/\s/g, '')), foot && foot.props.text);
+    check('VP-022', 'saved: footer carries the approved phone number', foot && /15550102030/.test(foot.props.text.replace(/\D/g, '')), foot && foot.props.text);
     check(['VP-009', 'VP-022'], 'saved: the email (not approved) is nowhere in the page', !/hello@disc-bistro/.test(js) && !/12 Market Street/.test(js));
     check(['VP-018'], 'saved: approved services fill an existing feature-card section', ofType(puck, 'FeaturesCard').some((c) => JSON.stringify(c.props.items).includes('Catering') && JSON.stringify(c.props.items).includes('Private dining') && JSON.stringify(c.props.items).includes('Events up to 200 guests')), JSON.stringify(ofType(puck, 'FeaturesCard').map((c) => c.props.items && c.props.items.map((i) => i.title))));
     check(['VP-006', 'VP-023'], 'saved: unapproved, third-party, unreviewed or rejected pictures are not on the page', !/room\.jpg|people\.jpg|promo\.mp4|broken\.jpg/.test(js), js.match(/room\.jpg|people\.jpg|promo\.mp4|broken\.jpg/g));
@@ -253,7 +255,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await p.locator('input[aria-label="Use business name"]').check();
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]');
     const second = await p.locator('[data-recommended]').allInnerTexts();
-    check('VP-014', 'ranking is deterministic: the same facts give the same three designs in the same order', JSON.stringify(first) === JSON.stringify(second), JSON.stringify([first, second]).slice(0, 300));
+    check('VP-014', 'ranking is deterministic: the same business gives the same three designs in the same order (the reasons differ with what was ticked)', JSON.stringify(first.map((t) => (t.match(/(?:Best fit|Fit \d+): ([^\n]+)/) || [])[1])) === JSON.stringify(second.map((t) => (t.match(/(?:Best fit|Fit \d+): ([^\n]+)/) || [])[1])), JSON.stringify([first, second]).slice(0, 300));
     await again(); await p.locator('[data-from-website] select').selectOption('sales'); await readSite(p, 'https://third-shop.test');
     await p.click('button:has-text("Approve and see designs")'); await p.waitForSelector('[data-recommended]');
     const sales = (await p.locator('[data-recommended]').allInnerTexts()).join(' ');
@@ -312,28 +314,28 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     await p.locator('input[aria-label="Use business name"]').check(); await rate(assetCard(p, 'logo.png'), 'owned', true);
     await shot(p, 'discovery-progress-desktop');
     gate2(); await p.waitForFunction(() => document.querySelectorAll('[data-asset]').length === 6, null, { timeout: 30000 }).catch(() => {});
-    check('VP-002', 'when the job completes the full result (6 pictures) replaces the partial one and a poll was made for that job', (await p.locator('[data-asset]').count()) === 6 && S.status.length >= 1 && /jobId=job-1/.test(S.status[0]), `cards=${await p.locator('[data-asset]').count()} polls=${S.status.length}`);
+    check('VP-002', 'when the job completes the full result (6 pictures + 3 product and service pictures) replaces the partial one and a poll was made for that job', (await p.locator('[data-asset]').count()) === 9 && S.status.length >= 1 && /jobId=job-1/.test(S.status[0]), `cards=${await p.locator('[data-asset]').count()} polls=${S.status.length}`);
     { const nm = await p.locator('input[aria-label="Use business name"]').isChecked(); const lg = await usable(assetCard(p, 'logo.png')); check(['VP-002', 'VP-003'], 'approvals and rights the owner gave on the partial result are kept when the full result arrives', nm && lg === 'true', `after completion: name ticked=${nm}, logo usable=${lg}. The completed profile replaces the partial one wholesale (siteProfile is overwritten from discovery.profile), so approvals given meanwhile are lost`); }
     // E7 fallback: job fails but has salvaged pictures
     await again(); S.status.length = 0;
     S.handler = (r) => json(r, { status: 'processing', jobId: 'job-2' }, 202);
     S.statusHandler = (r) => json(r, { status: 'error', result: { discoveredAssets: ASSETS.slice(0, 2) } });
     await readSite(p, 'flaky-site.test'); await p.waitForTimeout(500);
-    check('VP-002', 'fallback: a failed deep read still offers the pictures it did get, with an honest notice', /Some pictures could not be checked/.test(await modalText(p)) && (await p.locator('[data-asset]').count()) === 2, (await modalText(p)).slice(0, 200));
+    check('VP-002', 'fallback: a failed deep read still offers the pictures it did get, with an honest notice', /The read could not finish[\s\S]*Showing what was found so far/.test(await modalText(p)) && (await p.locator('[data-asset]').count()) === 2, (await modalText(p)).slice(0, 200));
     // E8 failure without salvage
     await again(); S.statusHandler = (r) => json(r, { status: 'error' }); await readSite(p, 'dead-site.test', '[data-from-website] [role=alert]');
     check('VP-002', 'fallback: a failed read with nothing salvaged ends in a clear error, not an endless spinner', /could not read that website/i.test(await modalText(p)));
     // E9 cancel and a late answer
     await again(); let release; const gate = new Promise((res) => { release = res; });
     S.handler = async (r) => { await gate; return json(r, answer()); };
-    await siteInput(p).fill('late-site.test'); await p.click('button:has-text("Read my website")'); await p.waitForSelector('[data-from-website] [role=status]:has-text("Reading your website")');
-    await p.click('[data-from-website] [role=status] button:has-text("Cancel")'); await p.waitForSelector('[data-from-website] form'); release(); await p.waitForTimeout(1500);
+    await siteInput(p).fill('late-site.test'); await p.click('button:has-text("Read my website")'); await p.waitForSelector('[data-discovery-status][data-discovery-phase="discovering"], [data-discovery-status][data-discovery-phase="starting"]');
+    await p.click('[data-discovery-status] button:has-text("Cancel")'); await p.locator('[data-read-again] summary').click(); await p.click('[data-other-site]'); await p.waitForSelector('[data-from-website] form'); release(); await p.waitForTimeout(1500);
     check(['VP-001', 'VP-032'], 'a late answer after Cancel is dropped: the form stays, no review appears', (await p.locator('[data-business-profile-review]').count()) === 0 && (await p.locator('[data-from-website] form').count()) === 1);
     // E10: a newer request wins over an older, slower one
     await again(); let rel1; const gate1 = new Promise((res) => { rel1 = res; });
     S.handler = async (r, n) => { if (S.disc[n - 1].websiteUrl.includes('old-site')) { await gate1; return json(r, { status: 'complete', discoveredAssets: [], businessProfile: { name: 'OLD SITE' } }); } return json(r, { status: 'complete', discoveredAssets: [], businessProfile: { name: 'NEW SITE' } }); };
-    await siteInput(p).fill('old-site.test'); await p.click('button:has-text("Read my website")'); await p.waitForSelector('[data-from-website] [role=status]:has-text("Reading")');
-    await p.click('[data-from-website] [role=status] button:has-text("Cancel")'); await p.waitForSelector('[data-from-website] form'); await readSite(p, 'new-site.test'); rel1(); await p.waitForTimeout(1500);
+    await siteInput(p).fill('old-site.test'); await p.click('button:has-text("Read my website")'); await p.waitForSelector('[data-discovery-status][data-discovery-phase="discovering"], [data-discovery-status][data-discovery-phase="starting"]');
+    await p.click('[data-discovery-status] button:has-text("Cancel")'); await p.locator('[data-read-again] summary').click(); await p.click('[data-other-site]'); await p.waitForSelector('[data-from-website] form'); await readSite(p, 'new-site.test'); rel1(); await p.waitForTimeout(1500);
     check(['VP-032', 'VP-001'], 'when two reads overlap only the newest answer is shown (stale answer rejected)', (await p.locator('#bp-field-name').inputValue()) === 'NEW SITE', await p.locator('#bp-field-name').inputValue());
     check('VP-001', 'no page errors across all unhappy paths', S.errs.length === 0, S.errs.join(' | '));
     await ctx.close();
@@ -365,7 +367,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check('VP-025', 'a low-contrast brand colour carries a visible warning and is not ticked by default', (await accentLabel.count()) === 1 && /Low contrast/.test(await accentLabel.innerText()) && !(await accentLabel.locator('input').isChecked()), (await accentLabel.innerText().catch(() => '')));
     // apply the ticked ones
     await scope.locator('button:has-text("Apply selected")').click(); await p.waitForTimeout(800);
-    const msg = await scope.locator('[role=status]').first().innerText(); check(['VP-015', 'VP-016'], 'Apply selected reports how many changes were made', /\d+ applied/.test(msg), msg);
+    const msg = await scope.locator('[role=status]:has-text("applied")').first().innerText(); check(['VP-015', 'VP-016'], 'Apply selected reports how many changes were made', /\d+ applied/.test(msg), msg);
     check(['VP-015', 'VP-016'], 'the editor preview now shows the approved tagline (owner-typed wording) and description', await waitPreview(p, /Pasta made by hand/, 40000) && /family kitchen/.test(await previewText(p)), (await previewText(p)).slice(0, 200));
     await shot(p, 'discovery-editor-applied-desktop', true);
     let patch = await saveEditor(p, S); let puck = patch && patch.config.puck;
@@ -377,7 +379,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check(['VP-027', 'VP-031'], 'saved: profile (with the approved pictures) is stored on the page config', patch.config.businessProfile && patch.config.businessProfile.assets.filter((a) => a.approved).length === 3, JSON.stringify(patch.config.businessProfile && patch.config.businessProfile.assets.map((a) => [a.key, a.approved])));
     // undo
     await scope.locator('button:has-text("Undo last apply")').click(); await p.waitForTimeout(800);
-    check(['VP-015', 'VP-016'], 'Undo last apply brings the original words back in the preview', await waitPreview(p, /./, 5000) && !/Pasta made by hand/.test(await previewText(p)) && /Undone/.test(await scope.locator('[role=status]').innerText()), (await previewText(p)).slice(0, 150));
+    check(['VP-015', 'VP-016'], 'Undo last apply brings the original words back in the preview', await waitPreview(p, /./, 5000) && !/Pasta made by hand/.test(await previewText(p)) && /Undone/.test(await scope.locator('[role=status]:has-text("Undone")').innerText()), (await previewText(p)).slice(0, 150));
     patch = await saveEditor(p, S);
     check(['VP-015', 'VP-016'], 'saved after undo: hero text is back to the design\'s own', ofType(patch.config.puck, 'Hero')[0].props.headline === ofType(cfg0.puck, 'Hero')[0].props.headline, ofType(patch.config.puck, 'Hero')[0].props.headline);
     // brand kit
@@ -552,7 +554,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
 
   // ---------------------------------------------------------------- what cannot be tested in a browser
   const NT = (vp, reason) => notTestable.push({ vp, reason });
-  NT('VP-002', 'Deep/authorised scope selection cannot be driven: the UI always runs a quick read and the request body carries only {websiteUrl}; there is no scope control and the deeper service upgrade is not merged. Progress, partial results and the failed-job fallback ARE browser-tested above with a stand-in job.');
+  NT('VP-002', 'Quick / Deep / Complete budgets, progress, partial results, Cancel and Retry are browser-tested (features-task01.cjs) against a stand-in worker; real crawl timings and the Complete scope on a live site were not run because no live worker run was authorised.');
   NT('VP-001', 'Live discovery of a real public site needs the shared discovery service and public internet; here only the UI behaviour against stand-in answers is tested (invalid input, request body, review, errors).');
   NT('VP-007', 'Verifying that a discovered video is public, rights-cleared and playable, and importing it through the library, needs the live service and is not built in the UI (a video shows as a "Video" tile and is never placed). Only review/gating of the tile is browser-tested.');
   NT('VP-012', 'Reusing a profile saved by Personalization or Video Outreach (shared, private-isolated profiles) is not built, and the server-side no-new-worker-task guarantee needs the live service. Only the per-browser-session cache is browser-tested.');

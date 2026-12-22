@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /** @type {import('next').NextConfig} */
@@ -19,7 +20,15 @@ const CHROMIUM_BIN = [
   './node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**',
 ]
 
+// Version of the ONNX Runtime files scripts/copy-smartsales-ort.mjs serves from /smartsales-ort/<version>/ (see src/lib/smartsales/browserAI/workers.ts).
+const smartsalesOrtVersion = (() => {
+  try { return JSON.parse(readFileSync(new URL('./node_modules/onnxruntime-web/package.json', import.meta.url), 'utf8')).version || ''; } catch { return ''; }
+})();
+
 const nextConfig = {
+  // Test-only: lets e2e/smartsales-production.spec.ts build the /demos/e2e-smartsales harness page. Unset in every real build (Netlify
+  // included), so the value is '' and the page is a 404 whose harness code is not bundled. See app/demos/e2e-smartsales/page.tsx.
+  env: { SMARTSALES_E2E_HARNESS: process.env.SMARTSALES_E2E_HARNESS === '1' ? '1' : '', NEXT_PUBLIC_SMARTSALES_ORT_VERSION: smartsalesOrtVersion },
   experimental: {
     cacheComponents: false,
   },
@@ -29,8 +38,8 @@ const nextConfig = {
       // Same reason as the webpack alias below: never resolve onnxruntime-node's native binaries.
       'onnxruntime-node': { browser: './scripts/empty-module.js', default: './scripts/empty-module.js' },
       '@': ['./src', './'],
-      '@/components': ['./components', './src/shared/components'],
-      '@/components/*': ['./components/*', './src/shared/components/*'],
+      '@/components': ['./components', './src/components', './src/shared/components'],
+      '@/components/*': ['./components/*', './src/components/*', './src/shared/components/*'],
       '@/api': ['./src/shared/api'],
       '@/api/*': ['./src/shared/api/*'],
       '@/types': ['./src/types', './src/shared/types'],
@@ -64,6 +73,13 @@ const nextConfig = {
     'got-scraping',
     'get-stream',
     '@crawlee/cheerio',
+    // Site audit (app/api/bizintel/site-audit): loaded from node_modules at runtime, not bundled (html-validate uses import.meta).
+    'html-validate',
+    'jsdom',
+    'axe-core',
+    '@mozilla/readability',
+    'rss-parser',
+    'compromise',
   ],
   // Same root as turbopack.root: tracing must resolve against this worktree,
   // not the parent monorepo whose lockfile Next.js otherwise prefers.
@@ -153,6 +169,15 @@ const nextConfig = {
     return config;
   },
   // The SmartDownloader studio used to live at /studio/media-hub; keep old links and bookmarks working.
+  // The public landing page (/p/<slug>) holds offers that start and end on published dates: it is decided per request, so no browser or CDN may keep a copy.
+  // (The route is also force-dynamic, and the page re-checks the dates in the browser; this is the belt to those braces.)
+  async headers() {
+    return [{ source: '/p/:slug*', headers: [
+      { key: 'Cache-Control', value: 'private, no-cache, no-store, max-age=0, must-revalidate' },
+      { key: 'CDN-Cache-Control', value: 'no-store' },
+      { key: 'Netlify-CDN-Cache-Control', value: 'no-store' },
+    ] }]
+  },
   async redirects() {
     return [{ source: '/studio/media-hub', destination: '/studio/smartdownloader', permanent: true }];
   },

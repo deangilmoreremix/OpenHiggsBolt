@@ -36,6 +36,7 @@ export function sanitizeEvent(raw) {
     experimentId: /^[A-Za-z0-9_-]{1,60}$/.test(String(e.experimentId || '')) ? e.experimentId : '',
     value: Number.isFinite(value) ? Math.max(0, Math.min(86400, Math.round(value * 10) / 10)) : null,
     device: ['mobile', 'tablet', 'desktop'].includes(e.device) ? e.device : '',
+    provider: ['youtube', 'vimeo', 'wistia'].includes(e.provider) ? e.provider : '',   // an embedded video's provider (play / watch / seek)
     source: clip(e.source, 80),
   };
 }

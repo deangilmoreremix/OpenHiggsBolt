@@ -18,6 +18,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODULES } from '../src/content/resellerAcademy';
 import { STUDIO_INTENTS, TRACK_INTENTS, RESELLER_MODULE_INTENTS } from '../src/data/helpIntents';
+import { deepDiveForStudio } from '../src/data/studioDeepDives';
+import { buildGuides } from '../src/studioGuides/studioGuides.core.js';
 import { ACADEMY_STUDIO_GUIDES, academyStudioUrl, academyTrackUrl, getStudioGuide } from '../src/data/academyStudioGuides';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -272,6 +274,41 @@ for (const file of fs.readdirSync(ASK_KB_DIR).filter((f) => f.endsWith('.json'))
   }
 }
 
+/* ------------------------- journeys: end-to-end "Make a video" walkthroughs ------------------------- */
+/**
+ * src/data/askJourneys/*.json — each chains several studios to finish one video. Indexed so the assistant can answer
+ * "walk me through ..." questions; `notConfirmed` stays out of the text, like the directions above.
+ */
+interface JourneyStep { n: number; studio: string; action: string; buttons?: string[]; details?: string; result?: string; handoff?: string }
+interface Journey {
+  id: string; title: string; goal: string; bestFor?: string; whatYouNeed?: string[]; studios: string[]; steps: JourneyStep[];
+  checkpoints?: string[]; troubleshooting?: { problem: string; fix: string }[]; relatedJourneys?: string[]; sourceFiles?: string[]; notConfirmed?: string[];
+}
+const JOURNEYS_DIR = path.join(ROOT, 'src/data/askJourneys');
+const journeys: Journey[] = fs.existsSync(JOURNEYS_DIR)
+  ? fs.readdirSync(JOURNEYS_DIR).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(JOURNEYS_DIR, f), 'utf8')) as Journey)
+  : [];
+const journeyStudioIds = new Set(kb.map((s) => String(s.id)));
+for (const j of journeys) {
+  if (!j.id || !j.title || !j.steps?.length || !j.studios?.length) throw new Error(`journey ${j.id}: missing id, title, steps or studios`);
+  for (const id of [...j.studios, ...j.steps.map((x) => x.studio)]) if (!journeyStudioIds.has(id)) throw new Error(`journey ${j.id}: unknown studio "${id}"`);
+  const first = String(kb.find((s) => s.id === j.studios[0])?.route ?? '/studio');
+  const base = { kind: 'studio' as const, studioId: j.studios[0], url: first };
+  push({
+    ...base, id: `journey:${j.id}:overview`, title: `Walkthrough: ${j.title}`,
+    text: `Walkthrough: ${j.title}. Goal: ${j.goal}${j.bestFor ? `\nBest for: ${j.bestFor}` : ''}\nStudios in order: ${j.studios.map((id) => String(kb.find((s) => s.id === id)?.name ?? id)).join(', ')}.${j.whatYouNeed?.length ? `\nWhat you need:\n${j.whatYouNeed.map((x) => `- ${x}`).join('\n')}` : ''}`,
+  });
+  push({
+    ...base, id: `journey:${j.id}:steps`, title: `Walkthrough: ${j.title} — Steps`,
+    text: `Walkthrough: ${j.title} (steps).\n${j.steps.map((x) => `${x.n}. ${String(kb.find((s) => s.id === x.studio)?.name ?? x.studio)}: ${x.action}${x.buttons?.length ? ` Buttons: ${x.buttons.join(', ')}.` : ''}${x.details ? ` ${x.details}` : ''}${x.result ? ` Result: ${x.result}` : ''}${x.handoff ? ` Next: ${x.handoff}` : ''}`).join('\n')}`,
+  });
+  const help = [
+    j.checkpoints?.length ? `Check before moving on:\n${j.checkpoints.map((x) => `- ${x}`).join('\n')}` : '',
+    j.troubleshooting?.length ? `If something goes wrong:\n${j.troubleshooting.map((x) => `- ${x.problem} ${x.fix}`).join('\n')}` : '',
+  ].filter(Boolean).join('\n');
+  if (help) push({ ...base, id: `journey:${j.id}:help`, title: `Walkthrough: ${j.title} — Checkpoints and troubleshooting`, text: `Walkthrough: ${j.title} (help).\n${help}` });
+}
+
 /* ------------------------------ safety + output ------------------------------ */
 const SECRET = /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{10,}|\bwhsec_[A-Za-z0-9]{10,}|\beyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}|\bghp_[A-Za-z0-9]{20,}/;
 const bad = chunks.filter((c) => SECRET.test(c.text));
@@ -296,15 +333,119 @@ if (process.argv.includes('--check')) {
 // The assistant panel shows each studio's steps directly, from this file. It is loaded on demand.
 const stepsTarget = path.join(ROOT, 'src/data/studioSteps.json');
 const stepsOut: Record<string, unknown> = {};
+// The panel's per-studio guide. Slugs, feature anchors and screenshots come from the same builder as the public
+// /studios pages, so "Feature guide" links land on the right section.
+const shotsByStudio = JSON.parse(rd('src/studioGuides/shots.json')) as Record<string, { features?: Record<string, { src: string }> }>;
+type DirectionIn = { feature: string; steps?: string[]; tip?: string; notConfirmed?: string | string[] };
+const askByStudio: Record<string, Record<string, unknown>> = {};
+for (const s of kb) {
+  const askPath = path.join(ASK_KB_DIR, `${String(s.id)}.json`);
+  if (fs.existsSync(askPath)) askByStudio[String(s.id)] = JSON.parse(fs.readFileSync(askPath, 'utf8'));
+}
+const media = Object.fromEntries(Object.keys(shotsByStudio).map((id) => [id, { featureShots: shotsByStudio[id].features ?? {} }]));
+const guidesById = Object.fromEntries(
+  (buildGuides(askByStudio, { includeUnlisted: true }, media) as { studioId: string; slug: string; features: { id: string; name: string; definition: string; whyToUse: string; inputRequired: string; restrictions: string; screenshot?: string }[] }[]).map((g) => [g.studioId, g]),
+);
+const publicImages = new Set(JSON.parse(rd('src/studioGuides/publicImages.json')) as string[]);
+// A studio's overview image, for cards with no screenshot of their own: its screenshot, else a frame of its how-to video.
+const overviewImage = (id: string): string | undefined => {
+  const DIVE_ALIAS: Record<string, string> = { 'caption-studio': 'caption', recipes: 'skills' };
+  const shot = (shotsByStudio[id] as { hero?: string } | undefined)?.hero ?? `/studio-guides/shots/${id}.jpg`;
+  if (publicImages.has(shot)) return shot;
+  const dive = deepDiveForStudio(DIVE_ALIAS[id] ?? id);
+  if (dive && publicImages.has(`/studio-guides/${dive.id}.jpg`)) return `/studio-guides/${dive.id}.jpg`;
+  return dive?.posterSrc;
+};
+const text = (v: unknown) => (Array.isArray(v) ? v.join(' ') : v ? String(v) : '');
+
+// The Academy's "Create with <studio>" content for each studio: its example workflows, the lessons to take (with why),
+// its related courses and the Academy's own example videos for those courses (src/data/academyMediaManifest.json).
+type MediaEntry = { track: string; type: string; src: string; file: string };
+const academyMedia = JSON.parse(rd('src/data/academyMediaManifest.json')) as MediaEntry[];
+const mediaByTrack = new Map<string, MediaEntry[]>();
+for (const m of academyMedia) mediaByTrack.set(m.track, [...(mediaByTrack.get(m.track) ?? []), m]);
+const baseName = (src: string) => src.replace(/^.*\//, '').replace(/\.[a-z0-9]+$/i, '');
+const humanize = (name: string) => { const t = name.replace(/[-_]+/g, ' ').replace(/\s+clip$/i, '').replace(/\bai\b/gi, 'AI').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+// What a lesson teaches, read from its markdown: how long it takes, what you finish with, its numbered steps, the
+// "Check yourself" items and the common mistakes. Every Academy lesson is written to this shape.
+const plain = (t: string) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+const sectionBullets = (md: string, heading: string, max: number): string[] => {
+  const m = md.match(new RegExp(`^## ${heading}\\s*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
+  return m ? m[1].split('\n').map((l) => l.match(/^\s*(?:[-*]\s+(?:\[[ x]\]\s+)?|\d+\.\s+)(.+)$/)?.[1]).filter((x): x is string => !!x).map(plain).slice(0, max) : [];
+};
+const lessonDetail = (track: string, lesson: string) => {
+  try {
+    const md = fs.readFileSync(path.join(academyRootForTitles, track, 'lessons', `${lesson}.md`), 'utf8');
+    const time = md.match(/\*\*Time:\*\*\s*([^.]+)\./)?.[1];
+    const outcome = md.match(/\*\*You will finish with:\*\*\s*([^\n]+?)\s*$/m)?.[1];
+    const steps = [...md.matchAll(/^### \d+\.\s+(.+)$/gm)].map((m) => plain(m[1])).slice(0, 8);
+    const checks = sectionBullets(md, 'Check yourself', 4);
+    const mistakes = sectionBullets(md, 'Common mistakes', 4);
+    return {
+      ...(time ? { time: plain(time) } : {}), ...(outcome ? { outcome: plain(outcome).replace(/\.$/, '') } : {}),
+      ...(steps.length ? { steps } : {}), ...(checks.length ? { checks } : {}), ...(mistakes.length ? { mistakes } : {}),
+    };
+  } catch { return {}; }
+};
+const academyVideos = (tracks: string[]) => {
+  const perTrack = tracks.map((t) => (mediaByTrack.get(t) ?? []).filter((m) => m.type === 'video'));
+  const picked: MediaEntry[] = [];
+  for (let i = 0; picked.length < 4 && perTrack.some((l) => i < l.length); i++) for (const l of perTrack) if (i < l.length && picked.length < 4) picked.push(l[i]);
+  return picked.map((v) => {
+    const sameName = (mediaByTrack.get(v.track) ?? []).filter((m) => m.type !== 'video' && baseName(m.src) === baseName(v.src));
+    const poster = sameName.find((m) => /\.jpe?g$|\.png$/i.test(m.src)) ?? sameName.find((m) => /\.gif$/i.test(m.src));
+    return { title: humanize(baseName(v.src)), src: v.src, ...(poster ? { poster: poster.src } : {}) };
+  });
+};
 for (const s of kb) {
   const id = String(s.id);
-  const askPath = path.join(ASK_KB_DIR, `${id}.json`);
-  const ask = fs.existsSync(askPath) ? JSON.parse(fs.readFileSync(askPath, 'utf8')) : {};
+  const ask = askByStudio[id] ?? {};
+  const guide = guidesById[id];
+  const directions = new Map<string, DirectionIn>();
+  for (const d of [...((ask.featureDirections as DirectionIn[]) ?? []), ...((ask.advancedFeatureDirections as DirectionIn[]) ?? [])]) directions.set(d.feature, d);
+  const features = (guide?.features ?? []).map((f) => {
+    const d = directions.get(f.name);
+    return {
+      id: f.id, name: f.name, definition: f.definition, whyToUse: f.whyToUse, inputRequired: f.inputRequired, restrictions: f.restrictions,
+      ...((f.screenshot ?? overviewImage(id)) ? { screenshot: f.screenshot ?? overviewImage(id) } : {}),
+      steps: d?.steps ?? [], ...(d?.tip ? { tip: d.tip } : {}), ...(d?.notConfirmed ? { notConfirmed: text(d.notConfirmed) } : {}),
+    };
+  });
+  // Advanced features are listed after the main ones, in the same card format.
+  for (const a of ((ask.advancedFeatureExplanations as { feature: string; explanation?: string; useCase?: string; inputRequired?: string; restrictions?: string }[]) ?? [])) {
+    const d = directions.get(a.feature);
+    features.push({
+      id: `advanced-${a.feature.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`, name: a.feature, definition: a.explanation ?? '', whyToUse: a.useCase ?? '', inputRequired: a.inputRequired ?? '', restrictions: a.restrictions ?? '',
+      ...(overviewImage(id) ? { screenshot: overviewImage(id) } : {}),
+      steps: d?.steps ?? [], ...(d?.tip ? { tip: d.tip } : {}), ...(d?.notConfirmed ? { notConfirmed: text(d.notConfirmed) } : {}),
+    } as (typeof features)[number]);
+  }
+  const route = String(s.route ?? '');
   stepsOut[id] = {
     name: String(s.name),
+    slug: guide?.slug ?? '',
+    shortDescription: String(s.shortDescription ?? ''),
+    // Windows (Video Pages, Social Publishing) open from another studio, so they have no screen of their own to open.
+    ...(route && s.kind !== 'window' ? { openUrl: route } : {}),
     howToSteps: (s.howToSteps as string[] | undefined) ?? [],
-    featureDirections: ask.featureDirections ?? [],
-    advancedFeatureDirections: ask.advancedFeatureDirections ?? [],
+    features,
+    ...(() => {
+      const ag = getStudioGuide(id);
+      if (!ag) return {};
+      return {
+        academy: {
+          tagline: ag.tagline,
+          guideUrl: academyStudioUrl(id),
+          workflows: ((s.exampleWorkflows as { title: string; steps: string[] }[] | undefined) ?? []).map((w) => ({ title: w.title, steps: w.steps })),
+          lessons: [
+            ...ag.lessons.map((l) => ({ title: lessonTitle(l.track, l.lesson), why: l.why, url: academyTrackUrl(l.track, l.lesson), ...lessonDetail(l.track, l.lesson) })),
+            ...(ag.resellerLessons ?? []).map((l) => ({ title: `${l.id} ${l.title}`, why: 'Reseller Setup Walkthrough', url: `/academy/reseller/launch?lesson=${l.id}` })),
+          ],
+          courses: ag.tracks.map((t) => ({ title: trackTitle(t), url: academyTrackUrl(t) })),
+          videos: academyVideos(ag.tracks),
+        },
+      };
+    })(),
   };
 }
 const stepsNext = JSON.stringify(stepsOut) + '\n';
@@ -314,4 +455,15 @@ if (process.argv.includes('--check')) {
 } else {
   fs.writeFileSync(stepsTarget, stepsNext);
   console.log('studio steps:', Object.keys(stepsOut).length, 'studios');
+}
+
+/* ------------------- the journeys for the panel's "Make a video" section (no AI call) ------------------- */
+const journeysTarget = path.join(ROOT, 'src/data/studioJourneys.json');
+const journeysNext = JSON.stringify(journeys) + '\n';
+if (process.argv.includes('--check')) {
+  const current = fs.existsSync(journeysTarget) ? fs.readFileSync(journeysTarget, 'utf8') : '';
+  if (current !== journeysNext) { console.error('studioJourneys.json is stale. Run: npm run build:help-index'); process.exit(2); }
+} else {
+  fs.writeFileSync(journeysTarget, journeysNext);
+  console.log('journeys:', journeys.length);
 }
