@@ -17,8 +17,8 @@ const TAB_LABELS_IN_SHELL = Object.fromEntries([...tabsBlock.matchAll(/\{\s*id:\
 const TAB_IDS = [...tabsBlock.matchAll(/\{\s*id:\s*'([^']+)'/g)].map((m) => m[1]);
 
 describe('header studio menu groups', () => {
-  it('reads the 31 studio tabs from the shell', () => {
-    expect(TAB_IDS).toHaveLength(31);
+  it('reads the 32 studio tabs from the shell', () => {
+    expect(TAB_IDS).toHaveLength(32);
   });
 
   it('puts every studio tab in exactly one group, except the ones hidden on purpose', () => {

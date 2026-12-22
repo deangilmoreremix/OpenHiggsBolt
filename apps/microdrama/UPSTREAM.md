@@ -5,4 +5,4 @@
 - `upstream/` is byte-identical to that commit. Do not edit it.
 - Left out: the root demo video (`*.mp4`).
 - Licence: the upstream README says MIT and links a `LICENSE` file that the repository does not contain.
-- Not yet in the menu, built or deployed.
+- Studio screen: `src/apps/microdrama`; wrapper and deploy files: `gateway/`, `Dockerfile`, `beam_app.py`. Not deployed.
