@@ -148,9 +148,9 @@ HTML = """<!doctype html>
 <style>
 body{{margin:0;background:#0b0f14;font-family:Inter,system-ui,Arial,sans-serif}}
 #root{{position:relative;width:1280px;height:720px;overflow:hidden;background:#0b0f14}}
-video.clip{{position:absolute;left:0;top:0;width:1280px;height:720px;object-fit:cover}}
-.cap{{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(to top,rgba(5,8,12,.88),rgba(5,8,12,0));color:#fff;font-size:46px;font-weight:800;letter-spacing:.5px;text-align:center;padding:0 60px;box-sizing:border-box}}
+video.clip{{position:absolute;left:0;top:0;width:1280px;height:720px;object-fit:cover;transform-origin:50% 0%}}
+.cap{{position:absolute;left:0;right:0;bottom:0;height:170px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(to top,rgba(5,8,12,.94) 0%,rgba(5,8,12,.9) 60%,rgba(5,8,12,0) 100%);color:#fff;font-size:46px;font-weight:800;letter-spacing:.5px;text-align:center;padding:0 60px;box-sizing:border-box}}
 .lbl{{position:absolute;left:28px;top:24px;padding:8px 16px;border-radius:999px;background:rgba(8,12,18,.82);border:1px solid rgba(34,211,238,.6);color:#67e8f9;font-size:21px;font-weight:700;letter-spacing:1.2px}}
 </style></head><body>
 <div id="root" data-composition-id="main" data-width="1280" data-height="720" data-duration="{dur}">
@@ -171,7 +171,7 @@ def write_act(name, lines, t_lo, t_hi):
     for i, c in enumerate(clips):
         body.append(f'<video id="c{i}" class="clip" src="assets/master30.mp4" data-start="{c["t"]}" data-duration="{c["d"]}" '
                     f'data-media-start="{c["ms"]}" data-track-index="0" muted playsinline></video>')
-        tw.append(f'tl.fromTo("#c{i}",{{scale:1.04}},{{scale:1,duration:{c["d"]},ease:"none"}},{c["t"]});')
+        tw.append(f'tl.fromTo("#c{i}",{{scale:1.10}},{{scale:1.075,duration:{c["d"]},ease:"none"}},{c["t"]});')
         if c["match"]:
             body.append(f'<div id="lb{i}" class="clip lbl" data-start="{c["t"] + 0.15:.3f}" data-duration="{max(0.5, c["d"] - 0.3):.3f}" data-track-index="3">{c["label"]}</div>')
             tw.append(f'tl.from("#lb{i}",{{opacity:0,y:-8,duration:.25,ease:"power2.out"}},{c["t"] + 0.15:.3f});')
@@ -200,13 +200,29 @@ def render(name):
 
 
 # ---------------------------------------------------------------- anchor cut (master 177 -> 733)
+# Black frames in the master that sit under narration: (black_start, black_end, start of same-studio footage to show instead)
+PATCHES = [(177.10, 178.30, 178.5), (438.76, 440.16, 443.0), (476.96, 478.28, 479.0), (496.08, 497.24, 499.0),
+           (618.64, 619.2, 623.0), (620.8, 621.28, 624.0), (641.4, 643.96, 645.0)]
+
+
 def anchor_segments():
     sil = [tuple(x) for x in SIL if x[0] >= A_END and x[1] <= C_START]
-    segs, cur = [], A_END
+    base, cur = [], A_END
     for s, e in sil:
-        segs.append((cur, s + KEEP))
+        base.append((cur, s + KEEP))
         cur = e - KEEP
-    segs.append((cur, C_START))
+    base.append((cur, C_START))
+    segs = []
+    for a, b in base:
+        cur = a
+        for bs, be, ps in sorted(PATCHES):
+            bs, be = bs - 0.10, be + 0.12
+            if a <= bs and be <= b:
+                if bs > cur:
+                    segs.append((cur, bs, cur, bs))
+                segs.append((bs, be, ps, ps + (be - bs)))
+                cur = be
+        segs.append((cur, b, cur, b))
     return segs
 
 
@@ -215,18 +231,18 @@ def anchor():
     tmp = PROJ / "assets/video/anchor_parts"
     tmp.mkdir(parents=True, exist_ok=True)
     files = []
-    for i, (a, b) in enumerate(segs):  # one small ffmpeg per segment (keeps memory low)
+    for i, (aa, ab, pa, pb) in enumerate(segs):  # one small ffmpeg per segment (keeps memory low); picture and narration may differ
         f = tmp / f"p{i:02d}.mp4"
-        sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", a, "-to", b, "-i", MASTER,
-            "-vf", f"fps={FPS},scale=1280:720,format=yuv420p", "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-ar", "44100", f])
+        sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", pa, "-t", ab - aa, "-i", MASTER, "-ss", aa, "-t", ab - aa, "-i", MASTER,
+            "-map", "0:v", "-map", "1:a", "-vf", f"fps={FPS},scale=1280:720,format=yuv420p", "-c:v", "libx264", "-crf", "17", "-preset", "fast",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-ar", "44100", f])
         files.append(f)
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{f}'\n" for f in files))
     out = PROJ / "assets/video/anchor_cut.mp4"
     sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
     json.dump(segs, open(PROJ / "artifacts/anchor_segments.json", "w"))
-    total = sum(b - a for a, b in segs)
+    total = sum(x[1] - x[0] for x in segs)
     print(f"anchor: {len(segs)} segments, {total:.2f}s kept of {C_START - A_END:.2f}s (cut {C_START - A_END - total:.2f}s of dead air)")
 
 
@@ -246,20 +262,25 @@ def assemble():
     audio_cut(C_START, MASTER_DUR, PROJ / "assets/audio/c.m4a")
     mux(PROJ / "renders/hf_a.mp4", PROJ / "assets/audio/a.m4a", seg / "a_av.mp4")
     mux(PROJ / "renders/hf_c.mp4", PROJ / "assets/audio/c.m4a", seg / "c_av.mp4")
-    lst = PROJ / "assets/video/concat.txt"
-    lst.write_text("".join(f"file '{p}'\n" for p in (seg / "a_av.mp4", seg / "anchor_cut.mp4", seg / "c_av.mp4")))
+    # join with OpenMontage's own video_stitch tool (hard cuts, all parts already 1280x720 / 30 fps)
+    sys.path.insert(0, str(OM))
+    from tools.video.video_stitch import VideoStitch
     out = PROJ / "renders/final.mp4"
-    sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c:v", "libx264", "-crf", "20", "-preset", "medium",
-        "-pix_fmt", "yuv420p", "-r", FPS, "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "1", "-movflags", "+faststart", out])
+    res = VideoStitch().execute({"operation": "stitch", "clips": [str(seg / "a_av.mp4"), str(seg / "anchor_cut.mp4"), str(seg / "c_av.mp4")],
+                                 "output_path": str(out), "transition": "cut", "auto_normalize": True, "target_resolution": "1280x720",
+                                 "target_fps": FPS, "crf": 20, "preset": "medium"})
+    print("video_stitch:", res.success, res.error, json.dumps(res.data)[:300])
+    if not res.success:
+        raise SystemExit("video_stitch failed")
     # chapter map: master time -> new time
     segs = anchor_segments()
     def new_t(t):
         if t < A_END:
             return t
         if t >= C_START:
-            return A_END + sum(b - a for a, b in segs) + (t - C_START)
+            return A_END + sum(x[1] - x[0] for x in segs) + (t - C_START)
         acc = A_END
-        for a, b in segs:
+        for a, b, _, _ in segs:
             if t < a:
                 return acc
             if t <= b:

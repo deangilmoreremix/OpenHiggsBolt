@@ -15,7 +15,7 @@ code:
 ---
 
 ## What it does
-Shows the 14-minute overview video with a play-arrow overlay and chapter chips (hook, problem, reveal, free personalization, studio highlights, recap, next step). Chapters seek and play. The video has no price; the offer lives elsewhere on the page.
+Shows the 13-minute overview video with a play-arrow overlay and chapter chips (hook, problem, reveal, free personalization, studio highlights, recap, next step). Chapters seek and play. The video has no price; the offer lives elsewhere on the page.
 
 ## Where in the app
 Landing page hero: headline copy, then this video, then the looping animation, then the 'Enter a website' text. Nav item "Watch" links to `#vsl`.
@@ -38,3 +38,5 @@ Landing page hero: headline copy, then this video, then the looping animation, t
 
 ## How to test
 Open the landing page, press play, click chapters. Unit test: `components/landing/__tests__/VslPlayer.test.tsx`.
+
+- v3 (Dec 2026): rebuilt with OpenMontage's Hybrid pipeline (HyperFrames render, `video_stitch` join, $0 spend). The 11 silent gaps (70.2 s) and the replay of the personalized result video (master 326-346 s) are gone, and no footage plays twice. Hook, problem and reveal (0-177 s) and the recap and call to action were re-composed so each narrated line shows the matching real app footage with a tool label; the middle was cut to the narration. Length 789 s; chapter chips are at 0, 41, 123, 177, 292, 674 and 760 s. The narration is unchanged. Notes, plan and verification: `docs/vsl/v3/`.
