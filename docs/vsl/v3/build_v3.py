@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""VSL v3 build (OpenMontage Hybrid pipeline, HyperFrames runtime).
+
+Anchor footage = the v2.5 master (public/vsl/smartvideo-go-vsl.mp4). Narration is the master's own audio.
+Stages:  prep -> plan -> render_a -> render_c -> anchor -> assemble
+  prep      master at 30 fps for HyperFrames, narration wav
+  plan      writes the two HyperFrames workspaces (index.html) from broll-plan.json + word timestamps
+  render_*  `npx hyperframes render` for act A (hook/problem/reveal) and act C (recap/FAQ/CTA)
+  anchor    ffmpeg cut of the personalization + studio section (master 177 -> 733): dead air removed
+  assemble  mux narration, join A + anchor + C, write the chapter map
+
+Run from anywhere:  python3 build_v3.py <stage> [<stage> ...]
+Environment: OM (OpenMontage checkout), PROJ (its project dir).
+"""
+import json, os, re, subprocess, sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+OM = Path(os.environ.get("OM", "/home/user/deangilmoreremix/openmontage"))
+PROJ = Path(os.environ.get("PROJ", OM / "projects/smartvideo-go-vsl-v3"))
+MASTER = PROJ / "source/master-v2.5.mp4"
+MASTER_DUR = 847.68
+A_END, C_START = 177.0, 733.0
+FPS = 30
+PLAN = json.loads((REPO / "docs/vsl/v3/broll-plan.json").read_text())
+WORDS = json.loads((PROJ / "artifacts/transcript_words.json").read_text())
+SIL = json.loads((PROJ / "artifacts/silences_1.3s.json").read_text())
+KEEP = 0.5  # seconds of silence kept on each side of a removed gap -> every pause is about one second
+
+
+def sh(cmd, **kw):
+    print("+", " ".join(map(str, cmd)))
+    return subprocess.run(list(map(str, cmd)), check=True, **kw)
+
+
+def norm(w):
+    return re.sub(r"[^a-z0-9+']", "", w.lower())
+
+
+# ---------------------------------------------------------------- prep
+def prep():
+    (PROJ / "assets/audio").mkdir(parents=True, exist_ok=True)
+    for d in ("hf_a", "hf_c"):
+        (PROJ / d / "assets").mkdir(parents=True, exist_ok=True)
+    m30 = PROJ / "assets/video/master30.mp4"
+    if not m30.exists():
+        sh(["ffmpeg", "-y", "-loglevel", "error", "-i", MASTER, "-an", "-vf", f"fps={FPS},scale=1280:720,format=yuv420p",
+            "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-g", "15", m30])
+    for d in ("hf_a", "hf_c"):
+        link = PROJ / d / "assets/master30.mp4"
+        if link.exists():
+            link.unlink()
+        os.link(m30, link)
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", MASTER, "-vn", "-ac", "1", "-ar", "44100", "-c:a", "pcm_s16le",
+        PROJ / "assets/audio/master_narration.wav"])
+
+
+# ---------------------------------------------------------------- plan (b-roll timing)
+def find_seg(start):
+    s = min(WORDS, key=lambda x: abs(x["start"] - start))
+    if abs(s["start"] - start) > 0.6:
+        raise SystemExit(f"no transcript segment near {start}")
+    return s
+
+
+
+BIZ = {"STEP0", "STEP1_URL", "STEP1_ASSETS", "RESULT"}
+UI_POOL = ["IMG_TYPE", "VID", "AUD", "LIP", "THUMB", "SHELF", "RECIPES", "APPS", "MUAPI", "WF_CANVAS", "VP_GRID", "VP_PAGE", "SOCIAL",
+           "OUTREACH", "WARMUP", "LAYERS", "GRADE", "DL_FORMATS", "DL_TX", "DL_QUEUE", "GOVIRAL", "TABS", "IMG_RES", "MOT", "BODY", "VFX_RES", "CAM", "CIN_RES"]
+BIZ_POOL = ["STEP1_ASSETS", "STEP1_URL", "STEP0", "RESULT"]
+MIN_PIECE = 0.8
+
+
+def take(c, d, wins, used, seg, warns):
+    """Cover d seconds of screen time with never-replayed footage. Returns pieces [{d, ms, w}]."""
+    first = [x for x in c["w"].split("|")]
+    pool = first + [w for w in (BIZ_POOL if first[0] in BIZ else UI_POOL) if w not in first]
+    pieces, need, off_topic = [], d, False
+    for k, w in enumerate(pool):
+        if need <= 0.02:
+            break
+        a, b = wins[w]
+        cur = a + c["off"] if (k == 0 and "off" in c) else used.get(w, a)
+        cur = max(cur, used.get(w, a)) if not (k == 0 and "off" in c) else cur
+        avail = b - cur
+        if avail < MIN_PIECE:
+            continue
+        seg_d = min(need, avail)
+        if need - seg_d < MIN_PIECE and need - seg_d > 0.02 and avail > need:
+            seg_d = need
+        pieces.append({"d": round(seg_d, 3), "ms": round(cur, 3), "w": w, "match": w in first})
+        used[w] = cur + seg_d
+        need -= seg_d
+        if k >= len(first) and w not in first:
+            off_topic = True
+    if need > 0.05:
+        warns.append(f"[{seg}] OUT OF FOOTAGE for '{c['label']}' ({need:.1f}s short)")
+    if off_topic:
+        warns.append(f"[{seg}] '{c['label']}' needed filler: " + ",".join(p["w"] for p in pieces))
+    return pieces
+
+
+def build_clips(lines, t_lo, t_hi):
+    """Return (clips, caps) with times relative to t_lo."""
+    wins = PLAN["windows"]
+    used = {}
+    clips, caps, warns = [], [], []
+    starts = [(t_lo if i == 0 else l["seg"]) for i, l in enumerate(lines)]
+    ends = starts[1:] + [t_hi]
+    for line, ls, le in zip(lines, starts, ends):
+        words = find_seg(line["seg"])["words"]
+        cs = line["clips"]
+        times = [None] * len(cs)
+        times[0] = ls
+        ptr = 0
+        for i in range(1, len(cs)):
+            aw = cs[i].get("at_word")
+            if not aw:
+                continue
+            for j in range(ptr, len(words)):
+                if norm(words[j]["w"]) == norm(aw) and words[j]["s"] > (times[i - 1] if times[i - 1] is not None else ls) + 0.6:
+                    times[i] = words[j]["s"]
+                    ptr = j + 1
+                    break
+            else:
+                warns.append(f"[{line['seg']}] word '{aw}' not found; spaced evenly")
+        # fill unspecified by interpolation
+        known = [i for i, t in enumerate(times) if t is not None] + [len(cs)]
+        for a, b in zip(known, known[1:]):
+            ta = times[a]
+            tb = times[b] if b < len(cs) else le
+            for k in range(a + 1, b):
+                times[k] = ta + (tb - ta) * (k - a) / (b - a)
+        for i, c in enumerate(cs):
+            t0 = times[i]
+            t1 = times[i + 1] if i + 1 < len(cs) else le
+            run = t0
+            for piece in take(c, t1 - t0, wins, used, line["seg"], warns):
+                clips.append({"t": round(run - t_lo, 3), "d": piece["d"], "ms": piece["ms"], "label": c["label"], "w": piece["w"], "match": piece["match"]})
+                run += piece["d"]
+        caps.append({"t": round(ls - t_lo, 3), "d": round(min(le - ls, 2.8), 3), "text": line["cap"]})
+    return clips, caps, warns
+
+
+HTML = """<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1280, height=720"/>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+body{{margin:0;background:#0b0f14;font-family:Inter,system-ui,Arial,sans-serif}}
+#root{{position:relative;width:1280px;height:720px;overflow:hidden;background:#0b0f14}}
+video.clip{{position:absolute;left:0;top:0;width:1280px;height:720px;object-fit:cover}}
+.cap{{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(to top,rgba(5,8,12,.88),rgba(5,8,12,0));color:#fff;font-size:46px;font-weight:800;letter-spacing:.5px;text-align:center;padding:0 60px;box-sizing:border-box}}
+.lbl{{position:absolute;left:28px;top:24px;padding:8px 16px;border-radius:999px;background:rgba(8,12,18,.82);border:1px solid rgba(34,211,238,.6);color:#67e8f9;font-size:21px;font-weight:700;letter-spacing:1.2px}}
+</style></head><body>
+<div id="root" data-composition-id="main" data-width="1280" data-height="720" data-duration="{dur}">
+{body}
+</div>
+<script>
+window.__timelines = window.__timelines || {{}};
+const tl = gsap.timeline({{paused:true}});
+{tweens}
+window.__timelines["main"] = tl;
+</script></body></html>
+"""
+
+
+def write_act(name, lines, t_lo, t_hi):
+    clips, caps, warns = build_clips(lines, t_lo, t_hi)
+    body, tw = [], []
+    for i, c in enumerate(clips):
+        body.append(f'<video id="c{i}" class="clip" src="assets/master30.mp4" data-start="{c["t"]}" data-duration="{c["d"]}" '
+                    f'data-media-start="{c["ms"]}" data-track-index="0" muted playsinline></video>')
+        tw.append(f'tl.fromTo("#c{i}",{{scale:1.04}},{{scale:1,duration:{c["d"]},ease:"none"}},{c["t"]});')
+        if c["match"]:
+            body.append(f'<div id="lb{i}" class="clip lbl" data-start="{c["t"] + 0.15:.3f}" data-duration="{max(0.5, c["d"] - 0.3):.3f}" data-track-index="3">{c["label"]}</div>')
+            tw.append(f'tl.from("#lb{i}",{{opacity:0,y:-8,duration:.25,ease:"power2.out"}},{c["t"] + 0.15:.3f});')
+    for j, k in enumerate(caps):
+        body.append(f'<div id="cap{j}" class="clip cap" data-start="{k["t"]}" data-duration="{k["d"]}" data-track-index="2"><span>{k["text"]}</span></div>')
+        tw.append(f'tl.from("#cap{j}",{{opacity:0,y:18,duration:.35,ease:"power3.out"}},{k["t"] + 0.05:.3f});')
+    ws = PROJ / name
+    (ws / "assets").mkdir(parents=True, exist_ok=True)
+    (ws / "index.html").write_text(HTML.format(dur=round(t_hi - t_lo, 3), body="\n".join(body), tweens="\n".join(tw)))
+    (ws / "hyperframes.json").write_text("{}")
+    (PROJ / "artifacts" / f"{name}_clips.json").write_text(json.dumps({"clips": clips, "caps": caps}, indent=1))
+    print(f"{name}: {len(clips)} clips, {len(caps)} captions, duration {t_hi - t_lo:.2f}s")
+    for w in warns:
+        print("  WARN", w)
+
+
+def plan():
+    write_act("hf_a", PLAN["act_a"], 0.0, A_END)
+    write_act("hf_c", PLAN["act_c"], C_START, MASTER_DUR)
+
+
+def render(name):
+    ws = PROJ / name
+    sh(["npx", "--yes", "hyperframes", "lint"], cwd=ws)
+    sh(["npx", "--yes", "hyperframes", "render", "--output", PROJ / f"renders/{name}.mp4", "--fps", FPS, "--quality", "standard"], cwd=ws)
+
+
+# ---------------------------------------------------------------- anchor cut (master 177 -> 733)
+def anchor_segments():
+    sil = [tuple(x) for x in SIL if x[0] >= A_END and x[1] <= C_START]
+    segs, cur = [], A_END
+    for s, e in sil:
+        segs.append((cur, s + KEEP))
+        cur = e - KEEP
+    segs.append((cur, C_START))
+    return segs
+
+
+def anchor():
+    segs = anchor_segments()
+    tmp = PROJ / "assets/video/anchor_parts"
+    tmp.mkdir(parents=True, exist_ok=True)
+    files = []
+    for i, (a, b) in enumerate(segs):  # one small ffmpeg per segment (keeps memory low)
+        f = tmp / f"p{i:02d}.mp4"
+        sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", a, "-to", b, "-i", MASTER,
+            "-vf", f"fps={FPS},scale=1280:720,format=yuv420p", "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-ar", "44100", f])
+        files.append(f)
+    lst = tmp / "list.txt"
+    lst.write_text("".join(f"file '{f}'\n" for f in files))
+    out = PROJ / "assets/video/anchor_cut.mp4"
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
+    json.dump(segs, open(PROJ / "artifacts/anchor_segments.json", "w"))
+    total = sum(b - a for a, b in segs)
+    print(f"anchor: {len(segs)} segments, {total:.2f}s kept of {C_START - A_END:.2f}s (cut {C_START - A_END - total:.2f}s of dead air)")
+
+
+# ---------------------------------------------------------------- assemble
+def audio_cut(a, b, out):
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", PROJ / "assets/audio/master_narration.wav", "-ss", a, "-to", b,
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "1", out])
+
+
+def mux(video, audio, out):
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", out])
+
+
+def assemble():
+    seg = PROJ / "assets/video"
+    audio_cut(0, A_END, PROJ / "assets/audio/a.m4a")
+    audio_cut(C_START, MASTER_DUR, PROJ / "assets/audio/c.m4a")
+    mux(PROJ / "renders/hf_a.mp4", PROJ / "assets/audio/a.m4a", seg / "a_av.mp4")
+    mux(PROJ / "renders/hf_c.mp4", PROJ / "assets/audio/c.m4a", seg / "c_av.mp4")
+    lst = PROJ / "assets/video/concat.txt"
+    lst.write_text("".join(f"file '{p}'\n" for p in (seg / "a_av.mp4", seg / "anchor_cut.mp4", seg / "c_av.mp4")))
+    out = PROJ / "renders/final.mp4"
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c:v", "libx264", "-crf", "20", "-preset", "medium",
+        "-pix_fmt", "yuv420p", "-r", FPS, "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "1", "-movflags", "+faststart", out])
+    # chapter map: master time -> new time
+    segs = anchor_segments()
+    def new_t(t):
+        if t < A_END:
+            return t
+        if t >= C_START:
+            return A_END + sum(b - a for a, b in segs) + (t - C_START)
+        acc = A_END
+        for a, b in segs:
+            if t < a:
+                return acc
+            if t <= b:
+                return acc + (t - a)
+            acc += b - a
+        return acc
+    chapters = [("The hook", 0), ("The problem: a dozen tools, a dozen bills", 41), ("The reveal: 30+ studios in one place", 123),
+                ("Free personalization, start to finish", 177), ("Studio highlights", 350.5), ("Recap and straight answers", 733.0), ("What to do next", 819.0)]
+    res = [{"title": t, "startSec": int(round(new_t(s)))} for t, s in chapters]
+    (PROJ / "artifacts/chapters_v3.json").write_text(json.dumps(res, indent=1))
+    print(json.dumps(res, indent=1))
+
+
+if __name__ == "__main__":
+    stages = sys.argv[1:] or ["prep", "plan"]
+    for s in stages:
+        {"prep": prep, "plan": plan, "render_a": lambda: render("hf_a"), "render_c": lambda: render("hf_c"), "anchor": anchor, "assemble": assemble}[s]()
