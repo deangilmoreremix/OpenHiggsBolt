@@ -235,6 +235,12 @@ const DRAFTS: readonly Draft[] = [
     summary: 'One workspace for leads, companies and outreach across email and LinkedIn. AI drafts the replies and you approve them, with every conversation tracked on a pipeline board.',
     steps: ['Browse your leads and companies', 'Run email and LinkedIn campaigns', 'Approve AI replies and track the pipeline'],
   },
+  {
+    id: 'smartsales', name: 'SmartSales AI', category: 'Grow & publish', href: '/studio/smartsales',
+    tagline: 'Rehearse the call, then get graded',
+    summary: 'Practise sales calls out loud against an AI customer, then read a scored coaching report. Free Practice runs in your browser at no cost, and Academy, Library and Progress help you improve.',
+    steps: ['Pick an industry, a customer and a difficulty', 'Start the call and talk or type your replies', 'End the call and read your coaching report'],
+  },
 ];
 
 const secondsFor = (id: string): number => (durations as Record<string, number>)[id] ?? 0;
