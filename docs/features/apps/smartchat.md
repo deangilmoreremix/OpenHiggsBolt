@@ -53,3 +53,13 @@ tab says "SmartChat is not available yet" and loads nothing. Hosting on Beam is 
 1. `cd apps/openchatcut && npm install --ignore-scripts --replace-registry-host=always && npx tsc -b && npx tsx src/skins.verify.ts && npx vite build -c config/vite.config.ts`
 2. `npx vitest run components/SmartChatStudio.test.jsx tests/studio-menu-groups.vitest.test.ts`
 3. With no `NEXT_PUBLIC_SMARTCHAT_URL`, open Studio > Finish > Edit > SmartChat: the "not available yet" message shows.
+
+## Upstream sync (December 2026)
+
+The editor was brought up to upstream OpenChatCut `bc6aaaf`, 37 commits after 0.2.18. New in SmartChat: a product library
+(reusable selling points and photos), planar tracking with four-corner screen replacement, multicamera waveform sync,
+music fitting to the last shot, network and cloud media import, and parallel specialist reviews. The Product library
+dialog was opened and checked in a browser; the others pass their code checks but were not exercised in a browser.
+The sync also fixed a hosting problem: upstream now requires the request Origin to match the socket's protocol, which
+would have refused saves behind Beam's proxy, so the configured editor URL's protocol is expected instead. Every edited
+file is listed in `apps/openchatcut/SMARTVIDEO-CHANGES.md`.
