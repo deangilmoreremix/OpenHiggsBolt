@@ -31,8 +31,20 @@ Method: all 149 narration lines (transcript with timestamps) were checked agains
 - **Black blips:** the two 0.3 s black frames at 187 s and 416.6 s are covered. A leftover "Marketing Studio" lower third (415.6 to 416.4 s, from a cut scene) is hidden under a held Cinema frame.
 - Open: the silences at 184 to 186 s and 206 to 208 s (about 2 s each) while the modal and the asset images load; the portrait result appears about 3 s after the narration says "your portrait talks".
 
+## Full pass on v3.0 and fixes in v3.1 (one new b-roll clip, $0.18)
+A fresh transcript of the finished v3.0 audio (121 segments) was compared with a frame from every segment, plus the ending in detail. Fixed:
+- **Spoken name:** "called Crangler" (188 s) now says "Kreindler" (spelled "Krinedler" for the voice so it comes out KRINE-dler), matching the on-screen "Kreindler & Kreindler LLP".
+- **Wrong studio named:** the audio at 417 s literally said "Marketing studio" over the Thumbnail Studio screen (the same recognizer reads a Kokoro "Thumbnail studio" correctly). Re-voiced "Thumbnail studio."
+- **Approve and render (291 to 296.6 s):** the narration said "approve it, then render" while the template library was on screen; the real Approve and Create panel (from 305 s) is now shown there.
+- **Part 4 card:** "Part four, plan and brand" is spoken at 562.8 s but the card appeared at 597 s. The card now shows at 562.65 s, and Photo Studio holds through the old card window.
+- **Closing card:** "SAMPLES SHOW HOW IT WORKS. NO PROMISES." now reads "DEMOS SHOW HOW IT WORKS." to match the narration.
+- **Lip Sync:** the portrait result now appears when the narration says "your portrait talks" (about 445 s), then the studio switches to Video mode.
+- **Generic b-roll bottle:** regenerated without a label, so there is no garbled brand text.
+- **Layers:** the studio's built-in "Seedream Wild Beauty" sample preview card is blurred (535.6 to 544.5 s); the real perfume result stays visible.
+
 ## Still wrong or weak (not fixed)
-- The Layers panel still shows the built-in "Wild Beauty" sample card (about 534 to 541 s); the Video Pages design has template placeholder copy.
+- The Video Pages scene (about 675 to 692 s) shows the studio's own template page copy.
+- The Layers sample preview card is blurred, not removed; the studio always shows it.
 - The closing card "SAMPLES SHOW HOW IT WORKS. NO PROMISES." stays; the narration over it says the demos show how the tools work.
 - Not in the video at all: Personalize modal Simple and Advanced recast and Smart Speech; SmartDownloader AI tabs (need an OpenAI key in a new session).
 - Note on the rig: the local app only starts in webpack mode (Turbopack ignores the `src/` fallback of the `@/*` alias for `@/components/NotificationProvider`) and needed `pnpm install` for the new `leaflet` dependency.
