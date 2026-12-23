@@ -246,7 +246,7 @@ const SLUG_TO_TAB = {
   smartreports: 'smartreports',
   smartsales: 'smartsales',
   'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
-  'muapi-studio': 'muapi-studio',
+  'go-ai-studio': 'muapi-studio', 'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
   'social-publishing': 'image',
@@ -255,6 +255,11 @@ const SLUG_TO_TAB = {
   // Reached from the Recipes button in the studios; not a top-level tab.
   skills: 'skills',
 };
+
+// Tabs whose address differs from their id. The old address is redirected in next.config.mjs.
+// Keep in step with the matching entry in SLUG_TO_TAB.
+const TAB_SLUG = { 'muapi-studio': 'go-ai-studio' };
+const studioPath = (tabId) => `/studio/${TAB_SLUG[tabId] || tabId}`;
 
 // Upstream-matching studios that stay mounted (hidden) after their first visit,
 // so a generation keeps running and reports back while the user is in another
@@ -504,14 +509,14 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
     // Leaving a dedicated route (e.g. /workflow/[id]) needs a real transition:
     // its route params (params.id) would otherwise stay stale after pushState.
     if (!window.location.pathname.startsWith('/studio')) {
-      router.push(`/studio/${tabId}`);
+      router.push(studioPath(tabId));
       return;
     }
     // Same-page navigation (upstream behaviour): router.push to another
     // /studio/<tab> value remounts the whole route segment, which unmounted
     // every studio and dropped in-flight generations. pushState keeps the shell
     // mounted; the popstate listener below handles back/forward.
-    window.history.pushState(null, '', `/studio/${tabId}`);
+    window.history.pushState(null, '', studioPath(tabId));
     setActiveTab(tabId);
   };
 
