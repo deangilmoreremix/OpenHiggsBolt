@@ -7,7 +7,7 @@ import { personalUrl } from '@/src/lib/landingPages/ids.js'
 import { toContactFields } from '@/src/lib/landingPages/customerProfile.js'
 import {
   MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
-  markDone, markFailed, markRunning, nextChunk, prepareVariants, readinessReport, resumeBatch, retryFailed, saveBatch,
+  markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch,
 } from '@/src/lib/landingPages/enhance/campaign.js'
 import { useCustomers } from './useCustomers'
 import { ui } from './ui'
@@ -20,25 +20,6 @@ type Batch = { id: string; pageId: string; ownerId: string; state: string; items
 export const CHUNK_SIZE = 5
 
 const storageOrNull = (): Storage | null => { try { return typeof window !== 'undefined' ? window.localStorage : null } catch { return null } }
-
-/**
- * The one business profile a customer has, in the shape prepareVariants reads. Built only from that customer's own saved
- * record (name, logo, picture, offer); nothing is looked up or borrowed from another business.
- */
-function profileOf(c: any) {
-  const assets: any[] = []
-  if (c.brand?.logoUrl) assets.push({ id: 'logo', url: c.brand.logoUrl, approved: true, rights: 'owned', type: 'image', isSiteLogo: true })
-  if (c.image) assets.push({ id: 'picture', url: c.image, approved: true, rights: 'owned', type: 'image' })
-  const offer = c.business?.offer
-  return {
-    revision: 1,
-    business: { name: { value: c.business?.name || c.tokens?.company || '' } },
-    brand: { logoId: c.brand?.logoUrl ? 'logo' : '' },
-    assets,
-    services: offer ? [{ name: offer, description: c.business?.description || '', approved: true }] : [],
-    products: [],
-  }
-}
 
 /**
  * Bulk campaign preparation inside the Personal links tab: add the owner's customers as contacts in small durable
@@ -106,16 +87,17 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   const resolvedRef = useRef(resolved)
   resolvedRef.current = resolved
 
-  const profilesByKey = useMemo(() => {
-    const m: Record<string, object> = {}
-    ;(customers || []).forEach((c: any) => { const k = businessKey({ fields: { company: c.business?.name || c.tokens?.company || '' } }); if (k && !m[k]) m[k] = profileOf(c) })
-    return m
-  }, [customers])
+  const profilesByKey = useMemo(() => profilesByBusinessKey(customers || []) as Record<string, any>, [customers])
+  // Saved businesses that share a name cannot be told apart: neither fills a page. Named here so the owner can rename one.
+  const sharedNames = useMemo(() => Object.values(profilesByKey).filter((p: any) => p?.ambiguous).map((p: any) => String(p.names?.[0] || '')).filter(Boolean), [profilesByKey])
+  // Which of the saved businesses go into this batch (all of them until the owner unticks some).
+  const [skipped, setSkipped] = useState<Set<string>>(new Set())
+  const [useBusinessLinks, setUseBusinessLinks] = useState(false)
 
   // A video is required only when the owner is using videos for this campaign: one made for a company, or one picked by hand.
   const needsVideo = useMemo(() => videos.some((v) => v.businessKey) || Object.values(overrides).some(Boolean), [videos, overrides])
   const assignment = useMemo(() => (assignVideos as any)(contacts, videos, overrides), [contacts, videos, overrides])
-  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, needsVideo: needsVideo }), [contacts, profilesByKey, assignment, needsVideo])
+  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, needsVideo: needsVideo, useBusinessLinks }), [contacts, profilesByKey, assignment, needsVideo, useBusinessLinks])
   const report = useMemo(() => readinessReport(items), [items])
   const itemsRef = useRef(items)
   itemsRef.current = items
@@ -198,8 +180,10 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
     void onContactsChanged?.()
   }
 
+  const chosen = useMemo(() => candidates.filter((c) => !skipped.has(c.id)), [candidates, skipped])
+  const toggleChosen = (id: string, on: boolean) => setSkipped((cur) => { const n = new Set(cur); if (on) n.delete(id); else n.add(id); return n })
   const start = () => {
-    const ids = candidates.map((c) => c.id)
+    const ids = chosen.map((c) => c.id)
     if (!ids.length) return
     commit(createBatch({ id: `b${Date.now()}`, pageId, ownerId, itemIds: ids }) as Batch)
     setNote(ids.length > MAX_BATCH ? `Only the first ${MAX_BATCH} are in this batch. Run another batch for the rest.` : '')
@@ -272,6 +256,11 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
                 <span>Headline: {v.headline || '–'}</span>
                 {v.heroImage ? <span className="flex items-center gap-2">Picture: <img src={v.heroImage} alt="" referrerPolicy="no-referrer" className="h-8 w-auto rounded" /></span> : null}
                 {v.logo ? <span>Logo: included</span> : null}
+                {v.accent ? <span className="flex items-center gap-2">Colour: <span className="inline-block h-3 w-6 rounded border border-white/30" style={{ background: v.accent }} aria-hidden="true" />{v.accent}</span> : null}
+                {v.subhead ? <span>Subheading: {v.subhead}</span> : null}
+                {v.offer ? <span>Offer: {v.offer.name}{v.offer.endsAt ? ` (until ${String(v.offer.endsAt).slice(0, 10)})` : ''}</span> : null}
+                {v.bookingUrl ? <span>Booking link: {v.bookingUrl}</span> : null}
+                {v.purchaseUrl ? <span>Checkout link: {v.purchaseUrl}</span> : null}
                 {v.video ? <span>Video: included</span> : null}
                 {v.services?.length ? <span>Services: {v.services.map((x: any) => x.name).join(', ')}</span> : null}
                 {v.products?.length ? <span>Products: {v.products.map((x: any) => x.name).join(', ')}</span> : null}
@@ -295,9 +284,26 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
       <div className="flex flex-col gap-2">
         <div className={ui.label}>1. Add customers</div>
         {!batch ? (
-          <div className="flex flex-wrap items-center gap-3 text-xs text-white/60">
-            <span>{candidates.length ? `${candidates.length} customer${candidates.length === 1 ? '' : 's'} not yet contacts${candidates.length > MAX_BATCH ? ` (the first ${MAX_BATCH} per batch)` : ''}.` : 'Every customer is already a contact, or none has a name or company yet.'}</span>
-            <button type="button" className={ui.primary} disabled={!candidates.length || running} onClick={start}><Users size={14} /> Add {Math.min(candidates.length, MAX_BATCH)} as contacts</button>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-white/60">
+              <span>{candidates.length ? `${candidates.length} customer${candidates.length === 1 ? '' : 's'} not yet contacts${candidates.length > MAX_BATCH ? ` (the first ${MAX_BATCH} per batch)` : ''}.` : 'Every customer is already a contact, or none has a name or company yet.'}</span>
+              <button type="button" className={ui.primary} disabled={!chosen.length || running} onClick={start}><Users size={14} /> Add {Math.min(chosen.length, MAX_BATCH)} as contacts</button>
+            </div>
+            {candidates.length > 1 ? (
+              <details className="text-xs text-white/70">
+                <summary className="cursor-pointer">Choose which businesses ({chosen.length} of {candidates.length} selected)</summary>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  <button type="button" className={ui.ghost} onClick={() => setSkipped(new Set())}>Select all</button>
+                  <button type="button" className={ui.ghost} onClick={() => setSkipped(new Set(candidates.map((x) => x.id)))}>Select none</button>
+                </div>
+                <ul className="mt-1 grid gap-1 sm:grid-cols-2">
+                  {candidates.map((x) => (
+                    <li key={x.id}><label className="flex items-center gap-2"><input type="checkbox" checked={!skipped.has(x.id)} onChange={(e) => toggleChosen(x.id, e.target.checked)} aria-label={`Include ${x.label}`} />{x.label}</label></li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+            {sharedNames.length ? <p className="text-[11px] text-amber-300" role="note">More than one saved business is called {sharedNames.map((n) => `\u201c${n}\u201d`).join(', ')}. Their pages are not filled from either until they have different names.</p> : null}
           </div>
         ) : (
           <div className="flex flex-col gap-2">
@@ -326,6 +332,10 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
 
       <div className="flex flex-col gap-2">
         <div className={ui.label}>2. Check each page</div>
+        <label className="flex items-center gap-2 text-[11px] text-white/60">
+          <input type="checkbox" checked={useBusinessLinks} onChange={(e) => setUseBusinessLinks(e.target.checked)} />
+          Use each business's own booking and checkout link (only calendar and hosted-checkout buttons already on this page are changed; off by default)
+        </label>
         {!report.total ? <p className="text-xs text-white/40">No contacts yet. Add customers above first.</p> : (
           <>
             <p className="text-xs text-white/70" role="status">{report.ready} of {report.total} personal pages are complete ({report.completeness}% average completeness). {report.note}</p>

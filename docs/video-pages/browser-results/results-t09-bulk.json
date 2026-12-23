@@ -1,0 +1,245 @@
+{
+  "generatedAt": "2026-12-23T16:38:07.027Z",
+  "standIn": [
+    "Supabase REST (stand-in, in memory)",
+    "Clerk signed out; owner routes answered in the browser by the REAL server functions as a fixed owner",
+    "saved businesses seeded in localStorage and the personalization routes (no discovery)",
+    "SVG stand-ins for pictures"
+  ],
+  "checks": [
+    {
+      "vp": [
+        "VP-115",
+        "VP-119"
+      ],
+      "name": "the panel lists the 5 saved businesses to choose from (all ticked) and the button counts them",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-115"
+      ],
+      "name": "unticking one business changes the button to 4; Select none disables it; Select all brings 5 back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-123",
+        "VP-119"
+      ],
+      "name": "a dropped answer shows 4 failed, but the contacts really were stored once (4 rows)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-123",
+        "VP-119"
+      ],
+      "name": "Retry counts the stored contacts as added and sends nothing again: still 4 rows, still 1 POST, each business once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-119"
+      ],
+      "name": "the unticked business (Cedar Books) was not added; no email is sent to the contacts table",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120",
+        "VP-056"
+      ],
+      "name": "all four pages are complete from the cached profiles; no discovery request was made",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-116",
+        "VP-056"
+      ],
+      "name": "the review of Luna shows her own name, picture, colour, subheading, offer, product and service - and nothing of the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-123",
+        "VP-121"
+      ],
+      "name": "save of 4: Harbor fails once (reason and attempt shown), the other three are saved and kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-123",
+        "VP-121"
+      ],
+      "name": "Retry sent exactly one more request (5 in all) and created no duplicate: 4 contacts, each with one variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-056",
+        "VP-046"
+      ],
+      "name": "each of the 4 links shows its own name, logo, colour, subheading, offer, product and service (server-rendered), and the generic words are gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-056"
+      ],
+      "name": "no business's words, pictures, logos, colours or links appear on another business's page (all 12 ordered pairs)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117"
+      ],
+      "name": "the sender's own booking and checkout buttons are untouched while the option is off, and the offered links of the businesses are not on any page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-056"
+      ],
+      "name": "the plain link and an unknown personal id show the generic page and none of the businesses' content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-116",
+        "VP-121"
+      ],
+      "name": "after a reload only the business not yet a contact is offered (Cedar Books), nothing is re-added",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-116",
+        "VP-121"
+      ],
+      "name": "Approve all ready offers ONLY the new page (Cedar); the four saved pages are not offered again, and the hand-edited one stays as it is",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117"
+      ],
+      "name": "Luna's page still shows the hand-edited headline; the new Cedar page shows Cedar only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-116",
+        "VP-117"
+      ],
+      "name": "with the option on, Harbor's review lists its own booking and checkout link; the unlisted host is not offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-086"
+      ],
+      "name": "Harbor's page now carries Harbor's calendar and checkout links in place of the sender's; Luna's page still has the sender's; the plain \"Learn more\" button is unchanged on both",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "no page error in the panel for the 5-business run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-115",
+        "VP-121"
+      ],
+      "name": "adding 30 businesses: 6 requests of 5 (never two at once), 30 distinct contacts, no discovery",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-122",
+        "VP-121"
+      ],
+      "name": "Cancel stops after the running chunk: some pages saved, the rest waiting (\"cancelled (saved pages are kept)\"), saved pages kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-122",
+        "VP-121",
+        "VP-123"
+      ],
+      "name": "Resume finishes the rest only: exactly 30 saves in all (no page saved twice), all 30 contacts have a variant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-121"
+      ],
+      "name": "concurrency stayed within the limit of 5 requests at once (max 5; the batch took 5s with 400 ms per save)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-056"
+      ],
+      "name": "first, middle and last of the 30 each show their own business and none of the others (checked against all 30 names)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "no page error in the 30-business run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "the real owner routes refuse a signed-out browser (401) for adding contacts and saving a variant, and another owner cannot save one (404)",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": [
+    {
+      "vp": "VP-115",
+      "reason": "CSV import of businesses uses the existing Personal links importer (covered by studio.cjs and csv.test.js), not re-driven here; real Clerk, the real Supabase table and a live discovery worker are not available in this environment."
+    }
+  ]
+}

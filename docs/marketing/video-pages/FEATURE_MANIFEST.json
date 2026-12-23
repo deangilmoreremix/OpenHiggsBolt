@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 108,
+    "implemented": 109,
     "existing": 10,
-    "partial": 16,
+    "partial": 15,
     "depends": 0,
     "not_built": 0
   },
@@ -1268,11 +1268,11 @@
       "id": "VP-115",
       "title": "Bulk Business Import",
       "area": "Campaigns",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx",
-      "tests": "CampaignPanel.test.tsx",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx, customerProfile.js",
+      "tests": "CampaignPanel.test.tsx, enhanceCampaign.test.js",
       "verification": "unit+dom",
-      "limitation": "Works from your saved customers; no spreadsheet-of-businesses importer.",
+      "limitation": "Businesses come from saved profiles (choose which) or the existing CSV import on the Contacts tab.",
       "advertisable": false
     },
     {
@@ -1281,7 +1281,7 @@
       "area": "Campaigns",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx",
-      "tests": "CampaignPanel.test.tsx, enhanceCampaign.test.js",
+      "tests": "CampaignPanel.test.tsx, enhanceCampaign.test.js, enhanceVariants.test.js",
       "verification": "unit+dom",
       "limitation": "",
       "advertisable": false

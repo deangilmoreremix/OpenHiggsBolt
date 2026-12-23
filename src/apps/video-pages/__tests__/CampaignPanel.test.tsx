@@ -36,6 +36,36 @@ describe('CampaignPanel readiness', () => {
   })
 })
 
+describe('CampaignPanel choosing businesses (Task 09)', () => {
+  it('adds only the ticked businesses, each once, with the count in the button', async () => {
+    customersState.value = { customers: ['Acme', 'Beta', 'Gamma', 'Delta'].map((n, i) => customer(`k${i}`, n, `https://img.test/${n}.png`)), activeId: '', loading: false }
+    addContacts.mockResolvedValue([])
+    render(<CampaignPanel pageId="p1" ownerId="o1" contacts={[]} />)
+    expect(screen.getByRole('button', { name: /Add 4 as contacts/ })).toBeTruthy()
+    fireEvent.click(screen.getByLabelText('Include Beta')); fireEvent.click(screen.getByLabelText('Include Delta'))
+    expect(screen.getByRole('button', { name: /Add 2 as contacts/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Add 2 as contacts/ }))
+    await screen.findByText(/2 of 2 added/)
+    const sent = addContacts.mock.calls.flatMap((c: any[]) => c[1]).map((x: any) => x.fields.company)
+    expect(sent.sort()).toEqual(['Acme', 'Gamma'])
+  })
+  it('Select none leaves nothing to add; Select all brings every business back', () => {
+    customersState.value = { customers: ['Acme', 'Beta'].map((n, i) => customer(`k${i}`, n)), activeId: '', loading: false }
+    render(<CampaignPanel pageId="p1" ownerId="o1" contacts={[]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Select none' }))
+    expect((screen.getByRole('button', { name: /Add 0 as contacts/ }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(screen.getByRole('button', { name: /Add 2 as contacts/ })).toBeTruthy()
+  })
+  it('names businesses that share a name and fills neither page', () => {
+    customersState.value = { customers: [customer('k1', 'Luna Trattoria', 'https://img.test/a.png'), customer('k2', 'Luna  Trattoria', 'https://img.test/b.png')], activeId: '', loading: false }
+    render(<CampaignPanel pageId="p1" contacts={[contact('c1', 'Luna Trattoria')]} />)
+    expect(screen.getByRole('note').textContent).toMatch(/More than one saved business is called/)
+    const row = screen.getAllByRole('row').find((r) => (r.textContent || '').includes('Luna'))!
+    expect(row.textContent).toContain('Needs attention'); expect(row.textContent).not.toContain('a.png')
+  })
+})
+
 describe('CampaignPanel batch', () => {
   const seven = () => Array.from({ length: 7 }, (_, i) => customer(`k${i}`, `Biz ${i}`))
   it('adds customers in chunks with real progress, cancels, then resumes', async () => {
