@@ -3,8 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { cache } from 'react'
 import { headers } from 'next/headers'
 import PublicPage from './PublicPage'
-import { getContactTokens } from '@/src/lib/landingPages/server/pages.js'
-import { getContactVariant } from '@/src/lib/landingPages/server/contactVariant.js'
+import { resolvePublicContact } from '@/src/lib/landingPages/server/contactVariant.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
 import { publicExperiment, runningExperiment } from '@/src/lib/landingPages/enhance/experiments.js'
 import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
@@ -87,7 +86,9 @@ export default async function Page({ params, searchParams }: Props) {
   if (!cfg.puck) notFound()
   const raw = typeof sp.c === 'string' ? sp.c : ''
   const contactId = CONTACT_ID_RE.test(raw) ? raw : null
-  const tokens = contactId ? await getContactTokens(db, page.id, contactId) : {}
+  // One read of this contact's row: allow-listed tokens and the approved variant. Revoked or unknown links get neither.
+  const resolved = contactId ? await resolvePublicContact(db, page.id, contactId) : { tokens: {}, variant: null }
+  const tokens = resolved.tokens
   // Privacy: sections hidden for this viewer (personal link, company, city, field or date rules) are removed here, before
   // the data is serialized to the browser, so their text cannot be read from the HTML. Device rules stay CSS-only (nothing
   // private). The route is force-dynamic, so date windows are decided per request and never frozen into a cached page.
@@ -100,7 +101,7 @@ export default async function Page({ params, searchParams }: Props) {
   let puck = cfg.puck
   if (contactId) {
     try {
-      const variant = await getContactVariant(db, page.id, contactId)
+      const variant = resolved.variant
       if (variant) puck = sanitizePuck(applyVariantToPuck(cfg.puck, variant).data) || cfg.puck
     } catch { puck = cfg.puck }
   }

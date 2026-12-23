@@ -195,4 +195,31 @@ export const deviceFor = (width) => { const w = Number(width) || 0; return w > 0
 /** Whether a contact variant still matches the profile revision it was approved against (VP-056 revocation/refresh). */
 export const variantStale = (variant, profileRevision) => !!variant?.approvedProfileRevision && Number(profileRevision) > variant.approvedProfileRevision;
 
+/**
+ * URLs of pictures the page's own saved business profile lists but the owner has NOT approved and rights-cleared
+ * (not approved, rejected, broken, or rights other than owned/licensed). Read from config.businessProfile (or the older
+ * config.imports.profile). A variant must never carry one of these into public output.
+ */
+export function unapprovedAssetUrls(config) {
+  const profile = config?.businessProfile || config?.imports?.profile;
+  const assets = Array.isArray(profile?.assets) ? profile.assets : [];
+  const bad = new Set();
+  for (const a of assets) {
+    if (!a || typeof a !== 'object') continue;
+    const ok = a.approved === true && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights);
+    if (!ok) for (const u of [a.url, a.previewUrl, a.key]) if (typeof u === 'string' && u) bad.add(u);
+  }
+  return bad;
+}
+
+/** Drop logo, hero, video and card pictures whose URL is in `blocked`. Returns a new sanitized variant. */
+export function stripUnapprovedAssets(variantRaw, blocked) {
+  const v = sanitizeVariant(variantRaw);
+  if (!blocked || !blocked.size) return v;
+  const out = { ...v };
+  for (const k of ['logo', 'heroImage', 'video']) if (out[k] && blocked.has(out[k])) delete out[k];
+  for (const k of ['products', 'services']) if (out[k]) { out[k] = out[k].map((c) => (c.image && blocked.has(c.image) ? { ...c, image: '' } : c)).map((c) => Object.fromEntries(Object.entries(c).filter(([, x]) => x))); }
+  return out;
+}
+
 export { getAt };

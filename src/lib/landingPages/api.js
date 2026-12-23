@@ -59,6 +59,8 @@ export const removeContact = (pageId, contactId) => call(`/${encodeURIComponent(
 /** Approve one contact's personal page (variant). The server reads the profile revision itself. */
 export const setContactVariant = async (pageId, contactId, variant) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/variant`, { method: 'PUT', body: { variant } })).contact;
 export const clearContactVariant = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/variant`, { method: 'DELETE' })).contact;
+export const revokeContactLink = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/revoke`, { method: 'POST' })).contact;
+export const restoreContactLink = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/revoke`, { method: 'DELETE' })).contact;
 export const fetchContactStats = async (pageId) => (await call(`/${encodeURIComponent(pageId)}/contacts/stats`)).stats;
 
 // MailerLite sync (owner; the key lives on the server)

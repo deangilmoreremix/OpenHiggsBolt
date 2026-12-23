@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Copy, Download, ExternalLink, Trash2, Upload } from 'lucide-react'
-import { addContacts, fetchContactStats, listContacts, removeContact } from '@/src/lib/landingPages/api.js'
+import { addContacts, fetchContactStats, listContacts, removeContact, restoreContactLink, revokeContactLink } from '@/src/lib/landingPages/api.js'
 import { buildContacts, CONTACT_FIELDS, contactLabel, exportLinksCsv, guessMapping, MAX_CONTACTS_PER_IMPORT, parseCsv } from '@/src/lib/landingPages/csv.js'
 import { personalUrl } from '@/src/lib/landingPages/ids.js'
 import SyncPanel from './SyncPanel'
@@ -95,6 +95,10 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
 
+  const toggleLink = async (id: string, revoked: boolean) => {
+    try { await (revoked ? restoreContactLink(pageId, id) : revokeContactLink(pageId, id)); await refresh() } catch (err) { setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not change the link' }) }
+  }
+
   const remove = async (id: string) => {
     if (!window.confirm('Remove this contact? Their personal link will stop showing their name.')) return
     try { await removeContact(pageId, id); await refresh() } catch (err) { setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not remove' }) }
@@ -165,6 +169,7 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
                   <div className="font-bold text-white truncate">{contactLabel(c)}</div>
                   <div className="text-white/40 truncate">{[c.fields.company, c.fields.email].filter(Boolean).join(' · ')}</div>
                   {contactVariantState(c.fields, profileRevision) === 'stale' ? <div className="text-amber-300">Personal page out of date</div> : null}
+                  {c.fields.linkRevoked === true ? <div className="text-red-300">Link turned off (shows the standard page)</div> : null}
                   {contactVariantState(c.fields, profileRevision) === 'approved' ? <div className="text-emerald-300">Personal page approved</div> : null}
                 </div>
                 <div className="text-white/50 w-56">
@@ -172,6 +177,7 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
                 </div>
                 <button type="button" className={ui.ghost} onClick={() => void copy(personalUrl(pageId, c.id, origin))}><Copy size={12} /> Copy link</button>
                 <a className={ui.ghost} href={personalUrl(pageId, c.id, '')} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} /> Preview</a>
+                <button type="button" className={ui.ghost} onClick={() => void toggleLink(c.id, c.fields.linkRevoked === true)}>{c.fields.linkRevoked === true ? 'Turn link on' : 'Turn link off'}</button>
                 <button type="button" aria-label="Remove contact" className="text-red-400 hover:text-red-300" onClick={() => void remove(c.id)}><Trash2 size={14} /></button>
               </div>
             )

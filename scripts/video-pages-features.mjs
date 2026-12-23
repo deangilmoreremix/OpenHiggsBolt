@@ -155,6 +155,7 @@ export const TITLES = {
 const U = 'unit', D = 'unit+dom';
 const E = (status, area, where, tests, limitation = '', verification = D) => ({ status, area, where, tests, limitation, verification });
 const SRV_ENFORCED = 'Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only';
+const SERVER_PERSONAL = 'Resolved on the server for the contact\'s opaque link only (src/lib/landingPages/server/contactVariant.js resolvePublicContact, app/p/[slug]/page.tsx): allow-listed tokens and variant keys only, pictures the saved profile lists as unapproved are removed, a turned-off link shows the standard page. Covered by jsdom/stand-in database tests only; not browser-verified, and pictures that are not in the page profile (a prospect profile) rely on the owner approving them in the campaign panel.';
 const SRV = 'Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).';
 const DISC_LIVE = 'Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.';
 const DISC = DISC_LIVE;
@@ -218,17 +219,17 @@ export const FEATURES = {
   'VP-043': E('implemented', 'Editor', 'enhance/qualityGate.js (auditDocument), enhance/a11yAudit.js (keyboard, forms, reduced motion, clipped text, anchors), QualityPanel.tsx', 'enhanceQuality.test.js, a11yAndVitals.test.js, qualityPublish.test.tsx', 'Automated checks do not replace a manual accessibility review. Native checks, not axe-core. Layout-dependent rules (clipping, overflow) only run in a real browser preview; verified with jsdom.'),
   'VP-044': E('partial', 'Editor', 'QualityPanel.tsx, PageEditor.tsx publish gate', 'qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
   'VP-045': E('existing', 'Personalization', 'templates.js (fillTokens), puck tokens', 'existing token tests', '', 'existing'),
-  'VP-046': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js, enhanceCampaign.test.js', SRV),
-  'VP-047': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
-  'VP-048': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
-  'VP-049': E('existing', 'Personalization', 'slotVideo + {{custom}} tokens', 'existing tests', 'Per-contact videos are assigned in the campaign panel; applying them on the page needs server wiring.', 'existing'),
-  'VP-050': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
-  'VP-051': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
-  'VP-052': E('partial', 'Personalization', PRES, 'enhanceVariants.test.js', SRV),
-  'VP-053': E('partial', 'Personalization', PRES + ' (button text only, never the link)', 'enhanceVariants.test.js', SRV),
+  'VP-046': E('implemented', 'Personalization', PRES + ', src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx', 'enhanceVariants.test.js, enhanceCampaign.test.js, serverContactVariant.test.js', SERVER_PERSONAL),
+  'VP-047': E('implemented', 'Personalization', PRES + ', src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx', 'enhanceVariants.test.js, serverContactVariant.test.js', SERVER_PERSONAL),
+  'VP-048': E('implemented', 'Personalization', PRES + ', src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx', 'enhanceVariants.test.js, serverContactVariant.test.js', SERVER_PERSONAL),
+  'VP-049': E('implemented', 'Personalization', 'enhance/variants.js (video), enhance/campaign.js (assignVideos), server/contactVariant.js, app/p/[slug]/page.tsx', 'enhanceVariants.test.js, serverContactVariant.test.js', SERVER_PERSONAL),
+  'VP-050': E('implemented', 'Personalization', PRES + ', src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx', 'enhanceVariants.test.js, serverContactVariant.test.js', SERVER_PERSONAL),
+  'VP-051': E('implemented', 'Personalization', PRES + ', src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx', 'enhanceVariants.test.js, serverContactVariant.test.js', SERVER_PERSONAL),
+  'VP-052': E('implemented', 'Personalization', PRES + ', src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx', 'enhanceVariants.test.js, serverContactVariant.test.js', SERVER_PERSONAL),
+  'VP-053': E('implemented', 'Personalization', PRES + ' (button text only, never the link), src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx', 'enhanceVariants.test.js, serverContactVariant.test.js', SERVER_PERSONAL),
   'VP-054': E('implemented', 'Personalization', 'puck/visibility.jsx, enhance/variants.js (evaluateRule)', 'videoPagesRender.test.jsx, enhanceVariants.test.js'),
   'VP-055': E('existing', 'Personalization', 'PageEditor.tsx previews the first personal-link contact', 'existing', '', 'existing'),
-  'VP-056': E('partial', 'Personalization', PRES, 'CampaignPanel.test.tsx', SRV),
+  'VP-056': E('implemented', 'Personalization', PRES + ', src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx', 'CampaignPanel.test.tsx, serverContactVariant.test.js', SERVER_PERSONAL),
   'VP-057': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx, enhanceInteractive.test.js'),
   'VP-058': E('implemented', 'Interactive video', PLAYER + ' (hotspots with a keyboard list)', 'videoPagesRender.test.jsx'),
   'VP-059': E('implemented', 'Interactive video', PLAYER, 'videoPagesRender.test.jsx'),
@@ -289,7 +290,7 @@ export const FEATURES = {
   'VP-114': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', 'QR and social image settings exist; branded asset generation is not built.'),
   'VP-115': E('partial', 'Campaigns', PRES, 'CampaignPanel.test.tsx', 'Works from your saved customers; no spreadsheet-of-businesses importer.'),
   'VP-116': E('implemented', 'Campaigns', PRES, 'CampaignPanel.test.tsx, enhanceCampaign.test.js'),
-  'VP-117': E('partial', 'Campaigns', PRES, 'CampaignPanel.test.tsx', SRV),
+  'VP-117': E('implemented', 'Campaigns', PRES + ', src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx', 'CampaignPanel.test.tsx, serverContactVariant.test.js', SERVER_PERSONAL),
   'VP-118': E('implemented', 'Campaigns', PRES + ' (assignVideos), ContactsTab.tsx + useLibraryVideos.ts (the owner\'s library videos are offered in the real studio)', 'CampaignPanel.test.tsx, enhanceCampaign.test.js', 'Library videos are manual-only: the owner picks one per contact, because a library video carries no business and is never matched by company. A video made for a specific company still matches automatically.'),
   'VP-119': E('implemented', 'Campaigns', 'CampaignPanel.tsx (existing addContacts)', 'CampaignPanel.test.tsx'),
   'VP-120': E('implemented', 'Campaigns', PRES + ' (readinessReport)', 'CampaignPanel.test.tsx, enhanceCampaign.test.js'),
