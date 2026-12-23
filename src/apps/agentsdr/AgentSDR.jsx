@@ -52,6 +52,7 @@ const STYLE = `
 .asdr button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:0}
 .asdr-bar{display:flex;align-items:center;gap:10px;padding:7px 16px;border-bottom:1px solid #1f1f23;background:#0c0c0e;font-size:12.5px;color:#a1a1aa;flex-wrap:wrap}
 .asdr-bar [data-agentsdr-status]{flex:1;min-width:0}
+.asdr-tip{position:fixed;z-index:60;max-width:260px;padding:8px 12px;border-radius:10px;border:1px solid #3f3f46;background:#18181b;color:#fafafa;font-size:12px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}
 .asdr .asdr-help{color:#d9ff00;font-weight:600;text-decoration:none}
 .asdr .asdr-act{padding:4px 12px;border:1px solid #d9ff00;border-radius:8px;color:#d9ff00;font-weight:600;font-size:12.5px}
 .asdr-spin{width:10px;height:10px;border:2px solid #3f3f46;border-top-color:#d9ff00;border-radius:50%;animation:asdr-spin 0.9s linear infinite}
@@ -158,9 +159,29 @@ const btn = (cls, text, action) => {
   const b = el('button', cls, text);
   b.type = 'button';
   b.setAttribute('data-preview-action', action || text);
-  if (TIPS[action || text]) b.title = TIPS[action || text];
+  if (TIPS[action || text]) b.setAttribute('data-tip', TIPS[action || text]);
   return b;
 };
+// The preview's styled tooltip, on hover and keyboard focus. Returns the function that takes it down.
+function helpTips(root) {
+  let tip = null;
+  const hide = () => { tip?.remove(); tip = null; };
+  const show = (e) => {
+    const t = e.target instanceof Element ? e.target.closest('[data-tip]') : null;
+    hide();
+    if (!t) return;
+    tip = el('div', 'asdr-tip', t.getAttribute('data-tip'));
+    tip.setAttribute('role', 'tooltip');
+    (root.querySelector('.asdr') || root).append(tip);
+    const r = t.getBoundingClientRect();
+    tip.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - 270))}px`;
+    tip.style.top = `${r.bottom + 70 > window.innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8}px`;
+  };
+  const events = [['pointerover', show], ['focusin', show], ['pointerleave', hide], ['focusout', hide], ['pointerdown', hide]];
+  for (const [name, fn] of events) root.addEventListener(name, fn);
+  return () => { hide(); for (const [name, fn] of events) root.removeEventListener(name, fn); };
+}
+
 const initials = (name) => name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
 function navRow(label, opts = {}) {
@@ -232,6 +253,7 @@ function buildPreview() {
   for (const [name, role, company, domain, campaign, tone, crm, next] of ROWS) {
     const tr = el('tr', 'asdr-row');
     tr.setAttribute('data-preview-action', `Open ${name}`);
+    tr.setAttribute('data-tip', `Open ${name}’s details and history.`);
     const who = el('td');
     const whoWrap = el('div', 'asdr-who');
     const whoText = el('div');
@@ -344,7 +366,8 @@ export default function AgentSDR() {
       openUpgradeModal('agentsdr');
     };
     el.addEventListener('click', onClick);
-    return () => el.removeEventListener('click', onClick);
+    const removeTips = helpTips(el);
+    return () => { removeTips(); el.removeEventListener('click', onClick); };
   }, [view.kind, openUpgradeModal]);
 
   if (view.kind === 'loading') return <Notice title="Opening SmartAgentSDR…" text="Signing you in with your SmartVideo account." />;
