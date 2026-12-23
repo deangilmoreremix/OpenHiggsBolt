@@ -40,7 +40,7 @@ export const TAB_GROUPS = [
     sections: [
       { label: 'Edit', items: ['smartdownloader', 'clipping', 'edit', 'smartchat'] },
       { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach'] },
-      { label: 'Marketing & Outreach', items: ['agentsdr', 'smartreports', 'smartsales'] },
+      { label: 'Marketing & Outreach', items: ['smartreports', 'agentsdr', 'smartsales'] },
     ],
   },
   {
@@ -86,12 +86,14 @@ export const TAB_DESCRIPTIONS = {
   apps: 'The reseller program and ready-made AI apps',
 };
 
-// Studios that need an upgrade or add-on. Shown with a small badge, never hidden.
+// Studios that need an upgrade. Shown with a small badge, never hidden.
 export const TAB_BADGES = {
   'go-ai-viral': 'Upgrade',
-  'video-outreach': 'Add-on',
+  'video-outreach': 'Upgrade',
   apps: 'Reseller',
-  agentsdr: 'Add-on',
+  agentsdr: 'Upgrade',
+  smartwarmupai: 'Upgrade',
+  smartsales: 'Upgrade',
 };
 
 export const groupItemIds = (group) =>
