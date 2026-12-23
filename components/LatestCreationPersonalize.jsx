@@ -9,7 +9,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
-import { liveStudioHistory, listAccountGenerations } from '@/src/lib/accountGenerations.js';
+import { ACCOUNT_LIBRARY_CHANGED, liveStudioHistory, listAccountGenerations } from '@/src/lib/accountGenerations.js';
 import {
   LATEST_CREATION_EMPTY_HINT,
   PERSONALIZE_CHROME_STUDIOS,
@@ -47,7 +47,13 @@ export function useLatestCreationOptions(studioTab, originStudio) {
     };
     refresh();
     window.addEventListener('focus', refresh);
-    return () => { cancelled = true; window.removeEventListener('focus', refresh); };
+    // A save or removal in the Library tab (or a finished result) reloads the buttons without waiting for a focus change.
+    window.addEventListener(ACCOUNT_LIBRARY_CHANGED, refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener(ACCOUNT_LIBRARY_CHANGED, refresh);
+    };
   }, [studioTab]);
 
   return useMemo(
