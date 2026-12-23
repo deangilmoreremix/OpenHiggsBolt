@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import MicroDramaStudio from '../src/apps/microdrama/MicroDramaStudio';
+import { scopedPersistKey } from 'studio/src/persistKey.js';
 import { findHelp } from '../components/studio-tooltips/tooltipLayer';
 
 const reply = (data: unknown, ok = true) => ({ ok, status: ok ? 200 : 503, json: async () => data });
@@ -38,5 +39,35 @@ describe('MicroDrama Studio screen', () => {
     fireEvent.click(generate());
     await waitFor(() => expect(document.querySelector('video')?.getAttribute('src')).toBe('https://x/v.mp4'));
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ idea: 'two bakers', aspect_ratio: '9:16', clip_seconds: 10, video_model: 'kling' });
+  });
+
+  const saved = () => localStorage.setItem(scopedPersistKey('microdrama_jobs_v1'), JSON.stringify(
+    [{ id: 'b'.repeat(32), prompt: 'old drama', status: 'completed', progress: 100, video_url: 'https://x/expired.mp4' }]));
+
+  it('refreshes the expired link of a saved drama', async () => {
+    saved();
+    fetchMock.mockResolvedValue(reply({ status: 'completed', progress: 100, video_url: 'https://x/fresh.mp4' }));
+    render(<MicroDramaStudio />);
+    await waitFor(() => expect(document.querySelector('video')?.getAttribute('src')).toBe('https://x/fresh.mp4'));
+    expect(fetchMock.mock.calls[0][0]).toBe(`/api/microdrama/jobs/${'b'.repeat(32)}`);
+  });
+
+  it('says so when a saved drama is gone from the server', async () => {
+    saved();
+    fetchMock.mockResolvedValue({ ok: false, status: 404, json: async () => ({ error: 'Job not found' }) });
+    render(<MicroDramaStudio />);
+    await screen.findByText('This video is no longer on the server');
+    expect(document.querySelector('video')).toBeNull();
+    expect(screen.queryByText('Download')).toBeNull();
+  });
+
+  it('replaces a player that cannot load with a plain message', async () => {
+    saved();
+    fetchMock.mockResolvedValue(reply({ error: 'down' }, false));
+    render(<MicroDramaStudio />);
+    fireEvent.error(document.querySelector('video')!);
+    screen.getByText('This video could not be loaded. Reload the page to try again.');
+    expect(screen.queryByText('Download')).toBeNull();
+    expect(document.querySelector('video')).toBeNull();
   });
 });

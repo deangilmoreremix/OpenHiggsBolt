@@ -1,7 +1,9 @@
 """python -m pytest apps/microdrama/gateway  (runs the real upstream pipeline with MuAPI faked)"""
+import io
 import os
 import textwrap
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 os.environ["MICRODRAMA_GATEWAY_TOKEN"] = "t" * 32
 
@@ -57,3 +59,26 @@ def test_job_runs_upstream_with_the_users_key(tmp_path, monkeypatch):
     assert "Developing story..." in state["log"]
     assert client.post("/jobs", headers=AUTH, json={"owner": "u1", "muapi_key": "user-key-123", "idea": "x", "clip_seconds": 7}).status_code == 422
     assert client.get(f"/jobs/{job}/video?exp=9999999999&sig=bad").status_code == 403
+
+
+def test_concurrent_posts_start_only_one_job_per_user(tmp_path, monkeypatch):
+    started = []
+
+    class SlowProc:
+        def __init__(self, *a, **k):
+            time.sleep(0.2)  # holds the window between the check and the registration open
+            self.stdin = io.StringIO()
+            started.append(self)
+
+        def poll(self):
+            return None
+
+    monkeypatch.setattr(gateway, "ROOT", tmp_path)
+    monkeypatch.setattr(gateway, "processes", {})
+    monkeypatch.setattr(gateway.subprocess, "Popen", SlowProc)
+    client = TestClient(gateway.app)
+    body = {"owner": "u2", "muapi_key": "user-key-123", "idea": "a signal"}
+    with ThreadPoolExecutor(2) as pool:
+        codes = sorted(pool.map(lambda _: client.post("/jobs", headers=AUTH, json=body).status_code, range(2)))
+    assert codes == [200, 409]
+    assert len(started) == 1

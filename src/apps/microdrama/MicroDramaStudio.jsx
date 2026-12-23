@@ -78,6 +78,7 @@ export default function MicroDramaStudio({ apiKey }) {
   const [advanced, setAdvanced] = useState(false);
   const [open, setOpen] = useState(null);
   const [starting, setStarting] = useState(false);
+  const [brokenUrls, setBrokenUrls] = useState([]);
   const running = jobs.find((j) => j.status === 'running');
 
   useEffect(() => { setJobs(load()); }, []);
@@ -87,6 +88,17 @@ export default function MicroDramaStudio({ apiKey }) {
     return next;
   }), []);
   const patch = useCallback((id, data) => save((list) => list.map((j) => (j.id === id ? { ...j, ...data } : j))), [save]);
+
+  // Saved video links expire after 6 hours: ask for fresh ones when the user comes back.
+  useEffect(() => {
+    load().filter((j) => j.status === 'completed').forEach(async ({ id }) => {
+      try {
+        patch(id, await call(`jobs/${id}`));
+      } catch (e) {
+        if (e.status === 404) patch(id, { status: 'failed', error: 'This video is no longer on the server', video_url: null, log: [] });
+      }
+    });
+  }, [patch]);
 
   useEffect(() => {
     if (!running) return undefined;
@@ -168,11 +180,13 @@ export default function MicroDramaStudio({ apiKey }) {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {jobs.map((job) => (
                 <div key={job.id} className={CARD} data-result-card={job.id}>
-                  {job.status === 'completed' && job.video_url ? (
-                    <video src={job.video_url} controls playsInline loop autoPlay={job === jobs[0]} muted preload="metadata" className={`w-full bg-black ${job.ratio === '9:16' ? 'aspect-[9/16] max-h-80 object-contain' : job.ratio === '1:1' ? 'aspect-square max-h-80 object-contain' : 'aspect-video'}`} />
+                  {job.status === 'completed' && job.video_url && !brokenUrls.includes(job.video_url) ? (
+                    <video src={job.video_url} onError={() => setBrokenUrls((urls) => [...urls, job.video_url])} controls playsInline loop autoPlay={job === jobs[0]} muted preload="metadata" className={`w-full bg-black ${job.ratio === '9:16' ? 'aspect-[9/16] max-h-80 object-contain' : job.ratio === '1:1' ? 'aspect-square max-h-80 object-contain' : 'aspect-video'}`} />
                   ) : (
                     <div className="w-full aspect-video bg-white/[0.03] flex flex-col items-center justify-center gap-3 px-4 text-center" role="status">
-                      {job.status === 'failed' ? (
+                      {job.status === 'completed' ? (
+                        <p className="text-xs text-red-300">This video could not be loaded. Reload the page to try again.</p>
+                      ) : job.status === 'failed' ? (
                         <p className="text-xs text-red-300 break-words">{job.error || 'Generation failed'}</p>
                       ) : (
                         <>
@@ -200,7 +214,7 @@ export default function MicroDramaStudio({ apiKey }) {
                       <p className="text-white/70 text-xs line-clamp-3">{job.prompt}</p>
                       <p className="text-white/30 text-[10px] mt-1 truncate">{[job.style, job.ratio, `Job ${job.id.slice(0, 8)}`].filter(Boolean).join(' · ')}</p>
                     </div>
-                    {job.status === 'completed' && job.video_url && (
+                    {job.status === 'completed' && job.video_url && !brokenUrls.includes(job.video_url) && (
                       <div className="flex gap-3 shrink-0 text-xs text-primary">
                         <a href={job.video_url} target="_blank" rel="noopener noreferrer">Open</a>
                         <a href={job.video_url} download={`microdrama-${job.id}.mp4`}>Download</a>

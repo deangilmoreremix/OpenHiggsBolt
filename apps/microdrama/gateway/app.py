@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -25,6 +26,7 @@ RUNNER = Path(__file__).with_name("runner.py")
 LINK_SECONDS = 6 * 3600
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 processes: dict[str, subprocess.Popen] = {}
+start_lock = threading.Lock()  # one check-and-start at a time, so two requests cannot both spend credits
 
 
 class JobRequest(BaseModel):
@@ -86,22 +88,23 @@ def health():
 def create(req: JobRequest):
     if not (req.script if req.mode == "script2video" else req.idea).strip():
         raise HTTPException(422, "Enter an idea or a script")
-    for job_id, proc in processes.items():
-        if proc.poll() is None and (ROOT / job_id / "owner").read_text() == req.owner:
-            raise HTTPException(409, "You already have a drama in progress")
-    job_id = uuid.uuid4().hex
-    path = ROOT / job_id
-    path.mkdir(parents=True)
-    (path / "owner").write_text(req.owner)
-    env = {k: v for k, v in os.environ.items() if k != "MICRODRAMA_GATEWAY_TOKEN"}
-    env["MUAPI_KEY"] = req.muapi_key
-    env["VIDEO_ASPECT"] = req.aspect_ratio
-    env["CLIP_SECONDS"] = str(req.clip_seconds)
-    env["SKIP_SEEDANCE"] = "true" if req.video_model == "kling" else ""  # upstream's own switch
-    proc = subprocess.Popen([sys.executable, str(RUNNER)], cwd=path, env=env, stdin=subprocess.PIPE, text=True)
+    with start_lock:
+        for job_id, proc in processes.items():
+            if proc.poll() is None and (ROOT / job_id / "owner").read_text() == req.owner:
+                raise HTTPException(409, "You already have a drama in progress")
+        job_id = uuid.uuid4().hex
+        path = ROOT / job_id
+        path.mkdir(parents=True)
+        (path / "owner").write_text(req.owner)
+        env = {k: v for k, v in os.environ.items() if k != "MICRODRAMA_GATEWAY_TOKEN"}
+        env["MUAPI_KEY"] = req.muapi_key
+        env["VIDEO_ASPECT"] = req.aspect_ratio
+        env["CLIP_SECONDS"] = str(req.clip_seconds)
+        env["SKIP_SEEDANCE"] = "true" if req.video_model == "kling" else ""  # upstream's own switch
+        proc = subprocess.Popen([sys.executable, str(RUNNER)], cwd=path, env=env, stdin=subprocess.PIPE, text=True)
+        processes[job_id] = proc
     proc.stdin.write(req.model_dump_json(exclude={"owner", "muapi_key", "aspect_ratio", "clip_seconds", "video_model"}))
     proc.stdin.close()
-    processes[job_id] = proc
     return {"job_id": job_id}
 
 
