@@ -22,6 +22,21 @@ export const STYLES = [
 export const IDEAS = ['A lone astronaut discovers an alien structure on Mars', 'A night-shift nurse finds a letter dated ten years from now', 'Two rival bakers share one oven'];
 const SECTION_LABEL = 'text-[11px] font-semibold text-white/30 uppercase tracking-wider';
 const FIELD = 'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:border-primary/45';
+// Hover help for each control.
+const TIPS = {
+  mode: ['Mode', 'Idea to Video writes the story for you. Script to Video starts from your own scene script.'],
+  style: ['Visual style', 'The look used for the characters, frames and clips.'],
+  ratio: ['Video shape', '16:9 for widescreen, 9:16 for phones, 1:1 for square.'],
+  length: ['Clip length', 'How long each shot lasts. Longer clips are likely to cost more credits.'],
+  model: ['Video model', 'Which model animates the frames. Seedance 2 falls back to Kling 2.1 Master if it fails.'],
+  ideas: ['Ideas', 'Fills the prompt with an example story idea.'],
+  advanced: ['Advanced', 'Shows clip length, video model and extra requirements.'],
+  prompt: ['Your story', 'Describe the story, or paste your scene script in Script to Video mode.'],
+  title: ['Brief title', 'A short title or concept for your script. Optional.'],
+  notes: ['Extra requirements', 'Mood, pacing, colours or character details. Optional.'],
+  idea: ['Example idea', 'Puts this idea in the prompt. Nothing is generated until you press Generate.'],
+};
+const tip = (key) => ({ 'data-help-name': TIPS[key][0], 'data-help-text': TIPS[key][1] });
 export const RATIOS = ['16:9', '9:16', '1:1'].map((id) => ({ id, label: id }));
 export const LENGTHS = [{ id: 5, label: '5s clips' }, { id: 10, label: '10s clips' }];
 export const VIDEO_MODELS = [
@@ -110,7 +125,7 @@ export default function MicroDramaStudio({ apiKey }) {
 
   const menu = (id, label, header, items, selected, onPick, icon = null) => (
     <div className="relative">
-      <button type="button" id={`md-${id}-btn`} onClick={(e) => { e.stopPropagation(); setOpen(open === id ? null : id); }} className={promptControlClassName({ active: open === id })}>
+      <button type="button" id={`md-${id}-btn`} {...tip(id)} onClick={(e) => { e.stopPropagation(); setOpen(open === id ? null : id); }} className={promptControlClassName({ active: open === id })}>
         {icon}<span className={PROMPT_CONTROL_LABEL_CLASS}>{label}</span><PromptChevronIcon />
       </button>
       {open === id && (
@@ -141,7 +156,7 @@ export default function MicroDramaStudio({ apiKey }) {
               </p>
               <div className="flex flex-wrap gap-2 justify-center mt-6 px-4">
                 {IDEAS.map((idea) => (
-                  <button key={idea} type="button" className={promptControlClassName({ compact: true })} onClick={() => setText(idea)}>
+                  <button key={idea} {...tip('idea')} type="button" className={promptControlClassName({ compact: true })} onClick={() => setText(idea)}>
                     <span className={PROMPT_CONTROL_LABEL_CLASS}>{idea}</span>
                   </button>
                 ))}
@@ -202,13 +217,13 @@ export default function MicroDramaStudio({ apiKey }) {
       <PromptComposer>
         <div className="flex flex-col gap-3" onClick={(e) => e.stopPropagation()}>
           <PromptTextarea
-            id="md-prompt-textarea" data-studio-prompt="" aria-label={mode === 'script2video' ? 'Scene script' : 'Story idea'}
+            id="md-prompt-textarea" data-studio-prompt="" {...tip('prompt')} aria-label={mode === 'script2video' ? 'Scene script' : 'Story idea'}
             maxLength={mode === 'script2video' ? 20000 : 4000}
             placeholder={mode === 'script2video' ? 'Paste your scene script…' : 'e.g. A lone astronaut discovers an alien structure on Mars…'}
             value={text} onChange={(e) => setText(e.target.value)}
           />
           {mode === 'script2video' && (
-            <input aria-label="Brief title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder="Brief title or concept (optional)"
+            <input {...tip('title')} aria-label="Brief title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder="Brief title or concept (optional)"
               className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:border-primary/45" />
           )}
           {advanced && (
@@ -218,7 +233,7 @@ export default function MicroDramaStudio({ apiKey }) {
                 {menu('length', `${seconds}s clips`, 'Clip length', LENGTHS, seconds, setSeconds)}
                 {menu('model', VIDEO_MODELS.find((m) => m.id === model).label, 'Video model', VIDEO_MODELS, model, setModel)}
               </div>
-              <input aria-label="Extra requirements" value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="Extra requirements (optional)" className={FIELD} />
+              <input {...tip('notes')} aria-label="Extra requirements" value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="Extra requirements (optional)" className={FIELD} />
             </div>
           )}
           <PromptFooter>
@@ -227,7 +242,7 @@ export default function MicroDramaStudio({ apiKey }) {
               {menu('style', style, 'Visual style', STYLES, style, setStyle)}
               {menu('ratio', ratio, 'Video shape', RATIOS, ratio, setRatio, <PromptAspectRatioIcon />)}
               {menu('ideas', 'Ideas', 'Ideas', IDEAS.map((id) => ({ id, label: id })), null, setText)}
-              <button type="button" id="md-advanced-btn" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)} className={promptControlClassName({ active: advanced })}>
+              <button type="button" id="md-advanced-btn" {...tip('advanced')} aria-expanded={advanced} onClick={() => setAdvanced(!advanced)} className={promptControlClassName({ active: advanced })}>
                 <span className={PROMPT_CONTROL_LABEL_CLASS}>Advanced</span><PromptChevronIcon />
               </button>
             </PromptControls>
