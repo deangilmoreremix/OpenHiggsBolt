@@ -38,6 +38,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       await recordInteractions(await serviceDb(), (await params).id, body, contactId)
       return NextResponse.json({ ok: true })
     }
+    // A lead is counted only by the server, after the form submission is stored (submitLead). A browser cannot report one.
+    if (body.kind === 'lead') return NextResponse.json({ error: 'Leads are counted when the form is sent', code: 'BAD_KIND' }, { status: 400 })
     await recordEvent(await serviceDb(), (await params).id, String(body.kind || ''), contactId)
     return NextResponse.json({ ok: true })
   } catch (err) {

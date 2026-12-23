@@ -30,6 +30,29 @@ const rows = () => {
 describe('Insights uses the visit events when the endpoint has them', () => {
   beforeEach(() => { api.fetchPageStats.mockResolvedValue(stats); api.fetchPageHeat.mockResolvedValue({ clicks: [], scroll: [], watch: [], contacts: [] }); api.fetchContactStats.mockResolvedValue([]); api.listContacts.mockResolvedValue([]) })
 
+  it('shows unique visitors, completion and lead conversion rates, milestones and separate booking / purchase clicks, all from stored numbers (Task 08)', async () => {
+    const r = rows(); let k = 1000
+    r.push({ eventId: `e${k++}`, session: 'visit1xxxxxx', kind: 'booking_click', ts: 9, componentId: 'booking-1' }, { eventId: `e${k++}`, session: 'visit3xxxxxx', kind: 'cta_click', ts: 9, componentId: 'purchase-2' }, { eventId: `e${k++}`, session: 'visit3xxxxxx', kind: 'progress_25', ts: 9 })
+    api.fetchPageInteractions.mockResolvedValue(r)
+    render(<AnalyticsTab pageId="p1" published videoSeconds={30} />)
+    await screen.findByRole('table', { name: 'Funnel by visit' })
+    const card = (label: string) => screen.getByText(label).parentElement!.textContent
+    expect(card('Unique visitors')).toContain('40')
+    expect(card('Completion rate')).toContain('40%')      // 20 completed / 50 plays
+    expect(card('Lead conversion rate')).toContain('3%')  // 6 leads / 200 views
+    const ms = within(screen.getByRole('table', { name: 'Video milestones' }))
+    expect(ms.getByText('Finished (100%)').closest('tr')!.textContent).toContain('20')
+    const clicks = screen.getByRole('table', { name: 'Clicks by kind' })
+    expect(within(clicks).getByText('Booking link clicks').closest('tr')!.textContent).toContain('1')
+    expect(within(clicks).getByText('Purchase link clicks').closest('tr')!.textContent).toContain('1')
+    expect(screen.getByText(/not counted until a connected calendar or checkout confirms/)).toBeTruthy()
+  })
+  it('shows no unique-visitor number when there are no stored visit events (nothing is estimated)', async () => {
+    api.fetchPageInteractions.mockResolvedValue([])
+    render(<AnalyticsTab pageId="p1" published />)
+    await screen.findByText('Unique visitors')
+    expect(screen.getByText('Unique visitors').parentElement!.textContent).toContain('–')
+  })
   it('loads them from the page route by default and shows the full per-visit reports', async () => {
     api.fetchPageInteractions.mockResolvedValue(rows())
     render(<AnalyticsTab pageId="p1" published videoSeconds={30} />)

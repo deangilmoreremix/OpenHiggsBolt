@@ -10,7 +10,8 @@
  * Respects Do Not Track, Global Privacy Control and an explicit opt-out (localStorage `vp-optout` = "1"): then nothing is
  * collected or sent. Never blocks rendering and fails silently: every listener body is wrapped.
  */
-import { EVENT_KINDS, assignVariant, trackingAllowed } from './enhance/analyticsModel.js';
+import { EVENT_KINDS, PURCHASE_PREFIX, assignVariant, trackingAllowed } from './enhance/analyticsModel.js';
+import { CHECKOUT_HOSTS } from './enhance/checkoutHosts.js';
 import { sanitizeAttribution, sourceBucket } from './enhance/formRules.js';
 import { viewportClass } from './heat.js';
 import { EMBED_PROVIDER_IDS } from './enhance/embedProviders.js';
@@ -24,6 +25,12 @@ const MAX_FIELD_TOUCH_EVENTS = 40;
 const FIELD_PREFIX = 'ff-';   // form_start componentId `ff-<form number>-<box name>`
 const BOOKING_HOST = /(^|\.)(calendly\.com|cal\.com|savvycal\.com|tidycal\.com|youcanbook\.me|acuityscheduling\.com|meetings\.hubspot\.com)$/i;
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
+const isCheckoutHost = (host) => CHECKOUT_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+/** 'booking' for a calendar link, 'purchase' for a hosted-checkout link, '' for anything else. The page's own button counter uses it too, so these are never also counted as plain button clicks. */
+export function linkKind(href, base = 'https://x.invalid/') {
+  let host = ''; try { host = new URL(href, base).hostname.toLowerCase(); } catch { return ''; }
+  return host && BOOKING_HOST.test(host) ? 'booking' : host && isCheckoutHost(host) ? 'purchase' : '';
+}
 const idOf = (v, max = 40) => String(v ?? '').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, max);
 
 /** The box's own name as a short lowercase token (a-z, 0-9, _), or '' when it should not be reported. */
@@ -205,8 +212,10 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   const buttonNo = (el) => { const all = [...doc.querySelectorAll('a.pk-btn')].filter((a) => !a.matches('.pk-video-cta, .pk-cuebox-cta')); return all.indexOf(el) + 1; };
   const onClick = safe((e) => {
     const a = e.target?.closest?.('a[href]'); if (!a) return;
-    let host = ''; try { host = new URL(a.getAttribute('href'), win.location.href).hostname; } catch { /* relative or bad */ }
-    if (host && BOOKING_HOST.test(host)) { track('booking_click', { componentId: `booking-${Math.max(1, [...doc.querySelectorAll('a[href]')].indexOf(a) + 1)}` }); return; }
+    const lk = linkKind(a.getAttribute('href'), win.location.href);
+    if (lk === 'booking') { track('booking_click', { componentId: `booking-${Math.max(1, [...doc.querySelectorAll('a[href]')].indexOf(a) + 1)}` }); return; }
+    // a hosted-checkout link is a purchase click (interest, not a sale); it is not also counted as a plain button click
+    if (lk === 'purchase') { track('cta_click', { componentId: `${PURCHASE_PREFIX}${Math.max(1, [...doc.querySelectorAll('a[href]')].indexOf(a) + 1)}` }); return; }
     if (a.matches('a.pk-btn') && !a.matches('.pk-video-cta, .pk-cuebox-cta')) { const n = buttonNo(a); if (n > 0) track('cta_click', { componentId: `button-${n}` }); }
   });
 

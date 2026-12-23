@@ -2,7 +2,7 @@
 
 Real Chromium against the running app at desktop (1500px), tablet (768px) and phone (390px) widths, with a stand-in backend and a fixed signed-out test session. Nothing here ran on production, signed in, or against the live discovery service. Result files: `docs/video-pages/browser-results/`. Regenerate with `node scripts/video-pages-browser-report.mjs`.
 
-Checks: 1817 of 1817 passed. Features fully browser-tested: 83. Tested in part: 47. Not testable in a browser: 4. Failing: 1. Not covered: 1.
+Checks: 1839 of 1839 passed. Features fully browser-tested: 83. Tested in part: 47. Not testable in a browser: 4. Failing: 1. Not covered: 1.
 
 "Not testable" means the behaviour lives on the server (not wired yet, by decision), needs a signed-in session or a live third-party service, or is not rendered on Puck pages. Those features are not advertised.
 
@@ -98,11 +98,11 @@ Checks: 1817 of 1817 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-088 | Interactive Savings Calculator | implemented | browser-tested (10 checks) |  |
 | VP-089 | Personalized Proposal Acceptance | implemented | browser-tested (4 checks) |  |
 | VP-090 | Conversion Action Rules | partial | browser-tested in part (13 checks); rest not testable | A same-page redirect loop guard is implemented in sanitizeAfterSubmit (unit-tested) but the form uses afterSubmitPlan, which accepts any https redirect for the page-wide rule; on t |
-| VP-091 | Advanced Visitor Analytics | implemented | browser-tested in part (15 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
-| VP-092 | Video Watch Analytics | implemented | browser-tested in part (5 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-091 | Advanced Visitor Analytics | implemented | browser-tested in part (37 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-092 | Video Watch Analytics | implemented | browser-tested in part (22 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-093 | Video Drop-Off Reports | implemented | browser-tested in part (8 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
-| VP-094 | CTA Performance | implemented | browser-tested in part (19 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
-| VP-095 | Lead Form Conversion | implemented | browser-tested in part (3 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-094 | CTA Performance | implemented | browser-tested in part (33 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
+| VP-095 | Lead Form Conversion | implemented | browser-tested in part (13 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-096 | Form Abandonment | implemented | browser-tested in part (29 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-097 | Enhanced Click Heatmaps | existing | browser-tested in part (13 checks); rest not testable | (part) "Version-aware overlay" is not implemented in HeatPanel (no page revision is requested or shown); the 40x40 cells, viewport/range filters, privacy threshold wording and ifra |
 | VP-098 | Scroll Depth Analytics | implemented | browser-tested in part (7 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |

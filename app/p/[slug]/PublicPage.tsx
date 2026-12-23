@@ -8,7 +8,7 @@ import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { PageContext } from '@/src/lib/landingPages/puck/context.js'
 import { tokensFromQuery } from '@/src/lib/landingPages/templates.js'
 import { fetchExperimentArm, recordPageEvent, recordPageHeat, recordPageInteractions, submitPageLead, submitVideoReply } from '@/src/lib/landingPages/api.js'
-import { createTracker, trackingEnabled } from '@/src/lib/landingPages/tracker.js'
+import { createTracker, linkKind, trackingEnabled } from '@/src/lib/landingPages/tracker.js'
 import { createHeatCollector } from '@/src/lib/landingPages/heat.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
 import { faqJsonLd } from '@/src/lib/landingPages/enhance/extraSections.js'
@@ -128,6 +128,7 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a.pk-btn')
       if (!a || a.matches('.pk-video-cta, .pk-cuebox-cta') || !trackingEnabled(window)) return
+      if (linkKind(a.getAttribute('href') || '', window.location.href)) return   // a booking or checkout link is counted on its own (booking / purchase clicks), not as a button click
       void recordPageEvent(page.id, { kind: 'cta_click', contactId })
     }
     document.addEventListener('click', onClick, true)

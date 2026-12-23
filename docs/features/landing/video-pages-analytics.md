@@ -1,0 +1,43 @@
+---
+name: Video Pages - analytics from stored events
+area: landing
+status: beta
+added: 2026-12-23
+pr: deangilmoreremix/OpenHiggsBolt#pending
+route: Video Pages > My pages > a page > Analytics
+code:
+  - src/lib/landingPages/tracker.js
+  - src/lib/landingPages/enhance/analyticsModel.js
+  - src/lib/landingPages/enhance/checkoutHosts.js
+  - src/lib/landingPages/server/interactions.js
+  - src/apps/video-pages/AnalyticsTab.tsx
+  - src/apps/video-pages/InsightsPanel.tsx
+  - app/api/landing-pages/[id]/events/route.ts
+  - app/p/[slug]/PublicPage.tsx
+  - src/lib/landingPages/__tests__/enhanceAnalytics.test.js
+  - src/lib/landingPages/__tests__/tracker.test.js
+  - src/lib/landingPages/__tests__/interactionRoutes.test.ts
+  - src/apps/video-pages/__tests__/InteractionsInsightsLeads.test.tsx
+  - scripts/e2e-video-pages/features-t08-analytics.cjs
+---
+
+## What it does
+The Analytics tab of a Video Page shows the numbers the page really recorded. Nothing is estimated or random.
+
+- **Views** count every time the page opens. **Unique visitors** count one per visit (a random id kept for that visit; no cookies, no fingerprint), so the same person coming back later counts again. Only visits that recorded a view count.
+- **Plays, completed, completion rate** (completed plays / plays) and the **25 / 50 / 75 / 100 percent video milestones** (visits that reached each, and the share of visits that played).
+- **Button clicks, booking link clicks and purchase link clicks** are counted apart. A calendar link is a booking click; a hosted checkout link (Stripe, PayPal, Gumroad and the other allow-listed hosts) is a purchase click. Neither is also counted as a button click.
+- **Leads** are counted only by the server, after the form submission is stored. **Lead conversion rate** = leads / views. A browser cannot report a lead, a booking confirmation or a purchase confirmation.
+- Bookings and sales are **not** reported as conversions: a click only shows interest. They are counted only when a connected calendar or checkout confirms them (`booking_confirmed`, `purchase_confirmed`), which needs an integration that is not part of this feature.
+- Per page and per personal link: the People card and the Personal links tab count visits by link; the Sources table counts campaign tags.
+- The same event sent twice (a retry, a beacon resend) is stored once (its event id). Do Not Track, Global Privacy Control and the opt-out switch stop all collection. Events leave in batches and when the tab is hidden or closed (`sendBeacon`); scroll depth uses an IntersectionObserver; video watching uses the player's own events.
+- Only the page's owner can read these numbers (the stats and interactions routes refuse everyone else).
+
+## Where in the app
+Video Pages > My pages > open a page > Analytics.
+
+## Depends on
+`landing_page_events` (coarse totals) and `landing_page_interactions` (per-visit events, migration `20261210120000_landing_page_interactions.sql`, not applied by this change). Without the second table the tab shows totals only and Unique visitors reads a dash.
+
+## How to test
+`npx vitest run src/lib/landingPages/__tests__/enhanceAnalytics.test.js src/lib/landingPages/__tests__/tracker.test.js src/lib/landingPages/__tests__/interactionRoutes.test.ts src/apps/video-pages/__tests__/InteractionsInsightsLeads.test.tsx`. Browser: `SPECS=t08-analytics bash scripts/e2e-video-pages/run.sh` (needs `CLIP`; stand-in backend, see the spec header). This is not production verification.

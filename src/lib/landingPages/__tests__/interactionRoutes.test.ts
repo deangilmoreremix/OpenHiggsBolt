@@ -34,6 +34,11 @@ describe('POST /events: the old single-event shape is unchanged', () => {
     expect(res.status).toBe(200); expect(await res.json()).toEqual({ ok: true })
     expect(h.db.rpcCalls).toEqual([['landing_page_record_event', { p_page_id: PAGE.id, p_kind: 'play', p_contact_id: 'contactABC1' }]])
   })
+  it('refuses a browser-sent lead: a lead is counted only by the server after the form is stored (no forged conversions)', async () => {
+    const res = await eventsPost(req({ kind: 'lead', contactId: 'contactABC1' }), ctx())
+    expect(res.status).toBe(400)
+    expect(h.db.rpcCalls).toHaveLength(0)
+  })
   it('keeps its errors: unknown kind 400, bad JSON 400, a body over 2 kB 400', async () => {
     expect((await eventsPost(req({ kind: 'hack' }), ctx())).status).toBe(400)
     expect((await eventsPost(req(null, 'not json'), ctx())).status).toBe(400)
