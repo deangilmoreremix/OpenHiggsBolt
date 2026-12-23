@@ -63,3 +63,16 @@ dialog was opened and checked in a browser; the others pass their code checks bu
 The sync also fixed a hosting problem: upstream now requires the request Origin to match the socket's protocol, which
 would have refused saves behind Beam's proxy, so the configured editor URL's protocol is expected instead. Every edited
 file is listed in `apps/openchatcut/SMARTVIDEO-CHANGES.md`.
+
+## Help tooltips
+
+Hover or keyboard-focus any control in the SmartChat editor to see a small card that says what it does and how to use it,
+for example the timeline tools, Properties sliders, the Library tabs, Settings sections and the Product library fields.
+The card is an outline in the SmartVideo GO cyan, like the buttons. Press Escape to dismiss it.
+
+- **Where the words live:** `apps/openchatcut/src/help/entries/`, one `what` and one `how` per control. To add help for a
+  new control, add an entry under its lower-case label. Details are in `apps/openchatcut/SMARTVIDEO-CHANGES.md`.
+- **Language:** the cards are English. In another interface language the controls keep their labels but show no card yet.
+- **Checked:** every visible control on the dashboard, the editor panels, Properties and the main dialogs was hovered in a
+  real browser and showed a card. Controls on screens I could not reach (for example the new screen-replacement and
+  multicamera dialogs) were not checked individually.
