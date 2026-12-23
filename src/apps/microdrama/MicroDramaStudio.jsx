@@ -106,8 +106,8 @@ export default function MicroDramaStudio({ apiKey }) {
   );
 
   return (
-    <div className="h-full w-full flex flex-col bg-app-bg relative overflow-hidden" onClick={() => setOpen(null)}>
-      <div className="flex-1 overflow-y-auto custom-scrollbar px-4 pt-6 pb-48">
+    <div className="h-full w-full flex flex-col items-center bg-app-bg relative overflow-hidden" onClick={() => setOpen(null)}>
+      <div className="w-full flex-1 overflow-y-auto custom-scrollbar px-4 pt-6 pb-48">
         <div className="max-w-7xl mx-auto">
           {jobs.length === 0 ? (
             <div className="flex flex-col items-center text-center pt-20 gap-3">
@@ -161,7 +161,7 @@ export default function MicroDramaStudio({ apiKey }) {
                 <PromptAspectRatioIcon /><span className={PROMPT_CONTROL_LABEL_CLASS}>16:9</span>
               </div>
             </PromptControls>
-            <PromptAction onClick={generate} disabled={starting || !!running || !text.trim()} title="Uses credits from your MuAPI key">
+            <PromptAction onClick={generate} disabled={starting || !!running || !text.trim()} data-help-text="Starts the whole drama. It uses credits from your MuAPI key; no cost estimate is shown.">
               {starting || running ? 'Working' : <span>Generate</span>}
             </PromptAction>
           </PromptFooter>

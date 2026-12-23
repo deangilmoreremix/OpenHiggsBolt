@@ -13,9 +13,9 @@ pod = Pod(
     image=Image.from_dockerfile("apps/microdrama/Dockerfile", context_dir="apps/microdrama"),
     ports=[8000],
     entrypoint=["python", "-m", "uvicorn", "app:app", "--app-dir", "/app/gateway", "--host", "0.0.0.0", "--port", "8000"],
-    cpu=2,
-    memory="4Gi",
+    cpu=1,
+    memory="2Gi",
     secrets=["MICRODRAMA_GATEWAY_TOKEN"],
-    keep_warm_seconds=900,
+    keep_warm_seconds=120,
     authorized=False,  # app.py checks the bearer token itself
 )
