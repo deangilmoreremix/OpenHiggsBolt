@@ -19,6 +19,9 @@ export const STYLES = [
   { id: 'Fantasy', label: 'Fantasy', description: 'Magical & fantastical' },
   { id: 'Documentary', label: 'Documentary', description: 'Journalistic style' },
 ];
+export const IDEAS = ['A lone astronaut discovers an alien structure on Mars', 'A night-shift nurse finds a letter dated ten years from now', 'Two rival bakers share one oven'];
+const SECTION_LABEL = 'text-[11px] font-semibold text-white/30 uppercase tracking-wider';
+const FIELD = 'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:border-primary/45';
 export const RATIOS = ['16:9', '9:16', '1:1'].map((id) => ({ id, label: id }));
 export const LENGTHS = [{ id: 5, label: '5s clips' }, { id: 10, label: '10s clips' }];
 export const VIDEO_MODELS = [
@@ -57,6 +60,7 @@ export default function MicroDramaStudio({ apiKey }) {
   const [ratio, setRatio] = useState('16:9');
   const [seconds, setSeconds] = useState(5);
   const [model, setModel] = useState(VIDEO_MODELS[0].id);
+  const [advanced, setAdvanced] = useState(false);
   const [open, setOpen] = useState(null);
   const [starting, setStarting] = useState(false);
   const running = jobs.find((j) => j.status === 'running');
@@ -125,19 +129,32 @@ export default function MicroDramaStudio({ apiKey }) {
 
   return (
     <div className="h-full w-full flex flex-col items-center bg-app-bg relative overflow-hidden" onClick={() => setOpen(null)}>
-      <div className="w-full flex-1 overflow-y-auto custom-scrollbar px-4 pt-6 pb-48">
-        <div className="max-w-7xl mx-auto">
+      <div className="flex-1 w-full max-w-7xl mx-auto overflow-y-auto custom-scrollbar pb-40 lg:pb-32 px-2">
           {jobs.length === 0 ? (
-            <div className="flex flex-col items-center text-center pt-20 gap-3">
-              <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight">MicroDrama Studio</h1>
-              <p className="text-white/50 text-sm max-w-xl">Type one idea. It writes the script, designs the storyboard, generates the frames and clips, and joins them into one short drama.</p>
+            <div className="flex flex-col items-center justify-center w-full min-h-full pt-6 pb-72 sm:pb-52 lg:pb-32 animate-fade-in-up">
+              <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-center px-4 flex flex-col items-center">
+                <span className="text-white font-black uppercase text-xl sm:text-3xl tracking-wide mb-1 opacity-90">Start creating with</span>
+                <span className="text-[#22d3ee] font-black uppercase text-2xl sm:text-4xl sm:mt-1 tracking-tight">MicroDrama Studio</span>
+              </h1>
+              <p className="text-white/40 text-xs sm:text-sm font-medium tracking-wide text-center max-w-lg leading-relaxed px-4">
+                Type one idea. It writes the script, designs the storyboard, generates the frames and clips, and joins them into one short drama.
+              </p>
+              <div className="flex flex-wrap gap-2 justify-center mt-6 px-4">
+                {IDEAS.map((idea) => (
+                  <button key={idea} type="button" className={promptControlClassName({ compact: true })} onClick={() => setText(idea)}>
+                    <span className={PROMPT_CONTROL_LABEL_CLASS}>{idea}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
+            <section className="pt-4">
+              <h2 className={`${SECTION_LABEL} mb-4`}>Your dramas</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {jobs.map((job) => (
                 <div key={job.id} className={CARD} data-result-card={job.id}>
                   {job.status === 'completed' && job.video_url ? (
-                    <video src={job.video_url} controls playsInline loop autoPlay={job === jobs[0]} muted preload="metadata" className="w-full aspect-video bg-black" />
+                    <video src={job.video_url} controls playsInline loop autoPlay={job === jobs[0]} muted preload="metadata" className={`w-full bg-black ${job.ratio === '9:16' ? 'aspect-[9/16] max-h-80 object-contain' : job.ratio === '1:1' ? 'aspect-square max-h-80 object-contain' : 'aspect-video'}`} />
                   ) : (
                     <div className="w-full aspect-video bg-white/[0.03] flex flex-col items-center justify-center gap-3 px-4 text-center" role="status">
                       {job.status === 'failed' ? (
@@ -166,7 +183,7 @@ export default function MicroDramaStudio({ apiKey }) {
                   <div className="p-3 bg-black/80 border-t border-white/5 flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-white/70 text-xs line-clamp-3">{job.prompt}</p>
-                      <p className="text-white/30 text-[10px] mt-1 truncate">{[job.style, job.ratio, `Job ${job.id}`].filter(Boolean).join(' · ')}</p>
+                      <p className="text-white/30 text-[10px] mt-1 truncate">{[job.style, job.ratio, `Job ${job.id.slice(0, 8)}`].filter(Boolean).join(' · ')}</p>
                     </div>
                     {job.status === 'completed' && job.video_url && (
                       <div className="flex gap-3 shrink-0 text-xs text-primary">
@@ -178,8 +195,8 @@ export default function MicroDramaStudio({ apiKey }) {
                 </div>
               ))}
             </div>
+            </section>
           )}
-        </div>
       </div>
 
       <PromptComposer>
@@ -194,15 +211,25 @@ export default function MicroDramaStudio({ apiKey }) {
             <input aria-label="Brief title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder="Brief title or concept (optional)"
               className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:border-primary/45" />
           )}
-          <input aria-label="Extra requirements" value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="Extra requirements (optional)"
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:border-primary/45" />
+          {advanced && (
+            <div id="md-advanced-panel" className="flex flex-col gap-3 pt-3 border-t border-white/5">
+              <h2 className={SECTION_LABEL}>Clips and extra requirements</h2>
+              <div className="flex flex-wrap gap-2">
+                {menu('length', `${seconds}s clips`, 'Clip length', LENGTHS, seconds, setSeconds)}
+                {menu('model', VIDEO_MODELS.find((m) => m.id === model).label, 'Video model', VIDEO_MODELS, model, setModel)}
+              </div>
+              <input aria-label="Extra requirements" value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="Extra requirements (optional)" className={FIELD} />
+            </div>
+          )}
           <PromptFooter>
             <PromptControls>
               {menu('mode', MODES.find((m) => m.id === mode).label, 'Mode', MODES, mode, setMode)}
               {menu('style', style, 'Visual style', STYLES, style, setStyle)}
               {menu('ratio', ratio, 'Video shape', RATIOS, ratio, setRatio, <PromptAspectRatioIcon />)}
-              {menu('length', `${seconds}s clips`, 'Clip length', LENGTHS, seconds, setSeconds)}
-              {menu('model', VIDEO_MODELS.find((m) => m.id === model).label, 'Video model', VIDEO_MODELS, model, setModel)}
+              {menu('ideas', 'Ideas', 'Ideas', IDEAS.map((id) => ({ id, label: id })), null, setText)}
+              <button type="button" id="md-advanced-btn" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)} className={promptControlClassName({ active: advanced })}>
+                <span className={PROMPT_CONTROL_LABEL_CLASS}>Advanced</span><PromptChevronIcon />
+              </button>
             </PromptControls>
             <PromptAction onClick={generate} disabled={starting || !!running || !text.trim()} data-help-text="Starts the whole drama. It uses credits from your MuAPI key; no cost estimate is shown.">
               {starting || running ? 'Working' : <span>Generate</span>}
