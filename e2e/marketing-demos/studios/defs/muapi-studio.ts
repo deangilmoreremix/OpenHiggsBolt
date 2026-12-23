@@ -29,7 +29,7 @@ const MODEL = {
 const MODEL2 = { ...MODEL, name: 'nano-banana-pro', endpoint_url: 'nano-banana-pro', blurb: 'Precise text rendering and editing' };
 
 const study: DemoStudio = {
-  id: 'muapi-studio', route: '/studio/muapi-studio', label: 'Muapi Studio', result: 'image',
+  id: 'muapi-studio', route: '/studio/go-ai-studio', label: 'GO AI Studio', result: 'image',
   files: {
     image: [
       `${P}/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.jpg`,

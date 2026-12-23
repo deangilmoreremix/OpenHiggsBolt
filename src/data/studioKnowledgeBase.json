@@ -12842,7 +12842,7 @@
     {
       "id": "muapi-studio",
       "name": "GO AI Studio",
-      "route": "/studio/muapi-studio",
+      "route": "/studio/go-ai-studio",
       "description": "A model-first studio inside the app: Image, Video, Audio, Avatar, 3D and Tools modes, able to generate with any model in the MuAPI catalog using your own MuAPI key.",
       "shortDescription": "Generate with any MuAPI model from one studio, using your own MuAPI key.",
       "fullDescription": "GO AI Studio has a mode rail on the left (Image, Video, Audio, Avatar, 3D, Tools), a model picker, a form that adapts to the chosen model, and a prompt bar at the bottom. You pick a model (with its own options and a cost estimate), write a prompt, and the generation runs through this app's /api/v1 proxy with your own MuAPI key. Your account balance is shown in the header, and finished runs appear in a generations list you can filter, search and open full size. Finished pictures and videos can be added to a Video Page. MuAPI's media library is not available here, and removing a generation only hides it from the list.",
@@ -12853,9 +12853,9 @@
         "Uses your own MuAPI key; the app asks for it if none is saved",
         "Add finished pictures and videos to a Video Page"
       ],
-      "howToUse": "Open /studio/muapi-studio, connect your MuAPI key if asked, choose a mode and a model, write a prompt, check the cost estimate and generate.",
+      "howToUse": "Open /studio/go-ai-studio, connect your MuAPI key if asked, choose a mode and a model, write a prompt, check the cost estimate and generate.",
       "howToSteps": [
-        "Open GO AI Studio (/studio/muapi-studio).",
+        "Open GO AI Studio (/studio/go-ai-studio).",
         "If it shows Connect your MuAPI key, click it and save your key.",
         "Choose a mode on the left, such as Image or Video.",
         "Pick a model; read its options and cost estimate.",

@@ -3,7 +3,7 @@
 const { start } = require('./lib.real');
 (async () => {
   const r = await start(process.env.NAME || 'real_muapi_studio', { record: process.env.REC === '1' }); const { page } = r;
-  await r.step('open', async () => { await r.goto('/studio/muapi-studio'); await r.wait(4500); });
+  await r.step('open', async () => { await r.goto('/studio/go-ai-studio'); await r.wait(4500); });
   await r.step('model', async () => {
     await r.click(page.getByRole('button', { name: /bytedance-seededit-v3/ }).first(), 1500);
     await r.type(page.getByPlaceholder('Search models...'), process.env.MODEL || 'flux-schnell', 400); await r.wait(1500);
