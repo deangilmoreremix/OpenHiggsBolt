@@ -1,40 +1,42 @@
 {
- "version": "1.0",
- "render_grammar": "screen-demo",
- "outputs": [
-  {
-   "path": "renders/final_web.mp4",
-   "format": "mp4",
-   "resolution": "1280x720",
-   "fps": 30,
-   "duration_seconds": 763.64,
-   "codec": "h264",
-   "audio_codec": "aac",
-   "file_size_bytes": 45349862,
-   "platform_target": "landing page hero (VslPlayer)"
+  "version": "1.0",
+  "render_grammar": "screen-demo",
+  "outputs": [
+    {
+      "path": "renders/final_web.mp4",
+      "format": "mp4",
+      "resolution": "1280x720",
+      "fps": 30,
+      "duration_seconds": 764.6,
+      "codec": "h264",
+      "audio_codec": "aac",
+      "file_size_bytes": 46786353,
+      "platform_target": "landing page hero (VslPlayer)"
+    }
+  ],
+  "warnings": [
+    "Narration is the unchanged v2.5 voice track; claims such as '30+ studios' and '142 templates' were not edited",
+    "Three 0.33s near-black frames remain at joins (186.3s, 358.8s, 570.7s); the master had them",
+    "AI Clipping: the sample input clip is a 'FREE. RIGHT NOW.' text card. It is covered with the player's dark background at master 521.9-525.7 s and 527.9-534.7 s; the recording itself is unchanged",
+    "Weak b-roll remains on a few cues: see docs/vsl/v3/broll-audit.md"
+  ],
+  "verification_notes": [
+    "silencedetect -40dB/1.3s: 0 gaps (master had 11, 70.2s total)",
+    "visual_qa probe: validation_passed true, 1280x720 h264/aac yuv420p",
+    "audio_levels: mean -16.7 to -22.1 dB across 11 timestamps; act joins within 2 dB",
+    "repeat/loop of the personalized result video (master 326-346s) removed",
+    "joined with OpenMontage video_stitch (concat_demuxer, cut)",
+    "b-roll audit: transcribed the final audio, reviewed 3-5 frames for each of the 96 spoken lines, and checked all 103 composed clips against their labels; see broll-audit.md",
+    "flow pass: pauses of 1.0 s or more went from about 60 to 2 (longest 1.15 s); all 45 narration cuts land in silence (loudest within 0.12 s of a cut: -60.8 dB); picture still for 2.5 s or more went from about 250 s to 13 s (slow 3% push-in on 52 static parts)",
+    "Seam fix: master_narration.wav drifts against the master video's audio (+0.06 s at 20 s, +2.65 s at 830 s). The A->middle seam clipped a word, the middle->C seam repeated 'So let's recap.', and the video ended before 'on this page and let's get to work.' All three seams are now placed inside a pause on the right clock and re-verified on the file.",
+    "Final file: 764.6 s, pauses of 1.0 s or more: 1 (1.02 s), none of 1.3 s or more, 3 dark spans of 0.10-0.13 s (page repaints in the recording), 0 repeated phrases, audio and video agree to 0.04 s."
+  ],
+  "metadata": {
+    "pipeline": "hybrid",
+    "render_runtime": "hyperframes",
+    "render_runtime_approved_by": "user",
+    "spend_usd": 0,
+    "master_duration_seconds": 847.68,
+    "dead_air_removed_seconds": 84.17
   }
- ],
- "warnings": [
-  "Narration is the unchanged v2.5 voice track; claims such as '30+ studios' and '142 templates' were not edited",
-  "Three 0.33s near-black frames remain at joins (186.3s, 358.8s, 570.7s); the master had them",
-  "AI Clipping: the sample input clip is a 'FREE. RIGHT NOW.' text card. It is covered with the player's dark background at master 521.9-525.7 s and 527.9-534.7 s; the recording itself is unchanged",
-  "Weak b-roll remains on a few cues: see docs/vsl/v3/broll-audit.md"
- ],
- "verification_notes": [
-  "silencedetect -40dB/1.3s: 0 gaps (master had 11, 70.2s total)",
-  "visual_qa probe: validation_passed true, 1280x720 h264/aac yuv420p",
-  "audio_levels: mean -16.7 to -22.1 dB across 11 timestamps; act joins within 2 dB",
-  "repeat/loop of the personalized result video (master 326-346s) removed",
-  "joined with OpenMontage video_stitch (concat_demuxer, cut)",
-  "b-roll audit: transcribed the final audio, reviewed 3-5 frames for each of the 96 spoken lines, and checked all 103 composed clips against their labels; see broll-audit.md",
-  "flow pass: pauses of 1.0 s or more went from about 60 to 2 (longest 1.15 s); all 45 narration cuts land in silence (loudest within 0.12 s of a cut: -60.8 dB); picture still for 2.5 s or more went from about 250 s to 13 s (slow 3% push-in on 52 static parts)"
- ],
- "metadata": {
-  "pipeline": "hybrid",
-  "render_runtime": "hyperframes",
-  "render_runtime_approved_by": "user",
-  "spend_usd": 0,
-  "master_duration_seconds": 847.68,
-  "dead_air_removed_seconds": 84.17
- }
 }

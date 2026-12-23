@@ -34,3 +34,6 @@ Measured on the final file:
 - Picture that does not change for 2.5 s or more: about 250 s before, **13 s** after. Static walkthrough screens get a slow 3% push-in so the scene keeps moving while the narrator talks. The push-in resets at each cut.
 - Black frames: three of 0.3 s (186 s, 350 s, 551 s).
 - Length 763.6 s (12:44).
+
+## Seam audit and full line review
+After the flow pass, the full narration of the shipped file was read line by line against its picture: `docs/vsl/v3/line-review.md` (104 lines: 98 match, 6 weak, 0 wrong). That review also exposed three narration-seam defects (a clipped word, a repeated phrase, a truncated ending). They were fixed and re-checked on the file; see "Seam audit" in `openmontage-writeup.md`.

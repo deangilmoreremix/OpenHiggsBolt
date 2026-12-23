@@ -21,6 +21,13 @@ PROJ = Path(os.environ.get("PROJ", OM / "projects/smartvideo-go-vsl-v3"))
 MASTER = PROJ / "source/master-v2.5.mp4"
 MASTER_DUR = 847.68
 A_END, C_START = 177.0, 733.0
+# master_narration.wav is NOT on the master video's clock: it runs 2.78 s longer (offset +0.06 s at 20 s, +0.73 s at 177 s, +2.37 s at 731 s,
+# +2.65 s at 830 s). Acts A and C are timed and cut on the wav; the middle section is cut on the video's own audio. The three seams
+# therefore have to be placed by hand, each inside a pause of its own clock:
+WAV_END = 850.41                  # true end of the narration ("...let's get to work."); Act C used to stop at 847.68 and lost its last words
+A_AUDIO_END, A_PAD = 177.5667, 17 / 30  # Act A's last word ends at wav 177.35: end its audio in the silence after it, hold the last frame
+ANCHOR_END = 730.8                # middle section ends in the pause before "So let's recap" (video clock; the old cut at 733.0 repeated it)
+C_HEAD_TRIM = 0.67                # Act C opens with 0.97 s of silence; keep 0.3 s
 FPS = 30
 PLAN = json.loads((REPO / "docs/vsl/v3/broll-plan.json").read_text())
 WORDS = json.loads((PROJ / "artifacts/transcript_words.json").read_text())
@@ -205,7 +212,7 @@ def write_act(name, lines, t_lo, t_hi):
 
 def plan():
     write_act("hf_a", PLAN["act_a"], 0.0, A_END)
-    write_act("hf_c", PLAN["act_c"], C_START, MASTER_DUR)
+    write_act("hf_c", PLAN["act_c"], C_START, WAV_END)
 
 
 def render(name):
@@ -216,8 +223,12 @@ def render(name):
 
 # ---------------------------------------------------------------- anchor cut (master 177 -> 733)
 # Black frames in the master that sit under narration: (black_start, black_end, start of same-studio footage to show instead)
-PATCHES = [(177.10, 178.30, 178.5), (438.76, 440.16, 443.0), (476.96, 478.28, 479.0), (496.08, 497.24, 499.0),
+PATCHES = [(177.10, 178.30, 178.5), (438.76, 440.16, 443.0), (476.96, 478.28, 479.0), (496.08, 497.24, 499.7),
            (618.64, 619.2, 623.0), (620.8, 621.28, 624.0), (641.4, 643.96, 645.0)]
+# Shorter dark flashes (page reloads in the recording): hold the stable screen from just before the flash instead.
+# start of the replacement = (flash_start - 0.10) - (flash_len + 0.22) - 0.05
+PATCHES += [(bs, be, round(bs - 0.15 - (be - bs + 0.22), 2)) for bs, be in
+            [(187.16, 187.48), (416.56, 416.88), (418.12, 418.24), (442.12, 442.28), (456.28, 456.44), (499.44, 499.64), (628.84, 629.16)]]
 
 
 def q(x):
@@ -228,12 +239,12 @@ def q(x):
 def anchor_segments():
     """Returns (audio_pieces, segs). audio_pieces: (a, b) master ranges cut only inside silences. segs: (aud_a, aud_b, pic_a, pic_b)
     picture parts; they also split at black-frame patches and static stretches (picture only, the narration stays continuous)."""
-    sil = [tuple(x) for x in SIL if x[0] >= A_END and x[1] <= C_START]
+    sil = [tuple(x) for x in SIL if x[0] >= A_END and x[1] <= ANCHOR_END]
     base, cur = [], A_END
     for s, e in sil:
         base.append((q(cur), q(s + KEEP)))
         cur = e - KEEP
-    base.append((q(cur), q(C_START)))
+    base.append((q(cur), q(ANCHOR_END)))
     segs, placed = [], set()
     for a, b in base:
         cur = a
@@ -274,9 +285,12 @@ def anchor():
     base, segs = anchor_segments()
     tmp = PROJ / "assets/video/anchor_parts"
     tmp.mkdir(parents=True, exist_ok=True)
-    for old in tmp.glob("p*.mp4"):
-        old.unlink()
-    files, nzoom = [], 0
+    reuse = os.environ.get("REUSE_PARTS") == "1"  # reuse parts whose spec is unchanged since the last build (artifacts/anchor_segments.json)
+    old_segs = json.load(open(PROJ / "artifacts/anchor_segments.json")) if reuse else []
+    if not reuse:
+        for old in tmp.glob("p*.mp4"):
+            old.unlink()
+    files, nzoom, reused = [], 0, 0
     for i, (aa, ab, pa, pb) in enumerate(segs):  # video-only parts (small ffmpeg runs keep memory low)
         f = tmp / f"p{i:03d}.mp4"
         d = ab - aa
@@ -285,8 +299,14 @@ def anchor():
         for b0, b1, bx, by, bw, bh in BOXES:  # cover the leaked text card where this part's picture overlaps it
             if pa < b1 and pb > b0:
                 vf += f",drawbox=x={bx}:y={by}:w={bw}:h={bh}:color=0x06090d:t=fill:enable='between(t,{max(0, b0 - pa):.2f},{b1 - pa:.2f})'"
-        if pa == aa and is_static(aa, ab):  # static screen: slow push-in (alternating in/out) so it never sits dead
+        static = pa == aa and is_static(aa, ab)
+        if static:
             nzoom += 1
+        if reuse and i < len(old_segs) and f.exists() and [round(x, 4) for x in old_segs[i]] == [round(x, 4) for x in (aa, ab, pa, pb)]:
+            files.append(f)
+            reused += 1
+            continue
+        if static:  # static screen: slow push-in (alternating in/out) so it never sits dead
             z = f"1+{ZOOM}*on/{n}" if nzoom % 2 else f"1+{ZOOM}*(1-on/{n})"
             vf += f",scale=2560:1440,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1280x720:fps={FPS}"
         vf += ",format=yuv420p"
@@ -306,7 +326,7 @@ def anchor():
     sh(["ffmpeg", "-y", "-loglevel", "error", "-i", vid, "-i", aud, "-map", "0:v", "-map", "1:a", "-c", "copy", out])
     json.dump(segs, open(PROJ / "artifacts/anchor_segments.json", "w"))
     total = sum(x[1] - x[0] for x in segs)
-    print(f"anchor: {len(segs)} picture parts ({nzoom} with push-in), {len(base)} narration pieces, {total:.2f}s kept of {C_START - A_END:.2f}s (cut {C_START - A_END - total:.2f}s of dead air)")
+    print(f"anchor: {len(segs)} picture parts ({nzoom} with push-in), {len(base)} narration pieces, {total:.2f}s kept of {ANCHOR_END - A_END:.2f}s (cut {ANCHOR_END - A_END - total:.2f}s of dead air), {reused} parts reused")
 
 
 # ---------------------------------------------------------------- assemble
@@ -321,10 +341,14 @@ def mux(video, audio, out):
 
 def assemble():
     seg = PROJ / "assets/video"
-    audio_cut(0, A_END, PROJ / "assets/audio/a.m4a")
-    audio_cut(C_START, MASTER_DUR, PROJ / "assets/audio/c.m4a")
-    mux(PROJ / "renders/hf_a.mp4", PROJ / "assets/audio/a.m4a", seg / "a_av.mp4")
-    mux(PROJ / "renders/hf_c.mp4", PROJ / "assets/audio/c.m4a", seg / "c_av.mp4")
+    audio_cut(0, A_AUDIO_END, PROJ / "assets/audio/a.m4a")
+    audio_cut(C_START, WAV_END, PROJ / "assets/audio/c.m4a")
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", PROJ / "renders/hf_a.mp4", "-vf", f"tpad=stop_mode=clone:stop_duration={A_PAD:.4f},format=yuv420p",
+        "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-an", seg / "a_pad.mp4"])
+    mux(seg / "a_pad.mp4", PROJ / "assets/audio/a.m4a", seg / "a_av.mp4")
+    mux(PROJ / "renders/hf_c.mp4", PROJ / "assets/audio/c.m4a", seg / "c_full_av.mp4")
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", C_HEAD_TRIM, "-i", seg / "c_full_av.mp4", "-c:v", "libx264", "-crf", "16", "-preset", "fast",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", seg / "c_av.mp4"])
     # join with OpenMontage's own video_stitch tool (hard cuts, all parts already 1280x720 / 30 fps)
     sys.path.insert(0, str(OM))
     from tools.video.video_stitch import VideoStitch
@@ -341,8 +365,8 @@ def assemble():
         if t < A_END:
             return t
         if t >= C_START:
-            return A_END + sum(x[1] - x[0] for x in segs) + (t - C_START)
-        acc = A_END
+            return A_END + A_PAD + sum(x[1] - x[0] for x in segs) + (t - C_START) - C_HEAD_TRIM
+        acc = A_END + A_PAD
         for a, b, _, _ in segs:
             if t < a:
                 return acc

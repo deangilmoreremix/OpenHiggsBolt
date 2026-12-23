@@ -1,5 +1,5 @@
 {
-  "seconds": 764,
+  "seconds": 765,
   "chapters": [
     {
       "title": "The hook",
@@ -15,19 +15,19 @@
     },
     {
       "title": "Free personalization, start to finish",
-      "startSec": 177
+      "startSec": 178
     },
     {
       "title": "Studio highlights",
-      "startSec": 288
+      "startSec": 289
     },
     {
       "title": "Recap and straight answers",
-      "startSec": 649
+      "startSec": 647
     },
     {
       "title": "What to do next",
-      "startSec": 735
+      "startSec": 733
     }
   ]
 }

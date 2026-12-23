@@ -43,3 +43,17 @@ No formal reviewer record was written at the time. These were found and handled 
 - The cut and render ran through `docs/vsl/v3/build_v3.py`, not the tools directly.
 - I did not read `scene-director`, `asset-director` or `edit-director`, and I did not run the checkpoint protocol between stages.
 - The formal reviewer pass-or-revise record was never written. The table above is a reconstruction.
+
+## Seam audit (found while answering "how do we know the narration matches every scene")
+The line-by-line review (`line-review.md`) turned up a repeated "So let's recap." at the join between the middle section and Act C. Tracing it found a cause that my earlier checks had missed:
+
+- `master_narration.wav` is not on the master video's clock. It is 2.78 s longer and drifts steadily (+0.06 s at 20 s, +0.73 s at 177 s, +2.37 s at 731 s, +2.65 s at 830 s), measured by cross-correlating the wav against the video's own audio at 11 points.
+- Acts A and C are cut on the wav; the middle section is cut on the video's audio, which is what its picture is synced to. Each seam was therefore at the wrong place on one of the two clocks.
+- Three defects followed, all in the earlier "12:44" build: Act A's audio stopped at wav 177.0 while its last word ran to 177.35 (word clipped); the middle ended at 733.0 on the video clock, which is after "So let's recap." had already played, and Act C then said it again; Act C's audio stopped at wav 847.68, so the video ended after "Click the button" and lost "on this page and let's get to work."
+- My earlier statement "all 45 narration cuts land in silence" was true but covered only the cuts inside the middle section. I had not checked the three seams as words, and I had not played the end.
+
+Fix (`build_v3.py`): Act A's audio ends at 177.57 s inside the pause after its last word, with its last frame held for 0.57 s; the middle ends at 730.8 s in the pause before "So let's recap."; Act C was re-rendered to the true end of the narration (117.4 s) and its leading 0.97 s of silence trimmed to 0.3 s. Re-checked on the new file by transcribing each seam and reading the sound level; the ending is complete.
+
+The same pass also patched seven more dark flashes in the recording (the earlier patch for the 496 s flash had borrowed footage that held another flash, so it played twice) and fixed the chapter times.
+
+What this did not change: the OpenMontage reviewer record is still a reconstruction, not a formal pass. The cut and render still run through `build_v3.py` rather than OpenMontage's trimmer tools.
