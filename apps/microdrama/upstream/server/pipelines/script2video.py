@@ -15,6 +15,15 @@ from utils.video import concatenate_videos, download_video
 ProgressCallback = Callable[[str, str, int], Awaitable[None]]
 
 
+# SmartVideo edit: the shape and clip length were fixed at 16:9 and 5 seconds. One process runs one job.
+def _aspect() -> str:
+    return os.environ.get("VIDEO_ASPECT") or "16:9"
+
+
+def _clip_seconds() -> int:
+    return int(os.environ.get("CLIP_SECONDS") or 5)
+
+
 class Script2VideoPipeline:
     def __init__(self, api_key: Optional[str] = None):
         self.api_key = api_key or os.environ["MUAPI_KEY"]
@@ -165,19 +174,19 @@ class Script2VideoPipeline:
             f"{shot.visual_desc}. "
             f"{char_desc}. "
             f"Style: {style}. "
-            "Cinematic composition, 16:9 aspect ratio, high quality, detailed."
+            f"Cinematic composition, {_aspect()} aspect ratio, high quality, detailed."
         )
 
         if reference_url:
             try:
                 return await self.image_gen.generate_image_with_reference(
-                    full_prompt, reference_url, aspect_ratio="16:9"
+                    full_prompt, reference_url, aspect_ratio=_aspect()
                 )
             except Exception as e:
                 print(f"Warning: reference image generation failed, falling back to T2I: {e}")
 
         # Fallback to regular T2I
-        return await self.image_gen.generate_image(full_prompt, aspect_ratio="16:9")
+        return await self.image_gen.generate_image(full_prompt, aspect_ratio=_aspect())
 
     async def _generate_shot_video(
         self, shot: ShotDescription, shot_idx: int, working_dir: str
@@ -198,7 +207,7 @@ class Script2VideoPipeline:
                 print(f"Warning: re-upload failed, using original URL: {e}")
 
         video_url = await self.video_gen.generate_video_from_image(
-            video_prompt, frame_url, duration=5, aspect_ratio="16:9"
+            video_prompt, frame_url, duration=_clip_seconds(), aspect_ratio=_aspect()
         )
 
         # Download the video locally

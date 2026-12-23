@@ -12,7 +12,21 @@ import {
 import { scopedPersistKey } from 'studio/src/persistKey.js';
 
 // Upstream's own choices (client/components/IdeaForm.js).
-export const STYLES = ['Cinematic', 'Realistic', 'Anime', 'Fantasy', 'Documentary'];
+export const STYLES = [
+  { id: 'Cinematic', label: 'Cinematic', description: 'Epic film quality' },
+  { id: 'Realistic', label: 'Realistic', description: 'True-to-life' },
+  { id: 'Anime', label: 'Anime', description: 'Japanese animation' },
+  { id: 'Fantasy', label: 'Fantasy', description: 'Magical & fantastical' },
+  { id: 'Documentary', label: 'Documentary', description: 'Journalistic style' },
+];
+export const RATIOS = ['16:9', '9:16', '1:1'].map((id) => ({ id, label: id }));
+export const LENGTHS = [{ id: 5, label: '5s clips' }, { id: 10, label: '10s clips' }];
+export const VIDEO_MODELS = [
+  { id: 'seedance', label: 'Seedance 2', description: 'Falls back to Kling 2.1 Master if it fails' },
+  { id: 'kling', label: 'Kling 2.1 Master', description: 'Kling only' },
+];
+// Upstream's own steps and progress ranges (client/components/PipelineProgress.js).
+const STAGES = [['Story', 5, 25], ['Characters', 20, 35], ['Storyboard', 30, 45], ['Portraits', 40, 55], ['Frames', 50, 75], ['Video', 65, 88], ['Done', 88, 100]];
 export const MODES = [
   { id: 'idea2video', label: 'Idea to Video', description: 'Writes the story and scenes for you' },
   { id: 'script2video', label: 'Script to Video', description: 'Starts from your own scene script' },
@@ -38,7 +52,11 @@ export default function MicroDramaStudio({ apiKey }) {
   const [text, setText] = useState('');
   const [notes, setNotes] = useState('');
   const [mode, setMode] = useState(MODES[0].id);
-  const [style, setStyle] = useState(STYLES[0]);
+  const [style, setStyle] = useState(STYLES[0].id);
+  const [title, setTitle] = useState('');
+  const [ratio, setRatio] = useState('16:9');
+  const [seconds, setSeconds] = useState(5);
+  const [model, setModel] = useState(VIDEO_MODELS[0].id);
   const [open, setOpen] = useState(null);
   const [starting, setStarting] = useState(false);
   const running = jobs.find((j) => j.status === 'running');
@@ -76,9 +94,9 @@ export default function MicroDramaStudio({ apiKey }) {
       const { job_id: id } = await call('jobs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(apiKey ? { 'x-api-key': apiKey } : {}) },
-        body: JSON.stringify({ mode, style, user_requirement: notes.trim(), idea: mode === 'idea2video' ? value : '', script: mode === 'script2video' ? value : '' }),
+        body: JSON.stringify({ mode, style, user_requirement: notes.trim(), aspect_ratio: ratio, clip_seconds: seconds, video_model: model, idea: mode === 'idea2video' ? value : title.trim(), script: mode === 'script2video' ? value : '' }),
       });
-      save((list) => [{ id, prompt: value, style, status: 'running', progress: 0 }, ...list]);
+      save((list) => [{ id, prompt: value, style, ratio, status: 'running', progress: 0 }, ...list]);
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -119,22 +137,43 @@ export default function MicroDramaStudio({ apiKey }) {
               {jobs.map((job) => (
                 <div key={job.id} className={CARD} data-result-card={job.id}>
                   {job.status === 'completed' && job.video_url ? (
-                    <video src={job.video_url} controls playsInline preload="metadata" className="w-full aspect-video bg-black" />
+                    <video src={job.video_url} controls playsInline loop autoPlay={job === jobs[0]} muted preload="metadata" className="w-full aspect-video bg-black" />
                   ) : (
-                    <div className="w-full aspect-video bg-white/[0.03] flex flex-col items-center justify-center gap-3 px-6 text-center" role="status">
+                    <div className="w-full aspect-video bg-white/[0.03] flex flex-col items-center justify-center gap-3 px-4 text-center" role="status">
                       {job.status === 'failed' ? (
                         <p className="text-xs text-red-300 break-words">{job.error || 'Generation failed'}</p>
                       ) : (
                         <>
-                          <p className="text-xs text-white/60">{job.message || 'Starting…'}</p>
+                          <ol className="flex flex-wrap justify-center gap-x-2 gap-y-1">
+                            {STAGES.map(([name, from, to]) => {
+                              const p = job.progress || 0;
+                              const state = p >= to ? 'done' : p >= from ? 'active' : 'pending';
+                              return <li key={name} data-state={state} className={`text-[10px] ${state === 'done' ? 'text-primary' : state === 'active' ? 'text-white font-bold' : 'text-white/30'}`}>{state === 'done' ? '✓ ' : ''}{name}</li>;
+                            })}
+                          </ol>
+                          <p className="text-xs text-white/60">{job.message || 'Starting…'} <span className="text-white/40">{job.progress || 0}%</span></p>
                           <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-primary transition-all" style={{ width: `${job.progress || 2}%` }} /></div>
                         </>
                       )}
                     </div>
                   )}
+                  {job.log?.length > 0 && (
+                    <details className="px-3 py-2 border-t border-white/5 text-[11px] text-white/50" open={job.status === 'running'}>
+                      <summary className="cursor-pointer">Pipeline log</summary>
+                      <ul className="max-h-24 overflow-y-auto custom-scrollbar mt-1">{job.log.map((line, i) => <li key={i}>{line}</li>)}</ul>
+                    </details>
+                  )}
                   <div className="p-3 bg-black/80 border-t border-white/5 flex items-start justify-between gap-3">
-                    <p className="text-white/70 text-xs line-clamp-3">{job.prompt}</p>
-                    {job.status === 'completed' && job.video_url && <a href={job.video_url} className="text-xs text-primary shrink-0">Download</a>}
+                    <div className="min-w-0">
+                      <p className="text-white/70 text-xs line-clamp-3">{job.prompt}</p>
+                      <p className="text-white/30 text-[10px] mt-1 truncate">{[job.style, job.ratio, `Job ${job.id}`].filter(Boolean).join(' · ')}</p>
+                    </div>
+                    {job.status === 'completed' && job.video_url && (
+                      <div className="flex gap-3 shrink-0 text-xs text-primary">
+                        <a href={job.video_url} target="_blank" rel="noopener noreferrer">Open</a>
+                        <a href={job.video_url} download={`microdrama-${job.id}.mp4`}>Download</a>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -151,15 +190,19 @@ export default function MicroDramaStudio({ apiKey }) {
             placeholder={mode === 'script2video' ? 'Paste your scene script…' : 'e.g. A lone astronaut discovers an alien structure on Mars…'}
             value={text} onChange={(e) => setText(e.target.value)}
           />
+          {mode === 'script2video' && (
+            <input aria-label="Brief title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder="Brief title or concept (optional)"
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:border-primary/45" />
+          )}
           <input aria-label="Extra requirements" value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="Extra requirements (optional)"
             className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:border-primary/45" />
           <PromptFooter>
             <PromptControls>
               {menu('mode', MODES.find((m) => m.id === mode).label, 'Mode', MODES, mode, setMode)}
-              {menu('style', style, 'Visual style', STYLES.map((s) => ({ id: s, label: s })), style, setStyle)}
-              <div className={`${promptControlClassName()} cursor-default`} title="The upstream pipeline renders 16:9">
-                <PromptAspectRatioIcon /><span className={PROMPT_CONTROL_LABEL_CLASS}>16:9</span>
-              </div>
+              {menu('style', style, 'Visual style', STYLES, style, setStyle)}
+              {menu('ratio', ratio, 'Video shape', RATIOS, ratio, setRatio, <PromptAspectRatioIcon />)}
+              {menu('length', `${seconds}s clips`, 'Clip length', LENGTHS, seconds, setSeconds)}
+              {menu('model', VIDEO_MODELS.find((m) => m.id === model).label, 'Video model', VIDEO_MODELS, model, setModel)}
             </PromptControls>
             <PromptAction onClick={generate} disabled={starting || !!running || !text.trim()} data-help-text="Starts the whole drama. It uses credits from your MuAPI key; no cost estimate is shown.">
               {starting || running ? 'Working' : <span>Generate</span>}

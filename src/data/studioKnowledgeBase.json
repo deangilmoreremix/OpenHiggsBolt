@@ -12524,7 +12524,7 @@
           "useCase": "Trying the studio at no cost or starting from a ready script"
         }
       ],
-      "modelExplanations": "You do not choose models. If the first image or clip model fails or returns a placeholder, the studio tries the fallback automatically. The clips step text states that clips are animated with Veo 3.1 (fast, with the standard model as fallback), take a few minutes each and are the most expensive step. Narration uses preset MiniMax voices at a fixed speed. Music is optional.",
+      "modelExplanations": "You can choose the video model: Seedance 2 (with Kling backup) or Kling 2.1 Master. If the first image or clip model fails or returns a placeholder, the studio tries the fallback automatically. The clips step text states that clips are animated with Veo 3.1 (fast, with the standard model as fallback), take a few minutes each and are the most expensive step. Narration uses preset MiniMax voices at a fixed speed. Music is optional.",
       "howToSteps": [
         "Open Zack D Studio: choose Zack D Studio in the studio list, or go to /studio/zackd. Six step buttons (1. Topic to 6. Final cut) show where you are.",
         "On the Topic step, type a question or idea in the TOPIC field (up to 200 characters), or click one of the example topic cards to fill it in. To start from a template instead, scroll to Templates and click Use as template (finished demo) or Use script.",
@@ -12843,14 +12843,14 @@
       "id": "microdrama",
       "name": "MicroDrama Studio",
       "route": "/studio/microdrama",
-      "description": "Turns a story idea, or your own scene script, into a short 16:9 drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+      "description": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
       "keyFeatures": [
         "Idea to Video: writes the story and 2-4 scenes for you",
         "Script to Video: starts from your own scene script",
         "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
         "Optional extra requirements for the story",
         "Live progress for each stage",
-        "Watch and download the finished 16:9 video"
+        "Watch and download the finished video"
       ],
       "howToUse": "Open MicroDrama Studio at /studio/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
       "howToSteps": [
@@ -12885,7 +12885,7 @@
         "finished video"
       ],
       "limitations": [
-        "Video is 16:9 only",
+        "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
         "No voiceover, captions or editing of the script or shots",
         "One drama at a time per user",
         "Finished videos are kept on the server for a short time only",
@@ -12912,8 +12912,8 @@
         "verifiedAt": "2026-12-22",
         "verifiedBy": "Code review"
       },
-      "shortDescription": "Turns a story idea, or your own scene script, into a short 16:9 drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
-      "fullDescription": "Turns a story idea, or your own scene script, into a short 16:9 drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open AI Micro Drama Generator.",
+      "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+      "fullDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open AI Micro Drama Generator.",
       "whenToUse": [
         "You want a whole short drama from one idea"
       ],
@@ -12954,8 +12954,8 @@
           "inputRequired": "An idea or script."
         },
         {
-          "feature": "Watch and download the finished 16:9 video",
-          "explanation": "Watch and download the finished 16:9 video",
+          "feature": "Watch and download the finished video",
+          "explanation": "Watch and download the finished video",
           "whyToUse": "Part of the drama workflow.",
           "inputRequired": "An idea or script."
         }
@@ -12977,7 +12977,7 @@
           "description": "Treats your script as one scene."
         }
       ],
-      "modelExplanations": "You do not choose models.",
+      "modelExplanations": "You can choose the video model: Seedance 2 (with Kling backup) or Kling 2.1 Master.",
       "advancedFeatureExplanations": [
         {
           "feature": "Extra requirements",
@@ -12988,7 +12988,7 @@
       "outputDetails": [
         {
           "outputType": "finished video",
-          "description": "One 16:9 MP4.",
+          "description": "One MP4 in the shape you chose.",
           "postGenerationActions": [
             "Play",
             "Download"
@@ -13028,8 +13028,8 @@
       ],
       "limitationDetails": [
         {
-          "limitation": "Video is 16:9 only",
-          "impact": "Video is 16:9 only",
+          "limitation": "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
+          "impact": "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
           "workaround": "Plan around it."
         },
         {
@@ -13073,8 +13073,8 @@
           "answer": "Yes, choose Script to Video."
         },
         {
-          "question": "Is it vertical?",
-          "answer": "No, it renders 16:9."
+          "question": "Can it be vertical?",
+          "answer": "Yes, choose 9:16 under Video shape."
         }
       ],
       "targetCustomers": [

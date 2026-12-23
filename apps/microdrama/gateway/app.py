@@ -14,6 +14,7 @@ import tempfile
 import time
 import uuid
 from pathlib import Path
+from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
@@ -34,6 +35,9 @@ class JobRequest(BaseModel):
     style: str = Field(default="Cinematic", max_length=40)
     mode: str = Field(default="idea2video", pattern="^(idea2video|script2video)$")
     script: str = Field(default="", max_length=20000)
+    aspect_ratio: Literal["16:9", "9:16", "1:1"] = "16:9"
+    clip_seconds: Literal[5, 10] = 5
+    video_model: Literal["seedance", "kling"] = "seedance"
 
 
 def secret() -> str:
@@ -91,8 +95,11 @@ def create(req: JobRequest):
     (path / "owner").write_text(req.owner)
     env = {k: v for k, v in os.environ.items() if k != "MICRODRAMA_GATEWAY_TOKEN"}
     env["MUAPI_KEY"] = req.muapi_key
+    env["VIDEO_ASPECT"] = req.aspect_ratio
+    env["CLIP_SECONDS"] = str(req.clip_seconds)
+    env["SKIP_SEEDANCE"] = "true" if req.video_model == "kling" else ""  # upstream's own switch
     proc = subprocess.Popen([sys.executable, str(RUNNER)], cwd=path, env=env, stdin=subprocess.PIPE, text=True)
-    proc.stdin.write(req.model_dump_json(exclude={"owner", "muapi_key"}))
+    proc.stdin.write(req.model_dump_json(exclude={"owner", "muapi_key", "aspect_ratio", "clip_seconds", "video_model"}))
     proc.stdin.close()
     processes[job_id] = proc
     return {"job_id": job_id}
@@ -106,7 +113,8 @@ def status(job_id: str, owner: str):
     log = events(path)
     last = log[-1] if log else {}
     result = {"job_id": job_id, "status": "running", "stage": last.get("stage"), "message": last.get("message"),
-              "progress": max((e.get("progress", 0) for e in log), default=0)}
+              "progress": max((e.get("progress", 0) for e in log), default=0),
+              "log": [e["message"] for e in log if e.get("message")][-60:]}
     if last.get("type") == "complete":
         expires = int(time.time()) + LINK_SECONDS
         result |= {"status": "completed", "video_path": f"/jobs/{job_id}/video?exp={expires}&sig={sign(job_id, expires)}"}

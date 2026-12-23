@@ -33,9 +33,9 @@ async function handle(req: NextRequest, ctx: Ctx) {
     }
     const body = await req.json().catch(() => null)
     if (!body || typeof body !== 'object') return fail(400, 'Invalid request')
-    const { idea, script, style, mode, user_requirement } = body as Record<string, unknown>
+    const { idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model } = body as Record<string, unknown>
     url = `${base}/jobs`
-    init = { ...init, method: 'POST', body: JSON.stringify({ idea, script, style, mode, user_requirement, owner: user.userId, muapi_key: key }) }
+    init = { ...init, method: 'POST', body: JSON.stringify({ idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model, owner: user.userId, muapi_key: key }) }
   } else if (req.method === 'GET' && /^jobs\/[0-9a-f]{32}$/.test(path)) {
     url = `${base}/${path}?owner=${encodeURIComponent(user.userId)}`
   } else {
