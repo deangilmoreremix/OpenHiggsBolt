@@ -10,7 +10,7 @@ export const runtime = 'nodejs'
  *
  * Single sign-on for the hosted SmartSales AI (Advanced AI). The studio calls it ONLY when the customer clicks "Start Advanced AI"
  * (Free Practice, Local AI, Academy, Library, Progress and Settings never reach it, so the pod stays asleep). The customer must be
- * signed in with Clerk, own `smartsalesai` (or be the super user) and have a Clerk-verified primary email. The reply is a URL on the
+ * signed in with Clerk and have a Clerk-verified primary email (SmartSales AI is free: nothing is purchased). The reply is a URL on the
  * pod origin carrying an HMAC token valid for 60 seconds, single use; a fresh one is minted per click.
  *
  * Optional body: { context: { source, businessId, businessName, videoId, industryId, objectionId, difficulty, lessonId, scenarioId, playbookId, dealValue } }. playbookId is a scenario of the studio's 40-scenario registry; scenarioId stays the pod's own integer id.

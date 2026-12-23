@@ -18,11 +18,10 @@ import {
  */
 
 type Phase = 'idle' | 'requesting' | 'loading' | 'ready' | 'failed';
-type Failure = 'signin' | 'payment' | 'email' | 'unavailable' | 'network' | 'timeout' | 'reauth';
+type Failure = 'signin' | 'email' | 'unavailable' | 'network' | 'timeout' | 'reauth';
 
 const FAILURES: Record<Failure, { title: string; text: string }> = {
   signin: { title: 'Sign in again', text: 'Your SmartVideo session ended. Sign in and start Advanced AI again.' },
-  payment: { title: 'Advanced AI is part of SmartSales AI', text: 'Your account does not include SmartSales AI yet.' },
   email: { title: 'Verify your email first', text: 'Confirm your email address in your SmartVideo account, then start Advanced AI again.' },
   unavailable: { title: 'Advanced AI is not available right now', text: 'We could not open it. Free Practice and Local AI still work. Try again in a moment.' },
   network: { title: 'Could not reach SmartVideo', text: 'Check your connection and try again.' },
@@ -45,7 +44,6 @@ export interface AdvancedAIProps {
   context?: PracticeContext;
   onBackToFree: () => void;
   onOpenSettings?: () => void;
-  onUpgrade?: () => void;
   endpoint?: string;
   /**
    * An original Décroche screen to open (dashboard, team, business profile...). `n` changes on every request so asking for the same
@@ -60,7 +58,7 @@ export interface AdvancedAIProps {
   onWorkspaceChange?: (on: boolean) => void;
 }
 
-export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, onUpgrade, endpoint = '/api/smartsales/session', request, onOrigin, initialView, onWorkspaceChange }: AdvancedAIProps) {
+export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, endpoint = '/api/smartsales/session', request, onOrigin, initialView, onWorkspaceChange }: AdvancedAIProps) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [src, setSrc] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -108,7 +106,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
         return body.url as string;
       }
       const err = new Error(String(body?.error || res.status)) as Error & { failure: Failure };
-      err.failure = res.status === 401 ? 'signin' : res.status === 403 && body?.error === 'email_not_verified' ? 'email' : res.status === 403 ? 'payment' : 'unavailable';
+      err.failure = res.status === 401 ? 'signin' : res.status === 403 && body?.error === 'email_not_verified' ? 'email' : 'unavailable';
       throw err;
     } finally {
       clearTimeout(timer);
@@ -342,9 +340,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
             <h3 className="text-lg font-bold">{FAILURES[failure].title}</h3>
             <p className="max-w-md text-sm text-ss-ink2">{FAILURES[failure].text}</p>
             <div className="flex gap-2">
-              {failure === 'payment' && onUpgrade
-                ? <button type="button" onClick={onUpgrade} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-ss-onaction">See SmartSales AI</button>
-                : <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-ss-onaction">Retry</button>}
+              <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-ss-onaction">Retry</button>
               <button type="button" onClick={back} className="rounded-lg border border-ss-line px-5 py-2 text-sm font-semibold hover:bg-ss-sunken">Back to free practice</button>
             </div>
           </div>

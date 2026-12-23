@@ -28,7 +28,6 @@ export interface SmartSalesPageProps {
   /** The Clerk user id. Every panel and the saved tab are scoped to it. */
   customerId: string;
   onOpenApiSettings?: () => void;
-  onUpgrade?: () => void;
   /** `?intent=practice&source=…` from another studio. Defaults to the page's own query string. */
   initialSearch?: string;
 }
@@ -61,7 +60,7 @@ function briefingFor(context: PracticeContext): PracticeBriefing | null {
   return b;
 }
 
-export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initialSearch }: SmartSalesPageProps) {
+export function SmartSalesPage({ customerId, onOpenApiSettings, initialSearch }: SmartSalesPageProps) {
   const [mode, setMode] = useState<SmartSalesMode>('free');
   const [context, setContext] = useState<PracticeContext>({});
   // Advanced AI is mounted on first visit and then kept (hidden) so switching tabs does not drop a live call.
@@ -158,7 +157,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
       {panel('local', <LocalAI customerId={customerId} />)}
       <div role="tabpanel" id="smartsales-panel-advanced" aria-labelledby="smartsales-tab-advanced" hidden={mode !== 'advanced'} className="min-h-0 flex-1">
         {advancedSeen && (
-          <AdvancedAI key={customerId} customerId={customerId} context={context} request={hostedRequest} initialView={hostedStart} onOrigin={setPodOrigin} onWorkspaceChange={setWorkspace} onBackToFree={() => choose('free')} onOpenSettings={() => choose('settings')} onUpgrade={onUpgrade} />
+          <AdvancedAI key={customerId} customerId={customerId} context={context} request={hostedRequest} initialView={hostedStart} onOrigin={setPodOrigin} onWorkspaceChange={setWorkspace} onBackToFree={() => choose('free')} onOpenSettings={() => choose('settings')} />
         )}
       </div>
       {panel('academy', <SmartSalesAcademy customerId={customerId} onPractice={onPractice} openLesson={lessonRequest} />)}

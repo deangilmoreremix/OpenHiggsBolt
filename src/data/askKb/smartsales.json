@@ -20,7 +20,7 @@
   ],
   "howToUse": "Open the SmartSales AI tab, then use Free Practice: pick a scenario, press Start call, reply by typing or speaking, press End call and read your coaching report. Progress keeps your history. Academy and Library teach and drill; Local AI and Advanced AI add AI customers.",
   "howToSteps": [
-    "Open the SmartSales AI tab (/studio/smartsales). If it shows an upgrade prompt, SmartSales AI is not part of your account yet.",
+    "Open the SmartSales AI tab (/studio/smartsales). If it asks you to sign in, sign in with your SmartVideo account: SmartSales AI is free, there is nothing to buy.",
     "You land on Free Practice (\"Ready for a call?\"). Choose an industry, the kind of customer (their objection) and a difficulty.",
     "Press Start call. The customer speaks first.",
     "Reply by typing, or press Speak your reply to use the microphone. Press Show hint if you are stuck.",
@@ -265,9 +265,9 @@
   ],
   "limitationDetails": [
     {
-      "limitation": "Sold separately",
-      "impact": "Without the add-on the tab shows an offer instead of the studio.",
-      "workaround": "Add SmartSales AI to your account."
+      "limitation": "You need a SmartVideo account",
+      "impact": "SmartSales AI is free, but you sign in with your SmartVideo account to use the studio and keep your progress.",
+      "workaround": "Sign in with your SmartVideo account. There is nothing to buy."
     },
     {
       "limitation": "Advanced AI needs your own OpenAI key",

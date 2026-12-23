@@ -24,8 +24,6 @@ const STUDIO_NAMES: Record<string, string> = {
   [ENTITLEMENTS.VIDEO_OUTREACH]: 'Video Outreach',
   'agentsdr': 'SmartAgentSDR',
   [ENTITLEMENTS.SMART_AGENT_SDR]: 'SmartAgentSDR',
-  'smartsales': 'SmartSales AI',
-  [ENTITLEMENTS.SMART_SALES_AI]: 'SmartSales AI',
   'cinema-studio': 'Cinema Studio',
   'thumbnail-studio': 'Thumbnail Studio',
   'social-publishing': 'Social Publishing',
@@ -50,19 +48,6 @@ const SMART_AGENT_SDR_SOURCES = new Set<string>([
   'agentsdr',
   ENTITLEMENTS.SMART_AGENT_SDR,
 ]);
-
-/** Sources that open the modal for SmartSales AI, a separately sold studio. */
-const SMART_SALES_AI_SOURCES = new Set<string>([
-  'smartsales',
-  ENTITLEMENTS.SMART_SALES_AI,
-]);
-
-const SMART_SALES_AI_FEATURES = [
-  'Practise sales calls with AI customers',
-  'Scored coaching after every conversation',
-  'A 22-module sales academy and practice library',
-  'Free practice that needs no API key',
-];
 
 const SMART_AGENT_SDR_FEATURES = [
   'Lead database and enrichment',
@@ -108,11 +93,8 @@ export default function UpgradeModal() {
   const isGoViral = GO_VIRAL_SOURCES.has(upgradeModal.source);
   const isVideoOutreach = VIDEO_OUTREACH_SOURCES.has(upgradeModal.source);
   const isSmartAgentSdr = SMART_AGENT_SDR_SOURCES.has(upgradeModal.source);
-  const isSmartSalesAi = SMART_SALES_AI_SOURCES.has(upgradeModal.source);
-  const features = isSmartSalesAi ? SMART_SALES_AI_FEATURES : isSmartAgentSdr ? SMART_AGENT_SDR_FEATURES : isVideoOutreach ? VIDEO_OUTREACH_FEATURES : isGoViral ? GO_VIRAL_FEATURES : SMARTVIDEO_GO_FEATURES;
-  const checkoutUrl = isSmartSalesAi
-    ? process.env.NEXT_PUBLIC_SMART_SALES_AI_CHECKOUT_URL || '/#pricing'
-    : isSmartAgentSdr
+  const features = isSmartAgentSdr ? SMART_AGENT_SDR_FEATURES : isVideoOutreach ? VIDEO_OUTREACH_FEATURES : isGoViral ? GO_VIRAL_FEATURES : SMARTVIDEO_GO_FEATURES;
+  const checkoutUrl = isSmartAgentSdr
     ? process.env.NEXT_PUBLIC_SMART_AGENT_SDR_CHECKOUT_URL || '/#pricing'
     : isVideoOutreach
     ? process.env.NEXT_PUBLIC_VIDEO_OUTREACH_CHECKOUT_URL || '/#pricing'

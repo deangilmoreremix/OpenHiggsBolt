@@ -92,7 +92,6 @@ export const TAB_BADGES = {
   'video-outreach': 'Add-on',
   apps: 'Reseller',
   agentsdr: 'Add-on',
-  smartsales: 'Add-on',
 };
 
 export const groupItemIds = (group) =>
