@@ -23,8 +23,11 @@ export async function readPrivateData(db, userId, pageIds) {
 }
 
 function mergeRow(row, stored) {
-  if (!row || !isObj(row.config) || !stored) return row;
+  if (!row || !isObj(row.config)) return row;
   const config = { ...row.config };
+  // An explicit null means "removed": the database trigger drops the key, so owners never see a null either way.
+  for (const k of PRIVATE_KEYS) if (config[k] === null) delete config[k];
+  if (!stored) return { ...row, config };
   for (const k of PRIVATE_KEYS) if (stored[k] !== undefined && stored[k] !== null && config[k] === undefined) config[k] = stored[k];
   return { ...row, config };
 }
