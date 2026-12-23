@@ -1,0 +1,15 @@
+// Edit Studio tour on the real app: the 20 tools, the 72 apps, filter chips, one app page and one tool page. No generation, no spend.
+// Usage: REC=1 NAME=real_edit_tour node edit_tour.real.js
+const { start } = require('./lib.real');
+(async () => {
+  const r = await start(process.env.NAME || 'real_edit_tour', { record: process.env.REC === '1' }); const { page } = r;
+  const scroller = () => page.evaluate(() => { for (const el of document.querySelectorAll('div')) { const cs = getComputedStyle(el); if ((cs.overflowY === 'auto') && el.scrollHeight > el.clientHeight + 500) { window.__sc = el; return el.scrollHeight; } } return 0; });
+  const glide = async (to, ms) => { await page.evaluate(async ({ to, ms }) => { const el = window.__sc; const from = el.scrollTop; const t0 = performance.now(); await new Promise((res) => { const tick = () => { const k = Math.min(1, (performance.now() - t0) / ms); el.scrollTop = from + (to - from) * (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); k < 1 ? requestAnimationFrame(tick) : res(); }; tick(); }); }, { to, ms }); };
+  await r.step('open', async () => { await r.goto('/studio/edit'); await page.getByText('AI tools, one click away').waitFor({ timeout: 120000 }); await r.wait(2500); await scroller(); await r.mark('gallery_top'); await r.wait(2500); });
+  await r.step('tools', async () => { await glide(520, 4500); await r.wait(900); await glide(1180, 4500); await r.mark('tools_end'); await r.wait(900); await glide(0, 2500); await r.wait(500); });
+  await r.step('chips', async () => { for (const n of ['Image', 'Video', 'Audio', 'All']) { await r.click(page.locator('button', { hasText: new RegExp('^' + n + '$') }).first(), 1500); } await r.mark('chips_done'); });
+  await r.step('apps', async () => { const h = await scroller(); await r.mark('apps_start'); await glide(1500, 2600); await r.wait(500); const stops = [2300, 3200, 4200, 5200, 6200, h]; for (const y of stops) { await glide(y, 3400); await r.wait(700); } await r.mark('apps_end'); await glide(0, 2600); await r.wait(600); });
+  await r.step('app', async () => { await r.click(page.getByText('AI Stylist', { exact: true }).first(), 3500); await r.mark('app_open'); await page.evaluate(() => { for (const el of document.querySelectorAll('div')) { if (el.scrollTop > 0) el.scrollTop = 0; } }); await r.wait(1200); await r.shot('app'); await r.wait(2500); await page.evaluate(() => { for (const el of document.querySelectorAll('div')) { if (el.scrollHeight > el.clientHeight + 200 && getComputedStyle(el).overflowY === 'auto') el.scrollBy({ top: 300, behavior: 'smooth' }); } }); await r.wait(2500); });
+  await r.step('back', async () => { await r.goto('/studio/edit'); await page.getByText('AI tools, one click away').waitFor({ timeout: 120000 }); await r.wait(1500); await r.click(page.getByText('Image Upscale', { exact: true }).first(), 3500); await r.mark('tool_open'); await page.evaluate(() => { for (const el of document.querySelectorAll('div')) { if (el.scrollTop > 0) el.scrollTop = 0; } }); await r.wait(1200); await r.shot('tool'); await r.wait(4500); });
+  await r.done(); process.exit(process.exitCode || 0);
+})();

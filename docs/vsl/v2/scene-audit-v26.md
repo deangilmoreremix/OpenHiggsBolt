@@ -42,6 +42,10 @@ A fresh transcript of the finished v3.0 audio (121 segments) was compared with a
 - **Generic b-roll bottle:** regenerated without a label, so there is no garbled brand text.
 - **Layers:** the studio's built-in "Seedream Wild Beauty" sample preview card is blurred (535.6 to 544.5 s); the real perfume result stays visible.
 
+## v3.2: new Edit Studio tour and the GO AI Studio name
+- **Edit Studio:** the old scene said "a shelf of fourteen one purpose tools" and showed only the first rows. It is replaced by a real tour of the current app (recorded locally, no generation, no spend): the 21 tools, the Image, Video and Audio filter chips, the 72 apps in 7 groups (Enhance and Style, Games and Characters, Ads and Products, Face and Identity, Video Editing, Trending, Professional), and the AI Stylist app page with its style presets. New narration in the same voice, a new lower third ("21 tools and 72 apps"). The scene grew from 10 s to 42 s, so every later time moved by 32.05 s (recap chip 765 s, call to action 852 s, length 880 s).
+- **GO AI Studio:** the narration said "the Muapi studio tab". It now says "GO AI Studio", matching the app's menu and page title. The studio's address, `/studio/muapi-studio`, is unchanged on purpose; only the label is "GO AI Studio". The "your own MuAPI key" line stays because MuAPI is the billing provider, not a studio.
+
 ## Still wrong or weak (not fixed)
 - The Video Pages scene (about 675 to 692 s) shows the studio's own template page copy.
 - The Layers sample preview card is blurred, not removed; the studio always shows it.
