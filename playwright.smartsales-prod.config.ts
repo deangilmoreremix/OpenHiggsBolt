@@ -4,7 +4,7 @@ import { defineConfig } from '@playwright/test';
 //   SMARTSALES_E2E_HARNESS=1 npx next build && npx playwright test -c playwright.smartsales-prod.config.ts
 export default defineConfig({
   testDir: './e2e',
-  testMatch: ['smartsales-production.spec.ts', 'smartsales-speech.spec.ts', 'smartsales-scenarios.spec.ts'],
+  testMatch: ['smartsales-production.spec.ts', 'smartsales-speech.spec.ts', 'smartsales-scenarios.spec.ts', 'smartsales-playbooks.spec.ts'],
   timeout: 600_000,
   workers: 1,
   retries: 0,

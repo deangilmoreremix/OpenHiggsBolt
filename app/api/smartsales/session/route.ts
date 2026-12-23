@@ -13,7 +13,7 @@ export const runtime = 'nodejs'
  * signed in with Clerk, own `smartsalesai` (or be the super user) and have a Clerk-verified primary email. The reply is a URL on the
  * pod origin carrying an HMAC token valid for 60 seconds, single use; a fresh one is minted per click.
  *
- * Optional body: { context: { source, businessId, businessName, videoId, industryId, objectionId, difficulty, lessonId, scenarioId } }.
+ * Optional body: { context: { source, businessId, businessName, videoId, industryId, objectionId, difficulty, lessonId, scenarioId, playbookId, dealValue } }. playbookId is a scenario of the studio's 40-scenario registry; scenarioId stays the pod's own integer id.
  * It is re-validated and length-capped here and travels as query parameters next to the token (the pod keeps it server-side).
  *
  * Environment: SMARTSALES_SSO_SECRET (>= 32 random characters, the same value as the Beam secret of that name) and SMARTSALES_URL
