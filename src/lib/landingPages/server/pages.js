@@ -15,6 +15,7 @@ import { removePageReplies } from './replyStorage.js';
 import { knownContactId } from './knownContact.js';
 import { sanitizeLeadAttribution } from './attribution.js';
 import { sanitizeVideoSlot } from '../enhance/embedProviders.js';
+import { withPrivateData } from './privateData.js';
 import { assertPublishable, assertPublishSettings, assertNoNewCritical } from './publishGate.js';
 import { accessFor } from '../enhance/publishing.js';
 import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugKey, slugOfConfig, SLUG_TAKEN_MESSAGE } from './slugs.js';
@@ -37,7 +38,7 @@ export function validPageId(id) { return typeof id === 'string' && PAGE_ID_RE.te
 export async function listPages(db, userId) {
   const { data, error } = await db.from('landing_pages').select(OWNER_COLUMNS).eq('clerk_user_id', userId).order('updated_at', { ascending: false }).limit(200);
   dbFail(error, 'Could not load your pages');
-  return data || [];
+  return withPrivateData(db, userId, data || []);
 }
 
 export async function getOwnedPage(db, userId, id) {
@@ -45,7 +46,7 @@ export async function getOwnedPage(db, userId, id) {
   const { data, error } = await db.from('landing_pages').select(OWNER_COLUMNS).eq('id', id).eq('clerk_user_id', userId).maybeSingle();
   dbFail(error);
   if (!data) throw notFound();
-  return data;
+  return withPrivateData(db, userId, data);
 }
 
 export async function createPage(db, userId, input = {}) {
@@ -66,7 +67,7 @@ export async function createPage(db, userId, input = {}) {
   };
   const { data, error } = await db.from('landing_pages').insert(row).select(OWNER_COLUMNS).single();
   dbFail(error, 'Could not create the page');
-  return data;
+  return withPrivateData(db, userId, data);
 }
 
 export async function updatePage(db, userId, id, patch = {}) {
@@ -83,6 +84,7 @@ export async function updatePage(db, userId, id, patch = {}) {
     const explicit = !!patch.config && typeof patch.config === 'object' && 'businessProfile' in patch.config;
     const kept = row.config.businessProfile || (explicit ? null : sanitizeSavedProfile(current.config?.businessProfile));
     if (kept) row.config.businessProfile = sanitizeSavedProfile(kept, { minRevision: Number(current.config?.businessProfile?.revision) || 0 });
+    else if (explicit) row.config.businessProfile = null; // JSON null is how the private-data trigger is told to remove the stored copy
     else delete row.config.businessProfile;
     if (row.config.businessProfile && row.config.businessProfile.revision > (row.config.profileRevision || 0)) row.config.profileRevision = row.config.businessProfile.revision;
   }
@@ -113,7 +115,7 @@ export async function updatePage(db, userId, id, patch = {}) {
     else if (!res.error) markSlugColumnPresent();
   } else res = await save(row);
   dbFail(res.error, 'Could not save the page');
-  return res.data;
+  return withPrivateData(db, userId, res.data);
 }
 
 export async function deletePage(db, userId, id) {
