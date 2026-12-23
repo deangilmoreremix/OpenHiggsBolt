@@ -199,7 +199,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             <div><button type="button" className={ui.primary} disabled={!selected.size} onClick={apply}>Apply selected</button></div>
           </div>
 
-          <SectionsPanel profile={profile} getDoc={() => ({ puck: getData(), publish: publish || {} })}
+          <SectionsPanel profile={profile} onProfile={onProfile} getDoc={() => ({ puck: getData(), publish: publish || {} })}
             setDoc={(d) => { if (JSON.stringify(d.puck) !== JSON.stringify(getData())) applyData(d.puck); if (d.publish && JSON.stringify(d.publish) !== JSON.stringify(publish || {})) onPublish?.(d.publish) }} />
 
           <LogoVariants profile={profile} onProfile={onProfile}

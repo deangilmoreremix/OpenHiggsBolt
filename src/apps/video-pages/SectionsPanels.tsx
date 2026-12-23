@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, RefreshCw, Undo2 } from 'lucide-react'
 import { CATALOG_CAPS } from '@/src/lib/landingPages/enhance/catalogItems.js'
 import * as sections from '@/src/lib/landingPages/enhance/catalogSections.js'
+import * as featuredLib from '@/src/lib/landingPages/enhance/featuredItem.js'
 import * as texts from '@/src/lib/landingPages/enhance/pageDescriptions.js'
 import { ui } from './ui'
 
@@ -19,6 +20,7 @@ export type Doc = { puck: any; publish?: any }
 type Change = any
 // The lib modules are plain JavaScript whose option objects are inferred narrowly; the panels pass the documented options.
 const { applyCatalog, catalogOverview, refreshFromProfile, undoChanges } = sections as any
+const { applyFeatured, applyFeaturedVideo, featuredCandidates, sanitizeFeatured } = featuredLib as any
 const { applyDescription, descriptionCandidates, planDescription, undoDescription } = texts as any
 
 const STATE_TEXT: Record<string, string> = {
@@ -264,8 +266,39 @@ export function RefreshFromProfile({ profile, getDoc, setDoc, objective, prefer 
   )
 }
 
+
+/** Task 05: which approved product or service the page promotes, and which video plays. Only approved items are listed; "first discovered" is the default (nothing chosen). */
+export function FeaturedPicker({ profile, value, onChange, disabled }: { profile: any; value?: any; onChange: (choice: any) => void; disabled?: boolean }) {
+  const cand = useMemo(() => featuredCandidates(profile), [profile])
+  const cur = sanitizeFeatured(value) || {}
+  const item = cur.id ? `${cur.kind}:${cur.id}` : ''
+  const set = (patch: any) => onChange(sanitizeFeatured({ ...cur, ...patch }))
+  if (!cand.products.length && !cand.services.length && !cand.videos.length) return null
+  return (
+    <fieldset data-featured-picker className={`${ui.panel} grid gap-2 min-w-0`}>
+      <legend className="text-xs font-bold text-white px-1">Featured item</legend>
+      <p className="text-[11px] text-white/50">The product or service this page promotes. Its name, text, price, picture and button fill the top of the page. Only items you approved are listed; text you typed yourself is kept.</p>
+      <label className="grid gap-1 text-xs text-white/70">Product or service
+        <select data-featured-item className={ui.input} value={item} disabled={disabled} onChange={(e) => { const [kind, ...id] = e.target.value.split(':'); set(e.target.value ? { kind, id: id.join(':') } : { kind: '', id: '' }) }}>
+          <option value="">Automatic (the business&apos;s main details)</option>
+          {cand.services.length ? <optgroup label="Services">{cand.services.map((o: any) => <option key={o.id} value={`services:${o.id}`}>{o.name}</option>)}</optgroup> : null}
+          {cand.products.length ? <optgroup label="Products">{cand.products.map((o: any) => <option key={o.id} value={`products:${o.id}`}>{o.name}</option>)}</optgroup> : null}
+        </select>
+      </label>
+      {cand.videos.length ? (
+        <label className="grid gap-1 text-xs text-white/70">Video
+          <select data-featured-video className={ui.input} value={cur.video || ''} disabled={disabled} onChange={(e) => set({ video: e.target.value })}>
+            <option value="">The page&apos;s own video</option>
+            {cand.videos.map((v: any) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          </select>
+        </label>
+      ) : null}
+    </fieldset>
+  )
+}
+
 /** All three, for an open page. `profile` is the reviewed profile; the panels read only what is approved in it. */
-export function SectionsPanel({ profile, getDoc, setDoc, baseline, objective, prefer, defaultOpen = false }: {
+export function SectionsPanel({ profile, getDoc, setDoc, baseline, objective, prefer, defaultOpen = false, onProfile }: {
   profile: any
   getDoc: () => Doc
   setDoc: (doc: Doc) => void
@@ -273,6 +306,8 @@ export function SectionsPanel({ profile, getDoc, setDoc, baseline, objective, pr
   objective?: string
   prefer?: any
   defaultOpen?: boolean
+  /** The saved profile changed (the featured choice is kept on it, so it is saved with the page). */
+  onProfile?: (p: any) => void
 }) {
   const [sels, setSels] = useState<CatalogSelections>({})
   const [tick, setTick] = useState(0)
@@ -292,6 +327,13 @@ export function SectionsPanel({ profile, getDoc, setDoc, baseline, objective, pr
     setLog((l) => [...l, r.change]); setDoc({ ...cur, puck: r.data }); setTick((t) => t + 1)
     setMessage(`${r.change.label}: ${r.change.shown} of ${r.change.total} shown.`)
   }
+  const choose = (choice: any): void => {
+    const cur = getDoc()
+    let puck = applyFeatured(cur.puck, profile, choice).puck
+    puck = applyFeaturedVideo(puck, profile, choice).puck
+    setDoc({ ...cur, puck }); onProfile?.({ ...profile, featured: choice || undefined }); setTick((t) => t + 1)
+    setMessage(choice?.id ? 'The page now promotes your chosen item. Anything you typed yourself was kept.' : 'Featured item cleared.')
+  }
   const undo = () => {
     const last = log[log.length - 1]; if (!last) return
     const u = undoChanges(getDoc(), [last])
@@ -304,6 +346,7 @@ export function SectionsPanel({ profile, getDoc, setDoc, baseline, objective, pr
       <summary className="cursor-pointer font-bold text-white">Products, services, pictures, questions, offers, contact details and descriptions from your approved profile</summary>
       <div className="grid gap-3 mt-3">
         <p className="text-white/50">Only items you approved are used. Pick which ones appear and in what order, apply, and undo. Text you typed is never replaced without asking.</p>
+        <FeaturedPicker profile={profile} value={profile?.featured} onChange={choose} />
         <CatalogPicker overview={overview} onChange={(k, s) => setSels((p) => ({ ...p, [k]: s }))} onApply={(k) => apply(k)} />
         {log.length ? <div data-catalog-applied className="flex flex-wrap items-center gap-2 text-white/70"><span>Last change: {log[log.length - 1].label}.</span><button type="button" data-catalog-undo className={ui.ghost} onClick={undo}><Undo2 size={12} /> Undo</button></div> : null}
         {message ? <p role="status" data-sections-message className="text-white/60">{message}</p> : null}

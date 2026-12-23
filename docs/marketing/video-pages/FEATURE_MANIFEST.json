@@ -191,8 +191,8 @@
       "title": "Automatic Product Sections",
       "area": "Website to page",
       "status": "implemented",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), enhance/catalogSections.js, enhance/catalogItems.js, SectionsPanels.tsx, applySiteProfile.js",
-      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx, catalogSections.test.js, pageDescriptions.test.js, catalogFlow.test.tsx, sectionsPanels.test.tsx, features-task06.cjs",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), enhance/catalogSections.js, enhance/catalogItems.js, enhance/featuredItem.js, SectionsPanels.tsx, applySiteProfile.js",
+      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx, catalogSections.test.js, pageDescriptions.test.js, catalogFlow.test.tsx, featuredItem.test.js, sectionsPanels.test.tsx, features-task06.cjs",
       "verification": "unit+dom+browser",
       "limitation": "Approved products fill the design feature cards or a new cards layout with picture, price as published and excerpt; a link shows only when ticked per item; the owner picks, orders and pins items; missing fields stay empty; a Refresh from approved profile button leaves hand-edited sections alone. A design that uses its own FeaturesCard shows name, price and short text only. Browser-verified on stand-ins and the local /p/ route; hostile names are escaped.",
       "advertisable": true
@@ -202,8 +202,8 @@
       "title": "Automatic Service Sections",
       "area": "Website to page",
       "status": "implemented",
-      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), enhance/catalogSections.js, enhance/catalogItems.js, SectionsPanels.tsx, applySiteProfile.js",
-      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx, catalogSections.test.js, pageDescriptions.test.js, catalogFlow.test.tsx, sectionsPanels.test.tsx, features-task06.cjs",
+      "source": "src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, puck/profileBlocks.jsx (ProfileCards), enhance/catalogSections.js, enhance/catalogItems.js, enhance/featuredItem.js, SectionsPanels.tsx, applySiteProfile.js",
+      "tests": "enhanceProfile.test.js, profilePipeline.test.jsx, catalogSections.test.js, pageDescriptions.test.js, catalogFlow.test.tsx, featuredItem.test.js, sectionsPanels.test.tsx, features-task06.cjs",
       "verification": "unit+dom+browser",
       "limitation": "Approved services fill the same sections with their approved picture, or an icon chosen deterministically by keyword when there is none; owner picks, orders and pins items; one column on phones; unapproved services are absent from the public page HTML and JSON. Browser-verified on stand-ins and the local /p/ route.",
       "advertisable": true

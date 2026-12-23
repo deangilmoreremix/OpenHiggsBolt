@@ -431,7 +431,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               </p>
             ) : null}
             {session?.site && headlines ? <HeadlinePanel result={headlines} puck={data.current || session.cfg.puck} baseline={session.baseline} log={session.log} onApply={applyHead} onUndo={undoHead} /> : null}
-            {session?.site ? <SectionsPanel profile={session.site} baseline={session.baseline} objective={objective} prefer={{ locationId: session.site?.locationId }}
+            {session?.site ? <SectionsPanel profile={session.site} onProfile={(site) => setSession((prev) => (prev ? { ...prev, site } : prev))} baseline={session.baseline} objective={objective} prefer={{ locationId: session.site?.locationId }}
               getDoc={() => ({ puck: data.current || session.cfg.puck, publish: session.cfg.publish || {} })}
               setDoc={(d) => { data.current = d.puck; setSession((prev) => (prev ? { ...prev, cfg: { ...prev.cfg, puck: d.puck, ...(d.publish ? { publish: d.publish } : {}) }, n: prev.n + 1 } : prev)) }} /> : null}
             <div className="hb-puck flex-1 min-h-0 rounded-2xl border border-white/10 overflow-hidden">
