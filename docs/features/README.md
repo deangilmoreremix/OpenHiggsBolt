@@ -36,6 +36,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | UGC gallery (landing page) | landing | live | / (landing page, industry sections: "UGC & Creator Ads") | 2026-12-02 | [page](landing/ugc-gallery.md) |
 | Upgrade pricing pop-ups and exit offers | landing | beta | Landing page > Studio demos > an upgrade demo (GO-Viral, SmartWarmupAI, Video Outreach, SmartAgentSDR) > Upgrade card | 2026-12-13 | [page](landing/upgrade-pricing-popups.md) |
 | Video Pages accessibility sweep (published pages) | landing | live | /p/<page> (every published Video Page design) | 2026-12-16 | [page](landing/video-pages-accessibility-sweep.md) |
+| Video Pages conversion path (visit events, lead de-duplication, publish enforcement) | landing | beta | Video Pages > Analytics tab, Leads tab, Publish; public page /p/<slug> | 2026-12-23 | [page](landing/video-pages-conversion-path.md) |
 | Video reply block - visitors record a video answer on a published page | landing | beta | Video Pages > editor > Add section > Sections > "Video reply"; answers appear in Video Pages > Leads | 2026-12-16 | [page](landing/video-reply-request.md) |
 | White Label page | landing | beta | /white-label (public; linked from the landing header and its "All studios" menu) | 2026-12-13 | [page](landing/white-label-page.md) |
 | A plan per business for the chosen video | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-10 | [page](personalization/bulk-business-plans.md) |

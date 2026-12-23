@@ -80,10 +80,10 @@ describe('knownContactId', () => {
   });
   it('a made-up id never reaches the interaction RPC', async () => {
     clearKnownContactCache();
-    const db = fakeDb({ rpc: { record_page_interaction: ['evt1abcdef'] } });
+    const db = fakeDb({ pages: [PAGE], rpc: { record_page_interaction: ['evt1abcdef'] } });
     await recordInteractions(db, PAGE.id, { session: 'sess12345678', events: [ev('view')] }, 'contactABC1');   // this fake db has no contacts table: the lookup fails open
     expect(db.rpcCalls[0][1].p_contact_id).toBe('contactABC1');
-    const withTable = { ...fakeDb({ rpc: { record_page_interaction: ['evt1abcdef'] } }) }; withTable.rpcCalls = []; const base = dbWith([{ id: 'contactREAL1', page_id: PAGE.id }]);
+    const withTable = { ...fakeDb({ pages: [PAGE], rpc: { record_page_interaction: ['evt1abcdef'] } }) }; withTable.rpcCalls = []; const base = dbWith([{ id: 'contactREAL1', page_id: PAGE.id }, PAGE]);
     const db2 = { from: base.from.bind(base), rpc: async (fn, args) => { withTable.rpcCalls.push([fn, args]); return { data: ['evt1abcdef'], error: null }; } };
     await recordInteractions(db2, PAGE.id, { session: 'sess12345678', events: [ev('view')] }, 'contactFAKE1');
     await recordInteractions(db2, PAGE.id, { session: 'sess12345678', events: [ev('view', 2)] }, 'contactREAL1');
@@ -94,7 +94,7 @@ describe('knownContactId', () => {
 describe('recordInteractions', () => {
   const body = (events) => ({ session: 'sess12345678', events });
   it('sends only sanitized events to the insert RPC, with the personal-link id when valid', async () => {
-    const db = fakeDb({ rpc: { record_page_interaction: ['evt1abcdef'] } });
+    const db = fakeDb({ pages: [PAGE], rpc: { record_page_interaction: ['evt1abcdef'] } });
     const out = await recordInteractions(db, PAGE.id, body([ev('view', 1, { device: 'tablet', ip: '1.2.3.4', text: 'hello' }), ev('lead', 2), ev('watch', 3, { from: 0, to: 6 })]), 'contactABC1');
     expect(out).toEqual({ accepted: 1, stored: true });
     const [fn, args] = db.rpcCalls[0];
@@ -109,11 +109,11 @@ describe('recordInteractions', () => {
     await expect(recordInteractions(fakeDb(), PAGE.id, body([{ kind: 'lead' }]))).rejects.toMatchObject({ status: 400 });
   });
   it('swallows a missing function or table (migration not applied) instead of failing the page', async () => {
-    const db = fakeDb({ rpc: { record_page_interaction: Object.assign(new Error('x'), { error: { code: 'PGRST202', message: 'Could not find the function public.record_page_interaction in the schema cache' } }) } });
+    const db = fakeDb({ pages: [PAGE], rpc: { record_page_interaction: Object.assign(new Error('x'), { error: { code: 'PGRST202', message: 'Could not find the function public.record_page_interaction in the schema cache' } }) } });
     expect(await recordInteractions(db, PAGE.id, body([ev('view')]))).toEqual({ accepted: 0, stored: false });
   });
   it('turns any other database failure into a 500 DB_ERROR', async () => {
-    const db = fakeDb({ rpc: { record_page_interaction: Object.assign(new Error('x'), { error: { code: '57014', message: 'timeout' } }) } });
+    const db = fakeDb({ pages: [PAGE], rpc: { record_page_interaction: Object.assign(new Error('x'), { error: { code: '57014', message: 'timeout' } }) } });
     await expect(recordInteractions(db, PAGE.id, body([ev('view')]))).rejects.toMatchObject({ status: 500 });
   });
   it('stores the server-only lead row for a valid session only', async () => {

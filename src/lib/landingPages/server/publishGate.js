@@ -35,3 +35,20 @@ export function assertPublishSettings(rawPublish) {
   const url = typeof r.expiredUrl === 'string' ? r.expiredUrl.trim() : '';
   if (url && !HTTPS_LINK.test(url)) throw new HttpError(400, 'BAD_EXPIRY_URL', 'The link shown after the page ends must be a secure (https) link.');
 }
+
+const criticalRulesOf = (config, page) => new Set(criticalIssues(checkPage({ puck: config?.puck, page, templateId: config?.template || '', imports: config?.businessProfile?.assets || [], profile: config?.businessProfile || null }).issues).map((i) => `${i.rule}|${i.componentId || ''}|${i.prop || ''}`));
+
+/**
+ * For a page that is already live: refuses a save that adds a critical problem the saved page did not have. Existing problems are left alone
+ * (they never lock the owner out of fixing the page).
+ * @throws {HttpError} 422 PUBLISH_BLOCKED
+ */
+export function assertNoNewCritical({ before, after, page = {} }) {
+  const had = criticalRulesOf(before, page);
+  const report = checkPage({ puck: after?.puck, page, templateId: after?.template || '', imports: after?.businessProfile?.assets || [], profile: after?.businessProfile || null });
+  const fresh = criticalIssues(report.issues).filter((i) => !had.has(`${i.rule}|${i.componentId || ''}|${i.prop || ''}`));
+  if (!fresh.length) return report;
+  throw new HttpError(422, 'PUBLISH_BLOCKED', `This change would put a problem on the live page. ${fresh.map((i) => i.message).join(' ')}`.slice(0, 600), {
+    issues: fresh.map(({ severity, rule, message, componentId, prop }) => ({ severity, rule, message, ...(componentId ? { componentId } : {}), ...(prop ? { prop } : {}) })),
+  });
+}

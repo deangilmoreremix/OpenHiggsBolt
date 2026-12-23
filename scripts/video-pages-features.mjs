@@ -156,6 +156,8 @@ const U = 'unit', D = 'unit+dom';
 const E = (status, area, where, tests, limitation = '', verification = D) => ({ status, area, where, tests, limitation, verification });
 const SRV_ENFORCED = 'Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only';
 const SERVER_PERSONAL = 'Resolved on the server for the contact\'s opaque link only (src/lib/landingPages/server/contactVariant.js resolvePublicContact, app/p/[slug]/page.tsx): allow-listed tokens and variant keys only, pictures the saved profile lists as unapproved are removed, a turned-off link shows the standard page. Covered by jsdom/stand-in database tests only; not browser-verified, and pictures that are not in the page profile (a prospect profile) rely on the owner approving them in the campaign panel.';
+const MIG = 'Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser.';
+const MIG_PUB = 'Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.';
 const SRV = 'Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).';
 const DISC_LIVE = 'Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.';
 const DISC = DISC_LIVE;
@@ -251,8 +253,8 @@ export const FEATURES = {
   'VP-075': E('implemented', 'Leads', PLAYER, 'videoPagesRender.test.jsx'),
   'VP-076': E('implemented', 'Leads', 'sales.js (thankYouText)', 'videoPagesRender.test.jsx'),
   'VP-077': E('existing', 'Leads', 'existing calendar embed', 'existing tests', 'Confirmed bookings need a booking integration and server-side confirmation.', 'existing'),
-  'VP-078': E('partial', 'Leads', 'formRules.js (submissionId), puck/leadMeta.js', 'videoPagesRender.test.jsx', SRV),
-  'VP-079': E('partial', 'Leads', 'formRules.js (sanitizeAttribution), LeadsTab.tsx source column', 'QualificationLeads.test.tsx', SRV),
+  'VP-078': E('implemented', 'Leads', 'server/leadStore.js (storeLead, withRepeatCounts), formRules.js (submissionId), app/api/landing-pages/[id]/lead/route.ts, LeadsTab.tsx', 'interactionsServer.test.js, conversionPath.test.js, videoPagesRender.test.jsx', MIG + ' ' + 'Repeat policy: the same submission id, or an identical resend by the same e-mail within 10 minutes, is stored once; any other repeat is stored and flagged in the Leads list.'),
+  'VP-079': E('implemented', 'Leads', 'server/attribution.js, formRules.js (sanitizeAttribution), LeadsTab.tsx source column', 'interactionsServer.test.js, QualificationLeads.test.tsx', MIG + ' Stored with the lead on the server: allow-listed campaign tags, referring host and landing path only (no full URLs, no query strings).'),
   'VP-080': E('existing', 'Leads', 'server/leadDelivery (signed webhooks, retries)', 'existing tests', '', 'existing'),
   'VP-081': E('partial', 'Sales', 'enhance/sales.js (categorizeTemplate)', 'enhanceFormsSales.test.js', 'Existing designs are categorised; a dedicated picker filter and new designs are not built.'),
   'VP-082': E('partial', 'Sales', 'enhance/sales.js (categorizeTemplate)', 'enhanceFormsSales.test.js', 'Existing designs are categorised; a dedicated picker filter and new designs are not built.'),
@@ -264,29 +266,29 @@ export const FEATURES = {
   'VP-088': E('implemented', 'Sales', SALES + ' (CalculatorBlock)', 'videoPagesRender.test.jsx, enhanceFormsSales.test.js'),
   'VP-089': E('implemented', 'Sales', 'puck/salesBlocks.jsx (ProposalAcceptance), enhance/sales.js (makeAcknowledgment)', 'proposalAcceptance.test.jsx, enhanceFormsSales.test.js, e2e library.cjs', 'Records who accepted, when, which version and a short id of the text shown, as a lead through the existing lead endpoint. It is an acknowledgment, not a legally binding signature.'),
   'VP-090': E('partial', 'Sales', 'sales.js (sanitizeAfterSubmit)', 'videoPagesRender.test.jsx', 'After-submit actions only; no general rules engine.'),
-  'VP-091': E('partial', 'Analytics', AN, 'InsightsPanel.test.tsx', 'Per-visitor detail needs the server to record interaction events. Until then the panel shows totals and says so.'),
-  'VP-092': E('partial', 'Analytics', AN, 'InsightsPanel.test.tsx, enhanceAnalytics.test.js', SRV),
-  'VP-093': E('partial', 'Analytics', AN, 'InsightsPanel.test.tsx, enhanceAnalytics.test.js', SRV),
+  'VP-091': E('implemented', 'Analytics', AN, 'InsightsPanel.test.tsx', MIG + ' Events are per visit (a random id kept for the visit), never per named person.'),
+  'VP-092': E('implemented', 'Analytics', AN, 'InsightsPanel.test.tsx, enhanceAnalytics.test.js, conversionPath.test.js', MIG),
+  'VP-093': E('implemented', 'Analytics', AN, 'InsightsPanel.test.tsx, enhanceAnalytics.test.js, conversionPath.test.js', MIG),
   'VP-094': E('implemented', 'Analytics', AN + ' (cueReport, cuesInPuck), puck/components.jsx (cue_shown), tracker.js', 'enhanceAnalytics.test.js, tracker.test.js, InsightsPanel.test.tsx', 'Click rate when shown is measured for timed buttons, hotspots, questions and the in-video button (shown once per cue per visit; ids only), with its own "Interactive video cues" table that names each cue from the saved design and says plainly when nothing was shown. Forms inside the video open by themselves and have no click rate. Page buttons are always on the page, so they show clicks only. Reads the visit-events table and shows totals only until it exists.'),
-  'VP-095': E('partial', 'Analytics', AN, 'InsightsPanel.test.tsx', 'Totals-level conversion works today; per-form detail needs events.'),
+  'VP-095': E('implemented', 'Analytics', AN, 'InsightsPanel.test.tsx, conversionPath.test.js', MIG),
   'VP-096': E('implemented', 'Analytics', AN + ' (formFieldAbandonment), tracker.js (box number reached, box name touched)', 'enhanceAnalytics.test.js, tracker.test.js, interactionsServer.test.js, InsightsPanel.test.tsx', 'Shows how far visitors got in each page form and where they stopped (the number of the box reached), and the last box touched by NAME before leaving a started form, with counts (never what was typed; names are checked on the server). The in-video form is counted as started or sent only. Reads the visit-events table and shows totals only until it exists.'),
   'VP-097': E('existing', 'Analytics', 'HeatPanel.tsx', 'leadsHeatPanels.test.ts', '', 'existing'),
-  'VP-098': E('partial', 'Analytics', AN, 'enhanceAnalytics.test.js', SRV),
-  'VP-099': E('partial', 'Analytics', AN, 'enhanceAnalytics.test.js', SRV),
-  'VP-100': E('partial', 'Analytics', AN, 'enhanceAnalytics.test.js', SRV),
+  'VP-098': E('implemented', 'Analytics', AN + ', tracker.js (IntersectionObserver scroll markers; device class; source from the URL API)', 'enhanceAnalytics.test.js, tracker.test.js, conversionPath.test.js', MIG),
+  'VP-099': E('implemented', 'Analytics', AN + ', tracker.js (IntersectionObserver scroll markers; device class; source from the URL API)', 'enhanceAnalytics.test.js, tracker.test.js, conversionPath.test.js', MIG),
+  'VP-100': E('implemented', 'Analytics', AN + ', tracker.js (IntersectionObserver scroll markers; device class; source from the URL API)', 'enhanceAnalytics.test.js, tracker.test.js, conversionPath.test.js', MIG),
   'VP-101': E('existing', 'Analytics', 'ContactsTab.tsx (per-contact stats)', 'existing tests', '', 'existing'),
   'VP-102': E('implemented', 'Analytics', AN, 'InsightsPanel.test.tsx', 'Totals funnel today; per-visitor funnel needs events.'),
   'VP-103': E('implemented', 'Analytics', AN + ' (abReport, assignVariant), enhance/experiments.js, tracker.js (visitor id, deferred first view), ExperimentsPanel.tsx, app/p/[slug]/PublicPage.tsx, app/api/landing-pages/[id]/arm', 'enhanceAnalytics.test.js, experiments.test.js, tracker.test.js, publicPageGolden.test.jsx, ExperimentsPanel.test.tsx, InsightsPanel.test.tsx, savedProfile.test.jsx, interactionRoutes.test.ts', 'A running test gives each browser a sticky version (headline, sub headline, button text or video of up to 3 other versions) from a random first-party id kept in that browser, shows the version in the page before the first view is sent, and records one exposure per visit with the version on every later event; Do Not Track, Global Privacy Control, opt-out and personal links always get the original and store nothing. Pages with no test render exactly as before. Results name a winner only with enough data and show an empty state until visitors were assigned. Reads the visit-events table.'),
   'VP-104': E('implemented', 'Analytics', AN + ' (recommendations)', 'InsightsPanel.test.tsx', 'Observations with evidence; no promised lift.'),
-  'VP-105': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
-  'VP-106': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
-  'VP-107': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
-  'VP-108': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
-  'VP-109': E('partial', 'Publishing', PUB + ' (qrSvgFor)', 'enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
-  'VP-110': E('partial', 'Publishing', PUB + ' (embedHtml)', 'enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
-  'VP-111': E('partial', 'Publishing', PUB + ' (accessFor)', 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
-  'VP-112': E('partial', 'Publishing', PUB + ' (scheduleState)', 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
-  'VP-113': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', SRV_ENFORCED),
+  'VP-105': E('implemented', 'Publishing', PUB, 'enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js', MIG_PUB),
+  'VP-106': E('implemented', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', MIG_PUB),
+  'VP-107': E('implemented', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', MIG_PUB),
+  'VP-108': E('implemented', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', MIG_PUB),
+  'VP-109': E('implemented', 'Publishing', PUB + ' (qrSvgFor)', 'enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js', MIG_PUB),
+  'VP-110': E('implemented', 'Publishing', PUB + ' (embedHtml)', 'enhancePublishing.test.js, qualityPublish.test.tsx, serverPublish.test.js', MIG_PUB),
+  'VP-111': E('implemented', 'Publishing', PUB + ' (accessFor)', 'enhancePublishing.test.js, serverPublish.test.js', MIG_PUB),
+  'VP-112': E('implemented', 'Publishing', PUB + ' (scheduleState)', 'enhancePublishing.test.js, serverPublish.test.js', MIG_PUB),
+  'VP-113': E('implemented', 'Publishing', PUB, 'enhancePublishing.test.js, serverPublish.test.js', MIG_PUB),
   'VP-114': E('partial', 'Publishing', PUB, 'enhancePublishing.test.js', 'QR and social image settings exist; branded asset generation is not built.'),
   'VP-115': E('partial', 'Campaigns', PRES, 'CampaignPanel.test.tsx', 'Works from your saved customers; no spreadsheet-of-businesses importer.'),
   'VP-116': E('implemented', 'Campaigns', PRES, 'CampaignPanel.test.tsx, enhanceCampaign.test.js'),
@@ -307,7 +309,7 @@ export const FEATURES = {
   'VP-131': E('implemented', 'Performance', 'useAutosave.ts, enhance/drafts.js', 'autosaveVersions.test.tsx'),
   'VP-132': E('implemented', 'Performance', 'enhance/performance.js (probeAll), QualityPanel.tsx', 'qualityPublish.test.tsx, enhanceCampaign.test.js'),
   'VP-133': E('partial', 'Performance', 'interactive.js (prefersReducedMotion), puck-enhance.css, enhance/a11yAudit.js (auditMotion flags pages that animate with no prefers-reduced-motion rule)', 'videoPagesRender.test.jsx, a11yAndVitals.test.js', 'Applied to the new interactive layer; older design animations are unchanged (the quality check now warns when a page animates with no reduced-motion rule).'),
-  'VP-134': E('partial', 'Publishing', 'enhance/qualityGate.js, PageEditor.tsx (blocks critical issues)', 'enhanceQuality.test.js, qualityPublish.test.tsx, serverPublish.test.js', SRV_ENFORCED),
+  'VP-134': E('implemented', 'Publishing', 'enhance/qualityGate.js, server/publishGate.js (assertPublishable, assertNoNewCritical), PageEditor.tsx', 'enhanceQuality.test.js, qualityPublish.test.tsx, serverPublish.test.js, conversionPath.test.js', MIG_PUB),
 };
 
 export const STATUSES = ['implemented', 'existing', 'partial', 'depends', 'not_built'];

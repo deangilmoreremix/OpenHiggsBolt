@@ -99,8 +99,8 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-075 Interactive Video Forms** (implemented)
 - **VP-076 Personalized Thank-You Pages** (implemented)
 - **VP-077 Appointment Booking** (existing; Confirmed bookings need a booking integration and server-side confirmation.)
-- **VP-078 Lead Deduplication** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-079 Lead Source Attribution** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-078 Lead Deduplication** (implemented; Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser. Repeat policy: the same submission id, or an identical resend by the same e-mail within 10 minutes, is stored once; any other repeat is stored and flagged in the Leads list.)
+- **VP-079 Lead Source Attribution** (implemented; Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser. Stored with the lead on the server: allow-listed campaign tags, referring host and landing path only (no full URLs, no query strings).)
 - **VP-080 Lead Delivery and Sync** (existing)
 
 ## Sales
@@ -118,16 +118,16 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 
 ## Analytics
 
-- **VP-091 Advanced Visitor Analytics** (partial; Per-visitor detail needs the server to record interaction events. Until then the panel shows totals and says so.)
-- **VP-092 Video Watch Analytics** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-093 Video Drop-Off Reports** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-091 Advanced Visitor Analytics** (implemented; Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser. Events are per visit (a random id kept for the visit), never per named person.)
+- **VP-092 Video Watch Analytics** (implemented; Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser.)
+- **VP-093 Video Drop-Off Reports** (implemented; Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser.)
 - **VP-094 CTA Performance** (implemented; Click rate when shown is measured for timed buttons, hotspots, questions and the in-video button (shown once per cue per visit; ids only), with its own "Interactive video cues" table that names each cue from the saved design and says plainly when nothing was shown. Forms inside the video open by themselves and have no click rate. Page buttons are always on the page, so they show clicks only. Reads the visit-events table and shows totals only until it exists.)
-- **VP-095 Lead Form Conversion** (partial; Totals-level conversion works today; per-form detail needs events.)
+- **VP-095 Lead Form Conversion** (implemented; Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser.)
 - **VP-096 Form Abandonment** (implemented; Shows how far visitors got in each page form and where they stopped (the number of the box reached), and the last box touched by NAME before leaving a started form, with counts (never what was typed; names are checked on the server). The in-video form is counted as started or sent only. Reads the visit-events table and shows totals only until it exists.)
 - **VP-097 Enhanced Click Heatmaps** (existing)
-- **VP-098 Scroll Depth Analytics** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-099 Device Analytics** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
-- **VP-100 Traffic Source Analytics** (partial; Needs the deferred server wiring (sanitized storage is in place; enforcement and collection are not).)
+- **VP-098 Scroll Depth Analytics** (implemented; Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser.)
+- **VP-099 Device Analytics** (implemented; Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser.)
+- **VP-100 Traffic Source Analytics** (implemented; Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser.)
 - **VP-101 Individual Prospect Engagement** (existing)
 - **VP-102 Conversion Funnel Reports** (implemented; Totals funnel today; per-visitor funnel needs events.)
 - **VP-103 A/B Testing** (implemented; A running test gives each browser a sticky version (headline, sub headline, button text or video of up to 3 other versions) from a random first-party id kept in that browser, shows the version in the page before the first view is sent, and records one exposure per visit with the version on every later event; Do Not Track, Global Privacy Control, opt-out and personal links always get the original and store nothing. Pages with no test render exactly as before. Results name a winner only with enough data and show an empty state until visitors were assigned. Reads the visit-events table.)
@@ -135,17 +135,17 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 
 ## Publishing
 
-- **VP-105 Custom Page Slugs** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
-- **VP-106 SEO Page Titles** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
-- **VP-107 Meta Descriptions** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
-- **VP-108 Social Sharing Previews** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
-- **VP-109 QR Code Sharing** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
-- **VP-110 Responsive Embed Controls** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
-- **VP-111 Public and Private Pages** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
-- **VP-112 Scheduled Publishing** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
-- **VP-113 Page Expiration** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-105 Custom Page Slugs** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
+- **VP-106 SEO Page Titles** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
+- **VP-107 Meta Descriptions** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
+- **VP-108 Social Sharing Previews** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
+- **VP-109 QR Code Sharing** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
+- **VP-110 Responsive Embed Controls** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
+- **VP-111 Public and Private Pages** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
+- **VP-112 Scheduled Publishing** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
+- **VP-113 Page Expiration** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
 - **VP-114 Branded Sharing Assets** (partial; QR and social image settings exist; branded asset generation is not built.)
-- **VP-134 Publication Quality Gate** (partial; Enforced on the server once supabase/migrations/20261210000000_landing_page_publish.sql is applied; verified in a browser against a stand-in backend only)
+- **VP-134 Publication Quality Gate** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
 
 ## Campaigns
 

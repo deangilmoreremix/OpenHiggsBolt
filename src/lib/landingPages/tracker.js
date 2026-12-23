@@ -176,12 +176,29 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   const onSeeked = safe((e) => { const v = e.target; if (isVideo(v) && !v.paused) watching.set(v, { from: v.currentTime || 0, last: v.currentTime || 0 }); });
 
   // ---- scroll milestones
-  const done = new Set();
+  const done = new Set(); let markerObserver = null;
   const onScroll = safe(() => {
+    if (markerObserver) return;   // the markers below do the measuring when the browser has IntersectionObserver
     const root = doc.documentElement; const h = Math.max(root.scrollHeight || 0, 1);
     const seen = (win.scrollY || root.scrollTop || 0) + (win.innerHeight || root.clientHeight || 0);
     const pct = Math.min(100, Math.round((seen / h) * 100));
     [25, 50, 75, 100].forEach((m) => { if (!done.has(m) && pct >= (m === 100 ? 98 : m)) { done.add(m); track(`scroll_${m}`); } });
+  });
+
+  // Scroll depth through IntersectionObserver (VP-098): four invisible markers at 25/50/75/100 percent of the page height; the milestone is
+  // recorded when its marker enters the viewport. Browsers without it (and the test DOM) keep the scroll listener above.
+  const markers = [];
+  const watchMarkers = safe(() => {
+    const IO = win.IntersectionObserver; const body = doc.body;
+    if (typeof IO !== 'function' || !body || !doc.createElement) return;
+    const h = Math.max(doc.documentElement.scrollHeight || 0, 1);
+    markerObserver = new IO((entries) => entries.forEach((en) => { if (en.isIntersecting) { const m = Number(en.target.getAttribute('data-vp-depth')); if (!done.has(m)) { done.add(m); track(`scroll_${m}`); } markerObserver.unobserve(en.target); } }));
+    [25, 50, 75, 100].forEach((m) => {
+      const el = doc.createElement('div');
+      el.setAttribute('data-vp-depth', String(m)); el.setAttribute('aria-hidden', 'true');
+      el.style.cssText = `position:absolute;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden;top:${Math.max(0, Math.round((h * m) / 100) - (m === 100 ? 2 : 0))}px`;
+      body.appendChild(el); markers.push(el); markerObserver.observe(el);
+    });
   });
 
   // ---- buttons (by position on the page, never by text) and booking links
@@ -250,7 +267,7 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   win.addEventListener('pagehide', onPageHide);
   win.addEventListener('scroll', onScroll, { passive: true });
   // the first scroll reading waits until the page has rendered (a short, still-empty page would look fully scrolled)
-  const first = setTimeout(onScroll, 2000);
+  const first = setTimeout(() => { watchMarkers(); onScroll(); }, 2000);
   const timer = setTimer(() => flush(false), FLUSH_MS);
 
   // `deferView`: a live A/B test first picks and applies the visitor's arm, then calls view(), so the first view already carries the arm.
@@ -285,6 +302,7 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
       if (stopped) return;
       flush(true); stopped = true;
       clearTimer(timer); clearTimeout(first);
+      try { markerObserver?.disconnect(); markers.forEach((m) => m.remove()); } catch { /* gone */ }
       doc.removeEventListener('playing', onPlaying, true); doc.removeEventListener('timeupdate', onTime, true);
       doc.removeEventListener('pause', onStop, true); doc.removeEventListener('ended', onStop, true);
       doc.removeEventListener('seeking', onSeeking, true); doc.removeEventListener('seeked', onSeeked, true);

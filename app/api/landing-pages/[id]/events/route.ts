@@ -27,6 +27,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const isBatch = !!body && Array.isArray(body.events)
   const blocked = isBatch ? limited(publicKey('lp-events', req), { windowMs: 60_000, max: 60 }) : limited(publicKey('lp-event', req), { windowMs: 60_000, max: 90 })
   if (blocked) return blocked
+  // One page cannot be flooded from many addresses either: a generous per-page ceiling on top of the per-address limit.
+  const pageBlocked = limited(`lp-events-page:${(await params).id}`, { windowMs: 60_000, max: 1200 })
+  if (pageBlocked) return pageBlocked
   // the single-event shape keeps its original 2 kB cap
   if (!body || (!isBatch && raw.length > 2_000)) return NextResponse.json({ error: 'Send JSON', code: 'BAD_BODY' }, { status: 400 })
   try {
