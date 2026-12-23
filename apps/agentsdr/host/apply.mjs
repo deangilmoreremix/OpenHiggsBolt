@@ -94,33 +94,6 @@ const PATCHES = [
   ["src/lib/meetings/calendarSync.ts", "syncToken: response.data.nextSyncToken ?? syncToken, fullSyncAt };", "syncToken: failedEvents ? (connection.syncState.syncToken ?? null) : (response.data.nextSyncToken ?? syncToken), fullSyncAt };", "syncToken: failedEvents ?", "fix"],
   // A Google call that never answers would hold this connection's sync forever.
   ["src/lib/meetings/calendarSync.ts", ": { timeMin: new Date(now.getTime() - INITIAL_SYNC_DAYS * 86_400_000).toISOString() }),\n        });", ": { timeMin: new Date(now.getTime() - INITIAL_SYNC_DAYS * 86_400_000).toISOString() }),\n        }, { timeout: 30_000 });", "}, { timeout: 30_000 });", "fix"],
-  // ---- upstream bugs found in review ----
-  // Google's consent screen refuses to load in a frame: open the connect route in a new tab when framed, as the LinkedIn wizard does.
-  ["src/components/settings/MeetingsSettings.tsx", '    window.location.href = "/api/integrations/google-calendar/connect";\n', `    const connect = "/api/integrations/google-calendar/connect";
-    if (window.parent !== window && window.open(connect, "_blank")) return; // framed in SmartVideo: Google refuses frames
-    try {
-      (window.top ?? window).location.href = new URL(connect, window.location.origin).href;
-    } catch {
-      window.location.href = connect;
-    }
-`, "framed in SmartVideo: Google refuses frames", "fix"],
-  // A send books, moves or cancels its meeting BEFORE it checks who may be written to. Run every check first, in a transaction that is
-  // always rolled back, so a refused send leaves the calendar alone.
-  ["src/lib/crm/send.ts", "  bccEmails?: string[];\n}): Promise<PreparedSend |", "  bccEmails?: string[];\n  /** SmartVideo: only check; the meeting is not made yet, so its link is not required. */\n  checkOnly?: boolean;\n}): Promise<PreparedSend |", "checkOnly?: boolean;", "fix"],
-  ["src/lib/crm/send.ts", '    const meetingUrl = draft.meetingAction?.status === "done" ? draft.meetingAction.meetingUrl : null;\n', '    const meetingUrl = draft.meetingAction?.status === "done" ? draft.meetingAction.meetingUrl : input.checkOnly && draft.meetingAction ? "https://meeting.invalid" : null;\n', '"https://meeting.invalid"', "fix"],
-  ["src/lib/crm/send.ts", "  const meeting = await performDraftMeetingAction(input.draftId, input.revision);\n", `  const checked = new Error("checked: roll back");
-  await withCrmTransaction(async (tx) => {
-    await prepareSend(tx, { ...input, checkOnly: true });
-    throw checked;
-  }).catch((error) => {
-    if (error !== checked) throw error;
-  });
-  const meeting = await performDraftMeetingAction(input.draftId, input.revision);
-`, 'new Error("checked: roll back")', "fix"],
-  // Keeping Google's new sync token after an event failed would skip that event for good: keep the old one, so the next run reads it again.
-  ["src/lib/meetings/calendarSync.ts", "syncToken: response.data.nextSyncToken ?? syncToken, fullSyncAt };", "syncToken: failedEvents ? (connection.syncState.syncToken ?? null) : (response.data.nextSyncToken ?? syncToken), fullSyncAt };", "syncToken: failedEvents ?", "fix"],
-  // A Google call that never answers would hold this connection's sync forever.
-  ["src/lib/meetings/calendarSync.ts", ": { timeMin: new Date(now.getTime() - INITIAL_SYNC_DAYS * 86_400_000).toISOString() }),\n        });", ": { timeMin: new Date(now.getTime() - INITIAL_SYNC_DAYS * 86_400_000).toISOString() }),\n        }, { timeout: 30_000 });", "}, { timeout: 30_000 });", "fix"],
   // Someone removed from the organization keeps their connection row: nothing may read their calendar or recordings into it any more.
   ["src/lib/meetings/connections.ts", 'export type MemberConnection = typeof memberConnections.$inferSelect;\n', `export type MemberConnection = typeof memberConnections.$inferSelect;
 const stillMember = sql\`exists (select 1 from \${members} where \${members.userId} = \${memberConnections.userId} and \${members.organizationId} = \${memberConnections.organizationId})\`;
