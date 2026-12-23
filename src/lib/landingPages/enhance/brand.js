@@ -15,6 +15,7 @@
 import { FONT_OPTIONS } from '../puck/fontChoices.js';
 import { contrastRatio, readableOn } from '../templates.js';
 import { matchTemplates } from './templateMatch.js';
+import { approvedProfileImages, KIT_IMAGE_LIMIT, cleanKitImages } from './profileImages.js';
 
 const SUPPORTED_FONTS = new Set(FONT_OPTIONS.map((o) => o.value).filter(Boolean));
 const clip = (v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -80,6 +81,32 @@ export function pickPalette(colors, { mode = 'light', current = {} } = {}) {
     contrast: { accentOnBackground: Number(contrastRatio(accent, bg).toFixed(2)), textOnBackground: Number(contrastRatio(text, bg).toFixed(2)) },
     skipped: list.filter((c) => contrastRatio(c, bg) < 3),
   };
+}
+
+const mixHex = (hex, target, t) => {
+  const c = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  const part = (i) => Math.round(c(hex, i) + (c(target, i) - c(hex, i)) * t).toString(16).padStart(2, '0');
+  return `#${part(0)}${part(1)}${part(2)}`;
+};
+
+/**
+ * VP-025: the page accent from the APPROVED site colours, reliably. The first colour that already reads (3:1) on the page background wins untouched.
+ * When none does, the first (primary) colour is darkened (or lightened on a dark page) in small steps until it reaches 3:1, so the brand hue is kept
+ * instead of being dropped for the design's default. `adjusted` says so, and `from` keeps the original for the review screen. Never throws.
+ */
+export function planBrandColours(colors, rootProps = {}) {
+  const bg = HEX6.test(rootProps?.background || '') ? rootProps.background : '#ffffff';
+  const list = [...new Set((colors || []).filter((c) => typeof c === 'string' && HEX6.test(c)).map((c) => c.toLowerCase()))];
+  const ok = list.find((c) => contrastRatio(c, bg) >= 3);
+  if (ok) return { accent: ok, from: ok, adjusted: false, background: bg, contrast: Number(contrastRatio(ok, bg).toFixed(2)) };
+  if (!list.length) return { accent: '', from: '', adjusted: false, background: bg, contrast: 0 };
+  const dark = contrastRatio('#000000', bg) > contrastRatio('#ffffff', bg) ? false : true;   // dark page -> lighten, light page -> darken
+  const target = dark ? '#ffffff' : '#000000';
+  for (let i = 1; i <= 20; i += 1) {
+    const c = mixHex(list[0], target, i / 20);
+    if (contrastRatio(c, bg) >= 3) return { accent: c, from: list[0], adjusted: true, background: bg, contrast: Number(contrastRatio(c, bg).toFixed(2)) };
+  }
+  return { accent: '', from: list[0], adjusted: false, background: bg, contrast: 0 };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -151,11 +178,13 @@ export function brandKitFrom(profile, { tone } = {}) {
     version: 1,
     name: clip(profile?.business?.name?.value, 120),
     website: profile?.website || '',
-    colors: (profile?.brand?.colors || []).filter((c) => HEX6.test(c)).slice(0, 8),
+    colors: (profile?.brand?.colors || []).filter((c) => HEX6.test(c) && !(profile?.brand?.rejectedColors || []).map((x) => String(x).toLowerCase()).includes(c.toLowerCase())).slice(0, 8),
     fonts: mapFonts(profile?.brand?.fonts).mapped.map((m) => m.key).slice(0, 2),
     logoUrl: logo && !logo.rejected ? logo.url : '',
     tagline: clip(profile?.business?.tagline?.value, 160),
     tone: tone || profile?.brand?.tone || null,
+    // VP-027: the reusable picture set of this business: approved, rights-cleared pictures only (approvedProfileImages), kept with the kit.
+    images: approvedProfileImages(profile).filter((i) => i.category !== 'logo').slice(0, KIT_IMAGE_LIMIT).map(({ url, alt, name, category }) => ({ url, alt, name, category })),
     sourceProfileRevision: profile?.revision || 0,
   };
 }
@@ -163,7 +192,7 @@ export function brandKitFrom(profile, { tone } = {}) {
 /** Apply a brand kit to a page's root props (accent + fonts); returns a new root-props object. */
 export function applyBrandKitToRoot(rootProps, kit) {
   const next = { ...(rootProps || {}) };
-  const accent = (kit?.colors || []).find((c) => HEX6.test(c) && contrastRatio(c, HEX6.test(next.background || '') ? next.background : '#ffffff') >= 3);
+  const accent = planBrandColours(kit?.colors, next).accent;
   if (accent) next.accent = accent;
   if (kit?.fonts?.[0] && SUPPORTED_FONTS.has(kit.fonts[0])) next.headingFont = kit.fonts[0];
   if (kit?.fonts?.[1] && SUPPORTED_FONTS.has(kit.fonts[1])) next.bodyFont = kit.fonts[1];

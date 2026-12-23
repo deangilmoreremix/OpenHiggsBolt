@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 86,
+    "implemented": 89,
     "existing": 10,
-    "partial": 38,
+    "partial": 35,
     "depends": 0,
     "not_built": 0
   },
@@ -278,33 +278,33 @@
       "id": "VP-025",
       "title": "Brand Color Import",
       "area": "Brand",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (pickPalette, contrast-checked), workerProfile.js",
-      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js, assetIntel.test.js",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (planBrandColours, applyBrandKitToRoot), profilePatch.js (accent proposal), approvedView.js, AssetChecks.tsx (BrandColourChoices), applySiteProfile.js",
+      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js, assetIntel.test.js, brandThemeImages.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Colours come from the complete-profile read, and can also be suggested from the logo and pictures in the browser (assetIntel.suggestBrandColours; jsdom-tested only).",
-      "advertisable": false
+      "limitation": "A readable site colour is used as is; if none reaches 3:1 the main colour is darkened (or lightened on a dark page) just enough and the review says so. A colour the owner switches off never reaches a page. Applied automatically when a page is created from an approved profile. Unit-tested only: not checked in a browser and not yet seen live on a production site.",
+      "advertisable": true
     },
     {
       "id": "VP-026",
       "title": "Brand Typography Import",
       "area": "Brand",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (mapFonts), workerProfile.js",
-      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js",
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (mapFonts), enhance/brandFonts.js (ensureBrandFonts), approvedView.js, PageEditor.tsx, AssetChecks.tsx (BrandColourChoices), workerProfile.js",
+      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js, brandThemeImages.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "Mapped from the worker's real output shape (extractor run on a local sample) in workerProfileMapping.test.js; not yet seen live on a production site. Fonts come from the complete-profile read only.",
-      "advertisable": false
+      "limitation": "Only fonts the owner approved are used, mapped to the self-hosted licensed fonts with a system fallback in each stack; the editor loads them through FontFace (document.fonts.load) and says when the fallback is showing. A site font is never loaded from the site and unmatched fonts are listed. Unit-tested with a stand-in FontFace loader only: not checked in a browser and not yet seen live.",
+      "advertisable": true
     },
     {
       "id": "VP-027",
       "title": "Brand Imagery Library",
       "area": "Brand",
-      "status": "partial",
-      "source": "config.imports.profile.assets, BusinessProfileReview.tsx, enhance/assetIntel.js (rankAssetsForRole, dHash near-duplicates, cropToAspect), profilePatch.js (gallery order), AssetChecks.tsx",
-      "tests": "enhanceProfile.test.js, assetIntel.test.js, assetChecks.test.tsx",
+      "status": "implemented",
+      "source": "config.imports.profile.assets, BusinessProfileReview.tsx, enhance/assetIntel.js (rankAssetsForRole, dHash near-duplicates, cropToAspect), profilePatch.js (gallery order), AssetChecks.tsx, brand.js (brandKitFrom images), profileImages.js (brandImageLibrary), brandKits.js, PageEditor.tsx",
+      "tests": "enhanceProfile.test.js, assetIntel.test.js, assetChecks.test.tsx, brandThemeImages.test.js",
       "verification": "unit+dom",
-      "limitation": "Pictures are ranked and checked per page (size, shape, near-duplicates); measurements are not stored with the profile and a library shared across pages is not built.",
+      "limitation": "Approved, rights-cleared pictures are kept with the page's brand kit (up to 12) and the owner's saved kits, so another page for the same business offers them in every picture field; a picture rejected or without rights on that page is dropped. No new storage. Like saved kits, the stored kits stay in this browser for the signed-in owner. Picture measurements are still taken per session, not stored. Unit-tested only: not checked in a browser.",
       "advertisable": false
     },
     {

@@ -179,6 +179,7 @@ function brand(raw) {
   return {
     colors: [...new Set(toList(r.colors).slice(0, 24).map((c) => cleanHex(c)).filter(Boolean))].slice(0, PROFILE_LIMITS.colors),
     fonts: [...new Set(toList(r.fonts).slice(0, 24).map((f) => clip(f, 60)).filter(Boolean))].slice(0, PROFILE_LIMITS.fonts),
+    ...(toList(r.rejectedColors).length ? { rejectedColors: [...new Set(toList(r.rejectedColors).slice(0, 24).map((c) => cleanHex(c)).filter(Boolean))].slice(0, PROFILE_LIMITS.colors) } : {}),
     logoId: clip(r.logoId, 80).replace(/[^A-Za-z0-9_.:-]/g, ''),
     ...(Object.keys(sanitizeLogoSlots(r.logoSlots)).length ? { logoSlots: sanitizeLogoSlots(r.logoSlots) } : {}),   // which approved logo goes in which place (VP-024)
     tone,

@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { ScanSearch } from 'lucide-react'
 import { measureAssets, groupNearDuplicates, rankAssetsForRole, suggestBrandColours } from '@/src/lib/landingPages/enhance/assetIntel.js'
-import { rankLogoVariants } from '@/src/lib/landingPages/enhance/brand.js'
+import { rankLogoVariants, mapFonts } from '@/src/lib/landingPages/enhance/brand.js'
 import { contrastRatio } from '@/src/lib/landingPages/templates.js'
 import { ui } from './ui'
 
@@ -90,6 +90,39 @@ export function ColourSuggestions({ analysis, profile, onChange }: { analysis: R
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+/**
+ * VP-025 / VP-026: the brand colours and fonts the page will use, each switchable. A switched-off colour is kept in `brand.rejectedColors` and never reaches a page
+ * (approvedView, brandKitFrom and the accent proposal all skip it). Fonts are shown as the licensed font they map to (or "no match"; a site font is never loaded from the site).
+ */
+export function BrandColourChoices({ profile, onChange }: { profile: any; onChange: (next: any) => void }) {
+  const colours: string[] = (profile?.brand?.colors || []).map((c: string) => String(c).toLowerCase())
+  const off: string[] = (profile?.brand?.rejectedColors || []).map((c: string) => String(c).toLowerCase())
+  const fonts = mapFonts(profile?.brand?.fonts)
+  if (!colours.length && !(profile?.brand?.fonts || []).length) return null
+  const toggle = (hex: string) => onChange({ ...profile, brand: { ...(profile.brand || {}), rejectedColors: off.includes(hex) ? off.filter((c) => c !== hex) : [...off, hex] } })
+  return (
+    <div className="grid gap-1 mb-3" data-brand-colour-choices>
+      <div className="text-[11px] text-white/50">Brand colours for the page (switch off any that are not really yours)</div>
+      <ul className="flex flex-wrap gap-2">
+        {colours.map((hex) => (
+          <li key={hex}>
+            <button type="button" aria-pressed={!off.includes(hex)} aria-label={`${off.includes(hex) ? 'Use' : 'Do not use'} colour ${hex}`} className={`${ui.ghost} gap-1 ${off.includes(hex) ? 'opacity-50 line-through' : ''}`} onClick={() => toggle(hex)}>
+              <span aria-hidden className="h-3 w-3 rounded-full border border-white/20" style={{ background: hex }} />{hex}
+              <span className="text-[10px] text-white/40">{contrastRatio(hex, '#ffffff').toFixed(1)}:1 on white</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {(fonts.mapped.length || fonts.unmatched.length) ? (
+        <p className="text-[11px] text-white/50" data-brand-fonts>
+          {fonts.mapped.length ? `Fonts we can use: ${fonts.mapped.map((m: any) => `${m.from} as ${m.key}`).join(', ')}. ` : ''}
+          {fonts.unmatched.length ? `No licensed match for: ${fonts.unmatched.join(', ')} (the design's own font is kept).` : ''}
+        </p>
+      ) : null}
     </div>
   )
 }

@@ -10,7 +10,7 @@ import { ui } from './ui'
 import { VideosReview, OffersReview, FaqsReview, ContactsReview } from './ProfileFactsReview'
 import { LocationsReview, TestimonialsReview } from './ProfileLocationsQuotes'
 import Disclosure from './Disclosure'
-import { useAssetAnalysis, AssetCheckBar, ColourSuggestions } from './AssetChecks'
+import { useAssetAnalysis, AssetCheckBar, ColourSuggestions, BrandColourChoices } from './AssetChecks'
 
 const FIELDS: { key: string; label: string }[] = [
   { key: 'name', label: 'Business name' }, { key: 'tagline', label: 'Tagline' }, { key: 'description', label: 'Description' },
@@ -348,6 +348,7 @@ export default function BusinessProfileReview({ profile, onChange, onApprove, ap
         {!(profile.assets || []).length ? <p className="text-xs text-white/40">No pictures were found.</p> : null}
         <p className="text-[11px] text-white/40 mb-3">A picture can be used only when you approve it and say you own it or have a licence.</p>
         {(profile.assets || []).some((a: any) => a.type === 'image') ? <AssetCheckBar analysis={analysis} /> : null}
+        <BrandColourChoices profile={profile} onChange={onChange} />
         <ColourSuggestions analysis={analysis} profile={profile} onChange={onChange} />
         {(profile.assets || []).length > 1 ? (
           <div role="group" aria-label="Filter pictures by kind" data-asset-filter className="flex flex-wrap gap-1 mb-3">

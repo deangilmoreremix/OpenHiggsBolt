@@ -4,6 +4,7 @@
  * sections and templates); nothing is sent anywhere. A kit holds no profile text, rights decisions or website facts.
  */
 import { applyBrandKitToRoot } from './brand.js';
+import { cleanKitImages } from './profileImages.js';
 
 export const KIT_LIMITS = Object.freeze({ kits: 20, name: 60, totalBytes: 60000 });
 const HEX6 = /^#[0-9a-f]{6}$/i;
@@ -25,13 +26,14 @@ export function sanitizeKit(raw) {
     logoUrl: logo,
     tagline: clip(k.tagline, 160),
     tone,
+    images: cleanKitImages(k.images),   // the business's reusable approved pictures (VP-027)
   };
 }
 
 /** @param {{kit?: any, name?: any, now?: number, idGen?: () => string}} [opts] @returns {any} */
 export function makeSavedKit({ kit, name, now = Date.now(), idGen = () => `kit_${rnd()}${rnd()}` } = {}) {
   const clean = sanitizeKit(kit);
-  if (!clean.colors.length && !clean.fonts.length && !clean.logoUrl) return { ok: false, error: 'This page has no brand colours, fonts or logo to save yet. Use the Business profile panel to set them first.' };
+  if (!clean.colors.length && !clean.fonts.length && !clean.logoUrl && !clean.images.length) return { ok: false, error: 'This page has no brand colours, fonts or logo to save yet. Use the Business profile panel to set them first.' };
   return { ok: true, kit: { id: idGen(), kind: 'kit', name: clip(name, KIT_LIMITS.name) || clip(kit?.name, KIT_LIMITS.name) || 'My brand kit', version: 1, savedAt: now, kit: clean } };
 }
 
