@@ -57,3 +57,4 @@
 | 53 | B-roll w08c (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $13.82 |
 | 54 | B-roll w13b (v2.6 cutaway, 5 s 720p text-to-video, estimate-cost quoted $0.18) | seedance-lite-t2v | $0.18 | $14.00 |
 - Note: the per-row price for runs 35-54 is the quoted $0.18 each; the balance went from $18.15 to $14.55 ($3.60). The two batches ran in parallel, so per-run balance differences overlapped and were not used.
+| 55 | GO AI Studio edit for the 'darker cityscape' scene: nano-banana-edit on the Boss Fight image; estimate-cost quoted $0.03; balance $14.5498 to $14.5198 (a first attempt on bytedance-seededit-v3 failed with 'Model not found' and was not charged) | nano-banana-edit | $0.03 | $14.03 |
