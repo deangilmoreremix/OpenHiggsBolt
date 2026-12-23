@@ -6,7 +6,7 @@ export default function VFXStudio({ apiKey, onRequestApiKey, onDismissApiKey, te
   onRequestApiKey?: () => void;
   onDismissApiKey?: () => void;
   templateData?: { prompt?: string; aspectRatio?: string; [key: string]: any };
-  renderPersonalizeAction?: (options: unknown) => React.ReactNode;
+  renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode;
 }) {
   return (
     <Routes>

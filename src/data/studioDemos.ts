@@ -135,6 +135,12 @@ const DRAFTS: readonly Draft[] = [
     summary: 'Describe a motion video and get a storyboard of shots you can approve, then build the film. Open it in the workbench to adjust every shot, transition, caption and sound on a timeline.',
     steps: ['Describe your video', 'Review the storyboard and approve it', 'Open the film in the workbench'],
   },
+  {
+    id: 'smartdownloader', name: 'SmartDownloader', category: 'Edit & transform', href: '/studio/smartdownloader',
+    tagline: 'Bring in video from a link, then work with its words',
+    summary: 'Paste a link to a video you have the right to use and download it, then turn what was said into a transcript with every speaker labelled. Search it, summarize it, translate it or ask questions about it with AI.',
+    steps: ['Paste a link and download the video or audio', 'Open the transcript and search what was said', 'Name the speakers, then add an AI provider for summaries'],
+  },
 
   // ── Automate ───────────────────────────────────────────────────────────────
   {
@@ -216,6 +222,24 @@ const DRAFTS: readonly Draft[] = [
     tagline: 'Warm up inboxes on autopilot',
     summary: 'Keep email deliverability healthy by warming up your mailboxes automatically. See analytics, deliverability and every campaign from one dashboard.',
     steps: ['Open the dashboard', 'Check analytics and deliverability', 'Review your campaigns'],
+  },
+  {
+    id: 'video-outreach', name: 'Video Outreach', category: 'Grow & publish', href: '/studio/video-outreach',
+    tagline: 'One video, personalized per person',
+    summary: 'Record one video and send it to a whole list, each person getting their own greeting, landing page and link. Add contacts, generate the campaign and share from your own mailbox.',
+    steps: ['Record your video', 'Add your contacts', 'Generate the campaign and share'],
+  },
+  {
+    id: 'agentsdr', name: 'SmartAgentSDR', category: 'Grow & publish', href: '/studio/agentsdr',
+    tagline: 'An AI sales rep for your pipeline',
+    summary: 'One workspace for leads, companies and outreach across email and LinkedIn. AI drafts the replies and you approve them, with every conversation tracked on a pipeline board.',
+    steps: ['Browse your leads and companies', 'Run email and LinkedIn campaigns', 'Approve AI replies and track the pipeline'],
+  },
+  {
+    id: 'smartsales', name: 'SmartSales AI', category: 'Grow & publish', href: '/studio/smartsales',
+    tagline: 'Rehearse the call, then get graded',
+    summary: 'Practise sales calls out loud against an AI customer, then read a scored coaching report. Free Practice runs in your browser at no cost, and Academy, Library and Progress help you improve.',
+    steps: ['Pick an industry, a customer and a difficulty', 'Start the call and talk or type your replies', 'End the call and read your coaching report'],
   },
 ];
 

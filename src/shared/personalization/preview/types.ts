@@ -22,12 +22,15 @@ export type PreviewLayerKind =
 export type PreviewAnimationId =
   | 'none' | 'fade' | 'slide-up' | 'slide-down' | 'slide-left'
   | 'pop' | 'logo-reveal' | 'lower-third' | 'cta-pulse'
+  /** Motion library additions (text reveals and effect loops); see `motionFx.ts`. */
+  | 'typewriter' | 'blur-in' | 'mask-reveal' | 'wipe' | 'flip' | 'glitch' | 'pulse' | 'shake' | 'float'
 
 export type PreviewPositionId =
   | 'top-left' | 'top-center' | 'top-right' | 'center'
   | 'lower-third' | 'bottom-left' | 'bottom-center' | 'bottom-right'
 
-export type PreviewAspectRatio = '16:9' | '9:16' | '1:1' | '4:5'
+/** The four standard shapes, plus 4:3 (classic/tablet) and 21:9 (ultra-wide / cinematic). The extra two are additive: saved projects keep their own value. */
+export type PreviewAspectRatio = '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'
 
 export interface PreviewLayer {
   /** Stable id: the layer kind, optionally suffixed (e.g. 'headline-2'). */
@@ -43,6 +46,8 @@ export interface PreviewLayer {
   animation: PreviewAnimationId
   /** Animation delay in frames. */
   animationDelay: number
+  /** Optional motion controls (spring, easing, direction, distance, intensity, stagger, loop). Absent = the animation's defaults. */
+  motion?: import('./motionFx').LayerMotion
   /** First frame the layer is visible at (0 = from start). */
   startFrame: number
   /** Last frame the layer is visible at; undefined = composition end. */
@@ -67,6 +72,17 @@ export interface PreviewLayer {
   color?: string
   /** Optional font family stack for text layers. */
   fontFamily?: string
+  /** Horizontal text alignment inside the layer's box. Absent = automatic (centered, or left in a left-margin column), as before. */
+  textAlign?: import('./textLayout').HorizontalAlign
+  /** Where the layer's y anchors its text block: top (default, as before), middle or bottom. */
+  verticalAlign?: import('./textLayout').VerticalAlign
+  /** Most lines the text may wrap to; the font is reduced to honor it. Absent = unlimited. */
+  maxLines?: number
+  /**
+   * Optional text typography (tracking, line spacing, case, opacity, outline, shadow, gradient, background box, manual size, fit, anchor).
+   * Absent = the layer is drawn exactly as before. See `textTypography.ts`.
+   */
+  typography?: import('./textTypography').LayerTypography
   /** Anchor image URL for image layers (resolved by the caller). */
   imageUrl?: string
   /**
@@ -109,6 +125,8 @@ export interface PreviewLayer {
    * own; `recommended` = the placement engine. Absent = the template default.
    */
   placementSource?: 'manual' | 'recommended'
+  /** Optional floor (0..0.85) for the soft dark band behind this text: a readability correction that never changes the text colour. Absent = adaptive scrim only. */
+  scrimStrength?: number
 }
 
 /** A rectangle in normalized frame coordinates; (x, y) is the TOP-LEFT corner. */
@@ -175,7 +193,27 @@ export interface PersonalizationPreviewSettings {
   aspectRatio: PreviewAspectRatio
   fps: number
   durationInFrames: number
+  /** Where in the source video playback starts, in seconds (a trim of the beginning). Absent = 0. Preview and export both honour it. */
+  videoTrimStart?: number
+  /** Source playback speed: 0.25 (slow motion) to 4 (fast). Absent = 1. Preview and export both honour it. */
+  videoRate?: number
+  /** A freeze frame on the source video: from `at` seconds into the OUTPUT the picture holds for `hold` seconds (sound muted), then plays on from where it stopped. Absent = no freeze. */
+  videoFreeze?: { at: number; hold: number }
+  /** A cut list for the source video: stretches of the clip (source seconds, optional speed) played back to back in this order. When present it replaces trim, speed and freeze. Absent = the clip plays as one piece. */
+  videoSegments?: { start: number; end: number; rate?: number }[]
+  /** Extra video clips placed on the frame (picture-in-picture). Optional so saved projects restore unchanged. */
+  videoLayers?: import('./videoLayers').VideoLayer[]
   showEndCard: boolean
+  /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
+  brandFonts?: {
+    heading?: string
+    body?: string
+    /** The weight (100-800) and style the website draws each in; snapped to a face the font ships when drawn. */
+    headingWeight?: number
+    bodyWeight?: number
+    headingStyle?: 'normal' | 'italic'
+    bodyStyle?: 'normal' | 'italic'
+  }
   /** Composition width in px. */
   width: number
   /** Composition height in px. */
@@ -187,7 +225,14 @@ export interface PersonalizationPreviewSettings {
    * Optional so projects saved before the mix existed restore unchanged; `audio` above keeps working as one track.
    */
   audioTracks?: import('./audioMix').AudioTrack[]
+  /** Animations from the animation library: over the video, or as an intro/outro, drawn by the studio's engine (see libraryAnimations.ts). */
+  libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
   videoVolume?: number
+  /** Music ducks under voiceover tracks (see audioMix.ts). Absent = no ducking. */
+  audioDuck?: import('./audioMix').AudioDuck
+  /** Fade of the footage's own sound in/out, seconds (0 or absent = none). */
+  videoFadeIn?: number
+  videoFadeOut?: number
   videoMuted?: boolean
   audioSolo?: string
   /**
@@ -208,8 +253,17 @@ export interface PersonalizationPreviewSettings {
    * editor, preview and export — style the same image the same way.
    */
   imageHints?: Record<string, ImageHints>
+  /**
+   * Where each stock asset came from and its licence, keyed by asset URL (images and audio tracks). Optional so projects
+   * saved before it existed restore unchanged. Used to build credits for exports (see assetProvenance.ts).
+   */
+  assetProvenance?: Record<string, import('../assetProvenance').AssetProvenance>
   /** A color and film look for the footage (not the brand overlays). Optional so saved projects restore unchanged. */
   look?: import('./effects').LookSettings
+  /** Shape layers (rectangles, stars, arrows, lines, progress bar, counter) drawn over the video. Optional so saved projects restore unchanged. */
+  shapes?: import('./shapes').ShapeLayer[]
+  /** Lottie animations placed on the video. Optional so saved projects restore unchanged. */
+  lotties?: import('./lottie').LottieClip[]
   /** Timed captions over the video, with the spoken word highlighted. Optional so saved projects restore unchanged. */
   captions?: import('./captions').CaptionSettings
   /** Named looks for text layers and captions, saved with the project. Optional so saved projects restore unchanged. */
@@ -219,6 +273,8 @@ export interface PersonalizationPreviewSettings {
    * Settings only: the measured masks live in memory (preview/cutout/maskStore.ts), never in the project.
    */
   cutout?: import('./cutout/cutoutSettings').CutoutSettings
+  /** Transition between the opening / closing scene and the video (`@remotion/transitions`). Absent = a hard cut, as before. */
+  sceneTransition?: import('./sceneTransition').SceneTransition
   /**
    * Ids of the full-frame scenes that open and close the video, or null.
    * Optional so older projects restore; the normalizer falls back to nulls.
@@ -275,3 +331,5 @@ export const DEFAULT_PREVIEW_BRAND_COLORS: PreviewBrandColors = {
 }
 
 export const PREVIEW_ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5']
+/** Every shape the composition can be set to (the standard four plus 4:3 and 21:9). */
+export const ALL_PREVIEW_ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9']

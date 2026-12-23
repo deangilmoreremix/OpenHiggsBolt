@@ -6,14 +6,22 @@
  * every x/y pair describes the CENTER of a layer box.
  */
 
+import { brandFontStack, effectiveLayerTypography, layerWidthFactor, normalizeBrandFonts, type BrandFonts } from '../templates/brandFont'
+import { CTA_PAD_X_EM, CTA_PAD_Y_EM, ROLE_TEXT_METRICS, TEXT_CHAR_WIDTH_RATIO as ESTIMATED_CHAR_WIDTH_RATIO, blockTop, layoutText, normalizeHorizontalAlign, normalizeVerticalAlign, type TextLayoutResult, type TextRole } from './textLayout'
+import { anchorH, anchorV, applyTextCase, effectiveLetterSpacingEm, effectiveLineHeight, layerFontPx, normalizeTypography } from './textTypography'
+import { normalizeLibraryAnimations } from './libraryAnimations'
+import { normalizeShapes } from './shapes'
+import { normalizeLottieClips } from './lottie'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
-import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
+import { normalizeAudioDuck, normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
 import { normalizeKeyframes } from './keyframes'
+import { NEW_ANIMATION_IDS, normalizeMotion } from './motionFx'
+import { normalizeSceneTransition } from './sceneTransition'
 import { normalizeLayerEffects, normalizeLook } from './effects'
 import { normalizeCutout } from './cutout/cutoutSettings'
 import { contractFor, roleForLayer } from './mediaRoles'
-import { IMAGE_ROLES, normalizeImageStyle, type ImageHints, type ImageRole } from './imageStyle'
+import { IMAGE_ROLES, ORIGINAL_STYLE, normalizeImageStyle, type ImageHints, type ImageRole } from './imageStyle'
 import type {
   ProtectedZone,
   PersonalizationPreviewSettings,
@@ -38,6 +46,9 @@ import type {
 // `preview/`, so this import cannot form a cycle.
 import { DESIGN_FONT_STACK } from '../templates/typography'
 import { normalizeAngle } from './rotation'
+import { normalizeVideoFreeze, normalizeVideoSegments, videoPlaybackRate } from './videoTiming'
+import { normalizeVideoLayers } from './videoLayers'
+import { restoreProvenance } from '../assetProvenance'
 
 const LAYER_KINDS: PreviewLayerKind[] = [
   'logo',
@@ -62,6 +73,7 @@ const ANIMATION_IDS: PreviewAnimationId[] = [
   'logo-reveal',
   'lower-third',
   'cta-pulse',
+  ...NEW_ANIMATION_IDS,
 ]
 
 const LAYOUT_IDS: PreviewLayoutId[] = [
@@ -72,7 +84,7 @@ const LAYOUT_IDS: PreviewLayoutId[] = [
   'branded-ending',
 ]
 
-const ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5']
+const ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9']
 
 const IMAGE_LAYER_KINDS: PreviewLayerKind[] = ['logo', 'productImage', 'serviceImage']
 
@@ -192,6 +204,10 @@ export function getCompositionDimensions(
       return { width: 1080, height: 1080 }
     case '4:5':
       return { width: 1080, height: 1350 }
+    case '4:3':
+      return { width: 1440, height: 1080 }
+    case '21:9':
+      return { width: 2520, height: 1080 }
     case '16:9':
     default:
       return { width: 1920, height: 1080 }
@@ -240,6 +256,15 @@ export const PREVIEW_ANIMATIONS: { id: PreviewAnimationId; label: string }[] = [
   { id: 'logo-reveal', label: 'Logo Reveal' },
   { id: 'lower-third', label: 'Lower Third' },
   { id: 'cta-pulse', label: 'CTA Pulse' },
+  { id: 'typewriter', label: 'Typewriter (text)' },
+  { id: 'blur-in', label: 'Blur In (text)' },
+  { id: 'mask-reveal', label: 'Mask Reveal (text)' },
+  { id: 'wipe', label: 'Wipe (text)' },
+  { id: 'flip', label: 'Flip' },
+  { id: 'glitch', label: 'Glitch' },
+  { id: 'pulse', label: 'Pulse (loop)' },
+  { id: 'shake', label: 'Shake' },
+  { id: 'float', label: 'Float (loop)' },
 ]
 
 export const PREVIEW_POSITIONS: {
@@ -333,6 +358,9 @@ const DEFAULT_FONT_STACK = BUNDLED_FONT_STACK
  */
 export function fontStackById(id?: string): string {
   if (!id) return DEFAULT_FONT_STACK
+  // A brand font (`brand:<embedded font>`) is the one exception: it is embedded, loaded before a frame is captured, and falls back to the bundled face.
+  const brand = brandFontStack(id, BUNDLED_FONT_STACK)
+  if (brand) return brand
   // The lookup stays for documentation: the id still identifies an entry, but
   // the entry's own (per-OS) stack is deliberately ignored in favour of the
   // bundled one.
@@ -455,14 +483,15 @@ const IMAGE_LAYOUT_GEOMETRY: Record<
   Record<PreviewAspectRatio, Partial<Record<PreviewLayerKind, LayerGeometry>>>
 > = (() => {
   const landscape = (image: PreviewLayerKind) => ({
-    logo: { x: 0.08, y: 0.08, scale: 0.22 },
-    headline: { x: 0.3, y: 0.38, scale: 0.045 },
-    tagline: { x: 0.3, y: 0.47, scale: 0.032 },
-    offer: { x: 0.3, y: 0.56, scale: 0.05 },
+    // Logo is a 0.14-wide square in the corner and the text column starts below it, so the headline can never overlap it.
+    logo: { x: 0.08, y: 0.14, scale: 0.14 },
+    headline: { x: 0.27, y: 0.46, scale: 0.036 },
+    tagline: { x: 0.27, y: 0.55, scale: 0.032 },
+    offer: { x: 0.27, y: 0.64, scale: 0.05 },
     [image]: { x: 0.74, y: 0.52, scale: 0.3 },
   })
   const stacked = (image: PreviewLayerKind, head: number, sub: number, imgY: number, imgScale: number) => ({
-    logo: { x: 0.08, y: 0.08, scale: 0.22 },
+    logo: { x: 0.1, y: 0.07, scale: 0.16 },
     headline: { x: 0.5, y: head, scale: 0.045 },
     tagline: { x: 0.5, y: sub, scale: 0.032 },
     offer: { x: 0.5, y: sub, scale: 0.05 },
@@ -470,9 +499,14 @@ const IMAGE_LAYOUT_GEOMETRY: Record<
   })
   const build = (image: PreviewLayerKind) => ({
     '16:9': landscape(image),
-    '9:16': stacked(image, 0.28, 0.4, 0.65, 0.46),
+    '9:16': stacked(image, 0.22, 0.4, 0.65, 0.46),
     '4:5': stacked(image, 0.2, 0.34, 0.64, 0.42),
-    '1:1': stacked(image, 0.18, 0.31, 0.66, 0.4),
+    // Square: the logo's bottom edge is at ~0.15 of the height, so the headline's centre sits at 0.22 (a one-line headline
+    // starts at ~0.20; a wrapped one grows both ways) and clears the logo; the image drops to match.
+    '1:1': stacked(image, 0.22, 0.35, 0.68, 0.4),
+    // 4:3 is wide enough for the side-by-side layout; 21:9 is even wider, so the picture sits a little further right.
+    '4:3': landscape(image),
+    '21:9': { ...landscape(image), [image]: { x: 0.76, y: 0.52, scale: 0.3 } },
   })
   // Business Introduction sits as a lower-third (name over headline, bottom-left) so the
   // subject of the footage stays clear. Only the two text layers move; the logo keeps its
@@ -489,6 +523,8 @@ const IMAGE_LAYOUT_GEOMETRY: Record<
       '9:16': lowerThird(0.68, 0.76),
       '4:5': lowerThird(0.68, 0.76),
       '1:1': lowerThird(0.68, 0.76),
+      '4:3': lowerThird(0.68, 0.76),
+      '21:9': lowerThird(0.68, 0.76),
     },
     'product-showcase': build('productImage'),
     'service-promotion': build('serviceImage'),
@@ -629,7 +665,11 @@ export function applyLayoutPreset(
   return {
     ...settings,
     layout: layoutId,
-    layers: [...layers, ...designLayers.map((layer) => clampLayer({ ...layer }))],
+    layers: [
+      ...layers,
+      ...findAddedImageLayers(settings).map((layer) => clampLayer({ ...layer })),
+      ...designLayers.map((layer) => clampLayer({ ...layer })),
+    ],
     brandColors: { ...settings.brandColors },
     remotionDesignId: overlay ? (settings.remotionDesignId ?? overlay.designId ?? null) : null,
   }
@@ -678,7 +718,7 @@ export function resetLayoutToDefaults(
   const kinds = LAYER_IDS_BY_LAYOUT[layoutId] ?? LAYER_IDS_BY_LAYOUT['business-introduction']
   const previousByKind = new Map<string, PreviewLayer>()
   for (const layer of Array.isArray(settings.layers) ? settings.layers : []) {
-    if (layer && typeof layer.kind === 'string') previousByKind.set(layer.kind, layer)
+    if (layer && typeof layer.kind === 'string' && !isAddedImageLayer(layer)) previousByKind.set(layer.kind, layer)
   }
   const layers = kinds.map((kind) => {
     const seeded = createSeededLayer(kind, ctx, layoutId, settings.aspectRatio)
@@ -699,7 +739,8 @@ export function resetLayoutToDefaults(
   const reset: PersonalizationPreviewSettings = {
     ...settings,
     layout: layoutId,
-    layers,
+    // Pictures the customer added stay: restoring the layout resets the layout, not their own pictures.
+    layers: [...layers, ...findAddedImageLayers(settings)],
     brandColors: { ...settings.brandColors },
     remotionDesignId: null,
   }
@@ -991,6 +1032,66 @@ export function removeDesignLayer(prev: PersonalizationPreviewSettings, layerId:
   return { ...prev, layers, remotionDesignId: remaining?.designId ?? null }
 }
 
+/** Id prefix of a picture the customer added on top of the layout (e.g. a background-removed cutout). */
+export const ADDED_IMAGE_ID_PREFIX = 'image-'
+/** How many extra pictures one video can hold. */
+export const MAX_ADDED_IMAGES = 6
+
+/** True for a free-floating picture added on top of the layout (not one of the fixed logo/product/service slots). */
+export function isAddedImageLayer(layer: Pick<PreviewLayer, 'id' | 'kind'> | null | undefined): boolean {
+  return Boolean(layer) && layer!.kind === 'productImage' && layer!.id.startsWith(ADDED_IMAGE_ID_PREFIX)
+}
+
+/** Every picture added on top of the layout, in layer order. */
+export function findAddedImageLayers(settings: Pick<PersonalizationPreviewSettings, 'layers'>): PreviewLayer[] {
+  return (Array.isArray(settings.layers) ? settings.layers : []).filter((layer) => isAddedImageLayer(layer))
+}
+
+/**
+ * Adds a picture (typically a transparent, background-removed cutout) to the video as its own layer, centred and
+ * ready to drag. It is appended AFTER every other layer, so the layout's own product/service slots keep being the
+ * first layers of their kind. It has no frame or backdrop, so transparent pixels stay see-through.
+ *
+ * Pure. Returns `{ settings, layerId }`, or `{ error }` when the video already holds the maximum.
+ */
+export function addImageLayer(
+  prev: PersonalizationPreviewSettings,
+  url: string,
+): { settings: PersonalizationPreviewSettings; layerId: string; error?: undefined } | { error: string } {
+  const clean = (url ?? '').trim()
+  if (!clean) return { error: 'That picture has no image to add.' }
+  const layers = Array.isArray(prev.layers) ? prev.layers : []
+  const existing = layers.filter((l) => isAddedImageLayer(l))
+  if (existing.length >= MAX_ADDED_IMAGES) {
+    return { error: `A video holds up to ${MAX_ADDED_IMAGES} added pictures. Remove one first.` }
+  }
+  let n = existing.length + 1
+  while (layers.some((l) => l.id === `${ADDED_IMAGE_ID_PREFIX}${n}`)) n += 1
+  const layerId = `${ADDED_IMAGE_ID_PREFIX}${n}`
+  // Staggered so a second picture never lands exactly on top of the first.
+  const offset = ((existing.length % 4) * 0.05)
+  const layer = createLayer('productImage', {
+    id: layerId,
+    visible: true,
+    imageUrl: clean,
+    // The picture as it is: no frame, backdrop or crop, so transparent pixels stay see-through.
+    // auto: false marks it as the customer's own choice, so the automatic frame never replaces it.
+    imageStyle: { ...ORIGINAL_STYLE, auto: false },
+    x: 0.3 + offset,
+    y: 0.2 + offset,
+    scale: 0.5,
+    placementSource: 'manual',
+  })
+  return { settings: { ...prev, layers: [...layers, layer] }, layerId }
+}
+
+/** Takes ONE added picture off the video (the layout's own layers are untouched). */
+export function removeImageLayer(prev: PersonalizationPreviewSettings, layerId: string): PersonalizationPreviewSettings {
+  const all = Array.isArray(prev.layers) ? prev.layers : []
+  const layers = all.filter((l) => !(l.id === layerId && isAddedImageLayer(l)))
+  return layers.length === all.length ? prev : { ...prev, layers }
+}
+
 /**
  * Clears the applied Remotion design and restores the default layout.
  *
@@ -1050,10 +1151,10 @@ function clampTopToSafeArea(topPx: number, heightPx: number, frameHeight: number
  * against the bundled bold face: 0.55 was too narrow, so short two-word names
  * like "SmartVideo GO" wrapped onto a second line and ran into the next layer.
  */
-export const TEXT_CHAR_WIDTH_RATIO = 0.55
+export const TEXT_CHAR_WIDTH_RATIO = ESTIMATED_CHAR_WIDTH_RATIO
 
 /**
- * Converts normalized center coordinates plus scale into pixels.
+ * Converts normalized center coordinates plus scale into pixels. `brandFonts` widens a text box for a wide brand font (see `layerWidthFactor`).
  * Image layers use scale as a width fraction and are square; text layers use
  * scale as a fraction of the composition height for the font size; design
  * layers use scale as a fraction of the composition on BOTH axes, so the
@@ -1064,7 +1165,8 @@ export function toBox(
   compW: number,
   compH: number,
   resolvedText?: string,
-): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number } {
+  brandFonts?: BrandFonts,
+): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[]; /** Measured width of each drawn line. */ lineWidthsPx?: number[]; lineHeightPx?: number; /** Width of the widest drawn line (the text's own extent, inside the layout box). Measured text only. */ inkWidthPx?: number } {
   const width = Math.max(1, finiteNumber(compW, 1920))
   const height = Math.max(1, finiteNumber(compH, 1080))
   const scale = Math.min(1, Math.max(0.02, finiteNumber(layer.scale, 0.02)))
@@ -1092,19 +1194,79 @@ export function toBox(
     return { leftPx, topPx, widthPx, heightPx: widthPx, fontSizePx: 0 }
   }
 
-  const fontSizePx = Math.round(scale * height)
+  const fontSizePx = layerFontPx(layer, height, scale)
   // Size from the text that is actually DRAWN. A layer with no text of its own
   // shows the brand's name/headline/etc.; sizing from `layer.text` alone made
   // those boxes ~4 characters wide and wrapped long names mid-word.
-  const drawn = resolvedText ?? layer.text ?? ''
-  const chars = Math.max(4, (drawn.length || 8) * TEXT_CHAR_WIDTH_RATIO)
-  const widthPx = Math.round(Math.min(width * 0.9, fontSizePx * chars))
-  const rawLeft = Math.round(x * width - widthPx / 2)
+  const drawn = applyTextCase(resolvedText ?? layer.text ?? '', layer.typography?.textCase)
+  const layout = layerTextLayout(layer, width, height, drawn, brandFonts)
+  const measured = layout.source === 'measured'
+  // A wide brand font (Cinzel, Orbitron, ...) draws wider than the bundled face this ratio was measured on; its box grows by the same factor,
+  // so it keeps one line where the bundled face would. Absent a brand font the factor is 1 and the box is what it always was.
+  const chars = Math.max(4, (drawn.length || 8) * TEXT_CHAR_WIDTH_RATIO * layerWidthFactor(layer, brandFonts))
+  const legacyWidthPx = Math.round(Math.min(width * 0.9, fontSizePx * chars))
+  // The box keeps its historical width so saved projects place and align exactly as before (a short name in a left-margin column is still
+  // clamped to the margin and left-aligned). Measurement only ever WIDENS it, for text the estimate under-sized, and decides the lines.
+  const isCta = layer.kind === 'cta'
+  // The pill is bigger than its text (side and top/bottom padding); the box is the pill, so selection, collision checks and drawing agree.
+  const pillW = measured && isCta ? Math.min(Math.round(width * 0.9), Math.ceil(layout.widthPx + layout.fontSizePx * (2 * CTA_PAD_X_EM + 0.08))) : 0
+  // A nine-point anchor pins the box's left, centre or right edge to x. Left/right boxes hug their text (a wide box would be pushed in
+  // from the margin and the anchor would not mean what it says). The call-to-action pill is always centred.
+  const hAnchor = isCta ? 'center' : anchorH(layer.typography?.anchor)
+  const widthPx = measured && isCta
+    ? pillW
+    : measured && hAnchor !== 'center'
+    ? Math.min(Math.round(width * 0.9), Math.ceil(layout.widthPx + layout.fontSizePx * 0.08))
+    : measured
+    ? layout.lineCount > 1
+      ? Math.round(width * 0.9)
+      : Math.min(Math.round(width * 0.9), Math.max(legacyWidthPx, Math.ceil(layout.widthPx + layout.fontSizePx * 0.08)))
+    : legacyWidthPx
+  const rawLeft = Math.round(hAnchor === 'left' ? x * width : hAnchor === 'right' ? x * width - widthPx : x * width - widthPx / 2)
   const leftPx = contractFor(roleForLayer(layer)).clampToSafeArea
     ? clampLeftToSafeArea(rawLeft, widthPx, width)
     : rawLeft
-  const topPx = Math.max(0, Math.round(y * height - fontSizePx / 2))
-  return { leftPx, topPx, widthPx, fontSizePx }
+  const drawnSize = measured ? layout.fontSizePx : fontSizePx
+  const topPx = measured
+    ? blockTop(y * height, layout.heightPx, drawnSize / 2, anchorV(layer.typography?.anchor) ?? layer.verticalAlign)
+    : Math.max(0, Math.round(y * height - fontSizePx / 2))
+  return measured
+    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines, lineWidthsPx: layout.lineWidthsPx, lineHeightPx: layout.lineHeightPx, inkWidthPx: isCta ? pillW : Math.min(widthPx, Math.ceil(layout.widthPx)) }
+    : { leftPx, topPx, widthPx, fontSizePx }
+}
+
+const TEXT_ROLES: ReadonlySet<string> = new Set(['headline', 'businessName', 'offer', 'tagline', 'cta'])
+
+/**
+ * The ONE text layout of a text layer: font, size, line breaks, block size. `toBox`, the composition, the editor's selection box and the
+ * scrim all read this, so they cannot disagree. `resolvedText` is the text actually drawn (tokens already substituted).
+ */
+export function layerTextLayout(layer: PreviewLayer, compW: number, compH: number, resolvedText?: string, brandFonts?: BrandFonts, options?: { minFontSizePx?: number }): TextLayoutResult {
+  const width = Math.max(1, finiteNumber(compW, 1920))
+  const height = Math.max(1, finiteNumber(compH, 1080))
+  const scale = Math.min(1, Math.max(0.02, finiteNumber(layer.scale, 0.02)))
+  const role = (TEXT_ROLES.has(layer.kind) ? layer.kind : 'headline') as TextRole
+  const metrics = ROLE_TEXT_METRICS[role]
+  const typo = effectiveLayerTypography(layer, brandFonts, metrics.fontWeight)
+  const tg = layer.typography
+  const drawn = applyTextCase(resolvedText ?? layer.text ?? '', tg?.textCase)
+  const fontPx = layerFontPx(layer, height, scale)
+  // The call-to-action is a pill: its text gets what is left of the frame width after the pill's own side padding (and wraps onto a
+  // second line before the pill would leave the frame).
+  const isCta = layer.kind === 'cta'
+  return layoutText({
+    text: drawn,
+    maxWidthPx: isCta ? Math.max(fontPx, width * 0.9 - 2 * CTA_PAD_X_EM * fontPx) : width * 0.9,
+    fontSizePx: fontPx,
+    font: { family: fontStackById(typo.fontFamily), weight: typo.fontWeight ?? metrics.fontWeight, style: typo.fontStyle === 'italic' ? 'italic' : 'normal', letterSpacingEm: effectiveLetterSpacingEm(metrics.letterSpacingEm, tg) },
+    lineHeight: effectiveLineHeight(metrics.lineHeight, tg),
+    autoFit: tg?.fitText === false ? false : undefined,
+    minFontSizePx: options?.minFontSizePx,
+    maxLines: layer.maxLines ?? (isCta ? 2 : undefined),
+    // Room below the layer's own top: the frame minus the top inset (the safe-area margin is applied again when the box is clamped).
+    maxHeightPx: Math.max(height * 0.12, height * 0.96 - Math.max(0, finiteNumber(layer.y, 0)) * height + fontPx / 2),
+    widthFactor: layerWidthFactor(layer, brandFonts),
+  })
 }
 
 function normalizeLayer(raw: unknown): PreviewLayer | null {
@@ -1133,6 +1295,13 @@ function normalizeLayer(raw: unknown): PreviewLayer | null {
     normalized.endFrame = Math.max(0, Math.round(raw.endFrame))
   }
   if (typeof raw.text === 'string') normalized.text = raw.text
+  const textAlign = normalizeHorizontalAlign(raw.textAlign)
+  if (textAlign) normalized.textAlign = textAlign
+  const verticalAlign = normalizeVerticalAlign(raw.verticalAlign)
+  if (verticalAlign) normalized.verticalAlign = verticalAlign
+  if (typeof raw.maxLines === 'number' && Number.isFinite(raw.maxLines) && raw.maxLines >= 1) normalized.maxLines = Math.min(12, Math.round(raw.maxLines))
+  const typography = normalizeTypography(raw.typography)
+  if (typography) normalized.typography = typography
   const color = nonEmptyString(raw.color)
   if (color) normalized.color = color
   const fontFamily = nonEmptyString(raw.fontFamily)
@@ -1153,6 +1322,8 @@ function normalizeLayer(raw: unknown): PreviewLayer | null {
   if (rotation !== 0) normalized.rotation = rotation
   const keyframes = normalizeKeyframes(raw.keyframes)
   if (keyframes) normalized.keyframes = keyframes
+  const motion = normalizeMotion(raw.motion)
+  if (motion) normalized.motion = motion
   const effects = normalizeLayerEffects(raw.effects)
   if (effects) normalized.effects = effects
   const imageStyle = normalizeImageStyle(raw.imageStyle)
@@ -1253,7 +1424,12 @@ export function normalizePreviewAudio(raw: unknown): PreviewAudioSelection | nul
  * Defensive normalization for missing, invalid or older persisted settings.
  * Never throws: any unusable value falls back to a safe default.
  */
+/** Restores the typed asset-provenance map that the field-by-field normalizer below would otherwise drop. */
 export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSettings {
+  return restoreProvenance(normalizePreviewSettingsCore(raw), raw)
+}
+
+function normalizePreviewSettingsCore(raw: unknown): PersonalizationPreviewSettings {
   const base = createDefaultPreviewSettings()
   try {
     if (!isRecord(raw)) return base
@@ -1317,6 +1493,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
       out.durationInFrames = Math.min(36000, Math.round(raw.durationInFrames))
     }
     if (typeof raw.showEndCard === 'boolean') out.showEndCard = raw.showEndCard
+    const brandFonts = normalizeBrandFonts(raw.brandFonts)
+    if (brandFonts) out.brandFonts = brandFonts
 
     if (Array.isArray(raw.layers)) {
       const seen = new Set<string>()
@@ -1342,9 +1520,26 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
    out.audio = normalizePreviewAudio(raw.audio) ?? null
   const audioTracks = normalizeAudioTracks(raw.audioTracks)
   if (audioTracks) out.audioTracks = audioTracks
+  const libraryAnimations = normalizeLibraryAnimations(raw.libraryAnimations)
+  if (libraryAnimations) out.libraryAnimations = libraryAnimations
+  const audioDuck = normalizeAudioDuck(raw.audioDuck)
+  if (audioDuck) out.audioDuck = audioDuck
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true
+  // Footage timing: trim, speed and freeze frame (all optional; absent = plays as it always did).
+  if (typeof raw.videoTrimStart === 'number' && Number.isFinite(raw.videoTrimStart) && raw.videoTrimStart > 0) out.videoTrimStart = Math.min(3600, raw.videoTrimStart)
+  if (typeof raw.videoRate === 'number' && Number.isFinite(raw.videoRate) && raw.videoRate !== 1) out.videoRate = videoPlaybackRate({ videoRate: raw.videoRate })
+  const videoFreeze = normalizeVideoFreeze(raw.videoFreeze)
+  if (videoFreeze) out.videoFreeze = videoFreeze
+  const videoSegments = normalizeVideoSegments(raw.videoSegments)
+  if (videoSegments) out.videoSegments = videoSegments
+  const videoLayers = normalizeVideoLayers(raw.videoLayers)
+  if (videoLayers) out.videoLayers = videoLayers
+  for (const k of ['videoFadeIn', 'videoFadeOut'] as const) {
+    const v = raw[k]
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.min(10, v)
+  }
   if (typeof raw.audioSolo === 'string' && raw.audioSolo) out.audioSolo = raw.audioSolo
 
    // The applied Remotion design. Absent in projects saved before the design
@@ -1354,12 +1549,24 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (zones) out.protectedZones = zones
   const look = normalizeLook(raw.look)
   if (look) out.look = look
+  const shapes = normalizeShapes(raw.shapes)
+  if (shapes) out.shapes = shapes
+  const lotties = normalizeLottieClips(raw.lotties)
+  if (lotties) out.lotties = lotties
   const captions = normalizeCaptions(raw.captions)
   if (captions) out.captions = captions
   const textStyles = normalizeTextStyles(raw.textStyles)
   if (textStyles) out.textStyles = textStyles
+  // Trim and speed survive a save and reload, so a trimmed project does not reopen at 0s and 1x.
+  if (typeof raw.videoTrimStart === 'number' && Number.isFinite(raw.videoTrimStart) && raw.videoTrimStart > 0) out.videoTrimStart = raw.videoTrimStart
+  if (typeof raw.videoRate === 'number' && Number.isFinite(raw.videoRate) && raw.videoRate > 0) {
+    const rate = Math.min(4, Math.max(0.25, raw.videoRate))
+    if (rate !== 1) out.videoRate = rate
+  }
   const cutout = normalizeCutout(raw.cutout)
   if (cutout) out.cutout = cutout
+  const sceneTransition = normalizeSceneTransition(raw.sceneTransition)
+  if (sceneTransition) out.sceneTransition = sceneTransition
   const hints = normalizeImageHints(raw.imageHints)
   if (hints) out.imageHints = hints
   const rawScenes = isRecord(raw.remotionSceneIds) ? raw.remotionSceneIds : {}

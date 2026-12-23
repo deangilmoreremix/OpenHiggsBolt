@@ -15,7 +15,7 @@ vi.mock('../webRenderer', async (orig) => {
   };
 });
 vi.mock('@remotion/player', () => ({ Player: () => null }));
-vi.mock('../lib/renderedAudio', () => ({ measureRenderedAudio: vi.fn(async () => null), audioReport: () => [] }));
+vi.mock('../lib/renderedAudio', () => ({ measureRenderedAudio: vi.fn(async () => null), measureRenderedFilm: vi.fn(async () => null), audioReport: () => [], beatLine: () => '' }));
 
 import { FilmResultCard } from '../components/FilmDirectorChat';
 

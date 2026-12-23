@@ -1,11 +1,13 @@
 'use client'
 
+import { BUNDLED_FONTS } from '../fontRecommend'
+import { brandFontId } from '../templates/brandFont'
 import { SavedStylesBar } from './SavedStylesBar'
 import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
-import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Unlock } from 'lucide-react'
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Trash2, Unlock } from 'lucide-react'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from '../preview/StyledBusinessImage'
-import type { ImageStyle } from '../preview/imageStyle'
+import { imageMotionTransform, type ImageStyle } from '../preview/imageStyle'
 import { imageRoleForLayerKind, presetStyle, resolveImageLook } from '../preview/imagePresets'
 import { MEDIA_ROLE_CONTRACTS, roleForLayer } from '../preview/mediaRoles'
 import { ImageStyleControls } from './ImageStyleControls'
@@ -18,10 +20,17 @@ import { Timeline } from './editor/Timeline'
 import { EditorTour } from './editor/EditorTour'
 import { BrandAndTemplates } from './editor/BrandAndTemplates'
 import { KeyframePanel } from './editor/KeyframePanel'
+import { MotionControls } from './editor/MotionControls'
+import { SceneTransitionControl } from './editor/SceneTransitionControl'
+import { TEXT_ONLY_NEW_ANIMATIONS } from '../preview/motionFx'
 import { moveKeyframe } from '../preview/keyframes'
 import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from '../preview/keyframes'
 import { lookFilter, lookOverlays, vignetteStops } from '../preview/effects'
 import { LookPanel } from './LookPanel'
+import { FootageTimingPanel } from './FootageTimingPanel'
+import { ShapesPanel } from './ShapesPanel'
+import { LottiePanel } from './LottiePanel'
+import { VideoLayersPanel } from './VideoLayersPanel'
 import { AudioPanel } from './AudioPanel'
 import { PersonalizationTypePicker } from './PersonalizationTypePicker'
 import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
@@ -29,9 +38,20 @@ import { CaptionsPanel } from './CaptionsPanel'
 import { CaptionDragHandle } from './CaptionDragHandle'
 import { withPositionY } from '../captions/studioCaptions'
 import { studioBandRect } from '../captions/studioClearance'
+import { studioMeasurer } from '../captions/studioMeasure'
+import { clearCaptions } from '../captions/captionReflow'
 import { captionAvoid, clearOf } from './captionAvoid'
 import { PLAYBACK_RATES } from '../preview/playbackRate'
+import { planLibraryTimeline } from '../preview/libraryAnimations'
 import { LayerEffectsControls } from './editor/LayerEffectsControls'
+import { TextTypographyControls } from './editor/TextTypographyControls'
+import { ArrangePanel } from './editor/ArrangePanel'
+import { OverlayItemBoxes, type ItemToolbarAction } from './editor/OverlayItemBoxes'
+import { StaticLookFx } from './editor/StaticLookFx'
+import {
+  canMoveOverlayItem, itemAsLayer, itemVisualBox, listOverlayItems, moveOverlayItem, patchOverlayItem, removeOverlayItem,
+  type ItemCompositionPatch, type ItemPatch, type ItemSettings,
+} from '../preview/overlayItems'
 import { CutoutPanel } from './CutoutPanel'
 import { HANDLES, cursorForHandle, resizeFromHandle, rotationFromPointer, type HandleId, type TransformBox } from './editor/transform'
 import { isRotated, normalizeAngle, rotateCss, rotatedExtent } from '../preview/rotation'
@@ -50,7 +70,13 @@ import {
   isSceneLayer,
   sceneLengths,
 } from '../preview/presets'
-import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, textAlignFor } from '../preview/textStyle'
+import { TextBackgroundBox } from '../preview/TextBackgroundBox'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, strokeUnderlayEligible, strokeUnitEligible } from '../preview/OutlineStrokeUnderlay'
+import { usesWordEntrance, staggerModeFor } from '../preview/motion'
+import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, patchTypography, textGroupOpacity } from '../preview/textTypography'
+import { TextOpacityGroup } from '../preview/TextOpacityGroup'
+import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, TEXT_SHADOW, textAlignFor } from '../preview/textStyle'
+import { hasMixedDirection, isRtlText } from '../preview/textLayout'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
 import { getRemotionDesignTemplate } from '../templates'
 import type {
@@ -93,8 +119,12 @@ const LAYER_LABELS: Record<PreviewLayerKind, string> = {
   design: 'Design',
 }
 
+/** The name a layer goes by in this editor: pictures the customer added are numbered. */
+const layerLabel = (layer: Pick<PreviewLayer, 'id' | 'kind'>): string =>
+  layer.kind === 'productImage' && layer.id.startsWith('image-') ? `Picture ${layer.id.slice('image-'.length)}` : LAYER_LABELS[layer.kind]
+
 /** Fonts the video renderer can actually draw. */
-const SELECTABLE_FONT_COUNT = PREVIEW_FONTS.filter((font) => font.available).length
+const SELECTABLE_FONT_COUNT = PREVIEW_FONTS.filter((font) => font.available).length + BUNDLED_FONTS.length
 
 const TEXT_KINDS: PreviewLayerKind[] = [
   'businessName',
@@ -253,6 +283,8 @@ export interface OverlayEditorProps {
   addDesigns?: boolean
   /** Inside the guided steps the picker and set-up panels live in step 3; the editor then leaves them out. */
   showOptionPanels?: boolean
+  /** Advanced mode: show the typography controls (spacing, case, outline, shadow, background, gradient, anchor...) and the arrange tools. Defaults to `showOptionPanels`. */
+  advancedTypography?: boolean
 }
 
 /**
@@ -282,7 +314,7 @@ const INSPECTOR_TABS: { id: InspectorTab; label: string }[] = [
   { id: 'timing', label: 'Timing' },
 ]
 
-export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true }: OverlayEditorProps): React.JSX.Element {
+export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true, advancedTypography = showOptionPanels }: OverlayEditorProps): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     previewSettings,
@@ -318,8 +350,13 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const [playFrame, setPlayFrame] = useState(0)
   // The player plays: opening scene, then the video, then the closing scene. `playFrame` is the player's own frame; the
   // timeline, captions and keyframes work on the VIDEO's clock, which starts after the opening scene.
-  const { intro: introLen, outro: outroLen } = sceneLengths(settings)
+  const { intro: nativeIntro, outro: nativeOutro } = sceneLengths(settings)
   const mainLen = Math.max(1, Math.round(settings.durationInFrames))
+  // Library intros and outros wrap the whole composition (the player shifts it by their length), so they lengthen the
+  // opening and closing scenes as far as this transport is concerned.
+  const libraryPlan = planLibraryTimeline(settings.libraryAnimations ?? [], nativeIntro + mainLen + nativeOutro)
+  const introLen = nativeIntro + libraryPlan.introFrames
+  const outroLen = nativeOutro + libraryPlan.outroFrames
   const totalLen = introLen + mainLen + outroLen
   const videoPlayFrame = Math.max(0, Math.min(mainLen - 1, playFrame - introLen))
   const sceneNow: 'intro' | 'outro' | null = playFrame < introLen ? 'intro' : playFrame >= introLen + mainLen ? 'outro' : null
@@ -353,7 +390,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   useEffect(() => {
     const onSelect = (event: Event) => {
       const id = (event as CustomEvent<{ layerId?: string }>).detail?.layerId
-      if (id && settings.layers.some((l) => l.id === id)) setSelectedId(id)
+      if (id && settings.layers.some((l) => l.id === id)) { setSelectedItemId(null); setSelectedId(id) }
     }
     window.addEventListener('personalization:select-layer', onSelect)
     return () => window.removeEventListener('personalization:select-layer', onSelect)
@@ -367,6 +404,75 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   // Opening/closing scenes fill the whole frame and have no handles to drag; they are managed from the layer list.
   const editableLayers = settings.layers.filter((layer) => layer.kind !== 'endCard' && !isSceneLayer(layer))
   const selected = settings.layers.find((layer) => layer.id === selectedId) || settings.layers[0] || null
+  // Shapes and Lottie clips live in their own stores but are edited like layers: this is the selection and the writes for them.
+  const itemSettings = useMemo<ItemSettings>(() => ({ shapes: settings.shapes, lotties: settings.lotties, videoLayers: settings.videoLayers, width: compW, height: compH }), [settings.shapes, settings.lotties, settings.videoLayers, compW, compH])
+  const items = useMemo(() => listOverlayItems(itemSettings), [itemSettings])
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
+  const [extraItemIds, setExtraItemIds] = useState<string[]>([])
+  const selectedItem = items.find((i) => i.id === selectedItemId) ?? null
+  const itemMultiIds = useMemo(
+    () => [...(selectedItem ? [selectedItem.id] : []), ...extraItemIds.filter((id) => id !== selectedItem?.id && items.some((i) => i.id === id))],
+    [selectedItem, extraItemIds, items],
+  )
+  const applyItemPatches = (patches: { id: string; patch: ItemPatch }[]) => {
+    let working = itemSettings
+    const out: ItemCompositionPatch = {}
+    for (const p of patches) {
+      const c = patchOverlayItem(working, p.id, p.patch)
+      if (c) { working = { ...working, ...c }; Object.assign(out, c) }
+    }
+    if (Object.keys(out).length) updatePreviewComposition(out)
+  }
+  const patchItem = (id: string, patch: ItemPatch) => applyItemPatches([{ id, patch }])
+  const selectItem = (id: string, event?: { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean }) => {
+    if (advancedTypography && event && (event.shiftKey || event.metaKey || event.ctrlKey) && id !== selectedItem?.id) {
+      setExtraItemIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+      return
+    }
+    setSelectedItemId(id)
+    setExtraItemIds([])
+    setExtraIds([])
+  }
+  const itemAction = (id: string, action: ItemToolbarAction) => {
+    const it = items.find((i) => i.id === id)
+    if (!it) return
+    if (action === 'forward' || action === 'backward') {
+      const p = moveOverlayItem(itemSettings, id, action)
+      if (p) updatePreviewComposition(p)
+    } else if (action === 'lock') patchItem(id, { locked: !it.locked })
+    else if (action === 'hide') patchItem(id, { visible: false })
+    else {
+      const p = removeOverlayItem(itemSettings, id)
+      if (p) { updatePreviewComposition(p); setSelectedItemId(null); setExtraItemIds([]) }
+    }
+  }
+  // Layers the dragged item can snap to (the same boxes the layer drag snaps to).
+  const snapOthers = useMemo(
+    () => editableLayers
+      .filter((l) => l.visible && l.kind !== 'design' && (!isImageLayerKind(l.kind) || Boolean(layerImageUrl(l, brand))))
+      .map((l) => layerSnapBox(l, isImageLayerKind(l.kind) ? undefined : layerText(l, brand), compW, compH, settings.brandFonts)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settings.layers, brand, compW, compH, settings.brandFonts],
+  )
+  // A layout switch or a delete can remove the selected item.
+  useEffect(() => { if (selectedItemId && !items.some((i) => i.id === selectedItemId)) setSelectedItemId(null) }, [selectedItemId, items])
+  // Shift/Ctrl/Cmd-click adds layers to the selection for the Arrange tools (Advanced mode); the inspector always edits the primary one.
+  const [extraIds, setExtraIds] = useState<string[]>([])
+  const multiSelectIds = useMemo(
+    () => (selected ? [...(selectedItem ? [] : [selected.id]), ...extraIds.filter((id) => id !== selected.id && settings.layers.some((l) => l.id === id))] : []),
+    [selected, selectedItem, extraIds, settings.layers],
+  )
+  const clickLayer = (id: string, event?: { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean }): boolean => {
+    if (advancedTypography && event && (event.shiftKey || event.metaKey || event.ctrlKey) && selected && id !== selected.id) {
+      setExtraIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+      return true
+    }
+    setExtraIds([])
+    setExtraItemIds([])
+    setSelectedItemId(null)
+    setSelectedId(id)
+    return false
+  }
   const selectedDesign =
     selected?.kind === 'design' && selected.designId
       ? getRemotionDesignTemplate(selected.designId)
@@ -413,7 +519,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const commitScale = useCallback(
     (layerId: string, next: PreviewLayer) => {
       // A resize can also pull a layer back inside the safe area.
-      updatePreviewLayer(layerId, { x: round(next.x), y: round(next.y), scale: round(next.scale) })
+      // A manual font size would hide the resize, so resizing hands the size back to the layer's scale.
+      const dropManualSize = next.typography?.fontSizePx !== undefined ? { typography: patchTypography(next.typography, { fontSizePx: null }) } : {}
+      updatePreviewLayer(layerId, { x: round(next.x), y: round(next.y), scale: round(next.scale), ...dropManualSize })
     },
     [updatePreviewLayer],
   )
@@ -443,9 +551,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           const self = settings.layers.find((l) => l.id === drag.layerId)
           const others = settings.layers
             .filter((l) => l.id !== drag.layerId && l.visible && l.kind !== 'endCard' && l.kind !== 'design' && (!isImageLayerKind(l.kind) || Boolean(layerImageUrl(l, brand))))
-            .map((l) => layerSnapBox(l, isImageLayerKind(l.kind) ? undefined : layerText(l, brand), compW, compH))
+            .map((l) => layerSnapBox(l, isImageLayerKind(l.kind) ? undefined : layerText(l, brand), compW, compH, settings.brandFonts))
           const text = self && !isImageLayerKind(self.kind) ? layerText(self, brand) : undefined
-          const res = snapMove(layerSnapBox(moved, text, compW, compH), snapTargets(others, SAFE_AREA_MARGIN))
+          const res = snapMove(layerSnapBox(moved, text, compW, compH, settings.brandFonts), snapTargets(others, SAFE_AREA_MARGIN))
           setGuides({ x: res.guidesX, y: res.guidesY })
           commitPosition(drag.layerId, clampLayerToBounds({ ...moved, x: moved.x + res.dx, y: moved.y + res.dy }, compW, compH))
         } else {
@@ -505,6 +613,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const startDrag = (event: React.PointerEvent, layer: PreviewLayer, mode: 'move' | 'resize' | 'rotate', handle?: HandleId) => {
     event.preventDefault()
     event.stopPropagation()
+    if (mode === 'move' && clickLayer(layer.id, event)) return
     setSelectedId(layer.id)
     // Editing a moving picture is hard: stop playback while a layer is grabbed.
     try { playerRef.current?.pause() } catch { /* no player */ }
@@ -512,7 +621,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     if (mode === 'move' ? !allowed.userMovable : mode === 'rotate' ? !allowed.userRotatable : !allowed.userResizable) return
     if (layer.locked) return // locked: selectable, but not draggable until unlocked
     const origin = clampLayerToBounds(layer, compW, compH)
-    const m = layerBoxMetrics(origin, compW, compH, isImageLayerKind(layer.kind) || layer.kind === 'design' ? undefined : layerText(layer, brand))
+    const m = layerBoxMetrics(origin, compW, compH, isImageLayerKind(layer.kind) || layer.kind === 'design' ? undefined : layerText(layer, brand), settings.brandFonts)
     dragRef.current = {
       layerId: layer.id,
       pointerId: typeof event.pointerId === 'number' ? event.pointerId : null,
@@ -676,8 +785,10 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               <div aria-hidden data-testid="editor-live-shield" style={{ position: 'absolute', inset: 0 }} />
               {/* Captions made in the Caption Studio: a grip level with them, to drag them up or down (saved as their height). */}
               {ctx.previewSettings.captions?.enabled && ctx.previewSettings.captions.studio && (() => {
-                const studio = ctx.previewSettings.captions.studio
-                const band = studioBandRect(studio, compW, compH)
+                // Where the captions are DRAWN (kept clear of the layers unless the customer placed them), so the grip sits on them.
+                const shown = clearCaptions(ctx.previewSettings.captions, inputProps.brand, { width: compW, height: compH, fps: ctx.previewSettings.fps, layers: ctx.previewSettings.layers, brandFonts: ctx.previewSettings.brandFonts })
+                const studio = shown?.studio ?? ctx.previewSettings.captions.studio
+                const band = studioBandRect(studio, compW, compH, undefined, studioMeasurer(studio.style, compH) ?? undefined)
                 return (
                   <CaptionDragHandle
                     y={(band.top + band.bottom) / 2}
@@ -710,6 +821,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           {settings.look && settings.look.vignette > 0 ? (
             <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: `radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,${vignetteStops(settings.look.vignette)[2].alpha}) 100%)` }} />
           ) : null}
+          <StaticLookFx look={settings.look} width={compW} height={compH} fps={settings.fps} durationInFrames={settings.durationInFrames} />
           <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: settings.brandColors.backgroundDim, pointerEvents: 'none' }} />
             </>
           )}
@@ -732,6 +844,29 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
             <div key={`gy-${y}`} aria-hidden data-testid="snap-guide-y" style={{ position: 'absolute', left: 0, right: 0, top: `${y * 100}%`, height: 1, background: '#ff4fd8', opacity: 0.85, pointerEvents: 'none', zIndex: 50 }} />
           ))}
 
+          {/* Shapes and Lottie clips: selectable boxes with drag, resize, rotate, lock, hide, reorder and delete. Before the layers so a backing panel never blocks the text on it. */}
+          <OverlayItemBoxes
+            items={items}
+            shapes={settings.shapes}
+            selectedId={selectedItem?.id ?? null}
+            multiIds={itemMultiIds}
+            factor={factor}
+            compW={compW}
+            compH={compH}
+            fps={settings.fps}
+            stageRef={stageRef}
+            videoFrame={videoPlayFrame}
+            liveOn={liveOn}
+            snapOn={snapOn}
+            snapOthers={snapOthers}
+            canMove={(id, move) => canMoveOverlayItem(itemSettings, id, move)}
+            onSelect={selectItem}
+            onPatch={patchItem}
+            onAction={itemAction}
+            onGuides={setGuides}
+            onGrab={() => { try { playerRef.current?.pause() } catch { /* no player */ } }}
+          />
+
           {factor > 0 &&
             editableLayers.filter((layer) => layer.visible).map((layer) => {
               const isDesign = layer.kind === 'design'
@@ -739,12 +874,12 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               // screen isn't drawn in the video, so here it's a faded "add
               // your text" placeholder you can still grab and move.
               const repeatsName = isRepeatedBusinessName(layer, brand, editableLayers)
-              const text = repeatsName ? `${LAYER_LABELS[layer.kind]} — add your text` : layerText(layer, brand)
-              const box = toStageBox(layer, compW, compH, stageWidth, isDesign || isImageLayerKind(layer.kind) ? undefined : text)
+              const text = repeatsName ? `${layerLabel(layer)} — add your text` : applyTextCase(layerText(layer, brand), layer.typography?.textCase)
+              const box = toStageBox(layer, compW, compH, stageWidth, isDesign || isImageLayerKind(layer.kind) ? undefined : text, settings.brandFonts)
               const imageUrl = layerImageUrl(layer, brand)
               if (!isDesign && !isImageLayerKind(layer.kind) && !text.trim()) return null
               if (isImageLayerKind(layer.kind) && !imageUrl) return null
-              const isSelected = selected?.id === layer.id
+              const isSelected = selected?.id === layer.id && !selectedItem
               const color = layer.color ?? (layer.kind === 'cta' ? settings.brandColors.accent : settings.brandColors.text)
               const design = isDesign && layer.designId ? getRemotionDesignTemplate(layer.designId) : undefined
               // Image presentation: the SAME resolver as the composition, so the stage shows what the video shows.
@@ -760,16 +895,16 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               if (isSplit && look?.style) {
                 // A half-frame panel is placed in composition space (not a draggable box).
                 return (
-                  <div key={layer.id} role="button" tabIndex={0} aria-label={`Select ${LAYER_LABELS[layer.kind]}`} aria-pressed={isSelected}
+                  <div key={layer.id} role="button" tabIndex={0} aria-label={`Select ${layerLabel(layer)}`} aria-pressed={isSelected}
                     onClick={() => setSelectedId(layer.id)} onKeyDown={(event) => onLayerKeyDown(event, layer)}
                     style={{ position: 'absolute', left: 0, top: 0, width: compW * factor, height: compH * factor, opacity: layer.opacity, pointerEvents: 'none' }}>
-                    <SplitPanel src={imageUrl} side={look.style.splitSide ?? (compH > compW * 1.1 ? 'bottom' : 'right')} imageStyle={look.style} compWidth={compW * factor} compHeight={compH * factor} />
+                    <SplitPanel src={imageUrl} side={look.style.splitSide ?? (compH > compW * 1.1 ? 'bottom' : 'right')} imageStyle={look.style} compWidth={compW * factor} compHeight={compH * factor} aspect={imgHints?.aspect} motion={imageMotionTransform(look.style, 0, 0, 1)} />
                   </div>
                 )
               }
 
               // Same local scrim the render draws behind this text (stage pixels).
-              const scrimMetrics = !liveOn && hasTextScrim(layer.kind) && !repeatsName ? layerBoxMetrics(layer, compW, compH, text) : null
+              const scrimMetrics = !liveOn && hasTextScrim(layer.kind) && !repeatsName ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
               const stageScrim = scrimMetrics
                 ? scrimForBox(
                     { left: scrimMetrics.leftPx * factor, top: scrimMetrics.topPx * factor, width: scrimMetrics.widthPx * factor, height: scrimMetrics.heightPx * factor },
@@ -777,8 +912,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     compH * factor,
                   )
                 : null
-              const textMetrics = isTextStyleKind(layer.kind) && layer.kind !== 'cta' ? layerBoxMetrics(layer, compW, compH, text) : null
-              const stageAlign = textMetrics ? textAlignFor(layer, textMetrics, compW) : 'center'
+              const textMetrics = isTextStyleKind(layer.kind) && layer.kind !== 'cta' ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
+              const stageAlign = textMetrics ? textAlignFor(layer, textMetrics, compW, text) : 'center'
               const stageRule = scrimMetrics
                 ? accentRuleStyle(
                     layer.kind, layer.animation,
@@ -793,7 +928,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     look?.style ? (
                       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
                         {look.style.presetId === 'multi-image-collage' ? (
-                          <ImageCollage urls={imgUrls.slice(0, 4)} imageStyle={look.style} boxWidth={box.width} boxHeight={box.width} compHeight={compH} compShort={Math.min(compW, compH)} factor={factor} brand={settings.brandColors} />
+                          <ImageCollage urls={imgUrls.slice(0, 4)} imageStyle={look.style} boxWidth={box.width} boxHeight={box.width} compHeight={compH} compShort={Math.min(compW, compH)} factor={factor} brand={settings.brandColors} motion={imageMotionTransform(look.style, 0, 0, 1)} aspects={imgUrls.slice(0, 4).map((u) => inputProps.settings?.imageHints?.[u]?.aspect)} />
                         ) : (
                           <StyledBusinessImage
                             src={imageUrl}
@@ -805,6 +940,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             factor={factor}
                             brand={settings.brandColors}
                             aspect={imgHints?.aspect}
+                            motion={imageMotionTransform(look.style, 0, 0, 1)}
                           />
                         )}
                       </div>
@@ -823,30 +959,74 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             color: '#041014',
                             fontSizePx: box.fontSize,
                             fontFamily: layer.fontFamily,
+                            typography: layer.typography,
+                            strokeLabel: Boolean(layer.typography?.outline && box.lines && box.lines.length > 0),
                           }),
                           pointerEvents: 'none',
                         }}
                       >
-                        {text}
+                        <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
+                          {layer.typography?.outline && box.lines && box.lines.length > 0 ? (
+                            <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSize} pillStyle={ctaPillStyle({ background: '#000', color: '#000', fontSizePx: box.fontSize, fontFamily: layer.fontFamily, typography: layer.typography })} lines={box.lines} defaultShadow="none" rows={() => box.lines!.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)} />
+                          ) : box.lines && box.lines.length > 0
+                            ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                            : text}
+                        </TextOpacityGroup>
                       </span>
                     </div>
                   ) : (
-                    <div
-                      style={{
+                    <>
+                    {textMetrics && layer.typography?.background && !repeatsName ? (
+                      <TextBackgroundBox background={layer.typography.background} metrics={textMetrics} align={stageAlign} factor={factor} origin={{ leftPx: textMetrics.leftPx, topPx: textMetrics.topPx }} />
+                    ) : null}
+                    {(() => {
+                      // The stage draws the text still (no entrance), so a per-word / per-character animation is stroked as plain rows like the video's settled frame.
+                      const eligible = { typography: layer.typography, lines: box.lines, align: stageAlign, rtl: isRtlText(text), mixed: hasMixedDirection(text), wordMode: false, unitMode: false }
+                      const strokeRows = !repeatsName && strokeUnderlayEligible(eligible)
+                      const strokeUnits = !repeatsName && !strokeRows && strokeUnitEligible(eligible)
+                      const strokeUnder = strokeRows || strokeUnits
+                      const stageStyle: React.CSSProperties = {
                         ...layerTextStyle(isTextStyleKind(layer.kind) ? layer.kind : 'headline', {
+                          typography: repeatsName ? undefined : layer.typography,
+                          strokeUnderlay: strokeUnder,
+                          ink: textMetrics ? { offsetLeftPx: (textMetrics.inkLeftPx ?? textMetrics.leftPx) - textMetrics.leftPx, widthPx: textMetrics.inkWidthPx ?? textMetrics.widthPx, heightPx: textMetrics.heightPx, scale: factor } : undefined,
                           fontSizePx: box.fontSize,
                           color,
                           fontFamily: layer.fontFamily,
                           align: stageAlign,
                           singleLine: isSingleLineBox(box.width, compW * factor),
+                          rtl: isRtlText(text),
                         }),
                         pointerEvents: 'none',
                         ...(repeatsName ? { opacity: 0.45, fontStyle: 'italic', fontSize: Math.max(10, box.fontSize * 0.55) } : {}),
-                      }}
-                      data-testid={repeatsName ? 'overlay-repeat-placeholder' : undefined}
-                    >
-                      {text}
-                    </div>
+                      }
+                      const rows = (decorative: boolean, stroke?: (t: string) => ReactNode) =>
+                        box.lines && !repeatsName && stageAlign !== 'justify'
+                          ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap' }}>{line || '\u00A0'}</div>)
+                          : strokeUnits
+                            ? text.trim().split(/\s+/).filter(Boolean).map((word, i) => (
+                                <Fragment key={i}>{i > 0 ? ' ' : null}<span style={{ display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></Fragment>
+                              ))
+                            : decorative ? text : text
+                      return (
+                        <TextOpacityGroup opacity={repeatsName ? undefined : textGroupOpacity(layer.typography)}>
+                          {strokeRows && layer.typography && box.lines ? (
+                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
+                          ) : strokeUnits && layer.typography ? (
+                            <OutlineStrokeUnderlay units typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => rows(true, stroke)}</OutlineStrokeUnderlay>
+                          ) : !repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (
+                            <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
+                              <div style={{ ...stageStyle, ...(outlineUnderlayCss(layer.typography, box.fontSize) as React.CSSProperties) }}>{rows(true)}</div>
+                            </div>
+                          ) : null}
+                          <div style={strokeUnder || (!repeatsName && layer.typography && needsOutlineUnderlay(layer.typography)) ? { ...stageStyle, position: stageStyle.position ?? 'relative', zIndex: 1 } : stageStyle} data-testid={repeatsName ? 'overlay-repeat-placeholder' : undefined}>
+                            {/* The measured layout's own rows, exactly what the render draws, so the stage never wraps differently from the video. */}
+                            {rows(false)}
+                          </div>
+                        </TextOpacityGroup>
+                      )
+                    })()}
+                    </>
                   )}
                 </>
               )
@@ -856,7 +1036,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               let toolbarTop = 0
               let rotateInside = false
               if (isSelected) {
-                const drawn = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : text)
+                const drawn = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : text, settings.brandFonts)
                 const h = drawn.heightPx * factor
                 const ext = rotatedExtent(box.width, h, layer.rotation ?? 0)
                 const mid = box.top + h / 2
@@ -876,7 +1056,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                 <div
                   role="button"
                   tabIndex={0}
-                  aria-label={`Move ${LAYER_LABELS[layer.kind]}`}
+                  aria-label={`Move ${layerLabel(layer)}`}
                   aria-pressed={isSelected}
                   onPointerDown={(event) => startDrag(event, layer, 'move')}
                   onKeyDown={(event) => onLayerKeyDown(event, layer)}
@@ -890,7 +1070,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     outline: isSelected ? `2px dashed ${C.cyan}` : 'none',
                     outlineOffset: 2,
                     // The selected layer's handles must stay grabbable even where another layer's box overlaps them.
-                    ...(isSelected ? { zIndex: 3 } : {}),
+                    ...(isSelected ? { zIndex: 3 } : isDesign ? {} : { zIndex: 1 }),
+                    // An unselected text or picture layer sits above an unselected design's (often frame-sized) hit area, so a design added on top
+                    // of the layout no longer swallows the pointer where it overlaps the headline or logo (the design is still grabbed everywhere else).
                     opacity: layer.opacity * kfState.opacity,
                     userSelect: 'none',
                     // The box follows the layer's keyframes at the playhead and turns with the layer (about its own center), and so do its handles.
@@ -909,7 +1091,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           role="button"
                           tabIndex={0}
                           // The bottom-right handle keeps the plain name the app has always used; the others say where they are.
-                          aria-label={h.id === 'se' ? `Resize ${LAYER_LABELS[layer.kind]}` : `Resize ${LAYER_LABELS[layer.kind]} (${h.label})`}
+                          aria-label={h.id === 'se' ? `Resize ${layerLabel(layer)}` : `Resize ${layerLabel(layer)} (${h.label})`}
                           data-testid={`resize-handle-${h.id}`}
                           onPointerDown={(event) => startDrag(event, layer, 'resize', h.id)}
                           onKeyDown={(event) => onHandleKeyDown(event, layer)}
@@ -933,7 +1115,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                         <div
                           role="slider"
                           tabIndex={0}
-                          aria-label={`Rotate ${LAYER_LABELS[layer.kind]}`}
+                          aria-label={`Rotate ${layerLabel(layer)}`}
                           aria-valuemin={-180}
                           aria-valuemax={180}
                           aria-valuenow={layer.rotation ?? 0}
@@ -961,7 +1143,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   {isSelected && layer.kind !== 'design' && (
                     <div
                       role="toolbar"
-                      aria-label={`${LAYER_LABELS[layer.kind]} actions`}
+                      aria-label={`${layerLabel(layer)} actions`}
                       data-testid="layer-toolbar"
                       onPointerDown={(event) => event.stopPropagation()}
                       onClick={(event) => event.stopPropagation()}
@@ -985,7 +1167,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                         { id: 'forward', tip: 'layerForward', label: 'Bring forward', icon: <ArrowUp size={13} />, disabled: !canMoveLayer(settings.layers, layer.id, 'forward'), run: () => restack(layer.id, 'forward') },
                         { id: 'backward', tip: 'layerBackward', label: 'Send backward', icon: <ArrowDown size={13} />, disabled: !canMoveLayer(settings.layers, layer.id, 'backward'), run: () => restack(layer.id, 'backward') },
                         { id: 'lock', tip: 'layerLock', label: layer.locked ? 'Unlock position' : 'Lock position', icon: layer.locked ? <Unlock size={13} /> : <Lock size={13} />, disabled: false, pressed: !!layer.locked, run: () => setPreviewLayerLocked(layer.id, !layer.locked) },
-                        { id: 'hide', tip: 'layerHide', label: `Hide ${LAYER_LABELS[layer.kind]}`, icon: <EyeOff size={13} />, disabled: false, run: () => updatePreviewLayer(layer.id, { visible: false }) },
+                        { id: 'hide', tip: 'layerHide', label: `Hide ${layerLabel(layer)}`, icon: <EyeOff size={13} />, disabled: false, run: () => updatePreviewLayer(layer.id, { visible: false }) },
                       ] as { id: string; tip: EditorTipId; label: string; icon: React.ReactNode; disabled: boolean; pressed?: boolean; run: () => void }[]).map((a) => (
                         <Tip key={a.id} id={a.tip} side="top">
                         <button
@@ -1066,17 +1248,19 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         )}
         {belowStage}
         <Timeline
-          layers={editableLayers}
-          labels={Object.fromEntries(editableLayers.map((l) => [l.id, LAYER_LABELS[l.kind]]))}
+          layers={[...editableLayers, ...items.map(itemAsLayer)]}
+          labels={{ ...Object.fromEntries(editableLayers.map((l) => [l.id, layerLabel(l)])), ...Object.fromEntries(items.map((i) => [i.id, i.label])) }}
           durationInFrames={settings.durationInFrames}
           fps={settings.fps}
-          selectedId={selected?.id ?? ''}
-          onSelect={setSelectedId}
-          onChange={(id, patch) => updatePreviewLayer(id, patch)}
+          selectedId={selectedItem?.id ?? selected?.id ?? ''}
+          onSelect={(id) => { if (items.some((i) => i.id === id)) selectItem(id); else { setSelectedItemId(null); setSelectedId(id) } }}
+          onChange={(id, patch) => { if (items.some((i) => i.id === id)) patchItem(id, patch); else updatePreviewLayer(id, patch) }}
           playheadFrame={liveOn ? videoPlayFrame : undefined}
           audio={(settings.audioTracks ?? []).map((t) => ({ id: t.id, name: t.name, start: t.start, length: t.length, muted: t.muted }))}
           onAudioChange={(id, patch) => updatePreviewComposition({ audioTracks: (settings.audioTracks ?? []).map((t) => (t.id === id ? { ...t, start: patch.start, length: patch.length } : t)) })}
           onKeyframeMove={(id, from, to) => {
+            const item = items.find((i) => i.id === id)
+            if (item) { patchItem(id, { keyframes: moveKeyframe(item.keyframes, from, to, settings.durationInFrames) }); return }
             const layer = settings.layers.find((l) => l.id === id)
             if (layer) updatePreviewLayer(id, { keyframes: moveKeyframe(layer.keyframes, from, to, settings.durationInFrames) })
           }}
@@ -1087,6 +1271,11 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
+          {inputProps.videoUrl && !inputProps.isImageSource && <FootageTimingPanel videoUrl={inputProps.videoUrl} />}
+          {/* Shapes and Lottie are advanced graphics: with the other option panels (Advanced Editing), not in the guided steps. */}
+          {showOptionPanels && <ShapesPanel inputProps={inputProps} selectedId={selectedItem?.source === 'shape' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
+          {showOptionPanels && <VideoLayersPanel selectedId={selectedItem?.source === 'video' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
+          {showOptionPanels && <LottiePanel selectedId={selectedItem?.source === 'lottie' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
           {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
           <AudioPanel />
           {showOptionPanels && <PersonalizationOptionPanels />}
@@ -1101,12 +1290,12 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                 ? getRemotionDesignTemplate(layer.designId)
                 : undefined
             return (
-              <SortableRow key={layer.id} id={layer.id} label={LAYER_LABELS[layer.kind]}>
+              <SortableRow key={layer.id} id={layer.id} label={layerLabel(layer)}>
               <div
                 role="button"
                 tabIndex={0}
-                aria-label={`Select ${LAYER_LABELS[layer.kind]}`}
-                aria-pressed={selected?.id === layer.id}
+                aria-label={`Select ${layerLabel(layer)}`}
+                aria-pressed={selected?.id === layer.id || multiSelectIds.includes(layer.id)}
                 onKeyDown={(event) => {
                   // Keys aimed at the row's own buttons (show/hide) are theirs.
                   if (event.target !== event.currentTarget) return
@@ -1115,17 +1304,17 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     setSelectedId(layer.id)
                   }
                 }}
-                onClick={() => setSelectedId(layer.id)}
+                onClick={(event) => { clickLayer(layer.id, event) }}
                 style={{
                   ...softPanelStyle,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  border: `1px solid ${selected?.id === layer.id ? C.cyanBorder : C.border}`,
+                  border: `1px solid ${selected?.id === layer.id || multiSelectIds.includes(layer.id) ? C.cyanBorder : C.border}`,
                   cursor: 'pointer',
                 }}
               >
-                <span style={{ color: C.text, fontSize: 12, fontWeight: 700, flex: 1 }}>{LAYER_LABELS[layer.kind]}</span>
+                <span style={{ color: C.text, fontSize: 12, fontWeight: 700, flex: 1 }}>{layerLabel(layer)}</span>
                 {layerDesign ? (
                   <span style={{ color: C.muted, fontSize: 10 }}>{layerDesign.name}</span>
                 ) : null}
@@ -1135,7 +1324,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   <Tip id="layerVisibility">
                   <button
                     type="button"
-                    aria-label={`${layer.visible ? 'Hide' : 'Show'} ${LAYER_LABELS[layer.kind]}`}
+                    aria-label={`${layer.visible ? 'Hide' : 'Show'} ${layerLabel(layer)}`}
                     aria-pressed={layer.visible}
                     onClick={(event) => {
                       event.stopPropagation()
@@ -1154,9 +1343,116 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           </SortableContext>
           </DndContext>
 
-          {selected && selected.kind !== 'endCard' && (
+          {items.length > 0 && (
+            <div data-testid="item-list" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={labelStyle}>Shapes and animations</div>
+              {[...items].reverse().map((item) => {
+                const on = selectedItem?.id === item.id || itemMultiIds.includes(item.id)
+                const iconBtn = (id: string, label: string, icon: React.ReactNode, run: () => void, opts: { disabled?: boolean; pressed?: boolean } = {}) => (
+                  <button
+                    key={id}
+                    type="button"
+                    data-testid={`item-row-${id}-${item.id}`}
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={opts.pressed}
+                    disabled={opts.disabled}
+                    onClick={(event) => { event.stopPropagation(); run() }}
+                    style={{ background: 'transparent', border: 'none', cursor: opts.disabled ? 'default' : 'pointer', color: opts.disabled ? C.muted2 : opts.pressed ? C.cyan : C.text, padding: 2, opacity: opts.disabled ? 0.5 : 1 }}
+                  >
+                    {icon}
+                  </button>
+                )
+                return (
+                  <div
+                    key={item.id}
+                    role="button"
+                    tabIndex={0}
+                    data-testid={`item-row-${item.id}`}
+                    aria-label={`Select ${item.label}`}
+                    aria-pressed={on}
+                    onClick={(event) => selectItem(item.id, event)}
+                    onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); selectItem(item.id) } }}
+                    style={{ ...softPanelStyle, display: 'flex', alignItems: 'center', gap: 6, border: `1px solid ${on ? C.cyanBorder : C.border}`, cursor: 'pointer', opacity: item.visible ? 1 : 0.6 }}
+                  >
+                    <span style={{ color: C.text, fontSize: 12, fontWeight: 700, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span>
+                    <span style={{ color: C.muted, fontSize: 10 }}>{item.front ? 'in front of text' : 'behind text'}</span>
+                    {iconBtn('forward', `Bring ${item.label} forward`, <ArrowUp size={13} />, () => itemAction(item.id, 'forward'), { disabled: !canMoveOverlayItem(itemSettings, item.id, 'forward') })}
+                    {iconBtn('backward', `Send ${item.label} backward`, <ArrowDown size={13} />, () => itemAction(item.id, 'backward'), { disabled: !canMoveOverlayItem(itemSettings, item.id, 'backward') })}
+                    {iconBtn('lock', item.locked ? `Unlock ${item.label}` : `Lock ${item.label}`, item.locked ? <Unlock size={13} /> : <Lock size={13} />, () => itemAction(item.id, 'lock'), { pressed: item.locked })}
+                    {iconBtn('visible', `${item.visible ? 'Hide' : 'Show'} ${item.label}`, item.visible ? <Eye size={14} /> : <EyeOff size={14} />, () => patchItem(item.id, { visible: !item.visible }), { pressed: item.visible })}
+                    {iconBtn('delete', `Delete ${item.label}`, <Trash2 size={13} />, () => itemAction(item.id, 'delete'))}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          {advancedTypography && (selected || selectedItem) && (
+            <div style={{ ...softPanelStyle, marginTop: 4 }}>
+              <ArrangePanel
+                layers={settings.layers}
+                selectedIds={multiSelectIds}
+                primaryId={selectedItem ? '' : selected?.id ?? ''}
+                items={items.filter((i) => itemMultiIds.includes(i.id)).map((i) => ({ id: i.id, box: itemVisualBox(i, compW, compH), x: i.x, y: i.y, locked: i.locked }))}
+                width={compW}
+                height={compH}
+                brandFonts={settings.brandFonts}
+                textOf={(l) => (isImageLayerKind(l.kind) || l.kind === 'design' ? undefined : applyTextCase(layerText(l, brand), l.typography?.textCase))}
+                onApply={(patches) => {
+                  const itemIds = new Set(items.map((i) => i.id))
+                  applyItemPatches(patches.filter((p) => itemIds.has(p.id)).map((p) => ({ id: p.id, patch: { x: p.patch.x, y: p.patch.y } })))
+                  for (const p of patches) if (!itemIds.has(p.id)) updatePreviewLayer(p.id, p.patch)
+                }}
+                inputProps={inputProps}
+              />
+            </div>
+          )}
+
+          {selectedItem && (
+            <div data-testid="item-inspector" style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
+              <div style={{ color: C.text, fontSize: 12, fontWeight: 800 }}>{selectedItem.label}</div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: C.text, cursor: 'pointer' }}>
+                <input type="checkbox" aria-label="Lock position" data-testid="item-lock-position" checked={selectedItem.locked} onChange={(event) => patchItem(selectedItem.id, { locked: event.target.checked })} />
+                Lock position (dragging, resizing and automatic placement leave it alone)
+              </label>
+              <div style={{ color: C.muted, fontSize: 10 }}>
+                Position {Math.round(selectedItem.x * 100)}% / {Math.round(selectedItem.y * 100)}% · {Math.round(selectedItem.w)} x {Math.round(selectedItem.h)} px
+              </div>
+              {selectedItem.keyframes?.length ? (
+                <div data-testid="item-motion-blur" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle} htmlFor={controlId('item-motion-blur')}>{selectedItem.motionBlur?.mode === 'trail' ? 'Trail length' : 'Motion blur'}</label>
+                  <input
+                    id={controlId('item-motion-blur')}
+                    data-testid="item-motion-blur-intensity"
+                    type="range" min={0} max={1} step={0.05}
+                    value={selectedItem.motionBlur?.intensity ?? 0}
+                    onChange={(event) => { const v = Number(event.target.value); patchItem(selectedItem.id, { motionBlur: v > 0 ? { intensity: v, mode: selectedItem.motionBlur?.mode ?? 'blur' } : undefined }) }}
+                    style={{ width: '100%', accentColor: C.cyan }}
+                  />
+                  {selectedItem.motionBlur && (
+                    <select data-testid="item-motion-blur-mode" aria-label="Motion blur style" value={selectedItem.motionBlur.mode ?? 'blur'} onChange={(event) => patchItem(selectedItem.id, { motionBlur: { intensity: selectedItem.motionBlur!.intensity, mode: event.target.value === 'trail' ? 'trail' : 'blur' } })} style={{ ...inputStyle, minHeight: 30 }}>
+                      <option value="blur">Motion blur</option>
+                      <option value="trail">Trail</option>
+                    </select>
+                  )}
+                  <p style={{ ...hintStyle, margin: 0 }}>Blurs or trails it while it moves (its keyframes). It is drawn several times per frame, so turn it off if the download feels slow.</p>
+                </div>
+              ) : null}
+              <KeyframePanel
+                layer={itemAsLayer(selectedItem)}
+                playFrame={videoPlayFrame}
+                fps={settings.fps}
+                durationInFrames={settings.durationInFrames}
+                onChange={(keyframes) => patchItem(selectedItem.id, { keyframes })}
+                onSeek={liveOn ? seekVideo : undefined}
+              />
+            </div>
+          )}
+
+          {selected && !selectedItem && selected.kind !== 'endCard' && (
             <div style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
-              <div style={{ color: C.text, fontSize: 12, fontWeight: 800 }}>{LAYER_LABELS[selected.kind]}</div>
+              <div style={{ color: C.text, fontSize: 12, fontWeight: 800 }}>{layerLabel(selected)}</div>
 
               <Tip id="inspectorTabs" side="top">
                 <div role="group" aria-label="Layer settings" data-testid="inspector-tabs" style={{ display: 'flex', gap: 4 }}>
@@ -1292,10 +1588,75 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             {font.label}
                           </option>
                         ))}
+                        {/* Embedded, licensed fonts: drawn the same in the preview and the export. */}
+                        <optgroup label="Embedded fonts (same in preview and export)">
+                          {BUNDLED_FONTS.map((name) => (
+                            <option key={name} value={brandFontId(name) ?? ''}>{name}</option>
+                          ))}
+                        </optgroup>
                       </select>
                     </div>
                     )}
+                    {/* Text alignment: automatic keeps a layout's own choice (centered, or left in a margin column); the rest are explicit. */}
+                    {isTextStyleKind(selected.kind) && selected.kind !== 'cta' && (
+                      <>
+                        <div>
+                          <label style={labelStyle} htmlFor={controlId('text-align')}>Text alignment</label>
+                          <select
+                            id={controlId('text-align')}
+                            aria-label="Text alignment"
+                            value={selected.textAlign || ''}
+                            onChange={(event) => updatePreviewLayer(selected.id, { textAlign: (event.target.value || undefined) as PreviewLayer['textAlign'] })}
+                            style={{ ...inputStyle, minHeight: 34 }}
+                          >
+                            <option value="">Automatic</option>
+                            <option value="left">Left</option>
+                            <option value="center">Center</option>
+                            <option value="right">Right</option>
+                            <option value="justify">Justified</option>
+                            <option value="start">Start (follows text direction)</option>
+                            <option value="end">End (follows text direction)</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={labelStyle} htmlFor={controlId('vertical-align')}>Vertical anchor</label>
+                          <select
+                            id={controlId('vertical-align')}
+                            aria-label="Vertical anchor"
+                            value={selected.verticalAlign || ''}
+                            onChange={(event) => updatePreviewLayer(selected.id, { verticalAlign: (event.target.value || undefined) as PreviewLayer['verticalAlign'] })}
+                            style={{ ...inputStyle, minHeight: 34 }}
+                          >
+                            <option value="">Top (default)</option>
+                            <option value="middle">Middle</option>
+                            <option value="bottom">Bottom</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={labelStyle} htmlFor={controlId('max-lines')}>Most lines</label>
+                          <select
+                            id={controlId('max-lines')}
+                            aria-label="Most lines"
+                            value={selected.maxLines ?? ''}
+                            onChange={(event) => updatePreviewLayer(selected.id, { maxLines: event.target.value ? Number(event.target.value) : undefined })}
+                            style={{ ...inputStyle, minHeight: 34 }}
+                          >
+                            <option value="">Any (fit automatically)</option>
+                            {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
+                          </select>
+                        </div>
+                      </>
+                    )}
                   </div>
+                  )}
+                  {/* Advanced mode only: Simple Mode keeps its short list of controls. */}
+                  {advancedTypography && isTextStyleKind(selected.kind) && (
+                    <TextTypographyControls
+                      layer={selected}
+                      onChange={(typography) => updatePreviewLayer(selected.id, { typography })}
+                      brand={settings.brandColors}
+                      posterUrl={inputProps.posterUrl}
+                    />
                   )}
                 </>
               )}
@@ -1308,8 +1669,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   onStylesChange={(next) => updatePreviewComposition({ textStyles: next.length ? next : undefined })}
                   capture={() => captureTextStyle(selected, settings.brandColors)}
                   applyDisabled={Boolean(selected.locked)}
-                  defaultName={`${LAYER_LABELS[selected.kind]} style`}
-                  onApply={(s) => { if (s.kind === 'text') updatePreviewLayer(selected.id, applyTextStyle(s.style, settings.brandColors)) }}
+                  defaultName={`${layerLabel(selected)} style`}
+                  onApply={(s) => { if (s.kind === 'text') updatePreviewLayer(selected.id, applyTextStyle(s.style, settings.brandColors, selected)) }}
                 />
               )}
 
@@ -1444,6 +1805,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               </div>
 
               <div id={controlId('panel-timing')} hidden={inspectorTab !== 'timing'} style={{ display: inspectorTab === 'timing' ? 'flex' : 'none', flexDirection: 'column', gap: 10 }}>
+              {nativeIntro + nativeOutro > 0 && (
+                <SceneTransitionControl value={settings.sceneTransition} onChange={(sceneTransition) => updatePreviewComposition({ sceneTransition })} />
+              )}
               <div>
                 <label style={labelStyle} htmlFor={controlId('animation')}>Animation</label>
                 <select
@@ -1455,7 +1819,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   }
                   style={inputStyle}
                 >
-                  {PREVIEW_ANIMATIONS.map((animation) => (
+                  {PREVIEW_ANIMATIONS.filter((animation) => !isImageLayerKind(selected.kind) || !(TEXT_ONLY_NEW_ANIMATIONS as readonly string[]).includes(animation.id) || animation.id === selected.animation).map((animation) => (
                     <option key={animation.id} value={animation.id}>{animation.label}</option>
                   ))}
                 </select>
@@ -1491,6 +1855,10 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   />
                 </div>
               </div>
+
+              {selected.kind !== 'design' && (
+                <MotionControls layer={selected} onChange={(motion) => updatePreviewLayer(selected.id, { motion })} />
+              )}
 
               {selected.kind !== 'design' && contractOf(selected).userMovable && (
                 <KeyframePanel

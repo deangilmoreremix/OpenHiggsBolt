@@ -1,0 +1,9 @@
+{
+  "name": "smartviddownloader-help",
+  "private": true,
+  "type": "module",
+  "description": "Builds the Smartvid Downloader Help site (public/smartviddownloader-help) from brand/help/*.md",
+  "dependencies": {
+    "marked": "^14.1.0"
+  }
+}

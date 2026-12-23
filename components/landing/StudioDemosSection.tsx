@@ -12,6 +12,10 @@ import {
   type StudioDemo,
 } from '@/data/studioDemos';
 import { DEMO_TO_DEEP_DIVE, STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
+import { upgradeProductFor, type UpgradeProduct } from '@/data/upgradePricing';
+import UpgradePricingModal from './UpgradePricingModal';
+import OfferExitPopup from './OfferExitPopup';
+import UpgradeCta from './UpgradeCta';
 
 
 type Tour = typeof STUDIO_TOUR;
@@ -81,8 +85,8 @@ function TourBlock({ tour }: { tour: Tour }) {
           </span>
           <h3 className="mt-4 text-3xl font-black tracking-tight text-white">Every studio, in under three minutes.</h3>
           <p className="mt-3 text-base leading-7 text-white/60">
-            A fast walk through all {tour.studios} studios: what each one does and the moment it delivers a result. Jump to a chapter,
-            or scroll down to watch a single studio in full.
+            A fast walk through all {tour.studios} studios: what each one does and the moment it delivers a result.
+            Jump to a chapter, or scroll down to watch a single studio in full.
           </p>
 
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.3em] text-white/40">Chapters</p>
@@ -147,6 +151,7 @@ export default function StudioDemosSection({
   const [category, setCategory] = useState<string>(ALL);
   const [selectedId, setSelectedId] = useState<string>(demos[0]?.id ?? '');
   const playerRef = useRef<HTMLDivElement>(null);
+  const [pricing, setPricing] = useState<UpgradeProduct | null>(null);
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -187,8 +192,10 @@ export default function StudioDemosSection({
             <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Studio demos</p>
             <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">Watch every studio in action.</h2>
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
-              Short walkthroughs of {demos.length} studios, each showing a real session from first click to finished result,
-              with a quick explanation of what it does and how to use it.
+              Short walkthroughs of {demos.length} studios. Each one shows a real session from first click to finished result.
+            </p>
+            <p className="mx-auto mt-3 max-w-2xl text-lg leading-8 text-white/60">
+              You also get a quick explanation of what the studio does and how to use it.
             </p>
           </div>
         )}
@@ -274,12 +281,23 @@ export default function StudioDemosSection({
                 ))}
               </ol>
 
+              {(() => {
+                const upgrade = upgradeProductFor(selected.id);
+                return upgrade ? <UpgradeCta product={upgrade} onOpen={() => setPricing(upgrade)} /> : null;
+              })()}
+
               <div className="mt-6">
                 <Link
                   href={selected.href}
                   className="fx-shine inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-white/90"
                 >
                   Open {selected.name}
+                </Link>
+                <Link
+                  href={`/demos/${selected.id}/`}
+                  className="ml-3 inline-flex rounded-full border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+                >
+                  Read the full demo
                 </Link>
                 {(() => {
                   const dive = STUDIO_DEEP_DIVES.find((d) => d.id === (DEMO_TO_DEEP_DIVE[selected.id] ?? selected.id));
@@ -333,7 +351,12 @@ export default function StudioDemosSection({
                     )}
                   </span>
                   <span className="flex flex-1 flex-col p-4">
-                    <span className="text-base font-bold leading-snug text-white">{demo.name}</span>
+                    <span className="text-base font-bold leading-snug text-white">
+                      {demo.name}
+                      {upgradeProductFor(demo.id) && (
+                        <span className="ml-2 rounded-full bg-cyan-400/15 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-cyan-200">Upgrade</span>
+                      )}
+                    </span>
                     <span className="mt-1 line-clamp-2 text-sm leading-6 text-white/55">{demo.tagline}</span>
                   </span>
                 </button>
@@ -343,9 +366,13 @@ export default function StudioDemosSection({
         </ul>
 
         <p className="mt-8 text-center text-xs text-white/40">
-          Walkthroughs use sample prompts, sample names and data (agents, templates, brands, prompt libraries) and placeholder results. What you get depends on your own prompt, templates and the model you choose.
+          Walkthroughs use sample prompts, names and data (agents, templates, brands and prompt libraries) and placeholder results.
+          What you get depends on your own prompt, templates and the model you choose.
+          Narration is an AI-generated voice.
         </p>
       </div>
+      {upgradeProductFor(selected.id) && !pricing && <OfferExitPopup key={selected.id} product={upgradeProductFor(selected.id)!} />}
+      {pricing && <UpgradePricingModal product={pricing} onClose={() => setPricing(null)} />}
     </section>
   );
 }

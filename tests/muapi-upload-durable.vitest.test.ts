@@ -20,6 +20,8 @@ const h = vi.hoisted(() => ({
   userId: null as string | null,
   objects: {} as Record<string, { blob: Blob; name: string; type: string; size: number }>,
   entitlement: { allowed: true } as { allowed: boolean; status?: number },
+  signed: [] as Array<{ path: string; upsert: boolean }>,
+  blocked: false,
 }))
 
 let fetchCalls: Array<{ url: string; headers: Record<string, string>; body: unknown }> = []
@@ -55,6 +57,10 @@ function storageMock() {
             .map(([, record]) => ({ name: record.name, metadata: { size: record.size } }))
           return { data: entries, error: null }
         },
+        async createSignedUploadUrl(path: string, options?: { upsert?: boolean }) {
+          h.signed.push({ path, upsert: Boolean(options?.upsert) })
+          return { data: { token: `token-for:${path}`, path, signedUrl: `https://storage.example.com/sign/${path}` }, error: null }
+        },
         getPublicUrl(path: string) {
           return { data: { publicUrl: `https://durable.example.com/${path}` } }
         },
@@ -70,6 +76,16 @@ function resolveRequest(assetId: string, extraHeaders: Record<string, string> = 
     body: JSON.stringify({ durable_asset_id: assetId }),
   })
 }
+
+function signRequest(body: Record<string, unknown>) {
+  return new NextRequest('http://localhost/api/v1/upload_file?durable=sign', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+const MB = 1024 * 1024
 
 function recordRequest(assetId: string) {
   return new NextRequest(`http://localhost/api/v1/upload_file?durable_asset_id=${assetId}`, {
@@ -92,6 +108,8 @@ beforeEach(() => {
   vi.resetModules()
   h.userId = 'user-alpha'
   h.objects = {}
+  h.signed = []
+  h.blocked = false
   h.entitlement = { allowed: true }
   fetchCalls = []
 
@@ -107,7 +125,7 @@ beforeEach(() => {
   vi.doMock('@/lib/uploadProxyTarget', () => ({
     getApiKeyFromRequest: (request: { headers: { get(name: string): string | null } }) =>
       request.headers.get('x-api-key') || request.headers.get('authorization')?.replace('Bearer ', '') || null,
-    isBlockedFileType: () => false,
+    isBlockedFileType: () => h.blocked,
   }))
 
   vi.doMock('@/lib/safeApiResponse', () => ({
@@ -259,6 +277,159 @@ describe('POST /api/v1/upload_file?durable=resolve', () => {
     const body = await res.text()
     expect(body).not.toMatch(/sk-SECRET-12345/)
     expect(body).not.toMatch(/quota exceeded/)
+  })
+})
+
+describe('POST /api/v1/upload_file?durable=sign', () => {
+  const clip = { durable_asset_id: 'asset-77', name: 'clip.mp4', type: 'video/mp4', size: 20 * MB }
+
+  it("signs one path under the session's own workspace and returns its token", async () => {
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(signRequest(clip))
+
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json).toEqual({
+      assetId: 'asset-77',
+      bucket: 'personalization-assets',
+      path: 'user-alpha/asset-77/clip.mp4',
+      token: 'token-for:user-alpha/asset-77/clip.mp4',
+    })
+    expect(h.signed).toEqual([{ path: 'user-alpha/asset-77/clip.mp4', upsert: true }])
+  })
+
+  it('takes the workspace from the session, never from the request', async () => {
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(signRequest({ ...clip, workspace_id: 'user-beta', workspaceId: 'user-beta', path: 'user-beta/x/y.mp4' }))
+
+    expect(res.status).toBe(200)
+    expect(h.signed).toHaveLength(1)
+    expect(h.signed[0].path.startsWith('user-alpha/')).toBe(true)
+  })
+
+  it('refuses a caller with no session, so the shared demo folder is never written', async () => {
+    h.userId = null
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(signRequest(clip))
+
+    expect(res.status).toBe(401)
+    expect((await res.json()).code).toBe('SIGN_IN_REQUIRED')
+    expect(h.signed).toEqual([])
+  })
+
+  it('refuses a file over its limit (video 50 MB, images and other files 10 MB)', async () => {
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+
+    const bigVideo = await POST(signRequest({ ...clip, size: 51 * MB }))
+    expect(bigVideo.status).toBe(400)
+    expect((await bigVideo.json()).code).toBe('REJECTED_TOO_LARGE')
+
+    const bigImage = await POST(signRequest({ ...clip, name: 'photo.png', type: 'image/png', size: 11 * MB }))
+    expect(bigImage.status).toBe(400)
+    expect((await bigImage.json()).code).toBe('REJECTED_TOO_LARGE')
+
+    expect(h.signed).toEqual([])
+  })
+
+  it('refuses a size that is not a number, even when it would coerce to a valid one', async () => {
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    for (const size of ['20', true, [20], null, { valueOf: 20 }]) {
+      const res = await POST(signRequest({ ...clip, size }))
+      expect(res.status).toBe(400)
+    }
+    expect(h.signed).toEqual([])
+  })
+
+  it('refuses a type that is not allowed, a missing size, and a bad asset id', async () => {
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+
+    const html = await POST(signRequest({ ...clip, name: 'page.html', type: 'text/html' }))
+    expect(html.status).toBe(400)
+    expect((await html.json()).code).toBe('REJECTED_MIME_TYPE')
+
+    expect((await POST(signRequest({ ...clip, size: 0 }))).status).toBe(400)
+    expect((await POST(signRequest({ ...clip, durable_asset_id: '../escape' }))).status).toBe(400)
+    expect(h.signed).toEqual([])
+  })
+
+  it("a slot signed for one user cannot be resolved by another user's session", async () => {
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    h.userId = 'user-beta'
+    const signed = await (await POST(signRequest(clip))).json()
+    expect(signed.path).toBe('user-beta/asset-77/clip.mp4')
+
+    // The browser would now write the bytes there; simulate that.
+    h.objects[signed.path] = {
+      blob: new Blob([new Uint8Array(16)], { type: 'video/mp4' }),
+      name: 'clip.mp4',
+      type: 'video/mp4',
+      size: 16,
+    }
+
+    h.userId = 'user-alpha'
+    const res = await POST(resolveRequest('asset-77', { 'x-api-key': 'user-key-alpha' }))
+    expect(res.status).toBe(404)
+    expect(fetchCalls).toEqual([])
+  })
+})
+
+describe('POST /api/v1/upload_file?durable=resolve type checks', () => {
+  const seed = (name: string, type: string) => {
+    h.objects[`user-alpha/asset-6/${name}`] = {
+      blob: new Blob([new Uint8Array(64)], { type }),
+      name,
+      type,
+      size: 64,
+    }
+  }
+
+  it('refuses a stored file whose content type is not allowed, even though sign accepted its name', async () => {
+    seed('clip.mp4', 'text/html')
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(resolveRequest('asset-6', { 'x-api-key': 'user-key-alpha' }))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).code).toBe('REJECTED_MIME_TYPE')
+    expect(fetchCalls).toEqual([])
+  })
+
+  it('refuses a stored file with no content type', async () => {
+    seed('clip.mp4', '')
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(resolveRequest('asset-6', { 'x-api-key': 'user-key-alpha' }))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).code).toBe('REJECTED_MIME_TYPE')
+    expect(fetchCalls).toEqual([])
+  })
+
+  it('refuses a stored file whose name is a blocked type', async () => {
+    seed('clip.mp4', 'video/mp4')
+    h.blocked = true
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(resolveRequest('asset-6', { 'x-api-key': 'user-key-alpha' }))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).code).toBe('REJECTED_BLOCKED_TYPE')
+    expect(fetchCalls).toEqual([])
+  })
+})
+
+describe('POST /api/v1/upload_file?durable=resolve size check', () => {
+  it('refuses a stored original over its limit even when the declared size was small', async () => {
+    h.objects['user-alpha/asset-5/photo.png'] = {
+      blob: new Blob([new Uint8Array(11 * MB)], { type: 'image/png' }),
+      name: 'photo.png',
+      type: 'image/png',
+      size: 11 * MB,
+    }
+
+    const { POST } = await import('@/app/api/v1/upload_file/route')
+    const res = await POST(resolveRequest('asset-5', { 'x-api-key': 'user-key-alpha' }))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).code).toBe('REJECTED_TOO_LARGE')
+    expect(fetchCalls).toEqual([])
   })
 })
 

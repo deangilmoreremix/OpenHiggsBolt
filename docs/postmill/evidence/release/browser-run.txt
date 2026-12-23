@@ -1,0 +1,28 @@
+SmartSocial production release: browser evidence (SIMULATED RUN, labelled as such)
+=====================================================================================
+What ran: `next start` of the real production build of this branch (the Netlify build command's `next build`), Playwright + the
+system Chromium, http://localhost:3457. Environment: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY set to a dummy
+`pk_live_<base64("clerk.example.test$")>` key and a dummy CLERK_SECRET_KEY; NO Postmill, SMARTVIDEO or POSTMILL variables set (as in
+production today); no Postmill service. Clerk's own scripts come from the fake host `clerk.example.test`, which does not exist.
+
+Pass 1 (no Clerk at all: the fake host is aborted): public pages, favicon, sitemap and the API routes.
+  GET /smartsocial   -> 200, title "SmartSocial: plan, create, approve and publish social content | SmartVideo", h1 "Plan it, make it, approve it, publish it."
+  GET /smartsocial/  -> follows the framework's trailing-slash redirect (308) to /smartsocial, 200
+  GET /smartsocial-demo -> 200; the four tabs (Calendar | Composer | Bulk Create | Approvals) were clicked, one screenshot each
+  /favicon.ico 200 image/x-icon 3033 B; /favicon.svg 200 image/svg+xml 420 B; /icon-192.png 200; /apple-touch-icon.png 200
+  /sitemap.xml 200, lists https://go.smartvid.app/smartsocial/ and /smartsocial-demo/
+  POST /api/postmill/approvals  (signed out) -> 401 {"error":{"code":"not_signed_in"}}
+  POST /api/postmill/bridge-token (signed out) -> 401 {"error":"not_signed_in"}
+  /social in this pass shows "Opening Social..." only because Clerk never finishes loading when its host is blocked (isLoaded stays
+  false). That is an artefact of the simulation, not of production, so pass 2 was added.
+
+Pass 2 (Clerk replaced by a small stub that reports "loaded, signed out"; Playwright bypasses CSP for the stub script only):
+  /social, signed out -> the locked preview: "Preview: upgrade to SmartVideo full access to use Social", the six slides, a real screenshot
+  (/social-preview/calendar.webp loads, naturalWidth > 0), no iframe, and ZERO requests to the Postmill sign-in function.
+  Clicking the preview opens the upgrade prompt. No page errors.
+  (social-locked-preview.jpg)
+
+Not browser-checked (a stubbed signed-in Clerk user made @clerk/react throw "Invalid state"; stub limit, not an app finding): /social for a
+signed-in buyer when the service is not configured. That path is covered by the unit test added in this release
+(tests/social-page-locked.vitest.test.tsx, "not_configured": shows "Social is not set up on this site yet.", no preview, no frame) and by the
+code: the function answers 503 {"error":"not_configured"} and the page maps it to that line.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useSocialPublish } from "../../../../components/SocialPublishProvider";
 import AssetLibraryButton from "./AssetLibraryButton.jsx";
@@ -99,6 +99,11 @@ export default function LayersStudio({
   onGenerationComplete,
   onGenerationError,
   locale = "en",
+  /**
+   * Optional renderer for the shared Personalization Modal hand-off, injected
+   * by the app root. Called as `renderPersonalizeAction(options, { placement: "toolbar" })`.
+   */
+  renderPersonalizeAction,
 }) {
   const copy = resolveCopy(en, zh, locale);
 
@@ -204,6 +209,25 @@ export default function LayersStudio({
   // Drawing History Stack
   const [historyStack, setHistoryStack] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
+
+  // ── Personalization hand-off ─────────────────────────────────────────────
+  // The image on the canvas. The bundled demo image is not the user's work,
+  // so it does not count as a source.
+  const personalizeUrl =
+    currentImageUrl && currentImageUrl !== DEFAULT_SAMPLE_IMAGE ? currentImageUrl : null;
+  const studioPersonalizeOptions = useMemo(
+    () => ({
+      originStudio: "layers",
+      studioProjectId: [
+        personalizeUrl ? personalizeUrl.split("/").pop().slice(0, 64) : "no-image",
+        outputFormat,
+      ].join(":"),
+      title: "Layers Studio image",
+      media: { mediaType: "image", url: personalizeUrl },
+      prompt: { text: prompt },
+    }),
+    [personalizeUrl, outputFormat, prompt],
+  );
 
   // Handle external dropped files passed from parent shell
   useEffect(() => {
@@ -1371,6 +1395,7 @@ export default function LayersStudio({
       {/* Hidden File Input */}
       <input
         type="file"
+        aria-label="Upload image"
         ref={fileInputRef}
         onChange={handleFileInputChange}
         accept="image/*"
@@ -1580,6 +1605,7 @@ export default function LayersStudio({
                   <input
                     type="text"
                     value={regionalPrompt}
+                    aria-label="Regional edit prompt"
                     onChange={(e) => setRegionalPrompt(e.target.value)}
                     onKeyDown={(e) =>
                       e.key === "Enter" && handleRunRegionalEdit()
@@ -1726,7 +1752,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.line}
+                  title={copy.tools.line} aria-label={copy.tools.line} data-help-name={copy.tools.line} data-help-text="Draw straight lines on the image."
                 >
                   <svg
                     width="15"
@@ -1747,7 +1773,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.arrow}
+                  title={copy.tools.arrow} aria-label={copy.tools.arrow} data-help-name={copy.tools.arrow} data-help-text="Draw arrows to point at something."
                 >
                   <svg
                     width="15"
@@ -1769,7 +1795,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.rectangle}
+                  title={copy.tools.rectangle} aria-label={copy.tools.rectangle} data-help-name={copy.tools.rectangle} data-help-text="Draw rectangles around an area."
                 >
                   <svg
                     width="15"
@@ -1790,7 +1816,7 @@ export default function LayersStudio({
                       ? "bg-[#84cc16] text-black border-[#84cc16]"
                       : "text-white/70 hover:text-white border-transparent"
                   }`}
-                  title={copy.tools.circle}
+                  title={copy.tools.circle} aria-label={copy.tools.circle} data-help-name={copy.tools.circle} data-help-text="Draw circles around an area."
                 >
                   <svg
                     width="15"
@@ -1861,6 +1887,7 @@ export default function LayersStudio({
                 </span>
                 <input
                   type="range"
+                  aria-label="Brush size"
                   min="2"
                   max="40"
                   value={brushSize}
@@ -2089,6 +2116,7 @@ export default function LayersStudio({
 
             <button
               onClick={() => setZoomLevel((z) => Math.max(50, z - 10))}
+              aria-label="Zoom out"
               className="px-1.5 py-1 text-white/60 hover:text-white text-xs font-bold"
             >
               –
@@ -2102,6 +2130,7 @@ export default function LayersStudio({
             </button>
             <button
               onClick={() => setZoomLevel((z) => Math.min(200, z + 10))}
+              aria-label="Zoom in"
               className="px-1.5 py-1 text-white/60 hover:text-white text-xs font-bold"
             >
               +
@@ -2140,6 +2169,11 @@ export default function LayersStudio({
               }
               className="flex-1 bg-transparent text-sm text-white placeholder-white/40 focus:outline-none px-2 font-medium min-w-0"
             />
+
+            {/* Always-visible Personalize control (disabled until there is an image). */}
+            <span className="flex items-center ml-2 flex-shrink-0">
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
+            </span>
 
             <button
               onClick={() => handleDecompose()}
@@ -2295,6 +2329,11 @@ export default function LayersStudio({
                 {/* Hero Feature Card with 5 CDN Layers */}
                 <div
                   onClick={handleLoadSampleLayers}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); handleLoadSampleLayers(); } }}
+                  data-help-name="Sample layers"
+                  data-help-text="Load a sample image that is already split into layers, so you can try the layer tools."
                   className="group w-full bg-[#f4f4f7] hover:bg-white rounded-3xl p-3 shadow-lg overflow-hidden border border-white/20 cursor-pointer transition-all duration-200 hover:scale-[1.01]"
                   title={copy.sample.clickToLoad}
                 >
@@ -2393,6 +2432,7 @@ export default function LayersStudio({
                       </span>
                       <input
                         type="range"
+                        aria-label="Number of layers"
                         min="2"
                         max="16"
                         value={layerCount}

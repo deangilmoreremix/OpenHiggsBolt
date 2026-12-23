@@ -36,7 +36,7 @@ async function loadAssets(cutout: CutoutSettings): Promise<BackgroundAssets> {
  * based drawing, so what is previewed is what is exported. Until the masks are measured it shows the
  * original footage unchanged.
  */
-export const CutoutBackdrop: React.FC<{ videoUrl: string; cutout: CutoutSettings; width: number; height: number; /** CSS filter for the picture (the video look), set on the canvas itself because the exporter filters each element on its own. */ filter?: string }> = ({ videoUrl, cutout, width, height, filter }) => {
+export const CutoutBackdrop: React.FC<{ videoUrl: string; cutout: CutoutSettings; width: number; height: number; /** CSS filter for the picture (the video look), set on the canvas itself because the exporter filters each element on its own. */ filter?: string; /** Seconds of the source skipped at the start (the clip's trim). */ trimStart?: number; /** Source seconds per output second. */ rate?: number }> = ({ videoUrl, cutout, width, height, filter, trimStart = 0, rate = 1 }) => {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const version = useSyncExternalStore(subscribeMasks, masksVersion, masksVersion)
@@ -57,7 +57,7 @@ export const CutoutBackdrop: React.FC<{ videoUrl: string; cutout: CutoutSettings
         scratchRef.current ??= createScratch()
         const scratch = scratchRef.current
         const source = await sharedFrameSource(toPlayablePreviewMediaUrl(videoUrl))
-        const timeSec = frame / fps
+        const timeSec = trimStart + (frame / fps) * rate
         const found = getMaskAt(videoUrl, timeSec)
         await prepareFrame(scratch, source, timeSec, width, height, found ? 'contain' : 'cover')
         if (found) await prepareBackground(scratch, cutout, source, await loadAssets(cutout), timeSec, width, height)
@@ -69,7 +69,7 @@ export const CutoutBackdrop: React.FC<{ videoUrl: string; cutout: CutoutSettings
         continueRender(handle)
       }
     })
-  }, [frame, fps, version, videoUrl, cutout, width, height])
+  }, [frame, fps, version, videoUrl, cutout, width, height, trimStart, rate])
 
   return (
     <AbsoluteFill>

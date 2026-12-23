@@ -597,7 +597,7 @@ const seamGroup = (t: SceneTransition | undefined): keyof typeof SEAM_CAPS | nul
 
 /** A scene's energy on the cards' scale (0 low … 4 high); site scenes by what they do. */
 const ENERGY_RANK = { low: 0, 'low-mid': 1, mid: 2, 'mid-high': 3, high: 4, 'n/a': 2 } as const;
-const BRAND_ENERGY: Record<string, number> = { 'brand/url-scan': 2, 'brand/hub': 2, 'brand/feature-zoom': 2, 'brand/people-gallery': 1, 'brand/logo-reveal': 1 };
+const BRAND_ENERGY: Record<string, number> = { 'brand/url-scan': 2, 'brand/hub': 2, 'brand/feature-zoom': 2, 'brand/people-gallery': 1, 'brand/logo-reveal': 1, 'brand/broll': 1 };
 export function sceneEnergy(scene: DirectorScene): number {
   if (scene.kind === 'title') return 1;
   if (isBrandScene(scene.recipeId)) return BRAND_ENERGY[scene.recipeId] ?? 2;
@@ -666,7 +666,7 @@ export function chooseSeams(plan: DirectorPlan, preset?: MotionPreset): Director
 }
 
 /** Native length of the site scenes (frames of their cards at 30 fps). */
-const BRAND_NATIVE_SEC: Record<string, number> = { 'brand/url-scan': 4.3, 'brand/hub': 4, 'brand/feature-zoom': 3, 'brand/logo-reveal': 3 };
+const BRAND_NATIVE_SEC: Record<string, number> = { 'brand/url-scan': 4.3, 'brand/hub': 4, 'brand/feature-zoom': 3, 'brand/logo-reveal': 3, 'brand/broll': 2.5 };
 
 /**
  * Scene lengths from the recipes' native lengths (the cards' tuned timings are the quality, so a
@@ -686,8 +686,8 @@ export function fitNativeLengths(plan: DirectorPlan, targetSec: number, keep: Re
   const scenes = plan.scenes.map((s) => ({ ...s, durationSec: nativeOf(s) }));
   const sum = () => scenes.reduce((n, s) => n + s.durationSec, 0);
   // Make way, least important first, never the first / last scene and never a named recipe.
-  // Extra title cards go first, then site scenes, then recipes nobody named; the site's pictures (the gallery) stay longest.
-  const rank = (s: DirectorScene) => (keep.has(s.recipeId) ? 9 : s.recipeId === 'brand/people-gallery' ? 3 : s.kind === 'title' ? 0 : isBrandScene(s.recipeId) ? 1 : 2);
+  // Extra title cards go first, then stock B-roll (it never pushes out the site), then site scenes, then recipes nobody named; the site's pictures (the gallery) stay longest.
+  const rank = (s: DirectorScene) => (keep.has(s.recipeId) ? 9 : s.recipeId === 'brand/people-gallery' ? 3 : s.kind === 'title' ? 0 : s.recipeId === 'brand/broll' ? 0.5 : isBrandScene(s.recipeId) ? 1 : 2);
   while (sum() > target + 1 && scenes.length > PLAN_LIMITS.minScenes) {
     let drop = -1;
     for (let i = scenes.length - 2; i >= 1; i--) if (rank(scenes[i]) < 9 && (drop < 0 || rank(scenes[i]) < rank(scenes[drop]))) drop = i;

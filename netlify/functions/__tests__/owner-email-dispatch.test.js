@@ -4,7 +4,7 @@ import { dispatchPush } from '../_shared/pushAdapter.js';
 import { drainEmailQueue } from '../_shared/emailAdapter.js';
 import { emailDb } from '../_shared/ownerEmail.js';
 import { rest } from '../_shared/supabaseRest.js';
-import { handle } from '../push-dispatch.js';
+import { handle } from '../push-dispatch.mjs';
 import { fakeSupabase } from './_fakeSupabase.js';
 
 const ID = '11111111-2222-4333-8444-555555555555';

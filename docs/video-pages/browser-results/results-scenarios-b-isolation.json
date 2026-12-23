@@ -1,0 +1,581 @@
+{
+  "generatedAt": "2026-12-13T11:38:16.569Z",
+  "scenario": "B",
+  "standIn": [
+    "Supabase REST (stand-in server, in memory)",
+    "contacts and approved variants seeded directly (the approve/save UI is covered in features-variant-authoring.cjs)",
+    "Clerk signed out (dummy keys)",
+    "pictures/videos served by Playwright routes (img.test, cdn.test)"
+  ],
+  "total": 81,
+  "failed": 0,
+  "checks": [
+    {
+      "scenario": "B",
+      "name": "own link answers 200 and renders (no page error, no sideways scroll)",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds Acme Plumbing's own logo, headline, subhead, hero picture, video, offer, button text, services and products",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds NONE of the other businesses' strings (names, pictures, videos, offers, colours, e-mail, notes)",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML never carries this business's own e-mail or private notes either",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM shows Acme Plumbing's own strings and pictures",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM, attributes, video source and browser storage hold none of the other businesses' strings",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the page video is Acme Plumbing's own clip",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the logo picture is Acme Plumbing's own",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the accent colour is Acme Plumbing's own (#0a5d3a)",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "no network request of the visit names another business's picture or video",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the base design's generic words are replaced where the variant has a value (no generic headline, offer, button, service or product left)",
+      "tag": "Acme Plumbing desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "own link answers 200 and renders (no page error, no sideways scroll)",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds Beta Bakery's own logo, headline, subhead, hero picture, video, offer, button text, services and products",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds NONE of the other businesses' strings (names, pictures, videos, offers, colours, e-mail, notes)",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML never carries this business's own e-mail or private notes either",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM shows Beta Bakery's own strings and pictures",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM, attributes, video source and browser storage hold none of the other businesses' strings",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the page video is Beta Bakery's own clip",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the logo picture is Beta Bakery's own",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the accent colour is Beta Bakery's own (#7a1fa2)",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "no network request of the visit names another business's picture or video",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the base design's generic words are replaced where the variant has a value (no generic headline, offer, button, service or product left)",
+      "tag": "Beta Bakery desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "own link answers 200 and renders (no page error, no sideways scroll)",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds Gamma Gym's own logo, headline, subhead, hero picture, video, offer, button text, services and products",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds NONE of the other businesses' strings (names, pictures, videos, offers, colours, e-mail, notes)",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML never carries this business's own e-mail or private notes either",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM shows Gamma Gym's own strings and pictures",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM, attributes, video source and browser storage hold none of the other businesses' strings",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the page video is Gamma Gym's own clip",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the logo picture is Gamma Gym's own",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the accent colour is Gamma Gym's own (#b4530a)",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "no network request of the visit names another business's picture or video",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the base design's generic words are replaced where the variant has a value (no generic headline, offer, button, service or product left)",
+      "tag": "Gamma Gym desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "own link answers 200 and renders (no page error, no sideways scroll)",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds Acme Plumbing's own logo, headline, subhead, hero picture, video, offer, button text, services and products",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds NONE of the other businesses' strings (names, pictures, videos, offers, colours, e-mail, notes)",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML never carries this business's own e-mail or private notes either",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM shows Acme Plumbing's own strings and pictures",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM, attributes, video source and browser storage hold none of the other businesses' strings",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the page video is Acme Plumbing's own clip",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the logo picture is Acme Plumbing's own",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the accent colour is Acme Plumbing's own (#0a5d3a)",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "no network request of the visit names another business's picture or video",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the base design's generic words are replaced where the variant has a value (no generic headline, offer, button, service or product left)",
+      "tag": "Acme Plumbing phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "own link answers 200 and renders (no page error, no sideways scroll)",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds Beta Bakery's own logo, headline, subhead, hero picture, video, offer, button text, services and products",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds NONE of the other businesses' strings (names, pictures, videos, offers, colours, e-mail, notes)",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML never carries this business's own e-mail or private notes either",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM shows Beta Bakery's own strings and pictures",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM, attributes, video source and browser storage hold none of the other businesses' strings",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the page video is Beta Bakery's own clip",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the logo picture is Beta Bakery's own",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the accent colour is Beta Bakery's own (#7a1fa2)",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "no network request of the visit names another business's picture or video",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the base design's generic words are replaced where the variant has a value (no generic headline, offer, button, service or product left)",
+      "tag": "Beta Bakery phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "own link answers 200 and renders (no page error, no sideways scroll)",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds Gamma Gym's own logo, headline, subhead, hero picture, video, offer, button text, services and products",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML holds NONE of the other businesses' strings (names, pictures, videos, offers, colours, e-mail, notes)",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "server HTML never carries this business's own e-mail or private notes either",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM shows Gamma Gym's own strings and pictures",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "rendered DOM, attributes, video source and browser storage hold none of the other businesses' strings",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the page video is Gamma Gym's own clip",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the logo picture is Gamma Gym's own",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the accent colour is Gamma Gym's own (#b4530a)",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "no network request of the visit names another business's picture or video",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "the base design's generic words are replaced where the variant has a value (no generic headline, offer, button, service or product left)",
+      "tag": "Gamma Gym phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "plain page (no personal link): generic page, none of the three businesses' strings and no private data in the HTML or DOM",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "contact without an approved page: generic page, none of the three businesses' strings and no private data in the HTML or DOM",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "unknown contact id: generic page, none of the three businesses' strings and no private data in the HTML or DOM",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "a contact id of another page: generic page, none of the three businesses' strings and no private data in the HTML or DOM",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "one browser, visit 1 (Acme Plumbing): own headline shown, nothing from the previous visits",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "one browser, visit 2 (Beta Bakery): own headline shown, nothing from the previous visits",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "one browser, visit 3 (Gamma Gym): own headline shown, nothing from the previous visits",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "one browser, visit 4 (Acme Plumbing): own headline shown, nothing from the previous visits",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "one browser, visit 5 (Beta Bakery): own headline shown, nothing from the previous visits",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "back/forward in one tab: the page shown for the first link has the first business and nothing of the third",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "each business has its own individual link on the same page design (three distinct opaque links)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "no link carries a name, company or e-mail",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "every view event of the three businesses and the plain contact names that contact (no event names another business)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "a visit with a made-up contact id is not recorded under that id (only contacts of this page are)",
+      "tag": "regression",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scenario": "B",
+      "name": "each business has its own recorded visits (a view event with its contact id)",
+      "tag": "desktop",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

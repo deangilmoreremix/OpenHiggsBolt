@@ -164,12 +164,13 @@ export default function LandingNav({ AuthControls }: { AuthControls?: ComponentT
       </div>
 
       <nav aria-label="Section navigation" className="border-t border-white/10 md:hidden">
-        <ul className="flex items-center justify-center gap-6 px-6 py-2 text-sm text-white/60">
-          <li>
+        {/* Scrolls sideways when the links are wider than the screen; first:/last: auto margins keep the row centred when it fits. */}
+        <ul className="flex items-center gap-6 overflow-x-auto px-6 py-2 text-sm text-white/60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <li className="shrink-0 whitespace-nowrap first:ml-auto last:mr-auto">
             <LandingStudioMenu variant="mobile" />
           </li>
           {NAV_ITEMS.map((item) => (
-            <li key={item.href}>
+            <li key={item.href} className="shrink-0 whitespace-nowrap first:ml-auto last:mr-auto">
               <a
                 href={item.href}
                 className={`relative block py-1 transition hover:text-white ${active === item.href ? 'text-white' : ''}`}

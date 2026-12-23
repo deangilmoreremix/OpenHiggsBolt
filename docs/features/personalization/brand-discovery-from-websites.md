@@ -13,7 +13,7 @@ code:
   - src/server/fastDiscovery.ts
   - src/server/businessDiscovery/researchProvider.ts
   - src/server/demoDiscovery.ts
-  - netlify/functions/personalization-browser-discovery.js
+  - netlify/functions/personalization-browser-discovery.cjs
   - src/shared/personalization/researchHelpers.ts
   - src/shared/personalization/guided/StepPersonalize.tsx
 ---

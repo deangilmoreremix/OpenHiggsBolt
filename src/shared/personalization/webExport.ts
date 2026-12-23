@@ -18,6 +18,7 @@
  * runtime and never pull the package into a bundle.
  */
 
+import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
 import type {
   CanRenderMediaOnWebOptions,
@@ -29,17 +30,22 @@ import type {
 import type React from 'react'
 import type { PreviewInputProps } from './preview/types'
 import { PersonalizationComposition } from './preview/PersonalizationComposition'
+import { currentUserAgent, describeEnvironmentIssues, detectBrowser, hasEnvironmentIssue } from './browserCompat'
+import { missingLocalVideoMessage, prepareLocalVideoLayers } from './preview/localVideoFiles'
 import { totalDurationInFrames } from './preview/presets'
+import { creditsForInput } from './provenanceWiring'
 import {
   PERSONALIZATION_COMPOSITION_ID,
   WEB_RENDER_EXTENSION,
   WEB_RENDER_MIME_TYPE,
   chooseWebExportProfile,
+  preferredWebRenderProfile,
   webRenderUnsupportedMessage,
   type WebExportAudioSupport,
   type WebExportPlan,
   type WebRenderCodecSupport,
 } from './finalOutput'
+
 
 /** Video codecs the export engine can ask the renderer for. */
 export type WebExportVideoCodec = 'h264' | 'vp9' | 'vp8'
@@ -67,6 +73,39 @@ export interface WebExportOptions {
   onProgress?: (progress: number) => void
   /** Aborting cancels the render and releases the renderer. */
   signal?: AbortSignal
+  /**
+   * Written into the file's metadata as its description (MP4 `desc`): the credits for openly licensed media used in the video
+   * (see `creditsForInput`). Absent: derived from the project's provenance; empty string writes nothing. Not carried through
+   * the library-animation second pass.
+   */
+  description?: string
+  /**
+   * OPTIONAL output size factor, 0.25..1 (default 1 = the project's own size). A 720p file from a 1080p project is
+   * `scale: exportScaleForResolution(settings, '720p')`. The composition is laid out at its own size and the renderer scales the result.
+   */
+  scale?: number
+  /** OPTIONAL encoder quality (the renderer's own presets). Absent = the renderer's default (high). With library animations it is applied to the final (second) pass. */
+  videoBitrate?: WebExportQuality
+  /** Make an animated GIF instead of a video (see `gifExport.ts`): 480 px wide at most, no sound, same length as the video. Codec/quality/scale are ignored. */
+  gif?: boolean
+}
+
+/** The renderer's video quality presets, lowest to highest bitrate. */
+export type WebExportQuality = 'very-low' | 'low' | 'medium' | 'high' | 'very-high'
+export const WEB_EXPORT_QUALITIES: readonly WebExportQuality[] = ['very-low', 'low', 'medium', 'high', 'very-high']
+
+/** Output resolutions by SHORT side (a 9:16 project at 720p is 720x1280). */
+export type WebExportResolution = '720p' | '1080p'
+export const WEB_EXPORT_RESOLUTION_SHORT_SIDE: Record<WebExportResolution, number> = { '720p': 720, '1080p': 1080 }
+
+/** The `scale` that makes the shorter side of the project `resolution` pixels; never enlarges (max 1). */
+export function exportScaleForResolution(settings: { width: number, height: number }, resolution: WebExportResolution): number {
+  const short = Math.max(1, Math.min(settings.width, settings.height))
+  return Math.max(0.25, Math.min(1, WEB_EXPORT_RESOLUTION_SHORT_SIDE[resolution] / short))
+}
+
+function clampExportScale(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.max(0.25, Math.min(1, value)) : 1
 }
 
 export interface WebExportSuccess {
@@ -127,6 +166,10 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    scale?: number
+    videoBitrate?: WebExportQuality
+    /** Container metadata tags; the credits for openly licensed media go in `description` (or null for none). */
+    metadata?: { description?: string } | null
     licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
@@ -203,7 +246,20 @@ export async function rasterizeSvgImages(inputProps: PreviewInputProps): Promise
     }),
   )
   if (converted.size === 0) return inputProps
+  return applyConvertedImages(inputProps, converted)
+}
+
+/**
+ * Swaps converted image URLs into the input props. What is KNOWN about an image (its measured aspect, transparent corners, light logo...) is
+ * keyed by URL in `settings.imageHints`, so the hint is carried over to the converted URL: without that the export would style the PNG copy
+ * of a logo differently from the preview (an end-card logo box that ignored a wide or tall logo, a transparent logo put on a tile).
+ */
+export function applyConvertedImages(inputProps: PreviewInputProps, converted: ReadonlyMap<string, string>): PreviewInputProps {
   const swap = (url: string | null | undefined) => (url && converted.get(url)) || url
+  const hints = inputProps.settings.imageHints
+  const swappedHints = hints
+    ? { ...hints, ...Object.fromEntries(Object.entries(hints).filter(([k]) => converted.has(k)).map(([k, v]) => [converted.get(k) as string, v])) }
+    : hints
   return {
     ...inputProps,
     brand: {
@@ -214,6 +270,7 @@ export async function rasterizeSvgImages(inputProps: PreviewInputProps): Promise
     },
     settings: {
       ...inputProps.settings,
+      ...(swappedHints ? { imageHints: swappedHints } : {}),
       layers: inputProps.settings.layers.map((layer) =>
         layer.imageUrl && converted.has(layer.imageUrl) ? { ...layer, imageUrl: converted.get(layer.imageUrl) } : layer,
       ),
@@ -243,6 +300,19 @@ function renderBlocksNewOne(): boolean {
   if (!activeController) return false
   if (!activeController.signal.aborted) return true
   return Date.now() - cancelRequestedAt < CANCEL_SETTLE_GRACE_MS
+}
+
+/**
+ * Lets another renderer (the GIF export, a single-frame capture, or the bulk render queue) share the export's "one render at a time" rule
+ * without touching the export itself. Returns null while a render is running or still unwinding; otherwise the caller owns
+ * the slot until it calls `release()`. Same contract as remix-new-editor's webExport.ts.
+ */
+export function claimRenderSlot(): { controller: AbortController, release: () => void } | null {
+  if (renderBlocksNewOne()) return null
+  const controller = new AbortController()
+  activeController = controller
+  cancelRequestedAt = 0
+  return { controller, release: () => { if (activeController === controller) activeController = null } }
 }
 
 /** True while an export is running. */
@@ -316,11 +386,71 @@ async function detectCodecSupport(renderer: LoadedWebRenderer): Promise<{
   }
 }
 
+/** What this browser can encode, for the export settings (no render is started). Never throws. */
+export interface WebExportSupport {
+  /** Per output format: can it be produced here, and with what; otherwise the plain-language reason. */
+  mp4: { ok: boolean, codec: 'h264' | null, reason: string | null }
+  webm: { ok: boolean, codec: 'vp9' | 'vp8' | null, reason: string | null }
+  /**
+   * Set when the renderer's own capability check (`canRenderMediaOnWeb`) reports an environment problem (no WebCodecs, no WebGL on an
+   * OffscreenCanvas) although the encoders exist. Both formats are then unavailable and this is the message to show.
+   */
+  environment?: { ok: false, message: string, issues: string[] }
+}
+
+export function describeExportSupport(video: WebRenderCodecSupport): WebExportSupport {
+  const none = webRenderUnsupportedMessage()
+  const webmCodec = video.vp9 ? 'vp9' : video.vp8 ? 'vp8' : null
+  return {
+    mp4: video.h264 ? { ok: true, codec: 'h264', reason: null } : { ok: false, codec: null, reason: video.vp9 || video.vp8 ? 'This browser cannot encode MP4 (H.264) here. WebM is available instead. For MP4 use a recent Chrome, Edge or Safari.' : none },
+    webm: webmCodec ? { ok: true, codec: webmCodec, reason: null } : { ok: false, codec: null, reason: video.h264 ? 'This browser cannot encode WebM here. MP4 is available instead.' : none },
+  }
+}
+
+export async function probeWebExportSupport(options: { userAgent?: string } = {}): Promise<WebExportSupport> {
+  try {
+    const renderer = await loadWebRenderer()
+    const codecs = await detectCodecSupport(renderer)
+    const support = describeExportSupport(codecs.video)
+    // The encoders being present is not enough: the renderer also needs WebGL on an OffscreenCanvas. Ask it for the profile we would use.
+    const profile = preferredWebRenderProfile(codecs.video)
+    if (!support.mp4.ok && !support.webm.ok) return support
+    try {
+      const cap = await renderer.canRenderMediaOnWeb({ container: profile.container, videoCodec: profile.videoCodec, width: 1280, height: 720, muted: true })
+      const errors = cap.issues.filter((i) => i.severity === 'error')
+      if (!cap.canRender && hasEnvironmentIssue(errors)) {
+        const message = describeEnvironmentIssues(errors, detectBrowser(options.userAgent ?? currentUserAgent()))
+        if (message) {
+          const blocked = { ok: false as const, codec: null, reason: message }
+          return { mp4: blocked, webm: blocked, environment: { ok: false, message, issues: errors.map((i) => i.type) } }
+        }
+      }
+    } catch { /* the export itself runs the same check and reports its own error */ }
+    return support
+  } catch {
+    return describeExportSupport({})
+  }
+}
+
 /**
  * Export the approved personalization as a real video file, entirely in the
  * browser. Never throws: every failure comes back as a classified result.
  */
 export async function exportPersonalizedVideo(
+  options: WebExportOptions,
+): Promise<WebExportResult> {
+  // Extra videos chosen from the computer are blob: URLs that live in this tab. A dead one used to stall the render for ~28 s and fail
+  // with a frame-extraction error; now it is re-made from the kept File for this export (and revoked after), or reported before rendering.
+  const prepared = await prepareLocalVideoLayers(options.inputProps)
+  if (prepared.missing.length) return { ok: false, reason: 'render-failed', error: missingLocalVideoMessage(prepared.missing) }
+  try {
+    return await exportPersonalizedVideoPrepared(prepared.props === options.inputProps ? options : { ...options, inputProps: prepared.props })
+  } finally {
+    prepared.cleanup()
+  }
+}
+
+async function exportPersonalizedVideoPrepared(
   options: WebExportOptions,
 ): Promise<WebExportResult> {
   const { inputProps: rawInputProps, onProgress, signal } = options
@@ -336,10 +466,23 @@ export async function exportPersonalizedVideo(
     return { ok: false, reason: 'cancelled', error: 'Render cancelled before it started.' }
   }
 
+  if (options.gif) {
+    const { exportPersonalizedGif } = await import('./gifExport')
+    return exportPersonalizedGif({ inputProps: rawInputProps, onProgress, signal })
+  }
+
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
   const inputProps = await rasterizeSvgImages(rawInputProps)
   const settings = inputProps.settings
+  // Library animations are drawn by a second pass: the first pass stays full size (the animations are laid out on it), and the
+  // customer's size and quality are applied to the FINAL file by that second pass. Without animations they apply to the only pass.
+  const withLibrary = hasLibraryAnimations(settings)
+  const finalScale = clampExportScale(options.scale)
+  const scale = withLibrary ? 1 : finalScale
+  const chosenQuality = options.videoBitrate && WEB_EXPORT_QUALITIES.includes(options.videoBitrate) ? options.videoBitrate : null
+  // The first pass of a library export is an intermediate that gets encoded again: it keeps the renderer's default quality.
+  const quality = withLibrary ? null : chosenQuality
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
   const fps = settings?.fps && settings.fps > 0 ? settings.fps : 30
@@ -405,8 +548,10 @@ export async function exportPersonalizedVideo(
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
-      width,
-      height,
+      width: evenDimension(settings?.width ?? 0),
+      height: evenDimension(settings?.height ?? 0),
+      ...(scale < 1 ? { scale } : {}),
+      ...(quality ? { videoBitrate: quality } : {}),
       muted: plan.muted,
     })
   } catch (error) {
@@ -429,7 +574,9 @@ export async function exportPersonalizedVideo(
       reason === 'unsupported-browser'
         ? webRenderUnsupportedMessage(plan.profile)
         : 'The in-browser render could not be started.'
-    return { ok: false, reason, error: details || fallback }
+    // WebGL / WebCodecs problems get a message that names the browser and what to try, not the renderer's own wording.
+    const environment = describeEnvironmentIssues(capability.issues, detectBrowser(currentUserAgent()))
+    return { ok: false, reason, error: environment ?? (details || fallback) }
   }
 
   // ── Render ───────────────────────────────────────────────────────────────
@@ -455,31 +602,56 @@ export async function exportPersonalizedVideo(
     signal.addEventListener('abort', forwardAbort, { once: true })
   }
 
+  // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
+  const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
   try {
     const result = await renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
-        width,
-        height,
+        // The composition keeps its own size; `scale` makes the file smaller (720p) without re-laying the text out.
+        width: evenDimension(settings?.width ?? 0),
+        height: evenDimension(settings?.height ?? 0),
         fps,
         durationInFrames,
         defaultProps: inputProps,
       },
+      ...(scale < 1 ? { scale } : {}),
+      ...(quality ? { videoBitrate: quality } : {}),
       inputProps,
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
       muted: plan.muted,
+      metadata: creditsText ? { description: creditsText.slice(0, 4000) } : null,
       // Remotion 4.x asks every web render for a licence key. A company licence can be supplied through
       // NEXT_PUBLIC_REMOTION_LICENSE_KEY; otherwise the free licence applies (same as the motion-director renderer).
       licenseKey: process.env.NEXT_PUBLIC_REMOTION_LICENSE_KEY || 'free-license',
       signal: controller.signal,
       onProgress: (progress) => {
-        onProgress?.(clampProgress(progress.progress))
+        // With library animations a second pass follows, so this pass fills the first 70% of the bar.
+        onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
       },
     })
     const blob = await result.getBlob()
+    if (withLibrary) {
+      // The animations run in the studio's sandboxed export page: render them over the finished video (and around it, for intros and outros).
+      const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
+        // Same container and codec as the first pass, so a browser without H.264 still works.
+        container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
+        videoCodec: plan.profile.videoCodec,
+        audioCodec: plan.audioCodec,
+        muted: plan.muted,
+        ...(finalScale < 1 ? { scale: finalScale } : {}),
+        ...(chosenQuality ? { videoQuality: chosenQuality } : {}),
+        signal: controller.signal,
+        onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
+      })
+      if (!second.ok) {
+        return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
+      }
+      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning }
+    }
     return {
       ok: true,
       blob,

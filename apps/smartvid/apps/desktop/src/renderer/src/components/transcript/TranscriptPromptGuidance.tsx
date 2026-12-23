@@ -211,9 +211,7 @@ export function TranscriptPromptGuidance({
       ) : null}
       {isCloudSignIn ? (
         <div className="space-y-2 text-muted-foreground text-sm">
-          <p>
-            {t('settings.ai.smartvidCloudDescription')} {t('settings.ai.smartvidCloudPrivacy')}
-          </p>
+          
           <PromptByokHint onOpen={openProviderSettings} />
         </div>
       ) : null}
@@ -256,7 +254,7 @@ export function TranscriptPromptGuidance({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        {isCloudSignIn ? (
+        {false ? (
           <Button
             disabled={authWorking}
             onClick={() => void signInForCloud()}

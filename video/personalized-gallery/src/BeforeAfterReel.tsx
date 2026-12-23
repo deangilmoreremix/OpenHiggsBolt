@@ -1,17 +1,18 @@
 // One gallery reel: a logo-free demo clip from the template video library, then the same clip personalized by the app's own renderer.
-// Part A (before-after-slider-scrub card): the divider rests at 4%, winds up, flings to 76%, settles at 70%,
-// holds, sweeps slowly to 40% (card timing) — the personalized render underneath is offset past its opening
+// Part A (before-after-slider-scrub card, retimed so the personalized side dominates): the divider rests at 4%, winds up,
+// flings to 84%, settles at 80%, holds, eases back only to 66% — the personalized render underneath is offset past its opening
 // scene, so both sides show the same footage frame for frame. Then the divider glides fully across.
 // Part B: the complete personalized video plays from the start — opening scene, video, end card or closing scene.
 import React from 'react';
-import { AbsoluteFill, Easing, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion';
+import { Audio } from '@remotion/media';
+import { AbsoluteFill, Easing, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { PersonalizationComposition } from '@/shared/personalization/preview/PersonalizationComposition';
 import { sceneLengths, totalDurationInFrames } from '@/shared/personalization/preview/presets';
 import type { PreviewInputProps } from '@/shared/personalization/preview/types';
+import { silent } from './buildInput';
+import { useInjectedMasks } from './useInjectedMasks';
 import { EASE, SpeedBlur, mix, ramp, softShadow, velocity } from './lib/Polish';
 
-const W = 1920;
-const H = 1080;
 const SANS = 'Inter, "Helvetica Neue", Arial, sans-serif';
 
 // part A timeline — card values up to SCRUB, then the reveal completes
@@ -20,30 +21,31 @@ const PRE = 10;
 const T0 = 14;
 const FLING = 26;
 const BOUNCE = 38;
-const HOLD = 56;
-const SCRUB = 104;
-const FULL = 128; // divider reaches 100%
-export const SLIDER_FRAMES = 140; // then part B starts
+const HOLD = 74;
+const SCRUB = 112;
+const FULL = 136; // divider reaches 100%, then ~1 s fully personalized before part B
+// Source clips are >= 204 frames and part A starts <= 30 frames in, so keep this <= 170.
+export const SLIDER_FRAMES = 170; // then part B starts
 const XFADE = 10;
 
 const posAt = (f: number): number => {
   if (f < T0) return mix(REST_POS, REST_POS - 1, ramp(f, PRE, T0 - PRE, EASE.smooth));
-  if (f < FLING) return mix(REST_POS - 1, 76, ramp(f, T0, FLING - T0, EASE.out));
-  if (f < BOUNCE) return mix(76, 70, ramp(f, FLING, BOUNCE - FLING, EASE.smooth));
-  if (f < HOLD) return 70;
-  if (f < SCRUB) return mix(70, 40, ramp(f, HOLD, SCRUB - HOLD, EASE.smooth));
-  return mix(40, 101, ramp(f, SCRUB, FULL - SCRUB, EASE.smooth));
+  if (f < FLING) return mix(REST_POS - 1, 84, ramp(f, T0, FLING - T0, EASE.out));
+  if (f < BOUNCE) return mix(84, 80, ramp(f, FLING, BOUNCE - FLING, EASE.smooth));
+  if (f < HOLD) return 80;
+  if (f < SCRUB) return mix(80, 66, ramp(f, HOLD, SCRUB - HOLD, EASE.smooth));
+  return mix(66, 101, ramp(f, SCRUB, FULL - SCRUB, EASE.smooth));
 };
 
 // Part B starts XFADE frames before part A ends, so the reel ends exactly when the personalized video does.
 export const reelDuration = (p: PreviewInputProps) => SLIDER_FRAMES - XFADE + Math.max(1, totalDurationInFrames(p.settings));
 
-const Tag: React.FC<{ label: string; x: number; after?: boolean; align?: 'left' | 'right' }> = ({ label, x, after, align = 'left' }) => (
+const Tag: React.FC<{ label: string; x: number; top: number; after?: boolean; align?: 'left' | 'right' }> = ({ label, x, top, after, align = 'left' }) => (
   <div
     style={{
       position: 'absolute',
       [align]: x,
-      top: 40,
+      top,
       height: 60,
       padding: '0 26px 0 20px',
       display: 'flex',
@@ -65,12 +67,22 @@ const Tag: React.FC<{ label: string; x: number; after?: boolean; align?: 'left' 
   </div>
 );
 
-const Personalized: React.FC<{ p: PreviewInputProps }> = ({ p }) => (
-  <PersonalizationComposition {...p} />
+const Personalized: React.FC<{ p: PreviewInputProps; sound?: boolean }> = ({ p, sound = true }) => (
+  <PersonalizationComposition {...(sound ? p : silent(p))} />
 );
 
-export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string; businessName: string; compareFrom?: number }> = ({ input, video, businessName, compareFrom = 0 }) => {
+// Music level under the voiceover, and its fades. One bed plays for the whole reel (slider, opening scene, video, closing scene).
+const MUSIC_VOLUME = 0.3;
+const MUSIC_FADE_IN = 18;
+const MUSIC_FADE_OUT = 36;
+
+export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string; businessName: string; music: string; masks?: string | null; compareFrom?: number }> = ({ input, video, businessName, music, masks = null, compareFrom = 0 }) => {
   const frame = useCurrentFrame();
+  useInjectedMasks(input.settings.cutout?.enabled ? input.videoUrl : null, masks);
+  const { durationInFrames, width: W, height: H } = useVideoConfig();
+  const narrow = W < 1500; // 9:16, 1:1 and 4:5: the two tags stack instead of sitting side by side
+  const musicVolume = (f: number) =>
+    MUSIC_VOLUME * Math.min(1, f / MUSIC_FADE_IN) * Math.min(1, Math.max(0, (durationInFrames - f) / MUSIC_FADE_OUT));
   // Part A compares the same moment of the footage on both sides, starting just after the brand transition.
   const intro = sceneLengths(input.settings).intro + compareFrom;
   const x = (Math.min(100, posAt(frame)) / 100) * W;
@@ -83,6 +95,7 @@ export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string
 
   return (
     <AbsoluteFill style={{ background: '#000' }}>
+      <Audio src={staticFile(`music/${music}.mp3`)} volume={musicVolume} />
       {/* part B: the full personalized video from its first frame */}
       <Sequence from={SLIDER_FRAMES - XFADE}>
         <Personalized p={input} />
@@ -91,13 +104,13 @@ export const BeforeAfterReel: React.FC<{ input: PreviewInputProps; video: string
       {/* part A: original vs personalized, same footage */}
       {frame < SLIDER_FRAMES && (
         <AbsoluteFill style={{ opacity: partA }}>
-          <OffthreadVideo src={staticFile(`sources/${video}.mp4`)} startFrom={compareFrom} muted style={{ width: W, height: H }} />
-          <Tag label="Original demo" x={40} align="right" />
+          <OffthreadVideo src={staticFile(`sources/${video}.mp4`)} startFrom={compareFrom} muted style={{ width: W, height: H, objectFit: 'cover' }} />
+          <Tag label={narrow ? 'Original' : 'Original demo'} x={narrow ? 24 : 40} align="right" top={narrow ? 116 : 40} />
           <AbsoluteFill style={{ clipPath: `inset(0 ${Math.max(0, W - x)}px 0 0)` }}>
             <Sequence from={-intro}>
-              <Personalized p={input} />
+              <Personalized p={input} sound={false} />
             </Sequence>
-            <Tag label={`Personalized for ${businessName}`} x={290} after />
+            <Tag label={`Personalized for ${businessName}`} x={narrow ? 40 : 290} after top={40} />
           </AbsoluteFill>
           <div style={{ position: 'absolute', left: x - 28, top: 0, width: 28, height: H, background: 'linear-gradient(90deg, rgba(8,8,12,0), rgba(8,8,12,0.16))' }} />
           <AbsoluteFill style={{ opacity: 1 - handleOut }}>

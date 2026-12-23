@@ -1,0 +1,303 @@
+{
+ "spec": "features-ab",
+ "checks": [
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "a running test with no difference between versions is flagged, and the page would show the original to everyone",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the warning clears once a change is typed",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the editor builds a running test with a 70/30 split and the typed words on version B only",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the percentages next to the shares read 70% and 30%",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "no page error in the editor",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the server HTML holds the original page and none of the other version’s words or the test’s names",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "with a test running the page is hidden in the HTML until the visitor’s version is applied",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the browser is sent ids and shares only (no labels, no words)",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "40 fresh visitors split about 70/30 (original 29, version B 11)",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the version each visitor saw equals the split computed independently from their visit id",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "a visitor in the original never fetches the other version and has none of its words in the page",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the stand-in received one ab_exposure per visitor, with the test id and arm",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the exposures split like the pages did",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "a visitor whose visit id falls in version B sees its headline and button text",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the button keeps its destination; only the words changed",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the wrong version is never painted: every frame is hidden or already version B",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "reload 1 in the same visit keeps version B",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "reload 2 in the same visit keeps version B",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "reload 3 in the same visit keeps version B",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "three reloads in one visit recorded exactly one exposure, for version B and this test",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "events after the arm is applied carry it (the first view is sent before the arm is known; the views after each reload are marked version B)",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the form sent from version B reached the stand-in with the visit id, so the conversion belongs to version B",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the lead’s stored attribution names the arm",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "no page error on the live page",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "Do Not Track: the visitor sees the original page",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "Do Not Track: nothing is sent, no version is fetched and no visit id is made",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "Do Not Track: the original is never painted wrongly (no arm words in any frame)",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "a personal link shows the original and is not part of the test",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "a personal link records no exposure",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "Insights shows both versions of the test by name, with the visitors the stand-in recorded",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the lead sent from version B is counted as a result for version B only",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "the report says there is not enough data to call a winner (no invented certainty)",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-103"
+   ],
+   "name": "no page error in Insights",
+   "tag": "",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "notTestable": []
+}

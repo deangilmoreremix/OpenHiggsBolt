@@ -79,8 +79,8 @@ function VideoCard({ dive, openByDefault }: { dive: CardVideo; openByDefault: bo
 
 const asCard = (d: StudioDeepDive): CardVideo => ({ ...d, cta: `Open ${d.name}`, noun: 'how-to' });
 const START_HERE: CardVideo[] = [
-  { id: 'tour', name: 'Studio tour', tagline: `Every studio in one video, ${STUDIO_TOUR.studios} highlights in four chapters`, href: '/studio', cta: 'Open studio', videoSrc: STUDIO_TOUR.videoSrc, posterSrc: STUDIO_TOUR.posterSrc, seconds: STUDIO_TOUR.seconds, noun: 'tour' },
-  { id: 'overview', name: 'SmartVideo GO overview', tagline: 'The full walkthrough of what SmartVideo GO does and how the studios fit together', href: '/studio', cta: 'Open studio', videoSrc: VSL.videoSrc, posterSrc: VSL.posterSrc, seconds: VSL.seconds, noun: 'overview' },
+  { id: 'tour', name: 'Studio tour', tagline: `Every studio in one video, with ${STUDIO_TOUR.studios} highlights in four chapters.`, href: '/studio', cta: 'Open studio', videoSrc: STUDIO_TOUR.videoSrc, posterSrc: STUDIO_TOUR.posterSrc, seconds: STUDIO_TOUR.seconds, noun: 'tour' },
+  { id: 'overview', name: 'SmartVideo GO overview', tagline: 'The full walkthrough of what SmartVideo GO does and how the studios fit together.', href: '/studio', cta: 'Open studio', videoSrc: VSL.videoSrc, posterSrc: VSL.posterSrc, seconds: VSL.seconds, noun: 'overview' },
 ];
 const QUICK_DEMOS = STUDIO_DEMO_CATEGORIES.map((category) => ({
   category,
@@ -129,9 +129,10 @@ export default function HowToCreate() {
         <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">How to create</p>
         <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-black tracking-tight md:text-6xl">Learn every studio, start to finish.</h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/60">
-          {STUDIO_DEEP_DIVES.length} full-length how-to videos{total ? `, about ${total} minutes in all` : ''}. Each one is a real run through a studio that
-          uses every control and explains it, so you know what you are getting before you start. Results shown are sample content.
+          {STUDIO_DEEP_DIVES.length} full-length how-to videos{total ? `, about ${total} minutes in all` : ''}. Each one is a real run through a studio.
+          It uses every control and explains it, so you know what to expect before you start.
         </p>
+        <p className="mx-auto mt-3 max-w-2xl text-lg leading-8 text-white/60">Results shown are sample content.</p>
         <nav aria-label="Jump to a group" className="mt-8 flex flex-wrap justify-center gap-2">
           <a href="#start-here" className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/[0.08] hover:text-white">
             Start here <span className="text-white/40">{START_HERE.length}</span>

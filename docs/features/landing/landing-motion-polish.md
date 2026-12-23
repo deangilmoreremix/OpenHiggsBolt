@@ -1,10 +1,10 @@
 ---
-name: Landing motion polish and load speed (entrances, phone glow, pricing card, cursor, hiding header, lazy studio and modal)
+name: Landing motion polish and load speed (hero background loop, entrances, phone glow, pricing card, cursor, hiding header, lazy studio and modal)
 area: landing
 status: live
 added: 2026-12-02
 pr: TBD
-route: Landing page (go.smartvid.app) > industry rows, Seedance reel, testimonials, FAQ, pricing, final CTA, footer, header
+route: Landing page (go.smartvid.app) > hero background, industry rows, Seedance reel, testimonials, FAQ, pricing, final CTA, footer, header
 code:
   - components/landing/Reveal.tsx
   - components/landing/fx/AmbientGlow.tsx
@@ -16,16 +16,28 @@ code:
   - app/globals.css
   - src/shared/personalization/lazyModal.tsx
   - components/landing/HeroSection.js
+  - components/landing/useHeroVideoReady.js
   - components/landing/fx/HeroScene.tsx
   - components/landing/fx/ParticleField.tsx
   - components/landing/fx/DesktopOnly3D.tsx
   - components/landing/fx/canRender3D.ts
   - components/landing/fx/FrameCap.tsx
   - components/landing/VideoCreateTargetPicker.tsx
+  - public/landing/hero-bg.mp4
+  - public/landing/hero-bg-sm.mp4
+  - public/landing/hero-bg-poster.jpg
+  - public/landing/personalized
 ---
 
 ## What it does
 A second round of motion on the landing page:
+- **Hero background video wall.** Behind the first screen, 16 of the site's own personalized business videos (`public/landing/personalized/`) drift in four columns, so visitors see at a glance what video personalization is: real people, each video carrying its own business's badge, headline and offer.
+  - It is a seamless 12-second loop: each column moves exactly one set of tiles per loop, and each tile's 4-second clip crossfades its end into its start.
+  - Desktop gets 1280×720 (`hero-bg.mp4`, about 1.35 MB) and phones the middle two columns at 480×540 (`hero-bg-sm.mp4`, about 490 KB), chosen with `<source media>`.
+  - An earlier abstract AI loop is kept as `public/landing/hero-bg-abstract.mp4`.
+  - A dark wash keeps the headline readable, and the bottom fades into the page.
+  - The diagram video under the overview player (`hero-converge.mp4`) is now its still poster. The mp4 stays in `public/landing/`.
+- **Headline at once.** The hero headline is never hidden before the scripts run. Its lines only settle (a small rise and a blur that clears) instead of sliding up from behind a mask, so the page's main content paints on first render.
 - **Section entrances.** The industry rows, Seedance reel, testimonials, FAQ items, final CTA and footer now fade up as you reach them. Before, only their headings did.
 - **Phone backgrounds.** Phones and tablets get a soft, slowly drifting glow behind the hero and the final CTA, where the desktop 3D scenes never show.
 - **Pricing card.**
@@ -41,7 +53,7 @@ Everything is still for visitors who ask their device for reduced motion.
 - **The embedded studio** loads and starts only when the visitor nears it or jumps to it (`NearViewport` in `LandingPage.js`). A static `StandaloneShell` import used to pull the whole studio into the first download.
 - **The Personalization Modal** loads on first open (`lazyModal.tsx`). Its code is fetched as soon as the pointer or keyboard focus reaches a card's buttons, so the click is usually instant; otherwise a spinner shows briefly.
   - The landing page imports the provider and hook from their own files, not the `@/shared/personalization` barrel, which also re-exports the modal.
-- **The hero video** waits until the page has loaded and the browser is idle; its poster shows first. Reduced-motion visitors never download it.
+- **The hero background loop** waits until the page has loaded and the browser is idle; its 59 KB poster shows first. Reduced-motion visitors get the poster only and never download it.
 - **The 3D hero panels** use 640px copies (`public/landing/hero-panes/`).
 - **The desktop 3D scenes** (hero panels and the particle field) cost less to draw:
   - they're capped at 30 frames a second (`FrameCap`, with `frameloop="demand"`);
@@ -75,7 +87,9 @@ Landing page (go.smartvid.app):
   - when the cursor and glow appear;
   - where the cursor hides;
   - Reveal under reduced motion and after its fade;
-  - the 3D device check and the 30 fps cap.
+  - the 3D device check and the 30 fps cap;
+  - that the pre-script hide (`.hero-pending`) never covers the headline;
+  - the background loop gate (`useHeroVideoReady`), including reduced motion turned on or off mid-visit.
 - By hand:
   1. Scroll the landing page on desktop and on a phone. Sections fade up, and the header hides going down and returns going up.
   2. Hover the pricing card.

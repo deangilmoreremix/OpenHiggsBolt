@@ -11,6 +11,7 @@ import { VideoPageStep } from '@/components/VideoPageStep'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider'
 import { getUploadLimit, isAllowedUploadMimeType } from '@/lib/uploadConfig'
+import { saveCompletedToAccount } from '@/lib/accountGenerations.js'
 
 type AgentMode = 'agent' | 'generate' | 'edit'
 type ActivityStatus = 'running' | 'done' | 'error'
@@ -298,9 +299,9 @@ function ModeControls({ mode, setMode, brandEnabled, openBrandKit }: { mode: Age
   return (
     <div className="flex flex-wrap items-center gap-2">
       {(['agent', 'generate', 'edit'] as const).map(value => (
-        <button key={value} onClick={() => setMode(value)} className="px-3 py-1.5 rounded-full text-xs font-medium capitalize transition-all" style={{ background: mode === value ? 'rgba(59,130,246,0.2)' : 'var(--bg-card)', border: '1px solid var(--border-color)', color: mode === value ? '#60a5fa' : semantic.textSecondary }}>{value}</button>
+        <button key={value} data-help={`design mode ${value}`} onClick={() => setMode(value)} className="px-3 py-1.5 rounded-full text-xs font-medium capitalize transition-all" style={{ background: mode === value ? 'rgba(59,130,246,0.2)' : 'var(--bg-card)', border: '1px solid var(--border-color)', color: mode === value ? '#60a5fa' : semantic.textSecondary }}>{value}</button>
       ))}
-      <button onClick={openBrandKit} className="px-3 py-1.5 rounded-full text-xs font-medium transition-all" style={{ background: brandEnabled ? 'rgba(34,197,94,0.12)' : 'var(--bg-card)', border: '1px solid var(--border-color)', color: brandEnabled ? '#86efac' : semantic.textSecondary }}>Brand Kit</button>
+      <button data-help="brand kit settings" onClick={openBrandKit} className="px-3 py-1.5 rounded-full text-xs font-medium transition-all" style={{ background: brandEnabled ? 'rgba(34,197,94,0.12)' : 'var(--bg-card)', border: '1px solid var(--border-color)', color: brandEnabled ? '#86efac' : semantic.textSecondary }}>Brand Kit</button>
     </div>
   )
 }
@@ -344,7 +345,7 @@ function GoAiPlanCard({ plan, onApprove, onReject, busy }: { plan: PendingPlan; 
   )
 }
 
-export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templateData }: { apiKey?: string; onRequestApiKey?: () => void; templateData?: { prompt?: string; slug?: string; [key: string]: any } }) {
+export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templateData, renderPersonalizeAction }: { apiKey?: string; onRequestApiKey?: () => void; templateData?: { prompt?: string; slug?: string; [key: string]: any }; renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode }) {
   const { requireEntitlement } = useSmartVideoAccess();
   const apiKey = propApiKey || ''
   const [projects, setProjects] = useState<Project[]>(loadProjects)
@@ -529,7 +530,11 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
         } else if (event?.type === 'tool_result') {
           const label = String(event?.payload?.name || 'AI tool').replace(/_/g, ' ')
           setActivity(previous => upsertActivity(previous, label, 'done'))
-          if (event?.payload?.asset) streamedAssets.push(mapAsset(event.payload.asset))
+          if (event?.payload?.asset) {
+            const asset = mapAsset(event.payload.asset)
+            streamedAssets.push(asset)
+            void saveCompletedToAccount('design-agent', { url: asset.url, type: asset.type, model: 'design-agent', prompt: asset.name })
+          }
         } else if (event?.type === 'error' && event?.payload?.message) {
           errorMessage = event.payload.message
           setActivity(previous => upsertActivity(previous, errorMessage, 'error'))
@@ -737,6 +742,30 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
 
   const canSend = Boolean(input.trim() || selectedTemplate || attachments.length)
 
+  // Personalize hand-off: the asset open in the viewer, else the newest image or
+  // video the agent produced. Null when there is none (the control then disables itself).
+  const personalizeAsset = useMemo(() => {
+    const isVisual = (asset?: Asset | null): asset is Asset => Boolean(asset && asset.url && (asset.type === 'image' || asset.type === 'video'))
+    if (isVisual(selectedAsset)) return selectedAsset
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const found = [...(messages[i].assets ?? [])].reverse().find(isVisual)
+      if (found) return found
+    }
+    return null
+  }, [messages, selectedAsset])
+  const studioPersonalizeOptions = useMemo(() => ({
+    originStudio: 'design-agent' as const,
+    studioProjectId: `${activeProject?.id ?? 'home'}:${personalizeAsset?.id ?? 'no-asset'}`,
+    title: personalizeAsset?.name || 'Design Agent asset',
+    media: {
+      mediaType: personalizeAsset?.type === 'video' ? 'video' as const : 'image' as const,
+      url: personalizeAsset?.url ?? null,
+      poster: null,
+    },
+    prompt: { text: input || messages.filter(m => m.role === 'user').slice(-1)[0]?.content || '' },
+  }), [activeProject, personalizeAsset, input, messages])
+  const personalizeControl = renderPersonalizeAction?.(studioPersonalizeOptions, { placement: 'toolbar' })
+
   const referenceInput = (
     <input
       ref={fileInputRef}
@@ -777,10 +806,11 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
             <div className="w-full max-w-5xl space-y-2">
               <AttachmentStrip attachments={attachments} uploading={uploading} progress={uploadProgress} activity={activity} onRemove={removeAttachment} />
               <PromptCard>
-                <PromptInput value={input} onChange={setInput} onSubmit={() => void sendMessage()} typingText={placeholder} rows={3} />
+                <PromptInput value={input} onChange={setInput} onSubmit={() => void sendMessage()} typingText={placeholder} rows={3} helpKey="design message" />
                 <div className="flex flex-wrap items-center gap-2">
                   <AttachButton onClick={() => fileInputRef.current?.click()} disabled={uploading || attachments.length >= MAX_ATTACHMENTS} />
                   <TemplatesPill onClick={() => setShowTemplates(true)} />
+                  {personalizeControl}
                   {selectedTemplate && <SelectedChip label={selectedTemplate.id} onClear={() => setSelectedTemplate(null)} />}
                   <span className="text-[10px]" style={{ color: semantic.textMuted }}>{attachments.length}/{MAX_ATTACHMENTS} references</span>
                   <div className="flex-1" />
@@ -845,10 +875,11 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
 
         <div className="flex-shrink-0 p-4 border-t" style={{ borderColor: 'var(--border-color)' }}>
           <PromptCard compact>
-            <PromptInput value={input} onChange={setInput} onSubmit={() => void sendMessage()} typingText={placeholder} rows={2} />
+            <PromptInput value={input} onChange={setInput} onSubmit={() => void sendMessage()} typingText={placeholder} rows={2} helpKey="design message" />
             <div className="flex flex-wrap items-center gap-2">
               <AttachButton onClick={() => fileInputRef.current?.click()} disabled={uploading || attachments.length >= MAX_ATTACHMENTS} />
               <TemplatesPill onClick={() => setShowTemplates(true)} />
+              {personalizeControl}
               {selectedTemplate && <SelectedChip label={selectedTemplate.id} onClear={() => setSelectedTemplate(null)} />}
               <span className="text-[10px]" style={{ color: semantic.textMuted }}>{attachments.length}/{MAX_ATTACHMENTS} references</span>
               <div className="flex-1" />

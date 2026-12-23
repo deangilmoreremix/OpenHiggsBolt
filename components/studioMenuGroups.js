@@ -6,9 +6,8 @@
 // but always sit at the end of their group.
 
 // Studios that are still in the shell's TABS (so old links and the MCP/help data keep working)
-// but are deliberately not in the menu: Vibe Motion duplicates Motion Control, and
-// Motion Studio is replaced by Motion Director.
-export const HIDDEN_FROM_MENU = ['vibe-motion', 'motion-studio'];
+// Motion Studio is replaced by Motion Director (Vibe Motion is retired and has no tab).
+export const HIDDEN_FROM_MENU = ['motion-studio'];
 
 export const TAB_GROUPS = [
   {
@@ -39,9 +38,9 @@ export const TAB_GROUPS = [
     label: 'Finish',
     hint: 'Cut, polish and get it seen',
     sections: [
-      { label: 'Edit', items: ['media-hub', 'clipping', 'edit'] },
+      { label: 'Edit', items: ['smartdownloader', 'clipping', 'edit', 'smartchat'] },
       { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach'] },
-      { label: 'Marketing & Outreach', items: ['agentsdr'] },
+      { label: 'Marketing & Outreach', items: ['agentsdr', 'smartreports', 'smartsales'] },
     ],
   },
   {
@@ -71,12 +70,15 @@ export const TAB_DESCRIPTIONS = {
   recast: 'Swap a different character into any performance',
   lipsync: 'Make a portrait or video speak any audio',
   audio: 'Music, remix, extend, sound effects and speech',
-  'media-hub': 'Bring in video you have the right to use from a link',
+  'smartdownloader': 'Bring in video you have the right to use from a link',
   clipping: 'One long video in, short shareable clips out',
   edit: 'A shelf of single-purpose editing tools',
+  smartchat: 'Describe the edit in chat, then fine-tune it on a timeline',
   'thumbnail-studio': 'Templates, styles and sizes built for click-through',
   smartwarmupai: 'Cold email accounts, warmup and campaigns',
   agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
+  smartreports: 'Audit a local business, scan a market, and export the report as Word, PowerPoint, Excel or video',
+  smartsales: 'Practise sales calls with AI customers, get scored coaching and learn in the academy',
   'video-outreach': 'One video, personalized per person, sent from your mailbox',
   workflows: 'A whole production pipeline as one reusable recipe',
   agents: 'Build and chat with AI specialists',
@@ -90,6 +92,7 @@ export const TAB_BADGES = {
   'video-outreach': 'Add-on',
   apps: 'Reseller',
   agentsdr: 'Add-on',
+  smartsales: 'Add-on',
 };
 
 export const groupItemIds = (group) =>
@@ -117,21 +120,24 @@ export const TAB_LABELS = {
   recast: 'Body Swap',
   lipsync: 'Lip Sync',
   audio: 'Audio Studio',
-  'media-hub': 'Media Hub',
+  'smartdownloader': 'SmartDownloader',
   clipping: 'AI Clipping',
   edit: 'Edit Studio',
+  smartchat: 'SmartChat',
   'thumbnail-studio': 'Thumbnail Studio',
   smartwarmupai: 'SmartWarmupAI',
   agentsdr: 'SmartAgentSDR',
+  smartreports: 'SmartReports',
+  smartsales: 'SmartSales AI',
   'video-outreach': 'Video Outreach',
   workflows: 'Workflows',
   agents: 'Agents',
-  'muapi-studio': 'Any Model',
+  'muapi-studio': 'GO AI Studio',
   apps: 'AI Apps',
 };
 
 // The landing page's studio deep dives use a few different ids than the app's tabs.
-const DEEP_DIVE_ID = { 'media-hub': 'media', 'video-outreach': 'outreach' };
+const DEEP_DIVE_ID = { 'smartdownloader': 'media', 'video-outreach': 'outreach' };
 
 // Where a landing visitor goes: the studio's deep-dive video on the landing page (no sign-in needed).
 export const landingHrefFor = (tabId) => `#deep-dive-${DEEP_DIVE_ID[tabId] || tabId}`;

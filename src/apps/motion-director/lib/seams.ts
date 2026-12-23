@@ -98,8 +98,10 @@ export function stageRect(width: number, height: number): Rect {
   return { x: (100 - w) / 2, y: (100 - h) / 2, w, h };
 }
 
-export function seamLook(kind: SeamKind, t: number, opts: { dir?: 1 | -1; accent?: string; page?: string; stage?: Rect; from?: Rect } = {}): SeamLook {
+export function seamLook(kind: SeamKind, t: number, opts: { dir?: 1 | -1; accent?: string; page?: string; stage?: Rect; from?: Rect; ease?: (t: number) => number } = {}): SeamLook {
   const dir = opts.dir ?? 1;
+  // The generic in-out styles follow the film's motion voice; the card-specified curves (flash, whip, window, ink, glitch) never change.
+  const io = opts.ease ?? inOut;
   const accent = opts.accent ?? '#ffffff';
   const page = opts.page ?? '#000000';
   const x = clamp01(t);
@@ -152,7 +154,7 @@ export function seamLook(kind: SeamKind, t: number, opts: { dir?: 1 | -1; accent
       };
     }
     case 'wipe': {
-      const p = inOut(x);
+      const p = io(x);
       const edge = dir > 0 ? `inset(0 0 0 ${((1 - p) * 100).toFixed(2)}%)` : `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0)`;
       return {
         out: p >= 1 ? hidden : shown,
@@ -161,12 +163,12 @@ export function seamLook(kind: SeamKind, t: number, opts: { dir?: 1 | -1; accent
       };
     }
     case 'barn': {
-      const p = inOut(x);
+      const p = io(x);
       return { out: p >= 1 ? hidden : shown, in: { clipPath: `inset(0 ${((1 - p) * 50).toFixed(2)}% 0 ${((1 - p) * 50).toFixed(2)}%)` } };
     }
     case 'push': {
       // bottom-push: the new scene rises from below and pushes the old one up, which darkens as it leaves.
-      const p = inOut(x);
+      const p = io(x);
       return {
         out: p >= 1 ? hidden : { transform: `translateY(${(-p * 100).toFixed(2)}%)`, filter: `brightness(${(1 - 0.4 * p).toFixed(3)})` },
         in: { transform: `translateY(${((1 - p) * 100).toFixed(2)}%)` },
@@ -174,7 +176,7 @@ export function seamLook(kind: SeamKind, t: number, opts: { dir?: 1 | -1; accent
     }
     case 'iris':
     case 'portal': {
-      const p = inOut(x);
+      const p = io(x);
       const r = p * 75;
       return {
         out: p >= 1 ? hidden : shown,
@@ -188,7 +190,7 @@ export function seamLook(kind: SeamKind, t: number, opts: { dir?: 1 | -1; accent
       return { out: p >= 1 ? hidden : shown, in: { clipPath: `circle(${(p * 145).toFixed(2)}% at ${dir > 0 ? '0% 100%' : '100% 100%'})` } };
     }
     case 'line': {
-      const p = inOut(x);
+      const p = io(x);
       return {
         out: p >= 1 ? hidden : shown,
         in: { clipPath: `inset(0 0 0 ${((1 - p) * 100).toFixed(2)}%)` },
@@ -197,13 +199,13 @@ export function seamLook(kind: SeamKind, t: number, opts: { dir?: 1 | -1; accent
     }
     case 'dip': {
       return {
-        out: x < 0.5 ? { opacity: 1 - inOut(x / 0.5) } : hidden,
-        in: x < 0.5 ? hidden : { opacity: inOut((x - 0.5) / 0.5) },
+        out: x < 0.5 ? { opacity: 1 - io(x / 0.5) } : hidden,
+        in: x < 0.5 ? hidden : { opacity: io((x - 0.5) / 0.5) },
         over: undefined,
       };
     }
     case 'leak': {
-      const p = inOut(x);
+      const p = io(x);
       const glow = clamp01(1 - Math.abs(x - 0.5) / 0.5);
       return {
         out: p >= 1 ? hidden : shown,

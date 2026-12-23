@@ -539,9 +539,9 @@ export const ToolsPage = () => {
 				)}
 
 				<p className="text-muted-foreground text-xs">
-					{t("webTools.more", { defaultValue: "More online tools:" })}{" "}
-					<a className="underline" href="https://vidbee.org/tools/" rel="noopener noreferrer" target="_blank">
-						vidbee.org/tools
+					{t("webTools.more", { defaultValue: "How these tools work:" })}{" "}
+					<a className="underline" href="/smartviddownloader-help/tools/" rel="noopener noreferrer" target="_blank">
+						{t("webTools.moreLink", { defaultValue: "SmartVidDownloader Help" })}
 					</a>
 				</p>
 			</div>

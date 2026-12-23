@@ -46,7 +46,7 @@ describe('site request headers', () => {
   })
 
   it('the browser worker uses the same crawler agent', () => {
-    const worker = readFileSync('netlify/functions/personalization-browser-discovery.js', 'utf8')
+    const worker = readFileSync('netlify/functions/personalization-browser-discovery.cjs', 'utf8')
     expect(worker).toContain(SITE_USER_AGENT)
     expect(worker).not.toContain('AssetDiscovery/1.0')
   })

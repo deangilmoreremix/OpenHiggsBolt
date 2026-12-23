@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { DemoPersonalizeProvider } from '../../src/shared/personalization/DemoPersonalizeProvider';
 import FreeDiscoveryDemo from '../../src/components/FreeDiscoveryDemo';
+import FreeDemoDetails from '../../src/components/FreeDemoDetails';
 import Link from 'next/link';
+import VslPlayer from '../../components/landing/VslPlayer';
 
 export const metadata: Metadata = {
   title: 'Free Demo — Find My Brand and Preview Its Brand Assets | SmartVideo GO',
@@ -47,13 +49,21 @@ export default function FreeDiscoveryDemoPage() {
     <DemoPersonalizeProvider access="anonymous">
       <main className="min-h-screen bg-[#050505] text-white">
         <FreeDiscoveryDemo />
+        <FreeDemoDetails />
+
+        <section aria-labelledby="demo-overview-video" className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
+          <h2 id="demo-overview-video" className="mb-4 text-xl font-bold text-white sm:text-2xl">
+            Watch the overview
+          </h2>
+          <VslPlayer sectionId="demo-vsl" />
+        </section>
 
         <footer className="border-t border-white/10 px-5 py-6 text-xs leading-6 text-white/40 sm:px-8">
-          <p>
+          <p className="max-w-prose text-left">
             Business data comes from OpenStreetMap contributors. Website assets are read from the businesses&rsquo; own
-            public pages and remain the property of their owners — this preview is for demonstration only.
+            public pages and remain the property of their owners. This preview is for demonstration only.
           </p>
-          <p className="mt-2">
+          <p className="mt-2 max-w-prose text-left">
             <Link href="/" className="inline-flex min-h-[44px] items-center font-semibold text-cyan-300 underline decoration-cyan-300/40 underline-offset-2">
               Back to SmartVideo GO
             </Link>{' '}

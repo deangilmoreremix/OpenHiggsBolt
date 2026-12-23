@@ -1,4 +1,5 @@
 import type { SiteCapture } from './directorClient';
+import { isNameLabel } from './givenNames';
 
 /**
  * Every picture a capture brought back, labelled so each scene of the film can be given the pictures
@@ -35,19 +36,46 @@ const PEOPLE_ROUTE = /team|people|staff|leadership|about|who-we-are|our-story|co
 const QUOTE_ROUTE = /testimonial|review|case-stud|stories|clients?|customers?/i;
 const CONTACT_ROUTE = /contact|location|areas?-serv|find-us|directions/i;
 const QUOTE_WORDS = /[“”"]|\b(?:they|their) (?:team|service)|\bhighly recommend|\bthank(?:s| you)\b|\b(?:client|customer) since\b|★/i;
+/**
+ * A customer speaking about the company without quote marks: "Since working with Connections, we have…",
+ * "Since partnering with…, we've been able to…", "we couldn't be happier", "I would recommend them".
+ */
+const CUSTOMER_VOICE = /\bsince (?:working|partnering|switching|teaming up) with\b|\b(?:working|partnering) with (?:them|\w+(?: \w+){0,3}) (?:has|have) (?:been|made|given)\b|\bwe(?:'|’)?ve been (?:with|using) them\b|\bwe could(?:n'|n’|no)t be happier\b|\bI (?:would|can) (?:highly )?recommend\b|\brecommend them\b/i;
 const CONTACT_WORDS = /\b(?:phone|email|e-mail|address|call us|contact us|send message|get in touch|suite|fax)\b|\(\d{3}\)|\d{3}[-.\s]\d{3}[-.\s]\d{4}/i;
 
 /** Never shown in a shot: not a picture of the company. */
 export const HIDDEN_KINDS: ReadonlySet<PictureKind> = new Set(['map', 'blank']);
 
-const assetKind = (category: string): PictureKind =>
-  /person|team/.test(category) ? 'people' : /brand/.test(category) ? 'logo' : 'photo';
+/**
+ * An image label that says it is a portrait: an explicit word ("Ivan-headshot", "Our team", "Founder"), or a
+ * person's name and nothing else ("darren", "bob-reynold", "David-q"), which is how many sites label customer
+ * and staff headshots that the capture files as work or product photos.
+ */
+const personLabel = (alt: string) => /\b(?:head-?shots?|portraits?|ceo|founder|co-founder|our team|team members?|staff)\b/i.test(alt.replace(/[-_]+/g, ' ')) || isNameLabel(alt);
+
+const assetKind = (category: string, alt = ''): PictureKind =>
+  /person|team|people|staff/.test(category) ? 'people' : /brand/.test(category) ? 'logo' : personLabel(alt) ? 'people' : 'photo';
+
+/** Kinds that show people or what customers said: left out of a film unless the person confirmed them (upstream 0.3, D1/D2). */
+export const PEOPLE_KINDS: ReadonlySet<PictureKind> = new Set(['people', 'testimonial']);
+
+/** Every picture URL of the capture that shows people or a testimonial, including repeats the catalogue folds away. */
+export function peoplePictureUrls(capture: SiteCapture | null | undefined): Set<string> {
+  const out = new Set<string>();
+  if (!capture) return out;
+  for (const a of capture.assets ?? []) if (a.url && assetKind(a.category, a.alt) === 'people') out.add(a.url);
+  const info = capture.cropInfo && capture.cropInfo.length === capture.crops.length ? capture.cropInfo : null;
+  capture.crops.forEach((url, i) => {
+    if (url && info?.[i] && PEOPLE_KINDS.has(cropKind(info[i]))) out.add(url);
+  });
+  return out;
+}
 
 export function cropKind(info: NonNullable<SiteCapture['cropInfo']>[number]): PictureKind {
   const words = info.text ?? '';
   if (info.map) return 'map';
   if (info.portraits >= 1 && (PEOPLE_ROUTE.test(info.route) || words.length < 160)) return 'people';
-  if (QUOTE_ROUTE.test(info.route) || QUOTE_WORDS.test(words)) return 'testimonial';
+  if (QUOTE_ROUTE.test(info.route) || QUOTE_WORDS.test(words) || CUSTOMER_VOICE.test(words)) return 'testimonial';
   if (CONTACT_ROUTE.test(info.route) && CONTACT_WORDS.test(words)) return 'contact';
   if (CONTACT_WORDS.test(words) && info.imageShare < 0.2 && words.length < 220) return 'contact';
   if (info.imageShare >= 0.45) return 'photo';
@@ -64,7 +92,7 @@ export function buildCatalogue(capture: SiteCapture | null | undefined): Picture
   const out: Picture[] = [];
   const pages = capture.pages?.length ? capture.pages : capture.page?.url ? [{ name: 'home', path: '/', url: capture.page.url, width: capture.page.width, height: capture.page.height }] : [];
   pages.forEach((p, i) => p.url && out.push({ id: `page-${i}`, url: p.url, kind: 'page', route: p.name || p.path || 'home', words: p.path || '', width: p.width, height: p.height }));
-  (capture.assets ?? []).forEach((a, i) => a.url && out.push({ id: `asset-${i}`, url: a.url, kind: assetKind(a.category), route: 'site', words: a.alt || a.category.replace(/_/g, ' '), width: 0, height: 0 }));
+  (capture.assets ?? []).forEach((a, i) => a.url && out.push({ id: `asset-${i}`, url: a.url, kind: assetKind(a.category, a.alt), route: 'site', words: a.alt || a.category.replace(/_/g, ' '), width: 0, height: 0 }));
   (capture.images ?? []).forEach((url, i) => url && out.push({ id: `image-${i}`, url, kind: 'photo', route: 'home', words: '', width: 0, height: 0 }));
   const info = capture.cropInfo && capture.cropInfo.length === capture.crops.length ? capture.cropInfo : null;
   capture.crops.forEach((url, i) => {

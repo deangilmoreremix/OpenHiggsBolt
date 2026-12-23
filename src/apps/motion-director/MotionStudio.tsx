@@ -94,7 +94,7 @@ const MotionStudioSession = () => {
   return <MotionStudioWorkbench />;
 };
 
-export default function MotionStudio() {
+export default function MotionStudio({ renderPersonalizeAction }: { renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode } = {}) {
   // Dev / e2e only: lets the recipe sweep render any recipe with supplied pictures (see lib/recipeSweep.ts).
   useEffect(() => registerSweepHook(), []);
   const locale = useLocale((s) => s.locale);
@@ -137,8 +137,8 @@ export default function MotionStudio() {
       <MemoryRouter initialEntries={[initialRoute]}>
         <RouteSync />
         <Routes>
-          <Route path="/new" element={<MotionStudioEntry />} />
-          <Route path="/motion/new" element={<MotionStudioEntry />} />
+          <Route path="/new" element={<MotionStudioEntry renderPersonalizeAction={renderPersonalizeAction} />} />
+          <Route path="/motion/new" element={<MotionStudioEntry renderPersonalizeAction={renderPersonalizeAction} />} />
           <Route path="/" element={<MotionStudioWorkbench />} />
           <Route path="/motion" element={<MotionStudioWorkbench />} />
           <Route path="/motion/:sessionId" element={<MotionStudioSession />} />

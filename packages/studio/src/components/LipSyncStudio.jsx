@@ -1177,7 +1177,7 @@ export default function LipSyncStudio({
               </svg>
               {copy.modes.portraitImage}
             </PromptSegmentOption>
-            <PromptSegmentOption
+            <PromptSegmentOption data-help="lipsync video mode"
               type="button"
               onClick={switchToVideo}
               selected={inputMode === "video"}
@@ -1388,6 +1388,8 @@ export default function LipSyncStudio({
                   />
                 </div>
               )}
+              {/* Always-visible Personalize control, like Draw / Recipes / Library. */}
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
             </PromptControls>
 
             {/* Generate button */}
