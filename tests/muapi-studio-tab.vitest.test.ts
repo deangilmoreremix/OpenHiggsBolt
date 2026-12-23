@@ -14,6 +14,12 @@ describe('GO AI Studio tab', () => {
     expect(read('components/studioMenuGroups.js')).toContain("'muapi-studio': 'GO AI Studio'");
   });
 
+  it('has no old name in the generated help files', () => {
+    for (const f of ['src/data/studioSteps.json', 'src/data/helpIndex.json']) {
+      expect(read(f)).not.toContain('Studio (Muapi)');
+    }
+  });
+
   it('mounts lazily (no SSR) with the signed-in user key and the app key modal', () => {
     expect(shell).toContain("dynamic(() => import('../src/apps/go-ai-studio/GoAiStudioPanel'), { ssr: false })");
     expect(shell).toMatch(/activeTab === 'muapi-studio' && <GoAiStudioPanel apiKey=\{apiKey\} renderPersonalizeAction=\{renderPersonalizeAction\} onRequestApiKey=\{\(\) => \(apiKey \? setShowSettings\(true\) : setShowApiKeyPopup\(true\)\)\} \/>/);

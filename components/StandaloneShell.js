@@ -257,6 +257,7 @@ const SLUG_TO_TAB = {
 };
 
 // Tabs whose address differs from their id. The old address is redirected in next.config.mjs.
+// Keep in step with the matching entry in SLUG_TO_TAB.
 const TAB_SLUG = { 'muapi-studio': 'go-ai-studio' };
 const studioPath = (tabId) => `/studio/${TAB_SLUG[tabId] || tabId}`;
 
