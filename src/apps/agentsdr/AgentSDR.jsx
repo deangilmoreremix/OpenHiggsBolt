@@ -19,6 +19,8 @@ import AgentToolsDock from './AgentToolsDock';
 const ENDPOINT = '/api/smartagentsdr/session';
 const CHECKOUT_URL = process.env.NEXT_PUBLIC_SMART_AGENT_SDR_CHECKOUT_URL || '/#pricing';
 const FOLLOW_UP_LIMIT = 3; // sign-in requests per minute from the frame, so a broken setup cannot loop
+// The instructions: one rebranded copy of upstream's docs, published by the SmartVideo site and open to everyone.
+const HELP_URL = 'https://smartvid.app/smartagentsdr-help/';
 const PREVIEW_LINE = 'Preview — unlock SmartAgentSDR to use it';
 const OPENING_LINE = 'Opening your SmartAgentSDR workspace…';
 
@@ -50,6 +52,7 @@ const STYLE = `
 .asdr button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:0}
 .asdr-bar{display:flex;align-items:center;gap:10px;padding:7px 16px;border-bottom:1px solid #1f1f23;background:#0c0c0e;font-size:12.5px;color:#a1a1aa;flex-wrap:wrap}
 .asdr-bar [data-agentsdr-status]{flex:1;min-width:0}
+.asdr .asdr-help{color:#d9ff00;font-weight:600;text-decoration:none}
 .asdr .asdr-act{padding:4px 12px;border:1px solid #d9ff00;border-radius:8px;color:#d9ff00;font-weight:600;font-size:12.5px}
 .asdr-spin{width:10px;height:10px;border:2px solid #3f3f46;border-top-color:#d9ff00;border-radius:50%;animation:asdr-spin 0.9s linear infinite}
 @keyframes asdr-spin{to{transform:rotate(360deg)}}
@@ -102,7 +105,7 @@ const STYLE = `
 
 const NAV = [
   [null, [['Analytics']]],
-  ['CRM', [['Action required', { count: 12 }], ['Funnel', { group: true }], ['Leads', { on: true }], ['Sequences']]],
+  ['CRM', [['Action required', { count: 12 }], ['Funnel', { group: true }], ['Leads', { on: true }], ['Meetings'], ['Sequences']]],
   ['Outreach', [['Email', { group: true, color: '#f97316' }], ['LinkedIn', { group: true, color: '#3b82f6' }], ['WhatsApp', { group: true, color: '#22c55e' }]]],
   ['Data', [['Tables'], ['Prospecting', { group: true }]]],
 ];
@@ -119,6 +122,32 @@ const ROWS = [
   ['Nadia Kapoor', 'SDR Manager', 'Orbitly', 'orbitly.example', 'RevOps leaders · US', 'r', 'Not interested · Not right now', 'Next action Dec 31'],
 ];
 
+// Hover help for the preview's controls. The real workspace has its own tooltips (apps/agentsdr/host/overlay/src/components/help).
+const TIPS = {
+  unlock: 'See the plans and open your own SmartAgentSDR workspace.',
+  Search: 'Jump to any page or action.',
+  Analytics: 'Sends, opens, replies and meetings over time across every channel.',
+  'Action required': 'Your to-do queue: replies to review, AI drafts to approve and tasks that are due.',
+  Funnel: 'Every deal in stage columns. Drag a card to move a lead along.',
+  Leads: 'Your people and companies, imported from CSV or Excel or added by hand.',
+  Meetings: 'Booked and recorded meetings from Google Calendar and Fathom.',
+  Sequences: 'Timed follow-up steps that stop when the lead replies.',
+  Email: 'Email campaigns, and one inbox for replies from all your mailboxes.',
+  LinkedIn: 'Connection requests and messages from your LinkedIn account.',
+  WhatsApp: 'WhatsApp message and call campaigns.',
+  Tables: 'Spreadsheet-style tables with AI columns that fill in missing details.',
+  Prospecting: 'Check and score company websites against your criteria.',
+  Developers: 'LinkedIn connections, job history and webhooks.',
+  Settings: 'Mailboxes, accounts, sending limits, AI and your knowledge base.',
+  Help: 'Instructions for every part of SmartAgentSDR.',
+  Workspace: 'Your own private workspace. No one else sees your leads.',
+  'Import people': 'Add people from a CSV or Excel file.',
+  People: 'Everyone you can reach, one row each.',
+  Companies: 'The same people grouped by employer.',
+  'Search people': 'Find a person by name or company.',
+  Filter: 'Show only the rows that match your conditions.',
+};
+
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -129,6 +158,7 @@ const btn = (cls, text, action) => {
   const b = el('button', cls, text);
   b.type = 'button';
   b.setAttribute('data-preview-action', action || text);
+  if (TIPS[action || text]) b.title = TIPS[action || text];
   return b;
 };
 const initials = (name) => name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -154,7 +184,11 @@ function buildPreview() {
   status.setAttribute('data-agentsdr-status', '');
   status.setAttribute('role', 'status');
   const action = btn('asdr-act', 'Unlock', 'unlock');
-  bar.append(spin, status, action);
+  const help = el('a', 'asdr-help', 'SmartAgentSDR Help');
+  help.href = HELP_URL;
+  help.target = '_blank';
+  help.rel = 'noopener';
+  bar.append(spin, status, help, action);
 
   const side = el('nav', 'asdr-side');
   side.setAttribute('aria-label', 'SmartAgentSDR preview menu');
@@ -319,15 +353,18 @@ export default function AgentSDR() {
     return <div ref={previewRef} style={{ position: 'absolute', inset: 0 }} dangerouslySetInnerHTML={{ __html: previewHtml() }} />;
   }
   return (
-    <>
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 'none', display: 'flex', justifyContent: 'flex-end', padding: '6px 14px', borderBottom: '1px solid #27272a', fontSize: 13 }}>
+        <a href={HELP_URL} target="_blank" rel="noopener" style={{ color: '#d9ff00', textDecoration: 'none', fontWeight: 600 }}>SmartAgentSDR Help</a>
+      </div>
       <iframe
         ref={frameRef}
         title="SmartAgentSDR"
         src={view.url}
         allow="clipboard-write; fullscreen; microphone"
-        style={{ width: '100%', height: '100%', minHeight: 0, border: 0, display: 'block' }}
+        style={{ width: '100%', flex: 1, minHeight: 0, border: 0, display: 'block' }}
       />
       <AgentToolsDock />
-    </>
+    </div>
   );
 }

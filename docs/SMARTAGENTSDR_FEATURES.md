@@ -1,6 +1,6 @@
 # SmartAgentSDR feature coverage
 
-SmartAgentSDR is the open-source AgentSDR (Kandid-ai/AgentSDR, MIT) at commit `968a4c4`, vendored **unmodified** in `apps/agentsdr` (checked
+SmartAgentSDR is the open-source AgentSDR (Kandid-ai/AgentSDR, MIT) at commit `0eb81a2` (2026-12-17), vendored **unmodified** in `apps/agentsdr` (checked
 byte-for-byte against upstream; our changes are the build-time layers in `host/` and `brand/`, and the Beam files). This page lists every upstream feature,
 what it needs, and what we changed. "Not exercised" means the code is upstream's and unchanged but has not been run against a live account here. The section "What was tested, and how" at the end says exactly what was run.
 
