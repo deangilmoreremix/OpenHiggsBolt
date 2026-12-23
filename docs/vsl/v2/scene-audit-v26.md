@@ -24,10 +24,15 @@ Method: all 149 narration lines (transcript with timestamps) were checked agains
 - 88.1 to 92.15 s "generic output, the same glossy look everyone else gets": the kept fantasy-throne clip (a floating throne over lava, pillarboxed with blurred sides) did not read as generic business output. Replaced with a generated glossy, stock-style product ad (a bottle on a pastel gradient with lens flares). Audio unchanged. The "GENERIC" cards before and after it are untouched.
 - Open: the generated bottle shows a garbled brand name, which AI video models cannot spell; it is small and moves, but a viewer could notice it.
 
+## Fixed in v3.0 (silence and navigation pass; no MuAPI spend)
+- **Silent stretches:** a silence scan of the whole soundtrack found 8 gaps of 2 s or more in the personalization walkthrough, the longest 23.8 s, where the finished personalized video played with no voice. Six short lines were added in the same Kokoro am_michael voice (236.8 s browsing and filtering demos, 260.8 s quick adjustments and recommended designs, 277.9 s preview, 297 s design library, 311.4 s the finished result, 328.4 to 351.4 s what the result is and how the next one is made). Each line only describes what is on screen. The longest silence left is 2.14 s; the ordinary 1.1 s pauses between lines stay.
+- **Wrong studio on screen:** a scan for the Image Studio start page found it flashing during Thumbnail (417 s), Lip Sync (440 s), Motion Control (455 s) and FX Studio (497 s). Each flash now holds the correct studio's own frame.
+- **Lip Sync "switch to video mode" (448 to 452 s):** now shows a real recording of the studio switching from Portrait Image to Video mode (`docs/vsl/deep-dive/recording/lipvideo.real.js`, no generation).
+- **Black blips:** the two 0.3 s black frames at 187 s and 416.6 s are covered. A leftover "Marketing Studio" lower third (415.6 to 416.4 s, from a cut scene) is hidden under a held Cinema frame.
+- Open: the silences at 184 to 186 s and 206 to 208 s (about 2 s each) while the modal and the asset images load; the portrait result appears about 3 s after the narration says "your portrait talks".
+
 ## Still wrong or weak (not fixed)
-- 447 to 454 s "switch to video mode, add new audio and resync": the Lip Sync studio is shown in portrait mode.
 - The Layers panel still shows the built-in "Wild Beauty" sample card (about 534 to 541 s); the Video Pages design has template placeholder copy.
 - The closing card "SAMPLES SHOW HOW IT WORKS. NO PROMISES." stays; the narration over it says the demos show how the tools work.
-- Two 0.3 s black blips remain at 187 s and 416 s (transitions).
 - Not in the video at all: Personalize modal Simple and Advanced recast and Smart Speech; SmartDownloader AI tabs (need an OpenAI key in a new session).
 - Note on the rig: the local app only starts in webpack mode (Turbopack ignores the `src/` fallback of the `@/*` alias for `@/components/NotificationProvider`) and needed `pnpm install` for the new `leaflet` dependency.
