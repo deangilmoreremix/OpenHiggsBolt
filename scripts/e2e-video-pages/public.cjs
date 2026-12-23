@@ -25,8 +25,8 @@ const state = async () => (await fetch('http://127.0.0.1:54399/__state')).json()
       await form.locator('input[name="name"], input[type=text]').first().fill('Test Lead').catch(() => {});
       await form.locator('input[type=email]').first().fill('lead@example.com');
       await form.locator('button[type=submit]').first().click();
-      await p.waitForTimeout(3000);
-      const s = await state();
+      let s = await state();
+      for (let i = 0; i < 40 && !s.leads.some((l) => Object.values(l.data).includes('lead@example.com')); i += 1) { await p.waitForTimeout(1000); s = await state(); }   // a cold dev server compiles the leads route on the first submit
       check('lead form saved a lead for the published page', s.leads.some((l) => l.page_id === 'SparkPage01' && Object.values(l.data).includes('lead@example.com')), JSON.stringify(s.leads).slice(0, 200));
       check('a lead event was recorded', s.events.some((e) => e.p_kind === 'lead'));
     }

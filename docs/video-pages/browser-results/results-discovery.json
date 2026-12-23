@@ -663,7 +663,7 @@
    "vp": [
     "VP-025"
    ],
-   "name": "a low-contrast brand colour carries a visible warning and is not ticked by default",
+   "name": "a site colour that is too dark to read on the page (#3a2418) is never proposed: the readable site colour (#c0392b) is the page accent proposal",
    "ok": true,
    "detail": ""
   },
@@ -875,7 +875,7 @@
    "vp": [
     "VP-020"
    ],
-   "name": "approved published questions and answers are proposed for the existing FAQ section, labelled as from the website",
+   "name": "approved published questions and answers are proposed for the existing FAQ section, ticked by default",
    "ok": true,
    "detail": ""
   },

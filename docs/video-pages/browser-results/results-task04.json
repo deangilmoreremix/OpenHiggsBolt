@@ -1,0 +1,498 @@
+{
+ "checks": [
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "discovery: the same address found twice is one branch (4 branches from 5 found), none approved",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "each branch carries its source page and the time it was read",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "a malformed email and an insecure map link are left empty, not guessed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "review lists the branches with source and empty fields marked \"Not published\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "opening hours: clear hours are read into days and times, unclear ones are shown exactly as published",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "open now is not computed without a published time zone, and is only computed when one is published (Austin has hours text it cannot read, so unknown there too)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "a phone number that is not valid is refused with a reason and nothing is stored",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "a valid phone edit is saved and the branch is marked as typed by the owner",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "two branches with the same normalised address are flagged as a duplicate with a merge choice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "fixing the address clears the duplicate flag",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "remove: both gone from the list and remembered as removed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "add: a typed branch is saved, approved and marked as typed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "add: an address that is already listed is refused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "bounds: at most 20 branches are kept (cap checked in the data layer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "discovery: the quote found twice is one; every quote starts unapproved with permission unconfirmed (6 found, 5 listed)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "a quote with an author keeps name, role and company; an unattributed one is flagged as anonymous; no name is invented",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "a Google or Trustpilot review says it needs the platform's and the reviewer's permission",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "\"Use this quote\" is blocked until permission is confirmed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "a third-party review stays blocked with only the owner's permission",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "only approved quotes with permission (and the platform's where it applies) reach the approved view",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "a rewritten quote is refused and the original words stay",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "a shortened quote is marked as edited and keeps the original wording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "an aggregate rating is shown only with its count and source; the other cannot be ticked and says why",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "remove: the quote is gone and remembered as removed; add: a typed quote starts unapproved with permission unconfirmed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "add: a quote that is already in the list is refused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "bounds: at most 12 quotes are kept (cap checked in the data layer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "save and reopen: approvals, permissions, edits, removals and typed items come back (sanitised copy)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "refresh from the website keeps the owner's edits, approvals, permissions and removals, and does not bring removed items back",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "business B (another website) starts clean: none of A's edits, approvals, removals or typed items are in it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "the page gets a Locations section with the approved branches only; the branch matching the chosen branch comes first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "sender destinations are untouched: no branch phone, email or address was written into a button link, call to action, phone, email or form prop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "quote blocks carry the approved, permitted quotes verbatim (shortened wording as edited) and nothing else",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "the rating is shown as published (4.8 out of 5, 120 reviews, Google) and the rating without a count is absent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "published through the real createPage + updatePage({published:true}) path",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "save and reopen the page: the owner copy keeps the reviewed profile (approved branches, permission, edited marker)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "real /p/<id>: 200",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010"
+   ],
+   "name": "real /p/<id> HTML: approved branches rendered with their address; rejected, removed and unapproved branches absent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-011"
+   ],
+   "name": "real /p/<id> HTML: approved quotes present; unapproved, no-permission, platform-without-permission, anonymous and removed ones absent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011",
+    "VP-012"
+   ],
+   "name": "real /p/<id> HTML: no discovery-only fields (provenance, approvals, permission flags, original quote, dismissed, businessProfile)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "public API JSON (6 responses) has no unapproved branch or quote and no discovery fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "browser: approved branches and quotes visible after hydration; unapproved ones absent; no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "browser: JSON seen by the page has no unapproved items or discovery fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-010",
+    "VP-011"
+   ],
+   "name": "a published page whose profile has nothing approved shows no branch, quote or rating text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "before the first save the owner is told it is new",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "save to my clients: created, stored in the existing client storage (no new store)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "the saved profile is found by normalised website (www and path ignored) and carries approved branches, permitted quotes only",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "discovery-only fields are stripped from what is shared (no provenance, confidence, dismissed, original quote, unconfirmed flags)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "the Outreach reader gets a validated payload and a contact record: the branch matching the prospect city is primary; no sender destination fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "no match for the prospect city means no primary branch (never the first by default)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "Owner B sees nothing of Owner A's profile (store and Outreach reader)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "Business B (other website) never answers with Business A's profile, and a look-alike host does not match",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "Owner B saving the same website gets its own client; Owner A's is not touched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "saving the same reviewed profile again is \"same\" (a no-op, never a newer write)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "both sides edited the same branch phone: the preview is a conflict with a field-by-field diff (mine vs saved) and the winner (the hand-typed edit)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "a conflict writes nothing until the owner chooses",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "keeping the saved version keeps the Personalization-side phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "using my version writes the Video Pages phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "a snapshot that belongs to no signed-in owner (device-local) is never shared",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "back direction (reuse): a client saved by the Personalization side is offered to Video Pages by normalised website, per owner, without reading the site again (store + importer covered by unit tests; here: no cross-owner)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-012"
+   ],
+   "name": "no page errors in the review harness",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "page": "x6pG3gL6mZ"
+}

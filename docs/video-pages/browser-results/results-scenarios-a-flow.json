@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:37:38.486Z",
+  "generatedAt": "2026-12-23T09:19:02.120Z",
   "scenario": "A create from website, edit, save, reopen, publish",
   "standIn": [
     "website discovery replaced by its structured result (covered by features-discovery.cjs)",

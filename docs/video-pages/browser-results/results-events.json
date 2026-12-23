@@ -136,6 +136,15 @@
    "vp": [
     "VP-094"
    ],
+   "name": "the cue report from the stored rows: button shown 1, clicked 1 (100%); hotspot shown 1, clicked 0 (0%)",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
    "name": "a cue counts once per visit: playing it again after a reload sends no second cue_shown",
    "tag": "desktop",
    "ok": true,
@@ -182,6 +191,33 @@
     "VP-096"
    ],
    "name": "no typed value reaches the backend with the field progress",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "each box the visitor moved to is recorded by NAME (ff-1-name, ff-1-email, ff-1-company), in order, never a value",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "the typed values and the address never reach the backend with the box names",
+   "tag": "desktop",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "last box touched before leaving (from stored rows): 1 left at name, 2 left at email, 1 sent",
    "tag": "desktop",
    "ok": true,
    "detail": ""
@@ -343,6 +379,15 @@
    "vp": [
     "VP-094"
    ],
+   "name": "the cue report from the stored rows: button shown 1, clicked 1 (100%); hotspot shown 1, clicked 0 (0%)",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
    "name": "a cue counts once per visit: playing it again after a reload sends no second cue_shown",
    "tag": "tablet",
    "ok": true,
@@ -389,6 +434,33 @@
     "VP-096"
    ],
    "name": "no typed value reaches the backend with the field progress",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "each box the visitor moved to is recorded by NAME (ff-1-name, ff-1-email, ff-1-company), in order, never a value",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "the typed values and the address never reach the backend with the box names",
+   "tag": "tablet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "last box touched before leaving (from stored rows): 1 left at name, 2 left at email, 1 sent",
    "tag": "tablet",
    "ok": true,
    "detail": ""
@@ -538,6 +610,15 @@
    "vp": [
     "VP-094"
    ],
+   "name": "the cue report from the stored rows: button shown 1, clicked 1 (100%); hotspot shown 1, clicked 0 (0%)",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-094"
+   ],
    "name": "a cue counts once per visit: playing it again after a reload sends no second cue_shown",
    "tag": "phone",
    "ok": true,
@@ -584,6 +665,33 @@
     "VP-096"
    ],
    "name": "no typed value reaches the backend with the field progress",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "each box the visitor moved to is recorded by NAME (ff-1-name, ff-1-email, ff-1-company), in order, never a value",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "the typed values and the address never reach the backend with the box names",
+   "tag": "phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-096"
+   ],
+   "name": "last box touched before leaving (from stored rows): 1 left at name, 2 left at email, 1 sent",
    "tag": "phone",
    "ok": true,
    "detail": ""

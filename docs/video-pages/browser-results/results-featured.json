@@ -1,0 +1,421 @@
+{
+ "checks": [
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the editor shows the Featured item picker with the page's approved items",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the picker lists the 3 approved products and the service and NOT the unapproved product",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the default is \"Automatic\" (nothing chosen yet) and the hero is not B",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "choosing B says the page now promotes it and that typed text is kept",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the preview hero shows B's name, price and live offer badge",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the hero picture is B's approved picture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the primary button goes to B's own approved purchase link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "changing the choice to C replaces B's name, price, offer and link on the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "and the button now goes to C's link, not B's",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "choosing A switches the hero to A's name and price",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the hero button is A's link after the change",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the design's own \"Watch your video\" button is kept next to the featured one (not replaced)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the Video picker lists the approved videos",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the saved page's hero carries B's words, price, picture and link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the saved page remembers the choice (profile.featured) with the video",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the hero player now plays the chosen video (kitchen tour file)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "nothing unapproved was saved on the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "no page errors in the flow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "after reopening, the picker still shows B as the chosen item",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "and the chosen video",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the reopened hero shows B (name, price, live offer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the owner typed their own headline in the real Puck sidebar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "changing the choice to C keeps the hand-typed headline and switches price, offer and button to C",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "choosing B again keeps the hand-typed headline and brings back B's price and offer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "Save stores the hand-typed headline, B's fields and the choice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "after a reload the hero still has the hand-typed headline and B's price",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "and the picker still shows B",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "Refresh from approved profile leaves the hand-typed headline and keeps B",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the unapproved product is not in the picker after reopening either",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the unapproved product is stored unapproved in the saved profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "a stored choice that points at an unapproved item never puts it on the hero (Refresh takes the earlier words out)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the page publishes through the real gate",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "GET /p/<id> answers 200",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the public hero shows B (name, price, live offer) and the hand-typed headline",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the public hero picture and button are B's",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the chosen video is in the public page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "unapproved item (name, link, picture) is absent from the public HTML",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "no discovery-only fields leak into the public HTML",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the saved hero records the offer end date the business published",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the stored page has the offer end date on the hero, the banner and the offer section",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "once the offer has ended, its words are not in the public HTML but the price and name remain",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "desktop: the browser shows B's hero and no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "desktop: no horizontal overflow and B's button is visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "phone: the browser shows B's hero and no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "phone: no horizontal overflow and B's button is visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "phone width: B's button is at least 44px tall (tap target)",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pages": {
+  "id": "QtPFzHnZiz"
+ }
+}

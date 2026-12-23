@@ -192,7 +192,7 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
     const IO = win.IntersectionObserver; const body = doc.body;
     if (typeof IO !== 'function' || !body || !doc.createElement) return;
     const h = Math.max(doc.documentElement.scrollHeight || 0, 1);
-    markerObserver = new IO((entries) => entries.forEach((en) => { if (en.isIntersecting) { const m = Number(en.target.getAttribute('data-vp-depth')); if (!done.has(m)) { done.add(m); track(`scroll_${m}`); } markerObserver.unobserve(en.target); } }));
+    markerObserver = new IO((entries) => entries.forEach((en) => { if (en.isIntersecting) { const m = Number(en.target.getAttribute('data-vp-depth')); [25, 50, 75, 100].forEach((k) => { if (k <= m && !done.has(k)) { done.add(k); track(`scroll_${k}`); } }); /* a jump (an anchor button, a fast fling) can pass a marker without ever showing it: reaching 50% means 25% was reached too */ markerObserver.unobserve(en.target); } }));
     [25, 50, 75, 100].forEach((m) => {
       const el = doc.createElement('div');
       el.setAttribute('data-vp-depth', String(m)); el.setAttribute('aria-hidden', 'true');

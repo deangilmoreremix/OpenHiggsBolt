@@ -237,7 +237,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     setBusy('Saving…'); setError(''); setBlocked([])
     try {
       const puck = sanitizePuck(data.current) || initial.puck
-      const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck } })
+      const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck, ...(initial.businessProfile && session?.site ? { businessProfile: { ...initial.businessProfile, featured: session.site.featured } } : {}) } })   // the featured item/video chosen while editing is kept with the page's profile
       // one personal link per chosen customer (their own name, company and city on the page)
       const rows = choice.selected.map(toContactFields).filter(Boolean).map((fields: any) => ({ fields }))
       let contacts: any[] = []; let contactError = ''

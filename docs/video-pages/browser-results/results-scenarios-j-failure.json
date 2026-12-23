@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:40:36.313Z",
+  "generatedAt": "2026-12-23T09:25:21.433Z",
   "scenario": "J failure recovery on the public page",
   "standIn": [
     "stand-in Supabase REST server",

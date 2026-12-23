@@ -89,12 +89,15 @@ export function applyFeatured(puck, profile, choice, { now = Date.now() } = {}) 
     let target = want[k];
     if (k === 'buttons') {
       // The sender's own first button (an address already there) is never replaced; only an empty or earlier generated one.
+      // A design's own in-page button ("#video", "#lead") is not the sender's address: the featured button goes in FRONT of it instead of being blocked by it.
       const first = Array.isArray(cur) ? cur[0] : null;
-      const free = !first || !String(first.url || '').trim() || mine;
+      const anchor = !!first && /^#/.test(String(first.url || '').trim()) && !mine;
+      const free = !first || !String(first.url || '').trim() || mine || anchor;
       if (!free) { if (r?.button) kept.push(k); return; }
       if (!r || !r.button) { if (mine) { const rest = Array.isArray(cur) ? cur.slice(1) : []; if (rest.length) p.buttons = rest; else delete p.buttons; changed.push(k); } return; }
-      target = [r.button, ...(Array.isArray(cur) ? cur.slice(1) : [])];
-      const w = [r.button, ...(Array.isArray(cur) ? cur.slice(1) : [])];
+      const tail = Array.isArray(cur) ? (anchor ? cur : cur.slice(1)) : [];
+      target = [r.button, ...tail];
+      const w = [r.button, ...tail];
       if (!same(cur, w)) { p.buttons = w; changed.push(k); }
       nextWritten[k] = w; return;
     }

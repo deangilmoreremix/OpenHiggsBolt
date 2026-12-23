@@ -86,6 +86,15 @@ describe('featured item', () => {
     expect(h.headline).toBe('My own headline'); expect(r.kept).toContain('headline');
     expect(h.chip).toBe('$25'); expect(h.buttons[0].url).toBe('https://shop.example/buy/B'); expect(h.slotImage).toContain('/B.jpg');
   });
+  it("a design's own in-page button (#video) does not block the featured button: it goes in front, and clearing the choice restores the design", () => {
+    const d = puck({ buttons: [{ label: 'Watch Your Personalized Video', url: '#video', style: 'primary' }] });
+    const on = applyFeatured(d, profile(), { kind: 'products', id: 'B' }, { now: NOW }).puck;
+    expect(heroOf(on).buttons.map((b) => b.url)).toEqual(['https://shop.example/buy/B', '#video']);
+    const other = applyFeatured(on, profile(), { kind: 'products', id: 'C' }, { now: NOW }).puck;
+    expect(heroOf(other).buttons.map((b) => b.url)).toEqual(['https://shop.example/buy/C', '#video']);
+    const off = applyFeatured(other, profile(), null).puck;
+    expect(heroOf(off).buttons).toEqual([{ label: 'Watch Your Personalized Video', url: '#video', style: 'primary' }]);
+  });
   it("a sender's own button address is never replaced", () => {
     const d = puck({ buttons: [{ label: 'Mine', url: 'https://sender.example/book', style: 'primary' }] });
     const h = heroOf(applyFeatured(d, profile(), { kind: 'products', id: 'B' }).puck);

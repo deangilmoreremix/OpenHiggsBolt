@@ -103,7 +103,7 @@ describe('live page publish gate (VP-134)', () => {
 
 describe('scroll depth through IntersectionObserver (VP-098)', () => {
   beforeEach(() => { vi.useFakeTimers(); sessionStorage.clear(); document.body.innerHTML = ''; });
-  it('records each milestone once when its marker enters the viewport', () => {
+  it('records each milestone once when its marker enters the viewport (a lower milestone the visitor jumped past is recorded with it)', () => {
     const observers = [];
     window.IntersectionObserver = class { constructor(cb) { this.cb = cb; this.targets = []; observers.push(this); } observe(t) { this.targets.push(t); } unobserve() {} disconnect() {} };
     const sent = [];
@@ -114,7 +114,7 @@ describe('scroll depth through IntersectionObserver (VP-098)', () => {
     io.cb([{ isIntersecting: true, target: io.targets[1] }]);
     io.cb([{ isIntersecting: true, target: io.targets[1] }, { isIntersecting: false, target: io.targets[2] }]);
     tr.flush();
-    expect(sent.filter((e) => e.kind.startsWith('scroll_')).map((e) => e.kind)).toEqual(['scroll_50']);
+    expect(sent.filter((e) => e.kind.startsWith('scroll_')).map((e) => e.kind)).toEqual(['scroll_25', 'scroll_50']);
     tr.stop();
     expect(document.querySelector('[data-vp-depth]')).toBeNull();
     delete window.IntersectionObserver; vi.useRealTimers();
