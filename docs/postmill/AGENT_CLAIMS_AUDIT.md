@@ -34,10 +34,8 @@
 | Autopost description: "Postmill will publish new items for you" (RSS) | `autopost-process` workflow | **False here** (workflow removed). Left unchanged on purpose; renaming it would put the claim in SmartSocial's name. |
 | Greeting: "I can schedule posts to your channels" | text only | **Fixed**: now says it plans posts on the calendar and nothing is published until approved (every language). |
 
-## What SmartVideo's own agent tools add (`services/postmill/agent-tools`)
-Bulk Create plan and render plan, one paid MuAPI generation (quote first, approval required), Postmill draft from a finished video (never sent), planning-only campaign
-and entries, publish a draft only with an explicit approval, saved business profiles and discovery campaigns (read-only), Openverse/Pexels/Pixabay search. They are loaded
-only when `SMARTVIDEO_AGENT_TOOLS_MODULE` is set; the composition root that binds them to live services is not deployed.
+## What SmartVideo's own agent tools add (`services/postmill/agent-tools`, updated 2026-12-23)
+16 tools (table with classes, permissions and host services in `AGENT_TOOLS_HOOK.md`): saved business profiles and discovery campaign progress (read), Openverse/Pexels/Pixabay search (read), Bulk Create projects in Free Personalization Mode (write, zero paid calls), a render plan (read; nothing is rendered), a Free/Hybrid/Full AI plan and price (read; starts nothing), MuAPI job status and connected-account listing (read), a Postmill draft from a finished video (write, never sent), planning-only campaigns and calendar entries (write), and ONE paid MuAPI generation (paid: quote first, the person's SpendAuthorization for that exact plan, hard per-call maximum). **There is no publishing tool**: the earlier `smartvideoPostmillPublish` was removed, so the agent has no way to post anything; calendar dates are planning only, and each tool's description says so. They load only when `SMARTVIDEO_AGENT_TOOLS_MODULE` is set; the composition root that binds them to live services is not written and every adapter is a stub in the evidence, so none of this has touched a live service. In the patched backend a paid call stays blocked after upstream's approval until the host can inject the SpendAuthorization.
 
 ## Recommended fixes (not done)
 1. Build the MuAPI adapter (BLOCKERS #7) so channels, publishing and analytics exist, always behind the approval gate; until then
