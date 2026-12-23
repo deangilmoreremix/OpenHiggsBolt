@@ -1540,6 +1540,7 @@ function normalizePreviewSettingsCore(raw: unknown): PersonalizationPreviewSetti
     const v = raw[k]
     if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.min(10, v)
   }
+  if (typeof raw.endCardLogoDelay === 'number' && Number.isFinite(raw.endCardLogoDelay) && raw.endCardLogoDelay > 0) out.endCardLogoDelay = Math.min(12, Math.round(raw.endCardLogoDelay))
   if (typeof raw.audioSolo === 'string' && raw.audioSolo) out.audioSolo = raw.audioSolo
 
    // The applied Remotion design. Absent in projects saved before the design
