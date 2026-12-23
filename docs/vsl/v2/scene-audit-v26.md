@@ -20,6 +20,10 @@ Method: all 149 narration lines (transcript with timestamps) were checked agains
 - 758.9 to 764.4 s: "real software with sample results" re-voiced as "real software and real runs"; the card "REAL SOFTWARE. SAMPLE RESULTS." now reads "REAL SOFTWARE. REAL RUNS.". Voice: Kokoro am_michael, same as the rest.
 - Correction to the v2.7 list: the AI Apps scene is not late. The Muapi tab is on screen while the narration says "see the estimated price and generate", and AI Apps appears as the narration says "AI apps".
 
+## Fixed in v2.9 (one new b-roll clip, $0.18; a second take, $0.18, not used)
+- 88.1 to 92.15 s "generic output, the same glossy look everyone else gets": the kept fantasy-throne clip (a floating throne over lava, pillarboxed with blurred sides) did not read as generic business output. Replaced with a generated glossy, stock-style product ad (a bottle on a pastel gradient with lens flares). Audio unchanged. The "GENERIC" cards before and after it are untouched.
+- Open: the generated bottle shows a garbled brand name, which AI video models cannot spell; it is small and moves, but a viewer could notice it.
+
 ## Still wrong or weak (not fixed)
 - 447 to 454 s "switch to video mode, add new audio and resync": the Lip Sync studio is shown in portrait mode.
 - The Layers panel still shows the built-in "Wild Beauty" sample card (about 534 to 541 s); the Video Pages design has template placeholder copy.
