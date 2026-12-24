@@ -132,6 +132,14 @@ async function main() {
         const box = await p.locator('[data-testid=share-card] > svg').boundingBox(); assert(box && Math.abs(box.width / box.height - 1200 / 630) < 0.02, 'aspect ' + JSON.stringify(box));
         await p.locator('[data-testid=share-assets]').screenshot({ path: path.join(OUT, 'browser-verify-share-assets.jpg'), type: 'jpeg', quality: 60 });
       });
+      await check(['VP-114', 'VP-132'], 'the sharing pictures fit tablet and phone widths: the 1200 px card scales down and nothing scrolls sideways (found by features-publish.cjs when the card was first added)', async () => {
+        for (const [w, h] of [[768, 1024], [390, 844]]) {
+          await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(300);
+          const m = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - window.innerWidth, card: document.querySelector('[data-testid=share-card] > svg').getBoundingClientRect().width }));
+          assert(m.over <= 0, `${w}px: scrolls sideways by ${m.over}`); assert(m.card > 150 && m.card <= w, `${w}px: card is ${m.card}px wide`);
+        }
+        await p.setViewportSize({ width: 1400, height: 1000 });
+      });
       await check(['VP-114'], 'Social card (PNG) downloads a real 1200 x 630 PNG that is not blank', async () => {
         const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.getByRole('button', { name: 'Social card (PNG)' }).click()]);
         const file = path.join(OUT, 'closeout-card.png'); await dl.saveAs(file); const buf = fs.readFileSync(file);

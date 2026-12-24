@@ -195,7 +195,7 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
         <p className={ui.label}>Branded sharing pictures</p>
         {!secure ? <p className="text-xs text-white/60 mt-2">{NEEDS_HTTPS_NOTE}</p> : (
           <>
-            <div className="bg-white mt-2 w-full max-w-sm" role="img" aria-label="Social card preview" data-testid="share-card" dangerouslySetInnerHTML={{ __html: cardSvg }} />
+            <div className="bg-white mt-2 w-full max-w-sm overflow-hidden [&>svg]:block [&>svg]:w-full [&>svg]:h-auto" role="img" aria-label="Social card preview" data-testid="share-card" dangerouslySetInnerHTML={{ __html: cardSvg }} />
             <p className="text-[11px] text-white/50 mt-2">Made from this page's colours, title and link: a 1200 x 630 social card and a QR code in your accent colour ({colors.accent}; near-black instead if the accent would be hard to scan, now {qrInk(colors.accent)}). These are downloads. Upload the card where you host pictures and paste its https link in "Social card picture" above; it is not hosted for you.</p>
             <div className="flex flex-wrap gap-2 mt-2">
               <button type="button" className={ui.ghost} onClick={() => svgToPng(cardSvg, 1200, 630, `${pub.slug || 'page'}-social-card.png`)} disabled={!cardSvg}><Download size={14} aria-hidden />Social card (PNG)</button>
