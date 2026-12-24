@@ -109,3 +109,14 @@ describe('SmartAgentSDR tab', () => {
     })
   })
 })
+
+describe('SmartAgentSDR preview tooltips', () => {
+  it('every control in the preview has one, shown on hover', async () => {
+    const { container } = render(<AgentSDR />)
+    await screen.findByText('Preview — unlock SmartAgentSDR to use it')
+    const controls = [...container.querySelectorAll('[data-preview-action]')]
+    expect(controls.filter((c) => !c.getAttribute('data-tip')).map((c) => c.textContent)).toEqual([])
+    fireEvent.pointerOver(controls[0])
+    expect(screen.getByRole('tooltip').textContent).toBe(controls[0].getAttribute('data-tip'))
+  })
+})

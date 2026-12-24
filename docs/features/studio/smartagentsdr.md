@@ -20,6 +20,10 @@ code:
 
 SmartAgentSDR is an AI sales development platform: lead database, email, LinkedIn and WhatsApp outreach, and an AI-assisted CRM, for teams that self-host. It runs as a standalone application inside SmartVideo GO at `/studio/agentsdr`, framed from its own Beam pod (`agentsdr.smartvid.app`). Customers sign in once with their SmartVideo Clerk account — there is no separate SmartAgentSDR login, no second password, and no new customer registration.
 
+Vendored upstream commit `0eb81a2` (2026-12-17): adds Meetings (Google Calendar, Fathom), several pipelines with owners, deal fields and lead tasks. The pod
+runs upstream's database migrations once each, after a dump (`apps/agentsdr/beam/migrations.txt`). Tooltips are in `apps/agentsdr/host/overlay/src/components/help/`.
+Instructions: https://smartvid.app/smartagentsdr-help/ (built by remix-new-editor), linked from the studio.
+
 ## Who can use it
 
 SmartAgentSDR is **sold separately** (its own Stripe product, entitlement `smart_agent_sdr`). Everyone can open the studio and look around: without the purchase they see a locked preview of the real app (sample data, read-only), and every action opens the "Unlock SmartAgentSDR" prompt. Only users with a `smart_agent_sdr` entitlement (a Stripe purchase with an active or lifetime status) and the super user get a live workspace. Base SmartVideo GO access (free for every signed-in user) does not unlock it, and no other studio purchase does either.
