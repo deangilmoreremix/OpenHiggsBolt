@@ -65,10 +65,12 @@ const OBJECTIVE_LABEL: Record<string, string> = { leads: 'Get leads', bookings: 
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
-export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect, ownerId: ownerOverride }: {
+export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect, website: initialWebsite, ownerId: ownerOverride }: {
   video: Video | null
   customers?: any[]
   preselect?: 'active' | 'all'
+  /** Opens on "Create from website" with this address in the box (the person still presses Read my website). */
+  website?: string
   /** The signed-in owner's id. Normally read from Clerk; given only by the e2e harness, whose browser is signed out. */
   ownerId?: string | null
   onPick?: (p: PickedPage) => void
@@ -77,9 +79,9 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
 }) {
   // The video or picture going on the page: given by the studio, or chosen here (library, upload or link).
   const [video, setVideo] = useState<Video | null>(initialVideo)
-  const [view, setView] = useState<'grid' | 'edit' | 'done' | 'site'>('grid')
+  const [view, setView] = useState<'grid' | 'edit' | 'done' | 'site'>(initialWebsite ? 'site' : 'grid')
   // "Create from website": address + goal -> read the site -> owner reviews -> recommended designs
-  const [siteUrl, setSiteUrl] = useState('')
+  const [siteUrl, setSiteUrl] = useState(initialWebsite || '')
   const [objective, setObjective] = useState('leads')
   const [siteStep, setSiteStep] = useState<'form' | 'review' | 'pick' | 'summary'>('form')
   const [catalog, setCatalog] = useState<CatalogSelections>({})   // which approved products / services go on the page, in what order (Task 06)

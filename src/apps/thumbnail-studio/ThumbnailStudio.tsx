@@ -11,6 +11,8 @@ import { ImageGallery, MuapiImageStream, ImageEditor } from '@/shared/components
 import { PublishStep } from '@/components/SocialPublishProvider'
 import { VideoPageStep } from '@/components/VideoPageStep'
 import ThumbnailDesigner from '@/components/social-publishing/thumbnail/designer/ThumbnailDesigner'
+import type { ThumbData } from '@/components/social-publishing/thumbnail/designer/personalized/data'
+import { clearHandoffSlot, peekHandoffSlot, thumbDataFromHandoff } from '@/src/lib/smartreports/handoff'
 import type { DesignerResult } from '@/components/social-publishing/thumbnail/designer/ThumbnailDesigner'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import type { GeneratedImage, GenerationRequest, SizePreset } from '@/shared/components/ImageGen'
@@ -269,7 +271,10 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
   const { requireEntitlement } = useSmartVideoAccess();
 
   // Tabs
-  const [activeTab, setActiveTab] = useState<'generate' | 'design' | 'mine' | 'community'>('generate')
+  // A business handed over by a finished SmartReports audit: open the free designer on the Personalize tab with it filled in (nothing is generated or published).
+  const [fromReport] = useState(() => peekHandoffSlot('thumbnail'))
+  useEffect(() => { clearHandoffSlot('thumbnail') }, [])
+  const [activeTab, setActiveTab] = useState<'generate' | 'design' | 'mine' | 'community'>(fromReport ? 'design' : 'generate')
 
   // Generate form
   const [prompt, setPrompt] = useState('')
@@ -1040,6 +1045,7 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
             <ThumbnailDesigner
               aspectRatio={selectedSize.ratio}
               headline=""
+              personalization={fromReport ? (thumbDataFromHandoff(fromReport) as Partial<ThumbData>) : undefined}
               onDone={handleFreeDesignDone}
               onCancel={() => setActiveTab('generate')}
             />

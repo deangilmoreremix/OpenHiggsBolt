@@ -43,6 +43,14 @@ code:
   - apps/smartreports-brand/patches/per-person-openai.mjs
   - apps/smartreports-brand/patches/files/public-only-fetch.ts
   - apps/smartreports-brand/gateway/auditInput.mjs
+  - src/lib/smartreports/handoff.ts
+  - src/lib/smartsales/briefing.ts
+  - src/apps/video-pages/LandingPagePicker.tsx
+  - src/apps/video-pages/LandingPagePickerModal.tsx
+  - src/apps/thumbnail-studio/ThumbnailStudio.tsx
+  - src/shared/personalization/guided/SmartReportsAuditAction.tsx
+  - apps/smartreports-brand/free-audit/src/handoff.mjs
+  - apps/smartreports-brand/free-audit/src/ui/handoff.js
 ---
 
 ## What it does
@@ -61,6 +69,10 @@ The free site audit also gives **Word, PowerPoint and Excel downloads**, **annot
 **Market scan** (sidebar entry) takes a town, a kind of business and a radius and, with no keys, shows local competitors on a map, the areas that list none, businesses with no website, US demographics and purchasing power (Census), how crowded the industry is (County Business Patterns), industry wages and local unemployment (BLS), an opportunity score with reasons and a prospect CSV. The free audit also validates structured data, finds services and products, detects the platform and outdated libraries, flags duplicate content, blog freshness and video opportunities, grades security headers with the Mozilla Observatory, adds a business-identity card (GLEIF, Wikidata, SEC EDGAR), social activity for public Bluesky and Mastodon profiles and research links (Google Ads Transparency, Trends, Meta Ad Library), and reads a Search Console CSV export in the browser. Search Console, Analytics and YouTube Analytics are not connected directly (they need each client's Google sign-in).
 
 The main audit's own AI narrative also uses the person's own OpenAI key: a build-time patch (`patches/per-person-openai.mjs`, applied to a copy of upstream in the Dockerfile, never to `apps/smartreports`) reads the key from a header the gateway adds from that person's in-memory key; with no key the narrative is skipped.
+
+## Next steps from an audit
+
+A finished free audit has a "Use this audit" card. Create personalized video opens the video report page and Create outreach message jumps to Sales content, both inside the service. Three more actions appear only after this page answers the frame's hello with what it can open: **Practice sales pitch** (saves a SmartSales briefing with the audit's facts marked found or assumed, then opens SmartSales AI behind its own plan check), **Create personalized thumbnail** (opens the Thumbnail Studio designer with the business name, colour, logo and offer filled in, from a one-use session slot) and **Create video page** (opens Video Pages on Create from website with the https address in the box; nothing is read until the person presses Read my website). In Lead Finder's guided find-a-business step, a business with its own website has an **Audit website** link that opens `/studio/smartreports?website=&name=&place=`, which fills the new-audit form and starts nothing. The message between the frame and this page is text only, is accepted only from the frame's own window and origin, is capped in size and number, and is cleaned field by field; nothing is created, published or sent. Code: `src/lib/smartreports/handoff.ts`, the listener in `SmartReports.jsx`.
 
 ## Where in the app
 Studio menu > Finish > Marketing & Outreach > SmartReports. Anyone can open the tab; people without SmartVideo full access see an Unlock button instead of the service.

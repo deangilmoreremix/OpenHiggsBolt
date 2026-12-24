@@ -12,10 +12,17 @@
 // Anyone can open the tab. Buyers get the service; everyone else gets an Unlock button (the shared UpgradeModal), never the service itself.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider';
+import { ENTITLEMENTS } from '@/access/entitlements';
+import { saveBriefing } from '@/src/lib/smartsales/briefing';
+import { openSmartSalesHref } from '@/src/lib/smartsalesNav';
+import { openBusinessPractice } from '@/src/lib/smartsalesLinks.js';
+import { OPEN_VIDEO_PAGES_EVENT } from '@/src/apps/video-pages/LandingPagePicker';
+import { HANDOFF_ACTIONS, briefingFromHandoff, hostMessage, isHello, parseHandoff, saveHandoffSlot, withAuditParams } from '@/src/lib/smartreports/handoff';
 
 export const SMARTREPORTS_SOURCE_URL = 'https://github.com/deangilmoreremix/openhiggsbolt/tree/main/apps/smartreports';
 const SESSION_ENDPOINT = '/api/smartreports/session';
 const REAUTH_LIMIT = 3; // sign-in requests per minute from the frame, so a broken setup cannot loop
+const HANDOFF_LIMIT = 10; // handoffs per minute from the frame
 
 /** What the session endpoint's answer means: { url, origin } to open, or { problem } = 'locked' | 'not_configured' | 'unavailable'. */
 export function readSessionAnswer(status, body) {
@@ -55,8 +62,30 @@ function Notice({ title, text, action }) {
   );
 }
 
+/** What happens when the framed service hands a business to one of this app's studios. It only opens the studio with the business filled in: nothing is created, published or sent. Returns a short notice when it could not. */
+export function runHandoff({ action, payload }, { requireEntitlement } = {}) {
+  if (action === 'practice') {
+    const briefing = briefingFromHandoff(payload);
+    if (!briefing) return 'That business could not be opened in SmartSales AI.';
+    const go = () => { saveBriefing(briefing); openSmartSalesHref(openBusinessPractice({ source: 'smartreports', businessName: briefing.businessName })); };
+    if (typeof requireEntitlement === 'function') void requireEntitlement(ENTITLEMENTS.SMART_SALES_AI, go); else go(); // SmartSales AI keeps its own purchase check
+    return '';
+  }
+  if (action === 'thumbnail') {
+    if (!saveHandoffSlot(payload, 'thumbnail')) return 'This browser would not keep the business for the thumbnail designer.';
+    window.dispatchEvent(new CustomEvent('storyboard:send-to', { detail: { target: 'thumbnail-studio' } }));
+    return '';
+  }
+  if (action === 'video-page') {
+    if (!payload.business.website) return 'This audit has no https website for Video Pages to read.';
+    window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { website: payload.business.website } }));
+    return '';
+  }
+  return '';
+}
+
 export default function SmartReports() {
-  const { isLoading, isPaid, isSuperUser, isSignedIn, userId = '', openUpgradeModal } = useSmartVideoAccess();
+  const { isLoading, isPaid, isSuperUser, isSignedIn, userId = '', openUpgradeModal, requireEntitlement } = useSmartVideoAccess();
   const buyer = Boolean(isSignedIn && (isPaid || isSuperUser));
   // frame: null | { url, origin }; problem: '' | 'locked' | 'not_configured' | 'unavailable'
   const [frame, setFrame] = useState(null);
@@ -64,6 +93,8 @@ export default function SmartReports() {
   const iframeRef = useRef(null);
   const frameOriginRef = useRef('');
   const recentRef = useRef([]);
+  const handoffsRef = useRef([]);
+  const [notice, setNotice] = useState('');
   const busyRef = useRef(false);
   // The person this tab is for right now. A way in is only ever shown to the person it was requested for.
   const userRef = useRef(userId);
@@ -83,7 +114,8 @@ export default function SmartReports() {
     if (answer.url) {
       frameOriginRef.current = answer.origin;
       setProblem('');
-      setFrame({ ...answer, user: forUser });
+      // Lead Finder links here with ?website=…&name=…&place=…; the service lands on the free audit with the form filled in (it still waits for the person to press Audit).
+      setFrame({ ...answer, url: withAuditParams(answer.url, typeof window === 'undefined' ? '' : window.location.search), user: forUser });
     } else {
       frameOriginRef.current = '';
       setFrame(null);
@@ -103,7 +135,19 @@ export default function SmartReports() {
   // The frame says "ask SmartVideo for a new way in" when its session has ended. Only that frame, from the service's origin, a few times a minute.
   useEffect(() => {
     const onMessage = (e) => {
-      if (!iframeRef.current || e.source !== iframeRef.current.contentWindow || e.origin !== frameOriginRef.current || e.data?.type !== 'smartreports:reauth') return;
+      if (!iframeRef.current || e.source !== iframeRef.current.contentWindow || e.origin !== frameOriginRef.current) return;
+      // The framed page asks which studios here it may hand a business to; the answer goes back to that origin only and carries no data.
+      if (isHello(e.data)) { e.source.postMessage(hostMessage(HANDOFF_ACTIONS), frameOriginRef.current); return; }
+      if (e.data?.type === 'smartreports:handoff') {
+        const t0 = Date.now();
+        handoffsRef.current = handoffsRef.current.filter((x) => t0 - x < 60_000);
+        const msg = parseHandoff(e.data);
+        if (!msg || handoffsRef.current.length >= HANDOFF_LIMIT) return;
+        handoffsRef.current.push(t0);
+        setNotice(runHandoff(msg, { requireEntitlement }));
+        return;
+      }
+      if (e.data?.type !== 'smartreports:reauth') return;
       const t = Date.now();
       recentRef.current = recentRef.current.filter((x) => t - x < 60_000);
       if (recentRef.current.length >= REAUTH_LIMIT) { setFrame(null); setProblem('unavailable'); return; }
@@ -112,7 +156,7 @@ export default function SmartReports() {
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [open]);
+  }, [open, requireEntitlement]);
 
   const retry = () => { setProblem(''); open(); };
   const unlock = () => openUpgradeModal('smartreports');
@@ -128,7 +172,8 @@ export default function SmartReports() {
 
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#09090b' }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '6px 14px', borderBottom: '1px solid #1f1f23', fontSize: 12.5 }}>
+      <div style={{ display: 'flex', justifyContent: notice ? 'space-between' : 'flex-end', padding: '6px 14px', borderBottom: '1px solid #1f1f23', fontSize: 12.5 }}>
+        {notice ? <span role="status" style={{ color: '#fbbf24' }}>{notice}</span> : null}
         <a href={SMARTREPORTS_SOURCE_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#a1a1aa' }}>Source code (AGPL-3.0)</a>
       </div>
       <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>{body}</div>
