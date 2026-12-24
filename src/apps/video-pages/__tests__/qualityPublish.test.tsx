@@ -97,6 +97,21 @@ describe('PublishPanel', () => {
     expect(host.querySelector('[data-testid=page-path]')?.textContent).toBe('/p/abc123')
     expect(host.querySelector('[data-testid=slug-pending]')?.textContent).toMatch(/my-page.*goes live when custom links are switched on/)
   })
+  it('offers a branded social card and a QR in the page accent colour, and none of it on a non-https address (VP-114)', async () => {
+    const page = { id: 'abc123', title: 'Winter menu', config: { puck: { root: { props: { accent: '#b02a37', background: '#fff8f0', text: '#222222' } } }, businessProfile: { business: { name: { value: 'Luna Trattoria' } } } } }
+    const { host } = mount(<PublishPanel page={page} publish={{}} onChange={() => {}} origin="https://smartvid.app" />)
+    await flush()
+    const card = host.querySelector('[data-testid=share-card]')!.innerHTML
+    for (const w of ['Winter menu', 'Luna Trattoria', 'smartvid.app/p/abc123', '#b02a37']) expect(card).toContain(w)
+    expect(card).toContain('stroke="#b02a37"')
+    const labels = Array.from(host.querySelectorAll('[data-testid=share-assets] button')).map((b) => b.textContent)
+    expect(labels).toEqual(expect.arrayContaining(['Social card (PNG)', 'Social card (SVG)', 'Branded QR (SVG)', 'Branded QR (PNG)']))
+    document.body.innerHTML = ''
+    const http = mount(<PublishPanel page={page} publish={{}} onChange={() => {}} origin="http://localhost:3000" />)
+    await flush()
+    expect(http.host.querySelector('[data-testid=share-card]')).toBeNull()
+    expect(http.host.querySelector('[data-testid=share-assets]')?.textContent).toMatch(/https/i)
+  })
   it('explains instead of going blank on a non-https address (QR and embed)', async () => {
     const { host } = mount(<PublishPanel page={{ id: 'abc123', title: 'T' }} publish={{}} onChange={() => {}} origin="http://localhost:3111" />)
     await flush()
