@@ -18,11 +18,10 @@ import {
  */
 
 type Phase = 'idle' | 'requesting' | 'loading' | 'ready' | 'failed';
-type Failure = 'signin' | 'payment' | 'email' | 'unavailable' | 'network' | 'timeout' | 'reauth';
+type Failure = 'signin' | 'email' | 'unavailable' | 'network' | 'timeout' | 'reauth';
 
 const FAILURES: Record<Failure, { title: string; text: string }> = {
   signin: { title: 'Sign in again', text: 'Your SmartVideo session ended. Sign in and start Advanced AI again.' },
-  payment: { title: 'Advanced AI is part of SmartSales AI', text: 'Your account does not include SmartSales AI yet.' },
   email: { title: 'Verify your email first', text: 'Confirm your email address in your SmartVideo account, then start Advanced AI again.' },
   unavailable: { title: 'Advanced AI is not available right now', text: 'We could not open it. Free Practice and Local AI still work. Try again in a moment.' },
   network: { title: 'Could not reach SmartVideo', text: 'Check your connection and try again.' },
@@ -45,7 +44,6 @@ export interface AdvancedAIProps {
   context?: PracticeContext;
   onBackToFree: () => void;
   onOpenSettings?: () => void;
-  onUpgrade?: () => void;
   endpoint?: string;
   /**
    * An original Décroche screen to open (dashboard, team, business profile...). `n` changes on every request so asking for the same
@@ -56,14 +54,19 @@ export interface AdvancedAIProps {
   onOrigin?: (origin: string | null) => void;
   /** A screen to land on after the customer clicks Start (a `?intent=hosted&view=` link). It never starts Advanced AI by itself. */
   initialView?: HostedViewId | null;
+  /** The customer chose the full workspace: the studio hides its own sidebar so the hosted app (which has its own) fills the page. */
+  onWorkspaceChange?: (on: boolean) => void;
 }
 
-export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, onUpgrade, endpoint = '/api/smartsales/session', request, onOrigin, initialView }: AdvancedAIProps) {
+export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, endpoint = '/api/smartsales/session', request, onOrigin, initialView, onWorkspaceChange }: AdvancedAIProps) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [src, setSrc] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const [workspace, setWorkspace] = useState(false);
+  const workspaceTouched = useRef(false); // once the customer picks, never override it
+  const [isFull, setIsFull] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const originRef = useRef<string | null>(null);
   const recent = useRef<number[]>([]);
@@ -103,7 +106,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
         return body.url as string;
       }
       const err = new Error(String(body?.error || res.status)) as Error & { failure: Failure };
-      err.failure = res.status === 401 ? 'signin' : res.status === 403 && body?.error === 'email_not_verified' ? 'email' : res.status === 403 ? 'payment' : 'unavailable';
+      err.failure = res.status === 401 ? 'signin' : res.status === 403 && body?.error === 'email_not_verified' ? 'email' : 'unavailable';
       throw err;
     } finally {
       clearTimeout(timer);
@@ -210,7 +213,21 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
   }, [customerId]);
 
   const back = () => { setSrc(null); setPhase('idle'); pendingView.current = null; resetBeam(); void logoutPod(originRef.current); originRef.current = null; onOriginRef.current?.(null); onBackToFree(); };
-  const fullscreen = () => { void boxRef.current?.requestFullscreen?.().catch(() => undefined); };
+  const fullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined);
+    else void boxRef.current?.requestFullscreen?.().catch(() => undefined);
+  };
+  useEffect(() => {
+    const sync = () => setIsFull(document.fullscreenElement === boxRef.current);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  // The full workspace only makes sense while the hosted app is open; leaving it (back, failure, sign-out) restores the studio sidebar.
+  const live = phase === 'ready' || phase === 'loading';
+  useEffect(() => { onWorkspaceChange?.(workspace && live); }, [workspace, live, onWorkspaceChange]);
+  // The hosted app has its own original sidebar: when it opens it takes the whole page, so there is one sidebar and not two.
+  useEffect(() => { if (phase === 'ready' && !workspaceTouched.current) setWorkspace(true); }, [phase]);
+  useEffect(() => () => onWorkspaceChange?.(false), [onWorkspaceChange]);
   const stage = stageForElapsed(elapsed);
   const busy = phase === 'requesting' || phase === 'loading';
 
@@ -221,20 +238,49 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
           <h2 className="ss-display text-lg font-bold">Advanced AI</h2>
           <p className="text-xs text-ss-ink3">Live AI customers, scenario writing and deeper coaching</p>
         </div>
-        <div className="flex items-center gap-2">
-          {phase === 'ready' && (
-            <button type="button" onClick={fullscreen} className="rounded-lg border border-ss-line px-3 py-1.5 text-xs font-semibold hover:bg-ss-sunken">Fullscreen</button>
+        <div className="flex flex-wrap items-center gap-2">
+          {live && (
+            <details data-testid="hosted-menu" className="relative">
+              <summary className="cursor-pointer list-none rounded-lg border border-ss-line px-3 py-1.5 text-xs font-semibold hover:bg-ss-sunken">All screens</summary>
+              <div role="group" aria-label="Advanced AI screens" className="absolute left-0 z-20 mt-1 w-56 max-w-[calc(100vw-2rem)] sm:left-auto sm:right-0 rounded-lg border border-ss-line bg-ss-bg p-2 shadow-lg">
+                {HOSTED_GROUPS.map((g) => (
+                  <div key={g.id} className="py-1">
+                    <p className="px-2 text-[10px] font-semibold uppercase tracking-wider text-ss-ink3">{g.label}</p>
+                    {HOSTED_VIEWS.filter((v) => v.group === g.id).map((v) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        data-hosted-view={v.id}
+                        aria-current={activeView === v.id ? 'page' : undefined}
+                        title={`${v.help}${v.manager ? ' Needs a manager account in your workspace.' : ''}`}
+                        onClick={(e) => { (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open'); openView(v.id); }}
+                        className={`block w-full rounded-md px-2 py-1 text-left text-xs ${activeView === v.id ? 'bg-ss-sunken font-semibold text-ss-ink' : 'text-ss-ink2 hover:text-ss-ink'}`}
+                      >
+                        {v.label}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </details>
           )}
-          <button type="button" onClick={back} className="rounded-lg border border-ss-line px-3 py-1.5 text-xs font-semibold hover:bg-ss-sunken">Back to free practice</button>
+          {phase === 'ready' && (
+            <button type="button" onClick={() => { workspaceTouched.current = true; setWorkspace((w) => !w); }} aria-pressed={workspace} className="rounded-lg border border-ss-line px-3 py-1.5 text-xs font-semibold hover:bg-ss-sunken">{workspace ? 'Show studio menu' : 'Full workspace'}</button>
+          )}
+          {phase === 'ready' && (
+            <button type="button" onClick={fullscreen} aria-pressed={isFull} className="rounded-lg border border-ss-line px-3 py-1.5 text-xs font-semibold hover:bg-ss-sunken">{isFull ? 'Exit fullscreen' : 'Fullscreen'}</button>
+          )}
+          <button type="button" onClick={back} className="whitespace-nowrap rounded-lg border border-ss-line px-3 py-1.5 text-xs font-semibold hover:bg-ss-sunken">Back to free practice</button>
         </div>
       </header>
 
+      {!live && (
       <nav aria-label="Advanced AI screens" data-testid="hosted-nav" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-ss-line px-4 py-2">
         {HOSTED_GROUPS.map((g) => (
           <div key={g.id} className="flex flex-wrap items-center gap-1" role="group" aria-label={g.label}>
             <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-ss-ink3">{g.label}</span>
             {HOSTED_VIEWS.filter((v) => v.group === g.id).map((v) => {
-              const on = (phase === 'ready' || phase === 'loading') && activeView === v.id;
+              const on = live && activeView === v.id;
               return (
                 <button
                   key={v.id}
@@ -252,6 +298,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
           </div>
         ))}
       </nav>
+      )}
 
       <div className="relative flex-1">
         {src && (
@@ -293,9 +340,7 @@ export function AdvancedAI({ customerId, context, onBackToFree, onOpenSettings, 
             <h3 className="text-lg font-bold">{FAILURES[failure].title}</h3>
             <p className="max-w-md text-sm text-ss-ink2">{FAILURES[failure].text}</p>
             <div className="flex gap-2">
-              {failure === 'payment' && onUpgrade
-                ? <button type="button" onClick={onUpgrade} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-ss-onaction">See SmartSales AI</button>
-                : <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-ss-onaction">Retry</button>}
+              <button type="button" onClick={onStart} className="rounded-lg bg-ss-action px-5 py-2 text-sm font-semibold text-ss-onaction">Retry</button>
               <button type="button" onClick={back} className="rounded-lg border border-ss-line px-5 py-2 text-sm font-semibold hover:bg-ss-sunken">Back to free practice</button>
             </div>
           </div>

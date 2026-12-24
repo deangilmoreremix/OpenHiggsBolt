@@ -6,7 +6,7 @@ added: 2026-12-16
 pr: deangilmoreremix/OpenHiggsBolt#443
 route: Personalize modal > Add images / Add photos zones (free stock picker), product images zone (free audio)
 code:
-  - netlify/functions/openverse.js
+  - netlify/functions/openverse.mjs
   - src/shared/personalization/openverseMedia.ts
   - src/shared/personalization/OpenverseAudioPicker.tsx
   - src/shared/personalization/StockMediaPicker.tsx

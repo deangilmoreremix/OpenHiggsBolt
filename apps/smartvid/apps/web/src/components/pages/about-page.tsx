@@ -41,7 +41,7 @@ interface AboutResource {
 	external?: boolean;
 }
 
-const SUPPORT_EMAIL = "team@smartvid.org";
+const SUPPORT_EMAIL = "support@smartvid.app";
 
 type LatestVersionState =
 	| { status: "available"; version: string }
@@ -49,7 +49,7 @@ type LatestVersionState =
 	| { status: "error"; error?: string }
 	| null;
 
-const SHARE_TARGET_URL = "https://vidbee.org";
+const SHARE_TARGET_URL = "https://go.smartvid.app";
 const APP_VERSION = __APP_VERSION__;
 const GITHUB_RELEASES_API =
 	"https://api.github.com/repos/nexmoe/VidBee/releases/latest";
@@ -129,7 +129,7 @@ export const AboutPage = () => {
 	}, []);
 
 	const handleGoToDownload = () => {
-		openShareUrl("https://vidbee.org/download/");
+		openShareUrl("/smartviddownloader-help/");
 	};
 
 	const handleCheckForUpdates = async () => {
@@ -274,15 +274,7 @@ export const AboutPage = () => {
 				label: t("about.resources.website"),
 				description: t("about.resources.websiteDescription"),
 				actionLabel: t("about.actions.visit"),
-				href: "https://vidbee.org/",
-				external: true,
-			},
-			{
-				icon: FileText,
-				label: t("about.resources.changelog"),
-				description: t("about.resources.changelogDescription"),
-				actionLabel: t("about.actions.view"),
-				href: "https://github.com/nexmoe/VidBee/releases",
+				href: "/smartviddownloader-help/",
 				external: true,
 			},
 		],
@@ -343,17 +335,7 @@ export const AboutPage = () => {
 												) : null}
 											</div>
 											<div className="flex flex-wrap items-center gap-2">
-												<Button asChild size="sm" variant="outline">
-													<a
-														aria-label={t("about.actions.openRepo")}
-														href="https://github.com/nexmoe/vidbee"
-														rel="noreferrer"
-														target="_blank"
-													>
-														<Github className="h-3.5 w-3.5" />
-													</a>
-												</Button>
-												{latestVersionState?.status === "available" ? (
+												{false ? (
 													<Button
 														className="gap-2"
 														onClick={handleGoToDownload}
@@ -364,14 +346,6 @@ export const AboutPage = () => {
 														{t("about.actions.goToDownload")}
 													</Button>
 												) : null}
-												<Button
-													className="gap-2"
-													onClick={handleCheckForUpdates}
-													size="sm"
-												>
-													<RefreshCw className="h-3.5 w-3.5" />
-													{t("about.actions.checkUpdates")}
-												</Button>
 											</div>
 										</div>
 										<p className="text-muted-foreground text-sm">
@@ -448,77 +422,6 @@ export const AboutPage = () => {
 									</div>
 								</>
 							)}
-						</CardContent>
-					</Card>
-
-					<div className="grid gap-4 sm:grid-cols-2">
-						{OTHER_PRODUCTS.map((product) => (
-							<OtherProductCard
-								description={t(`about.otherProducts.${product.id}.description`)}
-								domain={product.domain}
-								href={product.url}
-								key={product.id}
-								name={t(`about.otherProducts.${product.id}.name`)}
-								visitLabel={t("about.actions.visit")}
-							/>
-						))}
-					</div>
-
-					<Card>
-						<CardHeader>
-							<CardTitle>{t("about.shareTitle")}</CardTitle>
-						</CardHeader>
-						<CardContent className="space-y-4">
-							<div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-								<p className="text-muted-foreground text-sm md:max-w-md">
-									{t("about.shareSupport")}
-								</p>
-								<div className="flex flex-wrap gap-2">
-									<Button
-										className="gap-2"
-										onClick={handleShareTwitter}
-										size="sm"
-										variant="outline"
-									>
-										<Twitter className="h-4 w-4" />
-										{t("about.shareActions.twitter")}
-									</Button>
-									<Button
-										className="gap-2"
-										onClick={handleShareFacebook}
-										size="sm"
-										variant="outline"
-									>
-										<Facebook className="h-4 w-4" />
-										{t("about.shareActions.facebook")}
-									</Button>
-									<Button
-										className="gap-2"
-										onClick={handleCopyShareLink}
-										size="sm"
-										variant="secondary"
-									>
-										<LinkIcon className="h-4 w-4" />
-										{t("about.shareActions.copy")}
-									</Button>
-								</div>
-							</div>
-							<div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-								<p className="text-muted-foreground text-sm md:max-w-md">
-									{t("about.followAuthorSupport")}
-								</p>
-								<div className="flex flex-wrap gap-2">
-									<Button
-										className="gap-2"
-										onClick={() => openShareUrl("https://x.com/nexmoe")}
-										size="sm"
-										variant="outline"
-									>
-										<Twitter className="h-4 w-4" />
-										{t("about.followAuthorActions.follow")}
-									</Button>
-								</div>
-							</div>
 						</CardContent>
 					</Card>
 

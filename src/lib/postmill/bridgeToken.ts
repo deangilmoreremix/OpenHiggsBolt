@@ -5,7 +5,7 @@
  *
  *   1. The customer is whoever Clerk's server-side session says (`auth()`); a user id, app id or scope sent by the browser is
  *      never believed. The body is read for exactly three fields.
- *   2. They must hold the same entitlement as the Postmill sign-in (netlify/functions/postmill-session.js, reused here so the two
+ *   2. They must hold the same entitlement as the Postmill sign-in (netlify/functions/postmill-session.mjs, reused here so the two
  *      cannot drift): Clerk Billing feature `smartvideo_full_access`, or `legacy_access` in public metadata.
  *   3. Body `{ appId, origin, batchId }`, as the bridge's `issueToken` sends it:
  *        appId    must be this app ('go'); the other app's endpoint refuses it and its tokens fail verification here.
@@ -26,7 +26,7 @@
  */
 import { randomBytes } from 'node:crypto'
 // One definition of "who may use Postmill" for both the sign-in and this token.
-import { hasPostmillAccess, postmillOrigin } from '../../../netlify/functions/postmill-session.js'
+import { hasPostmillAccess, postmillOrigin } from '../../../netlify/functions/postmill-session.mjs'
 import { BRIDGE_AUDIENCE, normalizeOrigin, type BridgeAppId } from '../../../services/postmill/bridge/src/protocol'
 import { MAX_BRIDGE_TOKEN_TTL_SEC, signBridgeToken, type BridgeScope } from '../../../services/postmill/bridge/src/token'
 

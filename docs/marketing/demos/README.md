@@ -33,3 +33,16 @@ Stand-in labels: prospects, businesses and domains are invented (`.example` addr
 - Video Pages: start the stack from `scripts/e2e-video-pages` (`seed.mjs`, `fake-supabase.cjs`, copy `harness-page.tsx` to `app/harness-e2e/page.tsx`, `next dev --port 3111` with the dummy keys listed in `run.sh`), run the script, then stop what you started and delete `app/harness-e2e`.
 - Outreach: `bash scripts/e2e-outreach/build.sh` (set `OV_BUILD`), `OV_BUILD=... PORT=3222 node scripts/e2e-outreach/serve.cjs`, run the script, stop the server.
 - Both need Playwright's Chromium; the trim step in `scripts/e2e-demos/lib.cjs` needs `ffmpeg`.
+
+## More demos (stand-in data)
+
+Each has a caption file next to it (same name, `.md`) and is under about 60 s and 8 MB. Recorded by `scripts/e2e-demos/vp-more.cjs` and `scripts/e2e-demos/outreach-more.cjs` (same stand-in setup as above).
+
+| File | About |
+|---|---|
+| `vp-create-from-website.webm` | review before anything is added |
+| `vp-personalized-isolation.webm` | three businesses, each sees only its own words |
+| `vp-interactive-cues.webm` | chapters, timed button, seeking, end screen |
+| `vp-lead-to-leads-tab.webm` | lead form to the Leads tab |
+| `outreach-bulk-cancel-resume.webm` | bulk run, cancel, continue |
+| `outreach-prospect-personal-page.webm` | prospect to draft personal page |

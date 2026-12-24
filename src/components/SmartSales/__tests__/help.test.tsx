@@ -70,3 +70,31 @@ describe('SmartSales hover help', () => {
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
 });
+
+describe('SmartSales hover help: every part of the studio', () => {
+  it('covers the numbered and dated labels by shape', () => {
+    expect(smartSalesHelp('Module 3: Prospect research that produces an angle')?.name).toBe('Open lesson');
+    expect(smartSalesHelp('Beginner · 2/8')?.name).toBe('Track');
+    expect(smartSalesHelp('Evidence (3)')?.name).toBe('Evidence');
+    expect(smartSalesHelp('Dec 21, 2026 · Dentists · 27')?.name).toBe('Choose a call');
+    expect(smartSalesHelp('12/21/2026, 1:32:24 PM · Dentists · 27/100')?.name).toBe('Choose a call');
+  });
+
+  it('covers the hosted workspace, settings, progress and microphone controls', () => {
+    for (const l of ['Start Advanced AI', 'Check connection', 'Use my SmartVideo OpenAI key for Advanced AI', 'Remove from Advanced AI', 'Download PDF report',
+      'Download transcript (.txt)', 'Noise suppression', 'Echo cancellation', 'Auto gain', 'All screens', 'Show studio menu', 'Fullscreen', 'Reset filters', 'Leave call', 'Speak your reply']) {
+      expect(smartSalesHelp(l), l).not.toBeNull();
+    }
+  });
+
+  it('tags library filters, model choices and quiz answers by where they sit', () => {
+    const el = document.createElement('div');
+    el.innerHTML = '<button data-practice-filter="objection">It is too expensive.</button><button data-practice-filter="stage">Closing</button>'
+      + '<label><input type="radio" name="llm-model"><span>SmolLM2 135M</span></label><section data-section="knowledge-check"><button>Ask one short question</button></section>'
+      + '<button>Totally unrelated</button>';
+    expect(annotateSmartSalesHelp(el)).toBe(4);
+    expect((el.querySelector('[data-practice-filter="objection"]') as HTMLElement).dataset.helpName).toBe('Filter by objection');
+    expect((el.querySelector('input[name="llm-model"]') as HTMLElement).dataset.helpName).toBe('Choose a model');
+    expect((el.querySelector('[data-section="knowledge-check"] button') as HTMLElement).dataset.helpName).toBe('Choose this answer');
+  });
+});

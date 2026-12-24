@@ -222,7 +222,7 @@ export function Settings() {
             </div>
             <Tabs onValueChange={handleTabChange} value={activeTab}>
               <TabPanel className="space-y-4" value="account">
-                <AccountPanel />
+                {null}
               </TabPanel>
               <TabPanel className="space-y-4" value="general">
                 <ItemGroup>
@@ -741,11 +741,7 @@ export function Settings() {
               </TabPanel>
 
               <TabPanel className="space-y-4" value="transcribe">
-                <CloudTranscriptionSettings
-                  onChange={handleSettingChange}
-                  onOpenAccount={() => handleTabChange('account')}
-                  settings={settings}
-                />
+                {null}
                 <AsrModelPicker
                   activeTier={settings.asrTier ?? 'minimal'}
                   autoTranscribe={

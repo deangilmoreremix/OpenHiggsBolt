@@ -16,7 +16,8 @@
     "'Animate' page that turns an asset, a photoshoot or an uploaded image into a short clip",
     "Left menu with your brands, 'New Campaign', 'Photo Studio' and 'Animate' shortcuts",
     "'Personalize' button on the Brand DNA page when the brand has a screenshot",
-    "'Past Campaigns' list on the Brand DNA page"
+    "'Past Campaigns' list on the Brand DNA page",
+    "Content plan (suggestions) with 30, 60 and 90-day plans, promo calendars, seasonal campaigns and post, caption and blog ideas, plus a competitor and social report"
   ],
   "howToUse": "Open the Brand Studio tab (/brand-studio), paste a website address and click 'Analyze'. Edit the Brand DNA and click 'Save'. Then click 'New Campaign', choose a goal and click 'Generate 4 Concepts'. Pick a concept and platforms, and click 'Generate N asset(s)'.",
   "howToSteps": [
@@ -316,6 +317,22 @@
       "inputRequired": "A MuAPI key saved in the app's Settings for the full path.",
       "restrictions": "The generate-assets button, Swap image, Clean background, Upload and the Animate page all need the key. Without one, the older path is used for Analyze and concepts and fills fewer details.",
       "details": "Several Brand Studio steps read your MuAPI key from your browser. With a key, Analyze and 'Generate 4 Concepts' use the full path. Without one, they use an older, simpler path that fills fewer details. For example, Analyze then fills only Brand Name and Tagline from the site's title and description.\n\nCheck this before you start, so you know which screens need the key. Save the key in the app's Settings. The 'Generate N asset(s)' button, 'Swap image', 'Clean background', 'Upload' and the Animate page all need it. If you work without a key, fill in the Brand DNA fields by hand and click 'Save'."
+    },
+    {
+      "feature": "Content plan (suggestions)",
+      "explanation": "On a campaign page, the Content plan (suggestions) button opens a planner built from the brand profile with no outside calls. Choose Length (30, 60 or 90 days), Region for holidays, Posts per week (1 to 7) and a Start date. Tabs show the Calendar, Promo calendar, Seasonal campaigns, Post ideas and captions, Blog ideas and Campaigns.",
+      "whyToUse": "Get a starting plan for what to post and when.",
+      "inputRequired": "A campaign with a brand",
+      "restrictions": "Everything is a suggestion to review, not a forecast. Holidays follow the chosen region and only dates inside the window appear. Offers are placeholders you fill in.",
+      "details": "On a campaign page, the Content plan (suggestions) button opens a planner built from the brand profile with no outside calls. Choose Length (30, 60 or 90 days), Region for holidays, Posts per week (1 to 7) and a Start date. Tabs show the Calendar, Promo calendar, Seasonal campaigns, Post ideas and captions, Blog ideas and Campaigns.\n\nGet a starting plan for what to post and when. Everything is a suggestion to review, not a forecast. Holidays follow the chosen region and only dates inside the window appear. Offers are placeholders you fill in."
+    },
+    {
+      "feature": "Competitor and social report",
+      "explanation": "The Competitor and social intel tab in the content plan reads public pages, public feeds, Bluesky public data and the GDELT news index. You can add your own website, a competitor Bluesky handle, your Bluesky handle and a brand name for a news search, then read the reports.",
+      "whyToUse": "See what is visible about a competitor from the outside.",
+      "inputRequired": "A competitor's public details; you must be signed in",
+      "restrictions": "Requires sign-in and respects robots.txt. Private analytics from Instagram, TikTok and Meta are not available, so figures show only what is visible from outside. Results can be cached for a short time and the report lists its limits.",
+      "details": "The Competitor and social intel tab in the content plan reads public pages, public feeds, Bluesky public data and the GDELT news index. You can add your own website, a competitor Bluesky handle, your Bluesky handle and a brand name for a news search, then read the reports.\n\nSee what is visible about a competitor from the outside. Requires sign-in and respects robots.txt. Private analytics from Instagram, TikTok and Meta are not available, so figures show only what is visible from outside. Results can be cached for a short time and the report lists its limits."
     }
   ],
   "outputs": [
@@ -347,7 +364,8 @@
     "Two platforms are generated at a time.",
     "Brand entries created on the older path are held in the app server's memory and can disappear after a restart.",
     "The left menu loads brands through a paged list whose default page size is 20.",
-    "Asset cards on the campaign page have no download button; open the asset editor and use 'Open'."
+    "Asset cards on the campaign page have no download button; open the asset editor and use 'Open'.",
+    "The competitor and social report needs sign-in and shows only public information."
   ],
   "limitationDetails": [
     {
@@ -538,6 +556,14 @@
     {
       "question": "Which key do campaigns use?",
       "answer": "Your MuAPI key, saved in the app's Settings. It is sent with each generation request."
+    },
+    {
+      "question": "Is the content plan a forecast?",
+      "answer": "No. It is a set of suggestions built from your brand profile. Review them and replace placeholders before use."
+    },
+    {
+      "question": "Can the competitor report show private analytics?",
+      "answer": "No. It only uses public pages, feeds, Bluesky public data and news, so private analytics are unavailable. You need to be signed in."
     }
   ],
   "whenToUse": [
@@ -624,7 +650,10 @@
     "app/api/brand-studio/store/route.ts",
     "app/api/brands/route.ts",
     "app/api/brand/route.ts",
-    "src/data/studioGuideLabels.json"
+    "src/data/studioGuideLabels.json",
+    "src/components/bizintel/content/ContentPlanPanel.tsx",
+    "src/components/bizintel/content/PublicIntelPanel.tsx",
+    "docs/features/studio/business-intelligence.md"
   ],
   "verification": {
     "status": "code-review",
@@ -639,7 +668,8 @@
     "Whether the older no-key concept generation works for brands that exist only in server memory.",
     "What MuAPI itself limits (rate limits, image size, model availability) for gpt-5-nano, nano-banana and seedance-lite-i2v.",
     "How long generated image and clip addresses stay valid.",
-    "How the MuAPI key is entered in Settings (the Settings window source was not read)"
+    "How the MuAPI key is entered in Settings (the Settings window source was not read)",
+    "The content plan button shows only when the campaign has a brand."
   ],
   "featureDirections": [
     {
@@ -834,6 +864,28 @@
       "notConfirmed": [
         "Exactly which Brand DNA fields the older path fills beyond name and tagline."
       ]
+    },
+    {
+      "feature": "Content plan (suggestions)",
+      "steps": [
+        "Open a campaign and click Content plan (suggestions).",
+        "Pick Length, Region (for holidays), Posts per week and Start date.",
+        "Look through Calendar, Promo calendar, Seasonal campaigns, Post ideas and captions, Blog ideas and Campaigns.",
+        "Copy what you want into your own schedule."
+      ],
+      "tip": "Replace each offer placeholder with a real offer before you use the idea.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Competitor and social report",
+      "steps": [
+        "Open Content plan (suggestions) and choose the Competitor and social intel tab.",
+        "Fill in any of Your website, Competitor Bluesky handle, Your Bluesky handle and News search.",
+        "Run the report and open each report tab.",
+        "Read the limits listed under the report."
+      ],
+      "tip": "Use it to spot topics and posting rhythm, not to measure a competitor's results.",
+      "notConfirmed": []
     }
   ],
   "advancedFeatureDirections": [

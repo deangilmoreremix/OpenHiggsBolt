@@ -4,7 +4,7 @@ area: studio
 status: live
 added: 2026-12-09
 pr: deangilmoreremix/openhiggsbolt#0
-route: Studio menu > Automate > GO AI Studio (/studio/muapi-studio)
+route: Studio menu > Automate > GO AI Studio (/studio/go-ai-studio)
 code:
   - src/apps/go-ai-studio/GoAiStudio.tsx
   - src/apps/go-ai-studio/GoAiStudioPanel.jsx
@@ -28,7 +28,7 @@ code:
 ## What it does
 A model-first studio for any model in the MuAPI catalog. A mode rail on the left (Image, Video, Audio, Avatar, 3D, Tools) filters the catalog, a model picker chooses the model, and a form built from that model's own input schema shows its settings (prompt, reference files, duration, aspect ratio, seed and so on) with a cost estimate. A prompt bar at the bottom starts the run, the account balance is shown in the header, and every run appears in a generations panel that can be filtered by type, searched, opened full size, retried, and reused. Finished pictures and videos have an "Add to Video Page" button.
 
-The tab id stays `muapi-studio` (route `/studio/muapi-studio`); only the menu label is "GO AI Studio".
+The address is `/studio/go-ai-studio`; the old `/studio/muapi-studio` redirects to it. The internal tab id stays `muapi-studio`.
 
 ## Where in the app
 Studio menu > Automate > GO AI Studio. With no MuAPI key saved it shows "Connect your MuAPI key" and an "Add API key" button that opens the app's own key window. If MuAPI refuses the saved key, a banner offers "Update key".
@@ -50,4 +50,4 @@ Studio menu > Automate > GO AI Studio. With no MuAPI key saved it shows "Connect
 
 ## How to test
 - Unit tests: `npx vitest run src/apps/go-ai-studio components/__tests__/VideoPageCoverage.test.tsx tests/muapi-studio-tab.vitest.test.ts`. They use mocked requests only.
-- Manual (needs a MuAPI key and balance): open `/studio/muapi-studio`, switch modes, pick a model, check the cost estimate and balance, generate, and confirm the card, the full-size viewer and "Add to Video Page". Generating spends the account's balance, so use a test account.
+- Manual (needs a MuAPI key and balance): open `/studio/go-ai-studio`, switch modes, pick a model, check the cost estimate and balance, generate, and confirm the card, the full-size viewer and "Add to Video Page". Generating spends the account's balance, so use a test account.

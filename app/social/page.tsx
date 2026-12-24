@@ -9,7 +9,7 @@ import { POSTMILL_ERROR_LINES, POSTMILL_GENERIC_ERROR, POSTMILL_STARTING_NOTE, w
 
 /**
  * Social (the shared Postmill service) framed from its own origin, plus the host side of Postmill's Bulk Create "Personalized
- * video" output. The server decides access (netlify/functions/postmill-session.js); the render bridge mounts only after it
+ * video" output. The server decides access (netlify/functions/postmill-session.mjs); the render bridge mounts only after it
  * handed back a Postmill URL, and only on this page. Not linked from any menu yet.
  *
  * Signed-out visitors and people who have not bought full access (server answers signed_out / not_entitled, before the service is

@@ -10,7 +10,7 @@ export const SMARTSALES_MODES: ReadonlyArray<{ id: SmartSalesMode; title: string
   { id: 'local', title: 'Local AI', badge: 'Runs on your device', desc: 'An AI model on your own device. The first use downloads the model.' },
   { id: 'advanced', title: 'Advanced AI', badge: 'Starts on request', desc: 'Live AI customers, scenario writing and deeper coaching on a hosted server.' },
   { id: 'academy', title: 'Academy', badge: 'Free to read', desc: '22 sales training modules from beginner to advanced.' },
-  { id: 'library', title: 'Library', badge: 'Free to use', desc: '25 industries and 12 objections as scripted branching conversations.' },
+  { id: 'library', title: 'Library', badge: 'Free to use', desc: '25 industries, 12 objections and 40 sales scenarios as scripted branching conversations.' },
   { id: 'progress', title: 'Progress', badge: 'Saved on this device', desc: 'Coaching scores, skill breakdowns and your training history.' },
   { id: 'settings', title: 'Settings', badge: 'Provider', desc: 'Which modes need a key, and your Advanced AI connection.' },
 ];

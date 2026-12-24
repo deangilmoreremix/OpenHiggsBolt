@@ -25,7 +25,7 @@ export async function ensureHostedMedia(url: string | null | undefined, mediaTyp
   const known = uploaded.get(url as string)
   if (known) return known
   try {
-    const blob = await (await fetch(url as string)).blob()
+    const blob = await (await fetch(String(url))).blob()
     const type = blob.type || (mediaType === 'video' ? 'video/mp4' : 'image/png')
     const file = new File([blob], `personalize-${Date.now()}.${EXT_BY_MIME[type] ?? (mediaType === 'video' ? 'mp4' : 'png')}`, { type })
     const { saveUploadedFile } = (await import('studio/src/lib/assetStore.js')) as {

@@ -246,7 +246,7 @@ const SLUG_TO_TAB = {
   smartreports: 'smartreports',
   smartsales: 'smartsales',
   'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
-  'muapi-studio': 'muapi-studio',
+  'go-ai-studio': 'muapi-studio', 'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
   'social-publishing': 'image',
@@ -255,6 +255,11 @@ const SLUG_TO_TAB = {
   // Reached from the Recipes button in the studios; not a top-level tab.
   skills: 'skills',
 };
+
+// Tabs whose address differs from their id. The old address is redirected in next.config.mjs.
+// Keep in step with the matching entry in SLUG_TO_TAB.
+const TAB_SLUG = { 'muapi-studio': 'go-ai-studio' };
+const studioPath = (tabId) => `/studio/${TAB_SLUG[tabId] || tabId}`;
 
 // Upstream-matching studios that stay mounted (hidden) after their first visit,
 // so a generation keeps running and reports back while the user is in another
@@ -292,6 +297,24 @@ const persistNotifications = (notifications) => {
     // Notification persistence is optional; rendering still works without storage.
   }
 };
+
+// Reads a JSON API response without ever surfacing a raw parse error. When the
+// host returns an HTML error page instead (e.g. a 504 timeout), callers get a
+// readable message rather than "Unexpected token '<' ... is not valid JSON".
+async function readJsonResponse(res) {
+  const text = await res.text();
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    const busy = res.status === 502 || res.status === 503 || res.status === 504;
+    return {
+      ok: false,
+      error: busy
+        ? 'The server took too long to respond. Please wait a moment and try again.'
+        : `Unexpected server response (${res.status}). Please try again.`,
+    };
+  }
+}
 
 export default function StandaloneShell(props = {}) {
   if (!IS_CLERK_ENABLED) {
@@ -486,14 +509,14 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
     // Leaving a dedicated route (e.g. /workflow/[id]) needs a real transition:
     // its route params (params.id) would otherwise stay stale after pushState.
     if (!window.location.pathname.startsWith('/studio')) {
-      router.push(`/studio/${tabId}`);
+      router.push(studioPath(tabId));
       return;
     }
     // Same-page navigation (upstream behaviour): router.push to another
     // /studio/<tab> value remounts the whole route segment, which unmounted
     // every studio and dropped in-flight generations. pushState keeps the shell
     // mounted; the popstate listener below handles back/forward.
-    window.history.pushState(null, '', `/studio/${tabId}`);
+    window.history.pushState(null, '', studioPath(tabId));
     setActiveTab(tabId);
   };
 
@@ -786,7 +809,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
           credentials: 'same-origin',
           body: JSON.stringify({ key: trimmed }),
         });
-        const muData = await muRes.json();
+        const muData = await readJsonResponse(muRes);
         if (!muRes.ok || !muData.ok) {
           throw new Error(muData.error || 'Failed to save MuAPI key');
         }
@@ -1423,7 +1446,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
                           credentials: 'same-origin',
                           body: JSON.stringify({ key: trimmed }),
                         });
-                        const data = await res.json();
+                        const data = await readJsonResponse(res);
                         if (!res.ok || !data.ok) {
                           throw new Error(data.error || 'Failed to save MuAPI key');
                         }

@@ -215,7 +215,7 @@ export default function PostmillApprovalDialog(props: PostmillApprovalDialogProp
   if (!open) return null
   return (
     <div
-      className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-[245] flex items-center justify-center bg-black/70 p-4"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel?.() }}
     >
       <div role="dialog" aria-modal="true" aria-labelledby="postmill-approval-title" className="max-h-[90vh] w-[min(560px,100%)] overflow-y-auto rounded-2xl border border-white/10 bg-[#111] p-5 text-white">

@@ -12,17 +12,22 @@ import {
 } from "../lib/web-settings";
 
 export const useWebSettings = () => {
-	const [settings, setSettings] = useState<WebAppSettings>(() => {
-		if (typeof window === "undefined") {
-			return defaultWebSettings;
-		}
-		return readWebSettings();
-	});
+	// Start from the defaults (what the server renders) and load the saved settings after mount: reading localStorage while rendering
+	// made the first client render differ from the server HTML (React error #418) for anyone with saved settings.
+	const [settings, setSettings] = useState<WebAppSettings>(defaultWebSettings);
+	const [localLoaded, setLocalLoaded] = useState(false);
 	const [remoteReady, setRemoteReady] = useState(false);
 
 	useEffect(() => {
-		writeWebSettings(settings);
-	}, [settings]);
+		setSettings(readWebSettings());
+		setLocalLoaded(true);
+	}, []);
+
+	useEffect(() => {
+		if (localLoaded) {
+			writeWebSettings(settings);
+		}
+	}, [localLoaded, settings]);
 
 	useEffect(() => {
 		let disposed = false;

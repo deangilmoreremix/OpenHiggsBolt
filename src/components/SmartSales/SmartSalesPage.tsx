@@ -28,7 +28,6 @@ export interface SmartSalesPageProps {
   /** The Clerk user id. Every panel and the saved tab are scoped to it. */
   customerId: string;
   onOpenApiSettings?: () => void;
-  onUpgrade?: () => void;
   /** `?intent=practice&source=…` from another studio. Defaults to the page's own query string. */
   initialSearch?: string;
 }
@@ -61,7 +60,7 @@ function briefingFor(context: PracticeContext): PracticeBriefing | null {
   return b;
 }
 
-export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initialSearch }: SmartSalesPageProps) {
+export function SmartSalesPage({ customerId, onOpenApiSettings, initialSearch }: SmartSalesPageProps) {
   const [mode, setMode] = useState<SmartSalesMode>('free');
   const [context, setContext] = useState<PracticeContext>({});
   // Advanced AI is mounted on first visit and then kept (hidden) so switching tabs does not drop a live call.
@@ -70,6 +69,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
   const [showPitch, setShowPitch] = useState(false);
   const { storage } = useSmartSalesStorage(customerId);
   const preferences = useSmartSalesPreferences(storage);
+  const [workspace, setWorkspace] = useState(false);
   const [podOrigin, setPodOrigin] = useState<string | null>(null);
   const [hostedRequest, setHostedRequest] = useState<{ id: HostedViewId; n: number } | null>(null);
   const [hostedStart, setHostedStart] = useState<HostedViewId | null>(null);
@@ -137,7 +137,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
 
   return (
     <div ref={rootRef} data-reduce-motion={preferences.reduceMotion ? 'true' : undefined} className={`ss-theme flex h-full w-full min-w-0 flex-col overflow-hidden bg-ss-bg text-ss-ink md:flex-row ${preferences.reduceMotion ? '[&_*]:!animate-none [&_*]:!transition-none' : ''}`}>
-      <ModeSelector mode={mode} onModeChange={choose} />
+      {!(workspace && mode === 'advanced') && <ModeSelector mode={mode} onModeChange={choose} />}
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
       {panel('free', (
         <>
@@ -157,7 +157,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, onUpgrade, initi
       {panel('local', <LocalAI customerId={customerId} />)}
       <div role="tabpanel" id="smartsales-panel-advanced" aria-labelledby="smartsales-tab-advanced" hidden={mode !== 'advanced'} className="min-h-0 flex-1">
         {advancedSeen && (
-          <AdvancedAI key={customerId} customerId={customerId} context={context} request={hostedRequest} initialView={hostedStart} onOrigin={setPodOrigin} onBackToFree={() => choose('free')} onOpenSettings={() => choose('settings')} onUpgrade={onUpgrade} />
+          <AdvancedAI key={customerId} customerId={customerId} context={context} request={hostedRequest} initialView={hostedStart} onOrigin={setPodOrigin} onWorkspaceChange={setWorkspace} onBackToFree={() => choose('free')} onOpenSettings={() => choose('settings')} />
         )}
       </div>
       {panel('academy', <SmartSalesAcademy customerId={customerId} onPractice={onPractice} openLesson={lessonRequest} />)}

@@ -38,7 +38,7 @@ export interface DesktopRouterContext {
  * @returns A typed Settings tab when present.
  */
 const validateSettingsSearch = (search: Record<string, unknown>): { tab?: SettingsTab } => {
-  const tab = search.tab === 'mcp' ? 'advanced' : search.tab
+  const tab = search.tab === 'mcp' ? 'advanced' : search.tab === 'account' ? 'general' : search.tab
   if (
     tab === 'account' ||
     tab === 'advanced' ||

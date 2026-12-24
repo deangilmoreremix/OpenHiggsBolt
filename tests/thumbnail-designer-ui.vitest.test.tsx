@@ -23,7 +23,7 @@ beforeAll(() => {
   const ctx: any = new Proxy({}, {
     get(_t, key: string) {
       if (key === 'measureText') return (t: string) => ({ width: t.length * 10 });
-      if (key === 'createLinearGradient') return () => ({ addColorStop() {} });
+      if (key === 'createLinearGradient' || key === 'createRadialGradient' || key === 'createConicGradient') return () => ({ addColorStop() {} });
       return () => {};
     },
     set() { return true },
@@ -37,6 +37,8 @@ let done: ReturnType<typeof vi.fn>;
 function setup(props: Partial<React.ComponentProps<typeof ThumbnailDesigner>> = {}) {
   done = vi.fn();
   const utils = render(<ThumbnailDesigner backgroundImageUrl={BG} aspectRatio="16:9" onDone={done} {...props} />);
+  // A new design opens on the layouts (Personalize) tab; these tests work in the Layers tab.
+  fireEvent.click(screen.getByRole('tab', { name: /Layers/ }));
   const stage = screen.getByTestId('designer-stage');
   // 1280 x 720 canvas shown at 640 x 360: one screen pixel is two canvas pixels.
   (stage as any).getBoundingClientRect = () => ({ left: 0, top: 0, width: 640, height: 360, right: 640, bottom: 360, x: 0, y: 0 });
@@ -56,7 +58,7 @@ const layerOf = <T,>(r: DesignerResult, name: string) => r.project.layers.find((
 beforeEach(() => {
   mocks.exportProject.mockReset();
   mocks.cutOut.mockReset();
-  mocks.exportProject.mockImplementation(async (_p: unknown, _a: unknown, opts: { format: string }) => ({ blob: new Blob(['x'], { type: opts.format }), type: opts.format, width: 1280, height: 720, dataUrl: `data:${opts.format};base64,eA==`, scaledDown: false }));
+  mocks.exportProject.mockImplementation(async (_p: unknown, _a: unknown, opts: { format: string }) => ({ blob: new Blob(['x'], { type: opts.format }), type: opts.format, width: 1280, height: 720, dataUrl: `data:${opts.format};base64,eA==`, scaledDown: false, fontFallback: [] }));
 });
 afterEach(cleanup);
 

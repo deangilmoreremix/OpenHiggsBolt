@@ -142,13 +142,12 @@ export function hasAiEditor(entitlements: UserEntitlements, status?: string): bo
 }
 
 /**
- * SmartSales AI is sold as its own product. Only a purchase recorded as `smartsalesai`
- * with a qualifying status unlocks it: no other purchase, and not base SmartVideo GO access,
- * does. (The super user is handled by the callers.)
+ * SmartSales AI is free for every signed-in SmartVideo customer: nothing is purchased and no entitlement row is needed.
+ * (Callers only reach this for a signed-in user; signed-out visitors never get an access object.) The hosted Advanced AI
+ * still runs on the customer's own OpenAI key: free does not mean platform-funded.
  */
-export function hasSmartSalesAI(entitlements: UserEntitlements, status?: string): boolean {
-  if (!isQualifyingStatus(status)) return false;
-  return entitlements.smartsalesai === true;
+export function hasSmartSalesAI(_entitlements: UserEntitlements, _status?: string): boolean {
+  return true;
 }
 
 /**

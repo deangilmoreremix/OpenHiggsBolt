@@ -10,7 +10,8 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 
 const clerk = { userId: 'user_1' as string | null, isLoaded: true }
 const access = { hasSmartSalesAI: true, isSuperUser: false, openUpgradeModal: vi.fn() }
-vi.mock('@clerk/nextjs', () => ({ useAuth: () => clerk }))
+const openSignIn = vi.fn()
+vi.mock('@clerk/nextjs', () => ({ useAuth: () => clerk, useClerk: () => ({ openSignIn }) }))
 vi.mock('@/access/SmartVideoAccessProvider', () => ({ useSmartVideoAccess: () => access }))
 
 const seen: Record<string, string[]> = {}
@@ -51,26 +52,26 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const tab = (name: string) => screen.getByRole('tab', { name })
 
 describe('SmartSales AI studio access', () => {
-  it('without the add-on: a locked card, the upgrade modal for source "smartsales", and no request at all', () => {
-    access.hasSmartSalesAI = false
+  it('signed out: a plain sign-in card that opens Clerk sign-in, no tabs, no purchase, no request at all', () => {
+    clerk.userId = null
     const f = stubFetch()
     const { container } = render(<SmartSales />)
     expect(screen.queryByRole('tablist')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Unlock SmartSales AI' }))
-    expect(access.openUpgradeModal).toHaveBeenCalledWith('smartsales')
+    expect(container.textContent).not.toMatch(/Unlock|add-on|upgrade|purchase|\bbuy\b/i)
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(openSignIn).toHaveBeenCalledTimes(1)
+    expect(access.openUpgradeModal).not.toHaveBeenCalled()
     expect(f).not.toHaveBeenCalled()
     expect(container.querySelector('iframe')).toBeNull()
   })
 
-  it('signed out is locked too; the super user passes without a purchase', () => {
+  it('is free: any signed-in customer gets every tab, with no entitlement and no purchase', () => {
     stubFetch()
-    clerk.userId = null
-    const { unmount } = render(<SmartSales />)
-    expect(screen.queryByRole('tablist')).toBeNull()
-    unmount()
-    clerk.userId = 'user_1'; access.hasSmartSalesAI = false; access.isSuperUser = true
+    access.hasSmartSalesAI = false; access.isSuperUser = false
     render(<SmartSales />)
     expect(screen.getByRole('tablist')).toBeTruthy()
+    expect(['Free Practice', 'Local AI', 'Advanced AI', 'Academy', 'Library', 'Progress', 'Settings'].every((n) => !!tab(n))).toBe(true)
+    expect(access.openUpgradeModal).not.toHaveBeenCalled()
   })
 })
 

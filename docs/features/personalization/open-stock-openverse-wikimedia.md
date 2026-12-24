@@ -7,7 +7,7 @@ pr: deangilmoreremix/OpenHiggsBolt#401
 route: Personalized Images window > any upload zone > "Free stock" > Wikimedia Commons tab
 code:
   - netlify/functions/_shared/mediaLicense.js
-  - netlify/functions/wikimedia.js
+  - netlify/functions/wikimedia.mjs
   - netlify.toml
   - netlify/functions/__tests__/open-media-proxies.test.js
   - src/shared/personalization/StockMediaPicker.tsx

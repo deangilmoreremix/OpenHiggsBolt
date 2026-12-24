@@ -1,0 +1,15 @@
+{
+  "name": "Smartvid Downloader",
+  "host": "SmartVideo GO",
+  "supportEmail": "support@smartvid.app",
+  "siteUrl": "https://go.smartvid.app",
+  "openPath": "/studio/smartdownloader",
+  "help": {
+    "path": "/smartviddownloader-help"
+  },
+  "upstream": {
+    "name": "VidBee",
+    "repo": "https://github.com/nexmoe/VidBee",
+    "license": "MIT"
+  }
+}
