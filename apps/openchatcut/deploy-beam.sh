@@ -7,6 +7,7 @@ set -eu
 cd "$(dirname "$0")"
 
 url="${1:-}"
+url="${url%/}"
 case "$url" in
   '') ;;
   https://*-latest-5199.app.beam.cloud) ;;
@@ -18,5 +19,5 @@ beam deploy --dockerfile Dockerfile.beam --name smartchat-go --port 5199 \
   --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
   --disk smartchat-go-data:/home/node/.openchatcut:10Gi \
   --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
-  ${url:+--env "OPENCHATCUT_EDITOR_URL=${url%/}"} \
+  ${url:+--env "OPENCHATCUT_EDITOR_URL=$url"} \
   --rollout replace
