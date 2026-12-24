@@ -203,6 +203,7 @@ export class RecorderModal extends BaseModal {
     this.trackBlobs = {};
     this.hasAudio = false;
     this.notice = '';
+    this.recoverable = [];          // unfinished takes found on this device (recoveryJournal.js)
     this.webcamStream = null; // live camera preview only
     this.chosenDisplay = null; // a screen chosen before recording (shown in the preview)
     this.meterStream = null;  // microphone for the level meter before recording
@@ -283,6 +284,7 @@ export class RecorderModal extends BaseModal {
           <div class="rec-stage">
             ${phase === 'review' ? this.renderReview() : this.renderViewport()}
             ${this.isRecording && this.annotator ? this.renderDrawTools() : ''}
+            ${phase === 'setup' ? this.renderRecoverable() : ''}
             ${this.notice ? `<div class="recorder-notice" role="status">${this.notice}</div>` : ''}
           </div>
           ${this.renderSidePanel(phase)}
@@ -860,6 +862,8 @@ export class RecorderModal extends BaseModal {
       this.notice = '';
       this.rerender();
     });
+    onAll('[data-recover-take]', 'click', (btn) => this.recoverUnfinished(Number(btn.dataset.recoverTake)));
+    onAll('[data-recover-discard]', 'click', (btn) => this.discardUnfinished(Number(btn.dataset.recoverDiscard)));
     onAll('[data-shape]', 'click', (btn) => { this.camShape = shapeId(btn.dataset.shape); this.rerender(); });
     on('[data-cam-pos]', 'change', (e) => { if (e.target.value) { this.camLayout = presetLayout(e.target.value, this.camLayout.size); this.rerender(); } });
     on('[data-cam-size]', 'input', (e) => {
@@ -1140,6 +1144,64 @@ export class RecorderModal extends BaseModal {
     this.chosenDisplay = null;
   }
 
+  // Unfinished takes: a take that was cut off (crash, closed tab) is still in the recovery journal.
+  async checkUnfinished() {
+    try {
+      const { listUnfinished } = await import('../../lib/recorder/recoveryJournal.js');
+      const found = await listUnfinished({ skipStartedAt: this.session?.startDate ?? null });
+      if (this.destroyed || !found.length) return;
+      this.recoverable = found;
+      if (this.phase === 'setup') this.rerender();
+    } catch { /* no recovery on this browser */ }
+  }
+
+  renderRecoverable() {
+    if (!this.recoverable?.length) return '';
+    const names = { webcam: 'Camera', display: 'Screen', audio: 'Microphone' };
+    const rows = this.recoverable.map((m, i) => {
+      const secs = Math.max(0, Math.round((m.updatedAt - m.startedAt) / 1000));
+      const when = new Date(m.startedAt).toLocaleString();
+      return `<div class="flex flex-wrap items-center gap-2" data-recover-row>
+        <span>${names[m.prefix] || 'Recording'}, about ${this.formatTime(secs)}, started ${when}</span>
+        <button type="button" class="rec-btn" data-recover-take="${i}">Recover</button>
+        <button type="button" class="rec-btn" data-recover-discard="${i}">Delete</button>
+      </div>`;
+    }).join('');
+    return `<div class="recorder-notice" role="region" aria-label="Unfinished recordings" data-recorder-recover>
+      <strong>A recording did not finish.</strong> It was saved on this device while you recorded, up to the last few seconds.${rows}
+    </div>`;
+  }
+
+  async recoverUnfinished(i) {
+    const m = this.recoverable?.[i];
+    if (!m) return;
+    try {
+      const journal = await import('../../lib/recorder/recoveryJournal.js');
+      const { blob, seconds, meta } = await journal.recoverTake(m.id);
+      const { withWebmDuration } = await import('../../lib/recorder/webmDuration.js');
+      this.recordingType = meta.prefix === 'audio' ? 'audio' : meta.prefix === 'display' ? 'screen' : 'camera';
+      this.recordedBlob = await withWebmDuration(blob, seconds * 1000);
+      this.takeLength = seconds;
+      this.recordingTime = Math.round(seconds);
+      this.trackBlobs = {};
+      this.previewUrl = null;
+      await journal.discardTake(m.id);
+      this.recoverable = this.recoverable.filter((x) => x.id !== m.id);
+      this.notice = 'Recovered. Its length is about right. Use it or download it now: it is no longer stored for recovery.';
+    } catch (err) {
+      this.notice = `That recording could not be recovered: ${err?.message || err}`;
+    }
+    if (!this.destroyed) this.rerender();
+  }
+
+  async discardUnfinished(i) {
+    const m = this.recoverable?.[i];
+    if (!m) return;
+    try { await (await import('../../lib/recorder/recoveryJournal.js')).discardTake(m.id); } catch { /* already gone */ }
+    this.recoverable = this.recoverable.filter((x) => x.id !== m.id);
+    if (!this.destroyed) this.rerender();
+  }
+
   open() {
     super.open();
     this.content?.classList.add('rec-modal');
@@ -1147,6 +1209,7 @@ export class RecorderModal extends BaseModal {
     if (mode) this.setTitle(mode.title);
     this.syncCameraPreview();
     this.syncMeter();
+    this.checkUnfinished();
     if (navigator.mediaDevices?.addEventListener) {
       this.onDeviceChange = () => this.loadMicDevices();
       navigator.mediaDevices.addEventListener('devicechange', this.onDeviceChange);
