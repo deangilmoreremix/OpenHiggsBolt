@@ -296,3 +296,9 @@
 .pk-logo-chip { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 10px; } .pk-logo-chip--light { background: #ffffff; } .pk-logo-chip--dark { background: #0f172a; }
 .pk-hero-logo, .pk-footer-logo { margin: 0 0 12px; display: flex; }
 
+
+/* Reduced motion (VP-133), every design: visitors who ask their device for less motion get no running animation, no slide/fade transitions and no smooth scrolling,
+   including the older design animations. Content still shows in its final state (one near-instant iteration), so nothing stays hidden waiting for an entrance. */
+@media (prefers-reduced-motion: reduce) {
+  .pk-page, .pk-page *, .pk-page *::before, .pk-page *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+}
