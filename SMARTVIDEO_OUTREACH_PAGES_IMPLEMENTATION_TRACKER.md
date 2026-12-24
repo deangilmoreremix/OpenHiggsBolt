@@ -38,7 +38,7 @@ Written for the VO-02 integration (OpenHiggsBolt PR 468). Facts about remix-new-
 | Voiceovers, local writer, campaign tiers and review, engagement report, editing tools, recorder controls | Merged earlier (PR 579 and follow-ups) | In PR 468, not merged |
 | Visitor video replies | Its own VideoResponse stack, with an edge function, table and private bucket applied to the live project | The existing `VideoReply` block and its bucket; the parallel stack was deliberately not ported |
 | Live noise removal | Not re-checked | Existing `reduceNoise` engine plus the strength slider |
-| MediaInfo wasm shipped through Vite (`?url`, `locateFile`) | Likely needed; not checked | Done |
+| MediaInfo wasm shipped through Vite (`?url`, `locateFile`) | Same defect confirmed in its production build (no wasm emitted); fix in PR 613 (not merged), rebuilt bundle now emits the wasm | Done |
 | Recover a cut-off recording | Not ported | Done in this PR |
 | Studio dependencies | One install | The studio has its own `package.json` and lockfile; `build:video-outreach` installs it |
 
