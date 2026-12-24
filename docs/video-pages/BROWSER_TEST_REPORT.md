@@ -2,7 +2,7 @@
 
 Real Chromium against the running app at desktop (1500px), tablet (768px) and phone (390px) widths, with a stand-in backend and a fixed signed-out test session. Nothing here ran on production, signed in, or against the live discovery service. Result files: `docs/video-pages/browser-results/`. Regenerate with `node scripts/video-pages-browser-report.mjs`.
 
-Checks: 1865 of 1865 passed. Features fully browser-tested: 83. Tested in part: 47. Not testable in a browser: 4. Failing: 1. Not covered: 1.
+Checks: 2101 of 2101 passed. Features fully browser-tested: 85. Tested in part: 46. Not testable in a browser: 3. Failing: 1. Not covered: 0.
 
 "Not testable" means the behaviour lives on the server (not wired yet, by decision), needs a signed-in session or a live third-party service, or is not rendered on Puck pages. Those features are not advertised.
 
@@ -23,15 +23,15 @@ Checks: 1865 of 1865 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-013 | Website-to-Video-Page | implemented | browser-tested (59 checks) |  |
 | VP-014 | Automatic Template Matching | implemented | browser-tested (21 checks) |  |
 | VP-015 | Automatic Page Headlines | implemented | browser-tested (25 checks) |  |
-| VP-016 | Automatic Page Descriptions | implemented | browser-tested (8 checks) |  |
-| VP-017 | Automatic Product Sections | implemented | browser-tested (48 checks) |  |
-| VP-018 | Automatic Service Sections | implemented | browser-tested (49 checks) |  |
-| VP-019 | Automatic Business Galleries | implemented | browser-tested (4 checks) |  |
-| VP-020 | Automatic FAQ Sections | implemented | browser-tested (2 checks) |  |
-| VP-021 | Automatic Offer Sections | implemented | browser-tested (2 checks) |  |
-| VP-022 | Automatic Contact Sections | implemented | browser-tested (4 checks) |  |
-| VP-023 | Automatic Logo Import | implemented | browser-tested (5 checks) |  |
-| VP-024 | Logo Variations | implemented | not testable in a browser | Logo variations: rankLogoVariants() exists but no screen offers logo variants or a light/dark preview, so there is nothing to drive in a browser (unit tests only). |
+| VP-016 | Automatic Page Descriptions | implemented | browser-tested (23 checks) |  |
+| VP-017 | Automatic Product Sections | implemented | browser-tested (99 checks) |  |
+| VP-018 | Automatic Service Sections | implemented | browser-tested (65 checks) |  |
+| VP-019 | Automatic Business Galleries | implemented | browser-tested (50 checks) |  |
+| VP-020 | Automatic FAQ Sections | implemented | browser-tested (43 checks) |  |
+| VP-021 | Automatic Offer Sections | implemented | browser-tested (34 checks) |  |
+| VP-022 | Automatic Contact Sections | implemented | browser-tested (46 checks) |  |
+| VP-023 | Automatic Logo Import | implemented | browser-tested (40 checks) |  |
+| VP-024 | Logo Variations | implemented | browser-tested in part (36 checks); rest not testable | Logo variations: rankLogoVariants() exists but no screen offers logo variants or a light/dark preview, so there is nothing to drive in a browser (unit tests only). |
 | VP-025 | Brand Color Import | implemented | browser-tested (5 checks) |  |
 | VP-026 | Brand Typography Import | implemented | browser-tested (3 checks) |  |
 | VP-027 | Brand Imagery Library | implemented | browser-tested in part (10 checks); rest not testable | A brand imagery library shared across pages / the media picker is not built; only persistence of approved pictures on the page is browser-tested. |
@@ -53,7 +53,7 @@ Checks: 1865 of 1865 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-043 | Accessibility Checker | implemented | browser-tested (7 checks) |  |
 | VP-044 | Prepublication Checklist | partial | browser-tested in part (8 checks); rest not testable | The matching server-side refusal of critical issues is not in the code (no API route calls checkPage/criticalIssues) and the owner routes need a signed-in Clerk session, so it cann |
 | VP-045 | Personalized Headlines | existing | browser-tested (11 checks) |  |
-| VP-046 | Personalized Business Logos | implemented | browser-tested in part (4 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
+| VP-046 | Personalized Business Logos | implemented | browser-tested in part (5 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
 | VP-047 | Personalized Brand Colors | implemented | browser-tested in part (18 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
 | VP-048 | Personalized Hero Images | implemented | browser-tested in part (4 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
 | VP-049 | Personalized Videos | implemented | browser-tested (8 checks) |  |
@@ -63,7 +63,7 @@ Checks: 1865 of 1865 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-053 | Personalized CTA Messaging | implemented | browser-tested in part (5 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
 | VP-054 | Conditional Page Content | implemented | browser-tested (12 checks) |  |
 | VP-055 | Individual Prospect Preview | existing | browser-tested (4 checks) |  |
-| VP-056 | Bulk Page Personalization | implemented | browser-tested in part (80 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
+| VP-056 | Bulk Page Personalization | implemented | browser-tested in part (86 checks); rest not testable | Per-contact variant overrides are applied on the public route since getContactVariant was added (browser-tested in features-variants.cjs). What remains is only the editor side: not |
 | VP-057 | Multiple Timed CTAs | implemented | browser-tested (57 checks) |  |
 | VP-058 | Interactive Product Hotspots | implemented | browser-tested (11 checks) |  |
 | VP-059 | Interactive Service Hotspots | implemented | browser-tested (3 checks) |  |
@@ -78,7 +78,7 @@ Checks: 1865 of 1865 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-068 | Advanced Playback Controls | implemented | browser-tested (7 checks) |  |
 | VP-069 | Conditional Form Fields | implemented | browser-tested (11 checks) |  |
 | VP-070 | Multi-Step Lead Forms | implemented | browser-tested (14 checks) |  |
-| VP-071 | Progressive Profiling | partial | browser-tested (10 checks) |  |
+| VP-071 | Progressive Profiling | implemented | browser-tested (12 checks) |  |
 | VP-072 | Lead Qualification Questions | implemented | browser-tested (13 checks) |  |
 | VP-073 | Rule-Based Lead Scoring | implemented | browser-tested (10 checks) |  |
 | VP-074 | Lead Magnet Delivery | implemented | browser-tested in part (6 checks); rest not testable | The "existing email integration" way of delivering a lead magnet (an email sent after a successful submit) is a server-side step that needs an ESP key; only the download-button rou |
@@ -88,16 +88,16 @@ Checks: 1865 of 1865 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-078 | Lead Deduplication | implemented | browser-tested in part (6 checks); rest not testable | Server-side de-duplication (unique page + submission id; a different submission from the same e-mail is kept and flagged when the Leads list is read) exists in server/leadStore.js  |
 | VP-079 | Lead Source Attribution | implemented | browser-tested in part (6 checks); rest not testable | The lead route now stores the sanitized attribution (utm tags, referring host, landing path, variant) with the lead; that is verified through the real route in features-events.cjs. |
 | VP-080 | Lead Delivery and Sync | existing | not testable in a browser | Lead delivery and sync (signed webhooks, retries, delivery status, tenant isolation) run on the server after the lead is saved (server/leadsHeat.js deliverLead) and are configured  |
-| VP-081 | Video Sales Letter Pages | partial | browser-tested (2 checks) |  |
-| VP-082 | Product Demonstration Pages | partial | browser-tested (2 checks) |  |
-| VP-083 | Service Proposal Pages | partial | browser-tested (5 checks) |  |
+| VP-081 | Video Sales Letter Pages | implemented | browser-tested (5 checks) |  |
+| VP-082 | Product Demonstration Pages | implemented | browser-tested (4 checks) |  |
+| VP-083 | Service Proposal Pages | implemented | browser-tested (8 checks) |  |
 | VP-084 | Interactive Pricing Sections | implemented | browser-tested (7 checks) |  |
 | VP-085 | Verified Countdown Offers | implemented | browser-tested (10 checks) |  |
 | VP-086 | External Checkout Buttons | implemented | browser-tested (7 checks) |  |
 | VP-087 | Product Purchase CTAs | implemented | browser-tested (3 checks) |  |
 | VP-088 | Interactive Savings Calculator | implemented | browser-tested (10 checks) |  |
 | VP-089 | Personalized Proposal Acceptance | implemented | browser-tested (4 checks) |  |
-| VP-090 | Conversion Action Rules | partial | browser-tested in part (13 checks); rest not testable | A same-page redirect loop guard is implemented in sanitizeAfterSubmit (unit-tested) but the form uses afterSubmitPlan, which accepts any https redirect for the page-wide rule; on t |
+| VP-090 | Conversion Action Rules | implemented | browser-tested in part (17 checks); rest not testable | Rules are evaluated in the visitor's browser after the lead is stored; real Clerk, a live database and a deployed site are not available here. |
 | VP-091 | Advanced Visitor Analytics | implemented | browser-tested in part (37 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-092 | Video Watch Analytics | implemented | browser-tested in part (22 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
 | VP-093 | Video Drop-Off Reports | implemented | browser-tested in part (8 checks); rest not testable | [Update: a collector, the landing_page_interactions table and the /interactions route now exist (see features-events.cjs); the rest of this note is what this spec still cannot obse |
@@ -116,21 +116,21 @@ Checks: 1865 of 1865 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-106 | SEO Page Titles | implemented | browser-tested in part (12 checks); rest not testable | Enforcement items for VP-105..114 are reported as FAILED checks above (not "not testable"): the public route was loaded with seeded published pages carrying these settings and the  |
 | VP-107 | Meta Descriptions | implemented | browser-tested (8 checks) |  |
 | VP-108 | Social Sharing Previews | implemented | browser-tested (8 checks) |  |
-| VP-109 | QR Code Sharing | implemented | browser-tested (13 checks) |  |
+| VP-109 | QR Code Sharing | implemented | browser-tested (14 checks) |  |
 | VP-110 | Responsive Embed Controls | implemented | browser-tested (17 checks) |  |
 | VP-111 | Public and Private Pages | implemented | browser-tested (13 checks) |  |
 | VP-112 | Scheduled Publishing | implemented | browser-tested (14 checks) |  |
 | VP-113 | Page Expiration | implemented | browser-tested (13 checks) |  |
-| VP-114 | Branded Sharing Assets | partial | browser-tested in part (1 checks); rest not testable | Branded sharing assets are not built (matrix: "QR and social image settings exist; branded asset generation is not built"): there is no branded QR/thumbnail composition, export or  |
-| VP-115 | Bulk Business Import | partial | browser-tested in part (6 checks); rest not testable | (part) There is no "spreadsheet of businesses" importer or Business Finder feed in this tab; CSV contacts import and the saved-customers source are tested. Cross-owner isolation is |
-| VP-116 | Bulk Business Profile Reuse | implemented | browser-tested in part (7 checks); rest not testable | (part) Cached public profiles and approved private profiles are not wired into the tab: profiles come only from each saved customer's own record. "Cache scope" cannot be tested; th |
-| VP-117 | Bulk Page Preparation | implemented | browser-tested in part (14 checks); rest not testable | (part) Per-contact page variants are computed in memory only; nothing stores them (no variant is written to the contacts), so preparation can be checked as a readiness report, boun |
+| VP-114 | Branded Sharing Assets | implemented | browser-tested (7 checks) |  |
+| VP-115 | Bulk Business Import | implemented | browser-tested in part (9 checks); rest not testable | (part) There is no "spreadsheet of businesses" importer or Business Finder feed in this tab; CSV contacts import and the saved-customers source are tested. Cross-owner isolation is |
+| VP-116 | Bulk Business Profile Reuse | implemented | browser-tested in part (8 checks); rest not testable | (part) Cached public profiles and approved private profiles are not wired into the tab: profiles come only from each saved customer's own record. "Cache scope" cannot be tested; th |
+| VP-117 | Bulk Page Preparation | implemented | browser-tested in part (16 checks); rest not testable | (part) Per-contact page variants are computed in memory only; nothing stores them (no variant is written to the contacts), so preparation can be checked as a readiness report, boun |
 | VP-118 | Bulk Video Assignment | implemented | browser-tested in part (7 checks); rest not testable | (part) PageEditor does not pass `videos` to ContactsTab, so the video section is invisible in the real editor; it is tested only through the component harness. Matches are also not |
-| VP-119 | Bulk Personalized Links | implemented | browser-tested (9 checks) |  |
-| VP-120 | Campaign Readiness Report | implemented | browser-tested (15 checks) |  |
-| VP-121 | Batch Progress | implemented | browser-tested (16 checks) |  |
+| VP-119 | Bulk Personalized Links | implemented | browser-tested (10 checks) |  |
+| VP-120 | Campaign Readiness Report | implemented | browser-tested (16 checks) |  |
+| VP-121 | Batch Progress | implemented | browser-tested (17 checks) |  |
 | VP-122 | Cancel and Resume | implemented | browser-tested in part (10 checks); rest not testable | (part) Scale-to-zero/restart of a server job and ownership of a durable job are not applicable: the checkpoint lives in this browser's localStorage (reload and closed-tab cases are |
-| VP-123 | Retry Failed Pages | implemented | browser-tested (11 checks) |  |
+| VP-123 | Retry Failed Pages | implemented | browser-tested (13 checks) |  |
 | VP-124 | Campaign Export | implemented | browser-tested (7 checks) |  |
 | VP-125 | Automatic Image Optimization | implemented | browser-tested (10 checks) |  |
 | VP-126 | Lazy Image Loading | implemented | browser-tested (4 checks) |  |
@@ -139,6 +139,6 @@ Checks: 1865 of 1865 passed. Features fully browser-tested: 83. Tested in part: 
 | VP-129 | Adaptive Page Layouts | existing | browser-tested (1 checks) |  |
 | VP-130 | Page Speed Diagnostics | implemented | browser-tested (7 checks) |  |
 | VP-131 | Automatic Draft Recovery | implemented | browser-tested (14 checks) |  |
-| VP-132 | Broken Asset Detection | implemented | browser-tested in part (9 checks); rest not testable | An http:// picture is not reported at all: collectAssets only gathers https URLs, so the "Not a secure (https) link" branch of the panel is unreachable from page data (observed: th |
-| VP-133 | Reduced Motion Support | partial | browser-tested in part (4 checks); rest not testable | Older design animations are not covered by reduced motion (the matrix lists VP-133 as partial: "Applied to the new interactive layer; older design animations are unchanged"); only  |
+| VP-132 | Broken Asset Detection | implemented | browser-tested in part (10 checks); rest not testable | An http:// picture is not reported at all: collectAssets only gathers https URLs, so the "Not a secure (https) link" branch of the panel is unreachable from page data (observed: th |
+| VP-133 | Reduced Motion Support | implemented | browser-tested (6 checks) |  |
 | VP-134 | Publication Quality Gate | implemented | browser-tested in part (20 checks); rest not testable | The server-side half ("critical validations enforced on server") cannot be browser-tested: PATCH /api/landing-pages/<id> needs a signed-in Clerk owner and the real route; the dummy |

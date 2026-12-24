@@ -2,53 +2,585 @@
  "checks": [
   {
    "vp": [
+    "VP-017"
+   ],
+   "name": "the review offers a per-item \"show the link\" choice that is off by default",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "the summary offers every APPROVED product and none of the others (unapproved, removed)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-018"
+   ],
+   "name": "the summary offers every approved service and not the unapproved one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "each kind says \"Showing N of M\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "a missing price / description / picture is said plainly, never \"undefined\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the creation summary lists the sections that will be filled and from which approved items",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "a design with a plain feature list says it shows name, price and text only, and offers a cards layout with pictures and links",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "choosing cards turns both into new picture-card sections in the summary",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "a product can be moved up (order is the owner's)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-018"
+   ],
+   "name": "a prospect keyword pins the matching service first (\"first for this prospect\")",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "nothing is created yet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "in the editor the sections panel shows the picks as filled and refreshable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "the editor panel never shows an unapproved item",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "description ideas are offered, each with its source (\"from: ...\"), formula and length counter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "no superlatives, guarantees or invented numbers; no unapproved item in any idea",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "a candidate is reviewable (Now / New), editable, with a counter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "text the person typed is never replaced without asking (a confirmation shows when the box held other text)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "applying shows what was applied and offers Undo",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "the search / sharing fields of the design (config.publish) are offered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "the meta description shows a visible length check and is 50 to 160 characters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "a meta description that is too short is flagged and cannot be applied",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "Undo takes back the last applied text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "the saved config carries an autoFilled marker on the products and services sections (survives save)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "the products section holds the approved products in the owner's order, no unapproved or removed one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-018"
+   ],
+   "name": "the services section has the pinned service first and no unapproved one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "a card shows name, approved picture, published price and a description excerpt; an approved link only for the product whose link the owner approved",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "a product with no price / description / picture leaves the fields empty with an icon (no \"undefined\")",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "a product whose picture is NOT approved/cleared gets no picture (icon instead)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-018"
+   ],
+   "name": "a service with no picture gets a deterministic icon; its booking link stays off until approved",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "the SEO fields were saved with the page (meta description 50-160 characters) and carry their auto-text fingerprint",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "the description marker is saved on the text box that was written",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
     "VP-016",
     "VP-017",
     "VP-018"
    ],
-   "name": "1 flow: scenario completed",
-   "ok": false,
-   "detail": "page.waitForSelector: Timeout 240000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('text=Video Pages') to be visible\u001b[22m | \u001b[2m    - waiting for \"http://localhost:3111/harness-e2e\" navigation to finish...\u001b[22m | \u001b[2m    - navigated to \"http://localhost:3111/harness-e2e\"\u001b[22m"
+   "name": "no unapproved / removed text anywhere in the saved page, and markup in a product name is neutralised",
+   "ok": true,
+   "detail": ""
   },
   {
    "vp": [
-    "VP-017",
-    "VP-018",
+    "VP-017"
+   ],
+   "name": "the page was saved as a draft, nothing published automatically",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "publishing goes through the real publish gate (published, or the gate lists what to fix)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "no page errors in the flow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "the reopened page keeps the autoFilled markers in config",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "the editor has a \"Refresh from approved profile\" button and the picker for the approved items",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "a card of the products section was removed by hand in the editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "\"Refresh from approved profile\" leaves the hand-edited section alone and says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-018"
+   ],
+   "name": "the untouched services section is reported as up to date (still automatic)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "replacing a hand-edited section asks first; declining keeps the edit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "save keeps the hand edit (card removed) and the marker with its original fingerprint",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
     "VP-016"
    ],
-   "name": "2 editor: scenario completed",
-   "ok": false,
-   "detail": "Error: no page from scenario 1 |     at /home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:251:28 |     at run (/home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:145:117) |     at /home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:250:9"
+   "name": "save keeps the description text markers and the SEO fingerprints",
+   "ok": true,
+   "detail": ""
   },
   {
    "vp": [
-    "VP-016",
+    "VP-017"
+   ],
+   "name": "no page errors in the editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "after a reload the stored page still has the hand-edited card and the marker",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "after reopening, Refresh still leaves the hand-edited section alone (the marker survived save and reload)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "reopening and refreshing changed nothing on the server",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "GET /p/<id> of the page answers 200",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "approved products are on the public page (name, price as published, excerpt)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-018"
+   ],
+   "name": "approved services are on the public page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "unapproved, removed and unlicensed items are absent from the public HTML (names, picture URL, hidden links)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "the approved picture and the approved link of Margherita are on the public page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "a hostile product name is not rendered as markup (no live <img onerror> / <script> from product text)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "the meta description reaches the public page head (50-160 characters)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "no discovery-only fields leak into the public HTML (including the autoFilled markers' internals)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "public API JSON (6 responses) has no unapproved text and no discovery fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "desktop: the browser shows the approved cards and none of the unapproved ones, with no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "desktop: nothing was executed from a product name or description (window.__pwned unset)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "desktop: the products list has no broken image box and no \"undefined\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "phone: the browser shows the approved cards and none of the unapproved ones, with no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "phone: nothing was executed from a product name or description (window.__pwned unset)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "phone: the products list has no broken image box and no \"undefined\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "phone width: the product cards are one column with no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
     "VP-017",
     "VP-018"
    ],
-   "name": "3 public: scenario completed",
-   "ok": false,
-   "detail": "Error: no page from scenario 1 |     at /home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:306:28 |     at run (/home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:145:117) |     at /home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:305:9"
+   "name": "phone width: the product / service picker has no horizontal overflow and the buttons are reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "no page errors at phone width",
+   "ok": true,
+   "detail": ""
   },
   {
    "vp": [
     "VP-017",
     "VP-018"
    ],
-   "name": "4 mobile: scenario completed",
-   "ok": false,
-   "detail": "page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/harness-e2e | Call log: | \u001b[2m  - navigating to \"http://localhost:3111/harness-e2e\", waiting until \"domcontentloaded\"\u001b[22m |  |     at open (/home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:104:11)"
+   "name": "Business B's pick step names only B's items",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-016"
+   ],
+   "name": "B's description ideas use only B's approved facts",
+   "ok": true,
+   "detail": ""
   },
   {
    "vp": [
     "VP-017",
-    "VP-018",
-    "VP-016"
+    "VP-018"
    ],
-   "name": "5 isolation: scenario completed",
-   "ok": false,
-   "detail": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/harness-e2e | Call log: | \u001b[2m  - navigating to \"http://localhost:3111/harness-e2e\", waiting until \"domcontentloaded\"\u001b[22m |  |     at open (/home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:104:11)"
+   "name": "B's saved page carries only B's words and none of A's",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "owner B cannot open owner A's page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "owner A's page is untouched by B's work",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-017"
+   ],
+   "name": "no page errors for business B",
+   "ok": true,
+   "detail": ""
   }
  ],
- "pages": {}
+ "pages": {
+  "A": "et7fBjY9n9"
+ }
 }

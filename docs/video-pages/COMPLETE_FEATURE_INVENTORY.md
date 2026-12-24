@@ -15,7 +15,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-009 Contact Discovery** (implemented; Browser-verified in Chromium against a local stand-in: only approved contact details appear on the page; invalid phone numbers and emails are refused with a reason; a private-looking email is never auto-approved; approved contacts render on the public /p/ route and rejected ones are absent from its HTML and JSON; discovery can never overwrite the sender own booking or CTA destinations. Social links stay in the existing social list. The worker contact_points field is new, has Python tests, is NOT deployed and has not run on a live site. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.)
 - **VP-010 Location Discovery** (implemented; Browser-verified in Chromium against local stand-ins, including the real /p/ route (approved branches present; unapproved absent from HTML and JSON). Branch phone and email never overwrite the sender destinations. The worker location fields are new, have Python tests, are NOT deployed and have not run on a live site. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.)
 - **VP-011 Testimonial Discovery** (implemented; Browser-verified in Chromium against local stand-ins, including the real /p/ route: a quote without approval and permission never appears in the HTML or JSON. The worker testimonial fields are new, have Python tests, are NOT deployed and have not run on a live site. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.)
-- **VP-012 Shared Business Profiles** (partial; A reviewed profile (approved, rights-cleared items only) is saved to the owner's clients and the Outreach Personalize panel reads it per prospect; a field-by-field conflict preview lets the owner keep either version; owner and business isolation are tested. The saved profile (from the Personalization Modal or Outreach) can be compared with a page that already has a profile, in the same review as Refresh from website: typed values and approvals stay, changed items need approving again, an older saved copy is never applied. Video Pages saves only approved, rights-cleared pictures for the Modal, a Modal save keeps the Video Pages approvals, and the confirmed business facts from the Modal reach Outreach by owner and website host only. Verified with unit and jsdom tests on stand-ins; the browser spec (features-task04.cjs) was not re-run here because the dev server page did not load, and there is no new picker inside the Personalization Modal. The Lead Finder and Asset Finder were not changed. Still partial.)
+- **VP-012 Shared Business Profiles** (partial; A reviewed profile (approved, rights-cleared items only) is saved to the owner's clients and the Outreach Personalize panel reads it per prospect; a field-by-field conflict preview lets the owner keep either version; owner and business isolation are tested. The saved profile (from the Personalization Modal or Outreach) can be compared with a page that already has a profile, in the same review as Refresh from website: typed values and approvals stay, changed items need approving again, an older saved copy is never applied. Video Pages saves only approved, rights-cleared pictures for the Modal, a Modal save keeps the Video Pages approvals, and the confirmed business facts from the Modal reach Outreach by owner and website host only. Verified with unit and jsdom tests and in Chromium against stand-ins (features-task04.cjs, 60 of 60 checks). Still partial for three reasons that code in this repo cannot remove: (1) the saved-clients store is per browser (localStorage), so a profile does not follow the owner to another device or to a teammate until server storage (a new table and migration, not applied) exists; (2) the Video Outreach side was checked only through its host bridge with stand-ins, not in a deployed Outreach bundle with a real sign-in; (3) there is no profile picker inside the Personalization Modal itself, and the Lead Finder and Asset Finder were not changed.)
 
 ## Website to page
 
@@ -40,18 +40,18 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-028 Brand Messaging** (implemented)
 - **VP-029 Brand Tone Suggestions** (implemented)
 - **VP-030 Automatic Theme Recommendations** (implemented)
-- **VP-031 Reusable Page Brand Kits** (partial; Kits are kept in this browser for the signed-in owner (like saved sections), so they do not follow the owner to another device. Checked in a real browser on the library panel (desktop and phone) with a stand-in owner; not yet in the full editor signed in.)
+- **VP-031 Reusable Page Brand Kits** (partial; Kits are kept in this browser for the signed-in owner (like saved sections), so they do not follow the owner to another device. Checked in a real browser on the library panel (desktop and phone) with a stand-in owner; not yet in the full editor signed in. Blocked on: a server table for brand kits (new migration, not applied) and a signed-in session to verify it.)
 - **VP-032 Brand Profile Refresh** (implemented; Refresh needs the discovery service for live data.)
 
 ## Editor
 
 - **VP-033 Enhanced Responsive Preview** (existing)
 - **VP-034 Undo and Redo** (existing)
-- **VP-035 Automatic Draft Saving** (partial; Drafts are kept on this device. A private server-side draft is not built.)
-- **VP-036 Page Version History** (partial; History is kept in this browser (20 versions), not on the server.)
+- **VP-035 Automatic Draft Saving** (partial; Drafts are kept on this device. A private server-side draft is not built. Blocked on: a server table for private drafts (new migration, not applied).)
+- **VP-036 Page Version History** (partial; History is kept in this browser (20 versions), not on the server. Blocked on: a server table for page versions (new migration, not applied).)
 - **VP-037 Duplicate Sections** (existing)
-- **VP-038 Saved Section Library** (partial; Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Sections are cleaned of credential-like settings and tracking ids when saved and again when read.)
-- **VP-039 Reusable Page Templates** (partial; Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Leaves out publish settings, website details, A/B tests, the video, contacts and leads. The picker tab is covered by component tests only: no signed-in browser session was available.)
+- **VP-038 Saved Section Library** (partial; Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Sections are cleaned of credential-like settings and tracking ids when saved and again when read. Blocked on: a server table for saved sections (new migration, not applied).)
+- **VP-039 Reusable Page Templates** (partial; Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Leaves out publish settings, website details, A/B tests, the video, contacts and leads. The picker tab is covered by component tests only: no signed-in browser session was available. Blocked on: a server table for saved templates (new migration, not applied) and a signed-in browser session for the picker tab.)
 - **VP-040 Section Visibility Controls** (implemented; Device rules use CSS; personal-link, token and date rules are evaluated at render.)
 - **VP-041 Advanced Image Positioning** (implemented)
 - **VP-042 Layout Quality Checker** (implemented)
@@ -92,7 +92,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 
 - **VP-069 Conditional Form Fields** (implemented)
 - **VP-070 Multi-Step Lead Forms** (implemented)
-- **VP-071 Progressive Profiling** (partial; Boxes a personal link already answers (name, company and similar) are hidden and still sent with the lead (puck/components.jsx); an anonymous visitor is asked everything. Read from the code; not yet shown in a browser.)
+- **VP-071 Progressive Profiling** (implemented; Name-like boxes (name, first and last name, company, role, city) that a personal link already answers are hidden and still sent with the lead; an anonymous visitor is asked everything. Nothing is inferred from the device or browser. Browser-verified against the stand-ins (personal link hides name and company, the lead carries the known values, the contact e-mail never appears in the page).)
 - **VP-072 Lead Qualification Questions** (implemented; The questions chosen in Form and scoring are asked on the public form after the form's own boxes (a key the form already asks is not repeated); the scoring rules stay on the server. A question mark and other punctuation in a label is dropped from the stored answer key (the lead route rejects such keys). Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.)
 - **VP-073 Rule-Based Lead Scoring** (implemented; Measures match with your own criteria, not purchase likelihood.)
 - **VP-074 Lead Magnet Delivery** (implemented)
@@ -105,16 +105,16 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 
 ## Sales
 
-- **VP-081 Video Sales Letter Pages** (partial; Existing designs are categorised; a dedicated picker filter and new designs are not built.)
-- **VP-082 Product Demonstration Pages** (partial; Existing designs are categorised; a dedicated picker filter and new designs are not built.)
-- **VP-083 Service Proposal Pages** (partial; Existing designs are categorised; a dedicated picker filter and new designs are not built.)
+- **VP-081 Video Sales Letter Pages** (implemented; The picker has a Page type filter; 33 of the 77 designs are video sales letters. Browser-verified against the stand-ins. Categories come from each design's name, id and sections, so a design the rules do not recognise is listed under General.)
+- **VP-082 Product Demonstration Pages** (implemented; The picker has a Page type filter; 3 designs are product demonstrations (Lead, Reach, Spark). No design was added for this type. Browser-verified against the stand-ins.)
+- **VP-083 Service Proposal Pages** (implemented; The picker has a Page type filter; 1 design is a service proposal (Enterprise navy), and the proposal acceptance, packages and calculator blocks can be added to any design. No design was added for this type. Browser-verified against the stand-ins.)
 - **VP-084 Interactive Pricing Sections** (implemented)
 - **VP-085 Verified Countdown Offers** (implemented; Counts down to a time you set; it does not enforce the offer.)
 - **VP-086 External Checkout Buttons** (implemented)
 - **VP-087 Product Purchase CTAs** (implemented)
 - **VP-088 Interactive Savings Calculator** (implemented)
 - **VP-089 Personalized Proposal Acceptance** (implemented; Records who accepted, when, which version and a short id of the text shown, as a lead through the existing lead endpoint. It is an acknowledgment, not a legally binding signature.)
-- **VP-090 Conversion Action Rules** (partial; After-submit actions only; no general rules engine.)
+- **VP-090 Conversion Action Rules** (implemented; Page-wide after-send action (message, booking link, download, scroll, https redirect) plus up to five per-form rules: when a typed answer is / is not / contains a value or has any answer, show a thank-you button or redirect to an https page; the first match wins and a rule with an unsafe destination is dropped. Rules choose where the visitor goes; they do not change the stored lead, the score or any e-mail. The Puck rules editor itself was not driven in a browser (the rules run on the public page and were).)
 
 ## Analytics
 
@@ -144,7 +144,7 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-111 Public and Private Pages** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
 - **VP-112 Scheduled Publishing** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
 - **VP-113 Page Expiration** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
-- **VP-114 Branded Sharing Assets** (partial; QR and social image settings exist; branded asset generation is not built.)
+- **VP-114 Branded Sharing Assets** (implemented; A 1200 x 630 social card (page title, business name, link, accent and background colours, QR) and a QR in the accent colour (near-black when the accent would be hard to scan) download as PNG or SVG; the QR modules are checked against an independent QR for the page link. They are downloads: nothing is hosted, so the owner uploads the card and pastes its https link into Social card picture. The card has no photo or logo (a picture from another site would block the PNG export).)
 - **VP-134 Publication Quality Gate** (implemented; Enforced on the server (the save route, the public page, and the public lead and event routes) once supabase/migrations/20261210000000_landing_page_publish.sql is applied; not applied by this change and not checked in a browser.)
 
 ## Campaigns
@@ -165,9 +165,9 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 - **VP-125 Automatic Image Optimization** (implemented; On request for a picked picture; never automatic.)
 - **VP-126 Lazy Image Loading** (implemented)
 - **VP-127 Lazy Video Loading** (implemented; The first player on a page loads its metadata at once; every later one uses preload none until it is within 300 px of the screen or played. The poster is only what the page provides. Measured on the network in Chromium: Verified in a real browser (editor, save, reopen, published page, phone width) against a stand-in backend only: in-memory Supabase REST server, signed-out Clerk, owner routes answered in the browser.)
-- **VP-128 Responsive Images** (partial; Opt-in per image; only for hosts that really resize.)
+- **VP-128 Responsive Images** (partial; Opt-in per image; only for hosts that really resize. Blocked on: an image host or CDN that resizes (for example the Netlify image service, which exists only on a deployed site); nothing is left to build in this repo.)
 - **VP-129 Adaptive Page Layouts** (existing)
 - **VP-130 Page Speed Diagnostics** (implemented; Measures the editor page in your browser; not a lab benchmark. Safari reports no LCP or INP. Verified with a mocked PerformanceObserver, not in a real browser.)
 - **VP-131 Automatic Draft Recovery** (implemented)
 - **VP-132 Broken Asset Detection** (implemented)
-- **VP-133 Reduced Motion Support** (partial; Applied to the new interactive layer; older design animations are unchanged (the quality check now warns when a page animates with no reduced-motion rule).)
+- **VP-133 Reduced Motion Support** (implemented; Every element of a published page, including older design animations and transitions, runs for a single near-instant step with no smooth scrolling when the visitor asks for reduced motion; checked in Chromium on a published page. Autoplaying video is a separate setting.)

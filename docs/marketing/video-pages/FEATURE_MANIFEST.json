@@ -3,9 +3,9 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 109,
+    "implemented": 116,
     "existing": 10,
-    "partial": 15,
+    "partial": 8,
     "depends": 0,
     "not_built": 0
   },
@@ -139,7 +139,7 @@
       "source": "useBusinessDiscovery.ts (session cache), config.businessProfile, src/shared/profileBridge/ (sharedProfile.ts, savedProfileStore.ts, profileSync.ts), SavedProfileBridge.tsx, BusinessProfilePanel.tsx, VideoOutreachStudio.tsx, apps/video-outreach review/sharedProfile.js and PersonalizedPanel.js (window.__ovSharedProfile)",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx, locationsTestimonials.test.js, locationsQuotes.test.tsx, sharedProfile.test.ts, features-task04.cjs, e2e-outreach/sharedprofile.cjs, services/scrapling-worker/tests",
       "verification": "unit+dom",
-      "limitation": "A reviewed profile (approved, rights-cleared items only) is saved to the owner's clients and the Outreach Personalize panel reads it per prospect; a field-by-field conflict preview lets the owner keep either version; owner and business isolation are tested. The saved profile (from the Personalization Modal or Outreach) can be compared with a page that already has a profile, in the same review as Refresh from website: typed values and approvals stay, changed items need approving again, an older saved copy is never applied. Video Pages saves only approved, rights-cleared pictures for the Modal, a Modal save keeps the Video Pages approvals, and the confirmed business facts from the Modal reach Outreach by owner and website host only. Verified with unit and jsdom tests on stand-ins; the browser spec (features-task04.cjs) was not re-run here because the dev server page did not load, and there is no new picker inside the Personalization Modal. The Lead Finder and Asset Finder were not changed. Still partial.",
+      "limitation": "A reviewed profile (approved, rights-cleared items only) is saved to the owner's clients and the Outreach Personalize panel reads it per prospect; a field-by-field conflict preview lets the owner keep either version; owner and business isolation are tested. The saved profile (from the Personalization Modal or Outreach) can be compared with a page that already has a profile, in the same review as Refresh from website: typed values and approvals stay, changed items need approving again, an older saved copy is never applied. Video Pages saves only approved, rights-cleared pictures for the Modal, a Modal save keeps the Video Pages approvals, and the confirmed business facts from the Modal reach Outreach by owner and website host only. Verified with unit and jsdom tests and in Chromium against stand-ins (features-task04.cjs, 60 of 60 checks). Still partial for three reasons that code in this repo cannot remove: (1) the saved-clients store is per browser (localStorage), so a profile does not follow the owner to another device or to a teammate until server storage (a new table and migration, not applied) exists; (2) the Video Outreach side was checked only through its host bridge with stand-ins, not in a deployed Outreach bundle with a real sign-in; (3) there is no profile picker inside the Personalization Modal itself, and the Lead Finder and Asset Finder were not changed.",
       "advertisable": false
     },
     {
@@ -348,7 +348,7 @@
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx, config.brandKit, enhance/brandKits.js, LibraryPanel.tsx (\"My brand kits\": save the page's kit, use it on another page)",
       "tests": "enhanceProfile.test.js, brandKits.test.js, LibraryPanel.test.tsx",
       "verification": "unit+dom",
-      "limitation": "Kits are kept in this browser for the signed-in owner (like saved sections), so they do not follow the owner to another device. Checked in a real browser on the library panel (desktop and phone) with a stand-in owner; not yet in the full editor signed in.",
+      "limitation": "Kits are kept in this browser for the signed-in owner (like saved sections), so they do not follow the owner to another device. Checked in a real browser on the library panel (desktop and phone) with a stand-in owner; not yet in the full editor signed in. Blocked on: a server table for brand kits (new migration, not applied) and a signed-in session to verify it.",
       "advertisable": false
     },
     {
@@ -392,7 +392,7 @@
       "source": "src/apps/video-pages/useAutosave.ts, enhance/drafts.js",
       "tests": "autosaveVersions.test.tsx",
       "verification": "unit+dom+browser",
-      "limitation": "Drafts are kept on this device. A private server-side draft is not built.",
+      "limitation": "Drafts are kept on this device. A private server-side draft is not built. Blocked on: a server table for private drafts (new migration, not applied).",
       "advertisable": false
     },
     {
@@ -403,7 +403,7 @@
       "source": "src/apps/video-pages/VersionHistory.tsx",
       "tests": "autosaveVersions.test.tsx",
       "verification": "unit+dom+browser",
-      "limitation": "History is kept in this browser (20 versions), not on the server.",
+      "limitation": "History is kept in this browser (20 versions), not on the server. Blocked on: a server table for page versions (new migration, not applied).",
       "advertisable": false
     },
     {
@@ -425,7 +425,7 @@
       "source": "src/lib/landingPages/enhance/library.js, src/apps/video-pages/LibraryPanel.tsx",
       "tests": "enhanceLibrary.test.js, LibraryPanel.test.tsx, e2e library.cjs",
       "verification": "unit+dom",
-      "limitation": "Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Sections are cleaned of credential-like settings and tracking ids when saved and again when read.",
+      "limitation": "Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Sections are cleaned of credential-like settings and tracking ids when saved and again when read. Blocked on: a server table for saved sections (new migration, not applied).",
       "advertisable": false
     },
     {
@@ -436,7 +436,7 @@
       "source": "enhance/library.js (makeSavedTemplate, templateToDraftConfig), LibraryPanel.tsx, MyTemplates.tsx, LandingPagePickerModal.tsx (\"My templates\")",
       "tests": "enhanceLibrary.test.js, LibraryPanel.test.tsx, LandingPagePickerModal.test.tsx, e2e library.cjs",
       "verification": "unit+dom",
-      "limitation": "Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Leaves out publish settings, website details, A/B tests, the video, contacts and leads. The picker tab is covered by component tests only: no signed-in browser session was available.",
+      "limitation": "Kept in this browser for the signed-in owner (it does not follow them to another device until server storage is added). Leaves out publish settings, website details, A/B tests, the video, contacts and leads. The picker tab is covered by component tests only: no signed-in browser session was available. Blocked on: a server table for saved templates (new migration, not applied) and a signed-in browser session for the picker tab.",
       "advertisable": false
     },
     {
@@ -784,12 +784,12 @@
       "id": "VP-071",
       "title": "Progressive Profiling",
       "area": "Leads",
-      "status": "partial",
-      "source": "enhance/formRules.js (profileFields)",
-      "tests": "enhanceFormsSales.test.js",
+      "status": "implemented",
+      "source": "enhance/formRules.js (profileFields), puck/components.jsx (LeadFormBody)",
+      "tests": "enhanceFormsSales.test.js, features-closeout.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Boxes a personal link already answers (name, company and similar) are hidden and still sent with the lead (puck/components.jsx); an anonymous visitor is asked everything. Read from the code; not yet shown in a browser.",
-      "advertisable": false
+      "limitation": "Name-like boxes (name, first and last name, company, role, city) that a personal link already answers are hidden and still sent with the lead; an anonymous visitor is asked everything. Nothing is inferred from the device or browser. Browser-verified against the stand-ins (personal link hides name and company, the lead carries the known values, the contact e-mail never appears in the page).",
+      "advertisable": true
     },
     {
       "id": "VP-072",
@@ -894,34 +894,34 @@
       "id": "VP-081",
       "title": "Video Sales Letter Pages",
       "area": "Sales",
-      "status": "partial",
-      "source": "enhance/sales.js (categorizeTemplate)",
-      "tests": "enhanceFormsSales.test.js",
+      "status": "implemented",
+      "source": "enhance/sales.js (categorizeTemplate, DESIGN_CATEGORIES), LandingPagePickerModal.tsx (Page type filter)",
+      "tests": "enhanceFormsSales.test.js, LandingPagePickerModal.test.tsx, features-closeout.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Existing designs are categorised; a dedicated picker filter and new designs are not built.",
-      "advertisable": false
+      "limitation": "The picker has a Page type filter; 33 of the 77 designs are video sales letters. Browser-verified against the stand-ins. Categories come from each design's name, id and sections, so a design the rules do not recognise is listed under General.",
+      "advertisable": true
     },
     {
       "id": "VP-082",
       "title": "Product Demonstration Pages",
       "area": "Sales",
-      "status": "partial",
-      "source": "enhance/sales.js (categorizeTemplate)",
-      "tests": "enhanceFormsSales.test.js",
+      "status": "implemented",
+      "source": "enhance/sales.js (categorizeTemplate, DESIGN_CATEGORIES), LandingPagePickerModal.tsx (Page type filter)",
+      "tests": "enhanceFormsSales.test.js, LandingPagePickerModal.test.tsx, features-closeout.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Existing designs are categorised; a dedicated picker filter and new designs are not built.",
-      "advertisable": false
+      "limitation": "The picker has a Page type filter; 3 designs are product demonstrations (Lead, Reach, Spark). No design was added for this type. Browser-verified against the stand-ins.",
+      "advertisable": true
     },
     {
       "id": "VP-083",
       "title": "Service Proposal Pages",
       "area": "Sales",
-      "status": "partial",
-      "source": "enhance/sales.js (categorizeTemplate)",
-      "tests": "enhanceFormsSales.test.js",
+      "status": "implemented",
+      "source": "enhance/sales.js (categorizeTemplate, DESIGN_CATEGORIES), LandingPagePickerModal.tsx (Page type filter), puck/salesBlocks.jsx (ProposalAcceptance)",
+      "tests": "enhanceFormsSales.test.js, LandingPagePickerModal.test.tsx, features-closeout.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Existing designs are categorised; a dedicated picker filter and new designs are not built.",
-      "advertisable": false
+      "limitation": "The picker has a Page type filter; 1 design is a service proposal (Enterprise navy), and the proposal acceptance, packages and calculator blocks can be added to any design. No design was added for this type. Browser-verified against the stand-ins.",
+      "advertisable": true
     },
     {
       "id": "VP-084",
@@ -993,11 +993,11 @@
       "id": "VP-090",
       "title": "Conversion Action Rules",
       "area": "Sales",
-      "status": "partial",
-      "source": "sales.js (sanitizeAfterSubmit)",
-      "tests": "videoPagesRender.test.jsx",
+      "status": "implemented",
+      "source": "sales.js (sanitizeAfterSubmit, sanitizeAfterRules, matchAfterRule), puck/formOptions.jsx (afterRules field, afterSubmitPlan), puck/components.jsx (LeadFormBody)",
+      "tests": "videoPagesRender.test.jsx, afterRules.test.js, formOptions.test.jsx, features-closeout.cjs, features-interactive.cjs",
       "verification": "unit+dom",
-      "limitation": "After-submit actions only; no general rules engine.",
+      "limitation": "Page-wide after-send action (message, booking link, download, scroll, https redirect) plus up to five per-form rules: when a typed answer is / is not / contains a value or has any answer, show a thank-you button or redirect to an https page; the first match wins and a rule with an unsafe destination is dropped. Rules choose where the visitor goes; they do not change the stored lead, the score or any e-mail. The Puck rules editor itself was not driven in a browser (the rules run on the public page and were).",
       "advertisable": false
     },
     {
@@ -1257,12 +1257,12 @@
       "id": "VP-114",
       "title": "Branded Sharing Assets",
       "area": "Publishing",
-      "status": "partial",
-      "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx",
-      "tests": "enhancePublishing.test.js",
-      "verification": "unit+dom",
-      "limitation": "QR and social image settings exist; branded asset generation is not built.",
-      "advertisable": false
+      "status": "implemented",
+      "source": "src/lib/landingPages/enhance/publishing.js, src/apps/video-pages/PublishPanel.tsx, enhance/shareAssets.js, PublishPanel.tsx (Branded sharing pictures)",
+      "tests": "enhancePublishing.test.js, shareAssets.test.js, qualityPublish.test.tsx, features-closeout.cjs",
+      "verification": "unit+dom+browser",
+      "limitation": "A 1200 x 630 social card (page title, business name, link, accent and background colours, QR) and a QR in the accent colour (near-black when the accent would be hard to scan) download as PNG or SVG; the QR modules are checked against an independent QR for the page link. They are downloads: nothing is hosted, so the owner uploads the card and pastes its https link into Social card picture. The card has no photo or logo (a picture from another site would block the PNG export).",
+      "advertisable": true
     },
     {
       "id": "VP-115",
@@ -1415,7 +1415,7 @@
       "source": "enhance/performance.js (responsiveImage)",
       "tests": "enhanceCampaign.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "Opt-in per image; only for hosts that really resize.",
+      "limitation": "Opt-in per image; only for hosts that really resize. Blocked on: an image host or CDN that resizes (for example the Netlify image service, which exists only on a deployed site); nothing is left to build in this repo.",
       "advertisable": false
     },
     {
@@ -1466,12 +1466,12 @@
       "id": "VP-133",
       "title": "Reduced Motion Support",
       "area": "Performance",
-      "status": "partial",
-      "source": "interactive.js (prefersReducedMotion), puck-enhance.css, enhance/a11yAudit.js (auditMotion flags pages that animate with no prefers-reduced-motion rule)",
-      "tests": "videoPagesRender.test.jsx, a11yAndVitals.test.js",
-      "verification": "unit+dom",
-      "limitation": "Applied to the new interactive layer; older design animations are unchanged (the quality check now warns when a page animates with no reduced-motion rule).",
-      "advertisable": false
+      "status": "implemented",
+      "source": "interactive.js (prefersReducedMotion), puck-enhance.css, puck-pages.css (page-wide prefers-reduced-motion rule), enhance/a11yAudit.js (auditMotion flags pages that animate with no prefers-reduced-motion rule)",
+      "tests": "videoPagesRender.test.jsx, a11yAndVitals.test.js, features-closeout.cjs",
+      "verification": "unit+dom+browser",
+      "limitation": "Every element of a published page, including older design animations and transitions, runs for a single near-instant step with no smooth scrolling when the visitor asks for reduced motion; checked in Chromium on a published page. Autoplaying video is a separate setting.",
+      "advertisable": true
     },
     {
       "id": "VP-134",
