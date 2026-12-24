@@ -43,8 +43,8 @@ import { cn } from "@/utils/cn";
  * outreach channel, developer links and Settings pinned to the bottom, and
  * the workspace card. Collapses to an icon rail; groups then open as a menu.
  *
- * Badges are live (GET /api/nav/badges): refreshed on navigation and every
- * minute while the tab is visible.
+ * Badges are live (GET /api/nav/badges): refreshed on navigation and when
+ * the tab becomes visible. No recurring polling.
  */
 
 const COLLAPSED_KEY = "agentsdr-sidebar-collapsed";
@@ -81,10 +81,8 @@ function useBadges(pathname: string): NavBadges | null {
     load();
   }, [load, pathname]);
   useEffect(() => {
-    const id = window.setInterval(load, 60_000);
     document.addEventListener("visibilitychange", load);
     return () => {
-      window.clearInterval(id);
       document.removeEventListener("visibilitychange", load);
     };
   }, [load]);
