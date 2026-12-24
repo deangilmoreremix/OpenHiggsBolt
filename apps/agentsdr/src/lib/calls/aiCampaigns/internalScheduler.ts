@@ -39,6 +39,6 @@ export function startInternalAiCallingScheduler() {
   started = true;
   const interval = Number.isFinite(TICK_INTERVAL_MS) && TICK_INTERVAL_MS >= 5_000 ? TICK_INTERVAL_MS : 20_000;
   console.log(`[calls/aiCampaigns/internalScheduler] starting — tick every ${interval}ms`);
-  setInterval(safeTick, interval);
+  setInterval(safeTick, interval).unref();
   setTimeout(safeTick, 11_000);
 }

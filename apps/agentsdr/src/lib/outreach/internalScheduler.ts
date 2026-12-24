@@ -59,7 +59,7 @@ export function startInternalOutreachScheduler() {
 
   console.log(`[outreach/internalScheduler] starting — tick every ${TICK_INTERVAL_MS}ms`);
 
-  setInterval(safeTick, TICK_INTERVAL_MS);
+  setInterval(safeTick, TICK_INTERVAL_MS).unref();
 
   // Fire an initial tick shortly after boot instead of waiting a full
   // interval, so a restart doesn't leave sends idle for up to a minute.

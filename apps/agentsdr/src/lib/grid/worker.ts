@@ -309,7 +309,7 @@ export function startGridWorker(): void {
       return;
     }
     void drain();
-  }, POLL_INTERVAL_MS);
+  }, POLL_INTERVAL_MS).unref();
   workerGlobal[WORKER_STATE_KEY] = { owner: workerOwner, timer };
 
   void drain();
