@@ -1727,7 +1727,7 @@ export function StoryboardStudio(options = {}) {
       const { browsePexelsImages } = await import('../lib/studioPexels.js');
       const { buildStockCredit } = await import('../lib/attributionChip.js');
       browsePexelsImages({
-        title: 'Stock images',
+        title: 'Select Reference Frame',
         studioName: 'Storyboard Studio',
         onSelect: (asset) => {
           const thumb = asset.src?.medium || asset.src?.small || asset.url || asset.original;

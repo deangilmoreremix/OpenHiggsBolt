@@ -13,7 +13,7 @@ Written for the VO-02 integration (OpenHiggsBolt PR 468). Facts about remix-new-
 | Clip split, reorder, join, freeze frame, speed, bass, treble, frame stepping | integrated, browser-reachable | Edit tool shows each control (hand probe in the built studio). Not exported and played back on a real take |
 | Local writer, Kokoro voiceovers | integrated, build-verified | Controls present in the studio; worker bundles built. **No model was run** |
 | Campaign tiers and review, engagement report | browser-verified | `insights.cjs`, `prospects.cjs`, `bulk.cjs` |
-| Openverse and Wikimedia search | implemented, unit-tested | Provider tabs appear when the stock browser opens for images without a fixed provider list (`stock-media-providers.vitest.test.ts`). The studio's own picker is fixed to Pexels, so these tabs are not reachable from it today |
+| Openverse and Wikimedia search | integrated (storyboard image picker), unit-tested | `browsePexelsImages` now offers Pexels, Openverse and Wikimedia; video stays Pexels-only. A pick that needs a credit and has none is refused; the credit line, creator, source link and licence are saved with the frame (`stock-image-picker.vitest.test.ts`). The storyboard studio is the only caller. **Not opened in a browser** |
 | Scheduled publish and expiry saved in the database, form funnel and A/B events | implemented, unit-tested | Migrations `20261216090000` and `20261216110000` are **not applied** by this work |
 | Recover a recording that was cut off | browser-verified | `recorder-recovery.cjs`: a 24 s take was cut off by a page reload, offered back, recovered, playable, about the recorded length, not offered twice. Fake camera and microphone; not a real browser crash |
 
@@ -22,13 +22,13 @@ Written for the VO-02 integration (OpenHiggsBolt PR 468). Facts about remix-new-
 | Item | Reason |
 |---|---|
 | Real microphone and camera runs, real speech noise quality | Needs real hardware; this container has fake devices only |
-| Kokoro and local-writer inference | Models are downloaded from the network at first use; not run. The writer was written for Transformers.js 4.3.1, this repo pins 3.8.1; no incompatible call found by reading, not run |
-| Firefox, Safari, Android, iPhone | Only Chromium was available |
+| Kokoro inference; the local writer in a browser | Transformers.js: the writer's API calls all exist in the pinned 3.8.1. Its exact generation call was run in Node (SmolLM2 360M, q4, CPU): 40 tokens in 1.15 s, sensible reply. The browser wasm and WebGPU backends, the `q4f16` file, the model cache and Kokoro were read, not run. Check that the Kokoro worker's `node_modules/kokoro-js/node_modules/...` import path resolves at runtime (it builds) |
+| Firefox, Safari, Android, iPhone | Only Chromium is installed, and the proxy refuses the Playwright download hosts (`cdn.playwright.dev`, `playwright.azureedge.net`). Needs those hosts allowed or a Firefox/WebKit build supplied, then the seven non-recorder specs can be run |
 | Live Supabase, live Beam, smartvid.app signed-in checks | Not applied or deployed from here. The Scrapling worker is not to be deployed without your say |
-| Eye-contact correction, in-browser lip-sync | No verified model |
-| Freesound in the Outreach studio | Its terms could not be read from here |
+| Eye-contact correction | No open model is both commercially licensed and proven in a browser. LivePortrait (MIT) targets a server GPU and uses non-commercial InsightFace models; NVIDIA Maxine Eye Contact is a server-GPU commercial option (terms not read). Needs a decision to treat it as a paid server feature |
+| In-browser lip-sync | None qualifies: Wav2Lip is non-commercial; MuseTalk 1.5 (MIT code, weights stated commercial, HDTF to be confirmed in writing) and LatentSync (Apache-2.0 code, OpenRAIL++ weights) are server-GPU only. Licences were read from repo and card pages, not reviewed legally |
+| Freesound in the Outreach studio | Read from freesound.org (summarised by a fetch tool, not legal advice): the API is free only for non-commercial use, commercial terms are negotiated case by case, and the licence "may be withdrawn at any time". Needs an agreement with Freesound, including for sounds baked into exported output. If agreed: filter to CC0 and CC-BY, store id, name, uploader, page URL and licence, previews for browsing only, 60 requests/min and 2000/day |
 | A 100-contact run through the real services | The browser suite covers bulk runs with stand-in services (`bulk.cjs`); a 300-contact run was done earlier in remix-new-editor (see its own docs; not re-checked here) |
-| Openverse and Wikimedia in the studio's picker | A design choice, not a defect: the picker's attribution flow was built around Pexels. Needs an owner decision |
 | `tsc` error in `src/apps/motion-director/__tests__/mediaPersistence.test.ts` | Present on `main`; this branch does not touch it |
 
 ## 3. Parity between the two repositories
