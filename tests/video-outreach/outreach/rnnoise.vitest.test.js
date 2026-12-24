@@ -54,7 +54,7 @@ describe('model download and storage', () => {
   it('knows whether this browser can run WebAssembly', () => {
     expect(canRunLocally({})).toBe(false);
     expect(canRunLocally({ WebAssembly: { instantiate() {} } })).toBe(true);
-    expect(modelUrl()).toMatch(/models\/rnnoise\/rnnoise\.wasm$/);
+    expect(modelUrl()).toMatch(/media\/rnnoise\/rnnoise\.wasm$/);
   });
 });
 
