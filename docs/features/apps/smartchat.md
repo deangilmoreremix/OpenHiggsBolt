@@ -4,7 +4,7 @@ area: apps
 status: planned
 added: 2026-12-17
 pr: deangilmoreremix/OpenHiggsBolt
-route: Studio > Finish > Edit > SmartChat (/studio/smartchat)
+route: Studio > Finish > Edit > SmartChat (/studio/smartchat), /smartchat-demo (public demo)
 code:
   - components/SmartChatStudio.jsx
   - components/SmartChatStudio.test.jsx
@@ -16,6 +16,10 @@ code:
   - apps/openchatcut/src/smartchat-buttons.css
   - apps/openchatcut/beam.yaml
   - apps/openchatcut/BEAM_DEPLOY.md
+  - app/smartchat-demo/page.tsx
+  - src/smartchat/SmartChatDemo.tsx
+  - tests/smartchat-demo.vitest.test.tsx
+  - supabase/migrations/20261224000000_reserve_smartchat_demo_slug.sql
 ---
 
 ## What it does
@@ -76,3 +80,22 @@ The card is an outline in the SmartVideo GO cyan, like the buttons. Press Escape
 - **Checked:** every visible control on the dashboard, the editor panels, Properties and the main dialogs was hovered in a
   real browser and showed a card. Controls on screens I could not reach (for example the new screen-replacement and
   multicamera dialogs) were not checked individually.
+
+## Public demo (/smartchat-demo)
+
+A public, no-sign-in demo page designed like the SmartSocial demo (`/smartsocial-demo`): the same page layout, scoped CSS, tabs, banner and "Open / About"
+buttons, in this app's cyan with outline-only buttons. It has four working samples on made-up data: **Chat to edit** (nine messages build a short
+video step by step on a sample timeline), **Cut the silences** (choose the shortest pause to cut and remove the silences), **Review team** (tick the
+edits you want and apply them in one step) and **Product library** (tick selling points and see the message the agent would receive). Nothing is
+uploaded, edited, generated or exported, and it makes no network call.
+
+The chat replies, tool names and numbers come from real runs of the editor with an OpenAI model on a 24 s talking clip with two 2.5 s pauses and a
+6 s b-roll clip (silences 24.0 s to 18.97 s, b-roll at 2x 6 s to 3 s, a 9:16 1080 by 1920 project and an MP4 export of about 22 s).
+`src/smartchat/SmartChatDemo.tsx` is identical to `remix-new-editor/src/components/smartchat-demo/SmartChatDemo.tsx` (a test compares them when both
+checkouts sit side by side). `smartchat-demo` is a reserved landing-page slug (migration `20261224000000_reserve_smartchat_demo_slug.sql`, not applied by the code
+change) and the page is listed in the sitemap.
+
+Not done: a recorded walkthrough video for `/demos/smartchat`. That page is built from `src/data/studioDemos.ts`, whose entries need a real
+screen recording (`public/demos/<id>.mp4` and `.jpg`); one needs the agent running against a live model, so it has not been recorded yet.
+
+Test: `npx vitest run tests/smartchat-demo.vitest.test.tsx src/lib/landingPages/__tests__/serverPublish.test.js`.
