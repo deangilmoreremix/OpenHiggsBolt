@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:52:41.486Z",
+  "generatedAt": "2026-12-24T13:18:24.687Z",
   "scenario": "I existing templates and pages still open and render",
   "standIn": [
     "stand-in Supabase REST server",

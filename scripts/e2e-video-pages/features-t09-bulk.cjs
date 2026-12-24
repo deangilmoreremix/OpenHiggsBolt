@@ -308,7 +308,7 @@ async function main() {
   } finally {
     await browser.close(); if (!process.env.KEEP_HARNESS) fs.rmSync(harnessDir, { recursive: true, force: true });
   }
-  results.notTestable.push({ vp: 'VP-115', reason: 'CSV import of businesses uses the existing Personal links importer (covered by studio.cjs and csv.test.js), not re-driven here; real Clerk, the real Supabase table and a live discovery worker are not available in this environment.' });
+  results.notTestable.push({ vp: 'VP-115', reason: 'CSV import of businesses is driven in features-t09-csv.cjs (the existing Personal links importer into this same panel), not here; real Clerk, the real Supabase table and a live discovery worker are not available in this environment.' });
 }
 main().then(() => {
   const failed = results.checks.filter((c) => !c.ok);

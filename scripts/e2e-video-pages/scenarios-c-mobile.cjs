@@ -27,15 +27,16 @@ const CUES = 'scPhoneCues01'; const FORM = 'scPhoneForm001';
     C.check('phone: the page opens with no horizontal overflow and no page error', (await L.overflow(p)) <= 0 && !p.errs.length, `${await L.overflow(p)} ${p.errs.join('|')}`, 'layout');
     const touch = await p.evaluate(() => matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0); C.check('phone: the browser is in touch mode (coarse pointer)', touch, '', 'setup');
     await play(p);
-    await p.locator('nav[aria-label="Chapters"] button', { hasText: 'Middle' }).tap(); await L.wait(900);
-    const t = await p.evaluate(() => document.querySelector('video').currentTime); C.check('phone: tapping a chapter moves the video to that chapter (2 s)', t >= 1.7 && t < 3.6, `t=${t}`, 'chapters');
+    await p.locator('nav[aria-label="Chapters"] button', { hasText: 'Middle' }).tap(); await L.wait(300);
+    // read the time at once and stop the clip: on a loaded machine a long wait lets the clip play past the chapter and the check measures the load, not the jump
+    const t = await p.evaluate(() => { const v = document.querySelector('video'); const x = v.currentTime; v.pause(); return x; }); C.check('phone: tapping a chapter moves the video to that chapter (2 s)', t >= 1.7 && t < 3.6, `t=${t}`, 'chapters');
     await seek(p, 1.2);
     const cta = p.locator('.pk-cuebox a.pk-cuebox-cta', { hasText: 'Book now' });
     C.check('phone: the timed button shows at its time', (await cta.count()) === 1, '', 'cta');
     const cb = await box(cta); C.check('phone: the timed button is a comfortable tap target (>= 40 px tall) and inside the screen', cb && cb.height >= 40 && cb.x >= 0 && cb.x + cb.width <= 390, J(cb), 'cta');
     const before = (await L.state()).interactions.filter((r) => r.kind === 'cta_click' && r.page_id === CUES).length;
     const url = await popup(p, () => cta.tap()).catch((e) => 'ERR ' + e.message.slice(0, 80)); C.check('phone: tapping the timed button opens its destination in a new tab', /^https:\/\/example\.com\/book/.test(url), url, 'cta');
-    const ok = await L.waitFor(async () => (await L.state()).interactions.filter((r) => r.kind === 'cta_click' && r.page_id === CUES).length > before, 8000);
+    const ok = await L.waitFor(async () => (await L.state()).interactions.filter((r) => r.kind === 'cta_click' && r.page_id === CUES).length > before, 30000);
     C.check('phone: the tap is recorded as a button click', !!ok, '', 'cta');
     const hs = p.locator('button.pk-hotspot', { hasText: 'Product: Blue Mug' }); const hb = await box(hs);
     C.check('phone: the hotspot is a real button of at least 32 px on each side', hb && hb.width >= 32 && hb.height >= 32, J(hb), 'hotspot');
@@ -56,7 +57,8 @@ const CUES = 'scPhoneCues01'; const FORM = 'scPhoneForm001';
     const fb = await box(p.locator('form.pk-cueform')); C.check('phone: the timed form fits the screen width', fb && fb.x >= 0 && fb.x + fb.width <= 391, J(fb), 'form');
     const mail = `phone.${L.RUN}@example.org`; await p.locator('form.pk-cueform input[name=email]').tap(); await p.locator('form.pk-cueform input[name=email]').fill(mail);
     await p.locator('form.pk-cueform button[type=submit]').tap(); await L.wait(1500);
-    const lead = (await L.state()).leads.find((l) => l.page_id === FORM && Object.values(l.data).includes(mail));
+    // the first lead POST of a cold dev server compiles the route (seconds): poll for the stored lead instead of one fixed wait
+    const lead = await L.waitFor(async () => (await L.state()).leads.find((l) => l.page_id === FORM && Object.values(l.data).includes(mail)), 30000);
     C.check('phone: sending the timed form stores a lead with the typed e-mail', !!lead && /Video form: Get the free guide/.test(J(lead.data)), J(lead), 'form');
     C.check('phone: no page error in the form run', !p.errs.length, p.errs.join('|'), 'form'); await ctx.close(); }
 

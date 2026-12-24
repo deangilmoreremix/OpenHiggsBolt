@@ -1,0 +1,54 @@
+{
+ "checks": [
+  {
+   "vp": [
+    "VP-016",
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "1 flow: scenario completed",
+   "ok": false,
+   "detail": "page.waitForSelector: Timeout 240000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('text=Video Pages') to be visible\u001b[22m | \u001b[2m    - waiting for \"http://localhost:3111/harness-e2e\" navigation to finish...\u001b[22m | \u001b[2m    - navigated to \"http://localhost:3111/harness-e2e\"\u001b[22m"
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018",
+    "VP-016"
+   ],
+   "name": "2 editor: scenario completed",
+   "ok": false,
+   "detail": "Error: no page from scenario 1 |     at /home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:251:28 |     at run (/home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:145:117) |     at /home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:250:9"
+  },
+  {
+   "vp": [
+    "VP-016",
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "3 public: scenario completed",
+   "ok": false,
+   "detail": "Error: no page from scenario 1 |     at /home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:306:28 |     at run (/home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:145:117) |     at /home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:305:9"
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018"
+   ],
+   "name": "4 mobile: scenario completed",
+   "ok": false,
+   "detail": "page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:3111/harness-e2e | Call log: | \u001b[2m  - navigating to \"http://localhost:3111/harness-e2e\", waiting until \"domcontentloaded\"\u001b[22m |  |     at open (/home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:104:11)"
+  },
+  {
+   "vp": [
+    "VP-017",
+    "VP-018",
+    "VP-016"
+   ],
+   "name": "5 isolation: scenario completed",
+   "ok": false,
+   "detail": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/harness-e2e | Call log: | \u001b[2m  - navigating to \"http://localhost:3111/harness-e2e\", waiting until \"domcontentloaded\"\u001b[22m |  |     at open (/home/user/OpenHiggsBolt/.claude/worktrees/agent-adf3cc7a13ae612d1/scripts/e2e-video-pages/features-task06.cjs:104:11)"
+  }
+ ],
+ "pages": {}
+}

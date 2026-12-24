@@ -1,0 +1,588 @@
+{
+ "checks": [
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "the review lists the discovered questions with the source page, an approve box, edit and remove",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "a question is not approved until the owner approves it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "a repeat of an existing question (other letter case) is refused with a visible message",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "the owner can add a question and answer by hand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "the gallery pick lists approved cleared pictures by their approved alt text; the unlicensed one and the logo are absent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "the FAQ pick lists approved questions (the repeat once) and none of the unapproved or removed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-021"
+   ],
+   "name": "the offer pick lists only the live approved offer (not expired, upcoming, unapproved, removed)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "each kind says \"Showing N of M\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "the gallery pick offers grid, carousel and masonry layouts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "a prospect keyword pins the matching question first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "the creation summary lists exactly which sections are filled and from which approved items",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "nothing is created yet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "the editor panel shows the three sections as filled and refreshable, with no unapproved item",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "the saved config carries an autoFilled marker (with fingerprint) on the gallery, FAQ and offer sections",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "the gallery holds approved pictures only, each with a non-empty alt, a caption only from approved text, carousel layout",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "the FAQ section holds the approved questions with the pinned one first, once each",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-021"
+   ],
+   "name": "the offer section holds only the live offer, terms as published, with a real end date",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "no unapproved / removed / expired / unlicensed text anywhere in the saved page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "the page was saved as a draft",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "no page errors in the flow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "the reopened page keeps the three markers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "a picture of the gallery was removed by hand in the editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "\"Refresh from approved profile\" leaves the hand-edited gallery alone and says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "the untouched FAQ and offer sections are up to date",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "replacing a hand-edited section asks first; declining keeps the edit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "save keeps the hand edit (a picture removed) and the original fingerprint",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "no page errors in the editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "after reload and reopen, Refresh still leaves the hand-edited gallery alone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "reopening and refreshing changed nothing on the server",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "the page publishes through the real gate",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "GET /p/<id> answers 200",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "approved pictures are on the public page and the unlicensed / unapproved picture is not",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "approved questions and answers are on the public page; unapproved and removed ones are not",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-021"
+   ],
+   "name": "the live offer is on the public page with the terms as published; expired, upcoming, unapproved and removed offers are not (HTML or JSON)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "FAQPage JSON-LD is in the page for the approved questions, parses, and carries the same text the design shows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "hostile strings are escaped: no live script from a question or answer, \"</script>\" never appears inside the JSON-LD, javascript: is not a link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "public API JSON has no unapproved / expired text and no discovery fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "no discovery-only fields in the public HTML",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "desktop: the three sections show approved content, nothing unapproved, no page errors, nothing executed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "desktop: gallery pictures are lazy, sized (no layout shift), have alt text, none broken; the carousel layout is in use",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "desktop: Enter on a picture opens the lightbox (a modal dialog)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "desktop: the arrow key shows the next picture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "desktop: Tab stays inside the open lightbox (focus trap)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "desktop: Escape closes the lightbox and focus returns to a picture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "desktop: the question list is keyboard operable (Enter opens, Space closes)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "desktop: links inside answers are https only with noopener",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "desktop: axe-core finds no WCAG 2 A/AA violation in the gallery, question list and offer section (3 sections)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "phone: the three sections show approved content, nothing unapproved, no page errors, nothing executed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "phone: gallery pictures are lazy, sized (no layout shift), have alt text, none broken; the carousel layout is in use",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "phone width: no horizontal overflow of the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "phone: Enter on a picture opens the lightbox (a modal dialog)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "phone: the arrow key shows the next picture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "phone: Tab stays inside the open lightbox (focus trap)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "phone: Escape closes the lightbox and focus returns to a picture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "phone: the question list is keyboard operable (Enter opens, Space closes)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-020"
+   ],
+   "name": "phone: links inside answers are https only with noopener",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "phone: axe-core finds no WCAG 2 A/AA violation in the gallery, question list and offer section (3 sections)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019"
+   ],
+   "name": "reduced motion: the carousel scrolls instantly (scroll-behavior auto, the next button moves it at once)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-021"
+   ],
+   "name": "ten days later (Playwright clock) the offer section is gone and the offer text is not on the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-021"
+   ],
+   "name": "the rest of the page is intact after the offer ended (questions and gallery still there)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "phone width: the gallery / question / offer picker has no horizontal overflow and the buttons are reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "no page errors at phone width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "Business B's pick step names only B's items",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "B's saved page carries only B's words (children FAQ, free check-up) and none of A's",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "owner B cannot open owner A's page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-019",
+    "VP-020",
+    "VP-021"
+   ],
+   "name": "no page errors for business B",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pages": {
+  "A": "CgLu8EbesJ"
+ }
+}
