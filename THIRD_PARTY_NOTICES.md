@@ -118,7 +118,7 @@ Downloaded to the visitor's browser only after they agree, with the size shown f
 
 - Kokoro 82M voice model (`onnx-community/Kokoro-82M-v1.0-ONNX`, base `hexgrad/Kokoro-82M`): Apache-2.0 per the model card. Its training data list includes CC BY audio (Koniwa tnc, SIWIS); the card asks for no attribution of outputs.
 - `kokoro-js` 1.2.1 and `@huggingface/transformers`: Apache-2.0.
-- `phonemizer` 1.2.1 (used by `kokoro-js`): the package declares Apache-2.0, but it embeds eSpeak NG compiled to WebAssembly, and eSpeak NG is GPL-3.0 upstream. This was not re-read from the eSpeak NG repository. The project owner should confirm that shipping it is acceptable before this feature is promoted.
+- `phonemizer` 1.2.1 (used by `kokoro-js`): the package declares Apache-2.0, but it embeds eSpeak NG compiled to WebAssembly, and eSpeak NG is GPL-3.0 upstream. Licence review: the project owner has confirmed that SmartVideo holds the licence needed to ship it (confirmed in the VO-02 review conversation; the licence document itself is not stored in this repository). This is no longer a release blocker. Keep the eSpeak NG notice with the build, and keep any terms of that licence the owner holds with the company records.
 - SmolLM2 360M Instruct (`HuggingFaceTB/SmolLM2-360M-Instruct`, writing helper): Apache-2.0 per the model card.
 
 ## RNNoise background noise removal (Video Outreach)
