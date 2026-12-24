@@ -61,8 +61,8 @@ async function call(path, init) {
   return data;
 }
 
-function load() {
-  try { return JSON.parse(localStorage.getItem(scopedPersistKey(STORE_KEY)) || '[]'); } catch { return []; }
+function load(apiKey) {
+  try { return JSON.parse(localStorage.getItem(scopedPersistKey(STORE_KEY, apiKey)) || '[]'); } catch { return []; }
 }
 
 export default function MicroDramaStudio({ apiKey }) {
@@ -81,24 +81,31 @@ export default function MicroDramaStudio({ apiKey }) {
   const [brokenUrls, setBrokenUrls] = useState([]);
   const running = jobs.find((j) => j.status === 'running');
 
-  useEffect(() => { setJobs(load()); }, []);
+  useEffect(() => {
+    setJobs(load(apiKey));
+    setBrokenUrls([]);
+  }, [apiKey]);
   const save = useCallback((update) => setJobs((prev) => {
     const next = update(prev).slice(0, 12);
-    localStorage.setItem(scopedPersistKey(STORE_KEY), JSON.stringify(next));
+    localStorage.setItem(scopedPersistKey(STORE_KEY, apiKey), JSON.stringify(next));
     return next;
-  }), []);
+  }), [apiKey]);
   const patch = useCallback((id, data) => save((list) => list.map((j) => (j.id === id ? { ...j, ...data } : j))), [save]);
+  const clearBroken = useCallback((url) => setBrokenUrls((urls) => urls.filter((u) => u !== url)), []);
 
   // Saved video links expire after 6 hours: ask for fresh ones when the user comes back.
   useEffect(() => {
-    load().filter((j) => j.status === 'completed').forEach(async ({ id }) => {
+    load(apiKey).filter((j) => j.status === 'completed').forEach(async ({ id, video_url }) => {
       try {
-        patch(id, await call(`jobs/${id}`));
+        const data = await call(`jobs/${id}`);
+        patch(id, data);
+        if (data.video_url) clearBroken(data.video_url);
       } catch (e) {
         if (e.status === 404) patch(id, { status: 'failed', error: 'This video is no longer on the server', video_url: null, log: [] });
+        else patch(id, { status: 'failed', error: e.message || 'Failed to refresh video', video_url: null, log: [] });
       }
     });
-  }, [patch]);
+  }, [patch, clearBroken]);
 
   useEffect(() => {
     if (!running) return undefined;
@@ -181,7 +188,7 @@ export default function MicroDramaStudio({ apiKey }) {
               {jobs.map((job) => (
                 <div key={job.id} className={CARD} data-result-card={job.id}>
                   {job.status === 'completed' && job.video_url && !brokenUrls.includes(job.video_url) ? (
-                    <video src={job.video_url} onError={() => setBrokenUrls((urls) => [...urls, job.video_url])} controls playsInline loop autoPlay={job === jobs[0]} muted preload="metadata" className={`w-full bg-black ${job.ratio === '9:16' ? 'aspect-[9/16] max-h-80 object-contain' : job.ratio === '1:1' ? 'aspect-square max-h-80 object-contain' : 'aspect-video'}`} />
+                    <video src={job.video_url}                     onError={() => setBrokenUrls((urls) => (urls.includes(job.video_url) ? urls : [...urls, job.video_url]))} controls playsInline loop autoPlay={job === jobs[0]} muted preload="metadata" className={`w-full bg-black ${job.ratio === '9:16' ? 'aspect-[9/16] max-h-80 object-contain' : job.ratio === '1:1' ? 'aspect-square max-h-80 object-contain' : 'aspect-video'}`} />
                   ) : (
                     <div className="w-full aspect-video bg-white/[0.03] flex flex-col items-center justify-center gap-3 px-4 text-center" role="status">
                       {job.status === 'completed' ? (
