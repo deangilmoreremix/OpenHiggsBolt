@@ -32,31 +32,27 @@ beam whoami
 
 ## Deploy (two steps, because the URL is only known after the first deploy)
 
-From `apps/openchatcut`:
-
 ```bash
-# 1. First deploy. Prints the service URL, e.g. https://<id>-5199.app.beam.cloud
-beam deploy --dockerfile Dockerfile.beam --name smartchat-go --port 5199 \
-  --cpu 2 --memory 4Gi --cpu-tier shared \
-  --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
-  --disk smartchat-go-data:/home/node/.openchatcut:10Gi \
-  --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
-  --rollout replace
+# 1. First deploy.
+sh apps/openchatcut/deploy-beam.sh
 ```
 
-Copy the printed URL, then redeploy with it set so the editor trusts its own
-public address:
+Do not use the URL it prints: that one changes on every deploy. Use the stable
+address, which has `-latest-` in it:
+`https://<app-subdomain>-latest-5199.app.beam.cloud` (the app subdomain is shown in
+the Beam dashboard). Redeploy with it, so the editor trusts its own public address.
+Without this every request is refused with HTTP 403 ("registration failed").
 
 ```bash
-# 2. Same command plus the URL from step 1
-beam deploy --dockerfile Dockerfile.beam --name smartchat-go --port 5199 \
-  --cpu 2 --memory 4Gi --cpu-tier shared \
-  --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
-  --disk smartchat-go-data:/home/node/.openchatcut:10Gi \
-  --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
-  --env OPENCHATCUT_EDITOR_URL=https://<id>-5199.app.beam.cloud \
-  --rollout replace
+# 2. Redeploy with the stable address. Use this form for every later redeploy too.
+sh apps/openchatcut/deploy-beam.sh https://<app-subdomain>-latest-5199.app.beam.cloud
+```
+
+```bash
 beam deployment list
+```
+
+```bash
 beam logs smartchat-go
 ```
 
@@ -72,11 +68,11 @@ old version is stopped first; expect a short outage on each redeploy.
 
 ## Connect the host app
 
-Set this where the host app is built or configured, using the URL from step 1, then
-redeploy the host:
+Set this where the host app is built or configured, using the same stable
+`-latest-` address, then redeploy the host:
 
 ```bash
-NEXT_PUBLIC_SMARTCHAT_URL=https://<id>-5199.app.beam.cloud   # OpenHiggsBolt env
+NEXT_PUBLIC_SMARTCHAT_URL=https://<app-subdomain>-latest-5199.app.beam.cloud   # OpenHiggsBolt env
 ```
 
 The Content-Security-Policy in `middleware.js` allows this URL in `frame-src` once the
