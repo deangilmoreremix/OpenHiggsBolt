@@ -2,9 +2,9 @@
 //
 // Background noise removal with RNNoise, run in this browser (nothing is uploaded). Off by default; the first use downloads the
 // 149 KB model file from this site (after the user agrees), keeps it in the browser's Cache API and reuses it. Nothing here runs
-// unless someone turns the option on. Two uses share one engine (rnnoiseEngine.js):
-//   live while recording      src/lib/recorder/rnnoiseStream.js (an AudioWorklet)
-//   after recording (Edit > Audio)  finishVideo in mediaTools.js, and the before/after listen below
+// unless someone turns the option on. This engine (rnnoiseEngine.js) serves the clean-up AFTER recording (Edit > Audio): finishVideo in
+// mediaTools.js and the before/after listen below. Live noise removal while recording is the recorder's "Reduce background noise"
+// switch (src/lib/recorder/denoiseStream.js and rnnoiseDenoise.worklet.js), which has its own strength slider.
 import { browserStorage } from './safeStorage.js';
 import { encodeWav } from './voiceSample.js';
 import { RnnoiseEngine, denoiseSamples, cleanAmount, RATE } from './rnnoiseEngine.js';
