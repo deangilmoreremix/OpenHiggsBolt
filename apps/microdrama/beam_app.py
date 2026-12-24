@@ -1,4 +1,4 @@
-"""Beam deployment for MicroDrama Studio (CPU only, scales to zero).
+"""Beam deployment for AI Micro Drama (CPU only, scales to zero).
 
     beam secret create MICRODRAMA_GATEWAY_TOKEN <value>    (same value in Netlify, 16+ characters)
     beam deploy apps/microdrama/beam_app.py:pod --name smartvideo-microdrama    (from the repo root)

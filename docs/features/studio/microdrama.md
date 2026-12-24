@@ -1,10 +1,10 @@
 ---
-name: MicroDrama Studio
+name: AI Micro Drama
 area: studio
 status: beta
 added: 2026-12-22
 pr: none
-route: Studio > MicroDrama Studio
+route: Studio > AI Micro Drama
 code:
   - src/apps/microdrama/MicroDramaStudio.jsx
   - app/api/microdrama/[[...path]]/route.ts

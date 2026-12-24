@@ -191,7 +191,7 @@ const TABS = [
   { id: 'cinema',  label: 'Cinema Studio' },
   { id: 'storyboard', label: 'Storyboard' },
   { id: 'zackd', label: 'Zack D Studio' },
-  { id: 'microdrama', label: 'MicroDrama Studio' },
+  { id: 'microdrama', label: 'AI Micro Drama' },
   { id: 'marketing', label: 'Marketing Studio' },
   { id: 'motion-director', label: 'Motion Director' },
   { id: 'recast', label: 'Body Swap' },

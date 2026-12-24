@@ -11,7 +11,7 @@ const pick = (btn: string, label: string) => { click(btn); fireEvent.click(scree
 const type = (value: string) => fireEvent.change(document.querySelector('#md-prompt-textarea')!, { target: { value } });
 const generate = () => screen.getByRole('button', { name: 'Generate' }) as HTMLButtonElement;
 
-describe('MicroDrama Studio screen', () => {
+describe('AI Micro Drama screen', () => {
   const fetchMock = vi.fn();
   beforeEach(() => { localStorage.clear(); fetchMock.mockReset(); vi.stubGlobal('fetch', fetchMock); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

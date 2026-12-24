@@ -16,7 +16,7 @@ async function handle(req: NextRequest, ctx: Ctx) {
 
   const base = process.env.MICRODRAMA_GATEWAY_URL?.replace(/\/+$/, '')
   const token = process.env.MICRODRAMA_GATEWAY_TOKEN
-  if (!base || !token) return fail(503, 'MicroDrama Studio is not set up on this site yet')
+  if (!base || !token) return fail(503, 'AI Micro Drama is not set up on this site yet')
 
   const path = (await ctx.params).path?.join('/') ?? ''
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
@@ -45,11 +45,11 @@ async function handle(req: NextRequest, ctx: Ctx) {
   try {
     const res = await fetch(url, { ...init, signal: AbortSignal.timeout(25_000) })
     const data = await res.json()
-    if (!res.ok) return fail(res.status, typeof data.detail === 'string' ? data.detail : 'MicroDrama request failed')
+    if (!res.ok) return fail(res.status, typeof data.detail === 'string' ? data.detail : 'AI Micro Drama request failed')
     const { video_path, ...rest } = data
     return NextResponse.json(video_path ? { ...rest, video_url: `${base}${video_path}` } : rest)
   } catch {
-    return fail(502, 'The MicroDrama server did not answer. Try again in a moment.')
+    return fail(502, 'The AI Micro Drama server did not answer. Try again in a moment.')
   }
 }
 

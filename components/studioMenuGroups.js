@@ -116,7 +116,7 @@ export const TAB_LABELS = {
   'vfx-studio': 'VFX Studio',
   marketing: 'Marketing Studio',
   zackd: 'Zack D Studio',
-  microdrama: 'MicroDrama Studio',
+  microdrama: 'AI Micro Drama',
   'motion-director': 'Motion Director',
   'motion-control': 'Motion Control',
   recast: 'Body Swap',

@@ -1,6 +1,6 @@
 'use client';
 
-// SmartVideo GO: MicroDrama Studio. Idea or script -> short drama. The pipeline is the unmodified
+// SmartVideo GO: AI Micro Drama. Idea or script -> short drama. The pipeline is the unmodified
 // https://github.com/Anil-matcha/Open-AI-Micro-Drama-Generator (apps/microdrama); this is its screen,
 // built like the other studios (shared PromptComposer, gallery cards, empty-state hero).
 import React, { useCallback, useEffect, useState } from 'react';
@@ -161,7 +161,7 @@ export default function MicroDramaStudio({ apiKey }) {
             <div className="flex flex-col items-center justify-center w-full min-h-full pt-6 pb-72 sm:pb-52 lg:pb-32 animate-fade-in-up">
               <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-center px-4 flex flex-col items-center">
                 <span className="text-white font-black uppercase text-xl sm:text-3xl tracking-wide mb-1 opacity-90">Start creating with</span>
-                <span className="text-[#22d3ee] font-black uppercase text-2xl sm:text-4xl sm:mt-1 tracking-tight">MicroDrama Studio</span>
+                <span className="text-[#22d3ee] font-black uppercase text-2xl sm:text-4xl sm:mt-1 tracking-tight">AI Micro Drama</span>
               </h1>
               <p className="text-white/40 text-xs sm:text-sm font-medium tracking-wide text-center max-w-lg leading-relaxed px-4">
                 Type one idea. It writes the script, designs the storyboard, generates the frames and clips, and joins them into one short drama.
