@@ -1725,20 +1725,17 @@ export function StoryboardStudio(options = {}) {
     attrBox.className = 'mt-1';
     pexelsRefBtn.onclick = async () => {
       const { browsePexelsImages } = await import('../lib/studioPexels.js');
+      const { buildStockCredit } = await import('../lib/attributionChip.js');
       browsePexelsImages({
-        title: 'Select Reference Frame',
+        title: 'Stock images',
         studioName: 'Storyboard Studio',
         onSelect: (asset) => {
           const thumb = asset.src?.medium || asset.src?.small || asset.url || asset.original;
           frame.referenceImages = [{
             url: asset.src?.large || asset.url || asset.original,
             thumbnail: thumb,
-            source: 'pexels',
-            attribution: {
-              photographer: asset.photographer || asset.user?.name || '',
-              photographerUrl: asset.photographer_url || asset.user?.url || '',
-              pexelsUrl: asset.url || '',
-            },
+            source: asset.provider || asset.source || 'pexels',
+            attribution: buildStockCredit(asset),
           }];
           refThumb.src = thumb;
           refThumbWrap.classList.remove('hidden');
