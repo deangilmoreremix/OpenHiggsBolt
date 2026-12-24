@@ -400,7 +400,8 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
   const t = useTokens();
   const [state, setState] = useState({ status: 'idle', error: '' });
   const root = useFormSettings();
-  const plan = afterSubmitPlan(o, root);
+  const [picked, setPicked] = useState(null);   // the plan chosen by a conversion action rule once the visitor has sent the form
+  const plan = picked || afterSubmitPlan(o, root);
   const advanced = isAdvanced(fields, o) || fields !== ownFields;
   const defs = useMemo(() => (advanced ? advancedFields(fields, o) : []), [advanced, fields, o]);
   const typeOf = Object.fromEntries(fields.map((f) => [f.key, f.type]));
@@ -431,11 +432,14 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     if (!submissionId.current) submissionId.current = makeSubmissionId();
     const kind = leadKindFor(o.kind);
     const meta = advanced ? leadMeta(kind, submissionId.current) : { kind };
+    const answerMap = Object.fromEntries(sendFields.map((f) => [f.key, String(data[f.key] ?? '')]));
     const res = await (handlers.onLead?.(tokenAnswers(sendFields, data), meta) ?? { error: 'Form is not available' });
     if (res?.error) { setState({ status: 'idle', error: 'Could not send. Please try again.' }); return; }
+    const chosen = afterSubmitPlan(o, root, answerMap);
+    setPicked(chosen);
     setState({ status: 'done', error: '' });
     if (o.kind === 'personalizer' && personalizePage(tokenAnswers(sendFields, data))) return;
-    const go = plan.action === 'redirect' ? safeUrl(plan.url) : '';
+    const go = chosen.action === 'redirect' ? safeUrl(chosen.url) : '';
     if (go && /^https:/i.test(go)) setTimeout(() => { try { window.location.assign(go); } catch { /* the thank-you message stays */ } }, 1500);
     onDone?.(data);
   };
