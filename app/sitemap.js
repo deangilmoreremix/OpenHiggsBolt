@@ -10,6 +10,7 @@ export default function sitemap() {
     { url: hubUrl(), lastModified: now },
     { url: `${SITE_ORIGIN}/smartsocial/`, lastModified: now },
     { url: `${SITE_ORIGIN}/smartsocial-demo/`, lastModified: now },
+    { url: `${SITE_ORIGIN}/smartchat-demo/`, lastModified: now },
     ...getAllGuides().map((g) => ({ url: guideUrl(g.slug), lastModified: now })),
     { url: `${SITE_ORIGIN}/demos/`, lastModified: now },
     ...getAllDemos().map((d) => ({ url: `${SITE_ORIGIN}${demoHref(d.id)}`, lastModified: now })),
