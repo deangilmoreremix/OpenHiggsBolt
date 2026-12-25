@@ -15,6 +15,7 @@ vi.mock('@/components/PersonalizeVideoAction', async () => {
 })
 const list = vi.fn()
 vi.mock('@/src/lib/accountGenerations.js', () => ({
+  ACCOUNT_LIBRARY_CHANGED: 'account-library-changed',
   liveStudioHistory: () => [],
   listAccountGenerations: () => list(),
 }))

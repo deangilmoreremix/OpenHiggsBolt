@@ -15,10 +15,15 @@ export const isHostedHttps = (url?: string | null): url is string =>
 export const isBrowserOnlyUrl = (url?: string | null): boolean =>
   typeof url === 'string' && /^(blob:|data:)/i.test(url.trim())
 
+// One upload per browser-only source: reopening Personalize on the same reference reuses its link, so the project keeps its identity.
+const uploaded = new Map<string, string>()
+
 /** The https link for `url`: itself when already hosted, the uploaded copy for a blob:/data: URL, null when neither works. */
 export async function ensureHostedMedia(url: string | null | undefined, mediaType: 'image' | 'video'): Promise<string | null> {
   if (isHostedHttps(url)) return url.trim()
   if (!isBrowserOnlyUrl(url)) return null
+  const known = uploaded.get(url as string)
+  if (known) return known
   try {
     const blob = await (await fetch(String(url))).blob()
     const type = blob.type || (mediaType === 'video' ? 'video/mp4' : 'image/png')
@@ -27,7 +32,9 @@ export async function ensureHostedMedia(url: string | null | undefined, mediaTyp
       saveUploadedFile: (f: File) => Promise<{ url?: string } | null>
     }
     const asset = await saveUploadedFile(file)
-    return isHostedHttps(asset?.url) ? asset.url : null
+    if (!isHostedHttps(asset?.url)) return null
+    uploaded.set(url as string, asset.url)
+    return asset.url
   } catch {
     return null
   }

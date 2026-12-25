@@ -18,6 +18,12 @@ const UNSENT_PREFIX = 'sv_go_history_unsent:';
 const MAX_UNSENT = 200;
 const BATCH = 100;
 
+/** Fired on `window` after the account Library changes, so open views (the header Personalize / Video page buttons) reload. */
+export const ACCOUNT_LIBRARY_CHANGED = 'account-library-changed';
+const announceLibraryChanged = () => {
+  try { if (typeof window !== 'undefined') window.dispatchEvent(new Event(ACCOUNT_LIBRARY_CHANGED)); } catch { /* no window */ }
+};
+
 const read = (key) => {
   try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 };
@@ -83,6 +89,7 @@ export async function saveGenerationToAccount(studio, type, entry) {
     const item = toItem(studio, type, entry);
     try {
       await postItems([item]);
+      announceLibraryChanged();
     } catch {
       const queueKey = UNSENT_PREFIX + userId;
       write(queueKey, [item, ...read(queueKey).filter((q) => q.url !== item.url)].slice(0, MAX_UNSENT));
@@ -132,6 +139,7 @@ export async function saveCompletedToAccount(tabId, data) {
     if (!userId) return;
     try {
       await postItems(items);
+      announceLibraryChanged();
     } catch {
       const queueKey = UNSENT_PREFIX + userId;
       const fresh = new Set(items.map((i) => i.url));
@@ -197,4 +205,5 @@ export async function listAccountGenerations() {
 export async function deleteAccountGeneration(url) {
   const res = await fetch(`/api/generations?url=${encodeURIComponent(url)}`, { method: 'DELETE', credentials: 'same-origin' });
   if (!res.ok) throw new Error(`delete failed (${res.status})`);
+  announceLibraryChanged();
 }

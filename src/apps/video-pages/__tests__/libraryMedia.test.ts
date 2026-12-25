@@ -6,9 +6,10 @@ vi.mock('studio/src/lib/assetStore.js', () => ({
 }))
 vi.mock('@/src/lib/accountGenerations.js', () => ({
   listAccountGenerations: vi.fn(async () => [
-    { id: 'g1', url: 'https://x.test/up.mp4', type: 'video', prompt: 'dup', timestamp: '2026-12-02T00:00:00Z' },
-    { id: 'g2', url: 'https://x.test/vfx.png', type: 'image', prompt: 'a vfx still', studio: 'vfx-studio', timestamp: '2026-12-03T00:00:00Z' },
-    { id: 'g3', url: 'https://x.test/song.mp3', type: 'audio', timestamp: '2026-12-04T00:00:00Z' },
+    { id: 'g1', url: 'https://x.test/up.mp4', type: 'video', prompt: 'dup', created_at: '2026-12-02T00:00:00Z' },
+    { id: 'g2', url: 'https://x.test/vfx.png', type: 'image', prompt: 'a vfx still', studio: 'vfx-studio', created_at: '2026-12-03T00:00:00Z' },
+    { id: 'g4', url: 'https://store.test/copy.png', type: 'image', prompt: 'copy', parameters: { source_url: 'https://x.test/vfx.png' }, created_at: '2026-12-02T12:00:00Z' },
+    { id: 'g3', url: 'https://x.test/song.mp3', type: 'audio', created_at: '2026-12-04T00:00:00Z' },
   ]),
 }))
 

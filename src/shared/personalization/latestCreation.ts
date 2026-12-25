@@ -22,6 +22,8 @@ export interface LibraryItem {
   studio?: string
   type?: string
   timestamp?: string | number | null
+  /** The account API (`/api/generations`) dates a row with this; local browser history uses `timestamp`. */
+  created_at?: string | number | null
   parameters?: Record<string, unknown>
 }
 
@@ -48,7 +50,8 @@ export const PERSONALIZE_CHROME_STUDIOS: Record<string, PersonalizationOriginStu
 }
 
 const timeOf = (item: LibraryItem): number => {
-  const t = typeof item.timestamp === 'number' ? item.timestamp : Date.parse(String(item.timestamp ?? ''))
+  const raw = item.timestamp ?? item.created_at
+  const t = typeof raw === 'number' ? raw : Date.parse(String(raw ?? ''))
   return Number.isFinite(t) ? t : 0
 }
 

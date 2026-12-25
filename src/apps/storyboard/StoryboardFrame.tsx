@@ -172,7 +172,7 @@ export default function StoryboardFrame({ apiKey, templateData, onRequestApiKey 
   useEffect(() => {
     const host = window as unknown as { __ovOpenVideoPage?: (opts: { mediaUrl?: string; mediaType?: string; title?: string }) => void }
     host.__ovOpenVideoPage = (opts) => {
-      if (typeof opts?.mediaUrl !== 'string' || !/^https:\/\//i.test(opts.mediaUrl)) return
+      if (typeof opts?.mediaUrl !== 'string' || !/^https:\/\//i.test(opts.mediaUrl)) { console.warn('[storyboard] Video Pages needs an https link to the frame'); return }
       openVideoPages({ video: { url: opts.mediaUrl, kind: opts.mediaType === 'video' ? 'video' : 'image', name: opts.title, studio: 'storyboard' } })
     }
     return () => { delete host.__ovOpenVideoPage }
