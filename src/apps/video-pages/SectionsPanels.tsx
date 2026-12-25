@@ -13,6 +13,7 @@ import * as sections from '@/src/lib/landingPages/enhance/catalogSections.js'
 import * as featuredLib from '@/src/lib/landingPages/enhance/featuredItem.js'
 import * as texts from '@/src/lib/landingPages/enhance/pageDescriptions.js'
 import { ui } from './ui'
+import VpTip from './VpTip'
 
 export type CatalogSel = { protect?: 'yes' | 'no'; ids?: string[]; pin?: string | string[] | false; limit?: number; layout?: 'cards' | 'grid' | 'carousel' | 'masonry' }
 export type CatalogSelections = Record<string, CatalogSel>
@@ -276,7 +277,7 @@ export function FeaturedPicker({ profile, value, onChange, disabled }: { profile
   if (!cand.products.length && !cand.services.length && !cand.videos.length) return null
   return (
     <fieldset data-featured-picker className={`${ui.panel} grid gap-2 min-w-0`}>
-      <legend className="text-xs font-bold text-white px-1">Featured item</legend>
+      <legend className="text-xs font-bold text-white px-1">Featured item <VpTip id="featuredItem" /></legend>
       <p className="text-[11px] text-white/50">The product or service this page promotes. Its name, text, price, picture and button fill the top of the page. Only items you approved are listed; text you typed yourself is kept.</p>
       <label className="grid gap-1 text-xs text-white/70">Product or service
         <select data-featured-item className={ui.input} value={item} disabled={disabled} onChange={(e) => { const [kind, ...id] = e.target.value.split(':'); set(e.target.value ? { kind, id: id.join(':') } : { kind: '', id: '' }) }}>
@@ -286,7 +287,7 @@ export function FeaturedPicker({ profile, value, onChange, disabled }: { profile
         </select>
       </label>
       {cand.videos.length ? (
-        <label className="grid gap-1 text-xs text-white/70">Video
+        <label className="grid gap-1 text-xs text-white/70"><span>Video <VpTip id="featuredVideo" /></span>
           <select data-featured-video className={ui.input} value={cur.video || ''} disabled={disabled} onChange={(e) => set({ video: e.target.value })}>
             <option value="">The page&apos;s own video</option>
             {cand.videos.map((v: any) => <option key={v.id} value={v.id}>{v.name}</option>)}

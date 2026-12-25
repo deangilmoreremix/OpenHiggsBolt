@@ -12,6 +12,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Décroche (sales-call trainer) | apps | beta | Standalone app on Beam Cloud (vendored in apps/decroche; no in-app route) | 2026-12-15 | [page](apps/decroche.md) |
 | SmartChat (studio) | apps | planned | Studio > Finish > Edit > SmartChat (/studio/smartchat) | 2026-12-17 | [page](apps/smartchat.md) |
 | SmartSales AI (studio) | apps | beta | Studio > Finish > Marketing & Outreach > SmartSales AI (/studio/smartsales) | 2026-12-16 | [page](apps/smartsales-ai.md) |
+| Video Pages help tooltips | apps | live | Video Pages studio > editor (Design, Analytics, Personal links, Publish settings) | 2026-12-25 | [page](apps/video-pages-tooltips.md) |
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
 | Business profile stays private whether or not the private-data migration is applied | landing | live | (server only) | 2026-12-23 | [page](landing/private-profile-compat.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |

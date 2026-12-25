@@ -3,6 +3,7 @@
  * Every visible string, image, link and list item is a field.
  */
 import * as C from './components.jsx';
+import VpTip from '@/src/apps/video-pages/VpTip';
 import { withImagePickers } from './ImageField.jsx';
 import { withViewerOptions } from './viewerScope.jsx';
 import { withVisibility } from './visibility.jsx';
@@ -37,6 +38,7 @@ const EXT = [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12];
 const EXT_COMPONENTS = Object.assign({}, ...EXT.map((m) => m.components || {}));
 
 const T = (label) => ({ type: 'text', label });
+const tipped = (field, id) => ({ ...field, labelIcon: <VpTip id={id} /> });
 const A = (label) => ({ type: 'textarea', label });
 // Words like "picture" or "image" in a text field's label would turn it into a library picker, so the alt prompt avoids them.
 const ALT_LABEL = 'Description for screen readers (required: say what it shows; leave empty only when it is purely decorative)';
@@ -63,14 +65,14 @@ export const puckConfig = {
   root: {
     fields: {
       design: { type: 'select', label: 'Look', options: [{ label: 'Clean', value: 'clean' }, ...PUCK_TEMPLATES.filter((t) => t.designClass).map((t) => ({ label: t.name, value: t.designClass }))] },
-      accent: T('Accent colour (#hex)'),
+      accent: tipped(T('Accent colour (#hex)'), 'brandColor'),
       background: T('Page background (#hex)'),
       text: T('Text colour (#hex)'),
       surface: T('Card colour (#hex)'),
-      headingFont: { type: 'select', label: 'Heading font', options: FONT_OPTIONS },
-      bodyFont: { type: 'select', label: 'Body font', options: FONT_OPTIONS },
+      headingFont: tipped({ type: 'select', label: 'Heading font', options: FONT_OPTIONS }, 'brandFont'),
+      bodyFont: tipped({ type: 'select', label: 'Body font', options: FONT_OPTIONS }, 'brandFont'),
       thanks: T('Thank-you message after an email sign-up'),
-      afterSubmit: { type: 'radio', label: 'After a form is sent', options: [{ label: 'Show the thank-you message', value: 'message' }, { label: 'Open another page (https link)', value: 'redirect' }, { label: 'Offer a booking calendar link', value: 'calendar' }, { label: 'Offer a download (https link)', value: 'download' }, { label: 'Scroll to a section (#name)', value: 'scroll' }] },
+      afterSubmit: { labelIcon: <VpTip id="afterSubmit" />, type: 'radio', label: 'After a form is sent', options: [{ label: 'Show the thank-you message', value: 'message' }, { label: 'Open another page (https link)', value: 'redirect' }, { label: 'Offer a booking calendar link', value: 'calendar' }, { label: 'Offer a download (https link)', value: 'download' }, { label: 'Scroll to a section (#name)', value: 'scroll' }] },
       afterSubmitUrl: T('Link or section for the choice above (https link, or #name to scroll to)'),
       greeting: T('Greeting strip shown only on a personal link (e.g. "A personal video for {{firstname|you}}"; empty = none)'),
     },
@@ -99,7 +101,7 @@ export const puckConfig = {
     VideoReply: VideoReplyComponent,
     NavBar: {
       label: 'Menu bar',
-      fields: { brand: T('Brand name'), logo: T('Logo image (https link)'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, logoMode: { type: 'radio', label: 'Show the logo', options: [{ label: 'With the name', value: 'name' }, { label: 'Logo only (name is read aloud)', value: 'logo' }] }, links: linkArray('Menu links'), loginLabel: T('Log-in text (empty = none)'), loginUrl: T('Log-in link'), ctaLabel: T('Button text (scrolls to the form)') },
+      fields: { brand: T('Brand name'), logo: tipped(T('Logo image (https link)'), 'brandLogo'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, logoMode: { type: 'radio', label: 'Show the logo', options: [{ label: 'With the name', value: 'name' }, { label: 'Logo only (name is read aloud)', value: 'logo' }] }, links: linkArray('Menu links'), loginLabel: T('Log-in text (empty = none)'), loginUrl: T('Log-in link'), ctaLabel: T('Button text (scrolls to the form)') },
       defaultProps: { brand: 'Your brand', logo: '', links: [{ label: 'Product', url: '' }, { label: 'Pricing', url: '' }], loginLabel: 'Log In', loginUrl: '', ctaLabel: 'Book a Demo' },
       render: (p) => <C.NavBar {...p} />,
     },
@@ -107,7 +109,7 @@ export const puckConfig = {
       label: 'Hero (headline, video, form)',
       fields: {
         variant: { type: 'radio', label: 'Arrangement', options: [{ label: 'Headline, video, form', value: 'copy-video-form' }, { label: 'Video, headline, form', value: 'video-copy-form' }, { label: 'Photo story (photo behind the headline)', value: 'story' }, { label: 'Headline + form left, big video right', value: 'duo' }] },
-        logo: T('Logo image (https link)'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] },
+        logo: tipped(T('Logo image (https link)'), 'brandLogo'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] },
         background: T('Background photo (https link)'),
         eyebrow: T('Small label above the headline'),
         headline: A('Headline (wrap words in [[double brackets]] to highlight)'),
@@ -175,8 +177,8 @@ export const puckConfig = {
       defaultProps: { config: publicOptinConfig(defaultListBuilder('lead-generator')) },
       render: (p) => <><ListBuilderForm {...p} kind="lead-generator" /><OptinGate config={p.config} /><PixelLoader config={p.config} /></>,
     },
-    CtaBar: { label: 'Bottom button bar', fields: { text: T('Text beside the button (empty = button only)'), label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), icon: iconField, offerFrom: T('Offer text shows from (date, empty = already started)'), offerUntil: T('Offer text shows until (date, empty = no end date published)'), icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
-    Footer: { label: 'Footer', fields: { text: T('Footer text'), logo: T('Logo image (https link)'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, links: linkArray('Footer links') }, defaultProps: { text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [] }, render: (p) => <C.Footer {...p} /> },
+    CtaBar: { label: 'Bottom button bar', fields: { text: T('Text beside the button (empty = button only)'), label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), icon: iconField, offerFrom: tipped(T('Offer text shows from (date, empty = already started)'), 'offerWindow'), offerUntil: tipped(T('Offer text shows until (date, empty = no end date published)'), 'offerWindow'), icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
+    Footer: { label: 'Footer', fields: { text: T('Footer text'), logo: tipped(T('Logo image (https link)'), 'brandLogo'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, links: linkArray('Footer links') }, defaultProps: { text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [] }, render: (p) => <C.Footer {...p} /> },
     Showcase: {
       label: 'Text + picture (or photo banner)',
       fields: {
@@ -230,7 +232,7 @@ export const puckConfig = {
     },
     Countdown: {
       label: 'Countdown to a deadline',
-      fields: { label: T('Text before the clock'), endsAt: T('Deadline (date and time, e.g. 2026-12-31T23:59:00Z)'), offerFrom: T('Starts showing (date, empty = already started)'), expiredText: T('Text once the deadline has passed') },
+      fields: { label: T('Text before the clock'), endsAt: tipped(T('Deadline (date and time, e.g. 2026-12-31T23:59:00Z)'), 'offerWindow'), offerFrom: T('Starts showing (date, empty = already started)'), expiredText: T('Text once the deadline has passed') },
       defaultProps: { label: 'Offer ends in', endsAt: '', expiredText: 'This offer has ended' },
       render: (p) => <Countdown {...p} />,
     },

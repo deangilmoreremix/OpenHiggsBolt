@@ -16,6 +16,7 @@ import { finishSavedImport } from '@/src/shared/profileBridge/profileSync'
 import { SectionsPanel } from './SectionsPanels'
 import LogoVariants from './LogoVariants'
 import { ui } from './ui'
+import VpTip from './VpTip'
 
 export type BusinessProfilePanelProps = {
   getData: () => any
@@ -215,7 +216,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             <AssetCheckBar analysis={analysis} label="Find colours in logo and pictures" />
             <ColourSuggestions analysis={analysis} profile={profile} onChange={onProfile} />
             <ToneField profile={profile} value={tone} onChange={chooseTone} />
-            <div><button type="button" className={ui.ghost} onClick={applyBrand}>Apply brand colours and fonts</button></div>
+            <div><button type="button" className={ui.ghost} onClick={applyBrand}>Apply brand colours and fonts</button> <VpTip id="applyBrand" /></div>
           </div>
         </div>
       ) : null}

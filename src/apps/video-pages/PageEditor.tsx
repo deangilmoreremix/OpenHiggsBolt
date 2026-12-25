@@ -34,6 +34,7 @@ import { useVersions } from './useVersions'
 import { remoteDrafts, remoteVersions } from './draftSync'
 import Disclosure from './Disclosure'
 import { ui } from './ui'
+import VpTip from './VpTip'
 import type { PageRow } from './VideoPagesStudio'
 
 const SAMPLE_TOKENS = { firstname: 'Alex', lastname: 'Rivera', company: 'Brightline', role: 'Head of Growth' }
@@ -202,7 +203,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
                 <button type="button" className={ui.ghost} onClick={() => autosave.discard()}>Discard</button>
               </div>
             ) : null}
-            {autosave.statusText ? <div className="text-xs text-white/40" aria-live="polite">{autosave.statusText}</div> : null}
+            {autosave.statusText ? <div className="text-xs text-white/40" aria-live="polite">{autosave.statusText}{autosave.state?.status === 'conflict' ? <> <VpTip id="saveConflict" /></> : null}</div> : null}
             <div className="flex flex-col gap-2">
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
             <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} publish={publish} onPublish={(next: any) => { setPublish(next); setDirty(true) }} />

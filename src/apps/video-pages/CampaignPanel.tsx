@@ -11,6 +11,7 @@ import {
 } from '@/src/lib/landingPages/enhance/campaign.js'
 import { useCustomers } from './useCustomers'
 import { ui } from './ui'
+import VpTip from './VpTip'
 
 type Contact = { id: string; fields: Record<string, any>; created_at?: string }
 type Video = { id: string; url: string; businessKey: string; label?: string }
@@ -276,7 +277,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   return (
     <section className={`${ui.panel} flex flex-col gap-4`} aria-label="Campaign preparation">
       <div>
-        <h3 className="text-sm font-extrabold uppercase tracking-wide text-white">Prepare a campaign</h3>
+        <h3 className="text-sm font-extrabold uppercase tracking-wide text-white">Prepare a campaign <VpTip id="bulkConcurrency" /></h3>
         <p className="text-xs text-white/40 mt-1">Add your customers as contacts, see what each personal page is missing, and export the links that are ready. Nothing is sent or published from here. Batches hold up to {MAX_BATCH} contacts.</p>
       </div>
       {note ? <p className="text-xs text-white/60" role="status">{note}</p> : null}
@@ -291,7 +292,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
             </div>
             {candidates.length > 1 ? (
               <details className="text-xs text-white/70">
-                <summary className="cursor-pointer">Choose which businesses ({chosen.length} of {candidates.length} selected)</summary>
+                <summary className="cursor-pointer min-h-[44px] flex items-center gap-2">Choose which businesses ({chosen.length} of {candidates.length} selected) <VpTip id="bulkSelect" /></summary>
                 <div className="mt-1 flex flex-wrap gap-2">
                   <button type="button" className={ui.ghost} onClick={() => setSkipped(new Set())}>Select all</button>
                   <button type="button" className={ui.ghost} onClick={() => setSkipped(new Set(candidates.map((x) => x.id)))}>Select none</button>
@@ -303,7 +304,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
                 </ul>
               </details>
             ) : null}
-            {sharedNames.length ? <p className="text-[11px] text-amber-300" role="note">More than one saved business is called {sharedNames.map((n) => `\u201c${n}\u201d`).join(', ')}. Their pages are not filled from either until they have different names.</p> : null}
+            {sharedNames.length ? <p className="text-[11px] text-amber-300" role="note">More than one saved business is called {sharedNames.map((n) => `\u201c${n}\u201d`).join(', ')}. Their pages are not filled from either until they have different names. <VpTip id="bulkSameName" /></p> : null}
           </div>
         ) : (
           <div className="flex flex-col gap-2">
@@ -315,6 +316,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
               {batch.state === 'complete' ? ' · finished' : batch.state === 'cancelled' ? ' · cancelled (finished work is kept)' : interrupted ? ' · interrupted' : ''}
             </p>
             <div className="flex flex-wrap gap-2">
+              <VpTip id="bulkRetryCancel" />
               {running && batch.state === 'running' ? <button type="button" className={ui.ghost} onClick={cancel}><Square size={12} /> Cancel</button> : null}
               {interrupted ? <button type="button" className={ui.ghost} onClick={resume}><Play size={12} /> Resume</button> : null}
               {retryable ? <button type="button" className={ui.ghost} disabled={running} onClick={retry}><RotateCcw size={12} /> Retry failed ({retryable})</button> : null}
@@ -334,7 +336,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         <div className={ui.label}>2. Check each page</div>
         <label className="flex items-center gap-2 text-[11px] text-white/60">
           <input type="checkbox" checked={useBusinessLinks} onChange={(e) => setUseBusinessLinks(e.target.checked)} />
-          Use each business's own booking and checkout link (only calendar and hosted-checkout buttons already on this page are changed; off by default)
+          Use each business's own booking and checkout link (only calendar and hosted-checkout buttons already on this page are changed; off by default) <VpTip id="bulkBusinessLinks" />
         </label>
         {!report.total ? <p className="text-xs text-white/40">No contacts yet. Add customers above first.</p> : (
           <>
@@ -363,7 +365,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
               </table>
             </div>
             <div className="flex flex-col gap-2" aria-label="Approve personal pages">
-              <p className="text-[11px] text-white/40">Review each complete page, then approve it. Only approved pages are saved, and each shows only on that contact's own link. Anyone else, and the plain link, still see your standard page.</p>
+              <p className="text-[11px] text-white/40">Review each complete page, then approve it. <VpTip id="personalPageApproval" /> Only approved pages are saved, and each shows only on that contact's own link. Anyone else, and the plain link, still see your standard page.</p>
               {!vRunning && !vInterrupted ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <button type="button" className={ui.ghost} disabled={!approvable.length} onClick={() => setApproved(new Set(approvable))}>Approve all ready ({approvable.length})</button>
@@ -400,7 +402,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
 
       {videos.length ? (
         <div className="flex flex-col gap-2">
-          <div className={ui.label}>3. Videos</div>
+          <div className={ui.label}>3. Videos <VpTip id="bulkVideos" /></div>
           <p className="text-[11px] text-white/40">A video made for a company is matched to the contact with that company; videos from your library are never matched on their own, so pick one for each contact; a video that cannot be used is listed below.</p>
           <div className="flex flex-col gap-1">
             {contacts.slice(0, MAX_BATCH).map((ct) => (

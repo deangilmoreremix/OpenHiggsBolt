@@ -11,6 +11,7 @@
  * `formOptions` is optional and absent from existing designs, so saved pages and designs are unchanged until it is used.
  */
 import React, { useEffect, useState } from 'react';
+import VpTip from '@/src/apps/video-pages/VpTip';
 import { personalizerTokens, leadPayload } from './optinForm.jsx';
 import { sanitizeAfterSubmit, sanitizeAfterRules, matchAfterRule, RULE_OPS, MAX_AFTER_RULES } from '../enhance/sales.js';
 import { QUALIFICATION_PRESETS } from '../enhance/formRules.js';
@@ -47,11 +48,11 @@ export const formOptionsField = () => ({
     skip: yesNo('Let visitors skip the form (when it is shown full screen)'),
     skipText: T('Skip button text'),
     askEveryVisit: yesNo('Ask returning visitors every visit'),
-    afterAction: { type: 'radio', label: 'After the form is sent', options: AFTER_ACTIONS },
+    afterAction: { type: 'radio', label: 'After the form is sent', options: AFTER_ACTIONS, labelIcon: <VpTip id="afterSubmit" /> },
     afterUrl: T('Thank-you button / redirect link (https)'),
     afterButtonText: T('Thank-you button text'),
     afterRules: {
-      type: 'array', label: 'Rules: send some answers somewhere else (the first rule that matches wins; up to 5)', max: MAX_AFTER_RULES,
+      type: 'array', label: 'Rules: send some answers somewhere else (the first rule that matches wins; up to 5)', max: MAX_AFTER_RULES, labelIcon: <VpTip id="afterRules" />,
       getItemSummary: (r) => (r?.key ? `${r.key} ${r.op === 'has_answer' ? 'has an answer' : `${(RULE_OPS.find((x) => x.value === r.op) || RULE_OPS[0]).label} ${r.value || '…'}`}` : 'New rule'),
       defaultItemProps: { key: '', op: 'is', value: '', action: 'button', url: '', buttonText: 'Continue' },
       arrayFields: {

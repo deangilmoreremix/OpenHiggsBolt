@@ -5,6 +5,7 @@ import { Copy, Download } from 'lucide-react'
 import { sanitizePublish, validateSlug, slugify, zonedToUtc, buildMetadata, publicPath, slugPath, claimedSlug, qrSvgFor, embedHtml, scheduleState, VISIBILITY, NEEDS_HTTPS_NOTE, SLUG_UNSAVED_NOTE, endBeforeStart } from '@/src/lib/landingPages/enhance/publishing.js'
 import { brandColors, qrInk, recolorQr, shareCardSvg } from '@/src/lib/landingPages/enhance/shareAssets.js'
 import { ui } from './ui'
+import VpTip from './VpTip'
 
 /** What the server refused on the last save or publish, shown next to the field it is about. Cleared as soon as the owner edits that field. */
 export type PublishServerErrors = { slug?: string; schedule?: string; expiredUrl?: string }
@@ -114,7 +115,7 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
   const copyEmbed = async () => { try { await navigator.clipboard.writeText(embed); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { setCopied(false) } }
   const addOrigin = () => { const o = sanitizePublish({ embedOrigins: [originDraft.trim()] }).embedOrigins[0]; if (o) { update({ embedOrigins: [...new Set([...pub.embedOrigins, o])], embedAnywhere: false }); setOriginDraft('') } }
 
-  const field = (id: string, label: string, el: React.ReactNode, hint?: string) => (
+  const field = (id: string, label: React.ReactNode, el: React.ReactNode, hint?: string) => (
     <div className="space-y-1"><label htmlFor={id} className={ui.label}>{label}</label>{el}{hint && <p className="text-[11px] text-white/40" id={`${id}-hint`}>{hint}</p>}</div>
   )
 
@@ -162,8 +163,8 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
 
       <fieldset className="space-y-3"><legend className={ui.label}>Schedule</legend>
         {field('pp-tz', 'Time zone', <select id="pp-tz" className={ui.input} value={zone} onChange={(e) => update({ timeZone: e.target.value })}>{[...new Set([zone, ...ZONES])].map((z) => <option key={z} value={z}>{z}</option>)}</select>)}
-        {field('pp-start', `Go live at (${zone})`, <input id="pp-start" type="datetime-local" className={ui.input} value={whenValue('publishAt')} {...whenProps('publishAt')} onChange={(e) => setWhen('publishAt', e.target.value)} />)}
-        {field('pp-end', `Take down at (${zone})`, <input id="pp-end" type="datetime-local" className={ui.input} value={whenValue('expiresAt')} {...whenProps('expiresAt')} onChange={(e) => setWhen('expiresAt', e.target.value)} />, 'Must be after the go-live time.')}
+        {field('pp-start', <>Go live at ({zone}) <VpTip id="scheduleGoLive" /></>, <input id="pp-start" type="datetime-local" className={ui.input} value={whenValue('publishAt')} {...whenProps('publishAt')} onChange={(e) => setWhen('publishAt', e.target.value)} />)}
+        {field('pp-end', <>Take down at ({zone}) <VpTip id="scheduleExpiry" /></>, <input id="pp-end" type="datetime-local" className={ui.input} value={whenValue('expiresAt')} {...whenProps('expiresAt')} onChange={(e) => setWhen('expiresAt', e.target.value)} />, 'Must be after the go-live time.')}
         <p id="pp-when-err" role="alert" className="text-xs text-red-400" data-testid="when-error">{whenErr?.msg || serverErrors.schedule || ''}</p>
         {field('pp-exm', 'Message after it ends', <input id="pp-exm" className={ui.input} value={pub.expiredMessage} maxLength={160} onChange={(e) => update({ expiredMessage: e.target.value })} />)}
         {field('pp-exu', 'Or send visitors to (https link)', <><input id="pp-exu" className={ui.input} defaultValue={pub.expiredUrl} {...linkProps('expiredUrl')} onChange={() => { onClearError?.('expiredUrl'); if (linkErr.expiredUrl) setLinkErr((e) => ({ ...e, expiredUrl: undefined })) }} onBlur={(e) => commitLink('expiredUrl', e.target.value, 'Only https links are allowed, so this was not saved.')} />{linkMsg('expiredUrl')}</>)}
@@ -182,7 +183,7 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
       </fieldset>
 
       <div className={ui.panel}>
-        <p className={ui.label}>QR code</p>
+        <p className={ui.label}>QR code <VpTip id="publishQr" /></p>
         {!secure ? <p className="text-xs text-white/60 mt-2" data-testid="qr-needs-https">{NEEDS_HTTPS_NOTE}</p> : qr.svg ? <div className="bg-white p-2 w-40 h-40 mt-2" role="img" aria-label="QR code for this page" data-testid="qr" dangerouslySetInnerHTML={{ __html: qr.svg }} /> : <p className="text-xs text-white/50 mt-2">{qr.error || 'Making the QR code…'}</p>}
         <p className="text-[11px] text-white/50 mt-2">This QR code opens the general page for everyone. Personal links get their own QR code from the Personal links tab.</p>
         <div className="flex gap-2 mt-2">
@@ -192,7 +193,7 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
       </div>
 
       <div className={ui.panel} data-testid="share-assets">
-        <p className={ui.label}>Branded sharing pictures</p>
+        <p className={ui.label}>Branded sharing pictures <VpTip id="publishShareCard" /></p>
         {!secure ? <p className="text-xs text-white/60 mt-2">{NEEDS_HTTPS_NOTE}</p> : (
           <>
             <div className="bg-white mt-2 w-full max-w-sm overflow-hidden [&>svg]:block [&>svg]:w-full [&>svg]:h-auto" role="img" aria-label="Social card preview" data-testid="share-card" dangerouslySetInnerHTML={{ __html: cardSvg }} />
