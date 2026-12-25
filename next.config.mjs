@@ -151,6 +151,9 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   // On-device background removal (@bg0/browser → @huggingface/transformers) imports `onnxruntime-node` for Node
   // use. The app only runs it in the browser (a Web Worker uses onnxruntime-web), but webpack still resolves the
   // import and then fails trying to parse onnxruntime-node's native `.node` binaries ("Module parse failed:

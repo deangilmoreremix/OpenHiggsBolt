@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { DEFAULT_FONTS, type ImageLayer, type Layer, type ShapeLayer, type TextLayer } from './model';
-import PictureTools, { type PictureTool } from './PictureTools';
+import PictureTools, { type PictureTool } from './PictureTools.tsx';
 import { CheckField, ColorField, Field, Section, SliderField, ToggleGroup, TRANSPARENT, inputStyle, isTransparent, withAlpha } from './designerUi';
 
 export interface InspectorProps {
