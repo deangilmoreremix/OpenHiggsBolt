@@ -1,7 +1,7 @@
 /**
- * The entitlement gate of POST /api/smartsales/session with the REAL resolveSmartVideoAccessForUser and requireApiEntitlement:
- * only Clerk (auth/currentUser) and the Supabase row are stubbed. A revoked, expired, lapsed or missing smartsalesai
- * entitlement mints no token; an active or lifetime one does; the super user passes; another user's row never counts.
+ * SmartSales AI is free. POST /api/smartsales/session with the REAL route and Clerk's auth/currentUser stubbed: any signed-in customer
+ * with a verified email gets a token, whatever their entitlement row says (revoked, inactive, past due, another product, no row at all);
+ * signed-out callers get 401 and nobody is told to pay (no 403 PAYMENT_REQUIRED). Another customer's token is for that customer only.
  * This is local verification: no live Clerk, no live Supabase.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -52,58 +52,54 @@ beforeEach(() => {
 })
 afterEach(() => { process.env = saved; vi.restoreAllMocks() })
 
-describe('smartsalesai entitlement, end to end through the real resolver', () => {
+describe('free SmartSales AI, end to end through the real route', () => {
   it.each([
-    ['revoked (status canceled)', 'canceled'],
-    ['inactive', 'inactive'],
-    ['past due', 'past_due'],
-  ])('%s: 403 PAYMENT_REQUIRED and no token in the body', async (_n, status) => {
-    rows = [row('user_x', status, { smartsalesai: true })]
+    ['a revoked purchase (status canceled)', 'canceled', { smartsalesai: true }],
+    ['an inactive row', 'inactive', { smartsalesai: true }],
+    ['a past-due row', 'past_due', {}],
+    ['another product only (smartvideo_go / viral / sdr)', 'active', { smartvideo_go: true, smartvideo_viral: true, smart_agent_sdr: true }],
+    ['an active purchase', 'active', { smartsalesai: true }],
+    ['a lifetime purchase', 'lifetime', { smartsalesai: true }],
+  ])('%s: signs in, never 403 / PAYMENT_REQUIRED', async (_n, status, ent) => {
+    rows = [row('user_x', status, ent)]
     const res = await call('user_x')
-    expect(res.status).toBe(403)
-    const text = await res.text()
-    expect(JSON.parse(text).error).toBe('PAYMENT_REQUIRED')
-    expect(text).not.toMatch(/token=|"url"/)
-  })
-
-  it('a different entitlement (smartvideo_go / viral / sdr) is not smartsalesai', async () => {
-    rows = [row('user_y', 'active', { smartvideo_go: true, smartvideo_viral: true, smart_agent_sdr: true })]
-    expect((await call('user_y')).status).toBe(403)
-  })
-
-  it('no row at all: 403', async () => {
-    expect((await call('user_nobody')).status).toBe(403)
-  })
-
-  it('an active purchase signs in, with the right subject and a token the pod accepts', async () => {
-    rows = [row('user_ok', 'active', { smartsalesai: true })]
-    const res = await call('user_ok')
     expect(res.status).toBe(200)
     const url = new URL((await res.json()).url)
     const v = verifyToken(url.searchParams.get('token') as string, SECRET)
-    expect(v.ok && v.claims.sub).toBe('user_ok')
+    expect(v.ok && v.claims.sub).toBe('user_x')
   })
 
-  it('a lifetime purchase signs in', async () => {
-    rows = [row('user_life', 'lifetime', { smartsalesai: true })]
-    expect((await call('user_life')).status).toBe(200)
+  it('no entitlement row at all still signs in, and the row table is never needed', async () => {
+    const res = await call('user_nobody')
+    expect(res.status).toBe(200)
+    const v = verifyToken(new URL((await res.json()).url).searchParams.get('token') as string, SECRET)
+    expect(v.ok && v.claims.sub).toBe('user_nobody')
   })
 
-  it("another customer's row never grants access (rows are matched on the Clerk id)", async () => {
+  it("each customer gets a token for themselves only (the subject is the caller's Clerk id)", async () => {
     rows = [row('user_buyer', 'active', { smartsalesai: true })]
-    expect((await call('user_other')).status).toBe(403)
-    expect((await call('user_buyer')).status).toBe(200)
+    const a = verifyToken(new URL((await (await call('user_other')).json()).url).searchParams.get('token') as string, SECRET)
+    const b = verifyToken(new URL((await (await call('user_buyer')).json()).url).searchParams.get('token') as string, SECRET)
+    expect(a.ok && a.claims.sub).toBe('user_other')
+    expect(b.ok && b.claims.sub).toBe('user_buyer')
   })
 
-  it('signed out: 401 and the resolver is never reached', async () => {
+  it('an unverified email is still refused (403 email_not_verified), free or not', async () => {
+    auth.mockResolvedValue({ userId: 'user_u' })
+    currentUser.mockResolvedValue({ ...clerkUser('user_u', 'u@example.com'), emailAddresses: [{ id: 'em_1', emailAddress: 'u@example.com', verification: { status: 'unverified' } }] })
+    const res = await POST(new Request('http://localhost/api/smartsales/session', { method: 'POST' }))
+    expect(res.status).toBe(403)
+    expect((await res.json()).error).toBe('email_not_verified')
+  })
+
+  it('signed out: 401 and nothing else is reached', async () => {
     auth.mockResolvedValue({ userId: null })
     expect((await POST(new Request('http://localhost/api/smartsales/session', { method: 'POST' }))).status).toBe(401)
   })
 
-  it('the super user passes with no row at all', async () => {
+  it('the super user still signs in with no row at all', async () => {
     const { SUPER_USER_EMAIL } = await import('@/access/entitlements')
-    const superEmail = SUPER_USER_EMAIL
-    const res = await call('user_super', superEmail)
+    const res = await call('user_super', SUPER_USER_EMAIL)
     expect(res.status).toBe(200)
   })
 })

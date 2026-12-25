@@ -24,7 +24,8 @@ import type { SiteCapture } from '../lib/directorClient';
 import { buildCatalogue, peoplePictureUrls } from '../lib/pictureCatalogue';
 import { assignPictures } from '../lib/assignPictures';
 import type { FilmChatMessage, FilmDirector } from './useFilmDirector';
-import { PublishDialog } from './PublishDialog';
+import { SocialPublishContext } from '@/components/SocialPublishProvider';
+import { storeFile } from '../lib/mediaUpload';
 import type { FilmStep, FilmStepState } from '../lib/filmSteps';
 import { personalisesWithSite } from '../lib/captureQuality';
 
@@ -122,7 +123,22 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
   }, [render.url]);
 
   const [audioNote, setAudioNote] = useState<string[]>([]);
-  const [publishing, setPublishing] = useState(false);
+  // "Post to social": the app's own social posting (MuAPI, SocialPublishProvider), the same as the workbench's export.
+  // Outside the app shell (no provider) the button is not shown.
+  const social = React.useContext(SocialPublishContext);
+  const [posting, setPosting] = useState(false);
+  const postToSocial = async (blobUrl: string) => {
+    if (posting) return;
+    setPosting(true);
+    try {
+      const blob = await (await fetch(blobUrl)).blob();
+      const url = await storeFile(new File([blob], `${(project.name || 'Motion Director film').replace(/[^\w-]+/g, '-').slice(0, 50)}.mp4`, { type: 'video/mp4' }));
+      if (!url) { window.alert('Could not upload the film for publishing. Download it and post it from your device.'); return; }
+      social?.openPublish({ mediaUrl: url, mediaType: 'video', title: String(project.name || 'Motion Director film').slice(0, 50) });
+    } finally {
+      setPosting(false);
+    }
+  };
   /** `draft`: render at 2/3 size (1080p → 720p), about twice as fast — for long films and quick checks. */
   /** Every version rendered this session (with music / without), so "both versions" leaves two downloads. */
   const [versions, setVersions] = useState<{ url: string; noMusic: boolean; draft: boolean }[]>([]);
@@ -213,6 +229,9 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
                 Download {v.noMusic ? 'version without music' : 'version with music'}
               </a>
             ))}
+            {social && <button type="button" onClick={() => void postToSocial(render.url as string)} disabled={posting} className="px-4 py-2 rounded-lg text-xs" style={choiceStyle(false)} data-testid="film-post-to-social">
+              {posting ? 'Uploading…' : 'Post to social'}
+            </button>}
             {project.spec && <SpecLink spec={project.spec} />}
             {audioNote.length > 0 && <div className="w-full text-[11px]" style={{ color: semantic.textSecondary }} data-testid="film-audio-check">{audioNote.join(' ')}</div>}
             {render.draft && (
@@ -269,9 +288,6 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
           </button>
         )}
         <RemotionProjectButton project={project} style={choiceStyle(false)} />
-        <button type="button" onClick={() => setPublishing((v) => !v)} className="px-4 py-2 rounded-lg text-xs" style={choiceStyle(false)} data-testid="film-publish">
-          Publish…
-        </button>
         {render.status === 'running' && (
           <span className="text-[11px]" style={{ color: semantic.textSecondary }} data-testid="film-render-status">
             Rendering in this tab with the Remotion web renderer — keep it open.{render.etaMs ? ` ${formatEta(render.etaMs)}.` : ''}
@@ -279,7 +295,6 @@ export const FilmResultCard: React.FC<{ project: ProjectData; onOpenWorkbench?: 
         )}
         {render.status === 'error' && <span className="text-[11px]" style={{ color: '#fca5a5' }}>{render.error}</span>}
       </div>
-      {publishing && <PublishDialog filmTitle={project.name || 'Film'} summary={project.spec?.brief} videoBlobUrl={render.status === 'done' ? versions.find((v) => !v.noMusic)?.url ?? render.url : undefined} onClose={() => setPublishing(false)} />}
     </div>
   );
 };

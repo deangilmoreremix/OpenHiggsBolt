@@ -33,14 +33,14 @@ code:
 ---
 
 ## What it does
-Rehearse sales calls with AI customers and get scored coaching. Free Practice, Local AI, Academy, Library, Progress and Settings run in the browser with no API key. Advanced AI opens the hosted SmartSales AI workspace (Décroche, vendored in `apps/decroche`) in a frame, only after the customer clicks **Start Advanced AI**. Sold as its own add-on (entitlement `smartsalesai`; the super user passes).
+Rehearse sales calls with AI customers and get scored coaching. Free Practice, Local AI, Academy, Library, Progress and Settings run in the browser with no API key. Advanced AI opens the hosted SmartSales AI workspace (Décroche, vendored in `apps/decroche`) in a frame, only after the customer clicks **Start Advanced AI**. Free for every signed-in SmartVideo customer: nothing to buy, no entitlement, and no separate sign-in.
 
 ## Where in the app
-Studio menu > Finish > Marketing & Outreach > SmartSales AI (badge Add-on), `/studio/smartsales`. Other studios deep-link with `/studio/smartsales?intent=practice&source=…` (see `src/lib/smartsalesLinks.js`); that opens the Advanced AI tab with the practice context ready, still waiting for the click.
+Studio menu > Finish > Marketing & Outreach > SmartSales AI (no badge: it is free), `/studio/smartsales`. Other studios deep-link with `/studio/smartsales?intent=practice&source=…` (see `src/lib/smartsalesLinks.js`); that opens the Advanced AI tab with the practice context ready, still waiting for the click.
 
 ## Depends on
-- Env: `SMARTSALES_URL` (https origin of the pod; `NEXT_PUBLIC_SMARTSALES_URL` is the fallback), `SMARTSALES_SSO_SECRET` (>= 32 chars, same value as the Beam secret), optional `NEXT_PUBLIC_SMART_SALES_AI_CHECKOUT_URL`, `NEXT_PUBLIC_SMARTSALES_LOGOUT_CORS`. `middleware.js` adds the pod origin to CSP `frame-src`.
-- Endpoints: `POST /api/smartsales/session` (Clerk + `smartsalesai` + verified email; returns `{ url }` with a 60 s single-use HMAC token, `Cache-Control: no-store`; 401 / 403 / 503), `GET|POST|DELETE /api/smartsales/key`.
+- Env: `SMARTSALES_URL` (https origin of the pod; `NEXT_PUBLIC_SMARTSALES_URL` is the fallback), `SMARTSALES_SSO_SECRET` (>= 32 chars, same value as the Beam secret), `NEXT_PUBLIC_SMARTSALES_LOGOUT_CORS`. `middleware.js` adds the pod origin to CSP `frame-src`.
+- Endpoints: `POST /api/smartsales/session` (Clerk sign-in + verified email, no purchase; returns `{ url }` with a 60 s single-use HMAC token, `Cache-Control: no-store`; 401 / 403 / 503), `GET|POST|DELETE /api/smartsales/key`.
 - Pod contract: `/api/host/sso/exchange`, `/api/host/reauth`, `/api/host/key` (see `apps/decroche/host/README.md`).
 
 ## Cost control (Beam)
@@ -60,7 +60,7 @@ OpenAI-compatible TLS server): see `apps/decroche/docs/SMARTSALES_VERIFICATION.m
 Clerk organizations are not mapped: one Clerk user is one workspace.
 
 ## How to test
-`npx vitest run tests/smartsales`. Manually: open the studio signed in with `smartsalesai`, confirm the network tab shows no request to the pod until **Start Advanced AI** is clicked.
+`npx vitest run tests/smartsales`. Manually: open the studio signed in with any SmartVideo account, confirm the network tab shows no request to the pod until **Start Advanced AI** is clicked.
 
 ## Local AI in the production build
 - **Runtime files**: `scripts/copy-smartsales-ort.mjs` (part of `prebuild`) copies the ONNX Runtime `.mjs`/`.wasm` into `public/smartsales-ort/<onnxruntime-web version>/` (git-ignored). `ortWasmPaths()` (`src/lib/smartsales/browserAI/workers.ts`) points the three model workers there in production; the version comes from `next.config.mjs` (`NEXT_PUBLIC_SMARTSALES_ORT_VERSION`). `netlify.toml` serves that folder with a one-year immutable cache (the version is in the path). No request goes to a CDN.

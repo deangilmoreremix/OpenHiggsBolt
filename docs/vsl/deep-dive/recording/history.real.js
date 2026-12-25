@@ -7,7 +7,7 @@ const MATCH = process.env.MATCH || RID;
 if (!NAME || !/^[0-9a-zA-Z._-]{8,}$/.test(MATCH || '')) throw new Error('set NAME and RID (36-character request id) or MATCH (output file name fragment)');
 (async () => {
   const r = await start(NAME, { record: process.env.REC === '1' }); const { page } = r;
-  await r.step('open', async () => { await r.goto('/studio/muapi-studio'); await r.wait(5000); });
+  await r.step('open', async () => { await r.goto('/studio/go-ai-studio'); await r.wait(5000); });
   const find = () => page.locator(`video[src*="${MATCH}"], img[src*="${MATCH}"], audio[src*="${MATCH}"]`).first();
   await r.step('find_run', async () => {
     for (let i = 0; i < 20; i++) {

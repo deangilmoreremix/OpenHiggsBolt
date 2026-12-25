@@ -8,8 +8,16 @@ describe('GO AI Studio tab', () => {
 
   it('is a studio tab with its own URL slug and the GO AI Studio label', () => {
     expect(shell).toMatch(/\{ id: 'muapi-studio', label: 'GO AI Studio' \}/);
-    expect(shell).toMatch(/'muapi-studio': 'muapi-studio'/);
+    expect(shell).toContain("'go-ai-studio': 'muapi-studio'");
+    expect(shell).toContain("const TAB_SLUG = { 'muapi-studio': 'go-ai-studio' };");
+    expect(read('next.config.mjs')).toContain("source: '/studio/muapi-studio', destination: '/studio/go-ai-studio'");
     expect(read('components/studioMenuGroups.js')).toContain("'muapi-studio': 'GO AI Studio'");
+  });
+
+  it('has no old name in the generated help files', () => {
+    for (const f of ['src/data/studioSteps.json', 'src/data/helpIndex.json']) {
+      expect(read(f)).not.toContain('Studio (Muapi)');
+    }
   });
 
   it('mounts lazily (no SSR) with the signed-in user key and the app key modal', () => {

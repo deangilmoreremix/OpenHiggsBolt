@@ -1,6 +1,6 @@
 /**
- * POST /api/smartsales/session: only a customer who bought SmartSales AI (or the super user), with a Clerk-verified email, gets a
- * 60-second signed URL on the pod. Tokens are verified with the same verifier the contract documents (aud, iss, exp, iat, jti).
+ * POST /api/smartsales/session: SmartSales AI is free, so any signed-in customer with a Clerk-verified email gets a
+ * 60-second signed URL on the pod (no purchase, no entitlement row). Tokens are verified with the same verifier the contract documents (aud, iss, exp, iat, jti).
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
@@ -54,22 +54,20 @@ describe('POST /api/smartsales/session', () => {
     expect(res.headers.get('cache-control')).toBe('no-store')
   })
 
-  it('403 PAYMENT_REQUIRED for a signed-in user without smartsalesai, whatever else they own', async () => {
-    for (const over of [{}, { hasSmartVideoViral: true }, { hasSmartAgentSdr: true }, { entitlements: { smartvideo_go: true, founders: true } }]) {
+  it('is free: a signed-in customer gets in whatever they own (no entitlement row, no purchase), and is never sent to pay', async () => {
+    for (const over of [{}, { hasSmartVideoViral: true }, { hasSmartAgentSdr: true }, { entitlements: { smartvideo_go: true, founders: true } }, { hasSmartSalesAI: false, status: 'inactive' }]) {
       resolveSmartVideoAccessForUser.mockResolvedValue(access(over))
       const res = await POST(req())
-      expect(res.status, JSON.stringify(over)).toBe(403)
-      expect(await res.json()).toMatchObject({ error: 'PAYMENT_REQUIRED', entitlement: 'smartsalesai' })
+      expect(res.status, JSON.stringify(over)).toBe(200)
       expect(res.headers.get('cache-control')).toBe('no-store')
     }
+    resolveSmartVideoAccessForUser.mockResolvedValue(null)
+    const none = await POST(req())
+    expect(none.status).toBe(200)
+    expect(resolveSmartVideoAccessForUser).not.toHaveBeenCalled()
   })
 
-  it('the super user passes without a purchase', async () => {
-    resolveSmartVideoAccessForUser.mockResolvedValue(access({ isSuperUser: true }))
-    expect((await POST(req())).status).toBe(200)
-  })
-
-  it('a buyer with a verified email gets a no-store URL on the pod origin with a verifiable 60 s token', async () => {
+  it('a signed-in customer with a verified email gets a no-store URL on the pod origin with a verifiable 60 s token', async () => {
     const before = Math.floor(Date.now() / 1000)
     const res = await POST(req())
     expect(res.status).toBe(200)
