@@ -24,6 +24,7 @@ export async function denoiseStream(stream, {
   moduleUrl = workletUrl,
   sampleRate = RNNOISE_RATE,
   readyMs = READY_MS,
+  amount = 1,
   onError = () => {},
 } = {}) {
   const fail = (reason) => ({ stream, denoised: false, reason, stop() {} });
@@ -37,7 +38,7 @@ export async function denoiseStream(stream, {
     try { ctx = new AudioCtx({ sampleRate, latencyHint: 'interactive' }); } catch { ctx = new AudioCtx(); }
     await ctx.audioWorklet.addModule(moduleUrl);
     const source = ctx.createMediaStreamSource(new Stream([track]));
-    const node = new NodeCtor(ctx, NAME, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
+    const node = new NodeCtor(ctx, NAME, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { amount } });
     const waiting = new Map(); // pending stats() calls
     const ready = new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('the noise filter did not start in time')), readyMs);
@@ -61,6 +62,7 @@ export async function denoiseStream(stream, {
     out.stopMix = stream.stopMix; // a mixer behind this stream (computer sound + microphone) is still closed with the take
     return {
       stream: out, denoised: true, sampleRate: info.sampleRate,
+      setAmount(v) { try { node.port.postMessage({ type: 'amount', amount: v }); } catch { /* gone */ } },
       stats: () => new Promise((resolve) => { waiting.set('stats', resolve); node.port.postMessage({ type: 'stats' }); setTimeout(() => resolve({}), 1000); }),
       stop() {
         try { node.port.postMessage({ type: 'dispose' }); } catch { /* gone */ }

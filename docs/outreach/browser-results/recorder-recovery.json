@@ -1,0 +1,119 @@
+{
+  "spec": "recorder-recovery",
+  "ranAt": "2026-12-24T11:54:17.793Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 22,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] nothing to recover before any recording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the take is recording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the recorder says a recording did not finish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] it offers Recover and Delete for the take",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the notice fits the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] Recover opens the recovered take for review, playable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the recovered take is a video of about the recorded length (>= 8 s of the 24 s)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] once recovered the take is not offered again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] and it is still not offered after a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] nothing left the machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] nothing to recover before any recording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the take is recording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the recorder says a recording did not finish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] it offers Recover and Delete for the take",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the notice fits the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] Recover opens the recovered take for review, playable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the recovered take is a video of about the recorded length (>= 8 s of the 24 s)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] once recovered the take is not offered again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] and it is still not offered after a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] nothing left the machine",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
