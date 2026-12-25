@@ -82,4 +82,22 @@ describe('studio demo pages (/demos)', () => {
   it('splits long text on blank lines', () => {
     expect(paragraphs('One.\n\nTwo.\n\n\nThree.')).toEqual(['One.', 'Two.', 'Three.']);
   });
+
+  it('the Video Pages demo covers the new features, with honestly labelled stand-in shots', () => {
+    const page = getDemoPage('video-pages');
+    expect(page).toBeTruthy();
+    const names = page.features.map((f) => f.name);
+    for (const n of ['Featured item and video', 'Automatic branding', 'Bulk personalized pages', 'After-submit rules', 'Booking and purchase clicks', 'Share card and QR download', 'Save conflict handling']) expect(names).toContain(n);
+    expect(page.workflows.map((w) => w.title)).toContain('Website to a page you approved');
+    expect(page.faqs.length).toBe(5);
+    const shots = page.features.filter((f) => f.screenshot && /standin/.test(f.screenshot));
+    expect(shots.length).toBeGreaterThanOrEqual(4);
+    for (const f of shots) {
+      expect(f.caption, f.name).toMatch(/stand-in/i);
+      expect(fs.existsSync(path.join(process.cwd(), 'public', f.screenshot)), f.name).toBe(true);
+      expect(fs.statSync(path.join(process.cwd(), 'public', f.screenshot)).size).toBeLessThan(300 * 1024);
+    }
+    const html = renderDemoHtml(page, guideCount, getGuideGroups());
+    expect(html).toContain('Bulk personalized pages');
+  });
 });

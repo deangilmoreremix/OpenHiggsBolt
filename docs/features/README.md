@@ -41,6 +41,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Pages - featured product or service and featured video | landing | beta | Video Pages > New page > Create from website, and the page editor > Business profile > Featured item | 2026-12-23 | [page](landing/video-pages-featured-item.md) |
 | Video Pages accessibility sweep (published pages) | landing | live | /p/<page> (every published Video Page design) | 2026-12-16 | [page](landing/video-pages-accessibility-sweep.md) |
 | Video Pages conversion path (visit events, lead de-duplication, publish enforcement) | landing | beta | Video Pages > Analytics tab, Leads tab, Publish; public page /p/<slug> | 2026-12-23 | [page](landing/video-pages-conversion-path.md) |
+| Video Pages on the studio demo page and the free demo | landing | beta | /demos/video-pages and /demo | 2026-12-25 | [page](landing/video-pages-demo-surfaces.md) |
 | Video reply block - visitors record a video answer on a published page | landing | beta | Video Pages > editor > Add section > Sections > "Video reply"; answers appear in Video Pages > Leads | 2026-12-16 | [page](landing/video-reply-request.md) |
 | White Label page | landing | beta | /white-label (public; linked from the landing header and its "All studios" menu) | 2026-12-13 | [page](landing/white-label-page.md) |
 | A plan per business for the chosen video | personalization | beta | Personalization window > Find business > Bulk > Review personalization plans | 2026-12-10 | [page](personalization/bulk-business-plans.md) |

@@ -7,6 +7,8 @@
  * It is a server component with no state, so the text is in the page HTML for search engines.
  */
 
+import Link from 'next/link'
+
 const STEPS = [
   {
     title: 'Paste a website or search a business',
@@ -19,6 +21,21 @@ const STEPS = [
   {
     title: 'Review what was found',
     text: 'The assets appear in the same Personalization window that signed-in users see. Browse them, see what is available, and decide whether they are good enough to build a video from.',
+  },
+]
+
+const PAGE_STEPS = [
+  {
+    title: 'You approve what was found',
+    text: 'In the full Video Pages studio, a website read lists the name, products, services, pictures, offers and contact details it found. You tick only what is right. Nothing unapproved reaches the page, and nothing is invented.',
+  },
+  {
+    title: 'Branding is applied for you',
+    text: 'An approved logo and the brand colours fill the page header, hero and footer. With no approved logo, the business name shows as text. Prices and offer dates are shown as the business published them.',
+  },
+  {
+    title: 'Personalize it for each business',
+    text: 'Add businesses as contacts and each one gets their own link, with their name, logo, picture and offer on it. You review and approve every personal page before it is saved.',
   },
 ]
 
@@ -80,6 +97,42 @@ export default function FreeDemoDetails() {
           </li>
         ))}
       </ol>
+
+      <section aria-labelledby="free-demo-video-pages" data-testid="free-demo-video-pages" className="mt-14">
+        <h2 id="free-demo-video-pages" className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          From a found brand to a Video Page
+        </h2>
+        <p className="mt-4 max-w-prose text-base leading-7 text-white/70">
+          This free preview stops at showing you what a business has published. In the Video Pages studio, the same kind of
+          website read can become a shareable page with a lead form. This demo only reads and shows assets: it does not build a page,
+          call paid services or generate anything.
+        </p>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+          {PAGE_STEPS.map((s, i) => (
+            <li key={s.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+              <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-cyan-300">Then {i + 1}</span>
+              <h3 className="mt-2 text-lg font-bold text-white">{s.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-white/70">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6">
+          <Link
+            href="/studio/video-pages"
+            className="inline-flex min-h-[44px] items-center font-semibold text-cyan-300 underline decoration-cyan-300/40 underline-offset-2"
+          >
+            Open the Video Pages studio
+          </Link>{' '}
+          <span className="text-sm text-white/60">(sign-in required) or see the </span>
+          <Link
+            href="/demos/video-pages/"
+            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-cyan-300 underline decoration-cyan-300/40 underline-offset-2"
+          >
+            Video Pages demo
+          </Link>
+          .
+        </p>
+      </section>
 
       <h2 className="mt-14 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Good to know</h2>
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
