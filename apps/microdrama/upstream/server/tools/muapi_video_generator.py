@@ -73,8 +73,10 @@ class MuAPIVideoGenerator:
                 resp.raise_for_status()
             except httpx.HTTPStatusError as exc:
                 if exc.response.status_code in (401, 403):
-                    print("[Sandbox] Video generation (Seedance 2) not available — returning placeholder.")
-                    return _SANDBOX_VIDEO_URL
+                    if os.environ.get("MUAPI_DEMO_MODE", "").lower() in ("true", "1", "yes"):
+                        print("[Sandbox] Video generation (Seedance 2) not authorized — returning placeholder.")
+                        return _SANDBOX_VIDEO_URL
+                    raise
                 raise
             data = resp.json()
 
@@ -104,8 +106,10 @@ class MuAPIVideoGenerator:
                 resp.raise_for_status()
             except httpx.HTTPStatusError as exc:
                 if exc.response.status_code in (401, 403):
-                    print("[Sandbox] Video generation (Kling Master) not available — returning placeholder.")
-                    return _SANDBOX_VIDEO_URL
+                    if os.environ.get("MUAPI_DEMO_MODE", "").lower() in ("true", "1", "yes"):
+                        print("[Sandbox] Video generation (Kling Master) not authorized — returning placeholder.")
+                        return _SANDBOX_VIDEO_URL
+                    raise
                 raise
             data = resp.json()
 
