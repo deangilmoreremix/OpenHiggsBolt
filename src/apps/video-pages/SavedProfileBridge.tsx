@@ -5,26 +5,42 @@
  *    for that website in this browser (saved from Personalization, Video Outreach or another Video Pages page). It uses
  *    the saved copy (no new website read) and hands it over as a profile to REVIEW: nothing is approved yet.
  *  - SaveToClients: "Save to my clients" hands the owner's reviewed profile to Personalization and Video Outreach.
- * Both act only when the owner presses the button. Nothing is sent to a server and nothing reaches a public page.
+ * Both act only when the owner presses the button. Nothing reaches a public page. For a signed-in owner the saved clients are also mirrored to the
+ * owner's own account (profileServerSync.ts, owner-only), so a profile saved on one device is offered on another; without the account the copy stays on this device.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
 import type { SaveChange } from '@/src/shared/profileBridge/sharedProfile'
 import { findSavedProfile, importForVideoPages, saveProfileToClients, claimDeviceLocalProfile, describeAge, DEVICE_LOCAL_LABEL, CLAIM_LABEL } from '@/src/shared/profileBridge/savedProfileStore'
 import { planSavedImport } from '@/src/shared/profileBridge/profileSync'
+import { mirrorToAccount, pullSavedClients, type PullState } from '@/src/shared/profileBridge/profileServerSync'
 import { ui } from './ui'
+
+/** One pass with the account's saved businesses when the owner is known (so a profile saved on another device is offered here). `tick` goes up when this device's list changed. */
+function useAccountClients(owner: string | null | undefined): { tick: number; state: PullState | 'idle' } {
+  const [tick, setTick] = useState(0)
+  const [state, setState] = useState<PullState | 'idle'>('idle')
+  useEffect(() => {
+    if (!owner) { setState('idle'); return }
+    let live = true
+    void pullSavedClients(owner).then((r) => { if (!live) return; setState(r.state); if (r.changed) setTick((n) => n + 1) })
+    return () => { live = false }
+  }, [owner])
+  return { tick, state }
+}
 
 export function SavedProfileOffer({ website, previousRevision, ownerId, onUse }: { website: string; previousRevision?: number; ownerId?: string | null; onUse: (profile: any, brandKit: any, note: string) => void }) {
   const { user } = useUser()
   const owner = ownerId !== undefined ? ownerId : user?.id   // the picker passes the owner it already resolved
   const [claimed, setClaimed] = useState(0)   // bumped after a claim so the offer is read again, now without the device label
   const [claimNote, setClaimNote] = useState('')
+  const account = useAccountClients(owner)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const entry = useMemo(() => (owner && website.trim() ? findSavedProfile(owner, website, { includeDeviceLocal: true }) : null), [owner, website, claimed])
+  const entry = useMemo(() => (owner && website.trim() ? findSavedProfile(owner, website, { includeDeviceLocal: true }) : null), [owner, website, claimed, account.tick])
   if (!entry) return null
   const claim = () => {
-    const r = claimDeviceLocalProfile(user?.id, entry.clientId)
-    if (r.ok) { setClaimed((n) => n + 1); setClaimNote('Claimed. This saved profile now belongs to your account.') }
+    const r = claimDeviceLocalProfile(owner, entry.clientId)
+    if (r.ok) { setClaimed((n) => n + 1); setClaimNote('Claimed. This saved profile now belongs to your account.'); void mirrorToAccount(entry.clientId) }
     else setClaimNote(r.reason === 'other-owner' ? 'That profile belongs to another account.' : 'We could not claim this profile.')
   }
   const use = () => {
@@ -32,7 +48,7 @@ export function SavedProfileOffer({ website, previousRevision, ownerId, onUse }:
     if (r) onUse(r.profile, r.brandKit, `Using the profile saved for ${entry.clientName}. ${describeAge(entry)} Check it and approve what you want to use.`)
   }
   return (
-    <div data-use-saved-profile role="group" aria-label="Saved profile" className={`${ui.card} grid gap-2 max-w-xl`}>
+    <div data-use-saved-profile data-account-sync={account.state} role="group" aria-label="Saved profile" className={`${ui.card} grid gap-2 max-w-xl`}>
       <p className="text-xs text-white/70"><span className="font-bold text-white">{entry.clientName}</span> is already saved in your clients. {describeAge(entry)}{entry.deviceLocal ? ` ${DEVICE_LOCAL_LABEL}.` : ''}</p>
       <p className="text-[11px] text-white/40">We will not read the website again. You still check and approve every fact and picture.</p>
       <div className="flex flex-wrap items-center gap-2">
@@ -44,27 +60,33 @@ export function SavedProfileOffer({ website, previousRevision, ownerId, onUse }:
   )
 }
 
-export function SaveToClients({ profile }: { profile: any }) {
+export function SaveToClients({ profile, ownerId }: { profile: any; ownerId?: string | null }) {
   const { user } = useUser()
+  const owner = ownerId !== undefined ? ownerId : user?.id
   const [message, setMessage] = useState('')
   const [conflict, setConflict] = useState<SaveChange[] | null>(null)
+  const [account, setAccount] = useState<'' | 'saved' | 'device'>('')   // whether the account copy has it too
   const done = (r: ReturnType<typeof saveProfileToClients>) => {
     if (r.ok) {
       setConflict(null)
       const n = r.changes.length
       setMessage(r.created ? 'Saved to your clients. Personalization and Video Outreach can start from it.'
         : n ? `Updated in your clients (${n} change${n === 1 ? '' : 's'} reconciled).` : 'Updated in your clients.')
+      // Keep the account copy in step so it follows the owner to another device. A failure only means "this device for now".
+      setAccount('')
+      void mirrorToAccount(r.clientId).then((ok) => setAccount(ok ? 'saved' : 'device'))
       return
     }
     if (r.reason === 'conflict') { setConflict(r.changes); setMessage('Both this profile and the saved copy were edited. Choose which version to keep.'); return }
     setMessage(r.reason === 'no-user' ? 'Sign in to save this to your clients.' : r.reason === 'too-big' ? 'This profile is too large to save to your clients.' : 'We could not save this to your clients.')
   }
-  const save = () => done(saveProfileToClients(user?.id, profile))
-  const resolve = (how: 'mine' | 'theirs') => done(saveProfileToClients(user?.id, profile, { resolve: how }))
+  const save = () => done(saveProfileToClients(owner, profile))
+  const resolve = (how: 'mine' | 'theirs') => done(saveProfileToClients(owner, profile, { resolve: how }))
   return (
     <div data-save-to-clients className="flex flex-wrap items-center gap-2">
-      <button type="button" className={ui.ghost} disabled={!user?.id || !profile?.website} onClick={save}>Save to my clients</button>
-      <span className="text-[11px] text-white/40">Shares only what you approved, only on this device and only with your own account.</span>
+      <button type="button" className={ui.ghost} disabled={!owner || !profile?.website} onClick={save}>Save to my clients</button>
+      <span className="text-[11px] text-white/40">Shares only what you approved, only with your own account.</span>
+      {account ? <span data-account-copy={account} className="text-[11px] text-white/50">{account === 'saved' ? 'Also saved to your account, so you can use it on another device.' : 'Kept on this device for now. It is saved to your account once that is available.'}</span> : null}
       {message ? <span role="status" data-save-message className="text-xs text-primary font-bold">{message}</span> : null}
       {conflict ? (
         <div data-save-conflict className="w-full rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 space-y-2">
@@ -93,7 +115,9 @@ export function SavedProfileUpdate({ profile, ownerId, onIncoming }: { profile: 
   const { user } = useUser()
   const owner = ownerId !== undefined ? ownerId : user?.id
   const [note, setNote] = useState('')
-  const entry = useMemo(() => (owner && profile?.website ? findSavedProfile(owner, profile.website) : null), [owner, profile?.website])
+  const account = useAccountClients(owner)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const entry = useMemo(() => (owner && profile?.website ? findSavedProfile(owner, profile.website) : null), [owner, profile?.website, account.tick])
   if (!entry) return null
   const compare = () => {
     const plan = planSavedImport(profile, entry)
