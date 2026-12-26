@@ -1,5 +1,6 @@
 'use client';
 
+import PictureTools, { type PictureTool } from './PictureTools';
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, Scissors } from 'lucide-react';
 import { DEFAULT_FONTS, isLineShape, type ImageLayer, type Layer, type ShapeLayer, type TextLayer } from './model';
@@ -12,6 +13,9 @@ export interface InspectorProps {
   onChange: (patch: Partial<Layer>) => void;
   onCutOut?: () => void;
   cutOutBusy?: boolean;
+  /** Picture tools (enhance, sharpen, cut out a person, optional AI edits) for a picture layer; the host runs them. */
+  onTool?: (tool: PictureTool) => void;
+  toolBusy?: string | null;
 }
 
 const fontName = (f: string) => f.split(',')[0].trim();
@@ -105,7 +109,7 @@ function TextInspector({ layer, onChange }: { layer: TextLayer; onChange: (patch
   );
 }
 
-function ImageInspector({ layer, onChange, onCutOut, cutOutBusy }: { layer: ImageLayer; onChange: (patch: Partial<ImageLayer>) => void; onCutOut?: () => void; cutOutBusy?: boolean }) {
+function ImageInspector({ layer, onChange, onCutOut, cutOutBusy, onTool, toolBusy }: { layer: ImageLayer; onChange: (patch: Partial<ImageLayer>) => void; onCutOut?: () => void; cutOutBusy?: boolean; onTool?: (tool: PictureTool) => void; toolBusy?: string | null }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-2">
@@ -151,6 +155,7 @@ function ImageInspector({ layer, onChange, onCutOut, cutOutBusy }: { layer: Imag
           {cutOutBusy ? <><Loader2 size={13} className="animate-spin" />Cutting out…</> : <><Scissors size={13} />Cut out subject</>}
         </button>
       )}
+      {onTool && <PictureTools onTool={onTool} busy={toolBusy} />}
       <p className="text-[10px] text-white/30">Cut out removes the background with AI and keeps the person or product. A white outline then makes it pop.</p>
     </>
   );
@@ -188,7 +193,7 @@ function ShapeInspector({ layer, onChange }: { layer: ShapeLayer; onChange: (pat
 }
 
 /** Edits for the selected layer: name, opacity and rotation for all, then the controls of its kind. */
-export default function Inspector({ layer, onChange, onCutOut, cutOutBusy }: InspectorProps) {
+export default function Inspector({ layer, onChange, onCutOut, cutOutBusy, onTool, toolBusy }: InspectorProps) {
   const patch = onChange as (patch: Partial<Layer>) => void;
   return (
     <div className="space-y-3" data-testid="designer-inspector" key={layer.id}>
@@ -197,7 +202,7 @@ export default function Inspector({ layer, onChange, onCutOut, cutOutBusy }: Ins
         <input type="text" value={layer.name} maxLength={40} onChange={(e) => patch({ name: e.target.value })} className="w-full rounded-lg px-2.5 py-1.5 text-[11px] outline-none" style={inputStyle} />
       </Field>
       {layer.kind === 'text' && <TextInspector layer={layer} onChange={patch as (p: Partial<TextLayer>) => void} />}
-      {layer.kind === 'image' && <ImageInspector layer={layer} onChange={patch as (p: Partial<ImageLayer>) => void} onCutOut={onCutOut} cutOutBusy={cutOutBusy} />}
+      {layer.kind === 'image' && <ImageInspector layer={layer} onChange={patch as (p: Partial<ImageLayer>) => void} onCutOut={onCutOut} cutOutBusy={cutOutBusy} onTool={onTool} toolBusy={toolBusy} />}
       {layer.kind === 'shape' && <ShapeInspector layer={layer} onChange={patch as (p: Partial<ShapeLayer>) => void} />}
       <Section title="Position">
         <SliderField label="Opacity" value={Math.round(layer.opacity * 100)} min={0} max={100} onChange={(v) => patch({ opacity: v / 100 })} unit="%" />

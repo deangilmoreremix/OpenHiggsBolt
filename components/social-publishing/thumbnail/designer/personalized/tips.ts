@@ -21,6 +21,7 @@ export const TIPS = {
   logo: { title: 'Business logo', body: 'Placed in the logo spot of the layout. Transparent PNGs work best. Without a logo nothing is drawn there; a logo is never invented.' },
   photo: { title: 'Business photo', body: 'A product, service or place photo for layouts that feature one (restaurant, real estate, products).' },
   contactPhoto: { title: 'Contact photo', body: 'Use only a picture the contact has authorized you to use. Needed for the profile-style layouts.' },
+  findPictures: { title: 'Find pictures', body: 'Looks at the business\'s own website and lists the logos and pictures it finds. Pick one, then choose where it goes. Searching uses the same free Business Asset Finder as the Personalization Hub and spends no credits. You can only use pictures you have the right to use.' },
   suggestions: { title: 'Suggested layouts', body: 'Chosen by simple rules from the industry and which pictures you have. No AI and no credits are used.' },
   templates: { title: '30 templates', body: 'Each is a data recipe drawn by the same renderer. Click one to apply it; every text, picture and colour stays editable afterwards.' },
   size: { title: 'Size and shape', body: 'Pick a ready size (email 600×338, YouTube 1280×720, square, tall and so on). Resizing in the same shape keeps your edits. Changing the shape rebuilds the template and can replace them; Undo brings the previous design back.' },

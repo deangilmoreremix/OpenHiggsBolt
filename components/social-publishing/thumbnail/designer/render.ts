@@ -3,6 +3,7 @@
  * used) so the same code serves the live stage, the exporter and unit tests with a recording context.
  */
 import { fontString, isHighlighted, textLayout, toRad, type DesignProject, type ImageLayer, type Layer, type ShapeLayer, type TextLayer } from './model'
+import { makeCanvas } from './canvasSurface'
 
 export type DrawableImage = CanvasImageSource & { width?: number; height?: number; naturalWidth?: number; naturalHeight?: number }
 /** Loaded pictures keyed by their `src` (layer image or background image). */
@@ -13,12 +14,11 @@ export interface Surface { canvas: CanvasImageSource; ctx: CanvasRenderingContex
 export type SurfaceFactory = (width: number, height: number) => Surface | null
 
 function defaultSurface(width: number, height: number): Surface | null {
-  if (typeof document === 'undefined') return null
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const ctx = canvas.getContext('2d')
-  return ctx ? { canvas, ctx } : null
+  try {
+    const canvas = makeCanvas(width, height)
+    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D | null
+    return ctx ? { canvas, ctx } : null
+  } catch { return null }
 }
 
 export interface RenderOptions {

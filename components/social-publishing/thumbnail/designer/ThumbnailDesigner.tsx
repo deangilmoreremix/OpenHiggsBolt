@@ -23,6 +23,9 @@ import EditRegionPanel from './EditRegionPanel';
 import PersonalizePanel from './PersonalizePanel';
 import MyTemplates from './MyTemplates';
 import TemplateLibrary from './TemplateLibrary';
+import { BulkPanel } from './BulkPanel';
+import type { PictureTool } from './PictureTools';
+import { runAiTool, runFreeTool } from './pictureTools';
 import QualityPanel from './QualityPanel';
 import ExportPanel from './ExportPanel';
 import VisualAssetToolsDisclosure from '../../../../src/components/bizintel/visual/VisualAssetToolsDisclosure';
@@ -65,7 +68,7 @@ export interface ThumbnailDesignerProps {
   onCancel?: () => void;
 }
 
-type Tab = 'layers' | 'personalize' | 'video' | 'background' | 'checks';
+type Tab = 'layers' | 'personalize' | 'bulk' | 'video' | 'background' | 'checks';
 const SHAPES: { shape: ShapeType; label: string }[] = [
   { shape: 'arrow', label: 'Arrow' }, { shape: 'circle', label: 'Circle' }, { shape: 'badge', label: 'Badge' }, { shape: 'rect', label: 'Box' }, { shape: 'divider', label: 'Divider' },
 ];
@@ -132,6 +135,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [assets, setAssets] = useState<RenderAssets>({});
   const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
+  const [toolBusy, setToolBusy] = useState<string | null>(null);
   // An uploaded brand font that is not registered in this page (for example a design reopened without its font file) is drawn in the fallback font: say so.
   const missingBrandFonts = brandFamiliesIn(project).filter((f) => !brandFontReady(f));
   const [editing, setEditing] = useState(false);
@@ -384,6 +388,34 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     }
   }, [assets, edit, selected]);
 
+  /** Runs a picture tool on the selected picture layer: free ones in the browser, AI ones only when chosen. */
+  const runTool = useCallback(async (tool: PictureTool) => {
+    if (!selected || selected.kind !== 'image') return;
+    const img = assets[selected.src];
+    if (!img) { setMessage('Wait for the picture to finish loading, then try again.'); return; }
+    const id = selected.id;
+    const startSrc = selected.src;
+    const isCutout = (tool.kind === 'free' && tool.id === 'cutout_person') || (tool.kind === 'ai' && (tool.id === 'remove_background' || tool.id === 'transparent_cutout'));
+    setMessage(null);
+    setToolBusy(tool.id);
+    try {
+      const dataUrl = tool.kind === 'free' ? await runFreeTool(tool.id, img) : await runAiTool(tool.id, img, tool.note);
+      const next = await loadImage(dataUrl);
+      if (!mounted.current) return;
+      setAssets((prev) => ({ ...prev, [dataUrl]: next }));
+      const { w, h } = naturalSize(next);
+      if (projectRef.current.layers.some((l) => l.id === id && l.kind === 'image' && l.src === startSrc)) {
+        edit(id, isCutout
+          ? { src: dataUrl, naturalW: w, naturalH: h, role: 'subject', outline: 'white', name: 'Subject', fit: 'contain' } as Partial<ImageLayer>
+          : { src: dataUrl, naturalW: w, naturalH: h } as Partial<ImageLayer>);
+      }
+    } catch (err) {
+      if (mounted.current) setMessage(err instanceof Error ? err.message : 'That tool failed. Try again.');
+    } finally {
+      if (mounted.current) setToolBusy(null);
+    }
+  }, [assets, edit, selected]);
+
   // ---- checks and export
   // Text may hold {{fields}}. The saved design keeps them; what is drawn, checked and exported is the contact's values.
   const fieldData = useMemo(() => applied.current?.data ?? lastData.current ?? toThumbData(null, personalization ?? {}), [project, personalization]);
@@ -429,6 +461,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'personalize', label: 'Personalize' },
+    { id: 'bulk', label: 'Bulk' },
     { id: 'layers', label: 'Layers' },
     { id: 'video', label: 'Video frames' },
     { id: 'background', label: 'Background' },
@@ -564,6 +597,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
               <MyTemplates refreshKey={tab} onOpen={(p) => { applied.current = null; lastData.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
               <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { lastData.current = info.data; const out = info.keepLocked ? keepLocked(project, next) : next; applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(out) }; commit(out); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
             </div>
+          <div role="tabpanel" id="designer-panel-bulk" aria-labelledby="designer-tab-bulk" hidden={tab !== 'bulk'}>
+              <BulkPanel template={applied.current?.template ?? null} baseData={applied.current?.data ?? null} width={project.width} height={project.height} measure={measure} />
+            </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
               <VideoFramesPanel videoUrl={videoUrl} savedFrame={project.videoFrame ?? null} onUseBackground={(u, r) => void fromVideoFrame(u, 'background', r)} onUsePicture={(u, r) => void fromVideoFrame(u, 'picture', r)} onUseForGif={(u) => void chooseGifFrames(u)} />
             </div>
@@ -595,7 +631,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
               {selected && (
                 <div className="pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
                   {selected.locked && <p className="mb-2 text-[10px] text-white/40">This layer is locked: unlock it to move it on the canvas.</p>}
-                  <Inspector layer={selected} onChange={(patch) => edit(selected.id, patch)} onCutOut={selected.kind === 'image' ? cutOut : undefined} cutOutBusy={cutOutBusy} />
+                  <Inspector layer={selected} onChange={(patch) => edit(selected.id, patch)} onCutOut={selected.kind === 'image' ? cutOut : undefined} cutOutBusy={cutOutBusy} onTool={selected.kind === 'image' ? runTool : undefined} toolBusy={toolBusy} />
                 </div>
               )}
             </div>
