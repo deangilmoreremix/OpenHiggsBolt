@@ -13,6 +13,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | SmartChat (studio) | apps | planned | Studio > Finish > Edit > SmartChat (/studio/smartchat) | 2026-12-17 | [page](apps/smartchat.md) |
 | SmartSales AI (studio) | apps | beta | Studio > Finish > Marketing & Outreach > SmartSales AI (/studio/smartsales) | 2026-12-16 | [page](apps/smartsales-ai.md) |
 | Video Pages help tooltips | apps | live | Video Pages studio > editor (Design, Analytics, Personal links, Publish settings) | 2026-12-25 | [page](apps/video-pages-tooltips.md) |
+| Video Pages saved sections, templates and brand kits follow your account | apps | beta | Video Pages studio > editor > Library (saved sections, My templates, My brand kits); Create page > My templates | 2026-12-26 | [page](apps/video-pages-account-library.md) |
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
 | Business profile stays private whether or not the private-data migration is applied | landing | live | (server only) | 2026-12-23 | [page](landing/private-profile-compat.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
@@ -82,6 +83,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Remembered page elements (adaptive tracking) | personalization | beta | Runs inside Deep and Complete discovery (no screen of its own) | 2026-12-10 | [page](personalization/adaptive-tracking.md) |
 | Same photo found twice | personalization | beta | Personalization window > Find your business > photos found on the website | 2026-12-11 | [page](personalization/similar-photo-detection.md) |
 | Saved business profiles on the server | personalization | beta | Personalization > Client > Saved businesses | 2026-12-10 | [page](personalization/saved-business-profiles.md) |
+| Saved clients follow you to other devices (Video Pages) | personalization | beta | Video Pages > Business profile > Save to my clients; Create page > From a website > saved client offer; Personalization > Client | 2026-12-26 | [page](personalization/video-pages-saved-clients-account.md) |
 | Server-side personalized links | personalization | beta | Video Pages > Contacts / Campaign | 2026-12-23 | [page](personalization/server-personalized-links.md) |
 | Shared business profiles, both ways | personalization | beta | Video Pages > Business profile > Compare with saved profile; Personalization > Client; Video Outreach > Personalize | 2026-12-22 | [page](personalization/shared-profiles-two-way.md) |
 | Sound effects, film looks and library lower thirds (Personalization) | personalization | beta | Personalize a video > Step 4 (Preview and approve) > Audio mix, Look presets and Add designs > Lower thirds | 2026-12-10 | [page](personalization/sound-effects-looks-and-library-lower-thirds.md) |
