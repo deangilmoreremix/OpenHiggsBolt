@@ -6,7 +6,7 @@ import type { CanvasAdjustments } from '../thumbnailPrompt';
 import { THUMBNAIL_MAX_BYTES } from '@/lib/thumbnailUpload';
 import {
   addLayer, createProject, designChecks, duplicateLayer, makeImageLayer, makeShapeLayer, makeTextLayer, moveLayer, platformsForCanvas, removeLayer, sanitizeProject, saveVariant, swapBackgroundImage, updateLayer,
-  type DesignBackground, type DesignProject, type ImageLayer, type ImageRole, type Layer, type MoveDirection, type ShapeType,
+  type DesignBackground, type DesignProject, type ImageLayer, type ImageRole, type Layer, type MoveDirection, type ShapeType, type VideoFrameRef,
 } from './model';
 import { exportProject, type ExportFormat } from './exportImage';
 import { brandFamiliesIn, brandFontReady } from './personalized/brandFont';
@@ -27,7 +27,7 @@ import VisualAssetToolsDisclosure from '../../../../src/components/bizintel/visu
 import SavedDesignsPanel from './SavedDesignsPanel';
 import VideoFramesPanel from './VideoFramesPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { compileThumbnail, isUniformScale, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
+import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 
 export interface DesignerResult {
@@ -246,6 +246,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
 
   // ---- layer operations
   const edit = useCallback((id: string, patch: Partial<Layer>) => commit(updateLayer(projectRef.current, id, patch), `${id}:${Object.keys(patch).join(',')}`), [commit]);
+  const addMany = useCallback((layers: Layer[]) => { if (!layers.length) return; commit(layers.reduce((p, l) => addLayer(p, l), projectRef.current)); setSelectedId(layers[0].id); setTab('layers'); }, [commit]);
   const addNew = useCallback((layer: Layer) => { commit(addLayer(projectRef.current, layer)); setSelectedId(layer.id); setTab('layers'); }, [commit]);
   const onDelete = useCallback((id: string) => { commit(removeLayer(projectRef.current, id)); }, [commit]);
   const onDuplicate = useCallback((id: string) => {
@@ -334,15 +335,17 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   }, [editBackground, readImageFile]);
 
   const [gifFrames, setGifFrames] = useState<string[]>([]);
-  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture') => {
+  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture', ref: VideoFrameRef) => {
     try {
       const img = await loadImage(dataUrl);
       if (!mounted.current) return;
       setAssets((prev) => ({ ...prev, [dataUrl]: img }));
-      if (as === 'background') editBackground({ mode: 'image', imageSrc: dataUrl });
-      else { const { w, h } = naturalSize(img); addNew(makeImageLayer(projectRef.current, dataUrl, w, h, 'photo')); }
+      // The picture and the note of which video moment it is go in together, so undo takes both and a saved design keeps both.
+      const p = projectRef.current;
+      if (as === 'background') commit({ ...p, background: { ...p.background, mode: 'image', imageSrc: dataUrl }, videoFrame: ref }, 'bg:video');
+      else { const { w, h } = naturalSize(img); const layer = makeImageLayer(p, dataUrl, w, h, 'photo'); commit({ ...addLayer(p, layer), videoFrame: ref }); setSelectedId(layer.id); setTab('layers'); }
     } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
-  }, [addNew, editBackground]);
+  }, [commit]);
   const gifGen = useRef(0);
   const chooseGifFrames = useCallback(async (urls: string[]) => {
     const gen = gifGen.current;
@@ -451,6 +454,30 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
         ))}
       </div>
 
+      <details className="rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="annotate">
+        <summary className="cursor-pointer text-[11px] font-medium text-white/70" title="Draw attention to parts of the screenshot: boxes, circles, arrows, numbered markers, a spotlight, callouts and the web address. Each one is a layer you can move, resize, turn and recolour.">Annotate a website screenshot</summary>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="toolbar" aria-label="Annotations">
+          {ANNOTATIONS.map((a) => (
+            <button key={a.kind} type="button" title={a.tip} className={addBtn} style={addStyle} data-annotation={a.kind} onClick={() => addMany(makeAnnotationLayers(projectRef.current, a.kind, { text: a.kind === 'url' ? domainOf(applied.current?.data.website ?? '') : undefined }))}>{a.label}</button>
+          ))}
+        </div>
+        <div className="mt-2 border-t pt-2" style={{ borderColor: 'rgba(255,255,255,0.08)' }} data-testid="device-frames">
+          <p className="text-[11px] font-medium text-white/60" title="Places the website screenshot inside a browser window, laptop, phone or tablet. The frame is a few ordinary layers grouped with the screenshot, so you can move, resize or recolour them, and the screenshot picture itself is never changed. Remove the frame to give the screenshot its full space back.">Put the screenshot in a device</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" role="toolbar" aria-label="Device frames">
+            {DEVICES.map((d) => {
+              const shot = findScreenshot(project, selectedId);
+              const on = !!shot && deviceOf(project, shot.id) === d.kind;
+              return (
+                <button key={d.kind} type="button" title={shot ? d.tip : 'Add a website screenshot first (Personalize, then Images)'} disabled={!shot} aria-pressed={on} className={addBtn} style={{ ...addStyle, ...(on ? { outline: '1px solid #22d3ee' } : {}) }} data-device={d.kind}
+                  onClick={() => { if (shot) { commit(applyDeviceFrame(projectRef.current, shot.id, d.kind, { domain: domainOf(applied.current?.data.website ?? '') })); setSelectedId(shot.id); } }}>{d.label}</button>
+              );
+            })}
+            {(() => { const shot = findScreenshot(project, selectedId); return shot && deviceOf(project, shot.id) ? <button type="button" className={addBtn} style={addStyle} data-device="none" onClick={() => { commit(removeDeviceFrame(projectRef.current, shot.id)); setSelectedId(shot.id); }}>Remove frame</button> : null; })()}
+          </div>
+          {!findScreenshot(project, selectedId) && <p className="mt-1 text-[10px] text-white/40" data-testid="device-empty">Add a website screenshot first (Personalize, then Images), then pick a device.</p>}
+        </div>
+      </details>
+
       {missingBrandFonts.length > 0 && (
         <p role="status" data-testid="brand-font-notice" className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] text-amber-200" style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.25)' }}><AlertCircle size={13} className="mt-0.5 shrink-0" />The brand font {missingBrandFonts.map((f) => f.replace(/^Brand /, '')).join(', ')} is not loaded in this browser, so that text is drawn in the default font. Upload the font file again in Personalize to use it.</p>
       )}
@@ -527,7 +554,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
               <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(next) }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
             </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
-              <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void chooseGifFrames(u)} />
+              <VideoFramesPanel videoUrl={videoUrl} savedFrame={project.videoFrame ?? null} onUseBackground={(u, r) => void fromVideoFrame(u, 'background', r)} onUsePicture={(u, r) => void fromVideoFrame(u, 'picture', r)} onUseForGif={(u) => void chooseGifFrames(u)} />
             </div>
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
