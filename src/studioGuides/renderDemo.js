@@ -24,10 +24,10 @@ export function renderDemoHtml(page, guideCount, groups = []) {
   add('steps', 'The demo, step by step', section('steps', `${d.name} in ${page.videoSteps.length} steps`, 'This is what the recording above shows, in order.',
     `<ol class="sg-steps">${page.videoSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`));
 
-  const p = page.promo;
-  if (p) {
-    add('promo', 'Product video', section('promo', `${d.name} in ${Math.round(p.seconds)} seconds`, 'A short product video made from real screens with sample data. It has sound effects and no narration.',
-      `<figure class="sg-shot-video" style="margin:0"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(p.posterSrc)}" src="${esc(p.videoSrc)}" aria-label="${esc(d.name)} product video"></video></div></figure>`));
+  const promo = page.promo;
+  if (promo) {
+    add('promo', 'Product video', section('promo', `${d.name} in ${Math.round(promo.seconds)} seconds`, 'A short product video made from real screens with sample data. It has sound effects and no narration.',
+      `<figure class="sg-shot-video" style="margin:0"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(promo.posterSrc)}" src="${esc(promo.videoSrc)}" aria-label="${esc(d.name)} product video"></video></div></figure>`));
   }
 
   const v = page.deepDive;
