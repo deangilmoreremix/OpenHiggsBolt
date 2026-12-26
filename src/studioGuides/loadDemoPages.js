@@ -15,7 +15,10 @@ const guideFor = (demo) => {
 /** The full deep-dive video for a demo's studio (same files as the landing page's Deep dives), or null. */
 const deepDiveFor = (demo) => STUDIO_DEEP_DIVES.find((v) => v.id === (DEMO_TO_DEEP_DIVE[demo.id] ?? demo.id)) || null;
 
+/** A second, cinematic promo some demo pages show under the walkthrough (video/agentsdr-shotcraft). */
+const PROMOS = { agentsdr: { videoSrc: '/demos/agentsdr-promo.mp4', posterSrc: '/demos/agentsdr-promo.jpg', seconds: 36 } };
+
 export const getDemoPage = (id) => {
   const demo = STUDIO_DEMOS.find((d) => d.id === id);
-  return demo ? { ...buildDemoPage(demo, guideFor(demo), STUDIO_DEMOS), deepDive: deepDiveFor(demo) } : null;
+  return demo ? { ...buildDemoPage(demo, guideFor(demo), STUDIO_DEMOS), deepDive: deepDiveFor(demo), promo: PROMOS[demo.id] || null } : null;
 };
