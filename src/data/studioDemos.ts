@@ -135,6 +135,12 @@ const DRAFTS: readonly Draft[] = [
     summary: 'Describe a motion video and get a storyboard of shots you can approve, then build the film. Open it in the workbench to adjust every shot, transition, caption and sound on a timeline.',
     steps: ['Describe your video', 'Review the storyboard and approve it', 'Open the film in the workbench'],
   },
+  {
+    id: 'smartdownloader', name: 'SmartDownloader', category: 'Edit & transform', href: '/studio/smartdownloader',
+    tagline: 'Bring in video from a link, then work with its words',
+    summary: 'Paste a link to a video you have the right to use and download it, then turn what was said into a transcript with every speaker labelled. Search it, summarize it, translate it or ask questions about it with AI.',
+    steps: ['Paste a link and download the video or audio', 'Open the transcript and search what was said', 'Name the speakers, then add an AI provider for summaries'],
+  },
 
   // ── Automate ───────────────────────────────────────────────────────────────
   {
@@ -162,7 +168,7 @@ const DRAFTS: readonly Draft[] = [
     steps: ['Filter recipes by goal', 'Open a recipe and add your product', 'Run it and open the results'],
   },
   {
-    id: 'muapi-studio', name: 'Studio', category: 'Automate', href: '/studio/muapi-studio',
+    id: 'muapi-studio', name: 'Studio', category: 'Automate', href: '/studio/go-ai-studio',
     tagline: 'Every model, one workspace',
     summary: 'A model-first workspace across image, video, audio, avatar and 3D. Pick any model, set its parameters, generate in batches and compare results with a running cost.',
     steps: ['Pick a model', 'Write the prompt and set parameters', 'Generate a batch and compare'],
@@ -228,6 +234,12 @@ const DRAFTS: readonly Draft[] = [
     tagline: 'An AI sales rep for your pipeline',
     summary: 'One workspace for leads, companies and outreach across email and LinkedIn. AI drafts the replies and you approve them, with every conversation tracked on a pipeline board.',
     steps: ['Browse your leads and companies', 'Run email and LinkedIn campaigns', 'Approve AI replies and track the pipeline'],
+  },
+  {
+    id: 'smartsales', name: 'SmartSales AI', category: 'Grow & publish', href: '/studio/smartsales',
+    tagline: 'Rehearse the call, then get graded',
+    summary: 'Practise sales calls out loud against an AI customer, then read a scored coaching report. Free Practice runs in your browser at no cost, and Academy, Library and Progress help you improve.',
+    steps: ['Pick an industry, a customer and a difficulty', 'Start the call and talk or type your replies', 'End the call and read your coaching report'],
   },
 ];
 

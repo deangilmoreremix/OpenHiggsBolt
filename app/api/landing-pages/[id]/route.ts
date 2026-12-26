@@ -43,8 +43,8 @@ export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const userId = await signedInUser()
   if (!userId) return unauthenticated()
   try {
-    await deletePage(await serviceDb(), userId, (await params).id)
-    return NextResponse.json({ ok: true })
+    const done = await deletePage(await serviceDb(), userId, (await params).id)
+    return NextResponse.json({ ok: true, ...(done?.warning ? { warning: done.warning } : {}) })
   } catch (err) {
     return errorResponse(err)
   }

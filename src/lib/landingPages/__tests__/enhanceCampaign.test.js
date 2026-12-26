@@ -35,6 +35,14 @@ describe('campaign preparation (VP-056, 115..120)', () => {
     expect(assignVideos(contacts, videos, { c2: 'v1' }).assigned.c2).toBe('https://c/joe.mp4');     // explicit manual override
     expect(assignVideos(contacts, videos, { c2: 'nope' }).rejected[0].contactId).toBe('c2');
   });
+  it('library videos (no business key) are manual-only: never matched by company, never to a blank company, no noise (VP-118)', () => {
+    const blank = { id: 'c9', fields: { firstname: 'Ann', company: '', email: 'a@x.co' } };
+    const lib = [{ id: 'lib-0', url: 'https://c/lib.mp4', businessKey: '', label: 'My video' }];
+    const r = assignVideos([...contacts, blank], lib);
+    expect(r.assigned).toEqual({}); expect(r.rejected).toEqual([]);
+    expect(assignVideos([...contacts, blank], lib, { c2: 'lib-0' }).assigned).toEqual({ c2: 'https://c/lib.mp4' });
+    expect(assignVideos([...contacts, blank], lib, { c9: 'lib-0' }).assigned.c9).toBe('https://c/lib.mp4');
+  });
   it('shows a reason when an auto-matched or chosen video is not https', () => {
     const insecure = [{ id: 'v1', url: 'http://c/joe.mp4', businessKey: businessKey(contacts[0]) }];
     const r = assignVideos(contacts, insecure);

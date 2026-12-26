@@ -25,6 +25,10 @@ import EditToolIcon from "./EditToolIcon.jsx";
 import AssetLibraryButton from "../AssetLibraryButton.jsx";
 import { VideoPageStep } from "../../../../../components/VideoPageStep";
 
+// Same compact cyan-outlined look as the Personalize control in the prompt bars.
+const VIDEO_PAGE_TOOLBAR_CLASS =
+  "h-[38px] px-2 flex items-center gap-1 shrink-0 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#16161a]/60";
+
 const CATALOG_LABELS = {
   t2i: "Text to image",
   i2i: "Image to image",
@@ -552,6 +556,28 @@ export default function EditToolPlayground({
           <div className="flex items-stretch gap-2">
             {/* Always-visible Personalize control (disabled until there is media). */}
             {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
+            {/* Always-visible Video Page control too: disabled until there is an image or video. */}
+            {personalizeSource.url ? (
+              <VideoPageStep
+                mediaUrl={personalizeSource.url}
+                mediaType={personalizeSource.mediaType}
+                title={tool.name}
+                studio="edit"
+                label="Video page"
+                className={VIDEO_PAGE_TOOLBAR_CLASS}
+              />
+            ) : (
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                data-video-page-step
+                title="Upload or generate an image or video first, then put it on a Video Page"
+                className={VIDEO_PAGE_TOOLBAR_CLASS}
+              >
+                Video page
+              </button>
+            )}
             <button
               type="button"
               onClick={handleGenerate}

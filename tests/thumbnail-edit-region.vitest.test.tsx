@@ -30,7 +30,7 @@ beforeAll(() => {
   const ctx: any = new Proxy({}, {
     get(_t, key: string) {
       if (key === 'measureText') return (t: string) => ({ width: t.length * 10 });
-      if (key === 'createLinearGradient') return () => ({ addColorStop() {} });
+      if (key === 'createLinearGradient' || key === 'createRadialGradient' || key === 'createConicGradient') return () => ({ addColorStop() {} });
       return () => {};
     },
     set() { return true; },
@@ -61,7 +61,7 @@ const applyBtn = () => screen.getByRole('button', { name: /Apply edit/ }) as HTM
 
 beforeEach(() => {
   mocks.exportProject.mockReset();
-  mocks.exportProject.mockImplementation(async (_p: unknown, _a: unknown, opts: { format: string }) => ({ blob: new Blob(['x'], { type: opts.format }), type: opts.format, width: 1280, height: 720, dataUrl: `data:${opts.format};base64,eA==`, scaledDown: false }));
+  mocks.exportProject.mockImplementation(async (_p: unknown, _a: unknown, opts: { format: string }) => ({ blob: new Blob(['x'], { type: opts.format }), type: opts.format, width: 1280, height: 720, dataUrl: `data:${opts.format};base64,eA==`, scaledDown: false, fontFallback: [] }));
   mocks.refine.mockReset(); (globalThis as any).__maskArgs = undefined; });
 afterEach(cleanup);
 
@@ -196,6 +196,7 @@ describe('Edit a region inside the designer', () => {
   async function openDesigner(project?: any) {
     const done = vi.fn();
     render(<ThumbnailDesigner initialProject={project} backgroundImageUrl={BG} aspectRatio="16:9" headline="BIG NEWS" model="gpt-image-2" onDone={done} />);
+    fireEvent.click(screen.getByRole('tab', { name: /Layers/ }));   // a new design opens on the Personalize tab
     fireEvent.click(screen.getByRole('button', { name: /Edit a region/ }));
     return { done };
   }

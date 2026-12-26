@@ -13,6 +13,9 @@ type Group = { title: string; items: Item[] };
 /** Studios that are sold as upgrades and listed under "Upgrades" instead. */
 const UPGRADE_STUDIO_IDS = new Set(['go-ai-viral', 'smartwarmupai', 'video-outreach', 'agentsdr']);
 
+/** Demos of bundled tools that are not a separately priced studio (they stay out of the priced list and the Cyber Week total). */
+const UNPRICED_DEMO_IDS = new Set(['smartdownloader']);
+
 /** Every feature of the app, grouped, then the upgrades. Loaded on demand: the data is large and only needed when the list shows. */
 function useFeatureGroups(enabled: boolean): Group[] | null {
   const [groups, setGroups] = useState<Group[] | null>(null);
@@ -23,7 +26,7 @@ function useFeatureGroups(enabled: boolean): Group[] | null {
       if (!alive) return;
       const core = STUDIO_DEMO_CATEGORIES.map((title) => ({
         title,
-        items: STUDIO_DEMOS.filter((d) => d.category === title && !UPGRADE_STUDIO_IDS.has(d.id)).map((d) => ({
+        items: STUDIO_DEMOS.filter((d) => d.category === title && !UPGRADE_STUDIO_IDS.has(d.id) && !UNPRICED_DEMO_IDS.has(d.id)).map((d) => ({
           name: d.name,
           desc: d.tagline,
         })),

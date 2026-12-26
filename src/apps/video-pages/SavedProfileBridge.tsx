@@ -9,22 +9,36 @@
  */
 import { useMemo, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
-import { findSavedProfile, importForVideoPages, saveProfileToClients, describeAge } from '@/src/shared/profileBridge/savedProfileStore'
+import type { SaveChange } from '@/src/shared/profileBridge/sharedProfile'
+import { findSavedProfile, importForVideoPages, saveProfileToClients, claimDeviceLocalProfile, describeAge, DEVICE_LOCAL_LABEL, CLAIM_LABEL } from '@/src/shared/profileBridge/savedProfileStore'
 import { ui } from './ui'
 
-export function SavedProfileOffer({ website, previousRevision, onUse }: { website: string; previousRevision?: number; onUse: (profile: any, brandKit: any, note: string) => void }) {
+export function SavedProfileOffer({ website, previousRevision, ownerId, onUse }: { website: string; previousRevision?: number; ownerId?: string | null; onUse: (profile: any, brandKit: any, note: string) => void }) {
   const { user } = useUser()
-  const entry = useMemo(() => (user?.id && website.trim() ? findSavedProfile(user.id, website, { includeDeviceLocal: true }) : null), [user?.id, website])
+  const owner = ownerId !== undefined ? ownerId : user?.id   // the picker passes the owner it already resolved
+  const [claimed, setClaimed] = useState(0)   // bumped after a claim so the offer is read again, now without the device label
+  const [claimNote, setClaimNote] = useState('')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const entry = useMemo(() => (owner && website.trim() ? findSavedProfile(owner, website, { includeDeviceLocal: true }) : null), [owner, website, claimed])
   if (!entry) return null
+  const claim = () => {
+    const r = claimDeviceLocalProfile(user?.id, entry.clientId)
+    if (r.ok) { setClaimed((n) => n + 1); setClaimNote('Claimed. This saved profile now belongs to your account.') }
+    else setClaimNote(r.reason === 'other-owner' ? 'That profile belongs to another account.' : 'We could not claim this profile.')
+  }
   const use = () => {
     const r = importForVideoPages(entry, { previousRevision })
     if (r) onUse(r.profile, r.brandKit, `Using the profile saved for ${entry.clientName}. ${describeAge(entry)} Check it and approve what you want to use.`)
   }
   return (
     <div data-use-saved-profile role="group" aria-label="Saved profile" className={`${ui.card} grid gap-2 max-w-xl`}>
-      <p className="text-xs text-white/70"><span className="font-bold text-white">{entry.clientName}</span> is already saved in your clients. {describeAge(entry)}{entry.deviceLocal ? ' Saved on this device.' : ''}</p>
+      <p className="text-xs text-white/70"><span className="font-bold text-white">{entry.clientName}</span> is already saved in your clients. {describeAge(entry)}{entry.deviceLocal ? ` ${DEVICE_LOCAL_LABEL}.` : ''}</p>
       <p className="text-[11px] text-white/40">We will not read the website again. You still check and approve every fact and picture.</p>
-      <div><button type="button" className={ui.ghost} onClick={use}>Use saved profile</button></div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={ui.ghost} onClick={use}>Use saved profile</button>
+        {entry.deviceLocal ? <button type="button" data-claim-saved-profile className={ui.ghost} onClick={claim}>{CLAIM_LABEL}</button> : null}
+        {claimNote ? <span role="status" className="text-xs text-primary font-bold">{claimNote}</span> : null}
+      </div>
     </div>
   )
 }
@@ -32,16 +46,40 @@ export function SavedProfileOffer({ website, previousRevision, onUse }: { websit
 export function SaveToClients({ profile }: { profile: any }) {
   const { user } = useUser()
   const [message, setMessage] = useState('')
-  const save = () => {
-    const r = saveProfileToClients(user?.id, profile)
-    setMessage(r.ok ? (r.created ? 'Saved to your clients. Personalization and Video Outreach can start from it.' : 'Updated in your clients.')
-      : r.reason === 'no-user' ? 'Sign in to save this to your clients.' : r.reason === 'too-big' ? 'This profile is too large to save to your clients.' : 'We could not save this to your clients.')
+  const [conflict, setConflict] = useState<SaveChange[] | null>(null)
+  const done = (r: ReturnType<typeof saveProfileToClients>) => {
+    if (r.ok) {
+      setConflict(null)
+      const n = r.changes.length
+      setMessage(r.created ? 'Saved to your clients. Personalization and Video Outreach can start from it.'
+        : n ? `Updated in your clients (${n} change${n === 1 ? '' : 's'} reconciled).` : 'Updated in your clients.')
+      return
+    }
+    if (r.reason === 'conflict') { setConflict(r.changes); setMessage('Both this profile and the saved copy were edited. Choose which version to keep.'); return }
+    setMessage(r.reason === 'no-user' ? 'Sign in to save this to your clients.' : r.reason === 'too-big' ? 'This profile is too large to save to your clients.' : 'We could not save this to your clients.')
   }
+  const save = () => done(saveProfileToClients(user?.id, profile))
+  const resolve = (how: 'mine' | 'theirs') => done(saveProfileToClients(user?.id, profile, { resolve: how }))
   return (
     <div data-save-to-clients className="flex flex-wrap items-center gap-2">
       <button type="button" className={ui.ghost} disabled={!user?.id || !profile?.website} onClick={save}>Save to my clients</button>
       <span className="text-[11px] text-white/40">Shares only what you approved, only on this device and only with your own account.</span>
-      {message ? <span role="status" className="text-xs text-primary font-bold">{message}</span> : null}
+      {message ? <span role="status" data-save-message className="text-xs text-primary font-bold">{message}</span> : null}
+      {conflict ? (
+        <div data-save-conflict className="w-full rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 space-y-2">
+          <ul className="space-y-1 text-xs text-white/70">
+            {conflict.map((c) => (
+              <li key={c.path} data-conflict-path={c.path}>
+                <span className="font-bold text-white">{c.path}</span>: this profile says {JSON.stringify(c.mine)}, the saved copy says {JSON.stringify(c.theirs)}. {c.why}
+              </li>
+            ))}
+          </ul>
+          <div className="flex gap-2">
+            <button type="button" data-resolve="mine" className={ui.ghost} onClick={() => resolve('mine')}>Use my version</button>
+            <button type="button" data-resolve="theirs" className={ui.ghost} onClick={() => resolve('theirs')}>Keep the saved version</button>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

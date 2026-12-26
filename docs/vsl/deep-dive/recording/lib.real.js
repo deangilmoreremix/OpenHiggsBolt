@@ -91,7 +91,7 @@ exports.start = async (name, opts = {}) => {
   await page.route(/\/api(\/api)?\/v1\//, async (route) => {
     const rq = route.request(); const u = rq.url();
     if (rq.method() === 'POST' && !/estimate[-_]cost|upload|library|auth|account|history|predictions/.test(u)) {
-      if (process.env.DRY === '1') { console.log('DRY run: generation POST blocked', new URL(u).pathname); return route.abort(); }
+      if (process.env.DRY === '1') { console.log('DRY run: generation POST blocked', new URL(u).pathname, (rq.postData() || '').slice(0, 400)); return route.abort(); }
       const manual = parseFloat(process.env.EST_USD || '');
       const model = modelOf(u); const e = state.lastEst;
       let est = null;
@@ -102,7 +102,85 @@ exports.start = async (name, opts = {}) => {
     }
     return route.fallback();
   });
-  await page.route('**/api/assets/library/upload', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ uploadUrl: `${ORIGIN}/__demo_media__/sink`, url: mediaUrl('image', 0), storagePath: 'demo/sample' }) }));
+  // Agents / Workflows / Storyboard pages call app routes that need a signed-in entitlement the local rig does not have. Their
+  // handlers only forward to MuAPI, so forward the same request to MuAPI ourselves (the sandbox proxy adds the account's key).
+  // Reads pass; a POST that can spend credits needs EST_USD (one POST per authorization) and is blocked in DRY mode.
+  let directSpent = false;
+  const DIRECT = [[/^\/api\/agents(\/.*)?$/, 'https://api.muapi.ai/agents$1'], [/^\/api\/workflow(\/.*)?$/, 'https://api.muapi.ai/workflow$1'], [/^\/api\/storyboard(\/.*)?$/, 'https://api.muapi.ai/api/storyboard$1']];
+  if (process.env.DIRECT_SHIM === '1') await page.route((u) => u.origin === new URL(ORIGIN).origin && DIRECT.some(([re]) => re.test(u.pathname)), async (route) => {
+    const rq = route.request(); const u = new URL(rq.url());
+    const [re, to] = DIRECT.find(([r]) => r.test(u.pathname));
+    const url = u.pathname.replace(re, (m, g1) => to.replace('$1', g1 || '')) + u.search;
+    const isRead = rq.method() === 'GET' || rq.method() === 'HEAD' || rq.method() === 'OPTIONS' || /estimate|cost|price/.test(u.pathname);
+    if (!isRead) {
+      if (process.env.DRY === '1') { console.log('DRY run: direct POST blocked', rq.method(), u.pathname); return route.abort(); }
+      const manual = parseFloat(process.env.EST_USD || '');
+      if (!(Number.isFinite(manual) && !directSpent && manual <= MAX_USD) && !(process.env.DIRECT_FREE === '1')) { state.failures.push('cost guard blocked ' + u.pathname); console.log('COST GUARD blocked direct', rq.method(), u.pathname); return route.abort(); }
+      if (process.env.DIRECT_FREE !== '1') directSpent = true;
+    }
+    const headers = { ...rq.headers() }; for (const h of ['host', 'content-length', 'origin', 'referer', 'cookie']) delete headers[h];
+    const res = await ctx.request.fetch(url, { method: rq.method(), headers, data: rq.postDataBuffer() || undefined, failOnStatusCode: false, timeout: 180000 });
+    console.log('DIRECT', rq.method(), u.pathname, '->', res.status());
+    const oh = { ...res.headers() }; delete oh['content-encoding']; delete oh['content-length']; delete oh['transfer-encoding'];
+    return route.fulfill({ status: res.status(), headers: oh, body: await res.body() });
+  });
+  // Photo Studio's route needs a signed-in entitlement + Supabase, and it posts to /api/v1/gpt-image-2, which MuAPI answers 404 (the
+  // endpoint is gpt-image-2-text-to-image). PHOTO_SHIM=1 answers the studio's own calls with the same contract ({data:{...}}) but runs the
+  // real shot on MuAPI nano-banana-edit with the prompt the route builds. One POST per EST_USD authorization; DRY blocks it.
+  if (process.env.PHOTO_SHIM === '1') {
+    let photoSpent = false; const ok = (data, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify({ data }) });
+    await page.route((u) => u.origin === new URL(ORIGIN).origin && u.pathname === '/api/photo-studio', async (route) => {
+      const rq = route.request(); const u = new URL(rq.url());
+      if (rq.method() === 'POST') {
+        if (process.env.DRY === '1') { console.log('DRY run: photo-studio POST blocked'); return route.abort(); }
+        const manual = parseFloat(process.env.EST_USD || '');
+        if (!(Number.isFinite(manual) && manual <= MAX_USD && !photoSpent)) { console.log('COST GUARD blocked photo-studio POST'); state.failures.push('cost guard blocked photo-studio'); return route.abort(); }
+        photoSpent = true;
+        const b = JSON.parse(rq.postData() || '{}');
+        const prompt = ['Professional product photography', b.category ? `of a ${b.category} product` : '', `in a ${b.style} style`, 'clean commercial studio lighting, high-resolution, e-commerce shot'].filter(Boolean).join(', ');
+        const payload = { prompt, aspect_ratio: '1:1' }; if (b.product_url) payload.images_list = [b.product_url];
+        const res = await ctx.request.post('https://api.muapi.ai/api/v1/nano-banana-edit', { data: payload, failOnStatusCode: false, timeout: 60000 });
+        const j = await res.json().catch(() => ({})); console.log('PHOTO submit', res.status(), j.request_id || JSON.stringify(j).slice(0, 120), j.cost ? JSON.stringify(j.cost) : '');
+        state.photoPrompt = prompt; state.photoReq = j.request_id;
+        return j.request_id ? route.fulfill(ok({ requestId: j.request_id, status: 'pending' })) : route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: { code: 'submit_failed', message: 'MuAPI submit failed' } }) });
+      }
+      const id = u.searchParams.get('requestId');
+      if (id) {
+        const res = await ctx.request.get(`https://api.muapi.ai/api/v1/predictions/${id}/result`, { failOnStatusCode: false, timeout: 60000 }); const j = await res.json().catch(() => ({}));
+        const st = String(j.status || '').toLowerCase();
+        if (['completed', 'succeeded', 'success'].includes(st)) return route.fulfill(ok({ status: 'completed', image_url: (j.outputs && j.outputs[0]) || j.url || '' }));
+        if (['failed', 'error'].includes(st)) return route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: { code: 'generation_failed', message: 'Generation failed' } }) });
+        return route.fulfill(ok({ status: 'pending' }));
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [], pagination: { page: 1, pageSize: 20, total: 0, totalPages: 1 } }) });
+    });
+  }
+  // Library uploads: the studio asks for an upload slot, PUTs the user's file to it, then sends the slot's public URL to MuAPI. Keep the
+  // file for real: capture the PUT, upload it to MuAPI (same host the studios use), and swap the slot URL for the real one in the
+  // generation request body.
+  state.uploads = {}; let upN = 0;
+  await page.route('**/api/assets/library/upload', async (route) => {
+    let body = {}; try { body = JSON.parse(route.request().postData() || '{}'); } catch (e) {}
+    const id = ++upN; const ext = (String(body.fileName || body.name || '').match(/\.(\w{2,4})$/) || [, ''])[1] || (/video/.test(body.contentType || body.type || '') ? 'mp4' : 'jpg');
+    state.uploads[id] = { slot: `${ORIGIN}/__demo_media__/up/${id}.${ext}`, real: null, ext };
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ uploadUrl: `${ORIGIN}/__demo_media__/sink/${id}`, url: state.uploads[id].slot, storagePath: 'demo/upload-' + id }) });
+  });
+  await page.route(`${ORIGIN}/__demo_media__/sink/*`, async (route) => {
+    const rq = route.request(); const id = Number(new URL(rq.url()).pathname.split('/').pop()); const u = state.uploads[id];
+    if (u && rq.postDataBuffer()) {
+      const res = await ctx.request.post('https://api.muapi.ai/api/v1/upload_file', { multipart: { file: { name: 'upload.' + u.ext, mimeType: u.ext === 'mp4' ? 'video/mp4' : 'image/' + (u.ext === 'png' ? 'png' : 'jpeg'), buffer: rq.postDataBuffer() } }, failOnStatusCode: false, timeout: 180000 });
+      try { u.real = (await res.json()).url; console.log('UPLOAD', id, u.real ? 'ok' : 'no url'); } catch (e) { console.log('UPLOAD failed', id); }
+    }
+    return route.fulfill({ status: 200, body: '' });
+  });
+  await page.route(/\/api(\/api)?\/v1\/(?!upload|account|history|predictions|models)/, async (route) => {
+    const rq = route.request();
+    if (rq.method() !== 'POST') return route.fallback();
+    let data = rq.postData(); if (!data) return route.fallback();
+    let changed = false;
+    for (const u of Object.values(state.uploads)) if (u.real && data.includes(u.slot)) { data = data.split(u.slot).join(u.real); changed = true; }
+    return changed ? route.fallback({ postData: data }) : route.fallback();
+  });
   await page.route(/\/api\/assets\/library(\?.*)?$/, (route) => {
     const m = route.request().method();
     const lib = state.library || [];

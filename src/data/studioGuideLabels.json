@@ -1668,6 +1668,24 @@
         "Campaign name",
         "Generate campaign"
       ]
+    },
+    "smartsales": {
+      "files": [
+        "src/apps/smartsales/SmartSales.tsx"
+      ],
+      "labels": [
+        "Unlock SmartSales AI"
+      ]
+    },
+    "smartchat": {
+      "files": [
+        "components/SmartChatStudio.jsx"
+      ],
+      "labels": [
+        "SmartChat is not available yet",
+        "Opening SmartChat",
+        "Try again"
+      ]
     }
   }
 }

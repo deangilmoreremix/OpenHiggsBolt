@@ -7,7 +7,7 @@ import { probeAll, optimiseImage, measureDiagnostics, observeVitals, compareDiag
 import { withMeasurements } from '@/src/lib/landingPages/enhance/assetIntel.js'
 import { ui } from './ui'
 
-export type QualityIssue = { severity: 'critical' | 'warning' | 'info'; rule: string; message: string; componentId?: string; prop?: string; selector?: string }
+export type QualityIssue = { severity: 'critical' | 'warning' | 'info'; rule: string; message: string; group?: 'seo' | 'conversion'; fix?: string; componentId?: string; prop?: string; selector?: string }
 export type QualityReport = { issues: QualityIssue[]; critical?: QualityIssue[]; warnings?: QualityIssue[]; ok?: boolean }
 
 /** Plain-language "what to do" for each rule. */
@@ -202,8 +202,8 @@ export default function QualityPanel({ getData, page, templateId, imports, profi
             <ul className="mt-2 space-y-2">
               {items.map((i, n) => (
                 <li key={`${i.rule}-${n}`} className="text-[13px] text-white/80">
-                  <p>{i.message}</p>
-                  {FIX_HINTS[i.rule] && <p className="text-white/50 text-xs">How to fix: {FIX_HINTS[i.rule]}</p>}
+                  <p>{i.group && <span className="mr-1.5 rounded border border-white/20 px-1 text-[10px] uppercase text-white/60" data-testid="rule-group">{i.group === 'seo' ? 'SEO' : 'Conversion'}</span>}{i.message}</p>
+                  {(FIX_HINTS[i.rule] || i.fix) && <p className="text-white/50 text-xs">How to fix: {FIX_HINTS[i.rule] || i.fix}</p>}
                   {i.componentId && onFix && <button type="button" className="text-xs text-primary underline" onClick={() => onFix(i.componentId!)}>Go to section</button>}
                 </li>
               ))}

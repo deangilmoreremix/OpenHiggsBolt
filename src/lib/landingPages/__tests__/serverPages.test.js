@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { listPages, getOwnedPage, createPage, updatePage, deletePage, getPublishedPage, getContactTokens, recordEvent, submitLead, pageStats, addContacts, listContacts, removeContact, contactStats, HttpError } from '../server/pages.js';
 import { defaultConfig } from '../templates.js';
 import { clearKnownContactCache } from '../server/knownContact.js';
@@ -62,6 +62,25 @@ describe('landing pages server data layer', () => {
     expect(updated).toMatchObject({ title: 'New', published: true });
     await deletePage(db, 'user_a', a.id);
     expect(db.tables.landing_pages.some((p) => p.id === a.id)).toBe(false);
+  });
+  it('deletePage removes the page\'s stored video replies first, and still deletes when that fails (with a warning)', async () => {
+    const files = []; let failRemove = false;
+    const withStorage = (db) => Object.assign(db, { storage: { from: () => ({
+      list: async (prefix) => ({ data: files.filter((f) => f.startsWith(`${prefix}/`)).map((f) => ({ name: f.split('/')[1] })), error: null }),
+      remove: async (paths) => { if (failRemove) return { error: new Error('storage down') }; paths.forEach((p) => files.splice(files.indexOf(p), 1)); return { error: null }; },
+    }) } });
+    const db = withStorage(fakeDb());
+    const a = await createPage(db, 'user_a', input()); const b = await createPage(db, 'user_a', input());
+    files.push(`${a.id}/one.webm`, `${a.id}/two.mp4`, `${b.id}/keep.webm`);
+    expect(await deletePage(db, 'user_a', a.id)).toEqual({});
+    expect(files).toEqual([`${b.id}/keep.webm`]);
+    expect(db.tables.landing_pages.some((p) => p.id === a.id)).toBe(false);
+    failRemove = true;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const out = await deletePage(db, 'user_a', b.id);
+    expect(out.warning).toMatch(/video replies could not be removed/);
+    expect(db.tables.landing_pages.some((p) => p.id === b.id)).toBe(false);   // the page is gone regardless
+    warn.mockRestore();
   });
   it('rejects bad ids and empty updates; owners cannot change owner or view count', async () => {
     const db = fakeDb();

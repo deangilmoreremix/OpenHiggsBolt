@@ -76,12 +76,15 @@ built for `deep` and `complete_profile` depth (`result.business_profile` is fill
 | Key (in `business_profile`) | What | Methods (confidence) |
 |---|---|---|
 | `faqs[]` `{question, answer, source_url, method, confidence}` | FAQs. Existing key; JSON-LD rows now also carry `method`/`confidence`, and HTML FAQs are added. | `json-ld` (0.95), `microdata` (0.9), `details-summary` (0.75; `<details><summary>` that has an answer and is a question or sits in an FAQ/accordion block), `question-heading` (0.5; an h2-h5 ending in `?` followed by answer text; unanswered ones are dropped) |
+| `unanswered_questions[]` `{question, source_url, method, confidence}` | Questions the site published (FAQPage / Question markup) **with no answer text**. A new, separate key: `faqs[]` keeps requiring an `answer`, so every reader of `faqs` is unchanged, and no answer is ever invented. The app shows these as "question found, answer needed". A question that also has an answer on any page is only in `faqs[]`. | `json-ld` (0.95) |
 | `ratings[]` `{kind: aggregate\|review, rating_value, best_rating, worst_rating, review_count, rating_count, item_name, item_type, author, text, date, source_name, published_by: "site", source_url, method, confidence}` | Ratings and reviews the site itself publishes. Values outside their own scale, non-numeric values and aggregates with no count are dropped. Stars written in page text are NOT read. `source_name` is the review's own named publisher when the markup gives one. | `json-ld` (0.9 aggregate, 0.85 review), `microdata` (0.85) |
 | `events[]` `{name, start_date, end_date, location, url, description, status, source_url, method, confidence}` | Published events. | `json-ld` (0.9; Event and its schema.org subtypes), `microdata` (0.85) |
 | `team_members[]` `{name, role, profile_url, source_url, method, confidence}` | Public team members: **name and role only**. Email and phone are never read, `mailto:`/`tel:` links are never used as a profile URL. A Person that is only a review author is not a team member. | `json-ld` (0.9 with jobTitle, else 0.8; employee/member/founder or a Person with a jobTitle), `microdata` (0.85), `team-section` (0.65 with an explicit role class, 0.45 when the role is the short line under the name; needs a container that names itself a team with 2+ cards and a capitalised person-like name) |
 | `ctas[]` (existing) gains `method` | Booking/purchase/CTA links with their visible text and `intent`. New: known booking platforms (Calendly, OpenTable, Resy, ...) count as booking, and links with an explicit `cta`/`btn-primary` class count as intent `other`. | `anchor-text`, `booking-platform` (<= 0.5), `cta-class` (<= 0.5) |
 | `headlines[]` `{text, subtext, kind: h1\|hero, source_url, method, confidence}` | The page headline (first h1s) and the hero block heading plus its first paragraph, per page, homepage first. | `html-h1` (0.8), `hero-section` (0.7) |
 | `industry_hints[]` `{value, label, kind, source_url, method, confidence}` | What the site says it is: schema.org `@type` (Plumber, Restaurant, HomeAndConstructionBusiness; generic types such as Organization/WebSite are ignored), `additionalType`/`category`/NAICS/ISIC on business nodes, `og:type` (only specific ones such as `business.business`), `article:section`, `meta name=category`. Nothing is inferred from page copy. `business_profile.category` is NOT filled from these. | `json-ld` (0.9 / 0.8), `microdata` (0.8), `opengraph` (0.7 / 0.5), `meta-tag` (0.6) |
+
+`faqs[]` never contains a row without an answer (they used to be dropped silently by the merge; they now go to `unanswered_questions[]`). The merge splits answered and answerless rows before choosing the higher-confidence row, so a 0.95 answerless question cannot displace a 0.5 row that has an answer.
 
 Caps per job: faqs 30, ratings 20, events 30, team members 40, headlines 20, industry hints 15. A bad page is skipped; the
 signals can never fail a crawl.
@@ -107,6 +110,21 @@ A full page with a reCAPTCHA contact form, a login link or the word Cloudflare i
 `bytes_fetched` is the response body bytes read from the network for the job (pages, sitemap, robots, CSS), capped per
 response by the body limit. Metering only; there is no billing logic. A job resumed from a checkpoint meters only the
 resumed run.
+
+## What changed in this PR needs a Beam redeploy (OWNER ACTION)
+
+Worker code changes take effect only after the owner redeploys the Beam worker (`beam deploy services/scrapling-worker/beam_app.py:pod --name smartvideo-personalization-discovery`). Until then:
+
+- `unanswered_questions` is absent from `business_profile` (the app treats an absent key as "nothing found"), and answerless FAQs are still dropped as before;
+- everything else in this PR is app-side (error wording, restart of a lost job) and works against the worker that is deployed today, because it reads the worker's existing error strings, `blocked_reason` and HTTP 404.
+
+`WORKER_FEATURES` gains `unanswered_questions`, so `/health` reports whether the deployed worker has it.
+
+## Jobs are kept in memory (a slow poll can lose its job)
+
+The worker holds running jobs in process memory (`JOBS`) and `beam_app.py` scales it to zero after `keep_warm_seconds=10` idle seconds. A client that polls slowly can reach a worker that has restarted and answers `404 Job not found`. With a saved checkpoint the status says `interrupted` and the app resumes it; with none, the app now starts the same request again (same worker job id, request rebuilt from the saved job row), at most twice per job, and shows "restarting" in the meantime. After that the job ends with a plain "could not be restarted" message.
+
+**Owner decision, not changed here:** raising `keep_warm_seconds` in `beam_app.py` would make a lost job rarer, but it is idle time Beam bills after the last request (see `docs/AGENTSDR_DEPLOYMENT.md` for the cost figures), so it is a cost decision for the owner. Nothing in this PR changes it.
 
 ## Security
 

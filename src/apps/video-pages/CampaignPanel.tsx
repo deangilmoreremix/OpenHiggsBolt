@@ -112,8 +112,10 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
     return m
   }, [customers])
 
+  // A video is required only when the owner is using videos for this campaign: one made for a company, or one picked by hand.
+  const needsVideo = useMemo(() => videos.some((v) => v.businessKey) || Object.values(overrides).some(Boolean), [videos, overrides])
   const assignment = useMemo(() => (assignVideos as any)(contacts, videos, overrides), [contacts, videos, overrides])
-  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, needsVideo: videos.length > 0 }), [contacts, profilesByKey, assignment, videos.length])
+  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, needsVideo: needsVideo }), [contacts, profilesByKey, assignment, needsVideo])
   const report = useMemo(() => readinessReport(items), [items])
   const itemsRef = useRef(items)
   itemsRef.current = items
@@ -389,7 +391,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
       {videos.length ? (
         <div className="flex flex-col gap-2">
           <div className={ui.label}>3. Videos</div>
-          <p className="text-[11px] text-white/40">Each video is matched to the contact with the same company. Pick another video to override; a video that cannot be used is listed below.</p>
+          <p className="text-[11px] text-white/40">A video made for a company is matched to the contact with that company; videos from your library are never matched on their own, so pick one for each contact; a video that cannot be used is listed below.</p>
           <div className="flex flex-col gap-1">
             {contacts.slice(0, MAX_BATCH).map((ct) => (
               <label key={ct.id} className="flex items-center gap-2 text-xs text-white/70">

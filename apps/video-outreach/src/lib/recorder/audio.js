@@ -6,6 +6,8 @@ export const AUDIO_DEFAULTS = Object.freeze({
   echoCancellation: true,   // stops speaker sound coming back through the mic
   autoGainControl: true,    // evens out loud and quiet speech
   systemAudio: false,       // screen recordings: include the sound of the shared tab or screen
+  reduceNoise: false,       // "Reduce background noise": RNNoise machine-learning denoising in an AudioWorklet (off by default; the take is recorded as usual if it cannot run)
+  reduceNoiseAmount: 1,     // how much of the cleaned sound to use, 0..1 (1 = fully cleaned)
   voiceLeveler: false,      // gate, level and limit the voice while recording (an AudioWorklet; the take is recorded as usual if it cannot run)
 });
 
@@ -21,8 +23,24 @@ export function saveAudioSettings(settings, storage = globalThis.localStorage) {
 
 function pick(s) {
   const out = {};
-  for (const k of Object.keys(AUDIO_DEFAULTS)) if (typeof s?.[k] === 'boolean') out[k] = s[k];
+  for (const k of Object.keys(AUDIO_DEFAULTS)) {
+    if (typeof AUDIO_DEFAULTS[k] === 'number') { const n = Number(s?.[k]); if (Number.isFinite(n) && n >= 0 && n <= 1) out[k] = n; } else if (typeof s?.[k] === 'boolean') out[k] = s[k];
+  }
   return out;
+}
+
+/**
+ * Whether "Reduce background noise" can run here: it needs an AudioWorklet and WebAssembly. Cheap and synchronous, so the
+ * settings panel can say so up front; the module itself is only loaded when the setting is on.
+ */
+export function denoiseSupport({
+  AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext,
+  NodeCtor = globalThis.AudioWorkletNode,
+  wasm = globalThis.WebAssembly,
+} = {}) {
+  if (!AudioCtx || !NodeCtor || !('audioWorklet' in (AudioCtx.prototype || {}))) return { ok: false, reason: 'this browser has no AudioWorklet' };
+  if (!wasm || typeof wasm.instantiate !== 'function') return { ok: false, reason: 'this browser has no WebAssembly' };
+  return { ok: true, reason: '' };
 }
 
 /** Loudness 0..1 from an analyser's time-domain bytes (128 = silence), scaled so normal speech fills most of the bar. */

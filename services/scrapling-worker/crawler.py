@@ -47,7 +47,7 @@ from security import (
     validate_url_pinned,
 )
 from typing import Callable
-from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, FaqItem, ProductCatalogItem, PublishedEvent
+from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, FaqItem, FaqQuestion, ProductCatalogItem, PublishedEvent
 from asset_intel import describe_asset, score_asset
 from adaptive_store import flush_store, load_store
 from business_extractor import associate_assets, extract_business_profile, restrict_profile
@@ -137,6 +137,35 @@ class CrawlResult:
     bytes_fetched: int = 0
     pages_blocked: int = 0
     blocked_reason: Optional[str] = None
+
+
+_LOGO_HINT = re.compile(r"logo|wordmark|brandmark|site-?brand|navbar-?brand", re.I)
+
+
+def _logo_region(img: Any) -> str | None:
+    """'header-logo' / 'footer-logo' for an <img> that looks like the site's logo AND sits in the header (or nav) / footer; otherwise None.
+    Only a logo-looking picture gets a region, so ordinary pictures in a header keep their old classification."""
+    try:
+        attrs = img.attrib
+        mine = " ".join(str(attrs.get(k) or "") for k in ("class", "id", "alt", "src", "data-src"))
+        if not _LOGO_HINT.search(mine):
+            return None
+        node = img
+        for _ in range(8):
+            node = getattr(node, "parent", None)
+            if node is None:
+                break
+            tag = str(getattr(node, "tag", "") or "").lower()
+            nattrs = getattr(node, "attrib", {}) or {}
+            tail = f"{nattrs.get('class') or ''} {nattrs.get('id') or ''}".lower()
+            if tag == "footer" or re.search(r"\bfooter\b", tail):
+                return "footer-logo"
+            if tag in ("header", "nav") or re.search(r"\b(header|masthead|navbar|site-header)\b", tail):
+                return "header-logo"
+    except Exception:
+        return None
+    return None
+
 
 
 def _best_in_order(assets: list[DiscoveredAsset], limit: int) -> list[DiscoveredAsset]:
@@ -632,15 +661,23 @@ class ScraplingCrawler:
 
     def _merge_site_signals(self, profile: BusinessProfile, structured_faqs: list[dict]) -> None:
         """One FAQ list and one events list: what the extractor found, the schema.org facts and the Phase 26 signals, one row per
-        question or event (the higher-confidence row wins). A FAQ row with no answer is left out (the profile's FAQ needs both)."""
+        question or event (the higher-confidence row wins). A FAQ row with no answer never enters `faqs` (it needs both); it goes to
+        `unanswered_questions` instead, so the customer can see the question was found and supply the answer. No answer text is invented."""
         signals = extract_site_signals(self._pages)
-        faq_rows = merge_rows(
-            "faqs", [f.model_dump() for f in profile.faqs], structured_faqs, signals.pop("faqs", []),
-        )
+        all_rows = [f.model_dump() for f in profile.faqs] + list(structured_faqs) + list(signals.pop("faqs", []))
+        # Split BEFORE merging: a high-confidence question with no answer must not displace a lower-confidence row that has one.
+        faq_rows = merge_rows("faqs", [r for r in all_rows if r.get("answer")])
         profile.faqs = [
             FaqItem(question=r["question"], answer=r["answer"], source_url=r["source_url"], method=r.get("method") or "page-markup",
                     confidence=r.get("confidence") if r.get("confidence") is not None else 0.5)
-            for r in faq_rows if r.get("question") and r.get("answer")
+            for r in faq_rows if r.get("question")
+        ]
+        answered = {f.question.strip().lower() for f in profile.faqs}
+        open_rows = merge_rows("faqs", [r for r in all_rows if r.get("question") and not r.get("answer") and r.get("source_url")])
+        profile.unanswered_questions = [
+            FaqQuestion(question=r["question"].strip(), source_url=r["source_url"], method=r.get("method") or "page-markup",
+                        confidence=r.get("confidence") if r.get("confidence") is not None else 0.5)
+            for r in open_rows if r["question"].strip().lower() not in answered
         ]
         event_rows = merge_rows("events", [e.model_dump() for e in profile.events], signals.pop("events", []))
         events: list[PublishedEvent] = []
@@ -1021,6 +1058,8 @@ class ScraplingCrawler:
             "/about", "/about-us", "/our-story", "/team", "/our-team", "/staff",
             "/services", "/products", "/gallery", "/portfolio", "/projects", "/work",
             "/contact", "/locations", "/store", "/shop", "/menu",
+            # Task 04 (VP-010, VP-011): branch / store-locator pages and testimonial pages are worth reading early.
+            "/branches", "/stores", "/store-locator", "/find-us", "/our-locations", "/testimonials", "/reviews", "/customer-stories",
         )
 
         def score(url: str) -> int:
@@ -1043,7 +1082,8 @@ class ScraplingCrawler:
         seen_urls: set[str] = set()
 
         def add_image(raw_url: str, alt: str | None = None, context: str | None = None,
-                      width: str | None = None, height: str | None = None) -> None:
+                      width: str | None = None, height: str | None = None,
+                      as_logo: bool = False) -> None:
             if not raw_url or raw_url.startswith("data:"):
                 return
             try:
@@ -1052,11 +1092,13 @@ class ScraplingCrawler:
                 return
             if absolute in seen_urls:
                 return
-            if is_junk_image(absolute, width, height):
+            # A site icon / apple-touch icon is a deliberate brand picture, not a tracking favicon: it skips the junk filter
+            # (only a clearly bad address still goes) and is always a logo candidate. Backward-compatible: nothing else changes.
+            if is_junk_image(absolute, width, height) and not (as_logo and not re.search(r"(?:pixel|beacon|tracking|spacer|1x1)", absolute, re.I)):
                 return
             seen_urls.add(absolute)
 
-            category = self._classify_by_url(absolute, alt or "", context or "")
+            category = "logo" if as_logo else self._classify_by_url(absolute, alt or "", context or "")
             if self.config.categories and category not in self.config.categories:
                 return
 
@@ -1083,10 +1125,12 @@ class ScraplingCrawler:
         for img in page.css("img"):
             attrs = img.attrib
             alt = attrs.get("alt")
+            # Where on the page a logo sits: the header or footer of the site. The profile reads this as the logo's source.
+            where = _logo_region(img)
             # Lazy-loaded images keep the real URL in data-* attributes.
             raw = attrs.get("src") or attrs.get("data-src") or attrs.get("data-lazy-src")
             if raw and not raw.startswith("data:"):
-                add_image(raw, alt, width=attrs.get("width"), height=attrs.get("height"))
+                add_image(raw, alt, context=where, width=attrs.get("width"), height=attrs.get("height"))
             srcset = attrs.get("srcset") or attrs.get("data-srcset")
             if srcset and last_srcset(srcset):
                 add_image(last_srcset(srcset), alt, width=attrs.get("width"), height=attrs.get("height"))
@@ -1094,6 +1138,18 @@ class ScraplingCrawler:
             raw = last_srcset(source.attrib.get("srcset", ""))
             if raw:
                 add_image(raw)
+        for link in page.css("link[rel]"):
+            rel = (link.attrib.get("rel") or "").lower().split()
+            href = link.attrib.get("href")
+            if not href or not rel:
+                continue
+            if "apple-touch-icon" in rel or "apple-touch-icon-precomposed" in rel:
+                add_image(href, context="apple-touch-icon", as_logo=True)
+            elif "icon" in rel or "mask-icon" in rel:
+                # sizes="32x32" style hints are kept as the picture's width / height when they are plain numbers
+                sizes = (link.attrib.get("sizes") or "").lower().split("x")
+                w, h = (sizes[0], sizes[1]) if len(sizes) == 2 and all(p.isdigit() for p in sizes) else (None, None)
+                add_image(href, context="site-icon", width=w, height=h, as_logo=True)
         for meta in page.css("meta"):
             prop = (meta.attrib.get("property") or meta.attrib.get("name") or "").lower()
             if prop in ("og:image", "og:image:url", "twitter:image", "twitter:image:src") and meta.attrib.get("content"):

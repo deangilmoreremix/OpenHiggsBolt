@@ -1,7 +1,7 @@
 {
   "id": "muapi-studio",
   "name": "GO AI Studio",
-  "route": "/studio/muapi-studio",
+  "route": "/studio/go-ai-studio",
   "description": "Generate with models from the MuAPI catalog (Image, Video, Audio, Avatar, 3D and Tools) using your own MuAPI key.",
   "shortDescription": "Generate with models from the MuAPI catalog in one studio, using your own MuAPI key.",
   "fullDescription": "GO AI Studio (under Automate in the studio menu) is one workspace for the models in the MuAPI catalog. A rail on the left switches between six modes: Image, Video, Audio, Avatar, 3D and Tools.\n\nYou pick a model from a searchable list, fill in the options that model offers, write a prompt in the bar at the bottom and click Generate. Requests go through this app's /api/v1 proxy with your own MuAPI key. Your runs appear in a generations panel with filters, a search box, and Retry, Reuse prompt and Delete buttons. A finished picture or video on a hosted link also gets an Add to Video Page button. The header shows your MuAPI balance when it can be read.",
@@ -14,9 +14,9 @@
     "An Add to Video Page button on finished pictures and videos that are on a hosted link",
     "Your own MuAPI key: the studio shows 'Connect your MuAPI key' with an Add API key button when none is saved"
   ],
-  "howToUse": "Open GO AI Studio (/studio/muapi-studio), add your MuAPI key if asked, pick a mode and a model, write a prompt, check the estimated price and click Generate.",
+  "howToUse": "Open GO AI Studio (/studio/go-ai-studio), add your MuAPI key if asked, pick a mode and a model, write a prompt, check the estimated price and click Generate.",
   "howToSteps": [
-    "Open GO AI Studio from the Automate group of the studio menu (/studio/muapi-studio).",
+    "Open GO AI Studio from the Automate group of the studio menu (/studio/go-ai-studio).",
     "If it shows 'Connect your MuAPI key', click Add API key and save your key. If it says your key was rejected, click Update key and check it or add a new one.",
     "Click a mode on the left rail: Image, Video, Audio, Avatar, 3D or Tools.",
     "Click the Model box, type in 'Search models...' if you want, and pick a model. Each row shows its price.",

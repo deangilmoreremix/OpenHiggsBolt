@@ -82,6 +82,11 @@ export function demoHead(page, origin) {
         thumbnailUrl: `${o}${d.posterSrc}`, uploadDate: '2026-12-01', duration: `PT${Math.floor(d.seconds / 60)}M${Math.round(d.seconds) % 60}S`,
         contentUrl: `${o}${d.videoSrc}`, embedUrl: url, inLanguage: 'en',
       },
+      ...(page.deepDive ? [{
+        '@context': 'https://schema.org', '@type': 'VideoObject', name: `${d.name} deep dive`, description: `A narrated walkthrough of every control in ${d.name}.`,
+        thumbnailUrl: `${o}${page.deepDive.posterSrc}`, uploadDate: '2026-12-17', duration: `PT${Math.floor(page.deepDive.seconds / 60)}M${Math.round(page.deepDive.seconds) % 60}S`,
+        contentUrl: `${o}${page.deepDive.videoSrc}`, embedUrl: `${url}#deep-dive`, inLanguage: 'en',
+      }] : []),
       ...(page.faqs.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: page.faqs.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) }] : []),
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${o}/` },

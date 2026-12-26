@@ -7,6 +7,7 @@
  * Labels contain "picture" / "video you made" so withImagePickers() swaps in the library-aware fields.
  */
 import { transcriptField } from './transcriptField.jsx';
+import { cueEditorField } from './cueEditorField.jsx';
 
 export const slotFields = () => ({
   slotImage: { type: 'text', label: 'Picture in the video slot (e.g. a personalized image; use {{custom3}} to show each contact\'s own picture)' },
@@ -19,7 +20,7 @@ export const slotFields = () => ({
   viewerCtaAt: { type: 'number', label: 'Show a button at (seconds, 0 = off; always shown here in the editor)', min: 0 },
   viewerCtaLabel: { type: 'text', label: 'Button text on the video' },
   viewerCtaUrl: { type: 'text', label: 'Button link on the video (https, mailto: or #lead)' },
-  viewerCues: { type: 'textarea', label: 'Interactive moments (advanced; a JSON list, empty = none). Each: {"type":"cta|hotspot|question|form|chapter|end","start":5,"label":"Text","action":{"kind":"link|scroll|seek","value":"https://… | #lead | 30"},"x":0.5,"y":0.5}' },
+  viewerCues: cueEditorField('Interactive moments (timeline editor; the JSON stays under Advanced)'),
   viewerBranching: { type: 'textarea', label: 'Choose-your-path clips (advanced; JSON {"start":"a","nodes":[{"id","title","url","choices":[{"label","to"}]}]}, empty = off)' },
   viewerPlaylist: { type: 'textarea', label: 'Playlist of clips (advanced; JSON list of {"title","url"}, empty = off)' },
   viewerExtras: { type: 'radio', label: 'Speed menu and Picture-in-Picture button under the video', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },

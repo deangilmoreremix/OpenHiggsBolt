@@ -28,7 +28,7 @@ const CATEGORY_BY_STUDIO = {
   apps: 'Generate', 'muapi-studio': 'Generate',
   marketing: 'Brand', 'social-publishing': 'Brand', 'brand-studio': 'Brand', 'video-pages': 'Brand',
   'smartdownloader': 'Video', 'caption-studio': 'Video', 'video-outreach': 'Brand', recipes: 'Generate',
-  agents: 'Agents', 'design-agent': 'Agents', workflows: 'Agents', smartwarmupai: 'Agents', agentsdr: 'Agents',
+  agents: 'Agents', 'design-agent': 'Agents', workflows: 'Agents', smartwarmupai: 'Agents', agentsdr: 'Agents', smartsales: 'Agents',
 };
 
 // Used only for a studio with no video poster.

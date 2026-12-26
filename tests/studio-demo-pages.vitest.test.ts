@@ -10,6 +10,21 @@ const demos = getAllDemos();
 const guideCount = getAllGuides().length;
 
 describe('studio demo pages (/demos)', () => {
+  it('shows the studio deep dive on its demo page when one exists, using the landing page files', () => {
+    const withDive = demos.map((d) => getDemoPage(d.id)).filter((p) => p && p.deepDive);
+    expect(withDive.length).toBeGreaterThanOrEqual(20);
+    for (const page of withDive) {
+      const v = page.deepDive;
+      expect(fs.existsSync(path.join(process.cwd(), 'public', v.videoSrc)), v.id).toBe(true);
+      const html = renderDemoHtml(page, guideCount, getGuideGroups());
+      expect(html, v.id).toContain('id="deep-dive"');
+      expect(html, v.id).toContain(v.videoSrc);
+      expect(JSON.stringify(demoHead(page, 'https://go.smartvid.app').jsonLd), v.id).toContain('deep dive');
+    }
+    const caption = getDemoPage('caption-studio');
+    expect(caption.deepDive && caption.deepDive.id).toBe('caption');
+  });
+
   it('has a page for every studio demo, with the demo video and its recording on disk', () => {
     expect(demos.length).toBeGreaterThan(20);
     for (const d of demos) {

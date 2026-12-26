@@ -69,7 +69,7 @@ describe('sanitizeSavedProfile', () => {
     // what the editor needs to carry on working with it is exactly what it had
     expect(publishable(s).assets.map((a) => a.url).sort()).toEqual(publishable(p).assets.map((a) => a.url).sort());
     expect(publishable(s).testimonials).toHaveLength(1);
-    expect(s.coverage).toMatchObject({ assets: 4, products: 2, services: 1, testimonials: 2 });
+    expect(s.coverage).toMatchObject({ assets: 6, products: 2, services: 1, testimonials: 2 });
   });
 
   it('is idempotent: sanitize(sanitize(x)) equals sanitize(x)', () => {
@@ -96,7 +96,7 @@ describe('sanitizeSavedProfile', () => {
     p.evil = { x: 1 }; p.__proto__ = { polluted: true }; p.business.name.extra = 'x'; p.business.secretNotes = 'x';
     p.assets[0].apiKey = 'sk-1'; p.assets[0].provenance.token = 't'; p.testimonials[0].privateNote = 'n'; p.products[0].cost = 5; p.brand.secret = 's';
     const s = sanitizeSavedProfile(p);
-    expect(keysOf(s)).toEqual(['approvedExtras', 'approvedFields', 'assets', 'brand', 'business', 'coverage', 'ctas', 'discoveredAt', 'events', 'extras', 'faqs', 'headlines', 'id', 'industryHints', 'jobId', 'locationId', 'locations', 'manual', 'offers', 'products', 'ratings', 'revision', 'schemaVersion', 'scope', 'sellingPoints', 'services', 'socialProfiles', 'team', 'testimonials', 'videos', 'warnings', 'website']);
+    expect(keysOf(s)).toEqual(['approvedExtras', 'approvedFields', 'assets', 'brand', 'business', 'contacts', 'coverage', 'ctas', 'discoveredAt', 'dismissed', 'events', 'extras', 'faqs', 'headlines', 'id', 'industryHints', 'jobId', 'locationId', 'locations', 'manual', 'offers', 'openQuestions', 'ownConfirmed', 'products', 'ratings', 'revision', 'schemaVersion', 'scope', 'sellingPoints', 'services', 'socialProfiles', 'team', 'testimonials', 'videos', 'warnings', 'website']);
     expect(keysOf(s.business)).toEqual(['address', 'description', 'email', 'hours', 'industry', 'name', 'phone', 'tagline']);
     expect(keysOf(s.business.name)).toEqual(['confidence', 'kind', 'method', 'observedAt', 'sourceUrl', 'value']);
     expect(keysOf(s.brand)).toEqual(['colors', 'fonts', 'logoId', 'tone']);
@@ -109,7 +109,7 @@ describe('sanitizeSavedProfile', () => {
     ['http://a.test/x.jpg', 'javascript:alert(1)', 'data:image/png;base64,AAAA', 'https://user:pw@a.test/x.jpg', 'https://a.test/x.jpg?token=abc', 'https://a.test/x.jpg?v=1&api_key=zzz', '//a.test/x.jpg', 'https://a.test/' + 'x'.repeat(2100), 5, null, {}].forEach((u) => expect(safeProfileUrl(u)).toBe(''));
     const p = reviewed();
     p.assets.push({ ...p.assets[0], id: 'h', url: 'http://insecure.test/a.jpg' }, { ...p.assets[0], id: 'j', url: 'javascript:alert(1)' }, { ...p.assets[0], id: 'c', url: 'https://u:p@cdn.test/a.jpg' }, { ...p.assets[0], id: 't', url: 'https://cdn.test/a.jpg?access_token=1' });
-    p.products[0].image = 'http://x.test/i.jpg'; p.products[0].buyUrl = 'https://shop.test/buy?secret=1'; p.services[0].url = 'https://ok.test/s';
+    p.products[0].image = 'http://x.test/i.jpg'; p.products[0].images = ['http://x.test/i.jpg']; p.products[0].buyUrl = 'https://shop.test/buy?secret=1'; p.services[0].url = 'https://ok.test/s';
     p.business.name.sourceUrl = 'ftp://x.test'; p.testimonials[0].provenance.sourceUrl = 'https://me:pw@x.test/';
     const s = sanitizeSavedProfile(p);
     expect(s.assets.map((a) => a.url).every((u) => /^https:\/\/(img\.test|stock\.example)\//.test(u))).toBe(true);
@@ -336,7 +336,7 @@ describe('the profile is never public', () => {
     const html = renderToString(el);
     expect(props.length).toBeGreaterThan(100); expect(html.length).toBeGreaterThan(100);
     MARKS.forEach((m) => { expect(props).not.toContain(m); expect(html).not.toContain(m); });
-    expect(Object.keys(el.props).sort()).toEqual(['ab', 'contactId', 'data', 'page', 'tokens']);   // ab: arm ids and weights of a running test, null here
+    expect(Object.keys(el.props).sort()).toEqual(['ab', 'contactId', 'contactLd', 'data', 'page', 'serverNow', 'tokens']);   // ab: arm ids and weights of a running test, null here
   });
   it('a running A/B test: the HTML holds only the original page, the browser gets arm ids and weights, a personal link gets no test, a draft test is not served', async () => {
     const db = fakeDb();

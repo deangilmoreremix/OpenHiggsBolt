@@ -65,6 +65,8 @@ export default defineConfig({
     exclude: [
       ...(hasNodeCanvas ? [] : NODE_CANVAS_TESTS),
       '**/node_modules/**',
+      'vendor/postmill/**',
+      'services/postmill/**',
       '**/e2e/**',
       '**/*.spec.ts',
       '.kilo/**',

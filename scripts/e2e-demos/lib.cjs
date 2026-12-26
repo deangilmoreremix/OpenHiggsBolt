@@ -13,12 +13,12 @@ const bannerInit = (label) => {
   };
   document.addEventListener('DOMContentLoaded', add); window.addEventListener('load', add); setInterval(() => { add(); const e = document.getElementById('__demo_cap'); if (e && window.name && e.textContent !== window.name) e.textContent = window.name; }, 300);
 };
-async function open({ name, width = 1280, height = 720, args = [], baseURL, cookies = [] }) {
+async function open({ name, width = 1280, height = 720, args = [], baseURL, cookies = [], label = LABEL }) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-'));
   const browser = await chromium.launch({ args: ['--no-proxy-server', '--autoplay-policy=no-user-gesture-required', ...args] });
   const ctx = await browser.newContext({ viewport: { width, height }, recordVideo: { dir: tmp, size: { width, height } } });
   if (cookies.length) await ctx.addCookies(cookies);
-  await ctx.addInitScript(bannerInit, LABEL);
+  await ctx.addInitScript(bannerInit, label);
   const page = await ctx.newPage();
   const caption = async (t) => { await page.evaluate((x) => { window.name = x; const e = document.getElementById('__demo_cap'); if (e) e.textContent = x; }, t).catch(() => {}); };
   const finish = async (trimStart = 0) => {

@@ -10,6 +10,9 @@ import { tokenAnswers, leadKindFor } from '../leadPipeline.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../templates.js';
+import { attachHls, isHlsUrl } from './hlsSource.js';
+import { parseEmbed, readEmbedMeta, providerThumbnail, EMBED_LABEL } from '../enhance/embedProviders.js';
+import { EmbedFrame } from './embedPlayer.jsx';
 import { usePage, useThanks, useFormSettings, useViewer, ImageRegistry, useImageIndex, VideoRegistry, useVideoIndex } from './context.js';
 import { imageAttrs, responsiveImage, videoPreload, observeNear } from '../enhance/performance.js';
 import { ICON_PATHS } from '../siteIcons.js';
@@ -128,14 +131,33 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const slotVideoUrl = fill(slotVideo).trim();
   const baseSrc = clips.clip?.url || (isPlayableVideo(slotVideoUrl) ? httpsMedia(slotVideoUrl) : '') || pageVideo;
   const src = qualities.length && levels[quality]?.url ? levels[quality].url : baseSrc;
+  // An approved YouTube / Vimeo / Wistia video plays inside this same slot (facade first, the provider's player only after play is pressed).
+  const embed = useMemo(() => { const e = parseEmbed(src); return e && e.https ? e : null; }, [src]);
+  const embedMeta = useMemo(() => (embed ? readEmbedMeta(src) : null), [embed, src]);
+  const embedCtl = useRef(null);
+  const embedTime = useRef(0);
+  const embedDur = useRef(0);
+  const embedWatch = useRef(null);
+  const embedSeeked = useRef(false);
+  // An HLS (.m3u8) playlist is attached with hls.js where the browser cannot play it itself (Safari does, natively).
+  const hlsOn = isHlsUrl(src);
+  const [hlsError, setHlsError] = useState('');
+  useEffect(() => {
+    if (!hlsOn || !ref.current) return undefined;
+    let live = true; let handle = null; setHlsError('');
+    attachHls(ref.current, src, { onError: (m) => { if (live) setHlsError(m); } }).then((h) => { if (live) handle = h; else h.destroy(); });
+    return () => { live = false; handle?.destroy(); };
+  }, [hlsOn, src]);
   const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
   const userImage = safeImageUrl(fill(slotImage)) || pageImage;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
-  const posterUrl = (clips.clip?.poster && safeImageUrl(clips.clip.poster)) || userImage || safeImageUrl(page?.poster_url) || designPoster;
-  const ownPicture = !!(userImage || safeImageUrl(page?.poster_url));
+  // An embed's own picture (the one found with the video, else YouTube's) beats the design's stock picture, never the owner's own.
+  const embedPicture = embed ? safeImageUrl(embedMeta?.thumbnail) || providerThumbnail(embed) : '';
+  const posterUrl = (clips.clip?.poster && safeImageUrl(clips.clip.poster)) || userImage || safeImageUrl(page?.poster_url) || embedPicture || designPoster;
+  const ownPicture = !!(userImage || safeImageUrl(page?.poster_url) || embedPicture);
   const still = !src && !!userImage;
   const baked = bakedPlay === true || bakedPlay === 'yes';
-  const showPlay = !started && !still && (!baked || ownPicture);
+  const showPlay = !started && !still && !embed && (!baked || ownPicture);
   const mock = !src && !userImage;
   // Trim, start frame, subtitles, a button at a moment, and text on the video.
   const secs = (n) => { const x = Number(n); return Number.isFinite(x) && x > 0 ? Math.min(x, 86400) : 0; };
@@ -153,9 +175,53 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if ((!started && frameAt) || v.currentTime < startAt) v.currentTime = startAt;   // every play stays inside the range, replays and seeks before the start too
     if (endAt && v.currentTime >= endAt - 0.05) v.currentTime = startAt;
   };
-  const play = () => { const v = ref.current; if (v && src) { setNear(true); seekToStart(v); void v.play?.(); } };
+  const play = () => { if (embed) { embedCtl.current?.start?.(); return; } const v = ref.current; if (v && src) { setNear(true); seekToStart(v); void v.play?.(); } };
   const chooseQuality = (i) => { const v = ref.current; if (v) resume.current = { t: v.currentTime, play: !v.paused }; setQuality(i); };
   const fire = (kind, detail) => { if (!preview) handlers.onInteraction?.(kind, detail); };
+  const mediaPlay = () => { if (embed) embedCtl.current?.play?.(); else void ref.current?.play?.(); };
+  const mediaPause = () => { if (embed) embedCtl.current?.pause?.(); else ref.current?.pause?.(); };
+  // ---- embedded video: the provider's events become the same play / progress / complete / watch / seek events the native player sends (plus the provider).
+  const prov = embed ? { provider: embed.provider } : undefined;
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const closeEmbedWatch = () => {
+    const w = embedWatch.current; embedWatch.current = null;
+    if (w && embed && w.last - w.from >= 1) fire('embed_watch', { from: r1(w.from), to: r1(w.last), provider: embed.provider });
+  };
+  const closeEmbedWatchRef = useRef(closeEmbedWatch); closeEmbedWatchRef.current = closeEmbedWatch;
+  useEffect(() => {
+    if (!embed || typeof document === 'undefined') return undefined;
+    const flush = () => closeEmbedWatchRef.current();
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+    document.addEventListener('visibilitychange', onHide, true); window.addEventListener('pagehide', flush, true);
+    return () => { document.removeEventListener('visibilitychange', onHide, true); window.removeEventListener('pagehide', flush, true); flush(); };
+  }, [embed?.key]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const embedEvents = embed ? {
+    onPlay: () => {
+      setStarted(true); setEnded(false);
+      once('play', () => handlers.onPlay?.(prov));
+      embedWatch.current = { from: embedTime.current, last: embedTime.current };
+    },
+    onPause: () => closeEmbedWatch(),
+    onEnded: () => {
+      closeEmbedWatch();
+      if (ctaOn) setCtaShown(true);
+      if (layer) setEnded(true);
+      if (!clips.active || clips.final) once('complete', () => handlers.onComplete?.(prov));
+    },
+    onTime: (cur, duration) => {
+      embedTime.current = cur; if (duration) embedDur.current = duration;
+      if (!embedSeeked.current) { embedSeeked.current = true; if (startAt && cur < startAt - 0.5) { embedCtl.current?.seek(startAt); return; } }   // plays inside its start/stop range
+      if (layer || transcriptOn) setTime(Math.floor(cur * 4) / 4);
+      if (ctaOn && cur >= ctaAt) setCtaShown(true);
+      const end = duration > 0 ? Math.min(endAt || duration, duration) : endAt;
+      if (end > startAt) { const frac = (cur - startAt) / (end - startAt); MARKS.forEach((m) => { if (frac >= m.at) once(m.kind, (k) => handlers.onProgress?.(k, prov)); }); }
+      if (endAt && cur >= endAt) { embedCtl.current?.pause(); closeEmbedWatch(); once('complete', () => handlers.onComplete?.(prov)); return; }
+      const w = embedWatch.current;
+      if (!w) embedWatch.current = { from: cur, last: cur };
+      else if (cur < w.last || cur - w.last > 2.5) { closeEmbedWatch(); embedWatch.current = { from: cur, last: cur }; fire('embed_seek', { from: r1(w.last), to: r1(cur), provider: embed.provider }); }
+      else { w.last = cur; if (w.last - w.from >= 15) { closeEmbedWatch(); embedWatch.current = { from: cur, last: cur }; } }
+    },
+  } : {};
   const cues = useMemo(() => (layer ? cuesFor({ viewerCues: userCues, viewerCtaAt: viewer.ctaAt, viewerCtaLabel: viewer.ctaLabel, viewerCtaUrl: viewer.ctaUrl }) : []), [layer, userCues, viewer.ctaAt, viewer.ctaLabel, viewer.ctaUrl]);
   useEffect(() => {
     if (!bar || typeof document === 'undefined') return;
@@ -166,9 +232,16 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if (!autoNext.current) return;
     autoNext.current = false;
     setEnded(false); setTime(0); setStarted(true);
-    void ref.current?.play?.();
+    mediaPlay();
   }, [src]);
   const seek = (t) => {
+    if (embed) {   // the provider's own player seeks; the same range rules apply
+      const to = seekTarget(t, { startAt, endAt, duration: embedDur.current });
+      closeEmbedWatch(); embedWatch.current = null;
+      embedCtl.current?.seek(to); embedCtl.current?.play();
+      setStarted(true); setEnded(false); setTime(to);
+      return;
+    }
     const v = ref.current;
     if (!v || !src) return;
     v.currentTime = seekTarget(t, { startAt, endAt, duration: Number.isFinite(v.duration) ? v.duration : 0 });
@@ -189,13 +262,22 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const live = !layer ? [] : preview ? cues.filter((c) => c.type !== 'end' && c.type !== 'chapter' && c.type !== 'form') : started ? activeCues(cues, time, { ended }).filter((c) => c.type !== 'form') : [];
   const formCue = layer && !preview && started && !ended ? activeCues(cues, time).find((c) => c.type === 'form' && !dismissed.includes(c.id)) : null;
   const formPreview = layer && preview ? cues.find((c) => c.type === 'form') : null;
-  useEffect(() => { if (formCue && formId.current !== formCue.id) { formId.current = formCue.id; ref.current?.pause?.(); fire('form_open', { id: formCue.id }); } }, [formCue?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (formCue && formId.current !== formCue.id) { formId.current = formCue.id; mediaPause(); fire('form_open', { id: formCue.id }); } }, [formCue?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // A question holds the video while it is open (like the in-video form): it pauses when the question appears, and again each time a seek back re-arms it.
+  const questionCue = layer && !preview && started && !ended ? live.find((c) => c.type === 'question' && c.answer !== 'none') : null;
+  const questionId = useRef('');
+  useEffect(() => {
+    if (!questionCue) { questionId.current = ''; return; }
+    if (questionId.current === questionCue.id) return;
+    questionId.current = questionCue.id;
+    mediaPause();
+  }, [questionCue?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // A cue counts as shown once per visit when it appears (ids only; the tracker keeps the once-per-visit list). Powers "click rate when shown".
   const shownIds = [...live.map((c) => c.id), ...(formCue ? [formCue.id] : [])].join('|');
   useEffect(() => { if (shownIds) shownIds.split('|').forEach((id) => fire('cue_shown', { id })); }, [shownIds]);   // eslint-disable-line react-hooks/exhaustive-deps
   const timedButtonShown = ctaOn && !layer && ctaShown;
   useEffect(() => { if (timedButtonShown) fire('cue_shown', { component: 'video-button' }); }, [timedButtonShown]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const closeForm = (id) => { setDismissed((d) => [...d, id]); void ref.current?.play?.(); };
+  const closeForm = (id) => { setDismissed((d) => [...d, id]); mediaPlay(); };
   const submitFormCue = async (cue, fields) => {
     const meta = leadMeta('lead-generator', cueSubmission(cue.id));
     const res = await (handlers.onLead?.({ ...fields, message: `Video form: ${cue.label}` }, meta) ?? { error: 'Form is not available' });
@@ -208,6 +290,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     const res = await (handlers.onLead?.(lead.fields, leadMeta('lead-generator', cueSubmission(`${cue.id}:${answer}`))) ?? { error: 'Could not send. Please try again.' });
     if (res?.error) return { error: 'Could not send. Please try again.' };
     fire('answer', { id: cue.id });
+    mediaPlay();   // the answer is in: keep watching
     return { ok: true };
   };
   const submissions = useRef({});
@@ -220,20 +303,22 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const replay = () => {
     setEnded(false); setTime(0); setDismissed([]);
     if (clips.active && clips.final && clips.restart()) { autoNext.current = true; return; }   // the end of a path starts again from the first clip
+    if (embed) { embedCtl.current?.seek(startAt); embedCtl.current?.play(); return; }
     const v = ref.current; if (v) { v.currentTime = startAt; void v.play?.(); } };
   const nextTitle = clips.next >= 0 ? clips.list[clips.next]?.title : '';
   const narrow = useNarrow();
   const cueBox = layer ? <CueBox shown={live} fill={fill} Link={SafeLink} run={run} onCta={onCueCta} onAnswer={answerQuestion} preview={preview} below={narrow} /> : null;
   const video = (
-    <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}`}>
-      <video
+    <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}${embed ? ' pk-video--embed' : ''}`} data-video-kind={embed ? 'embed' : undefined}>
+      {embed ? <EmbedFrame key={embed.key} embed={embed} meta={embedMeta || {}} poster={posterUrl} label={embedMeta?.title || page?.title || ''} startAt={startAt} ctlRef={embedCtl} events={embedEvents} /> : <video
         ref={ref}
         controls={!!src}
         playsInline
         preload={videoPreload({ index: Math.max(0, videoIndex), nearViewport: near })}
-        src={src ? `${fragment ? src.replace(/#t=[^#]*$/, '') : src}${fragment}` : undefined}
+        src={src && !hlsOn ? `${fragment ? src.replace(/#t=[^#]*$/, '') : src}${fragment}` : undefined}
         poster={posterUrl || undefined}
         aria-label={still || mock ? (page?.title ? `Picture for ${page.title}` : 'Video placeholder') : (page?.title || 'Video')}
+        onError={hlsOn ? () => setHlsError((m) => m || 'This video could not be played.') : undefined}
         onLoadedMetadata={(e) => { const r = resume.current; if (!r) return; resume.current = null; const v = e.currentTarget; v.currentTime = Math.min(r.t, Number.isFinite(v.duration) ? v.duration : r.t); if (r.play) void v.play?.(); }}
         onPlay={(e) => { setNear(true); seekToStart(e.currentTarget); setStarted(true); setEnded(false); once('play', () => handlers.onPlay?.()); }}
         onTimeUpdate={(e) => {
@@ -254,7 +339,9 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         }}
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
-      </video>
+      </video>}
+      {embed && (viewer.extras === 'yes' || levels.length > 0 || subtitlesLink) ? <p className="pk-embed-note" role="note" data-embed-note>Speed, quality, picture-in-picture and captions for this {EMBED_LABEL[embed.provider]} video use {EMBED_LABEL[embed.provider]}&apos;s own controls. Chapters, buttons and the transcript still follow the video.</p> : null}
+      {hlsError ? <p className="pk-status" role="alert">{hlsError}</p> : null}
       {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
       {ctaOn && !layer && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{fill(viewer.ctaLabel)}</SafeLink> : null}
       {showPlay ? <button type="button" className="pk-video-play" aria-label={src ? 'Play video' : 'Video placeholder: your video goes here'} onClick={play} tabIndex={src ? 0 : -1} /> : null}
@@ -272,9 +359,9 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       {narrow ? cueBox : null}
       <PlayerBar
         chapters={chapters} current={currentChapter(chapters, time)} onSeek={(c) => { fire('chapter', { id: c.id }); seek(c.start); }} fill={fill}
-        qualities={qualities} quality={quality} onQuality={chooseQuality}
-        speed={(layer || viewer.extras === 'yes') && !!src && !still} rate={rate} onRate={(r) => { setRate(r); if (ref.current) { ref.current.defaultPlaybackRate = r; ref.current.playbackRate = r; } }}
-        pip={pip && !!src} onPip={() => { void togglePip(ref.current); }}
+        qualities={embed ? [] : qualities} quality={quality} onQuality={chooseQuality}
+        speed={(layer || viewer.extras === 'yes') && !!src && !still && !embed} rate={rate} onRate={(r) => { setRate(r); if (ref.current) { ref.current.defaultPlaybackRate = r; ref.current.playbackRate = r; } }}
+        pip={pip && !!src && !embed} onPip={() => { void togglePip(ref.current); }}
         list={clips.mode === 'playlist' ? clips.list : []} index={clips.index} onPick={pick}
       />
       {transcript}
@@ -534,13 +621,35 @@ export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscri
 
 /* ---------- page sections ---------- */
 
-export function NavBar({ brand, logo, links, loginLabel, loginUrl, ctaLabel }) {
+/**
+ * A logo imported from the owner's approved business profile (VP-023): drawn through an <img> only (an SVG is never inline), at its own shape (never stretched),
+ * no taller than the slot allows, on a backing chip when the logo and the background would not contrast. A picture that fails to load is dropped (`onFail`), so the
+ * page never shows a broken image and the business name shows as text instead.
+ */
+function LogoImg({ src, alt, w, h, max, maxW, backing, onFail, className = '' }) {
+  const url = safeImageUrl(src);
+  if (!url) return null;
+  const mh = Math.max(16, Math.min(160, Number(max) || 40)); const mw = Math.max(16, Math.min(320, Number(maxW) || 200));
+  const W = Math.round(Number(w)) || 0; const H = Math.round(Number(h)) || 0;
+  const img = <img className={`pk-logo-img ${className}`.trim()} src={url} alt={alt} {...(W && H ? { width: W, height: H } : {})} decoding="async" data-logo-img style={{ width: 'auto', height: 'auto', maxHeight: mh, maxWidth: mw, objectFit: 'contain', borderRadius: 0, ...(W && H ? { aspectRatio: `${W} / ${H}` } : {}) }} onError={onFail} />;
+  return ['light', 'dark'].includes(backing) ? <span className={`pk-logo-chip pk-logo-chip--${backing}`} data-logo-backing={backing}>{img}</span> : img;
+}
+
+export function NavBar({ brand, logo, logoAlt, logoW, logoH, logoMax, logoMaxW, logoBacking, logoMode, links, loginLabel, loginUrl, ctaLabel }) {
   const t = useTokens();
+  const [failed, setFailed] = useState(false);
   const filledLogo = t(logo);   // {{companylogo}} is filled from the contact; an empty or unsafe result shows no image
   const logoUrl = safeImageUrl(filledLogo) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(filledLogo) ? filledLogo : '');
+  const imported = !!(logoUrl && (logoAlt || logoMax) && safeImageUrl(logoUrl));   // an imported logo carries its own alt text and size limit; a bare address keeps the design's 34px square
+  const name = t(brand);
+  const showLogo = imported && !failed;
+  const logoOnly = showLogo && logoMode === 'logo';
   return (
     <nav className="pk-nav" aria-label="Site">
-      <a className="pk-brand" href="#top">{logoUrl ? <img src={logoUrl} alt="" width="34" height="34" /> : null}<span>{t(brand)}</span></a>
+      <a className="pk-brand" href="#top" {...(showLogo ? { 'data-brand-logo': 'yes' } : {})}>
+        {imported ? (showLogo ? <LogoImg src={logoUrl} alt={t(logoAlt) || name} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setFailed(true)} /> : null) : (logoUrl ? <img src={logoUrl} alt="" width="34" height="34" /> : null)}
+        <span {...(showLogo ? { 'aria-hidden': 'true' } : {})} className={logoOnly ? 'pk-sr' : undefined}>{name}</span>
+      </a>
       <ul className="pk-nav-links">
         {asList(links).map((l, i) => (
           <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : <span>{t(l.label)}</span>}</li>
@@ -560,12 +669,14 @@ const cssImage = (v) => {
   return u && !/["'()\\\s<>]/.test(u) ? `url(${JSON.stringify(u)})` : '';
 };
 
-export function Hero({ variant = 'copy-video-form', background, eyebrow, headline, subhead, bullets, chip, photo, slotImage, slotVideo, bakedPlay, formOptions, formTitle, formSubtitle, submitLabel, formFields, privacy, buttons, showForm = 'yes' }) {
+export function Hero({ variant = 'copy-video-form', logo, logoAlt, logoW, logoH, logoMax, logoMaxW, logoBacking, background, eyebrow, headline, subhead, bullets, chip, photo, slotImage, slotVideo, bakedPlay, formOptions, formTitle, formSubtitle, submitLabel, formFields, privacy, buttons, showForm = 'yes' }) {
   const t = useTokens();
   const fields = asList(formFields).filter((f) => f.key && f.label).map((f) => ({ ...f, key: String(f.key).replace(/[^a-z0-9_]/gi, '').toLowerCase() }));
+  const [logoFailed, setLogoFailed] = useState(false);
   return (
     <header className={`pk-hero pk-hero--${variant}`} id="top" style={cssImage(background) ? { '--pk-hero-bg': cssImage(background) } : undefined}>
       <div className="pk-hero-copy">
+        {logo && !logoFailed ? <p className="pk-hero-logo"><LogoImg src={t(logo)} alt={t(logoAlt) || ''} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setLogoFailed(true)} /></p> : null}
         {eyebrow ? <span className="pk-eyebrow">{t(eyebrow)}</span> : null}
         <AccentText as="h1" className="pk-headline" text={headline} />
         {subhead ? <p className="pk-subhead">{t(subhead)}</p> : null}
@@ -626,10 +737,12 @@ export function ContactBand({ eyebrow, title, text, fields, submitLabel, success
   );
 }
 
-export function Footer({ text, links }) {
+export function Footer({ text, links, logo, logoAlt, logoW, logoH, logoMax, logoMaxW, logoBacking }) {
   const t = useTokens();
+  const [failed, setFailed] = useState(false);
   return (
     <footer className="pk-footer">
+      {logo && !failed ? <p className="pk-footer-logo"><LogoImg src={t(logo)} alt={t(logoAlt) || ''} w={logoW} h={logoH} max={logoMax} maxW={logoMaxW} backing={logoBacking} onFail={() => setFailed(true)} /></p> : null}
       {text ? <p>{t(text)}</p> : null}
       <ul>{asList(links).map((l, i) => <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : <span>{t(l.label)}</span>}</li>)}</ul>
     </footer>
@@ -682,9 +795,9 @@ export function TableCard({ columns, title, windowTitle, windowSubtitle, sidebar
         {heads.length ? <div className="pk-tr pk-tr--head" role="row">{heads.map((h, i) => <span key={i} role="columnheader">{h}</span>)}</div> : null}
         {asList(rows).map((r, i) => (
           <div key={i} className="pk-tr" role="row">
-            <span className="pk-td-who"><i className="pk-dot">{String(r.name || '?').slice(0, 1).toUpperCase()}</i><b>{t(r.name)}</b></span>
-            {r.col2 ? <span>{t(r.col2)}</span> : null}{r.col3 ? <span>{t(r.col3)}</span> : null}
-            {r.tag ? <span className="pk-pill">{t(r.tag)}</span> : null}
+            <span className="pk-td-who" role="cell"><i className="pk-dot" aria-hidden="true">{String(r.name || '?').slice(0, 1).toUpperCase()}</i><b>{t(r.name)}</b></span>
+            {r.col2 ? <span role="cell">{t(r.col2)}</span> : null}{r.col3 ? <span role="cell">{t(r.col3)}</span> : null}
+            {r.tag ? <span className="pk-pill" role="cell">{t(r.tag)}</span> : null}
           </div>
         ))}
       </div>
@@ -734,7 +847,7 @@ export function QuoteCard({ columns, heading, quotes }) {
       {asList(quotes).map((q, i) => (
         <figure key={i} className="pk-quote">
           <blockquote>{`\u201C${t(q.text)}\u201D`}</blockquote>
-          <figcaption>{imgUrl(q.avatar) ? <img className="pk-avatar" src={imgUrl(q.avatar)} alt="" loading="lazy" width="46" height="46" /> : <i className="pk-dot pk-dot--lg">{String(q.name || '?').slice(0, 1).toUpperCase()}</i>}<span><b>{t(q.name)}</b><small>{t(q.role)}</small></span></figcaption>
+          <figcaption>{imgUrl(q.avatar) ? <img className="pk-avatar" src={imgUrl(q.avatar)} alt="" loading="lazy" width="46" height="46" /> : <i className="pk-dot pk-dot--lg">{String(q.name || '?').slice(0, 1).toUpperCase()}</i>}<span><b>{t(q.name)}</b><small>{t(q.role)}</small>{q.meta ? <small className="pk-quote-meta">{t(q.meta)}</small> : null}</span></figcaption>
         </figure>
       ))}
     </CardShell>

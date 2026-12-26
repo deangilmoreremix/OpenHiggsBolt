@@ -24,6 +24,7 @@ code:
   - src/lib/landingPages/enhance/campaign.js
   - src/lib/landingPages/enhance/library.js
   - src/lib/landingPages/puck/interactiveLayer.jsx
+  - src/lib/landingPages/puck/cueEditorField.jsx
   - src/apps/video-pages/BusinessProfilePanel.tsx
   - src/apps/video-pages/QualityPanel.tsx
   - src/apps/video-pages/PublishPanel.tsx
@@ -86,7 +87,7 @@ The 134 items VP-001..VP-134 fall into groups. Status words below come from `doc
 | Create from website (VP-001..013) | Picker > "Create from website" | Mixed. Picture discovery and review are implemented and were read live on production for two public sites (python.org, example.com) through the shared worker. Business text fields (name, hours, offers), a real small-business site and the complete-profile scope have not been seen live, so most of these rows are `partial`. See [Create from website](video-pages-create-from-website.md). |
 | Page building and quality (VP-014..044) | Editor > Design tab: Business profile, Quality check, Version history | Mostly implemented with unit, DOM and browser tests. Saved sections, templates, draft saving, version history and the prepublication checklist are `partial` (browser-local; server drafts are deferred). |
 | Personalization (VP-045..056) | Personal links tab | Existing headline, video and per-prospect preview are regression-tested; logo, colour, hero, gallery, offer and CTA personalization are `partial` (per-contact variants need server wiring). |
-| Interactive video (VP-057..068) | Editor > interactive layer (`src/lib/landingPages/puck/interactiveLayer.jsx`) | Timed CTAs, hotspots, chapters, end screens, questions, branching, playlists, picture-in-picture and playback controls are implemented. Real `<video>` playback of chapters, a timed button, hotspot and end screen is exercised by `scripts/e2e-video-pages/interactive.cjs` with a generated clip. Interaction events are not stored by the server yet. |
+| Interactive video (VP-057..068) | Editor > interactive layer (`src/lib/landingPages/puck/interactiveLayer.jsx`) | Timed CTAs, hotspots, chapters, end screens, questions, branching, playlists, picture-in-picture and playback controls are implemented. Real `<video>` playback of chapters, a timed button, hotspot and end screen is exercised by `scripts/e2e-video-pages/interactive.cjs` with a generated clip. Interaction events are not stored by the server yet. Timed moments are authored on a visual timeline in the video section's fields (`cueEditorField.jsx`, see `video-page-cue-editor.md`); branching and playlists are still JSON boxes. |
 | Lead forms (VP-069..080) | Leads tab and the public page form | Conditional fields, multi-step forms, qualification, rule-based scoring and thank-you pages are implemented; lead de-duplication and source attribution storage are `partial` (deferred server work). |
 | Offers and proposals (VP-081..090) | Sections | Pricing, countdown, checkout buttons, calculator and proposal acceptance are implemented; sales-letter, demo and proposal page kits are `partial`. |
 | Analytics and testing (VP-091..104) | Analytics tab | CTA performance, funnel, form abandonment, A/B testing and recommendations are implemented; watch time, drop-off, scroll, device and source analytics are `partial` until interaction events reach the server. |

@@ -16,9 +16,13 @@
 import {
   PROFILE_SCHEMA_VERSION, DISCOVERY_SCOPES, PROFILE_LIMITS, ASSET_CATEGORIES, RIGHTS, FACT_METHODS,
   EXTRA_LISTS, MAX_EXTRA_ITEMS, WORKER_FACT_LIMITS, ratingLabel, cleanRatingNumber, isExtraApprovalId, extraApprovalValue,
-  makeFact, normalizeAsset, normalizeWebsite, hashId,
+  makeFact, normalizeAsset, normalizeWebsite, hashId, MAX_ITEM_IMAGES, DISMISSABLE_COLLECTIONS,
   clipText as clip, cleanHttpsUrl, cleanHex, cleanPhone, cleanEmail, cleanMoney, cleanCurrency, cleanIsoDate,
 } from './businessProfile.js';
+import { classifyVideoUrl, validatePhone, validateEmail, CONTACT_KINDS, phoneKey } from './factUtils.js';
+import { cleanLocation } from './locations.js';
+import { sanitizeLogoSlots } from './logos.js';
+import { cleanTestimonial, aggregateShowable } from './testimonials.js';
 
 export const SAVED_PROFILE_MAX_BYTES = 60000;
 const MAX_REVISION = 1_000_000;
@@ -76,15 +80,30 @@ function entity(raw, prefix) {
   if (markedPrivate(r)) return null;
   const name = clip(r.name, 120);
   if (!name) return null;
-  return { id: idOf(r.id, prefix, `${prefix}:${name}`), name, ...flags(r), provenance: provenance(r.provenance, name), description: clip(r.description, 400), image: safeProfileUrl(r.image), url: safeProfileUrl(r.url) };
+  const images = [...new Set([r.image, ...toList(r.images).slice(0, MAX_ITEM_IMAGES * 2)].map((u) => safeProfileUrl(u)).filter(Boolean))].slice(0, MAX_ITEM_IMAGES);
+  return { id: idOf(r.id, prefix, `${prefix}:${name}`), name, ...flags(r), provenance: provenance(r.provenance, name), description: clip(r.description, 400), image: images[0] || '', images, url: safeProfileUrl(r.url) };
+}
+
+/** The published price of a product or service: the number, its currency, and the text as the page showed it. */
+function priced(r) {
+  const price = cleanMoney(r.price);
+  return { price, currency: price == null ? '' : cleanCurrency(r.currency), priceText: price == null ? '' : clip(r.priceText, 40) };
 }
 
 function product(raw) {
   const e = entity(raw, 'prod');
   if (!e) return null;
   const r = rec(raw);
-  const price = cleanMoney(r.price);
-  return { ...e, price, currency: price == null ? '' : cleanCurrency(r.currency), buyUrl: safeProfileUrl(r.buyUrl) };
+  const buyUrl = safeProfileUrl(r.buyUrl);
+  return { ...e, ...priced(r), buyUrl, linkApproved: r.linkApproved === true && !!(buyUrl || e.url) };   // a card shows its link only when the owner approved it
+}
+
+function service(raw) {
+  const e = entity(raw, 'svc');
+  if (!e) return null;
+  const r = rec(raw);
+  const bookingUrl = safeProfileUrl(r.bookingUrl);
+  return { ...e, ...priced(r), bookingUrl, linkApproved: r.linkApproved === true && !!(bookingUrl || e.url) };
 }
 
 function offer(raw) {
@@ -92,15 +111,24 @@ function offer(raw) {
   if (!e) return null;
   const r = rec(raw);
   const endsAt = cleanIsoDate(r.endsAt);
-  return { ...e, terms: clip(r.terms, 300), startsAt: cleanIsoDate(r.startsAt), endsAt, validity: endsAt ? 'dated' : 'unknown' };
+  const price = cleanMoney(r.price);
+  const pct = typeof r.discountPercent === 'number' && r.discountPercent > 0 && r.discountPercent <= 100 ? r.discountPercent : null;
+  return {
+    ...e, terms: clip(r.terms, 300), discount: clip(r.discount, 80), discountPercent: pct, discountAmount: clip(r.discountAmount, 20), promoCode: clip(r.promoCode, 30),
+    ...(r.limited === true ? { limited: true } : {}), ...(price == null ? {} : { price, currency: cleanCurrency(r.currency) }), priceText: clip(r.priceText, 60), availability: clip(r.availability, 40),
+    linkApproved: r.linkApproved === true && !!e.url,
+    ...(Number.isInteger(r.duplicateCount) && r.duplicateCount > 1 && r.duplicateCount < 100 ? { duplicateCount: r.duplicateCount } : {}),
+    startsAt: cleanIsoDate(r.startsAt), endsAt, validText: clip(r.validText, 80), validity: endsAt ? 'dated' : 'unknown',
+  };
 }
 
 function testimonial(raw) {
   const r = rec(raw);
   if (markedPrivate(r)) return null;
-  const quote = clip(r.quote, 400);
-  if (!quote) return null;
-  return { id: idOf(r.id, 'quote', quote), quote, by: clip(r.by, 120), permission: r.permission === 'granted' ? 'granted' : 'unconfirmed', ...flags(r), provenance: provenance(r.provenance, quote) };
+  const c = cleanTestimonial({ ...r, sourceUrl: safeProfileUrl(r.sourceUrl) || safeProfileUrl(rec(r.provenance).sourceUrl), authorImage: safeProfileUrl(r.authorImage) });
+  if (!c) return null;
+  const { sourceUrl: src, authorImage, ...rest } = c;
+  return { ...rest, ...(authorImage ? { authorImage } : {}), ...flags(r), provenance: provenance(r.provenance, c.quote) };
 }
 
 function faqItem(raw) {
@@ -114,9 +142,10 @@ function faqItem(raw) {
 function location(raw) {
   const r = rec(raw);
   if (markedPrivate(r)) return null;
-  const name = clip(r.name, 120);
-  if (!name) return null;
-  return { id: idOf(r.id, 'loc', `${name}|${clip(r.address, 200)}`), name, address: clip(r.address, 200), phone: cleanPhone(r.phone), hours: clip(r.hours, 240), sourceUrl: safeProfileUrl(r.sourceUrl), ...flags(r), provenance: provenance(r.provenance, name) };
+  const c = cleanLocation({ ...r, mapUrl: safeProfileUrl(r.mapUrl), pageUrl: safeProfileUrl(r.pageUrl), sourceUrl: safeProfileUrl(r.sourceUrl) });
+  if (!c) return null;
+  const { geo, hoursStructured, ...rest } = c;
+  return { ...rest, id: idOf(r.id, 'loc', `${c.name}|${c.address}`), ...(geo ? { geo } : {}), ...(hoursStructured ? { hoursStructured } : {}), ...flags(r), provenance: provenance(r.provenance, c.name) };
 }
 
 /** A picture or video. A rejected one keeps only the decision (id, address, rights), not the text found around it. */
@@ -131,6 +160,8 @@ function asset(raw) {
   const a = normalizeAsset({
     id: idOf(r.id, 'a', url), url, previewUrl: rejected ? '' : safeProfileUrl(r.previewUrl), category: cat, isSiteLogo: r.isSiteLogo === true,
     alt: rejected ? '' : r.alt, contextText: rejected ? '' : r.context, width: r.width, height: r.height, sourcePage: rejected ? '' : safeProfileUrl(r.sourcePage), rights, rejected,
+    relatedName: rejected ? '' : r.relatedName, relatedKind: r.relatedKind, linkedTo: r.linkedTo,
+    ...(rejected ? {} : { subtype: r.subtype, logoSource: r.logoSource, logoRole: r.logoRole, localUrl: safeProfileUrl(r.localUrl), hasTransparency: r.hasTransparency, meanLuminance: r.meanLuminance, generated: r.generated }),
   });
   if (!a) return null;
   const broken = r.broken === true;
@@ -149,6 +180,7 @@ function brand(raw) {
     colors: [...new Set(toList(r.colors).slice(0, 24).map((c) => cleanHex(c)).filter(Boolean))].slice(0, PROFILE_LIMITS.colors),
     fonts: [...new Set(toList(r.fonts).slice(0, 24).map((f) => clip(f, 60)).filter(Boolean))].slice(0, PROFILE_LIMITS.fonts),
     logoId: clip(r.logoId, 80).replace(/[^A-Za-z0-9_.:-]/g, ''),
+    ...(Object.keys(sanitizeLogoSlots(r.logoSlots)).length ? { logoSlots: sanitizeLogoSlots(r.logoSlots) } : {}),   // which approved logo goes in which place (VP-024)
     tone,
     // What the worker read about the brand's wording (only keys that have a value, so older profiles keep their shape).
     ...Object.fromEntries([['slogan', 160], ['headline', 160], ['messaging', 300], ['personality', 120], ['toneOfVoice', 120]].map(([k, n]) => [k, clip(r[k], n)]).filter(([, v]) => v)),
@@ -162,7 +194,8 @@ function brand(raw) {
 // owner's approval is kept only when it is an explicit `true`, nothing is ever approved here.
 const MAX_SELLING_POINTS = 20;
 const MAX_CTAS = 30;
-const MAX_VIDEOS = 12;
+const MAX_VIDEOS = PROFILE_LIMITS.videos;
+const MAX_CONTACTS = PROFILE_LIMITS.contacts;
 const MAX_SOCIAL = 12;
 const CTA_INTENTS = ['booking', 'purchase', 'contact', 'quote', 'other'];
 
@@ -182,15 +215,42 @@ function cta(raw) {
   return { id: idOf(r.id, 'cta', url), url, text: clip(r.text, 80), intent: CTA_INTENTS.includes(r.intent) ? r.intent : 'other', ...flags(r), provenance: provenance(r.provenance, url) };
 }
 
-/** A video address with the owner's rights decision. A rejected video is never approved. */
+/** A video: address, kind, title, thumbnail, source page and the owner's rights decision. A rejected video is never approved; only an https video address is kept. */
 function video(raw) {
   const r = rec(raw);
   if (markedPrivate(r)) return null;
   const url = safeProfileUrl(r.url);
-  if (!url) return null;
+  const c = url ? classifyVideoUrl(url) : null;
+  if (!c || !c.https) return null;
   const rights = RIGHTS.includes(r.rights) ? r.rights : 'unreviewed';
   const rejected = r.rejected === true || rights === 'rejected';
-  return { id: idOf(r.id, 'vid', url), url, rights, ...(rejected ? { rejected: true } : {}), approved: r.approved === true && !rejected, provenance: provenance(r.provenance, url) };
+  return {
+    id: idOf(r.id, 'vid', url), url, kind: c.kind, provider: c.provider, title: clip(r.title, 120), thumbnail: safeProfileUrl(r.thumbnail), sourcePage: safeProfileUrl(r.sourcePage),
+    rights, ...(rejected ? { rejected: true } : {}), approved: r.approved === true && !rejected, provenance: provenance(r.provenance, url),
+  };
+}
+
+/** A contact detail: re-validated here, so a hand-edited row can never carry an invalid phone number or email address. */
+function contact(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const kind = CONTACT_KINDS.includes(r.kind) ? r.kind : '';
+  if (!kind) return null;
+  let value = '';
+  if (kind === 'phone') { const v = validatePhone(clip(r.value, 60)); value = v.ok ? v.value : ''; }
+  else if (kind === 'email') { const v = validateEmail(clip(r.value, 254)); value = v.ok ? v.value : ''; }
+  else if (kind === 'contact_page' || kind === 'contact_form') value = safeProfileUrl(r.value);
+  else value = clip(r.value, kind === 'hours' ? 240 : 200);
+  if (!value) return null;
+  const pages = kind === 'contact_page' || kind === 'contact_form';
+  const key = kind === 'phone' ? phoneKey(value) : value.toLowerCase();
+  const ph = kind === 'phone' ? validatePhone(value) : null;
+  const loc = typeof r.locationId === 'string' && /^[A-Za-z0-9_.:-]{1,80}$/.test(r.locationId) ? r.locationId : '';
+  return {
+    id: idOf(r.id, 'contact', `${kind}:${key}`), kind, value, label: clip(r.label, 80), url: pages ? value : '', personal: kind === 'email' && validateEmail(value).personal, ...flags(r), provenance: provenance(r.provenance, value),
+    ...(ph && ph.e164 ? { e164: ph.e164 } : {}), ...(typeof r.country === 'string' && /^[A-Z]{2}$/.test(r.country) ? { country: r.country } : {}), ...(ph && ph.warning ? { warning: ph.warning } : {}),
+    ...(loc ? { locationId: loc, locationName: clip(r.locationName, 120) } : {}), ...(clip(r.contactType, 60) ? { contactType: clip(r.contactType, 60) } : {}),
+  };
 }
 
 /** A job, menu item, listing or credential the worker found: a label, a line of detail, an optional link. */
@@ -243,6 +303,15 @@ function headline(raw) {
   return { id: idOf(r.id, 'head', text.toLowerCase()), text, subtext: clip(r.subtext, 200), kind: clip(r.kind, 20), ...flags(r), provenance: provenance(r.provenance, text) };
 }
 
+/** A question the site published with no answer: the question and where it was found, never an answer. */
+function openQuestion(raw) {
+  const r = rec(raw);
+  if (markedPrivate(r)) return null;
+  const question = clip(r.question, 200);
+  if (!question) return null;
+  return { id: idOf(r.id, 'oq', question.toLowerCase()), question, ...flags(r), approved: false, provenance: provenance(r.provenance, question) };
+}
+
 function industryHint(raw) {
   const r = rec(raw);
   if (markedPrivate(r)) return null;
@@ -272,7 +341,7 @@ export function savedProfileOf(config) {
   return p && typeof p === 'object' && !Array.isArray(p) ? p : null;
 }
 
-const MANUAL_PATH = new RegExp(`^(?:business\\.(?:${Object.keys(BUSINESS_FIELDS).join('|')})|(?:${COLLECTIONS.join('|')})\\.[A-Za-z0-9_.:-]{1,80})$`);
+const MANUAL_PATH = new RegExp(`^(?:business\\.(?:${Object.keys(BUSINESS_FIELDS).join('|')})|(?:${[...COLLECTIONS, 'videos', 'contacts'].join('|')})\\.[A-Za-z0-9_.:-]{1,80})$`);
 
 /** Items of one collection: rebuilt, de-duplicated by id, limited. */
 const rebuild = (raw, limit, make) => {
@@ -306,11 +375,11 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
     scope,
     jobId: clip(r.jobId, 80),
     discoveredAt,
-    coverage: { pagesCrawled: Math.min(100000, Math.max(0, Math.floor(Number(rec(r.coverage).pagesCrawled)) || 0)), assets: 0, products: 0, services: 0, offers: 0, testimonials: 0, faqs: 0, locations: 0 },
+    coverage: { pagesCrawled: Math.min(100000, Math.max(0, Math.floor(Number(rec(r.coverage).pagesCrawled)) || 0)), assets: 0, products: 0, services: 0, offers: 0, testimonials: 0, faqs: 0, locations: 0, videos: 0, contacts: 0 },
     warnings: toList(r.warnings).slice(0, 10).map((w) => clip(w, 160)).filter(Boolean),
     business,
     products: rebuild(r.products, PROFILE_LIMITS.products, product),
-    services: rebuild(r.services, PROFILE_LIMITS.services, (x) => entity(x, 'svc')),
+    services: rebuild(r.services, PROFILE_LIMITS.services, service),
     offers: rebuild(r.offers, PROFILE_LIMITS.offers, offer),
     testimonials: rebuild(r.testimonials, PROFILE_LIMITS.testimonials, testimonial),
     faqs: rebuild(r.faqs, PROFILE_LIMITS.faqs, faqItem),
@@ -320,19 +389,23 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
     sellingPoints: rebuild(r.sellingPoints, MAX_SELLING_POINTS, sellingPoint),
     ctas: rebuild(r.ctas, MAX_CTAS, cta),
     videos: rebuild(r.videos, MAX_VIDEOS, video),
+    contacts: rebuild(r.contacts, MAX_CONTACTS, contact),
     socialProfiles: socialProfiles(r.socialProfiles),
     ratings: rebuild(r.ratings, WORKER_FACT_LIMITS.ratings, rating),
     events: rebuild(r.events, WORKER_FACT_LIMITS.events, event),
     team: rebuild(r.team, WORKER_FACT_LIMITS.team, teamMember),
     headlines: rebuild(r.headlines, WORKER_FACT_LIMITS.headlines, headline),
     industryHints: rebuild(r.industryHints, WORKER_FACT_LIMITS.industryHints, industryHint),
+    openQuestions: rebuild(r.openQuestions, WORKER_FACT_LIMITS.openQuestions, openQuestion),
     extras: Object.fromEntries(EXTRA_LISTS.map((k) => [k, rebuild(rec(r.extras)[k], MAX_EXTRA_ITEMS, (x) => extraItem(x, EXTRA_PREFIX[k]))])),
     ...(workerMeta(r.workerMeta) ? { workerMeta: workerMeta(r.workerMeta) } : {}),
     manual: Object.fromEntries(Object.entries(rec(r.manual)).slice(0, MAX_MANUAL * 2).filter(([k, v]) => v === true && MANUAL_PATH.test(k)).slice(0, MAX_MANUAL).map(([k]) => [k, true])),
+    dismissed: Object.fromEntries(Object.entries(rec(r.dismissed)).slice(0, MAX_MANUAL * 2).filter(([k, v]) => v === true && new RegExp(`^(?:${DISMISSABLE_COLLECTIONS.join('|')})\\.[A-Za-z0-9_.:-]{1,80}$`).test(k)).slice(0, MAX_MANUAL).map(([k]) => [k, true])),
     approvedFields: [...new Set(toList(r.approvedFields).slice(0, 40).map((f) => String(f)).filter((f) => /^business\./.test(f) && Object.prototype.hasOwnProperty.call(BUSINESS_FIELDS, f.slice(9))))],
   };
 
   // Approvals of social links and brand wording survive only while the thing approved is still there.
+  out.ownConfirmed = [...new Set(toList(r.ownConfirmed).slice(0, 60).map((f) => String(f)).filter((f) => f === 'business.email' ? !!business.email : /^[A-Za-z0-9_.:-]{1,80}$/.test(f) && out.contacts.some((c) => c.id === f)))].slice(0, 40);
   out.approvedExtras = [...new Set(toList(r.approvedExtras).slice(0, 40).map((f) => String(f)).filter((f) => isExtraApprovalId(f) && extraApprovalValue(out, f)))];
 
   const empty = !out.website && !revision && !Object.values(business).some(Boolean) && COLLECTIONS.every((c) => !out[c].length);
@@ -340,7 +413,7 @@ export function sanitizeSavedProfile(raw, { minRevision = 0 } = {}) {
   return fitToSize(out);
 }
 
-const WORKER_LISTS = ['sellingPoints', 'ctas', 'videos', 'ratings', 'events', 'team', 'headlines', 'industryHints', ...EXTRA_LISTS.map((k) => `extras.${k}`)];
+const WORKER_LISTS = ['sellingPoints', 'ctas', 'videos', 'contacts', 'ratings', 'events', 'team', 'headlines', 'industryHints', 'openQuestions', ...EXTRA_LISTS.map((k) => `extras.${k}`)];
 const listOf = (out, key) => (key.startsWith('extras.') ? out.extras?.[key.slice(7)] : out[key]) || [];
 
 // Items go in this order when the profile is too big: what the owner has not approved first, the owner's decisions last.
@@ -354,7 +427,7 @@ const DROP_ORDER = [
 
 function fitToSize(out) {
   const size = () => {
-    out.coverage = { ...out.coverage, assets: out.assets.length, products: out.products.length, services: out.services.length, offers: out.offers.length, testimonials: out.testimonials.length, faqs: out.faqs.length, locations: out.locations.length };
+    out.coverage = { ...out.coverage, assets: out.assets.length, products: out.products.length, services: out.services.length, offers: out.offers.length, testimonials: out.testimonials.length, faqs: out.faqs.length, locations: out.locations.length, videos: out.videos.length, contacts: out.contacts.length };
     return JSON.stringify(out).length;
   };
   let bytes = size();

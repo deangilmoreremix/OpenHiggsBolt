@@ -1,0 +1,194 @@
+{
+  "spec": "bulk",
+  "ranAt": "2026-12-16T02:30:44.582Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 37,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[1 prospects] every prospect got a thumbnail address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[1 prospects] each address is its own (no prospect shares another's picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[1 prospects] the chosen style was recorded on each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[1 prospects] 1 real JPEG files were uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[1 prospects] each prospect's picture is different (their own name; whole-file hash)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[1 prospects] browser memory stays reasonable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[1 prospects] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[10 prospects] every prospect got a thumbnail address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[10 prospects] each address is its own (no prospect shares another's picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[10 prospects] the chosen style was recorded on each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[10 prospects] 10 real JPEG files were uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[10 prospects] each prospect's picture is different (their own name; whole-file hash)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[10 prospects] browser memory stays reasonable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[10 prospects] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[30 prospects] every prospect got a thumbnail address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[30 prospects] each address is its own (no prospect shares another's picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[30 prospects] the chosen style was recorded on each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[30 prospects] 30 real JPEG files were uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[30 prospects] each prospect's picture is different (their own name; whole-file hash)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[30 prospects] browser memory stays reasonable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[30 prospects] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[100 prospects] every prospect got a thumbnail address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[100 prospects] each address is its own (no prospect shares another's picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[100 prospects] the chosen style was recorded on each",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[100 prospects] 100 real JPEG files were uploaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[100 prospects] each prospect's picture is different (their own name; whole-file hash)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[100 prospects] browser memory stays reasonable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[100 prospects] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[stop and resume, 100] a Stop button is offered while it runs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[stop and resume, 100] stopping keeps the thumbnails already made and leaves the rest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[stop and resume, 100] the studio says it stopped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[stop and resume, 100] it offers to make only the missing ones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[stop and resume, 100] resuming finishes every prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[stop and resume, 100] the ones made before stopping were not redone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[stop and resume, 100] no duplicates after resuming",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[stop and resume, 100] the thumbnails survive a refresh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[stop and resume, 100] no JavaScript errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

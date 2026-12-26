@@ -90,4 +90,24 @@ describe('MyTemplates', () => {
     render(<MyTemplates templates={[]} onChoose={() => {}} />)
     expect(screen.getByText(/Save as template/)).toBeTruthy()
   })
+
+  it('saves the page brand kit and applies it to another page (VP-031)', () => {
+    const kit = { colors: ['#b91c1c'], fonts: ['Inter'], logoUrl: 'https://c/logo.png', tone: 'friendly' }
+    let data = page(); const onBrandKit = vi.fn()
+    const view = render(<LibraryPanel ownerId="user_1" getData={() => data} getConfig={() => ({})} applyData={(d: any) => { data = d }} brandKit={kit} onBrandKit={onBrandKit} />)
+    fireEvent.change(screen.getByLabelText('Brand kit name'), { target: { value: 'Joe brand' } })
+    fireEvent.click(screen.getByText('Save brand kit'))
+    expect(screen.getByText(/Saved brand kit “Joe brand”/)).toBeTruthy()
+    view.unmount()
+    // a different page of the same owner: the kit is there and applies
+    data = page(); const again = vi.fn()
+    render(<LibraryPanel ownerId="user_1" getData={() => data} getConfig={() => ({})} applyData={(d: any) => { data = d }} brandKit={null} onBrandKit={again} />)
+    fireEvent.click(screen.getByLabelText('Use Joe brand on this page'))
+    expect(data.root.props.accent).toBe('#b91c1c')
+    expect(again).toHaveBeenCalledWith(expect.objectContaining({ name: 'Joe brand', sourceProfileRevision: 0 }))
+    cleanup()
+    // another owner sees nothing
+    render(<LibraryPanel ownerId="user_2" getData={() => page()} getConfig={() => ({})} applyData={() => {}} />)
+    expect(screen.queryByLabelText('Use Joe brand on this page')).toBeNull()
+  })
 })

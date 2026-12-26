@@ -24,6 +24,13 @@ export function renderDemoHtml(page, guideCount, groups = []) {
   add('steps', 'The demo, step by step', section('steps', `${d.name} in ${page.videoSteps.length} steps`, 'This is what the recording above shows, in order.',
     `<ol class="sg-steps">${page.videoSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`));
 
+  const v = page.deepDive;
+  if (v) {
+    const vlen = demoLength(v.seconds);
+    add('deep-dive', 'Full deep dive', section('deep-dive', `The full ${d.name} deep dive`, `Every control and mode, explained as it is used. ${vlen} with narration.`,
+      `<figure id="deep-dive-video" class="sg-shot-video" style="margin:0"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(v.posterSrc)}" src="${esc(v.videoSrc)}" aria-label="${esc(d.name)} deep dive video"></video><button type="button" class="sg-play" data-keep-fill aria-label="Play the ${esc(d.name)} deep dive, ${vlen}"></button><span class="sg-tour-len">DEEP DIVE · ${vlen}</span></div><figcaption class="sg-cap">A ${vlen} narrated walkthrough of ${esc(d.name)}. Results shown are sample media; generating your own uses your own MuAPI key.</figcaption></figure>`));
+  }
+
   add('deeper', 'Go deeper', page.deeperSteps.length && section('deeper', `Using ${d.name} in full`, 'The demo is a short version. These are the full steps in the real studio.',
     `<ol class="sg-steps">${page.deeperSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`));
 
@@ -68,7 +75,7 @@ export function renderDemoHtml(page, guideCount, groups = []) {
     <h1>${esc(d.name)} <em>Demo</em></h1>
     <p class="sg-tag">${esc(d.tagline)}</p>
     <p class="sg-lead">${esc(d.summary)}</p>
-    <div class="sg-cta"><a class="sg-btn primary" href="${esc(d.href)}">Open ${esc(d.name)} →</a><a class="sg-btn ghost" href="#demo-video"><span aria-hidden="true">▶</span> Watch the demo · ${len}</a>${guideLink}</div>
+    <div class="sg-cta"><a class="sg-btn primary" href="${esc(d.href)}">Open ${esc(d.name)} →</a><a class="sg-btn ghost" href="#demo-video"><span aria-hidden="true">▶</span> Watch the demo · ${len}</a>${page.deepDive ? `<a class="sg-btn ghost" href="#deep-dive"><span aria-hidden="true">▶</span> Full deep dive · ${demoLength(page.deepDive.seconds)}</a>` : ''}${guideLink}</div>
   </div><figure id="demo-video" class="sg-shot-video" style="margin:0;scroll-margin-top:80px"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(d.posterSrc)}" src="${esc(d.videoSrc)}" aria-label="${esc(d.name)} demo video"></video><button type="button" class="sg-play" data-keep-fill aria-label="Play the ${esc(d.name)} demo, ${len}"></button><span class="sg-tour-len">VIDEO · ${len}</span></div><figcaption class="sg-cap">A ${len} screen recording of ${esc(d.name)}. Results shown are sample media.</figcaption></figure></section>
   <nav class="sg-toc" aria-label="On this page"><strong>On this page</strong><ul>${toc.map(([id, l]) => `<li><a href="#${id}">${esc(l)}</a></li>`).join('')}</ul></nav>
   ${parts.join('')}

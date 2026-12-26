@@ -8,6 +8,7 @@ import { personalUrl } from '@/src/lib/landingPages/ids.js'
 import SyncPanel from './SyncPanel'
 import CampaignPanel from './CampaignPanel'
 import { contactVariantState } from '@/src/lib/landingPages/enhance/campaign.js'
+import { useLibraryVideos } from './useLibraryVideos'
 import { ui } from './ui'
 
 type Contact = { id: string; fields: Record<string, any>; created_at: string }
@@ -16,15 +17,17 @@ type Activity = { contactId: string; views: number; plays: number; maxProgress: 
 const FIELD_LABELS: Record<string, string> = { firstname: 'First name', lastname: 'Last name', company: 'Company', companylogo: 'Company logo (https)', role: 'Role', city: 'City', custom1: 'Custom 1', custom2: 'Custom 2', custom3: 'Custom 3 (or a personal picture link)', email: 'Email' }
 
 /** Personal links: one link per contact (/p/<id>?c=<contact>), CSV import, export and who watched. */
-export default function ContactsTab({ pageId, published, ownerId, videos, profileRevision = 0 }: {
+export default function ContactsTab({ pageId, published, ownerId, videos: videosProp, profileRevision = 0 }: {
   pageId: string; published: boolean
   /** Signed-in owner id, used to keep campaign batches private per owner (the parent clears them on sign-out). */
   ownerId?: string
-  /** Optional approved videos for campaign matching: { id, url (https), businessKey, label }. */
+  /** Optional approved videos for campaign matching: { id, url (https), businessKey, label }. Left out, the owner's library videos are offered as manual-only choices. */
   videos?: { id: string; url: string; businessKey: string; label?: string }[]
   /** Saved business-profile revision of the page; a personal page approved against an older one is shown as out of date. */
   profileRevision?: number
 }) {
+  const libraryVideos = useLibraryVideos(videosProp === undefined)
+  const videos = videosProp ?? libraryVideos
   const [contacts, setContacts] = useState<Contact[] | null>(null)
   const [activity, setActivity] = useState<Record<string, Activity>>({})
   const [csv, setCsv] = useState<{ headers: string[]; rows: string[][] } | null>(null)

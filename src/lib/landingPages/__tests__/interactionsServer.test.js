@@ -18,6 +18,19 @@ describe('browser event sanitising', () => {
     expect(BROWSER_KINDS).not.toContain('lead');
     expect(BROWSER_KINDS).not.toContain('purchase_confirmed');
   });
+  it('accepts a form-box touch only as ff-<form>-<lowercase box name>; anything else claiming to be one is dropped whole', () => {
+    const touch = (componentId) => cleanBrowserEvent({ ...ev('form_start'), session: 'sess12345678', componentId });
+    expect(touch('ff-1-email')).toMatchObject({ kind: 'form_start', componentId: 'ff-1-email' });
+    ['ff-1-Email', 'ff-1-', 'ff-1-a@b.co', 'ff-x-email', 'ff-1-' + 'a'.repeat(40), 'ff-1-jane doe'].forEach((id) => expect(touch(id)).toBeNull());
+    expect(touch('form-1')).toMatchObject({ componentId: 'form-1' });             // the box-number events are unchanged
+    expect(cleanBrowserEvent({ ...ev('form_start'), session: 'sess12345678', componentId: 'ff-1-email', value: 'jane@x.co', typed: 'jane@x.co' })).not.toHaveProperty('typed');
+    expect(JSON.stringify(touch('ff-1-email'))).not.toMatch(/jane/);
+  });
+  it('keeps the A/B arm and experiment on the first view and on later events', () => {
+    const view = cleanBrowserEvent({ ...ev('view'), session: 'sess12345678', variant: 'b', experimentId: 'headline1' });
+    expect(view).toMatchObject({ kind: 'view', variant: 'b', experimentId: 'headline1' });
+    expect(cleanBrowserEvent({ ...ev('play', 2), session: 'sess12345678', variant: 'b' })).toMatchObject({ variant: 'b' });
+  });
   it('bounds every field and drops unknown ones (no free text, urls or addresses)', () => {
     const e = cleanBrowserEvent({ ...ev('cue_click'), session: 'sess12345678', componentId: 'a b<script>', device: 'toaster', source: 'https://evil.example/?email=a@b.co', variant: 'x'.repeat(99), ago: 9e9, value: 1e9, text: 'typed words', email: 'a@b.co' });
     expect(e.componentId).toBe('');
