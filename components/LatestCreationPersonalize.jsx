@@ -42,8 +42,11 @@ export function useLatestCreationOptions(studioTab, originStudio) {
 
   useEffect(() => {
     let cancelled = false;
+    let latest = 0;
     const refresh = () => {
-      loadLatestCandidates().then((list) => { if (!cancelled) setItems(list); });
+      // Only the newest request may set the list: a slower, older one must not overwrite a newer answer.
+      const mine = ++latest;
+      loadLatestCandidates().then((list) => { if (!cancelled && mine === latest) setItems(list); });
     };
     refresh();
     window.addEventListener('focus', refresh);

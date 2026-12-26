@@ -73,6 +73,8 @@ async function flush(userId) {
       write(queueKey, []);
     } catch { /* kept for the next call */ }
   }
+  // Every caller reaches here after its own write succeeded and the retry queue was tried, so views can reload now.
+  announceLibraryChanged();
 }
 
 /**
@@ -89,7 +91,6 @@ export async function saveGenerationToAccount(studio, type, entry) {
     const item = toItem(studio, type, entry);
     try {
       await postItems([item]);
-      announceLibraryChanged();
     } catch {
       const queueKey = UNSENT_PREFIX + userId;
       write(queueKey, [item, ...read(queueKey).filter((q) => q.url !== item.url)].slice(0, MAX_UNSENT));
@@ -139,7 +140,6 @@ export async function saveCompletedToAccount(tabId, data) {
     if (!userId) return;
     try {
       await postItems(items);
-      announceLibraryChanged();
     } catch {
       const queueKey = UNSENT_PREFIX + userId;
       const fresh = new Set(items.map((i) => i.url));

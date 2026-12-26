@@ -56,14 +56,21 @@ export async function listLibraryMedia({ kinds = ['video', 'image'], limit = 60 
     .catch(() => [] as LibraryMedia[])
 
   const [assets, account] = await Promise.all([fromAssets, fromAccount])
+  // An account copy is stored under a durable address and remembers the provider link it came from (the asset library
+  // keeps the provider link, which can expire). Keep the durable address and the asset's file name for such a pair.
+  const durableFor = new Map<string, LibraryMedia>()
+  for (const item of account) if (item.sourceUrl) durableFor.set(item.sourceUrl, item)
   const seen = new Set<string>()
   const merged: LibraryMedia[] = []
-  // Assets first so an upload keeps its file name when the account list has the same link. An account copy is stored
-  // under a new address and remembers the provider link it came from, so match on that too.
-  for (const item of [...assets, ...account]) {
-    if (!item.url || seen.has(item.url) || (item.sourceUrl && seen.has(item.sourceUrl))) continue
+  const add = (item: LibraryMedia) => {
+    if (!item.url || seen.has(item.url)) return
     seen.add(item.url)
     merged.push(item)
   }
+  for (const item of assets) {
+    const durable = durableFor.get(item.url)
+    add(durable ? { ...durable, name: item.name || durable.name, created_at: item.created_at || durable.created_at } : item)
+  }
+  for (const item of account) if (!(item.sourceUrl && seen.has(item.sourceUrl))) add(item)
   return merged.sort((a, b) => when(b) - when(a)).slice(0, limit * kinds.length)
 }

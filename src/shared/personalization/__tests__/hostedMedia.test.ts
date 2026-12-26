@@ -22,8 +22,14 @@ describe('hostedMedia', () => {
   })
   it('gives null when the upload fails or the link is not usable', async () => {
     saveUploadedFile.mockResolvedValue(null)
-    expect(await ensureHostedMedia('blob:http://x/1', 'video')).toBeNull()
+    expect(await ensureHostedMedia('blob:http://x/2', 'video')).toBeNull()
     expect(await ensureHostedMedia('http://insecure.test/a.mp4', 'video')).toBeNull()
+  })
+  it('reuses the first upload for the same browser-only source', async () => {
+    saveUploadedFile.mockResolvedValue({ url: 'https://store.test/b.png' })
+    expect(await ensureHostedMedia('blob:http://x/3', 'image')).toBe('https://store.test/b.png')
+    expect(await ensureHostedMedia('blob:http://x/3', 'image')).toBe('https://store.test/b.png')
+    expect(saveUploadedFile).toHaveBeenCalledTimes(1)
   })
   it('classifies urls', () => {
     expect(isHostedHttps('https://a.test/x')).toBe(true)
