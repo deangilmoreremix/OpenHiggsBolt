@@ -33,7 +33,6 @@ import { buildViralPersonalizeSource } from '@/shared/personalization/demoSource
 import { createViralHandoff, emitSendTo, VIDEO_DEMO_CREATE_TARGETS, TARGET_LABEL, VIRAL_TARGETS_BY_MEDIA, type StudioTarget, type ViralSourceMedia } from '@/shared/crossStudio'
 import { StudioTargetPicker } from './StudioTargetPicker'
 import { DemoTemplateActions, type DemoActionHandlers } from '@/shared/demo-actions'
-import { academyAssets } from '@/data/academyAssets'
 import {
   resolvePromptRecordImage,
   resolvePromptRecordVideo,
@@ -45,7 +44,7 @@ import {
 
 type MediaType = 'all' | 'image' | 'video'
 type SortOption = 'newest' | 'oldest'
-type StudioMode = 'feed' | 'video-prompts' | 'academy'
+type StudioMode = 'feed' | 'video-prompts'
 
 interface FeedResponse {
   data: PromptRecord[]
@@ -998,6 +997,7 @@ export function ListRowThumbnail({ record }: { record: PromptRecord }) {
 }
 
 export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
+  const router = useRouter()
   void apiKey // Reserved for future generation features; feed browsing needs no key.
   // Data
   const [records, setRecords] = useState<PromptRecord[]>([])
@@ -1332,10 +1332,9 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
             Video Prompts
           </button>
           <button
-            onClick={() => setStudioMode('academy')}
+            onClick={() => router.push('/academy')}
+            style={tabStyle(false)}
             className="relative px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5"
-            style={tabStyle(studioMode === 'academy')}
-            aria-pressed={studioMode === 'academy'}
           >
             <BookOpen size={10} />
             Academy
