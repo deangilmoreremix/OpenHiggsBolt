@@ -3,7 +3,7 @@ name: Clip fullscreen preview and Layers view toggle
 area: studio
 status: live
 added: 2026-12-26
-pr: deangilmoreremix/OpenHiggsBolt#pending
+pr: deangilmoreremix/OpenHiggsBolt#478
 route: AI Clipping Studio > Extracted Video Clips; Layers Studio > layer carousel
 code:
   - packages/studio/src/components/ClippingStudio.jsx

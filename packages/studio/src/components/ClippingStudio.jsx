@@ -258,14 +258,6 @@ export default function ClippingStudio({
   const LEGACY_PERSIST_KEY = "hg_clipping_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   useEffect(() => {
-    if (!fullscreenUrl) return undefined;
-    const onKey = (e) => {
-      if (e.key === "Escape") setFullscreenUrl(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [fullscreenUrl]);
-  useEffect(() => {
     migrateLegacyPersistKey(LEGACY_PERSIST_KEY, PERSIST_KEY);
   }, [PERSIST_KEY]);
 
@@ -293,6 +285,14 @@ export default function ClippingStudio({
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateError, setGenerateError] = useState(null);
   const [fullscreenUrl, setFullscreenUrl] = useState(null);
+  useEffect(() => {
+    if (!fullscreenUrl) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setFullscreenUrl(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreenUrl]);
   const [elapsedTime, setElapsedTime] = useState(0);
   const timerRef = useRef(null);
 
