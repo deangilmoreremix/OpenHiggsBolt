@@ -19,11 +19,14 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 ROOT = Path(os.environ.get("MICRODRAMA_DATA_DIR") or Path(tempfile.gettempdir()) / "microdrama")
 RUNNER = Path(__file__).with_name("runner.py")
 LINK_SECONDS = 6 * 3600
+# Allowlist of image-to-video models (gen_models.mjs). The client names a model; the endpoint comes from here.
+MODELS = json.loads(Path(__file__).with_name("models.json").read_text())
+OLD_NAMES = {"seedance": "seedance-2-vip-image-to-video", "kling": "kling-v2.1-master-i2v"}  # saved and old clients
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 processes: dict[str, subprocess.Popen] = {}
 start_lock = threading.Lock()  # one check-and-start at a time, so two requests cannot both spend credits
@@ -38,8 +41,23 @@ class JobRequest(BaseModel):
     mode: str = Field(default="idea2video", pattern="^(idea2video|script2video)$")
     script: str = Field(default="", max_length=20000)
     aspect_ratio: Literal["16:9", "9:16", "1:1"] = "16:9"
-    clip_seconds: Literal[5, 10] = 5
-    video_model: Literal["seedance", "kling"] = "seedance"
+    clip_seconds: int | None = None
+    video_model: str = Field(default="seedance-2-vip-image-to-video", max_length=100)
+
+    @model_validator(mode="after")
+    def supported_by_the_model(self):
+        self.video_model = OLD_NAMES.get(self.video_model, self.video_model)
+        spec = MODELS.get(self.video_model)
+        if not spec:
+            raise ValueError("Unknown video model")
+        if self.aspect_ratio not in spec["aspects"]:
+            raise ValueError("This video model does not support that shape")
+        if self.clip_seconds is None:
+            if spec["durations"]:
+                self.clip_seconds = min(spec["durations"], key=lambda d: abs(d - 5))
+        elif self.clip_seconds not in spec["durations"]:
+            raise ValueError("This video model does not support that clip length")
+        return self
 
 
 def secret() -> str:
@@ -99,8 +117,8 @@ def create(req: JobRequest):
         env = {k: v for k, v in os.environ.items() if k != "MICRODRAMA_GATEWAY_TOKEN"}
         env["MUAPI_KEY"] = req.muapi_key
         env["VIDEO_ASPECT"] = req.aspect_ratio
-        env["CLIP_SECONDS"] = str(req.clip_seconds)
-        env["SKIP_SEEDANCE"] = "true" if req.video_model == "kling" else ""  # upstream's own switch
+        env["CLIP_SECONDS"] = str(req.clip_seconds or 5)  # not sent to models with a fixed length
+        env["VIDEO_MODEL"] = req.video_model
         proc = subprocess.Popen([sys.executable, str(RUNNER)], cwd=path, env=env, stdin=subprocess.PIPE, text=True)
         processes[job_id] = proc
     proc.stdin.write(req.model_dump_json(exclude={"owner", "muapi_key", "aspect_ratio", "clip_seconds", "video_model"}))

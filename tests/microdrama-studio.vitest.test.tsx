@@ -3,11 +3,19 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import MicroDramaStudio from '../src/apps/microdrama/MicroDramaStudio';
 import { scopedPersistKey } from 'studio/src/persistKey.js';
+import { dramaSpecs, DRAMA_DEFAULT_MODEL } from 'studio/src/microdramaModels.js';
+import { i2vModels } from 'studio/src/models.js';
+import allowlist from '../apps/microdrama/gateway/models.json';
 import { findHelp } from '../components/studio-tooltips/tooltipLayer';
 
 const reply = (data: unknown, ok = true) => ({ ok, status: ok ? 200 : 503, json: async () => data });
 const click = (selector: string) => fireEvent.click(document.querySelector(selector)!);
 const pick = (btn: string, label: string) => { click(btn); fireEvent.click(screen.getAllByText(label).at(-1)!); };
+const modelRows = () => [...document.querySelectorAll('button[aria-pressed]')].filter((r) => r.querySelector('span.tracking-tight'));
+const rowName = (r: Element) => r.querySelector('span.tracking-tight')!.textContent!;
+// The picker opens on the current model's provider; the first sidebar button shows all of them.
+const openModels = () => { click('#md-model-btn'); fireEvent.click(document.querySelector('button[title="All providers"]')!); };
+const chooseModel = (name: string) => { openModels(); fireEvent.click(modelRows().find((r) => rowName(r) === name)!); };
 const type = (value: string) => fireEvent.change(document.querySelector('#md-prompt-textarea')!, { target: { value } });
 const generate = () => screen.getByRole('button', { name: 'Generate' }) as HTMLButtonElement;
 
@@ -32,13 +40,46 @@ describe('AI Micro Drama screen', () => {
     render(<MicroDramaStudio />);
     expect(generate().disabled).toBe(true);
     pick('#md-ratio-btn', '9:16');
+    chooseModel('Kling v2.1 Master I2V');
     click('#md-advanced-btn');
     pick('#md-length-btn', '10s clips');
-    pick('#md-model-btn', 'Kling 2.1 Master');
     type('two bakers');
     fireEvent.click(generate());
     await waitFor(() => expect(document.querySelector('video')?.getAttribute('src')).toBe('https://x/v.mp4'));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ idea: 'two bakers', aspect_ratio: '9:16', clip_seconds: 10, video_model: 'kling' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ idea: 'two bakers', aspect_ratio: '9:16', clip_seconds: 10, video_model: 'kling-v2.1-master-i2v' });
+  });
+
+  it('offers only image-to-video models in the shared picker and follows what the chosen one supports', async () => {
+    fetchMock.mockResolvedValue(reply({ job_id: 'a'.repeat(32) }));
+    render(<MicroDramaStudio />);
+    expect(document.querySelector('#md-model-btn')!.textContent).toBe('Seedance 2 VIP');
+    pick('#md-ratio-btn', '1:1');
+    openModels();
+    const names = modelRows().map(rowName);
+    expect(names.length).toBeGreaterThan(50);
+    expect(names.join('|')).not.toMatch(/reference|effects|first.?last|text.to.video/i);
+    expect(screen.queryByText('Text to Video')).toBeNull();
+    fireEvent.click(modelRows().find((r) => /^Veo ?3( Image.*)?$/.test(rowName(r)))!);
+    expect(document.querySelector('#md-ratio-btn')!.textContent).toContain('16:9');
+    click('#md-advanced-btn');
+    expect(document.querySelector('#md-length-btn')!.textContent).toBe('Model length');
+    type('a story');
+    fireEvent.click(generate());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ video_model: 'veo3-image-to-video', clip_seconds: null, aspect_ratio: '16:9' });
+  });
+
+  it('knows every offered model the same way the server does', () => {
+    const offered = dramaSpecs(i2vModels);
+    expect(offered[DRAMA_DEFAULT_MODEL]).toBeTruthy();
+    type Spec = { endpoint: string; image_field: string; durations: number[]; aspects: string[] };
+    for (const [id, spec] of Object.entries(offered) as [string, Spec][]) {
+      const server = (allowlist as unknown as Record<string, Spec>)[id];
+      expect(server, id).toBeTruthy();
+      expect(server.endpoint).toBe(spec.endpoint);
+      expect(server.image_field).toBe(spec.image_field);
+      expect(server.durations).toEqual(expect.arrayContaining(spec.durations));
+      expect(server.aspects).toEqual(expect.arrayContaining(spec.aspects));
+    }
   });
 
   const saved = () => localStorage.setItem(scopedPersistKey('microdrama_jobs_v1'), JSON.stringify(

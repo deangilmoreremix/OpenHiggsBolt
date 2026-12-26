@@ -10,6 +10,10 @@ import {
   PromptMenuList, PromptMenuItem, PromptChevronIcon, PromptAspectRatioIcon, promptControlClassName, PROMPT_CONTROL_LABEL_CLASS,
 } from 'studio/src/components/prompt/PromptComposer';
 import { scopedPersistKey } from 'studio/src/persistKey.js';
+import { ModelDropdown } from 'studio/src/components/VideoStudio.jsx';
+import { DRAMA_DEFAULT_MODEL, DRAMA_RATIOS, dramaPickerEntries, dramaSpecs, fitLength, fitRatio } from 'studio/src/microdramaModels.js';
+import { i2vModels } from 'studio/src/models.js';
+import { videoModelPickerEntries, videoModelPickerEntryByVariantId } from 'studio/src/modelFamilies.js';
 
 // Upstream's own choices (client/components/IdeaForm.js).
 export const STYLES = [
@@ -28,21 +32,18 @@ const TIPS = {
   style: ['Visual style', 'The look used for the characters, frames and clips.'],
   ratio: ['Video shape', '16:9 for widescreen, 9:16 for phones, 1:1 for square.'],
   length: ['Clip length', 'How long each shot lasts. Longer clips are likely to cost more credits.'],
-  model: ['Video model', 'Which model animates the frames. Seedance 2 falls back to Kling 2.1 Master if it fails.'],
+  model: ['Video model', 'Which model animates the frames. Only image-to-video models are listed; there is no fallback to another model.'],
   ideas: ['Ideas', 'Fills the prompt with an example story idea.'],
-  advanced: ['Advanced', 'Shows clip length, video model and extra requirements.'],
+  advanced: ['Advanced', 'Shows clip length and extra requirements.'],
   prompt: ['Your story', 'Describe the story, or paste your scene script in Script to Video mode.'],
   title: ['Brief title', 'A short title or concept for your script. Optional.'],
   notes: ['Extra requirements', 'Mood, pacing, colours or character details. Optional.'],
   idea: ['Example idea', 'Puts this idea in the prompt. Nothing is generated until you press Generate.'],
 };
 const tip = (key) => ({ 'data-help-name': TIPS[key][0], 'data-help-text': TIPS[key][1] });
-export const RATIOS = ['16:9', '9:16', '1:1'].map((id) => ({ id, label: id }));
-export const LENGTHS = [{ id: 5, label: '5s clips' }, { id: 10, label: '10s clips' }];
-export const VIDEO_MODELS = [
-  { id: 'seedance', label: 'Seedance 2', description: 'Falls back to Kling 2.1 Master if it fails' },
-  { id: 'kling', label: 'Kling 2.1 Master', description: 'Kling only' },
-];
+const SPECS = dramaSpecs(i2vModels);
+const MODEL_ENTRIES = dramaPickerEntries(i2vModels, videoModelPickerEntries, videoModelPickerEntryByVariantId);
+const modelName = (id) => i2vModels.find((m) => m.id === id).name;
 // Upstream's own steps and progress ranges (client/components/PipelineProgress.js).
 const STAGES = [['Story', 5, 25], ['Characters', 20, 35], ['Storyboard', 30, 45], ['Portraits', 40, 55], ['Frames', 50, 75], ['Video', 65, 88], ['Done', 88, 100]];
 export const MODES = [
@@ -74,12 +75,24 @@ export default function MicroDramaStudio({ apiKey }) {
   const [title, setTitle] = useState('');
   const [ratio, setRatio] = useState('16:9');
   const [seconds, setSeconds] = useState(5);
-  const [model, setModel] = useState(VIDEO_MODELS[0].id);
+  const [model, setModel] = useState(DRAMA_DEFAULT_MODEL);
   const [advanced, setAdvanced] = useState(false);
   const [open, setOpen] = useState(null);
   const [starting, setStarting] = useState(false);
   const [brokenUrls, setBrokenUrls] = useState([]);
   const running = jobs.find((j) => j.status === 'running');
+  const { aspects, durations } = SPECS[model];
+  const ratios = DRAMA_RATIOS.filter((r) => aspects.includes(r)).map((id) => ({ id, label: id }));
+  const lengths = durations.length
+    ? durations.map((s) => ({ id: s, label: `${s}s clips` }))
+    : [{ id: seconds, label: 'Model length', description: 'This model has one fixed clip length' }];
+
+  const chooseModel = (entry) => {
+    const id = entry.variantsByMode.i2v.model.id;
+    setModel(id);
+    setRatio((value) => fitRatio(SPECS[id].aspects, value));
+    setSeconds((value) => fitLength(SPECS[id].durations, value));
+  };
 
   useEffect(() => { setJobs(load()); }, []);
   const save = useCallback((update) => setJobs((prev) => {
@@ -125,7 +138,7 @@ export default function MicroDramaStudio({ apiKey }) {
       const { job_id: id } = await call('jobs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(apiKey ? { 'x-api-key': apiKey } : {}) },
-        body: JSON.stringify({ mode, style, user_requirement: notes.trim(), aspect_ratio: ratio, clip_seconds: seconds, video_model: model, idea: mode === 'idea2video' ? value : title.trim(), script: mode === 'script2video' ? value : '' }),
+        body: JSON.stringify({ mode, style, user_requirement: notes.trim(), aspect_ratio: ratio, clip_seconds: durations.length ? seconds : null, video_model: model, idea: mode === 'idea2video' ? value : title.trim(), script: mode === 'script2video' ? value : '' }),
       });
       save((list) => [{ id, prompt: value, style, ratio, status: 'running', progress: 0 }, ...list]);
     } catch (e) {
@@ -244,8 +257,7 @@ export default function MicroDramaStudio({ apiKey }) {
             <div id="md-advanced-panel" className="flex flex-col gap-3 pt-3 border-t border-white/5">
               <h2 className={SECTION_LABEL}>Clips and extra requirements</h2>
               <div className="flex flex-wrap gap-2">
-                {menu('length', `${seconds}s clips`, 'Clip length', LENGTHS, seconds, setSeconds)}
-                {menu('model', VIDEO_MODELS.find((m) => m.id === model).label, 'Video model', VIDEO_MODELS, model, setModel)}
+                {menu('length', lengths.find((l) => l.id === seconds)?.label, 'Clip length', lengths, seconds, setSeconds)}
               </div>
               <input {...tip('notes')} aria-label="Extra requirements" value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="Extra requirements (optional)" className={FIELD} />
             </div>
@@ -254,7 +266,18 @@ export default function MicroDramaStudio({ apiKey }) {
             <PromptControls>
               {menu('mode', MODES.find((m) => m.id === mode).label, 'Mode', MODES, mode, setMode)}
               {menu('style', style, 'Visual style', STYLES, style, setStyle)}
-              {menu('ratio', ratio, 'Video shape', RATIOS, ratio, setRatio, <PromptAspectRatioIcon />)}
+              <div className="relative">
+                <button type="button" id="md-model-btn" {...tip('model')} aria-expanded={open === 'model'} onClick={(e) => { e.stopPropagation(); setOpen(open === 'model' ? null : 'model'); }} className={promptControlClassName({ active: open === 'model' })}>
+                  <span className={PROMPT_CONTROL_LABEL_CLASS}>{modelName(model)}</span><PromptChevronIcon />
+                </button>
+                {open === 'model' && (
+                  <PromptPopover onClick={(e) => e.stopPropagation()} solid className="w-[calc(100vw-2rem)] md:w-[480px] max-w-md md:max-w-none max-h-[70vh]">
+                    <PromptPopoverHeader>Model</PromptPopoverHeader>
+                    <ModelDropdown selectedModel={model} entries={MODEL_ENTRIES} onSelect={chooseModel} onClose={() => setOpen(null)} />
+                  </PromptPopover>
+                )}
+              </div>
+              {menu('ratio', ratio, 'Video shape', ratios, ratio, setRatio, <PromptAspectRatioIcon />)}
               {menu('ideas', 'Ideas', 'Ideas', IDEAS.map((id) => ({ id, label: id })), null, setText)}
               <button type="button" id="md-advanced-btn" {...tip('advanced')} aria-expanded={advanced} onClick={() => setAdvanced(!advanced)} className={promptControlClassName({ active: advanced })}>
                 <span className={PROMPT_CONTROL_LABEL_CLASS}>Advanced</span><PromptChevronIcon />

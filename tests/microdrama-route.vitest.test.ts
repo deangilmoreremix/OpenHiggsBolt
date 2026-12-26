@@ -34,6 +34,12 @@ describe('/api/microdrama', () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ idea: 'a', aspect_ratio: '1:1', owner: 'u1', muapi_key: 'user-key' });
   });
 
+  it('forwards the chosen model but never an endpoint from the browser', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ job_id: 'j' })));
+    await POST(new NextRequest('http://x/api/microdrama/jobs', { method: 'POST', body: JSON.stringify({ idea: 'a', video_model: 'veo3-image-to-video', clip_seconds: null, endpoint: 'anything' }) }), ctx('jobs'));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ idea: 'a', video_model: 'veo3-image-to-video', clip_seconds: null, owner: 'u1', muapi_key: 'user-key' });
+  });
+
   it('turns the gateway video path into a link and rejects other paths', async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ status: 'completed', video_path: '/videos/a' })));
     const id = 'a'.repeat(32);

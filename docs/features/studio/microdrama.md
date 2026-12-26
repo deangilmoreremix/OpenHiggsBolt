@@ -9,6 +9,7 @@ code:
   - src/apps/microdrama/MicroDramaStudio.jsx
   - app/api/microdrama/[[...path]]/route.ts
   - apps/microdrama/gateway/app.py
+  - packages/studio/src/microdramaModels.js
 ---
 
 ## What it does
@@ -23,7 +24,8 @@ Studio menu, Video & Audio, Ready-made formats: `/studio/microdrama`. Needs sign
 
 - `src/apps/microdrama/MicroDramaStudio.jsx`
 - `app/api/microdrama/[[...path]]/route.ts`
-- `apps/microdrama/gateway/` (runs one upstream job per process)
+- `apps/microdrama/gateway/` (runs one upstream job per process; `models.json` is the model allowlist, regenerate with `node apps/microdrama/gateway/gen_models.mjs`)
+- `packages/studio/src/microdramaModels.js` (which models qualify)
 - `apps/microdrama/upstream/` (one approved edit, see `apps/microdrama/UPSTREAM.md`)
 
 ## Set-up
@@ -32,4 +34,4 @@ Deploy `apps/microdrama/beam_app.py`, then set `MICRODRAMA_GATEWAY_URL` and `MIC
 
 ## Limits
 
-Shape (16:9, 9:16, 1:1), clip length (5 or 10s) and video model are selectable; no voiceover, captions or editing. Jobs and finished videos are kept on the gateway's disk, so download them.
+The video model is chosen in the same model picker as Video Studio, limited to image-to-video models that need only the frame and a prompt (Seedance 2 VIP by default, no fallback to another model). Shape and clip length follow the chosen model. No voiceover, captions or editing. Jobs and finished videos are kept on the gateway's disk, so download them.
