@@ -47,14 +47,15 @@ describe('SmartSocial public page', () => {
     expect(smartsocialHead('https://go.smartvid.app/').canonical).toBe('https://go.smartvid.app/smartsocial/')
     expect(sitemap().some((e: { url: string }) => /\/smartsocial\/$/.test(e.url))).toBe(true)
   })
-  it("carries this app's own branding: SmartVideo GO AI, a way back, no invented Terms, Privacy or support links", () => {
+  it("carries this app's own branding: SmartVideo GO AI, a way back, links to this app's own Terms, Privacy and Support", () => {
     expect(SMARTSOCIAL_HOST.name).toBe('SmartVideo GO AI')
     expect(html).toContain('Back to SmartVideo GO AI')
     expect(html).toContain('part of SmartVideo GO AI')
     expect(smartsocialHead('https://go.smartvid.app').title).toMatch(/\| SmartVideo GO AI$/)
-    // This app has no legal or support pages yet; nothing may point at another app's.
-    expect(html).not.toContain('class="ss-legal"')
-    expect(html).not.toMatch(/smartvid\.app\/(terms|privacy)|mailto:/)
+    // The links are this app's own pages (app/terms, app/privacy, app/support); nothing may point at another app's.
+    expect(html).toContain('class="ss-legal"')
+    expect(html).toContain('<a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/support">Support</a>')
+    expect(html).not.toMatch(/https?:\/\/(www\.)?smartvid\.app\/(terms|privacy)|mailto:/)
   })
   it('the SmartSocial tab is in the studio menu and goes to /social', () => {
     const shell = fs.readFileSync(path.resolve(process.cwd(), 'components/StandaloneShell.js'), 'utf8')

@@ -220,7 +220,7 @@ function footer(guides, groups = []) {
   return `<footer class="sg-foot"><div class="sg-wrap">
   <nav class="sg-dir" aria-label="All studio guides">${dir}</nav>
   <span>© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${guides} studio guides</span>
-  <nav aria-label="Guides">${cats}<a href="/">Home</a></nav></div></footer>`;
+  <nav aria-label="Guides">${cats}<a href="/">Home</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/support">Support</a></nav></div></footer>`;
 }
 
 const slugCat = (id) => 'cat-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');

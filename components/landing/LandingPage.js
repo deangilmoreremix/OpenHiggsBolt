@@ -334,6 +334,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
             <a href="#studio" className="hover:text-white">Studio</a>
             <a href="#faq" className="hover:text-white">FAQ</a>
             <Link href="/studios" className="hover:text-white">Studio guides</Link>
+            <Link href="/terms" className="hover:text-white">Terms</Link>
+            <Link href="/privacy" className="hover:text-white">Privacy</Link>
+            <Link href="/support" className="hover:text-white">Support</Link>
           </div>
         </Reveal>
       </footer>

@@ -9,17 +9,16 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const SMARTSOCIAL_NAME = 'SmartSocial';
-// Each app brands the page as itself (remix-new-editor: SmartVideo AI, OpenHiggsBolt: SmartVideo GO AI). Only this block differs.
+// Each app brands the page as itself (remix-new-editor: SmartVideo AI, go.smartvid.app: SmartVideo GO AI). Only this block differs.
 export const SMARTSOCIAL_HOST = {
   name: 'SmartVideo GO AI',
   siteName: 'SmartVideo GO AI',
   origin: 'https://go.smartvid.app',
   home: '/',
-  // OpenHiggsBolt has no Terms, Privacy or support page of its own yet (searched app/, components/, src/): no link is shown rather than
-  // pointing at a page that is not this app's. Fill these in when the pages exist.
-  termsUrl: '',
-  privacyUrl: '',
-  supportUrl: '',
+  // This app's own public pages (app/terms, app/privacy, app/support; copy in src/legal/legalPages.js).
+  termsUrl: '/terms',
+  privacyUrl: '/privacy',
+  supportUrl: '/support',
 };
 /** Fill the {host} token in the shared copy with this app's name. */
 const fill = (v) => (typeof v === 'string' ? v.replaceAll('{host}', SMARTSOCIAL_HOST.name) : Array.isArray(v) ? v.map(fill) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v);

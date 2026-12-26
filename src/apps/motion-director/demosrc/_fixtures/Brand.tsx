@@ -31,7 +31,7 @@ export interface BrandTokens {
 const DEFAULT_BRAND: Readonly<BrandTokens> = {
   name: 'SmartVideo GO', // formal product name
   short: 'Motion Studio', // short name in prose / tight spaces
-  repo: 'github.com/deangilmoreremix/OpenHiggsBolt', // rendered by demo browser chrome
+  repo: 'go.smartvid.app', // rendered by demo browser chrome
   accent: '#22d3ee', // brand accent (cyan)
   accent2: '#a855f7', // secondary accent (purple)
   amber: '#22d3ee', // legacy alias of accent, kept so existing consumers keep compiling
