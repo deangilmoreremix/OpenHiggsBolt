@@ -39,7 +39,7 @@ export const TAB_GROUPS = [
     hint: 'Cut, polish and get it seen',
     sections: [
       { label: 'Edit', items: ['smartdownloader', 'clipping', 'edit'] },
-      { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach'] },
+      { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach', 'smartsocial'] },
       { label: 'Marketing & Outreach', items: ['agentsdr'] },
     ],
   },
@@ -77,6 +77,7 @@ export const TAB_DESCRIPTIONS = {
   smartwarmupai: 'Cold email accounts, warmup and campaigns',
   agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
   'video-outreach': 'One video, personalized per person, sent from your mailbox',
+  smartsocial: 'Plan, design and approve social posts; Bulk Create personalized videos',
   workflows: 'A whole production pipeline as one reusable recipe',
   agents: 'Build and chat with AI specialists',
   'muapi-studio': 'A generator for any model in the catalog',
@@ -89,6 +90,7 @@ export const TAB_BADGES = {
   'video-outreach': 'Add-on',
   apps: 'Reseller',
   agentsdr: 'Add-on',
+  smartsocial: 'Upgrade', // locked preview for people without full access (app/social/page.tsx)
 };
 
 export const groupItemIds = (group) =>
@@ -123,6 +125,7 @@ export const TAB_LABELS = {
   smartwarmupai: 'SmartWarmupAI',
   agentsdr: 'SmartAgentSDR',
   'video-outreach': 'Video Outreach',
+  smartsocial: 'SmartSocial',
   workflows: 'Workflows',
   agents: 'Agents',
   'muapi-studio': 'GO AI Studio',
@@ -131,6 +134,8 @@ export const TAB_LABELS = {
 
 // The landing page's studio deep dives use a few different ids than the app's tabs.
 const DEEP_DIVE_ID = { 'smartdownloader': 'media', 'video-outreach': 'outreach' };
+// Studios with no landing deep dive link to their own public page instead (no sign-in needed).
+const LANDING_PAGE_HREF = { smartsocial: '/smartsocial-demo/' };
 
 // Where a landing visitor goes: the studio's deep-dive video on the landing page (no sign-in needed).
-export const landingHrefFor = (tabId) => `#deep-dive-${DEEP_DIVE_ID[tabId] || tabId}`;
+export const landingHrefFor = (tabId) => LANDING_PAGE_HREF[tabId] || `#deep-dive-${DEEP_DIVE_ID[tabId] || tabId}`;

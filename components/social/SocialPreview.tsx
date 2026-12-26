@@ -17,7 +17,7 @@ export const SOCIAL_PREVIEW_SLIDES = [
   { id: 'bulk-create', title: 'Bulk Create', caption: 'Turn a spreadsheet into hundreds of personalized designs or videos.' },
 ] as const
 
-export const SOCIAL_PREVIEW_LINE = 'Preview: upgrade to SmartVideo full access to use Social'
+export const SOCIAL_PREVIEW_LINE = 'Preview: upgrade to SmartVideo GO AI full access to use Social'
 export const socialPreviewImage = (id: string) => `/social-preview/${id}.webp`
 
 /** Server answers that mean "has not bought it (or is not signed in)": show the locked preview. */

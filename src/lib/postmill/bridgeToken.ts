@@ -14,8 +14,12 @@
  *        batchId  the id Postmill chose for this dialog session (it is in every bridge message, so the token must carry the
  *                 same one). Format-checked only.
  *   4. Returns `{ token, expiresAt }`: an Ed25519 compact JWT (services/postmill/bridge/src/token.ts) valid for 10 minutes (the
- *      bridge refuses anything over 15) with scope ['render'] ONLY. `generate` and a `spend` claim need a server-side spend
- *      record, which does not exist yet, so this never issues them whatever the request says.
+ *      bridge refuses anything over 15) with scope ['render'] ONLY, unless paid generation is switched on (next point).
+ *   5. Hybrid / Full AI: the body may also carry `spend: { maxJobs, maxSpendUsd }`, the limits the person approved in SmartVideo for
+ *      ONE batch. It is honoured only when the operator set POSTMILL_BRIDGE_PAID_GENERATION=1 with both ceilings
+ *      (services/postmill/bridge/src/spendPolicy.ts); then the token gets scope ['render', 'generate'] and a `spend` claim equal to the
+ *      request clamped to the ceilings (echoed as `spend` in the response). Otherwise it is ignored and the token is render-only.
+ *      The ceilings bound each batch; there is NO per-account running total (that needs a server-side spend record, which does not exist).
  *
  * Environment (server only):
  *   POSTMILL_BRIDGE_PRIVATE_KEY  Ed25519 private key, PKCS8 PEM (newlines may be written as \n). NOT the SSO key: its public
@@ -29,11 +33,12 @@ import { randomBytes } from 'node:crypto'
 import { hasPostmillAccess, postmillOrigin } from '../../../netlify/functions/postmill-session.js'
 import { BRIDGE_AUDIENCE, normalizeOrigin, type BridgeAppId } from '../../../services/postmill/bridge/src/protocol'
 import { MAX_BRIDGE_TOKEN_TTL_SEC, signBridgeToken, type BridgeScope } from '../../../services/postmill/bridge/src/token'
+import { grantSpend } from '../../../services/postmill/bridge/src/spendPolicy'
 
 /** This host's id in the bridge. The other app ('smartvid') has its own copy of this file with its own value. */
 export const BRIDGE_APP_ID: BridgeAppId = 'go'
 export const BRIDGE_TOKEN_TTL_SEC = 600
-/** The only scope ever issued. `generate` needs a spend record that does not exist yet. */
+/** The scope every token gets. `generate` is added only with a granted spend authorization (see the header, point 5). */
 export const ISSUED_SCOPES: readonly BridgeScope[] = Object.freeze(['render'] as BridgeScope[])
 const BATCH_ID = /^[A-Za-z0-9_-]{8,64}$/
 const MAX_BODY_BYTES = 2048
@@ -126,12 +131,16 @@ export async function handleBridgeTokenRequest(req: Request, deps: BridgeTokenDe
 
   const iat = Math.floor(now() / 1000)
   const exp = iat + BRIDGE_TOKEN_TTL_SEC
+  const jti = randomBytes(16).toString('hex')
+  // The authorization id is the token id, so one batch's spend is traceable to one token.
+  const spend = grantSpend(env, body.spend, jti)
   try {
     const token = await signBridgeToken(signingKey(key), {
-      iss: BRIDGE_APP_ID, aud: BRIDGE_AUDIENCE, iat, exp, jti: randomBytes(16).toString('hex'),
-      batchId: body.batchId, origin: body.origin, scope: [...ISSUED_SCOPES], sub: userId,
+      iss: BRIDGE_APP_ID, aud: BRIDGE_AUDIENCE, iat, exp, jti,
+      batchId: body.batchId, origin: body.origin, scope: spend ? [...ISSUED_SCOPES, 'generate'] : [...ISSUED_SCOPES], sub: userId,
+      ...(spend ? { spend } : {}),
     })
-    return reply(200, { token, expiresAt: exp * 1000 })
+    return reply(200, { token, expiresAt: exp * 1000, ...(spend ? { spend } : {}) })
   } catch (err) {
     console.error('[postmill-bridge-token] cannot sign (check POSTMILL_BRIDGE_PRIVATE_KEY):', err instanceof Error ? err.message : 'sign failed')
     return reply(503, { error: 'not_configured' })

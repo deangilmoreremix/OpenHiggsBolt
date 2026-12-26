@@ -1,16 +1,18 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useAuth } from '@clerk/nextjs'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { SocialPreview, SOCIAL_LOCKED_ERRORS } from '@/components/social/SocialPreview'
+import { SMARTSOCIAL_HOST } from '@/smartsocial/renderSmartSocial.js'
 import { PostmillBulkBridgeHost } from '@/shared/personalization/PostmillBulkBridgeHost'
 import { POSTMILL_ERROR_LINES, POSTMILL_GENERIC_ERROR, POSTMILL_STARTING_NOTE, waitForPostmillUrl } from '@/lib/postmill/sessionClient'
 
 /**
  * Social (the shared Postmill service) framed from its own origin, plus the host side of Postmill's Bulk Create "Personalized
  * video" output. The server decides access (netlify/functions/postmill-session.js); the render bridge mounts only after it
- * handed back a Postmill URL, and only on this page. Not linked from any menu yet.
+ * handed back a Postmill URL, and only on this page. Linked from the studio menu as SmartSocial (Finish > Publish).
  *
  * Signed-out visitors and people who have not bought full access (server answers signed_out / not_entitled, before the service is
  * checked or woken) see a locked preview of real screenshots with the upgrade modal on any click. After they upgrade, or press
@@ -44,7 +46,10 @@ export default function SocialPage() {
 
   return (
     <main style={{ display: 'flex', flexDirection: 'column', height: '100vh', background: '#09090b', color: '#fafafa' }}>
-      <h1 style={{ margin: 0, padding: '16px 24px', fontSize: 20 }}>Social</h1>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 24px' }}>
+        <h1 style={{ margin: 0, fontSize: 20 }}>SmartSocial</h1>
+        <Link href="/studio" data-social-home="" style={{ color: '#a1a1aa', fontSize: 14, textDecoration: 'none' }}>Back to {SMARTSOCIAL_HOST.name}</Link>
+      </header>
       {frameUrl ? (
         <>
           <div style={{ flex: 'none', padding: '6px 14px', borderBottom: '1px solid #27272a' }}>

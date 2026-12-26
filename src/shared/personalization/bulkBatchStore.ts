@@ -14,6 +14,7 @@
  */
 import type { BulkItemState, BulkItemStatus, BulkQueueSnapshot } from './bulkRenderQueue'
 import { readCell, type FactoryMode, type FactoryProject, type FieldMap } from './bulkVideoFactory'
+import type { GenerationUsage } from './bulkGeneration'
 
 export type BatchItemStatus = BulkItemStatus
 
@@ -79,6 +80,8 @@ export interface BatchRecord {
   projects: BatchProjectRecord[]
   /** One per ready, non-duplicate project, in row order. */
   items: BatchItemRecord[]
+  /** Hybrid / Full only: what the approved generation did before rendering (calls, reuse, estimated spend, limits). Absent in Free mode. */
+  generation?: GenerationUsage
 }
 
 export interface BatchSummary {
@@ -255,6 +258,7 @@ export interface CreateBatchInput {
   fieldMap: FieldMap
   rows: Array<Record<string, unknown>>
   projects: FactoryProject[]
+  generation?: GenerationUsage
   now?: number
 }
 
@@ -263,7 +267,7 @@ export function createBatchRecord(input: CreateBatchInput): MergeResult {
   const empty: BatchRecord = {
     version: 1, batchId: input.batchId, masterId: input.masterId, createdAt: now, updatedAt: now, mode: input.mode ?? 'free', aspect: input.aspect,
     durationSec: input.durationSec ?? null, fieldMap: input.fieldMap, rows: input.rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, readCell(v)]))),
-    projects: [], items: [],
+    projects: [], items: [], ...(input.generation ? { generation: input.generation } : {}),
   }
   return mergeProjects(empty, input.projects, now)
 }

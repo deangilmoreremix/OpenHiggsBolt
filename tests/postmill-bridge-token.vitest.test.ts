@@ -166,6 +166,52 @@ describe('postmill bridge token (OpenHiggsBolt)', () => {
     expect(v.claims.exp - v.claims.iat).toBe(BRIDGE_TOKEN_TTL_SEC)
   })
 
+  describe('paid generation (off unless the operator enables it with both ceilings)', () => {
+    const paidEnv = (jobs = '20', usd = '10') => ({ ...baseEnv(), POSTMILL_BRIDGE_PAID_GENERATION: '1', POSTMILL_BRIDGE_MAX_JOBS: jobs, POSTMILL_BRIDGE_MAX_SPEND_USD: usd })
+    const ask = (spend: unknown, env: Record<string, string | undefined>) => run(post({ ...body(), spend }), deps({ env }))
+
+    it('signs generate scope and a spend claim equal to the request, bound to this token', async () => {
+      const r = await ask({ maxJobs: 8, maxSpendUsd: 2.5 }, paidEnv())
+      expect(r.status).toBe(200)
+      const v = await verifyBridgeToken(r.json.token, verifyKey, want({ scope: 'generate' }))
+      if (!v.ok) throw new Error('token rejected')
+      expect(v.claims.scope).toEqual(['render', 'generate'])
+      expect(v.claims.spend).toEqual({ approved: true, maxJobs: 8, maxSpendUsd: 2.5, authorizationId: v.claims.jti })
+      expect(r.json.spend).toEqual(v.claims.spend)
+      expect(v.claims.sub).toBe('user_9')
+    })
+
+    it('clamps to the ceilings: a request can never raise them', async () => {
+      const r = await ask({ maxJobs: 1000, maxSpendUsd: 9999 }, paidEnv('20', '10'))
+      expect(r.json.spend).toMatchObject({ maxJobs: 20, maxSpendUsd: 10 })
+    })
+
+    it('is render-only when the flag is off, a ceiling is missing or invalid, or the request is not a valid limit', async () => {
+      const renderOnly = async (spend: unknown, env: Record<string, string | undefined>) => {
+        const r = await ask(spend, env)
+        expect(r.status).toBe(200)
+        expect(r.json.spend).toBeUndefined()
+        const v = await verifyBridgeToken(r.json.token, verifyKey, want())
+        if (!v.ok) throw new Error('token rejected')
+        expect(v.claims.scope).toEqual(['render'])
+        expect(v.claims.spend).toBeUndefined()
+      }
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 }, baseEnv())
+      for (const bad of [undefined, null, 'x', 5, [], {}, { maxJobs: 0, maxSpendUsd: 5 }, { maxJobs: 1.5, maxSpendUsd: 5 }, { maxJobs: 5, maxSpendUsd: 0 }, { maxJobs: 5, maxSpendUsd: -1 }, { maxJobs: '5', maxSpendUsd: 5 }, { maxJobs: 5, maxSpendUsd: 0.001 }]) await renderOnly(bad, paidEnv())
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 }, { ...paidEnv(), POSTMILL_BRIDGE_PAID_GENERATION: 'true' })
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 }, paidEnv('0', '10'))
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 }, paidEnv('20', 'abc'))
+      await renderOnly({ maxJobs: 5, maxSpendUsd: 5 }, { ...paidEnv(), POSTMILL_BRIDGE_MAX_SPEND_USD: undefined })
+    })
+
+    it('a scope or authorization id in the body is never believed', async () => {
+      const r = await run(post({ ...body(), scope: ['generate'], spend: { approved: true, maxJobs: 3, maxSpendUsd: 1, authorizationId: 'forged' } }), deps({ env: paidEnv() }))
+      const v = await verifyBridgeToken(r.json.token, verifyKey, want({ scope: 'generate' }))
+      if (!v.ok) throw new Error('token rejected')
+      expect(v.claims.spend?.authorizationId).toBe(v.claims.jti)
+    })
+  })
+
   it('refuses a missing, non-JSON, oversized or malformed body', async () => {
     expect((await run(new Request('https://app.example/x', { method: 'POST' }))).status).toBe(400)
     expect((await run(post('{not json'))).status).toBe(400)

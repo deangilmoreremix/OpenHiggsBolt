@@ -17,12 +17,14 @@
  *     only unfinished work costs render time.
  *
  * It renders with `exportPersonalizedVideo` (one render at a time, `claimRenderSlot`), uses `buildFactoryProjects` and
- * `createBulkRenderQueue`, and never calls a paid service (Hybrid / Full are not bound, exactly as in hostAdapters).
+ * `createBulkRenderQueue`, and calls a paid service only through the optional `generate` hook (bulkGeneration.ts), which the runner reaches
+ * only for a batch whose verified token carries a spend authorization (the record keeps the mode and the generation usage).
  * If the store cannot be opened the batch still renders, without durability, and the reason is reported through
  * `onPersistenceEvent`.
  */
 import { createBulkRenderQueue, type BulkItemState, type BulkRenderFn, type BulkRenderQueue } from './bulkRenderQueue'
-import { buildFactoryProjects, type FactoryProject, type FieldMap, type MediaUrlOptions } from './bulkVideoFactory'
+import { buildFactoryProjects, type FactoryMode, type FactoryProject, type FieldMap, type MediaUrlOptions } from './bulkVideoFactory'
+import type { GenerationUsage } from './bulkGeneration'
 import {
   createBatchPersistence, createBatchRecord, createDefaultBatchStore, loadAndRecoverBatch, mergeProjects, sha256Hex,
   type BatchPersistence, type BatchRecord, type BatchStore, type RecoverReport,
@@ -73,7 +75,7 @@ export interface PersistentBridgeDeps {
 const DAY = 86_400_000
 const SEP = '@'
 
-interface BuildCall { masterId: string; rows: Array<Record<string, unknown>>; map: FieldMap; master: PreviewInputProps }
+interface BuildCall { masterId: string; rows: Array<Record<string, unknown>>; map: FieldMap; master: PreviewInputProps; mode: FactoryMode; generation?: GenerationUsage }
 interface Origin { project: FactoryProject; build: BuildCall; aspect: VideoAspect | null }
 
 const textBytes = (s: string): Uint8Array => new TextEncoder().encode(s)
@@ -151,7 +153,7 @@ export function createPersistentHostBridge(o: HostBridgeOptions, deps: Persisten
           const merged = mergeProjects(recovered.batch, projects, now())
           record = merged.batch; added = merged.added; skippedDuplicates = merged.skippedDuplicates
         } else {
-          record = createBatchRecord({ batchId: key, masterId: build.masterId, mode: 'free', aspect: aspects.join('+'), durationSec, fieldMap: build.map, rows: build.rows, projects, now: now() }).batch
+          record = createBatchRecord({ batchId: key, masterId: build.masterId, mode: build.mode, aspect: aspects.join('+'), durationSec, fieldMap: build.map, rows: build.rows, projects, ...(build.generation ? { generation: build.generation } : {}), now: now() }).batch
         }
         await s.saveBatch(record)
         batch = { key, store: s }
@@ -235,9 +237,9 @@ export function createPersistentHostBridge(o: HostBridgeOptions, deps: Persisten
     issueToken: o.issueToken,
     masters: o.masters,
     resolveMaster: o.resolveMaster,
-    buildProjects: (masterId, master, rows, map) => {
+    buildProjects: (masterId, master, rows, map, meta) => {
       const built = buildFactoryProjects(masterId, master, rows, hostFields(map), deps.mediaUrlOptions)
-      const build: BuildCall = { masterId, rows, map: hostFields(map), master }
+      const build: BuildCall = { masterId, rows, map: hostFields(map), master, mode: meta?.mode ?? 'free', ...(meta?.generation ? { generation: meta.generation as GenerationUsage } : {}) }
       for (const project of built.projects) projectOrigin.set(project.inputProps, { project, build })
       return built
     },
@@ -256,6 +258,7 @@ export function createPersistentHostBridge(o: HostBridgeOptions, deps: Persisten
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels, // AG-01: answers `channels.request`
     requestNativePublish: o.requestNativePublish, // PUB-02: answers `publish.request`
+    generate: o.generate, // Hybrid / Full: the ledger-backed hook (bulkGeneration.ts); without it the paid modes are not offered
   }
   return createRenderBridgeHost(runtime)
 }
