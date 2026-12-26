@@ -17,6 +17,8 @@ code:
   - apps/openchatcut/beam.yaml
   - apps/openchatcut/BEAM_DEPLOY.md
   - app/smartchat-demo/page.tsx
+  - public/smartchat/header.webp
+  - public/thumbnails/studios/smartchat.webp
   - src/smartchat/SmartChatDemo.tsx
   - tests/smartchat-demo.vitest.test.tsx
   - supabase/migrations/20261224000000_reserve_smartchat_demo_slug.sql
@@ -94,6 +96,8 @@ The chat replies, tool names and numbers come from real runs of the editor with 
 `src/smartchat/SmartChatDemo.tsx` is identical to `remix-new-editor/src/components/smartchat-demo/SmartChatDemo.tsx` (a test compares them when both
 checkouts sit side by side). `smartchat-demo` is a reserved landing-page slug (migration `20261224000000_reserve_smartchat_demo_slug.sql`, not applied by the code
 change) and the page is listed in the sitemap.
+
+The page opens with an AI-generated header image (`public/smartchat/header.webp`, cyan, made with ElevenLabs `gpt-image-2.5-sunburst`, no text in the picture; the title is written in the page). The same picture is saved as the studio card image `public/thumbnails/studios/smartchat.webp`. SmartChat's studio tab does not use a banner here; only remix-new-editor's studio page does.
 
 Not done: a recorded walkthrough video for `/demos/smartchat`. That page is built from `src/data/studioDemos.ts`, whose entries need a real
 screen recording (`public/demos/<id>.mp4` and `.jpg`); one needs the agent running against a live model, so it has not been recorded yet.
