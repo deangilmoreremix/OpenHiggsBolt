@@ -3,6 +3,7 @@
 // as any of its tracks ends (otherwise the file's timestamps come out corrupt).
 import { findGoodSupportedCodec, getExtension } from './codec.js';
 import { createFileStorage } from './fileStorage.js';
+import { startJournal } from './recoveryJournal.js';
 
 export const MEDIA_RECORDER_OPTIONS = {
   audioBitsPerSecond: 128000,
@@ -11,13 +12,22 @@ export const MEDIA_RECORDER_OPTIONS = {
 };
 export const SAVE_EVERY_MS = 10_000;
 
-export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage }) {
+export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage, recorderOptions = {}, journalIdb }) {
   const mimeType = findGoodSupportedCodec(stream.getAudioTracks().length > 0, { audioOnly, Recorder });
   const extension = audioOnly ? 'webm' : getExtension(mimeType);
   const filename = `${prefix}${timestamp}.${extension}`;
-  const options = audioOnly ? { audioBitsPerSecond: MEDIA_RECORDER_OPTIONS.audioBitsPerSecond, mimeType } : { ...MEDIA_RECORDER_OPTIONS, mimeType };
+  // recorderOptions lets a caller with a size budget (e.g. a visitor's video reply) lower the bitrates.
+  const options = audioOnly ? { audioBitsPerSecond: MEDIA_RECORDER_OPTIONS.audioBitsPerSecond, mimeType, ...recorderOptions } : { ...MEDIA_RECORDER_OPTIONS, mimeType, ...recorderOptions };
   const recorder = new Recorder(stream, options);
-  const writer = await createFileStorage(filename, mimeType, { storage });
+  const stored = await createFileStorage(filename, mimeType, { storage });
+  // Every piece is also copied into IndexedDB, because the file above is only committed when the take is closed:
+  // after a crash or a closed tab the journal is what lets the take be recovered (recoveryJournal.js).
+  const journal = await startJournal({ id: filename, prefix, mimeType, startedAt: timestamp, idb: journalIdb });
+  const writer = {
+    ...stored,
+    write: (data) => { journal.add(data); return stored.write(data); },
+    release: async () => { await journal.remove(); return stored.release(); },
+  };
 
   const periodic = new AbortController();
   recorder.addEventListener('dataavailable', ({ data }) => { if (data?.size) writer.write(data); }, { signal: periodic.signal });

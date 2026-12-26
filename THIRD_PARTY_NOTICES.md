@@ -111,3 +111,20 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
 
 It runs on the server inside the SmartReports container and calls no paid or keyed API of its own. Optional lookups use free-tier keys the operator sets on the pod (YouTube Data API, US Census Bureau, GeoNames, FRED, BLS; each used under its own terms), and the voiceover and written summary use the signed-in person's own OpenAI key.
 Public data the audit can read, each from its own public endpoint with no key and a generic client name, never any contact detail: OpenStreetMap (Nominatim and Overpass; map data © OpenStreetMap contributors, ODbL, shown with that credit), Wikidata (CC0), GLEIF, GDELT, and the public read endpoints of Bluesky and Mastodon. SEC EDGAR is off unless an operator supplies a contact string. Calls are spaced and cached to respect each service's usage policy.
+
+## Free local voiceovers and local writer (Video Outreach)
+
+Downloaded to the visitor's browser only after they agree, with the size shown first.
+
+- Kokoro 82M voice model (`onnx-community/Kokoro-82M-v1.0-ONNX`, base `hexgrad/Kokoro-82M`): Apache-2.0 per the model card. Its training data list includes CC BY audio (Koniwa tnc, SIWIS); the card asks for no attribution of outputs.
+- `kokoro-js` 1.2.1 and `@huggingface/transformers`: Apache-2.0.
+- `phonemizer` 1.2.1 (used by `kokoro-js`): the package declares Apache-2.0, but it embeds eSpeak NG compiled to WebAssembly, and eSpeak NG is GPL-3.0 upstream. Licence review: the project owner has confirmed that SmartVideo holds the licence needed to ship it (confirmed in the VO-02 review conversation; the licence document itself is not stored in this repository). This is no longer a release blocker. Keep the eSpeak NG notice with the build, and keep any terms of that licence the owner holds with the company records.
+- SmolLM2 360M Instruct (`HuggingFaceTB/SmolLM2-360M-Instruct`, writing helper): Apache-2.0 per the model card.
+
+## RNNoise background noise removal (Video Outreach)
+
+`public/media/rnnoise/rnnoise.wasm` (152,656 bytes, sha256 `8b60a2ab88fdae2d1a9f940249d0eb072f28ba8e796f7304347b4e07839c8853`) is
+the RNNoise noise-suppression network (xiph/rnnoise, BSD-3-Clause, Copyright Jean-Marc Valin, Amazon, Mozilla, Xiph.Org Foundation,
+Mark Borgerding) built to WebAssembly by shiguredo/rnnoise-wasm 2022.2.0 (Apache-2.0, Shiguredo Inc.) and taken from the npm package
+`@sapphi-red/web-noise-suppressor` 0.4.2 (MIT, Copyright (c) 2022 green). Only the `.wasm` file is used; none of the package's JavaScript
+is. It is downloaded by the browser only after the user agrees. The three licence texts are in `public/media/rnnoise/LICENSES.txt`.

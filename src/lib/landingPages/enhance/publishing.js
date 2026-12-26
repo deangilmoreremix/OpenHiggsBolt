@@ -23,6 +23,7 @@ export const RESERVED_SLUGS = Object.freeze([
   'white-label',   // added after the first migration: supabase/migrations/20261215000000_reserve_white_label_slug.sql
   'notifications', // app/notifications is a top-level route: supabase/migrations/20261217000000_reserve_notifications_slug.sql,
   'smartwarmupai-app', 'smartwarmupai-help', 'smartsocial', 'smartsocial-demo', 'social', 'smartsales-ort', 'social-preview',
+  'smartchat-demo', // app/smartchat-demo is a top-level route: supabase/migrations/20261224000000_reserve_smartchat_demo_slug.sql
 ]);
 export const VISIBILITY = Object.freeze(['public', 'unlisted', 'private']);
 

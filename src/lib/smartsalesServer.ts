@@ -2,9 +2,7 @@
 // Nothing here logs a token, a secret or a key.
 import { randomBytes } from 'node:crypto'
 import { NextResponse } from 'next/server'
-import { currentUser } from '@clerk/nextjs/server'
-import { entitlementForbiddenResponse, requireApiEntitlement } from '@/access/apiRequireEntitlement'
-import { ENTITLEMENTS } from '@/access/entitlements'
+import { auth, currentUser } from '@clerk/nextjs/server'
 import {
   AUDIENCE, AUDIENCE_KEY, ISSUER, KEY_TOKEN_TTL_SECONDS, MIN_SECRET_LENGTH, TOKEN_TTL_SECONDS, signToken, type SsoClaims,
 } from './smartsalesToken'
@@ -27,17 +25,12 @@ export function smartsalesOrigin(env: Record<string, string | undefined> = proce
 export type SmartSalesCaller = { userId: string; email: string; name: string; secret: string; origin: string }
 
 /**
- * Clerk sign-in + the `smartsalesai` entitlement (super user passes) + configuration + a Clerk-verified primary email.
+ * Clerk sign-in + configuration + a Clerk-verified primary email. SmartSales AI is free: there is no purchase or entitlement check.
  * Returns the caller, or the response to send (401 / 403 / 503).
  */
 export async function authorizeSmartSales(): Promise<{ ok: true; caller: SmartSalesCaller } | { ok: false; response: Response }> {
-  const gate = await requireApiEntitlement(ENTITLEMENTS.SMART_SALES_AI)
-  if (!gate.allowed) {
-    if (gate.status === 401) return { ok: false, response: NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401, headers: noStore }) }
-    const res = entitlementForbiddenResponse(ENTITLEMENTS.SMART_SALES_AI)
-    res.headers.set('Cache-Control', 'no-store')
-    return { ok: false, response: res }
-  }
+  const { userId } = await auth()
+  if (!userId) return { ok: false, response: NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401, headers: noStore }) }
 
   const secret = process.env.SMARTSALES_SSO_SECRET
   const origin = smartsalesOrigin()

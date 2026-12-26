@@ -17,6 +17,7 @@ export const STUDIO_INTENTS: Record<string, string[]> = {
   cinema: ['choose the camera angle, lens and movement', 'make a scene look like a movie', 'cinematic shots with depth of field', 'film-style stills and shots', 'control lighting and framing like a director of photography'],
   storyboard: ['plan my scenes before I generate anything', 'turn a script or idea into a shot list', 'lay out a storyboard with frames', 'turn a storyboard into video', 'keep characters consistent across scenes', 'write a screenplay breakdown'],
   zackd: ['render a finished video from a template', 'swap the text and media in a video template', 'template based video maker', 'make many videos from one design', 'branded explainer or promo from a template'],
+  microdrama: ['turn a story idea into a short drama', 'make a micro drama', 'turn my script into video scenes', 'ai screenwriter and storyboard to video', 'short episodic story video'],
   marketing: ['create a product ad', 'make a commercial or promo for my product', 'ad creative for social media', 'ugc style ads', 'campaign visuals for a launch', 'make several ad variations'],
   'motion-director': ['have an ai direct a whole film for me', 'make a film or trailer from my brand website', 'ai picks shots, music and cuts', 'a finished video with transitions and sound', 'turn my product pages into a video', 'direct a film stage by stage'],
   recast: ['replace the person in my video with someone else', 'swap the actor in a clip', 'put my face on another body', 'change who appears in footage', 'full body character swap'],

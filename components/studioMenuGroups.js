@@ -28,7 +28,7 @@ export const TAB_GROUPS = [
     hint: 'Make the video, then the sound',
     sections: [
       { label: 'Generate', items: ['video', 'cinema', 'vfx-studio'] },
-      { label: 'Ready-made formats', items: ['marketing', 'zackd', 'motion-director'] },
+      { label: 'Ready-made formats', items: ['marketing', 'zackd', 'microdrama', 'motion-director'] },
       { label: 'Performance', items: ['motion-control', 'recast', 'lipsync'] },
       { label: 'Sound', items: ['audio'] },
     ],
@@ -40,7 +40,7 @@ export const TAB_GROUPS = [
     sections: [
       { label: 'Edit', items: ['smartdownloader', 'clipping', 'edit', 'smartchat'] },
       { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach'] },
-      { label: 'Marketing & Outreach', items: ['agentsdr', 'smartreports', 'smartsales'] },
+      { label: 'Marketing & Outreach', items: ['smartreports', 'agentsdr', 'smartsales'] },
     ],
   },
   {
@@ -65,6 +65,7 @@ export const TAB_DESCRIPTIONS = {
   'vfx-studio': 'Camera moves, effects and transformations from one image',
   marketing: 'A product photo and a script become a video ad',
   zackd: 'One curiosity question becomes a vertical explainer',
+  microdrama: 'One story idea becomes a short drama',
   'motion-director': 'Turn a product into an editable cinematic film',
   'motion-control': 'Your character performs a reference video\'s moves',
   recast: 'Swap a different character into any performance',
@@ -86,13 +87,14 @@ export const TAB_DESCRIPTIONS = {
   apps: 'The reseller program and ready-made AI apps',
 };
 
-// Studios that need an upgrade or add-on. Shown with a small badge, never hidden.
+// Studios that need an upgrade. Shown with a small badge, never hidden.
 export const TAB_BADGES = {
   'go-ai-viral': 'Upgrade',
-  'video-outreach': 'Add-on',
+  'video-outreach': 'Upgrade',
   apps: 'Reseller',
-  agentsdr: 'Add-on',
-  smartsales: 'Add-on',
+  agentsdr: 'Upgrade',
+  smartwarmupai: 'Upgrade',
+  smartsales: 'Upgrade',
 };
 
 export const groupItemIds = (group) =>
@@ -115,6 +117,7 @@ export const TAB_LABELS = {
   'vfx-studio': 'VFX Studio',
   marketing: 'Marketing Studio',
   zackd: 'Zack D Studio',
+  microdrama: 'AI Micro Drama',
   'motion-director': 'Motion Director',
   'motion-control': 'Motion Control',
   recast: 'Body Swap',

@@ -148,7 +148,7 @@ export function SmartVideoAccessProvider({ children }: { children: React.ReactNo
             : entitlement === ENTITLEMENTS.AI_EDITOR
               ? hasAiEditor || isSuperUser
               : entitlement === ENTITLEMENTS.SMART_SALES_AI
-                ? hasSmartSalesAI || isSuperUser
+                ? true // free: the studio itself asks a signed-out visitor to sign in
                 : isPaid;
       if (allowed) {
         return await onAllowed();

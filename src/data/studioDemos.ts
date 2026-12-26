@@ -168,7 +168,7 @@ const DRAFTS: readonly Draft[] = [
     steps: ['Filter recipes by goal', 'Open a recipe and add your product', 'Run it and open the results'],
   },
   {
-    id: 'muapi-studio', name: 'Studio', category: 'Automate', href: '/studio/muapi-studio',
+    id: 'muapi-studio', name: 'Studio', category: 'Automate', href: '/studio/go-ai-studio',
     tagline: 'Every model, one workspace',
     summary: 'A model-first workspace across image, video, audio, avatar and 3D. Pick any model, set its parameters, generate in batches and compare results with a running cost.',
     steps: ['Pick a model', 'Write the prompt and set parameters', 'Generate a batch and compare'],
