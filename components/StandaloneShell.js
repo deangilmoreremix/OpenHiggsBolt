@@ -75,6 +75,7 @@ const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralS
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
 const Storyboard = dynamic(() => import('../src/apps/storyboard/StoryboardFrame'), { ssr: false });
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
+const MicroDramaStudio = dynamic(() => import('../src/apps/microdrama/MicroDramaStudio'), { ssr: false });
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
 const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
@@ -190,6 +191,7 @@ const TABS = [
   { id: 'cinema',  label: 'Cinema Studio' },
   { id: 'storyboard', label: 'Storyboard' },
   { id: 'zackd', label: 'Zack D Studio' },
+  { id: 'microdrama', label: 'AI Micro Drama' },
   { id: 'marketing', label: 'Marketing Studio' },
   { id: 'motion-director', label: 'Motion Director' },
   { id: 'recast', label: 'Body Swap' },
@@ -237,7 +239,7 @@ function SignOutButtonAuthed() {
 const SLUG_TO_TAB = {
   image: 'image', 'brand-studio': 'brand-studio', video: 'video', edit: 'edit', audio: 'audio', clipping: 'clipping',
   'vibe-motion': 'motion-control', 'motion-control': 'motion-control', lipsync: 'lipsync', cinema: 'cinema',
-  storyboard: 'storyboard', zackd: 'zackd', marketing: 'marketing', 'motion-studio': 'motion-director', 'motion-director': 'motion-director', recast: 'recast', layers: 'layers',
+  storyboard: 'storyboard', zackd: 'zackd', microdrama: 'microdrama', 'microdrama-studio': 'microdrama', marketing: 'marketing', 'motion-studio': 'motion-director', 'motion-director': 'motion-director', recast: 'recast', layers: 'layers',
   workflows: 'workflows', agents: 'agents', 'design-agent': 'design-agent',
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
@@ -246,7 +248,7 @@ const SLUG_TO_TAB = {
   smartreports: 'smartreports',
   smartsales: 'smartsales',
   'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
-  'muapi-studio': 'muapi-studio',
+  'go-ai-studio': 'muapi-studio', 'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
   'social-publishing': 'image',
@@ -256,13 +258,18 @@ const SLUG_TO_TAB = {
   skills: 'skills',
 };
 
+// Tabs whose address differs from their id. The old address is redirected in next.config.mjs.
+// Keep in step with the matching entry in SLUG_TO_TAB.
+const TAB_SLUG = { 'muapi-studio': 'go-ai-studio' };
+const studioPath = (tabId) => `/studio/${TAB_SLUG[tabId] || tabId}`;
+
 // Upstream-matching studios that stay mounted (hidden) after their first visit,
 // so a generation keeps running and reports back while the user is in another
 // studio — upstream's persistent background generation. Non-matching studios
 // keep their mount-on-active behaviour.
 const PERSISTENT_STUDIO_TABS = [
   'image', 'video', 'clipping', 'motion-control', 'lipsync', 'cinema',
-  'audio', 'marketing', 'recast', 'layers', 'workflows', 'agents', 'ai-influencer', 'zackd', 'edit',
+  'audio', 'marketing', 'recast', 'layers', 'workflows', 'agents', 'ai-influencer', 'zackd', 'microdrama', 'edit',
 ];
 
 const NOTIFICATIONS_STORAGE_KEY = 'open_gen_notifications_v1';
@@ -504,14 +511,14 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
     // Leaving a dedicated route (e.g. /workflow/[id]) needs a real transition:
     // its route params (params.id) would otherwise stay stale after pushState.
     if (!window.location.pathname.startsWith('/studio')) {
-      router.push(`/studio/${tabId}`);
+      router.push(studioPath(tabId));
       return;
     }
     // Same-page navigation (upstream behaviour): router.push to another
     // /studio/<tab> value remounts the whole route segment, which unmounted
     // every studio and dropped in-flight generations. pushState keeps the shell
     // mounted; the popstate listener below handles back/forward.
-    window.history.pushState(null, '', `/studio/${tabId}`);
+    window.history.pushState(null, '', studioPath(tabId));
     setActiveTab(tabId);
   };
 
@@ -1200,6 +1207,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
+         {persistentStudio('microdrama', () => <MicroDramaStudio apiKey={apiKey} />)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}

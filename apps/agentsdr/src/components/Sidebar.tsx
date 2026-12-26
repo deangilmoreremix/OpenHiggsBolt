@@ -43,8 +43,8 @@ import { cn } from "@/utils/cn";
  * outreach channel, developer links and Settings pinned to the bottom, and
  * the workspace card. Collapses to an icon rail; groups then open as a menu.
  *
- * Badges are live (GET /api/nav/badges): refreshed on navigation and every
- * minute while the tab is visible.
+ * Badges are live (GET /api/nav/badges): refreshed on navigation and when
+ * the tab becomes visible. No recurring polling.
  */
 
 const COLLAPSED_KEY = "agentsdr-sidebar-collapsed";
@@ -70,7 +70,9 @@ function useBadges(pathname: string): NavBadges | null {
   const [badges, setBadges] = useState<NavBadges | null>(null);
   const load = useCallback(() => {
     if (document.visibilityState !== "visible") return;
-    fetch("/api/nav/badges", { cache: "no-store" })
+    // "Due today" is the person's own day: send where it ends.
+    const dayEnd = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 1);
+    fetch(`/api/nav/badges?dayEnd=${encodeURIComponent(dayEnd.toISOString())}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((b: NavBadges | null) => { if (b) setBadges(b); })
       .catch(() => {});
@@ -79,10 +81,8 @@ function useBadges(pathname: string): NavBadges | null {
     load();
   }, [load, pathname]);
   useEffect(() => {
-    const id = window.setInterval(load, 60_000);
     document.addEventListener("visibilitychange", load);
     return () => {
-      window.clearInterval(id);
       document.removeEventListener("visibilitychange", load);
     };
   }, [load]);

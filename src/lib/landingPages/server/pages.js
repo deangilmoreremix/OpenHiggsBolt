@@ -18,6 +18,7 @@ import { sanitizeVideoSlot } from '../enhance/embedProviders.js';
 import { withPrivateData } from './privateData.js';
 import { assertPublishable, assertPublishSettings, assertNoNewCritical } from './publishGate.js';
 import { accessFor } from '../enhance/publishing.js';
+import { scheduleColumns, withScheduleColumns } from './scheduleColumns.js';
 import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugKey, slugOfConfig, SLUG_TAKEN_MESSAGE } from './slugs.js';
 
 export const OWNER_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at';
@@ -105,7 +106,9 @@ export async function updatePage(db, userId, id, patch = {}) {
   // A page that is ALREADY live may not be saved into a state with a critical problem it did not have before (an API caller sending only
   // `config` must not bypass the gate). Problems the page already had never block the save, and unpublishing / drafts are untouched.
   else if (live && current.published && 'config' in patch) assertNoNewCritical({ before: current.config, after: row.config, page: gatePage });
-  const save = (r) => db.from('landing_pages').update(r).eq('id', id).eq('clerk_user_id', userId).select(OWNER_COLUMNS).single();
+  const plainSave = (r) => db.from('landing_pages').update(r).eq('id', id).eq('clerk_user_id', userId).select(OWNER_COLUMNS).single();
+  // A config save also mirrors the go-live / expiry window into its database columns (see scheduleColumns.js).
+  const save = 'config' in patch ? withScheduleColumns(plainSave, scheduleColumns(row.config?.publish)) : plainSave;
   let res;
   if (claim !== undefined && !slugColumnKnownMissing()) {
     // The claim and the save are ONE statement, so a taken name saves nothing and the unique index decides races.

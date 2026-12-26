@@ -6,6 +6,7 @@ import createRNNWasmModuleSync from '@jitsi/rnnoise-wasm/dist/rnnoise-sync.js';
 import { DenoiseEngine, RNNOISE_FRAME } from './rnnoiseFraming.js';
 
 export const DENOISE_PROCESSOR = 'rnnoise-denoise';
+export const clampAmount = (v, fallback = 1) => { const n = Number(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : fallback; };
 const PCM_SCALE = 32768; // RNNoise works on 16-bit-range floats
 
 /** A FrameDenoiser (rnnoiseFraming.js) over one RNNoise state in wasm memory. */
@@ -35,13 +36,16 @@ const register = globalThis.registerProcessor;
 
 if (Base && register) {
   class RnnoiseDenoiseProcessor extends Base {
-    constructor() {
+    constructor(options) {
       super();
+      this.amount = clampAmount(options?.processorOptions?.amount, 1); // 0..1: how much cleaned sound is used (the rest is the original, delayed to line up)
+      this.dryRing = null; this.dryAt = 0;
       this.disposed = false; // set by the page when the take ends
       this.alive = true;     // false after a failure: the sound is then passed through untouched, never silenced
       try {
         this.denoiser = createRnnoiseDenoiser();
         this.engine = new DenoiseEngine({ sampleRate: globalThis.sampleRate || 48000, denoiser: this.denoiser });
+        this.dryRing = new Float32Array(Math.max(1, this.engine.latencySamples));
         this.port.postMessage({ type: 'ready', sampleRate: globalThis.sampleRate, latencySamples: this.engine.latencySamples });
       } catch (err) {
         this.alive = false;
@@ -49,6 +53,7 @@ if (Base && register) {
       }
       this.port.onmessage = (e) => {
         if (e.data?.type === 'dispose') { this.disposed = true; this.alive = false; try { this.denoiser?.dispose(); } catch { /* already gone */ } this.denoiser = null; }
+        if (e.data?.type === 'amount') this.amount = clampAmount(e.data.amount, this.amount);
         if (e.data?.type === 'stats') this.port.postMessage({ type: 'stats', underruns: this.engine?.underruns, frames: this.engine?.framesProcessed });
       };
     }
@@ -58,7 +63,14 @@ if (Base && register) {
       if (!o) return true;
       if (!this.alive || !this.engine) { if (i) o.set(i); return true; } // never silence the take: pass the sound through
       if (!i) { o.fill(0); return true; }
-      try { this.engine.process(i, o); } catch (err) {
+      try {
+        this.engine.process(i, o);
+        const ring = this.dryRing; const a = this.amount;
+        for (let k = 0; k < o.length; k += 1) { // blend with the original, delayed by the stage's own latency so the two line up
+          const dry = ring[this.dryAt]; ring[this.dryAt] = i[k]; this.dryAt = (this.dryAt + 1) % ring.length;
+          if (a < 1) o[k] = dry * (1 - a) + o[k] * a;
+        }
+      } catch (err) {
         this.alive = false; o.set(i);
         this.port.postMessage({ type: 'error', message: String(err?.message || err) });
       }

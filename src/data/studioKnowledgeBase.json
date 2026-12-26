@@ -12524,7 +12524,7 @@
           "useCase": "Trying the studio at no cost or starting from a ready script"
         }
       ],
-      "modelExplanations": "You do not choose models. If the first image or clip model fails or returns a placeholder, the studio tries the fallback automatically. The clips step text states that clips are animated with Veo 3.1 (fast, with the standard model as fallback), take a few minutes each and are the most expensive step. Narration uses preset MiniMax voices at a fixed speed. Music is optional.",
+      "modelExplanations": "You can choose the video model: Seedance 2 (with Kling backup) or Kling 2.1 Master. If the first image or clip model fails or returns a placeholder, the studio tries the fallback automatically. The clips step text states that clips are animated with Veo 3.1 (fast, with the standard model as fallback), take a few minutes each and are the most expensive step. Narration uses preset MiniMax voices at a fixed speed. Music is optional.",
       "howToSteps": [
         "Open Zack D Studio: choose Zack D Studio in the studio list, or go to /studio/zackd. Six step buttons (1. Topic to 6. Final cut) show where you are.",
         "On the Topic step, type a question or idea in the TOPIC field (up to 200 characters), or click one of the example topic cards to fill it in. To start from a template instead, scroll to Templates and click Use as template (finished demo) or Use script.",
@@ -12840,9 +12840,279 @@
       }
     },
     {
+      "id": "microdrama",
+      "name": "AI Micro Drama",
+      "route": "/studio/microdrama",
+      "description": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+      "keyFeatures": [
+        "Idea to Video: writes the story and 2-4 scenes for you",
+        "Script to Video: starts from your own scene script",
+        "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
+        "Optional extra requirements for the story",
+        "Live progress for each stage",
+        "Watch and download the finished video"
+      ],
+      "howToUse": "Open AI Micro Drama at /studio/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
+      "howToSteps": [
+        "Open AI Micro Drama from the studio menu, or go to /studio/microdrama.",
+        "Choose Idea to Video or Script to Video.",
+        "Type your story idea, or paste your scene script.",
+        "Pick a visual style and add any extra requirements.",
+        "Click Generate. This uses paid credits on your MuAPI key and can take many minutes.",
+        "Watch the progress, then play and download the finished video. Download it soon: the server does not keep it for long."
+      ],
+      "inputs": [
+        "story idea or scene script",
+        "visual style",
+        "extra requirements"
+      ],
+      "requiredInputs": [
+        "story idea or scene script"
+      ],
+      "optionalInputs": [
+        "visual style",
+        "extra requirements"
+      ],
+      "generationModes": [
+        "Idea to Video",
+        "Script to Video"
+      ],
+      "modelCapabilities": "Claude on MuAPI writes; Seedream makes portraits; Nano Banana makes frames; Seedance 2, with Kling 2.1 as fallback, makes clips.",
+      "advancedFeatures": [
+        "Extra requirements for the story"
+      ],
+      "outputs": [
+        "finished video"
+      ],
+      "limitations": [
+        "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
+        "No voiceover, captions or editing of the script or shots",
+        "One drama at a time per user",
+        "Finished videos are kept on the server for a short time only",
+        "Generation uses your MuAPI credits"
+      ],
+      "troubleshooting": [
+        "It says the studio is not set up",
+        "Generation fails"
+      ],
+      "relatedStudios": [
+        "storyboard",
+        "video",
+        "zackd"
+      ],
+      "sourceFiles": [
+        "src/apps/microdrama/MicroDramaStudio.jsx",
+        "app/api/microdrama/[[...path]]/route.ts",
+        "apps/microdrama/gateway/app.py",
+        "apps/microdrama/upstream/server/pipelines/script2video.py"
+      ],
+      "verification": {
+        "status": "code-reviewed",
+        "evidence": "Source read; not run against live MuAPI.",
+        "verifiedAt": "2026-12-22",
+        "verifiedBy": "Code review"
+      },
+      "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
+      "fullDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open AI Micro Drama Generator.",
+      "whenToUse": [
+        "You want a whole short drama from one idea"
+      ],
+      "whenToUseAnother": [
+        "Use Video Studio for a single clip",
+        "Use Storyboard to plan and edit shots yourself"
+      ],
+      "bestFor": "Creators who want a short story video without writing a storyboard.",
+      "featureExplanations": [
+        {
+          "feature": "Idea to Video: writes the story and 2-4 scenes for you",
+          "explanation": "Idea to Video: writes the story and 2-4 scenes for you",
+          "whyToUse": "Part of the drama workflow.",
+          "inputRequired": "An idea or script."
+        },
+        {
+          "feature": "Script to Video: starts from your own scene script",
+          "explanation": "Script to Video: starts from your own scene script",
+          "whyToUse": "Part of the drama workflow.",
+          "inputRequired": "An idea or script."
+        },
+        {
+          "feature": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
+          "explanation": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
+          "whyToUse": "Part of the drama workflow.",
+          "inputRequired": "An idea or script."
+        },
+        {
+          "feature": "Optional extra requirements for the story",
+          "explanation": "Optional extra requirements for the story",
+          "whyToUse": "Part of the drama workflow.",
+          "inputRequired": "An idea or script."
+        },
+        {
+          "feature": "Live progress for each stage",
+          "explanation": "Live progress for each stage",
+          "whyToUse": "Part of the drama workflow.",
+          "inputRequired": "An idea or script."
+        },
+        {
+          "feature": "Watch and download the finished video",
+          "explanation": "Watch and download the finished video",
+          "whyToUse": "Part of the drama workflow.",
+          "inputRequired": "An idea or script."
+        }
+      ],
+      "inputDetails": [
+        {
+          "name": "story idea",
+          "description": "The text box at the bottom. In Script to Video mode it takes your scene script.",
+          "required": true
+        }
+      ],
+      "modeExplanations": [
+        {
+          "mode": "Idea to Video",
+          "description": "Writes the story and scenes for you."
+        },
+        {
+          "mode": "Script to Video",
+          "description": "Treats your script as one scene."
+        }
+      ],
+      "modelExplanations": "You can choose the video model: Seedance 2 (with Kling backup) or Kling 2.1 Master.",
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Extra requirements",
+          "explanation": "Free text that guides the story and storyboard.",
+          "useCase": "Setting tone or audience."
+        }
+      ],
+      "outputDetails": [
+        {
+          "outputType": "finished video",
+          "description": "One MP4 in the shape you chose.",
+          "postGenerationActions": [
+            "Play",
+            "Download"
+          ]
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Idea to drama",
+          "steps": [
+            "Type an idea.",
+            "Pick a style.",
+            "Click Generate.",
+            "Download the video."
+          ]
+        }
+      ],
+      "tips": [
+        "Name your characters in the idea.",
+        "Keep the idea to one clear conflict."
+      ],
+      "commonProblems": [
+        {
+          "problem": "Generate is disabled",
+          "whyItHappens": "The box is empty or a drama is in progress.",
+          "howToFix": "Type an idea, or wait for the current one."
+        }
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "Generation fails",
+          "steps": [
+            "Read the message on the card.",
+            "Check your MuAPI key and credit, then generate again."
+          ]
+        }
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
+          "impact": "Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1",
+          "workaround": "Plan around it."
+        },
+        {
+          "limitation": "No voiceover, captions or editing of the script or shots",
+          "impact": "No voiceover, captions or editing of the script or shots",
+          "workaround": "Plan around it."
+        },
+        {
+          "limitation": "One drama at a time per user",
+          "impact": "One drama at a time per user",
+          "workaround": "Plan around it."
+        },
+        {
+          "limitation": "Finished videos are kept on the server for a short time only",
+          "impact": "Finished videos are kept on the server for a short time only",
+          "workaround": "Plan around it."
+        },
+        {
+          "limitation": "Generation uses your MuAPI credits",
+          "impact": "Generation uses your MuAPI credits",
+          "workaround": "Plan around it."
+        }
+      ],
+      "relatedStudioGuidance": [
+        {
+          "studio": "Storyboard",
+          "relationship": "Planning",
+          "whenToMove": "When you want to control shots",
+          "why": "It lets you plan them."
+        }
+      ],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy",
+          "whatYouLearn": "Screenwriting and storyboarding."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can I use my own script?",
+          "answer": "Yes, choose Script to Video."
+        },
+        {
+          "question": "Can it be vertical?",
+          "answer": "Yes, choose 9:16 under Video shape."
+        }
+      ],
+      "targetCustomers": [
+        "short-form creators",
+        "storytellers"
+      ],
+      "contentTypes": [
+        "short dramas"
+      ],
+      "businessValue": "One click from idea to a finished short drama.",
+      "competitivePositioning": "A fixed automatic pipeline, not an editor.",
+      "gettingStarted": [
+        "Add your MuAPI key in Settings.",
+        "Open AI Micro Drama.",
+        "Type an idea and click Generate."
+      ],
+      "bestPractices": [
+        "Start with a simple two-character story."
+      ],
+      "useCases": [
+        {
+          "title": "Short drama",
+          "description": "A short story video for social media.",
+          "steps": [
+            "Type an idea.",
+            "Generate.",
+            "Download."
+          ]
+        }
+      ],
+      "glossary": {
+        "Shot": "One generated clip."
+      }
+    },
+    {
       "id": "muapi-studio",
       "name": "GO AI Studio",
-      "route": "/studio/muapi-studio",
+      "route": "/studio/go-ai-studio",
       "description": "A model-first studio inside the app: Image, Video, Audio, Avatar, 3D and Tools modes, able to generate with any model in the MuAPI catalog using your own MuAPI key.",
       "shortDescription": "Generate with any MuAPI model from one studio, using your own MuAPI key.",
       "fullDescription": "GO AI Studio has a mode rail on the left (Image, Video, Audio, Avatar, 3D, Tools), a model picker, a form that adapts to the chosen model, and a prompt bar at the bottom. You pick a model (with its own options and a cost estimate), write a prompt, and the generation runs through this app's /api/v1 proxy with your own MuAPI key. Your account balance is shown in the header, and finished runs appear in a generations list you can filter, search and open full size. Finished pictures and videos can be added to a Video Page. MuAPI's media library is not available here, and removing a generation only hides it from the list.",
@@ -12853,9 +13123,9 @@
         "Uses your own MuAPI key; the app asks for it if none is saved",
         "Add finished pictures and videos to a Video Page"
       ],
-      "howToUse": "Open /studio/muapi-studio, connect your MuAPI key if asked, choose a mode and a model, write a prompt, check the cost estimate and generate.",
+      "howToUse": "Open /studio/go-ai-studio, connect your MuAPI key if asked, choose a mode and a model, write a prompt, check the cost estimate and generate.",
       "howToSteps": [
-        "Open GO AI Studio (/studio/muapi-studio).",
+        "Open GO AI Studio (/studio/go-ai-studio).",
         "If it shows Connect your MuAPI key, click it and save your key.",
         "Choose a mode on the left, such as Image or Video.",
         "Pick a model; read its options and cost estimate.",

@@ -71,12 +71,14 @@ beforeEach(() => {
 afterEach(() => { process.env = saved; vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 describe('/api/smartsales/key', () => {
-  it('needs sign-in and the smartsalesai entitlement on every method', async () => {
+  it('needs sign-in on every method, and nothing else: it is free, so no entitlement row is read or required', async () => {
     auth.mockResolvedValue({ userId: null })
     for (const res of [await GET(), await POST(post({ consent: true })), await DELETE()]) expect(res.status).toBe(401)
-    as('user_1', KEY_A); resolveAccess.mockResolvedValue({ ...entitled, hasSmartSalesAI: false })
-    for (const res of [await GET(), await POST(post({ consent: true })), await DELETE()]) expect(res.status).toBe(403)
     expect(calls).toHaveLength(0)
+    as('user_1', KEY_A); resolveAccess.mockResolvedValue({ ...entitled, hasSmartSalesAI: false, status: 'inactive', isSuperUser: false })
+    for (const res of [await GET(), await DELETE()]) expect(res.status).not.toBe(403)
+    expect((await POST(post({ consent: true }))).status).not.toBe(403)
+    expect(resolveAccess).not.toHaveBeenCalled()
   })
 
   it('missing -> connect needs explicit consent, then connected with a mask only', async () => {

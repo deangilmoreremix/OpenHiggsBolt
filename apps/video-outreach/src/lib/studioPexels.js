@@ -10,6 +10,7 @@
 
 import StockMediaBrowser from '../components/StockMediaBrowser.js';
 import { showStockPick } from './stockPickChip.js';
+import { needsCredit, creditText } from './attributionChip.js';
 
 /**
  * Open the stock modal for a studio.
@@ -20,11 +21,13 @@ import { showStockPick } from './stockPickChip.js';
  * `attribution` is the studio's credit element/id, cleared on remove.
  * If `onSelect` returns `false` the pick is rejected and no chip is shown.
  */
-export async function browsePexels({ accept = ['image', 'video'], onSelect, onCancel, title, studioName, onDownload, button, onRemove, attribution }) {
+export async function browsePexels({ accept = ['image', 'video'], onSelect, onCancel, title, studioName, onDownload, button, onRemove, attribution, providers }) {
   StockMediaBrowser.openStockMediaBrowser({
     accept,
-    providers: [StockMediaBrowser.PROVIDERS.PEXELS],
+    providers: providers || [StockMediaBrowser.PROVIDERS.PEXELS],
     onSelect: (asset) => {
+      // An openly licensed pick whose licence needs a credit is never handed on without that credit.
+      if (needsCredit(asset) && !creditText(asset)) return;
       const result = onSelect ? onSelect(asset) : undefined;
       if (button && result !== false) showStockPick(button, asset, { onRemove, attribution });
     },
@@ -32,16 +35,18 @@ export async function browsePexels({ accept = ['image', 'video'], onSelect, onCa
       if (onCancel) onCancel();
     },
     onDownload: onDownload ? async (item, url) => onDownload(item, url) : undefined,
-    title: title || 'Pexels Stock Media',
+    title: title || (providers ? 'Stock images' : 'Pexels Stock Media'),
     studioName: studioName || 'Studio',
   });
 }
 
 /**
- * Convenience: browse for images only.
+ * Convenience: browse for images only (Pexels plus the openly licensed Openverse and Wikimedia Commons;
+ * a pick from those two carries its credit, see buildStockCredit in attributionChip.js).
  */
 export async function browsePexelsImages({ onSelect, onDownload, title, studioName, button, onRemove, attribution }) {
-  return browsePexels({ accept: ['image'], onSelect, onDownload, title, studioName, button, onRemove, attribution });
+  const { PEXELS, OPENVERSE, WIKIMEDIA } = StockMediaBrowser.PROVIDERS;
+  return browsePexels({ accept: ['image'], providers: [PEXELS, OPENVERSE, WIKIMEDIA], onSelect, onDownload, title, studioName, button, onRemove, attribution });
 }
 
 /**

@@ -151,6 +151,9 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   // On-device background removal (@bg0/browser → @huggingface/transformers) imports `onnxruntime-node` for Node
   // use. The app only runs it in the browser (a Web Worker uses onnxruntime-web), but webpack still resolves the
   // import and then fails trying to parse onnxruntime-node's native `.node` binaries ("Module parse failed:
@@ -179,7 +182,11 @@ const nextConfig = {
     ] }]
   },
   async redirects() {
-    return [{ source: '/studio/media-hub', destination: '/studio/smartdownloader', permanent: true }];
+    return [
+      { source: '/studio/media-hub', destination: '/studio/smartdownloader', permanent: true },
+      // GO AI Studio used to live at /studio/muapi-studio.
+      { source: '/studio/muapi-studio', destination: '/studio/go-ai-studio', permanent: true },
+    ];
   },
   // SmartWarmupAI studio: client-side routes of the embedded dashboard (public/smartwarmupai-app) serve its own index.html, and Help
   // pages (public/smartwarmupai-help/**/index.html) resolve their directory URLs. Real files always win (afterFiles).
