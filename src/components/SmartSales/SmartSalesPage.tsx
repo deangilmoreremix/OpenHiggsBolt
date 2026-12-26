@@ -154,7 +154,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, initialSearch }:
           <FreePractice customerId={customerId} context={context} preferences={preferences.prefs} onOpenProgress={() => choose('progress')} onOpenLibrary={() => choose('library')} />
         </>
       ))}
-      {panel('local', <LocalAI customerId={customerId} />)}
+      {panel('local', <LocalAI customerId={customerId} context={context} briefing={briefing} />)}
       <div role="tabpanel" id="smartsales-panel-advanced" aria-labelledby="smartsales-tab-advanced" hidden={mode !== 'advanced'} className="min-h-0 flex-1">
         {advancedSeen && (
           <AdvancedAI key={customerId} customerId={customerId} context={context} request={hostedRequest} initialView={hostedStart} onOrigin={setPodOrigin} onWorkspaceChange={setWorkspace} onBackToFree={() => choose('free')} onOpenSettings={() => choose('settings')} />
