@@ -9,6 +9,8 @@ import { BRIEFING_KEY } from '../../src/lib/smartsales/briefing';
 
 let access: Record<string, unknown>;
 vi.mock('@/access/SmartVideoAccessProvider', () => ({ useSmartVideoAccess: () => access }));
+const openPersonalize = vi.fn();
+vi.mock('@/src/shared/personalization/DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ({ openPersonalize }) }));
 import SmartReports from '../../src/apps/smartreports/SmartReports';
 
 const ORIGIN = 'https://smartreports.example.com';
@@ -34,14 +36,14 @@ async function mount() {
 }
 
 describe('SmartReports tab: messages from its frame', () => {
-  beforeEach(() => { access = buyer(); localStorage.clear(); sessionStorage.clear(); requireEntitlement.mockClear(); });
+  beforeEach(() => { access = buyer(); localStorage.clear(); sessionStorage.clear(); requireEntitlement.mockClear(); openPersonalize.mockClear(); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   it('answers a hello with the offered actions, to the frame origin only', async () => {
     const { send, post } = await mount();
     send({ type: 'smartreports:hello', v: 1 });
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post.mock.calls[0]).toEqual([{ type: 'smartreports:host', v: 1, actions: ['practice', 'thumbnail', 'video-page'] }, ORIGIN]);
+    expect(post.mock.calls[0]).toEqual([{ type: 'smartreports:host', v: 1, actions: ['practice', 'thumbnail', 'video-page', 'personalize', 'outreach'] }, ORIGIN]);
   });
 
   it('ignores a message from another origin, another window, or of another shape', async () => {
@@ -100,6 +102,56 @@ describe('SmartReports tab: messages from its frame', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toMatch(/no https website/);
     send(handoff('thumbnail')); expect(container.querySelector('[role="status"]')).toBeNull();   // the notice clears on the next success
     window.removeEventListener('video-pages:open', on);
+  });
+
+  it('personalize: opens the Personalization modal on its first step with the client form from the audit, behind the studios\' own purchase check', async () => {
+    const { send } = await mount();
+    send(handoff('personalize', body({ services: ['Drain cleaning', 'Water heaters'], offers: ['10% off first visit'], ctas: [{ text: 'Book online', url: 'https://acme.example/book', intent: 'booking' }], brand: { colors: ['#0057b8', '#ffcc00'], logoUrl: '' } })));
+    expect(requireEntitlement).toHaveBeenCalledWith(ENTITLEMENTS.SMARTVIDEO_GO, expect.any(Function));
+    expect(openPersonalize).toHaveBeenCalledTimes(1);
+    const o = openPersonalize.mock.calls[0][0];
+    expect(o).toMatchObject({ access: 'authenticated', originStudio: 'smartreports', initialGuidedStep: 1, initialBrandColors: { primary: '#0057b8' } });
+    expect(o.source).toMatchObject({ mediaType: 'prompt-only', sourceMedia: null, id: 'smartreports:acme.example' });
+    expect(o.initialClient).toMatchObject({ businessName: 'Acme Plumbing', website: 'https://acme.example/', industry: 'Plumber', location: 'Austin, TX', productService: 'Drain cleaning, Water heaters', offer: '10% off first visit', callToAction: 'Book online', brandColors: { primary: '#0057b8', accent: '#ffcc00' } });
+    expect(JSON.stringify(o)).not.toMatch(/phone|email|@/);   // nothing the audit did not read is added
+  });
+
+  it('personalize: without the plan the modal is not opened', async () => {
+    requireEntitlement.mockImplementationOnce(() => undefined);
+    const { send } = await mount();
+    send(handoff('personalize'));
+    expect(openPersonalize).not.toHaveBeenCalled();
+  });
+
+  it('outreach: adds the business to the Video Outreach DRAFT as a prospect, opens Video Outreach, and sends nothing', async () => {
+    const { send, container } = await mount();
+    const seen: unknown[] = []; const on = (e: Event) => seen.push((e as CustomEvent).detail);
+    window.addEventListener('storyboard:send-to', on);
+    const fetchSpy = vi.mocked(fetch); const before = fetchSpy.mock.calls.length;
+    send(handoff('outreach', body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', industry: 'Plumber', place: 'Austin, TX', category: 'Plumber', email: 'office@acme.example' } })));
+    expect(seen).toEqual([{ target: 'video-outreach' }]);
+    expect(fetchSpy.mock.calls.length).toBe(before);   // nothing leaves the browser
+    const d = JSON.parse(localStorage.getItem('outreach-draft-v1') as string);
+    expect(d.contacts).toHaveLength(1); expect(d.contacts[0]).toMatchObject({ email: 'office@acme.example', company: 'Acme Plumbing', website: 'https://acme.example/' });
+    expect(d.campaign).toBeUndefined();
+    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/draft as a prospect\. Nothing has been sent/);
+    send(handoff('outreach', body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', email: 'OFFICE@acme.example' } })));   // again: not duplicated
+    expect(JSON.parse(localStorage.getItem('outreach-draft-v1') as string).contacts).toHaveLength(1);
+    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/already a contact/);
+    window.removeEventListener('storyboard:send-to', on);
+  });
+
+  it('outreach: no published email, or a campaign already generated: nothing changes and Video Outreach does not open', async () => {
+    const { send, container } = await mount();
+    let n = 0; const on = () => { n++; }; window.addEventListener('storyboard:send-to', on);
+    send(handoff('outreach'));   // the audit found no email
+    expect(n).toBe(0); expect(localStorage.getItem('outreach-draft-v1')).toBeNull();
+    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/published no business email/);
+    localStorage.setItem('outreach-draft-v1', JSON.stringify({ version: 1, campaign: { id: 'c1' } })); const was = localStorage.getItem('outreach-draft-v1');
+    send(handoff('outreach', body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', email: 'office@acme.example' } })));
+    expect(n).toBe(0); expect(localStorage.getItem('outreach-draft-v1')).toBe(was);
+    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/already generated/);
+    window.removeEventListener('storyboard:send-to', on);
   });
 
   it('accepts at most ten handoffs a minute', async () => {

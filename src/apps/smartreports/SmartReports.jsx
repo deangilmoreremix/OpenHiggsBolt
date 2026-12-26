@@ -17,7 +17,8 @@ import { saveBriefing } from '@/src/lib/smartsales/briefing';
 import { openSmartSalesHref } from '@/src/lib/smartsalesNav';
 import { openBusinessPractice } from '@/src/lib/smartsalesLinks.js';
 import { OPEN_VIDEO_PAGES_EVENT } from '@/src/apps/video-pages/LandingPagePicker';
-import { HANDOFF_ACTIONS, briefingFromHandoff, hostMessage, isHello, parseHandoff, saveHandoffSlot, withAuditParams } from '@/src/lib/smartreports/handoff';
+import { useDemoPersonalize } from '@/src/shared/personalization/DemoPersonalizeProvider';
+import { HANDOFF_ACTIONS, addProspectToDraft, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, saveHandoffSlot, withAuditParams } from '@/src/lib/smartreports/handoff';
 
 export const SMARTREPORTS_SOURCE_URL = 'https://github.com/deangilmoreremix/openhiggsbolt/tree/main/apps/smartreports';
 const SESSION_ENDPOINT = '/api/smartreports/session';
@@ -63,7 +64,7 @@ function Notice({ title, text, action }) {
 }
 
 /** What happens when the framed service hands a business to one of this app's studios. It only opens the studio with the business filled in: nothing is created, published or sent. Returns a short notice when it could not. */
-export function runHandoff({ action, payload }, { requireEntitlement } = {}) {
+export function runHandoff({ action, payload }, { requireEntitlement, openPersonalize, store } = {}) {
   if (action === 'practice') {
     const briefing = briefingFromHandoff(payload);
     if (!briefing) return 'That business could not be opened in SmartSales AI.';
@@ -81,11 +82,35 @@ export function runHandoff({ action, payload }, { requireEntitlement } = {}) {
     window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { website: payload.business.website } }));
     return '';
   }
+  if (action === 'personalize') {
+    // Opens the shared Personalization modal on its first step with the client form filled in from the audit. There is no picture or video yet: the person adds
+    // their own. The modal keeps its own purchase checks; this only raises the upgrade prompt up front, as every studio does.
+    if (typeof openPersonalize !== 'function') return 'Personalization is not available here.';
+    const go = () => openPersonalize({
+      source: personalizeSourceFromHandoff(payload), access: 'authenticated', originStudio: 'smartreports',
+      initialClient: clientFromHandoff(payload), initialGuidedStep: 1, ...(payload.brand.colors[0] ? { initialBrandColors: { primary: payload.brand.colors[0] } } : {}),
+    });
+    if (typeof requireEntitlement === 'function') void requireEntitlement(ENTITLEMENTS.SMARTVIDEO_GO, go); else go();
+    return '';
+  }
+  if (action === 'outreach') {
+    // Adds the audited business to the Video Outreach campaign DRAFT as a prospect (it needs the business email the website published), then opens Video Outreach, an
+    // add-on that keeps its own purchase check. Nothing is sent, scheduled or published: the person uses the studio's own buttons.
+    const added = addProspectToDraft(payload, store);
+    if (!added.ok) {
+      return added.reason === 'no-email' ? 'This website published no business email, so there is nothing to add to a campaign. Add the contact in Video Outreach.'
+        : added.reason === 'campaign' ? 'Your current Video Outreach campaign is already generated, so it was left as it is. Finish or clear it, then try again.'
+        : added.reason === 'full' ? 'Your Video Outreach campaign is full.' : 'This browser would not keep the contact for Video Outreach.';
+    }
+    window.dispatchEvent(new CustomEvent('storyboard:send-to', { detail: { target: 'video-outreach' } }));
+    return added.status === 'exists' ? 'That business is already a contact in your Video Outreach draft.' : 'Added to your Video Outreach draft as a prospect. Nothing has been sent.';
+  }
   return '';
 }
 
 export default function SmartReports() {
   const { isLoading, isPaid, isSuperUser, isSignedIn, userId = '', openUpgradeModal, requireEntitlement } = useSmartVideoAccess();
+  const { openPersonalize } = useDemoPersonalize();
   const buyer = Boolean(isSignedIn && (isPaid || isSuperUser));
   // frame: null | { url, origin }; problem: '' | 'locked' | 'not_configured' | 'unavailable'
   const [frame, setFrame] = useState(null);
@@ -144,7 +169,7 @@ export default function SmartReports() {
         const msg = parseHandoff(e.data);
         if (!msg || handoffsRef.current.length >= HANDOFF_LIMIT) return;
         handoffsRef.current.push(t0);
-        setNotice(runHandoff(msg, { requireEntitlement }));
+        setNotice(runHandoff(msg, { requireEntitlement, openPersonalize }));
         return;
       }
       if (e.data?.type !== 'smartreports:reauth') return;
@@ -156,7 +181,7 @@ export default function SmartReports() {
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [open, requireEntitlement]);
+  }, [open, requireEntitlement, openPersonalize]);
 
   const retry = () => { setProblem(''); open(); };
   const unlock = () => openUpgradeModal('smartreports');
