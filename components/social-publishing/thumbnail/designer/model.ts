@@ -123,6 +123,31 @@ export interface DesignProject {
   layers: Layer[]
   /** Saved background pictures (edited versions of the background) to switch between. */
   variants?: string[]
+  /** Present when the design was saved as a reusable template of the user's own. */
+  template?: TemplateMeta
+}
+
+/** What makes a saved design a template: a category and tags to find it by, a small preview, and the motion it uses. */
+export interface TemplateMeta {
+  category: string
+  tags: string[]
+  /** A small data picture of the design, made when it was saved as a template. */
+  preview?: string
+  /** The built-in motion to play when a GIF is made from it ('' = none). */
+  animation?: string
+}
+
+export const MAX_TEMPLATE_TAGS = 8
+const cleanLabel = (s: unknown, max: number): string => (typeof s === 'string' ? s.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max) : '')
+
+export function sanitizeTemplateMeta(v: unknown): TemplateMeta | null {
+  const m = v as Partial<TemplateMeta> | null
+  if (!m || typeof m !== 'object') return null
+  const category = cleanLabel(m.category, 30) || 'My templates'
+  const tags = Array.isArray(m.tags) ? Array.from(new Set(m.tags.map((t) => cleanLabel(t, 24).toLowerCase()).filter(Boolean))).slice(0, MAX_TEMPLATE_TAGS) : []
+  const preview = typeof m.preview === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.preview) && m.preview.length < 120_000 ? m.preview : undefined
+  const animation = typeof m.animation === 'string' && /^[\w-]{1,40}$/.test(m.animation) ? m.animation : undefined
+  return { category, tags, ...(preview ? { preview } : {}), ...(animation ? { animation } : {}) }
 }
 
 export const MAX_VARIANTS = 12
@@ -171,7 +196,8 @@ export function sanitizeProject(value: unknown): DesignProject | null {
   const variants = Array.isArray(v.variants)
     ? Array.from(new Set(v.variants.filter((u): u is string => typeof u === 'string' && /^(data:image\/|https?:\/\/)/.test(u)))).slice(0, MAX_VARIANTS)
     : []
-  return { version: 1, width: v.width as number, height: v.height as number, background: { ...defaultBackground(), ...v.background }, layers, ...(variants.length ? { variants } : {}) }
+  const template = v.template == null ? null : sanitizeTemplateMeta(v.template)
+  return { version: 1, width: v.width as number, height: v.height as number, background: { ...defaultBackground(), ...v.background }, layers, ...(variants.length ? { variants } : {}), ...(template ? { template } : {}) }
 }
 
 /** Remember the current background picture as a variant (no duplicates, newest last, capped). */
