@@ -33,7 +33,7 @@ export const TITLE_CARDS = {
   card1: { text: 'Your AI sales rep, in *one* workspace.' },
   card2: { text: 'Replies that need *you,* in one queue.', sub: '10 drafts to review', subDigits: '' },
   cardWbr: { text: 'The reply is already *written.*' },
-  card3: { text: 'Nothing sends without your *approval.*' },
+  card3: { text: 'Approve each reply, or turn on *auto-send.*' },
 } as const;
 
 export const parseWords = (text: string): { text: string; accent?: boolean }[] =>
@@ -60,7 +60,7 @@ export const CAPTIONS = [
   { from: 395, duration: 55, text: 'SEARCH · OPEN THE LEAD' },
   { from: 477, duration: 68, text: 'THE CONVERSATION AND THE DRAFT, SIDE BY SIDE' },
   { from: 633, duration: 72, text: 'YOUR APPROVAL QUEUE' },
-  { from: 789, duration: 78, text: 'AI DRAFTS. YOU APPROVE.' },
+  { from: 789, duration: 78, text: 'AI DRAFTS. YOU DECIDE.' },
 ] as const;
 
 // sound design pinned to animation beats (absolute frames, Mixkit license).
