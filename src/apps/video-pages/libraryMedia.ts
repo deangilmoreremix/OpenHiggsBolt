@@ -50,7 +50,8 @@ export async function listLibraryMedia({ kinds = ['video', 'image'], limit = 60 
         .map((a): LibraryMedia => ({
           id: String(a.id ?? a.url ?? ''), url: String(a.url ?? ''), kind: a.type, name: String(a.prompt || '').slice(0, 80),
           thumbnail_url: a.thumbnail_url ?? null, studio: a.studio, created_at: String(a.created_at ?? a.timestamp ?? ''),
-          sourceUrl: typeof a.parameters?.source_url === 'string' ? a.parameters.source_url : undefined,
+          // Only a copy the server confirmed it made (`stored`) may stand in for the provider link it names.
+          sourceUrl: a.parameters?.stored === true && typeof a.parameters?.source_url === 'string' ? a.parameters.source_url : undefined,
         }))
     })
     .catch(() => [] as LibraryMedia[])
@@ -59,7 +60,7 @@ export async function listLibraryMedia({ kinds = ['video', 'image'], limit = 60 
   // An account copy is stored under a durable address and remembers the provider link it came from (the asset library
   // keeps the provider link, which can expire). Keep the durable address and the asset's file name for such a pair.
   const durableFor = new Map<string, LibraryMedia>()
-  for (const item of account) if (item.sourceUrl) durableFor.set(item.sourceUrl, item)
+  for (const item of account) if (item.sourceUrl) durableFor.set(`${item.kind}:${item.sourceUrl}`, item)
   const seen = new Set<string>()
   const merged: LibraryMedia[] = []
   const add = (item: LibraryMedia) => {
@@ -68,7 +69,7 @@ export async function listLibraryMedia({ kinds = ['video', 'image'], limit = 60 
     merged.push(item)
   }
   for (const item of assets) {
-    const durable = durableFor.get(item.url)
+    const durable = durableFor.get(`${item.kind}:${item.url}`)
     add(durable ? { ...durable, name: item.name || durable.name, created_at: item.created_at || durable.created_at } : item)
   }
   for (const item of account) if (!(item.sourceUrl && seen.has(item.sourceUrl))) add(item)

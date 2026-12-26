@@ -190,6 +190,8 @@ export async function claimLocalHistory() {
     ];
     for (let i = 0; i < items.length; i += BATCH) await postItems(items.slice(i, i + BATCH));
     localStorage.setItem(claimKey, String(Date.now()));
+    // The imported history is in the account now: tell open views (the header buttons) to reload.
+    if (items.length) announceLibraryChanged();
   } catch { /* retried on the next load */ }
 }
 
