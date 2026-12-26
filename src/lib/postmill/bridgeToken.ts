@@ -34,6 +34,8 @@ import { hasPostmillAccess, postmillOrigin } from '../../../netlify/functions/po
 import { BRIDGE_AUDIENCE, normalizeOrigin, type BridgeAppId } from '../../../services/postmill/bridge/src/protocol'
 import { MAX_BRIDGE_TOKEN_TTL_SEC, signBridgeToken, type BridgeScope } from '../../../services/postmill/bridge/src/token'
 import { grantSpend } from '../../../services/postmill/bridge/src/spendPolicy'
+import { createPostgrestLedgerStore, createSpendLedger, ledgerCapsFromEnv, type SpendLedger } from '../../../services/postmill/host-core/src/spendLedger'
+import { postgrestConfigFromEnv } from '../../../services/postmill/host-core/src/postgrestStore'
 
 /** This host's id in the bridge. The other app ('smartvid') has its own copy of this file with its own value. */
 export const BRIDGE_APP_ID: BridgeAppId = 'go'
@@ -53,6 +55,24 @@ export interface BridgeTokenDeps {
   getPublicMetadata: () => Promise<Record<string, unknown> | null | undefined>
   env?: Env
   now?: () => number
+  /**
+   * The per-account running spend total (daily and monthly caps per customer, migration 0005). A paid grant reserves its maximum here BEFORE a
+   * spend claim is signed. Default: built from POSTMILL_SPEND_*_CAP_USD + SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY; null/none = paid grants refused.
+   */
+  getLedger?: () => SpendLedger | null
+}
+
+let cachedLedger: SpendLedger | null | undefined
+function defaultLedger(env: Env): SpendLedger | null {
+  if (env !== process.env) {
+    const caps = ledgerCapsFromEnv(env)
+    return caps ? createSpendLedger({ store: createPostgrestLedgerStore(postgrestConfigFromEnv(env)), caps }) : null
+  }
+  if (cachedLedger === undefined) {
+    const caps = ledgerCapsFromEnv(env)
+    cachedLedger = caps ? createSpendLedger({ store: createPostgrestLedgerStore(postgrestConfigFromEnv(env)), caps }) : null
+  }
+  return cachedLedger
 }
 
 const reply = (status: number, body: unknown) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -133,14 +153,30 @@ export async function handleBridgeTokenRequest(req: Request, deps: BridgeTokenDe
   const exp = iat + BRIDGE_TOKEN_TTL_SEC
   const jti = randomBytes(16).toString('hex')
   // The authorization id is the token id, so one batch's spend is traceable to one token.
-  const spend = grantSpend(env, body.spend, jti)
+  let spend = grantSpend(env, body.spend, jti)
+  let spendRefused: string | undefined
+  if (spend) {
+    // The running total comes first: a spend claim is signed only after its maximum fits this customer's daily and monthly caps.
+    let ledger: SpendLedger | null = null
+    try { ledger = deps.getLedger ? deps.getLedger() : defaultLedger(env) } catch (err) { console.error('[postmill-bridge-token] ledger not available:', err instanceof Error ? err.message : 'error') }
+    if (!ledger) { spend = null; spendRefused = 'ledger_not_configured' } else {
+      try {
+        const r = await ledger.reserve({ userId, ref: `bridge:${jti}`, amountUsd: spend.maxSpendUsd, source: 'bridge' })
+        if (!r.ok) { spend = null; spendRefused = r.code }
+      } catch (err) {
+        console.error('[postmill-bridge-token] ledger error:', err instanceof Error ? err.message : 'error')
+        spend = null
+        spendRefused = 'ledger_unavailable'
+      }
+    }
+  }
   try {
     const token = await signBridgeToken(signingKey(key), {
       iss: BRIDGE_APP_ID, aud: BRIDGE_AUDIENCE, iat, exp, jti,
       batchId: body.batchId, origin: body.origin, scope: spend ? [...ISSUED_SCOPES, 'generate'] : [...ISSUED_SCOPES], sub: userId,
       ...(spend ? { spend } : {}),
     })
-    return reply(200, { token, expiresAt: exp * 1000, ...(spend ? { spend } : {}) })
+    return reply(200, { token, expiresAt: exp * 1000, ...(spend ? { spend } : {}), ...(spendRefused ? { spendRefused } : {}) })
   } catch (err) {
     console.error('[postmill-bridge-token] cannot sign (check POSTMILL_BRIDGE_PRIVATE_KEY):', err instanceof Error ? err.message : 'sign failed')
     return reply(503, { error: 'not_configured' })

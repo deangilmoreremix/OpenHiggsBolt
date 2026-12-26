@@ -7,6 +7,7 @@ import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { SocialPreview, SOCIAL_LOCKED_ERRORS } from '@/components/social/SocialPreview'
 import { SMARTSOCIAL_HOST } from '@/smartsocial/renderSmartSocial.js'
 import { PostmillBulkBridgeHost } from '@/shared/personalization/PostmillBulkBridgeHost'
+import { AgentSpendHost } from '@/shared/personalization/AgentSpendHost'
 import { POSTMILL_ERROR_LINES, POSTMILL_GENERIC_ERROR, POSTMILL_STARTING_NOTE, waitForPostmillUrl } from '@/lib/postmill/sessionClient'
 
 /**
@@ -19,7 +20,7 @@ import { POSTMILL_ERROR_LINES, POSTMILL_GENERIC_ERROR, POSTMILL_STARTING_NOTE, w
  * "I have upgraded", the server is asked again and the real workspace opens without a reload.
  */
 export default function SocialPage() {
-  const { isLoaded, isSignedIn, getToken } = useAuth()
+  const { isLoaded, isSignedIn, getToken, userId } = useAuth()
   const { isPaid, openUpgradeModal } = useSmartVideoAccess()
   const [frameUrl, setFrameUrl] = useState<string | null>(null)
   const [message, setMessage] = useState('Opening Social…')
@@ -54,6 +55,10 @@ export default function SocialPage() {
         <>
           <div style={{ flex: 'none', padding: '6px 14px', borderBottom: '1px solid #27272a' }}>
             <PostmillBulkBridgeHost />
+          </div>
+          {/* Where the customer approves or rejects what an AI agent wants to spend; renders nothing until an agent asks. */}
+          <div data-social-agent-spend="" style={{ flex: 'none', padding: '0 14px' }}>
+            <AgentSpendHost userId={userId} />
           </div>
           <iframe title="Social" src={frameUrl} allow="clipboard-write; fullscreen" style={{ flex: 1, minHeight: 0, width: '100%', border: 'none', background: '#09090b' }} />
         </>

@@ -17,6 +17,7 @@
     "dev": "node scripts/dev-prod.js",
     "build": "next build",
     "typecheck": "tsc --noEmit",
+    "build:postmill-agent-tools": "node scripts/build-postmill-agent-tools.mjs",
     "build:help-index": "tsx scripts/build-help-index.ts",
     "generate:niche-demos": "tsx scripts/generate-niche-demos.ts",
     "test:vfx": "vitest run tests/vfx-service.vitest.test.js tests/vfx-validation.vitest.test.js",

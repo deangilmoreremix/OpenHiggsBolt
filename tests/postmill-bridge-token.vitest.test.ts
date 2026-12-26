@@ -5,6 +5,7 @@ import { handleBridgeTokenRequest, bridgeOrigins, BRIDGE_APP_ID, BRIDGE_TOKEN_TT
 import { MAX_BRIDGE_TOKEN_TTL_SEC, verifyBridgeToken } from '../services/postmill/bridge/src/token'
 import { createHostVerifier } from '../services/postmill/bridge/src/verifier'
 import { buildEnvelope } from '../services/postmill/bridge/src/protocol'
+import { createInMemoryLedgerStore, createSpendLedger } from '../services/postmill/host-core/src/spendLedger'
 // The existing Postmill sign-in: the entitlement here must be exactly its entitlement.
 // @ts-ignore plain JS module
 import { hasPostmillAccess as signInAccess } from '../netlify/functions/postmill-session.js'
@@ -168,7 +169,9 @@ describe('postmill bridge token (OpenHiggsBolt)', () => {
 
   describe('paid generation (off unless the operator enables it with both ceilings)', () => {
     const paidEnv = (jobs = '20', usd = '10') => ({ ...baseEnv(), POSTMILL_BRIDGE_PAID_GENERATION: '1', POSTMILL_BRIDGE_MAX_JOBS: jobs, POSTMILL_BRIDGE_MAX_SPEND_USD: usd })
-    const ask = (spend: unknown, env: Record<string, string | undefined>) => run(post({ ...body(), spend }), deps({ env }))
+    // The ledger is an in-memory fake with the database's compare-and-swap semantics (NOT Supabase). Default caps are far above the test amounts.
+    const ledgerFor = (caps = { dailyUsd: 50, monthlyUsd: 100 }) => createSpendLedger({ store: createInMemoryLedgerStore(), caps })
+    const ask = (spend: unknown, env: Record<string, string | undefined>, getLedger: BridgeTokenDeps['getLedger'] = () => ledgerFor()) => run(post({ ...body(), spend }), deps({ env, getLedger }))
 
     it('signs generate scope and a spend claim equal to the request, bound to this token', async () => {
       const r = await ask({ maxJobs: 8, maxSpendUsd: 2.5 }, paidEnv())
@@ -204,8 +207,38 @@ describe('postmill bridge token (OpenHiggsBolt)', () => {
       await renderOnly({ maxJobs: 5, maxSpendUsd: 5 }, { ...paidEnv(), POSTMILL_BRIDGE_MAX_SPEND_USD: undefined })
     })
 
+    describe('per-account running total (the spend ledger)', () => {
+      it('reserves each grant against the customer daily cap; the grant that would pass it gets a render-only token, with the reason', async () => {
+        const ledger = ledgerFor({ dailyUsd: 4, monthlyUsd: 6 })
+        expect((await ask({ maxJobs: 2, maxSpendUsd: 3 }, paidEnv(), () => ledger)).json.spend).toMatchObject({ maxSpendUsd: 3 })
+        const second = await ask({ maxJobs: 2, maxSpendUsd: 3 }, paidEnv(), () => ledger)
+        expect(second.status).toBe(200)
+        expect(second.json.spend).toBeUndefined()
+        expect(second.json.spendRefused).toBe('daily_cap')
+        const v = await verifyBridgeToken(second.json.token, verifyKey, want())
+        if (!v.ok) throw new Error('token rejected')
+        expect(v.claims.scope).toEqual(['render'])
+        expect((await ledger.usage('user_9')).day.reservedUsd).toBe(3)
+      })
+      it('without a configured ledger, or when it errors, a paid grant is never signed (render still works)', async () => {
+        const none = await ask({ maxJobs: 2, maxSpendUsd: 1 }, paidEnv(), () => null)
+        expect(none.json).toMatchObject({ spendRefused: 'ledger_not_configured' })
+        expect(none.json.spend).toBeUndefined()
+        const boom = await ask({ maxJobs: 2, maxSpendUsd: 1 }, paidEnv(), () => { throw new Error('no db settings') })
+        expect(boom.json.spendRefused).toBe('ledger_not_configured')
+        const down = await ask({ maxJobs: 2, maxSpendUsd: 1 }, paidEnv(), () => ({ reserve: async () => { throw new Error('db down') } }) as never)
+        expect(down.json.spendRefused).toBe('ledger_unavailable')
+        expect(down.status).toBe(200)
+      })
+      it('a render-only request touches no ledger at all', async () => {
+        const r = await run(post(body()), deps({ env: paidEnv(), getLedger: () => ({ reserve: async () => { throw new Error('must not be called') } }) as never }))
+        expect(r.status).toBe(200)
+        expect(r.json.spendRefused).toBeUndefined()
+      })
+    })
+
     it('a scope or authorization id in the body is never believed', async () => {
-      const r = await run(post({ ...body(), scope: ['generate'], spend: { approved: true, maxJobs: 3, maxSpendUsd: 1, authorizationId: 'forged' } }), deps({ env: paidEnv() }))
+      const r = await run(post({ ...body(), scope: ['generate'], spend: { approved: true, maxJobs: 3, maxSpendUsd: 1, authorizationId: 'forged' } }), deps({ env: paidEnv(), getLedger: () => ledgerFor() }))
       const v = await verifyBridgeToken(r.json.token, verifyKey, want({ scope: 'generate' }))
       if (!v.ok) throw new Error('token rejected')
       expect(v.claims.spend?.authorizationId).toBe(v.claims.jti)
