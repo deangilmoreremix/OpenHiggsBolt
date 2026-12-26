@@ -7,13 +7,23 @@ import { renderProject, type DrawableImage } from './render';
 import { useTemplateFonts } from './personalized/useTemplateFonts';
 import { ensureTemplateFonts, templateFontsLoaded } from './personalized/templateFonts';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
+import WebsitePictures, { type PictureSlot } from './WebsitePictures';
+import { loadImageBlob } from '@/shared/personalization/backgroundRemoval/loadImageBlob';
 import { Hint, chip, inputStyle } from './designerUi';
 import {
-  CATEGORIES, SAMPLE_DATA, TIPS, type TipKey, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
+  CATEGORIES, SAMPLE_DATA, SHARED_SLOTS, TIPS, businessScope, foreignSlots, scopeLabel, type AssetRole, type TipKey, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
 } from './personalized';
 
 type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo';
 type Pic = { src: string; w: number; h: number; img: DrawableImage };
+/** Where a found picture can go in this panel. Each has a real destination; the role is what an approved picture is remembered as. */
+const FOUND_SLOTS: Array<{ key: PicKey; label: string; role: AssetRole; suggestFor?: PictureSlot['suggestFor'] }> = [
+  { key: 'logoUrl', label: 'Business logo', role: 'logo', suggestFor: ['logo'] },
+  { key: 'screenshotUrl', label: 'Website screenshot', role: 'screenshot', suggestFor: ['reference', 'other'] },
+  { key: 'presenterUrl', label: 'Presenter photo', role: 'presenter' },
+  { key: 'contactPhotoUrl', label: 'Contact photo', role: 'contact' },
+  { key: 'photo', label: 'Business photo', role: 'photo', suggestFor: ['product'] },
+];
 const PIC_FIELDS: { key: PicKey; label: string; tip: TipKey }[] = [
   { key: 'screenshotUrl', label: 'Website screenshot', tip: 'screenshot' }, { key: 'presenterUrl', label: 'Presenter photo', tip: 'presenter' }, { key: 'logoUrl', label: 'Business logo', tip: 'logo' },
   { key: 'photo', label: 'Business photo', tip: 'photo' }, { key: 'contactPhotoUrl', label: 'Contact photo', tip: 'contactPhoto' },
@@ -61,7 +71,44 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     setError(null);
     try { setFontFamily(await loadBrandFont(file, document, { confirmed: fontOk })); } catch (e) { setError(e instanceof Error ? e.message : 'That font could not be loaded.'); }
   };
-  const [pics, setPics] = useState<Partial<Record<PicKey, Pic>>>({});
+  const [allPics, setPics] = useState<Partial<Record<PicKey, Pic>>>({});
+  /** The business each picture was placed for (see personalized/assetScope.ts). The presenter's own picture is shared. */
+  const [owners, setOwners] = useState<Record<string, string>>({});
+  const scope = businessScope({ website: form.website, businessName: form.businessName });
+  const initialScope = businessScope({ website: initialData?.website, businessName: initialData?.businessName });
+  const foreign = useMemo(() => foreignSlots(owners, scope), [owners, scope]);
+  /** Only this business's pictures reach the design, the previews and every export. A picture placed for another business is held back. */
+  const pics = useMemo(() => Object.fromEntries(Object.entries(allPics).filter(([k]) => !foreign.includes(k))) as Partial<Record<PicKey, Pic>>, [allPics, foreign]);
+  // A picture that finishes loading after the business was changed belongs to the business now shown, not the one when it started.
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const place = (key: PicKey, pic: Pic, forScope: string = scopeRef.current) => { setPics((p) => ({ ...p, [key]: pic })); setOwners((o) => ({ ...o, [key]: SHARED_SLOTS.has(key) ? '' : forScope })); };
+  /** A found picture is used as it is when the browser may read it; otherwise through the app's own download route (it refuses private addresses). */
+  const bringIn = async (url: string, what: string): Promise<{ src: string; img: DrawableImage }> => {
+    try { return { src: url, img: await loadImage(url) }; } catch { /* the site will not share it with the browser */ }
+    try {
+      const copy = await fileToDataUrl(await loadImageBlob(url));
+      return { src: copy, img: await loadImage(copy) };
+    } catch { throw new Error(`That picture could not be brought in as the ${what} (the site may not share it). Upload it instead.`); }
+  };
+  const slotOps = useRef<Partial<Record<PicKey, number>>>({});
+  const beginSlotOp = (key: PicKey) => { const n = (slotOps.current[key] ?? 0) + 1; slotOps.current[key] = n; return n; };
+  const useFoundPicture = async (url: string, key: PicKey) => {
+    const label = PIC_FIELDS.find((f) => f.key === key)?.label.toLowerCase() ?? 'picture';
+    const mine = beginSlotOp(key);
+    const { src, img } = await bringIn(url, label);
+    if (slotOps.current[key] !== mine) throw new Error(`A newer picture was chosen for the ${label}, so this one was not used.`);
+    const sz = naturalSize(img);
+    place(key, { src, w: sz.w, h: sz.h, img });
+  };
+  /** A picture already cropped here (a data URL, so it is safe to export). */
+  const useCroppedPicture = async (dataUrl: string, key: PicKey) => {
+    const mine = beginSlotOp(key);
+    const img = await loadImage(dataUrl);
+    if (slotOps.current[key] !== mine) throw new Error('A newer picture was chosen for this spot, so the cropped one was not used.');
+    const sz = naturalSize(img);
+    place(key, { src: dataUrl, w: sz.w, h: sz.h, img });
+  };
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | 'All'>('All');
   const [error, setError] = useState<string | null>(null);
@@ -105,7 +152,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       try {
         const img = await loadImage(src as string);
         const sz = naturalSize(img);
-        if (live) setPics((p) => (p[key] ? p : { ...p, [key]: { src: src as string, w: sz.w, h: sz.h, img } }));
+        if (live) { setPics((p) => (p[key] ? p : { ...p, [key]: { src: src as string, w: sz.w, h: sz.h, img } })); setOwners((o) => (o[key] !== undefined ? o : { ...o, [key]: SHARED_SLOTS.has(key) ? '' : initialScope })); }
         return null;
       } catch { return label; }
     })).then((failed) => {
@@ -147,7 +194,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       const src = await fileToDataUrl(file);
       const img = await loadImage(src);
       const s = naturalSize(img);
-      setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
+      beginSlotOp(key);
+      place(key, { src, w: s.w, h: s.h, img });
     } catch (e) { setError(e instanceof Error ? e.message : 'That picture could not be used.'); }
   };
 
@@ -264,6 +312,19 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         ))}
       </div>
 
+        {foreign.length > 0 && (
+          <div role="alert" className="space-y-1 rounded-lg p-2 text-[11px] text-amber-100" style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.3)' }} data-testid="foreign-assets">
+            <p>These pictures were added for another business, so they are left off this design: {foreign.map((k) => FOUND_SLOTS.find((f) => f.key === k)?.label.toLowerCase() ?? k).join(', ')} (from {[...new Set(foreign.map((k) => scopeLabel(owners[k])))].join(', ')}). This design is for {scopeLabel(scope)}.</p>
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" data-testid="foreign-remove" onClick={() => { setPics((p) => Object.fromEntries(Object.entries(p).filter(([k]) => !foreign.includes(k))) as typeof p); setOwners((o) => Object.fromEntries(Object.entries(o).filter(([k]) => !foreign.includes(k)))); }} className="rounded-lg px-2 py-1 text-[11px] font-medium" style={chip(true)}>Remove them</button>
+              <button type="button" data-testid="foreign-keep" onClick={() => setOwners((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, foreign.includes(k) ? scope : v])))} className="rounded-lg px-2 py-1 text-[11px] text-white/80 hover:bg-white/10" style={{ border: '1px solid rgba(255,255,255,0.15)' }}>They are for this business</button>
+            </div>
+          </div>
+        )}
+        <WebsitePictures website={form.website} scope={scope} slots={FOUND_SLOTS.map((f) => ({ key: f.key, label: f.label, role: f.role, filled: !!pics[f.key], suggestFor: f.suggestFor }))}
+          onUse={(url, key) => useFoundPicture(url, key as PicKey)}
+          prepare={async (url) => { const { img } = await bringIn(url, 'picture'); const sz = naturalSize(img); return { image: img, w: sz.w, h: sz.h }; }}
+          onUseCropped={(dataUrl, key) => useCroppedPicture(dataUrl, key as PicKey)} />
         <button type="button" onClick={() => goTo('layouts')} className="rounded-lg px-3 py-1.5 text-[11px] font-medium" style={chip(true)}>Back to layouts</button>
       </div>
     </div>
