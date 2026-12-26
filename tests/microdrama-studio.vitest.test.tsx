@@ -33,6 +33,16 @@ describe('AI Micro Drama screen', () => {
     for (const c of controls) expect(findHelp(c as HTMLElement)?.entry.summary, c.id || c.textContent!).toBeTruthy();
   });
 
+  it('starts on the cheap model and says a drama is at most 6 shots', () => {
+    fetchMock.mockResolvedValue(reply({ job_id: 'a'.repeat(32) }));
+    render(<MicroDramaStudio />);
+    expect(findHelp(generate() as HTMLElement)?.entry.summary).toContain('6 shots');
+    expect(document.body.textContent).toContain('up to 6 shots');
+    type('a story');
+    fireEvent.click(generate());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ video_model: 'ltx-2-19b-image-to-video', clip_seconds: 5, aspect_ratio: '16:9' });
+  });
+
   it('sends the chosen controls and shows the finished video', async () => {
     fetchMock.mockImplementation(async (_url, init) => reply(init?.method === 'POST'
       ? { job_id: 'a'.repeat(32) }
@@ -52,7 +62,7 @@ describe('AI Micro Drama screen', () => {
   it('offers only image-to-video models in the shared picker and follows what the chosen one supports', async () => {
     fetchMock.mockResolvedValue(reply({ job_id: 'a'.repeat(32) }));
     render(<MicroDramaStudio />);
-    expect(document.querySelector('#md-model-btn')!.textContent).toBe('Seedance 2 VIP');
+    expect(document.querySelector('#md-model-btn')!.textContent).toMatch(/ltx 2 19b/i);
     pick('#md-ratio-btn', '1:1');
     openModels();
     const names = modelRows().map(rowName);

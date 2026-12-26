@@ -184,7 +184,7 @@ export default function MicroDramaStudio({ apiKey }) {
                 <span className="text-[#22d3ee] font-black uppercase text-2xl sm:text-4xl sm:mt-1 tracking-tight">AI Micro Drama</span>
               </h1>
               <p className="text-white/40 text-xs sm:text-sm font-medium tracking-wide text-center max-w-lg leading-relaxed px-4">
-                Type one idea. It writes the script, designs the storyboard, generates the frames and clips, and joins them into one short drama.
+                Type one idea. It writes the script, designs the storyboard, generates the frames and clips, and joins them into one short drama of up to 6 shots.
               </p>
               <div className="flex flex-wrap gap-2 justify-center mt-6 px-4">
                 {IDEAS.map((idea) => (
@@ -290,7 +290,7 @@ export default function MicroDramaStudio({ apiKey }) {
                 <span className={PROMPT_CONTROL_LABEL_CLASS}>Advanced</span><PromptChevronIcon />
               </button>
             </PromptControls>
-            <PromptAction onClick={generate} disabled={starting || !!running || !text.trim()} data-help-text="Starts the whole drama. It uses credits from your MuAPI key; no cost estimate is shown.">
+            <PromptAction onClick={generate} disabled={starting || !!running || !text.trim()} data-help-text="Starts the whole drama, up to 6 shots. It uses credits from your MuAPI key; no cost estimate is shown.">
               {starting || running ? 'Working' : <span>Generate</span>}
             </PromptAction>
           </PromptFooter>

@@ -34,4 +34,4 @@ Deploy `apps/microdrama/beam_app.py`, then set `MICRODRAMA_GATEWAY_URL` and `MIC
 
 ## Limits
 
-The video model is chosen in the same model picker as Video Studio, limited to image-to-video models that need only the frame and a prompt (Seedance 2 VIP by default, no fallback to another model). Shape and clip length follow the chosen model. No voiceover, captions or editing. Jobs and finished videos are kept on the gateway's disk, so download them.
+The video model is chosen in the same model picker as Video Studio, limited to image-to-video models that need only the frame and a prompt (LTX 2 19B at 720p by default, no fallback to another model). A drama is at most 6 shots (6 video clips; up to 3 scenes of 2 shots from an idea, one scene from a script) and at most 3 character portraits; `gateway/runner.py` enforces this. Portraits use Z-Image Turbo and frames FLUX.2 Klein (`PORTRAIT_MODEL`, `FRAME_MODEL`). Shape and clip length follow the chosen model. No voiceover, captions or editing. Jobs and finished videos are kept on the gateway's disk, so download them.

@@ -42,7 +42,7 @@ class JobRequest(BaseModel):
     script: str = Field(default="", max_length=20000)
     aspect_ratio: Literal["16:9", "9:16", "1:1"] = "16:9"
     clip_seconds: int | None = None
-    video_model: str = Field(default="seedance-2-vip-image-to-video", max_length=100)
+    video_model: str = Field(default="ltx-2-19b-image-to-video", max_length=100)
 
     @model_validator(mode="after")
     def supported_by_the_model(self):
@@ -119,6 +119,8 @@ def create(req: JobRequest):
         env["VIDEO_ASPECT"] = req.aspect_ratio
         env["CLIP_SECONDS"] = str(req.clip_seconds or 5)  # not sent to models with a fixed length
         env["VIDEO_MODEL"] = req.video_model
+        env.setdefault("PORTRAIT_MODEL", "z-image-turbo")  # also draws frames that show no character
+        env.setdefault("FRAME_MODEL", "flux-2-klein-4b-edit")
         proc = subprocess.Popen([sys.executable, str(RUNNER)], cwd=path, env=env, stdin=subprocess.PIPE, text=True)
         processes[job_id] = proc
     proc.stdin.write(req.model_dump_json(exclude={"owner", "muapi_key", "aspect_ratio", "clip_seconds", "video_model"}))

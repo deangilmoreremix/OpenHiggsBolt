@@ -4,7 +4,7 @@
   "route": "/studio/microdrama",
   "description": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
   "keyFeatures": [
-    "Idea to Video: writes the story and 2-4 scenes for you",
+    "Idea to Video: writes a short story of up to 3 scenes for you",
     "Script to Video: starts from your own scene script",
     "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
     "Optional extra requirements for the story",
@@ -37,7 +37,7 @@
     "Idea to Video",
     "Script to Video"
   ],
-  "modelCapabilities": "Claude on MuAPI writes; Seedream makes portraits; Nano Banana makes frames; the image-to-video model you pick (Seedance 2 VIP by default) makes clips.",
+  "modelCapabilities": "Claude on MuAPI writes; Z-Image Turbo makes portraits and FLUX.2 Klein makes frames; the image-to-video model you pick (LTX 2 19B at 720p by default) makes clips.",
   "advancedFeatures": [
     "Extra requirements for the story"
   ],
@@ -45,6 +45,7 @@
     "finished video"
   ],
   "limitations": [
+    "A drama is at most 6 shots (6 video clips) and draws at most 3 character portraits",
     "Clip lengths and shapes (16:9, 9:16, 1:1) depend on the chosen video model",
     "No voiceover, captions or editing of the script or shots",
     "One drama at a time per user",
@@ -83,8 +84,8 @@
   "bestFor": "Creators who want a short story video without writing a storyboard.",
   "featureExplanations": [
     {
-      "feature": "Idea to Video: writes the story and 2-4 scenes for you",
-      "explanation": "Idea to Video: writes the story and 2-4 scenes for you",
+      "feature": "Idea to Video: writes a short story of up to 3 scenes for you",
+      "explanation": "Idea to Video: writes a short story of up to 3 scenes for you",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script."
     },
@@ -136,7 +137,7 @@
       "description": "Treats your script as one scene."
     }
   ],
-  "modelExplanations": "Pick any image-to-video model in the model picker. Seedance 2 VIP is the default. The chosen model is never swapped for another: if it fails, the job fails. Shape and clip length follow what the model supports.",
+  "modelExplanations": "Pick any image-to-video model in the model picker. LTX 2 19B at 720p is the default. The chosen model is never swapped for another: if it fails, the job fails. Shape and clip length follow what the model supports.",
   "advancedFeatureExplanations": [
     {
       "feature": "Extra requirements",
@@ -186,6 +187,11 @@
     }
   ],
   "limitationDetails": [
+    {
+      "limitation": "A drama is at most 6 shots (6 video clips) and draws at most 3 character portraits",
+      "impact": "Long stories are condensed.",
+      "workaround": "Keep the idea to one clear conflict."
+    },
     {
       "limitation": "Clip lengths and shapes (16:9, 9:16, 1:1) depend on the chosen video model",
       "impact": "Clip lengths and shapes (16:9, 9:16, 1:1) depend on the chosen video model",

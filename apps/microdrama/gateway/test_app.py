@@ -20,7 +20,20 @@ FAKE = textwrap.dedent('''
     import tools.muapi_uploader as up, utils.video as uv
     async def complete(self, prompt, system_prompt=None, timeout=120, fallback=None):
         assert self.api_key == "user-key-123"
-        return fallback or "story"
+        with open(os.environ["LLM_CALLS"], "a") as log:
+            log.write(json.dumps(prompt) + "\\n")
+        if not os.environ.get("BIG_STORY"):
+            return fallback or "story"
+        # A writer that ignores the limit: 5 scenes, 6 shots a scene, 5 characters.
+        role = system_prompt or ""
+        if "casting" in role:
+            names = ["Maya", "Ben", "Cleo", "Dan", "Eve"]
+            return json.dumps({"characters": [{"idx": i, "name": n, "static_features": "s", "dynamic_features": "d"} for i, n in enumerate(names)]})
+        if "storyboard" in role:
+            return json.dumps({"shots": [{"idx": i, "visual_desc": "Maya walks", "motion_desc": "m%d" % i, "audio_desc": "a"} for i in range(6)]})
+        if "scene scripts" in role:
+            return json.dumps({"scenes": [{"script": "SCENE%d" % i} for i in range(5)]})
+        return "story"
     async def url(*a, **k): return "https://api.muapi.ai/x.png"
     import httpx, json
     # The video call is NOT faked at class level: the gateway's override runs and only the network is.
@@ -28,7 +41,8 @@ FAKE = textwrap.dedent('''
         with open(os.environ["CALLS"], "a") as log:
             body = json.loads(request.content) if request.content else None
             log.write(json.dumps([request.method, str(request.url), request.headers.get("x-api-key"), body]) + "\\n")
-        status = int(os.environ.get("MUAPI_STATUS", "200"))
+        refused = os.environ.get("MUAPI_REFUSE", "") in str(request.url)
+        status = int(os.environ.get("MUAPI_STATUS", "200")) if refused else 200
         if request.method == "POST":
             return httpx.Response(status, json={"request_id": "r1"})
         return httpx.Response(200, json={"status": "completed", "outputs": ["https://api.muapi.ai/x.mp4"]})
@@ -40,8 +54,7 @@ FAKE = textwrap.dedent('''
     async def concat(paths, out):
         open(out, "wb").write(b"final"); return out
     llm.MuAPILLM.complete = complete
-    img.MuAPIImageGenerator.generate_image = url
-    img.MuAPIImageGenerator.generate_image_with_reference = url
+    img.POLL_INTERVAL = 0.01
     up.upload_image_from_url = url
     uv.download_video, uv.concatenate_videos = download, concat
 ''')
@@ -55,6 +68,9 @@ def run_job(tmp_path, monkeypatch, **fields):
     monkeypatch.setenv("PYTHONPATH", str(tmp_path))
     monkeypatch.setenv("REAL_UPSTREAM", os.path.abspath(real))
     monkeypatch.setenv("CALLS", str(tmp_path / "calls"))
+    monkeypatch.setenv("LLM_CALLS", str(tmp_path / "llm"))
+    monkeypatch.delenv("PORTRAIT_MODEL", raising=False)
+    monkeypatch.delenv("FRAME_MODEL", raising=False)
     monkeypatch.setattr(gateway, "ROOT", tmp_path / "jobs")
     monkeypatch.setattr(gateway, "processes", {})
     client = TestClient(gateway.app)
@@ -69,6 +85,18 @@ def run_job(tmp_path, monkeypatch, **fields):
     return client, job, state, [json.loads(line) for line in calls.read_text().splitlines()] if calls.exists() else []
 
 
+IMAGE_MODELS = ("z-image-turbo", "flux-2-klein-4b-edit")
+
+
+def posts(calls, *models):
+    """The bodies POSTed to these models."""
+    return [body for method, url, _, body in calls if method == "POST" and url.rsplit("/", 1)[1] in models]
+
+
+def videos(calls):
+    return [c for c in calls if c[0] == "POST" and c[1].rsplit("/", 1)[1] not in IMAGE_MODELS]
+
+
 def test_job_runs_upstream_with_the_users_key_and_chosen_model(tmp_path, monkeypatch):
     client, job, state, calls = run_job(tmp_path, monkeypatch, aspect_ratio="9:16", clip_seconds=10, video_model="kling-v2.1-master-i2v")
     assert state["status"] == "completed", state
@@ -76,28 +104,81 @@ def test_job_runs_upstream_with_the_users_key_and_chosen_model(tmp_path, monkeyp
     assert client.get(state["video_path"]).content == b"final"
     assert "Developing story..." in state["log"]
     assert client.get(f"/jobs/{job}/video?exp=9999999999&sig=bad").status_code == 403
-    method, url, key, body = calls[0]
+    method, url, key, body = videos(calls)[0]
     assert (method, url, key) == ("POST", "https://api.muapi.ai/api/v1/kling-v2.1-master-i2v", "user-key-123")
     assert body["image_url"].startswith("https://") and body["prompt"]
     assert (body["duration"], body["aspect_ratio"]) == (10, "9:16")
 
 
-@pytest.mark.parametrize("sent,endpoint", [(None, "seedance-2-vip-image-to-video"), ("seedance", "seedance-2-vip-image-to-video"), ("kling", "kling-v2.1-master-i2v")])
+@pytest.mark.parametrize("sent,endpoint", [(None, "ltx-2-19b-image-to-video"), ("seedance", "seedance-2-vip-image-to-video"), ("kling", "kling-v2.1-master-i2v")])
 def test_default_and_old_model_names(tmp_path, monkeypatch, sent, endpoint):
     _, _, state, calls = run_job(tmp_path, monkeypatch, **({"video_model": sent} if sent else {}))
     assert state["status"] == "completed", state
-    assert calls[0][1].endswith("/" + endpoint)
-    if endpoint.startswith("seedance"):
-        assert isinstance(calls[0][3]["images_list"], list) and calls[0][3]["duration"] == 5
+    assert videos(calls)[0][1].endswith("/" + endpoint)
+    body = videos(calls)[0][3]
+    if not sent:  # the cheap default: 720p, 5 seconds, shaped by its 16:9 frame
+        assert (body["resolution"], body["duration"]) == ("720p", 5)
+    if sent == "seedance":
+        assert isinstance(body["images_list"], list) and body["duration"] == 5
+
+
+@pytest.mark.parametrize("aspect,size", [("16:9", (1280, 720)), ("9:16", (720, 1280)), ("1:1", (1024, 1024))])
+def test_cheap_image_models_get_only_what_their_schema_takes(tmp_path, monkeypatch, aspect, size):
+    monkeypatch.setenv("BIG_STORY", "1")
+    _, _, state, calls = run_job(tmp_path, monkeypatch, aspect_ratio=aspect)
+    assert state["status"] == "completed", state
+    portraits = posts(calls, "z-image-turbo")
+    assert portraits and all(set(b) == {"prompt", "width", "height"} and (b["width"], b["height"]) == (832, 1248) for b in portraits)
+    frames = posts(calls, "flux-2-klein-4b-edit")
+    assert frames and all(set(b) == {"prompt", "images_list", "aspect_ratio"} and b["aspect_ratio"] == aspect for b in frames)
+
+
+def test_a_frame_without_a_reference_is_drawn_in_the_video_shape(tmp_path, monkeypatch):
+    # The default story's first shot names no character.
+    _, _, state, calls = run_job(tmp_path, monkeypatch)
+    assert state["status"] == "completed", state
+    assert (1280, 720) in [(b["width"], b["height"]) for b in posts(calls, "z-image-turbo")]
+
+
+@pytest.mark.parametrize("mode,scenes", [("idea2video", 3), ("script2video", 1)])
+def test_a_drama_is_at_most_six_shots_and_three_portraits(tmp_path, monkeypatch, mode, scenes):
+    monkeypatch.setenv("BIG_STORY", "1")
+    _, _, state, calls = run_job(tmp_path, monkeypatch, mode=mode, script="INT. BAKERY")
+    assert state["status"] == "completed", state
+    assert len(videos(calls)) == 6
+    assert len(posts(calls, "flux-2-klein-4b-edit")) == 6
+    assert len(posts(calls, "z-image-turbo")) == 3  # portraits are made once, not once per scene
+    prompts = [json.loads(line) for line in (tmp_path / "llm").read_text().splitlines()]
+    boards = [p for p in prompts if p.startswith("Design a storyboard")]
+    assert len(boards) == scenes
+    assert all(f"exactly {6 // scenes} shot" in p for p in boards)
+    motions = [body["prompt"].split(".")[0] for _, _, _, body in videos(calls)]
+    assert motions.count("m5") == scenes  # each scene keeps the writer's closing shot
+    if mode == "idea2video":
+        assert [p.split("Scene Script:\n")[1].split("\n")[0] for p in boards] == ["SCENE0", "SCENE1", "SCENE4"]
+        assert all("at most 3 scenes" in p for p in prompts if p.startswith(("Develop a story", "Based on this story")))
+
+
+@pytest.mark.parametrize("status", [401, 403])
+@pytest.mark.parametrize("model", IMAGE_MODELS)
+def test_a_refused_image_model_fails_the_job_without_placeholders(tmp_path, monkeypatch, status, model):
+    monkeypatch.setenv("BIG_STORY", "1")
+    monkeypatch.setenv("MUAPI_STATUS", str(status))
+    monkeypatch.setenv("MUAPI_REFUSE", "/" + model)
+    _, _, state, calls = run_job(tmp_path, monkeypatch)
+    assert state["status"] == "failed", state
+    assert "image model" in state["error"] and "video_path" not in state
+    assert not videos(calls)
 
 
 @pytest.mark.parametrize("status", [401, 403, 500])
 def test_a_refused_or_failed_model_fails_the_job_without_another_model(tmp_path, monkeypatch, status):
     monkeypatch.setenv("MUAPI_STATUS", str(status))
+    monkeypatch.setenv("MUAPI_REFUSE", "-to-video")
     _, _, state, calls = run_job(tmp_path, monkeypatch, video_model="seedance-2-vip-image-to-video")
     assert state["status"] == "failed", state
     assert "video_path" not in state
-    assert {url for _, url, _, _ in calls} == {"https://api.muapi.ai/api/v1/seedance-2-vip-image-to-video"}
+    assert {url for _, url, _, _ in videos(calls)} == {"https://api.muapi.ai/api/v1/seedance-2-vip-image-to-video"}
 
 
 @pytest.mark.parametrize("fields", [
