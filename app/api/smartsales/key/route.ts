@@ -12,7 +12,7 @@ export const runtime = 'nodejs'
  *   GET    → masked status of the key the pod holds + whether a SmartVideo key is saved (masked). Reads only.
  *   POST   → { consent: true } pushes the SmartVideo key server-to-pod with a short-lived `smartsales-key` token (replaces any key).
  *   DELETE → removes the key from the pod (the SmartVideo key is untouched).
- * Same gate as the session route (Clerk + smartsalesai + verified email). The response never contains a key or a token.
+ * Same gate as the session route (Clerk sign-in + verified email; SmartSales AI is free). The response never contains a key or a token.
  */
 async function localState(): Promise<{ key: string | null; saved: boolean; mask: string | null }> {
   const key = await getOpenAiKeyForUser()

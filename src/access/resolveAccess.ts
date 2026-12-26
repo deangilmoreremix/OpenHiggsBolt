@@ -141,7 +141,7 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
   // Video Outreach needs its own purchase (a `video_outreach` entitlement with a qualifying status).
   const outreachAccess = isSuperUser || hasVideoOutreach(entitlements, data?.status);
   const smartAgentSdrAccess = isSuperUser || hasSmartAgentSdr(entitlements, data?.status);
-  // SmartSales AI is sold on its own: only a qualifying `smartsalesai` purchase (or the super user).
+  // SmartSales AI is free for every signed-in customer (no purchase, no entitlement row).
   const smartSalesAiAccess = isSuperUser || hasSmartSalesAI(entitlements, data?.status);
 
   const hasAccess = baseAccess;
@@ -198,7 +198,7 @@ export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promi
   const viralAccess = isSuperUser || hasSmartVideoViral(entitlements, data?.status);
   const outreachAccess = isSuperUser || hasVideoOutreach(entitlements, data?.status);
   const smartAgentSdrAccess = isSuperUser || hasSmartAgentSdr(entitlements, data?.status);
-  // SmartSales AI is sold on its own: only a qualifying `smartsalesai` purchase (or the super user).
+  // SmartSales AI is free for every signed-in customer (no purchase, no entitlement row).
   const smartSalesAiAccess = isSuperUser || hasSmartSalesAI(entitlements, data?.status);
 
   return {

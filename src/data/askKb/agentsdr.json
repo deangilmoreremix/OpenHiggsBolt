@@ -14,7 +14,11 @@
     "Funnel and sequences with follow-ups, plus analytics",
     "A knowledge base the AI draws on, and an MCP server and public API",
     "Locked preview of the real app, with sample data, before you buy",
-    "Email kit and Free AI (on this device) from the Email kit and Free AI button beside the workspace"
+    "Email kit and Free AI (on this device) from the Email kit and Free AI button beside the workspace",
+    "Meetings: every meeting with someone outside your team, with its recording and notes (connect Google Calendar or Fathom)",
+    "Deal fields and days in stage on each lead",
+    "Tooltips on menu items, buttons, tabs, filters and fields",
+    "SmartAgentSDR Help: full instructions, linked at the top of the studio"
   ],
   "howToUse": "Open the SmartAgentSDR tab (/studio/agentsdr). You are signed in automatically if your account includes SmartAgentSDR.",
   "howToSteps": [

@@ -84,7 +84,7 @@ describe('Advanced AI cost control', () => {
 
   it.each([
     [401, 'UNAUTHENTICATED', /Sign in again/],
-    [403, 'PAYMENT_REQUIRED', /part of SmartSales AI/],
+    [403, 'FORBIDDEN', /not available right now/],
     [403, 'email_not_verified', /Verify your email/],
     [503, 'not_configured', /not available right now/],
   ])('maps %s %s to a recoverable message without developer config text', async (status, error, text) => {

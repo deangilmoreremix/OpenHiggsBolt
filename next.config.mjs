@@ -179,7 +179,11 @@ const nextConfig = {
     ] }]
   },
   async redirects() {
-    return [{ source: '/studio/media-hub', destination: '/studio/smartdownloader', permanent: true }];
+    return [
+      { source: '/studio/media-hub', destination: '/studio/smartdownloader', permanent: true },
+      // GO AI Studio used to live at /studio/muapi-studio.
+      { source: '/studio/muapi-studio', destination: '/studio/go-ai-studio', permanent: true },
+    ];
   },
   // SmartWarmupAI studio: client-side routes of the embedded dashboard (public/smartwarmupai-app) serve its own index.html, and Help
   // pages (public/smartwarmupai-help/**/index.html) resolve their directory URLs. Real files always win (afterFiles).

@@ -38,6 +38,6 @@ export function startInternalWhatsappCampaignScheduler() {
   started = true;
   const interval = Number.isFinite(TICK_INTERVAL_MS) && TICK_INTERVAL_MS >= 1000 ? TICK_INTERVAL_MS : 30_000;
   console.log(`[whatsapp/campaigns/internalScheduler] starting — tick every ${interval}ms`);
-  setInterval(safeTick, interval);
+  setInterval(safeTick, interval).unref();
   setTimeout(safeTick, 7_000);
 }
