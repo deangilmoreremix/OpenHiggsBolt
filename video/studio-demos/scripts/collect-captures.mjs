@@ -13,6 +13,7 @@ const dirs = dirArgs.length ? dirArgs : [path.resolve(root, '../../playwright/ma
 const CLOCK_OFFSET = 0.05; // measured: click at 21.98 on the trace == ~22.0 on the video
 
 const TAGLINES = {
+  agentsdr: 'An AI sales rep for your pipeline',
   image: 'From a sentence to a finished image',
   cinema: 'Cinematic frames, shot in seconds',
   'ai-influencer': 'Design a character in a few clicks',
