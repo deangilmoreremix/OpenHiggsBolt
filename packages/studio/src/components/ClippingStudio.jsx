@@ -258,6 +258,14 @@ export default function ClippingStudio({
   const LEGACY_PERSIST_KEY = "hg_clipping_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   useEffect(() => {
+    if (!fullscreenUrl) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setFullscreenUrl(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreenUrl]);
+  useEffect(() => {
     migrateLegacyPersistKey(LEGACY_PERSIST_KEY, PERSIST_KEY);
   }, [PERSIST_KEY]);
 
@@ -1345,6 +1353,32 @@ export default function ClippingStudio({
           scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
         }
       `}</style>
+      {fullscreenUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          data-testid="clip-fullscreen"
+          onClick={() => setFullscreenUrl(null)}
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-4"
+        >
+          <button
+            type="button"
+            aria-label={copy.headings.closePreview}
+            onClick={() => setFullscreenUrl(null)}
+            className="absolute top-4 right-4 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-bold border border-white/10"
+          >
+            ✕
+          </button>
+          <video
+            src={fullscreenUrl}
+            controls
+            autoPlay
+            playsInline
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-full max-w-full rounded-lg border border-white/10 bg-black"
+          />
+        </div>
+      )}
       <Toaster
         toasterId={CLIPPING_TOASTER_ID}
         position="bottom-right"
