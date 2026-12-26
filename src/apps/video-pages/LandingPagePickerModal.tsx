@@ -13,6 +13,7 @@ import { PageContext, ProfileImagesContext, ProfileVideosContext } from '@/src/l
 import { approvedProfileImages } from '@/src/lib/landingPages/enhance/profileImages.js'
 import { approvedProfileVideos } from '@/src/lib/landingPages/enhance/profileVideos.js'
 import { TEMPLATES, defaultConfig, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
+import { useLibrarySync } from './useLibrarySync'
 import { createLibraryStore, templateToDraftConfig } from '@/src/lib/landingPages/enhance/library.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { createPage, updatePage, addContacts } from '@/src/lib/landingPages/api.js'
@@ -99,7 +100,8 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [mode, setMode] = useState<DiscoveryScope>('deep')   // Quick / Deep / Complete: the page and picture budget of the read (discoveryModes.js)
   const discovery = useBusinessDiscovery({ ownerId })
   const [myTemplates, setMyTemplates] = useState<any[]>([])
-  useEffect(() => { try { setMyTemplates(ownerId ? createLibraryStore(window.localStorage, ownerId).read().templates : []) } catch { setMyTemplates([]) } }, [ownerId])
+  const accountLibrary = useLibrarySync(ownerId)   // templates saved on another device arrive here too (VP-039)
+  useEffect(() => { try { setMyTemplates(ownerId ? createLibraryStore(window.localStorage, ownerId).read().templates : []) } catch { setMyTemplates([]) } }, [ownerId, accountLibrary.version])
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [blocked, setBlocked] = useState<{ message: string }[]>([])   // critical problems the server found when it refused to publish
