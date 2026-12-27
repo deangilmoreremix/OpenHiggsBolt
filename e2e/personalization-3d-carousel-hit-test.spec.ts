@@ -1,6 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
-import { build } from 'esbuild';
+import { createRequire } from 'node:module';
 import path from 'path';
+
+// esbuild is not a direct dependency; resolve it through tsx (a root devDependency that depends on it),
+// the same way scripts/build-fast-discovery.mjs does, so a strict pnpm install resolves it too.
+const requireFromRoot = createRequire(path.resolve(__dirname, '../package.json'));
+const { build } = createRequire(requireFromRoot.resolve('tsx/package.json'))('esbuild') as typeof import('esbuild');
 
 /**
  * Regression test for the landing page's 3D coverflow carousel (.fx-reel / .swiper-coverflow).
