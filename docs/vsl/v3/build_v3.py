@@ -376,11 +376,33 @@ def anchor():
     lst.write_text("".join(f"file '{f}'\n" for f in files))
     vid = PROJ / "assets/video/anchor_video.mp4"
     sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", vid])
-    # narration: one pass, cut only inside silences
-    parts = "".join(f"[0:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,aresample=44100[a{i}];" for i, (a, b) in enumerate(base))
-    fc = parts + "".join(f"[a{i}]" for i in range(len(base))) + f"concat=n={len(base)}:v=0:a=1[a]"
+    # narration: cut only inside silences, on the master's PICTURE clock (atrim works on pts). The master's audio carries about 0.36% more samples per
+    # picture second than its picture (it was squeezed to fit), so each piece comes out slightly longer than its picture. Bring every piece to
+    # exactly the length of its picture with atempo (pitch-preserving, inaudible). Without this the join either overlaps audio timestamps in ~100 places
+    # (what the first v3 build shipped) or pads the picture with a ~1.7 s freeze.
+    import numpy as np
+    sr = 44100
+    pdir = PROJ / "assets/audio/anchor_pieces"
+    pdir.mkdir(parents=True, exist_ok=True)
+    graph = ";".join(f"[0:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,aresample={sr}[a{i}]" for i, (a, b) in enumerate(base))
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", MASTER, "-filter_complex", graph]
+    for i in range(len(base)):
+        cmd += ["-map", f"[a{i}]", "-c:a", "pcm_f32le", "-ac", "1", "-ar", sr, pdir / f"n{i:02d}.wav"]
+    sh(cmd)
+    chunks, worst = [], 0.0
+    for i, (a, b) in enumerate(base):
+        x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(pdir / f"n{i:02d}.wav"), "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True).stdout, dtype=np.float32)
+        want = round((b - a) * sr)
+        rho = len(x) / want
+        worst = max(worst, rho)
+        if abs(rho - 1) > 1e-4:
+            x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"atempo={rho:.6f}", "-f", "f32le", "-"],
+                                             input=x.tobytes(), capture_output=True, check=True).stdout, dtype=np.float32)
+        x = x[:want] if len(x) >= want else np.concatenate([x, np.zeros(want - len(x), dtype=np.float32)])  # exact length (the difference is a few samples of silence)
+        chunks.append(x)
     raw = PROJ / "assets/audio/anchor_audio_raw.wav"
-    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", MASTER, "-filter_complex", fc, "-map", "[a]", "-c:a", "pcm_f32le", "-ac", "1", "-ar", "44100", raw])
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-c:a", "pcm_f32le", str(raw)], input=np.concatenate(chunks).tobytes(), check=True)
+    print(f"anchor narration: {len(base)} pieces brought to picture length (tempo x1.000-x{worst:.4f})")
     if FIX_WAV.exists():
         fix142(raw, base)  # one sentence re-voiced ("over 140 templates"); self-checks that the window holds the old sentence
     aud = PROJ / "assets/audio/anchor_audio.m4a"
