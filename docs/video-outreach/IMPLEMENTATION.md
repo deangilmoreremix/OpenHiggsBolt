@@ -69,7 +69,9 @@ All of this is on one branch and is additive. To remove it: revert the merge com
 - **Tests:** `tests/outreach/research/finish.vitest.test.ts` (26) and `branddeep.vitest.test.ts` (9). Not run against a live worker, and the brand card has not been looked at in a real browser by eye.
 
 
-## VO-06 (recorder, recovery, teleprompter, presenter)
+## VO-06: recording, audio, editing and export
+
+### Recorder, recovery, teleprompter and presenter
 
 Evidence and details: [evidence/vo-06-recorder.md](evidence/vo-06-recorder.md). Levels: implemented / build-verified / browser-verified (synthetic: fake camera and microphone, canvas stand-in for the screen, stand-in host page) / production-verified (none yet).
 
@@ -88,7 +90,6 @@ Evidence and details: [evidence/vo-06-recorder.md](evidence/vo-06-recorder.md). 
 | Studio build | build-verified |
 | Production (go.smartvid.app, smartvid.app) | not verified |
 
-## VO-06: recording, audio, editing and export
 
 ### Audio, editor and metadata
 
@@ -111,3 +112,23 @@ Evidence and details: [evidence/vo-06-recorder.md](evidence/vo-06-recorder.md). 
 | Chain audio late vs picture: 30 ms (noise only) to about 97 ms (gain + noise + leveler) | NOT fixed: one AudioContext per stage; follow-up in `RecorderModal.startRecording` | measured, fake mic |
 
 Details, measurements and limits: `docs/video-outreach/evidence/vo-06-audio-editor.md`. Tests: 14 files, 130 passed in `tests/video-outreach` (38 new).
+
+### Overlays, export, performance and persistence
+
+| Item | Status | Evidence level |
+|---|---|---|
+| Preview/export agreement for overlays, captions, intro/outro, transitions | done: 23 vitest tests build one project and compare preview vs 4 export sizes | unit (pure model) |
+| Approved-only business info in overlays | done: 5 tests (unapproved/expired never drawn) | unit |
+| Export format, resolution, fps, estimate, warnings, download | done: `exportPlan.js`, Export tab UI, 22 tests | unit + Chromium, STAND-IN studio |
+| Real exports (24-file matrix, full composite, campaign video) | verified: exact size/fps/codec/duration, A/V delta 0, overlay boxes | headless Chromium, SYNTHETIC, software encoders |
+| Cancel and retry (render, FFmpeg, studio Stop then Apply) | verified; 3 FFmpeg defects fixed | headless Chromium, SYNTHETIC |
+| Duplicate-job guard, runner idle release (about 694 MB freed after 2 exports) | done | Chromium |
+| Lazy loading of FFmpeg/RNNoise/segmentation | verified none requested at open or on any editor tab | Chromium, STAND-IN |
+| Finishing-only edits skipped FFmpeg (RNNoise never ran) | fixed | Chromium |
+| Intro/outro clips lost on reload | fixed (uploaded, saved) | unit; upload path not exercised in browser |
+| Project persistence | draft/IDB/library round trip tested; unpublished drafts are device-local, no Supabase copy (needs a new table, out of scope) | unit |
+| WebCodecs, StorageManager, File System Access | used with fallbacks | Chromium |
+| OffscreenCanvas, WebGPU, PiP, WASM SIMD | evaluated, not added (no demonstrated benefit) | not run |
+
+Details, file facts and limits: `docs/video-outreach/evidence/vo-06-export.md`.
+

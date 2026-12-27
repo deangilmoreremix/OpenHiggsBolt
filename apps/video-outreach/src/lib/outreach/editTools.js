@@ -18,6 +18,7 @@
 import { buildSegments, keptRanges, normalizeCuts } from './videoEdit.jsx';
 import { FINISH, normalizeFinish, finishWanted } from './finishFilters.js';
 import { normalizeVoiceovers, voiceoverTracks } from './audioInserts.js';
+import { normalizeOutput, isDefaultOutput } from './exportPlan.js';
 // Registers the overlay add-ons (text, image, sticker, lower third, transitions) the timeline renderer looks up.
 import '../editor/addons/index.js';
 
@@ -44,7 +45,7 @@ export function blankEdit() {
   return {
     trimStart: 0, trimEnd: null, cuts: [], before: null, after: null,
     look: { ...LOOK }, audio: { ...AUDIO, voiceovers: [] }, captions: { ...CAPTIONS }, background: { ...BACKGROUND }, finish: { ...FINISH, mute: [] },
-    overlays: [], broll: [], transition: 'none', quality: 'standard', v: 2,
+    overlays: [], broll: [], transition: 'none', quality: 'standard', output: normalizeOutput(), v: 2,
   };
 }
 
@@ -87,8 +88,20 @@ export function normalizeEdit(e = {}) {
     broll: Array.isArray(e.broll) ? e.broll.filter((o) => o && o.id && (o.src || o.kind === 'website')) : [],
     transition: TRANSITIONS.some(([k]) => k === e.transition) ? e.transition : 'none',
     quality: QUALITY.some(([k]) => k === e.quality) ? e.quality : 'standard',
+    output: normalizeOutput(e.output),
     v: 2,
   };
+}
+
+/**
+ * The intro or outro clip as it may be saved with the draft: only one that was uploaded (an https address). A clip that is still a local
+ * file (a blob: address) stops working when the page closes, so it is not saved. (VO-06: picked clips are uploaded, so they survive a reload.)
+ */
+export function savedClip(c) {
+  const src = String(c?.src || '');
+  if (!/^https:\/\/[^\s/]+/i.test(src) || src.length > 2000) return null;
+  const duration = Number(c.duration);
+  return { src, duration: Number.isFinite(duration) && duration > 0 ? Math.round(duration * 1000) / 1000 : 0, name: String(c.name || 'clip').slice(0, 80) };
 }
 
 /** Is this addition filled in per prospect (so it must not be burned into the video)? */
@@ -102,7 +115,7 @@ export function hasRenderableEdits(edit, main) {
   const segs = buildSegments({ main, edits: e, before: e.before, after: e.after });
   const cut = !(segs.length === 1 && segs[0].src === main.src && segs[0].from === 0 && Math.abs(segs[0].to - main.duration) < 0.05);
   return cut || lookChanged(e.look) || e.background.mode !== 'none' || e.captions.burn || e.audio.volume !== 1 || e.audio.louder || !!e.audio.music || e.audio.voiceovers.length > 0 || finishWanted(e.finish)
-    || e.overlays.some((o) => !isPersonal(o)) || e.broll.some((o) => !isPersonal(o)) || e.quality !== 'standard';
+    || e.overlays.some((o) => !isPersonal(o)) || e.broll.some((o) => !isPersonal(o)) || e.quality !== 'standard' || !isDefaultOutput(e.output);
 }
 
 // ---------------------------------------------------------------- silences, captions, chapters
@@ -417,7 +430,7 @@ export function personalTracks(edit, T, { fallbackShot = '' } = {}) {
 /** A key for the recipe as rendered: when it equals the last applied key, the video is up to date. */
 export function recipeKey(edit, sourceUrl) {
   const e = normalizeEdit(edit);
-  return JSON.stringify([sourceUrl, e.trimStart, e.trimEnd, e.cuts, e.look, e.audio, e.captions, e.background, e.finish, e.overlays.filter((o) => !isPersonal(o)), e.broll.filter((o) => !isPersonal(o)), e.transition, e.quality, e.before?.src || null, e.after?.src || null]);
+  return JSON.stringify([sourceUrl, e.trimStart, e.trimEnd, e.cuts, e.look, e.audio, e.captions, e.background, e.finish, e.overlays.filter((o) => !isPersonal(o)), e.broll.filter((o) => !isPersonal(o)), e.transition, e.quality, e.before?.src || null, e.after?.src || null, ...(isDefaultOutput(e.output) ? [] : [e.output])]);
 }
 
 /** The background pass's cache key (the MediaPipe pass is redone only when these change). */
