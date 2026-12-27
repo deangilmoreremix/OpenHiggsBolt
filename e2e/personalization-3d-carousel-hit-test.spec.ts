@@ -84,6 +84,7 @@ test.describe('3D carousel hit-testing (real browser)', () => {
 
     // Real hover over the card video (away from the tab) so the 1.045 zoom is applied.
     const video = page.locator('.slide-frame video');
+    await expect(video).toBeVisible();
     const vb = (await video.boundingBox())!;
     await page.mouse.move(vb.x + vb.width * 0.7, vb.y + vb.height * 0.5);
     await expect
