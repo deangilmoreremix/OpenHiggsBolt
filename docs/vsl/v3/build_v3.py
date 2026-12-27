@@ -283,14 +283,19 @@ def render(name):
 # ---------------------------------------------------------------- anchor cut (master 177 -> 733)
 # Black frames in the master that sit under narration: (black_start, black_end, start of same-studio footage to show instead)
 # A negative replacement start means HOLD: show the frame at |start| for the whole patched stretch (used where the page sat blank for seconds).
-PATCHES = [(177.10, 178.30, 178.5), (438.76, 440.16, 443.0), (476.96, 478.28, 479.0), (496.08, 497.24, 499.7),
+PATCHES = [(177.10, 178.30, 178.5), (476.96, 478.28, 479.0),  # the 438.76 and 496.08 black frames now sit inside the Lip Sync / VFX hold patches below
            (618.64, 619.2, 623.0), (620.8, 621.28, 624.0),
            # Recipes: workflow page -> 0.3 s Agents flash -> 1.4 s wrong start screen -> 4.4 s blank page -> grid at 645.80. Hold the clean grid (static 645.8-649.4).
-           (639.90, 645.80, -646.20)]
+           (639.90, 645.80, -646.20),
+           # Weak b-roll fixes: hold the footage the narration is describing over the wrong start-screen / flash frames.
+           (390.30, 395.60, -396.80),   # "Need a voice over? Pick a speech model..." -> Minimax Speech form (was the music player)
+           (416.55, 418.70, -416.30),   # "Marketing studio..." -> Marketing Studio card (was a Nano Banana start screen)
+           (438.30, 441.70, -442.30),   # "Lip sync..." -> Lip Sync Studio (was a white flash + Nano Banana start screen)
+           (495.10, 499.90, -501.10)]   # "VFX studio..." -> AI VFX Studio (was AI Influencer result, flashes, Nano Banana start screen)
 # Shorter dark flashes (page reloads in the recording): hold the stable screen from just before the flash instead.
 # start of the replacement = (flash_start - 0.10) - (flash_len + 0.22) - 0.05
 PATCHES += [(bs, be, round(bs - 0.15 - (be - bs + 0.22), 2)) for bs, be in
-            [(187.16, 187.48), (416.56, 416.88), (418.12, 418.24), (442.12, 442.28), (456.28, 456.44), (499.44, 499.64), (628.84, 629.16)]]
+            [(187.16, 187.48), (442.12, 442.28), (456.28, 456.44), (628.84, 629.16)]]  # 416.56, 418.12 and 499.44 flashes sit inside the hold patches
 
 
 def q(x):
