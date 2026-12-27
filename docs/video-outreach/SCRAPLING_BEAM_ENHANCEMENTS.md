@@ -31,4 +31,4 @@ Netlify serves a hand-maintained copy under `netlify/functions/_personalization`
 
 ## VO-05 worker additions (source only, not deployed)
 
-Worker `2026.12.27`: `basis` (extracted/inferred) on every fact and `business_profile.provenance`, finished-result cache, shared per-host throttle, job progress in the checkpoint row, headless-browser limit, stable asset ids. See `services/scrapling-worker/README.md` and `docs/video-outreach/evidence/vo-05-worker-reconciliation.md`. The worker in `remix-new-editor` `develop` has diverged from this one (finding in that file); it was not updated.
+Worker `2026.12.28` (`2026.12.27` plus the remix-new-editor parity merge): `basis` (extracted/inferred) on every fact and `business_profile.provenance`, finished-result cache, shared per-host throttle, job progress in the checkpoint row, headless-browser limit, stable asset ids. See `services/scrapling-worker/README.md` and `docs/video-outreach/evidence/vo-05-worker-reconciliation.md`. The divergence found with `remix-new-editor` `develop` is closed on branch `feat/vo-05-parity` (and `claude/vo-05-worker-parity` there): see `docs/scrapling-worker/VO-05-PARITY.md`.

@@ -222,6 +222,7 @@ class ScraplingCrawler:
         self._rendered_pages = 0
         self._pages_known = 0
         self._last_payload: dict | None = None
+        self._pages_fetched = 0  # documents read at _http_get (VO-05 parity: from the RNE usage counters)
         # What a browser actually showed for the first page it rendered (see _render_sync). None when no page was rendered.
         self._rendered_style: dict | None = None
 
@@ -235,6 +236,14 @@ class ScraplingCrawler:
             self.config.checkpoint_dir,
             f"crawl_{int(self._start_time)}_{os.getpid()}.json",
         )
+
+    def usage_snapshot(self) -> dict:
+        """Pages fetched, bytes read, seconds since start and the mode. Counts only."""
+        with self._bytes_lock:
+            pages, size = self._pages_fetched, self._bytes_fetched
+        elapsed = round(time.monotonic() - self._start_time, 2) if self._start_time else 0.0
+        return {"pages_fetched": pages, "bytes_fetched": size, "elapsed_seconds": elapsed,
+                "mode": self.config.depth + ("+render" if self.config.render_js else "")}
 
     async def stop(self) -> None:
         # Static/stealth fetchers use classmethods; nothing to close.
@@ -1075,6 +1084,7 @@ class ScraplingCrawler:
                             if len(body) > limit:
                                 break
                         with self._bytes_lock:
+                            self._pages_fetched += 1
                             self._bytes_fetched += min(len(body), limit)
                         return resp.status_code, bytes(body[:limit]).decode(resp.encoding or "utf-8", errors="replace")
         except Exception:

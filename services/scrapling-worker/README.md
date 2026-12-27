@@ -27,6 +27,7 @@ crawler.py        CoreEngine crawl loop, asset extraction, JS-shell escalation, 
 business_extractor.py  Contacts, hours, catalog, testimonials, offers, CTAs, brand
 structured_facts.py    JSON-LD FAQs, jobs, menu items, listings, credentials
 site_signals.py   Phase 26: FAQs, ratings/reviews, events, team, headlines, industry hints
+published_facts.py  Microdata and labelled-text FAQ pairs, events and the one published rating (the remix-new-editor worker's addition)
 checkpoints.py    File-based checkpoint store (resume / cancellation)
 requirements.txt  Pinned dependencies
 tests/            Unit tests
@@ -106,7 +107,7 @@ A full page with a reCAPTCHA contact form, a login link or the word Cloudflare i
 
 ### Usage metering
 
-`result.usage` (and `usage` on the status response) = `{pages_crawled, bytes_fetched, duration_ms, pages_blocked}` per job.
+`result.usage` (and `usage` on the status response) = `{pages_crawled, bytes_fetched, duration_ms, pages_blocked, pages_fetched, elapsed_seconds, mode}` per job (`pages_fetched`/`elapsed_seconds`/`mode` are the names the remix-new-editor worker used; `mode` is the depth, plus `+render` when a browser was allowed). While a crawl runs, the status route reports the live counts.
 `bytes_fetched` is the response body bytes read from the network for the job (pages, sitemap, robots, CSS), capped per
 response by the body limit. Metering only; there is no billing logic. A job resumed from a checkpoint meters only the
 resumed run.
@@ -156,7 +157,7 @@ If a request arrives for a site (www ignored) that is already being read with th
 
 ## VO-05 additions (worker source only: REQUIRES REDEPLOY, nothing here has run on Beam)
 
-Worker version `2026.12.27`. All additive; no key was renamed or removed. Details and evidence level per category:
+Worker version `2026.12.28` (`2026.12.27` plus the parity merge below). All additive; no key was renamed or removed. Details and evidence level per category:
 `docs/video-outreach/evidence/vo-05-worker-reconciliation.md`; what ran locally: `docs/video-outreach/evidence/vo-05-worker-local-runs.md`.
 
 | Feature (`/health` features) | What it does |
@@ -168,3 +169,14 @@ Worker version `2026.12.27`. All additive; no key was renamed or removed. Detail
 | `browser_limit` | At most `SCRAPLING_MAX_BROWSERS` (default 1) headless browsers at once across all jobs; a page that cannot get a slot within 30 s is read from its static HTML. Each `StealthyFetcher.fetch` call opens and closes its own browser, so no Chromium outlives its page. |
 
 Not changed: the Quick/Deep/Complete page budgets (8/24/40 default; caller maximum 50/24/40), robots handling, SSRF checks, challenge detection, retry rule (one retry after 429/503), the 300 s job limit, the concurrency gate (3 jobs), `beam_app.py` resources (2 shared CPUs, 4 GiB, no GPU, one container, `keep_warm_seconds=10`).
+
+## Parity with the remix-new-editor worker (2026.12.28)
+
+The two repositories had diverged: remix-new-editor `develop` carried one extra change (`b2d6306be`, 2026-12-16) that this copy lacked. It is merged here, and the folder is now byte-identical in both repositories (`node scripts/worker-parity.mjs --compare <other repo>`). Decisions per file are in `docs/scrapling-worker/VO-05-PARITY.md`.
+
+| `/health` feature | What it adds |
+|---|---|
+| `microdata_facts` | `published_facts.py`: schema.org microdata FAQ pairs (`method: microdata`, kept ahead of a heading-guess pair for the same question), pairs marked by a `faq-question`/`faq-answer` class (`page-markup`), microdata and HTML events, and one published rating from an AggregateRating block or from text that says outright it is a rating (`RatingSummary.method`: `json-ld`, `microdata` or `page-text`; used only when no page's JSON-LD publishes one). Nothing is computed or averaged. JSON-LD events now cap field lengths, resolve relative links and refuse non-http links. |
+| `job_usage` | `usage` on the status route while the crawl runs (live `pages_fetched`, `bytes_fetched`, `elapsed_seconds`, `mode`) and the same names added to the finished `JobUsage`. `/usage` also totals `pages_fetched` and `bytes_fetched`. |
+
+`basis` rules (provenance.py) cover the new rows: `microdata` is extracted, `page-markup` and `page-text` are inferred.

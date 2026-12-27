@@ -429,6 +429,7 @@
   "rating_summary": {
    "best": null,
    "count": 212,
+   "method": "json-ld",
    "source_url": "https://riverside.example/",
    "value": 4.8
   },

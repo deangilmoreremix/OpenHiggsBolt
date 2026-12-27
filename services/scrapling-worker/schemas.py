@@ -179,6 +179,7 @@ class RatingSummary(BaseModel):
     count: Optional[int] = None
     best: Optional[float] = None
     source_url: str
+    method: str = "json-ld"  # json-ld | microdata | page-text (a visible sentence that labels itself a rating)
 
 
 class Offer(BaseModel):
@@ -249,7 +250,7 @@ class FaqItem(BaseModel):
     question: str
     answer: str
     source_url: str
-    method: str  # json-ld | page-markup
+    method: str  # json-ld | microdata | page-markup
     confidence: float
     basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
@@ -271,7 +272,7 @@ class PublishedEvent(BaseModel):
     location: Optional[str] = None
     url: Optional[str] = None
     source_url: str
-    method: str  # json-ld
+    method: str  # json-ld | microdata | page-markup
     confidence: float
     basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
@@ -392,6 +393,10 @@ class JobUsage(BaseModel):
     bytes_fetched: int = 0  # response body bytes read over the network for this job (pages, sitemap, robots, css)
     duration_ms: int = 0
     pages_blocked: int = 0  # pages that were a challenge / block page and were skipped
+    # Live counters (kept from the remix-new-editor worker, whose status route and client type read these names). Counts only; no price is assumed.
+    pages_fetched: int = 0  # documents read over the network
+    elapsed_seconds: float = 0.0
+    mode: str = ""  # the depth, plus "+render" when a browser was allowed
 
 
 # ── Discovery response ───────────────────────────────────────────────────────

@@ -207,7 +207,7 @@ def test_a_render_that_cannot_get_a_browser_slot_falls_back_to_static_html(monke
 def test_worker_reports_the_new_features():
     info = worker.build_info()
     assert {"provenance", "result_cache", "host_throttle", "progress_state", "browser_limit"} <= set(info["features"])
-    assert info["version"] == "2026.12.27"
+    assert info["version"] == "2026.12.28"
 
 
 # -- stable asset ids ------------------------------------------------------------------------------------------------------------
