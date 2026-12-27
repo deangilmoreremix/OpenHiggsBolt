@@ -37,7 +37,7 @@ describe('header studio menu groups', () => {
   it('never leads a group with an upgrade-only studio', () => {
     for (const group of TAB_GROUPS) {
       const ids = groupItemIds(group);
-      if (ids.length > 1) expect(TAB_BADGES[ids[0]]).toBeUndefined();
+      if (ids.length > 1) expect(TAB_BADGES[ids[0]]).not.toBe('Upgrade');
     }
   });
 
@@ -53,6 +53,10 @@ describe('header studio menu groups', () => {
     // Edit, Publish and Marketing & Outreach studios are all in Finish, in section order.
     const finish = groupItemIds(TAB_GROUPS.find((g) => g.id === 'finish'));
     expect(finish).toEqual(['smartdownloader', 'clipping', 'edit', 'smartchat', 'thumbnail-studio', 'smartwarmupai', 'video-outreach', 'smartreports', 'agentsdr', 'smartsales']);
+  });
+
+  it('tags the bonus studios', () => {
+    for (const id of ['smartsales', 'smartreports', 'smartchat', 'smartdownloader', 'muapi-studio']) expect(TAB_BADGES[id], id).toBe('Bonus');
   });
 
   it('describes every studio', () => {
