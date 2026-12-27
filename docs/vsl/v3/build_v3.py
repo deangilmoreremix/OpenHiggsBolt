@@ -282,8 +282,11 @@ def render(name):
 
 # ---------------------------------------------------------------- anchor cut (master 177 -> 733)
 # Black frames in the master that sit under narration: (black_start, black_end, start of same-studio footage to show instead)
+# A negative replacement start means HOLD: show the frame at |start| for the whole patched stretch (used where the page sat blank for seconds).
 PATCHES = [(177.10, 178.30, 178.5), (438.76, 440.16, 443.0), (476.96, 478.28, 479.0), (496.08, 497.24, 499.7),
-           (618.64, 619.2, 623.0), (620.8, 621.28, 624.0), (641.4, 643.96, 645.0)]
+           (618.64, 619.2, 623.0), (620.8, 621.28, 624.0),
+           # Recipes: workflow page -> 0.3 s Agents flash -> 1.4 s wrong start screen -> 4.4 s blank page -> grid at 645.80. Hold the clean grid (static 645.8-649.4).
+           (639.90, 645.80, -646.20)]
 # Shorter dark flashes (page reloads in the recording): hold the stable screen from just before the flash instead.
 # start of the replacement = (flash_start - 0.10) - (flash_len + 0.22) - 0.05
 PATCHES += [(bs, be, round(bs - 0.15 - (be - bs + 0.22), 2)) for bs, be in
@@ -312,7 +315,7 @@ def anchor_segments():
             if a <= bs and be <= b:
                 if bs > cur:
                     segs.append((cur, bs, cur, bs))
-                segs.append((bs, be, q(ps), q(ps) + (be - bs)))
+                segs.append((bs, be, q(abs(ps)), q(abs(ps)) + (0 if ps < 0 else be - bs)))  # hold: zero-length source
                 placed.add(bs)
                 cur = be
         segs.append((cur, b, cur, b))
@@ -358,7 +361,10 @@ def anchor():
         for b0, b1, bx, by, bw, bh in BOXES:  # cover the leaked text card where this part's picture overlaps it
             if pa < b1 and pb > b0:
                 vf += f",drawbox=x={bx}:y={by}:w={bw}:h={bh}:color=0x06090d:t=fill:enable='between(t,{max(0, b0 - pa):.2f},{b1 - pa:.2f})'"
-        static = pa == aa and is_static(aa, ab)
+        hold = pb == pa  # one frame held for the whole part
+        static = hold or (pa == aa and is_static(aa, ab))
+        if hold:
+            vf += f",trim=end_frame=1,tpad=stop_mode=clone:stop_duration={d:.4f},fps={FPS}"
         if static:
             nzoom += 1
         if reuse and i < len(old_segs) and f.exists() and [round(x, 4) for x in old_segs[i]] == [round(x, 4) for x in (aa, ab, pa, pb)]:
