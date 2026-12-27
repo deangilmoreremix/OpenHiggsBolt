@@ -21,7 +21,7 @@ Shows a full-length "deep dive" video for each studio and surface (32 after Vibe
 Landing page, the "Deep dives" section right under "Studio demos". Links like `/#deep-dive-image` open a specific one.
 
 ## Depends on
-- Videos and posters in `public/deep-dives/<id>.mp4|.jpg` (720p, encoded from the recordings in `docs/vsl/deep-dive/`; the Playwright and Kokoro build is described in that folder's README). Since 2026-12-17 these are the "lively" cuts: the same recordings with zoom onto the active control, a highlight ring, a lower-third and a "Studio N / 33" counter, and long waits trimmed (about 72 minutes in total). Known gaps to fix in a later render: silent stretches in Design Agent, Layers, Motion Director, Workflows, Edit and Audio.
+- Videos and posters in `public/deep-dives/<id>.mp4|.jpg` (720p, encoded from the recordings in `docs/vsl/deep-dive/`; the Playwright and Kokoro build is described in that folder's README). Since 2026-12-17 these are the "lively" cuts: the same recordings with zoom onto the active control, a highlight ring, a lower-third and a "Studio N / 33" counter, and long waits trimmed (about 72 minutes in total). On 2026-12-26 the sections of Design Agent, Layers, Motion Director, Workflows, Edit, Audio, Skills and Agents that ran silent were re-rendered at up to 5x footage speed (dead tails trimmed), so none of the 33 has a silent stretch over 4 seconds; those eight are shorter than before. Known app bugs seen in the recordings are listed in `docs/vsl/deep-dive/app-bugs-found.md`.
 - `src/data/studioDeepDiveDurations.json` holds each video's length in seconds (regenerate with ffprobe when files change).
 - Recordings use mocked generation and sample data, so results shown are placeholders; the section says so.
 
