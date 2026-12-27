@@ -1,0 +1,31 @@
+import { chromium } from '/tmp/claude-0/ohb-vo06-b/node_modules/playwright-core/index.mjs';
+import fs from 'node:fs';
+const B = 'http://localhost:3236';
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--host-resolver-rules=MAP sb.test 127.0.0.1', '--ignore-certificate-errors', '--no-proxy-server', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${process.cwd()}/files/noisy.wav`, '--autoplay-policy=no-user-gesture-required'] });
+const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1500, height: 1000 }, permissions: ['microphone', 'camera'] }); const page = await ctx.newPage();
+page.on('pageerror', (e) => console.log('PAGEERR', e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource|usage event|CORS/.test(m.text())) console.log('CONSOLE', m.text().slice(0, 200)); });
+
+await page.addInitScript(() => { Object.defineProperty(window, '__ovHostAccess', { value: () => true, writable: false }); window.__smartvideo_entitlement__ = { hasFullAccess: true }; localStorage.setItem('smartvideo-outreach-onboarding-v1:guest', JSON.stringify({ step: 5, goal: 'personal', completedAt: new Date().toISOString(), firstVideo: 'made' })); localStorage.setItem('outreach-draft-v1', JSON.stringify({ name: 'VO06 rec', video: { url: `${location.origin}/files/clip.mp4`, duration: 8, hasAudio: true, type: 'video/mp4', width: 640, height: 360 } })); });
+await page.goto(`${B}/video-outreach-app/`); await page.waitForTimeout(2000);
+await page.getByText('Continue', { exact: true }).first().click(); await page.waitForTimeout(1500);
+await page.getByText('Record', { exact: true }).first().click(); await page.waitForTimeout(1500);
+await page.locator('[data-editor-record="camera"]').click(); await page.waitForTimeout(2500);
+await page.screenshot({ path: 'rec0.png' }); console.log(await page.evaluate(() => ({ host: typeof window.__ovHostAccess, hv: window.__ovHostAccess?.(), dialogs: [...document.querySelectorAll('[role=dialog]')].map((d) => d.getAttribute('aria-label') + ':' + d.textContent.slice(0, 80)), overlays: document.querySelectorAll('.modal-overlay, [class*=recorder]').length }))); await page.locator('[data-action="toggle-settings"]').first().click({ timeout: 8000 }).catch(async () => { console.log('no settings button; body:', (await page.evaluate(() => document.body.innerText)).slice(0, 300)); }); await page.waitForTimeout(800);
+const q = (s) => page.locator(s);
+console.log('settings visible', await q('[data-recorder-settings]').count(), 'gain slider', await q('[data-audio-gain]').count());
+await q('[data-audio-setting="reduceNoise"]').check(); await page.waitForTimeout(500);
+await q('[data-audio-setting="voiceLeveler"]').check(); await page.waitForTimeout(500);
+await q('[data-audio-gain]').evaluate((el) => { el.value = '6'; el.dispatchEvent(new Event('change')); }); await page.waitForTimeout(600);
+console.log('gain label', (await page.evaluate(() => document.querySelector('[data-audio-gain]').closest('label').querySelector('span').textContent)));
+const t0 = Date.now();
+await q('[data-action="mic-test"]').click();
+await page.waitForSelector('[data-mic-test-original]', { timeout: 30000 });
+console.log('mic test took ms', Date.now() - t0);
+const res = await page.evaluate(async () => {
+  const dur = (a) => new Promise((r) => { const x = document.querySelector(a); if (x.duration && isFinite(x.duration)) return r(x.duration); x.addEventListener('loadedmetadata', () => r(x.duration), { once: true }); x.load(); setTimeout(() => r(-1), 4000); });
+  const rms = async (sel) => { const a = document.querySelector(sel); const buf = await (await fetch(a.src)).arrayBuffer(); const c = new OfflineAudioContext(1, 1, 48000); const ab = await c.decodeAudioData(buf); const d = ab.getChannelData(0); let s = 0; let pk = 0; for (const v of d) { s += v * v; pk = Math.max(pk, Math.abs(v)); } return { seconds: ab.duration, rmsDb: 20 * Math.log10(Math.sqrt(s / d.length)), peak: pk }; };
+  return { original: await rms('[data-mic-test-original]'), enhanced: await rms('[data-mic-test-playback]'), caption: [...document.querySelectorAll('[data-recorder-settings] small')].map((s) => s.textContent).filter((t) => /Original|Enhanced|Both were|Not available/.test(t)).join(' | ') };
+});
+console.log(JSON.stringify(res, null, 1));
+await page.screenshot({ path: 'rec-ab.png' });
+await browser.close();

@@ -63,6 +63,10 @@ user's device; no audio is uploaded.
   of RNNoise, by the Jitsi project; used unmodified (`dist/rnnoise-sync.js`, bundled into the recorder's AudioWorklet). A copy of the licence is
   in the package (`apps/video-outreach/node_modules/@jitsi/rnnoise-wasm/LICENSE`) and at <http://www.apache.org/licenses/LICENSE-2.0>.
 
+- **mediainfo.js** 0.3.x — BSD 2-Clause License (<https://github.com/buzz/mediainfo.js>), a WebAssembly build of MediaInfoLib by MediaArea.net
+  (BSD 2-Clause). Used unmodified in the browser to read a video's duration, size, codecs, frame rate, bitrate, container and audio sample rate
+  (`apps/video-outreach/src/lib/editor/metadataExtractor.js`); the `.wasm` is emitted by the studio build and loaded from this site. Nothing is uploaded.
+
 ## Warmbly dashboard
 
 `apps/warmbly-web/` contains the dashboard from <https://github.com/warmbly/warmbly>, licensed under the Apache License 2.0 (copy in `apps/warmbly-web/LICENSE`). See `apps/warmbly-web/UPSTREAM.md` for the source commit and local changes.
