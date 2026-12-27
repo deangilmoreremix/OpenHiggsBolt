@@ -318,7 +318,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor: launchFullEditor 
     try {
       const opened = await launchFullEditor({ previewSettings: inputProps.settings })
       if (!live.current) return
-      if (opened === false) setHandoffNote('The full editor is not available for this video.')
+      if (opened !== true) setHandoffNote('The full editor is not available for this video.')
       else { handedOff.current = true; onClose() }
     } catch {
       if (live.current) setHandoffNote('Could not open the full editor. Try again.')
