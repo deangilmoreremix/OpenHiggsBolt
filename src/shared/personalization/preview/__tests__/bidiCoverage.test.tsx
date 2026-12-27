@@ -55,7 +55,7 @@ describe('placeForOverrides: studio captions place the words themselves (final27
 
 describe('word / unit entrance keeps a forced direction (final27)', () => {
   const run = (rows: string[], mode: 'word' | 'char' | 'line', plain: boolean) => render(
-    <MotionText lines={rows} rows mode={mode} frame={90} startFrame={0} fps={30} fontSizePx={40} plain={plain} animation="fade" />,
+    <MotionText lines={rows} rows mode={mode} frame={90} startFrame={0} fps={30} motion={undefined} fontSizePx={40} plain={plain} animation="fade" />,
   )
   it('a row that starts inside an override begins with the control, in plain units only', () => {
     const rows = [`Save ${RLO}big deal`, 'now and then', `later${PDF} on`]
