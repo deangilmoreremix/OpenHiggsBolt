@@ -2689,15 +2689,19 @@ export default function VideoStudio({
   // ── render ────────────────────────────────────────────────────────────────
   // "Edit video" from the Library.
   useEditVideo("video", ({ url }) => {
-    let target = resolveMediaTarget("video");
-    // Unless the model already selected takes a video, open on the watermark remover (what the "video ready" hint says).
-    if (!target || target.variant.model.id !== selectionRef.current.selectedModel) {
-      const remover = videoModelCatalog.variantById.get("video-watermark-remover");
-      if (remover && getModelMediaCapabilities(remover.model).video.maxItems > 0) {
-        target = { variant: remover, mode: "v2v", family: videoModelCatalog.familyByVariantId.get("video-watermark-remover") };
-      }
+    // Keep the selected model when it takes a video outside a workflow. Otherwise open on the watermark
+    // remover (what the "video ready" hint says): a workflow reads its own media slots, not this one.
+    const { selectedModel: current, selectedWorkflowId: workflowId } = selectionRef.current;
+    const takesVideo = (entry) => entry && getModelMediaCapabilities(entry.model).video.maxItems > 0;
+    let variant = videoModelCatalog.variantById.get(current);
+    if (workflowId || !takesVideo(variant)) {
+      variant = videoModelCatalog.variantById.get("video-watermark-remover");
+      if (!takesVideo(variant)) return;
+      reconcileReferencesForModel(variant.model);
+      applySelectedVariant(variant, "v2v", videoModelCatalog.familyByVariantId.get(variant.model.id));
     }
-    if (target) applyReferenceUrls("video", [url], target);
+    // Replace, don't append: the chosen video is the one to edit.
+    setUploadedVideoUrls([url]);
   });
 
   return (
