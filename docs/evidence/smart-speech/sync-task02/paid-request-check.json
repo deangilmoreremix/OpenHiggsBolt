@@ -1,0 +1,161 @@
+{
+ "headtts": {
+  "label": "headtts",
+  "engine": "headtts",
+  "language": "en",
+  "voice": "am_adam",
+  "card": "HeadTTS timed voices (free, in your browser): HeadTTS (Kokoro with word timing, English). Downloaded to this browser. Free: nothing is sent to a paid service.",
+  "downloadButtonShown": false,
+  "cancelled": {
+   "summary": "Cancelled \u00b7 0 of 2 done",
+   "saveButtons": 0,
+   "statuses": [
+    "running",
+    "cancelled"
+   ],
+   "downloadedFlag": "1"
+  },
+  "jobs": [
+   "Compiler Works Done\u201cHi Grace, Compiler Works gets the walnut discount.\u201d \u00b7 3.7sSave audio",
+   "Analytical Engines Done\u201cHi Ada, Analytical Engines gets the lantern discount.\u201d \u00b7 4.1sSave audio"
+  ],
+  "dialogs": [],
+  "requestedTexts": [
+   "Hi Grace, Compiler Works gets the walnut discount.",
+   "Hi Ada, Analytical Engines gets the lantern discount."
+  ],
+  "workerCalls": [
+   {
+    "voice": "am_adam",
+    "language": "en-us"
+   },
+   {
+    "voice": "am_adam",
+    "language": "en-us"
+   }
+  ],
+  "modelRequests": 2,
+  "onnxRequests": 0,
+  "huggingFaceRequests": [
+   "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/am_adam.bin",
+   "us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/cd342ec9d00ca109a0dfc3952706a98f523e0f28a1663fb282fa40a3023c14bc"
+  ],
+  "hostsThisPage": [
+   "clerk.example.com",
+   "fonts.googleapis.com",
+   "fonts.gstatic.com",
+   "cdn.jsdelivr.net",
+   "huggingface.co",
+   "us.aws.cdn.hf.co"
+  ],
+  "requestCheck": {
+   "captured": 56,
+   "hosts": [
+    "127.0.0.1:3261",
+    "cdn.jsdelivr.net",
+    "clerk.example.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+   ],
+   "paid": [],
+   "unknownHosts": []
+  },
+  "wavs": {
+   "grace": {
+    "file": "headtts-grace__en.wav",
+    "codec": "pcm_s16le",
+    "sampleRate": "44100",
+    "channels": 1,
+    "durationSec": 3.7,
+    "mean": -19.2,
+    "max": -1.5
+   },
+   "ada": {
+    "file": "headtts-ada__en.wav",
+    "codec": "pcm_s16le",
+    "sampleRate": "44100",
+    "channels": 1,
+    "durationSec": 4.1,
+    "mean": -19.5,
+    "max": 0
+   }
+  }
+ },
+ "headtts-reuse": {
+  "label": "headtts",
+  "engine": "headtts",
+  "language": "en",
+  "voice": "am_adam",
+  "card": "HeadTTS timed voices (free, in your browser): HeadTTS (Kokoro with word timing, English). Downloaded to this browser. Free: nothing is sent to a paid service.",
+  "downloadButtonShown": false,
+  "jobs": [
+   "Compiler Works Done\u201cHi Grace, Compiler Works gets the walnut discount.\u201d \u00b7 3.7sSave audio",
+   "Analytical Engines Done\u201cHi Ada, Analytical Engines gets the lantern discount.\u201d \u00b7 4.1sSave audio"
+  ],
+  "dialogs": [],
+  "requestedTexts": [
+   "Hi Grace, Compiler Works gets the walnut discount.",
+   "Hi Ada, Analytical Engines gets the lantern discount."
+  ],
+  "workerCalls": [
+   {
+    "voice": "am_adam",
+    "language": "en-us"
+   },
+   {
+    "voice": "am_adam",
+    "language": "en-us"
+   }
+  ],
+  "modelRequests": 2,
+  "onnxRequests": 0,
+  "huggingFaceRequests": [
+   "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/am_adam.bin",
+   "us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/cd342ec9d00ca109a0dfc3952706a98f523e0f28a1663fb282fa40a3023c14bc"
+  ],
+  "hostsThisPage": [
+   "clerk.example.com",
+   "fonts.googleapis.com",
+   "fonts.gstatic.com",
+   "cdn.jsdelivr.net",
+   "huggingface.co",
+   "us.aws.cdn.hf.co"
+  ],
+  "requestCheck": {
+   "captured": 55,
+   "hosts": [
+    "127.0.0.1:3261",
+    "cdn.jsdelivr.net",
+    "clerk.example.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+   ],
+   "paid": [],
+   "unknownHosts": []
+  }
+ },
+ "hosts": {
+  "127.0.0.1:3261": 121,
+  "clerk.example.com": 25,
+  "fonts.googleapis.com": 3,
+  "fonts.gstatic.com": 3,
+  "cdn.jsdelivr.net": 9,
+  "huggingface.co": 15,
+  "us.aws.cdn.hf.co": 5
+ },
+ "apiCalls": [
+  "/api/personalization/business-profiles",
+  "/api/personalization/project"
+ ],
+ "negativeControl": {
+  "captured": 16,
+  "flagged": [
+   "api.elevenlabs.io/v1/text-to-speech/test"
+  ]
+ },
+ "note": "HeadTTS first run (model download) and cached rerun: requests captured inside the same test as the generation; the invocation-wide check asserted a non-empty capture (70 + 55 requests). The negative control ran in a second invocation because the cancel/download test cannot repeat on a cached profile."
+}

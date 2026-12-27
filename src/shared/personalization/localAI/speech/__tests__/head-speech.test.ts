@@ -65,4 +65,23 @@ describe('HeadTTS consent, timing and failure', () => {
     })
     expect(line.words).toBeNull()
   })
+  it('regenerated or edited speech gets its own fresh word times, never the previous line\'s', async () => {
+    clearVoicedSentences()
+    const mk = (text: string) => async () => ({ samples: new Float32Array(24000).fill(0.2), sampleRate: 24000, duration: 1, timing: { ...T, words: text.split(' ').map((w) => w + ' '), wtimes: text.split(' ').map((_, i) => i * 300), wdurations: text.split(' ').map(() => 250), wdur: [] } as never })
+    const deps = (text: string) => ({ headtts: { storage: store(), confirmDownload: async () => true, run: mk(text) } })
+    const first = await speakLine({ script: 'Hello Ada.', profile: {}, provider: 'headtts', voice: 'af_heart', language: 'en' }, deps('Hello Ada.'))
+    expect(first.words!.map((w) => w.word.trim())).toEqual(['Hello', 'Ada.'])
+    const edited = await speakLine({ script: 'Bonus for Grace.', profile: {}, provider: 'headtts', voice: 'af_heart', language: 'en' }, deps('Bonus for Grace.'))
+    expect(edited.words!.map((w) => w.word.trim())).toEqual(['Bonus', 'for', 'Grace.'])
+    // the same sentence voiced again (the engine said it differently this time): the new times replace the cached ones
+    const again = await speakLine({ script: 'Hello Ada.', profile: {}, provider: 'headtts', voice: 'af_heart', language: 'en', again: [0] }, { headtts: { storage: store(), confirmDownload: async () => true, run: async () => ({ samples: new Float32Array(24000).fill(0.2), sampleRate: 24000, duration: 1, timing: { ...T, words: ['Hello ', 'Ada.'], wtimes: [100, 600], wdurations: [400, 300], wdur: [] } as never }) } })
+    expect(again.words![0].startSec).toBeCloseTo(0.1, 3)
+    expect(again.words![1].startSec).toBeCloseTo(0.6, 3)
+  })
+  it('word times are always inside the audio, in order, and start before they end', async () => {
+    const { clampWords } = await import('../speakLine')
+    const out = clampWords([{ word: 'a', startSec: -1, endSec: 0.5 }, { word: 'b', startSec: 0.4, endSec: 0.4 }, { word: 'c', startSec: 0.9, endSec: 5 }, { word: 'd', startSec: 7, endSec: 8 }], 2)
+    expect(out.map((w) => w.word)).toEqual(['a', 'b', 'c'])
+    for (let i = 0; i < out.length; i++) { expect(out[i].startSec).toBeLessThan(out[i].endSec); expect(out[i].endSec).toBeLessThanOrEqual(2); if (i) expect(out[i].startSec).toBeGreaterThanOrEqual(out[i - 1].endSec) }
+  })
 })

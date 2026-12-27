@@ -125,3 +125,18 @@ Same setup as the second pass (`next dev` on 3261, dummy Supabase and Clerk vari
 Whisper: the remix-new-editor `scripts/speech-live/whisper-verify.mjs` (run read only), threshold 0.7, not changed. Agreement shows intelligibility, not correct pronunciation. Hosts contacted: huggingface.co, us.aws.cdn.hf.co, cdn.jsdelivr.net (HeadTTS only), plus the dummy Clerk address and page fonts; no paid host. The first HeadTTS attempt failed with "Failed to start Module Web Worker" because the page's script policy blocked a `blob:` import inside the HeadTTS worker; the one-line change above fixed it and the run was repeated (the failure is the only retry).
 
 Not verified in this pass: other Supertonic languages and voices in OHB's browser (remix-new-editor's 310-line grid is the evidence for them), (batch panel with these engines: done in the finalization pass above) WebGPU, a deployed (Netlify) build.
+
+## Synchronization audit (Finalization Task 02)
+
+This repository has no Timeline Editor, caption layer or project clip model, so the remix synchronization work (caption and overlay ripple, hold/loop, transitions, per-clip timing, scene fitting) is **not applicable here** and was not built. The full table is in remix `SMART_SPEECH_SYNC_AUDIT.md`. What exists here and what changed:
+
+| Capability | Class | Evidence |
+|---|---|---|
+| Native HeadTTS word times in the spoken line (`SpokenLine.words`, laid out after each sentence start and pause) | Implemented and verified | `__tests__/head-speech.test.ts`; the real browser run above (9 word times shown in the panel) |
+| Word times belong to the current audio: edited script gets its own words, "voice again" for one sentence replaces the cached times | Implemented and verified (new tests) | `head-speech.test.ts` "regenerated or edited speech gets its own fresh word times" |
+| Word times are inside the audio, in order, start before end | Implemented and verified (new `clampWords` in `speakLine.ts`, new test) | `head-speech.test.ts` |
+| Engines without native times (Kokoro, Piper, Supertonic) | `words` is null; Whisper word times (`whisper-words.ts`) stay as the measuring step, unchanged | n/a |
+| Consumers of the word times (captions, visual cues) | Not applicable: none exist in this repository; nothing was added | |
+| Timing saved with a project or contact | Not applicable: the batch panel keeps no timing (it saves WAVs) | |
+
+Paid-request check repaired: `e2e/helpers/paidRequestCheck.ts` (empty capture fails; paid speech hosts and routes fail; hosts outside the free allow-list fail). `e2e/smart-speech-batch-live.spec.ts` now runs it inside each generation on the requests that page made, plus a negative-control test that fulfils a request to `api.elevenlabs.io` and requires the checker to flag it. Unit test with injected paid endpoints: `tests/smartSpeechPaidRequestCheck.test.ts`.

@@ -8,6 +8,7 @@ import { test, expect, chromium, type BrowserContext, type Page } from '@playwri
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
+import { assertNoPaidRequests, checkRequests } from './helpers/paidRequestCheck'
 
 const LIVE = !!process.env.SMART_SPEECH_LIVE
 const OUT = process.env.SS_OUT || path.resolve('docs/evidence/smart-speech/batch-live')
@@ -17,7 +18,6 @@ const PROFILE = process.env.SS_PROFILE || '/tmp/ss-profile'
 const ADA = { id: 'c1', audience: 'business', name: 'Ada Lovelace', businessName: 'Analytical Engines', offer: 'lantern discount' }
 const GRACE = { id: 'c2', audience: 'business', name: 'Grace Hopper', businessName: 'Compiler Works', offer: 'walnut discount' }
 const LEAK: Record<string, RegExp> = { ada: /grace|compiler|walnut/i, grace: /ada|analytical|lantern/i }
-const ALLOWED_HOST = /^(127\.0\.0\.1|localhost)(:\d+)?$|(^|\.)huggingface\.co$|(^|\.)hf\.co$|^cdn\.jsdelivr\.net$|^clerk\.example\.com$|^fonts\.(googleapis|gstatic)\.com$/
 const PAID_ROUTE = /\/api\/[^?]*(tts|voice|speech|eleven|openai|beam|minimax|synth|audio)/i
 
 interface Run { engine: string; language: string; voice: string; script: string; expected: Record<string, string>; label: string; first?: boolean }
@@ -38,12 +38,13 @@ const vol = (file: string) => {
   return { mean: Number(/mean_volume: (-?[\d.]+) dB/.exec(out)?.[1]), max: Number(/max_volume: (-?[\d.]+) dB/.exec(out)?.[1]) }
 }
 
-async function openBatch(): Promise<{ page: Page; dialogs: string[]; posts: { task?: string; voice?: string; language?: string; text?: string }[]; reqs: string[] }> {
+async function openBatch(): Promise<{ page: Page; dialogs: string[]; posts: { task?: string; voice?: string; language?: string; text?: string }[]; reqs: string[]; allUrls: string[] }> {
   const page = await ctx.newPage(); page.setDefaultTimeout(240000)
-  const dialogs: string[] = []; const reqs: string[] = []; const posts: { task?: string; voice?: string; language?: string; text?: string }[] = []
+  const dialogs: string[] = []; const reqs: string[] = []; const allUrls: string[] = []; const posts: { task?: string; voice?: string; language?: string; text?: string }[] = []
   page.on('dialog', async (d) => { dialogs.push(d.message().slice(0, 200)); await d.accept() })
   page.on('request', (r) => {
     const u = r.url(); if (u.startsWith('data:') || u.startsWith('blob:')) return
+    allUrls.push(u)
     const url = new URL(u); hostsAll.set(url.host, (hostsAll.get(url.host) || 0) + 1)
     if (/^(127\.0\.0\.1|localhost)/.test(url.host)) { if (url.pathname.startsWith('/api/')) apiCalls.push(url.pathname) } else reqs.push(url.host + url.pathname)
   })
@@ -65,7 +66,7 @@ async function openBatch(): Promise<{ page: Page; dialogs: string[]; posts: { ta
   await page.locator('button', { hasText: 'CONTINUE' }).first().click(); await page.waitForTimeout(3000)
   await page.locator('button', { hasText: /continue/i }).first().click(); await page.waitForTimeout(3000)
   await expect(page.getByTestId('batch-panel')).toBeVisible()
-  return { page, dialogs, posts, reqs }
+  return { page, dialogs, posts, reqs, allUrls }
 }
 
 async function configure(page: Page, r: Run) {
@@ -116,7 +117,7 @@ test.afterAll(async () => {
 
 /** One full batch (both recipients) through the batch panel. `first`: the model is not in the profile yet, so a download is asked. */
 async function batch(r: Run, opts: { cancelDuringDownload?: boolean; save?: boolean } = {}) {
-  const { page, dialogs, posts, reqs } = await openBatch()
+  const { page, dialogs, posts, reqs, allUrls } = await openBatch()
   await configure(page, r)
   const card = await page.getByTestId('batch-engine-card').innerText()
   const downloadButton = await page.getByTestId('batch-download').count()
@@ -141,6 +142,11 @@ async function batch(r: Run, opts: { cancelDuringDownload?: boolean; save?: bool
   const hf = reqs.filter((u) => /^(huggingface\.co|[^/]*\.hf\.co)\//.test(u)); result.modelRequests = hf.length; result.onnxRequests = hf.filter((u) => /^huggingface\.co\/.*\.onnx(\?|$)/.test(u)).length; // a model file is always asked for at huggingface.co first, then redirected to the CDN
   result.huggingFaceRequests = hf
   result.hostsThisPage = [...new Set(reqs.map((u) => u.split('/')[0]))]
+  // The paid-request check runs HERE, on the requests this page made while it generated the speech (same test, same page): it fails on an
+  // empty capture, on any paid speech endpoint, and on any host outside the free allow-list.
+  const verdict = assertNoPaidRequests(allUrls)
+  result.requestCheck = { captured: verdict.total, hosts: verdict.hosts, paid: verdict.paid, unknownHosts: verdict.unknownHosts }
+  expect(verdict.total, 'requests captured during generation').toBeGreaterThan(0)
   const adaJob = jobs.find((j) => /Analytical/.test(j)) || ''; const graceJob = jobs.find((j) => /Compiler/.test(j)) || ''
   expect(adaJob).not.toMatch(LEAK.ada); expect(graceJob).not.toMatch(LEAK.grace)
   expect(adaJob).toMatch(/Ada/); expect(graceJob).toMatch(/Grace/)
@@ -195,7 +201,24 @@ test('HeadTTS: cancel during the download leaves no downloaded flag, Retry compl
   const b = await batch(HEAD, { save: false }); expect(b.dialogs).toEqual([]); expect(b.onnxRequests).toBe(0) // only the small voice file is fetched again
 })
 
-test('only free hosts were contacted and no paid route was hit', () => {
-  for (const h of hostsAll.keys()) expect(h, `host ${h}`).toMatch(ALLOWED_HOST)
+test('only free hosts were contacted and no paid route was hit (accumulated over the runs of this invocation)', () => {
+  // Per-run checks are asserted inside batch(), in the same test as the generation. This one covers the whole invocation and fails when no run captured anything.
+  const urls = [...hostsAll.keys()].map((h) => `https://${h}/`)
+  expect(urls.length, 'hosts captured by the generation runs in this invocation').toBeGreaterThan(0)
+  assertNoPaidRequests([...urls, ...apiCalls.map((p) => `http://127.0.0.1${p}`)])
   expect(apiCalls.filter((p) => PAID_ROUTE.test(p))).toEqual([])
+})
+
+test('negative control: a request to a paid speech host made on the page is captured and flagged by the same checker', async () => {
+  const page = await ctx.newPage(); const urls: string[] = []
+  page.on('request', (r) => urls.push(r.url()))
+  await ctx.route('https://api.elevenlabs.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })) // never reaches the network
+  await page.goto(`${BASE}/personalization-demo`, { waitUntil: 'domcontentloaded', timeout: 240000 })
+  // the app's own CSP may refuse a fetch before it is sent, so the control is a real navigation (always a captured request); the route answers it, nothing leaves the machine
+  await page.goto('https://api.elevenlabs.io/v1/text-to-speech/test', { waitUntil: 'domcontentloaded', timeout: 60000 })
+  expect(checkRequests(urls).ok).toBe(false)
+  expect(checkRequests(urls).paid.join(' ')).toMatch(/elevenlabs/)
+  expect(() => assertNoPaidRequests(urls)).toThrow(/Paid speech request/)
+  evidence.negativeControl = { captured: urls.length, flagged: checkRequests(urls).paid }
+  await ctx.unroute('https://api.elevenlabs.io/**'); await page.close()
 })

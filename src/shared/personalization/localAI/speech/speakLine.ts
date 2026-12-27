@@ -11,6 +11,21 @@ import type { WordTime } from './headSpeech'
 import { createSentenceVoicer, splitSentences, stitchSentences, applyVolume } from './speechSentences.js'
 import { spokenFor, parseEntries, loadEntries } from './pronunciationDictionary.js'
 
+/** Word times that can be used by anything that reads them: inside [0, durationSec], start before end, in order. Native times are kept as they are unless they would break those rules. */
+export function clampWords(words: WordTime[], durationSec: number): WordTime[] {
+  const out: WordTime[] = []
+  let cursor = 0
+  for (const w of words) {
+    if (!Number.isFinite(w.startSec) || !Number.isFinite(w.endSec)) continue
+    const startSec = Math.max(cursor, w.startSec, 0)
+    const endSec = Math.min(durationSec, Math.max(w.endSec, startSec + 0.01))
+    if (startSec >= durationSec || endSec <= startSec) continue
+    out.push({ ...w, startSec: +startSec.toFixed(3), endSec: +endSec.toFixed(3) })
+    cursor = endSec
+  }
+  return out
+}
+
 export interface SpokenSentence { text: string; startSec: number; endSec: number; reused: boolean }
 export interface SpokenLine {
   samples: Float32Array
@@ -103,7 +118,8 @@ export async function speakLine(req: SpeakLineRequest, deps: DispatchDeps = {}, 
   const joined = stitchSentences(parts, req.pauseSec ?? 0)
   const samples: Float32Array = applyVolume(joined.samples, req.volume ?? 1)
   const native = parts.every((p) => p.words?.length)
-  const words = native ? parts.flatMap((p, i) => (p.words ?? []).map((w) => ({ word: w.word, startSec: +(w.startSec + joined.bounds[i].startSec).toFixed(3), endSec: +(w.endSec + joined.bounds[i].startSec).toFixed(3) }))) : null
+  const durationSec0 = samples.length / joined.sampleRate
+  const words = native ? clampWords(parts.flatMap((p, i) => (p.words ?? []).map((w) => ({ word: w.word, startSec: +(w.startSec + joined.bounds[i].startSec).toFixed(3), endSec: +(w.endSec + joined.bounds[i].startSec).toFixed(3) }))), durationSec0) : null
   return {
     samples, sampleRate: joined.sampleRate, durationSec: samples.length / joined.sampleRate, writtenText: written, spokenText: spoken, applied,
     sentences: sentenceTexts.map((text, i) => ({ text, startSec: joined.bounds[i].startSec, endSec: joined.bounds[i].endSec, reused: parts[i].cached })),
