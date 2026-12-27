@@ -210,14 +210,14 @@ const strip = (cfg) => JSON.stringify({ ...cfg, businessProfile: undefined });
     check('VP-025', 'the brand record still says what the BRAND wrote (not the owner\u2019s colour)', saved.brandKit?.applied?.accent === root0.accent, JSON.stringify(saved.brandKit?.applied));
     // Refresh from the approved profile (words and pictures) leaves the colours alone
     await p.locator('[data-refresh-approved]').click(); await p.waitForTimeout(1500);
-    await p.getByRole('button', { name: 'Save', exact: true }).first().click(); await p.waitForTimeout(2500);
-    check('VP-025', 'Refresh from the approved profile does not overwrite the owner\u2019s colour either', rootOf(S.patches.at(-1)?.config).accent === '#8e44ad', JSON.stringify(rootOf(S.patches.at(-1)?.config)));
+    const sv = p.getByRole('button', { name: 'Save', exact: true }).first(); if (await sv.isEnabled()) { await sv.click(); await p.waitForTimeout(2500); }
+    check('VP-025', 'Refresh from the approved profile does not overwrite the owner\u2019s colour either', rootOf((await srv.getOwnedPage(db, USER_A, made.A.id)).config).accent === '#8e44ad', JSON.stringify(rootOf((await srv.getOwnedPage(db, USER_A, made.A.id)).config)));
     // now the owner agrees to replace it
     S.dialogAnswer = true; S.dialogs.length = 0;
     await p.locator('button:has-text("Apply brand colours and fonts")').click(); await p.waitForTimeout(1200);
     await p.getByRole('button', { name: 'Save', exact: true }).first().click(); await p.waitForTimeout(3000);
-    rs = rootOf(S.patches.at(-1)?.config);
-    check('VP-025', 'when the owner agrees, the brand colour comes back (and is recorded again)', rs.accent === root0.accent && S.patches.at(-1).config.brandKit?.applied?.accent === root0.accent, JSON.stringify(rs));
+    const rowN = await srv.getOwnedPage(db, USER_A, made.A.id); rs = rootOf(rowN.config);
+    check('VP-025', 'when the owner agrees, the brand colour comes back (and is recorded again)', rs.accent === root0.accent && rowN.config.brandKit?.applied?.accent === root0.accent, JSON.stringify(rs));
     check(T2, 'no page errors in the editor', S.errs.length === 0, S.errs.join('|'));
     await snap(p, 'brand-editor');
     await o.ctx.close();
