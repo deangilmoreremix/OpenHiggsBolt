@@ -1015,8 +1015,10 @@ export function OutreachStudio() {
     getDraft: () => draft,
     rerender: () => render(),
     ui: { el, button, field },
+    // A drafted script can be heard with the free local voice (Kokoro) before it is used; the existing speakLocal asks before its one-time download.
+    speak: async (text, { signal } = {}) => { const m = await import('../lib/outreach/localVoiceover.js'); return (await m.speakLocal({ text, voice: draft.voice.localVoice, speed: draft.voice.speed }, { signal })).blob; },
     applyDraft: (task, text, chapters) => {
-      if (task === 'script' || task === 'teleprompter') draft.script = text;
+      if (task === 'script' || task === 'teleprompter' || task === 'promo') draft.script = text;
       else if (task === 'intro') draft.greeting = text.slice(0, 70);
       else if (task === 'headline' || task === 'landing') draft.header = text;
       else if (task === 'description') draft.message = text;
