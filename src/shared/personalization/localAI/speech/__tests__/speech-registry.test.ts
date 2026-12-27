@@ -6,15 +6,15 @@ const store = (o: Record<string, string> = {}) => ({ getItem: (k: string) => o[k
 
 describe('one registry', () => {
   it('lists only free in-browser engines: no paid provider exists to fall back to', () => {
-    expect(R.PROVIDER_IDS).toEqual(['kokoro', 'piper'])
+    expect(R.PROVIDER_IDS).toEqual(['kokoro', 'piper', 'supertonic', 'headtts'])
     expect(R.PROVIDER_IDS.every((id) => !R.isPaidProvider(id))).toBe(true)
     expect(R.FREE_PROVIDER_IDS).toEqual(R.PROVIDER_IDS)
     expect(R.FALLBACK_POLICY.paid).toMatch(/never used/)
   })
   it('language list comes from the providers\' own lists', () => {
     const langs = R.languageList()
-    expect(langs.find((l) => l.code === 'ar')).toMatchObject({ name: 'Arabic', rtl: true, providers: ['piper'] })
-    expect(langs.find((l) => l.code === 'en')!.providers).toEqual(['kokoro', 'piper'])
+    expect(langs.find((l) => l.code === 'ar')).toMatchObject({ name: 'Arabic', rtl: true, providers: ['piper', 'supertonic'] })
+    expect(langs.find((l) => l.code === 'en')!.providers).toEqual(['kokoro', 'piper', 'supertonic', 'headtts'])
   })
   it('voices per provider and language', () => {
     expect(R.voicesFor('piper', 'ar').every(([id]) => id.startsWith('ar_'))).toBe(true)

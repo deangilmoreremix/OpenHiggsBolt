@@ -136,7 +136,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const def = providerDef(provider)!
   const kokoroConsent = state?.consent ?? false
   const downloading = provider === 'kokoro' && state?.status === 'downloading'
-  const consent = provider === 'kokoro' ? kokoroConsent : true // a Piper voice asks for its own one-time download when it is first used
+  const consent = provider === 'kokoro' ? kokoroConsent : true // a Piper, Supertonic or HeadTTS voice asks for its own one-time download when it is first used
   const voices = voicesFor(provider, language)
   const choice = checkChoice({ provider, voice, language })
   const status = modelStatus(provider, voice)
@@ -254,7 +254,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           </div>
           {!choice.ok && <div role="alert" data-testid="spoken-choice" style={{ color: '#fca5a5', fontSize: 11 }}>{choice.reason}</div>}
           <div data-testid="spoken-engine-card" style={hintStyle}>
-            {def.title}: {def.modelName}, {def.licence}. {status.state === 'downloaded' ? 'Downloaded to this browser.' : `Needs a one-time ${status.sizeMB} MB download, asked before it starts.`} Free: nothing is sent to a paid service{language !== 'en' ? `; speaking ${languageName(language)}` : ''}.
+            {def.title}: {[def.modelName, def.licence].filter(Boolean).join(', ')}. {status.state === 'downloaded' ? 'Downloaded to this browser.' : `Needs a one-time ${status.sizeMB} MB download, asked before it starts.`} Free: nothing is sent to a paid service{language !== 'en' ? `; speaking ${languageName(language)}` : ''}.
           </div>
           <label style={labelStyle} htmlFor="spoken-pron">Pronunciation (one per line: Name = how to say it)</label>
           <textarea id="spoken-pron" data-testid="spoken-pron" value={pron} onChange={(e) => setPron(e.target.value)} rows={2} placeholder="Nguyen = win" style={{ ...inputStyle, padding: 8, resize: 'vertical', fontSize: 11 }} />
@@ -278,7 +278,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           {result && url && (
             <div data-testid="spoken-result" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <audio data-testid="spoken-audio" controls src={url} style={{ width: '100%' }} />
-              <div style={hintStyle}>“{result.spokenText}” · {result.durationSec.toFixed(1)}s{result.fromCache ? ' · from cache' : ''}{result.preview ? ' · sample data' : ''}{added ? ' · added to the audio mix' : ''}</div>
+              <div style={hintStyle}>“{result.spokenText}” · {result.durationSec.toFixed(1)}s{result.fromCache ? ' · from cache' : ''}{result.words ? ` · ${result.words.length} word times from the voice` : ''}{result.preview ? ' · sample data' : ''}{added ? ' · added to the audio mix' : ''}</div>
               {result.applied.length > 0 && <div data-testid="spoken-applied" style={hintStyle}>Said differently from how it is written: {result.applied.map((a) => `${a.written} → ${a.spoken}`).join(', ')}</div>}
               {result.sentences.length > 1 && (
                 <ol data-testid="spoken-sentences" style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -304,7 +304,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
           )}
           {error && <div role="alert" data-testid="spoken-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p data-testid="spoken-cost" style={{ ...hintStyle, margin: 0 }}>
-            What this uses: the free voice you chose (Kokoro or Piper) runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is not offered yet.
+            What this uses: the free voice you chose (Kokoro, Piper, Supertonic or HeadTTS) runs in your browser, so it costs no credits and starts only when you press Preview speech. Matching the lips to this speech is a separate step below that uses credits on your MuAPI account; its cost is shown first and it only starts when you press Start. Dubbing into another language is not offered yet.
           </p>
           <p style={{ ...hintStyle, margin: 0 }}>Synthetic voice: the audio is AI generated and sounds like the chosen voice, not the person in your video. Voice cloning is not done by this local voice; the dubbing step below clones the voice in your video through the provider, with your confirmation.</p>
           {result && !result.preview && <LipSyncPanel audio={speechBlob} sampleAudio={!!result.preview} stale={stale} speechSec={result.durationSec} videoSec={videoSec} />}

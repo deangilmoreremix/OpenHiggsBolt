@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({ run: vi.fn() }))
 vi.mock('../../localAI/voice/useLocalVoice', () => ({
   useLocalVoice: () => ({ engine: null, state: { consent: false, status: 'absent', cached: false, progress: 0, message: '' }, ensure: async () => ({ modelState: () => ({ consent: false }), prepare: async () => undefined }) }),
 }))
+vi.mock('../../localAI/speech/supertonicWorkerClient', () => ({ runSupertonicTask: (...a: unknown[]) => h.run(...a), terminateSupertonicWorker: vi.fn() }))
 vi.mock('../../localAI/speech/piperWorkerClient', () => ({ runPiperTask: (...a: unknown[]) => h.run(...a), terminatePiperWorker: vi.fn() }))
 vi.mock('../../clientProfile', () => ({ loadClients: () => [
   { id: 'a', businessName: 'Zed Plumbing', name: 'Zed Owner', updatedAt: '2026-01-01' },
@@ -58,5 +59,29 @@ describe('Batch spoken lines with the speech registry', () => {
     fireEvent.click(screen.getByTestId('batch-start'))
     await waitFor(() => expect(screen.getByTestId('batch-summary').textContent).toMatch(/2 of 2 done/))
     expect(h.run.mock.calls.map((c) => (c[1] as { text: string }).text).sort()).toEqual(['Hi Pine Dental.', 'Hi Zed Plumbing.'])
+  })
+
+  it('Supertonic: the 398 MB download is asked once before the batch; refusing starts no job', async () => {
+    window.confirm = vi.fn(() => false)
+    open()
+    fireEvent.change(screen.getByTestId('batch-provider'), { target: { value: 'supertonic' } })
+    fireEvent.change(screen.getByTestId('batch-language'), { target: { value: 'fr' } })
+    fireEvent.change(screen.getByTestId('batch-script'), { target: { value: 'Bonjour {{businessName}}.' } })
+    fireEvent.click(screen.getByTestId('batch-start'))
+    await waitFor(() => expect(screen.getByTestId('batch-error').textContent).toMatch(/not downloaded/))
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('398 MB'))
+    expect(h.run).not.toHaveBeenCalled()
+  })
+
+  it('Supertonic: speaks each contact in the chosen language once agreed', async () => {
+    window.confirm = vi.fn(() => true)
+    open()
+    fireEvent.change(screen.getByTestId('batch-provider'), { target: { value: 'supertonic' } })
+    fireEvent.change(screen.getByTestId('batch-language'), { target: { value: 'fr' } })
+    fireEvent.change(screen.getByTestId('batch-script'), { target: { value: 'Bonjour {{businessName}}.' } })
+    fireEvent.click(screen.getByTestId('batch-start'))
+    await waitFor(() => expect(screen.getByTestId('batch-summary').textContent).toMatch(/2 of 2 done/))
+    expect(h.run.mock.calls.every((c) => (c[1] as { language: string }).language === 'fr')).toBe(true)
+    expect(window.confirm).toHaveBeenCalledTimes(1)
   })
 })

@@ -12,8 +12,11 @@
 import { KOKORO_VOICES } from '../voice/LocalVoiceEngine'
 import { PIPER_VOICE_ROWS, PIPER_LANGUAGES, piperLanguageOf, piperVoiceMB } from './piperVoices.js'
 import { generatePiperSpeech, piperVoiceDownloaded, type PiperOptions } from './piperSpeech'
+import { generateSupertonicSpeech, supertonicDownloaded, SUPERTONIC_MB, type SupertonicOptions } from './supertonicSpeech'
+import { generateHeadSpeech, headDownloaded, HEAD_MODEL_MB, type HeadOptions, type WordTime } from './headSpeech'
+import { SUPERTONIC_VOICES, SUPERTONIC_LANGS } from './supertonicCore.js'
 
-export type ProviderId = 'kokoro' | 'piper'
+export type ProviderId = 'kokoro' | 'piper' | 'supertonic' | 'headtts'
 
 export const FALLBACK_POLICY = Object.freeze({
   voice: 'never replaced: an unavailable voice is an error the person fixes',
@@ -39,9 +42,28 @@ export interface ProviderDef {
   voices: ReadonlyArray<readonly [id: string, label: string]>
   languages: ReadonlyArray<readonly [code: string, name: string]>
   voiceLanguage: (voiceId: string) => string
+  /** True when every voice speaks every language of the engine (Supertonic): a voice is then never tied to one language. */
+  voicesSpeakAll?: boolean
   defaultVoice: string
   speed: readonly [min: number, max: number]
 }
+
+/** The 31 languages Supertonic offers, named. Every one passed with all ten voices (see docs/evidence/smart-speech). */
+const SUPERTONIC_NAMES: Record<string, string> = {
+  en: 'English', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', nl: 'Dutch', sv: 'Swedish', da: 'Danish', fi: 'Finnish', pl: 'Polish', uk: 'Ukrainian', ru: 'Russian', ro: 'Romanian',
+  hu: 'Hungarian', bg: 'Bulgarian', cs: 'Czech', sk: 'Slovak', hr: 'Croatian', sl: 'Slovenian', et: 'Estonian', lv: 'Latvian', lt: 'Lithuanian', el: 'Greek', ja: 'Japanese', ko: 'Korean', hi: 'Hindi',
+  id: 'Indonesian', vi: 'Vietnamese', ar: 'Arabic', tr: 'Turkish',
+}
+const SUPERTONIC_LANGUAGES = (SUPERTONIC_LANGS as readonly string[]).map((c) => [c, SUPERTONIC_NAMES[c] ?? c.toUpperCase()] as const)
+const SUPERTONIC_VOICE_LIST = (SUPERTONIC_VOICES as readonly string[]).map((v) => [v, `Voice ${v} — ${v[0] === 'F' ? 'female' : 'male'}`] as const)
+
+/** HeadTTS speaks American English with the Kokoro voices (its phonemiser is American English; the British voices are left out on purpose). All 20 passed. */
+const HEAD_VOICE_LIST: ReadonlyArray<readonly [string, string]> = [
+  ['af_heart', 'Heart — US female'], ['af_alloy', 'Alloy — US female'], ['af_aoede', 'Aoede — US female'], ['af_bella', 'Bella — US female'], ['af_jessica', 'Jessica — US female'],
+  ['af_kore', 'Kore — US female'], ['af_nicole', 'Nicole — US female'], ['af_nova', 'Nova — US female'], ['af_river', 'River — US female'], ['af_sarah', 'Sarah — US female'], ['af_sky', 'Sky — US female'],
+  ['am_adam', 'Adam — US male'], ['am_echo', 'Echo — US male'], ['am_eric', 'Eric — US male'], ['am_fenrir', 'Fenrir — US male'], ['am_liam', 'Liam — US male'],
+  ['am_michael', 'Michael — US male'], ['am_onyx', 'Onyx — US male'], ['am_puck', 'Puck — US male'], ['am_santa', 'Santa — US male'],
+]
 
 const DEFS: Record<ProviderId, ProviderDef> = {
   kokoro: {
@@ -56,6 +78,18 @@ const DEFS: Record<ProviderId, ProviderDef> = {
     capabilities: { wordTimestamps: 'aligned', speed: true, pitch: false, pronunciation: true },
     voices: (PIPER_VOICE_ROWS as unknown as string[][]).map((r) => [r[0], `${r[3][0].toUpperCase()}${r[3].slice(1)} — ${r[2].replace('_', '-')}, ${r[4].replace('_', ' ')} quality, ${r[5]} MB`] as const),
     languages: PIPER_LANGUAGES as unknown as [string, string][], voiceLanguage: piperLanguageOf, defaultVoice: 'en_US-ryan-medium', speed: [0.6, 1.6],
+  },
+  supertonic: {
+    id: 'supertonic', label: 'Supertonic', title: 'Supertonic voices (free, in your browser)', kind: 'free', paid: false, envs: ['wasm'], modelMB: SUPERTONIC_MB,
+    modelName: 'Supertonic 3 (31 languages, 10 voices)', licence: '', perVoiceModel: false, dictionary: true,
+    capabilities: { wordTimestamps: 'aligned', speed: true, pitch: false, pronunciation: true },
+    voices: SUPERTONIC_VOICE_LIST, languages: SUPERTONIC_LANGUAGES, voiceLanguage: () => '', voicesSpeakAll: true, defaultVoice: 'F1', speed: [0.5, 2],
+  },
+  headtts: {
+    id: 'headtts', label: 'HeadTTS', title: 'HeadTTS timed voices (free, in your browser)', kind: 'free', paid: false, envs: ['wasm'], modelMB: HEAD_MODEL_MB,
+    modelName: 'HeadTTS (Kokoro with word timing, English)', licence: '', perVoiceModel: false, dictionary: true,
+    capabilities: { wordTimestamps: 'native', speed: true, pitch: false, pronunciation: true },
+    voices: HEAD_VOICE_LIST, languages: [['en', 'English']], voiceLanguage: () => 'en', defaultVoice: 'af_heart', speed: [0.6, 1.5],
   },
 }
 
@@ -89,7 +123,9 @@ export function parseVoiceKey(key: string): { provider: string; voice: string } 
 /** The voices of a provider that speak `language` (the panel's Voice list). */
 export function voicesFor(provider: string, language: string): ReadonlyArray<readonly [string, string]> {
   const def = providerDef(provider)
-  return def ? def.voices.filter(([id]) => def.voiceLanguage(id) === language) : []
+  if (!def) return []
+  if (def.voicesSpeakAll) return def.languages.some(([c]) => c === language) ? def.voices : []
+  return def.voices.filter(([id]) => def.voiceLanguage(id) === language)
 }
 
 /** Voices as records the library list can filter: provider, language, locale and size. */
@@ -98,7 +134,7 @@ export function providerVoices(provider: string): { key: string; provider: strin
   if (!def) return []
   return def.voices.map(([id, label]) => {
     const row = provider === 'piper' ? (PIPER_VOICE_ROWS as unknown as (string | number)[][]).find((r) => r[0] === id) : null
-    return { key: voiceKey(provider, id), provider, id, label, language: def.voiceLanguage(id), locale: row ? String(row[2]) : id[0] === 'b' ? 'en_GB' : 'en_US', modelMB: def.perVoiceModel ? Number(piperVoiceMB(id)) : def.modelMB }
+    return { key: voiceKey(provider, id), provider, id, label, language: def.voicesSpeakAll ? 'multi' : def.voiceLanguage(id), locale: row ? String(row[2]) : def.voicesSpeakAll ? null : id[0] === 'b' ? 'en_GB' : 'en_US', modelMB: def.perVoiceModel ? Number(piperVoiceMB(id)) : def.modelMB }
   })
 }
 
@@ -110,7 +146,7 @@ export function modelStatus(provider: string, voice: string, storage: Store = gl
   const def = providerDef(provider)
   if (!def) return { state: 'unknown' as const, sizeMB: 0, requirement: '' }
   const sizeMB = def.perVoiceModel ? Number(piperVoiceMB(voice)) : def.modelMB
-  const done = provider === 'piper' ? piperVoiceDownloaded(voice, storage as never) : (() => { const raw = read(storage, 'cinegen.localai.audio.consent.v1'); return !!raw && /kokoro/i.test(raw) })()
+  const done = provider === 'piper' ? piperVoiceDownloaded(voice, storage as never) : provider === 'supertonic' ? supertonicDownloaded(storage as never) : provider === 'headtts' ? headDownloaded(storage as never) : (() => { const raw = read(storage, 'cinegen.localai.audio.consent.v1'); return !!raw && /kokoro/i.test(raw) })()
   return { state: (done ? 'downloaded' : 'not-downloaded') as 'downloaded' | 'not-downloaded', sizeMB, requirement: `${def.modelName}: one-time ${sizeMB} MB download to this browser, then offline` }
 }
 
@@ -120,7 +156,7 @@ export function checkChoice({ provider, voice, language }: { provider: string; v
   if (!def) return { ok: false, reason: 'Pick a voice provider.' }
   if (language && !def.languages.some(([c]) => c === language)) return { ok: false, reason: `${def.label} does not offer ${languageName(language)}. Pick another language or engine.` }
   if (!def.voices.some(([id]) => id === voice)) return { ok: false, reason: `The voice "${voice}" is not one of ${def.label}'s voices. Pick a voice from the list.` }
-  if (language && def.voiceLanguage(voice) !== language) return { ok: false, reason: `The voice "${voice}" does not speak ${languageName(language)}. Pick a ${languageName(language)} voice.` }
+  if (language && !def.voicesSpeakAll && def.voiceLanguage(voice) !== language) return { ok: false, reason: `The voice "${voice}" does not speak ${languageName(language)}. Pick a ${languageName(language)} voice.` }
   return { ok: true }
 }
 
@@ -150,11 +186,13 @@ export function providerCard(provider: string, voice: string, storage: Store = g
 }
 
 export interface SpeechRequest { provider: string; voice: string; language?: string; text: string; speed?: number }
-export interface SpeechAudio { samples: Float32Array; sampleRate: number }
+export interface SpeechAudio { samples: Float32Array; sampleRate: number; /** Word times the engine itself reported (HeadTTS only), in seconds from the start of this audio. */ words?: WordTime[] }
 export interface DispatchDeps {
   /** Kokoro runs through the app's audio model manager (LocalVoiceEngine), which the panel owns. */
   kokoro?: (req: SpeechRequest, signal?: AbortSignal) => Promise<SpeechAudio>
   piper?: PiperOptions
+  supertonic?: SupertonicOptions
+  headtts?: HeadOptions
   decode?: (wav: Blob) => Promise<SpeechAudio>
   signal?: AbortSignal
   onProgress?: (message: string, fraction?: number) => void
@@ -181,6 +219,13 @@ export async function dispatchSpeech(req: SpeechRequest, deps: DispatchDeps = {}
   if (req.provider === 'kokoro') {
     if (!deps.kokoro) throw new Error('The Kokoro voice is not ready. Download the voice model first.')
     return deps.kokoro({ ...req, speed }, deps.signal)
+  }
+  if (req.provider === 'supertonic') {
+    const wav = await generateSupertonicSpeech({ text: req.text, voice: req.voice, language: req.language ?? 'en', speed }, { ...deps.supertonic, signal: deps.signal, onProgress: (p) => deps.onProgress?.(`Downloading Supertonic ${Math.round((p.progress ?? 0) * 100)}%`, p.progress) })
+    return (deps.decode ?? decodeWavToMono)(wav)
+  }
+  if (req.provider === 'headtts') {
+    return generateHeadSpeech({ text: req.text, voice: req.voice, speed }, { ...deps.headtts, signal: deps.signal, onProgress: (p) => deps.onProgress?.(`Downloading HeadTTS ${Math.round((p.loaded / p.total) * 100)}%`, p.loaded / p.total) })
   }
   const wav = await generatePiperSpeech({ text: req.text, voice: req.voice, speed }, { ...deps.piper, signal: deps.signal, onProgress: (p) => deps.onProgress?.(`Downloading ${req.voice} ${Math.round((p.progress ?? 0) * 100)}%`, p.progress) })
   return (deps.decode ?? decodeWavToMono)(wav)

@@ -10,6 +10,7 @@ vi.mock('../../DemoPersonalizeProvider', () => ({
 vi.mock('../../localAI/voice/useLocalVoice', () => ({
   useLocalVoice: () => ({ engine: { cancelAll: vi.fn() }, state: { consent: false, status: 'absent', cached: false, progress: 0, message: '' }, ensure: async () => { throw new Error('Kokoro must not start when Piper is chosen') } }),
 }))
+vi.mock('../../localAI/speech/supertonicWorkerClient', () => ({ runSupertonicTask: (...a: unknown[]) => h.run(...a), terminateSupertonicWorker: vi.fn() }))
 vi.mock('../../localAI/speech/piperWorkerClient', () => ({ runPiperTask: (...a: unknown[]) => h.run(...a), terminatePiperWorker: vi.fn() }))
 
 import { SpokenPersonalizationPanel } from '../SpokenPersonalizationPanel'
@@ -40,7 +41,7 @@ const usePiper = () => {
 describe('Spoken personalization: free engines from the speech registry', () => {
   it('lists the free engines, switches to Piper without starting Kokoro, and shows its voices and download size', () => {
     open()
-    expect(Array.from(screen.getByTestId('spoken-provider').querySelectorAll('option')).map((o) => o.textContent)).toEqual(['Kokoro voices (free, in your browser)', 'Piper voices (free, in your browser)'])
+    expect(Array.from(screen.getByTestId('spoken-provider').querySelectorAll('option')).map((o) => o.textContent)).toEqual(['Kokoro voices (free, in your browser)', 'Piper voices (free, in your browser)', 'Supertonic voices (free, in your browser)', 'HeadTTS timed voices (free, in your browser)'])
     usePiper()
     expect(screen.getByTestId('spoken-language')).toBeTruthy()
     expect(screen.queryByTestId('spoken-download-btn')).toBeNull() // Kokoro's model download is not asked for
@@ -101,5 +102,44 @@ describe('Spoken personalization: quality check and shorter wording', () => {
     expect(screen.getByTestId('spoken-qa-fit').getAttribute('data-status')).toBe('not-checked')
     expect(screen.getByTestId('spoken-qa-pass-tokens')).toBeTruthy()
     expect(screen.getByTestId('spoken-qa-pass-silent').textContent).toMatch(/RMS/)
+  })
+
+  it('Supertonic: switching keeps a valid language and voice, shows 398 MB, asks first, then voices in the chosen language', async () => {
+    open()
+    fireEvent.change(screen.getByTestId('spoken-provider'), { target: { value: 'supertonic' } })
+    expect(screen.getByTestId('spoken-engine-card').textContent).toMatch(/Supertonic.*one-time 398 MB download/)
+    expect((screen.getByTestId('spoken-language') as HTMLSelectElement).options).toHaveLength(31)
+    fireEvent.change(screen.getByTestId('spoken-language'), { target: { value: 'es' } })
+    expect((screen.getByTestId('spoken-voice') as HTMLSelectElement).options).toHaveLength(10)
+    fireEvent.change(screen.getByTestId('spoken-script'), { target: { value: 'Hola Ana.' } })
+    fireEvent.click(screen.getByTestId('spoken-preview-btn'))
+    await waitFor(() => expect(screen.getByTestId('spoken-result')).toBeTruthy())
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('398 MB'))
+    expect(h.run).toHaveBeenCalledWith('speak', expect.objectContaining({ voice: 'F1', language: 'es', text: 'Hola Ana.' }), expect.anything())
+  })
+
+  it('Supertonic: declining the 398 MB download starts nothing and shows the message', async () => {
+    window.confirm = vi.fn(() => false)
+    open()
+    fireEvent.change(screen.getByTestId('spoken-provider'), { target: { value: 'supertonic' } })
+    fireEvent.click(screen.getByTestId('spoken-preview-btn'))
+    await waitFor(() => expect(screen.getByTestId('spoken-error').textContent).toMatch(/not downloaded/))
+    expect(h.run).not.toHaveBeenCalled()
+  })
+
+  it('Supertonic: a worker failure is shown as is and no other engine is tried', async () => {
+    h.run.mockImplementation(async () => { throw new Error('onnx/vocoder.onnx has the wrong size (1 bytes, expected 101424195). Try the download again.') })
+    open()
+    fireEvent.change(screen.getByTestId('spoken-provider'), { target: { value: 'supertonic' } })
+    fireEvent.click(screen.getByTestId('spoken-preview-btn'))
+    await waitFor(() => expect(screen.getByTestId('spoken-error').textContent).toMatch(/wrong size/))
+  })
+
+  it('HeadTTS: English only (no language list), 20 voices, 92 MB', () => {
+    open()
+    fireEvent.change(screen.getByTestId('spoken-provider'), { target: { value: 'headtts' } })
+    expect(screen.queryByTestId('spoken-language')).toBeNull()
+    expect((screen.getByTestId('spoken-voice') as HTMLSelectElement).options).toHaveLength(20)
+    expect(screen.getByTestId('spoken-engine-card').textContent).toMatch(/HeadTTS.*one-time 92 MB download/)
   })
 })

@@ -97,7 +97,7 @@ export function createSentenceVoicer({ generate, decode }) {
     if (!out?.url) throw new Error('This voice engine returned no audio for a sentence.');
     const pcm = await decode(out.url);
     generated.count += 1;
-    const entry = { samples: pcm.samples, sampleRate: pcm.sampleRate, durationSec: pcm.samples.length / pcm.sampleRate };
+    const entry = { samples: pcm.samples, sampleRate: pcm.sampleRate, durationSec: pcm.samples.length / pcm.sampleRate, words: pcm.words };
     cache.set(key, entry);
     return { ...entry, cached: false };
   }

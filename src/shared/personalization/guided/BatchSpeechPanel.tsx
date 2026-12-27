@@ -6,6 +6,8 @@ import { idbBlobStore, speechProcessor, type SpeechJobResult } from '../localAI/
 import { KOKORO_VOICES } from '../localAI/voice/LocalVoiceEngine'
 import { PROVIDER_IDS, providerDef, voicesFor, checkChoice, modelStatus, languageName } from '../localAI/speech/speechRegistry'
 import { piperVoiceDownloaded } from '../localAI/speech/piperSpeech'
+import { supertonicDownloaded } from '../localAI/speech/supertonicSpeech'
+import { headDownloaded } from '../localAI/speech/headSpeech'
 import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
 import { loadClients } from '../clientProfile'
@@ -56,14 +58,14 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
     return loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c, discoveredVariables(restoreProfile(c.savedProfile, c.website), c)), label: String(c.businessName || c.name || c.id) }))
   }, [open])
   const missing = useMemo(() => records.filter((r) => validateTemplates([script], r.profile).some((i) => i.severity === 'missing')).length, [records, script])
-  const consent = provider === 'kokoro' ? (state?.consent ?? false) : true // a Piper voice asks for its one-time download when the batch starts
+  const consent = provider === 'kokoro' ? (state?.consent ?? false) : true // a Piper, Supertonic or HeadTTS voice asks for its one-time download when the batch starts
 
   const attach = (q: BatchPersonalizationQueue<SpeechJobResult>) => { queue.current = q; q.subscribe(() => tick((n) => n + 1)); tick((n) => n + 1) }
 
   const makeQueue = (batchId: string, sc: string, vc: string, eng: Awaited<ReturnType<typeof ensure>>, prov: string, lang: string) =>
     new BatchPersonalizationQueue<SpeechJobResult>({
       store: idbQueueStore<SpeechJobResult>(batchId),
-      processor: speechProcessor({ engine: eng, blobs, script: sc, voice: vc, batchId, provider: prov, language: lang, piper: { confirmDownload: () => true } }),
+      processor: speechProcessor({ engine: eng, blobs, script: sc, voice: vc, batchId, provider: prov, language: lang, piper: { confirmDownload: () => true }, supertonic: { confirmDownload: () => true }, headtts: { confirmDownload: () => true } }),
       resolveRecord: (id) => records.find((r) => r.id === id),
       concurrency: 1,
       maxRetries: 1,
@@ -75,10 +77,11 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
   const download = () => run(async () => { const e = await ensure(); await e.prepare() })
   const run = async (fn: () => Promise<void>) => { setError(null); try { await fn() } catch (e) { setError(e instanceof Error ? e.message : String(e)) } }
 
-  // Piper: the one-time voice download is asked here, once, before any job starts; "no" stops the batch (no other engine is tried).
-  const askPiper = (v: string) => {
-    if (piperVoiceDownloaded(v)) return true
-    return !!globalThis.confirm?.(`The Piper voice ${v} needs a one-time ${modelStatus('piper', v).sizeMB} MB download (MIT runtime; the voice has its own licence) to this browser. The text stays on your device. Download now?`)
+  // A Piper, Supertonic or HeadTTS voice: the one-time download is asked here, once, with its real size, before any job starts; "no" stops the batch (no other engine is tried).
+  const askDownload = (prov: string, v: string) => {
+    if (prov === 'piper' ? piperVoiceDownloaded(v) : prov === 'supertonic' ? supertonicDownloaded() : headDownloaded()) return true
+    const name = providerDef(prov)!.label
+    return !!globalThis.confirm?.(`${prov === 'piper' ? `The Piper voice ${v}` : `The ${name} voices`} need${prov === 'piper' ? 's' : ''} a one-time ${modelStatus(prov, v).sizeMB} MB download to this browser. The text stays on your device. Download now?`)
   }
   const start = () => run(async () => {
     if (!choice.ok) { setError(choice.reason); return }
@@ -86,7 +89,7 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
     if (provider === 'kokoro') {
       if (!e.modelState().consent) { setError('Download the voice model first.'); return }
       await e.prepare()
-    } else if (!askPiper(voice)) { setError('The voice was not downloaded, so the batch was not started.'); return }
+    } else if (!askDownload(provider, voice)) { setError('The voice was not downloaded, so the batch was not started.'); return }
     const batchId = `batch-${Date.now().toString(36)}`
     const q = makeQueue(batchId, script, voice, e, provider, language)
     const { queued, duplicates } = q.add(records)
@@ -100,7 +103,7 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
     const saved = recovered; if (!saved) return
     const prov = saved.provider ?? 'kokoro', lang = saved.language ?? 'en'
     const e = await ensure()
-    if (prov === 'kokoro') await e.prepare(); else if (!askPiper(saved.voice)) { setError('The voice was not downloaded, so the batch was not resumed.'); return }
+    if (prov === 'kokoro') await e.prepare(); else if (!askDownload(prov, saved.voice)) { setError('The voice was not downloaded, so the batch was not resumed.'); return }
     const q = makeQueue(saved.batchId, saved.script, saved.voice, e, prov, lang)
     if (!(await q.restore())) { writeSaved(null); setRecovered(null); setError('The previous batch could not be restored.'); return }
     setScript(saved.script); setProvider(prov); setLanguage(lang); setVoice(saved.voice); setRecovered(null)
@@ -155,7 +158,7 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
                 <span data-testid="batch-count" style={hintStyle}>{records.length} saved client{records.length === 1 ? '' : 's'}{missing ? ` · ${missing} lack a value this line uses and will fail` : ''}</span>
               </div>
               {!choice.ok && <div role="alert" data-testid="batch-choice" style={{ color: '#fca5a5', fontSize: 11 }}>{choice.reason}</div>}
-              <div data-testid="batch-engine-card" style={hintStyle}>{def.title}: {def.modelName}, {def.licence}. {status.state === 'downloaded' ? 'Downloaded to this browser.' : `Needs a one-time ${status.sizeMB} MB download, asked before it starts.`} Free: nothing is sent to a paid service{language !== 'en' ? `; speaking ${languageName(language)}` : ''}.</div>
+              <div data-testid="batch-engine-card" style={hintStyle}>{def.title}: {[def.modelName, def.licence].filter(Boolean).join(', ')}. {status.state === 'downloaded' ? 'Downloaded to this browser.' : `Needs a one-time ${status.sizeMB} MB download, asked before it starts.`} Free: nothing is sent to a paid service{language !== 'en' ? `; speaking ${languageName(language)}` : ''}.</div>
               {!consent && <button type="button" data-testid="batch-download" onClick={() => void download()} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>Download the voice model (93 MB, once)</button>}
               <button type="button" data-testid="batch-start" disabled={!records.length || !consent || !choice.ok} onClick={() => void start()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 12 }}>Speak for {records.length} contact{records.length === 1 ? '' : 's'}</button>
               {!records.length && <div style={hintStyle}>No saved clients yet. Find a business in step 1 and it is saved here.</div>}

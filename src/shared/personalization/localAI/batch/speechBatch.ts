@@ -8,6 +8,8 @@ import { validateTemplates } from '../../registry/variableRegistry'
 import { encodeWav } from '../runtime/wav'
 import { speakLine } from '../speech/speakLine'
 import type { PiperOptions } from '../speech/piperSpeech'
+import type { SupertonicOptions } from '../speech/supertonicSpeech'
+import type { HeadOptions } from '../speech/headSpeech'
 
 export interface SpeechJobResult { spokenText: string; durationSec: number; audioKey: string; bytes: number }
 
@@ -40,7 +42,7 @@ export interface SpeechBatchOptions {
   voice?: string
   speed?: number
   /**
-   * Engine from the speech registry ('kokoro' or 'piper'). When set, each line goes through `speakLine` (variables, pronunciation dictionary,
+   * Engine from the speech registry ('kokoro', 'piper', 'supertonic' or 'headtts'). When set, each line goes through `speakLine` (variables, pronunciation dictionary,
    * sentence by sentence) and the registry's free-only dispatch: an engine failure fails that job, it is never retried on another engine.
    * Left out, the Kokoro engine is called directly (the original behaviour).
    */
@@ -48,6 +50,8 @@ export interface SpeechBatchOptions {
   language?: string
   /** Piper download consent, asked once before the batch starts (a job never opens a dialog). */
   piper?: PiperOptions
+  supertonic?: SupertonicOptions
+  headtts?: HeadOptions
   /** Test seam: decodes the Piper WAV (the browser's decoder is used when left out). */
   decode?: (wav: Blob) => Promise<{ samples: Float32Array; sampleRate: number }>
   /** Namespaces stored audio so two batches never collide. */
@@ -62,7 +66,7 @@ export function speechProcessor(o: SpeechBatchOptions): Processor<SpeechJobResul
     ctx.onProgress('Speaking…')
     if (o.provider) {
       const l = await speakLine({ script: o.script, profile: record.profile, provider: o.provider, voice: o.voice ?? '', language: o.language ?? 'en', speed: o.speed, businessName: record.label, recipientId: record.id }, {
-        signal: ctx.signal, piper: o.piper, decode: o.decode, onProgress: (m) => ctx.onProgress(m),
+        signal: ctx.signal, piper: o.piper, supertonic: o.supertonic, headtts: o.headtts, decode: o.decode, onProgress: (m) => ctx.onProgress(m),
         kokoro: async (req) => { const out = await o.engine.synthesize({ script: req.text, profile: null, voice: req.voice, speed: req.speed, preview: false }); return { samples: out.samples, sampleRate: out.sampleRate } },
       })
       if (ctx.signal.aborted) throw new Error('Cancelled.')

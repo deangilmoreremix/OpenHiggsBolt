@@ -7,6 +7,7 @@ import { resolveTemplate, type VariableProfile } from '../../registry/variableRe
 import { aiAudioLabel, type AiAudioLabel } from '../voice/VoiceAuthorizationService'
 import { audioStats } from '../runtime/wav'
 import { dispatchSpeech, type DispatchDeps, type SpeechAudio } from './speechRegistry'
+import type { WordTime } from './headSpeech'
 import { createSentenceVoicer, splitSentences, stitchSentences, applyVolume } from './speechSentences.js'
 import { spokenFor, parseEntries, loadEntries } from './pronunciationDictionary.js'
 
@@ -21,6 +22,8 @@ export interface SpokenLine {
   spokenText: string
   applied: { written: string; spoken: string; layer: string }[]
   sentences: SpokenSentence[]
+  /** Word times the voice engine itself reported (HeadTTS), laid out on the joined line in seconds. Null for engines that give none: the Whisper word-time step measures those from the audio. */
+  words: WordTime[] | null
   fromCache: boolean
   preview: boolean
   label: AiAudioLabel
@@ -88,7 +91,7 @@ export async function speakLine(req: SpeakLineRequest, deps: DispatchDeps = {}, 
   }
   const again = new Set(req.again ?? [])
   const parts = await voicer.run(gen, async () => {
-    const out: { samples: Float32Array; sampleRate: number; cached: boolean }[] = []
+    const out: { samples: Float32Array; sampleRate: number; cached: boolean; words?: WordTime[] }[] = []
     for (let i = 0; i < sentenceTexts.length; i++) {
       if (deps.signal?.aborted) throw new LineError('cancelled', 'Cancelled.')
       deps.onProgress?.(`Voicing sentence ${i + 1} of ${sentenceTexts.length}`, i / sentenceTexts.length)
@@ -99,10 +102,12 @@ export async function speakLine(req: SpeakLineRequest, deps: DispatchDeps = {}, 
   })
   const joined = stitchSentences(parts, req.pauseSec ?? 0)
   const samples: Float32Array = applyVolume(joined.samples, req.volume ?? 1)
+  const native = parts.every((p) => p.words?.length)
+  const words = native ? parts.flatMap((p, i) => (p.words ?? []).map((w) => ({ word: w.word, startSec: +(w.startSec + joined.bounds[i].startSec).toFixed(3), endSec: +(w.endSec + joined.bounds[i].startSec).toFixed(3) }))) : null
   return {
     samples, sampleRate: joined.sampleRate, durationSec: samples.length / joined.sampleRate, writtenText: written, spokenText: spoken, applied,
     sentences: sentenceTexts.map((text, i) => ({ text, startSec: joined.bounds[i].startSec, endSec: joined.bounds[i].endSec, reused: parts[i].cached })),
-    fromCache: parts.every((p) => p.cached), preview: !!req.preview,
-    label: aiAudioLabel(req.provider, req.provider === 'piper' ? `piper-${req.voice}` : 'kokoro-82m-q8', req.voice, now()),
+    words, fromCache: parts.every((p) => p.cached), preview: !!req.preview,
+    label: aiAudioLabel(req.provider, req.provider === 'piper' ? `piper-${req.voice}` : req.provider === 'supertonic' ? 'supertonic-3' : req.provider === 'headtts' ? 'headtts-kokoro-q8' : 'kokoro-82m-q8', req.voice, now()),
   }
 }
