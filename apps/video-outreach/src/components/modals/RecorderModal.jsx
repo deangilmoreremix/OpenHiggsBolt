@@ -1455,41 +1455,28 @@ export class RecorderModal extends BaseModal {
       // Register what was acquired first, so closing the window during any later step can still release the camera and microphone.
       this.liveStreams = sources.map(s => s.stream);
       this.levelerStops?.forEach((f) => f()); this.levelerStops = [];
-      // Optional input gain (with a limiter, so a boosted microphone cannot clip). Runs first, so noise removal and the leveler see the boosted voice.
-      if (Math.abs((this.audio.micGain ?? 1) - 1) >= 0.01 && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
+      // The microphone's live processing: input gain (with a limiter, so a boosted microphone cannot clip), RNNoise noise removal and the voice
+      // leveler, all in ONE AudioContext (liveChain.js). One context keeps the sound close to the picture (a context per stage delayed it by 30 to 97 ms).
+      // Any stage that cannot start is left out and the take carries on with what is available.
+      const wantsChain = Math.abs((this.audio.micGain ?? 1) - 1) >= 0.01 || this.audio.reduceNoise || this.audio.voiceLeveler;
+      if (wantsChain && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
         try {
-          const { gainSources } = await import('../../lib/recorder/gainStream.js');
-          const gained = await gainSources(sources, this.audio.micGain);
-          if (this.destroyed) { gained.stops.forEach((f) => f()); this.stopAllStreams(); return; }
-          sources = gained.sources; this.levelerStops = [...this.levelerStops, ...gained.stops];
+          const { buildLiveChains } = await import('../../lib/recorder/liveChain.js');
+          const chain = await buildLiveChains(sources, this.audio, { onError: (m) => { this.notice = `Reduce background noise stopped during the take (${m}); the sound is passed through unchanged.`; this.updateBody?.(this.renderBody()); } });
+          if (this.destroyed) { chain.stops.forEach((f) => f()); this.stopAllStreams(); return; }
+          sources = chain.sources; this.levelerStops = [...this.levelerStops, ...chain.stops];
           this.liveStreams = sources.map(s => s.stream);
-        } catch { /* gain is optional: record the plain microphone */ }
-      }
-      // Optional on-device noise reduction (RNNoise). Runs before the leveler so the leveler sees the cleaned voice. Any failure leaves the plain microphone.
-      if (this.audio.reduceNoise && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
-        try {
-          const { denoiseSources } = await import('../../lib/recorder/denoiseStream.js');
-          const cleaned = await denoiseSources(sources, { amount: this.audio.reduceNoiseAmount ?? 1, onError: (m) => { this.notice = `Reduce background noise stopped during the take (${m}); the sound is passed through unchanged.`; this.updateBody?.(this.renderBody()); } });
-          if (this.destroyed) { cleaned.stops.forEach((f) => f()); this.stopAllStreams(); return; }
-          sources = cleaned.sources; this.levelerStops = [...this.levelerStops, ...cleaned.stops];
-          this.liveStreams = sources.map(s => s.stream);
-          if (cleaned.reason) this.notice = `Reduce background noise is not available (${cleaned.reason}), so this take uses your normal sound.`;
+          // The picture is held back by the chain's delay, so the recording keeps the sound and the picture together (no frames are re-encoded).
+          if (chain.latencyMs >= 1) {
+            const { delayStreamVideo } = await import('../../lib/recorder/delayVideo.js');
+            sources = sources.map((s) => { const d = delayStreamVideo(s.stream, chain.latencyMs); if (!d.delayed) return s; this.levelerStops.push(d.stop); return { ...s, stream: d.stream }; });
+            this.liveStreams = sources.map(s => s.stream);
+          }
+          if (chain.denoiseReason) this.notice = `Reduce background noise is not available (${chain.denoiseReason}), so this take uses your normal sound.`;
+          else if (chain.levelFailed) this.notice = 'Even out my voice is not available in this browser, so this take uses your normal sound.';
         } catch (err) {
-          // The optional module would not load (offline, blocked): carry on with the normal sound rather than lose the take.
-          this.notice = `Reduce background noise could not load (${err?.message || err}), so this take uses your normal sound.`;
-        }
-      }
-      if (this.audio.voiceLeveler && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
-        try {
-          const { levelSources } = await import('../../lib/recorder/levelStream.js');
-          const leveled = await levelSources(sources);
-          if (this.destroyed) { leveled.stops.forEach((f) => f()); this.stopAllStreams(); return; }
-          sources = leveled.sources; this.levelerStops = [...this.levelerStops, ...leveled.stops];
-          this.liveStreams = sources.map(s => s.stream);
-          if (leveled.failed) this.notice = 'Even out my voice is not available in this browser, so this take uses your normal sound.';
-        } catch {
-          // The optional module would not load: carry on with the normal sound rather than lose the take.
-          this.notice = 'Even out my voice is not available right now, so this take uses your normal sound.';
+          // The optional modules would not load (offline, blocked): carry on with the normal sound rather than lose the take.
+          this.notice = `Sound processing could not load (${err?.message || err}), so this take uses your normal sound.`;
         }
       }
       if (this.destroyed) { this.stopAllStreams(); return; }

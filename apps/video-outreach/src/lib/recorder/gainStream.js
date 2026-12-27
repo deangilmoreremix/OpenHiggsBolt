@@ -11,6 +11,18 @@ export const gainDb = (g) => 20 * Math.log10(clampGain(g));
 export const gainLabel = (g) => { const d = Math.round(gainDb(g) * 10) / 10; return d === 0 ? '0 dB (as the microphone)' : `${d > 0 ? '+' : ''}${d} dB`; };
 
 /**
+ * The gain stage on an existing AudioContext (used on its own below and inside the one-context live chain, liveChain.js).
+ * @returns {{ out: AudioNode, setGain: (v:number) => void, dispose: () => void }}
+ */
+export function attachGain(ctx, input, gain) {
+  const node = ctx.createGain(); node.gain.value = clampGain(gain);
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.08;
+  input.connect(node); node.connect(limiter);
+  return { out: limiter, setGain(v) { try { node.gain.value = clampGain(v); } catch { /* gone */ } }, dispose() { try { node.disconnect(); limiter.disconnect(); } catch { /* gone */ } } };
+}
+
+/**
  * @returns {Promise<{ stream: MediaStream, gained: boolean, stop: () => void }>}
  */
 export async function gainStream(stream, gain, {
@@ -25,11 +37,9 @@ export async function gainStream(stream, gain, {
   try {
     ctx = new AudioCtx({ latencyHint: 'interactive' });
     const source = ctx.createMediaStreamSource(new Stream([track]));
-    const node = ctx.createGain(); node.gain.value = g;
-    const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.08;
+    const stage = attachGain(ctx, source, g);
     const dest = ctx.createMediaStreamDestination();
-    source.connect(node); node.connect(limiter); limiter.connect(dest);
+    stage.out.connect(dest);
     await ctx.resume?.();
     const processed = dest.stream.getAudioTracks()[0];
     if (!processed) throw new Error('no processed track');
@@ -38,8 +48,8 @@ export async function gainStream(stream, gain, {
     out.stopMix = stream.stopMix;
     return {
       stream: out, gained: true,
-      setGain(v) { try { node.gain.value = clampGain(v); } catch { /* gone */ } },
-      stop() { try { source.disconnect(); node.disconnect(); limiter.disconnect(); } catch { /* gone */ } processed.stop(); ctx.close?.().catch?.(() => {}); },
+      setGain: stage.setGain,
+      stop() { try { source.disconnect(); stage.dispose(); } catch { /* gone */ } processed.stop(); ctx.close?.().catch?.(() => {}); },
     };
   } catch {
     try { ctx?.close?.(); } catch { /* gone */ }
