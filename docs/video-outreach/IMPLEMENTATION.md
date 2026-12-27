@@ -109,7 +109,7 @@ Evidence and details: [evidence/vo-06-recorder.md](evidence/vo-06-recorder.md). 
 | MediaInfo details panel and bug fixes (argument order, duration, bitrate, codecs) | fixed + added; matches ffprobe on an mp4 in the built page and on mp4/webm/wav in tests | Chromium BUILT + 4 tests; a recorder-made file was not run through it |
 | MediaInfo wasm in the production build | emitted as `assets/MediaInfoModule-*.wasm`, loaded in the built page | Chromium, BUILT |
 | WASM SIMD, WebCodecs, AudioWorklet fallback | evaluated, not added (no demonstrated benefit) | not run |
-| Chain audio late vs picture: 30 ms (noise only) to about 97 ms (gain + noise + leveler) | NOT fixed: one AudioContext per stage; follow-up in `RecorderModal.startRecording` | measured, fake mic |
+| Chain audio late vs picture: 30 ms (noise only) to about 97 ms (gain + noise + leveler) | fixed: one AudioContext chain (`liveChain.js`) plus picture delay (`delayVideo.js`); now within about 7 ms | browser-verified (SYNTHETIC fixture, Chromium only, no real hardware); see `evidence/vo-06-review-fixes.md` |
 
 Details, measurements and limits: `docs/video-outreach/evidence/vo-06-audio-editor.md`. Tests: 14 files, 130 passed in `tests/video-outreach` (38 new).
 
@@ -130,6 +130,10 @@ Details, measurements and limits: `docs/video-outreach/evidence/vo-06-audio-edit
 | WebCodecs, StorageManager, File System Access | used with fallbacks | Chromium |
 | OffscreenCanvas, WebGPU, PiP, WASM SIMD | evaluated, not added (no demonstrated benefit) | not run |
 
+### Final repairs (PR #499 review round)
+
+Evidence: [evidence/vo-06-review-fixes.md](evidence/vo-06-review-fixes.md). Fixed with regression tests: intro/outro lost on early save, undo/redo branching and limit, stale export after switching campaign/source, cancel not releasing the guard, partial downloads and masked write errors, MediaInfo on failed HTTP, micChain amount precedence, bounded e2e request log. Also: live A/V offset, voiceover continuity, combined Screen + Camera recovery, abort/idle release tests. Draft persistence: device-local only (localStorage, IndexedDB backup, Videos library); no table or migration added. Production-verified: none.
+
 Details, file facts and limits: `docs/video-outreach/evidence/vo-06-export.md`.
 
 ### Whole workflow on the merged build (recorder + audio/editor + export)
@@ -140,12 +144,12 @@ Evidence: [evidence/vo-06-workflow.md](evidence/vo-06-workflow.md). One headless
 |---|---|
 | Approved profile -> local script writer (real SmolLM2-360M, wasm) -> teleprompter -> record camera + screen -> presenter blur / zoom -> RNNoise mic -> trim / split / reorder / freeze -> approved overlays -> real Kokoro voiceover -> preview -> export -> save -> reopen -> Video Pages hand-off | browser-verified (synthetic, stand-in host) |
 | Exported MP4 (H.264/AAC, 960x720, 30 fps, 9.200 s = 8.2 s + 1 s freeze): decodes, overlay boxes, unapproved text absent, RNNoise floor kept (-140 dBFS pauses vs -84 / -31 in the takes), voiceover head at its placed time | browser-verified (synthetic), measured with ffprobe / ffmpeg |
-| A/V sync of every export path (trim, render, freeze, reorder, reorder + freeze; MP4 and WebM sources) | browser-verified (synthetic clap fixture): delta under 0.5 ms; the 23.7 ms offset did not reproduce |
+| A/V sync of every export path (trim, render, freeze, reorder, reorder + freeze; MP4 and WebM sources) | browser-verified (synthetic clap fixture): delta under 0.5 ms; the 23.7 ms offset did not reproduce (the live-recording offset is a separate, now fixed, defect) |
 | Export Stop then retry; interrupted take -> reload -> Recover -> import into the editor | browser-verified (synthetic, reload not a real crash) |
 | MediaInfo panel vs ffprobe on the built page (take and export) | browser-verified: all values equal |
 | Studio open downloads no FFmpeg / RNNoise / segmentation / Kokoro / model file | browser-verified (request log, 29 requests) |
 | Recorder: last piece of a take could be dropped when `stop()` raced a timed piece (`startRecorder.js` `stopAndWaitUntilDone`) | fixed, 3 unit tests (fail on old code); not captured live in a browser log |
-| Voiceover crossing a part boundary is cut up by reorder / freeze (voiceover is mixed before the finishing pass) | NOT fixed, documented limit |
+| Voiceover crossing a part boundary is cut up by reorder / freeze | fixed: voiceover mixed after the finishing pass; offsets 0 / -500 / -500 ms before, +5 / +5 / +5 ms after | browser-verified (synthetic), 9 unit tests |
 | Local writer grounding check misses some unsupported claims in a model draft | existing, noted |
 | Studio build | build-verified |
 | Tests | `npx vitest run apps/video-outreach tests/video-outreach tests/outreach`: 106 files passed, 1 skipped; 1128 tests passed |
