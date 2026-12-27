@@ -55,3 +55,12 @@ From the live check (`claims-check.md`): AI apps are 39 live (narration said 38)
 - "A shelf of **over 20** purpose tools." (about 479-482 s)
 - "A catalog of **nearly 40** ready made apps." (about 583-586 s)
 Verified on the shipped file by re-transcription (small.en: "a shelf of over 20 purpose tools", "a catalog of nearly 40 ready-made apps"). Picture stream MD5 identical to the previous build; 764.6 s, 22,938 frames, 48,751,201 bytes. The on-screen footage was recorded earlier and is unchanged.
+
+## Update 2026-12-27 (free b-roll): real app recordings over three weak lines
+Recorded on production with the QA account, nothing generated, nothing saved (`extra-broll/`, placed by `EXTRA` in `build_v3.py`):
+- 107-114 s "more tabs, more late nights, more Sunday night rendering": the studio bar and hops between Image, AI Influencer, Video and Cinema studios. Shows many tabs; it does not show a render queue (SmartDownloader could not connect, so there was no queue to film).
+- 683-689 s "Generation runs on your own MUAPI key": the "Enter your Muapi.ai key" dialog with the empty key field. It does not show a price estimate (no studio shows one without a key).
+- 761-764 s "Click the button on this page": the landing page with the cursor on "Personalize a Business". That button is below the first screen, so the clip scrolls to it.
+Not used: a SmartAgentSDR lead list for 97-106 s ("three clients, five, ten"). It was the locked preview with sample people, and the recording had to hide the unlock pop-up. That line stays weak.
+Picture changed only in those three spans; audio and length unchanged (764.6 s, 22,938 frames, 48,179,647 bytes). The recording agent opened SmartReports/SmartAgentSDR and clicked Skip in the Video Outreach wizard, so the QA account may hold session records; no key or business was saved.
+Pre-deploy checks (chapter data, faststart, loudness -17.7 LUFS, poster) pass; production still serves an older file (39,966,955 bytes) until this branch is merged and deployed.
