@@ -45,4 +45,12 @@ describe('LibraryViewer', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     outside.remove();
   });
+  it('keeps the editors behind Edit video', () => {
+    open();
+    expect(screen.queryByRole('button', { name: 'SmartChat' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Edit video/ }));
+    for (const name of ['AI Clipping', 'SmartChat', 'Video Studio', 'Lip Sync', 'Body Swap', 'Motion Control']) {
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    }
+  });
 });

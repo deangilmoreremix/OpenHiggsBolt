@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
+import { useEditVideo } from "../editHandoff";
 import toast, { Toaster } from "react-hot-toast";
 import { generateVideo, generateI2V, processV2V, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
@@ -2686,6 +2687,19 @@ export default function VideoStudio({
   };
 
   // ── render ────────────────────────────────────────────────────────────────
+  // "Edit video" from the Library.
+  useEditVideo("video", ({ url }) => {
+    let target = resolveMediaTarget("video");
+    if (!target) {
+      // The current model takes no video: switch to the first one that does.
+      const variant = [...videoModelCatalog.variantById.values()].find(
+        (v) => v.mode === "v2v" && getModelMediaCapabilities(v.model).video.maxItems > 0,
+      );
+      target = variant && { variant, mode: "v2v", family: videoModelCatalog.familyByVariantId.get(variant.model.id) };
+    }
+    if (target) applyReferenceUrls("video", [url], target);
+  });
+
   return (
     <div
       ref={containerRef}

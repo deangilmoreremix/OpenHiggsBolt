@@ -13,6 +13,8 @@ import CaptionStudioAction from '@/components/CaptionStudioAction';
 import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
 import { latestCreationToPersonalizeOptions } from '@/shared/personalization/latestCreation';
 
+import { EDIT_GROUPS, stageEditVideo } from '../../../packages/studio/src/editHandoff';
+
 const ACTION = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-xs font-bold text-white/80 hover:text-white hover:bg-white/10';
 const HEADING = 'mt-5 mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40';
 
@@ -24,6 +26,7 @@ const madeOn = (item) => {
 export default function LibraryViewer({ item, others = [], onSelect, onClose, onSave, onRemove }) {
   const dialog = useRef(null);
   const [copied, setCopied] = useState('');
+  const [editing, setEditing] = useState(false);
 
   // Focus moves into the viewer and goes back to the tile it came from.
   useEffect(() => {
@@ -52,6 +55,11 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
       localStorage.setItem('storyboard_to_studio', JSON.stringify({ version: 1, target: 'video', from: 'storyboard', projectName: '', combinedPrompt: item.prompt, aspectRatio: ratio, createdAt: new Date().toISOString() }));
     } catch { /* storage blocked: the studio still opens */ }
     window.location.assign('/studio/video');
+  };
+
+  const openEditor = (editor) => {
+    stageEditVideo(editor, item);
+    window.location.assign(`/studio/${editor}`);
   };
 
   const copy = async (what, text) => {
@@ -105,7 +113,20 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
             <PersonalizeVideoAction options={latestCreationToPersonalizeOptions([item], 'video')} className={ACTION} />
             {onSave && <button type="button" onClick={onSave} title="Keep a permanent copy in your account" className={ACTION}>Save to account</button>}
             {onRemove && <button type="button" onClick={onRemove} className={`${ACTION} hover:!text-red-300`}>Remove</button>}
+            <button type="button" onClick={() => setEditing((open) => !open)} aria-expanded={editing} className={`${ACTION} !border-[#22d3ee]/50 !text-[#22d3ee]`}>Edit video {editing ? '▴' : '▾'}</button>
           </div>
+          {editing && (
+            <div className="mt-2 rounded-lg bg-white/5 p-3">
+              {EDIT_GROUPS.map((group) => (
+                <div key={group.title} className="mb-2 last:mb-0">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">{group.title}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {group.editors.map((editor) => <button key={editor.id} type="button" onClick={() => openEditor(editor.id)} className={ACTION}>{editor.label}</button>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           <p role="status" className="mt-1 text-xs text-amber-300">{copied === 'failed' ? 'Copying was blocked by the browser.' : ''}</p>
 
           {others.length > 0 && (

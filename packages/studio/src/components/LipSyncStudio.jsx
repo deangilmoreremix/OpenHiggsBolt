@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useEditVideo } from "../editHandoff";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
 import { VideoPageStep } from "../../../../components/VideoPageStep";
@@ -979,6 +980,14 @@ export default function LipSyncStudio({
   }));
 
   // ── Render ──────────────────────────────────────────────────────────────
+  // "Edit video" from the Library.
+  useEditVideo("lipsync", ({ url, name }) => {
+    switchToVideo();
+    setVideoUrl(url);
+    setVideoName(name);
+    setVideoState(UPLOAD_STATE.READY);
+  });
+
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-app-bg relative overflow-hidden">
       
