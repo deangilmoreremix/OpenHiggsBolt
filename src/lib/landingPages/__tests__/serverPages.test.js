@@ -111,7 +111,7 @@ describe('landing pages server data layer', () => {
     expect(await getContactTokens(db, a.id, 'nope')).toEqual({});
   });
   it('records only known events with clean ids', async () => {
-    const db = fakeDb({ landing_page_contacts: [{ id: 'contactMaya1', page_id: 'abcdefgh12', fields: {} }] });
+    const db = fakeDb({ landing_pages: [{ id: 'abcdefgh12', published: true, config: {} }], landing_page_contacts: [{ id: 'contactMaya1', page_id: 'abcdefgh12', fields: {} }] });
     clearKnownContactCache();
     await recordEvent(db, 'abcdefgh12', 'play', 'contactMaya1');
     expect(db.rpcCalls[0]).toEqual(['landing_page_record_event', { p_page_id: 'abcdefgh12', p_kind: 'play', p_contact_id: 'contactMaya1' }]);

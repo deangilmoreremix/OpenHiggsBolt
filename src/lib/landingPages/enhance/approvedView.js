@@ -22,6 +22,9 @@ export function approvedView(profile) {
   const ticked = (l) => (Array.isArray(l) ? l.filter((i) => i?.approved && !i.rejected && !i.broken) : []);
   const brand = { ...(profile.brand || {}) };
   BRAND_KEYS.forEach((key) => { if (!okExtra.has(`brand.${key}`)) delete brand[key]; });
+  // A colour the owner turned off on the review screen never reaches a page (VP-025).
+  const off = new Set((brand.rejectedColors || []).map((c) => String(c).toLowerCase()));
+  if (off.size) brand.colors = (brand.colors || []).filter((c) => !off.has(String(c).toLowerCase()));
   const extras = {};
   Object.keys(profile.extras || {}).forEach((k) => { extras[k] = ticked(profile.extras[k]); });
   return {

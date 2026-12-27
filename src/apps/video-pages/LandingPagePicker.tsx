@@ -11,6 +11,8 @@ export type PickerRequest = {
   /** People you already have (e.g. imported contacts); listed first as customers. */
   customers?: any[]
   preselect?: 'active' | 'all'
+  /** A business website (https) to start "Create from website" with. It only fills the box: nothing is read until the person presses the button. */
+  website?: string
   /** Called once the user saved a page from a design. */
   onPick?: (picked: PickedPage) => void
   onClose?: () => void
@@ -37,7 +39,11 @@ export function LandingPagePickerProvider({ children }: { children: ReactNode })
   const closeMyPages = useCallback(() => setMyPages(false), [])
   const value = useMemo(() => ({ open, openMyPages }), [open, openMyPages])
   useEffect(() => {
-    const onOpen = (e: Event) => { if ((e as CustomEvent).detail?.my) setMyPages(true); else open({}) }
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent).detail
+      if (detail?.my) setMyPages(true)
+      else open(typeof detail?.website === 'string' && /^https:\/\/\S{1,2000}$/i.test(detail.website) ? { website: detail.website } : {})
+    }
     window.addEventListener(OPEN_VIDEO_PAGES_EVENT, onOpen)
     // an old /studio/video-pages link or bookmark: land on the studio the page sits in and open My pages
     if (window.location.pathname.replace(/\/+$/, '').endsWith('/studio/video-pages')) { window.history.replaceState(null, '', '/studio/image'); setMyPages(true) }
@@ -48,7 +54,7 @@ export function LandingPagePickerProvider({ children }: { children: ReactNode })
   return (
     <PickerContext.Provider value={value}>
       {children}
-      {req ? <Modal key={session} video={normalizeVideo({ kind: (req.video as { source?: { kind?: string } } | null | undefined)?.source?.kind === 'image' ? 'image' : 'video', ...(req.video || {}) }, { allowImage: true })} customers={req.customers} preselect={req.preselect} onPick={req.onPick} onClose={close} openStudio={() => setMyPages(true)} /> : null}
+      {req ? <Modal key={session} video={normalizeVideo({ kind: (req.video as { source?: { kind?: string } } | null | undefined)?.source?.kind === 'image' ? 'image' : 'video', ...(req.video || {}) }, { allowImage: true })} customers={req.customers} preselect={req.preselect} website={req.website} onPick={req.onPick} onClose={close} openStudio={() => setMyPages(true)} /> : null}
       {myPages ? <MyPagesModal onClose={closeMyPages} /> : null}
     </PickerContext.Provider>
   )

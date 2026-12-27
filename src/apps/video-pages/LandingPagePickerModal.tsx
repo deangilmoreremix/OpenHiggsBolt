@@ -13,6 +13,7 @@ import { PageContext, ProfileImagesContext, ProfileVideosContext } from '@/src/l
 import { approvedProfileImages } from '@/src/lib/landingPages/enhance/profileImages.js'
 import { approvedProfileVideos } from '@/src/lib/landingPages/enhance/profileVideos.js'
 import { TEMPLATES, defaultConfig, sanitizeConfig, sanitizePuck } from '@/src/lib/landingPages/templates.js'
+import { useLibrarySync } from './useLibrarySync'
 import { createLibraryStore, templateToDraftConfig } from '@/src/lib/landingPages/enhance/library.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { createPage, updatePage, addContacts } from '@/src/lib/landingPages/api.js'
@@ -65,10 +66,12 @@ const OBJECTIVE_LABEL: Record<string, string> = { leads: 'Get leads', bookings: 
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
-export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect, ownerId: ownerOverride }: {
+export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect, website: initialWebsite, ownerId: ownerOverride }: {
   video: Video | null
   customers?: any[]
   preselect?: 'active' | 'all'
+  /** Opens on "Create from website" with this address in the box (the person still presses Read my website). */
+  website?: string
   /** The signed-in owner's id. Normally read from Clerk; given only by the e2e harness, whose browser is signed out. */
   ownerId?: string | null
   onPick?: (p: PickedPage) => void
@@ -77,9 +80,9 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
 }) {
   // The video or picture going on the page: given by the studio, or chosen here (library, upload or link).
   const [video, setVideo] = useState<Video | null>(initialVideo)
-  const [view, setView] = useState<'grid' | 'edit' | 'done' | 'site'>('grid')
+  const [view, setView] = useState<'grid' | 'edit' | 'done' | 'site'>(initialWebsite ? 'site' : 'grid')
   // "Create from website": address + goal -> read the site -> owner reviews -> recommended designs
-  const [siteUrl, setSiteUrl] = useState('')
+  const [siteUrl, setSiteUrl] = useState(initialWebsite || '')
   const [objective, setObjective] = useState('leads')
   const [siteStep, setSiteStep] = useState<'form' | 'review' | 'pick' | 'summary'>('form')
   const [catalog, setCatalog] = useState<CatalogSelections>({})   // which approved products / services go on the page, in what order (Task 06)
@@ -99,7 +102,8 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
   const [mode, setMode] = useState<DiscoveryScope>('deep')   // Quick / Deep / Complete: the page and picture budget of the read (discoveryModes.js)
   const discovery = useBusinessDiscovery({ ownerId })
   const [myTemplates, setMyTemplates] = useState<any[]>([])
-  useEffect(() => { try { setMyTemplates(ownerId ? createLibraryStore(window.localStorage, ownerId).read().templates : []) } catch { setMyTemplates([]) } }, [ownerId])
+  const accountLibrary = useLibrarySync(ownerId)   // templates saved on another device arrive here too (VP-039)
+  useEffect(() => { try { setMyTemplates(ownerId ? createLibraryStore(window.localStorage, ownerId).read().templates : []) } catch { setMyTemplates([]) } }, [ownerId, accountLibrary.version])
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [blocked, setBlocked] = useState<{ message: string }[]>([])   // critical problems the server found when it refused to publish
@@ -237,7 +241,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     setBusy('Saving…'); setError(''); setBlocked([])
     try {
       const puck = sanitizePuck(data.current) || initial.puck
-      const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck } })
+      const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck, ...(initial.businessProfile && session?.site ? { businessProfile: { ...initial.businessProfile, featured: session.site.featured } } : {}) } })   // the featured item/video chosen while editing is kept with the page's profile
       // one personal link per chosen customer (their own name, company and city on the page)
       const rows = choice.selected.map(toContactFields).filter(Boolean).map((fields: any) => ({ fields }))
       let contacts: any[] = []; let contactError = ''
@@ -431,7 +435,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               </p>
             ) : null}
             {session?.site && headlines ? <HeadlinePanel result={headlines} puck={data.current || session.cfg.puck} baseline={session.baseline} log={session.log} onApply={applyHead} onUndo={undoHead} /> : null}
-            {session?.site ? <SectionsPanel profile={session.site} baseline={session.baseline} objective={objective} prefer={{ locationId: session.site?.locationId }}
+            {session?.site ? <SectionsPanel profile={session.site} onProfile={(site) => setSession((prev) => (prev ? { ...prev, site } : prev))} baseline={session.baseline} objective={objective} prefer={{ locationId: session.site?.locationId }}
               getDoc={() => ({ puck: data.current || session.cfg.puck, publish: session.cfg.publish || {} })}
               setDoc={(d) => { data.current = d.puck; setSession((prev) => (prev ? { ...prev, cfg: { ...prev.cfg, puck: d.puck, ...(d.publish ? { publish: d.publish } : {}) }, n: prev.n + 1 } : prev)) }} /> : null}
             <div className="hb-puck flex-1 min-h-0 rounded-2xl border border-white/10 overflow-hidden">

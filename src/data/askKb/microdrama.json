@@ -85,37 +85,43 @@
       "feature": "Idea to Video: writes the story and 2-4 scenes for you",
       "explanation": "Idea to Video: writes the story and 2-4 scenes for you",
       "whyToUse": "Part of the drama workflow.",
-      "inputRequired": "An idea or script."
+      "inputRequired": "An idea or script.",
+      "details": "Idea to Video is the default mode. You type one story idea and the studio writes the story and splits it into two to four scenes for you.\n\nUse it when you have a premise but no script. Keep the idea to one character and one problem."
     },
     {
       "feature": "Script to Video: starts from your own scene script",
       "explanation": "Script to Video: starts from your own scene script",
       "whyToUse": "Part of the drama workflow.",
-      "inputRequired": "An idea or script."
+      "inputRequired": "An idea or script.",
+      "details": "Script to Video starts from a scene script you already have. You can add a brief title or concept, then pick the style and shape as usual.\n\nUse it when the order of events matters to you and you have written it down."
     },
     {
       "feature": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
       "explanation": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
       "whyToUse": "Part of the drama workflow.",
-      "inputRequired": "An idea or script."
+      "inputRequired": "An idea or script.",
+      "details": "The style menu offers Cinematic, Realistic, Anime, Fantasy and Documentary. The one you choose is used for the characters, the frames and the clips of that drama.\n\nPick it before you generate, because a finished drama cannot be restyled here."
     },
     {
       "feature": "Optional extra requirements for the story",
       "explanation": "Optional extra requirements for the story",
       "whyToUse": "Part of the drama workflow.",
-      "inputRequired": "An idea or script."
+      "inputRequired": "An idea or script.",
+      "details": "Extra requirements is a free text field under Advanced. Use it for the mood, pacing, colours or character details that your idea does not mention.\n\nIt is optional. A few plain sentences are enough to steer the story."
     },
     {
       "feature": "Live progress for each stage",
       "explanation": "Live progress for each stage",
       "whyToUse": "Part of the drama workflow.",
-      "inputRequired": "An idea or script."
+      "inputRequired": "An idea or script.",
+      "details": "While a drama is being made, its card shows the stages from Story to Done, the current message and a percentage, with a pipeline log you can open.\n\nIf you leave and come back, the studio asks the server for the job again."
     },
     {
       "feature": "Watch and download the finished video",
       "explanation": "Watch and download the finished video",
       "whyToUse": "Part of the drama workflow.",
-      "inputRequired": "An idea or script."
+      "inputRequired": "An idea or script.",
+      "details": "When the run finishes, the card plays the video and shows Open and Download links. It is one video made by joining the generated clips.\n\nDownload it soon, because finished videos are kept on the server for a short time only."
     }
   ],
   "inputDetails": [
@@ -269,5 +275,72 @@
   "notConfirmed": [
     "Credit cost per drama",
     "Behaviour with a live MuAPI key"
+  ],
+  "featureDirections": [
+    {
+      "feature": "Idea to Video: writes the story and 2-4 scenes for you",
+      "steps": [
+        "Open AI Micro Drama and keep the mode on Idea to Video.",
+        "Type your story idea in the box at the bottom.",
+        "Pick a visual style and video shape, then click Generate."
+      ],
+      "tip": "One clear character and one problem make the easiest story to follow."
+    },
+    {
+      "feature": "Script to Video: starts from your own scene script",
+      "steps": [
+        "Change the mode to Script to Video.",
+        "Paste your scene script, and add a brief title if you like.",
+        "Pick a visual style and video shape, then click Generate."
+      ],
+      "tip": "Write one short paragraph for each scene."
+    },
+    {
+      "feature": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
+      "steps": [
+        "Open the style menu under the story box.",
+        "Choose Cinematic, Realistic, Anime, Fantasy or Documentary.",
+        "The choice is used for the characters, frames and clips."
+      ],
+      "tip": "Choose the style before you generate; you cannot restyle a finished drama."
+    },
+    {
+      "feature": "Optional extra requirements for the story",
+      "steps": [
+        "Open Advanced under the story box.",
+        "Type mood, pacing, colour or character details in Extra requirements.",
+        "Click Generate as usual."
+      ],
+      "tip": "Keep it to a few plain sentences."
+    },
+    {
+      "feature": "Live progress for each stage",
+      "steps": [
+        "Click Generate and stay on the studio, or come back later.",
+        "Watch the stage list, message and percentage on the card.",
+        "Open the pipeline log to read each step."
+      ],
+      "tip": "A run can take many minutes and only one can run at a time."
+    },
+    {
+      "feature": "Watch and download the finished video",
+      "steps": [
+        "Wait for the card to show the finished video.",
+        "Press play on the card to watch it.",
+        "Choose Open or Download to keep a copy."
+      ],
+      "tip": "Download it soon: the server keeps it only for a short time."
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Extra requirements",
+      "steps": [
+        "Open Advanced under the story box.",
+        "Fill in the Extra requirements field.",
+        "Generate the drama."
+      ],
+      "tip": "Use it for details the idea itself does not say."
+    }
   ]
 }

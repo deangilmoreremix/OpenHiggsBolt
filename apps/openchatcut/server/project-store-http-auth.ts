@@ -104,6 +104,33 @@ export function localReadAuthorized(req: IncomingMessage): boolean {
     && (req.headers['sec-fetch-site'] === undefined || browserEnforcedRequest(req));
 }
 
+/**
+ * [smartvideo] Hosted editor (Beam) embedded in SmartVideo: the parent page navigates an <iframe> to the
+ * editor URL, and that one document request is cross-site (Sec-Fetch-Site: cross-site). Allow exactly that:
+ * a GET/HEAD navigation (Sec-Fetch-Mode: navigate, Sec-Fetch-Dest: iframe/frame/document) for the app shell
+ * ("/" or "/index.html"), only when OPENCHATCUT_EDITOR_URL is set and Host is exactly that host, over the
+ * loopback relay. A navigation response cannot be read by the embedding page, and every request the editor
+ * makes afterwards is same-origin, so API reads, media and all writes keep their existing checks.
+ */
+export function hostedShellNavigationAuthorized(req: IncomingMessage): boolean {
+  const configured = configuredEditorHost();
+  const host = req.headers.host;
+  if (configured === null || typeof host !== 'string' || host.toLowerCase() !== configured) return false;
+  if (!trustedLoopback(req)) return false;
+  const method = (req.method ?? 'GET').toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD') return false;
+  if (header(req, 'sec-fetch-site') !== 'cross-site' || header(req, 'sec-fetch-mode') !== 'navigate') return false;
+  const dest = header(req, 'sec-fetch-dest');
+  if (dest !== 'iframe' && dest !== 'frame' && dest !== 'document') return false;
+  if (req.headers.origin !== undefined) return false;
+  // Compare the raw request target, not a parsed URL: `new URL('//index.html', base)` reads the second slash as a host
+  // and would report "/" for spellings such as "//index.html" or "/\\index.html".
+  const target = req.url ?? '/';
+  const queryAt = target.indexOf('?');
+  const path = queryAt === -1 ? target : target.slice(0, queryAt);
+  return path === '/' || path === '/index.html';
+}
+
 /** Read-only access: loopback requests from same-origin pages (or direct
  *  local navigation) may read the active runtime profile's project library. */
 export function projectStoreReadAuthorized(req: IncomingMessage): boolean {
