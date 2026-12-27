@@ -9,9 +9,11 @@
 import * as tts from './vendor/piper/vits-web.js';
 
 // the app's own onnxruntime-web files (the vendored runtime would otherwise fetch another version from a CDN)
-const ortMjs = new URL('onnxruntime-web/dist/ort-wasm-simd-threaded.mjs', import.meta.url);
-const ortWasm = new URL('onnxruntime-web/dist/ort-wasm-simd-threaded.wasm', import.meta.url);
-globalThis.__ortPaths = { mjs: ortMjs.href, wasm: ortWasm.href };
+const ortMjs = new URL('../../../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs', import.meta.url);
+const ortWasm = new URL('../../../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm', import.meta.url);
+// the bundler may hand back a path without a host, and a Worker started from a blob cannot resolve a relative path against its own address: use the page's origin
+const absolute = (u) => new URL(u.href ?? String(u), self.location.origin).href;
+globalThis.__ortPaths = { mjs: absolute(ortMjs), wasm: absolute(ortWasm) };
 
 self.addEventListener('message', async ({ data }) => {
   const { id, task, input } = data || {};

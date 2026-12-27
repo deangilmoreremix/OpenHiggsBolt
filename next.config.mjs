@@ -28,6 +28,11 @@ const nextConfig = {
     resolveAlias: {
       // Same reason as the webpack alias below: never resolve onnxruntime-node's native binaries.
       'onnxruntime-node': { browser: './scripts/empty-module.js', default: './scripts/empty-module.js' },
+      // The Piper voice worker (src/shared/personalization/localAI/speech) bundles an Emscripten runtime whose Node-only branch requires these.
+      // It never runs in the browser; the worker only has to compile.
+      fs: { browser: './scripts/empty-module.js' },
+      path: { browser: './scripts/empty-module.js' },
+      crypto: { browser: './scripts/empty-module.js' },
       '@': ['./src', './'],
       '@/components': ['./components', './src/shared/components'],
       '@/components/*': ['./components/*', './src/shared/components/*'],
@@ -143,6 +148,8 @@ const nextConfig = {
   // uses onnxruntime-node.
   webpack: (config, { isServer }) => {
     config.resolve.alias = { ...config.resolve.alias, 'onnxruntime-node$': false };
+    // Same reason as the turbopack aliases above: the Piper worker's Emscripten runtime names Node modules in a branch the browser never takes.
+    if (!isServer) config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false, crypto: false };
     if (isServer) {
       // Background removal only ever runs in the browser. The server (SSR) pass still walks the dynamic import,
       // which pulled @huggingface/transformers' whole Node build (and sharp) into the server compile: extra

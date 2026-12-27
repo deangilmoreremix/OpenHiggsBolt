@@ -1,4 +1,6 @@
 /* eslint-disable */
+// Changed from the vendored original: `window` is read through globalThis so the app's bundler does not fold `typeof window` to "object" (this file runs in a Worker, where there is no window).
+const __win = globalThis["win" + "dow"];
 var ft = (() => {
   var Q = typeof document < "u" && document.currentScript ? document.currentScript.src : void 0;
   return typeof __filename < "u" && (Q = Q || __filename), function(Fe = {}) {
@@ -8,8 +10,8 @@ var ft = (() => {
     }), o.expectedDataFileDownloads || (o.expectedDataFileDownloads = 0), o.expectedDataFileDownloads++, function() {
       if (!(o.ENVIRONMENT_IS_PTHREAD || o.$ww)) {
         var e = function(a) {
-          typeof window == "object" ? window.encodeURIComponent(
-            window.location.pathname.toString().substring(0, window.location.pathname.toString().lastIndexOf("/")) + "/"
+          typeof __win == "object" ? __win.encodeURIComponent(
+            __win.location.pathname.toString().substring(0, __win.location.pathname.toString().lastIndexOf("/")) + "/"
           ) : typeof process > "u" && typeof location < "u" && encodeURIComponent(
             location.pathname.toString().substring(0, location.pathname.toString().lastIndexOf("/")) + "/"
           );
@@ -606,7 +608,7 @@ var ft = (() => {
     }();
     var De = Object.assign({}, o), ge = [], ae = "./this.program", te = (e, a) => {
       throw a;
-    }, Ae = typeof window == "object", q = typeof importScripts == "function", ne = typeof process == "object" && typeof process.versions == "object" && typeof process.versions.node == "string", N = "";
+    }, Ae = typeof __win == "object", q = typeof importScripts == "function", ne = typeof process == "object" && typeof process.versions == "object" && typeof process.versions.node == "string", N = "";
     function Ze(e) {
       return o.locateFile ? o.locateFile(e, N) : N + e;
     }
@@ -961,7 +963,7 @@ var ft = (() => {
             else throw i;
           }
           r > 0 ? e = t.slice(0, r).toString("utf-8") : e = null;
-        } else typeof window < "u" && typeof window.prompt == "function" ? (e = window.prompt("Input: "), e !== null && (e += `
+        } else typeof __win < "u" && typeof __win.prompt == "function" ? (e = __win.prompt("Input: "), e !== null && (e += `
 `)) : typeof readline == "function" && (e = readline(), e !== null && (e += `
 `));
         if (!e)
