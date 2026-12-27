@@ -4,6 +4,10 @@ import { Mic } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { discoveredVariables } from '../profileSuggestions'
 import { fitSpeech, suggestSpeechScripts } from '../speechScripts'
+import { runSpokenLineQa } from '../localAI/qa/spokenLineQa'
+import { paidReport, startPaidWatch } from '../localAI/qa/paidWatch'
+import { shortenCandidates } from '../localAI/fitting/shortenLine'
+import { SpokenLineQaList } from './SpokenLineQaList'
 import { usePlanTone } from '../planUiStore'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { listVariables, profileFromClient, validateTemplates, PREVIEW_DATA } from '../registry/variableRegistry'
@@ -84,6 +88,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const [added, setAdded] = useState(false)
   const [resultKey, setResultKey] = useState('')
   const scriptRef = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => { startPaidWatch() }, [])
   useEffect(() => {
     const on = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (typeof t === 'string') { setScript(t); setOpen(true) } }
     window.addEventListener('spoken-script-draft', on)
@@ -112,6 +117,22 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const fit = result && !result.preview ? fitSpeech(result.durationSec, videoSec, speed) : null
   // the same audio that would be added to the video, for the optional lip-sync step
   const speechBlob = useMemo(() => (result ? encodeWav(result.samples, result.sampleRate) : null), [result])
+  // shorter wording (low-value words only; names, numbers, web addresses, {{variables}} and the business name stay) when the line is longer than the video
+  const shorter = useMemo(() => {
+    if (!fit || fit.fits) return null
+    const keep = [(clientForm as { businessName?: string }).businessName ?? ''].filter(Boolean)
+    const c = shortenCandidates(script, { language, keep })
+    return c.length ? c[c.length - 1] : null
+  }, [fit, script, language, clientForm])
+  // the quality list reads this exact audio and line; it is recomputed whenever they change
+  const qa = useMemo(() => {
+    if (!result) return null
+    return runSpokenLineQa({
+      writtenText: result.writtenText, spokenText: result.spokenText, applied: result.applied, samples: result.samples, sampleRate: result.sampleRate, preview: result.preview,
+      asWritten, entries: [...loadEntries(), ...parseEntries(pron, { layer: 'project' }).entries], videoSec, speed, paid: paidReport(),
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result, videoSec])
   const def = providerDef(provider)!
   const kokoroConsent = state?.consent ?? false
   const downloading = provider === 'kokoro' && state?.status === 'downloading'
@@ -274,8 +295,10 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
                   {fit.speed
                     ? <button type="button" data-testid="spoken-fit-speed" onClick={() => setSpeed(fit.speed!)} style={{ ...chipStyle(false), minHeight: 22, fontSize: 10 }}>Speed up to {fit.speed}× then preview again</button>
                     : <>Even the fastest speed is too slow, so shorten the line (the “Closing” or “Introduction” lines above are shorter).</>}
+                  {shorter && <>{' '}<button type="button" data-testid="spoken-shorten" onClick={() => setScript(shorter.text)} title={`Takes out: ${shorter.removed.join(', ')}. Names, numbers, web addresses and {{variables}} are never touched.`} style={{ ...chipStyle(false), minHeight: 22, fontSize: 10 }}>Use shorter wording (drops {shorter.removed.join(', ')}) then preview again</button></>}
                 </div>
               )}
+              {qa && !stale && <SpokenLineQaList checks={qa} />}
               {stale && <div role="status" data-testid="spoken-stale" style={{ color: '#fcd34d', fontSize: 11 }}>The script or business details changed. Preview the speech again before adding it.</div>}
             </div>
           )}

@@ -89,3 +89,17 @@ describe('Spoken personalization: free engines from the speech registry', () => 
     expect((h.run.mock.calls[0][1] as { text: string }).text).toBe('Hello win.')
   })
 })
+
+describe('Spoken personalization: quality check and shorter wording', () => {
+  it('shows the quality list for the voiced line, from the real audio and line', async () => {
+    open(); usePiper()
+    fireEvent.change(screen.getByTestId('spoken-script'), { target: { value: 'Hello Ada. Welcome to Analytical Engines.' } })
+    fireEvent.click(screen.getByTestId('spoken-preview-btn'))
+    await waitFor(() => expect(screen.getByTestId('spoken-qa')).toBeTruthy())
+    expect(screen.getByTestId('spoken-qa-summary').textContent).toMatch(/passed/)
+    expect(screen.getByTestId('spoken-qa-pronunciation').getAttribute('data-status')).toBe('review')
+    expect(screen.getByTestId('spoken-qa-fit').getAttribute('data-status')).toBe('not-checked')
+    expect(screen.getByTestId('spoken-qa-pass-tokens')).toBeTruthy()
+    expect(screen.getByTestId('spoken-qa-pass-silent').textContent).toMatch(/RMS/)
+  })
+})
