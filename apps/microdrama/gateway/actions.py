@@ -81,17 +81,107 @@ async def public(name: str) -> str:
     return await muapi.upload(MEDIA / name, KEY)
 
 
-async def run_job(model: str, payload: dict) -> str:
-    """Submit and poll with upstream's own poller."""
-    gen = images_mod.MuAPIImageGenerator()
+# --- paid jobs ---
+# What was submitted is kept on the item (item["pending"][action]) until the result is safely on the volume, so
+# trying again collects that job instead of paying for another one.
+
+POLL_TRIES = 5
+LATER = "the job is already paid for: run this step again to collect it"
+
+
+async def submit(model: str, payload: dict) -> str:
+    headers = {"x-api-key": KEY, "Content-Type": "application/json"}
     async with httpx.AsyncClient(timeout=60) as client:
-        resp = await client.post(f"{muapi.BASE}/{model}", headers=gen.headers, json=payload)
+        resp = await client.post(f"{muapi.BASE}/{model}", headers=headers, json=payload)
         resp.raise_for_status()
         data = resp.json()
     request_id = data.get("request_id") or data.get("id")
     if not request_id:
         raise ValueError("MuAPI returned no request id")
-    return gen._extract_url(await gen._poll_until_done(request_id, timeout=600))
+    return request_id
+
+
+async def wait(gen, request_id: str) -> dict:
+    """Upstream's poller, restarted after a hiccup. It raises RuntimeError only when the job itself failed."""
+    for attempt in range(POLL_TRIES):
+        try:
+            return await gen._poll_until_done(request_id, timeout=600)
+        except (httpx.HTTPError, ValueError):
+            if attempt == POLL_TRIES - 1:
+                raise
+            await asyncio.sleep(2 ** attempt)
+
+
+def gone(error: Exception) -> bool:
+    return isinstance(error, httpx.HTTPStatusError) and error.response.status_code in (404, 410)
+
+
+async def paid(project: dict, item: dict, action: str, choices: list, extension: str, gen=None) -> str:
+    """Run one job and return the stored file name.
+
+    choices are (model, async payload) in order of preference. The next one is submitted only when MuAPI rejected
+    the submission or reported the job failed, never because we lost track of an accepted job.
+    """
+    gen = gen or images_mod.MuAPIImageGenerator()
+    jobs = item.setdefault("pending", {})
+    job = jobs.get(action)
+    if job and job["model"] not in [m for m, _ in choices]:  # the model setting changed since it was submitted
+        choices = [(job["model"], None), *choices]
+    first = [m for m, _ in choices].index(job["model"]) if job else 0
+
+    def drop() -> None:
+        jobs.pop(action, None)
+        store.save(DIR, project)
+
+    for number, (model, payload) in enumerate(choices[first:], first):
+        last = number == len(choices) - 1
+        job = jobs.get(action)
+        resumed = bool(job)
+        if not job:
+            body = await payload()
+            try:
+                request_id = await submit(model, body)
+            except httpx.HTTPStatusError as e:
+                if last or e.response.status_code in (502, 504):  # a gateway error may hide an accepted job
+                    raise
+                continue
+            job = jobs[action] = {"model": model, "id": request_id}
+            store.save(DIR, project)
+        if "url" not in job:
+            try:
+                result = await wait(gen, job["id"])
+            except RuntimeError:  # failed or cancelled
+                drop()
+                if last:
+                    raise
+                continue
+            except Exception as e:
+                if resumed and gone(e):
+                    drop()
+                    raise
+                raise RuntimeError(f"Lost contact with MuAPI ({reason(e)}); {LATER}") from e
+            try:
+                job["url"] = gen._extract_url(result)
+            except ValueError:
+                drop()
+                raise
+            store.save(DIR, project)
+        url = job["url"]
+        if not isinstance(url, str) or url in PLACEHOLDERS or not url.startswith("https://"):
+            drop()  # nothing to collect; keep() explains
+        try:
+            return await keep(url, extension)
+        except (httpx.HTTPError, OSError) as e:
+            if resumed and gone(e):
+                drop()
+                raise
+            raise RuntimeError(f"Could not download the result ({reason(e)}); {LATER}") from e
+
+
+def ready(payload: dict):
+    async def build() -> dict:
+        return payload
+    return build
 
 
 # --- text actions ---
@@ -191,8 +281,8 @@ async def images(project: dict, asset: dict) -> str:
             "scene": "Empty location reference, no people, of", "prop": "Product reference shot, plain background, of"}
     prompt = (f"{what[asset['kind']]} {asset['name']}. {asset['description']}. "
               f"{'Wearing ' + asset['outfit'] + '. ' if asset['outfit'] else ''}Style: {s['style']}.")
-    _, inputs = muapi.estimate_request(project, "images", asset)
-    return await keep(await images_mod.MuAPIImageGenerator().generate_image(prompt, aspect_ratio=inputs["aspect_ratio"]), ".png")
+    model, inputs = muapi.estimate_request(project, "images", asset)
+    return await paid(project, asset, "images", [(model, ready({**inputs, "prompt": prompt}))], ".png")
 
 
 async def frames(project: dict, shot: dict) -> str:
@@ -200,37 +290,53 @@ async def frames(project: dict, shot: dict) -> str:
         raise RuntimeError("Storyboard this scene first")
     s = project["settings"]
     used = [a for a in project["assets"] if a["id"] in shot["asset_ids"]]
-    lacking = [a["name"] for a in used if not a.get("image_url")]
-    if lacking:
-        raise RuntimeError(f"Make the image for {', '.join(lacking)} first")
     cast = "; ".join(f"{a['name']} ({a['outfit'] or a['description']})" for a in used)
     prompt = (f"{shot['visual']}. {cast}. Style: {s['style']}. Cinematic composition, "
               f"{s['aspect_ratio']} aspect ratio, high quality, detailed.")
-    if not used:
-        url = await images_mod.MuAPIImageGenerator().generate_image(prompt, aspect_ratio=s["aspect_ratio"])
-    else:  # upstream takes one reference; every asset's image is needed here
-        url = await run_job(muapi.model("frame"), {"prompt": prompt, "aspect_ratio": s["aspect_ratio"], "resolution": "2k",
-                                                   "images_list": [await public(a["image_url"]) for a in used]})
-    return await keep(url, ".png")
+
+    async def payload() -> dict:
+        if not used:
+            return {"prompt": prompt, "aspect_ratio": s["aspect_ratio"], "quality": "high"}
+        lacking = [a["name"] for a in used if not a.get("image_url")]
+        if lacking:
+            raise RuntimeError(f"Make the image for {', '.join(lacking)} first")
+        # upstream takes one reference; every asset's image is needed here
+        return {"prompt": prompt, "aspect_ratio": s["aspect_ratio"], "resolution": "2k",
+                "images_list": [await public(a["image_url"]) for a in used]}
+
+    return await paid(project, shot, "frames", [(muapi.model("frame" if used else "portrait"), payload)], ".png")
 
 
 async def videos(project: dict, shot: dict) -> str:
+    """Not upstream's generate_video_from_image: it resubmits to Kling after any error, even a polling one."""
     if not shot.get("frame_url"):
         raise RuntimeError("Make the frame first")
     s = project["settings"]
-    url = await video_mod.MuAPIVideoGenerator().generate_video_from_image(
-        f"{shot['motion']}. {shot['audio']}", await public(shot["frame_url"]),
-        duration=s["clip_seconds"], aspect_ratio=s["aspect_ratio"])
-    return await keep(url, ".mp4")
+    prompt, aspect, duration = f"{shot['motion']}. {shot['audio']}", s["aspect_ratio"], s["clip_seconds"]
+
+    async def seedance() -> dict:
+        return {"prompt": prompt, "images_list": [await public(shot["frame_url"])], "duration": duration, "aspect_ratio": aspect}
+
+    async def kling() -> dict:
+        return {"prompt": prompt, "image_url": await public(shot["frame_url"]), "duration": 5 if duration <= 7 else 10,
+                "aspect_ratio": aspect}
+
+    choices = [(muapi.model("seedance"), seedance), (muapi.model("kling"), kling)]
+    if s["video_model"] == "kling":
+        choices = choices[1:]
+    return await paid(project, shot, "videos", choices, ".mp4", video_mod.MuAPIVideoGenerator())
 
 
 async def voices(project: dict, shot: dict) -> str:
-    return await keep(await run_job(*muapi.estimate_request(project, "voices", shot)), ".mp3")
+    model, inputs = muapi.estimate_request(project, "voices", shot)
+    return await paid(project, shot, "voices", [(model, ready(inputs))], ".mp3")
 
 
 async def lipsync(project: dict, shot: dict) -> str:
-    payload = {"video_url": await public(shot["video_url"]), "audio_url": await public(shot["voice_url"])}
-    return await keep(await run_job(muapi.LIPSYNC_MODEL, payload), ".mp4")
+    async def payload() -> dict:
+        return {"video_url": await public(shot["video_url"]), "audio_url": await public(shot["voice_url"])}
+
+    return await paid(project, shot, "lipsync", [(muapi.LIPSYNC_MODEL, payload)], ".mp4")
 
 
 # --- export ---
@@ -319,6 +425,7 @@ async def main() -> None:
                     name = await globals()[action](project, item)
                     store.clear(item, *STALE[action])
                     item[field] = name
+                    item.get("pending", {}).pop(action, None)
                     item["errors"].pop(action, None)
                     item["errors"].pop("storyboard", None)
                     store.refresh(item)

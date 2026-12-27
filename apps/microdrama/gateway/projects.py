@@ -150,7 +150,7 @@ def view(project: dict) -> dict:
     expires = (int(time.time()) // 3600 + 7) * 3600  # stable for an hour, so polling does not reload players
 
     def shown(item: dict) -> dict:
-        out = {k: v for k, v in item.items() if k != "errors"}
+        out = {k: v for k, v in item.items() if k not in ("errors", "pending")}
         for field in (*store.MEDIA, "srt_url"):
             if out.get(field):
                 out[field] = f"/media/{pid}/{out[field]}?exp={expires}&sig={media_sig(pid, out[field], expires)}"
@@ -214,7 +214,10 @@ def merge(old_items: list, new_items: list, blank: dict) -> list[tuple[dict, dic
         seen.add(iid)
         previous = old.get(iid)
         base = previous or {**sent.model_dump(), **blank, "errors": {}}
-        out.append(({**base, **fields, "id": iid, "errors": dict(base.get("errors", {}))}, previous))
+        item = {**base, **fields, "id": iid, "errors": dict(base.get("errors", {}))}
+        if "pending" in base:
+            item["pending"] = dict(base["pending"])
+        out.append((item, previous))
     return out
 
 
@@ -302,7 +305,6 @@ def act(pid: str, req: Paid, request: Request):
         store.save(path, project)
         env = {k: v for k, v in os.environ.items() if k not in ("MICRODRAMA_GATEWAY_TOKEN", "MUAPI_DEMO_MODE")}
         env["MUAPI_KEY"] = req.muapi_key
-        env["SKIP_SEEDANCE"] = "true" if s["video_model"] == "kling" else ""
         proc = subprocess.Popen([sys.executable, str(ACTIONS)], cwd=path, env=env, stdin=subprocess.PIPE, text=True)
         processes[pid] = proc
         stay_warm(proc, request)

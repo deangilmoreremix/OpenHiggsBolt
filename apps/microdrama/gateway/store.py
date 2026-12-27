@@ -37,6 +37,7 @@ def clear(item: dict, *fields: str) -> None:
     for field in fields:
         item[field] = None
         item.get("errors", {}).pop(STEP[field], None)
+        item.get("pending", {}).pop(STEP[field], None)  # a paid job made from the old inputs
     refresh(item)
 
 

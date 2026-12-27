@@ -1,4 +1,5 @@
 """Step-by-step projects, with MuAPI faked at the HTTP layer so upstream's own code runs."""
+import json
 import os
 import subprocess
 import textwrap
@@ -15,9 +16,8 @@ from fastapi.testclient import TestClient
 AUTH = {"Authorization": "Bearer " + "t" * 32}
 KEY = "user-key-123"
 FAKE = textwrap.dedent('''
-    import asyncio, json, os, httpx
+    import asyncio, json, os, uuid, httpx
     FIX = os.environ["FIXTURES"]
-    jobs = {}
 
     def llm(prompt):
         if "Develop a story" in prompt: return "A story."
@@ -39,11 +39,19 @@ FAKE = textwrap.dedent('''
         url = str(request.url)
         mode = os.environ.get("FAKE_MODE", "")
         if "cdn.test" in url:
+            if mode == "no-download":
+                return httpx.Response(500)
             return httpx.Response(200, content=open(os.path.join(FIX, url.rsplit(".", 1)[1]), "rb").read())
         if url.endswith("/upload_file"):
             return httpx.Response(200, json={"url": "https://cdn.test/up.png"})
         if url.endswith("/result"):
-            return httpx.Response(200, json={"status": "completed", "outputs": [jobs[url.split("/")[-2]]]})
+            rid = url.split("/")[-2]
+            job_model, out = json.load(open(os.path.join(FIX, "job-" + rid)))
+            if mode == "poll-error" and job_model != "claude-sonnet-4-6":
+                return httpx.Response(500)
+            if mode == "seedance-fails" and "seedance" in job_model:
+                return httpx.Response(200, json={"status": "failed", "error": "nope"})
+            return httpx.Response(200, json={"status": "completed", "outputs": [out]})
         model, body = url.rsplit("/", 1)[1], json.loads(request.content)
         with open(os.path.join(FIX, "calls.jsonl"), "a") as log:
             log.write(json.dumps([model, body]) + "\\n")
@@ -56,8 +64,8 @@ FAKE = textwrap.dedent('''
         else:
             ext = "wav" if "speech" in model else "mp4" if ("video" in model or "kling" in model) else "png"
             out = "https://cdn.test/a." + ext
-        rid = str(len(jobs))
-        jobs[rid] = out
+        rid = uuid.uuid4().hex
+        json.dump([model, out], open(os.path.join(FIX, "job-" + rid), "w"))
         return httpx.Response(200, json={"request_id": rid})
 
     real = httpx.AsyncClient.__init__
@@ -268,3 +276,57 @@ def test_running_step_keeps_the_container_warm(monkeypatch):
             break
         time.sleep(0.01)
     assert pinged == ["https://gw.example/health"] * 2
+
+
+def submitted(fixtures):
+    """Models of the paid media submissions since the last call."""
+    calls = fixtures / "calls.jsonl"
+    models = [json.loads(line)[0] for line in calls.read_text().splitlines()]
+    calls.write_text("")
+    return sorted("seedance" if "seedance" in m else "kling" if "kling" in m else m for m in models)
+
+
+@pytest.mark.parametrize("mode", ["poll-error", "no-download"])
+def test_an_accepted_job_is_collected_not_paid_again(client, monkeypatch, fixtures, mode):
+    pid = boarded(client)
+    for action in ("frames", "videos", "voices"):
+        submitted(fixtures)
+        monkeypatch.setenv("FAKE_MODE", mode)
+        project = run(client, pid, action)
+        assert all(s["status"] == "failed" and "already paid" in s["error"] for s in project["shots"]), project["task"]
+        assert len(submitted(fixtures)) == 2  # one each, no Kling fallback
+        assert "pending" not in json.dumps(project) and "cdn.test" not in json.dumps(project)
+        monkeypatch.setenv("FAKE_MODE", "")
+        project = run(client, pid, action)
+        assert not project["task"]["error"], project["task"]
+        assert submitted(fixtures) == []
+
+
+def test_kling_fallback_only_for_rejected_or_failed_jobs(client, monkeypatch, fixtures):
+    pid = boarded(client)
+    run(client, pid, "frames")
+    submitted(fixtures)
+    monkeypatch.setenv("FAKE_MODE", "seedance-fails")
+    project = run(client, pid, "videos")
+    assert not project["task"]["error"], project["task"]
+    assert submitted(fixtures) == ["kling", "kling", "seedance", "seedance"]
+
+
+def test_edits_drop_the_paid_job_they_invalidate(client, monkeypatch, fixtures, tmp_path):
+    monkeypatch.setenv("FAKE_MODE", "no-download")
+    pid = boarded_without_images(client)
+    project = run(client, pid, "images")
+    assert all(a["status"] == "failed" for a in project["assets"])
+    assets = [{**project["assets"][0], "description": "short"}, *project["assets"][1:]]
+    assert patch(client, pid, assets=assets).status_code == 200
+    monkeypatch.setenv("FAKE_MODE", "")
+    submitted(fixtures)
+    project = run(client, pid, "images")
+    assert not project["task"]["error"] and len(submitted(fixtures)) == 1  # only the edited one is paid again
+
+
+def boarded_without_images(client):
+    pid = make(client)
+    for action in ("script", "assets"):
+        run(client, pid, action)
+    return pid
