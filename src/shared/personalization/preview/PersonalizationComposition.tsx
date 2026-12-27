@@ -51,7 +51,7 @@ import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpaci
 import { audioClockLeadFrames } from './audioClock'
 import { lookStyleEffects } from './lookStyleEffects'
 import { makeUnitGradient } from './unitGradient'
-import { OutlineStrokeUnderlay, StrokedCtaLabel, analyzeRuns, breakParts, neutralizeBidiOverrides, pieceStarts, realRuns, strokedParts, strokeUnderlayEligible, strokeUnitEligible, type BidiContext } from './OutlineStrokeUnderlay'
+import { OutlineStrokeUnderlay, StrokedCtaLabel, analyzeRuns, breakParts, pieceStarts, realRuns, strokedParts, strokeUnderlayEligible, strokeUnitEligible, type BidiContext } from './OutlineStrokeUnderlay'
 import { BlurGroupMark, TextOpacityGroup } from './TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, TEXT_SHADOW, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
@@ -778,7 +778,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           const isText = TEXT_LAYER_KINDS.includes(layer.kind)
           const isDesign = layer.kind === 'design'
           if (!isImage && !isText && !isDesign) return null
-          const text = isText ? neutralizeBidiOverrides(applyTextCase(resolveLayerText(layer, brand), layer.typography?.textCase)) : ''
+          const text = isText ? applyTextCase(resolveLayerText(layer, brand), layer.typography?.textCase) : ''
           const imageUrl = isImage ? resolveLayerImageUrl(layer, brand) : ''
           if (isText && !text.trim()) return null
           // An offer that only falls back to a value identical to the headline or the name adds nothing (businessLayout.ts).
@@ -1005,9 +1005,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
                       {ctaStroke && layer.typography && box.lines ? (
                         // Outlined label: a true SVG stroke under the label rows (the pill's text-shadow ring is not used).
-                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis)}</div>)} />
+                        <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSizePx} pillStyle={ctaPill} lines={box.lines} defaultShadow="none" rows={(decorative) => box.lines!.map((line, li) => <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)} />
                       ) : box.lines && box.lines.length > 0
-                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis)}</div>)
+                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{realRuns(line, ctaStarts[li] ?? 0, ctaAnalysis, true)}</div>)
                         : text}
                     </TextOpacityGroup>
                   </span>
@@ -1150,7 +1150,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       : drawLines
                       ? drawLines.map((line, li) => (
                           <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
-                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line ? realRuns(line, lineStarts[li] ?? 0, runAnalysis) : '\u00A0'}
+                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative, stroke, strokeUnits) : line ? realRuns(line, lineStarts[li] ?? 0, runAnalysis, true) : '\u00A0'}
                           </div>
                         ))
                       : wordMode

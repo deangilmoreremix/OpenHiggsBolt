@@ -1,5 +1,8 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { analyzeRuns, hasExplicitBidi, mirrorOf, neutralizeBidiOverrides, realRuns, resolveLevels, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
+import { render } from '@testing-library/react'
+import React from 'react'
+import { analyzeRuns, hasExplicitBidi, mirrorOf, neutralizeBidiOverrides, openAtLines, overrideRun, pieceStarts, realRuns, resolveLevels, strokeUnderlayEligible, strokeUnitEligible } from '../OutlineStrokeUnderlay'
 
 const LRE = '\u202A', RLE = '\u202B', PDF = '\u202C', LRO = '\u202D', RLO = '\u202E', LRI = '\u2066', RLI = '\u2067', FSI = '\u2068', PDI = '\u2069', RLM = '\u200F', LRM = '\u200E'
 const AR = 'خ'
@@ -116,5 +119,64 @@ describe('overrides and the stroke (final18)', () => {
     expect(strokeUnderlayEligible({ ...base, lines, mixed: true, wordMode: true })).toBe(false)
     expect(strokeUnitEligible({ ...base, lines, wordMode: true })).toBe(false)
     expect(strokeUnitEligible({ ...base, lines: ['Call now'], wordMode: true })).toBe(true)
+  })
+})
+
+describe('overrides drawn exactly for the exporter (final21)', () => {
+  const text = (node: React.ReactNode) => render(React.createElement('div', null, node)).container.textContent
+  it('analyzeRuns marks the characters an override forces, nothing else', () => {
+    const a = analyzeRuns(`a ${RLO}(bc)${PDF} d`)
+    expect(a.forced).toEqual([null, null, 'R', 'R', 'R', 'R', null, null])
+    expect(analyzeRuns(`a ${LRE}(b)${PDF}`).forced).toBeUndefined()
+    // a left-to-right override in plain left-to-right text changes nothing, so it is left alone; with a right-to-left letter in the line it is kept
+    expect(analyzeRuns(`${LRO}x(y)${PDF}z`).forced?.filter(Boolean).length).toBe(0)
+    expect(analyzeRuns(`${AR} ${LRO}x(y)${PDF}z`).forced?.filter(Boolean).length).toBe(4)
+  })
+  it('RLO reverses the run and mirrors its brackets, LRO keeps the order', () => {
+    expect(text(overrideRun('(20%)', 'R', 0))).toBe('(%02)')
+    expect(text(overrideRun('[ab]', 'R', 0))).toBe('[ba]')
+    expect(text(overrideRun('(20%)', 'L', 0))).toBe('(20%)')
+  })
+  it('letters of a right-to-left script are written reversed in an isolate of their own, as presentation forms for Arabic', () => {
+    const hebrew = render(React.createElement('div', null, overrideRun('אבג', 'L', 0))).container
+    expect(hebrew.textContent).toBe('גבא')
+    const arabic = render(React.createElement('div', null, overrideRun('خدمة', 'L', 0))).container.textContent as string
+    // Chromium joins a forced left-to-right Arabic run with the chain read the other way (measured against a browser-drawn LRO): the last letter has no letter before it in that
+    // chain (isolated ta marbuta), the meem joins the dal after it (initial), the dal ends the chain (final), the first letter has nothing after it (isolated kha)
+    expect(arabic).toBe('\uFE93\uFEE3\uFEAA\uFEA5')
+    // right-to-left override: the normal reading chain, and lam + alef stay one ligature
+    const rlo = render(React.createElement('div', null, overrideRun('خدمة', 'R', 0))).container.textContent as string
+    expect(rlo).toBe('\uFEA7\uFEAA\uFEE3\uFE94')
+    expect(render(React.createElement('div', null, overrideRun('لا', 'R', 0))).container.textContent).toBe('\uFEFB')
+    // in an LRO there is no ligature: lam and alef are drawn separately
+    expect(render(React.createElement('div', null, overrideRun('لا', 'L', 0))).container.textContent).not.toBe('\uFEFB')
+  })
+  it('realRuns wraps each forced word and leaves the rest of the line alone', () => {
+    const t = `Save ${RLO}(20%) today${PDF} now`
+    const a = analyzeRuns(t)
+    const out = render(React.createElement('div', null, realRuns(t, 0, a))).container
+    const runs = [...out.querySelectorAll('[data-testid="override-run"]')].map((n) => n.textContent)
+    expect(runs).toEqual(['(%02)', 'yadot'])
+    expect(out.textContent?.startsWith('Save ')).toBe(true)
+  })
+  it('an override opened on one wrapped line holds on the next: the line starts with the controls still open', () => {
+    const lines = [`${AR} ${LRO}${AR} (b)`, `${AR} c${PDF} d`, 'e f']
+    const open = openAtLines(lines)
+    expect(open).toEqual(['', LRO, ''])
+    const a = analyzeRuns(lines.join(' '))
+    const starts = pieceStarts(lines)
+    // the second line begins with the open override, the first (nothing open) and the third (closed) do not
+    expect(text(realRuns(lines[1], starts[1], a, true))?.startsWith(LRO)).toBe(true)
+    expect(text(realRuns(lines[0], starts[0], a, true))?.startsWith(LRO)).toBe(false)
+    expect(text(realRuns(lines[2], starts[2], a, true))?.startsWith(LRO)).toBe(false)
+    // without `carry` nothing is added; text with no override has nothing to carry
+    expect(text(realRuns(lines[1], starts[1], a))?.startsWith(LRO)).toBe(false)
+    expect(openAtLines(['a (b)', 'c d'])).toEqual(['', ''])
+    // nested: an RLO inside an LRO carries both, in order
+    const nested = [`${AR} ${LRO}a ${RLO}(b)`, `c${PDF} d${PDF}`]
+    expect(openAtLines(nested)[1]).toBe(`${LRO}${RLO}`)
+  })
+  it('never throws on odd input', () => {
+    for (const t of [`${RLO}`, `${LRO}${PDF}${PDF}`, `${RLO}${'(' .repeat(200)}`, `${LRO}${AR}${AR}\u064E${AR}`]) expect(() => realRuns(t, 0, analyzeRuns(t))).not.toThrow()
   })
 })
