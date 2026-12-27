@@ -8,7 +8,7 @@ music commit> (e.g. origin/main) to rebuild from the untouched originals.
 
 Only the audio changes: video is stream-copied, container/faststart kept, audio AAC mono 80k.
 Track = sorted(mp4 names)[index] mod 4 over bgmlib/*.mp3 (sorted).
-Mix: music level = narration mean - 24 dB, sidechain-ducked by the narration (threshold 0.03, ratio 8,
+Mix: music level = narration mean - 18 dB, sidechain-ducked by the narration (threshold 0.03, ratio 4,
 attack 20, release 400), 1.5 s fade in, 3 s fade out, loops joined with a 2 s acrossfade, amix (normalize=0),
 alimiter at -1.9 dBFS.
 
@@ -20,7 +20,7 @@ ROOT = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=Tru
 VID_DIR = "public/deep-dives"
 BGM_DIR = os.path.join(ROOT, "public/motion-studio/bgmlib")
 TRACKS = sorted(f for f in os.listdir(BGM_DIR) if f.endswith(".mp3"))
-REL_DB, XFADE = -24.0, 2.0
+REL_DB, XFADE = -18.0, 2.0
 
 
 def run(cmd, **kw):
@@ -82,7 +82,7 @@ def mix(orig, out, track, dur, rate=48000, limit=0.8):
     fc.append(f"[{cur}]atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,volume={gain:.2f}dB,"
               f"afade=t=in:st=0:d=1.5,afade=t=out:st={dur-3:.3f}:d=3[bed]")
     fc.append("[0:a]asplit=2[nar][key]")
-    fc.append("[bed][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400:makeup=1[duck]")
+    fc.append("[bed][key]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=400:makeup=1[duck]")
     fc.append("[nar][duck]amix=inputs=2:duration=first:normalize=0:dropout_transition=0,"
               f"alimiter=limit={limit}:level=0[mixed]")
     run(["ffmpeg", "-y", "-hide_banner", "-v", "error", *inputs, "-filter_complex", ";".join(fc),
@@ -121,7 +121,7 @@ def verify(orig, new, track):
         s, e = max(sil1, key=lambda p: p[1] - p[0])
         sm, _ = vol(new, s + 0.15, max(0.2, e - s - 0.3))
         res["sil"] = sm
-        res["sil_ok"] = -80 < sm < -40
+        res["sil_ok"] = -80 < sm < -30
     else:
         res["sil"], res["sil_ok"] = None, True  # no silence >=1 s in original: nothing to check
     res["ok"] = all(res[k] for k in ("streams", "vmd5", "ddur_ok", "mean_ok", "win_ok", "sil_ok"))
