@@ -12,7 +12,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Décroche (sales-call trainer) | apps | beta | Standalone app on Beam Cloud (vendored in apps/decroche; no in-app route) | 2026-12-15 | [page](apps/decroche.md) |
 | SmartChat (studio) | apps | planned | Studio > Finish > Edit > SmartChat (/studio/smartchat), /smartchat-demo (public demo) | 2026-12-17 | [page](apps/smartchat.md) |
 | SmartSales AI (studio) | apps | beta | Studio > Finish > Marketing & Outreach > SmartSales AI (/studio/smartsales) | 2026-12-16 | [page](apps/smartsales-ai.md) |
-| SmartSales AI sales scenarios (40) | apps | beta | Studio > SmartSales AI > Free Practice / Local AI / Library (/studio/smartsales) | 2026-12-23 | [page](apps/smartsales-scenarios.md) |
+| SmartSales AI sales scenarios (56) | apps | beta | Studio > SmartSales AI > Free Practice / Local AI / Library (/studio/smartsales) | 2026-12-23 | [page](apps/smartsales-scenarios.md) |
 | Video Pages help tooltips | apps | live | Video Pages studio > editor (Design, Analytics, Personal links, Publish settings) | 2026-12-25 | [page](apps/video-pages-tooltips.md) |
 | Video Pages saved sections, templates and brand kits follow your account | apps | beta | Video Pages studio > editor > Library (saved sections, My templates, My brand kits); Create page > My templates | 2026-12-26 | [page](apps/video-pages-account-library.md) |
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |

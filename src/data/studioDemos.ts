@@ -238,8 +238,8 @@ const DRAFTS: readonly Draft[] = [
   {
     id: 'smartsales', name: 'SmartSales AI', category: 'Grow & publish', href: '/studio/smartsales',
     tagline: 'Rehearse the call, then get graded',
-    summary: 'Practise sales calls out loud against an AI customer, then read a scored coaching report. Free Practice runs in your browser at no cost, and Academy, Library and Progress help you improve.',
-    steps: ['Pick an industry, a customer and a difficulty', 'Start the call and talk or type your replies', 'End the call and read your coaching report'],
+    summary: 'Practise sales calls out loud against an AI customer, then read a scored coaching report. Free Practice runs in your browser at no cost. The Library has 56 sales scenarios, including the SmartVideo Sales Playbook with 14 priced offers, and Academy and Progress help you improve.',
+    steps: ['Pick an industry, a customer or a SmartVideo offer, and a difficulty', 'Start the call and talk or type your replies', 'End the call and read your coaching report'],
   },
 ];
 
