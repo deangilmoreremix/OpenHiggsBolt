@@ -126,7 +126,7 @@ import { useImageSimilarity } from './useImageSimilarity'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, SIMPLE_AUTO_CATEGORIES, type AutoCategoriesRef, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { reorderLayers } from './preview/layerOrder'
-import { normalizeSeededPreviewSettings } from './preview/seedSettings'
+import { collectBlobUrls, normalizeSeededPreviewSettings } from './preview/seedSettings'
 import { normalizeAngle } from './preview/rotation'
 import { fitSettingsToClip, readClipMetadata } from './preview/fitSettingsToClip'
 import { chooseFinalOutputPath, type FinalOutputPath } from './finalOutput'
@@ -1721,6 +1721,16 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     else ownedSavedBlobUrlsRef.current.set(assetId, new Set([url]))
   }, [])
 
+  /**
+   * Applies the settings a studio handed over. Its music, voice-over and photo are blob URLs made in this
+   * page, so the editor takes ownership of them and releases them when it closes, like any file it creates.
+   */
+  const applySeededSettings = useCallback((raw: unknown) => {
+    const seeded = normalizeSeededPreviewSettings(raw)
+    for (const url of collectBlobUrls(seeded)) registerOwnedSavedBlobUrl('studio-seed', url)
+    setPreviewSettings(seeded)
+  }, [registerOwnedSavedBlobUrl])
+
   /** Creates a job asset and takes ownership of its blob URL immediately. */
   const createOwnedAsset = useCallback((
     file: File | Blob,
@@ -2234,7 +2244,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       if (again) {
         initialIntentRef.current = null
         if (again.client) setClientForm(again.client)
-        if (again.previewSettings) setPreviewSettings(normalizeSeededPreviewSettings(again.previewSettings))
+        if (again.previewSettings) applySeededSettings(again.previewSettings)
         if (again.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...again.brandColors } }))
         if (again.step) { setGuidedStepState(again.step); setViewMode('simple') }
       }
@@ -2279,11 +2289,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (intent) {
       initialIntentRef.current = null
       if (intent.client) setClientForm(intent.client)
-      if (intent.previewSettings) setPreviewSettings(normalizeSeededPreviewSettings(intent.previewSettings))
+      if (intent.previewSettings) applySeededSettings(intent.previewSettings)
       if (intent.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...intent.brandColors } }))
       if (intent.step) { setGuidedStepState(intent.step); setViewMode('simple') }
     }
-  }, [source?.id, source, endBusinessSession])
+  }, [source?.id, source, endBusinessSession, applySeededSettings])
 
   // A Full Body Recast that finished while the modal was closed (or before a
   // reload) is applied once its source is open again. Declared after the reset
