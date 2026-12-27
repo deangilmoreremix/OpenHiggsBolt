@@ -456,7 +456,7 @@
     {
      "w": "AUD",
      "label": "VOICE",
-     "at_word": "voice"
+     "at_word": "voices"
     },
     {
      "w": "DL_TX",
@@ -471,7 +471,7 @@
     {
      "w": "SOCIAL",
      "label": "PUBLISH",
-     "at_word": "publish"
+     "at_word": "publishing"
     }
    ]
   },

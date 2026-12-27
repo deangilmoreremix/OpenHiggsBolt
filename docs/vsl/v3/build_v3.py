@@ -76,9 +76,11 @@ def prep():
 
 # ---------------------------------------------------------------- fix142 (re-voice one sentence)
 def fix142(raw, base):
+    missing = [str(fx["wav"]) for fx in FIXES if not fx["wav"].exists()]
+    if missing:
+        raise SystemExit("re-voiced narration files missing (generate them with tts_fix142.mjs / tts_fixes.mjs): " + ", ".join(missing))
     for fx in FIXES:
-        if fx["wav"].exists():
-            apply_fix(raw, base, fx)
+        apply_fix(raw, base, fx)
 
 
 def apply_fix(raw, base, fx):
@@ -209,7 +211,7 @@ def build_clips(lines, t_lo, t_hi):
             if not aw:
                 continue
             for j in range(ptr, len(words)):
-                if norm(words[j]["w"]) == norm(aw) and words[j]["s"] > (times[i - 1] if times[i - 1] is not None else ls) + 0.6:
+                if norm(words[j]["w"]) == norm(aw) and words[j]["s"] > (times[i - 1] if times[i - 1] is not None else ls) + 0.05:  # next matching word after the previous cue (was +0.6, which skipped close cues)
                     times[i] = words[j]["s"]
                     ptr = j + 1
                     break
@@ -318,8 +320,8 @@ def plan():
 
 def render(name):
     ws = PROJ / name
-    sh(["npx", "--yes", "hyperframes", "lint"], cwd=ws)
-    sh(["npx", "--yes", "hyperframes", "render", "--output", PROJ / f"renders/{name}.mp4", "--fps", FPS, "--quality", "standard"], cwd=ws)
+    sh(["npx", "--yes", "hyperframes@0.10.79", "lint"], cwd=ws)
+    sh(["npx", "--yes", "hyperframes@0.10.79", "render", "--output", PROJ / f"renders/{name}.mp4", "--fps", FPS, "--quality", "standard"], cwd=ws)
 
 
 # ---------------------------------------------------------------- anchor cut (master 177 -> 733)
@@ -382,7 +384,7 @@ def anchor_segments():
                     if aa < x < ab and min(fe, ab) - max(fs, aa) >= ZMIN:
                         cuts.append(x)
         cuts = sorted(set(cuts + [ab]))
-        out += [(x, y, x, y) for x, y in zip(cuts, cuts[1:]) if y - x > 0.05]
+        out += [(x, y, x, y) for x, y in zip(cuts, cuts[1:]) if y - x > 0.02]  # keep one-frame (0.033 s) intervals so the picture total equals the narration total
     return base, out
 
 
