@@ -72,7 +72,7 @@ describe('microphone chain for the original-vs-enhanced test', () => {
     const order = []; const mk = (name, stream) => ({ stream, stop: () => order.push(`stop ${name}`) });
     const s = mic(); const g = mic(); const d = mic(); const l = mic();
     const r = await buildMicChain(s, { micGain: 2, reduceNoise: true, reduceNoiseAmount: 0.7, voiceLeveler: true }, {
-      gainStream: async (x) => (order.push('gain'), { gained: true, ...mk('gain', g) }),
+      gainStream: async () => (order.push('gain'), { gained: true, ...mk('gain', g) }),
       denoiseModule: { denoiseStream: async (x, o) => (order.push(`denoise ${o.amount} <- ${x === g}`), { denoised: true, ...mk('denoise', d) }) },
       levelModule: { levelStream: async (x) => (order.push(`level <- ${x === d}`), { leveled: true, ...mk('level', l) }) },
     });

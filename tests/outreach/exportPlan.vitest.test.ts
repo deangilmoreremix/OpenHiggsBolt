@@ -151,7 +151,7 @@ describe('saving', () => {
     const original = new Error('disk full');
     const r = await saveExport(new Blob(['x']), 'a.mp4', { env: { showSaveFilePicker: async () => ({ createWritable: async () => ({ write: async () => { throw original; }, close, abort }) }) }, download });
     expect(abort).toHaveBeenCalled(); expect(close).not.toHaveBeenCalled();
-    expect(r.via).toBe('download'); expect((r as any).error).toBe(original); expect(download).toHaveBeenCalledTimes(1);
+    expect(r.via).toBe('download'); expect((r as { error?: unknown }).error).toBe(original); expect(download).toHaveBeenCalledTimes(1);
   });
   it('a write error named AbortError is not reported as the person cancelling', async () => {
     const e = Object.assign(new Error('x'), { name: 'AbortError' });
