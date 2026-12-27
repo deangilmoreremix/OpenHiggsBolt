@@ -1,0 +1,423 @@
+{
+  "spec": "vo-06-recorder",
+  "ranAt": "2026-12-27T12:46:54.954Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 63,
+  "failed": 0,
+  "results": [
+    {
+      "name": "studio loads with no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[camera] records, stops into a review with a preview player",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[camera] the saved file decodes with ffmpeg (playable)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[camera] has a video track",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[camera] has the microphone's sound",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[camera] Pause shows PAUSED and Resume continues",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[camera] the microphone level meter showed a live level while recording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[camera] Retake returns to the setup screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[screen] records, stops into a review with a preview player",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[screen] the saved file decodes with ffmpeg (playable)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[screen] has a video track",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[screen] the microphone level meter showed a live level while recording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[screen] Retake returns to the setup screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[both] records, stops into a review with a preview player",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[both] the saved file decodes with ffmpeg (playable)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[both] has a video track",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[both] has the microphone's sound",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[both] the microphone level meter showed a live level while recording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[both] Retake returns to the setup screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[audio] records, stops into a review with a preview player",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[audio] the saved file decodes with ffmpeg (playable)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[audio] audio only (no video track)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[audio] has the microphone's sound",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[audio] the microphone level meter showed a live level while recording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[audio] Retake returns to the setup screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[both] the screen+camera take is one combined video (1920x1080) or, if the browser could not combine, the camera file with a notice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the Mic button switches the microphone off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resolution and frame-rate choices are selectable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mic off: the take has no audio track",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "480p / 15 fps choice reaches the device (video <= 854x480)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "presenter brightness 150% records a brighter picture than 100% (mean luma of the finished file)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "teleprompter shows the script from the Script card, near the camera (top)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the prospect picker fills {{firstname}} and {{company}}",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "choosing another prospect changes the words you read",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "position can be moved (bottom)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "while recording the script overlay is on screen, in the top 42% band of the preview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mid-take the script has Pause script and Restart script controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Restart script rewinds the scroll; Pause script stops it (button turns to Resume)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "teleprompter take is a playable file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "positive control: the script overlay on the live preview has plenty of white text pixels",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the script is NOT in the recording: no white text pixels in the top band of the recorded frames (4 sampled)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "preview shows a circle then a square frame (border-radius 50% / 0%)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "final video, circle: the corner of the presenter box shows the screen (cut off by the circle)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "final video, square: the same corner shows the camera frame (border / picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the presenter shape you chose is remembered after a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a second tab cannot start recording while the first records (Web Locks)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after the first tab stops, recording works again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a nearly full device is warned about before recording (StorageManager.estimate, 100 MB left)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing to recover at the start",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after the interruption the recorder says a recording did not finish and offers Recover and Delete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a double click on Recover recovers once (one row, one review)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the recovered take is a playable video of about the recorded length (>= 8 s of ~14 s)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reloading before using a recovered take does not lose it: it is offered again, once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Use this take imports the recovered recording into the editor (draft video set)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "once used, the recovered take is cleaned up: not offered again after a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a second interrupted take is offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Delete removes it from the list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "and it is gone after a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no half-written recorder files (webcam/display/audio) are left in the private file storage after recover and delete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "and no renderer scratch files (__remotion_render) are left behind by the Screen + Camera takes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a take that finished normally and was used leaves nothing to recover",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors in the whole run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing left the machine (only stand-in api calls)",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "modes": {
+    "camera": {
+      "file": "mode-camera.webm",
+      "video": true,
+      "audio": true,
+      "w": 640,
+      "h": 480,
+      "fps": "0/0",
+      "duration": 6.7,
+      "frames": 113,
+      "decodeOk": true,
+      "decodeWarning": "",
+      "container": "matroska,webm",
+      "paused": "PAUSED",
+      "meter": [
+        "2%"
+      ]
+    },
+    "screen": {
+      "file": "mode-screen.webm",
+      "video": true,
+      "audio": true,
+      "w": 1280,
+      "h": 720,
+      "fps": "0/0",
+      "duration": 6.165,
+      "frames": 35,
+      "decodeOk": true,
+      "decodeWarning": "",
+      "container": "matroska,webm",
+      "paused": null,
+      "meter": [
+        "100%"
+      ]
+    },
+    "both": {
+      "file": "mode-both.mp4",
+      "video": true,
+      "audio": true,
+      "w": 1920,
+      "h": 1080,
+      "fps": "30/1",
+      "duration": 6.272,
+      "frames": 188,
+      "decodeOk": true,
+      "decodeWarning": "",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "paused": null,
+      "meter": [
+        "8%"
+      ]
+    },
+    "audio": {
+      "file": "mode-audio.webm",
+      "video": false,
+      "audio": true,
+      "duration": 6.06,
+      "decodeOk": true,
+      "decodeWarning": "",
+      "container": "matroska,webm",
+      "paused": null,
+      "meter": [
+        "2%",
+        "2%"
+      ]
+    }
+  },
+  "shapes": {
+    "circle": {
+      "previewRadius": "50%",
+      "probe": {
+        "w": 1920,
+        "h": 1080,
+        "ok": true
+      },
+      "corner": [
+        14,
+        42,
+        84
+      ]
+    },
+    "rect": {
+      "previewRadius": "0%",
+      "probe": {
+        "w": 1920,
+        "h": 1080,
+        "ok": true
+      },
+      "corner": [
+        0,
+        76,
+        0
+      ]
+    }
+  },
+  "brightnessLuma": {
+    "normal": 29.252604166666668,
+    "bright": 154.12456597222223
+  }
+}

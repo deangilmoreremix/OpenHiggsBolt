@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const BASE = process.env.BASE || 'http://127.0.0.1:3222';
 const ROOT = path.resolve(__dirname, '../..');
-const SHOTS = path.join(ROOT, 'docs/outreach/screenshots'); const RESULTS = path.join(ROOT, 'docs/outreach/browser-results');
+const SHOTS = process.env.OV_SHOTS || path.join(ROOT, 'docs/outreach/screenshots'); const RESULTS = process.env.OV_RESULTS || path.join(ROOT, 'docs/outreach/browser-results');
 fs.mkdirSync(SHOTS, { recursive: true }); fs.mkdirSync(RESULTS, { recursive: true });
 
 const VIEWS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };

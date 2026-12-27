@@ -10,9 +10,10 @@ export const MEDIA_RECORDER_OPTIONS = {
   videoBitsPerSecond: 8 * 4000000,
   videoKeyFrameIntervalDuration: 2 * 1000,
 };
-export const SAVE_EVERY_MS = 10_000;
+// A piece every 5 s: that is also how much of a take a crash can cost (each piece is copied to the recovery journal).
+export const SAVE_EVERY_MS = 5_000;
 
-export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage, recorderOptions = {}, journalIdb }) {
+export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage, recorderOptions = {}, journalIdb, onJournalError = null }) {
   const mimeType = findGoodSupportedCodec(stream.getAudioTracks().length > 0, { audioOnly, Recorder });
   const extension = audioOnly ? 'webm' : getExtension(mimeType);
   const filename = `${prefix}${timestamp}.${extension}`;
@@ -22,7 +23,7 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
   const stored = await createFileStorage(filename, mimeType, { storage });
   // Every piece is also copied into IndexedDB, because the file above is only committed when the take is closed:
   // after a crash or a closed tab the journal is what lets the take be recovered (recoveryJournal.js).
-  const journal = await startJournal({ id: filename, prefix, mimeType, startedAt: timestamp, idb: journalIdb });
+  const journal = await startJournal({ id: filename, prefix, mimeType, startedAt: timestamp, idb: journalIdb, onError: onJournalError });
   const writer = {
     ...stored,
     write: (data) => { journal.add(data); return stored.write(data); },
@@ -56,5 +57,7 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
   for (const track of stream.getTracks()) track.addEventListener('ended', () => { stopAndWaitUntilDone().catch(() => {}); }, { once: true });
 
   recorder.start(SAVE_EVERY_MS);
-  return { recorder, stream, mimeType, stopAndWaitUntilDone };
+  // Save what has been recorded so far now (the page is being hidden or closed, or something went wrong), instead of waiting for the next piece.
+  const checkpoint = () => { try { if (recorder.state === 'recording') recorder.requestData(); } catch { /* the recorder is stopping */ } };
+  return { recorder, stream, mimeType, stopAndWaitUntilDone, checkpoint };
 }

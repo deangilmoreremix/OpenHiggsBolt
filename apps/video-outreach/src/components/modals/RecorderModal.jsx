@@ -1,10 +1,10 @@
 import { BUILTIN_BACKGROUNDS, effectsActive, loadEffects, saveEffects, applyCameraEffects } from '../../lib/recorder/effects.js';
-import { SHAPES, POSITIONS, presetLayout, layoutPreset, dragLayout, resizeLayout, clampLayout, shapeId, shapeRadius, MIN_SIZE, MAX_SIZE } from '../../lib/recorder/presenterLayout.js';
+import { SHAPES, POSITIONS, presetLayout, layoutPreset, dragLayout, resizeLayout, clampLayout, shapeId, presenterFrameCss, loadPresenter, savePresenter, MIN_SIZE, MAX_SIZE } from '../../lib/recorder/presenterLayout.js';
 import { BaseModal } from './BaseModal.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
 import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../../lib/recorder/permissions.js';
 import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annotate.js';
-import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings } from '../../lib/recorder/teleprompter.js';
+import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings, PROMPTER_POSITIONS, prompterBoxStyle, personalizeScript, scriptVariables } from '../../lib/recorder/teleprompter.js';
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
 import { createLevelMeter, denoiseSupport, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
@@ -73,7 +73,7 @@ const RECORDER_STYLES = `
   .preview-toggle:disabled { opacity: .5; cursor: default; }
   .rec-main { flex: 1; display: flex; gap: 16px; min-height: 0; }
   .rec-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-  .preview-viewport { position: relative; padding: 0; width: min(100%, calc((100vh - 270px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--border); }
+  .preview-viewport { container-type: inline-size; position: relative; padding: 0; width: min(100%, calc((100vh - 270px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--border); }
   .preview-viewport > div { position: absolute; inset: 0; }
   .preview-viewport .webcam-feed, .preview-viewport .screen-choice { width: 100%; height: 100%; object-fit: cover; display: block; }
   .preview-viewport .screen-choice { object-fit: contain; }
@@ -167,9 +167,11 @@ export class RecorderModal extends BaseModal {
     this.countValue = 0;
     // 'circle' is the face bubble used by video-outreach tools; 'rounded' is a
     // plain picture-in-picture rectangle. Only used by the Both (screen + cam) mode.
-    this.camShape = 'circle';
+    // The shape and place you used last time are remembered (presenterLayout.js).
+    const presenter = loadPresenter();
+    this.camShape = presenter.shape;
     // Where the presenter window sits and how big it is (presenterLayout.js): drag it, resize it or pick a corner.
-    this.camLayout = presetLayout('bottom-left');
+    this.camLayout = presenter.layout;
     // Camera effects (src/lib/recorder/effects.js): blur, virtual background, touch-up, mirror.
     this.effects = loadEffects();
     this.showEffects = false;
@@ -178,6 +180,10 @@ export class RecorderModal extends BaseModal {
     // A script passed in (Video Outreach's Script card) wins over the last one used.
     this.prompter = teleprompterSettings({ ...loadTeleprompter(), ...(options.script ? { script: options.script, on: true } : {}) });
     this.onScriptChange = options.onScriptChange || null;
+    // Prospect variables ({{firstname}}, {{company}}…): the script is shown with one prospect's values filled in. The stored script keeps the {{tokens}}.
+    this.prospects = Array.isArray(options.prospects) ? options.prospects.filter(Boolean).slice(0, 500) : [];
+    this.prospectFallbacks = options.fallbacks || {};
+    this.prospectIndex = 0;
     // Research notes about the prospect (Video Outreach research card): shown beside the script in the setup panel only, never over the preview and never recorded.
     this.researchNotes = Array.isArray(options.notes) ? options.notes.map((n) => String(n ?? '').slice(0, 160)).filter(Boolean).slice(0, 8) : [];
     this.showPrompterPanel = false;
@@ -204,6 +210,9 @@ export class RecorderModal extends BaseModal {
     this.hasAudio = false;
     this.notice = '';
     this.recoverable = [];          // unfinished takes found on this device (recoveryJournal.js)
+    this.cleanups = [];             // [{ run, keepOnClose }]: journal entries to remove once a take is used, retaken or thrown away
+    this.recovering = new Set();    // ids being recovered right now (a double click must not recover a take twice)
+    this.sessionLock = null;        // the one-recording-at-a-time lock (all tabs)
     this.webcamStream = null; // live camera preview only
     this.chosenDisplay = null; // a screen chosen before recording (shown in the preview)
     this.meterStream = null;  // microphone for the level meter before recording
@@ -297,10 +306,9 @@ export class RecorderModal extends BaseModal {
 
   // Inline style of the presenter window in the Both preview: from the layout, shape and (while setting up) a drag cursor.
   camWindowStyle() {
-    const l = this.camLayout;
-    const radius = shapeRadius(this.camShape, 100);
-    const css = typeof radius === 'string' ? radius : `${radius}%`; // 100 px reference: radius is the percentage
-    return `position:absolute;left:${(l.left * 100).toFixed(2)}%;bottom:${(l.bottom * 100).toFixed(2)}%;width:${(l.size * 100).toFixed(2)}%;aspect-ratio:1/1;overflow:hidden;border:3px solid #fff;border-radius:${css};z-index:4;${this.phase === 'setup' ? 'cursor:grab;touch-action:none;' : ''}`;
+    // Same proportions as the finished video (presenterFrameCss): what you place here is what is recorded.
+    const f = presenterFrameCss(this.camShape, this.camLayout);
+    return `position:absolute;left:${f.left};bottom:${f.bottom};width:${f.width};aspect-ratio:1/1;box-sizing:border-box;overflow:hidden;border:${f.border};border-radius:${f.borderRadius};box-shadow:${f.boxShadow};z-index:4;${this.phase === 'setup' ? 'cursor:grab;touch-action:none;' : ''}`;
   }
 
   // The corner handle that resizes the presenter window. A circle or rounded frame clips its corner, so the handle sits inside.
@@ -516,8 +524,12 @@ export class RecorderModal extends BaseModal {
           <input type="file" accept="image/*" data-fx-upload hidden>
           <input type="file" accept="video/*" data-fx-upload-video hidden>
         </div>
+        ${[
+    slider('Zoom in on me', 'zoom', 1, 2.5, 0.05, 'data-fx-zoom'),
+    slider('My brightness', 'brightness', 0.5, 1.5, 0.05, 'data-fx-mebright'),
+  ].join('')}
         ${fx.mode === 'background' ? [
-    slider('Brightness', 'bgBrightness', 0.2, 1.8, 0.05, 'data-fx-bgbright'),
+    slider('Backdrop light', 'bgBrightness', 0.2, 1.8, 0.05, 'data-fx-bgbright'),
     slider('Zoom', 'bgScale', 1, 3, 0.05, 'data-fx-bgscale'),
     slider('Slide left/right', 'bgX', -1, 1, 0.05, 'data-fx-bgx'),
     slider('Slide up/down', 'bgY', -1, 1, 0.05, 'data-fx-bgy'),
@@ -590,6 +602,8 @@ export class RecorderModal extends BaseModal {
   }
 
   // Drag the presenter window (or its corner handle to resize) in the Both preview.
+  savePresenterLook() { savePresenter({ shape: this.camShape, layout: this.camLayout }); }
+
   attachCamWindowDrag() {
     const win = this.overlay?.querySelector('[data-cam-window]');
     const area = win?.parentElement;
@@ -612,7 +626,7 @@ export class RecorderModal extends BaseModal {
       const range = this.overlay.querySelector('[data-cam-size]');
       if (range) range.value = String(this.camLayout.size);
     };
-    const end = () => { if (drag) { drag = null; this.rerender(); } };
+    const end = () => { if (drag) { drag = null; this.savePresenterLook(); this.rerender(); } };
     win.onpointerup = end;
     win.onpointercancel = end;
   }
@@ -626,6 +640,7 @@ export class RecorderModal extends BaseModal {
     this.session = null;
     this.isRecording = false;
     this.isPaused = false;
+    this.endCapture();
     this.prompterClock.reset();
     this.prompterRunning = false;
     this.stopFollowing();
@@ -643,12 +658,19 @@ export class RecorderModal extends BaseModal {
     if (restart) await this.startRecording();
   }
 
-  renderPrompterOverlay() {
+  // The script as it will be read: with the chosen prospect's {{variables}} filled in (the stored script keeps the tokens).
+  promptText() {
+    const who = this.prospects[this.prospectIndex];
+    return who ? personalizeScript(this.prompter.script, who, this.prospectFallbacks) : this.prompter.script;
+  }
+
+  // The script is a DOM layer over the preview (or its own window): it is never drawn into the recording, which is made from the camera and screen streams.
+  renderPrompterOverlay(floating = false) {
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const lines = scriptLines(this.prompter.script);
+    const lines = scriptLines(this.promptText());
     return `
-      <div class="tp-overlay" data-teleprompter style="inset:auto;top:0;left:0;right:0;height:42%;overflow:hidden;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.55));pointer-events:none;z-index:3;">
-        <div class="tp-lines" style="position:absolute;left:6%;right:6%;top:30%;transition:transform .25s linear;font-size:${this.prompter.fontSize}px;line-height:1.35;font-weight:700;text-align:center;">
+      <div class="tp-overlay" data-teleprompter data-tp-at="${this.prompter.position}" style="${floating ? 'inset:0;' : prompterBoxStyle(this.prompter.position)}overflow:hidden;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.55));pointer-events:none;z-index:3;">
+        <div class="tp-lines" style="position:absolute;left:6%;right:6%;top:${floating ? '38%' : '30%'};transition:transform .25s linear;font-size:${this.prompter.fontSize}px;line-height:1.35;font-weight:700;text-align:center;">
           ${lines.map((l, i) => `<div class="tp-line" data-tp-line="${i}" style="color:rgba(255,255,255,.45);">${esc(l)}</div>`).join('')}
         </div>
       </div>`;
@@ -661,16 +683,29 @@ export class RecorderModal extends BaseModal {
         <textarea data-tp-script rows="5" placeholder="Paste or write your script. Start with [pause] where the personalized greeting goes." style="width:100%;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;">${String(p.script).replace(/</g, '&lt;')}</textarea>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Speed</span><input type="range" min="60" max="260" step="10" value="${p.wpm}" data-tp-wpm style="flex:1;"><span data-tp-wpm-label style="width:70px;text-align:right;opacity:.7;">${p.wpm} wpm</span></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Font size</span><input type="range" min="14" max="48" step="1" value="${p.fontSize}" data-tp-size style="flex:1;"><span style="width:70px;text-align:right;opacity:.7;">${p.fontSize}px</span></label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Position</span><select class="rec-select" data-tp-position style="flex:1;max-width:none;" aria-label="Where the script sits">${PROMPTER_POSITIONS.map((o) => `<option value="${o.id}" ${p.position === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}</select></label>
+        ${this.renderProspectPicker()}
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input type="checkbox" data-tp-follow ${p.follow ? 'checked' : ''}> Follow my voice: scroll as I speak (speech is recognised on this device; the model downloads once, about 50 MB)</label>
         <span data-tp-follow-status style="font-size:11px;opacity:.6;">${this.followStatus || ''}</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;white-space:nowrap;">
-          <button class="preview-toggle" data-tp-practice>${this.prompterRunning ? 'Pause scrolling' : 'Practice'}</button>
-          <button class="preview-toggle" data-tp-reset>Back to start</button>
+          <button class="preview-toggle" data-tp-practice>${this.prompterRunning ? 'Pause script' : this.isRecording ? 'Resume script' : 'Practice'}</button>
+          <button class="preview-toggle" data-tp-reset>${this.isRecording ? 'Restart script' : 'Back to start'}</button>
           ${typeof window !== 'undefined' && 'documentPictureInPicture' in window ? `<button class="preview-toggle" data-tp-popout>${this.pipWin ? 'Close floating script' : 'Float over other windows'}</button>` : ''}
         </div>
         ${this.researchNotes.length ? `<details data-tp-research style="font-size:12px;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:6px 10px;"><summary style="cursor:pointer;opacity:.8;">Notes about this business (not shown on screen or recorded)</summary><ul style="margin:6px 0 0 16px;padding:0;">${this.researchNotes.map((n) => `<li>${escAttr(n)}</li>`).join('')}</ul></details>` : ''}
         <span style="font-size:11px;opacity:.5;">Scrolls on its own when you start recording; pauses with the recording.${this.recordingType === 'screen' || this.recordingType === 'both' ? ' Sharing another window? Float the script so it stays on top while you record.' : ''}</span>
       </div>`;
+  }
+
+  // Which prospect's values fill the {{variables}} in the script, and which variables the script uses.
+  renderProspectPicker() {
+    const used = scriptVariables(this.prompter.script);
+    if (!used.length && !this.prospects.length) return '';
+    const name = (c) => [c.firstName ?? c.firstname, c.lastName ?? c.lastname].filter(Boolean).join(' ') || c.company || c.email || 'Prospect';
+    return `<div data-tp-prospect-box style="display:flex;flex-direction:column;gap:4px;font-size:12px;">
+      ${this.prospects.length ? `<label style="display:flex;gap:8px;align-items:center;"><span style="opacity:.7;width:84px;">Read as</span><select class="rec-select" data-tp-prospect style="flex:1;max-width:none;" aria-label="Fill the script with this prospect">${this.prospects.map((c, i) => `<option value="${i}" ${i === this.prospectIndex ? 'selected' : ''}>${escAttr(name(c))}${c.company ? ` (${escAttr(c.company)})` : ''}</option>`).join('')}</select></label>` : ''}
+      <span style="font-size:11px;opacity:.6;">${used.length ? `Variables in this script: ${used.map((v) => `{{${v}}}`).join(' ')}. ${this.prospects.length ? 'They are filled in with the prospect above while you read; the recorded video is the same for everyone, so say the name out loud only in the personalised greeting.' : 'Add prospects to fill them in.'}` : 'Use {{firstname}} or {{company}} in the script to read a prospect\u2019s own details.'}</span>
+    </div>`;
   }
 
   // The script in a small always-on-top window (Document Picture-in-Picture, Chrome and Edge), for recording
@@ -683,7 +718,7 @@ export class RecorderModal extends BaseModal {
       const w = await api.requestWindow({ width: 520, height: 240 });
       w.document.title = 'Teleprompter';
       w.document.body.style.cssText = 'margin:0;background:#000;color:#fff;font-family:Inter,Arial,sans-serif;overflow:hidden;';
-      w.document.body.innerHTML = this.renderPrompterOverlay().replace('height:42%', 'height:100%').replace('top:30%', 'top:38%');
+      w.document.body.innerHTML = this.renderPrompterOverlay(true);
       w.document.body.firstElementChild?.setAttribute('data-teleprompter-window', '');
       w.addEventListener('pagehide', () => { this.pipWin = null; this.rerender(); });
       this.pipWin = w;
@@ -706,7 +741,7 @@ export class RecorderModal extends BaseModal {
   }
 
   paintPrompterBox(box, ms) {
-    const lines = scriptLines(this.prompter.script);
+    const lines = scriptLines(this.promptText());
     let { index, progress } = readingPosition(lines, ms, this.prompter.wpm);
     if (this.prompter.follow) {
       // Follow my voice: the line you are reading, from what the microphone heard.
@@ -728,7 +763,7 @@ export class RecorderModal extends BaseModal {
       let track = this.liveStreams?.flatMap((st) => st.getAudioTracks())[0] || null;
       if (!track) { this.followMic = await navigator.mediaDevices.getUserMedia({ audio: true }); track = this.followMic.getAudioTracks()[0]; }
       const { listen, advance, scriptWords } = await import('../../lib/recorder/voiceFollow.js');
-      const words = scriptWords(scriptLines(this.prompter.script));
+      const words = scriptWords(scriptLines(this.promptText()));
       this.followWords = words;
       this.follower = await listen(track, {
         onHeard: (text) => { this.followAt = advance(words, this.followAt || 0, text); this.paintPrompter(this.prompterClock.elapsed()); },
@@ -790,6 +825,8 @@ export class RecorderModal extends BaseModal {
       this.setPrompter({ wpm: Number(e.target.value) });
       const l = this.overlay.querySelector('[data-tp-wpm-label]'); if (l) l.textContent = `${this.prompter.wpm} wpm`;
     });
+    on('[data-tp-position]', 'change', (e) => this.setPrompter({ position: e.target.value }, { rerender: true }));
+    on('[data-tp-prospect]', 'change', (e) => { this.prospectIndex = Number(e.target.value) || 0; this.followWords = null; this.followAt = 0; this.rerender(); });
     on('[data-tp-follow]', 'change', (e) => {
       this.setPrompter({ follow: e.target.checked }, { rerender: true });
       if (e.target.checked) import('../../lib/recorder/voiceFollow.js').then((m) => m.preloadFollow()).catch(() => {});
@@ -801,7 +838,12 @@ export class RecorderModal extends BaseModal {
       this.rerender();
     });
     on('[data-tp-popout]', 'click', () => (this.pipWin ? this.closePrompterWindow() : this.openPrompterWindow()));
-    on('[data-tp-reset]', 'click', () => { this.prompterClock.reset(); this.prompterRunning = false; this.followAt = 0; this.stopFollowing(); this.syncWakeLock(); this.rerender(); });
+    on('[data-tp-reset]', 'click', () => {
+      this.prompterClock.reset(); this.prompterRunning = false; this.followAt = 0; this.stopFollowing();
+      // During a take (and not paused) "Restart script" begins reading again from the top, in step with the recording.
+      if (this.isRecording && !this.isPaused) { this.prompterClock.start(); this.prompterRunning = true; this.startFollowing(); }
+      this.syncWakeLock(); this.rerender();
+    });
 
     on('[data-action="toggle-effects"]', 'click', () => {
       this.showEffects = !this.showEffects;
@@ -830,7 +872,7 @@ export class RecorderModal extends BaseModal {
       this.fxVideoUrl = URL.createObjectURL(file);
       this.setEffects({ mode: 'background', bgKind: 'video', background: this.fxVideoUrl });
     });
-    [['bgbright', 'bgBrightness'], ['bgscale', 'bgScale'], ['bgx', 'bgX'], ['bgy', 'bgY'], ['shadow', 'shadow'], ['edge', 'edge'], ['smooth', 'smooth']]
+    [['zoom', 'zoom'], ['mebright', 'brightness'], ['bgbright', 'bgBrightness'], ['bgscale', 'bgScale'], ['bgx', 'bgX'], ['bgy', 'bgY'], ['shadow', 'shadow'], ['edge', 'edge'], ['smooth', 'smooth']]
       .forEach(([attr, key]) => on(`[data-fx-${attr}]`, 'input', (e) => this.setEffects({ [key]: Number(e.target.value) }, { rerender: false })));
     on('[data-fx-compare]', 'change', (e) => this.setEffects({ compare: e.target.checked }));
     on('[data-fx-blur]', 'input', (e) => this.setEffects({ blur: Number(e.target.value) }, { rerender: false }));
@@ -864,12 +906,13 @@ export class RecorderModal extends BaseModal {
     });
     onAll('[data-recover-take]', 'click', (btn) => this.recoverUnfinished(Number(btn.dataset.recoverTake)));
     onAll('[data-recover-discard]', 'click', (btn) => this.discardUnfinished(Number(btn.dataset.recoverDiscard)));
-    onAll('[data-shape]', 'click', (btn) => { this.camShape = shapeId(btn.dataset.shape); this.rerender(); });
-    on('[data-cam-pos]', 'change', (e) => { if (e.target.value) { this.camLayout = presetLayout(e.target.value, this.camLayout.size); this.rerender(); } });
+    onAll('[data-shape]', 'click', (btn) => { this.camShape = shapeId(btn.dataset.shape); this.savePresenterLook(); this.rerender(); });
+    on('[data-cam-pos]', 'change', (e) => { if (e.target.value) { this.camLayout = presetLayout(e.target.value, this.camLayout.size); this.savePresenterLook(); this.rerender(); } });
     on('[data-cam-size]', 'input', (e) => {
       this.camLayout = clampLayout({ ...this.camLayout, size: Number(e.target.value) });
       const w = this.overlay.querySelector('[data-cam-window]');
       if (w) w.style.cssText = this.camWindowStyle();
+      this.savePresenterLook();
     });
     this.attachCamWindowDrag();
     onAll('[data-fps]', 'click', (btn) => { this.selectedFps = Number(btn.dataset.fps); this.rerender(); });
@@ -1174,9 +1217,14 @@ export class RecorderModal extends BaseModal {
 
   async recoverUnfinished(i) {
     const m = this.recoverable?.[i];
-    if (!m) return;
+    if (!m || this.recovering.has(m.id)) return;
+    this.recovering.add(m.id);
+    let release = null;
     try {
       const journal = await import('../../lib/recorder/recoveryJournal.js');
+      // Another tab (or a second click) may already be recovering this take.
+      release = await journal.claimRecovery(m.id);
+      if (!release) { this.notice = 'That recording is being recovered in another window.'; return; }
       const { blob, seconds, meta } = await journal.recoverTake(m.id);
       const { withWebmDuration } = await import('../../lib/recorder/webmDuration.js');
       this.recordingType = meta.prefix === 'audio' ? 'audio' : meta.prefix === 'display' ? 'screen' : 'camera';
@@ -1185,19 +1233,63 @@ export class RecorderModal extends BaseModal {
       this.recordingTime = Math.round(seconds);
       this.trackBlobs = {};
       this.previewUrl = null;
-      await journal.discardTake(m.id);
+      this.hasAudio = meta.prefix !== 'display';
+      // The recovered copy stays stored until it is used, downloaded, retaken or deleted here, so a reload before then does not lose it.
+      this.cleanups.push({ keepOnClose: true, run: () => journal.discardTake(m.id) });
       this.recoverable = this.recoverable.filter((x) => x.id !== m.id);
-      this.notice = 'Recovered. Its length is about right. Use it or download it now: it is no longer stored for recovery.';
+      this.notice = 'Recovered. Its length is about right. Use it or download it: it stays on this device until you do, or until you delete it.';
     } catch (err) {
       this.notice = `That recording could not be recovered: ${err?.message || err}`;
+    } finally {
+      release?.();
+      this.recovering.delete(m.id);
     }
     if (!this.destroyed) this.rerender();
   }
 
+  // Remove the recovery copies of takes that are finished with. `closing`: the window is being closed, so a recovered take that was never used is kept.
+  async runCleanups({ closing = false } = {}) {
+    const all = this.cleanups;
+    this.cleanups = closing ? all.filter((c) => c.keepOnClose) : [];
+    await Promise.all(all.filter((c) => !closing || !c.keepOnClose).map((c) => Promise.resolve().then(c.run).catch(() => {})));
+  }
+
+  // The capture is over (stopped, thrown away, failed or closed): the page no longer needs the checkpoint listeners, the close warning or the recording lock.
+  endCapture() {
+    this.stopCheckpoints?.(); this.stopCheckpoints = null;
+    if (this.guardUnload) { globalThis.window?.removeEventListener('beforeunload', this.guardUnload); this.guardUnload = null; }
+    this.releaseSessionLock();
+  }
+
+  releaseSessionLock() { this.sessionLock?.release(); this.sessionLock = null; }
+
+  // Looks at free space (StorageManager.estimate): a long take needs room, and so does its recovery copy.
+  async checkStorage() {
+    try {
+      const { storageStatus } = await import('../../lib/recorder/recoveryJournal.js');
+      const st = await storageStatus();
+      if (this.destroyed || !st?.low) return;
+      const mb = Math.floor(st.free / 1048576);
+      this.notice = `This device has only about ${mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb} MB`} of space left for recordings. A long take may not save, and it may not be recoverable if the page closes. Free some space first.`;
+      if (this.phase === 'setup') this.rerender();
+    } catch { /* the browser cannot say */ }
+  }
+
+  journalFailed(err, { quota } = {}) {
+    this.notice = quota
+      ? 'This device is out of space for the crash-recovery copy. Your take keeps recording, but if the page closes before you stop, the newest part cannot be recovered. Stop soon and free some space.'
+      : 'The crash-recovery copy of this take stopped. Your take keeps recording, but it may not be recoverable if the page closes.';
+    if (!this.destroyed && this.phase === 'recording') this.rerender();
+  }
+
   async discardUnfinished(i) {
     const m = this.recoverable?.[i];
-    if (!m) return;
-    try { await (await import('../../lib/recorder/recoveryJournal.js')).discardTake(m.id); } catch { /* already gone */ }
+    if (!m || this.recovering.has(m.id)) return;
+    try {
+      const journal = await import('../../lib/recorder/recoveryJournal.js');
+      const release = await journal.claimRecovery(m.id);
+      if (release) { try { await journal.discardTake(m.id); } finally { release(); } }
+    } catch { /* already gone */ }
     this.recoverable = this.recoverable.filter((x) => x.id !== m.id);
     if (!this.destroyed) this.rerender();
   }
@@ -1210,6 +1302,7 @@ export class RecorderModal extends BaseModal {
     this.syncCameraPreview();
     this.syncMeter();
     this.checkUnfinished();
+    this.checkStorage();
     if (navigator.mediaDevices?.addEventListener) {
       this.onDeviceChange = () => this.loadMicDevices();
       navigator.mediaDevices.addEventListener('devicechange', this.onDeviceChange);
@@ -1319,6 +1412,19 @@ export class RecorderModal extends BaseModal {
     if (this.isRecording || this.starting) return;
     this.starting = true;
     this.notice = '';
+    // One recording at a time across all tabs of this site: two recorders would fight over the camera and the recovery copies.
+    try {
+      const { acquireRecordingSession } = await import('../../lib/recorder/recoveryJournal.js');
+      const lock = await acquireRecordingSession();
+      if (!lock.ok) {
+        this.notice = 'Another tab or window is already recording. Finish or stop that recording first, then try again.';
+        this.starting = false;
+        if (!this.destroyed) this.rerender();
+        return;
+      }
+      this.sessionLock = lock;
+      if (this.destroyed) { this.releaseSessionLock(); this.starting = false; return; }
+    } catch { /* no lock available: carry on */ }
     this.stopPreviewCamera();
     this.releaseMeter();
     if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
@@ -1368,6 +1474,7 @@ export class RecorderModal extends BaseModal {
         const go = await this.counting.promise;
         this.counting = null;
         if (!go || this.destroyed) {
+          this.releaseSessionLock();
           this.stopAllStreams();
           this.syncWakeLock();
           if (!this.destroyed) this.rerender();
@@ -1377,7 +1484,12 @@ export class RecorderModal extends BaseModal {
 
       const { startSession } = await import('../../lib/recorder/session.js');
       if (this.destroyed) { this.stopAllStreams(); return; }
-      this.session = await startSession(sources);
+      this.session = await startSession(sources, { onJournalError: (err, info) => this.journalFailed(err, info) });
+      // Save what is recorded so far when the page is hidden or closed, or throws, instead of waiting for the next piece.
+      const { onCheckpointEvents } = await import('../../lib/recorder/recoveryJournal.js');
+      this.stopCheckpoints = onCheckpointEvents(() => this.session?.checkpoint());
+      this.guardUnload = (e) => { if (this.isRecording) { e.preventDefault(); e.returnValue = ''; } };
+      globalThis.window?.addEventListener('beforeunload', this.guardUnload);
       // Like Recorder: when any track ends (e.g. the browser's "Stop sharing" button), stop everything.
       // A leveled stream has a processed track, so also watch the original microphone: if it is unplugged, the take stops instead of recording silence.
       for (const s of this.liveStreams) for (const t of [...s.getTracks(), ...(s.sourceTracks || [])]) t.addEventListener('ended', () => { if (this.isRecording) this.stopRecording(); }, { once: true });
@@ -1406,6 +1518,7 @@ export class RecorderModal extends BaseModal {
     } catch (err) {
       console.error('Recording failed:', err);
       this.counting = null;
+      this.releaseSessionLock();
       this.stopAllStreams();
       this.isRecording = false;
       this.prompterRunning = false;
@@ -1488,13 +1601,15 @@ export class RecorderModal extends BaseModal {
     this.releaseWake = null;
     this.releaseMeter();
     this.isRecording = false;
+    this.endCapture();
     this.updateBody(this.renderBody()); // "Saving your take…"
     try {
       const result = await session.stop();
       this.stopAllStreams();
       const { takeBlobs, releaseTakes } = await import('../../lib/recorder/session.js');
       const blobs = await takeBlobs(result);
-      await releaseTakes(result);
+      // The recovery copy stays until the take is used, retaken or the window is closed, so a crash while you review it (or while screen and camera are combined) loses nothing.
+      this.cleanups.push({ keepOnClose: false, run: () => releaseTakes(result) });
       if (this.recordingType === 'both') {
         this.trackBlobs = { screen: blobs.display, camera: blobs.webcam };
         await this.combineBoth(result);
@@ -1575,6 +1690,8 @@ export class RecorderModal extends BaseModal {
   destroy() {
     if (this.fxVideoUrl) { try { URL.revokeObjectURL(this.fxVideoUrl); } catch { /* already gone */ } this.fxVideoUrl = null; }
     this.destroyed = true;
+    this.endCapture();
+    this.runCleanups({ closing: true });
     this.closeMonitorWindow();
     this.counting?.cancel();
     clearInterval(this.recordingInterval);
@@ -1609,6 +1726,7 @@ export class RecorderModal extends BaseModal {
 
   // Retake: back to the camera, ready to record again.
   discardRecording() {
+    this.runCleanups();
     this.recordedBlob = null;
     this.trackBlobs = {};
     this.trim = { start: 0, end: null };
@@ -1676,13 +1794,12 @@ export class RecorderModal extends BaseModal {
       this.rerender();
       return;
     }
-    const url = blob === this.recordedBlob ? this.getPreviewUrl() : URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
     const ext = /mp4/.test(blob.type) ? (/^audio/.test(blob.type) ? 'm4a' : 'mp4') : 'webm';
-    a.download = `recording-${Date.now()}.${ext}`;
-    a.click();
-    if (url !== this.previewUrl) setTimeout(() => URL.revokeObjectURL(url), 10000);
+    // File System Access API where there is one (the person picks the place, large takes are streamed); a normal download otherwise.
+    const { saveBlobToDevice } = await import('../../lib/recorder/saveFile.js');
+    const how = await saveBlobToDevice(blob, `recording-${Date.now()}.${ext}`);
+    // It is on the device now: the recovery copy is no longer needed.
+    if (how !== 'cancelled') this.runCleanups();
     this.rerender();
   }
 
@@ -1694,6 +1811,7 @@ export class RecorderModal extends BaseModal {
       this.rerender();
       return;
     }
+    this.runCleanups(); // the take is handed over: its recovery copy goes
     const labels = { screen: 'Screen recording', camera: 'Camera recording', both: 'Screen + camera recording', audio: 'Audio recording' };
     this.onConfirm({
       action: 'recordingComplete',

@@ -67,3 +67,24 @@ All of this is on one branch and is additive. To remove it: revert the merge com
 - **Brand card background (V06):** `lib/outreach/brandCardImage.js` draws it in the browser, the studio uploads it with its own uploader, and `applyBrandCard` sets it. It never replaces a screenshot you uploaded.
 - **Background note (V04, V14):** `backgroundNote()` in `lib/outreach/draft.js` says what each prospect will get, including a failed capture.
 - **Tests:** `tests/outreach/research/finish.vitest.test.ts` (26) and `branddeep.vitest.test.ts` (9). Not run against a live worker, and the brand card has not been looked at in a real browser by eye.
+
+
+## VO-06 (recorder, recovery, teleprompter, presenter)
+
+Evidence and details: [evidence/vo-06-recorder.md](evidence/vo-06-recorder.md). Levels: implemented / build-verified / browser-verified (synthetic: fake camera and microphone, canvas stand-in for the screen, stand-in host page) / production-verified (none yet).
+
+| Item | Level |
+|---|---|
+| Four recording modes, pause / resume, devices, resolution, frame rate, meter, countdown, retake, import into the editor | browser-verified (synthetic): each take decoded with ffmpeg |
+| Recovery after reload, interruption and recover / delete, no duplicates, cleanup | browser-verified (synthetic): a reload mid-take, not a real crash |
+| 5 s checkpoints, flush on hide / close / error | implemented, unit-tested; the reload case browser-verified (synthetic) |
+| Storage quota warning, journal write failure handling | implemented, unit-tested, warning browser-verified with a stand-in estimate |
+| One recording at a time (Web Locks), recovery claim lock | browser-verified (synthetic, two pages of one browser) |
+| Teleprompter variables, position, pause / restart, not in the recording | browser-verified (synthetic): no script pixels in recorded frames |
+| Presenter shapes, zoom, brightness, remembered look, preview matches final | browser-verified (synthetic) for shapes and brightness; zoom unit-tested only |
+| Background blur / removal / image and video backgrounds, before / after | existing; not re-verified on a real face |
+| Save through the File System Access API | implemented, unit-tested only |
+| OffscreenCanvas, WebGPU as separate integrations | evaluated, not built |
+| Studio build | build-verified |
+| Production (go.smartvid.app, smartvid.app) | not verified |
+

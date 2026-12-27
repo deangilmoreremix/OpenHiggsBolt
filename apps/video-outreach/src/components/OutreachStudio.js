@@ -448,6 +448,9 @@ export function OutreachStudio() {
       // The Script card's script shows in the recorder's teleprompter; edits there come back.
       script: draft.script || '',
       onScriptChange: (script) => { draft.script = script; persist(); },
+      // The script's {{firstname}} and {{company}} are filled in with the chosen prospect while you read (the recording is the same for all).
+      prospects: draft.contacts || [],
+      fallbacks: draft.fallbacks || {},
       notes: research.recordingNotesFor(),
       onComplete: (result) => {
         if (result?.type === 'audio') return voiceSampleFrom(result.blob);
