@@ -51,7 +51,11 @@ export default function useProject(id, apiKey) {
   const report = (e) => { toast.error(e.message); };
   // `change` gets the latest project and returns the fields to replace.
   const save = useCallback((change) => enqueue(async () => accept(await send('PATCH', '', change(latest.current)))).catch(report), [enqueue, accept, send]);
-  const run = useCallback((action, extra = {}) => enqueue(async () => accept(await send('POST', '/actions', { action, ...extra }))).catch(report), [enqueue, accept, send]);
+  // A failed request may still have started the step: reload, so it is not paid for twice.
+  const run = useCallback((action, extra = {}) => enqueue(() => send('POST', '/actions', { action, ...extra }).then(accept, async (e) => {
+    report(e);
+    accept(await call(`projects/${id}`));
+  })).catch(report), [enqueue, accept, send, id]);
   const estimate = useCallback((action, ids) => enqueue(async () => ({ ...(await send('POST', '/estimate', { action, ids })), project: latest.current })), [enqueue, send]);
 
   /** Replaces one item of `scenes`, `assets` or `shots`; `data: null` removes it. */

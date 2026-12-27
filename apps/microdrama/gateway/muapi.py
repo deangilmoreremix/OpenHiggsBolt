@@ -42,6 +42,13 @@ def speaker_voice(project: dict, shot: dict) -> str:
     return VOICES[0]
 
 
+def calls_per_item(project: dict, action: str) -> int:
+    """How many model calls actions.py makes for one item, so an estimate is not half the price."""
+    if action == "script":
+        return 0 if project["settings"]["mode"] == "script2video" else 2
+    return 2 if action in ("assets", "storyboard") else 1
+
+
 def estimate_request(project: dict, action: str, item: dict) -> tuple[str, dict]:
     """(model, inputs) for one paid call. Media inputs MuAPI cannot reach are left out; prices are never guessed."""
     s = project["settings"]

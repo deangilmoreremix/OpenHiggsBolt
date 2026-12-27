@@ -4,8 +4,9 @@
     beam deploy apps/microdrama/beam_app.py:pod --name smartvideo-microdrama    (from the repo root)
 
 One container. Projects, jobs and finished files are on a Beam volume mounted at MICRODRAMA_DATA_DIR, so
-they outlive the container. A running job or step still stops if the container spins down: status polls keep
-it warm while a user watches.
+they outlive the container. A running job or step would stop if the container spun down, so while one runs
+the gateway calls its own /health (projects.stay_warm); set MICRODRAMA_PUBLIC_URL if the Host header it
+sees is not its public address.
 """
 from beam import Image, Pod, Volume
 

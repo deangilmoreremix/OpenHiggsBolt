@@ -185,7 +185,7 @@ def test_ownership_busy_and_estimate(client, monkeypatch):
         def __init__(self, **k):
             super().__init__(transport=fake, **k)
     monkeypatch.setattr(projects, "httpx", type("H", (), {"Client": Priced, "HTTPError": httpx.HTTPError}))
-    assert client.post(f"/projects/{pid}/estimate", headers=AUTH, json=body).json() == {"total": 0.5, "items": 1, "unpriced": 0}
+    assert client.post(f"/projects/{pid}/estimate", headers=AUTH, json=body).json() == {"total": 1.0, "items": 1, "unpriced": 0}  # two LLM calls
     assert client.post(f"/projects/{pid}/estimate", headers=AUTH, json=body).json() == {"total": None, "items": 1, "unpriced": 1}
 
     class Busy:
@@ -226,3 +226,45 @@ def test_failures_are_reported_and_export_refuses(client, monkeypatch):
     assert response.status_code == 422 and "Scene 1, shot 2" in response.json()["detail"]
     done = run(client, pid, "export", skip_missing=True)
     assert [x["label"] for x in done["export"]["skipped"]] == ["Scene 1, shot 2"] and done["export"]["video_url"]
+
+
+def test_estimate_runs_in_parallel_and_stops_at_the_deadline(client, monkeypatch):
+    pid = make(client)
+    shots = [{"visual": f"shot {i}"} for i in range(300)]
+    assert patch(client, pid, scenes=[{"id": "s1"}], shots=shots).status_code == 200
+
+    def slow(request):
+        time.sleep(0.2)  # one after another this would take a minute
+        return httpx.Response(200, json={"cost": 0.01})
+
+    class Slow(httpx.Client):
+        def __init__(self, **k):
+            super().__init__(transport=httpx.MockTransport(slow), **k)
+    monkeypatch.setattr(projects, "httpx", type("H", (), {"Client": Slow, "HTTPError": httpx.HTTPError}))
+    monkeypatch.setattr(projects, "ESTIMATE_SECONDS", 1)
+    began = time.monotonic()
+    answer = client.post(f"/projects/{pid}/estimate", headers=AUTH, json={"owner": "u1", "muapi_key": KEY, "action": "frames"}).json()
+    assert time.monotonic() - began < 5
+    assert 0 < answer["unpriced"] < 300 and answer["total"] > 0
+
+
+def test_renamed_character_keeps_lines_and_voice(client):
+    pid = make(client)
+    cast = [{"id": "a1", "kind": "character", "name": "Maya", "voice_id": "English_CalmWoman"}]
+    patch(client, pid, scenes=[{"id": "s1"}], assets=cast, shots=[{"speaker": "Maya", "dialogue": "Hi"}])
+    project = patch(client, pid, assets=[{**cast[0], "name": "Mia"}]).json()
+    assert project["shots"][0]["speaker"] == "Mia"
+
+
+def test_running_step_keeps_the_container_warm(monkeypatch):
+    pinged = []
+    monkeypatch.setattr(projects, "WARM_SECONDS", 0)
+    monkeypatch.setattr(projects.httpx, "get", lambda url, **k: pinged.append(url))
+    polls = iter([None, None, 0])
+    proc = type("P", (), {"poll": lambda self: next(polls)})()
+    projects.stay_warm(proc, type("R", (), {"headers": {"host": "gw.example"}})())
+    for _ in range(100):
+        if len(pinged) == 2:
+            break
+        time.sleep(0.01)
+    assert pinged == ["https://gw.example/health"] * 2

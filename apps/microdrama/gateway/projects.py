@@ -7,11 +7,12 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -20,8 +21,33 @@ import store
 
 ACTIONS = Path(__file__).with_name("actions.py")
 ID = re.compile(r"[0-9a-f]{32}")
+ESTIMATE_SECONDS = 6  # the Netlify proxy gives up after 9
+WARM_SECONDS = 30  # well inside beam_app.py's keep_warm_seconds
 processes: dict[str, subprocess.Popen] = {}
 lock = threading.RLock()  # every read-change-write of a project, and check-and-start of an action
+
+
+def stay_warm(proc: subprocess.Popen, request: Request) -> None:
+    """Beam stops an idle container, which would kill a paid step once the user leaves the page.
+
+    While the step runs, call our own public address so the container counts as in use.
+    """
+    host = request.headers.get("host", "")
+    url = os.environ.get("MICRODRAMA_PUBLIC_URL", "").rstrip("/")
+    if not url and host.split(":")[0] not in ("", "localhost", "127.0.0.1", "testserver"):
+        url = f"https://{host}"
+    if not url:
+        return
+
+    def ping() -> None:
+        while proc.poll() is None:
+            try:
+                httpx.get(f"{url}/health", timeout=10)
+            except httpx.HTTPError:
+                pass
+            time.sleep(WARM_SECONDS)
+
+    threading.Thread(target=ping, daemon=True).start()
 
 
 class Settings(BaseModel):
@@ -211,7 +237,7 @@ def patch(pid: str, req: Patch):
                                  for item, _ in merge(project["scenes"], req.scenes, {})]
             kept = {s["id"] for s in project["scenes"]}
             project["shots"] = [s for s in project["shots"] if s["scene_id"] in kept]
-        revoiced = set()
+        revoiced, renamed = set(), {}
         if req.assets is not None:
             assets = []
             for item, old in merge(project["assets"], req.assets, {"image_url": None}):
@@ -219,6 +245,8 @@ def patch(pid: str, req: Patch):
                     store.clear(item, "image_url")
                 if old and item["voice_id"] != old["voice_id"]:
                     revoiced.add(item["name"].strip().lower())
+                if old and item["kind"] == "character" and old["name"].strip() and item["name"].strip() and item["name"] != old["name"]:
+                    renamed[old["name"].strip().lower()] = item["name"]
                 assets.append(store.refresh(item))
             project["assets"] = assets
         if req.shots is not None:
@@ -238,6 +266,8 @@ def patch(pid: str, req: Patch):
                 shots.append(store.refresh(item))
             project["shots"] = shots
         for shot in project["shots"]:
+            # Speakers are named, so a renamed character keeps their lines (and their voice).
+            shot["speaker"] = renamed.get(shot["speaker"].strip().lower(), shot["speaker"])
             if shot["speaker"].strip().lower() in revoiced:
                 store.clear(shot, "voice_url", "lipsync_url")
         if json.dumps(project, sort_keys=True) != before:
@@ -248,7 +278,7 @@ def patch(pid: str, req: Patch):
 
 
 @router.post("/projects/{pid}/actions", dependencies=AUTH, status_code=202)
-def act(pid: str, req: Paid):
+def act(pid: str, req: Paid, request: Request):
     with lock:
         path, project = owned(pid, req.owner)
         for other in list(processes):
@@ -275,14 +305,19 @@ def act(pid: str, req: Paid):
         env["SKIP_SEEDANCE"] = "true" if s["video_model"] == "kling" else ""
         proc = subprocess.Popen([sys.executable, str(ACTIONS)], cwd=path, env=env, stdin=subprocess.PIPE, text=True)
         processes[pid] = proc
+        stay_warm(proc, request)
         proc.stdin.write(req.model_dump_json(include={"action", "ids", "instruction"}))
         proc.stdin.close()
         return view(project)
 
 
-def price(client: httpx.Client, key: str, model: str, inputs: dict) -> float | None:
+def price(client: httpx.Client, deadline: float, key: str, model: str, inputs: dict) -> float | None:
+    left = deadline - time.monotonic()
+    if left <= 0:
+        return None
     try:
-        resp = client.post(f"{muapi.BASE}/models/{model}/estimate-cost", headers={"x-api-key": key}, json=inputs)
+        resp = client.post(f"{muapi.BASE}/models/{model}/estimate-cost", headers={"x-api-key": key}, json=inputs,
+                           timeout=left)
         resp.raise_for_status()
         cost = resp.json().get("cost")
     except (httpx.HTTPError, ValueError, AttributeError):
@@ -295,9 +330,15 @@ def estimate(pid: str, req: Paid):
     with lock:
         project = owned(pid, req.owner)[1]
     items = store.select(project, req.action, req.ids)
-    with httpx.Client(timeout=15) as client:
-        prices = [price(client, req.muapi_key, *muapi.estimate_request(project, req.action, x)) for x in items]
-    known = [p for p in prices if p is not None]
+    calls = muapi.calls_per_item(project, req.action)
+    if not calls:
+        return {"total": 0, "items": len(items), "unpriced": 0}
+    deadline = time.monotonic() + ESTIMATE_SECONDS
+    # In parallel: a large project has hundreds of items. Whatever is not priced in time is reported as unpriced.
+    with httpx.Client() as client, ThreadPoolExecutor(16) as pool:
+        prices = list(pool.map(
+            lambda x: price(client, deadline, req.muapi_key, *muapi.estimate_request(project, req.action, x)), items))
+    known = [p * calls for p in prices if p is not None]
     total = round(sum(known), 4) if known or not items else None
     return {"total": total, "items": len(items), "unpriced": len(items) - len(known)}
 
@@ -309,4 +350,5 @@ def media(pid: str, name: str, exp: int, sig: str):
     file = root() / pid / "media" / name
     if not ID.fullmatch(pid) or not re.fullmatch(r"[0-9a-f]{32}\.\w+", name) or not file.is_file():
         raise HTTPException(404, "Not found")
-    return FileResponse(file, filename=name, content_disposition_type="inline")
+    disposition = "attachment" if name.endswith(".srt") else "inline"
+    return FileResponse(file, filename=name, content_disposition_type=disposition)

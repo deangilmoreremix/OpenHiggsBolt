@@ -17,7 +17,7 @@ import uuid
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -88,7 +88,7 @@ def health():
 
 
 @app.post("/jobs", dependencies=[Depends(server_only)])
-def create(req: JobRequest):
+def create(req: JobRequest, request: Request):
     if not (req.script if req.mode == "script2video" else req.idea).strip():
         raise HTTPException(422, "Enter an idea or a script")
     with start_lock:
@@ -106,6 +106,7 @@ def create(req: JobRequest):
         env["SKIP_SEEDANCE"] = "true" if req.video_model == "kling" else ""  # upstream's own switch
         proc = subprocess.Popen([sys.executable, str(RUNNER)], cwd=path, env=env, stdin=subprocess.PIPE, text=True)
         processes[job_id] = proc
+        projects.stay_warm(proc, request)
     proc.stdin.write(req.model_dump_json(exclude={"owner", "muapi_key", "aspect_ratio", "clip_seconds", "video_model"}))
     proc.stdin.close()
     return {"job_id": job_id}
