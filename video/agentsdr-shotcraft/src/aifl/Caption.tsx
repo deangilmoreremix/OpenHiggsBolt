@@ -7,7 +7,7 @@ export const CAPTION_DEFAULTS = {
   bottom: 72,
   fontSize: 22,
   color: '#d0d0d0',  // oklch(45% 0.006 82)
-  accent: '#d4f53c', // oklch(52% 0.115 65)
+  accent: '#22d3ee', // oklch(52% 0.115 65)
 };
 
 /** Screen-space narration caption: a mono UI info-strip at the bottom of the
@@ -58,7 +58,7 @@ export const Caption: React.FC<{
         pointerEvents: 'none',
       }}
     >
-      <span style={{ width: 6, height: 6, background: accent, display: 'inline-block' }} />
+      <span style={{ width: 6, height: 6, background: `linear-gradient(135deg, ${accent}, #a855f7)`, display: 'inline-block' }} />
       <span>{text}</span>
     </div>
   );

@@ -9,7 +9,7 @@ import { DigitRoll } from './DigitRoll';
 export const TITLE_CARD_DEFAULTS = {
   fontSize: 116,
   ink: '#f5f5f5',    // oklch(18% 0.006 82)
-  accent: '#d4f53c', // oklch(52% 0.115 65)
+  accent: '#22d3ee', // oklch(52% 0.115 65)
   muted: '#9a9a9a',  // oklch(50% 0.006 82)
   paper: '#050505',  // oklch(97.5% 0.008 82)
 };
@@ -96,7 +96,7 @@ export const PaperTitleCard: React.FC<{
         <div
           style={{
             height: 6, width: 220, margin: '38px auto 0', borderRadius: 3,
-            background: accent, transform: `scaleX(${underline})`,
+            background: `linear-gradient(90deg, ${accent}, #a855f7)`, transform: `scaleX(${underline})`,
           }}
         />
         {sub ? (

@@ -74,7 +74,7 @@ const overlay = () => {
     video: 'studios/agentsdr/rec.webm', videoSec, startAt, open: 'studios/agentsdr/open.png', result: 'studios/agentsdr/result.png',
     // the draft reply panel: the "Approve & send" button and the text above it
     resultBox: { x: Math.max(0, draft.x - 200), y: Math.max(0, draft.y - 420), w: 640, h: 470 },
-    resultAt, resultCaption: 'AI drafts the reply. You approve it.', captionMode: 'steps', steps,
+    resultAt, resultCaption: 'AI drafts the reply. Auto send is your call.', captionMode: 'steps', steps,
   };
   fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify(meta, null, 2));
   console.log(JSON.stringify({ videoSec, resultAt, draft, steps: steps.length }));

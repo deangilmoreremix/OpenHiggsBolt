@@ -18,7 +18,7 @@ const FLY_EASE = Easing.bezier(0.3, 0, 0.25, 1);
 
 /** Context-level defaults, editable per clip in the workbench. */
 export const SCENE_DETAIL_DEFAULTS = {
-  accent: '#d4f53c', // oklch(58% 0.13 65) — embed seam colour
+  accent: '#22d3ee', // oklch(58% 0.13 65) — embed seam colour
 };
 type SceneDetailProps = Partial<typeof SCENE_DETAIL_DEFAULTS>;
 
@@ -135,7 +135,7 @@ export const SceneDetail: React.FC<SceneDetailProps> = (props) => {
                 top: r.y + r.h - 2,
                 width: seamW,
                 height: 2,
-                background: accent,
+                background: `linear-gradient(90deg, ${accent}, #a855f7)`,
                 boxShadow: paint('0 0 6px rgba(180,120,50,0.35)'),
                 opacity: seamOpacity,
                 zIndex: 4,

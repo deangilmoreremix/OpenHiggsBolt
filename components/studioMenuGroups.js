@@ -87,14 +87,18 @@ export const TAB_DESCRIPTIONS = {
   apps: 'The reseller program and ready-made AI apps',
 };
 
-// Studios that need an upgrade. Shown with a small badge, never hidden.
+// Studios that need an upgrade, or come as a bonus. Shown with a small badge, never hidden.
 export const TAB_BADGES = {
   'go-ai-viral': 'Upgrade',
   'video-outreach': 'Upgrade',
   apps: 'Reseller',
   agentsdr: 'Upgrade',
   smartwarmupai: 'Upgrade',
-  smartsales: 'Upgrade',
+  smartsales: 'Bonus',
+  smartreports: 'Bonus',
+  smartchat: 'Bonus',
+  smartdownloader: 'Bonus',
+  'muapi-studio': 'Bonus',
 };
 
 export const groupItemIds = (group) =>
