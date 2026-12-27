@@ -54,7 +54,7 @@ export const SCENE_WBR_DEFAULTS = {
   kicker: 'AI draft · ready to send',
   kickerSize: 24,
   pastWeeks: PAST_WEEKS_DSL,
-  amber: '#d4f53c',  // oklch(52% 0.115 65)
+  amber: '#22d3ee',  // oklch(52% 0.115 65)
   muted: '#9a9a9a',  // oklch(50% 0.006 82)
 };
 type SceneWbrProps = Partial<typeof SCENE_WBR_DEFAULTS>;
