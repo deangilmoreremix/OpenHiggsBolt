@@ -3,10 +3,11 @@
     beam secret create MICRODRAMA_GATEWAY_TOKEN <value>    (same value in Netlify, 16+ characters)
     beam deploy apps/microdrama/beam_app.py:pod --name smartvideo-microdrama    (from the repo root)
 
-One container: job state and finished videos live on its disk. Status polls keep it warm while a user
-watches. If everyone leaves for keep_warm_seconds, running jobs and finished videos are lost.
+One container. Projects, jobs and finished files are on a Beam volume mounted at MICRODRAMA_DATA_DIR, so
+they outlive the container. A running job or step still stops if the container spins down: status polls keep
+it warm while a user watches.
 """
-from beam import Image, Pod
+from beam import Image, Pod, Volume
 
 pod = Pod(
     name="smartvideo-microdrama",
@@ -16,6 +17,8 @@ pod = Pod(
     cpu=1,
     memory="2Gi",
     secrets=["MICRODRAMA_GATEWAY_TOKEN"],
+    env={"MICRODRAMA_DATA_DIR": "/data"},
+    volumes=[Volume(name="smartvideo-microdrama-data", mount_path="/data")],
     keep_warm_seconds=120,
     authorized=False,  # app.py checks the bearer token itself
 )

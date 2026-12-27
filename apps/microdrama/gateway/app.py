@@ -1,7 +1,7 @@
 """Gateway in front of the unmodified upstream pipeline.
 
 Only the SmartVideo server calls /jobs (shared bearer token); it has already checked the user's sign-in.
-The browser only ever gets a signed, expiring link to the finished video.
+The browser only ever gets signed, expiring links to finished files. Step-by-step projects are in projects.py.
 """
 import hashlib
 import hmac
@@ -21,12 +21,15 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+import projects
+
 ROOT = Path(os.environ.get("MICRODRAMA_DATA_DIR") or Path(tempfile.gettempdir()) / "microdrama")
 RUNNER = Path(__file__).with_name("runner.py")
 LINK_SECONDS = 6 * 3600
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 processes: dict[str, subprocess.Popen] = {}
 start_lock = threading.Lock()  # one check-and-start at a time, so two requests cannot both spend credits
+app.include_router(projects.router)
 
 
 class JobRequest(BaseModel):
