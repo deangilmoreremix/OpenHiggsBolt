@@ -737,6 +737,15 @@
       "notConfirmed": [
         "Which settings apply to your plan."
       ]
+    },
+    {
+      "feature": "Embedded app: Fetch, download queue and transcripts",
+      "steps": [
+        "In the embedded app, go to Home, choose Add URL, paste the link and press Fetch.",
+        "Pick a format from the Video or Audio tab and press Download.",
+        "When the download finishes, open its transcript, search it and export it as TXT, MD, SRT or VTT."
+      ],
+      "tip": "Only download videos you have the right to use."
     }
   ],
   "advancedFeatureExplanations": [

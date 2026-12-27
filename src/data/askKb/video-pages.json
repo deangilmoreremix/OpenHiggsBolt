@@ -541,7 +541,7 @@
       "whyToUse": "Never lose edits made on another device or tab.",
       "inputRequired": "None.",
       "restrictions": "Private server drafts and page versions need a migration that is not applied yet. Drafts and 20 versions are kept in this browser until then.",
-      "details": "The field-by-field choice appears with the message that both versions were edited. Typed values and approvals stay, changed items need approving again, and an older saved copy is never applied."
+      "details": "The field-by-field choice appears with the message that both versions were edited. Typed values and approvals stay, changed items need approving again, and an older saved copy is never applied. Read both versions before you choose."
     }
   ],
   "outputDetails": [
@@ -1044,6 +1044,69 @@
       ],
       "tip": "Review flagged items before exporting.",
       "notConfirmed": []
+    },
+    {
+      "feature": "Featured item and video",
+      "steps": [
+        "Read your website in the Choose a landing page window and approve the products or services.",
+        "In the Business profile panel, pick the Featured item.",
+        "Optionally pick an approved video from the site, then click Save."
+      ],
+      "tip": "Words you typed yourself are kept when you change the item."
+    },
+    {
+      "feature": "Automatic branding",
+      "steps": [
+        "Read your website and review the logo and colours found.",
+        "Approve the ones you have the right to use.",
+        "Open the design and check the header, footer and share image."
+      ],
+      "tip": "Use Keep a copy or Upload if a logo shows a hotlink warning."
+    },
+    {
+      "feature": "Bulk personalized pages",
+      "steps": [
+        "Open the Personal links tab and choose Prepare a campaign.",
+        "Tick the saved businesses and add them as contacts.",
+        "Review what each page will contain, approve the ones you want and let the batch run. Use Retry failed if any fail."
+      ],
+      "tip": "Nothing is sent or published by the batch."
+    },
+    {
+      "feature": "After-submit rules",
+      "steps": [
+        "Select the lead form section in the editor.",
+        "Choose what happens after the form is sent.",
+        "Add rules for particular answers if you need them, then click Save."
+      ],
+      "tip": "The first matching rule wins."
+    },
+    {
+      "feature": "Booking and purchase clicks",
+      "steps": [
+        "Publish a page with a calendar or checkout link.",
+        "Open the Analytics tab.",
+        "Read booking clicks and purchase clicks next to button clicks."
+      ],
+      "tip": "A click shows interest, not a completed booking or sale."
+    },
+    {
+      "feature": "Share card and QR download",
+      "steps": [
+        "Publish the page.",
+        "In the Publish area, download the Social card (PNG or SVG) and the Branded QR (SVG or PNG).",
+        "Upload the card yourself and paste its https link into Social card picture."
+      ],
+      "tip": "The QR opens the general page link, not a personal one."
+    },
+    {
+      "feature": "Save conflict handling",
+      "steps": [
+        "When told that both versions were edited, compare them field by field.",
+        "Choose which version to keep for each field.",
+        "Approve changed items again, then click Save."
+      ],
+      "tip": "Avoid editing the same page in two tabs at once."
     }
   ],
   "advancedFeatureDirections": [

@@ -605,14 +605,185 @@
         "Click \"Try again\" to reload the editor."
       ],
       "tip": "If it still does not load after Try again, reload the page and open SmartChat again."
+    },
+    {
+      "feature": "Chat-directed editing",
+      "steps": [
+        "Add a model key in Settings and your clips in My Media.",
+        "Type what you want in the chat box, for example \"put my clips on the timeline\".",
+        "Read the reply and the tools it used, then undo anything you do not want."
+      ],
+      "tip": "Ask for one change at a time."
+    },
+    {
+      "feature": "Place and assemble clips",
+      "steps": [
+        "Add your clips to My Media.",
+        "Type what you want in the chat box, for example \"place intro.mp4 then demo.mp4\".",
+        "Check the order on track V1."
+      ],
+      "tip": "Use the file names shown in My Media."
+    },
+    {
+      "feature": "Remove silences",
+      "steps": [
+        "In Settings, Local models, Local transcription, turn on Remove silence (local VAD).",
+        "Put a clip with speech on the timeline.",
+        "Type what you want in the chat box, for example \"remove the long pauses\"."
+      ],
+      "tip": "Very short pauses are kept."
+    },
+    {
+      "feature": "Transitions",
+      "steps": [
+        "Put two clips touching each other on the same track.",
+        "Type what you want in the chat box, for example \"add a cross dissolve between them\".",
+        "Play the join to check it."
+      ],
+      "tip": "Clips must meet for a transition to fit."
+    },
+    {
+      "feature": "Colour grade",
+      "steps": [
+        "Put clips on the timeline.",
+        "Type what you want in the chat box, for example \"make it warm and cinematic\".",
+        "Soften or remove the look in the Video tab of Properties."
+      ],
+      "tip": "Check a few frames before exporting."
+    },
+    {
+      "feature": "Speed changes",
+      "steps": [
+        "Put a clip on the timeline.",
+        "Type what you want in the chat box, for example \"play this clip at 2x\".",
+        "Check the clips after it moved as expected."
+      ],
+      "tip": "Audio follows the new speed."
+    },
+    {
+      "feature": "Sound effects",
+      "steps": [
+        "Note the time on the timeline where you want the sound.",
+        "Type what you want in the chat box, for example \"add a whoosh at 3 seconds\".",
+        "Play it back on the SFX track."
+      ],
+      "tip": "Only sounds in the built-in library are available."
+    },
+    {
+      "feature": "Titles and motion graphics",
+      "steps": [
+        "Type what you want in the chat box, for example \"add a lower third with my name\".",
+        "Check the text and timing on the title track.",
+        "Restyle font, colour and animation in Properties."
+      ],
+      "tip": "Give the exact words you want shown."
+    },
+    {
+      "feature": "Change the shape of the video",
+      "steps": [
+        "Type what you want in the chat box, for example \"make it vertical\".",
+        "Play the video and check the framing."
+      ],
+      "tip": "Do this before placing titles so they sit correctly."
+    },
+    {
+      "feature": "Export",
+      "steps": [
+        "Finish the timeline.",
+        "Ask the agent to export, or press Export at the top.",
+        "Wait for the MP4 and note its file name."
+      ],
+      "tip": "Long videos take time to export in the browser."
+    },
+    {
+      "feature": "Review team",
+      "steps": [
+        "Put clips on the timeline.",
+        "Ask the agent to review the timeline.",
+        "Tick the suggestions you want and press Apply checked."
+      ],
+      "tip": "Ask for a fresh review if you edited in the meantime."
+    },
+    {
+      "feature": "Change review",
+      "steps": [
+        "Let the agent change the timeline.",
+        "Click the history icon and open Change review.",
+        "Step through each change and compare Before with After."
+      ],
+      "tip": "Review before you leave: only this session is listed."
+    },
+    {
+      "feature": "Product library",
+      "steps": [
+        "Open the product library and add a product with a name and pictures.",
+        "Add its selling points.",
+        "Pick the product in chat and ask for a product video."
+      ],
+      "tip": "Export the product files to keep a copy."
+    },
+    {
+      "feature": "Network and cloud import",
+      "steps": [
+        "Open the menu next to the media search box.",
+        "Choose a share, a mounted drive or a direct HTTPS link.",
+        "Pick the file and wait for it to appear in My Media."
+      ],
+      "tip": "A link must point at the media file itself."
+    },
+    {
+      "feature": "Screen replacement and tracking",
+      "steps": [
+        "Add a clip with a flat screen and your replacement picture or video.",
+        "Mark the four corners of the screen.",
+        "Track it through the shot, then drop the replacement onto it."
+      ],
+      "tip": "Slow, steady shots track best."
+    },
+    {
+      "feature": "Captions and transcripts",
+      "steps": [
+        "Download a local Whisper model in Settings, or add your own provider key.",
+        "Transcribe the clip.",
+        "Style the captions, or edit by editing the text."
+      ],
+      "tip": "Read the transcript through for wrong words."
+    },
+    {
+      "feature": "Help cards",
+      "steps": [
+        "Hover or keyboard-focus any control.",
+        "Read what it does and how to use it.",
+        "Press Escape to close the card."
+      ],
+      "tip": "Cards are in English only."
     }
   ],
-  "advancedFeatureExplanations": [],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Manual timeline editing",
+      "explanation": "Besides chatting, you can cut, trim, caption and export on the timeline yourself.",
+      "whyToUse": "Fine-tune what the agent did, or edit without it.",
+      "inputRequired": "Clips on the timeline.",
+      "restrictions": "Needs the hosted editor to be set up for the site.",
+      "useCase": "Fine-tune what the agent did, or edit without it."
+    }
+  ],
   "academyGuidance": [
     {
       "resource": "SmartVideo GO Academy",
       "whatYouLearn": "Lessons on fitting an edit into a repeatable production pipeline and assembling clips, titles and sound into a finished piece."
     }
   ],
-  "advancedFeatureDirections": []
+  "advancedFeatureDirections": [
+    {
+      "feature": "Manual timeline editing",
+      "steps": [
+        "Put clips on the timeline.",
+        "Cut, trim or caption them by hand.",
+        "Press Export when you are done."
+      ],
+      "tip": "Make small fixes by hand and ask the agent for larger ones."
+    }
+  ]
 }
