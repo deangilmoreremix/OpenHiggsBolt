@@ -705,7 +705,7 @@ export default function ClippingStudio({
   };
 
   // "Edit video" from the Library.
-  useEditVideo("clipping", ({ url }) => setVideoUrl(url));
+  useEditVideo("clipping", ({ url }) => setVideoUrl(url), apiKey);
 
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-app-bg text-white relative overflow-hidden">

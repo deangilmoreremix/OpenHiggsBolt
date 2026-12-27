@@ -2688,7 +2688,19 @@ export default function VideoStudio({
 
   // ── render ────────────────────────────────────────────────────────────────
   // "Edit video" from the Library.
-  useEditVideo("video", ({ url }) => {
+  useEditVideo("video", ({ url, regenerate, prompt: savedPrompt, aspectRatio }) => {
+    if (regenerate) {
+      // Regenerate needs a model that takes a prompt: leave a video-editing model or workflow.
+      const { v2vMode: editing, selectedWorkflowId: workflow } = selectionRef.current;
+      const fallback = videoModelCatalog.variantById.get(defaultModel.id);
+      if ((editing || workflow) && fallback) {
+        reconcileReferencesForModel(fallback.model);
+        applySelectedVariant(fallback, fallback.mode, videoModelCatalog.familyByVariantId.get(fallback.model.id));
+      }
+      setPrompt(savedPrompt);
+      if (aspectRatio === "9:16" || aspectRatio === "16:9") setSelectedAr(aspectRatio);
+      return;
+    }
     // Keep the selected model when it takes a video outside a workflow. Otherwise open on the watermark
     // remover (what the "video ready" hint says): a workflow reads its own media slots, not this one.
     const { selectedModel: current, selectedWorkflowId: workflowId } = selectionRef.current;
@@ -2702,7 +2714,7 @@ export default function VideoStudio({
     }
     // Replace, don't append: the chosen video is the one to edit.
     setUploadedVideoUrls([url]);
-  });
+  }, apiKey);
 
   return (
     <div

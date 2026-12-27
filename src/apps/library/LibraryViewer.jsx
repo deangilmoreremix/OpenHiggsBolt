@@ -38,6 +38,16 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
   // Escape closes the viewer, but not while another window opened from it has the focus.
   useEffect(() => {
     const onKey = (e) => {
+      // Tab stays inside the viewer; windows opened from it manage their own focus.
+      if (e.key === 'Tab' && dialog.current?.contains(document.activeElement)) {
+        const stops = [...dialog.current.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, video[controls], [tabindex]:not([tabindex="-1"])')];
+        const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+        if (document.activeElement === edge || (e.shiftKey && document.activeElement === dialog.current)) {
+          e.preventDefault();
+          (e.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+        }
+        return;
+      }
       const at = document.activeElement;
       const ours = !at || at === document.body || dialog.current?.contains(at);
       if (e.key === 'Escape' && !e.defaultPrevented && ours) onClose();
@@ -50,10 +60,8 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
 
   // Video Studio reads this hand-off and fills in the prompt. Nothing is generated until the person presses Generate.
   const regenerate = () => {
-    const ratio = item.parameters?.aspect_ratio || item.parameters?.aspectRatio || null;
-    try {
-      localStorage.setItem('storyboard_to_studio', JSON.stringify({ version: 1, target: 'video', from: 'storyboard', projectName: '', combinedPrompt: item.prompt, aspectRatio: ratio, createdAt: new Date().toISOString() }));
-    } catch { /* storage blocked: the studio still opens */ }
+    const aspectRatio = item.parameters?.aspect_ratio || item.parameters?.aspectRatio || null;
+    stageEditVideo('video', { url: item.url, regenerate: true, prompt: item.prompt, aspectRatio });
     window.location.assign('/studio/video');
   };
 

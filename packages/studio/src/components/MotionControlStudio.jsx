@@ -957,7 +957,7 @@ export default function MotionControlStudio({
     setVideoUrl(url);
     setVideoName(name);
     setVideoState(UPLOAD_STATE.READY);
-  });
+  }, apiKey);
 
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-[#030303] relative overflow-hidden">

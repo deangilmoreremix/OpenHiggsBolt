@@ -72,7 +72,13 @@ export default function Library({ apiKey = '' }) {
 
   const saveToLibrary = async (entry) => {
     await saveGenerationToAccount('library', entry.type, { url: entry.url, prompt: entry.prompt, model: entry.model, timestamp: entry.created_at });
-    try { setItems(await listAccountGenerations()); } catch { /* the list refreshes next time it opens */ }
+    try {
+      const list = await listAccountGenerations();
+      setItems(list);
+      // Saving may copy the file to a new address; keep the viewer on it.
+      const row = list.find((i) => i.parameters?.source_url === entry.url);
+      if (row) setViewingUrl((open) => (open === entry.url ? row.url : open));
+    } catch { /* the list refreshes next time it opens */ }
   };
 
   const remove = async (url) => {

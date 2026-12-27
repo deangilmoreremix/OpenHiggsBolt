@@ -916,7 +916,7 @@ export default function RecastStudio({
     setVideoUrl(url);
     setVideoName(name);
     setVideoState(UPLOAD_STATE.READY);
-  });
+  }, apiKey);
 
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-app-bg relative overflow-hidden">

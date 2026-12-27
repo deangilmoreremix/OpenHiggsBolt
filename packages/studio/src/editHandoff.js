@@ -20,7 +20,9 @@ export const EDIT_GROUPS = [
 export function stageEditVideo(editor, item) {
   try {
     const name = String(item.prompt || "My video").slice(0, 80);
-    sessionStorage.setItem(KEY, JSON.stringify({ editor, url: item.url, name, at: Date.now() }));
+    const { url, regenerate, prompt, aspectRatio } = item;
+    const extra = regenerate ? { regenerate, prompt, aspectRatio } : {};
+    sessionStorage.setItem(KEY, JSON.stringify({ editor, url, name, at: Date.now(), ...extra }));
   } catch { /* storage blocked: the editor still opens, empty */ }
 }
 
@@ -36,45 +38,25 @@ export function takeEditVideo(editor) {
   }
 }
 
-/** Calls apply(video) once if a video is waiting. Deferred so a studio's saved draft is restored first. */
-export function useEditVideo(editor, apply) {
+/**
+ * Calls apply(video) if a video is waiting. Deferred so a studio's saved draft is restored first.
+ * `scope` is the account key the draft is saved under: when it arrives after the studio opened, the draft
+ * is restored again, so the same video is applied again.
+ */
+export function useEditVideo(editor, apply, scope) {
   const latest = useRef(apply);
   latest.current = apply;
+  const taken = useRef(null);
+  const seenScope = useRef(scope);
   useEffect(() => {
+    const keyArrived = !seenScope.current && !!scope;
     const timer = setTimeout(() => {
-      const video = takeEditVideo(editor);
+      seenScope.current = scope;
+      const fresh = takeEditVideo(editor);
+      if (fresh) taken.current = fresh;
+      const video = fresh || (keyArrived ? taken.current : null);
       if (video) latest.current(video);
     }, 0);
     return () => clearTimeout(timer);
-  }, [editor]);
-}
-
-/** Hands the video file to an editor running in an iframe (SmartChat) until it answers. */
-export function sendVideoToFrame(iframe, video, { every = 1000, tries = 60 } = {}) {
-  const id = `${video.at || Date.now()}`;
-  let timer = 0;
-  let stopped = false;
-  const stop = () => {
-    stopped = true;
-    clearInterval(timer);
-    window.removeEventListener("message", onReply);
-  };
-  function onReply(event) {
-    if (event.source === iframe.contentWindow && event.data?.type === "smartvideo.media.imported" && event.data.id === id) stop();
-  }
-  window.addEventListener("message", onReply);
-  const done = (async () => {
-    const response = await fetch(video.url);
-    if (!response.ok) throw new Error(`Could not read the video (${response.status})`);
-    const blob = await response.blob();
-    const ext = blob.type.includes("webm") ? "webm" : "mp4";
-    const file = new File([blob], `${video.name}.${ext}`, { type: blob.type || "video/mp4" });
-    if (stopped) return;
-    let left = tries;
-    timer = setInterval(() => {
-      if (left-- <= 0) { stop(); return; }
-      iframe.contentWindow?.postMessage({ type: "smartvideo.media.import", id, file }, new URL(iframe.src).origin);
-    }, every);
-  })();
-  return { stop, done };
+  }, [editor, scope]);
 }

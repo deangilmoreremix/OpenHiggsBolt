@@ -16,7 +16,7 @@ export function listenForSmartvideoMedia(): void {
     // Only the page that frames this editor may hand it a file.
     if (window.parent === window || event.source !== window.parent) return;
     if (data?.type !== 'smartvideo.media.import' || !(data.file instanceof File) || !data.id) return;
-    (event.source as Window).postMessage({ type: 'smartvideo.media.imported', id: data.id }, '*');
+    (event.source as Window).postMessage({ type: 'smartvideo.media.imported', id: data.id }, event.origin);
     if (data.id === seen) return;
     seen = data.id;
     if (listener) { listener(data.file); return; }
