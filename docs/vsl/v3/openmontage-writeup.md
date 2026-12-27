@@ -29,7 +29,7 @@ No formal reviewer record was written at the time. These were found and handled 
 3. **Critical, fixed:** a white-page flash at the 177 s join. Patched with the following hero screen.
 4. **Critical, fixed:** black frames under narration (six stretches). Patched.
 5. **Suggestion, open:** the "FREE. RIGHT NOW." card in AI Clipping needs a re-record (about $0.25, not approved).
-6. **Suggestion, open:** narration claims ("30+ studios", "142 templates") are not edited.
+6. **Suggestion, closed 2026-12-27:** "30+ studios" holds (32 live). "142 templates" was out of date (151 live), so the sentence was re-voiced as "over 140 templates" (see "Later changes" below). Other narrated numbers: see `claims-check.md`.
 7. **Nitpick, open:** three 0.33 s near-black frames remain at 186 s, 359 s and 571 s.
 
 ## Checks run
@@ -57,3 +57,10 @@ Fix (`build_v3.py`): Act A's audio ends at 177.57 s inside the pause after its l
 The same pass also patched seven more dark flashes in the recording (the earlier patch for the 496 s flash had borrowed footage that held another flash, so it played twice) and fixed the chapter times.
 
 What this did not change: the OpenMontage reviewer record is still a reconstruction, not a formal pass. The cut and render still run through `build_v3.py` rather than OpenMontage's trimmer tools.
+
+## Later changes (2026-12-27)
+- **Re-voiced line:** one sentence replaced in the same Kokoro `am_michael` voice ("There's a design library with over 140 templates."), gain-matched and limited, crossfaded 15 ms into the original at the same position.
+- **Clock finding:** the master's audio carries about 0.36% more samples per picture second than its picture. The earlier v3 file hid a ~1.7 s mismatch by squeezing audio timestamps at ~96 overlaps, which only plays in sync where the player trims them. The anchor narration is now cut on the picture clock and tempo-matched piece by piece (max x1.0108), so audio and picture agree with no overlaps (764.60 s video, 764.63 s audio, picture MD5 unchanged by the audio fix).
+- **Picture fixes (picture only, narration untouched):** a 4.4 s blank Recipes page replaced by a held clean grid; four weak b-roll lines (voice-over, marketing, lip sync, VFX) now hold the footage they describe over wrong start screens and flashes. Three Recipes b-roll clips start at 646.0 s of the master.
+- **Review records:** `line-review.md` was regenerated for the shipped file; weak lines that no existing footage can fix are listed there and in the README (they need new recordings or generated clips, which cost MuAPI credit).
+- **Still not formal:** the cut and render still run through `build_v3.py`; the reviewer pass-or-revise record is still a reconstruction.
