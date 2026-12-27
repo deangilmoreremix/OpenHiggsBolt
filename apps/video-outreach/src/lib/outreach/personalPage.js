@@ -12,6 +12,7 @@
 
 import { buildProspectVariant, cleanProspectPage, attachPageLink, sameBusiness } from './prospectPage.js';
 import { researchValues } from './research/personalize.js';
+import { chosenItem } from './research/selectedItem.js';
 
 const PAGE_ID = /^[A-Za-z0-9_-]{8,32}$/;
 const httpsUrl = (v) => (/^https:\/\/[^\s"'<>()\\]+$/i.test(String(v || '')) ? String(v) : '');
@@ -30,8 +31,10 @@ export function approvedProfileFor(prospect, rec, profile = null, { now = Date.n
     approvedFields: v.businessname ? ['business.name'] : [],
     business: v.businessname ? { name: { value: v.businessname } } : {},
     brand: {}, assets: [],
-    services: v.service ? [{ name: v.service, approved: true }] : [],
-    products: v.product ? [{ name: v.product, approved: true }] : [],
+    // The product / service the user CHOSE brings the description its own page published (VO-05). Its picture needs usage rights Outreach does not track, so it is not passed on; its price and
+    // buy / booking links stay in scripts, because a page's own buttons belong to the sender.
+    services: v.service ? [{ name: v.service, approved: true, ...(chosenItem(rec, 'service')?.description ? { description: chosenItem(rec, 'service').description } : {}) }] : [],
+    products: v.product ? [{ name: v.product, approved: true, ...(chosenItem(rec, 'product')?.description ? { description: chosenItem(rec, 'product').description } : {}) }] : [],
     offers: v.offer ? [{ name: v.offer, approved: true, ...(ends ? { endsAt: ends } : {}) }] : [],
   };
 }

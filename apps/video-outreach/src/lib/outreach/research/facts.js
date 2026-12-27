@@ -5,6 +5,7 @@
 import { researchValues } from './personalize.js';
 import { observeSite } from './siteObservations.js';
 import { src, gap } from './itemShape.js';
+import { itemTokenSource } from './selectedItem.js';
 
 const norm = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 const KEY = { businessname: 'businessName' };
@@ -13,6 +14,8 @@ const KEY = { businessname: 'businessName' };
 function provenance(token, value, rec, profile) {
   const typed = String(rec?.overrides?.[KEY[token] || token] ?? '').trim();
   if (typed && norm(typed) === norm(value)) return [src('Typed by you')];
+  const chosen = itemTokenSource(rec, token);
+  if (chosen) return chosen.typed ? [src('Typed by you')] : [src('From their website', chosen.url)];
   const p = profile || {};
   const pools = {
     businessname: p.businessName ? [[p.businessName, p.businessName.value]] : [],
