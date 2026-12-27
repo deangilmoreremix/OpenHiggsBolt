@@ -126,6 +126,7 @@ import { useImageSimilarity } from './useImageSimilarity'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, SIMPLE_AUTO_CATEGORIES, type AutoCategoriesRef, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { reorderLayers } from './preview/layerOrder'
+import { normalizeSeededPreviewSettings } from './preview/seedSettings'
 import { normalizeAngle } from './preview/rotation'
 import { fitSettingsToClip, readClipMetadata } from './preview/fitSettingsToClip'
 import { chooseFinalOutputPath, type FinalOutputPath } from './finalOutput'
@@ -706,6 +707,14 @@ type OpenPersonalizeOptions = {
   initialClient?: Partial<ClientProfile>
   /** Brand colour carried over from the demo-card sidebar (the accent the visitor picked). */
   initialBrandColors?: { primary?: string }
+  /**
+   * The preview settings a studio already built (the practice studio's headline, trim, speed,
+   * layout, look, shape, scenes, music and captions). Applied once on open, through
+   * normalizePreviewSettings so unknown or malformed fields are dropped, and never again, so the
+   * visitor's later edits in the modal are not overwritten. Absent: the modal starts from the
+   * source's own defaults exactly as before.
+   */
+  initialPreviewSettings?: unknown
   /**
    * Called once, with the finished outputs, when the run produces a final
    * result. Cleared when the modal closes, so it never leaks into the next
@@ -2214,7 +2223,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // in-progress project, so the reset only runs when the id actually changes.
   const resetSourceIdRef = useRef<string | null | undefined>(undefined)
   // Set by openPersonalize for a hand-off from the demo-card sidebar; consumed by the reset effect below.
-  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile>; brandColors?: { primary?: string } } | null>(null)
+  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile>; brandColors?: { primary?: string }; previewSettings?: unknown } | null>(null)
 
   useEffect(() => {
     if (!source) return
@@ -2225,6 +2234,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       if (again) {
         initialIntentRef.current = null
         if (again.client) setClientForm(again.client)
+        if (again.previewSettings) setPreviewSettings(normalizeSeededPreviewSettings(again.previewSettings))
         if (again.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...again.brandColors } }))
         if (again.step) { setGuidedStepState(again.step); setViewMode('simple') }
       }
@@ -2269,6 +2279,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (intent) {
       initialIntentRef.current = null
       if (intent.client) setClientForm(intent.client)
+      if (intent.previewSettings) setPreviewSettings(normalizeSeededPreviewSettings(intent.previewSettings))
       if (intent.brandColors) setPreviewSettings((prev) => ({ ...prev, brandColors: { ...prev.brandColors, ...intent.brandColors } }))
       if (intent.step) { setGuidedStepState(intent.step); setViewMode('simple') }
     }
@@ -2928,8 +2939,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       returnToRef.current = opts.returnTo || null
       returnPayloadRef.current = opts.returnPayload || null
       onCompleteFiredRef.current = false
-      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient || opts.initialBrandColors
-        ? { step: opts.initialGuidedStep, client: opts.initialClient, brandColors: opts.initialBrandColors }
+      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient || opts.initialBrandColors || opts.initialPreviewSettings
+        ? { step: opts.initialGuidedStep, client: opts.initialClient, brandColors: opts.initialBrandColors, previewSettings: opts.initialPreviewSettings }
         : null
       if (opts.initialAssets) {
         // Applied eagerly as well as in the reset effect below: re-opening the
