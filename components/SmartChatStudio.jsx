@@ -11,7 +11,6 @@
 //
 // Buttons here are outline-only, like the rest of the app: a transparent surface, a thin border, cyan text on the primary one.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { sendVideoToFrame, takeEditVideo } from '../packages/studio/src/editHandoff';
 
 const SLOW_MS = 20000;
 
@@ -56,18 +55,6 @@ export default function SmartChatStudio({ projectId }) {
   const [slow, setSlow] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const timer = useRef(null);
-  const frame = useRef(null);
-  const [videoError, setVideoError] = useState(false);
-
-  // A video sent here with "Edit video" goes into the editor's own upload once it has loaded.
-  useEffect(() => {
-    if (!loaded || !frame.current) return undefined;
-    const video = takeEditVideo('smartchat');
-    if (!video) return undefined;
-    const send = sendVideoToFrame(frame.current, video);
-    send.done.catch(() => setVideoError(true));
-    return send.stop;
-  }, [loaded]);
 
   useEffect(() => {
     if (!src) return undefined;
@@ -100,10 +87,8 @@ export default function SmartChatStudio({ projectId }) {
   return (
     <div className="scs" data-smartchat="ready">
       <style>{STYLE}</style>
-      {videoError && <p role="alert" style={{ padding: 8, textAlign: 'center', fontSize: 13 }}>Could not send that video to SmartChat. Upload it there instead.</p>}
       <iframe
         key={attempt}
-        ref={frame}
         id="smartchat-frame"
         title="SmartChat"
         src={src}
