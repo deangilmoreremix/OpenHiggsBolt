@@ -1359,7 +1359,7 @@ export default function ClippingStudio({
           aria-modal="true"
           data-testid="clip-fullscreen"
           onClick={() => setFullscreenUrl(null)}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-[240] flex items-center justify-center bg-black/90 p-4"
         >
           <button
             type="button"

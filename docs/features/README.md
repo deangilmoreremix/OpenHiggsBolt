@@ -12,7 +12,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Décroche (sales-call trainer) | apps | beta | Standalone app on Beam Cloud (vendored in apps/decroche; no in-app route) | 2026-12-15 | [page](apps/decroche.md) |
 | SmartChat (studio) | apps | planned | Studio > Finish > Edit > SmartChat (/studio/smartchat), /smartchat-demo (public demo) | 2026-12-17 | [page](apps/smartchat.md) |
 | SmartSales AI (studio) | apps | beta | Studio > Finish > Marketing & Outreach > SmartSales AI (/studio/smartsales) | 2026-12-16 | [page](apps/smartsales-ai.md) |
-| SmartSales AI sales scenarios (40) | apps | beta | Studio > SmartSales AI > Free Practice / Local AI / Library (/studio/smartsales) | 2026-12-23 | [page](apps/smartsales-scenarios.md) |
+| SmartSales AI sales scenarios (56) | apps | beta | Studio > SmartSales AI > Free Practice / Local AI / Library (/studio/smartsales) | 2026-12-23 | [page](apps/smartsales-scenarios.md) |
 | Video Pages help tooltips | apps | live | Video Pages studio > editor (Design, Analytics, Personal links, Publish settings) | 2026-12-25 | [page](apps/video-pages-tooltips.md) |
 | Video Pages saved sections, templates and brand kits follow your account | apps | beta | Video Pages studio > editor > Library (saved sections, My templates, My brand kits); Create page > My templates | 2026-12-26 | [page](apps/video-pages-account-library.md) |
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
@@ -129,6 +129,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Motion Director stock B-roll | studio | live | go.smartvid.app > Motion Director > storyboard (Stock B-roll panel, B-roll rows) | 2026-12-13 | [page](studio/motion-director-broll.md) |
 | Motion Director storyboard styleframes | studio | live | Studio > Motion Director > storyboard (before "Make the film") | 2026-12-11 | [page](studio/motion-director-storyboard-styleframes.md) |
 | Motion Studio and Vibe Motion removed | studio | live | /studio (tab row) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
+| Outcomes page (/outcomes) | studio | beta | /outcomes; public, no sign-in | 2026-12-27 | [page](studio/outcomes-page.md) |
 | Personalize button in every studio | studio | live | Studio > (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach, AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
 | Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
