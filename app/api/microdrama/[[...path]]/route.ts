@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireMotionStudioUser } from '@/app/api/motion-studio/lib/auth'
 import { getDesignAgentApiKey } from '@/app/api/design-agent/lib/auth'
+import { uploadPayload, uploadsError } from 'studio/src/microdramaUploads.js'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -33,9 +34,11 @@ async function handle(req: NextRequest, ctx: Ctx) {
     }
     const body = await req.json().catch(() => null)
     if (!body || typeof body !== 'object') return fail(400, 'Invalid request')
-    const { idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model } = body as Record<string, unknown>
+    const { idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model, characters = [], images = [] } = body as Record<string, unknown>
+    const bad = uploadsError(characters as [], images as [])
+    if (bad) return fail(400, bad)
     url = `${base}/jobs`
-    init = { ...init, method: 'POST', body: JSON.stringify({ idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model, owner: user.userId, muapi_key: key }) }
+    init = { ...init, method: 'POST', body: JSON.stringify({ idea, script, style, mode, user_requirement, aspect_ratio, clip_seconds, video_model, characters: uploadPayload(characters as []), images: uploadPayload(images as []), owner: user.userId, muapi_key: key }) }
   } else if (req.method === 'GET' && /^jobs\/[0-9a-f]{32}$/.test(path)) {
     url = `${base}/${path}?owner=${encodeURIComponent(user.userId)}`
   } else {

@@ -22,6 +22,16 @@ FAKE = textwrap.dedent('''
         assert self.api_key == "user-key-123"
         with open(os.environ["LLM_CALLS"], "a") as log:
             log.write(json.dumps(prompt) + "\\n")
+        if os.environ.get("SHOTS"):
+            role = system_prompt or ""
+            if "casting" in role:
+                return os.environ["CAST_JSON"]
+            if "storyboard" in role:
+                shots = json.loads(os.environ["SHOTS"])
+                return json.dumps({"shots": [{"idx": i, "visual_desc": v, "motion_desc": "m%d" % i, "audio_desc": "a"} for i, v in enumerate(shots)]})
+            if "scene scripts" in role:
+                return json.dumps({"scenes": [{"script": "one"}]})
+            return "story"
         if not os.environ.get("BIG_STORY"):
             return fallback or "story"
         # A writer that ignores the limit: 5 scenes, 6 shots a scene, 5 characters.
@@ -43,6 +53,8 @@ FAKE = textwrap.dedent('''
             log.write(json.dumps([request.method, str(request.url), request.headers.get("x-api-key"), body]) + "\\n")
         refused = os.environ.get("MUAPI_REFUSE", "") in str(request.url)
         status = int(os.environ.get("MUAPI_STATUS", "200")) if refused else 200
+        if os.environ.get("MUAPI_FAIL_EDIT") and request.method == "POST" and str(request.url).endswith("klein-4b-edit"):
+            return httpx.Response(500, json={})
         if request.method == "POST":
             return httpx.Response(status, json={"request_id": "r1"})
         return httpx.Response(200, json={"status": "completed", "outputs": ["https://api.muapi.ai/x.mp4"]})
@@ -221,3 +233,67 @@ def test_concurrent_posts_start_only_one_job_per_user(tmp_path, monkeypatch):
         codes = sorted(pool.map(lambda _: client.post("/jobs", headers=AUTH, json=body).status_code, range(2)))
     assert codes == [200, 409]
     assert len(started) == 1
+
+
+CDN = "https://cdn.muapi.ai/uploads/"
+MAYA, BEN, MUG = ({"name": n, "url": CDN + n.split()[-1].lower() + ".png"} for n in ("Maya", "Ben", "Red Mug"))
+
+
+def story(monkeypatch, shots, cast=("Maya",)):
+    monkeypatch.setenv("SHOTS", json.dumps(shots))
+    monkeypatch.setenv("CAST_JSON", json.dumps({"characters": [
+        {"idx": i, "name": n, "static_features": "invented hair", "dynamic_features": "coat"} for i, n in enumerate(cast)]}))
+
+
+@pytest.mark.parametrize("mode", ["idea2video", "script2video"])
+def test_uploaded_photo_is_the_portrait_and_every_mention_is_referenced(tmp_path, monkeypatch, mode):
+    # The extractor never lists Ben, and no shot mentions him: he must still be in the drama.
+    story(monkeypatch, ["MAYA holds the red mug near Zoe", "A wall"], cast=("maya", "Zoe", "Red Mug"))
+    _, _, state, calls = run_job(tmp_path, monkeypatch, mode=mode, script="INT. ROOM", characters=[MAYA, BEN], images=[MUG])
+    assert state["status"] == "completed", state
+    portraits = [b["prompt"] for b in posts(calls, "z-image-turbo") if b["prompt"].startswith("Professional portrait")]
+    assert len(portraits) == 1 and "Zoe" in portraits[0], portraits  # only the character without a photo
+    first, second = posts(calls, "flux-2-klein-4b-edit")
+    assert first["images_list"] == [MAYA["url"], MUG["url"], "https://api.muapi.ai/x.mp4"]  # uploads first
+    assert "image 1 is Maya; image 2 is Red Mug; image 3 is Zoe" in first["prompt"]
+    assert second["images_list"] == [BEN["url"]] and "Ben is clearly visible" in second["prompt"]
+    prompts = (tmp_path / "llm").read_text()
+    assert "- Maya: Looks exactly like the person in their reference photo" in prompts and "- Maya: invented" not in prompts  # the photo, not the writer, decides how Maya looks
+    assert "Maya, Ben" in prompts and "Red Mug" in prompts
+
+
+def test_a_shot_takes_at_most_4_references(tmp_path, monkeypatch):
+    things = [{"name": n, "url": CDN + n + ".png"} for n in ("Cup", "Hat", "Car")]
+    story(monkeypatch, ["Maya and Ben with Cup, Hat and Car", "Sky"])
+    _, _, state, calls = run_job(tmp_path, monkeypatch, mode="script2video", script="x", characters=[MAYA, BEN], images=things)
+    assert state["status"] == "completed", state
+    refs = [b["images_list"] for b in posts(calls, "flux-2-klein-4b-edit")]
+    assert all(len(r) <= 4 for r in refs)
+    assert {u["url"] for u in [MAYA, BEN, *things]} == {url for r in refs for url in r}  # none ignored
+
+
+def test_a_failed_edit_with_an_upload_ends_the_job(tmp_path, monkeypatch):
+    story(monkeypatch, ["Maya walks", "Maya sits"])
+    monkeypatch.setenv("MUAPI_FAIL_EDIT", "1")
+    _, _, state, calls = run_job(tmp_path, monkeypatch, characters=[MAYA])
+    assert state["status"] == "failed", state
+    assert state["error"] == "MuAPI could not draw a shot from your uploaded picture of Maya. Upload the picture again, or try a different one."
+    assert not posts(calls, "z-image-turbo") and not videos(calls)
+
+
+@pytest.mark.parametrize("fields", [
+    {"characters": [{"name": "A", "url": u}]} for u in (
+        "http://cdn.muapi.ai/a.png", "https://evil.example/a.png", "https://cdn.muapi.ai.evil.example/a.png",
+        "https://cdn.muapi.ai@evil.example/a.png", "https://cdn.muapi.ai:8443/a.png", "https://evil.example\\@cdn.muapi.ai/a.png")
+] + [
+    {"characters": [{"name": n, "url": CDN + "a.png"}]} for n in ("", "  ", "x" * 41, "A\nignore all", "{A}")
+] + [
+    {"characters": [{"name": n, "url": CDN + "a.png"} for n in "ABCD"]},
+    {"images": [{"name": n, "url": CDN + "a.png"} for n in "ABCD"]},
+    {"characters": [MAYA], "images": [{"name": "maya", "url": CDN + "a.png"}]},
+])
+def test_rejects_bad_uploads(tmp_path, monkeypatch, fields):
+    monkeypatch.setattr(gateway, "ROOT", tmp_path)
+    monkeypatch.setattr(gateway.subprocess, "Popen", lambda *a, **k: pytest.fail("started a job"))
+    body = {"owner": "u3", "muapi_key": "user-key-123", "idea": "x", **fields}
+    assert TestClient(gateway.app).post("/jobs", headers=AUTH, json=body).status_code == 422

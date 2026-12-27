@@ -16,10 +16,11 @@ import time
 import uuid
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 ROOT = Path(os.environ.get("MICRODRAMA_DATA_DIR") or Path(tempfile.gettempdir()) / "microdrama")
 RUNNER = Path(__file__).with_name("runner.py")
@@ -27,9 +28,33 @@ LINK_SECONDS = 6 * 3600
 # Allowlist of image-to-video models (gen_models.mjs). The client names a model; the endpoint comes from here.
 MODELS = json.loads(Path(__file__).with_name("models.json").read_text())
 OLD_NAMES = {"seedance": "seedance-2-vip-image-to-video", "kling": "kling-v2.1-master-i2v"}  # saved and old clients
+# Where MuAPI's upload_file puts a file. Only these are handed on; nothing here ever downloads them.
+UPLOAD_HOSTS = {"cdn.muapi.ai", "d3adwkbyhxyrtq.cloudfront.net"}
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 processes: dict[str, subprocess.Popen] = {}
 start_lock = threading.Lock()  # one check-and-start at a time, so two requests cannot both spend credits
+
+
+class Upload(BaseModel):
+    """A character photo or a reference picture the user uploaded to MuAPI from the browser."""
+    name: str = Field(max_length=40)
+    url: str = Field(max_length=2000)
+
+    @field_validator("name")
+    @classmethod
+    def plain_name(cls, value: str) -> str:
+        value = value.strip()
+        if not re.fullmatch(r"\w[\w .'-]*", value):  # it goes into prompts and is matched in the storyboard
+            raise ValueError("Names use letters, numbers, spaces, dots, apostrophes and hyphens")
+        return value
+
+    @field_validator("url")
+    @classmethod
+    def uploaded_to_muapi(cls, value: str) -> str:
+        parts = urlsplit(value)
+        if parts.scheme != "https" or parts.netloc not in UPLOAD_HOSTS or "\\" in value or not value.isascii() or any(c <= " " for c in value):
+            raise ValueError("Pictures must be uploaded to MuAPI")
+        return value
 
 
 class JobRequest(BaseModel):
@@ -43,6 +68,15 @@ class JobRequest(BaseModel):
     aspect_ratio: Literal["16:9", "9:16", "1:1"] = "16:9"
     clip_seconds: int | None = None
     video_model: str = Field(default="ltx-2-19b-image-to-video", max_length=100)
+    characters: list[Upload] = Field(default_factory=list, max_length=3)
+    images: list[Upload] = Field(default_factory=list, max_length=3)
+
+    @model_validator(mode="after")
+    def one_thing_per_name(self):
+        names = [u.name.casefold() for u in self.characters + self.images]
+        if len(names) != len(set(names)):
+            raise ValueError("Give each character and picture a different name")
+        return self
 
     @model_validator(mode="after")
     def supported_by_the_model(self):

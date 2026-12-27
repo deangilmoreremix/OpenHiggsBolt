@@ -14,6 +14,8 @@ import { ModelDropdown } from 'studio/src/components/VideoStudio.jsx';
 import { DRAMA_DEFAULT_MODEL, DRAMA_RATIOS, dramaPickerEntries, dramaSpecs, fitLength, fitRatio } from 'studio/src/microdramaModels.js';
 import { i2vModels } from 'studio/src/models.js';
 import { videoModelPickerEntries, videoModelPickerEntryByVariantId } from 'studio/src/modelFamilies.js';
+import { uploadFile } from 'studio/src/muapi.js';
+import { fileError, isUploadUrl, MAX_UPLOADS, NAME_MAX, UPLOAD_TYPES, uploadPayload, uploadsError } from 'studio/src/microdramaUploads.js';
 
 // Upstream's own choices (client/components/IdeaForm.js).
 export const STYLES = [
@@ -38,6 +40,11 @@ const TIPS = {
   prompt: ['Your story', 'Describe the story, or paste your scene script in Script to Video mode.'],
   title: ['Brief title', 'A short title or concept for your script. Optional.'],
   notes: ['Extra requirements', 'Mood, pacing, colours or character details. Optional.'],
+  cast: ['Cast and pictures', 'Upload photos of up to 3 characters and up to 3 pictures (a product, place or object) to use in the drama.'],
+  characters: ['Add character', 'Upload a photo of a person. It is used as their portrait. JPG, PNG or WebP, up to 10 MB.'],
+  images: ['Add picture', 'Upload a product, place or object to show in shots that mention its name. JPG, PNG or WebP, up to 10 MB.'],
+  name: ['Name', 'What the story calls them. Use this name in your idea or script.'],
+  remove: ['Remove', 'Takes this upload out of the drama.'],
   idea: ['Example idea', 'Puts this idea in the prompt. Nothing is generated until you press Generate.'],
 };
 const tip = (key) => ({ 'data-help-name': TIPS[key][0], 'data-help-text': TIPS[key][1] });
@@ -49,6 +56,11 @@ const STAGES = [['Story', 5, 25], ['Characters', 20, 35], ['Storyboard', 30, 45]
 export const MODES = [
   { id: 'idea2video', label: 'Idea to Video', description: 'Writes the story and scenes for you' },
   { id: 'script2video', label: 'Script to Video', description: 'Starts from your own scene script' },
+];
+
+const KINDS = [
+  { id: 'characters', heading: 'Characters', add: 'Add character photo', label: 'Character', placeholder: 'Their name' },
+  { id: 'images', heading: 'Product, place or object pictures', add: 'Add picture', label: 'Picture', placeholder: 'What it is, e.g. Red Mug' },
 ];
 
 const STORE_KEY = 'microdrama_jobs_v1';
@@ -80,6 +92,12 @@ export default function MicroDramaStudio({ apiKey }) {
   const [open, setOpen] = useState(null);
   const [starting, setStarting] = useState(false);
   const [brokenUrls, setBrokenUrls] = useState([]);
+  // Uploads stay in memory only: MuAPI upload links are temporary.
+  const [uploads, setUploads] = useState({ characters: [], images: [] });
+  const [castOpen, setCastOpen] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const uploading = [...uploads.characters, ...uploads.images].some((u) => !u.url);
+  const editUpload = (kind, key, data) => setUploads((all) => ({ ...all, [kind]: data ? all[kind].map((u) => (u.key === key ? { ...u, ...data } : u)) : all[kind].filter((u) => u.key !== key) }));
   const running = jobs.find((j) => j.status === 'running');
   const { aspects, durations } = SPECS[model];
   const ratios = DRAMA_RATIOS.filter((r) => aspects.includes(r)).map((id) => ({ id, label: id }));
@@ -138,16 +156,39 @@ export default function MicroDramaStudio({ apiKey }) {
     return () => { stopped = true; clearTimeout(timer); };
   }, [running?.id, patch]);
 
+  async function addFiles(kind, files) {
+    setUploadError('');
+    if (!apiKey) { setUploadError('Add your MuAPI key in Settings before uploading pictures.'); return; }
+    for (const file of files.slice(0, MAX_UPLOADS - uploads[kind].length)) {
+      const bad = fileError(file);
+      if (bad) { setUploadError(bad); continue; }
+      const key = `${Date.now()}-${Math.random()}`;
+      setUploads((all) => ({ ...all, [kind]: [...all[kind], { key, name: '', url: '' }] }));
+      try {
+        const url = await uploadFile(apiKey, file);
+        if (!isUploadUrl(url)) throw new Error('MuAPI did not accept the file. Try again.');
+        editUpload(kind, key, { url });
+      } catch (e) {
+        editUpload(kind, key, null);
+        setUploadError(`Could not upload ${file.name}: ${e.message}`);
+      }
+    }
+  }
+
   async function generate() {
     const value = text.trim();
+    const bad = uploadsError(uploads.characters, uploads.images);
+    if (bad) { setCastOpen(true); setUploadError(bad); return; }
+    setUploadError('');
+    const names = [...uploads.characters, ...uploads.images].map((u) => u.name.trim());
     setStarting(true);
     try {
       const { job_id: id } = await call('jobs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(apiKey ? { 'x-api-key': apiKey } : {}) },
-        body: JSON.stringify({ mode, style, user_requirement: notes.trim(), aspect_ratio: ratio, clip_seconds: durations.length ? seconds : null, video_model: model, idea: mode === 'idea2video' ? value : title.trim(), script: mode === 'script2video' ? value : '' }),
+        body: JSON.stringify({ mode, style, user_requirement: notes.trim(), aspect_ratio: ratio, clip_seconds: durations.length ? seconds : null, video_model: model, characters: uploadPayload(uploads.characters), images: uploadPayload(uploads.images), idea: mode === 'idea2video' ? value : title.trim(), script: mode === 'script2video' ? value : '' }),
       });
-      save((list) => [{ id, prompt: value, style, ratio, status: 'running', progress: 0 }, ...list]);
+      save((list) => [{ id, prompt: value, style, ratio, ...(names.length ? { cast: names.join(', ') } : {}), status: 'running', progress: 0 }, ...list]);
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -232,7 +273,7 @@ export default function MicroDramaStudio({ apiKey }) {
                   <div className="p-3 bg-black/80 border-t border-white/5 flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-white/70 text-xs line-clamp-3">{job.prompt}</p>
-                      <p className="text-white/30 text-[10px] mt-1 truncate">{[job.style, job.ratio, `Job ${job.id.slice(0, 8)}`].filter(Boolean).join(' · ')}</p>
+                      <p className="text-white/30 text-[10px] mt-1 truncate">{[job.style, job.ratio, job.cast, `Job ${job.id.slice(0, 8)}`].filter(Boolean).join(' · ')}</p>
                     </div>
                     {job.status === 'completed' && job.video_url && !brokenUrls.includes(job.video_url) && (
                       <div className="flex gap-3 shrink-0 text-xs text-primary">
@@ -260,6 +301,39 @@ export default function MicroDramaStudio({ apiKey }) {
             <input {...tip('title')} aria-label="Brief title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder="Brief title or concept (optional)"
               className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/30 outline-none focus:border-primary/45" />
           )}
+          {castOpen && (
+            <div id="md-cast-panel" className="flex flex-col gap-3 pt-3 border-t border-white/5 max-h-[40vh] overflow-y-auto custom-scrollbar">
+              {KINDS.map((kind) => (
+                <div key={kind.id} className="flex flex-col gap-2">
+                  <h2 className={SECTION_LABEL}>{kind.heading} <span className="text-white/20">{uploads[kind.id].length}/{MAX_UPLOADS}</span></h2>
+                  <div className="flex flex-wrap gap-2">
+                    {uploads[kind.id].map((item, i) => (
+                      <div key={item.key} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1.5">
+                        {item.url
+                          ? <img src={item.url} alt={item.name || `${kind.label} ${i + 1}`} className="w-10 h-10 rounded-lg object-cover" />
+                          : <span role="status" className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center text-[9px] text-white/50 animate-pulse">Upload</span>}
+                        <input {...tip('name')} aria-label={`${kind.label} ${i + 1} name`} value={item.name} maxLength={NAME_MAX} placeholder={kind.placeholder}
+                          onChange={(e) => { editUpload(kind.id, item.key, { name: e.target.value }); setUploadError(''); }}
+                          className="w-36 sm:w-44 bg-transparent text-sm text-white placeholder-white/30 outline-none border-b border-white/10 focus:border-primary/45" />
+                        <button type="button" {...tip('remove')} aria-label={`Remove ${item.name || `${kind.label.toLowerCase()} ${i + 1}`}`} onClick={() => editUpload(kind.id, item.key, null)} className="px-2 text-white/40 hover:text-white">×</button>
+                      </div>
+                    ))}
+                    {uploads[kind.id].length < MAX_UPLOADS && (
+                      <button type="button" {...tip(kind.id)} onClick={() => document.getElementById(`md-${kind.id}-file`).click()} className={promptControlClassName({ compact: true })}>
+                        <span className={PROMPT_CONTROL_LABEL_CLASS}>+ {kind.add}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+              <p className="text-[11px] text-white/40">JPG, PNG or WebP, up to 10 MB. Only upload photos of yourself or of people who agreed to it.</p>
+            </div>
+          )}
+          {uploadError && <p role="alert" className="text-xs text-red-300">{uploadError}</p>}
+          {KINDS.map((kind) => (
+            <input key={kind.id} id={`md-${kind.id}-file`} {...tip(kind.id)} type="file" accept={UPLOAD_TYPES.join(',')} multiple hidden aria-label={kind.add}
+              onChange={(e) => { const files = [...e.target.files]; e.target.value = ''; addFiles(kind.id, files); }} />
+          ))}
           {advanced && (
             <div id="md-advanced-panel" className="flex flex-col gap-3 pt-3 border-t border-white/5">
               <h2 className={SECTION_LABEL}>Clips and extra requirements</h2>
@@ -286,12 +360,15 @@ export default function MicroDramaStudio({ apiKey }) {
               </div>
               {menu('ratio', ratio, 'Video shape', ratios, ratio, setRatio, <PromptAspectRatioIcon />)}
               {menu('ideas', 'Ideas', 'Ideas', IDEAS.map((id) => ({ id, label: id })), null, setText)}
+              <button type="button" id="md-cast-btn" {...tip('cast')} aria-expanded={castOpen} onClick={() => setCastOpen(!castOpen)} className={promptControlClassName({ active: castOpen })}>
+                <span className={PROMPT_CONTROL_LABEL_CLASS}>Cast &amp; pictures</span><PromptChevronIcon />
+              </button>
               <button type="button" id="md-advanced-btn" {...tip('advanced')} aria-expanded={advanced} onClick={() => setAdvanced(!advanced)} className={promptControlClassName({ active: advanced })}>
                 <span className={PROMPT_CONTROL_LABEL_CLASS}>Advanced</span><PromptChevronIcon />
               </button>
             </PromptControls>
-            <PromptAction onClick={generate} disabled={starting || !!running || !text.trim()} data-help-text="Starts the whole drama, up to 6 shots. It uses credits from your MuAPI key; no cost estimate is shown.">
-              {starting || running ? 'Working' : <span>Generate</span>}
+            <PromptAction onClick={generate} disabled={starting || !!running || uploading || !text.trim()} data-help-text="Starts the whole drama, up to 6 shots. It uses credits from your MuAPI key; no cost estimate is shown.">
+              {starting || running ? 'Working' : uploading ? 'Uploading' : <span>Generate</span>}
             </PromptAction>
           </PromptFooter>
         </div>

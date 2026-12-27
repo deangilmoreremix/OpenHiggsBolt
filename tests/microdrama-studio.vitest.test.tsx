@@ -19,6 +19,11 @@ const chooseModel = (name: string) => { openModels(); fireEvent.click(modelRows(
 const type = (value: string) => fireEvent.change(document.querySelector('#md-prompt-textarea')!, { target: { value } });
 const generate = () => screen.getByRole('button', { name: 'Generate' }) as HTMLButtonElement;
 
+const upload = vi.hoisted(() => vi.fn());
+vi.mock('studio/src/muapi.js', async (actual) => ({ ...(await actual()) as object, uploadFile: upload }));
+const photo = (name = 'me.png', type = 'image/png', size = 10) => Object.defineProperty(new File(['x'], name, { type }), 'size', { value: size });
+const addFile = (kind: string, file: File) => fireEvent.change(document.querySelector(`#md-${kind}-file`)!, { target: { files: [file] } });
+
 describe('AI Micro Drama screen', () => {
   const fetchMock = vi.fn();
   beforeEach(() => { localStorage.clear(); fetchMock.mockReset(); vi.stubGlobal('fetch', fetchMock); });
@@ -29,7 +34,7 @@ describe('AI Micro Drama screen', () => {
     pick('#md-mode-btn', 'Script to Video');
     click('#md-advanced-btn');
     const controls = [...document.querySelectorAll('textarea, input, button[id^="md-"]'), generate()];
-    expect(controls).toHaveLength(11);
+    expect(controls).toHaveLength(14); // includes the Cast button and the two hidden file inputs
     for (const c of controls) expect(findHelp(c as HTMLElement)?.entry.summary, c.id || c.textContent!).toBeTruthy();
   });
 
@@ -90,6 +95,46 @@ describe('AI Micro Drama screen', () => {
       expect(server.durations).toEqual(expect.arrayContaining(spec.durations));
       expect(server.aspects).toEqual(expect.arrayContaining(spec.aspects));
     }
+  });
+
+  it('uploads a character and a picture with the user key and sends only their names and links', async () => {
+    fetchMock.mockResolvedValue(reply({ job_id: 'a'.repeat(32) }));
+    upload.mockResolvedValueOnce('https://cdn.muapi.ai/uploads/me.png').mockResolvedValueOnce('https://cdn.muapi.ai/uploads/mug.png');
+    render(<MicroDramaStudio apiKey="user-key" />);
+    click('#md-cast-btn');
+    expect(document.body.textContent).toContain('Only upload photos of yourself or of people who agreed');
+    for (const c of document.querySelectorAll('#md-cast-panel button')) expect(findHelp(c as HTMLElement)?.entry.summary, c.textContent!).toBeTruthy();
+    addFile('characters', photo());
+    await waitFor(() => expect(document.querySelector('img[src="https://cdn.muapi.ai/uploads/me.png"]')).toBeTruthy());
+    addFile('images', photo('mug.png'));
+    await waitFor(() => expect(document.querySelector('img[src="https://cdn.muapi.ai/uploads/mug.png"]')).toBeTruthy());
+    expect(upload.mock.calls[0][0]).toBe('user-key');
+    type('a story');
+    fireEvent.click(generate());
+    expect(fetchMock).not.toHaveBeenCalled(); // names are still empty
+    fireEvent.change(screen.getByLabelText('Character 1 name'), { target: { value: 'Maya' } });
+    fireEvent.change(screen.getByLabelText('Picture 1 name'), { target: { value: 'Red Mug' } });
+    fireEvent.click(generate());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ characters: [{ name: 'Maya', url: 'https://cdn.muapi.ai/uploads/me.png' }], images: [{ name: 'Red Mug', url: 'https://cdn.muapi.ai/uploads/mug.png' }] });
+    await screen.findByText(/Maya, Red Mug/);
+    const stored = localStorage.getItem(scopedPersistKey('microdrama_jobs_v1', 'user-key'))!;
+    expect(stored).not.toContain('uploads/me.png');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Maya' }));
+    expect(screen.queryByLabelText('Character 1 name')).toBeNull();
+  });
+
+  it('refuses the wrong type or size before uploading, and says when an upload fails', async () => {
+    upload.mockReset().mockRejectedValueOnce(new Error('File upload failed: 401 - Unauthorized'));
+    render(<MicroDramaStudio apiKey="user-key" />);
+    click('#md-cast-btn');
+    addFile('characters', photo('a.gif', 'image/gif'));
+    await screen.findByText('a.gif: use a JPG, PNG or WebP picture.');
+    addFile('characters', photo('big.png', 'image/png', 11 * 1024 * 1024));
+    await screen.findByText(/larger than 10 MB/);
+    expect(upload).not.toHaveBeenCalled();
+    addFile('characters', photo());
+    await screen.findByText(/Could not upload me\.png: File upload failed: 401/);
+    expect(screen.queryByLabelText('Character 1 name')).toBeNull();
   });
 
   const saved = () => localStorage.setItem(scopedPersistKey('microdrama_jobs_v1'), JSON.stringify(
