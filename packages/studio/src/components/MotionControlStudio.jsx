@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useEditVideo } from "../editHandoff";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
 import { VideoPageStep } from "../../../../components/VideoPageStep";
@@ -951,6 +952,13 @@ export default function MotionControlStudio({
   const modelShortName = selectedModel.shortName || (selectedModelId === "seedance-2.5-motion-control" ? "Seedance 2.5" : "Seedance 2.0");
 
   // ── Render ──────────────────────────────────────────────────────────────────
+  // "Edit video" from the Library.
+  useEditVideo("motion-control", ({ url, name }) => {
+    setVideoUrl(url);
+    setVideoName(name);
+    setVideoState(UPLOAD_STATE.READY);
+  }, apiKey);
+
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-[#030303] relative overflow-hidden">
       <Toaster position="top-right" />
