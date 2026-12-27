@@ -1,6 +1,6 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
 import type { MutableRefObject } from 'react'
 import { ReactSortable } from 'react-sortablejs'
@@ -144,8 +144,7 @@ export function StoryboardVideoListView(props: StoryboardVideoListViewProps) {
                   onClick={() => onJumpToDubbingWithModal(index)}
                 >
                   Lip sync
-                </button><button className="storyboard-action-link" type="button"
-                  onClick={() => props.onOpenSoundtrack(index)}>Soundtrack and dubbing</button></>
+                </button></>
               ) : null}
               <Button size="small" onClick={() => onOpenEditVideoModal(index)}>
                 Edit video

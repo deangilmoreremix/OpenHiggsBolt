@@ -13,14 +13,14 @@ export function Button({ children, help, ...props }) {
   );
 }
 
-function price({ total, items, unpriced }) {
+export function price({ total, items, unpriced }) {
   const count = `${items} ${items === 1 ? 'item' : 'items'}`;
   if (total == null) return `Cost unknown for ${count}`;
   return `About $${total.toFixed(total < 0.1 ? 4 : 2)} for ${count}${unpriced ? `, plus ${unpriced} without a price` : ''}`;
 }
 
 /** A paid action: the first click only asks for the cost, "Confirm" runs it. */
-export function PaidButton({ studio, action, ids, extra, label, disabled }) {
+export function PaidButton({ studio, action, ids, extra, label, disabled, warning }) {
   const [quote, setQuote] = useState(null);
   const [asking, setAsking] = useState(false);
   // A quote is only good for the project it was made for.
@@ -40,6 +40,7 @@ export function PaidButton({ studio, action, ids, extra, label, disabled }) {
   }
   return (
     <span className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
+      {warning && <span className="text-xs text-red-300" role="alert">{warning}</span>}
       <span className="text-xs text-white/70">{shown.failed ? `Cost unknown: ${shown.failed}` : shown.items === 0 ? 'Nothing left to do' : price(shown)}</span>
       {shown.items !== 0 && (
         <Button help="Runs it now on your MuAPI key." disabled={studio.running} onClick={() => { setQuote(null); studio.run(action, { ids, ...extra }); }}>Confirm: {label}</Button>

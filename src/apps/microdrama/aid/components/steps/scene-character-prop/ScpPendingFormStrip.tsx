@@ -3,8 +3,8 @@
 import type { ComponentType, ReactNode } from 'react'
 import { Button, Dropdown, Input } from 'antd'
 import { DeleteOutlined, MoreOutlined } from '@ant-design/icons'
-import { BillingQuoteConfirm } from '~/components/common/BillingQuoteConfirm'
-import { resolveScpFormGenerateBillingRequest } from './scpBillingQuote'
+import { BillingQuoteConfirm } from '../../../../shim/BillingQuoteConfirm'
+import { resolveScpFormGenerateBillingRequest } from '../../../../shim/scpBillingQuote'
 import type { PendingFormCardItem, ScpCtx } from './types'
 
 /**

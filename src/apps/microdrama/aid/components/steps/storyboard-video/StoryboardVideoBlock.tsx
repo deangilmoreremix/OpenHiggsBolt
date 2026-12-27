@@ -1,20 +1,19 @@
 'use client'
 
-import { FlowActionIcon } from '~/components/common/FlowActionIcon'
+import { FlowActionIcon } from '../../common/FlowActionIcon'
 
 import { FullscreenOutlined,LoadingOutlined } from '@ant-design/icons'
 import { Button } from 'antd'
-import iconPreviewRaw from '~/assets/img/icon/Preview.svg'
-import iconReplaceRaw from '~/assets/img/icon/Replace.svg'
-import iconDownloadRaw from '~/assets/img/icon/download.svg'
-import iconEmptyFailRaw from '~/assets/img/icon/empty_fail.svg'
-import pencilIconRaw from '~/assets/img/icon/pencil.svg'
-import { AssetCardCancelIcon } from '~/components/common/AssetCardCancelIcon'
-import { BillingQuoteConfirm } from '~/components/common/BillingQuoteConfirm'
-import { ShimmerVideo } from '~/components/common/ShimmerVideo'
+import iconPreviewRaw from '../../../assets/img/icon/Preview.svg'
+import iconReplaceRaw from '../../../assets/img/icon/Replace.svg'
+import iconDownloadRaw from '../../../assets/img/icon/download.svg'
+import iconEmptyFailRaw from '../../../assets/img/icon/empty_fail.svg'
+import pencilIconRaw from '../../../assets/img/icon/pencil.svg'
+import { BillingQuoteConfirm } from '../../../../shim/BillingQuoteConfirm'
+import { ShimmerVideo } from '../../common/ShimmerVideo'
 import type { StoryboardVideoPanel } from '~/types'
 import type { BillingQuoteRequest } from '~/types/business-api'
-import { assetUrl } from '~/utils/assetUrl'
+import { assetUrl } from '../../../utils/assetUrl'
 import { getPanelStoryboardVideo } from './storyboardVideoViewShared'
 const iconPreview = assetUrl(iconPreviewRaw)
 const iconReplace = assetUrl(iconReplaceRaw)
@@ -112,7 +111,6 @@ export function StoryboardVideoBlock({
       <div className="storyboard-block-card storyboard-video-set has-image">
         <div className="storyboard-block-card-header">
           <span className="storyboard-block-image-title">{mainVideo.title || 'Shot video'}</span>
-          <AssetCardCancelIcon label="Remove video" onClick={() => onCancelStoryboardVideo(index)} />
         </div>
         <div className="storyboard-video-preview-wrap">
           <ShimmerVideo

@@ -169,7 +169,7 @@ export function CreateFlowStepStrip({
                   data-state={state}
                   aria-current={isActive ? 'step' : undefined}
                   aria-busy={loading}
-                  aria-label={`${step.title}，${statusText}`}
+                  aria-label={`${step.title}, ${statusText}`}
                   disabled={isPillDisabled(realIndex)}
                   onPointerEnter={() => onPillIntent(step.key)}
                   onPointerDown={() => onPillIntent(step.key)}

@@ -1,19 +1,17 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
-import { FlowActionIcon } from '~/components/common/FlowActionIcon'
+import { FlowActionIcon } from '../../common/FlowActionIcon'
 
 import { Avatar, Button, Input, Tooltip } from 'antd'
-import { AudioOutlined, LoadingOutlined, PlusOutlined, RightOutlined, UserOutlined } from '@ant-design/icons'
-import { ShimmerImage } from '~/components/common/ShimmerImage'
-import { AssetCardCancelIcon } from '~/components/common/AssetCardCancelIcon'
-import { BillingQuoteConfirm } from '~/components/common/BillingQuoteConfirm'
-import { shouldShowAssetImageRegenerateAction } from '~/utils/assetImageActionMode'
-import { STEP3_EDIT_IMAGE_GENERATING_TOOLTIP } from '~/utils/step3EditImageGate'
-import { getCharacterName, getCharacterPrefix, getFormName } from './scpRowUtils'
+import { AudioOutlined, LoadingOutlined, RightOutlined, UserOutlined } from '@ant-design/icons'
+import { ShimmerImage } from '../../common/ShimmerImage'
+import { BillingQuoteConfirm } from '../../../../shim/BillingQuoteConfirm'
+import { shouldShowAssetImageRegenerateAction } from '../../../utils/assetImageActionMode'
+import { getCharacterName, getCharacterPrefix, getFormName } from '../../../../shim/scpRowUtils'
 import { iconAutGenerate, iconDownload, iconEmptyFail, iconManual, iconPreview, iconReplace } from './scpIcons'
-import { resolveScpFormImageBillingRequest } from './scpBillingQuote'
+import { resolveScpFormImageBillingRequest } from '../../../../shim/scpBillingQuote'
 import { ScpPendingFormStrip } from './ScpPendingFormStrip'
 import type { ScpCtx } from './types'
 
@@ -22,7 +20,6 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
   const characterForms = ctx.characterForms.value
   const characterFormImages = ctx.characterFormImages.value
   const characterFormGenerationStatus = ctx.characterFormGenerationStatus.value
-  const playingVoicePreviewKey = ctx.playingVoicePreviewKey.value
 
   return (
     <div className="character-generation-view">
@@ -118,29 +115,6 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                 {form.voiceover || 'No voice'}
                                 <RightOutlined />
                               </Button>
-                              {form.voiceover ? (
-                                <Button
-                                  type="text"
-                                  size="small"
-                                  className={`voice-preview-btn${
-                                    playingVoicePreviewKey === `${character.index}-${formIndex}`
-                                      ? ' is-playing'
-                                      : ''
-                                  }`}
-                                  onClick={() => ctx.toggleVoicePreview(character.index, formIndex)}
-                                >
-                                  {playingVoicePreviewKey === `${character.index}-${formIndex}` ? (
-                                    <span className="voice-preview-eq" aria-hidden="true">
-                                      <span className="voice-preview-eq-bar voice-preview-eq-bar-1" />
-                                      <span className="voice-preview-eq-bar voice-preview-eq-bar-2" />
-                                      <span className="voice-preview-eq-bar voice-preview-eq-bar-3" />
-                                    </span>
-                                  ) : null}
-                                  {playingVoicePreviewKey === `${character.index}-${formIndex}`
-                                    ? 'Playing'
-                                    : 'Listen'}
-                                </Button>
-                              ) : null}
                             </div>
                           </div>
 
@@ -152,40 +126,6 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                               }
                             >
                               Details
-                            </Button>
-                            {ctx.isCharacterFormEditImageDisabled(character.index, formIndex) ? (
-                              <Tooltip
-                                title={STEP3_EDIT_IMAGE_GENERATING_TOOLTIP}
-                                mouseEnterDelay={0.2}
-                              >
-                                <span className="scp-edit-image-btn-wrap">
-                                  <Button size="small" disabled>
-                                    Edit image
-                                  </Button>
-                                </span>
-                              </Tooltip>
-                            ) : (
-                              <Button
-                                size="small"
-                                onClick={() =>
-                                  ctx.handleEditCharacterFormImage(character.index, formIndex)
-                                }
-                              >
-                                Edit image
-                              </Button>
-                            )}
-                            <Button
-                              size="small"
-                              onClick={() => ctx.handleCopyCharacterForm(character.index, formIndex)}
-                            >
-                              Copy look
-                            </Button>
-                            <Button
-                              size="small"
-                              danger
-                              onClick={() => ctx.handleDeleteCharacterForm(character.index, formIndex)}
-                            >
-                              Delete look
                             </Button>
                           </div>
                         </div>
@@ -299,16 +239,6 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                           {img.title || `Image ${imgIdx + 1}`}
                                         </span>
                                       )}
-                                      <AssetCardCancelIcon
-                                        label="Remove image"
-                                        onClick={() =>
-                                          ctx.handleDeleteCharacterFormImageByIndex(
-                                            character.index,
-                                            formIndex,
-                                            imgIdx
-                                          )
-                                        }
-                                      />
                                     </div>
                                     <div className="scene-card-image-body">
                                       <ShimmerImage
@@ -457,20 +387,6 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                     Generate
                                   </Button>
                                 </BillingQuoteConfirm>
-                                <div className="asset-generate-card__or">or</div>
-                                <Button
-                                  className="asset-generate-card__action"
-                                  onClick={() =>
-                                    ctx.handleImportCharacterFormImage(character.index, formIndex)
-                                  }
-                                >
-                                  <FlowActionIcon
-                                    src={iconManual}
-                                    className="asset-generate-card__action-icon"
-                                    aria-hidden="true"
-                                  />
-                                  Import image
-                                </Button>
                               </div>
                             </div>
                           )}
@@ -479,17 +395,6 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                     ))}
                   </div>
                 ) : null}
-
-                {/* 新增形态按钮 */}
-                <div className="character-add-form">
-                  <Button
-                    type="default"
-                    icon={<PlusOutlined />}
-                    onClick={() => ctx.handleAddCharacterForm(character.index)}
-                  >
-                    Add look
-                  </Button>
-                </div>
               </div>
             ))}
           </div>

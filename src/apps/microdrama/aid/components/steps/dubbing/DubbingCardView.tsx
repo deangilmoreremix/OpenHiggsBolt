@@ -1,6 +1,6 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
 import { Button, Dropdown } from 'antd'
 import type { MenuProps } from 'antd'
@@ -10,7 +10,7 @@ import {
   UserOutlined,
   LoadingOutlined
 } from '@ant-design/icons'
-import { ShimmerVideo } from '~/components/common/ShimmerVideo'
+import { ShimmerVideo } from '../../common/ShimmerVideo'
 import type { DubbingViewSharedProps } from './dubbingViewShared'
 import { DubbingVideoRequiredOverlay } from './DubbingVideoRequiredOverlay'
 
@@ -95,7 +95,7 @@ export function DubbingCardView({
           <div className="dubbing-card-body-shell">
             <div className="storyboard-card-body dubbing-card-body-inner">
               <div className="dubbing-video-block dubbing-video-block--card">
-                <div className="storyboard-block-title dubbing-card-video-title">Lip sync：</div>
+                <div className="storyboard-block-title dubbing-card-video-title">Lip sync:</div>
                 <div
                   className={`dubbing-video-area card-video-area dubbing-video-area--card${
                     hasVideoForIndex(index) ? ' has-video' : ''

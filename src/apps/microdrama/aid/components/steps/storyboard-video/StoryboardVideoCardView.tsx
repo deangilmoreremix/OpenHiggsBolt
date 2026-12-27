@@ -1,6 +1,6 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
 import { Button, Dropdown, Input } from 'antd'
 import type { MenuProps } from 'antd'
@@ -42,7 +42,6 @@ export function StoryboardVideoCardView(props: StoryboardVideoViewSharedProps) {
     ]
     if (getPanelStoryboardVideo(panel)) {
       items.push({ key: 'dubbing', icon: <InfoCircleOutlined />, label: 'Lip sync' })
-      items.push({ key: 'soundtrack', label: 'Soundtrack and dubbing' })
     }
     return items
   }
@@ -53,7 +52,6 @@ export function StoryboardVideoCardView(props: StoryboardVideoViewSharedProps) {
     else if (key === 'remove') onRemovePanel(index)
     else if (key === 'script') onJumpToScriptWithImageModal(index)
     else if (key === 'dubbing') onJumpToDubbingWithModal(index)
-    else if (key === 'soundtrack') props.onOpenSoundtrack(index)
   }
 
   return (

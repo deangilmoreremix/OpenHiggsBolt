@@ -1,8 +1,8 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
-import { FlowActionIcon } from '~/components/common/FlowActionIcon'
+import { FlowActionIcon } from '../../common/FlowActionIcon'
 
 import { Button, Dropdown, Input } from 'antd'
 import type { MenuProps } from 'antd'
@@ -14,20 +14,19 @@ import {
   LoadingOutlined,
   MoreOutlined
 } from '@ant-design/icons'
-import { ShimmerImage } from '~/components/common/ShimmerImage'
-import { AssetCardCancelIcon } from '~/components/common/AssetCardCancelIcon'
-import { BillingQuoteConfirm } from '~/components/common/BillingQuoteConfirm'
-import { assetUrl } from '~/utils/assetUrl'
-import iconPreviewRaw from '~/assets/img/icon/Preview.svg'
-import iconReplaceRaw from '~/assets/img/icon/Replace.svg'
-import iconDownloadRaw from '~/assets/img/icon/download.svg'
+import { ShimmerImage } from '../../common/ShimmerImage'
+import { BillingQuoteConfirm } from '../../../../shim/BillingQuoteConfirm'
+import { assetUrl } from '../../../utils/assetUrl'
+import iconPreviewRaw from '../../../assets/img/icon/Preview.svg'
+import iconReplaceRaw from '../../../assets/img/icon/Replace.svg'
+import iconDownloadRaw from '../../../assets/img/icon/download.svg'
 import {
   displayPanelTitle,
   getPanelCoverImage,
   getPanelCoverImageIndex,
   renderStoryboardScriptContent,
   type StoryboardScriptViewSharedProps
-} from './storyboardScriptShared'
+} from '../../../../shim/storyboardScriptShared'
 
 const iconPreview = assetUrl(iconPreviewRaw)
 const iconReplace = assetUrl(iconReplaceRaw)
@@ -209,13 +208,6 @@ export function StoryboardScriptCardView({
                           <span className="storyboard-block-image-title">
                             {cover?.title || 'Frame'}
                           </span>
-                          {/* 组件内部已 stopPropagation（原 @click.stop） */}
-                          <AssetCardCancelIcon
-                            label="Remove frame"
-                            onClick={() =>
-                              onDeleteStoryboardImage(index, getPanelCoverImageIndex(panel))
-                            }
-                          />
                         </div>
                         <div
                           className="storyboard-block-image-wrap"

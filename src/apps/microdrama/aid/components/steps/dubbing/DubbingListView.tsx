@@ -1,12 +1,12 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
 import { ReactSortable } from 'react-sortablejs'
 import type { SortableEvent } from 'sortablejs'
 import { Button, Input } from 'antd'
 import { HolderOutlined, LoadingOutlined } from '@ant-design/icons'
-import { ShimmerVideo } from '~/components/common/ShimmerVideo'
+import { ShimmerVideo } from '../../common/ShimmerVideo'
 import type { DubbingPanel } from '~/types'
 import type { DubbingViewSharedProps } from './dubbingViewShared'
 import { DubbingVideoRequiredOverlay } from './DubbingVideoRequiredOverlay'
@@ -146,7 +146,7 @@ export function DubbingListView({
                 <div className="storyboard-list-body dubbing-list-body dubbing-list-body--compact">
                   <div className="storyboard-block dubbing-video-block">
                     <div className="storyboard-block-title" data-onboarding="dubbing-lipsync">
-                      Lip sync：
+                      Lip sync:
                     </div>
                     <div
                       className={`storyboard-list-media dubbing-video-area dubbing-video-area--list${
@@ -204,7 +204,7 @@ export function DubbingListView({
                             </span>
                           </div>
                           <div className="dubbing-meta-item">
-                            <span className="dubbing-meta-label">Speaker：</span>
+                            <span className="dubbing-meta-label">Speaker:</span>
                             <span className="dubbing-meta-value">{panel.speakerRole || 'Nobody'}</span>
                           </div>
                         </div>

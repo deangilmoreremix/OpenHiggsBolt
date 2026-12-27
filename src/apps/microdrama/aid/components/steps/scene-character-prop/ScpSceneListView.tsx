@@ -1,17 +1,15 @@
 'use client'
 
-import { flowRowMotionStyle } from '~/utils/v10Motion'
+import { flowRowMotionStyle } from '../../../utils/v10Motion'
 
-import { FlowActionIcon } from '~/components/common/FlowActionIcon'
+import { FlowActionIcon } from '../../common/FlowActionIcon'
 
 import { Button, Input, Tooltip } from 'antd'
 import { EnvironmentOutlined, LoadingOutlined } from '@ant-design/icons'
-import { ShimmerImage } from '~/components/common/ShimmerImage'
-import { AssetCardCancelIcon } from '~/components/common/AssetCardCancelIcon'
-import { BillingQuoteConfirm } from '~/components/common/BillingQuoteConfirm'
-import { shouldShowAssetImageRegenerateAction } from '~/utils/assetImageActionMode'
-import { isStep3ListEditImageDisabled, STEP3_EDIT_IMAGE_GENERATING_TOOLTIP } from '~/utils/step3EditImageGate'
-import { getSceneName, getScenePrefix } from './scpRowUtils'
+import { ShimmerImage } from '../../common/ShimmerImage'
+import { BillingQuoteConfirm } from '../../../../shim/BillingQuoteConfirm'
+import { shouldShowAssetImageRegenerateAction } from '../../../utils/assetImageActionMode'
+import { getSceneName, getScenePrefix } from '../../../../shim/scpRowUtils'
 import { iconAutGenerate, iconDownload, iconEmptyFail, iconManual, iconPreview, iconReplace } from './scpIcons'
 import { ScpPendingFormStrip } from './ScpPendingFormStrip'
 import type { ScpCtx } from './types'
@@ -72,19 +70,6 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                     <Button size="small" onClick={() => ctx.handleEditSceneSetting(scene.index)}>
                       Edit location details
                     </Button>
-                    {isStep3ListEditImageDisabled(sceneGenerationStatus[scene.index]) ? (
-                      <Tooltip title={STEP3_EDIT_IMAGE_GENERATING_TOOLTIP} mouseEnterDelay={0.2}>
-                        <span className="scp-edit-image-btn-wrap">
-                          <Button size="small" disabled>
-                            Edit location image
-                          </Button>
-                        </span>
-                      </Tooltip>
-                    ) : (
-                      <Button size="small" onClick={() => ctx.handleEditSceneImage(scene.index)}>
-                        Edit location image
-                      </Button>
-                    )}
                     <Button size="small" onClick={() => ctx.handleCopyScene(scene.index)}>
                       Copy location
                     </Button>
@@ -161,10 +146,6 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                               {img.title || `Image ${imgIdx + 1}`}
                             </span>
                           )}
-                          <AssetCardCancelIcon
-                            label="Remove image"
-                            onClick={() => ctx.handleDeleteSceneImageByIndex(scene.index, imgIdx)}
-                          />
                         </div>
                         <div className="scene-card-image-body">
                           <ShimmerImage
@@ -264,18 +245,6 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                             Generate
                           </Button>
                         </BillingQuoteConfirm>
-                        <div className="asset-generate-card__or">or</div>
-                        <Button
-                          className="asset-generate-card__action"
-                          onClick={() => ctx.handleImportSceneImage(scene.index)}
-                        >
-                          <FlowActionIcon
-                            src={iconManual}
-                            className="asset-generate-card__action-icon"
-                            aria-hidden="true"
-                          />
-                          Import image
-                        </Button>
                       </div>
                     </div>
                   </div>

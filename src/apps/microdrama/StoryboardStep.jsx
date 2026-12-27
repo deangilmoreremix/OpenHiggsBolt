@@ -1,33 +1,21 @@
 'use client';
 
-// Ported from aid-studio (https://github.com/shijue-aid/aid-studio), components/steps/StoryboardScript.tsx (toolbar, batch actions menu, empty state).
-// MIT License, Copyright (c) 2026 光子讯息(杭州)科技有限公司. See THIRD_PARTY_NOTICES.md.
-// Changes: antd replaced by plain elements, English, wired to the Micro Drama gateway. Paid actions show
-// the cost first and run only after Confirm. Their controls the gateway cannot serve are left out.
-
-import React, { useEffect, useState } from 'react';
-import { Button, Empty, Field, PaidButton } from './parts.jsx';
+// Adapter: our shots in the shape aid-studio's storyboard list and card views (aid/, MIT) expect.
+import React, { useState } from 'react';
+import { Button } from 'antd';
+import { StoryboardScriptListView } from './aid/components/steps/storyboard-script/StoryboardScriptListView';
+import { StoryboardScriptCardView } from './aid/components/steps/storyboard-script/StoryboardScriptCardView';
+import AidRoot from './aidViews/AidRoot.jsx';
+import Overlay, { Preview, download } from './aidViews/Overlay.jsx';
+import Toolbar, { Paid } from './aidViews/Toolbar.jsx';
+import useShotList from './aidViews/useShotList.js';
+import { Empty, Failure, Field, PaidButton } from './parts.jsx';
 import { SECTION_LABEL } from './options.js';
-import ListView from './storyboard/ListView.jsx';
-import CardView from './storyboard/CardView.jsx';
-import { newShot, number2 } from './storyboard/shared.js';
-import './storyboard.css';
 
-/** Full-screen box for the shot editor and image previews. */
-function Overlay({ label, onClose, children }) {
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-[200] bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="w-full max-w-2xl max-h-full overflow-y-auto rounded-xl border border-white/10 bg-[#0a0a0a] p-4 flex flex-col gap-3" onClick={(e) => e.stopPropagation()}>
-        {children}
-        <Button help="Closes this box. Text is saved when you leave a field." onClick={onClose}>Done</Button>
-      </div>
-    </div>
-  );
+function scriptText(shot, scene, assets) {
+  const lines = [['Scene', scene], ['Visual', shot.visual], ['Motion', shot.motion], ['Sound', shot.audio],
+    ['Dialogue', shot.dialogue && `${shot.speaker ? `${shot.speaker}: ` : ''}${shot.dialogue}`], ['In this shot', assets.map((a) => a.name).join(', ')]];
+  return lines.map(([label, value]) => `${label}: ${value || 'None'}`).join('\n');
 }
 
 function Editor({ studio, shot }) {
@@ -36,6 +24,7 @@ function Editor({ studio, shot }) {
   const toggle = (id) => saveItem('shots', shot.id, { asset_ids: shot.asset_ids.includes(id) ? shot.asset_ids.filter((x) => x !== id) : [...shot.asset_ids, id] });
   return (
     <>
+      <Failure item={shot} />
       <Field label="What we see" rows={3} value={shot.visual} disabled={running} onSave={set('visual')} />
       <Field label="Motion" rows={2} value={shot.motion} disabled={running} onSave={set('motion')} />
       <Field label="Sound" value={shot.audio} disabled={running} onSave={set('audio')} />
@@ -49,106 +38,85 @@ function Editor({ studio, shot }) {
           ))}
         </fieldset>
       )}
+      <PaidButton studio={studio} action="frames" ids={[shot.id]} label={shot.frame_url ? 'Redo frame' : 'Make frame'} />
     </>
   );
 }
 
 export default function StoryboardStep({ studio, goStep }) {
-  const { project, running, save, saveItem } = studio;
+  const { project, running } = studio;
   const { scenes, shots, assets } = project;
   const [mode, setMode] = useState('list');
-  const [ops, setOps] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [images, setImages] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const list = useShotList(studio);
   const edited = shots.find((s) => s.id === editing);
-  const done = shots.filter((s) => s.frame_url).length;
   const planned = new Set(shots.map((s) => s.scene_id));
 
-  const insert = (index, shot) => save((p) => ({ shots: [...p.shots.slice(0, index), newShot(shot), ...p.shots.slice(index)] }));
-  const add = () => insert(shots.length, { scene_id: shots.at(-1)?.scene_id || scenes.at(-1).id });
-  // A shot dragged into another scene joins it: the server keeps shots grouped by scene.
-  const reorder = (from, to) => save((p) => {
-    const list = [...p.shots];
-    const a = list.findIndex((s) => s.id === from);
-    const b = list.findIndex((s) => s.id === to);
-    if (a < 0 || b < 0) return { shots: list };
-    const [moved] = list.splice(a, 1);
-    list.splice(b, 0, { ...moved, scene_id: p.shots[b].scene_id });
-    return { shots: list };
+  const panels = shots.map((shot) => {
+    const used = assets.filter((a) => shot.asset_ids.includes(a.id));
+    const at = scenes.findIndex((s) => s.id === shot.scene_id);
+    return {
+      id: shot.id,
+      images: shot.frame_url ? [{ id: shot.id, url: shot.frame_url }] : [],
+      referenceImages: used.filter((a) => a.image_url).map((a) => ({ url: a.image_url, name: a.name })),
+      scriptContent: scriptText(shot, at < 0 ? '' : `${at + 1}. ${scenes[at].title}`, used),
+    };
   });
-
+  const edit = (i) => setEditing(shots[i].id);
   const view = {
-    studio,
-    assetsOf: (shot) => assets.filter((a) => shot.asset_ids.includes(a.id)),
-    sceneName: (shot) => {
-      const i = scenes.findIndex((s) => s.id === shot.scene_id);
-      return i < 0 ? '' : `${i + 1}. ${scenes[i].title}`;
-    },
-    onEdit: (shot) => setEditing(shot.id),
-    onCopy: (index) => insert(index + 1, shots[index]),
-    onRemove: (shot) => saveItem('shots', shot.id, null),
-    onPreview: setImages,
-    onGoVideo: () => goStep('Video'),
+    panels,
+    isProMode: false,
+    editingId: null,
+    editingTitle: '',
+    onEditingTitleChange: () => {},
+    onStartEditTitle: () => {}, // shots have no titles of their own
+    onFinishEditTitle: () => {},
+    onCancelEditTitle: () => {},
+    isPanelImageGenerating: (p) => running && project.task.action === 'frames' && !p.images.length,
+    onOpenStoryboardScriptModal: edit,
+    onOpenStoryboardImage: edit,
+    onCopyPanel: list.copy,
+    onRemovePanel: list.remove,
+    onJumpToVideoWithModal: () => goStep('Video'),
+    onPreviewStoryboardImage: (i) => setPreview([{ url: shots[i].frame_url, name: `Shot ${i + 1} frame` }]),
+    onDownloadStoryboardImage: (i) => download(shots[i].frame_url, `shot-${i + 1}.png`),
+    onDeleteStoryboardImage: () => {},
+    showStoryboardErrorBanner: false,
+    generationError: null,
+    canResumePartialFailed: false,
+    isResumingPartialFailed: false,
+    resumeBillingRequest: null,
+    onResumePartialFailed: () => {},
+    failedPanels: shots.map((s, i) => ({ id: s.id, title: `Shot ${i + 1}`, message: s.error, failed: s.status === 'failed' })).filter((s) => s.failed),
   };
 
   return (
-    <div className="md-storyboard storyboard-step">
-      <div className="storyboard-toolbar">
-        <div className="storyboard-toolbar-left">
-          <div className="storyboard-view-toggle" role="group" aria-label="View">
-            {[['list', '☰ List'], ['card', '▦ Cards']].map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={mode === id} data-help-text={`Show shots as ${id === 'list' ? 'a list' : 'cards'}.`} onClick={() => setMode(id)}>{label}</button>
-            ))}
-          </div>
-          <div className="storyboard-progress">Storyboard progress: {done}/{shots.length}</div>
-        </div>
-        <div className="storyboard-toolbar-right">
-          {scenes.length > 0 && (
-            <button type="button" className="storyboard-action-btn" data-help-text="Adds a blank shot at the end." disabled={running} onClick={add}>+ Add shot</button>
-          )}
-          {scenes.length > 0 && (
-            <div className="md-ops">
-              <button type="button" className="storyboard-action-btn storyboard-toolbar-cyan-btn" aria-expanded={ops} data-help-text="Plan shots or make frames for several shots. Each shows its cost first." onClick={() => setOps(!ops)}>
-                Batch actions <span className={`storyboard-toolbar-ops-btn__arrow${ops ? ' storyboard-toolbar-ops-btn__arrow--open' : ''}`} aria-hidden="true">▼</span>
-              </button>
-              {/* Kept mounted so a quote survives closing the menu. */}
-              <div className="storyboard-ops-panel" hidden={!ops}>
-                <div className="storyboard-ops-panel__list">
-                  <span className="md-paid"><PaidButton studio={studio} action="storyboard" label="Plan shots for scenes without any" /></span>
-                  {shots.length > 0 && <span className="md-paid"><PaidButton studio={studio} action="frames" label="Make all missing frames" /></span>}
-                  {scenes.map((scene, i) => (
-                    <span key={scene.id} className="md-paid"><PaidButton studio={studio} action="storyboard" ids={[scene.id]} label={`${planned.has(scene.id) ? 'Redo' : 'Plan'} shots: scene ${i + 1}`} /></span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+    <AidRoot studio={studio}>
+      <div className="storyboard-script create-step-storyboard-script storyboard-step">
+        {scenes.length > 0 && (
+          <Toolbar mode={mode} onMode={setMode} progress={`Storyboard progress: ${shots.filter((s) => s.frame_url).length}/${shots.length}`}>
+            <Button size="small" className="storyboard-action-btn" disabled={running} onClick={list.add}>+ Add shot</Button>
+            <Paid studio={studio} action="storyboard" label="Plan shots" />
+            {shots.length > 0 && <Paid studio={studio} action="frames" label="Make all missing frames" />}
+            {scenes.map((scene, i) => planned.has(scene.id) && <Paid key={scene.id} studio={studio} action="storyboard" ids={[scene.id]} label={`Redo shots: scene ${i + 1}`} />)}
+          </Toolbar>
+        )}
+        {!scenes.length && <Empty>No scenes yet. Write the script first.</Empty>}
+        {scenes.length > 0 && !shots.length && <Empty>No shots yet.</Empty>}
+        {shots.length > 0 && (mode === 'card'
+          ? <StoryboardScriptCardView {...view} />
+          : (
+            <StoryboardScriptListView {...view} {...list.listProps} isShotDragging={list.dragging} onPreviewReferenceImages={(p) => setPreview(p.referenceImages)}
+              editScriptTooltipVisibleIndex={null} onEditScriptTooltipOpenChange={() => {}} />
+          ))}
       </div>
-
-      {!scenes.length && <Empty>No scenes yet. Write the script first.</Empty>}
-      {scenes.length > 0 && !shots.length ? (
-        <div className="storyboard-empty-content" style={{ minHeight: 240 }}>
-          <div className="storyboard-empty-inner">
-            <p className="storyboard-empty-title">No shots yet</p>
-            <span className="md-paid"><PaidButton studio={studio} action="storyboard" label="Plan shots" /></span>
-          </div>
-        </div>
-      ) : shots.length > 0 && (mode === 'card'
-        ? <CardView view={view} />
-        : <ListView view={view} onReorder={reorder} onInsert={(i) => insert(i, { scene_id: shots[i].scene_id })} onAdd={add} />)}
-
       {edited && (
-        <Overlay label="Edit shot script" onClose={() => setEditing(null)}>
-          <h2 className="text-sm font-bold text-white">Shot {number2(shots.indexOf(edited))} script</h2>
+        <Overlay label={`Shot ${shots.indexOf(edited) + 1}`} onClose={() => setEditing(null)}>
           <Editor studio={studio} shot={edited} />
         </Overlay>
       )}
-      {images && (
-        <Overlay label="Preview" onClose={() => setImages(null)}>
-          {images.map((img) => <img key={img.image_url} src={img.image_url} alt={img.name} className="w-full object-contain rounded-lg" />)}
-        </Overlay>
-      )}
-    </div>
+      {preview && <Preview items={preview} onClose={() => setPreview(null)} />}
+    </AidRoot>
   );
 }

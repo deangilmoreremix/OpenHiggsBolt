@@ -25,7 +25,8 @@ export default function ScriptStep({ studio }) {
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <PaidButton studio={studio} action="script" label={project.scenes.length ? 'Write the script again' : 'Write the script'} />
+        <PaidButton studio={studio} action="script" label={project.scenes.length ? 'Write the script again' : 'Write the script'}
+          warning={project.scenes.length ? `This replaces your scenes${project.shots.length ? ' and clears all shots, with their frames, clips and voices' : ''}.` : ''} />
       </div>
       <Field label="Story" rows={5} value={project.story} disabled={running} onSave={(story) => save(() => ({ story }))} />
       {!project.scenes.length && <Empty>No scenes yet.</Empty>}

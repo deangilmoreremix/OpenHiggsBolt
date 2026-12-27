@@ -44,7 +44,7 @@ export default function ProjectView({ id, apiKey, onClose }) {
           </span>
         )}
       </div>
-      <StepBar steps={NAMES} step={step} done={project ? finished(project) : {}} onStep={setStep} />
+      <StepBar steps={NAMES} step={step} done={project ? finished(project) : {}} action={running ? task.action : null} onStep={setStep} />
       {error && <p className="text-xs text-red-300" role="alert">{error}</p>}
       {running && <p className="text-xs text-primary" role="status">{task.message || 'Working…'}{task.total ? ` ${task.done}/${task.total}` : ''}</p>}
       {!running && task?.error && <p className="text-xs text-red-300 break-words" role="alert">{task.error}</p>}
