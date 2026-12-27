@@ -8,6 +8,7 @@ export default function sitemap() {
   const now = new Date();
   return [
     { url: hubUrl(), lastModified: now },
+    { url: `${SITE_ORIGIN}/outcomes/`, lastModified: now },
     { url: `${SITE_ORIGIN}/smartsocial/`, lastModified: now },
     { url: `${SITE_ORIGIN}/smartsocial-demo/`, lastModified: now },
     { url: `${SITE_ORIGIN}/smartchat-demo/`, lastModified: now },
