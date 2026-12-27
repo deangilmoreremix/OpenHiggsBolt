@@ -36,7 +36,7 @@ export function idbBlobStore(prefix = 'personalization-batch-audio:'): AudioBlob
 }
 
 export interface SpeechBatchOptions {
-  engine: Pick<LocalVoiceEngine, 'synthesize'>
+  engine: Pick<LocalVoiceEngine, 'synthesize'> & Partial<Pick<LocalVoiceEngine, 'release' | 'cancelAll'>>
   blobs: AudioBlobStore
   script: string
   voice?: string
@@ -67,7 +67,8 @@ export function speechProcessor(o: SpeechBatchOptions): Processor<SpeechJobResul
     if (o.provider) {
       const l = await speakLine({ script: o.script, profile: record.profile, provider: o.provider, voice: o.voice ?? '', language: o.language ?? 'en', speed: o.speed, businessName: record.label, recipientId: record.id }, {
         signal: ctx.signal, piper: o.piper, supertonic: o.supertonic, headtts: o.headtts, decode: o.decode, onProgress: (m) => ctx.onProgress(m),
-        kokoro: async (req) => { const out = await o.engine.synthesize({ script: req.text, profile: null, voice: req.voice, speed: req.speed, preview: false }); return { samples: out.samples, sampleRate: out.sampleRate } },
+        releaseKokoro: () => o.engine.release?.(),
+        kokoro: async (req, signal) => { signal?.addEventListener('abort', () => o.engine.cancelAll?.(), { once: true }); const out = await o.engine.synthesize({ script: req.text, profile: null, voice: req.voice, speed: req.speed, preview: false }); return { samples: out.samples, sampleRate: out.sampleRate } },
       })
       if (ctx.signal.aborted) throw new Error('Cancelled.')
       const wav = encodeWav(l.samples, l.sampleRate)

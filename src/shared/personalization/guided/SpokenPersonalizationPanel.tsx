@@ -180,7 +180,8 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
       const r = await speakLine({ script, profile, provider, voice, language, speed, pauseSec: pause, volume, pronunciationText: pron, noDictionary: asWritten, preview: useSample, again, businessName: (clientForm as { businessName?: string }).businessName }, {
         signal: ctl.signal,
         onProgress: (m) => setBusy(m),
-        kokoro: async (req) => { const out = await e!.synthesize({ script: req.text, profile: null, voice: req.voice, speed: req.speed, preview: false }); return { samples: out.samples, sampleRate: out.sampleRate } },
+        releaseKokoro: () => engine?.release(),
+        kokoro: async (req, signal) => { signal?.addEventListener('abort', () => e!.cancelAll(), { once: true }); const out = await e!.synthesize({ script: req.text, profile: null, voice: req.voice, speed: req.speed, preview: false }); return { samples: out.samples, sampleRate: out.sampleRate } },
       })
       if (url) URL.revokeObjectURL(url)
       setResult(r); setResultKey(spokenFrom); setAdded(false); setUrl(URL.createObjectURL(encodeWav(r.samples, r.sampleRate)))

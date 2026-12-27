@@ -12,6 +12,8 @@
 import { KOKORO_VOICES } from '../voice/LocalVoiceEngine'
 import { PIPER_VOICE_ROWS, PIPER_LANGUAGES, piperLanguageOf, piperVoiceMB } from './piperVoices.js'
 import { generatePiperSpeech, piperVoiceDownloaded, type PiperOptions } from './piperSpeech'
+import { terminatePiperWorker } from './piperWorkerClient'
+import { terminateSupertonicWorker } from './supertonicWorkerClient'
 import { generateSupertonicSpeech, supertonicDownloaded, SUPERTONIC_MB, type SupertonicOptions } from './supertonicSpeech'
 import { generateHeadSpeech, headDownloaded, HEAD_MODEL_MB, type HeadOptions, type WordTime } from './headSpeech'
 import { SUPERTONIC_VOICES, SUPERTONIC_LANGS } from './supertonicCore.js'
@@ -153,7 +155,7 @@ export function modelStatus(provider: string, voice: string, storage: Store = gl
 /** Is this provider + voice + language a real combination? Never answers "use another one"; says what is wrong. */
 export function checkChoice({ provider, voice, language }: { provider: string; voice: string; language?: string }): { ok: true } | { ok: false; reason: string } {
   const def = providerDef(provider)
-  if (!def) return { ok: false, reason: 'Pick a voice provider.' }
+  if (!def) return { ok: false, reason: provider ? `"${provider}" is not a speech engine here. Pick one of: ${PROVIDER_IDS.map((id) => DEFS[id].label).join(', ')}. No other engine is tried for you.` : 'Pick a voice provider.' }
   if (language && !def.languages.some(([c]) => c === language)) return { ok: false, reason: `${def.label} does not offer ${languageName(language)}. Pick another language or engine.` }
   if (!def.voices.some(([id]) => id === voice)) return { ok: false, reason: `The voice "${voice}" is not one of ${def.label}'s voices. Pick a voice from the list.` }
   if (language && !def.voicesSpeakAll && def.voiceLanguage(voice) !== language) return { ok: false, reason: `The voice "${voice}" does not speak ${languageName(language)}. Pick a ${languageName(language)} voice.` }
@@ -194,6 +196,8 @@ export interface DispatchDeps {
   supertonic?: SupertonicOptions
   headtts?: HeadOptions
   decode?: (wav: Blob) => Promise<SpeechAudio>
+  /** Frees the Kokoro model's memory (files stay cached). Called when another engine takes over. */
+  releaseKokoro?: () => void | Promise<void>
   signal?: AbortSignal
   onProgress?: (message: string, fraction?: number) => void
 }
@@ -210,11 +214,33 @@ export async function decodeWavToMono(wav: Blob, Ctx: typeof AudioContext = glob
   } finally { void ctx.close?.().catch?.(() => undefined) }
 }
 
+/**
+ * Only one heavy engine stays in memory. The engines that ran in this page are remembered here; when a line goes to a different engine, the
+ * others are released (worker terminated, model freed). Downloaded files stay cached, so coming back never downloads again.
+ */
+const resident = new Set<ProviderId>()
+export const residentEngines = (): ProviderId[] => [...resident]
+
+export async function releaseEnginesExcept(active: string, deps: Pick<DispatchDeps, 'releaseKokoro'> = {}): Promise<void> {
+  for (const id of [...resident]) {
+    if (id === active) continue
+    resident.delete(id)
+    try {
+      if (id === 'piper') terminatePiperWorker()
+      else if (id === 'supertonic') terminateSupertonicWorker()
+      else if (id === 'headtts') (await import('./headRuntime')).disposeHead()
+      else if (id === 'kokoro') await deps.releaseKokoro?.()
+    } catch { /* releasing is best effort: the next engine still runs */ }
+  }
+}
+
 /** Dispatches one line through the registered engine. Checks the choice first; a failure is reported, never retried on another engine. */
 export async function dispatchSpeech(req: SpeechRequest, deps: DispatchDeps = {}): Promise<SpeechAudio> {
   const ok = checkChoice(req)
   if (!ok.ok) throw new Error(ok.reason)
   const def = DEFS[req.provider as ProviderId]
+  await releaseEnginesExcept(req.provider, deps)
+  resident.add(req.provider as ProviderId)
   const speed = Math.min(def.speed[1], Math.max(def.speed[0], req.speed ?? 1))
   if (req.provider === 'kokoro') {
     if (!deps.kokoro) throw new Error('The Kokoro voice is not ready. Download the voice model first.')
