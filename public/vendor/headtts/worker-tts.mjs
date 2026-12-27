@@ -130,6 +130,10 @@ async function connect() {
     // Set log level to ERROR
     env.logLevel = LogLevel.ERROR;
 
+    // Local change for this app: load the ONNX Runtime loader straight from the pinned CDN address instead of re-wrapping it in a blob: URL,
+    // which the app's script-src policy does not allow.
+    env.useWasmCache = false;
+
   } catch(error) {
     console.error("HeadTTS Worker: Importing modules failed, error=", error);
     throw new Error("Importing modules failed.");
