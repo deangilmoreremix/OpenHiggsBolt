@@ -2,12 +2,14 @@
 """VSL v3 build (OpenMontage Hybrid pipeline, HyperFrames runtime).
 
 Anchor footage = the v2.5 master (public/vsl/smartvideo-go-vsl.mp4). Narration is the master's own audio.
-Stages:  prep -> plan -> render_a -> render_c -> anchor -> assemble
+Stages:  prep -> plan -> render_a -> render_c -> fix142 -> anchor -> assemble -> web
   prep      master at 30 fps for HyperFrames, narration wav
   plan      writes the two HyperFrames workspaces (index.html) from broll-plan.json + word timestamps
   render_*  `npx hyperframes render` for act A (hook/problem/reveal) and act C (recap/FAQ/CTA)
+  fix142    re-voice one sentence of the master's audio ("...with 142 templates" -> "...with over 140 templates", see tts_fix142.mjs)
   anchor    ffmpeg cut of the personalization + studio section (master 177 -> 733): dead air removed
   assemble  mux narration, join A + anchor + C, write the chapter map
+  web       the delivery encode (x264 crf 27, slow) that ships as public/vsl/smartvideo-go-vsl.mp4
 
 Run from anywhere:  python3 build_v3.py <stage> [<stage> ...]
 Environment: OM (OpenMontage checkout), PROJ (its project dir).
@@ -29,6 +31,10 @@ A_AUDIO_END, A_PAD = 177.5667, 17 / 30  # Act A's last word ends at wav 177.35: 
 ANCHOR_END = 730.8                # middle section ends in the pause before "So let's recap" (video clock; the old cut at 733.0 repeated it)
 C_HEAD_TRIM = 0.67                # Act C opens with 0.97 s of silence; keep 0.3 s
 FPS = 30
+# The live app now has 151 templates (146 designs + 5 layouts); the recording had 142. The narration says "over 140" so it stays true.
+FIX_WAV = PROJ / "assets/audio/tts_142_fix.wav"                       # Kokoro am_michael, speed 1.18 (tts_fix142.mjs)
+MASTER_AUDIO = PROJ / "assets/audio/master_video_audio_fix142.wav"    # the master's own audio with that sentence replaced
+FIX_SPLICE, FIX_ONSET = (281.45, 285.10), 281.62                      # master clock: both splice ends sit in silence (old sentence 281.68-284.92); start 60 ms earlier to leave a 0.34 s gap before "Browse it."
 PLAN = json.loads((REPO / "docs/vsl/v3/broll-plan.json").read_text())
 WORDS = json.loads((PROJ / "artifacts/transcript_words.json").read_text())
 SIL = json.loads((PROJ / "artifacts/silences_1.0s.json").read_text())
@@ -62,6 +68,47 @@ def prep():
         os.link(m30, link)
     sh(["ffmpeg", "-y", "-loglevel", "error", "-i", MASTER, "-vn", "-ac", "1", "-ar", "44100", "-c:a", "pcm_s16le",
         PROJ / "assets/audio/master_narration.wav"])
+
+
+# ---------------------------------------------------------------- fix142 (re-voice one sentence)
+def fix142():
+    """Replace "There's a design library with 142 templates." in the master's audio, in place: same start, same loudness, and the new
+    speech ends before "Browse it." so the picture (cursor through the template categories) stays in sync and the length is unchanged."""
+    import numpy as np
+    sr = 44100
+    def load(path):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True, check=True).stdout
+        return np.frombuffer(raw, dtype=np.float32).copy()
+    def active(x):  # 10 ms frames louder than -40 dB
+        w = sr // 100
+        n = len(x) // w
+        db = 20 * np.log10(np.sqrt((x[: n * w].reshape(n, w) ** 2).mean(1)) + 1e-9)
+        return db > -40
+    a, t = load(MASTER), load(FIX_WAV)
+    act = np.where(active(t))[0]
+    on, off = act[0] * (sr // 100), (act[-1] + 1) * (sr // 100)
+    old = a[int(281.68 * sr): int(284.92 * sr)]
+    old_rms = np.sqrt((old[np.repeat(active(old), sr // 100)[: len(old)]] ** 2).mean())
+    new_rms = np.sqrt((t[on:off][np.repeat(active(t[on:off]), sr // 100)[: off - on]] ** 2).mean())
+    t = t * (old_rms / new_rms)  # same loudness as the line it replaces
+    # raw TTS is peakier than the (already limited) master: a look-ahead limiter keeps the matched loudness without clipping
+    t = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", "alimiter=limit=0.93:attack=3:release=40:level=disabled",
+                                      "-f", "f32le", "-"], input=t.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, dtype=np.float32).copy()
+    s0, s1 = int(FIX_SPLICE[0] * sr), int(FIX_SPLICE[1] * sr)
+    place = int(FIX_ONSET * sr) - on - s0  # where sample 0 of the clip lands in the splice window (negative: its leading silence is clipped)
+    assert place + on >= 0 and place + off < (s1 - s0) - int(0.12 * sr), "new sentence does not fit between the two silences"
+    region = np.zeros(s1 - s0, dtype=np.float32)
+    skip = max(0, -place)  # leading silence of the clip that falls before the window
+    region[place + skip: place + skip + len(t) - skip] = t[skip: skip + len(region) - (place + skip)]
+    fade = int(0.015 * sr)
+    ramp = np.linspace(0, 1, fade, dtype=np.float32)
+    out = a.copy()
+    out[s0:s1] = region
+    out[s0: s0 + fade] = a[s0: s0 + fade] * (1 - ramp) + region[:fade] * ramp
+    out[s1 - fade: s1] = region[-fade:] * (1 - ramp) + a[s1 - fade: s1] * ramp
+    MASTER_AUDIO.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-c:a", "pcm_f32le", str(MASTER_AUDIO)], input=out.tobytes(), check=True)
+    print(f"fix142: new speech {FIX_ONSET:.2f}-{FIX_ONSET + (off - on) / sr:.2f} s (old 281.68-284.92), gain x{old_rms / new_rms:.2f}, wrote {MASTER_AUDIO.name}")
 
 
 # ---------------------------------------------------------------- plan (b-roll timing)
@@ -321,7 +368,9 @@ def anchor():
     parts = "".join(f"[0:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,aresample=44100[a{i}];" for i, (a, b) in enumerate(base))
     fc = parts + "".join(f"[a{i}]" for i in range(len(base))) + f"concat=n={len(base)}:v=0:a=1[a]"
     aud = PROJ / "assets/audio/anchor_audio.m4a"
-    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", MASTER, "-filter_complex", fc, "-map", "[a]", "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-ar", "44100", aud])
+    asrc = MASTER_AUDIO if MASTER_AUDIO.exists() else MASTER  # run the fix142 stage first to get the "over 140 templates" line
+    print("anchor narration from", asrc.name)
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", asrc, "-filter_complex", fc, "-map", "[a]", "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-ar", "44100", aud])
     out = PROJ / "assets/video/anchor_cut.mp4"
     sh(["ffmpeg", "-y", "-loglevel", "error", "-i", vid, "-i", aud, "-map", "0:v", "-map", "1:a", "-c", "copy", out])
     json.dump(segs, open(PROJ / "artifacts/anchor_segments.json", "w"))
@@ -381,7 +430,12 @@ def assemble():
     print(json.dumps(res, indent=1))
 
 
+def web():
+    sh(["ffmpeg", "-y", "-loglevel", "error", "-i", PROJ / "renders/final.mp4", "-c:v", "libx264", "-crf", "27", "-preset", "slow", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", PROJ / "renders/final_web.mp4"])
+
+
 if __name__ == "__main__":
     stages = sys.argv[1:] or ["prep", "plan"]
     for s in stages:
-        {"prep": prep, "plan": plan, "render_a": lambda: render("hf_a"), "render_c": lambda: render("hf_c"), "anchor": anchor, "assemble": assemble}[s]()
+        {"prep": prep, "plan": plan, "render_a": lambda: render("hf_a"), "render_c": lambda: render("hf_c"), "fix142": fix142, "anchor": anchor, "assemble": assemble, "web": web}[s]()
