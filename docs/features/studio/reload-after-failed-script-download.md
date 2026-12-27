@@ -3,7 +3,7 @@ name: Reload after a failed script download
 area: studio
 status: live
 added: 2026-12-27
-pr: deangilmoreremix/OpenHiggsBolt#TBD
+pr: deangilmoreremix/OpenHiggsBolt#492
 route: Any page (shows only when a page script fails to download)
 code:
   - lib/reloadOnChunkError.ts
