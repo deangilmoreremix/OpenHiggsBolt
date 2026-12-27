@@ -15632,7 +15632,8 @@
       "verification": {
         "status": "code-review",
         "evidence": "Source read, and the vendored app run locally with made-up sample data; the hosted service and live data sources were not exercised.",
-        "verifiedAt": "2026-12-27"
+        "verifiedAt": "2026-12-27",
+        "verifiedBy": "Code review (LLM-assisted)"
       },
       "featureExplanations": [
         {
@@ -15699,6 +15700,170 @@
       "notConfirmed": [
         "How long an audit takes on the hosted service",
         "Which data sources are configured on the hosted service"
+      ],
+      "inputDetails": [
+        {
+          "name": "business name",
+          "description": "The local business to audit.",
+          "required": true,
+          "whenToUse": "Every new audit."
+        },
+        {
+          "name": "city and state",
+          "description": "Helps find the right business.",
+          "required": false,
+          "whenToUse": "When the name is common."
+        },
+        {
+          "name": "website address",
+          "description": "Used by the speed and technology checks.",
+          "required": false,
+          "whenToUse": "When the business has a website."
+        },
+        {
+          "name": "focus note",
+          "description": "What the report should concentrate on.",
+          "required": false,
+          "whenToUse": "When you have one question to answer."
+        }
+      ],
+      "generationModes": [
+        "Business audit",
+        "Free site audit"
+      ],
+      "modeExplanations": [
+        {
+          "mode": "Business audit",
+          "description": "Builds a graded report for one business from the data sources that are available.",
+          "acronymExpanded": "N/A",
+          "useCase": "Preparing to pitch a local business"
+        },
+        {
+          "mode": "Free site audit",
+          "description": "Audits a website without your own keys.",
+          "acronymExpanded": "N/A",
+          "useCase": "A quick first check"
+        }
+      ],
+      "modelCapabilities": "The written AI summary uses your own OpenAI key from your SmartVideo API settings.",
+      "modelExplanations": "There is no model picker on this tab. The written AI summary uses your own OpenAI key.",
+      "outputDetails": [
+        {
+          "outputType": "graded report",
+          "description": "Grade, strengths, gaps and next steps on screen.",
+          "postGenerationActions": [
+            "Download as PDF, DOCX, PPTX or XLSX"
+          ]
+        }
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Data sources vary",
+          "impact": "Some sections may say a source was not checked.",
+          "workaround": "Read the coverage notes and confirm key facts yourself."
+        },
+        {
+          "limitation": "Full access required",
+          "impact": "Without it the tab shows an Unlock button.",
+          "workaround": "Sign in with full access."
+        }
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "It says SmartReports is not set up yet",
+          "steps": [
+            "The service has not been configured on this deployment.",
+            "There is nothing to fix on your side."
+          ]
+        },
+        {
+          "issue": "It could not open",
+          "steps": [
+            "Wait a moment.",
+            "Choose Try again."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "A source was not checked",
+          "whyItHappens": "That source was not available for this audit.",
+          "howToFix": "Add the website address and confirm the fact yourself."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Pitch a local business",
+          "steps": [
+            "Choose New Audit and enter the business.",
+            "Read the grade, gaps and coverage notes.",
+            "Download the PowerPoint."
+          ]
+        }
+      ],
+      "glossary": {
+        "Audit": "One check of one business.",
+        "Coverage notes": "Which data sources the report could and could not use."
+      },
+      "relatedStudioGuidance": [
+        {
+          "studio": "Video Outreach",
+          "relationship": "Turns findings into a personal video",
+          "whenToMove": "After you have read the report",
+          "why": "To send the prospect what you found."
+        }
+      ],
+      "featureDirections": [
+        {
+          "feature": "New business audit",
+          "steps": [
+            "Open SmartReports.",
+            "Enter the business name, city, state and website, with an optional note on what to focus on."
+          ]
+        },
+        {
+          "feature": "Saved audit history",
+          "steps": [
+            "Open SmartReports.",
+            "Past audits are listed with their grade, place and date."
+          ]
+        },
+        {
+          "feature": "Graded report",
+          "steps": [
+            "Open SmartReports.",
+            "An overall score out of 100 with grades by area, key numbers, a top strength, a critical gap and recommended next steps."
+          ]
+        },
+        {
+          "feature": "Audit coverage notes",
+          "steps": [
+            "Open SmartReports.",
+            "The report says which sources were checked and which were unavailable."
+          ]
+        },
+        {
+          "feature": "PDF, DOCX, PPTX and XLSX export",
+          "steps": [
+            "Open SmartReports.",
+            "Buttons on the report download it as a file."
+          ]
+        },
+        {
+          "feature": "Free site audit",
+          "steps": [
+            "Open SmartReports.",
+            "Checks a public website without any data keys, from the sidebar of the hosted service."
+          ]
+        }
+      ],
+      "advancedFeatureExplanations": [],
+      "advancedFeatures": [],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy",
+          "whatYouLearn": "Lessons on pricing your services and turning an audit into a client conversation."
+        }
       ]
     }
   ],
