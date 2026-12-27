@@ -2690,12 +2690,12 @@ export default function VideoStudio({
   // "Edit video" from the Library.
   useEditVideo("video", ({ url }) => {
     let target = resolveMediaTarget("video");
-    if (!target) {
-      // The current model takes no video: switch to the first one that does.
-      const variant = [...videoModelCatalog.variantById.values()].find(
-        (v) => v.mode === "v2v" && getModelMediaCapabilities(v.model).video.maxItems > 0,
-      );
-      target = variant && { variant, mode: "v2v", family: videoModelCatalog.familyByVariantId.get(variant.model.id) };
+    // Unless the model already selected takes a video, open on the watermark remover (what the "video ready" hint says).
+    if (!target || target.variant.model.id !== selectionRef.current.selectedModel) {
+      const remover = videoModelCatalog.variantById.get("video-watermark-remover");
+      if (remover && getModelMediaCapabilities(remover.model).video.maxItems > 0) {
+        target = { variant: remover, mode: "v2v", family: videoModelCatalog.familyByVariantId.get("video-watermark-remover") };
+      }
     }
     if (target) applyReferenceUrls("video", [url], target);
   });
