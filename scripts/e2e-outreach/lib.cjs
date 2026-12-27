@@ -93,7 +93,9 @@ async function openStudio(browser, { view = 'desktop', draft = baseDraft(), save
   const page = await ctx.newPage();
   const state = { blocked: [], researchCalls: [], rpc: [], errors: [], consoleErrors: [], clipboard: [], requests: [] };
   page.on('pageerror', (e) => state.errors.push(String(e && e.message || e)));
-  page.on('request', (r) => state.requests.push(r.url())); // every request of the page, its frames and workers (the workflow spec checks what was downloaded)
+  // Only host + path are kept (query strings can carry tokens) and the list is capped, so a long run cannot grow it without bound.
+  const redact = (u) => { try { const x = new URL(u); return x.protocol === 'data:' ? 'data:' : `${x.origin === 'null' ? x.protocol : x.origin}${x.pathname}`; } catch { return String(u).split(/[?#]/)[0]; } };
+  page.on('request', (r) => { if (state.requests.length < 5000) state.requests.push(redact(r.url())); }); // every request of the page, its frames and workers (the workflow spec checks what was downloaded)
   page.on('console', (m) => { if (m.type() === 'error') state.consoleErrors.push(m.text()); });
   page.on('dialog', (d) => { state.lastDialog = d.message(); d.accept(d.defaultValue() || 'stand-in reason'); });
   await ctx.addInitScript(({ draft, flag, done }) => {

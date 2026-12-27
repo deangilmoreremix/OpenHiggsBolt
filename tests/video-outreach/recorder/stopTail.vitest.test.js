@@ -2,12 +2,13 @@
 // (Runs in Node like the other recorder tests; the recorder, stream and storage are the shared fakes.)
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { startMediaRecorder } from '@vo/lib/recorder/startRecorder.js';
 import { FakeRecorder, FakeStream, FakeTrack } from './fakes.js';
 
 let idb;
 beforeEach(() => { idb = new IDBFactory(); FakeRecorder.all = []; FakeTrack.all = []; });
+afterEach(() => { vi.useRealTimers(); });
 const dataEvent = (text) => Object.assign(new Event('dataavailable'), { data: new Blob([text]) });
 const textOf = (blob) => blob.text();
 
@@ -19,7 +20,13 @@ describe('stopping a take', () => {
     }
     const rec = await startMediaRecorder({ prefix: 'webcam', timestamp: 7, stream: new FakeStream([new FakeTrack('video'), new FakeTrack('audio')]), Recorder: LateTimed, storage: undefined, journalIdb: idb });
     FakeRecorder.all[0].flush('first');
-    const done = await rec.stopAndWaitUntilDone();
+    // Fake timers: the late piece (+5 ms) and the final piece (+5 ms more) arrive in a fixed order, whatever the speed of the machine. Only
+    // setTimeout is faked (fake-indexeddb uses setImmediate), and the clock is moved explicitly past both.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const pending = rec.stopAndWaitUntilDone();
+    await vi.advanceTimersByTimeAsync(5); // the late timed piece
+    await vi.advanceTimersByTimeAsync(5); // the final piece, then `stop`
+    const done = await pending;
     expect(await textOf(await done.data())).toBe('first-late-timed-FINAL');
   });
 

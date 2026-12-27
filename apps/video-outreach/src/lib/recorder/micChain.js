@@ -21,7 +21,7 @@ export async function buildMicChain(stream, settings = {}, deps = {}) {
   if (settings.reduceNoise) {
     try {
       const { denoiseStream } = deps.denoiseModule || await import('./denoiseStream.js');
-      const r = await denoiseStream(cur, { amount: settings.reduceNoiseAmount ?? 1, ...deps });
+      const r = await denoiseStream(cur, { ...deps, amount: settings.reduceNoiseAmount ?? 1 });
       if (r.denoised) { cur = r.stream; stops.push(r.stop); applied.push('noise removal'); } else skipped.push(`noise removal (${r.reason || 'not available'})`);
     } catch (err) { skipped.push(`noise removal (${err?.message || 'could not load'})`); }
   }

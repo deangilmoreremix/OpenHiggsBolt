@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   EXPORT_FORMATS, EXPORT_RESOLUTIONS, EXPORT_FPS, DEFAULT_OUTPUT, normalizeOutput, isDefaultOutput, frameFor, detectExportSupport, pickFormat,
-  estimateOutput, formatBytes, exportWarnings, readEnvironment, createJobGuard, exportFileName, saveExport,
+  estimateOutput, formatBytes, exportOwnerKey, currentExport, exportWarnings, readEnvironment, createJobGuard, exportFileName, saveExport,
 } from '../../apps/video-outreach/src/lib/outreach/exportPlan.js';
 import { frameForAspect } from '../../apps/video-outreach/src/lib/editor/remotion/timelineToComposition.js';
 import { normalizeEdit, blankEdit, recipeKey, hasRenderableEdits } from '../../apps/video-outreach/src/lib/outreach/editTools.js';
@@ -142,13 +142,52 @@ describe('saving', () => {
     const blob = new Blob(['x'], { type: 'video/webm' }); const download = vi.fn();
     expect(await saveExport(blob, 'a.webm', { env: { showSaveFilePicker: async () => { throw Object.assign(new Error('x'), { name: 'AbortError' }); } }, download })).toEqual({ via: 'cancelled' });
     expect(download).not.toHaveBeenCalled();
-    expect(await saveExport(blob, 'a.webm', { env: { showSaveFilePicker: async () => { throw new Error('blocked'); } }, download })).toEqual({ via: 'download' });
+    expect(await saveExport(blob, 'a.webm', { env: { showSaveFilePicker: async () => { throw new Error('blocked'); } }, download })).toMatchObject({ via: 'download' });
     expect(await saveExport(blob, 'a.webm', { env: {}, download })).toEqual({ via: 'download' });
     expect(download).toHaveBeenCalledTimes(2);
   });
-  it('closes the file even when writing fails', async () => {
-    const close = vi.fn();
-    const r = await saveExport(new Blob(['x']), 'a.mp4', { env: { showSaveFilePicker: async () => ({ createWritable: async () => ({ write: async () => { throw new Error('disk full'); }, close }) }) }, download: () => {} });
-    expect(close).toHaveBeenCalled(); expect(r.via).toBe('download');
+  it('a failed write aborts the file (no partial download), keeps the original error and still delivers a download', async () => {
+    const close = vi.fn(async () => { throw new Error('close would mask it'); }); const abort = vi.fn(async () => {}); const download = vi.fn();
+    const original = new Error('disk full');
+    const r = await saveExport(new Blob(['x']), 'a.mp4', { env: { showSaveFilePicker: async () => ({ createWritable: async () => ({ write: async () => { throw original; }, close, abort }) }) }, download });
+    expect(abort).toHaveBeenCalled(); expect(close).not.toHaveBeenCalled();
+    expect(r.via).toBe('download'); expect((r as any).error).toBe(original); expect(download).toHaveBeenCalledTimes(1);
+  });
+  it('a write error named AbortError is not reported as the person cancelling', async () => {
+    const e = Object.assign(new Error('x'), { name: 'AbortError' });
+    const r = await saveExport(new Blob(['x']), 'a.mp4', { env: { showSaveFilePicker: async () => ({ createWritable: async () => ({ write: async () => { throw e; }, abort: async () => {} }) }) }, download: () => {} });
+    expect(r.via).toBe('download');
+  });
+});
+
+describe('cancelling releases the job guard (VO-06 review)', () => {
+  it('after cancel() a retry can start at once, with a fresh signal, even before the old job calls done()', () => {
+    const g = createJobGuard(); const a = g.start('apply')!;
+    g.cancel();
+    expect(a.signal.aborted).toBe(true); expect(g.active).toBe('');
+    const b = g.start('retry');
+    expect(b).toBeTruthy(); expect(b!.signal.aborted).toBe(false);
+    a.done(); // the cancelled job unwinding later must not release the retry
+    expect(g.start('third')).toBeNull(); b!.done();
+  });
+  it('aborting the job directly (the Stop button) also releases the guard', () => {
+    const g = createJobGuard(); const a = g.start()!; a.controller.abort();
+    expect(g.start()).toBeTruthy();
+  });
+  it('cancel() with nothing running is harmless', () => { const g = createJobGuard(); g.cancel(); expect(g.start()).toBeTruthy(); });
+});
+
+describe('the kept export belongs to one campaign and recording (VO-06 review)', () => {
+  const A = { campaign: { id: 'a' }, sourceVideo: { url: 'https://x/a.mp4' } };
+  it('is offered for the campaign and recording it was made from', () => {
+    const kept = { owner: exportOwnerKey(A), blob: new Blob(['a']), name: 'a.mp4' };
+    expect(currentExport(kept, A)).toBe(kept);
+  });
+  it('is not offered after switching campaign, source recording, or to a draft with none', () => {
+    const kept = { owner: exportOwnerKey(A), blob: new Blob(['a']), name: 'a.mp4' };
+    expect(currentExport(kept, { ...A, campaign: { id: 'b' } })).toBeNull();
+    expect(currentExport(kept, { ...A, sourceVideo: { url: 'https://x/other.mp4' } })).toBeNull();
+    expect(currentExport(kept, {})).toBeNull();
+    expect(currentExport(null, A)).toBeNull();
   });
 });

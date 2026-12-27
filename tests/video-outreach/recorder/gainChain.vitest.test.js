@@ -90,3 +90,14 @@ describe('microphone chain for the original-vs-enhanced test', () => {
     expect(r.skipped).toEqual(['noise removal (this browser has no AudioWorklet)', 'voice leveler']);
   });
 });
+
+describe('noise removal amount', () => {
+  // VO-06 review: deps spread after the amount let a stray deps.amount override the person's setting.
+  it('the studio setting wins over deps.amount', async () => {
+    const seen = [];
+    const denoiseModule = { denoiseStream: async (s, o) => { seen.push(o.amount); return { denoised: false, reason: 'test' }; } };
+    await buildMicChain(new Stream([track()]), { reduceNoise: true, reduceNoiseAmount: 0.4 }, { denoiseModule, amount: 1 });
+    await buildMicChain(new Stream([track()]), { reduceNoise: true }, { denoiseModule, amount: 0.2 });
+    expect(seen).toEqual([0.4, 1]);
+  });
+});

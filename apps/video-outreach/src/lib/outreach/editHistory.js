@@ -9,15 +9,16 @@ const LIMIT = 100;
 const plain = (edit) => JSON.stringify({ ...edit, before: null, after: null });
 
 export function createEditHistory({ limit = LIMIT } = {}) {
-  const past = []; let future = []; let last = null;
+  const past = []; let future = [];
+  const remember = (s) => { past.push(s); if (past.length > limit) past.shift(); };
   return {
-    /** Remember the recipe as it is NOW (call before a change). Returns false when it equals the last remembered state (the redo branch is dropped either way). */
+    /** Remember the recipe as it is NOW (call before a change). Returns false when it equals the newest state ON the undo stack (the redo branch is dropped either way).
+     *  It is compared with the stack itself, not with the state an undo just restored (that one was popped off the stack and must be remembered again when edited). */
     push(edit) {
       const s = plain(edit);
       future = []; // a new change starts a new branch: whatever was undone can no longer be redone
-      if (s === last) return false;
-      past.push(s); if (past.length > limit) past.shift();
-      last = s;
+      if (past.length && past[past.length - 1] === s) return false;
+      remember(s);
       return true;
     },
     /** Step back from `current`. Returns the earlier recipe (plain object) or null. */
@@ -27,17 +28,17 @@ export function createEditHistory({ limit = LIMIT } = {}) {
       let prev = past.pop();
       while (prev === now && past.length) prev = past.pop(); // identical snapshots are skipped
       if (prev === now) return null;
-      future.push(now); last = prev;
+      future.push(now);
       return JSON.parse(prev);
     },
     redo(current) {
       if (!future.length) return null;
-      past.push(plain(current));
-      const next = future.pop(); last = next;
+      remember(plain(current)); // same cap as push()
+      const next = future.pop();
       return JSON.parse(next);
     },
     canUndo: () => past.length > 0,
     canRedo: () => future.length > 0,
-    clear() { past.length = 0; future = []; last = null; },
+    clear() { past.length = 0; future = []; },
   };
 }

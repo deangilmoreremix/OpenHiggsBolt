@@ -36,4 +36,40 @@ describe('edit undo / redo', () => {
     expect(n).toBe(3);
     h.push(E({ trimStart: 1 })); h.clear(); expect(h.canUndo()).toBe(false);
   });
+
+  // VO-06 review: after an undo, the restored state was treated as "already remembered", so editing from it could not be undone.
+  it('editing after an undo remembers the restored state, so the new change can be undone', () => {
+    const h = createEditHistory(); let e = E({ trimStart: 0 });
+    h.push(e); e = E({ trimStart: 1 });          // A -> B
+    e = h.undo(e); expect(e.trimStart).toBe(0);   // back to A
+    h.push(e); e = E({ trimStart: 2 });           // A -> C (A must be remembered again)
+    expect(h.canUndo()).toBe(true);
+    e = h.undo(e); expect(e.trimStart).toBe(0);
+    expect(h.canRedo()).toBe(true);
+  });
+  it('with a longer history, editing after an undo does not skip the state it was made from', () => {
+    const h = createEditHistory(); let e = E({ trimStart: 0 });
+    h.push(e); e = E({ trimStart: 1 }); h.push(e); e = E({ trimStart: 2 }); // A, B remembered, now C
+    e = h.undo(e); expect(e.trimStart).toBe(1);   // back to B
+    h.push(e); e = E({ trimStart: 3 });           // B -> D
+    e = h.undo(e); expect(e.trimStart).toBe(1);   // undo goes to B, not past it
+    e = h.undo(e); expect(e.trimStart).toBe(0);
+  });
+  it('editing after a redo can be undone back to the redone state', () => {
+    const h = createEditHistory(); let e = E({ trimStart: 0 });
+    h.push(e); e = E({ trimStart: 1 });
+    e = h.undo(e); e = h.redo(e); expect(e.trimStart).toBe(1);
+    h.push(e); e = E({ trimStart: 2 });
+    e = h.undo(e); expect(e.trimStart).toBe(1);
+    e = h.undo(e); expect(e.trimStart).toBe(0);
+  });
+  it('redo respects the history limit', () => {
+    const h = createEditHistory({ limit: 2 }); let e = E({ trimStart: 0 });
+    for (let i = 1; i <= 3; i += 1) { h.push(e); e = E({ trimStart: i }); }   // stack holds the last 2 states
+    const back = []; while (true) { const n = h.undo(e); if (!n) break; e = n; back.push(n.trimStart); }
+    expect(back.length).toBe(2);
+    while (true) { const n = h.redo(e); if (!n) break; e = n; }
+    let steps = 0; while ((e = h.undo(e) || null) && steps < 10) steps += 1;
+    expect(steps).toBeLessThanOrEqual(2);
+  });
 });

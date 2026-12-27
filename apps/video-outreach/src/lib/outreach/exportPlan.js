@@ -10,6 +10,8 @@
 //   - one job at a time (createJobGuard), so a second click cannot start a second render.
 //   - saving: the File System Access picker where the browser has one (large files are written straight to disk), else a normal download.
 
+import { writeBlobToHandle } from '../recorder/saveFile.js';
+
 export const EXPORT_FORMATS = Object.freeze([
   { id: 'mp4', label: 'MP4 (H.264)', mime: 'video/mp4', ext: 'mp4', videoCodec: 'h264', webcodecs: (w, h, fps) => ({ codec: h >= 1080 || w >= 1920 ? 'avc1.640028' : 'avc1.64001f', width: w, height: h, framerate: fps, bitrate: 4e6 }) },
   { id: 'webm', label: 'WebM (VP9)', mime: 'video/webm', ext: 'webm', videoCodec: 'vp9', webcodecs: (w, h, fps) => ({ codec: h >= 1080 || w >= 1920 ? 'vp09.00.40.08' : 'vp09.00.31.08', width: w, height: h, framerate: fps, bitrate: 4e6 }) },
@@ -145,12 +147,23 @@ export function createJobGuard() {
       const controller = new AbortController();
       const job = { label, signal: controller.signal, done() { if (current === job) current = null; } };
       current = Object.assign(job, { controller });
+      // Aborting the job (Stop, or cancel() below) releases the guard at once, so a retry works even when the render ignores the signal for a while.
+      controller.signal.addEventListener('abort', () => job.done(), { once: true });
       return job;
     },
+    /** Abort the running job. The guard is released by the abort itself (the aborted job's own done() later is a no-op). */
     cancel() { current?.controller.abort(); },
     get active() { return current ? current.label : ''; },
   };
 }
+
+// ---------------------------------------------------------------- the kept export
+
+/** Which campaign and source recording a finished export belongs to. */
+export const exportOwnerKey = (draft) => `${draft?.campaign?.id || ''}|${draft?.sourceVideo?.url || ''}`;
+
+/** The kept export, but only while it still belongs to the campaign and recording that are open now (otherwise null). */
+export const currentExport = (kept, draft) => (kept && kept.owner === exportOwnerKey(draft) ? kept : null);
 
 // ---------------------------------------------------------------- saving
 
@@ -167,22 +180,23 @@ export const formatOfBlob = (blob) => (/webm/.test(blob?.type || '') ? 'webm' : 
 /**
  * Save a finished blob. Where the browser has the File System Access picker the file is written straight to the chosen place (no second
  * copy in memory); otherwise it is a normal download. Cancelling the picker is not an error.
- * @returns {Promise<{ via:'picker'|'download'|'cancelled' }>}
+ * @returns {Promise<{ via:'picker'|'download'|'cancelled', error?:Error }>}
  */
 export async function saveExport(blob, fileName, { env = globalThis, download } = {}) {
   const ext = fileName.split('.').pop();
+  let pickerError = null;
   if (typeof env.showSaveFilePicker === 'function') {
     try {
       const handle = await env.showSaveFilePicker({ suggestedName: fileName, types: [{ description: ext === 'webm' ? 'WebM video' : 'MP4 video', accept: { [blob.type || (ext === 'webm' ? 'video/webm' : 'video/mp4')]: [`.${ext}`] } }] });
-      const w = await handle.createWritable();
-      try { await w.write(blob); } finally { await w.close(); }
+      await writeBlobToHandle(handle, blob); // a failed write aborts the stream: no partial file is left behind
       return { via: 'picker' };
     } catch (err) {
-      if (err?.name === 'AbortError') return { via: 'cancelled' };
-      // Anything else (blocked, no permission): fall back to a normal download below.
+      if (err?.name === 'AbortError' && !err.writeFailed) return { via: 'cancelled' };
+      // Anything else (blocked, no permission, a failed write): fall back to a normal download below. The original error is returned, not hidden.
+      pickerError = err;
     }
   }
   const d = download || ((await import('../editor/remotion/exportClient.js')).downloadBlob);
   d(blob, fileName);
-  return { via: 'download' };
+  return pickerError ? { via: 'download', error: pickerError } : { via: 'download' };
 }

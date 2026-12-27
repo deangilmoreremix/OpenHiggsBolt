@@ -18,6 +18,8 @@ http.createServer((req, res) => {
   else { res.writeHead(404); return res.end('not found'); }
   fs.readFile(file, (e, buf) => {
     if (e) { res.writeHead(404); return res.end('not found'); }
+    // TEST STAND-IN, not a production header set: it only mirrors what netlify.toml sends for /video-outreach-app/* (the same CORS / CORP headers),
+    // so the sandboxed export runner (origin null) can load its modules here. The server listens on 127.0.0.1 only.
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless', 'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin' }); // netlify.toml sends Access-Control-Allow-Origin: * for /video-outreach-app/* (the sandboxed export runner has origin null and loads its modules cross-origin)
     res.end(buf);
   });
