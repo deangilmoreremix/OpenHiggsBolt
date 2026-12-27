@@ -54,7 +54,8 @@ export function useEditVideo(editor, apply, scope) {
       seenScope.current = scope;
       const fresh = takeEditVideo(editor);
       if (fresh) taken.current = fresh;
-      const video = fresh || (keyArrived ? taken.current : null);
+      const replay = keyArrived && taken.current && Date.now() - taken.current.at <= TTL;
+      const video = fresh || (replay ? taken.current : null);
       if (video) latest.current(video);
     }, 0);
     return () => clearTimeout(timer);
