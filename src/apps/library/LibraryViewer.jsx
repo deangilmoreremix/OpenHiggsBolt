@@ -45,6 +45,15 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
 
   useEffect(() => setCopied(''), [item.url]);
 
+  // Video Studio reads this hand-off and fills in the prompt. Nothing is generated until the person presses Generate.
+  const regenerate = () => {
+    const ratio = item.parameters?.aspect_ratio || item.parameters?.aspectRatio || null;
+    try {
+      localStorage.setItem('storyboard_to_studio', JSON.stringify({ version: 1, target: 'video', from: 'storyboard', projectName: '', combinedPrompt: item.prompt, aspectRatio: ratio, createdAt: new Date().toISOString() }));
+    } catch { /* storage blocked: the studio still opens */ }
+    window.location.assign('/studio/video');
+  };
+
   const copy = async (what, text) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -87,11 +96,12 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
 
           <h3 className={HEADING}>Actions</h3>
           <div className="flex flex-wrap gap-2">
-            <a href={item.url} download target="_blank" rel="noopener noreferrer" className={`${ACTION} !border-[#22d3ee]/50 !text-[#22d3ee]`}>Download</a>
-            {hosted && <button type="button" onClick={() => copy('link', item.url)} className={ACTION}>{copied === 'link' ? 'Link copied' : 'Copy link'}</button>}
-            <PublishStep mediaUrl={item.url} mediaType="video" title={item.prompt ? item.prompt.slice(0, 50) : undefined} className={ACTION} />
-            <VideoPageStep mediaUrl={item.url} mediaType="video" title={item.prompt} studio={item.studio || undefined} label="Video Page" className={ACTION} />
-            <CaptionStudioAction videoUrl={item.url} className={ACTION} />
+            <a href={item.url} download target="_blank" rel="noopener noreferrer" className={`${ACTION} !border-[#22d3ee]/50 !text-[#22d3ee]`}>Download MP4</a>
+            {hosted && <button type="button" onClick={() => copy('link', item.url)} className={ACTION}>{copied === 'link' ? 'Link copied' : 'Get link'}</button>}
+            <PublishStep mediaUrl={item.url} mediaType="video" title={item.prompt ? item.prompt.slice(0, 50) : undefined} label="Publish to Social" className={ACTION} />
+            <VideoPageStep mediaUrl={item.url} mediaType="video" title={item.prompt} studio={item.studio || undefined} label="Create landing page" className={ACTION} />
+            <CaptionStudioAction videoUrl={item.url} className={ACTION}>💬 Add AI Captions</CaptionStudioAction>
+            {item.prompt && <button type="button" onClick={regenerate} title="Open Video Studio with this prompt" className={ACTION}>Regenerate</button>}
             <PersonalizeVideoAction options={latestCreationToPersonalizeOptions([item], 'video')} className={ACTION} />
             {onSave && <button type="button" onClick={onSave} title="Keep a permanent copy in your account" className={ACTION}>Save to account</button>}
             {onRemove && <button type="button" onClick={onRemove} className={`${ACTION} hover:!text-red-300`}>Remove</button>}

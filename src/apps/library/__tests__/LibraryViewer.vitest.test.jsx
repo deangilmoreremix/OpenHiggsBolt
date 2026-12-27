@@ -23,8 +23,8 @@ describe('LibraryViewer', () => {
   it('plays the video and offers its actions', () => {
     open();
     expect(screen.getByTestId('player').textContent).toBe(item.url);
-    expect(screen.getByRole('link', { name: 'Download' }).getAttribute('href')).toBe(item.url);
-    for (const name of ['Copy link', 'Copy prompt', 'Post to social', 'Video Page', 'Free Captions', 'Personalize', 'Remove']) {
+    expect(screen.getByRole('link', { name: 'Download MP4' }).getAttribute('href')).toBe(item.url);
+    for (const name of ['Get link', 'Copy prompt', 'Post to social', 'Video Page', 'Free Captions', 'Regenerate', 'Personalize', 'Remove']) {
       expect(screen.getByRole('button', { name })).toBeTruthy();
     }
     expect(screen.queryByRole('button', { name: 'Save to account' })).toBeNull();
