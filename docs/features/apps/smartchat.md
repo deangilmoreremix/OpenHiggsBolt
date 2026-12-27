@@ -95,7 +95,7 @@ The chat replies, tool names and numbers come from real runs of the editor with 
 checkouts sit side by side). `smartchat-demo` is a reserved landing-page slug (migration `20261224000000_reserve_smartchat_demo_slug.sql`, not applied by the code
 change) and the page is listed in the sitemap.
 
-Not done: a recorded walkthrough video for `/demos/smartchat`. That page is built from `src/data/studioDemos.ts`, whose entries need a real
-screen recording (`public/demos/<id>.mp4` and `.jpg`); one needs the agent running against a live model, so it has not been recorded yet.
+The recorded walkthrough at `/demos/smartchat` shows `apps/openchatcut` run locally with scripted sample replies in place of a model
+(`e2e/marketing-demos/studios/smart-captures.cjs`, `smart-fake-model.cjs`). Re-record it once the editor is hosted and run with a live model.
 
 Test: `npx vitest run tests/smartchat-demo.vitest.test.tsx src/lib/landingPages/__tests__/serverPublish.test.js`.

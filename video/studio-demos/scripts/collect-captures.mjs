@@ -14,6 +14,9 @@ const CLOCK_OFFSET = 0.05; // measured: click at 21.98 on the trace == ~22.0 on 
 
 const TAGLINES = {
   agentsdr: 'An AI sales rep for your pipeline',
+  microdrama: 'One story idea, one short drama',
+  smartchat: 'Describe the edit, then fine-tune it',
+  smartreports: 'Local business audits you can export',
   image: 'From a sentence to a finished image',
   cinema: 'Cinematic frames, shot in seconds',
   'ai-influencer': 'Design a character in a few clicks',
