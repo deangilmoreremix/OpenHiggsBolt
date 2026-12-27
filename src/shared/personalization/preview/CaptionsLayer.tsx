@@ -13,7 +13,7 @@ import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
 import { resolveCasing, resolveWeight, textTransformOf } from '../captions/captionCustom'
-import { analyzeRuns, pieceStarts, realRuns } from './OutlineStrokeUnderlay'
+import { analyzeRuns, neutralizeBidiOverrides, pieceStarts, realRuns } from './OutlineStrokeUnderlay'
 
 /**
  * The caption line on screen at this frame, with the spoken word highlighted. Plain text, a rounded box and a text shadow, which
@@ -40,8 +40,10 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }
   // Captions designed in the Caption Studio carry their own pages and style: drawn by the same layout the Studio uses.
   if (captions?.enabled && captions.studio) return <StudioCaptionLine studio={captions.studio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
   if (!captions?.enabled || captions.cues.length === 0) return null
-  const cue = activeCue(captions.cues, frame, fps)
-  if (!cue) return null
+  const rawCue = activeCue(captions.cues, frame, fps)
+  if (!rawCue) return null
+  // Bidi overrides in typed text are drawn as embeddings, so the exporter (word by word) and the browser agree (see `neutralizeBidiOverrides`).
+  const cue = rawCue.text !== neutralizeBidiOverrides(rawCue.text) ? { ...rawCue, text: neutralizeBidiOverrides(rawCue.text) } : rawCue
   const st = captions.style
   // Other writing systems: its fonts after the look's own, a smaller size for wide letters, and right-to-left for Arabic and Hebrew.
   // The language is the saved one, or read from the letters when there is none.
