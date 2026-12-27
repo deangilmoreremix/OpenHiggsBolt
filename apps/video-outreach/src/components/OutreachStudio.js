@@ -2922,6 +2922,8 @@ export function OutreachStudio() {
               const made = await voiceFromCache(draft, spoken, async () => {
                 const r = await lv.speakLocal({ text: spoken, voice: draft.voice.localVoice, speed: draft.voice.speed }, { signal: abort.signal });
                 const url = await audio.persistAudio(URL.createObjectURL(r.blob), { upload: uploadToStorage, name: 'greeting' });
+                // persistAudio keeps the browser-only blob: address when the upload fails; a published campaign cannot play that, so this prospect is retried instead of silently getting a dead link.
+                if (url.startsWith('blob:')) throw new Error('The greeting could not be saved. Check your connection and sign-in, then generate again to retry this prospect.');
                 return { url, duration: r.durationSec };
               });
               persist();
@@ -2929,6 +2931,7 @@ export function OutreachStudio() {
             },
           });
           variants = out.variants;
+          lv.releaseLocalVoice().catch(() => {}); // the batch is done: free the model's memory (its files stay downloaded)
           if (out.failed.length) localVoiceNotice = `${out.failed.length} prospect${out.failed.length === 1 ? '' : 's'} could not be voiced (${out.failed.slice(0, 3).map((f) => f.name || f.id).join(', ')}${out.failed.length > 3 ? '…' : ''}: ${out.failed[0].error}). They will hear the fallback greeting. Generate again to retry only those: everything already voiced is reused.`;
         } else ({ variants } = await voiceForContacts({
           text: draft.greeting,
