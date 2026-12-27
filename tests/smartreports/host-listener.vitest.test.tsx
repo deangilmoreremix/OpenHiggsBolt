@@ -129,15 +129,15 @@ describe('SmartReports tab: messages from its frame', () => {
     window.addEventListener('storyboard:send-to', on);
     const fetchSpy = vi.mocked(fetch); const before = fetchSpy.mock.calls.length;
     send(handoff('outreach', body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', industry: 'Plumber', place: 'Austin, TX', category: 'Plumber', email: 'office@acme.example' } })));
-    expect(seen).toEqual([{ target: 'video-outreach' }]);
+    await waitFor(() => expect(seen).toEqual([{ target: 'video-outreach' }]));
     expect(fetchSpy.mock.calls.length).toBe(before);   // nothing leaves the browser
     const d = JSON.parse(localStorage.getItem('outreach-draft-v1') as string);
     expect(d.contacts).toHaveLength(1); expect(d.contacts[0]).toMatchObject({ email: 'office@acme.example', company: 'Acme Plumbing', website: 'https://acme.example/' });
     expect(d.campaign).toBeUndefined();
-    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/draft as a prospect\. Nothing has been sent/);
+    await waitFor(() => expect(container.querySelector('[role="status"]')?.textContent).toMatch(/draft as a prospect\. Nothing has been sent/));
     send(handoff('outreach', body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', email: 'OFFICE@acme.example' } })));   // again: not duplicated
+    await waitFor(() => expect(container.querySelector('[role="status"]')?.textContent).toMatch(/already a contact/));
     expect(JSON.parse(localStorage.getItem('outreach-draft-v1') as string).contacts).toHaveLength(1);
-    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/already a contact/);
     window.removeEventListener('storyboard:send-to', on);
   });
 
@@ -145,13 +145,52 @@ describe('SmartReports tab: messages from its frame', () => {
     const { send, container } = await mount();
     let n = 0; const on = () => { n++; }; window.addEventListener('storyboard:send-to', on);
     send(handoff('outreach'));   // the audit found no email
+    await waitFor(() => expect(container.querySelector('[role="status"]')?.textContent).toMatch(/published no business email/));
     expect(n).toBe(0); expect(localStorage.getItem('outreach-draft-v1')).toBeNull();
-    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/published no business email/);
     localStorage.setItem('outreach-draft-v1', JSON.stringify({ version: 1, campaign: { id: 'c1' } })); const was = localStorage.getItem('outreach-draft-v1');
     send(handoff('outreach', body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', email: 'office@acme.example' } })));
+    await waitFor(() => expect(container.querySelector('[role="status"]')?.textContent).toMatch(/already generated/));
     expect(n).toBe(0); expect(localStorage.getItem('outreach-draft-v1')).toBe(was);
-    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/already generated/);
     window.removeEventListener('storyboard:send-to', on);
+  });
+
+  // Review findings (host side): the draft is written the way Video Outreach's own tab guard expects, and a failed briefing save no longer opens SmartSales with stale facts.
+  it('outreach: while another tab holds the draft lock nothing is written, the person is told why, and Video Outreach does not open', async () => {
+    const request = vi.fn(async (_name: string, _o: unknown, cb: (l: unknown) => unknown) => cb(null));   // ifAvailable: not granted, another tab is editing
+    vi.stubGlobal('navigator', Object.assign(Object.create(window.navigator), { locks: { request } }));
+    const { send, container } = await mount();
+    let n = 0; const on = () => { n++; }; window.addEventListener('storyboard:send-to', on);
+    localStorage.setItem('outreach-draft-v1', JSON.stringify({ version: 1, contacts: [] })); const was = localStorage.getItem('outreach-draft-v1');
+    send(handoff('outreach', body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', email: 'office@acme.example' } })));
+    await waitFor(() => expect(container.querySelector('[role="status"]')?.textContent).toMatch(/open for editing in another tab/));
+    expect(request).toHaveBeenCalledWith('smartvideo-outreach-draft', { ifAvailable: true }, expect.any(Function));
+    expect(n).toBe(0); expect(localStorage.getItem('outreach-draft-v1')).toBe(was);
+    window.removeEventListener('storyboard:send-to', on); vi.unstubAllGlobals();
+  });
+
+  it('outreach: with the lock free the write happens inside it and a waiting Video Outreach tab is told to reload', async () => {
+    const order: string[] = [];
+    const request = vi.fn(async (_n: string, _o: unknown, cb: (l: unknown) => unknown) => { order.push('lock'); const r = cb({}); order.push('unlock'); return r; });
+    class Chan { static sent: unknown[] = []; name: string; constructor(n: string) { this.name = n; } postMessage(m: unknown) { order.push('notify'); Chan.sent.push([this.name, m]); } close() {} }
+    vi.stubGlobal('navigator', Object.assign(Object.create(window.navigator), { locks: { request } })); vi.stubGlobal('BroadcastChannel', Chan);
+    const { send, container } = await mount();
+    send(handoff('outreach', body({ business: { name: 'Acme Plumbing', website: 'https://acme.example/', email: "o'brien@acme.example" } })));
+    await waitFor(() => expect(container.querySelector('[role="status"]')?.textContent).toMatch(/Added to your Video Outreach draft/));
+    expect(JSON.parse(localStorage.getItem('outreach-draft-v1') as string).contacts[0].email).toBe("o'brien@acme.example");   // an apostrophe in the local part is a valid address
+    expect(order).toEqual(['lock', 'unlock', 'notify']);
+    expect(Chan.sent).toEqual([['smartvideo-outreach-draft', { type: 'saved', from: 'smartreports' }]]);
+    vi.unstubAllGlobals();
+  });
+
+  it('practice: when the browser will not keep the briefing, SmartSales is not opened and the person is told (also after the plan check)', async () => {
+    const { send, container } = await mount();
+    const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+    localStorage.setItem(BRIEFING_KEY, JSON.stringify({ v: 1, source: 'lead', businessName: 'Acme Plumbing', facts: [] }));   // an older briefing for a business with the same name
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    send(handoff('practice'));
+    await waitFor(() => expect(container.querySelector('[role="status"]')?.textContent).toMatch(/would not keep the business for SmartSales AI/));
+    expect(open).not.toHaveBeenCalled();
+    set.mockRestore();
   });
 
   it('accepts at most ten handoffs a minute', async () => {

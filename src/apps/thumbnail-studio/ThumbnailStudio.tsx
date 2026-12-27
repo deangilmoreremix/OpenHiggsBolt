@@ -12,7 +12,8 @@ import { PublishStep } from '@/components/SocialPublishProvider'
 import { VideoPageStep } from '@/components/VideoPageStep'
 import ThumbnailDesigner from '@/components/social-publishing/thumbnail/designer/ThumbnailDesigner'
 import type { ThumbData } from '@/components/social-publishing/thumbnail/designer/personalized/data'
-import { clearHandoffSlot, peekHandoffSlot, thumbDataFromHandoff } from '@/src/lib/smartreports/handoff'
+import { peekHandoffSlot, thumbDataFromHandoff } from '@/src/lib/smartreports/handoff'
+import { useConsumeHandoffSlot } from '@/src/lib/smartreports/useHandoffSlot'
 import type { DesignerResult } from '@/components/social-publishing/thumbnail/designer/ThumbnailDesigner'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import type { GeneratedImage, GenerationRequest, SizePreset } from '@/shared/components/ImageGen'
@@ -272,9 +273,11 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
 
   // Tabs
   // A business handed over by a finished SmartReports audit: open the free designer on the Personalize tab with it filled in (nothing is generated or published).
-  const [fromReport] = useState(() => peekHandoffSlot('thumbnail'))
-  useEffect(() => { clearHandoffSlot('thumbnail') }, [])
+  // The one-use slot is cleared only once the designer tab has actually shown it (not on mount), so a remount or an error before that point does not lose the business, and
+  // it is read again when the designer tab is opened in case the hand-over arrived after this studio was already mounted.
+  const [fromReport, setFromReport] = useState(() => peekHandoffSlot('thumbnail'))
   const [activeTab, setActiveTab] = useState<'generate' | 'design' | 'mine' | 'community'>(fromReport ? 'design' : 'generate')
+  useConsumeHandoffSlot('thumbnail', activeTab === 'design', fromReport, setFromReport)
 
   // Generate form
   const [prompt, setPrompt] = useState('')

@@ -18,7 +18,7 @@ import { openSmartSalesHref } from '@/src/lib/smartsalesNav';
 import { openBusinessPractice } from '@/src/lib/smartsalesLinks.js';
 import { OPEN_VIDEO_PAGES_EVENT } from '@/src/apps/video-pages/LandingPagePicker';
 import { useDemoPersonalize } from '@/src/shared/personalization/DemoPersonalizeProvider';
-import { HANDOFF_ACTIONS, addProspectToDraft, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, saveHandoffSlot, withAuditParams } from '@/src/lib/smartreports/handoff';
+import { HANDOFF_ACTIONS, addProspectToDraftLocked, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, saveHandoffSlot, withAuditParams } from '@/src/lib/smartreports/handoff';
 
 export const SMARTREPORTS_SOURCE_URL = 'https://github.com/deangilmoreremix/openhiggsbolt/tree/main/apps/smartreports';
 const SESSION_ENDPOINT = '/api/smartreports/session';
@@ -64,13 +64,19 @@ function Notice({ title, text, action }) {
 }
 
 /** What happens when the framed service hands a business to one of this app's studios. It only opens the studio with the business filled in: nothing is created, published or sent. Returns a short notice when it could not. */
-export function runHandoff({ action, payload }, { requireEntitlement, openPersonalize, store } = {}) {
+export function runHandoff({ action, payload }, { requireEntitlement, openPersonalize, store, notify } = {}) {
   if (action === 'practice') {
     const briefing = briefingFromHandoff(payload);
     if (!briefing) return 'That business could not be opened in SmartSales AI.';
-    const go = () => { saveBriefing(briefing); openSmartSalesHref(openBusinessPractice({ source: 'smartreports', businessName: briefing.businessName })); };
-    if (typeof requireEntitlement === 'function') void requireEntitlement(ENTITLEMENTS.SMART_SALES_AI, go); else go(); // SmartSales AI keeps its own purchase check
-    return '';
+    // saveBriefing keeps the older briefing when the browser will not store a new one, and SmartSales would then practise with that business's facts instead. So it opens only after a save.
+    const go = () => {
+      if (!saveBriefing(briefing)) return 'This browser would not keep the business for SmartSales AI, so practice was not opened.';
+      openSmartSalesHref(openBusinessPractice({ source: 'smartreports', businessName: briefing.businessName }));
+      return '';
+    };
+    // SmartSales AI keeps its own purchase check; when that runs later, a failure reaches the person through notify.
+    if (typeof requireEntitlement === 'function') { void requireEntitlement(ENTITLEMENTS.SMART_SALES_AI, () => { const m = go(); if (m && typeof notify === 'function') notify(m); }); return ''; }
+    return go();
   }
   if (action === 'thumbnail') {
     if (!saveHandoffSlot(payload, 'thumbnail')) return 'This browser would not keep the business for the thumbnail designer.';
@@ -96,14 +102,21 @@ export function runHandoff({ action, payload }, { requireEntitlement, openPerson
   if (action === 'outreach') {
     // Adds the audited business to the Video Outreach campaign DRAFT as a prospect (it needs the business email the website published), then opens Video Outreach, an
     // add-on that keeps its own purchase check. Nothing is sent, scheduled or published: the person uses the studio's own buttons.
-    const added = addProspectToDraft(payload, store);
-    if (!added.ok) {
-      return added.reason === 'no-email' ? 'This website published no business email, so there is nothing to add to a campaign. Add the contact in Video Outreach.'
-        : added.reason === 'campaign' ? 'Your current Video Outreach campaign is already generated, so it was left as it is. Finish or clear it, then try again.'
-        : added.reason === 'full' ? 'Your Video Outreach campaign is full.' : 'This browser would not keep the contact for Video Outreach.';
-    }
-    window.dispatchEvent(new CustomEvent('storyboard:send-to', { detail: { target: 'video-outreach' } }));
-    return added.status === 'exists' ? 'That business is already a contact in your Video Outreach draft.' : 'Added to your Video Outreach draft as a prospect. Nothing has been sent.';
+    // The write waits for the draft's Web Lock (see addProspectToDraftLocked), so it is asynchronous: the result reaches the person through notify.
+    const say = (m) => { if (typeof notify === 'function') notify(m); };
+    void addProspectToDraftLocked(payload, store).then((added) => {
+      if (!added.ok) {
+        say(added.reason === 'no-email' ? 'This website published no business email, so there is nothing to add to a campaign. Add the contact in Video Outreach.'
+          : added.reason === 'campaign' ? 'Your current Video Outreach campaign is already generated, so it was left as it is. Finish or clear it, then try again.'
+          : added.reason === 'full' ? 'Your Video Outreach campaign is full.'
+          : added.reason === 'busy' ? 'Video Outreach is open for editing in another tab, so nothing was added (it would be overwritten). Close that tab, or add the contact there, then try again.'
+          : 'This browser would not keep the contact for Video Outreach.');
+        return;
+      }
+      window.dispatchEvent(new CustomEvent('storyboard:send-to', { detail: { target: 'video-outreach' } }));
+      say(added.status === 'exists' ? 'That business is already a contact in your Video Outreach draft.' : 'Added to your Video Outreach draft as a prospect. Nothing has been sent.');
+    });
+    return '';
   }
   return '';
 }
@@ -169,7 +182,10 @@ export default function SmartReports() {
         const msg = parseHandoff(e.data);
         if (!msg || handoffsRef.current.length >= HANDOFF_LIMIT) return;
         handoffsRef.current.push(t0);
-        setNotice(runHandoff(msg, { requireEntitlement, openPersonalize }));
+        // Clear the last notice first: a result that arrives later (after the plan check or the draft lock) is delivered through notify and must not be wiped by this call.
+        setNotice('');
+        const said = runHandoff(msg, { requireEntitlement, openPersonalize, notify: setNotice });
+        if (said) setNotice(said);
         return;
       }
       if (e.data?.type !== 'smartreports:reauth') return;
