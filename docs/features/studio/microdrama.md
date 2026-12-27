@@ -7,29 +7,27 @@ pr: none
 route: Studio > AI Micro Drama
 code:
   - src/apps/microdrama/MicroDramaStudio.jsx
+  - src/apps/microdrama/ProjectView.jsx
   - app/api/microdrama/[[...path]]/route.ts
   - apps/microdrama/gateway/app.py
 ---
 
 ## What it does
 
-Turns a story idea, or your own scene script, into a short drama. It writes the script, designs the storyboard, generates frames and clips with the user's MuAPI key, and joins them. The pipeline is the unmodified upstream Open AI Micro Drama Generator.
+Turns a story idea, or your own scene script, into a short drama on the user's MuAPI key. "Make my drama" does it in one click (the unmodified upstream Open AI Micro Drama Generator). "Step by step" saves a project with seven steps: Settings, Script (with AI rewrite), Assets (reusable characters, locations, props), Storyboard, Video, Voice (voices and lip sync) and Export (MP4 plus SRT). Each paid button shows the cost estimate first and runs only after Confirm.
 
-## Where it lives
+## Where in the app
 
-Studio menu, Video & Audio, Ready-made formats: `/studio/microdrama`. Needs sign-in, a saved MuAPI key and the deployed gateway.
+Studio menu, Video & Audio, Ready-made formats: `/studio/microdrama`. Projects and earlier one-click dramas are listed on the same page.
 
-## Key code paths
+## Depends on
 
-- `src/apps/microdrama/MicroDramaStudio.jsx`
-- `app/api/microdrama/[[...path]]/route.ts`
-- `apps/microdrama/gateway/` (runs one upstream job per process)
-- `apps/microdrama/upstream/` (one approved edit, see `apps/microdrama/UPSTREAM.md`)
-
-## Set-up
-
-Deploy `apps/microdrama/beam_app.py`, then set `MICRODRAMA_GATEWAY_URL` and `MICRODRAMA_GATEWAY_TOKEN` in Netlify.
+Sign-in, a saved MuAPI key and the deployed gateway (`apps/microdrama/gateway/`, contract in `apps/microdrama/STUDIO_API.md`). Proxy: `app/api/microdrama/[[...path]]/route.ts`. Deploy `apps/microdrama/beam_app.py`, then set `MICRODRAMA_GATEWAY_URL` and `MICRODRAMA_GATEWAY_TOKEN` in Netlify.
 
 ## Limits
 
-Shape (16:9, 9:16, 1:1), clip length (5 or 10s) and video model are selectable; no voiceover, captions or editing. Jobs and finished videos are kept on the gateway's disk, so download them.
+Clips are 5 or 10 seconds; shape is 16:9, 9:16 or 1:1. One running action per user. One-click jobs have no estimate or editing and are kept only briefly. Scenes, assets and shots can be edited or removed, not added by hand.
+
+## How to test
+
+`npx vitest run tests/microdrama-studio.vitest.test.tsx tests/microdrama-route.vitest.test.ts`

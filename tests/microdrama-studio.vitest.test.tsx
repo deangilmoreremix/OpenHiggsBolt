@@ -9,11 +9,12 @@ const reply = (data: unknown, ok = true) => ({ ok, status: ok ? 200 : 503, json:
 const click = (selector: string) => fireEvent.click(document.querySelector(selector)!);
 const pick = (btn: string, label: string) => { click(btn); fireEvent.click(screen.getAllByText(label).at(-1)!); };
 const type = (value: string) => fireEvent.change(document.querySelector('#md-prompt-textarea')!, { target: { value } });
-const generate = () => screen.getByRole('button', { name: 'Generate' }) as HTMLButtonElement;
+const generate = () => screen.getByRole('button', { name: 'Make my drama' }) as HTMLButtonElement;
+const calls = (method: string, end: string) => (globalThis.fetch as any).mock.calls.filter(([url, init]: any[]) => (init?.method || 'GET') === method && url.endsWith(end));
 
 describe('AI Micro Drama screen', () => {
   const fetchMock = vi.fn();
-  beforeEach(() => { localStorage.clear(); fetchMock.mockReset(); vi.stubGlobal('fetch', fetchMock); });
+  beforeEach(() => { localStorage.clear(); fetchMock.mockReset(); fetchMock.mockResolvedValue(reply({ projects: [] })); vi.stubGlobal('fetch', fetchMock); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
   it('gives every control its own hover help', () => {
@@ -21,12 +22,12 @@ describe('AI Micro Drama screen', () => {
     pick('#md-mode-btn', 'Script to Video');
     click('#md-advanced-btn');
     const controls = [...document.querySelectorAll('textarea, input, button[id^="md-"]'), generate()];
-    expect(controls).toHaveLength(11);
+    expect(controls).toHaveLength(12);
     for (const c of controls) expect(findHelp(c as HTMLElement)?.entry.summary, c.id || c.textContent!).toBeTruthy();
   });
 
   it('sends the chosen controls and shows the finished video', async () => {
-    fetchMock.mockImplementation(async (_url, init) => reply(init?.method === 'POST'
+    fetchMock.mockImplementation(async (url, init) => reply(url.endsWith('/projects') ? { projects: [] } : init?.method === 'POST'
       ? { job_id: 'a'.repeat(32) }
       : { status: 'completed', progress: 100, video_url: 'https://x/v.mp4' }));
     render(<MicroDramaStudio />);
@@ -38,7 +39,7 @@ describe('AI Micro Drama screen', () => {
     type('two bakers');
     fireEvent.click(generate());
     await waitFor(() => expect(document.querySelector('video')?.getAttribute('src')).toBe('https://x/v.mp4'));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ idea: 'two bakers', aspect_ratio: '9:16', clip_seconds: 10, video_model: 'kling' });
+    expect(JSON.parse(calls('POST', '/jobs')[0][1].body)).toMatchObject({ idea: 'two bakers', aspect_ratio: '9:16', clip_seconds: 10, video_model: 'kling' });
   });
 
   const saved = () => localStorage.setItem(scopedPersistKey('microdrama_jobs_v1'), JSON.stringify(
@@ -49,7 +50,7 @@ describe('AI Micro Drama screen', () => {
     fetchMock.mockResolvedValue(reply({ status: 'completed', progress: 100, video_url: 'https://x/fresh.mp4' }));
     render(<MicroDramaStudio />);
     await waitFor(() => expect(document.querySelector('video')?.getAttribute('src')).toBe('https://x/fresh.mp4'));
-    expect(fetchMock.mock.calls[0][0]).toBe(`/api/microdrama/jobs/${'b'.repeat(32)}`);
+    expect(calls('GET', `/api/microdrama/jobs/${'b'.repeat(32)}`)).toHaveLength(1);
   });
 
   it('says so when a saved drama is gone from the server', async () => {
@@ -69,5 +70,65 @@ describe('AI Micro Drama screen', () => {
     screen.getByText('This video could not be loaded. Reload the page to try again.');
     expect(screen.queryByText('Download')).toBeNull();
     expect(document.querySelector('video')).toBeNull();
+  });
+});
+
+describe('AI Micro Drama step-by-step project', () => {
+  const id = 'c'.repeat(32);
+  const base = () => ({
+    id, settings: { mode: 'idea2video', idea: 'two bakers', script: '', title: '', style: 'Cinematic', notes: '', aspect_ratio: '16:9', clip_seconds: 5, video_model: 'seedance' },
+    story: 'Once', scenes: [{ id: 's1', title: 'Dawn', script: 'INT. BAKERY' }],
+    assets: [{ id: 'a1', kind: 'character', name: 'Mo', description: 'baker', outfit: '', voice_id: '', image_url: null, status: 'failed', error: 'model said no' }],
+    shots: [], export: { video_url: null, srt_url: null, skipped: [] }, task: { action: null, running: false, message: '', done: 0, total: 0, error: null },
+  });
+  const fetchMock = vi.fn();
+  let project: any;
+  beforeEach(() => {
+    localStorage.clear();
+    project = base();
+    fetchMock.mockReset();
+    fetchMock.mockImplementation(async (url: string, init?: any) => {
+      if (url.endsWith('/projects') && !init?.method) return reply({ projects: [{ id, title: 'Bakers', updated: 0 }] });
+      if (url.endsWith('/estimate')) return reply({ total: 0.25, items: 1, unpriced: 0 });
+      if (init?.method === 'PATCH') project = { ...project, ...JSON.parse(init.body) };
+      if (url.endsWith('/actions')) project = { ...project, task: { ...project.task, running: true, message: 'Drawing', total: 1 } };
+      return reply(project);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+  });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+  const posted = (end: string) => fetchMock.mock.calls.filter(([url, init]) => url.endsWith(end) && init?.method);
+  const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+
+  it('creates a project from the settings without running anything paid', async () => {
+    render(<MicroDramaStudio />);
+    type('two bakers');
+    press('Step by step');
+    await screen.findByDisplayValue('INT. BAKERY');
+    expect(JSON.parse(posted('/projects')[0][1].body).settings).toMatchObject({ idea: 'two bakers', mode: 'idea2video', clip_seconds: 5 });
+    expect(posted('/actions')).toHaveLength(0);
+    expect(posted('/jobs')).toHaveLength(0);
+  });
+
+  it('saves an edit, shows the cost, and runs only after Confirm', async () => {
+    render(<MicroDramaStudio />);
+    fireEvent.click(await screen.findByText('Bakers'));
+    await screen.findByDisplayValue('INT. BAKERY');
+    press('Assets');
+    screen.getByText('Failed: model said no');
+    const name = screen.getByDisplayValue('Mo');
+    fireEvent.change(name, { target: { value: 'Moe' } });
+    fireEvent.blur(name);
+    press('Make image');
+    await screen.findByText('About $0.25 for 1 item');
+    expect(posted('/actions')).toHaveLength(0);
+    // The edit was saved before the cost was asked for.
+    const order = fetchMock.mock.calls.map(([url, init]) => init?.method === 'PATCH' ? 'patch' : url.endsWith('/estimate') ? 'estimate' : '').filter(Boolean);
+    expect(order).toEqual(['patch', 'estimate']);
+    expect(JSON.parse(posted(id)[0][1].body).assets[0]).toMatchObject({ id: 'a1', name: 'Moe' });
+    press('Confirm: Make image');
+    await screen.findByText('Drawing 0/1');
+    expect(JSON.parse(posted('/actions')[0][1].body)).toEqual({ action: 'images', ids: ['a1'] });
   });
 });
