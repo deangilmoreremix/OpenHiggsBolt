@@ -3,6 +3,7 @@
  * small expression tree (never eval), a countdown has one real deadline, and no payment details are ever handled.
  */
 import { ctaHref, isCalendarUrl } from '../templates.js';
+import { CHECKOUT_HOSTS } from './checkoutHosts.js';
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -66,7 +67,7 @@ export function formatPrice(pkg, locale = 'en-US') {
 // checkout and conversion actions (VP-086, 087, 090)
 
 /** Hosted checkout providers that handle the payment themselves. The page only links to them. */
-export const CHECKOUT_HOSTS = Object.freeze(['buy.stripe.com', 'checkout.stripe.com', 'paypal.com', 'paypal.me', 'gumroad.com', 'lemonsqueezy.com', 'paddle.com', 'square.link', 'checkout.square.site', 'myshopify.com', 'shop.app', 'ko-fi.com', 'buymeacoffee.com', 'samcart.com', 'thrivecart.com', 'payhip.com']);
+export { CHECKOUT_HOSTS };
 /**
  * A safe link to a checkout page: https, no credentials, no payment data in the URL, and either a known hosted
  * provider or a host the owner approved (`extraHosts`). Returns '' otherwise, so a bad link shows no button.
@@ -103,6 +104,43 @@ export function sanitizeAfterSubmit(raw, { pageUrl = '' } = {}) {
   if (a.kind === 'download') { const href = ctaHref('download', a.url); return href ? { kind: 'download', url: href, message } : { kind: 'message', message, rejected: 'The download must be an https link' }; }
   if (a.kind === 'scroll') return /^#[A-Za-z][A-Za-z0-9_-]{0,40}$/.test(String(a.value || '')) ? { kind: 'scroll', value: a.value, message } : { kind: 'message', message, rejected: 'Not a valid section' };
   return { kind: 'message', message };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// conversion action rules (VP-090): "when this answer is X, send the visitor here"
+
+export const RULE_OPS = Object.freeze([
+  { value: 'is', label: 'is' }, { value: 'is_not', label: 'is not' }, { value: 'contains', label: 'contains' }, { value: 'has_answer', label: 'has any answer' },
+]);
+export const MAX_AFTER_RULES = 5;
+const RULE_KEY = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
+const normAnswer = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** Up to five rules, each with a form-box key, a test, and where to send the visitor (a thank-you button or an https redirect). Rules that are incomplete or unsafe are dropped, never half-kept. */
+export function sanitizeAfterRules(raw, { pageUrl = '' } = {}) {
+  const out = [];
+  (Array.isArray(raw) ? raw : []).forEach((r, i) => {
+    if (out.length >= MAX_AFTER_RULES || !r || typeof r !== 'object') return;
+    const key = clip(r.key, 40); if (!RULE_KEY.test(key)) return;
+    const op = RULE_OPS.some((o) => o.value === r.op) ? r.op : 'is';
+    const value = clip(r.value, 80); if (op !== 'has_answer' && !value) return;
+    const action = r.action === 'redirect' ? 'redirect' : 'button';
+    const dest = sanitizeAfterSubmit({ kind: 'redirect', url: r.url }, { pageUrl });
+    if (dest.kind !== 'redirect') return;
+    out.push({ id: clip(r.id, 30).replace(/[^A-Za-z0-9_-]/g, '') || `rule${i + 1}`, key, op, value: op === 'has_answer' ? '' : value, action, url: dest.url, buttonText: clip(r.buttonText, 40) || 'Continue' });
+  });
+  return out;
+}
+
+/** The first rule whose test holds for what the visitor typed (answers keyed by box key), or null. Comparisons ignore case and extra spaces; nothing is inferred from anything the visitor did not type. */
+export function matchAfterRule(rules, answers) {
+  const a = answers && typeof answers === 'object' ? answers : {};
+  for (const r of Array.isArray(rules) ? rules : []) {
+    const have = normAnswer(a[r.key]); const want = normAnswer(r.value);
+    const ok = r.op === 'has_answer' ? have !== '' : r.op === 'is_not' ? have !== want : r.op === 'contains' ? want !== '' && have.includes(want) : have === want && want !== '';
+    if (ok) return r;
+  }
+  return null;
 }
 
 /** Thank-you text with the visitor's own first name only when it is known, never a half-filled sentence. */

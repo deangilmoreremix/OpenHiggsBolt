@@ -1,0 +1,24 @@
+---
+name: Outcomes page (/outcomes)
+area: studio
+status: beta
+added: 2026-12-27
+pr: deangilmoreremix/openhiggsbolt#0
+route: /outcomes; public, no sign-in
+code:
+  - app/outcomes/page.js
+  - src/studioGuides/outcomes.js
+  - tests/outcomes-page.vitest.test.ts
+---
+
+## What it does
+Visitors pick a goal (for example "Direct a film from an idea") and see the studios for it. Each tile opens the studio's guide, with a second link to its demo where one exists.
+
+## Where in the app
+Public page, not in the studio menu: open `/outcomes`, linked as "Outcomes" from the landing page header and footer and from the header of the guide and demo pages.
+
+## Depends on
+The goals in `src/studioGuides/outcomes.js`, studio names and descriptions in `components/studioMenuGroups.js`, the studio guides and `src/data/studioDemos.ts`. A new studio tab must be added to a goal (the test fails otherwise).
+
+## How to test
+`npx vitest run tests/outcomes-page.vitest.test.ts`, then open `/outcomes` signed out.

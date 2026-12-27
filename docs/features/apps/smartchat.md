@@ -98,7 +98,7 @@ change) and the page is listed in the sitemap.
 
 The page opens with an AI-generated header image (`public/smartchat/header.webp`, cyan, made with ElevenLabs `gpt-image-2.5-sunburst`, no text in the picture; the title is written in the page, over the picture). It is shown top-aligned so the preview frame at the top of the artwork is not cut off. HB's studio cards are text and icons, so the picture is used only on this page.
 
-Not done: a recorded walkthrough video for `/demos/smartchat`. That page is built from `src/data/studioDemos.ts`, whose entries need a real
-screen recording (`public/demos/<id>.mp4` and `.jpg`); one needs the agent running against a live model, so it has not been recorded yet.
+The recorded walkthrough at `/demos/smartchat` shows `apps/openchatcut` run locally with scripted sample replies in place of a model
+(`e2e/marketing-demos/studios/smart-captures.cjs`, `smart-fake-model.cjs`). Re-record it once the editor is hosted and run with a live model.
 
 Test: `npx vitest run tests/smartchat-demo.vitest.test.tsx src/lib/landingPages/__tests__/serverPublish.test.js`.

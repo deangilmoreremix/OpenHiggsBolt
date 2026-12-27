@@ -333,6 +333,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
           <div className="flex gap-5">
             <a href="#studio" className="hover:text-white">Studio</a>
             <a href="#faq" className="hover:text-white">FAQ</a>
+            <Link href="/outcomes" className="hover:text-white">Outcomes</Link>
             <Link href="/studios" className="hover:text-white">Studio guides</Link>
           </div>
         </Reveal>

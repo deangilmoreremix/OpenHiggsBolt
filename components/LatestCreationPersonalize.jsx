@@ -9,7 +9,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
-import { liveStudioHistory, listAccountGenerations } from '@/src/lib/accountGenerations.js';
+import { ACCOUNT_LIBRARY_CHANGED, liveStudioHistory, listAccountGenerations } from '@/src/lib/accountGenerations.js';
 import {
   LATEST_CREATION_EMPTY_HINT,
   PERSONALIZE_CHROME_STUDIOS,
@@ -42,12 +42,21 @@ export function useLatestCreationOptions(studioTab, originStudio) {
 
   useEffect(() => {
     let cancelled = false;
+    let latest = 0;
     const refresh = () => {
-      loadLatestCandidates().then((list) => { if (!cancelled) setItems(list); });
+      // Only the newest request may set the list: a slower, older one must not overwrite a newer answer.
+      const mine = ++latest;
+      loadLatestCandidates().then((list) => { if (!cancelled && mine === latest) setItems(list); });
     };
     refresh();
     window.addEventListener('focus', refresh);
-    return () => { cancelled = true; window.removeEventListener('focus', refresh); };
+    // A save or removal in the Library tab (or a finished result) reloads the buttons without waiting for a focus change.
+    window.addEventListener(ACCOUNT_LIBRARY_CHANGED, refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener(ACCOUNT_LIBRARY_CHANGED, refresh);
+    };
   }, [studioTab]);
 
   return useMemo(

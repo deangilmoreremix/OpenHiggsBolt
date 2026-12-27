@@ -41,3 +41,10 @@ export async function clearContactVariant(db, userId, pageId, contactId) {
   const { variant: _old, profileRevision: _rev, ...rest } = contact.fields && typeof contact.fields === 'object' ? contact.fields : {};
   return saveFields(db, userId, pageId, contactId, rest);
 }
+
+/** Revoke (true) or restore (false) ONE contact's personal link without deleting the contact: the link shows the generic page, no name, no variant. */
+export async function setLinkRevoked(db, userId, pageId, contactId, revoked) {
+  const { contact } = await ownedContact(db, userId, pageId, contactId);
+  const { linkRevoked: _old, ...rest } = contact.fields && typeof contact.fields === 'object' ? contact.fields : {};
+  return saveFields(db, userId, pageId, contactId, revoked ? fitFields({ ...rest, linkRevoked: true }) : rest);
+}
