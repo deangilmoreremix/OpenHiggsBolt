@@ -84,6 +84,7 @@ class DiscoveredAsset(BaseModel):
     orientation: Optional[str] = None  # landscape | portrait | square
     transparency_hint: Optional[str] = None  # likely | possible | unlikely (from file type and name, not pixels)
     reason: Optional[str] = None  # one readable line on why it was classified this way
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 # ── Business information ─────────────────────────────────────────────────────
@@ -93,6 +94,7 @@ class BusinessContact(BaseModel):
     source_url: str
     method: str  # mailto | tel | json-ld | microdata | page-text | obfuscated-decoded
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class BusinessHours(BaseModel):
@@ -123,6 +125,7 @@ class ProductCatalogItem(BaseModel):
     video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one product (a demonstration), never guessed
     benefits: list[str] = Field(default_factory=list)  # the product page's own "Benefits" / "Why you'll love it" list, read only on a page about this one product
     purchase_url: Optional[str] = None  # where the page lets a shopper buy it (an offer's own address, or an add-to-cart / buy link on its page), never guessed
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class ServiceCatalogItem(BaseModel):
@@ -143,6 +146,7 @@ class ServiceCatalogItem(BaseModel):
     featured: Optional[bool] = None
     booking_url: Optional[str] = None  # where the page lets a customer book it (a reserve action, an offer address, or a booking link on its page), never guessed
     video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one service (a demonstration), never guessed
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class Testimonial(BaseModel):
@@ -166,6 +170,7 @@ class Testimonial(BaseModel):
     published_by: Optional[str] = None  # "third_party" when the quote comes from a review platform's widget or page; None = the site's own
     source_name: Optional[str] = None  # the platform / publisher named by the markup ("Google", "Trustpilot" ...)
     platform: Optional[str] = None  # google | yelp | trustpilot | facebook | tripadvisor | ... when recognised
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class RatingSummary(BaseModel):
@@ -200,6 +205,7 @@ class Offer(BaseModel):
     source_url: str
     method: str  # json-ld | page-text | tracked-element
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class VideoItem(BaseModel):
@@ -212,6 +218,7 @@ class VideoItem(BaseModel):
     source_url: str  # the page the video was found on
     method: str  # video-tag | iframe | json-ld | og-video | link
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class ContactPoint(BaseModel):
@@ -226,6 +233,7 @@ class ContactPoint(BaseModel):
     location_id: Optional[str] = None
     location_name: Optional[str] = None
     contact_type: Optional[str] = None  # schema.org ContactPoint.contactType as published ("customer service", "sales" ...)
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class SellingPoint(BaseModel):
@@ -234,6 +242,7 @@ class SellingPoint(BaseModel):
     source_url: str
     method: str  # page-text
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class FaqItem(BaseModel):
@@ -242,6 +251,7 @@ class FaqItem(BaseModel):
     source_url: str
     method: str  # json-ld | page-markup
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class FaqQuestion(BaseModel):
@@ -251,6 +261,7 @@ class FaqQuestion(BaseModel):
     source_url: str
     method: str  # json-ld | page-markup
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class PublishedEvent(BaseModel):
@@ -262,6 +273,7 @@ class PublishedEvent(BaseModel):
     source_url: str
     method: str  # json-ld
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class CallToAction(BaseModel):
@@ -272,6 +284,7 @@ class CallToAction(BaseModel):
     source_url: str
     confidence: float
     method: Optional[str] = None  # anchor-text | booking-platform | cta-class (added in Phase 26; older rows have none)
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class BrandProfile(BaseModel):
@@ -297,6 +310,7 @@ class BrandProfile(BaseModel):
     tone_of_voice: Optional[str] = None
     source_url: str
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class HistoryFact(BaseModel):
@@ -306,6 +320,7 @@ class HistoryFact(BaseModel):
     source_url: str
     method: str  # json-ld | page-text
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class PersonFact(BaseModel):
@@ -317,6 +332,7 @@ class PersonFact(BaseModel):
     source_url: str
     method: str  # json-ld | page-markup
     confidence: float
+    basis: Optional[str] = None  # extracted | inferred: read as published vs. decided by a rule (provenance.py); the source address is source_url
 
 
 class BusinessProfile(BaseModel):
@@ -349,6 +365,7 @@ class BusinessProfile(BaseModel):
     selling_points: list[SellingPoint] = Field(default_factory=list)
     about_text: Optional[str] = None
     about_source_url: Optional[str] = None
+    about_method: Optional[str] = None  # json-ld | meta-tag | page-text: how the description was read (VO-05)
     content_hash: Optional[str] = None  # fingerprint of extracted facts, for change detection
     ctas: list[CallToAction] = Field(default_factory=list)
     # Phase 26 (site_signals.py). Every row carries source_url, method and confidence. Empty when the site publishes nothing.
@@ -362,6 +379,10 @@ class BusinessProfile(BaseModel):
     # Questions the site published with no answer text ("question found, answer needed"). Additive; never holds an answer.
     unanswered_questions: list[FaqQuestion] = Field(default_factory=list)
     events: list[PublishedEvent] = Field(default_factory=list)
+    # VO-05: where the business name came from (as published), and a per-section summary of extracted vs inferred facts (provenance.py).
+    name_source_url: Optional[str] = None
+    name_method: Optional[str] = None
+    provenance: dict[str, dict] = Field(default_factory=dict)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
 
@@ -387,6 +408,7 @@ class DiscoveryResponse(BaseModel):
     business_profile: Optional[BusinessProfile] = None
     duration_ms: int = 0
     cache_hit: bool = False
+    cached_at: Optional[str] = None  # when a cache_hit result was first read from the site (ISO time)
     compute_estimate_cents: Optional[float] = None
     error: Optional[str] = None
     usage: Optional["JobUsage"] = None  # per-job metering (Phase 26); no billing logic

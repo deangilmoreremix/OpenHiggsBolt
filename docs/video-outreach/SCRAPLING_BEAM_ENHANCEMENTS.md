@@ -28,3 +28,7 @@ Netlify serves a hand-maintained copy under `netlify/functions/_personalization`
 ## Environment variable names (no values)
 
 `BEAM_DISCOVERY_URL`, `BEAM_DISCOVERY_SECRET`, `INTERNAL_FUNCTION_SECRET`, `NEXT_PUBLIC_SITE_URL`. Worker: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_TIMEOUT_MS`, `ALLOW_UNAUTHENTICATED_DEV`.
+
+## VO-05 worker additions (source only, not deployed)
+
+Worker `2026.12.27`: `basis` (extracted/inferred) on every fact and `business_profile.provenance`, finished-result cache, shared per-host throttle, job progress in the checkpoint row, headless-browser limit, stable asset ids. See `services/scrapling-worker/README.md` and `docs/video-outreach/evidence/vo-05-worker-reconciliation.md`. The worker in `remix-new-editor` `develop` has diverged from this one (finding in that file); it was not updated.

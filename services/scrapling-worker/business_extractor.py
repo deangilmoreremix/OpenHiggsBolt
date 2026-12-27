@@ -1483,7 +1483,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 tel, mail = _s(node.get("telephone")), _s(node.get("email"))
                 branch_only = "place" in kinds   # a Place under `location` is a branch, not the business itself
                 if not branch_only:
-                    profile.name = profile.name or _s(node.get("name"))
+                    if not profile.name and _s(node.get("name")):
+                        profile.name, profile.name_source_url, profile.name_method = _s(node.get("name")), url, "json-ld"
                 if not profile.category:
                     profile.category = _business_category(node, kinds)
                 _specialties(node, url, profile.selling_points, special_seen)
@@ -1636,7 +1637,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         if profile.about_text is None and re.search(r"about|our-story|who-we-are|team", urlparse(url).path, re.I):
             about = _about_text(page)
             if about:
-                profile.about_text, profile.about_source_url = about, url
+                profile.about_text, profile.about_source_url, profile.about_method = about, url, "page-text"
         for el in page.css("video[src], video source[src]"):
             v = urljoin(url, el.attrib.get("src", ""))
             if urlparse(v).scheme in ("http", "https") and v not in profile.videos:
@@ -1728,7 +1729,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             def meta(sel: str) -> str | None:
                 els = page.css(sel)
                 return _s(els[0].attrib.get("content")) if len(els) else None
-            profile.name = profile.name or meta('meta[property="og:site_name"]')
+            if not profile.name and meta('meta[property="og:site_name"]'):
+                profile.name, profile.name_source_url, profile.name_method = meta('meta[property="og:site_name"]'), url, "opengraph"
             desc = meta('meta[name="description"]') or meta('meta[property="og:description"]')
             if desc:
                 brand.messaging, brand_touched = desc, True
@@ -1763,6 +1765,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     if profile.about_text is None and json_ld_about:
         # What the business wrote about itself in its structured data beats the first paragraph of a page that happens to be first.
         profile.about_text, profile.about_source_url = json_ld_about
+        profile.about_method = "json-ld"
     if profile.about_text is None and pages:
         first = next(iter(pages.values()))
         try:
@@ -1776,6 +1779,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     break
             profile.about_text = summary if 30 <= len(summary) <= 300 else _about_text(sel)
             profile.about_source_url = website_url if profile.about_text else None
+            profile.about_method = ("meta-tag" if summary and profile.about_text == summary else "page-text") if profile.about_text else None
         except Exception:
             pass
     if brand_touched:
@@ -1826,7 +1830,7 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
         return profile
     kept = BusinessProfile(website=profile.website, extraction_method=profile.extraction_method, extracted_at=profile.extracted_at)
     if "info" in wanted:
-        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "faqs", "events", "history", "people"):
+        for f in ("name", "name_source_url", "name_method", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "about_method", "faqs", "events", "history", "people"):
             setattr(kept, f, getattr(profile, f))
     if "contact" in wanted:
         kept.phone, kept.email, kept.social_profiles = profile.phone, profile.email, profile.social_profiles
