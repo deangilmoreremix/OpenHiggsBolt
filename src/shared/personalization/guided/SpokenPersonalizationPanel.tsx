@@ -133,7 +133,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
     saveEntries([...keep, ...mine]); setSaved((n) => n + 1); setError(null)
   }
 
-  const useLine = (text: string) => {
+  const pickSuggestedLine = (text: string) => {
     const mine = script.trim() !== '' && script !== DEFAULT_SCRIPT && !suggested.scripts.some((x) => x.text === script.trim())
     setScript(mine ? `${script.trim()} ${text}` : text)
   }
@@ -208,7 +208,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
               <div style={hintStyle}>Lines from their website, in {suggested.wording}. Pick one to edit; nothing is spoken until you press Preview speech.</div>
               <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                 {suggested.scripts.map((x) => (
-                  <button key={x.id} type="button" data-testid={`spoken-line-${x.id}`} title={x.text} onClick={() => useLine(x.text)} style={{ ...chipStyle(script.trim() === x.text), minHeight: 24, fontSize: 10 }}>{x.label}</button>
+                  <button key={x.id} type="button" data-testid={`spoken-line-${x.id}`} title={x.text} onClick={() => pickSuggestedLine(x.text)} style={{ ...chipStyle(script.trim() === x.text), minHeight: 24, fontSize: 10 }}>{x.label}</button>
                 ))}
               </div>
             </div>
