@@ -67,3 +67,26 @@ All of this is on one branch and is additive. To remove it: revert the merge com
 - **Brand card background (V06):** `lib/outreach/brandCardImage.js` draws it in the browser, the studio uploads it with its own uploader, and `applyBrandCard` sets it. It never replaces a screenshot you uploaded.
 - **Background note (V04, V14):** `backgroundNote()` in `lib/outreach/draft.js` says what each prospect will get, including a failed capture.
 - **Tests:** `tests/outreach/research/finish.vitest.test.ts` (26) and `branddeep.vitest.test.ts` (9). Not run against a live worker, and the brand card has not been looked at in a real browser by eye.
+
+## VO-04: free browser voiceovers and local script writer
+
+Evidence files: `evidence/vo-04-kokoro.md`, `evidence/vo-04-writer.md`, `evidence/vo-04-workflow.md`. Levels use the vocabulary above. "Runtime" here means real Chromium, real model inference, WASM only; only the Supabase storage and REST backend was a local stand-in.
+
+| Capability | Level | Notes |
+| --- | --- | --- |
+| Kokoro voiceover: preview, personalised greetings, batch, retry, Stop, progress | runtime-verified | 3 distinct greetings; Stop in about 150 ms; retry voices only the missing prospects |
+| Kokoro full-script voiceover | runtime-verified (preview only) | 23.8 s clip plays; not added as an editor track |
+| Greeting to editor Voiceover track, save, reload, reopen | runtime-verified (stand-in backend) | `provider: local-kokoro`, 3 variants survive reopen |
+| Voiceover in the exported per-prospect MP4 | runtime-verified | H.264+AAC, 12 s; correlation 0.73 with that prospect's own greeting |
+| Model caching and reuse (both engines) | runtime-verified | 0 model requests after first use and after a full browser restart |
+| No download at studio open | runtime-verified | 0 external requests |
+| Local writer: intro, CTA, script, promotion, Write again, Stop and retry | runtime-verified | about 1 token/s; full scripts from the 360M model are weak and are flagged |
+| Facts check gates Use | runtime-verified (gate), unit-verified (45-draft coverage) | the 45-draft run was Node CPU, not the browser |
+| Script to teleprompter; script to Kokoro hand-off | runtime-verified | |
+| Unsupported browser and low-memory fallbacks | browser-verified (simulated) | WebAssembly or IndexedDB removed; 2 GB device memory |
+| WebGPU and `shader-f16` path | unit-verified only | no GPU adapter in the sandbox |
+| Free memory button | unit-verified only | |
+| Firefox, Safari, real Supabase and sign-in | not verified | |
+| `kokoro.worker.js` (template-generator voiceover) | implemented, not integrated | no UI uses it |
+
+Known limits: browser memory stays high after Kokoro release (about 4.3 GB peak process tree); a q4f16 install whose WebGPU session fails would silently download the 372 MiB WASM file; Hugging Face 429s clear on retry. The eSpeak NG / phonemizer GPL-3.0 notice is kept; the owner has confirmed the licence.
