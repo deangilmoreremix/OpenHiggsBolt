@@ -695,7 +695,8 @@ export function OutreachStudio() {
           import('../lib/editor/remotion/exportClient.js'),
           import('../lib/outreach/mediaTools.js'),
         ]);
-        const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [] });
+        const deferVo = tools.voiceoversAfterFinish(edit); // a reorder, freeze frame or speed change: the finishing pass mixes the voiceovers in after it, so they stay whole
+        const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], deferVoiceovers: deferVo });
         // Ask this browser what it can encode at the chosen size and frame rate; a format it cannot make is replaced by the other one, and said so.
         const support = await detectExportSupport({ width: size.width, height: size.height, fps: out.fps });
         const picked = pickFormat(out, support);
@@ -713,7 +714,7 @@ export function OutreachStudio() {
         }
         if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality, finish: edit.finish })) {
           busyText('Finishing with FFmpeg…');
-          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
+          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, voiceovers: deferVo ? tools.normalizeEdit(edit).audio.voiceovers : [], signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
         }
         duration = finishedDuration(edit.finish, seconds) || seconds; // parts, a freeze frame and speed make the finished video shorter or longer
       }

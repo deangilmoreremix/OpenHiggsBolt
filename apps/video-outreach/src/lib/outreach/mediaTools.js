@@ -164,21 +164,60 @@ export const QUALITY_CRF = { small: 30, high: 19 };
 /** Does the rendered video need an FFmpeg pass? */
 export const needsFinish = ({ louder = false, quality = 'standard', finish = null } = {}) => !!louder || quality === 'small' || quality === 'high' || finishWanted(finish);
 
-/** FFmpeg arguments: loudness to -16 LUFS (speech for the web) and/or a re-encode at `crf` (null = keep the video as is). */
-export function finishArgs({ louder = false, crf = null, input = 'in.mp4', output = 'out.mp4', finish = null, duration = 0, hasAudio = true, audioToAac = false } = {}) {
+/**
+ * The graph lines that mix the voiceovers over the finished sound AFTER the picture and the sound have been arranged (parts reordered, a
+ * freeze frame, speed): each voiceover is delayed to its `at` on the FINISHED timeline and padded to the end, so it plays through whole
+ * however the recording was cut up. `base` is the label of the finished recording sound (null when the video has none). Input 0 is the
+ * video; the voiceover files are inputs 1..N. Ends in `[aout]` (loudness, when asked for, comes after the mix).
+ */
+export function voiceoverMixGraph(voiceovers, { base = null, loud = '' } = {}) {
+  const n = voiceovers.length; const lines = [];
+  const FMT = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
+  voiceovers.forEach((v, i) => {
+    const ms = Math.max(0, Math.round(Number(v.at || 0) * 1000));
+    lines.push(`[${i + 1}:a]${FMT},adelay=${ms}|${ms},volume=${Math.max(0, Math.min(1, Number(v.volume ?? 1)))},apad[vo${i}]`);
+  });
+  const ins = `${base ? `[bs]` : ''}${voiceovers.map((_, i) => `[vo${i}]`).join('')}`;
+  if (base) lines.push(`${base}${FMT}[bs]`);
+  // amix divides every input by the number of inputs; the padded voiceovers never end before the recording does, so the division is constant and undone by volume.
+  const count = n + (base ? 1 : 0);
+  lines.push(`${ins}amix=inputs=${count}:duration=${base ? 'first' : 'longest'}:dropout_transition=0,volume=${count},alimiter=limit=0.95${loud ? `,${loud}` : ''}[aout]`);
+  return lines;
+}
+
+/**
+ * FFmpeg arguments: loudness to -16 LUFS (speech for the web) and/or a re-encode at `crf` (null = keep the video as is).
+ * `voiceovers` ([{ at, volume }], one input file each, in order, after the video) are mixed in AFTER the arrangement and the other sound filters,
+ * so a voiceover that spans a part boundary is not cut up by a reorder or a freeze frame.
+ */
+export function finishArgs({ louder = false, crf = null, input = 'in.mp4', output = 'out.mp4', finish = null, duration = 0, hasAudio = true, audioToAac = false, voiceovers = [], voiceoverFiles = [] } = {}) {
   const { af, vf } = finishFilters(finish, { duration });
-  if (louder) af.push('loudnorm=I=-16:TP=-1.5:LRA=11'); // loudness last, so it settles what the other filters did
+  const loud = louder ? 'loudnorm=I=-16:TP=-1.5:LRA=11' : '';
+  const mixing = voiceovers.length > 0;
+  if (loud && !mixing) af.push(loud); // loudness last, so it settles what the other filters did (with voiceovers it comes after the mix instead)
   // Parts kept in a new order and/or a freeze frame: one filter graph builds the new video, the filters above then run on its result.
   const arranged = arrangementGraph(finish, { duration, hasAudio });
-  if (arranged) {
-    const chain = [arranged.graph, `[vc]${vf.length ? vf.join(',') : 'null'}[vout]`];
-    if (hasAudio) chain.push(`[ac]${af.length ? af.join(',') : 'anull'}[aout]`);
+  const voInputs = voiceovers.flatMap((_, i) => ['-i', voiceoverFiles[i] || `vo${i}.bin`]);
+  const encodeA = ['-c:a', 'aac', '-b:a', '160k'];
+  if (arranged || mixing) {
+    const reencode = arranged ? (crf || 23) : (crf || (vf.length ? 23 : null));
+    const pictureThroughGraph = !!arranged || vf.length > 0;
+    const chain = [];
+    if (arranged) chain.push(arranged.graph, `[vc]${vf.length ? vf.join(',') : 'null'}[vout]`);
+    else if (pictureThroughGraph) chain.push(`[0:v]${vf.join(',')}[vout]`);
+    const src = arranged ? '[ac]' : '[0:a]';
+    if (mixing) {
+      if (hasAudio) chain.push(`${src}${af.length ? af.join(',') : 'anull'}[a1]`);
+      chain.push(...voiceoverMixGraph(voiceovers, { base: hasAudio ? '[a1]' : null, loud }));
+    } else if (hasAudio) chain.push(`${src}${af.length ? af.join(',') : 'anull'}[aout]`);
+    const hasOut = hasAudio || mixing;
     return [
-      '-i', input,
+      '-i', input, ...voInputs,
       '-filter_complex', chain.join(';'),
-      '-map', '[vout]', ...(hasAudio ? ['-map', '[aout]'] : []),
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(crf || 23), '-pix_fmt', 'yuv420p',
-      ...(hasAudio ? ['-c:a', 'aac', '-b:a', '160k'] : ['-an']),
+      '-map', pictureThroughGraph ? '[vout]' : '0:v', ...(hasOut ? ['-map', '[aout]'] : []),
+      ...(reencode ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(reencode), '-pix_fmt', 'yuv420p'] : ['-c:v', 'copy']),
+      ...(hasOut ? encodeA : ['-an']),
+      ...(mixing && !hasAudio ? ['-shortest'] : []),
       '-movflags', '+faststart',
       output,
     ];
@@ -196,7 +235,7 @@ export function finishArgs({ louder = false, crf = null, input = 'in.mp4', outpu
 }
 
 /** Run the finishing pass. Returns an MP4 Blob. */
-export async function finishVideo(blob, { louder = false, quality = 'standard', finish = null, duration = 0, hasAudio = true, onProgress, onNotice, signal, deps = {} } = {}) {
+export async function finishVideo(blob, { louder = false, quality = 'standard', finish = null, duration = 0, hasAudio = true, voiceovers = [], onProgress, onNotice, signal, deps = {} } = {}) {
   if (!needsFinish({ louder, quality, finish })) return blob;
   const ff = deps.ffmpeg || await loadFfmpeg(signal);
   const onAbort = () => { try { ff.terminate(); } catch { /* gone */ } };
@@ -217,7 +256,21 @@ export async function finishVideo(blob, { louder = false, quality = 'standard', 
       }
     }
     // WebM's VP8/VP9 can't be copied into MP4: re-encode at a standard quality when no preset asks for one.
-    const code = await ff.exec(finishArgs({ louder, crf: QUALITY_CRF[quality] ?? (webm ? 23 : null), input, output: 'out.mp4', finish, duration, hasAudio, audioToAac: cleaned }));
+    // Voiceovers that belong on the FINISHED timeline are mixed in by this pass, after the parts were arranged (see voiceoverMixGraph).
+    const mixed = [];
+    for (let i = 0; i < voiceovers.length; i += 1) {
+      const v = voiceovers[i];
+      try {
+        const res = await (deps.fetch || globalThis.fetch)(v.src, { signal });
+        if (!res || res.ok === false) throw new Error(`HTTP ${res?.status ?? 'error'}`);
+        await ff.writeFile(`vo${i}.bin`, new Uint8Array(await res.arrayBuffer()));
+        mixed.push(v);
+      } catch (err) {
+        if (signal?.aborted || err?.name === 'AbortError') throw err;
+        onNotice?.(`The voiceover "${v.name || i + 1}" could not be read (${err?.message || 'it did not load'}) and was left out.`);
+      }
+    }
+    const code = await ff.exec(finishArgs({ louder, crf: QUALITY_CRF[quality] ?? (webm ? 23 : null), input, output: 'out.mp4', finish, duration, hasAudio, audioToAac: cleaned, voiceovers: mixed, voiceoverFiles: mixed.map((v) => `vo${voiceovers.indexOf(v)}.bin`) }));
     if (code) throw new Error('The finishing step (FFmpeg) failed.');
     const out = await ff.readFile('out.mp4');
     return new Blob([out], { type: 'video/mp4' });

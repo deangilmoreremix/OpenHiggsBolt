@@ -34,7 +34,12 @@ const only = process.argv[2] ? process.argv[2].split(',') : Object.keys(VARIANTS
     const file = path.join(OUT, `sync-${SRC.replace(/\W/g, '_')}-${name}.mp4`); await dl.saveAs(file);
     const p = A.probe(file); const clapA = A.clapAudio(file); const flashV = A.flashVideo(file, p.v.fps, 150);
     const row = { variant: name, msg: msg.slice(0, 40), dur: Number(p.dur.toFixed(3)), expectDur: v.expect.dur, v: p.v, a: p.a, clapAudio: clapA, flashVideo: flashV, avDeltaMs: clapA != null && flashV != null ? Math.round((clapA - flashV) * 1000) : null, expectClap: v.expect.clap, errors: s.state.errors.length };
-    if (v.expect.vo != null) { /* the HEAD of the voiceover (0.5 s) is matched: reorder / freeze run after it is mixed in, so a long voiceover is cut up with the picture (documented limit) */ const R = 4000; const vo = W.pcm(path.join(process.env.OV_ASSETS, 'vo.wav'), R); const hit = W.findClip(W.pcm(file, R, 0, 4), vo.slice(0, Math.floor(0.5 * R)), R); row.voiceover = { foundAt: Number(hit.at.toFixed(3)), corr: Number(hit.corr.toFixed(2)), placed: v.expect.vo, offsetMs: Math.round((hit.at - v.expect.vo) * 1000) }; }
+    if (v.expect.vo != null) {
+      // The voiceover is looked for in three places (the first, middle and last 0.5 s of it). Whole = each part sits exactly (expected at + its own offset into the voiceover).
+      const R = 4000; const vo = W.pcm(path.join(process.env.OV_ASSETS, 'vo.wav'), R); const out = W.pcm(file, R, 0, 9); const parts = [];
+      for (const into of [0, 1.8, 3.5]) { const hit = W.findClip(out, vo.slice(Math.floor(into * R), Math.floor((into + 0.5) * R)), R); const want = v.expect.vo + into; parts.push({ intoVoiceover: into, foundAt: Number(hit.at.toFixed(3)), corr: Number(hit.corr.toFixed(2)), expectedAt: Number(want.toFixed(3)), offsetMs: Math.round((hit.at - want) * 1000) }); }
+      row.voiceover = { parts, whole: parts.every((p) => p.corr >= 0.35 && Math.abs(p.offsetMs) <= 40) };
+    }
     rows.push(row); console.log(JSON.stringify(row)); net.close(); await s.ctx.close();
   }
   fs.writeFileSync(path.join(OUT, `sync-results-${SRC.replace(/\W/g, '_')}.json`), JSON.stringify(rows, null, 1));

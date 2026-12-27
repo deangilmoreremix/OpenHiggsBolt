@@ -16,7 +16,7 @@
 //     are never burned in; they ride on the published campaign (personalTracks) and are filled in for
 //     each prospect when their link plays.
 import { buildSegments, keptRanges, normalizeCuts } from './videoEdit.jsx';
-import { FINISH, normalizeFinish, finishWanted } from './finishFilters.js';
+import { FINISH, normalizeFinish, finishWanted, arrangeWanted } from './finishFilters.js';
 import { normalizeVoiceovers, voiceoverTracks } from './audioInserts.js';
 import { normalizeOutput, isDefaultOutput } from './exportPlan.js';
 // Registers the overlay add-ons (text, image, sticker, lower third, transitions) the timeline renderer looks up.
@@ -360,7 +360,16 @@ const aspectRatio = (a) => { const [w, h] = String(a).split(':').map(Number); re
  * @param o.lines  caption lines in the main video's time (draft.captions.lines), for burned-in captions
  * @returns {{ project, segs, seconds, aspect }}
  */
-export function editProject({ main, edit, lines = [] }) {
+/**
+ * Do the voiceovers have to be mixed AFTER the FFmpeg finishing pass? Yes when the pass changes the timeline (parts reordered or a freeze
+ * frame, or a new speed): a voiceover mixed into the render first would be cut up with the picture. `at` is on the FINISHED timeline.
+ */
+export function voiceoversAfterFinish(edit) {
+  const e = normalizeEdit(edit);
+  return e.audio.voiceovers.length > 0 && (arrangeWanted(e.finish) || e.finish.speed !== 1);
+}
+
+export function editProject({ main, edit, lines = [], deferVoiceovers = false }) {
   const e = normalizeEdit(edit);
   const segs = buildSegments({ main, edits: e, before: e.before, after: e.after });
   if (!segs.length) throw new Error('Nothing is left to keep. Undo a cut or the trim.');
@@ -399,7 +408,7 @@ export function editProject({ main, edit, lines = [] }) {
     const len = e.audio.music.duration > 0 ? Math.min(seconds, e.audio.music.duration) : seconds;
     tracks.push({ id: 'track-music', type: 'audio', name: 'Music', muted: false, solo: false, items: [{ id: 'music', type: 'audio', src: e.audio.music.src, start: 0, end: round(len), volume: e.audio.music.volume }] });
   }
-  tracks.push(...voiceoverTracks(e, seconds));
+  if (!deferVoiceovers) tracks.push(...voiceoverTracks(e, seconds)); // deferred ones are mixed in by the finishing pass (mediaTools.voiceoverMixGraph)
   return { project: { title: 'Outreach edit', timelineSeconds: seconds, tracks }, segs, seconds, aspect };
 }
 
