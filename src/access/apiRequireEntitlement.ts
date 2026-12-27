@@ -49,6 +49,11 @@ export async function requireApiEntitlement(entitlementKey: string): Promise<Ent
     return { allowed: false, status: 401 };
   }
 
+  return requireApiEntitlementForUser(entitlementKey, userId);
+}
+
+/** The same check for a user id that is already verified by other means (the Postmill agent actor token subject). Never pass a request-supplied id. */
+export async function requireApiEntitlementForUser(entitlementKey: string, userId: string): Promise<EntitlementCheckResult> {
   const access = await resolveSmartVideoAccessForUser(userId);
 
   if (!checkEntitlementKey(entitlementKey as EntitlementKey, access)) {

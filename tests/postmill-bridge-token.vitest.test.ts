@@ -6,6 +6,8 @@ import { MAX_BRIDGE_TOKEN_TTL_SEC, verifyBridgeToken } from '../services/postmil
 import { createHostVerifier } from '../services/postmill/bridge/src/verifier'
 import { buildEnvelope } from '../services/postmill/bridge/src/protocol'
 import { createInMemoryLedgerStore, createSpendLedger } from '../services/postmill/host-core/src/spendLedger'
+import { createInMemoryAgentStores } from '../services/postmill/host-core/src/agentSpend'
+import { createAgentReservationSweeper } from '../services/postmill/host-core/src/agentReservations'
 // The existing Postmill sign-in: the entitlement here must be exactly its entitlement.
 // @ts-ignore plain JS module
 import { hasPostmillAccess as signInAccess } from '../netlify/functions/postmill-session.js'
@@ -229,6 +231,26 @@ describe('postmill bridge token (OpenHiggsBolt)', () => {
         const down = await ask({ maxJobs: 2, maxSpendUsd: 1 }, paidEnv(), () => ({ reserve: async () => { throw new Error('db down') } }) as never)
         expect(down.json.spendRefused).toBe('ledger_unavailable')
         expect(down.status).toBe(200)
+      })
+      it('releases this customer\'s expired, unused AI-agent reservations first (release on read), best effort: a failing sweep never blocks the token', async () => {
+        const store = createInMemoryLedgerStore()
+        const caps = { dailyUsd: 4, monthlyUsd: 6 }
+        const ledger = createSpendLedger({ store, caps, now: () => NOW_MS })
+        // an agent approval from 2 hours ago that nobody turned into a job; its authorization (1 hour) has expired
+        const stale = createSpendLedger({ store, caps, now: () => NOW_MS - 2 * 3_600_000 })
+        expect((await stale.reserve({ userId: 'user_9', ref: `spend:${'a'.repeat(64)}`, amountUsd: 3, source: 'agent' })).ok).toBe(true)
+        const stores = createInMemoryAgentStores()
+        const sweeper = createAgentReservationSweeper({ ledger, requests: stores.requests, jobs: stores.jobs, maxAuthorizationTtlMs: 3_600_000, now: () => NOW_MS })
+        const withSweeper = (getSweeper: BridgeTokenDeps['getSweeper']) => run(post({ ...body(), spend: { maxJobs: 2, maxSpendUsd: 3 } }), deps({ env: paidEnv(), getLedger: () => ledger, getSweeper }))
+        const broken = await withSweeper(() => { throw new Error('sweep down') })
+        expect(broken.status).toBe(200)
+        expect(broken.json.spendRefused).toBe('daily_cap') // judged by the caps alone: 3 reserved + 3 asked > 4
+        const ok = await withSweeper(() => sweeper)
+        expect(ok.json.spend).toMatchObject({ maxSpendUsd: 3 })
+        expect((await ledger.usage('user_9')).day.reservedUsd).toBe(3)
+        // a bridge or bulk-dialog reservation is not the sweep's to give back
+        await ledger.reserve({ userId: 'user_9', ref: 'bridge:old', amountUsd: 0.5, source: 'bridge' })
+        expect((await sweeper.sweep('user_9', { force: true })).released).toBe(0)
       })
       it('a render-only request touches no ledger at all', async () => {
         const r = await run(post(body()), deps({ env: paidEnv(), getLedger: () => ({ reserve: async () => { throw new Error('must not be called') } }) as never }))

@@ -36,6 +36,8 @@ import { MAX_BRIDGE_TOKEN_TTL_SEC, signBridgeToken, type BridgeScope } from '../
 import { grantSpend } from '../../../services/postmill/bridge/src/spendPolicy'
 import { createPostgrestLedgerStore, createSpendLedger, ledgerCapsFromEnv, type SpendLedger } from '../../../services/postmill/host-core/src/spendLedger'
 import { postgrestConfigFromEnv } from '../../../services/postmill/host-core/src/postgrestStore'
+import { createAgentSweeperFromEnv } from '../../../services/postmill/host-core/src/config'
+import type { AgentReservationSweeper } from '../../../services/postmill/host-core/src/agentReservations'
 
 /** This host's id in the bridge. The other app ('smartvid') has its own copy of this file with its own value. */
 export const BRIDGE_APP_ID: BridgeAppId = 'go'
@@ -60,6 +62,19 @@ export interface BridgeTokenDeps {
    * spend claim is signed. Default: built from POSTMILL_SPEND_*_CAP_USD + SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY; null/none = paid grants refused.
    */
   getLedger?: () => SpendLedger | null
+  /**
+   * Release-on-read of this customer's expired or abandoned AI-agent reservations (host-core/src/agentReservations.ts), run before a paid grant is
+   * reserved so an old unused one is not what makes a new batch pass a cap. Best effort: it never blocks a token. Default: built from the
+   * environment (null unless POSTMILL_AGENT_PAID_GENERATION=1).
+   */
+  getSweeper?: (ledger: SpendLedger) => AgentReservationSweeper | null
+}
+
+let cachedSweeper: AgentReservationSweeper | null | undefined
+function defaultSweeper(env: Env, ledger: SpendLedger): AgentReservationSweeper | null {
+  if (env !== process.env) return createAgentSweeperFromEnv(env, ledger)
+  if (cachedSweeper === undefined) cachedSweeper = createAgentSweeperFromEnv(env, ledger)
+  return cachedSweeper
 }
 
 let cachedLedger: SpendLedger | null | undefined
@@ -161,6 +176,7 @@ export async function handleBridgeTokenRequest(req: Request, deps: BridgeTokenDe
     try { ledger = deps.getLedger ? deps.getLedger() : defaultLedger(env) } catch (err) { console.error('[postmill-bridge-token] ledger not available:', err instanceof Error ? err.message : 'error') }
     if (!ledger) { spend = null; spendRefused = 'ledger_not_configured' } else {
       try {
+        try { await (deps.getSweeper ? deps.getSweeper(ledger) : defaultSweeper(env, ledger))?.sweep(userId) } catch (err) { console.error('[postmill-bridge-token] reservation sweep skipped:', err instanceof Error ? err.message : 'error') }
         const r = await ledger.reserve({ userId, ref: `bridge:${jti}`, amountUsd: spend.maxSpendUsd, source: 'bridge' })
         if (!r.ok) { spend = null; spendRefused = r.code }
       } catch (err) {
