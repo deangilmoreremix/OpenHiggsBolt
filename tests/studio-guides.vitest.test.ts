@@ -128,7 +128,7 @@ describe('studio guides (public /studios pages)', () => {
   it("adds the studio's short promo wherever one was made", () => {
     const promoFiles = fs.readdirSync(path.join(process.cwd(), 'public/demos')).filter((f) => f.endsWith('.mp4')).map((f) => f.replace('.mp4', ''));
     for (const id of promoFiles.filter((p) => p !== 'tour' && p !== 'personalization')) {
-      const g = guides.find((x) => x.studioId === id || (id === 'skills' && x.studioId === 'recipes') || (id === 'caption-studio' && x.studioId === 'clipping'));
+      const g = guides.find((x) => x.studioId === id || (id === 'skills' && x.studioId === 'recipes') || (id === 'agentsdr-promo' && x.studioId === 'agentsdr') || (id === 'caption-studio' && x.studioId === 'clipping'));
       expect(g, `no guide for promo ${id}`).toBeTruthy();
       const onGuide = id === 'caption-studio' ? g.videos.length : g.promo ? 1 : 0;
       expect(onGuide, `${id} promo not on its guide`).toBeGreaterThan(0);
