@@ -187,7 +187,10 @@ describe('Create from website: recommend -> summary -> edit', () => {
     act(() => { setValue(q('[data-from-website] input[inputmode=url]') as HTMLInputElement, 'acme.test') })
     expect(q('[data-use-saved-profile]')).not.toBeNull()
     click(btn('Use saved profile'))
-    expect(fetch).not.toHaveBeenCalled()
+    // The only network traffic allowed is the owner's own account copies (saved clients, saved library); no website is read.
+    const urls = (fetch as any).mock.calls.map((c: any[]) => String(c[0]))
+    expect(urls.every((u: string) => u.includes('/api/personalization/business-profiles') || u.includes('/api/landing-pages/library'))).toBe(true)
+    expect(urls.some((u: string) => /discover|crawl|acme\.test/.test(u))).toBe(false)
     expect(q('[data-business-profile-review]')).not.toBeNull()
   })
 

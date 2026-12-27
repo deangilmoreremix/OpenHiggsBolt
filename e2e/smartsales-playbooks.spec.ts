@@ -1,5 +1,5 @@
 /**
- * SmartSales AI: the 40-scenario registry in a real browser, against the PRODUCTION build (`next build` + `next start`).
+ * SmartSales AI: the 56-scenario registry in a real browser, against the PRODUCTION build (`next build` + `next start`).
  *
  * Prerequisite:  SMARTSALES_E2E_HARNESS=1 npx next build   (enables only the test-only /demos/e2e-smartsales page)
  *   npx playwright test -c playwright.smartsales-prod.config.ts e2e/smartsales-playbooks.spec.ts
@@ -46,6 +46,8 @@ const PICKS: Pick[] = [
   { category: 'closing', scenarioId: 'close-10000', industry: 'real-estate-agents', difficulty: 'hard', dealValue: 10000 },
   { category: 'follow-up', scenarioId: 'follow-up-proposal', industry: 'attorneys', difficulty: 'medium' },
   { category: 'account-growth', scenarioId: 'renewal-and-referrals', industry: 'hotels', difficulty: 'easy' },
+  { category: 'smartvideo-playbook', scenarioId: 'sv-complete-package', industry: 'dentists', difficulty: 'medium', dealValue: 5000 },
+  { category: 'smartvideo-playbook', scenarioId: 'sv-annual-contract', industry: 'hotels', difficulty: 'hard', dealValue: 36000 },
 ];
 
 let stack: ProdStack;
@@ -147,12 +149,12 @@ const goodLines = (p: Pick): string[] => MODEL[p.scenarioId] ?? stageCall(buildP
 
 test.describe.configure({ mode: 'serial' });
 
-test.describe('SmartSales AI: the 40 sales scenarios in the production build (scripted practice)', () => {
-  test('the picker lists all 40 in eight stages, with the original industry practice still the default', async () => {
+test.describe('SmartSales AI: the 56 sales scenarios in the production build (scripted practice)', () => {
+  test('the picker lists all 56 in eight stages plus the SmartVideo Sales Playbook, with the original industry practice still the default', async () => {
     const page = await open();
     const groups = await page.locator('#fp-scenario optgroup').evaluateAll((els) => els.map((g) => ({ label: g.getAttribute('label'), n: g.querySelectorAll('option').length })));
-    expect(groups.map((g) => g.label)).toEqual(['Prospecting (5)', 'Discovery (5)', 'Sales presentations (5)', 'Objection handling (10)', 'Negotiation (5)', 'Closing (5)', 'Follow-up (3)', 'Account growth (2)']);
-    expect(groups.reduce((n, g) => n + g.n, 0)).toBe(40);
+    expect(groups.map((g) => g.label)).toEqual(['Prospecting (5)', 'Discovery (5)', 'Sales presentations (5)', 'Objection handling (12)', 'Negotiation (5)', 'Closing (5)', 'Follow-up (3)', 'Account growth (2)', 'SmartVideo Sales Playbook (14)']);
+    expect(groups.reduce((n, g) => n + g.n, 0)).toBe(56);
     expect(await page.locator('#fp-scenario').inputValue()).toBe('');
     await expect(page.locator('#fp-objection')).toBeVisible();
     await page.locator('#fp-scenario').selectOption('gatekeeper');
@@ -202,12 +204,12 @@ test.describe('SmartSales AI: the 40 sales scenarios in the production build (sc
     await page.context().close();
   });
 
-  test('the Library lists the 40 scenarios and hands one to Free Practice, already chosen with its business, difficulty and deal size', async () => {
+  test('the Library lists the 56 scenarios and hands one to Free Practice, already chosen with its business, difficulty and deal size', async () => {
     const page = await open();
     await page.getByRole('tab', { name: 'Library' }).click();
-    await page.getByRole('tab', { name: 'Sales scenarios (40)' }).click();
-    await expect(page.locator('[data-scenario-card]')).toHaveCount(40);
-    await expect(page.locator('[data-scenario-category]')).toHaveCount(8);
+    await page.getByRole('tab', { name: 'Sales scenarios (56)' }).click();
+    await expect(page.locator('[data-scenario-card]')).toHaveCount(56);
+    await expect(page.locator('[data-scenario-category]')).toHaveCount(9);
     await page.screenshot({ path: path.join(outDir, 'library.png') });
     await page.getByLabel('Search scenarios').fill('25,000');
     const card = page.locator('[data-scenario-id="close-25000"]');

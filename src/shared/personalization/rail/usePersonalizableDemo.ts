@@ -13,6 +13,7 @@ type OpenPersonalize = (opts: {
   initialClient?: Record<string, unknown>
   initialBrandColors?: { primary?: string }
   initialAssets?: AssetLibrary
+  initialPreviewSettings?: unknown
 }) => void
 
 /**
@@ -28,8 +29,8 @@ export function usePersonalizableDemo(
   usePersonalizeRails(personalizable)
   useEffect(() => {
     if (!personalizable) return undefined
-    return registerPreviewApprove(demo.slug, (state: Record<string, any>, trigger?: HTMLElement | null) => {
-      openPersonalize({ source: demo, trigger: trigger ?? null, access: 'anonymous', initialGuidedStep: 4, initialClient: clientFromDetails(state) as unknown as Record<string, unknown>, initialBrandColors: brandColorsFromDetails(state), initialAssets: assetsFromDetails(state) as AssetLibrary | undefined })
+    return registerPreviewApprove(demo.slug, (state: Record<string, any>, trigger?: HTMLElement | null, studio?: { previewSettings?: unknown }) => {
+      openPersonalize({ source: demo, trigger: trigger ?? null, access: 'anonymous', initialGuidedStep: 4, initialClient: clientFromDetails(state) as unknown as Record<string, unknown>, initialBrandColors: brandColorsFromDetails(state), initialAssets: assetsFromDetails(state) as AssetLibrary | undefined, ...(studio?.previewSettings ? { initialPreviewSettings: studio.previewSettings } : {}) })
       return true
     })
   }, [personalizable, demo, openPersonalize])

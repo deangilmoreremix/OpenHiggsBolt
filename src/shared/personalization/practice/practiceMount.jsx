@@ -98,7 +98,7 @@ function MakeTab({ inputProps, clipTitle, onFullEditor, handoffNote, handoffBusy
         <>
           <button type="button" onClick={onFullEditor} disabled={handoffBusy} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12, opacity: handoffBusy ? 0.7 : 1 }}>Open the full editor with my details</button>
           {handoffNote && <div role="alert" style={{ marginTop: 6, color: '#ff9a9a', font: '12px/1.4 system-ui' }}>{handoffNote}</div>}
-          <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>The full editor starts from your name, company, offer and brand. Download here first to keep this version's edits.</div>
+          <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>Your edits here (headline, trim, speed, layout, look, scenes, music and captions) carry over to the full editor, along with your name, company, offer and brand.</div>
         </>
       )}
     </div>
@@ -304,6 +304,8 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor: launchFullEditor 
   const [handoffBusy, setHandoffBusy] = useState(false)
   const launching = useRef(false)
   const live = useRef(true)
+  // After a successful hand-off the full editor's preview is using the studio's object URLs (music, photo), so they are left alive.
+  const handedOff = useRef(false)
   // Set on mount too, so a StrictMode mount/unmount/mount cycle does not leave the flag stuck at false.
   useEffect(() => { live.current = true; return () => { live.current = false } }, [])
   // Close the studio only once the editor really opened; on a failure it stays, with the visitor's edits and a message.
@@ -314,10 +316,10 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor: launchFullEditor 
     setHandoffBusy(true)
     setHandoffNote('')
     try {
-      const opened = await launchFullEditor()
+      const opened = await launchFullEditor({ previewSettings: inputProps.settings })
       if (!live.current) return
-      if (opened === false) setHandoffNote('The full editor is not available for this video.')
-      else onClose()
+      if (opened !== true) setHandoffNote('The full editor is not available for this video.')
+      else { handedOff.current = true; onClose() }
     } catch {
       if (live.current) setHandoffNote('Could not open the full editor. Try again.')
     } finally {
@@ -335,7 +337,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor: launchFullEditor 
   // Object URLs outlive the React root, so the studio releases the music and photo it created when it closes.
   const owned = useRef({})
   useEffect(() => { owned.current = { music: opts.music?.url, photo: photoUrl } })
-  useEffect(() => () => { for (const u of Object.values(owned.current)) if (u) URL.revokeObjectURL(u) }, [])
+  useEffect(() => () => { if (handedOff.current) return; for (const u of Object.values(owned.current)) if (u) URL.revokeObjectURL(u) }, [])
   const choosePhoto = (url) => { if (photoUrl) URL.revokeObjectURL(photoUrl); setPhotoUrl(url) }
   // Photos found on the visitor's website, and the free on-device background removal. Only one job runs at a time.
   const [photo, setPhoto] = useState({ busy: '', note: '', ask: false, message: '' })
@@ -488,5 +490,5 @@ async function openPracticeNow(frame, store) {
   const root = createRoot(host)
   const watch = setInterval(() => { if (!frame.isConnected) closePractice(frame) }, 500)
   live.set(frame, { root, host, watch })
-  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={defaultPreviewApprove.available(frame) ? () => defaultPreviewApprove(frame, store.get(), null) : undefined} />)
+  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={defaultPreviewApprove.available(frame) ? (studio) => defaultPreviewApprove(frame, store.get(), null, studio) : undefined} />)
 }
