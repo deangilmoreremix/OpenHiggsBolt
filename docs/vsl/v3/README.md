@@ -64,3 +64,10 @@ Recorded on production with the QA account, nothing generated, nothing saved (`e
 Not used: a SmartAgentSDR lead list for 97-106 s ("three clients, five, ten"). It was the locked preview with sample people, and the recording had to hide the unlock pop-up. That line stays weak.
 Picture changed only in those three spans; audio and length unchanged (764.6 s, 22,938 frames, 48,179,647 bytes). The recording agent opened SmartReports/SmartAgentSDR and clicked Skip in the Video Outreach wizard, so the QA account may hold session records; no key or business was saved.
 Pre-deploy checks (chapter data, faststart, loudness -17.7 LUFS, poster) pass; production still serves an older file (39,966,955 bytes) until this branch is merged and deployed.
+
+## Update 2026-12-27 (review-fix rebuild)
+
+- Rebuilt the opening act with the two b-roll cue words fixed (`voices`, `publishing`), close cues kept (`ads`/`posts` 0.36 s apart), and one-frame picture intervals kept, so the picture total (470.233 s) now equals the narration total. The renderer is pinned to `hyperframes@0.10.79`, and the build stops if a re-voiced narration file is missing.
+- Checked on the new file: social publishing now starts at about 12.93 s ("posts"), the audio studio at about 132.2 s ("voices") and social publishing at about 135.0 s ("publishing"). The three re-voiced lines ("over 140 templates", "over 20 purpose tools", "nearly 40 ready made apps") re-transcribe correctly.
+- Length 764.6 s, 22,938 frames, audio 764.632 s, one silence of 1.0 s or longer. The act joins at 177.57 s and about 647.8 s are inside silence (-64 dB and -91 dB).
+- Chapter chip 12:13 moved from 647 s to 648 s so it sits in the pause before "So let's recap." (647.55 to 648.16 s). The other chips are unchanged.
