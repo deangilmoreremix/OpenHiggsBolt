@@ -34,18 +34,25 @@ export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly 
   recorder.addEventListener('dataavailable', ({ data }) => { if (data?.size) writer.write(data); }, { signal: periodic.signal });
 
   let stopped = null;
+  // VO-06 (workflow check): resolve on the recorder's own `stop` event and write EVERY piece that arrives until then. The earlier version took the
+  // first `dataavailable` after stop() as "the last piece". A timed 5 s piece still on its way to the page at that moment would be taken for it and the
+  // real final piece dropped, leaving a take that ends in the middle of a WebM cluster. Two of four takes in one workflow run ended that way (ffmpeg:
+  // "File ended prematurely"; stops were at about 5 s and 10 s, on a piece boundary); the cause is read from the code and covered by a unit test
+  // (tests/video-outreach/recorder/stopTail.vitest.test.js), it was not captured in the browser event log.
   const stopAndWaitUntilDone = () => {
     if (stopped) return stopped;
     periodic.abort();
     const controller = new AbortController();
     stopped = new Promise((resolve, reject) => {
+      let lastWrite = Promise.resolve(); let failed = null;
       recorder.addEventListener('error', () => reject(new Error(`Error recording ${prefix}`)), { once: true, signal: controller.signal });
-      recorder.addEventListener('dataavailable', ({ data }) => {
-        writer.write(data).then(() => resolve({
+      recorder.addEventListener('dataavailable', ({ data }) => { if (data?.size) lastWrite = writer.write(data).catch((e) => { failed = failed || e; }); }, { signal: controller.signal });
+      recorder.addEventListener('stop', () => {
+        lastWrite.then(() => (failed ? reject(failed) : resolve({
           prefix, mimeType, endDate: Date.now(),
           data: () => writer.save(),
           releaseData: () => writer.release(),
-        })).catch(reject);
+        })));
       }, { once: true, signal: controller.signal });
       if (recorder.state === 'inactive') reject(new Error(`Recorder for ${prefix} already stopped`));
       else recorder.stop();

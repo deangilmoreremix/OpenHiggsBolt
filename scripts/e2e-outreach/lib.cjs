@@ -91,8 +91,9 @@ const onboardingDone = { step: 6, completedAt: '2026-12-01T10:00:00.000Z', first
 async function openStudio(browser, { view = 'desktop', draft = baseDraft(), saved = null, fresh = true, rpcRows = [], storageFail = false, research = null, events = null, hostFail = '' } = {}) {
   const ctx = await browser.newContext({ viewport: VIEWS[view], acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], deviceScaleFactor: 1 });
   const page = await ctx.newPage();
-  const state = { blocked: [], researchCalls: [], rpc: [], errors: [], consoleErrors: [], clipboard: [] };
+  const state = { blocked: [], researchCalls: [], rpc: [], errors: [], consoleErrors: [], clipboard: [], requests: [] };
   page.on('pageerror', (e) => state.errors.push(String(e && e.message || e)));
+  page.on('request', (r) => state.requests.push(r.url())); // every request of the page, its frames and workers (the workflow spec checks what was downloaded)
   page.on('console', (m) => { if (m.type() === 'error') state.consoleErrors.push(m.text()); });
   page.on('dialog', (d) => { state.lastDialog = d.message(); d.accept(d.defaultValue() || 'stand-in reason'); });
   await ctx.addInitScript(({ draft, flag, done }) => {

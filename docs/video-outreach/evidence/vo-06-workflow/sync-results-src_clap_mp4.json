@@ -1,0 +1,189 @@
+[
+ {
+  "variant": "trim_quick",
+  "msg": "Edits applied. Check the voice step: the",
+  "dur": 5.013,
+  "expectDur": 5,
+  "v": {
+   "codec": "h264",
+   "w": 1920,
+   "h": 1080,
+   "fps": 30,
+   "dur": 5,
+   "nb": 150
+  },
+  "a": {
+   "codec": "aac",
+   "rate": 48000,
+   "ch": 2,
+   "dur": 5.013333
+  },
+  "clapAudio": 1.5000625,
+  "flashVideo": 1.5,
+  "avDeltaMs": 0,
+  "expectClap": 1.5,
+  "errors": 0
+ },
+ {
+  "variant": "render_only",
+  "msg": "Edits applied. Check the voice step: the",
+  "dur": 6.016,
+  "expectDur": 6,
+  "v": {
+   "codec": "h264",
+   "w": 1280,
+   "h": 720,
+   "fps": 24,
+   "dur": 6,
+   "nb": 144
+  },
+  "a": {
+   "codec": "aac",
+   "rate": 48000,
+   "ch": 2,
+   "dur": 6.016
+  },
+  "clapAudio": 2.0000625,
+  "flashVideo": 2,
+  "avDeltaMs": 0,
+  "expectClap": 2,
+  "errors": 0
+ },
+ {
+  "variant": "freeze",
+  "msg": "Edits applied. Check the voice step: the",
+  "dur": 7,
+  "expectDur": 7,
+  "v": {
+   "codec": "h264",
+   "w": 1280,
+   "h": 720,
+   "fps": 30,
+   "dur": 7,
+   "nb": 210
+  },
+  "a": {
+   "codec": "aac",
+   "rate": 48000,
+   "ch": 2,
+   "dur": 7
+  },
+  "clapAudio": 2.0000625,
+  "flashVideo": 2,
+  "avDeltaMs": 0,
+  "expectClap": 2,
+  "errors": 0
+ },
+ {
+  "variant": "reorder",
+  "msg": "Edits applied. Check the voice step: the",
+  "dur": 6,
+  "expectDur": 6,
+  "v": {
+   "codec": "h264",
+   "w": 1280,
+   "h": 720,
+   "fps": 30,
+   "dur": 6,
+   "nb": 180
+  },
+  "a": {
+   "codec": "aac",
+   "rate": 48000,
+   "ch": 2,
+   "dur": 6
+  },
+  "clapAudio": 5.0000625,
+  "flashVideo": 5,
+  "avDeltaMs": 0,
+  "expectClap": 5,
+  "errors": 0
+ },
+ {
+  "variant": "reorder_freeze",
+  "msg": "Edits applied. Check the voice step: the",
+  "dur": 7,
+  "expectDur": 7,
+  "v": {
+   "codec": "h264",
+   "w": 1280,
+   "h": 720,
+   "fps": 30,
+   "dur": 7,
+   "nb": 210
+  },
+  "a": {
+   "codec": "aac",
+   "rate": 48000,
+   "ch": 2,
+   "dur": 7
+  },
+  "clapAudio": 6.0000625,
+  "flashVideo": 6,
+  "avDeltaMs": 0,
+  "expectClap": 5,
+  "errors": 0
+ },
+ {
+  "variant": "voiceover_render",
+  "msg": "Edits applied. Check the voice step: the",
+  "dur": 6.016,
+  "expectDur": 6,
+  "v": {
+   "codec": "h264",
+   "w": 1280,
+   "h": 720,
+   "fps": 24,
+   "dur": 6,
+   "nb": 144
+  },
+  "a": {
+   "codec": "aac",
+   "rate": 48000,
+   "ch": 2,
+   "dur": 6.016
+  },
+  "clapAudio": 1.3713125,
+  "flashVideo": 2,
+  "avDeltaMs": -629,
+  "expectClap": 2,
+  "errors": 0,
+  "voiceover": {
+   "foundAt": 1,
+   "corr": 1.1,
+   "placed": 1,
+   "offsetMs": 0
+  }
+ },
+ {
+  "variant": "voiceover_finish",
+  "msg": "Edits applied. Check the voice step: the",
+  "dur": 7,
+  "expectDur": 7,
+  "v": {
+   "codec": "h264",
+   "w": 1280,
+   "h": 720,
+   "fps": 30,
+   "dur": 7,
+   "nb": 210
+  },
+  "a": {
+   "codec": "aac",
+   "rate": 48000,
+   "ch": 2,
+   "dur": 7
+  },
+  "clapAudio": 1.3713125,
+  "flashVideo": 6,
+  "avDeltaMs": -4629,
+  "expectClap": 5,
+  "errors": 0,
+  "voiceover": {
+   "foundAt": 1,
+   "corr": 1.1,
+   "placed": 1,
+   "offsetMs": 0
+  }
+ }
+]

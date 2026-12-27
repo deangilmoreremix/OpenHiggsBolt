@@ -18,7 +18,7 @@ http.createServer((req, res) => {
   else { res.writeHead(404); return res.end('not found'); }
   fs.readFile(file, (e, buf) => {
     if (e) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless' });
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless', 'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin' }); // netlify.toml sends Access-Control-Allow-Origin: * for /video-outreach-app/* (the sandboxed export runner has origin null and loads its modules cross-origin)
     res.end(buf);
   });
 }).listen(PORT, '127.0.0.1', () => console.log('serving', BUILD, 'on', PORT));

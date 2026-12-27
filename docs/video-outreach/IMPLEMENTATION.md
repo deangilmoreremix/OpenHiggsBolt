@@ -132,3 +132,21 @@ Details, measurements and limits: `docs/video-outreach/evidence/vo-06-audio-edit
 
 Details, file facts and limits: `docs/video-outreach/evidence/vo-06-export.md`.
 
+### Whole workflow on the merged build (recorder + audio/editor + export)
+
+Evidence: [evidence/vo-06-workflow.md](evidence/vo-06-workflow.md). One headless Chromium session through the BUILT studio UI, 66 checks, 66 passed. SYNTHETIC = fake camera / microphone / canvas screen / clap fixture; STAND-IN = host page, user, saved profile, Supabase storage, Video Pages window, CDN files served from disk. Nothing is production-verified.
+
+| Item | Level |
+|---|---|
+| Approved profile -> local script writer (real SmolLM2-360M, wasm) -> teleprompter -> record camera + screen -> presenter blur / zoom -> RNNoise mic -> trim / split / reorder / freeze -> approved overlays -> real Kokoro voiceover -> preview -> export -> save -> reopen -> Video Pages hand-off | browser-verified (synthetic, stand-in host) |
+| Exported MP4 (H.264/AAC, 960x720, 30 fps, 9.200 s = 8.2 s + 1 s freeze): decodes, overlay boxes, unapproved text absent, RNNoise floor kept (-140 dBFS pauses vs -84 / -31 in the takes), voiceover head at its placed time | browser-verified (synthetic), measured with ffprobe / ffmpeg |
+| A/V sync of every export path (trim, render, freeze, reorder, reorder + freeze; MP4 and WebM sources) | browser-verified (synthetic clap fixture): delta under 0.5 ms; the 23.7 ms offset did not reproduce |
+| Export Stop then retry; interrupted take -> reload -> Recover -> import into the editor | browser-verified (synthetic, reload not a real crash) |
+| MediaInfo panel vs ffprobe on the built page (take and export) | browser-verified: all values equal |
+| Studio open downloads no FFmpeg / RNNoise / segmentation / Kokoro / model file | browser-verified (request log, 29 requests) |
+| Recorder: last piece of a take could be dropped when `stop()` raced a timed piece (`startRecorder.js` `stopAndWaitUntilDone`) | fixed, 3 unit tests (fail on old code); not captured live in a browser log |
+| Voiceover crossing a part boundary is cut up by reorder / freeze (voiceover is mixed before the finishing pass) | NOT fixed, documented limit |
+| Local writer grounding check misses some unsupported claims in a model draft | existing, noted |
+| Studio build | build-verified |
+| Tests | `npx vitest run apps/video-outreach tests/video-outreach tests/outreach`: 106 files passed, 1 skipped; 1128 tests passed |
+| Production (go.smartvid.app, smartvid.app) | not verified |
