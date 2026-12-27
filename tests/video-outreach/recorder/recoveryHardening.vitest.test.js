@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { startJournal, listUnfinished, recoverTake, discardTake, storageStatus, acquireRecordingSession, claimRecovery, onCheckpointEvents, isQuotaError, LOW_STORAGE_BYTES } from '@vo/lib/recorder/recoveryJournal.js';
+import { groupUnfinished, startJournal, listUnfinished, recoverTake, discardTake, storageStatus, acquireRecordingSession, claimRecovery, onCheckpointEvents, isQuotaError, LOW_STORAGE_BYTES } from '@vo/lib/recorder/recoveryJournal.js';
 import { startMediaRecorder, SAVE_EVERY_MS } from '@vo/lib/recorder/startRecorder.js';
 import { startSession } from '@vo/lib/recorder/session.js';
 import { FakeRecorder, FakeStream, FakeTrack } from './fakes.js';
@@ -152,5 +152,28 @@ describe('checkpoints', () => {
     const onJournalError = vi.fn();
     const rec = await startMediaRecorder({ prefix: 'webcam', timestamp: 1, stream: new FakeStream([new FakeTrack('video')]), Recorder: FakeRecorder, storage: undefined, journalIdb: null, onJournalError });
     expect(typeof rec.checkpoint).toBe('function');
+  });
+});
+
+describe('groupUnfinished (Screen + Camera pairs)', () => {
+  const m = (id, prefix, startedAt, bytes = 10) => ({ id, prefix, startedAt, updatedAt: startedAt + 5000, bytes, mimeType: 'video/webm' });
+  it('joins a camera and a screen take that started together into one take with both members', () => {
+    const [g] = groupUnfinished([m('display1.webm', 'display', 1000), m('webcam1.webm', 'webcam', 1000)]);
+    expect(g).toMatchObject({ prefix: 'both', startedAt: 1000, bytes: 20, members: { camera: { id: 'webcam1.webm' }, screen: { id: 'display1.webm' } } });
+  });
+  it('leaves lone takes, takes with different start times and audio takes alone, in order', () => {
+    const list = [m('webcam1.webm', 'webcam', 1000), m('display2.webm', 'display', 2000), m('audio3.webm', 'audio', 3000)];
+    expect(groupUnfinished(list)).toEqual(list);
+    expect(groupUnfinished([])).toEqual([]);
+  });
+  it('pairs each camera only with its own screen take', () => {
+    const out = groupUnfinished([m('webcam1.webm', 'webcam', 1), m('display1.webm', 'display', 1), m('webcam2.webm', 'webcam', 2), m('display2.webm', 'display', 2)]);
+    expect(out.map((x) => x.prefix)).toEqual(['both', 'both']);
+    expect(out[1].members.camera.id).toBe('webcam2.webm');
+  });
+  it('works end to end on what a real two-file session leaves in the journal', async () => {
+    for (const [id, prefix] of [['webcam77.webm', 'webcam'], ['display77.webm', 'display']]) { const j = await startJournal({ id, prefix, mimeType: 'video/webm', startedAt: 77, idb }); await j.add(new Blob(['x'])); }
+    const found = groupUnfinished(await listUnfinished({ idb, quietMs: 0 }));
+    expect(found).toHaveLength(1); expect(found[0].prefix).toBe('both');
   });
 });

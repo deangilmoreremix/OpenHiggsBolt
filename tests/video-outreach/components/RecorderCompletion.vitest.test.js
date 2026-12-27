@@ -159,6 +159,62 @@ describe('recover or delete a cut-off take', () => {
     m.destroy();
   });
 
+  // VO-06: a Screen + Camera take leaves two journal entries with one start time; it must come back as the ONE combined recording.
+  describe('Screen + Camera recovery', () => {
+    const pair = () => [{ ...meta('webcam5000.webm'), startedAt: 5000 }, { ...meta('display5000.webm', 'display'), startedAt: 5000 }];
+    test('the two cut-off files are offered as one Screen and camera take, and recovered as the combined recording', async () => {
+      journal.unfinished = pair();
+      const m = open('both');
+      await vi.waitFor(() => expect(m.overlay.querySelectorAll('[data-recover-row]').length).toBe(1));
+      expect(m.overlay.querySelector('[data-recorder-recover]').textContent).toMatch(/Screen and camera/);
+      click(m, '[data-recover-take]');
+      await vi.waitFor(() => expect(m.recordedBlob).toBeTruthy());
+      const { composeBoth } = await import('@vo/lib/recorder/composeBoth.jsx');
+      expect(composeBoth).toHaveBeenCalledTimes(1);
+      expect(composeBoth.mock.calls[0][0]).toMatchObject({ screen: expect.any(Blob), camera: expect.any(Blob), seconds: 42 });
+      expect(m.recordingType).toBe('both'); expect(m.recordedBlob.size).toBe(1); // the composed blob ('c'), not the camera file
+      expect(Object.keys(m.trackBlobs).sort()).toEqual(['camera', 'screen']);
+      expect(journal.discarded).toEqual([]); // both originals stay until the take is used or discarded
+      expect(m.notice).toMatch(/Screen and Camera recording/);
+      m.destroy();
+    });
+    test('if the two files cannot be combined the camera take (with the voice) is used and the screen file is kept', async () => {
+      const { composeBoth } = await import('@vo/lib/recorder/composeBoth.jsx');
+      composeBoth.mockRejectedValueOnce(new Error('This browser cannot combine them.'));
+      journal.unfinished = pair();
+      const m = open('both');
+      await vi.waitFor(() => expect(m.overlay.querySelector('[data-recover-take]')).not.toBeNull());
+      click(m, '[data-recover-take]');
+      await vi.waitFor(() => expect(m.recordedBlob).toBeTruthy());
+      await vi.waitFor(() => expect(m.notice).toMatch(/camera recording/));
+      expect(m.recordedBlob).toBe(m.trackBlobs.camera); expect(m.trackBlobs.screen).toBeInstanceOf(Blob);
+      expect(journal.discarded).toEqual([]); // nothing is deleted when composing fails
+      m.destroy();
+    });
+    test('using the recovered combined take removes both stored files once; Delete removes both', async () => {
+      journal.unfinished = pair();
+      const m = open('both'); m.onConfirm = vi.fn();
+      await vi.waitFor(() => expect(m.overlay.querySelector('[data-recover-take]')).not.toBeNull());
+      click(m, '[data-recover-take]');
+      await vi.waitFor(() => expect(m.recordedBlob).toBeTruthy());
+      await m.useRecording();
+      expect(journal.discarded.sort()).toEqual(['display5000.webm', 'webcam5000.webm']);
+      m.destroy();
+      journal.discarded = []; journal.unfinished = pair();
+      const m2 = open('both');
+      await vi.waitFor(() => expect(m2.overlay.querySelector('[data-recover-discard]')).not.toBeNull());
+      click(m2, '[data-recover-discard]');
+      await vi.waitFor(() => expect(journal.discarded.sort()).toEqual(['display5000.webm', 'webcam5000.webm']));
+      m2.destroy();
+    });
+    test('a lone camera or screen take (different start times) is still its own take', async () => {
+      journal.unfinished = [{ ...meta('webcam1.webm'), startedAt: 1 }, { ...meta('display2.webm', 'display'), startedAt: 2 }];
+      const m = open('camera');
+      await vi.waitFor(() => expect(m.overlay.querySelectorAll('[data-recover-row]').length).toBe(2));
+      m.destroy();
+    });
+  });
+
   test('a double click, or a second window, cannot recover the same take twice', async () => {
     journal.unfinished = [meta('webcam1000.webm')];
     const m = open('camera');

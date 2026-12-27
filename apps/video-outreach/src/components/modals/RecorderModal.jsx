@@ -1213,7 +1213,8 @@ export class RecorderModal extends BaseModal {
   async checkUnfinished() {
     try {
       const { listUnfinished } = await import('../../lib/recorder/recoveryJournal.js');
-      const found = await listUnfinished({ skipStartedAt: this.session?.startDate ?? null });
+      const { groupUnfinished } = await import('../../lib/recorder/recoveryJournal.js');
+      const found = groupUnfinished(await listUnfinished({ skipStartedAt: this.session?.startDate ?? null })); // a Screen + Camera pair is ONE take
       if (this.destroyed || !found.length) return;
       this.recoverable = found;
       if (this.phase === 'setup') this.rerender();
@@ -1222,7 +1223,7 @@ export class RecorderModal extends BaseModal {
 
   renderRecoverable() {
     if (!this.recoverable?.length) return '';
-    const names = { webcam: 'Camera', display: 'Screen', audio: 'Microphone' };
+    const names = { webcam: 'Camera', display: 'Screen', audio: 'Microphone', both: 'Screen and camera' };
     const rows = this.recoverable.map((m, i) => {
       const secs = Math.max(0, Math.round((m.updatedAt - m.startedAt) / 1000));
       const when = new Date(m.startedAt).toLocaleString();
@@ -1244,6 +1245,7 @@ export class RecorderModal extends BaseModal {
     let release = null;
     try {
       const journal = await import('../../lib/recorder/recoveryJournal.js');
+      if (m.prefix === 'both') { await this.recoverBoth(m, journal); return; }
       // Another tab (or a second click) may already be recovering this take.
       release = await journal.claimRecovery(m.id);
       if (!release) { this.notice = 'That recording is being recovered in another window.'; return; }
@@ -1267,6 +1269,35 @@ export class RecorderModal extends BaseModal {
       this.recovering.delete(m.id);
     }
     if (!this.destroyed) this.rerender();
+  }
+
+  // A Screen + Camera take that was cut off: both files come back and are combined the way a live take is (composeBoth). If they cannot be
+  // combined, the camera file (it has the voice) is used and the screen file is kept next to it. The stored copies stay until the take is used, retaken or deleted.
+  async recoverBoth(m, journal) {
+    const releases = [];
+    try {
+      for (const part of [m.members.camera, m.members.screen]) {
+        const r = await journal.claimRecovery(part.id);
+        if (!r) { this.notice = 'That recording is being recovered in another window.'; return; }
+        releases.push(r);
+      }
+      const cam = await journal.recoverTake(m.members.camera.id);
+      const scr = await journal.recoverTake(m.members.screen.id);
+      const { withWebmDuration } = await import('../../lib/recorder/webmDuration.js');
+      const seconds = Math.min(cam.seconds, scr.seconds); // both files are complete up to the shorter one
+      this.recordingType = 'both';
+      this.trackBlobs = { screen: await withWebmDuration(scr.blob, scr.seconds * 1000), camera: await withWebmDuration(cam.blob, cam.seconds * 1000) };
+      this.takeLength = seconds; this.recordingTime = Math.round(seconds);
+      this.recordedBlob = this.trackBlobs.camera; this.previewUrl = null; this.hasAudio = true; this.spotlights = [];
+      this.cleanups.push({ keepOnClose: true, run: () => Promise.all([journal.discardTake(m.members.camera.id), journal.discardTake(m.members.screen.id)]) });
+      this.recoverable = this.recoverable.filter((x) => x.id !== m.id);
+      await this.composeTracks(seconds);
+      if (!this.notice) this.notice = 'Recovered as your Screen and Camera recording. Its length is about right. Use it or download it: it stays on this device until you do, or until you delete it.';
+    } catch (err) {
+      this.notice = `That recording could not be recovered: ${err?.message || err}`;
+    } finally {
+      releases.forEach((r) => r?.());
+    }
   }
 
   // Remove the recovery copies of takes that are finished with. `closing`: the window is being closed, so a recovered take that was never used is kept.
@@ -1309,8 +1340,11 @@ export class RecorderModal extends BaseModal {
     if (!m || this.recovering.has(m.id)) return;
     try {
       const journal = await import('../../lib/recorder/recoveryJournal.js');
-      const release = await journal.claimRecovery(m.id);
-      if (release) { try { await journal.discardTake(m.id); } finally { release(); } }
+      const parts = m.prefix === 'both' ? [m.members.camera.id, m.members.screen.id] : [m.id]; // a Screen + Camera pair is deleted together
+      for (const id of parts) {
+        const release = await journal.claimRecovery(id);
+        if (release) { try { await journal.discardTake(id); } finally { release(); } }
+      }
     } catch { /* already gone */ }
     this.recoverable = this.recoverable.filter((x) => x.id !== m.id);
     if (!this.destroyed) this.rerender();
@@ -1655,13 +1689,15 @@ export class RecorderModal extends BaseModal {
   }
 
   // One video from the two Both files. If the browser cannot render it, keep the camera file and say so.
-  async combineBoth(result) {
+  async combineBoth(result) { return this.composeTracks((result.endDate - result.startDate) / 1000); }
+
+  // `seconds` long; the screen and camera files are in this.trackBlobs (used by a live take and by a recovered one).
+  async composeTracks(seconds) {
     this.combining = true;
     this.notice = 'Combining screen and camera…';
     this.updateBody(this.renderBody());
     try {
       const { composeBoth } = await import('../../lib/recorder/composeBoth.jsx');
-      const seconds = (result.endDate - result.startDate) / 1000;
       const { screen, camera } = this.trackBlobs;
       const out = await composeBoth({
         screen,

@@ -170,6 +170,28 @@ export async function listUnfinished({ idb = globalThis.indexedDB, now = Date.no
   } catch { return []; } finally { try { db.close(); } catch { /* closed */ } }
 }
 
+/**
+ * A Screen + Camera take is recorded as two files (the screen and the camera) that start together, so they share one start time and leave
+ * two journal entries. This lists such a pair as ONE unfinished take { prefix: 'both', members: { camera, screen } }, so it is recovered as
+ * the combined recording and not as two unrelated takes. Anything else (a lone camera, screen or microphone take) is left as it is.
+ */
+export function groupUnfinished(list = []) {
+  const out = []; const used = new Set();
+  for (const m of list) {
+    if (used.has(m.id)) continue;
+    const want = m.prefix === 'webcam' ? 'display' : m.prefix === 'display' ? 'webcam' : null;
+    const mate = want ? list.find((o) => o !== m && !used.has(o.id) && o.prefix === want && o.startedAt === m.startedAt) : null;
+    if (mate) {
+      used.add(m.id); used.add(mate.id);
+      const camera = m.prefix === 'webcam' ? m : mate; const screen = m.prefix === 'webcam' ? mate : m;
+      out.push({ id: `both:${camera.id}+${screen.id}`, prefix: 'both', mimeType: camera.mimeType, startedAt: m.startedAt, updatedAt: Math.max(m.updatedAt, mate.updatedAt), bytes: (camera.bytes || 0) + (screen.bytes || 0), members: { camera, screen } });
+      continue;
+    }
+    out.push(m);
+  }
+  return out;
+}
+
 /** The recording so far, as one file, from the journal's pieces in order. */
 export async function recoverTake(id, { idb = globalThis.indexedDB } = {}) {
   const db = await open(idb);
