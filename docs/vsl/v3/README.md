@@ -35,3 +35,11 @@ Rebuild of the v2.5 master (847.7 s) with no gaps, no replays, and b-roll that m
 - Recipes (about 563-567 s): a 4.4 s blank page under narration is replaced by a held clean Recipes grid; three Recipes b-roll clips now start at 646.0 s of the master.
 - Result: 764.6 s, 22,938 frames, 48,596,553 bytes. Dark app screens remain in SmartDownloader (38 s, 71 s, 493-509 s, 545 s): loading/empty UI states, not recording failures.
 - The per-line review (`line-review.md`) predates this update and used decode positions that sat up to 1.65 s off the picture after the anchor. It is superseded; a corrected re-review covered lines 33-92 and found weak: 36, 39, 42, 48, 49 (narration announces a studio a few seconds before the picture reaches it), plus the previously listed weak lines.
+
+## Update 2026-12-27 (b-roll pass): four weak anchor lines fixed
+Picture-only holds of the footage each line describes, replacing wrong start screens and flashes (narration untouched; narration length still 470.133 s, no overlaps):
+- "Need a voice over? Pick a speech model..." now shows the Minimax Speech form (was the music player).
+- "Marketing studio..." holds the Marketing Studio card (was a Nano Banana start screen).
+- "Lip sync..." holds the Lip Sync Studio (was a white flash and Nano Banana start screens; checked frame by frame 371-378 s).
+- "VFX studio..." holds AI VFX Studio (was the AI Influencer result, flashes and a start screen).
+Still weak (no footage shows them; not changed): "easy to replace", "quietly costing you clients", "personalize it for a business or post it to social", "pay MuAPI for what you make" (widening the MuAPI window made it worse and was reverted), "Smart warm up AI", "a blank box", "the dozen bills". File: 764.6 s, 22,938 frames, 48,759,472 bytes.
