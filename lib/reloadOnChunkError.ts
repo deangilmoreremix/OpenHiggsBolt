@@ -6,12 +6,12 @@
 // clicks Try again. Reloading the page fetches the current files and almost always fixes it, so the
 // boundaries (app/error.tsx and app/global-error.tsx) do that once on their own.
 //
-// The reload is limited to one per cooldown window, kept in sessionStorage. If the reload fails the same
-// way, the visitor gets the normal error screen instead of a reload loop. When sessionStorage is not
+// The reload is limited to one per five minutes, kept in sessionStorage. If the reload fails the same
+// way, the visitor gets the normal error screen for the rest of that window instead of a reload loop. When sessionStorage is not
 // available (some private modes) there is no way to remember a reload happened, so no reload is done.
 
 const STORAGE_KEY = 'chunk-error-reload-at';
-const COOLDOWN_MS = 60_000;
+const COOLDOWN_MS = 5 * 60_000;
 
 const CHUNK_ERROR_PATTERNS = [
   /Loading chunk [\w-]+ failed/i,
@@ -19,7 +19,7 @@ const CHUNK_ERROR_PATTERNS = [
   /Failed to fetch dynamically imported module/i,
   /error loading dynamically imported module/i,
   /Importing a module script failed/i,
-  /Refused to execute script/i,
+  /Refused to execute script.*MIME type/i,
   /A bad HTTP response code \(\d+\) was received when fetching the script/i,
 ];
 

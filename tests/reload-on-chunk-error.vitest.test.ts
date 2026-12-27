@@ -13,6 +13,7 @@ describe('isChunkLoadError', () => {
   });
 
   it('ignores ordinary errors and empty values', () => {
+    expect(isChunkLoadError(new Error("Refused to execute script from 'https://x/a.js' because it violates the following Content Security Policy directive"))).toBe(false);
     expect(isChunkLoadError(new TypeError("Cannot read properties of undefined (reading 'x')"))).toBe(false);
     expect(isChunkLoadError(new Error('Network request failed'))).toBe(false);
     expect(isChunkLoadError({ message: 42 })).toBe(false);
@@ -52,12 +53,13 @@ describe('reloadOnceForChunkError', () => {
   it('does not loop: a second failure inside the cooldown shows the error screen instead', () => {
     expect(reloadOnceForChunkError(chunkError, 1_000_000)).toBe(true);
     expect(reloadOnceForChunkError(chunkError, 1_030_000)).toBe(false);
+    expect(reloadOnceForChunkError(chunkError, 1_290_000)).toBe(false);
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('reloads again after the cooldown has passed', () => {
     expect(reloadOnceForChunkError(chunkError, 1_000_000)).toBe(true);
-    expect(reloadOnceForChunkError(chunkError, 1_061_000)).toBe(true);
+    expect(reloadOnceForChunkError(chunkError, 1_301_000)).toBe(true);
     expect(reload).toHaveBeenCalledTimes(2);
   });
 
