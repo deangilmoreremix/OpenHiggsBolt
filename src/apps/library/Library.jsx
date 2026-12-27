@@ -9,6 +9,7 @@ import { claimLocalHistory, listAccountGenerations, deleteAccountGeneration, sav
 import { listMuapiHistory, mergeLibrary } from '../../lib/muapiHistory.js';
 import { PublishStep } from '@/components/SocialPublishProvider';
 import { VideoPageStep } from '@/components/VideoPageStep';
+import LibraryViewer from './LibraryViewer';
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -38,6 +39,7 @@ export default function Library({ apiKey = '' }) {
   const [olderError, setOlderError] = useState('');
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all');
+  const [viewingUrl, setViewingUrl] = useState('');
 
   const load = useCallback(async () => {
     setError('');
@@ -70,7 +72,13 @@ export default function Library({ apiKey = '' }) {
 
   const saveToLibrary = async (entry) => {
     await saveGenerationToAccount('library', entry.type, { url: entry.url, prompt: entry.prompt, model: entry.model, timestamp: entry.created_at });
-    try { setItems(await listAccountGenerations()); } catch { /* the list refreshes next time it opens */ }
+    try {
+      const list = await listAccountGenerations();
+      setItems(list);
+      // Saving may copy the file to a new address; keep the viewer on it.
+      const row = list.find((i) => i.parameters?.source_url === entry.url);
+      if (row) setViewingUrl((open) => (open === entry.url ? row.url : open));
+    } catch { /* the list refreshes next time it opens */ }
   };
 
   const remove = async (url) => {
@@ -78,12 +86,18 @@ export default function Library({ apiKey = '' }) {
     try {
       await deleteAccountGeneration(url);
       setItems((list) => (list || []).filter((i) => i.url !== url));
+      setViewingUrl((open) => (open === url ? '' : open));
     } catch {
       setError('Could not remove it. Try again.');
     }
   };
 
-  const shown = mergeLibrary(items || [], older).filter((i) => filter === 'all' || i.type === filter);
+  const everything = mergeLibrary(items || [], older);
+  const shown = everything.filter((i) => filter === 'all' || i.type === filter);
+  const videos = everything.filter((i) => i.type === 'video');
+  // Looked up by address, so the open viewer follows the list (a saved older result stops offering Save).
+  const viewing = videos.find((i) => i.url === viewingUrl);
+  const closeViewer = useCallback(() => setViewingUrl(''), []);
 
   return (
     <div className="h-full overflow-y-auto p-4 md:p-8 text-white">
@@ -117,13 +131,19 @@ export default function Library({ apiKey = '' }) {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
         {shown.map((item) => (
           <figure key={item.id || item.url} className="group rounded-lg overflow-hidden border border-white/10 bg-white/5">
-            <a href={item.url} target="_blank" rel="noopener noreferrer" className="block aspect-square bg-black">
-              {item.type === 'video'
-                ? <video src={item.url} muted preload="metadata" className="w-full h-full object-cover" />
-                : item.type === 'audio'
-                  ? <span className="flex w-full h-full items-center justify-center text-4xl" aria-label="Audio">♪</span>
-                  : <img src={item.thumbnail_url || item.url} alt={item.prompt || 'Generated image'} loading="lazy" className="w-full h-full object-cover" />}
-            </a>
+            {item.type === 'video'
+              ? (
+                <button type="button" onClick={() => setViewingUrl(item.url)} aria-label={`Play ${item.prompt || 'video'}`} className="block w-full aspect-square bg-black">
+                  <video src={item.url} muted preload="metadata" className="w-full h-full object-cover" />
+                </button>
+              )
+              : (
+                <a href={item.url} target="_blank" rel="noopener noreferrer" className="block aspect-square bg-black">
+                  {item.type === 'audio'
+                    ? <span className="flex w-full h-full items-center justify-center text-4xl" aria-label="Audio">♪</span>
+                    : <img src={item.thumbnail_url || item.url} alt={item.prompt || 'Generated image'} loading="lazy" className="w-full h-full object-cover" />}
+                </a>
+              )}
             <figcaption className="p-2 text-xs">
               <p className="line-clamp-2 text-white/80" title={item.prompt}>{item.prompt || 'No prompt'}</p>
               <div className="mt-1 flex items-center justify-between text-white/50">
@@ -173,6 +193,17 @@ export default function Library({ apiKey = '' }) {
         <button onClick={() => loadOlder(olderNext)} className="mt-6 px-4 py-2 rounded-md border border-white/20 bg-white/5 text-sm font-bold hover:bg-white/10">
           Load older results
         </button>
+      )}
+
+      {viewing && (
+        <LibraryViewer
+          item={viewing}
+          others={videos.filter((i) => i.url !== viewing.url).slice(0, 12)}
+          onSelect={(i) => setViewingUrl(i.url)}
+          onClose={closeViewer}
+          onSave={viewing.source === 'older' ? () => saveToLibrary(viewing).catch(() => setError('Could not save it. Try again.')) : undefined}
+          onRemove={viewing.source === 'older' ? undefined : () => remove(viewing.url)}
+        />
       )}
     </div>
   );

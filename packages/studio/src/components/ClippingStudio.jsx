@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useEditVideo } from "../editHandoff";
 import toast, { Toaster } from "react-hot-toast";
 import { PublishStep } from "../../../../components/SocialPublishProvider";
 import { VideoPageStep } from "../../../../components/VideoPageStep";
@@ -703,6 +704,9 @@ export default function ClippingStudio({
     setReturnCoordinatesOnly(entry.returnCoordinatesOnly || false);
   };
 
+  // "Edit video" from the Library.
+  useEditVideo("clipping", ({ url }) => setVideoUrl(url), apiKey);
+
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-app-bg text-white relative overflow-hidden">
       
@@ -1359,7 +1363,7 @@ export default function ClippingStudio({
           aria-modal="true"
           data-testid="clip-fullscreen"
           onClick={() => setFullscreenUrl(null)}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-[240] flex items-center justify-center bg-black/90 p-4"
         >
           <button
             type="button"

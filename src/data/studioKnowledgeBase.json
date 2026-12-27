@@ -14812,7 +14812,15 @@
           "tip": "If it still does not load after Try again, reload the page and open SmartChat again."
         }
       ],
-      "advancedFeatureExplanations": [],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Manual timeline editing",
+          "explanation": "Besides chatting, you can cut, trim, caption and export on the timeline yourself.",
+          "whyToUse": "Fine-tune what the agent did, or edit without it.",
+          "inputRequired": "Clips on the timeline.",
+          "restrictions": "Needs the hosted editor to be set up for the site."
+        }
+      ],
       "academyGuidance": [
         {
           "resource": "SmartVideo GO Academy",
@@ -15857,7 +15865,15 @@
           ]
         }
       ],
-      "advancedFeatureExplanations": [],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Written summary with your own OpenAI key",
+          "explanation": "When you have saved your own OpenAI key in SmartVideo, a free site audit adds a short written narrative from its scores and findings.",
+          "whyToUse": "Get a readable paragraph to start from.",
+          "inputRequired": "Your OpenAI key saved in SmartVideo API settings.",
+          "restrictions": "There is no platform key; without yours the summary card shows without the narrative."
+        }
+      ],
       "advancedFeatures": [],
       "academyGuidance": [
         {

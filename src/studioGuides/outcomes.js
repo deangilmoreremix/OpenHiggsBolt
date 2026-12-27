@@ -32,7 +32,7 @@ export function outcomeTiles(guides, demos) {
     const guide = guides.find((g) => g.studioId === id);
     const demo = demos.find((d) => (GUIDE_ID_FOR_DEMO[d.id] || d.id) === id && d.id !== 'caption-studio' && d.id !== 'personalization');
     const guideHref = guide ? `/studios/${encodeURIComponent(guide.slug)}/` : '';
-    // /banner.png (the guides' last-resort image) still carries the old product name, so it is never used here.
+    // /banner.png is the guides' generic last-resort image, not a picture of the studio, so it is not used here.
     const own = guide && guide.thumbnail !== '/banner.png' ? guide.thumbnail : '';
     return [id, {
       id, name,

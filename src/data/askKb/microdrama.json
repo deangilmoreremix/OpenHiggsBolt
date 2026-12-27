@@ -9,7 +9,14 @@
     "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
     "Optional extra requirements for the story",
     "Live progress for each stage",
-    "Watch and download the finished video"
+    "Watch and download the finished video",
+    "Video shape",
+    "Clip length",
+    "Video model",
+    "Brief title for a script",
+    "Example ideas",
+    "Pipeline log",
+    "Your dramas list"
   ],
   "howToUse": "Open AI Micro Drama at /studio/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
   "howToSteps": [
@@ -86,42 +93,104 @@
       "explanation": "Idea to Video: writes the story and 2-4 scenes for you",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script.",
-      "details": "Idea to Video is the default mode. You type one story idea and the studio writes the story and splits it into two to four scenes for you.\n\nUse it when you have a premise but no script. Keep the idea to one character and one problem."
+      "details": "Idea to Video is the default mode. You type one story idea and the studio writes the story and splits it into two to four scenes for you.\n\nUse it when you have a premise but no script. Keep the idea to one character and one problem.",
+      "restrictions": "One drama at a time. It uses credits on your MuAPI key and no cost estimate is shown."
     },
     {
       "feature": "Script to Video: starts from your own scene script",
       "explanation": "Script to Video: starts from your own scene script",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script.",
-      "details": "Script to Video starts from a scene script you already have. You can add a brief title or concept, then pick the style and shape as usual.\n\nUse it when the order of events matters to you and you have written it down."
+      "details": "Script to Video starts from a scene script you already have. You can add a brief title or concept, then pick the style and shape as usual.\n\nUse it when the order of events matters to you and you have written it down.",
+      "restrictions": "The scene script box takes up to 20,000 characters."
     },
     {
       "feature": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
       "explanation": "Five visual styles: Cinematic, Realistic, Anime, Fantasy, Documentary",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script.",
-      "details": "The style menu offers Cinematic, Realistic, Anime, Fantasy and Documentary. The one you choose is used for the characters, the frames and the clips of that drama.\n\nPick it before you generate, because a finished drama cannot be restyled here."
+      "details": "The style menu offers Cinematic, Realistic, Anime, Fantasy and Documentary. The one you choose is used for the characters, the frames and the clips of that drama.\n\nPick it before you generate, because a finished drama cannot be restyled here.",
+      "restrictions": "A finished drama cannot be restyled."
     },
     {
       "feature": "Optional extra requirements for the story",
       "explanation": "Optional extra requirements for the story",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script.",
-      "details": "Extra requirements is a free text field under Advanced. Use it for the mood, pacing, colours or character details that your idea does not mention.\n\nIt is optional. A few plain sentences are enough to steer the story."
+      "details": "Extra requirements is a free text field under Advanced. Use it for the mood, pacing, colours or character details that your idea does not mention.\n\nIt is optional. A few plain sentences are enough to steer the story.",
+      "restrictions": "Up to 2,000 characters."
     },
     {
       "feature": "Live progress for each stage",
       "explanation": "Live progress for each stage",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script.",
-      "details": "While a drama is being made, its card shows the stages from Story to Done, the current message and a percentage, with a pipeline log you can open.\n\nIf you leave and come back, the studio asks the server for the job again."
+      "details": "While a drama is being made, its card shows the stages from Story to Done, the current message and a percentage, with a pipeline log you can open.\n\nIf you leave and come back, the studio asks the server for the job again.",
+      "restrictions": "Only one drama can run at a time."
     },
     {
       "feature": "Watch and download the finished video",
       "explanation": "Watch and download the finished video",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script.",
-      "details": "When the run finishes, the card plays the video and shows Open and Download links. It is one video made by joining the generated clips.\n\nDownload it soon, because finished videos are kept on the server for a short time only."
+      "details": "When the run finishes, the card plays the video and shows Open and Download links. It is one video made by joining the generated clips.\n\nDownload it soon, because finished videos are kept on the server for a short time only.",
+      "restrictions": "Video links expire after a few hours and the server keeps files only for a short time."
+    },
+    {
+      "feature": "Video shape",
+      "explanation": "Choose 16:9 for widescreen, 9:16 for phones or 1:1 for square.",
+      "whyToUse": "Match the drama to where you will post it.",
+      "inputRequired": "A choice of shape.",
+      "restrictions": "Pick it before you generate.",
+      "details": "The Video shape menu under the story box offers 16:9, 9:16 and 1:1. 16:9 is the starting choice.\n\nThe shape is used for the whole drama, so choose the one that fits the place you will post it before you press Generate."
+    },
+    {
+      "feature": "Clip length",
+      "explanation": "Set how long each shot lasts: 5 or 10 seconds.",
+      "whyToUse": "Control the pace and likely cost.",
+      "inputRequired": "A choice of length.",
+      "restrictions": "Only 5 or 10 seconds. Longer clips are likely to cost more credits.",
+      "details": "Open Advanced to find the clip length menu. 5 second clips are the starting choice and 10 second clips are the other option.\n\nLonger clips give each shot more time and are likely to cost more credits from your MuAPI key."
+    },
+    {
+      "feature": "Video model",
+      "explanation": "Choose the model that animates the frames: Seedance 2 or Kling 2.1 Master.",
+      "whyToUse": "Choose how the shots are animated.",
+      "inputRequired": "A choice of model.",
+      "restrictions": "Seedance 2 falls back to Kling 2.1 Master if it fails; the other choice uses Kling only.",
+      "details": "Open Advanced to find the video model menu. Seedance 2 is the starting choice and falls back to Kling 2.1 Master if it fails.\n\nChoose Kling 2.1 Master when you want every shot animated by Kling only."
+    },
+    {
+      "feature": "Brief title for a script",
+      "explanation": "In Script to Video mode, an extra field takes a short title or concept.",
+      "whyToUse": "Say what your script is about in a few words.",
+      "inputRequired": "A short title.",
+      "restrictions": "Optional, up to 200 characters. Only shown in Script to Video mode.",
+      "details": "When the mode is Script to Video, a field for a brief title or concept appears under the script box.\n\nIt is optional. A few words naming what the script is about are enough for it."
+    },
+    {
+      "feature": "Example ideas",
+      "explanation": "Ready-made story ideas that fill the story box.",
+      "whyToUse": "Start quickly when you have no idea yet.",
+      "inputRequired": "None.",
+      "restrictions": "Nothing is generated until you press Generate.",
+      "details": "Three example ideas are offered on the empty screen and in the Ideas menu. Choosing one puts it in the story box.\n\nEdit the words as you like. No credits are used until you press Generate."
+    },
+    {
+      "feature": "Pipeline log",
+      "explanation": "A log on each drama card listing the steps the pipeline reported.",
+      "whyToUse": "See what is happening or why a run failed.",
+      "inputRequired": "A started drama.",
+      "restrictions": "Shows the latest 60 messages.",
+      "details": "Each drama card has a Pipeline log that lists the messages reported while the drama is made. It is open while the job runs.\n\nOpen it on a finished or failed card to read what happened."
+    },
+    {
+      "feature": "Your dramas list",
+      "explanation": "Your recent dramas stay listed with their prompt, style, shape and job number.",
+      "whyToUse": "Find an earlier result again.",
+      "inputRequired": "At least one drama.",
+      "restrictions": "The list keeps the latest 12 in this browser only.",
+      "details": "After your first drama, the studio shows Your dramas with a card for each, including its prompt, style, shape and job number.\n\nThe list is kept in this browser and holds the latest 12. A video that is no longer on the server shows as failed."
     }
   ],
   "inputDetails": [
@@ -146,7 +215,9 @@
     {
       "feature": "Extra requirements",
       "explanation": "Free text that guides the story and storyboard.",
-      "useCase": "Setting tone or audience."
+      "useCase": "Setting tone or audience.",
+      "inputRequired": "Your own words (optional).",
+      "restrictions": "Up to 2,000 characters."
     }
   ],
   "outputDetails": [
@@ -330,6 +401,69 @@
         "Choose Open or Download to keep a copy."
       ],
       "tip": "Download it soon: the server keeps it only for a short time."
+    },
+    {
+      "feature": "Video shape",
+      "steps": [
+        "Open the shape menu under the story box.",
+        "Choose 16:9, 9:16 or 1:1.",
+        "Click Generate."
+      ],
+      "tip": "Use 9:16 for phone feeds."
+    },
+    {
+      "feature": "Clip length",
+      "steps": [
+        "Open Advanced under the story box.",
+        "Choose 5s clips or 10s clips.",
+        "Click Generate."
+      ],
+      "tip": "Start with 5 seconds to try an idea."
+    },
+    {
+      "feature": "Video model",
+      "steps": [
+        "Open Advanced under the story box.",
+        "Choose Seedance 2 or Kling 2.1 Master.",
+        "Click Generate."
+      ],
+      "tip": "Leave Seedance 2 selected unless you want Kling only."
+    },
+    {
+      "feature": "Brief title for a script",
+      "steps": [
+        "Change the mode to Script to Video.",
+        "Type a brief title or concept under the script box.",
+        "Click Generate."
+      ],
+      "tip": "Keep it to one line."
+    },
+    {
+      "feature": "Example ideas",
+      "steps": [
+        "Choose an idea on the empty screen or from the Ideas menu.",
+        "Edit it if you like.",
+        "Click Generate."
+      ],
+      "tip": "Change the details to make it yours."
+    },
+    {
+      "feature": "Pipeline log",
+      "steps": [
+        "Start a drama or open an earlier card.",
+        "Open Pipeline log on the card.",
+        "Read the messages from the top."
+      ],
+      "tip": "Check it first when a run fails."
+    },
+    {
+      "feature": "Your dramas list",
+      "steps": [
+        "Open AI Micro Drama.",
+        "Look under Your dramas.",
+        "Play, open or download a finished card."
+      ],
+      "tip": "Download anything you want to keep."
     }
   ],
   "advancedFeatureDirections": [

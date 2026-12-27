@@ -11,7 +11,14 @@
     "Graded report",
     "Audit coverage notes",
     "PDF, DOCX, PPTX and XLSX export",
-    "Free site audit"
+    "Free site audit",
+    "In plain English summary",
+    "Fix these first",
+    "Changed since your last audit",
+    "Reports and downloads",
+    "Marketing package",
+    "Send an audit to other studios",
+    "Delete a saved free audit"
   ],
   "howToUse": "Open SmartReports at /studio/smartreports, choose New Audit, enter the business, and read the report when it finishes. Use the buttons at the top of the report to download it.",
   "howToSteps": [
@@ -97,42 +104,104 @@
       "explanation": "Enter the business name, city, state and website, with an optional note on what to focus on.",
       "whyToUse": "Start a report for a lead or client.",
       "inputRequired": "A business name.",
-      "details": "A new audit starts with the business name. City, state and website help find the right business, and an optional note says what to focus on.\n\nThe service then gathers what its data sources can reach and builds a report for that one business."
+      "details": "A new audit starts with the business name. City, state and website help find the right business, and an optional note says what to focus on.\n\nThe service then gathers what its data sources can reach and builds a report for that one business.",
+      "restrictions": "A report covers only what the available data sources return."
     },
     {
       "feature": "Saved audit history",
       "explanation": "Past audits are listed with their grade, place and date.",
       "whyToUse": "Reopen a report without running it again.",
       "inputRequired": "A finished audit.",
-      "details": "Every audit you run is saved in a list with its overall grade, the place and the date it was made. Choose View Report to open one again.\n\nOpening a saved report does not run the audit a second time."
+      "details": "Every audit you run is saved in a list with its overall grade, the place and the date it was made. Choose View Report to open one again.\n\nOpening a saved report does not run the audit a second time.",
+      "restrictions": "History is kept on the hosted service."
     },
     {
       "feature": "Graded report",
       "explanation": "An overall score out of 100 with grades by area, key numbers, a top strength, a critical gap and recommended next steps.",
       "whyToUse": "See quickly what is strong and what to fix.",
       "inputRequired": "A finished audit.",
-      "details": "The report opens with a score out of 100 and grades by area, followed by key numbers, a top strength, a critical gap, a hidden opportunity and recommended next steps.\n\nWhat it can cover depends on which data sources were available for that audit."
+      "details": "The report opens with a score out of 100 and grades by area, followed by key numbers, a top strength, a critical gap, a hidden opportunity and recommended next steps.\n\nWhat it can cover depends on which data sources were available for that audit.",
+      "restrictions": "A point-in-time snapshot; confirm key facts before quoting them."
     },
     {
       "feature": "Audit coverage notes",
       "explanation": "The report says which sources were checked and which were unavailable.",
       "whyToUse": "Know how far to trust each part.",
       "inputRequired": "A finished audit.",
-      "details": "An Audit Coverage panel says how many sources were checked, sampled or not checked, and reminds you that the results are a snapshot from that moment.\n\nRead it before you share a report, and confirm anything important that was not checked."
+      "details": "An Audit Coverage panel says how many sources were checked, sampled or not checked, and reminds you that the results are a snapshot from that moment.\n\nRead it before you share a report, and confirm anything important that was not checked.",
+      "restrictions": "Items marked as not checked were not assessed."
     },
     {
       "feature": "PDF, DOCX, PPTX and XLSX export",
       "explanation": "Buttons on the report download it as a file.",
       "whyToUse": "Hand the findings to a client in the format they use.",
       "inputRequired": "A finished audit.",
-      "details": "The buttons at the top of a finished report download it as a PDF, a Word document, a PowerPoint deck or an Excel workbook.\n\nPick whichever your client already uses, open the file and read it through before you send it to anyone."
+      "details": "The buttons at the top of a finished report download it as a PDF, a Word document, a PowerPoint deck or an Excel workbook.\n\nPick whichever your client already uses, open the file and read it through before you send it to anyone.",
+      "restrictions": "Available for a finished report."
     },
     {
       "feature": "Free site audit",
       "explanation": "Checks a public website without any data keys, from the sidebar of the hosted service.",
       "whyToUse": "Get a first look at a site before a full audit.",
       "inputRequired": "A public website address.",
-      "details": "The free site audit needs no data keys. You give it a public website address and it reads the public pages, then scores them and lists what to fix first.\n\nIt is a first look at a website, separate from the full business audit."
+      "details": "The free site audit needs no data keys. You give it a public website address and it reads the public pages, then scores them and lists what to fix first.\n\nIt is a first look at a website, separate from the full business audit.",
+      "restrictions": "Reads public pages only; at most 12 audits an hour and 2 running at once per person."
+    },
+    {
+      "feature": "In plain English summary",
+      "explanation": "Each free site audit opens with a headline, strong and weak areas, quick wins, services to offer and a proposal outline.",
+      "whyToUse": "Explain the result to someone who is not technical.",
+      "inputRequired": "A finished free site audit.",
+      "restrictions": "The written narrative needs your own OpenAI key; the rest of the card does not.",
+      "details": "The In plain English card is built from the audit itself. It gives a headline, what is strong and weak, quick wins, the services each weak area points to and a proposal outline.\n\nIf you saved your OpenAI key in SmartVideo API settings, a short written narrative is added. Check it before you send it on."
+    },
+    {
+      "feature": "Fix these first",
+      "explanation": "A ranked list of the most important problems, each with how to fix it.",
+      "whyToUse": "Know where to start.",
+      "inputRequired": "A finished free site audit.",
+      "restrictions": "It covers only what the audit could read.",
+      "details": "Below the summary, Fix these first ranks the problems found on the site and says how to fix each one.\n\nUse it as the task list for the site. Run the audit again afterwards to see whether the problems are gone."
+    },
+    {
+      "feature": "Changed since your last audit",
+      "explanation": "Shows how much of the first screen differs from your previous audit of the same site.",
+      "whyToUse": "Spot changes to a site you audit again.",
+      "inputRequired": "Two audits of the same site.",
+      "restrictions": "Moving banners and adverts can show as changes, and it needs screenshots from both audits.",
+      "details": "When you audit a site you audited before, the report compares the first screen screenshots and shows what percentage differs, with the differences marked.\n\nIt is a visual comparison only. Read the report itself to judge what the change means."
+    },
+    {
+      "feature": "Reports and downloads",
+      "explanation": "Six reports from one audit, each as a web page, Word, PowerPoint and Excel file, or together as a package, with your agency name and colour on the cover.",
+      "whyToUse": "Give a client a finished document.",
+      "inputRequired": "A finished free site audit; your agency details are optional.",
+      "restrictions": "For a PDF, open the web page and print it. Branding is kept in this browser only.",
+      "details": "The reports are a business audit, competitor report, website and conversion audit, marketing opportunity report, 90-day action plan and sales proposal.\n\nAdd your agency name, contact, tagline, colour and logo to brand the cover. Each one comes as a file you can send."
+    },
+    {
+      "feature": "Marketing package",
+      "explanation": "A 30, 60 and 90 day plan, SWOT, proposal packages, post and blog ideas, emails, scripts, picture cards, a brand kit and a QR code made from the audit.",
+      "whyToUse": "Get follow-up material without a key.",
+      "inputRequired": "A finished free site audit.",
+      "restrictions": "These are drafts built from the audit; check them before use.",
+      "details": "The Marketing package card builds follow-up material from one audit with no key.\n\nPreview it on screen or download everything as a zip file. Treat every item as a draft and rewrite it for the client before you use it."
+    },
+    {
+      "feature": "Send an audit to other studios",
+      "explanation": "Buttons on a finished audit open the thumbnail designer, Video Pages, SmartSales AI, Personalization or Video Outreach with the business filled in.",
+      "whyToUse": "Turn an audit into outreach without retyping.",
+      "inputRequired": "A finished audit opened inside SmartVideo.",
+      "restrictions": "Nothing is created, published or sent by the buttons. Video Outreach is offered only when the site published an email address.",
+      "details": "The Use this audit card passes the business to another studio. You then decide what happens there.\n\nEach studio keeps its own access checks. Nothing is sent on your behalf, so you stay in control of every message."
+    },
+    {
+      "feature": "Delete a saved free audit",
+      "explanation": "Recent audits lists your free site audits with a Delete button for each finished one.",
+      "whyToUse": "Remove audits you no longer need.",
+      "inputRequired": "A finished, failed or cancelled audit.",
+      "restrictions": "Audits are kept for 60 days. A deleted audit cannot be restored here.",
+      "details": "Recent audits lists the free site audits you ran, with their score and date. Delete removes that audit and its screenshots.\n\nOnly your own audits are listed. Download any report first if you might want it later."
     }
   ],
   "featureDirections": [
@@ -186,6 +255,69 @@
         "Read the score and the Fix these first list."
       ],
       "tip": "Use it for a first look, then run a full audit."
+    },
+    {
+      "feature": "In plain English summary",
+      "steps": [
+        "Open a finished free site audit.",
+        "Read the In plain English card at the top.",
+        "Note the quick wins and services to offer."
+      ],
+      "tip": "Lead a client call with the quick wins."
+    },
+    {
+      "feature": "Fix these first",
+      "steps": [
+        "Open a finished free site audit.",
+        "Scroll to Fix these first.",
+        "Work down the list from the top."
+      ],
+      "tip": "Run a fresh audit after fixing to check the change."
+    },
+    {
+      "feature": "Changed since your last audit",
+      "steps": [
+        "Run a free site audit of a site you audited before.",
+        "Find Changed since your last audit.",
+        "Look at the marked differences."
+      ],
+      "tip": "Use Run a fresh audit so the result is new."
+    },
+    {
+      "feature": "Reports and downloads",
+      "steps": [
+        "Open a finished free site audit.",
+        "Enter your agency details if you want them on the cover.",
+        "Download the report and format you need."
+      ],
+      "tip": "Read a report through before you send it."
+    },
+    {
+      "feature": "Marketing package",
+      "steps": [
+        "Open a finished free site audit.",
+        "On the Marketing package card, press Preview the package.",
+        "Press Download the package (zip) to keep it."
+      ],
+      "tip": "Edit the emails in your own words."
+    },
+    {
+      "feature": "Send an audit to other studios",
+      "steps": [
+        "Open a finished free site audit.",
+        "On Use this audit, choose a button such as Create video page or Practice sales pitch.",
+        "Finish the work in the studio that opens."
+      ],
+      "tip": "Check the filled-in details before you use them."
+    },
+    {
+      "feature": "Delete a saved free audit",
+      "steps": [
+        "Open Free site audit.",
+        "Find the audit under Recent audits.",
+        "Press Delete next to it."
+      ],
+      "tip": "Download anything you need first."
     }
   ],
   "whenToUse": [
@@ -209,5 +341,26 @@
   "notConfirmed": [
     "How long an audit takes on the hosted service",
     "Which data sources are configured on the hosted service"
+  ],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Written summary with your own OpenAI key",
+      "explanation": "When you have saved your own OpenAI key in SmartVideo, a free site audit adds a short written narrative from its scores and findings.",
+      "whyToUse": "Get a readable paragraph to start from.",
+      "inputRequired": "Your OpenAI key saved in SmartVideo API settings.",
+      "restrictions": "There is no platform key; without yours the summary card shows without the narrative.",
+      "useCase": "Get a readable paragraph to start from."
+    }
+  ],
+  "advancedFeatureDirections": [
+    {
+      "feature": "Written summary with your own OpenAI key",
+      "steps": [
+        "Save your OpenAI key in SmartVideo API settings.",
+        "Run a free site audit.",
+        "Read the narrative in the In plain English card."
+      ],
+      "tip": "Check the text before you send it on."
+    }
   ]
 }

@@ -57,7 +57,7 @@ export default function VpTip({ id }: { id: VpTipId }): React.JSX.Element {
         <Info size={14} aria-hidden />
       </button>
       {open && typeof document !== 'undefined' ? createPortal(
-        <span ref={bubble} role="tooltip" id={uid} data-testid="vp-tip" style={{ position: 'fixed', zIndex: 400, left: pos?.left ?? 0, top: pos?.top ?? 0, width: pos?.width ?? 288, visibility: pos ? 'visible' : 'hidden' }}
+        <span ref={bubble} role="tooltip" id={uid} data-testid="vp-tip" style={{ position: 'fixed', zIndex: 240, left: pos?.left ?? 0, top: pos?.top ?? 0, width: pos?.width ?? 288, visibility: pos ? 'visible' : 'hidden' }}
           className="pointer-events-none rounded-lg border border-white/15 bg-[#12151c] px-3 py-2 text-[12px] font-normal normal-case leading-snug tracking-normal text-white/90 shadow-xl">
           {tip.text}
         </span>, document.body) : null}
