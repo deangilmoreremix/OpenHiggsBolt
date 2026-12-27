@@ -1,6 +1,6 @@
 {
   "studios": {
-    "agentsdr": "SmartAgentSDR. Your AI sales rep, in one workspace. Keep your leads and companies together, run outreach by email, LinkedIn and WhatsApp, and follow every deal on the pipeline. The AI drafts the replies. Nothing goes out until you approve it.",
+    "agentsdr": "SmartAgentSDR. Your AI sales rep, in one workspace. Keep your leads and companies together, run outreach by email, LinkedIn and WhatsApp, and follow every deal on the pipeline. The AI drafts the replies. You approve each one, unless auto send is on.",
     "image": "Image Studio. Describe a scene, choose a model and a ratio, and get images back in seconds. Add reference images when you want a specific look. Then download or reuse the result.",
     "cinema": "Cinema Studio. Describe the scene the way a cinematographer would, then set the camera, the lens and the look. Perfect for key art, mood boards and storyboard frames.",
     "ai-influencer": "AI Influencer Studio. Build a consistent virtual character by picking attributes instead of writing prompts. Shuffle for ideas, add your own detail, and generate the character you'll reuse everywhere.",

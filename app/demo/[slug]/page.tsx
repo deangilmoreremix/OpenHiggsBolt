@@ -12,7 +12,7 @@ import { MINIMAX_H3_DEMOS } from '@/data/minimaxH3Demos';
 import { SEEDANCE_25_DEMOS } from '@/data/seedance25Demos';
 import { SEEDANCE_1_DEMOS } from '@/data/seedance1Demos';
 import { PROMPTFEED_DEMOS } from '@/data/promptFeedDemos';
-import { pickRelatedDemos } from './relatedDemos';
+import { aspectLabel, pickRelatedDemos } from './relatedDemos';
 
 const ALL_DEMOS: VideoDemo[] = [
   ...MINIMAX_H3_DEMOS,
@@ -229,7 +229,7 @@ function DemoDetailPageInner() {
                   {[
                     ['Model', getModelLabel(demo)],
                     ['Duration', demo.durationLabel || '—'],
-                    ['Aspect', demo.aspectRatio || '—'],
+                    ['Aspect', aspectLabel(demo.aspectRatio) || '—'],
                     ['Source', demo.sourceRepo],
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
@@ -296,7 +296,7 @@ function DemoDetailPageInner() {
                       <RelatedThumb item={item} />
                     </div>
                     <p className="mt-2 line-clamp-2 text-xs font-semibold leading-5 text-white/85">{item.title}</p>
-                    <p className="mt-1 text-[11px] text-white/50">{item.aspectRatio || 'Demo'}</p>
+                    <p className="mt-1 text-[11px] text-white/50">{aspectLabel(item.aspectRatio) || 'Demo'}</p>
                   </button>
                 ))}
               </div>

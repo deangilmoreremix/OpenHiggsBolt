@@ -54,11 +54,11 @@ const INK_RGB_ROLES: Record<string, 'pageRgb' | 'lightRgb' | 'accentRgb' | 'shad
   '60,45,30': 'shadowRgb', '62,48,32': 'shadowRgb', '70,56,38': 'shadowRgb',
 };
 
-// Ink Press reskinned with SmartAgentSDR's own tokens: near-black surfaces, white text, lime accent.
+// Ink Press reskinned with SmartAgentSDR's own tokens: near-black surfaces, white text, cyan accent, purple secondary.
 const darken = (css: string): string => {
-  let out = css.replace(/rgba\((250,247,242)/g, 'rgba(5,5,5').replace(/rgba\(180,120,50/g, 'rgba(212,245,60')
+  let out = css.replace(/rgba\((250,247,242)/g, 'rgba(5,5,5').replace(/rgba\(180,120,50/g, 'rgba(34,211,238')
     .replace(/rgba\((?:60,45,30|40,30,20|30,25,18|62,48,32)/g, 'rgba(0,0,0')
-    .replace(/oklch\(([\d.]+)% ([\d.]+) [\d.]+([^)]*)\)/g, (_m, l, c, a) => (Number(l) > 85 ? (a ? 'rgba(212,245,60,0.08)' : '#0d0d0d') : Number(c) > 0.05 ? '#d4f53c' : Number(l) < 35 ? '#f5f5f5' : '#2a2a2a'));
+    .replace(/oklch\(([\d.]+)% ([\d.]+) [\d.]+([^)]*)\)/g, (_m, l, c, a) => (Number(l) > 85 ? (a ? 'rgba(34,211,238,0.08)' : '#0d0d0d') : Number(c) > 0.05 ? '#22d3ee' : Number(l) < 35 ? '#f5f5f5' : '#2a2a2a'));
   if (!out.includes('gradient')) out = out.replace(/#(fff|f9f6f1|fefcf9|fdfcfa|faf7f2)\b/gi, '#050505');
   return out;
 };

@@ -16,7 +16,7 @@ export const SCENE_OPEN_DEFAULTS = {
   noteLine2: 'one lead.',
   noteSize: 37,
   ink: '#f5f5f5',    // oklch(18% 0.006 82)
-  amber: '#d4f53c',  // oklch(52% 0.115 65)
+  amber: '#22d3ee',  // oklch(52% 0.115 65)
   muted: '#9a9a9a',  // oklch(50% 0.006 82)
   paper: '#050505',
 };
@@ -514,7 +514,7 @@ export const SceneOpen: React.FC<SceneOpenProps> = (props) => {
                         transform: 'translateX(-50%)',
                         width: `${glint * 100}%`,
                         height: 2,
-                        background: AMBER,
+                        background: `linear-gradient(90deg, ${AMBER}, #a855f7)`,
                         opacity: glint,
                         borderRadius: 2,
                       }}

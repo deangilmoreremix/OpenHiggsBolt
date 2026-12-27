@@ -11,6 +11,9 @@ code:
   - components/StandaloneShell.js
   - components/LatestCreationPersonalize.jsx
   - src/shared/personalization/latestCreation.ts
+  - src/shared/personalization/hostedMedia.ts
+  - src/apps/video-pages/libraryMedia.ts
+  - src/lib/accountGenerations.js
   - src/shared/personalization/__tests__/latestCreation.test.ts
   - src/shared/personalization/__tests__/LatestCreationPersonalize.test.tsx
   - e2e/marketing-demos/studios/personalize-all-studios.demo.spec.ts
@@ -56,6 +59,12 @@ newest saved image or video to the Video Pages picker, and is disabled with a hi
 SmartSales and Library now get both (they were missing). Brand Studio's layout now mounts `LandingPagePickerProvider`; without it every
 Video page button inside Brand Studio (`/brand/[id]`, `/photo-studio`) silently did nothing. Storyboard frames have "Add to Video Page"
 beside Animate and Publish (`window.__ovOpenVideoPage`, bound in `StoryboardFrame.tsx`).
+
+The header and gallery buttons reload themselves when the account Library changes (a save or removal in the Library tab, or a
+finished studio result): `src/lib/accountGenerations.js` fires an `account-library-changed` window event after its writes, and
+`useLatestCreationOptions` (in `LatestCreationPersonalize.jsx`) listens, with a request counter so a slower older reload never
+overwrites a newer one. Personalize on a browser-only (`blob:`/`data:`) result uploads it first (`hostedMedia.ts`, reused for
+the same source), and the Video Pages picker lists both the asset library and the account Library (`libraryMedia.ts`).
 
 Every Edit Studio tool and app page (opened from a gallery thumbnail) also shows Personalize and a "Video page" button beside
 Generate. Both are always visible and disabled until the tool has an uploaded or generated image or video; "Video page" opens the

@@ -37,9 +37,13 @@ export function brandColorsFromDetails({ brand = null } = {}) {
   return /^#[0-9a-f]{6}$/i.test(brand?.accent || '') ? { primary: brand.accent } : undefined;
 }
 
-export function defaultPreviewApprove(frame, state, trigger) {
+/**
+ * @param {{previewSettings?: object}} [studio]  what the practice studio already built; seeds the modal's preview once.
+ *   The rail passes nothing, and its handlers are then called exactly as before.
+ */
+export function defaultPreviewApprove(frame, state, trigger, studio) {
   const fn = handlers.get(frame.dataset.pzSlug);
-  return Promise.resolve(fn ? fn(state, trigger) : false);
+  return Promise.resolve(fn ? (studio ? fn(state, trigger, studio) : fn(state, trigger)) : false);
 }
 
 /** True when the card's demo registered a full-editor hand-off (studio tour frames have none, so the button stays hidden). */

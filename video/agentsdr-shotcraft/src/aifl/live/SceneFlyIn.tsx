@@ -73,7 +73,7 @@ const SEARCH = layout.projects.search;
  * typed text; the card that survives the filter is still the nano-lab card from layout. */
 export const SCENE_FLYIN_DEFAULTS = {
   query: 'Victor',
-  accent: '#d4f53c', // oklch(58% 0.13 65)
+  accent: '#22d3ee', // oklch(58% 0.13 65)
 };
 type SceneFlyInProps = Partial<typeof SCENE_FLYIN_DEFAULTS>;
 const TYPE_START = 128; // 3 frames per character → last char at ≈149
@@ -393,7 +393,7 @@ export const SceneFlyIn: React.FC<SceneFlyInProps> = (props) => {
               width: rad * 2,
               height: rad * 2,
               borderRadius: '50%',
-              border: `2px solid ${accent}`,
+              border: `2px solid ${r === 0 ? accent : '#a855f7'}`,
               opacity: 1 - t,
               pointerEvents: 'none',
             }}

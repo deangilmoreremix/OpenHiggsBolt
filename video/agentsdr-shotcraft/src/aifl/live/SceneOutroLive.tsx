@@ -11,7 +11,7 @@ export const SCENE_OUTRO_DEFAULTS = {
   tagline: 'Your AI sales rep · SmartVideo GO',
   taglineSize: 25,
   ink: '#f5f5f5',    // oklch(18% 0.006 82)
-  amber: '#d4f53c',  // oklch(52% 0.115 65)
+  amber: '#22d3ee',  // oklch(52% 0.115 65)
   muted: '#9a9a9a',  // oklch(50% 0.006 82)
 };
 type SceneOutroProps = Partial<typeof SCENE_OUTRO_DEFAULTS>;
@@ -394,12 +394,12 @@ export const SceneOutroLive: React.FC<SceneOutroProps> = (props) => {
             })}
           </div>
           <div style={{ position: 'relative', height: 6, width: 260, margin: '34px auto 0' }}>
-            <div style={{ position: 'absolute', inset: 0, borderRadius: 3, background: amber, transform: `scaleX(${rule})` }} />
+            <div style={{ position: 'absolute', inset: 0, borderRadius: 3, background: `linear-gradient(90deg, ${amber}, #a855f7)`, transform: `scaleX(${rule})` }} />
             {/* launch lower-third: 1px amber lines shooting out from the rule ends, then fading */}
             {ruleExt > 0 && ruleExtFade > 0 ? (
               <>
                 <div style={{ position: 'absolute', top: 2.5, height: 1, right: '100%', width: 190 * ruleExt, background: amber, opacity: ruleExtFade }} />
-                <div style={{ position: 'absolute', top: 2.5, height: 1, left: '100%', width: 190 * ruleExt, background: amber, opacity: ruleExtFade }} />
+                <div style={{ position: 'absolute', top: 2.5, height: 1, left: '100%', width: 190 * ruleExt, background: '#a855f7', opacity: ruleExtFade }} />
               </>
             ) : null}
           </div>

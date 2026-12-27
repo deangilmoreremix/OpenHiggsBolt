@@ -2,7 +2,7 @@
 
 import { useId, useMemo } from 'react'
 import {
-  abReport, biggestDropOff, cueReport, ctaPerformance, cuesInPuck, deviceReport, formFieldAbandonment, formFieldReport, formReport, funnel, mergeIntervals, recommendations, retentionCurve, scrollDepth, sourceReport,
+  abReport, biggestDropOff, performanceSummary, cueReport, ctaPerformance, cuesInPuck, deviceReport, formFieldAbandonment, formFieldReport, formReport, funnel, mergeIntervals, recommendations, retentionCurve, scrollDepth, sourceReport,
 } from '@/src/lib/landingPages/enhance/analyticsModel.js'
 import { ui } from './ui'
 
@@ -111,7 +111,7 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
     const retention = len > 0 ? retentionCurve(sessionsWatch, len, len > 120 ? 10 : 5) : { sessions: 0, points: [] }
     const forms = formReport(rows); const formFields = formFieldReport(rows); const scroll = scrollDepth(rows); const devices = deviceReport(rows)
     const cues: any[] = cueReport(rows, { cues: cuesInPuck(config?.puck) }); const fieldAbandon = formFieldAbandonment(rows)
-    return { fun, retention, drop: biggestDropOff(retention), forms, formFields, cues, fieldAbandon, scroll, devices, sources: sourceReport(rows), cta: ctaPerformance(rows) }
+    return { perf: performanceSummary(rows), fun, retention, drop: biggestDropOff(retention), forms, formFields, cues, fieldAbandon, scroll, devices, sources: sourceReport(rows), cta: ctaPerformance(rows) }
   }, [hasEvents, rows, duration, config?.puck])
 
   const tips = useMemo(() => {
@@ -153,6 +153,13 @@ export default function InsightsPanel({ stats, events, config, duration }: { sta
 
       {model ? (
         <>
+          <div className="flex flex-col gap-2" aria-label="Video milestones and clicks">
+            <div className={ui.label}>Video milestones and clicks</div>
+            <DataTable caption="Video milestones" head={['Reached', 'Visits', 'Of visits that played']} rows={model.perf.milestones.map((m: any) => [m.percent === 100 ? 'Finished (100%)' : `${m.percent}%`, m.sessions, pct(m.rateOfPlays)])} />
+            <DataTable caption="Clicks by kind" head={['Kind', 'Clicks']} rows={[['Button clicks', model.perf.ctaClicks], ['Booking link clicks', model.perf.bookingClicks], ['Purchase link clicks', model.perf.purchaseClicks]]} />
+            <p className="text-[11px] text-white/40" role="note">{model.perf.bookingsConfirmed || model.perf.purchasesConfirmed ? `Confirmed by a connected service: ${model.perf.bookingsConfirmed} booking${model.perf.bookingsConfirmed === 1 ? '' : 's'}, ${model.perf.purchasesConfirmed} purchase${model.perf.purchasesConfirmed === 1 ? '' : 's'}.` : 'Clicks on booking and purchase links show interest only. Bookings and sales are not counted until a connected calendar or checkout confirms them.'}</p>
+          </div>
+
           <div className="flex flex-col gap-2">
             <div className={ui.label}>Video retention</div>
             {model.retention.points.length ? (
