@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:39:59.584Z",
+  "generatedAt": "2026-12-24T13:04:51.955Z",
   "scenario": "C interactive video on a phone (touch)",
   "standIn": [
     "stand-in Supabase REST server",

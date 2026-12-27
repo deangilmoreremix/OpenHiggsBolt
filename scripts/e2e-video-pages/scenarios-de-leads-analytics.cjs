@@ -43,7 +43,7 @@ async function visitor(b, { qs = '', referer, play = false, complete = false, ct
     if (form.company && await f.locator('[name=company]').count()) await f.locator('[name=company]').fill(form.company);
     const send = f.locator('button[type=submit]').first();
     await Promise.all([send.click({ noWaitAfter: true }).catch(() => {}), form.double ? send.dispatchEvent('click').catch(() => {}) : null].filter(Boolean));
-    thanks = await L.waitFor(async () => (await p.locator('.pk-form-ok, [role=status], .pk-thanks, form.pk-form').first().innerText().catch(() => '')) .match(/thank|sent|received/i) || (await p.locator('body').innerText()).match(/Thanks|Thank you/i), 8000);
+    thanks = await L.waitFor(async () => (await p.locator('.pk-form-ok, [role=status], .pk-thanks, form.pk-form').first().innerText().catch(() => '')) .match(/thank|sent|received/i) || (await p.locator('body').innerText()).match(/Thanks|Thank you/i), 30000);   // the first lead of a cold dev server waits for the leads route to compile
   }
   await L.wait(500); await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await L.wait(1500);
   const sid = await p.evaluate((pid) => sessionStorage.getItem(`vp-s-${pid}`), PAGE).catch(() => null);

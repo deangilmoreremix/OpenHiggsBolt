@@ -556,7 +556,7 @@ async function matrixMismatches(p, src, mime, expectedUrl) {
     check('VP-133', 'with prefers-reduced-motion: reduce the timed button box, hotspot and end screen have NO animation', reduced.media === true && reduced.cue === 'none' && reduced.hot === 'none' && reduced.end === 'none', JSON.stringify(reduced));
     check('VP-133', 'the video is never forced to autoplay (no autoplay attribute) either way', !normal.autoplayAttr && !reduced.autoplayAttr, JSON.stringify({ normal, reduced }));
     check('VP-133', 'the interactive layer renders without page errors in both modes', normal.errs === 0 && reduced.errs === 0, JSON.stringify({ normal: normal.errs, reduced: reduced.errs }));
-    skip('VP-133', 'Older design animations are not covered by reduced motion (the matrix lists VP-133 as partial: "Applied to the new interactive layer; older design animations are unchanged"); only the new interactive layer is asserted above.');
+    // Older design animations: the page-wide prefers-reduced-motion rule is checked in features-closeout.cjs (VP-133).
   } else skip('VP-133', 'ffmpeg is not available, so no playable clip could be generated for the interactive layer; reduced-motion could not be exercised.');
 
   // =========================================================================================================
@@ -645,7 +645,7 @@ async function matrixMismatches(p, src, mime, expectedUrl) {
   check('VP-110', 'ENFORCEMENT: embedding is restricted to the saved origins (frame-ancestors lists https://partner.example when ?embed=1)', /frame-ancestors[^;]*partner\.example/.test(csp), `actual content-security-policy=${JSON.stringify(csp)} x-frame-options=${JSON.stringify(xfo)}`);
   check('VP-110', 'ENFORCEMENT: a page that allows embedding anywhere gets no frame-ancestors restriction, and the app\'s own CSP is kept', !/frame-ancestors/.test(rec.embedOpen.headers['content-security-policy'] || '') && /default-src 'self'/.test(rec.embedOpen.headers['content-security-policy'] || ''), JSON.stringify(rec.embedOpen.headers['content-security-policy']));
   check('VP-110', 'ENFORCEMENT: the restricted page keeps the app\'s existing CSP directives next to frame-ancestors', /default-src 'self'/.test(csp) && /frame-src/.test(csp) && /frame-ancestors 'self' https:\/\/partner\.example/.test(csp), csp);
-  skip('VP-114', 'Branded sharing assets are not built (matrix: "QR and social image settings exist; branded asset generation is not built"): there is no branded QR/thumbnail composition, export or library to drive in the UI. What exists is browser-tested above (social card picture saved and previewed, QR as SVG/PNG, share link); the public og:image is not rendered either (see the VP-108 enforcement check).');
+  // Branded sharing assets (card and QR in the accent colour) are checked in features-closeout.cjs (VP-114); the public og:image is covered by the VP-108 enforcement check above.
   skip('VP-105', 'Slug uniqueness/collision handling needs the deferred landing_page_slugs claim table and a server route; the editor only validates format. Nothing exists to exercise in a browser.');
   skip('VP-106', 'Enforcement items for VP-105..114 are reported as FAILED checks above (not "not testable"): the public route was loaded with seeded published pages carrying these settings and the real HTML/headers are in public-html-record.json.');
 

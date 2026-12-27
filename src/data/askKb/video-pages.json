@@ -19,7 +19,14 @@
     "Analytics: views, plays, play rate, completed, button clicks, leads, likes and people reached by personal links, plus heat maps for clicks, scroll depth and video watched.",
     "Warns before publishing if sample names, quotes or numbers are still on the page.",
     "Rewrite with AI: rewrite the whole page or one section on your own OpenAI key. Only the words change, you review every change first, and you can undo.",
-    "MailerLite sync: send contacts with their personal link to your MailerLite account."
+    "MailerLite sync: send contacts with their personal link to your MailerLite account.",
+    "Website to page: read a website, review what was found (name, products, services, pictures, offers, contacts), approve only what is right, and the page is built from the approved items.",
+    "Featured item and video: pick which approved product or service the page promotes, and which approved video plays. Nothing is picked for you.",
+    "Automatic branding: an approved, rights-cleared logo and the brand colours are applied to the page. With no approved logo the business name shows as text.",
+    "Bulk personalized pages: from saved business profiles, prepare one personal page per business, review each, save only the ones you approve, with Cancel, Resume and Retry failed.",
+    "Lead form after-submit rules: choose what happens after a form is sent (message, booking link, download, scroll or https redirect), plus up to five rules based on the answers.",
+    "Analytics headline numbers, with booking-link clicks and purchase-link clicks counted apart from button clicks.",
+    "Branded share card (1200 x 630) and QR code downloads, made from the page's own colours, title and link."
   ],
   "howToUse": "Click the Landing page button next to a finished video, or open My Video Pages and click New page. Choose a video or picture and a design, then edit the page. Click Save as my page, then Publish to get your link.",
   "howToSteps": [
@@ -32,7 +39,10 @@
     "To change a page later, open My Video Pages, click the page, edit, then click Save (it stays disabled until you change something) and Publish or Unpublish. Copy link, Embed and Open appear once it is published.",
     "Open the Analytics tab for views, plays, button clicks, leads and heat maps, and the Leads tab for form answers.",
     "Open the Personal links tab, import a CSV of contacts or add one, and send each person their own link.",
-    "Optional: open Rewrite with AI above the editor to rewrite the words, or connect MailerLite on the Personal links tab to send your contacts."
+    "Optional: open Rewrite with AI above the editor to rewrite the words, or connect MailerLite on the Personal links tab to send your contacts.",
+    "Optional, to start from a website: in the Choose a landing page window pick Create from, enter the website, click Read my website, then review and tick what is right. Click Approve and see designs.",
+    "Optional: in the Business profile panel under Featured item, pick the approved product or service to promote and, if you like, an approved video from the site.",
+    "In the Publish area, download the Social card (PNG or SVG) and the Branded QR (SVG or PNG). Upload the card yourself and paste its https link into Social card picture."
   ],
   "gettingStarted": [
     "Make or upload a video first.",
@@ -40,6 +50,11 @@
     "Replace sample content before publishing."
   ],
   "tips": [
+    "Approve only what is right: unapproved items never reach the page, and typed text is never replaced without asking.",
+    "Pick a Featured item that has a picture and a price you published, so the top of the page is complete.",
+    "Prices and offer dates are shown as published on the site; check them before you publish.",
+    "Booking-link clicks and purchase-link clicks only show interest. A booking or sale is not counted until a calendar or checkout confirms it.",
+    "Download the social card and QR after you publish, so they carry the final link.",
     "Use a short video; the page keeps the viewer on the video, then the button.",
     "Keep the headline to one clear promise.",
     "Publish only after the sample-content warning is clear.",
@@ -81,7 +96,8 @@
     "The media must be an https link that stays available.",
     "The studio save step accepts files up to 100MB.",
     "Sample content in the designs must be replaced by you.",
-    "Personal link imports take up to 1000 rows at a time."
+    "Personal link imports take up to 1000 rows at a time.",
+    "Some features need a deploy or a database migration before they are live (see the guide's not-confirmed list)."
   ],
   "troubleshooting": [
     "If the video will not play, check that its link opens in a browser tab.",
@@ -92,6 +108,22 @@
     {
       "question": "Where do I open Video Pages?",
       "answer": "It is a window, not a studio tab: click Landing page next to a finished video, or open an old /studio/video-pages link, which opens My Video Pages over Image Studio."
+    },
+    {
+      "question": "Does the page use what the website says without asking?",
+      "answer": "No. The website is read, then you review the details found and approve them. Only approved, rights-cleared items reach the page, and nothing is invented."
+    },
+    {
+      "question": "What does a bulk personalized page change?",
+      "answer": "Only the name, logo, picture, colour, subheading, offer, products, services and video taken from that business's own saved profile, on that contact's own link. Button destinations stay as you set them unless you tick the option to use each business's booking and checkout links."
+    },
+    {
+      "question": "What do booking clicks and purchase clicks mean?",
+      "answer": "A calendar link click is counted as a booking click and a hosted checkout link click as a purchase click. They show interest only; bookings and sales are counted only if a connected calendar or checkout confirms them."
+    },
+    {
+      "question": "Can I choose what happens after someone sends the lead form?",
+      "answer": "Yes: a message, a booking link, a download, a scroll, or an https redirect, with up to five rules that depend on the answers. A rule with an unsafe destination is dropped."
     },
     {
       "question": "Can I edit everything on the page?",
@@ -454,6 +486,62 @@
       "inputRequired": "Customers to add.",
       "restrictions": "Contacts are added in chunks of 5, batches up to 200. Export is Export N approved link(s) (CSV). Nothing is sent or published.",
       "details": "Prepare a campaign is in the Personal links tab. You add customers as contacts, review a readiness report, approve links and export them. This is a way to create personal links for many people at once.\n\nYou need customers to add. Contacts are added in chunks of 5, in batches up to 200. The export button reads Export N approved link(s) (CSV). Nothing is sent or published by this step, so you still need to publish the page and send the links yourself. You can connect MailerLite on the same tab if you want to send contacts that way."
+    },
+    {
+      "feature": "Featured item and video",
+      "explanation": "Choose which approved product or service the page promotes and which approved video plays. The choice fills the top of the page with the item's name, text, published price, approved picture and main button.",
+      "whyToUse": "Make the page about one thing instead of the first item found.",
+      "inputRequired": "Approved products or services from a website read.",
+      "restrictions": "Only approved items are listed. The main button uses the item's approved buy, booking or page link, else your booking or contact link, else the approved phone. Words you typed are kept. Offers that have ended are not shown.",
+      "details": "The Featured item list holds only the products and services you approved. Pick one and the top of the page is filled with its name, text, price as published, picture and main button. You can also pick an approved video from the site instead of the page's own video.\n\nChanging the choice rewrites only what the earlier choice wrote, so your own words and button address stay. Clearing the choice takes back what it wrote. A page with no choice behaves as before."
+    },
+    {
+      "feature": "Automatic branding",
+      "explanation": "An approved, rights-cleared logo and the brand colours are applied to the header, hero, footer, tab icon and share image.",
+      "whyToUse": "Make the page look like the business without manual work.",
+      "inputRequired": "A logo and colours from a website read, approved by you.",
+      "restrictions": "Only an approved logo is used, always as an image. With none the business name shows as text. A hotlinked logo shows a warning; Keep a copy and Upload are explicit actions.",
+      "details": "The logo and colours come from the website read and are applied only after you approve them. They fill the header, hero and footer logo slots, the tab icon and the share image.\n\nImages the browser cannot read are reported as unreadable and you are pointed to Upload. This was checked against stand-ins, not live sites."
+    },
+    {
+      "feature": "Bulk personalized pages",
+      "explanation": "In Personal links, Prepare a campaign turns one page into one personal page per saved business, with a review table, approval, progress, Cancel, Resume and Retry failed.",
+      "whyToUse": "Reach many businesses with pages that carry their own name, logo and details.",
+      "inputRequired": "Saved business profiles or a CSV of contacts.",
+      "restrictions": "Up to 200 per batch, in chunks of 5. Nothing is sent or published. A hand-edited personal page is never overwritten. Two businesses with the same name cannot fill a page.",
+      "details": "Tick the saved businesses, add them as contacts, then review what each personal page will contain and what is missing. Only pages you approve are saved. Failed pages are retried up to 3 times, and a retry never makes a duplicate.\n\nThe link is the page's normal link plus a contact id. Anyone else, and the plain link, still see your standard page. Optional booking and checkout links of each business replace only the calendar and checkout buttons already on the page. Batches resume from this browser only."
+    },
+    {
+      "feature": "After-submit rules",
+      "explanation": "Choose what happens after a lead form is sent: a message, a booking link, a download, a scroll or an https redirect, plus up to five rules based on the answers.",
+      "whyToUse": "Send each lead to the right next step.",
+      "inputRequired": "A lead form section.",
+      "restrictions": "Rules choose where the visitor goes. They do not change the stored lead, the score or any email. An unsafe destination is dropped.",
+      "details": "The page-wide action runs after the form is sent. Each rule can test a typed answer (is, is not, contains, or has any answer) and then show a thank-you button or go to an https page. The first matching rule wins.\n\nThis was checked on the public page; the rules editor itself was not driven in a browser."
+    },
+    {
+      "feature": "Booking and purchase clicks",
+      "explanation": "Analytics counts calendar link clicks as booking clicks and hosted checkout link clicks (Stripe, PayPal, Gumroad and other allowed hosts) as purchase clicks, apart from button clicks.",
+      "whyToUse": "See which call to action people choose.",
+      "inputRequired": "A published page with a calendar or checkout link.",
+      "restrictions": "A click only shows interest. Bookings and sales are not reported unless a connected calendar or checkout confirms them, which is not part of this feature.",
+      "details": "Each click is counted once as booking, purchase or a plain button click. Leads are counted only by the server after the form is stored. Do Not Track and Global Privacy Control stop collection.\n\nPer-visit numbers need a database migration that is not applied yet; until then the tab shows totals only."
+    },
+    {
+      "feature": "Share card and QR download",
+      "explanation": "Download a 1200 x 630 social card (title, business name, link, colours and QR) as PNG or SVG, and a QR code in the page's accent colour as SVG or PNG.",
+      "whyToUse": "Share the page in posts and in print.",
+      "inputRequired": "A published page.",
+      "restrictions": "These are downloads; nothing is hosted. Upload the card yourself and paste its https link into Social card picture. The card has no photo or logo. The QR opens the general page link.",
+      "details": "The card and QR are made from the page's colours, title and link, and the QR is checked against an independent QR for the page link. When the accent colour is hard to scan, near-black is used instead."
+    },
+    {
+      "feature": "Save conflict handling",
+      "explanation": "When the saved business profile and the page's copy were both edited, you see a field-by-field choice of which version to keep. An autosave that meets a newer server copy stops and tells you instead of overwriting.",
+      "whyToUse": "Never lose edits made on another device or tab.",
+      "inputRequired": "None.",
+      "restrictions": "Private server drafts and page versions need a migration that is not applied yet. Drafts and 20 versions are kept in this browser until then.",
+      "details": "The field-by-field choice appears with the message that both versions were edited. Typed values and approvals stay, changed items need approving again, and an older saved copy is never applied."
     }
   ],
   "outputDetails": [
@@ -483,6 +571,11 @@
       "limitation": "Lead delivery here is by webhook only.",
       "impact": "Email notifications and list delivery are not offered on the Leads tab.",
       "workaround": "Use a webhook to your own tool."
+    },
+    {
+      "limitation": "Some Video Pages features are built and tested on stand-in data but are not live yet.",
+      "impact": "Server-side publish checks, per-visit analytics, private drafts and page versions need database migrations that are not applied, and the discovery worker changes need a redeploy.",
+      "workaround": "Until then totals-only analytics and browser-kept drafts apply, and a real website read may return fewer details."
     }
   ],
   "troubleshootingSteps": [
@@ -532,6 +625,44 @@
     }
   ],
   "exampleWorkflows": [
+    {
+      "title": "Website to a page you approved",
+      "steps": [
+        "Open the Choose a landing page window and pick Create from Website.",
+        "Enter the address and click Read my website.",
+        "Tick only the products, services, pictures, offers and contact details that are right.",
+        "Click Approve and see designs, pick a design, and choose a Featured item and video.",
+        "Click Save as my page, check the Quality check, then Publish."
+      ]
+    },
+    {
+      "title": "Personal pages for many businesses",
+      "steps": [
+        "Publish the template page.",
+        "Open Personal links and use Prepare a campaign to tick the saved businesses (up to 200 a batch).",
+        "Check each personal page, approve the good ones and click Save approved pages.",
+        "Use Retry failed for any that did not save, or Cancel and Resume later.",
+        "Click Export approved links (CSV) and send each person their own link."
+      ]
+    },
+    {
+      "title": "Lead form with an after-submit action",
+      "steps": [
+        "Add or select the lead form section.",
+        "Set what happens after the form is sent: a message, a booking link, a download, a scroll or an https redirect.",
+        "Optionally add a rule, for example when an answer contains a word, go to a different https page.",
+        "Publish, send a test answer, and read the lead on the Leads tab."
+      ]
+    },
+    {
+      "title": "Share a page with a card and QR",
+      "steps": [
+        "Publish the page.",
+        "In the sharing area download the Social card and the Branded QR.",
+        "Upload the card where you host pictures and paste its https link into Social card picture.",
+        "Print or place the QR where people will scan it."
+      ]
+    },
     {
       "title": "Share a video with a lead form",
       "steps": [
@@ -622,7 +753,10 @@
     "Behavior of the Puck editor package (its source is not in this checkout)",
     "Whether leads are delivered by email or to a list from the timeline editor app mentioned on the Leads tab.",
     "How MailerLite or the OpenAI service behave beyond the calls this code makes.",
-    "Typical time for an AI rewrite."
+    "Typical time for an AI rewrite.",
+    "Real website reads of small-business sites with the redeployed discovery worker (checked only against stand-ins and a few live sites for pictures).",
+    "Server-side drafts, page versions and per-visit analytics: they need migrations that are not applied yet.",
+    "Bookings and sales are never counted as conversions; only clicks are, until a calendar or checkout integration confirms them."
   ],
   "featureDirections": [
     {

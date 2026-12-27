@@ -9,7 +9,7 @@
  */
 import { SERVER_ONLY_KINDS, EVENT_KINDS, FIELD_COMPONENT_RE, sanitizeEvent } from '../enhance/analyticsModel.js';
 import { CONTACT_ID_RE } from '../ids.js';
-import { validPageId, getOwnedPage } from './pages.js';
+import { validPageId, getOwnedPage, pageAcceptsVisitors } from './pages.js';
 import { HttpError } from './errors.js';
 import { knownContactId } from './knownContact.js';
 
@@ -68,6 +68,7 @@ export async function recordInteractions(db, pageId, body, contactId = null) {
   if (!validPageId(pageId)) throw new HttpError(400, 'BAD_PAGE', 'Bad page id');
   const batch = cleanBatch(body);
   if (!batch) throw new HttpError(400, 'BAD_EVENTS', 'Send a session id and up to 20 events');
+  if (!(await pageAcceptsVisitors(db, pageId))) return { accepted: 0, stored: false };   // private, scheduled or ended: nothing is stored
   const contact = await knownContactId(db, pageId, contactId);   // a made-up ?c= id is not stored
   const { data, error } = await db.rpc('record_page_interaction', { p_page_id: pageId, p_session: batch.session, p_events: batch.events.map(toRpcEvent), p_contact_id: contact });
   if (error) {

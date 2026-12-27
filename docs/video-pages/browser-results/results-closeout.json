@@ -1,0 +1,183 @@
+{
+  "generatedAt": "2026-12-24T13:43:41.801Z",
+  "standIn": [
+    "Supabase REST (stand-in, in memory)",
+    "Clerk signed out",
+    "studio picker and PublishPanel mounted by dev-only harness pages",
+    "https origin faked for the PublishPanel"
+  ],
+  "checks": [
+    {
+      "vp": [
+        "VP-071"
+      ],
+      "name": "an anonymous visitor is asked every box (name, e-mail, company)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-071",
+        "VP-056"
+      ],
+      "name": "a personal link hides the boxes it already answers (name, company), still asks for e-mail, and sends the known values with the lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-090"
+      ],
+      "name": "a matching rule shows its own thank-you button (company contains \"dental\") with the rule's https link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-090"
+      ],
+      "name": "no rule matches: the normal thank-you only, no button, no navigation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-090"
+      ],
+      "name": "a redirect rule sends the visitor to its https page after the thank-you",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-090"
+      ],
+      "name": "a rule with a non-https destination was dropped when read, so it never redirects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-133"
+      ],
+      "name": "with motion allowed the page has real transitions (so the next check means something); with reduced motion on, none lasts more than a frame and smooth scrolling is off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-133"
+      ],
+      "name": "an element with its own long animation and transition (older design CSS) is stopped by the page-wide rule under reduced motion and runs normally otherwise",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-114"
+      ],
+      "name": "the panel shows a branded social card made from the page: its title, business name, link and accent colour",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-114",
+        "VP-132"
+      ],
+      "name": "the sharing pictures fit tablet and phone widths: the 1200 px card scales down and nothing scrolls sideways (found by features-publish.cjs when the card was first added)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-114"
+      ],
+      "name": "Social card (PNG) downloads a real 1200 x 630 PNG that is not blank",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-114",
+        "VP-109"
+      ],
+      "name": "the branded QR downloads in the accent colour, and every module still matches the QR for the page link (it scans)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-114"
+      ],
+      "name": "a pale accent (#ffee00) would not scan, so the QR falls back to near-black while the card keeps the accent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-114"
+      ],
+      "name": "no accent on the page: the panel still offers the card and QR with neutral colours; no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-081",
+        "VP-082",
+        "VP-083"
+      ],
+      "name": "the picker has a Page type filter naming Video sales letter, Product demonstration and Service proposal, and lists every design until one is chosen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-081"
+      ],
+      "name": "choosing \"Video sales letter\" shows only the designs of that type (at least one), every card is of that type (count matches the option)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-082"
+      ],
+      "name": "choosing \"Product demonstration\" shows only the designs of that type (at least one), every card is of that type (count matches the option)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-083"
+      ],
+      "name": "choosing \"Service proposal\" shows only the designs of that type (at least one), every card is of that type (count matches the option)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-083"
+      ],
+      "name": "a design chosen from the filtered list opens in the visual editor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-081"
+      ],
+      "name": "no page error in the picker run",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": [
+    {
+      "vp": "VP-090",
+      "reason": "Rules are evaluated in the visitor's browser after the lead is stored; real Clerk, a live database and a deployed site are not available here."
+    }
+  ],
+  "pickerTotal": 77
+}
