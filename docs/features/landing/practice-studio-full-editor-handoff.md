@@ -3,7 +3,7 @@ name: Practice studio edits carry into the full editor
 area: landing
 status: beta
 added: 2026-12-27
-pr: deangilmoreremix/OpenHiggsBolt#pending
+pr: deangilmoreremix/OpenHiggsBolt#483
 route: / (demo cards) > Personalize > Practice studio > Make > Open the full editor with my details
 code:
   - src/shared/personalization/practice/practiceMount.jsx
