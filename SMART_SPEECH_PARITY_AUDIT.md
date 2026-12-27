@@ -1,0 +1,43 @@
+# Smart Speech parity audit (OpenHiggsBolt)
+
+Source of truth: the Smart Speech Global and AutoSync work in `remix-new-editor` at commit `46ff5deb3` (Timeline hold/loop parity is out of scope).
+Target: this repo, branch `claude/adoring-hopper-4w4d8y`. The host surface here is the React `Spoken personalization` panel
+(`src/shared/personalization/guided/SpokenPersonalizationPanel.tsx`, reached from the Personalization modal: step 3, "What to personalize", Voice
+Personalization). There is no vanilla DOM Smart Speech window, no Timeline Editor and no editor agent here, so each piece was ported, adapted to the
+panel, or skipped with the reason below. Nothing is left as dead code: every ported file is reached from that panel.
+
+Free-first: the only engines registered are Kokoro and Piper, both free and in the browser. There is no paid provider in the registry, so a failure
+cannot fall back to one. The model weights come from huggingface.co and the phonemiser runtime from cdn.jsdelivr.net, only after the person agrees.
+
+| Feature | Exists in OHB before? | Files in OHB | Action |
+|---|---|---|---|
+| Unified provider registry (`speechRegistry.js`) | No (only `modelCapabilityRegistry.ts`, which describes capabilities, not providers) | `localAI/speech/speechRegistry.ts` | Adapted: a trimmed registry for the two free engines OHB has (languages, voices per language, model size and download state, `checkChoice`, free-only `selectProvider`, `providerCard`, `dispatchSpeech`). The paid MiniMax/OpenAI/worker definitions are not carried over. |
+| Voice library window (`speechVoiceLibrary.js`, `smartSpeechModal.js`, `speechModeUi.js`, `speechModes.js`, `speechScript.js`, `smartSpeech.js`) | No | Provider, language and voice selects plus an engine card in `SpokenPersonalizationPanel.tsx` | Adapted. The vanilla DOM window (about 3,000 lines, built on the editor agent, clips and the timeline) has no host here. The panel offers the registry's provider, language and voice lists and the engine card. The searchable library (accent, gender, style filters, samples) and the script modes are skipped: they need the editor's window and sample audio. |
+| Kokoro engine | Yes | `localAI/voice/LocalVoiceEngine.ts`, `localAI/runtime/audio-runtime.ts`, `audio-manager.ts`, `models-audio.ts` | Kept. Registered in the registry as the `kokoro` provider; not rebuilt. Kokoro Japanese/Chinese/phonemizer variants skipped (separate front ends, not in OHB). |
+| Piper engine (124 voices, 34 languages) | No | `localAI/speech/piper.worker.js`, `piperWorkerClient.ts`, `piperSpeech.ts`, `piperVoices.js`, `vendor/piper/*` | Ported. Worker is plain `.js`. Adapted for Next.js: the ONNX runtime files come from the app's own `onnxruntime-web`, absolute URLs are built from the page origin, and `window` is read through `globalThis` so the bundler does not fold `typeof window` in the worker. `next.config.mjs` gets `fs`/`path`/`crypto` browser fallbacks for the Emscripten runtime's Node-only branch. |
+| HeadTTS, Supertonic, Sherpa-ONNX, Kokoro ja/zh workers | No | none | Skipped in this pass. Each adds a separate vendored runtime and model set (HeadTTS 3D head runtime, Supertonic 398 MB, Sherpa voice packs). Piper already gives 34 languages and no host here needs the timing output HeadTTS provides. |
+| Model manager and download consent | Yes for Kokoro | `audio-manager.ts`, `audio-runtime.ts` | Kept. Piper adds the same pattern per voice: the size is shown on the engine card and confirmed before the first download, and the yes is remembered. `modelManagerPanel.js` (editor model list) skipped: no host. |
+| Translation (`speechTranslate.js`, OPUS-MT, M2M100) | Partly: OPUS-MT | `localAI/translation/LocalTranslationEngine.ts`, `guided/TranslatePanel.tsx` | Kept as is. `speechTranslate.js` (protected tokens, translation memory, M2M100 fallback) skipped: it is wired into the Smart Speech window, which OHB does not have. |
+| Speech timing and alignment (`speechTiming.js`, `ctcAlignCore.js`) | Partly: Whisper word times | `localAI/runtime/whisper-words.ts` | Kept. CTC alignment, native timing registry skipped (no consumer here: no caption or timeline sync step uses them). |
+| Duration fitting (`speechFit.js`, `speechTarget.js`) | Partly | `speechScripts.ts` (`fitSpeech`), the "speed up to fit" button | Kept. The panel already warns when speech is longer than the video and offers the speed that fits. The wording-shortening fitter (`localAI/fitting/*`) skipped: it needs the Smart Speech window's script modes. |
+| Sentence-by-sentence voicing, pauses, volume (`speechSentences.js`) | No | `localAI/speech/speechSentences.js`, `localAI/speech/speakLine.ts`, panel pause, volume and "Voice again" per sentence | Ported and connected. A line is split into sentences, each voiced once (cached), joined with real silence, scaled by volume; one sentence can be voiced again alone. |
+| Pronunciation dictionary (`pronunciationDictionary.js`, `pronunciationPanel.js`) | Partly: a "word = respelling" textarea (`voice/pronunciation.ts`) | `localAI/speech/pronunciationDictionary.js`, panel "Save to my dictionary", "Hear it as written", applied-entries line | Ported. Layers (built-in, global, language, provider, project, business, recipient), saved entries in this browser, import/export helpers. The vanilla panel (`pronunciationPanel.js`) is replaced by the existing textarea plus a save button. Business and recipient layers are used by the code path; there is no separate editor for them yet. |
+| Personalization variables | Yes | `registry/variableRegistry.ts`, `localAI/transcriptVariables.ts` | Kept. `speakLine` fills variables first, then applies the dictionary to what the voice says; the written line is never changed. |
+| Project QA (`useSpokenLine.ts`, `useProjectQa.ts`, `qaActions.ts`, `ProjectQaPanel.tsx`, `localAI/qa/*`) | No | none | Skipped. These read the whole project (exports, captions, audio tracks, layers) through remix-specific providers that OHB's modal does not have. Porting them would need the project model first. |
+| Batch personalized video rendering (`localAI/batch/**`) | Partly | `localAI/batch/speechBatch.ts`, `videoBatch.ts`, `BatchPersonalizationQueue.ts`, `guided/BatchSpeechPanel.tsx` | Kept. The batch speech panel is not switched to the registry in this pass (it still uses Kokoro only). `personalizedVideoBatch.ts`, `videoBatchRun.ts`, `zipStore.ts`, recipient CSV import skipped: they depend on the editor's renderer. |
+| Audio processing (`src/lib/audio/**`) | No | none | Skipped. Noise reduction, time stretch and track FX are used by the Timeline Editor and the Smart Speech window's "clean up" and "stretch to fit" steps. No panel here calls them. |
+| Website facts: headline, colors, description, video (`FoundContentTabs.tsx`, `beamProfileContent.ts`, `websiteVideo.ts`) | Partly: the Beam profile and the Found content tabs existed without these actions | `guided/FoundContentTabs.tsx`, `beamProfileContent.ts`, `websiteVideo.ts`, `guided/StepFindBusiness.tsx` | Ported. "Use" on the website headline (call-to-action headline), "Use these colors" (primary then accent), and "Use as my video" (the browser fetches the website video only when the button is pressed; it says so plainly when the site does not allow it). Only offered to signed-in sessions. |
+| Beam optional worker panel (`smartSpeechWorkerPanel.js`, `backend/beam/speech_worker/`) | No | none | Skipped on purpose. It is a paid GPU worker; the free-first rule forbids adding it silently, and OHB has no settings surface for it. |
+| Timeline Editor host (`smart-speech.ts`, `timeline-host-actions.ts`) | No Timeline Editor (`packages/timeline-studio` is an unrelated submodule) | none | Skipped: no host. Timeline hold/loop is out of scope for this task. |
+
+## Tests carried over or added
+
+- `localAI/speech/__tests__/`: `piper-phoneme-ids`, `piper-speech` (adapted to the registry), `pronunciationDictionary`, `speech-sentences` (plus volume), `speech-registry` (new, free-only and fallback policy), `speakLine` (new).
+- `guided/__tests__/spokenSpeechEngines.test.tsx` (new): provider switch, download consent, sentence by sentence, "Voice again", saved pronunciation.
+- `guided/__tests__/spokenPersonalization.test.tsx`: updated for the new contract (variables are filled before the voice is called).
+- `__tests__/websiteVideo.test.ts` (ported) and two new cases in `__tests__/foundContent.test.tsx`.
+
+## Not verified
+
+- WebGPU paths were not run (headless Chromium here has no adapter).
+- The Kokoro path through the panel is covered by the existing and updated unit tests only; the real-browser check used Piper.
