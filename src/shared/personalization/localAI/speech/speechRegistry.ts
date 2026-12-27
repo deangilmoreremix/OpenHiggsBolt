@@ -98,7 +98,7 @@ export function providerVoices(provider: string): { key: string; provider: strin
   if (!def) return []
   return def.voices.map(([id, label]) => {
     const row = provider === 'piper' ? (PIPER_VOICE_ROWS as unknown as (string | number)[][]).find((r) => r[0] === id) : null
-    return { key: voiceKey(provider, id), provider, id, label, language: def.voiceLanguage(id), locale: row ? String(row[2]) : id[0] === 'b' ? 'en_GB' : 'en_US', modelMB: def.perVoiceModel ? piperVoiceMB(id) : def.modelMB }
+    return { key: voiceKey(provider, id), provider, id, label, language: def.voiceLanguage(id), locale: row ? String(row[2]) : id[0] === 'b' ? 'en_GB' : 'en_US', modelMB: def.perVoiceModel ? Number(piperVoiceMB(id)) : def.modelMB }
   })
 }
 
@@ -109,7 +109,7 @@ const read = (storage: Store, key: string) => { try { return storage?.getItem(ke
 export function modelStatus(provider: string, voice: string, storage: Store = globalThis.localStorage) {
   const def = providerDef(provider)
   if (!def) return { state: 'unknown' as const, sizeMB: 0, requirement: '' }
-  const sizeMB = def.perVoiceModel ? piperVoiceMB(voice) : def.modelMB
+  const sizeMB = def.perVoiceModel ? Number(piperVoiceMB(voice)) : def.modelMB
   const done = provider === 'piper' ? piperVoiceDownloaded(voice, storage as never) : (() => { const raw = read(storage, 'cinegen.localai.audio.consent.v1'); return !!raw && /kokoro/i.test(raw) })()
   return { state: (done ? 'downloaded' : 'not-downloaded') as 'downloaded' | 'not-downloaded', sizeMB, requirement: `${def.modelName}: one-time ${sizeMB} MB download to this browser, then offline` }
 }

@@ -31,7 +31,7 @@ export async function generatePiperSpeech(request: PiperRequest, { signal, confi
   if (signal?.aborted) throw abort()
   const voice = String(request.voice || '')
   if (!voice) throw new Error('Pick a Piper voice first.')
-  if (!piperVoiceDownloaded(voice, storage) && !(await confirmDownload({ sizeMB: piperVoiceMB(voice), voice }))) {
+  if (!piperVoiceDownloaded(voice, storage) && !(await confirmDownload({ sizeMB: Number(piperVoiceMB(voice)), voice }))) {
     throw Object.assign(new Error('The voice was not downloaded. Pick another voice provider or try again.'), { name: 'AbortError' })
   }
   const out = (await run('speak', { text: String(request.text || ''), voice, speed: request.speed }, { signal, onProgress })) as { wav?: Blob } | undefined
