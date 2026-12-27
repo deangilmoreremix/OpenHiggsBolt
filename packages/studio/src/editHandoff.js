@@ -38,6 +38,19 @@ export function takeEditVideo(editor) {
   }
 }
 
+const OPEN_EVENT = "smartvideo:edit-video";
+
+/**
+ * Stages the video and switches studio without reloading the page, so generations running in other studios
+ * carry on. The shell follows popstate; a studio that is already open hears the event.
+ */
+export function openInEditor(editor, item) {
+  stageEditVideo(editor, item);
+  window.history.pushState(null, "", `/studio/${editor}`);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT));
+}
+
 /**
  * Calls apply(video) if a video is waiting. Deferred so a studio's saved draft is restored first.
  * `scope` is the account key the draft is saved under: when it arrives after the studio opened, the draft
@@ -58,6 +71,14 @@ export function useEditVideo(editor, apply, scope) {
       const video = fresh || (replay ? taken.current : null);
       if (video) latest.current(video);
     }, 0);
-    return () => clearTimeout(timer);
+    const onOpen = () => {
+      const video = takeEditVideo(editor);
+      if (video) latest.current((taken.current = video));
+    };
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(OPEN_EVENT, onOpen);
+    };
   }, [editor, scope]);
 }

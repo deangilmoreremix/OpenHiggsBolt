@@ -13,7 +13,7 @@ import CaptionStudioAction from '@/components/CaptionStudioAction';
 import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
 import { latestCreationToPersonalizeOptions } from '@/shared/personalization/latestCreation';
 
-import { EDIT_GROUPS, stageEditVideo } from '../../../packages/studio/src/editHandoff';
+import { EDIT_GROUPS, openInEditor } from '../../../packages/studio/src/editHandoff';
 
 const ACTION = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-xs font-bold text-white/80 hover:text-white hover:bg-white/10';
 const HEADING = 'mt-5 mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40';
@@ -61,14 +61,10 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
   // Video Studio reads this hand-off and fills in the prompt. Nothing is generated until the person presses Generate.
   const regenerate = () => {
     const aspectRatio = item.parameters?.aspect_ratio || item.parameters?.aspectRatio || null;
-    stageEditVideo('video', { url: item.url, regenerate: true, prompt: item.prompt, aspectRatio });
-    window.location.assign('/studio/video');
+    openInEditor('video', { url: item.url, regenerate: true, prompt: item.prompt, aspectRatio });
   };
 
-  const openEditor = (editor) => {
-    stageEditVideo(editor, item);
-    window.location.assign(`/studio/${editor}`);
-  };
+  const openEditor = (editor) => openInEditor(editor, item);
 
   const copy = async (what, text) => {
     try {
