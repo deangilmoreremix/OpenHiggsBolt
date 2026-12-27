@@ -17,6 +17,7 @@ from urllib.parse import urljoin, urlparse
 
 from scrapling.parser import Selector
 
+import published_facts
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction, ContactPoint,
     FaqItem, HistoryFact, Offer, PersonFact, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial, VideoItem,
@@ -1346,9 +1347,36 @@ def _event_items(nodes: list[dict], url: str, into: list) -> None:
         if not name or any(e.name == name for e in into) or len(into) >= 20:
             continue
         loc = node.get("location")
-        place = _s(loc.get("name")) if isinstance(loc, dict) else _s(loc)
-        into.append(PublishedEvent(name=name, start_date=_s(node.get("startDate")), end_date=_s(node.get("endDate")),
-                                   location=place, url=_s(node.get("url")), source_url=url, method="json-ld", confidence=0.85))
+        loc = loc[0] if isinstance(loc, list) and loc else loc
+        if isinstance(loc, dict):
+            addr = loc.get("address")
+            place = _s(loc.get("name")) or (_s(addr) if isinstance(addr, str) else _s(addr.get("streetAddress")) if isinstance(addr, dict) else None)
+        else:
+            place = _s(loc)
+        link = _s(node.get("url"))
+        link = urljoin(url, link) if link else None
+        if link and urlparse(link).scheme not in ("http", "https"):
+            link = None
+        into.append(PublishedEvent(name=name[:160], start_date=(_s(node.get("startDate")) or "")[:60] or None, end_date=(_s(node.get("endDate")) or "")[:60] or None,
+                                   location=place[:160] if place else None, url=link, source_url=url, method="json-ld", confidence=0.85))
+
+
+def _published_extras(page: Selector, url: str, profile: Any, seen_faq: set[str], rating_candidates: list) -> None:
+    """Microdata and clearly labelled visible text, after JSON-LD: pairs, events and the one published rating. Nothing computed."""
+    for f in published_facts.faq_pairs(page, url):
+        weaker = next((x for x in profile.faqs if x.question.lower() == f.question.lower() and x.source_url == url and x.confidence < f.confidence), None)
+        if weaker is not None:  # the heading heuristic already caught it; microdata is the stronger statement of the same pair
+            profile.faqs[profile.faqs.index(weaker)] = f
+            continue
+        if f.question.lower() not in seen_faq and len(profile.faqs) < published_facts.MAX_FAQS:
+            seen_faq.add(f.question.lower())
+            profile.faqs.append(f)
+    for e in published_facts.event_items(page, url):
+        if len(profile.events) < published_facts.MAX_EVENTS and not any(x.name == e.name and x.start_date == e.start_date for x in profile.events):
+            profile.events.append(e)
+    found = published_facts.rating_summary(page, url)
+    if found is not None:
+        rating_candidates.append(found)  # used only if no page's JSON-LD publishes one
 
 
 def _tracked(page: Selector, selector: str, identifier: str, store: Any, accept: Any) -> Any:
@@ -1452,6 +1480,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     brand = BrandProfile(source_url=website_url, confidence=0.6)
     seen_sell: set[str] = set()
     seen_faq: set[str] = set()
+    rating_candidates: list = []
     special_seen: set[str] = set()
     json_ld_about: tuple[str, str] | None = None
     seen_hist: set[str] = set()
@@ -1475,6 +1504,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         _event_items(nodes, url, profile.events)
         _page_video_items(page, nodes, url, profile.video_items, seen_video)
         _contact_points(page, url, profile, seen_contact)
+        _published_extras(page, url, profile, seen_faq, rating_candidates)
         for node in nodes:
             kinds = _types(node)
             node_loc: dict | None = None
@@ -1483,7 +1513,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 tel, mail = _s(node.get("telephone")), _s(node.get("email"))
                 branch_only = "place" in kinds   # a Place under `location` is a branch, not the business itself
                 if not branch_only:
-                    profile.name = profile.name or _s(node.get("name"))
+                    if not profile.name and _s(node.get("name")):
+                        profile.name, profile.name_source_url, profile.name_method = _s(node.get("name")), url, "json-ld"
                 if not profile.category:
                     profile.category = _business_category(node, kinds)
                 _specialties(node, url, profile.selling_points, special_seen)
@@ -1636,7 +1667,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         if profile.about_text is None and re.search(r"about|our-story|who-we-are|team", urlparse(url).path, re.I):
             about = _about_text(page)
             if about:
-                profile.about_text, profile.about_source_url = about, url
+                profile.about_text, profile.about_source_url, profile.about_method = about, url, "page-text"
         for el in page.css("video[src], video source[src]"):
             v = urljoin(url, el.attrib.get("src", ""))
             if urlparse(v).scheme in ("http", "https") and v not in profile.videos:
@@ -1728,7 +1759,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             def meta(sel: str) -> str | None:
                 els = page.css(sel)
                 return _s(els[0].attrib.get("content")) if len(els) else None
-            profile.name = profile.name or meta('meta[property="og:site_name"]')
+            if not profile.name and meta('meta[property="og:site_name"]'):
+                profile.name, profile.name_source_url, profile.name_method = meta('meta[property="og:site_name"]'), url, "opengraph"
             desc = meta('meta[name="description"]') or meta('meta[property="og:description"]')
             if desc:
                 brand.messaging, brand_touched = desc, True
@@ -1763,6 +1795,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     if profile.about_text is None and json_ld_about:
         # What the business wrote about itself in its structured data beats the first paragraph of a page that happens to be first.
         profile.about_text, profile.about_source_url = json_ld_about
+        profile.about_method = "json-ld"
     if profile.about_text is None and pages:
         first = next(iter(pages.values()))
         try:
@@ -1776,11 +1809,14 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     break
             profile.about_text = summary if 30 <= len(summary) <= 300 else _about_text(sel)
             profile.about_source_url = website_url if profile.about_text else None
+            profile.about_method = ("meta-tag" if summary and profile.about_text == summary else "page-text") if profile.about_text else None
         except Exception:
             pass
     if brand_touched:
         profile.brand = brand
     profile.multi_location = len(profile.locations) > 1
+    if profile.rating_summary is None and rating_candidates:
+        profile.rating_summary = rating_candidates[0]
     profile.content_hash = content_hash(profile)
     return profile
 
@@ -1826,7 +1862,7 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
         return profile
     kept = BusinessProfile(website=profile.website, extraction_method=profile.extraction_method, extracted_at=profile.extracted_at)
     if "info" in wanted:
-        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "faqs", "events", "history", "people"):
+        for f in ("name", "name_source_url", "name_method", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "about_method", "faqs", "events", "history", "people"):
             setattr(kept, f, getattr(profile, f))
     if "contact" in wanted:
         kept.phone, kept.email, kept.social_profiles = profile.phone, profile.email, profile.social_profiles
