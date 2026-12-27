@@ -1,0 +1,568 @@
+{
+ "checks": [
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "discovery offers Quick, Deep and Complete",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the stand-in read was called once with the chosen depth",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "three recommended designs are shown with a live preview each",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "a restaurant gets a restaurant design first (Made for restaurant businesses)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "every card lists its reasons and has a \"Why this one\" text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "the why-this-one text names the goal and the reasons",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "the cards use approved facts: pictures, quote, offer and brand colour appear in the reasons",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "changing the goal re-ranks and says so (\"sell products\")",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "the same facts and goal give the same three designs in the same order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "the owner can choose any of the 77 designs instead",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "an overridden design shows its own summary before anything is created",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the summary says which sections are filled and from which approved items",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the summary lists what stays as the design's own text, and sample sections with made-up content",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the summary counts what was NOT approved and never names an unapproved item",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "nothing is created until the owner confirms",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the media chooser offers the approved discovered video (an embed) and not the unapproved one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "choosing it enables creating the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "the editor offers 3 to 5 candidates for the headline, subheadline and button text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "each candidate shows its source and formula (\"from: ...\")",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "no superlatives, rankings or invented numbers/scarcity in any candidate",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "a candidate uses a live offer only and names its source",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "a reviewable change shows the current text and the new text before anything is applied",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "the candidate text is editable and shows a length counter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "applying shows what was applied and offers Undo",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "Undo takes the applied note away",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "going back to the designs keeps the edit (\"Continue editing\")",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "closing with unsaved changes asks first and Cancel keeps the editor open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "a failed page creation shows the error and keeps the editor with its edits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "retrying saves the page as a draft (never auto-published)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the created page uses the approved video (the embed) and is a draft",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the draft is saved with the reviewed business profile (private reference) and the brand kit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the page holds approved words only: no SECRET* item in the page content",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-015"
+   ],
+   "name": "the applied headline and button text were saved into the existing text boxes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "brand colours are applied from the approved brand (accent)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "publishing goes through the publish gate (the real updatePage) and succeeds or lists what to fix",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "after a reload the new page is in My pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the page opens in the existing Puck editor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the saved page keeps the reviewed profile with approvals after reopening",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "saving again keeps the profile and the published state",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "GET /p/<id> of the page made through the flow answers 200",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "approved facts are on the real public page (name, tagline, service, offer, quote, video)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "unapproved facts are absent from the public HTML (product, service, quote, location, video, offer, email)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "no discovery-only fields leak into the public HTML",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "public API JSON (6 responses) has no unapproved text and no discovery fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "in a browser the public page shows the approved words, not the unapproved ones, and has no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "a profile saved earlier is stored for owner A",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "the form offers \"Use saved profile\" for the same website",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "using it reads nothing from the website (no discovery call) and goes to the review",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "the saved profile is recommended from too (only what was approved)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "owner B is never offered owner A's saved profile (same site, same browser storage)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "a failed read shows the error with Try again, and no review of invented data",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "Retry reads again and shows the facts for review",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "going back to the review keeps the ticks (no data loss)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "Escape on the summary goes back one step to the designs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "cancelling a running read stops it, tells the server, and keeps what was already reviewed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "no page errors in the states scenario",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "phone width: the review has no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013",
+    "VP-014"
+   ],
+   "name": "phone width: the three recommendations fit the screen with no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "phone width: a recommendation card is as wide as the screen allows (readable, tappable)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "phone width: the summary has no horizontal overflow and the create button is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "no page errors at phone width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "Business B's review shows only B (none of A's facts)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-014"
+   ],
+   "name": "a dental business gets the dental design first, not the restaurant one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "B's summary names only B's items",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "B's page and profile carry only B's words",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "each owner lists only their own pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "owner B cannot open owner A's page (404)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "owner B cannot change owner A's page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "owner A's page is untouched (still published, A's words)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": [
+    "VP-013"
+   ],
+   "name": "no page errors for business B",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pages": {
+  "A": "nmFa8wXZ62"
+ }
+}
