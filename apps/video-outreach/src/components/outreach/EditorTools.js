@@ -18,11 +18,13 @@
 //                              picture(file, opts) → url, waveform() → Promise<bars>, makeCaptions(),
 //                              captionsFile('srt'|'vtt'), makeChapters(), mediaDuration(file) → seconds,
 //                              denoisePreview(amount) → { before, after, seconds } | null }
+//   exportInfo               () → { output, size, seconds, support, format, estimate, warnings } for the Export tab (null elsewhere)
 //   cutPanel                 the Cut tab's element (trim, cuts, before/after), built by the studio
 //   sender                   { name, title } from the Page step, for the name strap
 import { PERF_PRESETS, recommendPreset, chosenPreset, choosePreset } from '../../lib/outreach/perfPresets.js';
 import { listPresets, savePreset, deletePreset, applyPreset } from '../../lib/outreach/overlayPresets.js';
 import { MAX_SEGMENTS, FREEZE_RANGE, MIN_PART, finishedDuration, frameReadout } from '../../lib/outreach/finishFilters.js';
+import { EXPORT_FORMATS, EXPORT_RESOLUTIONS, EXPORT_FPS, formatBytes } from '../../lib/outreach/exportPlan.js';
 import { ASPECTS, CAPTION_STYLES, TRANSITIONS, QUALITY, STICKERS, newOverlay, newBroll, isPersonal, placeItem, overlapsOf } from '../../lib/outreach/editTools.js';
 
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
@@ -614,7 +616,31 @@ function devicePresets(o) {
   return wrap;
 }
 
+// Format, resolution, frame rate and the estimated file size. Only what this browser can encode is offered (o.exportInfo()).
+function outputChoices(body, o) {
+  const info = o.exportInfo?.();
+  if (!info) return;
+  const set = (patch) => o.update((e) => { e.output = { ...e.output, ...patch }; });
+  const wrap = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3');
+  wrap.setAttribute('data-export-output', '');
+  const formats = EXPORT_FORMATS.map((f) => [f.id, `${f.label}${info.support && info.support.formats[f.id]?.ok === false ? ' (not in this browser)' : ''}`]);
+  wrap.append(
+    choices('Format', formats.filter(([id]) => !info.support || info.support.formats[id]?.ok !== false || id === info.output.format), info.output.format, (k) => set({ format: k }), 'data-export-format'),
+    choices('Resolution', EXPORT_RESOLUTIONS, info.output.resolution, (k) => set({ resolution: k }), 'data-export-resolution'),
+    choices('Frame rate', EXPORT_FPS.map((f) => [String(f), `${f} fps`]), String(info.output.fps), (k) => set({ fps: Number(k) }), 'data-export-fps'),
+  );
+  const size = el('p', 'text-xs text-white/70', `${info.size.width}×${info.size.height}, ${fmt(info.seconds)} long: up to about ${formatBytes(info.estimate.bytes)}. A quiet picture comes out smaller.`);
+  size.setAttribute('data-export-estimate', '');
+  wrap.appendChild(size);
+  const chosen = info.support?.formats[info.output.format];
+  if (chosen && !chosen.ok) wrap.appendChild(el('p', 'text-[11px] text-amber-300', `${chosen.reason} ${info.format !== info.output.format ? `${info.format.toUpperCase()} will be made instead.` : ''}`));
+  info.warnings.forEach((w) => { const p = el('p', `text-[11px] ${w.severity === 'blocker' ? 'text-red-300' : 'text-amber-300'}`, w.message); p.setAttribute('data-export-warning', w.id); p.setAttribute('role', 'status'); wrap.appendChild(p); });
+  wrap.appendChild(note('Rendered and encoded in this browser (WebCodecs); nothing is uploaded for it and nothing paid is used. Louder sound, noise removal, speed and the file-size presets below finish with FFmpeg and always make an MP4.'));
+  body.appendChild(wrap);
+}
+
 function exportTab(body, o) {
+  outputChoices(body, o);
   body.append(
     devicePresets(o),
     choices('File size', QUALITY.map(([k, n]) => [k, n]), o.edit.quality, (k) => o.update((e) => { e.quality = k; }), 'data-export-quality'),
