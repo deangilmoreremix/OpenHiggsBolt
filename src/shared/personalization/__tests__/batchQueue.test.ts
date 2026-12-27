@@ -152,4 +152,19 @@ describe('speechProcessor', () => {
       expect(run).not.toHaveBeenCalled()
     })
   })
+
+  it('Retry pressed right after Cancel, before the running line has stopped, still re-runs that line', async () => {
+    const g = gate(); let calls = 0
+    const processor: Processor<string> = async (r, ctx) => { calls++; if (calls === 1) { await new Promise<void>((res, rej) => { ctx.signal.addEventListener('abort', () => g.p.then(() => rej(new Error('stopped')))) }) } return `ok-${r.id}` }
+    const q = new BatchPersonalizationQueue<string>({ processor, maxRetries: 0 })
+    q.add([rec('a', 'A Co'), rec('b', 'B Co')]); q.start()
+    await new Promise((r) => setTimeout(r, 0))
+    q.cancel()
+    expect(q.getJobs()[0].status).toBe('running') // the voice has not stopped yet
+    expect(q.retryFailed()).toBe(2)
+    q.resume(); g.open()
+    for (let i = 0; i < 100 && q.getState() !== 'finished'; i++) await new Promise((r) => setTimeout(r, 0))
+    expect(q.getJobs().map((j) => j.status)).toEqual(['done', 'done'])
+    expect(q.counts().done).toBe(2)
+  })
 })

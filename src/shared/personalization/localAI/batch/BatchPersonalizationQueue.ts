@@ -86,6 +86,8 @@ export class BatchPersonalizationQueue<R = unknown> {
   private records = new Map<string, BatchRecord>()
   private state: QueueState = 'idle'
   private running = new Map<string, AbortController>()
+  /** Bumped when a job that was cancelled but has not stopped yet is put back by Retry, so its old run can no longer change the job. */
+  private epoch = new Map<string, number>()
   private listeners = new Set<() => void>()
   private saving: Promise<void> = Promise.resolve()
   private readonly concurrency: number
@@ -159,7 +161,11 @@ export class BatchPersonalizationQueue<R = unknown> {
   /** Put failed (and cancelled) jobs back in the queue with a fresh retry budget. */
   retryFailed(): number {
     let n = 0
-    for (const j of this.jobs) if (j.status === 'failed' || j.status === 'cancelled') { j.status = 'queued'; j.attempts = 0; j.error = undefined; n++ }
+    for (const j of this.jobs) {
+      const stopping = j.status === 'running' && !!this.running.get(j.id)?.signal.aborted // Cancel was pressed, the voice has not stopped yet
+      if (stopping) this.epoch.set(j.id, (this.epoch.get(j.id) || 0) + 1)
+      if (j.status === 'failed' || j.status === 'cancelled' || stopping) { j.status = 'queued'; j.attempts = 0; j.error = undefined; n++ }
+    }
     if (n && (this.state === 'cancelled' || this.state === 'finished')) this.state = 'paused'
     this.emit()
     return n
@@ -191,20 +197,22 @@ export class BatchPersonalizationQueue<R = unknown> {
     if (!record) { job.status = 'failed'; job.error = 'The record is no longer available.'; this.emit(); this.pump(); return }
     const ctl = new AbortController()
     this.running.set(job.id, ctl)
+    const mine = this.epoch.get(job.id) || 0
+    const stale = () => (this.epoch.get(job.id) || 0) !== mine
     job.status = 'running'; job.attempts++; job.error = undefined; job.progress = undefined
     this.emit()
     try {
-      const result = await this.opts.processor(record, { signal: ctl.signal, attempt: job.attempts, onProgress: (m) => { job.progress = m; this.emit() } })
-      if (ctl.signal.aborted) { job.status = 'cancelled' } else { job.status = 'done'; job.result = result }
+      const result = await this.opts.processor(record, { signal: ctl.signal, attempt: job.attempts, onProgress: (m) => { if (!stale()) { job.progress = m; this.emit() } } })
+      if (stale()) { /* put back by Retry while stopping: its result is dropped */ } else if (ctl.signal.aborted) { job.status = 'cancelled' } else { job.status = 'done'; job.result = result }
     } catch (e) {
-      if (ctl.signal.aborted) job.status = 'cancelled'
+      if (stale()) { /* same */ } else if (ctl.signal.aborted) job.status = 'cancelled'
       else {
         job.error = e instanceof Error ? e.message : String(e)
         job.status = job.attempts <= this.maxRetries ? 'queued' : 'failed' // automatic retry while budget remains
       }
     } finally {
-      job.progress = undefined
-      this.running.delete(job.id)
+      if (!stale()) job.progress = undefined
+      if (this.running.get(job.id) === ctl) this.running.delete(job.id)
       this.emit()
       this.pump()
     }

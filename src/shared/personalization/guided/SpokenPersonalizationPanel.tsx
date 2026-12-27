@@ -134,7 +134,8 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, videoSec])
   const def = providerDef(provider)!
-  const kokoroConsent = state?.consent ?? false
+  // before the engine exists (a fresh page load) the stored consent decides, so an already downloaded model is never asked for again
+  const kokoroConsent = state?.consent ?? modelStatus('kokoro', '').state === 'downloaded'
   const downloading = provider === 'kokoro' && state?.status === 'downloading'
   const consent = provider === 'kokoro' ? kokoroConsent : true // a Piper, Supertonic or HeadTTS voice asks for its own one-time download when it is first used
   const voices = voicesFor(provider, language)

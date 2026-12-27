@@ -33,6 +33,63 @@ cannot fall back to one. The model weights come from huggingface.co and the phon
 | Beam optional worker panel (`smartSpeechWorkerPanel.js`, `backend/beam/speech_worker/`) | No | none | Skipped on purpose. It is a paid GPU worker; the free-first rule forbids adding it silently, and OHB has no settings surface for it. |
 | Timeline Editor host (`smart-speech.ts`, `timeline-host-actions.ts`) | No Timeline Editor (`packages/timeline-studio` is an unrelated submodule) | none | Skipped: no host. Timeline hold/loop is out of scope for this task. |
 
+## Final parity table (finalization pass)
+
+Compared with `remix-new-editor` branch `claude/adoring-hopper-4w4d8y` (`5f2290e8d`). "Done" = in place and covered by a test; "Browser" = also run in a real Chromium.
+
+| Capability | remix | OHB | Status |
+|---|---|---|---|
+| Piper (124 voices, 34 languages) | yes | yes | Done, Browser (batch panel, two recipients) |
+| Kokoro English (12 voices here) | yes | yes | Done, Browser (batch panel, two recipients) |
+| Supertonic (10 voices, 31 languages, 398 MB) | yes | yes | Done, Browser (English and French in the batch panel) |
+| HeadTTS (20 US voices, 92 MB, native word times) | yes | yes | Done, Browser (batch panel, two recipients) |
+| Kokoro Japanese and Mandarin | yes (own front-end worker, 12 of 13 voices passed) | no | Not ported, reason below |
+| Sherpa-ONNX voices | yes | no | Out of scope (separate runtime), recorded earlier |
+| Speech registry (languages, voices, model size, download state, free-only choice) | yes | yes (trimmed to the four free engines) | Done |
+| Voice and language selection limited to what each engine offers | yes | yes (`checkChoice`; an unknown engine now names the engines that exist) | Done, tests |
+| Model download confirmation, asked only when the model is not cached, once per batch | yes | yes (Piper, Supertonic, HeadTTS: one native confirm; Kokoro: the "Download the voice model" button) | Done, Browser. Repaired: Kokoro's button came back on every page load even with the model cached |
+| Model caching and reuse | yes | yes | Done, Browser (second batch in the same profile: no model file requested again) |
+| Cancel and retry | yes | yes | Done, Browser. Repaired: Retry pressed right after Cancel left the running line cancelled |
+| Memory cleanup when switching engines | yes (`heavyGate`: one heavy engine, idle ones released) | yes (`releaseEnginesExcept`: the previous engine's worker or model is released, files stay cached) | Repaired in this pass, tests |
+| Clear error for an unsupported engine, language or voice, nothing swapped | yes | yes | Done, tests |
+| No silent paid fallback | yes | yes (no paid engine is registered; a failing free engine calls no other engine and no network) | Done, tests, Browser (hosts list) |
+| Personalization modal / Spoken panel | yes | yes | Done |
+| Batch generation (two recipients, own variables, no leakage) | yes | yes | Done, Browser, all four engines |
+| Quality checks | yes | yes (adapted subset) | Done |
+| Timeline duration fitting | yes (planner, trim, stretch, extend, hold) | speed step and shorter wording only (no timeline here) | Matches the host. Length used is the measured audio: `durationSec` is `samples / sampleRate`, speech is generated once per line (test). remix: `smartSpeechModal.js` adds the probed file length (`probeDuration`), or the length of the stretched file when it was stretched |
+| Preview estimate notice | yes | n/a (no scene-growth preview here) | remix text unchanged |
+
+### Kokoro Japanese and Mandarin: audited, not ported
+
+The remix version (`src/lib/editor/ml/kokoroJaZh.worker.js`, `kokoroJaFrontend.js`, `kokoroZhFrontend.js`, `kokoroJaTable.js`, `kokoroJaWords.txt`, `agent/kokoroJaZh.js`) passed Whisper there (12 of 13 voices; `docs/evidence/smart-speech/kokoro-ja-zh/`). It is left out here because it is not compatible as it stands:
+- it needs three packages OHB does not have (`@sglkc/kuromoji`, `jieba-wasm`, `pinyin-pro`) and about 24 MB of dictionaries and wasm (19 MB Japanese, 5 MB Mandarin);
+- the worker gets its dictionaries through Vite's `import.meta.glob` from `node_modules`, which Next.js does not offer, so the files would have to be copied under `public/` and the loading rewritten;
+- OHB's Kokoro runs through `kokoro-js` `generate(text)` (English front end only); remix feeds the phoneme string straight to its own Kokoro worker. OHB has no such entry, so the audio runtime would have to change;
+- the result would be unverified here: no OHB browser run with Whisper, and a port without that run would be a claim without evidence.
+Nothing paid or GPL is involved, so this is an effort and verification gap, not a policy one. It stays listed as unsupported.
+
+### Repaired in the finalization pass
+- `speechRegistry.ts`: `releaseEnginesExcept` (one heavy engine resident; Piper and Supertonic workers terminated, HeadTTS instance disposed, Kokoro model unloaded with its files kept) and a clear error for an engine that is not registered.
+- `audio-manager.ts` (`unload`), `LocalVoiceEngine.ts` (`release`), `speechBatch.ts` and `SpokenPersonalizationPanel.tsx`: Kokoro is released on a switch and a batch Cancel stops the Kokoro synthesis.
+- `BatchPersonalizationQueue.ts`: Retry right after Cancel now re-runs the line that was still stopping.
+- `BatchSpeechPanel.tsx`, `SpokenPersonalizationPanel.tsx`: the stored Kokoro consent is used before the engine object exists, so a model already downloaded is not asked for again after a reload.
+- Tests: `localAI/speech/__tests__/batch-engines.test.ts` (Supertonic, HeadTTS and Kokoro batches with two recipients, voice and language reach the engine, no leakage, no network, failure then Retry, cancel then Retry, engine switching, unsupported choices, measured duration) and a Retry-after-Cancel case in `__tests__/batchQueue.test.ts`.
+
+### Browser verification of personalized batches (`/personalization-demo`, batch panel)
+Spec: `e2e/smart-speech-batch-live.spec.ts` (opt-in: `SMART_SPEECH_LIVE=1`), one persistent Chromium profile, files and numbers in `docs/evidence/smart-speech/batch-live/` (`results.json`, WAVs, `*-whisper.json`, `whisper-leakage-summary.json`, one screenshot per engine, `README.md`).
+Recipients: Ada Lovelace / Analytical Engines / "lantern discount" and Grace Hopper / Compiler Works / "walnut discount". Line: "Hi {{first_name}}, {{business_name}} gets the {{offer}}."
+
+| Engine, voice, language | Download question | WAVs (ffprobe, volumedetect mean / max) | Whisper agreement (Ada / Grace) |
+|---|---|---|---|
+| Kokoro am_michael, en | "Download the voice model" button (first run only) | 24 kHz mono, 4.77 s and 4.54 s, -24.9 / -3.4 and -24.7 / -4.1 dB | 0.94 / 0.95 |
+| Supertonic F1, en | one native confirm naming 398 MB | 44.1 kHz mono, 3.85 s and 3.62 s | 0.98 / 0.90 |
+| Supertonic F2, fr (same cached model) | none | 4.08 s and 3.83 s | 0.88 / 0.83 |
+| HeadTTS am_adam, en | one native confirm naming 92 MB (cancelled during it, then Retry) | 44.1 kHz mono, 4.1 s and 3.7 s, -19.5 / 0 and -19.2 / -1.5 dB | 0.94 / 0.95 |
+| Piper en_US-ryan-medium, en | one native confirm naming 63 MB | 44.1 kHz mono, 3.13 s and 2.98 s | 0.90 / 0.95 |
+
+Checked in the same runs: each job text and each text sent to a worker held only its own recipient's words, and the other recipient's business, offer and name were not heard in any transcript (`whisper-leakage-summary.json`); the worker calls carried the selected voice and language (Supertonic `F1`/`en`, `F2`/`fr`; HeadTTS `am_adam`; Kokoro's voice shows as the `am_michael.bin` file requested); the second batch in the same profile asked nothing and requested no model file again (Kokoro none, Piper none, HeadTTS only its small voice file, Supertonic French only the small `F2.json` voice style); the cancel during the HeadTTS download left no "downloaded" flag and no Save buttons, and Retry then downloaded again and finished (2 of 2); hosts contacted were the app, huggingface.co and its CDN, cdn.jsdelivr.net, the page fonts and the intercepted dummy sign-in address; the only `/api/` calls were `/api/personalization/business-profiles` and `/api/personalization/project`, none a voice route.
+Whisper: `remix-new-editor/scripts/speech-live/whisper-verify.mjs`, read only, threshold 0.7, unchanged. Agreement shows intelligibility, not correct pronunciation.
+
 ## Tests carried over or added
 
 - `localAI/speech/__tests__/`: `supertonic-speech` (registry entry, 398 MB consent, switching, failure message, speed clamp), `head-speech` (registry entry, 92 MB consent, native word times through `speakLine`, failure message), `piper-phoneme-ids`, `piper-speech` (adapted to the registry), `pronunciationDictionary`, `speech-sentences` (plus volume), `speech-registry` (new, free-only and fallback policy), `speakLine` (new).
@@ -51,7 +108,7 @@ cannot fall back to one. The model weights come from huggingface.co and the phon
 ## Not verified
 
 - WebGPU paths were not run (headless Chromium here has no adapter).
-- The Kokoro path through the panel and through the batch panel is covered by unit tests only; both real-browser checks used Piper.
+- (Earlier pass) the Kokoro path and the batch panel were unit tested only; the finalization pass above ran all four engines through the batch panel in a browser.
 - `next build` finished successfully (dummy Supabase and Clerk variables). `npx tsc --noEmit` is clean. The wider `vitest run src/shared/personalization` has 49 failures in 10 files that this work did not touch (business profiles API, plan panel, find-business tests and others); three of them were re-run on the previous commit and fail there too.
 - The quality list's paid-request row counts the requests of the whole page since it opened, not only the voice's.
 
@@ -67,4 +124,4 @@ Same setup as the second pass (`next dev` on 3261, dummy Supabase and Clerk vari
 
 Whisper: the remix-new-editor `scripts/speech-live/whisper-verify.mjs` (run read only), threshold 0.7, not changed. Agreement shows intelligibility, not correct pronunciation. Hosts contacted: huggingface.co, us.aws.cdn.hf.co, cdn.jsdelivr.net (HeadTTS only), plus the dummy Clerk address and page fonts; no paid host. The first HeadTTS attempt failed with "Failed to start Module Web Worker" because the page's script policy blocked a `blob:` import inside the HeadTTS worker; the one-line change above fixed it and the run was repeated (the failure is the only retry).
 
-Not verified in this pass: other Supertonic languages and voices in OHB's browser (remix-new-editor's 310-line grid is the evidence for them), the batch panel with these two engines in a browser (unit tests only), WebGPU, a deployed (Netlify) build.
+Not verified in this pass: other Supertonic languages and voices in OHB's browser (remix-new-editor's 310-line grid is the evidence for them), (batch panel with these engines: done in the finalization pass above) WebGPU, a deployed (Netlify) build.

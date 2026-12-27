@@ -135,3 +135,14 @@ describe('unsupported choices are clear errors, never swapped', () => {
     expect(d.kokoro).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled(); expect(R.PROVIDER_IDS.every((id) => !R.isPaidProvider(id))).toBe(true)
   })
 })
+
+describe('duration fitting uses the measured audio', () => {
+  it('the batch result and the spoken line report the length of the samples the voice returned, speaking once per line', async () => {
+    const synth = vi.fn(async () => ({ samples: tone(36000), sampleRate: 24000 })) // 1.5 s, whatever the text length suggests
+    const blobs = memoryBlobStore()
+    const out = await speechProcessor({ engine: { synthesize: synth } as never, blobs, script: 'Hi {{firstName}}.', voice: 'af_heart', provider: 'kokoro', language: 'en', batchId: 'd' })(ADA, { signal: new AbortController().signal, attempt: 1, onProgress: () => undefined })
+    expect(out.durationSec).toBe(1.5)
+    expect(synth).toHaveBeenCalledTimes(1)
+    expect((await blobs.get(out.audioKey))!.size).toBe(44 + 36000 * 2)
+  })
+})

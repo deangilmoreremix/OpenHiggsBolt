@@ -58,7 +58,7 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
     return loadClients().filter((c) => c?.id).map((c) => ({ id: String(c.id), profile: profileFromClient(c, discoveredVariables(restoreProfile(c.savedProfile, c.website), c)), label: String(c.businessName || c.name || c.id) }))
   }, [open])
   const missing = useMemo(() => records.filter((r) => validateTemplates([script], r.profile).some((i) => i.severity === 'missing')).length, [records, script])
-  const consent = provider === 'kokoro' ? (state?.consent ?? false) : true // a Piper, Supertonic or HeadTTS voice asks for its one-time download when the batch starts
+  const consent = provider === 'kokoro' ? (state?.consent ?? modelStatus('kokoro', '').state === 'downloaded') : true // a Piper, Supertonic or HeadTTS voice asks for its one-time download when the batch starts
 
   const attach = (q: BatchPersonalizationQueue<SpeechJobResult>) => { queue.current = q; q.subscribe(() => tick((n) => n + 1)); tick((n) => n + 1) }
 
