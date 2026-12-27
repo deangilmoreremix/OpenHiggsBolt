@@ -143,7 +143,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     if (!published) {
       const report = runQuality({ data: data.current, page, templateId: page.config?.template || '', imports: profile?.assets || [], profile, doc: previewDocument() })
       const gate = qualitySummary(report)
-      if (gate.blocking) { setNote({ kind: 'error', text: `Fix before publishing: ${gate.text}. Open "Quality check" below.` }); return }
+      if (gate.blocking) { setQualityOpen(true); setNote({ kind: 'error', text: `Fix before publishing: ${gate.text}. The Quality check is open below.` }); return }
       const samples = sampleSections(data.current, tpl.puckData, tpl.sampleTypes || [])
       if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return
     }

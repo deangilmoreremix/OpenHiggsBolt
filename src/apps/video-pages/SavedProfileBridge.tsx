@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
 import type { SaveChange } from '@/src/shared/profileBridge/sharedProfile'
-import { findSavedProfile, importForVideoPages, saveProfileToClients, claimDeviceLocalProfile, describeAge, DEVICE_LOCAL_LABEL, CLAIM_LABEL } from '@/src/shared/profileBridge/savedProfileStore'
+import { findSavedProfile, importForVideoPages, savedProfilesFor, saveProfileToClients, claimDeviceLocalProfile, describeAge, DEVICE_LOCAL_LABEL, CLAIM_LABEL } from '@/src/shared/profileBridge/savedProfileStore'
 import { planSavedImport } from '@/src/shared/profileBridge/profileSync'
 import { mirrorToAccount, pullSavedClients, type PullState } from '@/src/shared/profileBridge/profileServerSync'
 import { ui } from './ui'
@@ -129,6 +129,48 @@ export function SavedProfileUpdate({ profile, ownerId, onIncoming }: { profile: 
       <button type="button" className={ui.ghost} onClick={compare}>Compare with saved profile</button>
       <span className="text-[11px] text-white/40">{entry.clientName}. {describeAge(entry)}</span>
       {note ? <span role="status" data-compare-note className="text-xs text-primary font-bold">{note}</span> : null}
+    </div>
+  )
+}
+
+/**
+ * Switch this page to another business the owner already saved, from inside the editor. Search the owner's saved businesses, see what each holds, then
+ * "Review this business": the saved copy (no website is read) becomes a profile to REVIEW and approve. Choosing it changes nothing on the page: the
+ * usual "Apply to the page" step then keeps text the owner typed by hand unless they ask to replace it.
+ */
+export function SwitchBusiness({ ownerId, currentWebsite, onUse }: { ownerId?: string | null; currentWebsite?: string; onUse: (profile: any, note: string) => void }) {
+  const { user } = useUser()
+  const owner = ownerId !== undefined ? ownerId : user?.id
+  const [q, setQ] = useState('')
+  const [pick, setPick] = useState('')
+  const entries = useMemo(() => (owner ? savedProfilesFor(owner, { includeDeviceLocal: true }) : []), [owner])
+  const host = (u?: string) => { try { return new URL(String(u)).hostname.replace(/^www\./, '').toLowerCase() } catch { return '' } }
+  const others = entries.filter((e) => host(e.website) !== host(currentWebsite))
+  const shown = others.filter((e) => !q.trim() || `${e.clientName} ${e.host}`.toLowerCase().includes(q.trim().toLowerCase()))
+  const entry = shown.find((e) => e.clientId === pick) || null
+  if (!owner || !others.length) return null
+  const kinds = (e: any) => { const p: any = e.profile || {}; return [['products', 'products'], ['services', 'services'], ['assets', 'pictures']].map(([k, w]) => (Array.isArray(p[k]) && p[k].length ? `${p[k].length} ${w}` : '')).filter(Boolean).join(', ') }
+  return (
+    <div data-switch-business className="grid gap-2">
+      <div className={ui.label}>Use a different saved business</div>
+      <input aria-label="Search saved businesses" className={`${ui.input} max-w-sm`} placeholder="Search your saved businesses" value={q} onChange={(e) => { setQ(e.target.value); setPick('') }} />
+      {shown.length ? (
+        <ul className="grid gap-1 max-w-xl">
+          {shown.slice(0, 20).map((e) => (
+            <li key={e.clientId}>
+              <button type="button" data-switch-option={e.clientId} aria-pressed={pick === e.clientId} className={`${ui.ghost} w-full text-left`} onClick={() => setPick(e.clientId)}>
+                <span className="font-bold">{e.clientName}</span><span className="text-white/50"> {e.host}</span>{e.deviceLocal ? <span className="text-amber-300"> ({DEVICE_LOCAL_LABEL.toLowerCase()})</span> : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="text-xs text-white/50">No saved business matches.</p>}
+      {entry ? (
+        <div data-switch-preview className="text-xs text-white/70 grid gap-1">
+          <div>{describeAge(entry)} {kinds(entry) ? `Holds ${kinds(entry)}.` : ''}</div>
+          <div><button type="button" data-switch-use className={ui.primary} onClick={() => { const r = importForVideoPages(entry as any)?.profile; if (r) onUse(r, `Using the profile saved for ${entry.clientName}. No website was read. Check it and approve what you want, then choose what to apply to the page.`) }}>Review this business</button></div>
+        </div>
+      ) : null}
     </div>
   )
 }

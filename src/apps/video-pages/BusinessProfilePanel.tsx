@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, RefreshCw, Undo2 } from 'lucide-react'
 import { diffProfiles, mergeRefresh, mergeOwnerDecisions, describeChange } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { buildProposals, applyProposals, groupProposals, defaultSelection, manualPathsSince } from '@/src/lib/landingPages/enhance/profilePatch.js'
-import { brandKitFrom, applyBrandKitToRoot } from '@/src/lib/landingPages/enhance/brand.js'
+import { brandKitFrom, planBrandRoot } from '@/src/lib/landingPages/enhance/brand.js'
 import { useAssetAnalysis, AssetCheckBar, ColourSuggestions } from './AssetChecks'
 import BusinessProfileReview, { approvedView, ToneField, Testimonials } from './BusinessProfileReview'
 import { normalizeWebsite } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { useBusinessDiscovery } from './useBusinessDiscovery'
 import DiscoveryStatus from './DiscoveryStatus'
 import Disclosure from './Disclosure'
-import { SavedProfileOffer, SaveToClients, SavedProfileUpdate } from './SavedProfileBridge'
+import { SavedProfileOffer, SaveToClients, SavedProfileUpdate, SwitchBusiness } from './SavedProfileBridge'
 import { finishSavedImport } from '@/src/shared/profileBridge/profileSync'
 import { SectionsPanel } from './SectionsPanels'
 import LogoVariants from './LogoVariants'
@@ -124,13 +124,19 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
     preview()
   }
   // The brand kit kept with the page holds only what the owner approved (name, tagline, logo) plus the chosen tone.
-  const saveKit = (t: string) => onBrandKit?.(brandKitFrom(approvedView(profile), { tone: t || undefined }))
+  const saveKit = (t: string, applied?: any) => onBrandKit?.({ ...brandKitFrom(approvedView(profile), { tone: t || undefined }), ...((applied || brandKit?.applied) ? { applied: applied || brandKit?.applied } : {}) })
   const chooseTone = (t: string) => { setTone(t); saveKit(t) }
   const applyBrand = () => {
     const data = getData()
-    const kit = brandKitFrom(profile, { tone: tone || undefined })
-    const next = { ...data, root: { ...(data?.root || {}), props: applyBrandKitToRoot(data?.root?.props, kit) } }
-    applyData(next); setLast({ previous: data, label: 'brand kit' }); setMessage('Brand colours and fonts applied.'); saveKit(tone)
+    // Only what the owner approved (fonts, logo, colours not switched off): never the raw profile.
+    const kit = brandKitFrom(approvedView(profile), { tone: tone || undefined })
+    let plan = planBrandRoot(data?.root?.props, kit, { applied: brandKit?.applied })
+    // A colour or font the owner changed by hand since the brand was last applied is theirs: ask before replacing it.
+    if (plan.kept.length && window.confirm(`You changed the ${plan.kept.map((k: string) => (plan.labels as any)[k] || k).join(' and ')} yourself. Replace ${plan.kept.length === 1 ? 'it' : 'them'} with the brand's?`)) plan = planBrandRoot(data?.root?.props, kit, { applied: brandKit?.applied, force: plan.kept })
+    const next = { ...data, root: { ...(data?.root || {}), props: plan.props } }
+    applyData(next); setLast({ previous: data, label: 'brand kit' })
+    setMessage(plan.kept.length ? `Brand applied. Kept your own ${plan.kept.map((k: string) => (plan.labels as any)[k] || k).join(' and ')}.` : plan.changed.length ? 'Brand colours and fonts applied.' : 'The brand colours and fonts are already on the page.')
+    saveKit(tone, plan.applied)
     baseline.current = next
   }
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -153,6 +159,8 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
             {last ? <button type="button" className={ui.ghost} onClick={undo}><Undo2 size={12} /> Undo last apply</button> : null}
           </div>
           <SaveToClients profile={profile} />
+          {!draft ? <SwitchBusiness currentWebsite={profile.website} onUse={(p, note) => { setDraft(p); setMessage(note) }} /> : null}
+          {draft ? <div data-switch-review className="grid gap-2"><div className={ui.label}>Reviewing another business (this page keeps its current business until you approve)</div><BusinessProfileReview profile={draft} onChange={setDraft} approveLabel="Switch this page to this business" onApprove={(p: any) => { onProfile(p); setDraft(null); setMessage('Switched. Nothing on the page changed yet: choose what to apply below. Text you typed by hand is kept unless you ask to replace it.') }} /><button type="button" className={ui.ghost} onClick={() => setDraft(null)}>Keep my current business</button></div> : null}
           <SavedProfileUpdate profile={profile} onIncoming={(next) => { incomingFromSaved.current = true; setIncoming(next) }} />
           <DiscoveryStatus d={discovery} onCancel={() => void discovery.cancel()} onRetry={() => { asked.current = true; void discovery.retry() }} />
           {message ? <div role="status" className={ui.ok}>{message}</div> : null}
