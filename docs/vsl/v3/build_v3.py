@@ -32,10 +32,13 @@ ANCHOR_END = 730.8                # middle section ends in the pause before "So 
 C_HEAD_TRIM = 0.67                # Act C opens with 0.97 s of silence; keep 0.3 s
 FPS = 30
 # The live app now has 151 templates (146 designs + 5 layouts); the recording had 142. The narration says "over 140" so it stays true.
-FIX_WAV = PROJ / "assets/audio/tts_142_fix.wav"                       # Kokoro am_michael, speed 1.18 (tts_fix142.mjs)
-# Times below are on the master's PICTURE clock (what atrim sees). Do not patch a plain decode of the master: that runs 2.8 s longer than the picture.
-FIX_SPLICE, FIX_ONSET = (281.45, 285.10), 281.62                      # both splice ends sit in silence (old sentence 281.68-284.92); start 60 ms earlier to leave a 0.34 s gap before "Browse it."
-FIX_OLD = (281.68, 284.92)
+# Re-voiced sentences. Times are on the master's PICTURE clock (what atrim sees). Do not patch a plain decode of the master: that runs 2.8 s longer than the picture.
+# Each entry: wav (Kokoro am_michael-matched, see tts_fix142.mjs / tts_fixes.mjs), splice window (both ends in silence), onset of the new speech, old sentence span.
+FIXES = [
+    dict(name="templates", wav=PROJ / "assets/audio/tts_142_fix.wav", splice=(281.45, 285.10), onset=281.62, old=(281.68, 284.92)),   # "142" -> "over 140" (live: 151)
+    dict(name="edit tools", wav=PROJ / "assets/audio/tts_tools_fix.wav", splice=(553.45, 556.62), onset=553.86, old=(553.88, 556.25)),  # "14 purpose tools" -> "over 20" (live: 21+)
+    dict(name="ai apps", wav=PROJ / "assets/audio/tts_apps_fix.wav", splice=(662.40, 665.55), onset=662.72, old=(662.75, 665.24)),     # "38 ready made apps" -> "nearly 40" (live: 39)
+]
 PLAN = json.loads((REPO / "docs/vsl/v3/broll-plan.json").read_text())
 WORDS = json.loads((PROJ / "artifacts/transcript_words.json").read_text())
 SIL = json.loads((PROJ / "artifacts/silences_1.0s.json").read_text())
@@ -73,6 +76,13 @@ def prep():
 
 # ---------------------------------------------------------------- fix142 (re-voice one sentence)
 def fix142(raw, base):
+    for fx in FIXES:
+        if fx["wav"].exists():
+            apply_fix(raw, base, fx)
+
+
+def apply_fix(raw, base, fx):
+    FIX_WAV, FIX_SPLICE, FIX_ONSET, FIX_OLD = fx["wav"], fx["splice"], fx["onset"], fx["old"]
     """Replace "There's a design library with 142 templates." in the cut narration (anchor_audio_raw.wav), in place: same loudness, and the
     new speech ends before "Browse it." so the picture (cursor through the template categories) stays in sync and the length is unchanged.
     Works on the cut narration, using the same piece list (base) that built it, so the time mapping cannot drift from the picture."""
@@ -120,7 +130,7 @@ def fix142(raw, base):
     out[s0: s0 + fade] = a[s0: s0 + fade] * (1 - ramp) + region[:fade] * ramp
     out[s1 - fade: s1] = region[-fade:] * (1 - ramp) + a[s1 - fade: s1] * ramp
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-c:a", "pcm_f32le", str(raw)], input=out.tobytes(), check=True)
-    print(f"fix142: cut-narration {s0 / sr:.2f}-{s1 / sr:.2f} s re-voiced, speech {to_cut(FIX_ONSET):.2f}-{to_cut(FIX_ONSET) + (off - on) / sr:.2f} s (old {o0 / sr:.2f}-{o1 / sr:.2f}), gain x{gain:.2f}")
+    print(f"fix[{fx['name']}]: cut-narration {s0 / sr:.2f}-{s1 / sr:.2f} s re-voiced, speech {to_cut(FIX_ONSET):.2f}-{to_cut(FIX_ONSET) + (off - on) / sr:.2f} s (old {o0 / sr:.2f}-{o1 / sr:.2f}), gain x{gain:.2f}")
 
 
 # ---------------------------------------------------------------- plan (b-roll timing)
@@ -414,8 +424,7 @@ def anchor():
     raw = PROJ / "assets/audio/anchor_audio_raw.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-c:a", "pcm_f32le", str(raw)], input=np.concatenate(chunks).tobytes(), check=True)
     print(f"anchor narration: {len(base)} pieces brought to picture length (tempo x1.000-x{worst:.4f})")
-    if FIX_WAV.exists():
-        fix142(raw, base)  # one sentence re-voiced ("over 140 templates"); self-checks that the window holds the old sentence
+    fix142(raw, base)  # re-voiced sentences (see FIXES); each self-checks that its window holds the old sentence
     aud = PROJ / "assets/audio/anchor_audio.m4a"
     sh(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-c:a", "aac", "-b:a", "128k", "-ac", "1", "-ar", "44100", aud])
     out = PROJ / "assets/video/anchor_cut.mp4"
