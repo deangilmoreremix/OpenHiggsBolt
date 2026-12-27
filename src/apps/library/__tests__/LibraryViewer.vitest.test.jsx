@@ -1,0 +1,48 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+
+vi.mock('../../../components/modals/MediaViewerEmbed', () => ({ MediaViewerEmbed: ({ src }) => <div data-testid="player">{src}</div> }));
+vi.mock('@/components/SocialPublishProvider', () => ({ PublishStep: () => <button type="button">Post to social</button> }));
+vi.mock('@/components/VideoPageStep', () => ({ VideoPageStep: () => <button type="button">Video Page</button> }));
+vi.mock('@/components/CaptionStudioAction', () => ({ default: () => <button type="button">Free Captions</button> }));
+vi.mock('@/components/PersonalizeVideoAction', () => ({ default: () => <button type="button">Personalize</button> }));
+
+import LibraryViewer from '../LibraryViewer';
+
+const item = { url: 'https://cdn.example.com/a.mp4', type: 'video', prompt: 'First clip', model: 'm1' };
+const other = { url: 'https://cdn.example.com/b.mp4', type: 'video', prompt: 'Second clip' };
+const open = (props = {}) => {
+  const fns = { onSelect: vi.fn(), onClose: vi.fn(), onRemove: vi.fn() };
+  render(<LibraryViewer item={item} others={[other]} {...fns} {...props} />);
+  return fns;
+};
+afterEach(cleanup);
+
+describe('LibraryViewer', () => {
+  it('plays the video and offers its actions', () => {
+    open();
+    expect(screen.getByTestId('player').textContent).toBe(item.url);
+    expect(screen.getByRole('link', { name: 'Download' }).getAttribute('href')).toBe(item.url);
+    for (const name of ['Copy link', 'Copy prompt', 'Post to social', 'Video Page', 'Free Captions', 'Personalize', 'Remove']) {
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    }
+    expect(screen.queryByRole('button', { name: 'Save to account' })).toBeNull();
+  });
+  it('opens another of your videos', () => {
+    const { onSelect } = open();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Second clip' }));
+    expect(onSelect).toHaveBeenCalledWith(other);
+  });
+  it('closes on Escape, but not while another window has the focus', () => {
+    const { onClose } = open();
+    const outside = document.body.appendChild(document.createElement('button'));
+    outside.focus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    screen.getByRole('dialog').focus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    outside.remove();
+  });
+});
