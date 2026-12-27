@@ -8,7 +8,6 @@ const TTL = 10 * 60 * 1000;
 export const EDIT_GROUPS = [
   { title: "Cut and arrange", editors: [
     { id: "clipping", label: "AI Clipping" },
-    { id: "smartchat", label: "SmartChat" },
   ] },
   { title: "Change with AI", editors: [
     { id: "video", label: "Video Studio" },
