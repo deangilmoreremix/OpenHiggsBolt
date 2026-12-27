@@ -88,3 +88,26 @@ Evidence and details: [evidence/vo-06-recorder.md](evidence/vo-06-recorder.md). 
 | Studio build | build-verified |
 | Production (go.smartvid.app, smartvid.app) | not verified |
 
+## VO-06: recording, audio, editing and export
+
+### Audio, editor and metadata
+
+| Item | Status | Evidence level |
+|---|---|---|
+| Live noise removal, strength, fallback, disable | already present (PR #468), reused unchanged except the delay fix below | unit + Chromium, SYNTHETIC speech, fake mic, BUILT |
+| Strength blend misaligned by 20 ms (comb filter, -3 dB speech below 100%) | fixed (`WASM_LAG_SAMPLES_48K`); stage delay 1439 samples = 29.98 ms now reported correctly | 4 unit tests on the real worklet; Chromium |
+| Noise measured: pause floor -34 -> -92 dBFS live (100%), speech -1.2 dB, SI-SDR 9.1 -> 10.6 dB | measured | SYNTHETIC, fake mic; not real voices or hardware |
+| Original vs enhanced A/B in the recorder mic test | added (`micChain.js`, `RecorderModal.testMic`) | Chromium, BUILT, fake mic |
+| Mic input gain -12..+12 dB with clip guard | added (`gainStream.js`) | unit + Chromium |
+| Post-recording noise removal + bass/treble/speed/split/reorder/freeze/mute | reused; finishing-only edits skipped FFmpeg: fixed (`editPath.js`; same defect fixed independently on `feat/vo-06-export`) | exported file measured with ffmpeg, SYNTHETIC |
+| Processed sound is in the exported video | verified on the exported file (pause floor -34.2 -> -65.0 dBFS) | Chromium, BUILT, STAND-IN storage |
+| Undo / redo | added (`editHistory.js`) | unit + Chromium |
+| Voiceover insertion (file, or text through the local voice) | added (`audioInserts.js`); 330 Hz clip found exactly over its slot in the export | Chromium, BUILT; the local voice was not run |
+| Background audio insertion | reused; 880 Hz music present in the export | Chromium |
+| Trim, split, reorder, delete, join, freeze, speed, frame step, volume, mute | reused; frame step, split, reorder, freeze, speed, mute, volume driven in Chromium; delete/join unit only | Chromium + unit |
+| MediaInfo details panel and bug fixes (argument order, duration, bitrate, codecs) | fixed + added; matches ffprobe on an mp4 in the built page and on mp4/webm/wav in tests | Chromium BUILT + 4 tests; a recorder-made file was not run through it |
+| MediaInfo wasm in the production build | emitted as `assets/MediaInfoModule-*.wasm`, loaded in the built page | Chromium, BUILT |
+| WASM SIMD, WebCodecs, AudioWorklet fallback | evaluated, not added (no demonstrated benefit) | not run |
+| Chain audio late vs picture: 30 ms (noise only) to about 97 ms (gain + noise + leveler) | NOT fixed: one AudioContext per stage; follow-up in `RecorderModal.startRecording` | measured, fake mic |
+
+Details, measurements and limits: `docs/video-outreach/evidence/vo-06-audio-editor.md`. Tests: 14 files, 130 passed in `tests/video-outreach` (38 new).

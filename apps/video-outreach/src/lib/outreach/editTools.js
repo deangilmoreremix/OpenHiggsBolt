@@ -17,6 +17,7 @@
 //     each prospect when their link plays.
 import { buildSegments, keptRanges, normalizeCuts } from './videoEdit.jsx';
 import { FINISH, normalizeFinish, finishWanted } from './finishFilters.js';
+import { normalizeVoiceovers, voiceoverTracks } from './audioInserts.js';
 // Registers the overlay add-ons (text, image, sticker, lower third, transitions) the timeline renderer looks up.
 import '../editor/addons/index.js';
 
@@ -34,7 +35,7 @@ export const STICKERS = ['wave', 'thumbs up', 'clap', 'rocket', 'fire', 'party p
 export const LOWER_THIRD_TEMPLATE = 'classic-bar';
 
 export const LOOK = Object.freeze({ aspect: 'auto', rotate: 0, flipH: false, flipV: false, zoom: 1, brightness: 0, contrast: 1, saturation: 1, warmth: 0, vignette: 0 });
-export const AUDIO = Object.freeze({ volume: 1, louder: false, music: null });
+export const AUDIO = Object.freeze({ volume: 1, louder: false, music: null, voiceovers: [] });
 export const CAPTIONS = Object.freeze({ burn: false, preset: 'classic', position: 'bottom', color: '#FFFFFF', size: 5.5 });
 export const BACKGROUND = Object.freeze({ mode: 'none', blur: 0.6, image: 'office', color: '#20232a' });
 
@@ -42,7 +43,7 @@ export const BACKGROUND = Object.freeze({ mode: 'none', blur: 0.6, image: 'offic
 export function blankEdit() {
   return {
     trimStart: 0, trimEnd: null, cuts: [], before: null, after: null,
-    look: { ...LOOK }, audio: { ...AUDIO }, captions: { ...CAPTIONS }, background: { ...BACKGROUND }, finish: { ...FINISH, mute: [] },
+    look: { ...LOOK }, audio: { ...AUDIO, voiceovers: [] }, captions: { ...CAPTIONS }, background: { ...BACKGROUND }, finish: { ...FINISH, mute: [] },
     overlays: [], broll: [], transition: 'none', quality: 'standard', v: 2,
   };
 }
@@ -77,6 +78,7 @@ export function normalizeEdit(e = {}) {
       volume: clamp(e.audio?.volume, 0, 1, 1),
       louder: !!e.audio?.louder,
       music: e.audio?.music && okUrl(e.audio.music.src) ? { src: e.audio.music.src, name: String(e.audio.music.name || 'Music').slice(0, 80), volume: clamp(e.audio.music.volume, 0, 1, 0.15), duration: clamp(e.audio.music.duration, 0, 1e5, 0) } : null,
+      voiceovers: normalizeVoiceovers(e.audio?.voiceovers),
     },
     captions: { ...b.captions, ...(e.captions || {}), burn: !!e.captions?.burn, size: clamp(e.captions?.size, 2, 12, 5.5) },
     background: { ...b.background, ...(e.background || {}) },
@@ -99,7 +101,7 @@ export function hasRenderableEdits(edit, main) {
   const e = normalizeEdit(edit);
   const segs = buildSegments({ main, edits: e, before: e.before, after: e.after });
   const cut = !(segs.length === 1 && segs[0].src === main.src && segs[0].from === 0 && Math.abs(segs[0].to - main.duration) < 0.05);
-  return cut || lookChanged(e.look) || e.background.mode !== 'none' || e.captions.burn || e.audio.volume !== 1 || e.audio.louder || !!e.audio.music || finishWanted(e.finish)
+  return cut || lookChanged(e.look) || e.background.mode !== 'none' || e.captions.burn || e.audio.volume !== 1 || e.audio.louder || !!e.audio.music || e.audio.voiceovers.length > 0 || finishWanted(e.finish)
     || e.overlays.some((o) => !isPersonal(o)) || e.broll.some((o) => !isPersonal(o)) || e.quality !== 'standard';
 }
 
@@ -393,6 +395,7 @@ export function editProject({ main, edit, lines = [] }) {
     const len = e.audio.music.duration > 0 ? Math.min(seconds, e.audio.music.duration) : seconds;
     tracks.push({ id: 'track-music', type: 'audio', name: 'Music', muted: false, solo: false, items: [{ id: 'music', type: 'audio', src: e.audio.music.src, start: 0, end: round(len), volume: e.audio.music.volume }] });
   }
+  tracks.push(...voiceoverTracks(e, seconds));
   return { project: { title: 'Outreach edit', timelineSeconds: seconds, tracks }, segs, seconds, aspect };
 }
 

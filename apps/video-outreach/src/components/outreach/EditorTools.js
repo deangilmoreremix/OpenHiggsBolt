@@ -23,6 +23,7 @@
 import { PERF_PRESETS, recommendPreset, chosenPreset, choosePreset } from '../../lib/outreach/perfPresets.js';
 import { listPresets, savePreset, deletePreset, applyPreset } from '../../lib/outreach/overlayPresets.js';
 import { MAX_SEGMENTS, FREEZE_RANGE, MIN_PART, finishedDuration, frameReadout } from '../../lib/outreach/finishFilters.js';
+import { MAX_VOICEOVERS, newVoiceover } from '../../lib/outreach/audioInserts.js';
 import { ASPECTS, CAPTION_STYLES, TRANSITIONS, QUALITY, STICKERS, newOverlay, newBroll, isPersonal, placeItem, overlapsOf } from '../../lib/outreach/editTools.js';
 
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
@@ -55,6 +56,13 @@ export function renderEditorTools(o) {
     t.addEventListener('click', () => o.setTab(k));
     tabs.appendChild(t);
   });
+  if (o.history) {
+    // Undo / redo of the recipe (the recording itself is never changed, so stepping back is always safe).
+    const undo = btn('Undo', { attr: 'data-edit-undo' }); undo.disabled = !o.history.canUndo(); undo.title = 'Undo the last change';
+    const redo = btn('Redo', { attr: 'data-edit-redo' }); redo.disabled = !o.history.canRedo(); redo.title = 'Redo the change you undid';
+    undo.addEventListener('click', () => o.history.undo()); redo.addEventListener('click', () => o.history.redo());
+    tabs.append(undo, redo);
+  }
   box.appendChild(tabs);
   const body = el('div', 'flex flex-col gap-3');
   const pane = { cut, look, background, audio, captions, add, broll, chapters, exportTab }[o.tab === 'export' ? 'exportTab' : o.tab] || cut;
@@ -128,6 +136,27 @@ function timeRange(item, o, onChange) {
 
 // ---------------------------------------------------------------- panes
 
+// The last details read (the panel can be redrawn without reading the file again).
+let detailsCache = null;
+/** Video details (MediaInfo, in the browser) for the recording or imported video this edit starts from. */
+function detailsPanel(body, o) {
+  const box = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
+  box.setAttribute('data-video-details', '');
+  box.appendChild(heading('Video details'));
+  const rows = el('dl', 'grid grid-cols-[9rem_1fr] gap-x-3 gap-y-1 text-xs');
+  const paint = (rowsList) => { rows.replaceChildren(); rowsList.forEach(([k, v]) => { const dt = el('dt', 'text-white/50', k); const dd = el('dd', 'text-white/85', v); dd.setAttribute('data-detail', k); rows.append(dt, dd); }); };
+  const go = btn('Show video details', { attr: 'data-video-details-read' });
+  go.addEventListener('click', async () => {
+    go.disabled = true; go.textContent = 'Reading…';
+    try { const r = await o.actions.mediaDetails(); if (r) { detailsCache = r; paint(r.rows); } go.textContent = 'Read again'; }
+    catch { go.textContent = 'Could not read this video'; }
+    go.disabled = false;
+  });
+  if (detailsCache && detailsCache.src === o.sourceUrl) paint(detailsCache.rows);
+  box.append(go, rows, note('Read by MediaInfo in your browser (WebAssembly). Nothing is uploaded.'));
+  body.appendChild(box);
+}
+
 function cut(body, o) {
   body.appendChild(o.cutPanel);
   const sil = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
@@ -143,6 +172,7 @@ function cut(body, o) {
   sil.appendChild(row);
   body.appendChild(sil);
   splitTools(body, o);
+  if (o.actions.mediaDetails) detailsPanel(body, o);
   const tr = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
   tr.appendChild(heading('Transitions'));
   tr.appendChild(choices('Where pieces meet', TRANSITIONS, o.edit.transition, (k) => o.update((e) => { e.transition = k; }), 'data-transition'));
@@ -374,6 +404,43 @@ function audio(body, o) {
     }, 'data-music-file'));
     body.appendChild(note('Music plays quietly under your voice. Use music you have the rights to.'));
   }
+  voiceoverControls(body, o);
+}
+
+/** Voiceover insertion: a recorded, uploaded or locally spoken (Kokoro, free) clip placed at the playhead and mixed over the recording. */
+function voiceoverControls(body, o) {
+  const list = o.edit.audio.voiceovers || [];
+  body.append(heading('Voiceovers'));
+  list.forEach((v, i) => {
+    const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+    row.setAttribute('data-voiceover-row', v.id);
+    const rm = btn('Remove', { attr: 'data-voiceover-remove' });
+    rm.addEventListener('click', () => o.update((e) => { e.audio.voiceovers = e.audio.voiceovers.filter((_, j) => j !== i); }));
+    row.append(el('span', 'text-white/80', `\u{1F399} ${v.name} at ${fmt(v.at)}${v.duration ? ` (${v.duration.toFixed(1)} s)` : ''}`), rm);
+    body.append(row, slider('Voiceover volume', v.volume, { min: 0, max: 1, show: (x) => `${Math.round(x * 100)}%`, attr: 'data-voiceover-volume' }, (x, soft) => o.update((e) => { e.audio.voiceovers[i].volume = x; }, { soft })));
+  });
+  const full = list.length >= MAX_VOICEOVERS;
+  const add = (src, name, duration) => o.update((e) => { e.audio.voiceovers = [...e.audio.voiceovers, newVoiceover({ src, name, at: Math.max(0, o.now() || 0), duration, volume: 1 })]; });
+  const pick = filePick('Add a voiceover (recording or audio file) at the playhead', 'audio/*', async (file) => {
+    const [src, duration] = await Promise.all([o.actions.upload(file), o.actions.mediaDuration(file)]);
+    if (src) add(src, file.name.replace(/\.[^.]+$/, ''), duration);
+  }, 'data-voiceover-file');
+  if (full) pick.querySelectorAll('input,button').forEach((n) => { n.disabled = true; });
+  body.append(pick);
+  if (o.actions.speakVoiceover) {
+    const row = el('div', 'flex flex-wrap items-center gap-2');
+    const text = el('input', 'min-w-[12rem] flex-1 rounded-lg border border-white/10 bg-transparent px-2 py-1 text-xs text-white/85');
+    text.type = 'text'; text.placeholder = 'Type what to say (free local voice)'; text.setAttribute('data-voiceover-text', ''); text.setAttribute('aria-label', 'Voiceover text');
+    const go = btn('Speak it at the playhead', { attr: 'data-voiceover-speak' }); go.disabled = full;
+    go.addEventListener('click', async () => {
+      const t = text.value.trim(); if (!t) return;
+      const r = await o.actions.speakVoiceover(t);
+      if (r?.src) add(r.src, t.slice(0, 40), r.duration || 0);
+    });
+    row.append(text, go);
+    body.append(row);
+  }
+  body.append(note(`Voiceovers are mixed over your recording at the time shown. Up to ${MAX_VOICEOVERS}. The spoken ones use the free voice that runs in your browser.`));
 }
 
 function captions(body, o) {

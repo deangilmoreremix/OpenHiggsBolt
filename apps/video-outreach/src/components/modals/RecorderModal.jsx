@@ -7,6 +7,7 @@ import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annota
 import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings, PROMPTER_POSITIONS, prompterBoxStyle, personalizeScript, scriptVariables } from '../../lib/recorder/teleprompter.js';
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
 import { createLevelMeter, denoiseSupport, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
+import { clampGain, gainLabel } from '../../lib/recorder/gainStream.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
 
 // Camera quality. Screen recordings use the screen's own size; audio takes have none.
@@ -416,13 +417,14 @@ export class RecorderModal extends BaseModal {
         ${sw('noiseSuppression', 'Noise suppression', 'Removes steady background noise like fans, hum and keyboard clicks.')}
         ${sw('echoCancellation', 'Echo cancellation', 'Stops sound from your speakers coming back through the microphone. Leave on unless you use headphones and want the most natural sound.')}
         ${sw('autoGainControl', 'Automatic volume', 'Evens out loud and quiet speech. Turn off if your volume pumps up and down.')}
-        ${sw('reduceNoise', 'Reduce background noise', denoiseSupport().ok ? 'Uses an on-device filter (RNNoise) to take out fans, traffic and room noise from your voice as you record. It runs on this device only and loads when you turn it on. Not used by the microphone test below. If it cannot start, the take is recorded as usual.' : `Not available: ${denoiseSupport().reason}. Recordings use your normal sound.`, !denoiseSupport().ok)}
+        ${sw('reduceNoise', 'Reduce background noise', denoiseSupport().ok ? 'Uses an on-device filter (RNNoise) to take out fans, traffic and room noise from your voice as you record. It runs on this device only and loads when you turn it on. The microphone test below plays the original and the cleaned sound side by side. If it cannot start, the take is recorded as usual.' : `Not available: ${denoiseSupport().reason}. Recordings use your normal sound.`, !denoiseSupport().ok)}
         ${a.reduceNoise && denoiseSupport().ok ? `<label class="rec-switch" style="flex-direction:column;align-items:stretch;gap:2px;"><span>Noise removal strength: ${Math.round((a.reduceNoiseAmount ?? 1) * 100)}%</span><input type="range" min="0" max="100" step="5" value="${Math.round((a.reduceNoiseAmount ?? 1) * 100)}" data-audio-amount="reduceNoiseAmount" aria-label="Noise removal strength"></label>` : ''}
         ${sw('voiceLeveler', 'Even out my voice', 'Turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting, as you record. If your browser cannot do this, the take is recorded as usual.')}
+        <label class="rec-switch" style="flex-direction:column;align-items:stretch;gap:2px;"><span>Microphone gain: ${gainLabel(a.micGain ?? 1)}</span><input type="range" min="-12" max="12" step="1" value="${Math.round(20 * Math.log10(clampGain(a.micGain ?? 1)))}" data-audio-gain aria-label="Microphone gain"><small>Turn a quiet microphone up. A limiter after it stops loud moments from clipping. Watch the level bar above.</small></label>
         ${this.usesScreen() ? sw('systemAudio', 'Include computer sound', 'Records the sound of the tab or screen you share, mixed with your voice. In the share picker, tick "Share tab audio" or "Share system audio".') : ''}
         <div style="display:flex;flex-direction:column;gap:6px;">
           <button type="button" class="preview-toggle" data-action="mic-test" ${this.micTesting ? 'disabled' : ''} style="align-self:flex-start;">${icon('audio', 14)} ${this.micTesting ? 'Recording… speak now' : 'Test my microphone'}</button>
-          ${this.micTestUrl ? `<audio src="${this.micTestUrl}" controls data-mic-test-playback style="width:100%;"></audio><small style="color:var(--muted);font-size:11px;">This is how you will sound. Try the switches above and test again.</small>` : ''}
+          ${this.micTestUrl ? `${this.micTestRawUrl ? `<small style="color:var(--muted);font-size:11px;">Original (the microphone as it is)</small><audio src="${this.micTestRawUrl}" controls data-mic-test-original style="width:100%;"></audio><small style="color:var(--muted);font-size:11px;">Enhanced (with your switches${this.micTestApplied?.length ? `: ${this.micTestApplied.join(', ')}` : ''})</small>` : ''}<audio src="${this.micTestUrl}" controls data-mic-test-playback style="width:100%;"></audio><small style="color:var(--muted);font-size:11px;">${this.micTestRawUrl ? 'Both were recorded at the same time from the same microphone, so you can compare them.' : 'This is how you will sound.'} ${this.micTestSkipped?.length ? `Not available here: ${this.micTestSkipped.join('; ')}. ` : ''}Try the switches above and test again.</small>` : ''}
         </div>
         ${this.usesCamera() ? `
           <h4>Camera quality</h4>
@@ -889,6 +891,7 @@ export class RecorderModal extends BaseModal {
       const key = el.dataset.audioSetting;
       this.setAudio({ [key]: el.checked });
     });
+    onAll('[data-audio-gain]', 'change', (el) => this.setAudio({ micGain: clampGain(10 ** (Number(el.value) / 20)) }));
     onAll('[data-audio-amount]', 'change', (el) => this.setAudio({ [el.dataset.audioAmount]: Math.min(1, Math.max(0, Number(el.value) / 100)) }));
     on('[data-action="mic-test"]', 'click', () => this.testMic());
     onAll('[data-countdown-set]', 'click', (b) => {
@@ -1127,7 +1130,7 @@ export class RecorderModal extends BaseModal {
       if (patch.systemAudio) this.notice = 'Choose what to share again so its sound can be included.';
     }
     this.releaseMeter();
-    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
+    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; } if (this.micTestRawUrl) { URL.revokeObjectURL(this.micTestRawUrl); this.micTestRawUrl = null; }
     this.rerender();
   }
 
@@ -1135,7 +1138,7 @@ export class RecorderModal extends BaseModal {
   async testMic() {
     if (this.micTesting) return;
     this.micTesting = true;
-    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
+    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; } if (this.micTestRawUrl) { URL.revokeObjectURL(this.micTestRawUrl); this.micTestRawUrl = null; }
     this.rerender();
     let own = null;
     try {
@@ -1144,8 +1147,27 @@ export class RecorderModal extends BaseModal {
         const { getMicStream } = await import('../../lib/recorder/streams.js');
         stream = own = await getMicStream({ selectedAudioSource: this.selectedMic, audioSettings: this.audio });
       }
-      const blob = await recordMicTest(stream, 4000);
-      this.micTestUrl = URL.createObjectURL(blob);
+      // Original vs enhanced: the same microphone is recorded twice at once, plain and through the take's chain (gain, noise removal,
+      // voice leveler), so the two can be compared by ear. When no stage is on (or none can run) only the plain clip is made.
+      const wantsChain = Math.abs((this.audio.micGain ?? 1) - 1) >= 0.01 || this.audio.reduceNoise || this.audio.voiceLeveler;
+      let chain = null; let spare = null;
+      if (wantsChain && stream.getAudioTracks()[0]) {
+        try {
+          const { buildMicChain } = await import('../../lib/recorder/micChain.js');
+          spare = stream.getAudioTracks()[0].clone();
+          chain = await buildMicChain(new MediaStream([spare]), this.audio);
+        } catch { chain = null; }
+      }
+      try {
+        if (chain?.applied.length) {
+          const [raw, enhanced] = await Promise.all([recordMicTest(stream, 4000), recordMicTest(chain.stream, 4000)]);
+          this.micTestRawUrl = URL.createObjectURL(raw); this.micTestUrl = URL.createObjectURL(enhanced);
+          this.micTestApplied = chain.applied; this.micTestSkipped = chain.skipped;
+        } else {
+          this.micTestUrl = URL.createObjectURL(await recordMicTest(stream, 4000));
+          this.micTestApplied = []; this.micTestSkipped = chain?.skipped || [];
+        }
+      } finally { chain?.stop(); spare?.stop(); }
     } catch (err) {
       this.notice = permissionMessage({ need: ['microphone'], perms: await mediaPermissions(), err }) || `The microphone test failed: ${err?.message || err}`;
     } finally {
@@ -1427,12 +1449,22 @@ export class RecorderModal extends BaseModal {
     } catch { /* no lock available: carry on */ }
     this.stopPreviewCamera();
     this.releaseMeter();
-    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
+    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; } if (this.micTestRawUrl) { URL.revokeObjectURL(this.micTestRawUrl); this.micTestRawUrl = null; }
     try {
       let sources = await this.buildSources();
       // Register what was acquired first, so closing the window during any later step can still release the camera and microphone.
       this.liveStreams = sources.map(s => s.stream);
       this.levelerStops?.forEach((f) => f()); this.levelerStops = [];
+      // Optional input gain (with a limiter, so a boosted microphone cannot clip). Runs first, so noise removal and the leveler see the boosted voice.
+      if (Math.abs((this.audio.micGain ?? 1) - 1) >= 0.01 && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
+        try {
+          const { gainSources } = await import('../../lib/recorder/gainStream.js');
+          const gained = await gainSources(sources, this.audio.micGain);
+          if (this.destroyed) { gained.stops.forEach((f) => f()); this.stopAllStreams(); return; }
+          sources = gained.sources; this.levelerStops = [...this.levelerStops, ...gained.stops];
+          this.liveStreams = sources.map(s => s.stream);
+        } catch { /* gain is optional: record the plain microphone */ }
+      }
       // Optional on-device noise reduction (RNNoise). Runs before the leveler so the leveler sees the cleaned voice. Any failure leaves the plain microphone.
       if (this.audio.reduceNoise && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
         try {
@@ -1720,7 +1752,7 @@ export class RecorderModal extends BaseModal {
       URL.revokeObjectURL(this.previewUrl);
       this.previewUrl = null;
     }
-    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
+    if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; } if (this.micTestRawUrl) { URL.revokeObjectURL(this.micTestRawUrl); this.micTestRawUrl = null; }
     super.destroy();
   }
 
