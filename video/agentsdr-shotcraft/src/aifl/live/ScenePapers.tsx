@@ -14,7 +14,7 @@ export const SCENE_PAPERS_DEFAULTS = {
   title: 'Approval queue',
   subtitle: 'Replies ready for you',
   counterSize: 96,
-  amber: '#d4f53c',  // oklch(52% 0.115 65)
+  amber: '#22d3ee',  // oklch(52% 0.115 65)
   muted: '#9a9a9a',  // oklch(50% 0.006 82)
 };
 type ScenePapersProps = Partial<typeof SCENE_PAPERS_DEFAULTS>;
@@ -152,9 +152,9 @@ export const ScenePapers: React.FC<ScenePapersProps> = (props) => {
                     top: c.h - 3,
                     width: `${hlGrow * 40}%`,
                     height: 3,
-                    background: AMBER,
+                    background: `linear-gradient(90deg, ${AMBER}, #a855f7)`,
                     opacity: 0.6 * hlFade,
-                    borderRight: `2px solid ${AMBER}`,
+                    borderRight: '2px solid #a855f7',
                     pointerEvents: 'none',
                   }}
                 />
