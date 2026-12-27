@@ -124,3 +124,16 @@ describe('results from an older publishing session are ignored', () => {
     expect(modalProps.publishResults).toEqual([]);
   });
 });
+
+describe('a title passed to openPublish fills the Write step', () => {
+  it('carries the title into the write copy the Title box reads (and YouTube title)', () => {
+    let seen: any = null;
+    function Probe() { seen = useSocialPublish(); return null; }
+    render(<SocialPublishProvider apiKey="k"><Probe /></SocialPublishProvider>);
+    act(() => seen.openPublish({ mediaUrl: 'https://cdn.muapi.ai/f.mp4', mediaType: 'video', title: 'Connections film' }));
+    expect(modalProps.writeCopy.title).toBe('Connections film');
+    expect(modalProps.writeCopy.platforms.youtube.title).toBe('Connections film');
+    render(<WriteStep asset={{ id: 'a', url: 'https://cdn.muapi.ai/f.mp4', type: 'video' } as any} copy={modalProps.writeCopy} onUpdateCopy={() => {}} />);
+    expect((document.getElementById('social-post-title') as HTMLInputElement).value).toBe('Connections film');
+  });
+});
