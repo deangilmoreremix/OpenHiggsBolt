@@ -131,4 +131,41 @@ describe('AI Micro Drama step-by-step project', () => {
     await screen.findByText('Drawing 0/1');
     expect(JSON.parse(posted('/actions')[0][1].body)).toEqual({ action: 'images', ids: ['a1'] });
   });
+
+  const openStoryboard = async () => {
+    const shot = (n: number, frame: string | null) => ({ id: `h${n}`, scene_id: 's1', visual: `view ${n}`, motion: '', audio: '', speaker: '', dialogue: '', asset_ids: ['a1'], frame_url: frame, video_url: null, voice_url: null, lipsync_url: null, status: 'empty', error: null });
+    project.shots = [shot(1, 'https://x/1.png'), shot(2, null)];
+    render(<MicroDramaStudio />);
+    fireEvent.click(await screen.findByText('Bakers'));
+    await screen.findByDisplayValue('INT. BAKERY');
+    press(/^Storyboard/);
+  };
+  const patched = () => JSON.parse(fetchMock.mock.calls.filter(([, init]) => init?.method === 'PATCH').at(-1)![1].body).shots;
+
+  it('shows storyboard progress, both views, completed ticks and Next step', async () => {
+    await openStoryboard();
+    screen.getByText('Storyboard progress: 1/2');
+    expect(screen.getByRole('button', { name: /Script/, current: false }).hasAttribute('data-done')).toBe(true);
+    screen.getByRole('button', { name: 'Drag to reorder shot 1' });
+    press('▦ Cards');
+    expect(screen.queryByRole('button', { name: 'Drag to reorder shot 1' })).toBeNull();
+    press('More actions for shot 1');
+    screen.getByRole('button', { name: 'Edit script' });
+    press('Next step');
+    screen.getByRole('button', { name: 'Make all missing clips' });
+    expect(posted('/actions')).toHaveLength(0);
+  });
+
+  it('copies a shot without its media, and makes a frame only after Confirm', async () => {
+    await openStoryboard();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Copy shot' })[0]);
+    await waitFor(() => expect(patched()).toHaveLength(3));
+    expect(patched()[1]).toEqual({ id: '', scene_id: 's1', visual: 'view 1', motion: '', audio: '', speaker: '', dialogue: '', asset_ids: ['a1'] });
+    project.shots = project.shots.map((s: any, i: number) => ({ ...s, id: s.id || `n${i}`, asset_ids: s.asset_ids || [] }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Make frame' })[0]);
+    await screen.findByText('About $0.25 for 1 item');
+    expect(posted('/actions')).toHaveLength(0);
+    press('Confirm: Make frame');
+    await screen.findByText('Drawing 0/1');
+  });
 });

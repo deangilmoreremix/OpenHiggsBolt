@@ -2,7 +2,7 @@
 
 // A step-by-step project: Settings, Script, Assets, Storyboard, Video, Voice, Export.
 import React, { useState } from 'react';
-import { promptControlClassName, PROMPT_CONTROL_LABEL_CLASS } from 'studio/src/components/prompt/PromptComposer';
+import StepBar from './StepBar.jsx';
 import useProject from './useProject.js';
 import { Button, Empty } from './parts.jsx';
 import SettingsStep from './SettingsStep.jsx';
@@ -16,6 +16,18 @@ import ExportStep from './ExportStep.jsx';
 const STEPS = [['Settings', SettingsStep], ['Script', ScriptStep], ['Assets', AssetsStep], ['Storyboard', StoryboardStep],
   ['Video', VideoStep], ['Voice', VoiceStep], ['Export', ExportStep]];
 
+const NAMES = STEPS.map(([name]) => name);
+
+/** Which steps have all their output. */
+function finished({ scenes, assets, shots, export: out }) {
+  const all = (list, field) => list.length > 0 && list.every((x) => x[field]);
+  const spoken = shots.filter((s) => s.dialogue);
+  return {
+    Settings: true, Script: scenes.length > 0, Assets: all(assets, 'image_url'), Storyboard: all(shots, 'frame_url'),
+    Video: all(shots, 'video_url'), Voice: all(spoken, 'voice_url'), Export: !!out.video_url,
+  };
+}
+
 export default function ProjectView({ id, apiKey, onClose }) {
   const studio = useProject(id, apiKey);
   const [step, setStep] = useState('Script');
@@ -26,18 +38,17 @@ export default function ProjectView({ id, apiKey, onClose }) {
     <div className="flex-1 w-full max-w-7xl mx-auto overflow-y-auto custom-scrollbar p-3 pb-24 flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button help="Back to your dramas and projects. Work already started carries on." onClick={onClose}>Back</Button>
-        <nav className="flex flex-wrap gap-2" aria-label="Steps">
-          {STEPS.map(([name]) => (
-            <button key={name} type="button" aria-current={name === step ? 'step' : undefined} onClick={() => setStep(name)} className={promptControlClassName({ compact: true, active: name === step })}>
-              <span className={PROMPT_CONTROL_LABEL_CLASS}>{name}</span>
-            </button>
-          ))}
-        </nav>
+        {step !== NAMES.at(-1) && (
+          <span className="ml-auto">
+            <Button help="Opens the following step. Nothing is run or charged." onClick={() => setStep(NAMES[NAMES.indexOf(step) + 1])}>Next step</Button>
+          </span>
+        )}
       </div>
+      <StepBar steps={NAMES} step={step} done={project ? finished(project) : {}} onStep={setStep} />
       {error && <p className="text-xs text-red-300" role="alert">{error}</p>}
       {running && <p className="text-xs text-primary" role="status">{task.message || 'Working…'}{task.total ? ` ${task.done}/${task.total}` : ''}</p>}
       {!running && task?.error && <p className="text-xs text-red-300 break-words" role="alert">{task.error}</p>}
-      {project ? <Step studio={studio} /> : !error && <Empty>Loading project…</Empty>}
+      {project ? <Step studio={studio} goStep={setStep} /> : !error && <Empty>Loading project…</Empty>}
     </div>
   );
 }
