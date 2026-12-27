@@ -108,6 +108,9 @@ export function SocialPublishProvider({
       writeCopy: {
         ...EMPTY_WRITE_COPY,
         master: title || caption || '',
+        // The Write step's Title box reads the write copy: carry the given title there too (it was only in socialCopy).
+        title,
+        ...(title ? { platforms: { youtube: { title } } } : {}),
       },
       socialCopy: {
         ...EMPTY_COPY,

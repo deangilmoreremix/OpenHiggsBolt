@@ -29,6 +29,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Made free in your browser (counts, captions, scenes, transitions, designs, looks, photo styles, layouts, shapes, sound effects) | landing | beta | Landing page > "Made free in your browser" (directly under "Personalized for every business") | 2026-12-02 | [page](landing/free-styles-showcase.md) |
 | Main overview video (landing page) | landing | live | Landing page > Hero, directly under the headline copy (above the looping animation), deep link /#vsl | 2026-12-03 | [page](landing/vsl-video.md) |
 | Personalized for every business (before/after reels) | landing | live | Landing page > "Personalized for every business" (below the trust strip) | 2026-11-30 | [page](landing/personalized-reels-gallery.md) |
+| Practice studio edits carry into the full editor | landing | beta | / (demo cards) > Personalize > Practice studio > Make > Open the full editor with my details | 2026-12-27 | [page](landing/practice-studio-full-editor-handoff.md) |
 | Prompt model labels (View Prompt and demo pages) | landing | live | Landing page > any demo card > View Prompt > Model; /demo/[slug] > Model | 2026-11-17 | [page](landing/prompt-model-labels.md) |
 | Sign-in, sign-up, password reset and signed-out pages look | landing | live | /sign-in, /sign-up, /forgot-password, /signed-out | 2026-12-09 | [page](landing/auth-pages-look.md) |
 | SmartSocial (public pages and Social preview) | landing | beta | /smartsocial (public), /smartsocial-demo (public), /social (preview for visitors, workspace for buyers once the service exists) | 2026-12-17 | [page](landing/smartsocial.md) |
@@ -94,8 +95,10 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Worker compute budget and usage | personalization | beta | Behind the scenes: the discovery worker's /usage route and its crawl limits | 2026-12-11 | [page](personalization/worker-compute-budget.md) |
 | AI Micro Drama | studio | beta | Studio > AI Micro Drama | 2026-12-22 | [page](studio/microdrama.md) |
 | Ask GO AI (help assistant) with studio how-to videos | studio | beta | every studio (floating "Ask GO AI" button, bottom right), Brand Studio, Photo Studio and the Academy | 2026-12-03 | [page](studio/ask-go-ai.md) |
+| Brand Studio menu refresh and GO-Viral Academy tab | studio | live | Brand Studio > left menu > Brands; GO-Viral > header tabs > Academy | 2026-12-26 | [page](studio/brand-menu-and-viral-academy-fixes.md) |
 | Business intelligence tools | studio | beta | Lead Finder / Personalizer, Business overview, Campaign wizard, Video Outreach, SmartAgentSDR | 2026-12-17 | [page](studio/business-intelligence.md) |
 | Caption Studio | studio | live | Clipping Studio > clip > Captions; Personalization > Captions > Studio | 2026-11-20 | [page](studio/caption-studio.md) |
+| Clip fullscreen preview and Layers view toggle | studio | live | AI Clipping Studio > Extracted Video Clips; Layers Studio > layer carousel | 2026-12-26 | [page](studio/clipping-fullscreen-and-layers-view-toggle.md) |
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |
 | GO AI Studio | studio | live | Studio menu > Automate > GO AI Studio (/studio/go-ai-studio) | 2026-12-09 | [page](studio/go-ai-studio.md) |
 | Grouped studio menu | studio | live | Landing page header > All studios; Studio header > links in workflow order (Plan, Images, Video & Audio, Finish, Automate) | 2026-12-03 | [page](studio/studio-menu.md) |

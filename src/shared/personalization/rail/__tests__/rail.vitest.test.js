@@ -265,3 +265,20 @@ describe('Preview and approve hand-off', () => {
     expect(assetsFromDetails({ brand: { logo: '' } })).toBeUndefined();
   });
 });
+
+describe('Preview and approve hand-off from the practice studio', () => {
+  it('passes the studio settings to the card handler, and nothing extra from the rail', async () => {
+    const { registerPreviewApprove, defaultPreviewApprove } = await import('../handoff.js');
+    const fn = vi.fn().mockReturnValue(true);
+    registerPreviewApprove('x', fn);
+    document.body.innerHTML = CARD();
+    const frame = document.querySelector('[data-pz-frame]');
+    const state = { inputs: { firstName: 'Dana' } };
+    const settings = { videoTrimStart: 2, layers: [] };
+    await defaultPreviewApprove(frame, state, null, { previewSettings: settings });
+    expect(fn).toHaveBeenLastCalledWith(state, null, { previewSettings: settings });
+    // The rail path has no studio state: the handler is called with exactly the two arguments it always got.
+    await defaultPreviewApprove(frame, state, null);
+    expect(fn.mock.calls[1]).toEqual([state, null]);
+  });
+});

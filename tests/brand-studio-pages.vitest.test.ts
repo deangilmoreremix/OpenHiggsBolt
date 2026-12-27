@@ -132,3 +132,20 @@ describe('store writes only columns that exist in the live schema', () => {
     for (const c of ['source_image_url', 'source_type', 'prompt']) expect(src).toContain(c)
   })
 })
+
+describe('Brand Studio layout keeps the brands menu fresh', () => {
+  it('refetches /api/brands when the pathname changes', () => {
+    const src = readFileSync('app/(brand-studio)/layout.tsx', 'utf8')
+    const m = src.match(/useEffect\(\(\) => \{[^]*?fetch\('\/api\/brands'\)[^]*?\}, \[([^\]]*)\]\)/)
+    expect(m).not.toBeNull()
+    expect(m![1]).toContain('pathname')
+  })
+})
+
+describe('GO-Viral Academy tab', () => {
+  it('links to the /academy route instead of an unhandled mode', () => {
+    const src = readFileSync('src/apps/go-ai-viral/GoAiViralStudio.tsx', 'utf8')
+    expect(src).toContain("router.push('/academy')")
+    expect(src).not.toContain("setStudioMode('academy')")
+  })
+})

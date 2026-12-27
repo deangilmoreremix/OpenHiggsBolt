@@ -10,6 +10,7 @@ code:
   - e2e/marketing-demos/studios/studios.ts
   - e2e/marketing-demos/studios/run.ts
   - e2e/marketing-demos/studios/all.demo.spec.ts
+  - e2e/marketing-demos/studios/agentsdr-capture.cjs
   - e2e/marketing-demos/fixtures/mock-muapi.ts
   - e2e/marketing-demos/helpers/human.ts
   - video/studio-demos/src/StudioPromo.tsx
@@ -45,6 +46,12 @@ Not user-facing. Run it locally; the videos are marketing assets.
 3. `cd video/studio-demos && node scripts/collect-captures.mjs /tmp/demos && node scripts/render-all.mjs` (when re-collecting only some studios, add `--merge` so the others stay in `src/studios.json`).
 4. Check `video/studio-demos/out/<id>.mp4`.
 5. The combined tour: `node scripts/build-tour.mjs`, render the `tour` composition, `node scripts/publish-demos.mjs --tour`; web versions of the walkthroughs: `node scripts/publish-demos.mjs [id ...]`.
+
+## SmartAgentSDR demo (its own capture)
+SmartAgentSDR is a separate app (`apps/agentsdr`), so `e2e/marketing-demos/studios/agentsdr-capture.cjs` records it from a local copy in demo mode with seeded sample data, writing the same capture files the other studios use. The render (`render-all.mjs agentsdr`) and `publish-demos.mjs agentsdr` are unchanged. Its narration clip was generated with the Kokoro voice `am_michael`, not the ElevenLabs voice the others use.
+
+## SmartAgentSDR Ink Press video
+`video/agentsdr-shotcraft` is video-shotcraft's Ink Press template reskinned dark for SmartAgentSDR (36 s, sound effects only). `capture.cjs` takes 2x screens from a local demo-mode copy; render with `npx remotion render src/index.ts AiflPromo out/smartagentsdr-inkpress.mp4`. It is published as `public/demos/agentsdr-promo.mp4` in the Product video section of `/demos/agentsdr/`.
 
 ## SmartDownloader demo (recorded differently)
 `public/demos/smartdownloader.mp4` (+ `.jpg`, 58 s) is not made by the pipeline above. SmartDownloader is the vendored downloader app, so its walkthrough is a plain screen recording of the real app, with no seeded data: the app downloads a 24 s sample clip of English speech, the real speech model (Whisper tiny) transcribes it and tells the two speakers apart, and every screen shown is live (live progress, transcript search, Adjust speakers, Subscribe, Settings -> Providers). A caption pill and a cursor are drawn into the page, and a short English voice-over (ElevenLabs, voice "Nader Dabit") reads each caption.
