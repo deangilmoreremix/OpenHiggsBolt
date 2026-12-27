@@ -14,7 +14,7 @@ Stages:  prep -> plan -> render_a -> render_c -> anchor -> assemble -> web
 Run from anywhere:  python3 build_v3.py <stage> [<stage> ...]
 Environment: OM (OpenMontage checkout), PROJ (its project dir).
 """
-import json, os, re, subprocess, sys
+import json, shutil, os, re, subprocess, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -256,11 +256,41 @@ window.__timelines["main"] = tl;
 """
 
 
+# Real recordings of the live app (QA account, nothing generated, nothing saved) placed over lines that no master footage shows.
+# (act, start, end, file, source offset); times are the act's own clock (Act A: wav seconds; Act C: seconds after C_START).
+EXTRA = [
+    ("hf_a", 107.2, 113.6, "tabs_and_queue.mp4", 4.3),   # "more tabs, more late nights, more Sunday night rendering": studio bar, hopping between studios
+    ("hf_c", 35.5, 41.7, "muapi_price.mp4", 4.5),         # "Generation runs on your own MUAPI key": the key dialog ("Enter your Muapi.ai key")
+    ("hf_c", 114.13, 117.41, "cta_button.mp4", 7.7),     # "Click the button on this page": landing page, hovering the Personalize a Business button
+]
+
+
+def apply_extra(name, clips):
+    out = list(clips)
+    for act, t0, t1, fn, ms in EXTRA:
+        if act != name:
+            continue
+        nxt = []
+        for c in out:
+            a, b = c["t"], c["t"] + c["d"]
+            if b <= t0 + 1e-6 or a >= t1 - 1e-6:
+                nxt.append(c)
+                continue
+            if a < t0 - 0.05:
+                nxt.append({**c, "d": round(t0 - a, 3)})
+            if b > t1 + 0.05:
+                nxt.append({**c, "t": round(t1, 3), "d": round(b - t1, 3), "ms": round(c["ms"] + (t1 - a), 3)})
+        nxt.append({"t": t0, "d": round(t1 - t0, 3), "ms": ms, "label": "", "w": "EXTRA", "match": False, "src": f"assets/{fn}"})
+        out = sorted(nxt, key=lambda c: c["t"])
+    return out
+
+
 def write_act(name, lines, t_lo, t_hi):
     clips, caps, warns = build_clips(lines, t_lo, t_hi)
+    clips = apply_extra(name, clips)
     body, tw = [], []
     for i, c in enumerate(clips):
-        body.append(f'<video id="c{i}" class="clip" src="assets/master30.mp4" data-start="{c["t"]}" data-duration="{c["d"]}" '
+        body.append(f'<video id="c{i}" class="clip" src="{c.get("src", "assets/master30.mp4")}" data-start="{c["t"]}" data-duration="{c["d"]}" '
                     f'data-media-start="{c["ms"]}" data-track-index="0" muted playsinline></video>')
         tw.append(f'tl.fromTo("#c{i}",{{scale:1.10}},{{scale:1.075,duration:{c["d"]},ease:"none"}},{c["t"]});')
         if c["match"]:
@@ -271,6 +301,8 @@ def write_act(name, lines, t_lo, t_hi):
         tw.append(f'tl.from("#cap{j}",{{opacity:0,y:18,duration:.35,ease:"power3.out"}},{k["t"] + 0.05:.3f});')
     ws = PROJ / name
     (ws / "assets").mkdir(parents=True, exist_ok=True)
+    for fn in {e[3] for e in EXTRA if e[0] == name}:
+        shutil.copy(REPO / "docs/vsl/v3/extra-broll" / fn, ws / "assets" / fn)
     (ws / "index.html").write_text(HTML.format(dur=round(t_hi - t_lo, 3), body="\n".join(body), tweens="\n".join(tw)))
     (ws / "hyperframes.json").write_text("{}")
     (PROJ / "artifacts" / f"{name}_clips.json").write_text(json.dumps({"clips": clips, "caps": caps}, indent=1))
