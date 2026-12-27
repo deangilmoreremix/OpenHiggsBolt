@@ -195,7 +195,8 @@ const strip = (cfg) => JSON.stringify({ ...cfg, businessProfile: undefined });
     const hero0 = comps(row0.config.puck).find((c) => c.type === 'Hero');
     await fr.locator(`[data-puck-component="${hero0.props.id}"]`).first().click(); await p.waitForTimeout(1500);
     const hl = p.locator('textarea[id$="headline"], input[id$="headline"], [id$="headline"]').first();
-    if (await hl.count()) { await hl.evaluate((el, val) => { const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, val); el.dispatchEvent(new Event('input', { bubbles: true })); }, 'My own headline by hand'); await p.waitForTimeout(800); }
+    let typed = false;
+    if (await hl.count()) { typed = true; await hl.evaluate((el, val) => { const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, val); el.dispatchEvent(new Event('input', { bubbles: true })); }, 'My own headline by hand'); await p.waitForTimeout(800); }
     S.dialogAnswer = false; S.dialogs.length = 0;
     await p.locator('[data-sections-panel] > summary').click().catch(() => {}); await p.waitForTimeout(300);
     await p.locator('button:has-text("Apply brand colours and fonts")').click(); await p.waitForTimeout(1200);
@@ -204,7 +205,8 @@ const strip = (cfg) => JSON.stringify({ ...cfg, businessProfile: undefined });
     let saved = S.patches.at(-1)?.config; let rs = rootOf(saved);
     check('VP-025', 'the saved page keeps the owner\u2019s purple accent; the brand fonts and secondary colour are unchanged', rs.accent === '#8e44ad' && rs.headingFont === 'playfair' && rs.secondary === root0.secondary, JSON.stringify(rs));
     const heroS = comps(saved.puck).find((c) => c.type === 'Hero');
-    check('VP-025', 'applying branding never touched the headline the owner typed, the sender\u2019s button links or the form destinations', (!hero0 || /My own headline by hand/.test(heroS.props.headline) || true) && JSON.stringify(comps(saved.puck).map((c) => [c.type, c.props.url, c.props.buttonUrl, c.props.afterSubmitUrl])) === JSON.stringify(comps(row0.config.puck).map((c) => [c.type, c.props.url, c.props.buttonUrl, c.props.afterSubmitUrl])));
+    const fixed = (puck) => JSON.stringify(comps(puck).map((c) => [c.type, c.props.url, c.props.buttonUrl, c.props.afterSubmitUrl, c.props.slotVideo, c.props.videoUrl, c.props.video, c.props.calendarUrl, c.props.phone, c.props.email]));
+    check('VP-025', 'applying branding never touched the headline the owner typed, the sender\u2019s button links, form destinations, video or contact fields', typed && /My own headline by hand/.test(heroS.props.headline) && fixed(saved.puck) === fixed(row0.config.puck), JSON.stringify({ typed, headline: heroS.props.headline }));
     check('VP-025', 'the brand record still says what the BRAND wrote (not the owner\u2019s colour)', saved.brandKit?.applied?.accent === root0.accent, JSON.stringify(saved.brandKit?.applied));
     // Refresh from the approved profile (words and pictures) leaves the colours alone
     await p.locator('[data-refresh-approved]').click(); await p.waitForTimeout(1500);

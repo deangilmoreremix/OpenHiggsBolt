@@ -144,7 +144,7 @@ export function SwitchBusiness({ ownerId, currentWebsite, onUse }: { ownerId?: s
   const [q, setQ] = useState('')
   const [pick, setPick] = useState('')
   const entries = useMemo(() => (owner ? savedProfilesFor(owner, { includeDeviceLocal: true }) : []), [owner])
-  const host = (u?: string) => { try { return new URL(String(u)).hostname.replace(/^www\./, '').toLowerCase() } catch { return '' } }
+  const host = (u?: string) => { try { return new URL(/^https?:/i.test(String(u)) ? String(u) : `https://${u}`).hostname.replace(/^www\./, '').toLowerCase() } catch { return '' } }
   const others = entries.filter((e) => host(e.website) !== host(currentWebsite))
   const shown = others.filter((e) => !q.trim() || `${e.clientName} ${e.host}`.toLowerCase().includes(q.trim().toLowerCase()))
   const entry = shown.find((e) => e.clientId === pick) || null

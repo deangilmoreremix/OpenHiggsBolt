@@ -356,8 +356,7 @@ export function buildProposals(profile, puckData, opts = {}) {
     if (ok && alt) add({ path: `${gallery[i].props.id}#alt`, label: `Picture ${i + 1} description`, group: 'gallery', next: alt, source: provenanceOf(a.provenance), itemIds: [a.id] });
   });
   // ---- hero and about pictures (VP-006 / VP-027): the best approved, rights-cleared main picture for the Hero (behind the headline in the photo-story
-  // arrangement, else the picture shown before the video plays) and a different one for the first Text + picture section. A picture used here is not
-  // repeated in the gallery sections below. Only pictures in `profile.assets` (already reduced to approved + rights-cleared by approvedView) are ever used.
+  // arrangement, else the picture shown before the video plays) and a different one for the first Text + picture section. The Hero and About pictures may also appear in the gallery (a small set of pictures still gives a gallery). Only pictures in `profile.assets` (already reduced to approved + rights-cleared by approvedView) are ever used.
   const imageAssets = (profile?.assets || []).filter((a) => a.type === 'image' && !a.isSiteLogo && a.category !== 'logo' && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights) && httpsLink(a.url));
   const usedPics = [];
   const pictureProposal = (comp, field, role, label, notIds) => {
@@ -372,7 +371,7 @@ export function buildProposals(profile, puckData, opts = {}) {
   const aboutBlock = first('Showcase')[0];
   if (aboutBlock) pictureProposal(aboutBlock, aboutBlock.props.variant === 'band' ? 'background' : 'image', 'gallery', 'About picture', usedPics);
   // The other approved pictures go into one gallery section (the owner picks which, in what order and the layout; the ones above are not repeated).
-  const placedIds = [...pics.slice(0, gallery.length).map((a) => a.id), ...usedPics];
+  const placedIds = pics.slice(0, gallery.length).map((a) => a.id);
   if (!extraSection('gallery', { exclude: placedIds }) && pics.length && !gallery.length && !insert) unplaced.push({ what: 'Pictures', why: 'This design has no picture section. Use the picture picker in a section instead.' });
 
   // ---- contact details (VP-022): the prospect business's own approved phone, email, address, hours, branches and social links in one section. The sender's booking link,

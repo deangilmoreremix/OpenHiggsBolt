@@ -90,24 +90,28 @@ const mixHex = (hex, target, t) => {
 };
 
 /**
- * VP-025: the page accent from the APPROVED site colours, reliably. The first colour that already reads (4.5:1) on the page background wins untouched.
- * When none does, the first (primary) colour is darkened (or lightened on a dark page) in small steps until it reaches 4.5:1, so the brand hue is kept
- * instead of being dropped for the design's default. `adjusted` says so, and `from` keeps the original for the review screen. Never throws.
+ * VP-025: the page accent from the APPROVED site colours, reliably. The brand's primary (first) colour is used as is when it reads on the page background,
+ * else it is darkened (or lightened on a dark page) in small steps until it does, so the brand hue is kept instead of being dropped for the design's default;
+ * a later colour is used only when the primary cannot be made to read. `adjusted` says so, and `from` keeps the original for the review screen. Never throws.
+ * The accent is also used as TEXT (links, big numbers, highlighted headline words), so it must reach the 4.5:1 of normal text, not only the 3:1 of large type.
  */
-/** The page accent is also used as TEXT (links, big numbers, highlighted headline words), so it must reach the 4.5:1 of normal text, not only the 3:1 of large type. */
 export const ACCENT_MIN = 4.5;
 export function planBrandColours(colors, rootProps = {}) {
   const bg = HEX6.test(rootProps?.background || '') ? rootProps.background : '#ffffff';
   const list = [...new Set((colors || []).filter((c) => typeof c === 'string' && HEX6.test(c)).map((c) => c.toLowerCase()))];
-  const ok = list.find((c) => contrastRatio(c, bg) >= ACCENT_MIN);
-  if (ok) return { accent: ok, from: ok, adjusted: false, background: bg, contrast: Number(contrastRatio(ok, bg).toFixed(2)) };
   if (!list.length) return { accent: '', from: '', adjusted: false, background: bg, contrast: 0 };
+  // The brand's primary colour (the first) is kept: as is when it already reads, else darkened (or lightened on a dark page) in small steps until it does.
   const dark = contrastRatio('#000000', bg) > contrastRatio('#ffffff', bg) ? false : true;   // dark page -> lighten, light page -> darken
   const target = dark ? '#ffffff' : '#000000';
-  for (let i = 1; i <= 20; i += 1) {
-    const c = mixHex(list[0], target, i / 20);
-    if (contrastRatio(c, bg) >= ACCENT_MIN) return { accent: c, from: list[0], adjusted: true, background: bg, contrast: Number(contrastRatio(c, bg).toFixed(2)) };
-  }
+  const fit = (hex) => {
+    if (contrastRatio(hex, bg) >= ACCENT_MIN) return { accent: hex, from: hex, adjusted: false, background: bg, contrast: Number(contrastRatio(hex, bg).toFixed(2)) };
+    for (let i = 1; i <= 20; i += 1) {
+      const c = mixHex(hex, target, i / 20);
+      if (contrastRatio(c, bg) >= ACCENT_MIN) return { accent: c, from: hex, adjusted: true, background: bg, contrast: Number(contrastRatio(c, bg).toFixed(2)) };
+    }
+    return null;
+  };
+  for (const hex of list) { const r = fit(hex); if (r) return r; }   // the primary first; a later colour only when the primary cannot be made to read
   return { accent: '', from: list[0], adjusted: false, background: bg, contrast: 0 };
 }
 

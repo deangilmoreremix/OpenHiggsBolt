@@ -73,7 +73,7 @@
       "source": "src/apps/video-pages/useBusinessDiscovery.ts, BusinessProfileReview.tsx, src/lib/landingPages/enhance/businessProfile.js (asset grid: category filter, size, source page, link to its product or service, rights, approval, broken-picture handling, 120-picture bound), enhance/profileImages.js, puck/ImageField.jsx and MediaChooser.tsx (approved pictures offered in the media chooser), profilePatch.js (approved pictures on the page)",
       "tests": "enhanceProfile.test.js, businessProfile.test.tsx, catalogDiscovery.test.js, catalogReview.test.tsx, features-task02.cjs, services/scrapling-worker/tests/test_catalog_items.py",
       "verification": "unit+dom+browser",
-      "limitation": "Browser-verified in Chromium against a local stand-in: only approved, rights-cleared pictures reach the Puck page and the picture chooser, and the choices survive save and reload. Approved pictures are offered in the editor's chooser by address; they are not copied into the studio asset library. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "limitation": "Browser-verified in Chromium against a local stand-in (features-task02.cjs, features-brand.cjs: Hero, About and gallery pictures, a dead link, a blocked video poster host): only approved, rights-cleared pictures reach the Puck page and the picture chooser, and the choices survive save and reload. Approved pictures are offered in the editor's chooser by address; they are not copied into the studio asset library. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
       "advertisable": true
     },
     {
@@ -258,9 +258,9 @@
       "area": "Brand",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx, src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx, enhance/logos.js, LogoVariants.tsx",
-      "tests": "enhanceProfile.test.js, contactSections.test.js, logos.test.js, contactLogoDom.test.tsx, features-task08.cjs, services/scrapling-worker/tests/test_logo_candidates.py",
+      "tests": "enhanceProfile.test.js, contactSections.test.js, logos.test.js, contactLogoDom.test.tsx, features-task08.cjs, features-brand.cjs, services/scrapling-worker/tests/test_logo_candidates.py",
       "verification": "unit+dom+browser",
-      "limitation": "Only an approved, rights-cleared logo is applied to the header, hero and footer slots, the tab icon and the share image, always as an image and never inline SVG; no approved logo shows the business name as text. Referenced with a hotlink warning by default; Keep a copy and the owner own upload are explicit actions. Images the browser cannot read (no CORS) are reported as unreadable and the owner is pointed to Upload. Browser-verified on stand-ins; not on live sites.",
+      "limitation": "Only an approved, rights-cleared logo is applied to the header, hero and footer slots, the tab icon and the share image, always as an image and never inline SVG; no approved logo shows the business name as text (a design's own stock sample logo is replaced by the name). Referenced with a hotlink warning by default; Keep a copy and the owner own upload are explicit actions. Images the browser cannot read (no CORS) are reported as unreadable and the owner is pointed to Upload. Browser-verified on stand-ins; not on live sites.",
       "advertisable": true
     },
     {
@@ -280,9 +280,9 @@
       "area": "Brand",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (planBrandColours, applyBrandKitToRoot), profilePatch.js (accent proposal), approvedView.js, AssetChecks.tsx (BrandColourChoices), applySiteProfile.js",
-      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js, assetIntel.test.js, brandThemeImages.test.js",
+      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js, assetIntel.test.js, brandThemeImages.test.js, brandApply.test.js, features-brand.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "A readable site colour is used as is; if none reaches 3:1 the main colour is darkened (or lightened on a dark page) just enough and the review says so. A colour the owner switches off never reaches a page. Applied automatically when a page is created from an approved profile. Unit-tested only: not checked in a browser and not yet seen live on a production site.",
+      "limitation": "A readable site colour is used as is (4.5:1, since the accent is also used as text); a second site colour becomes the secondary colour; if none reaches 4.5:1 the main colour is darkened (or lightened on a dark page) just enough and the review says so. A colour the owner switches off never reaches a page. Applied automatically when a page is created from an approved profile. A colour or font the owner changed by hand is kept when the brand is applied again (asked before replacing; the page records what the brand wrote). Browser-verified in Chromium against stand-ins (colour variables, button and band labels, axe colour-contrast on the public page, desktop and phone); not seen live on a production site.",
       "advertisable": true
     },
     {
@@ -291,9 +291,9 @@
       "area": "Brand",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (mapFonts), enhance/brandFonts.js (ensureBrandFonts), approvedView.js, PageEditor.tsx, AssetChecks.tsx (BrandColourChoices), workerProfile.js",
-      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js, brandThemeImages.test.js",
+      "tests": "enhanceProfile.test.js, workerProfileMapping.test.js, brandThemeImages.test.js, brandApply.test.js, features-brand.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Only fonts the owner approved are used, mapped to the self-hosted licensed fonts with a system fallback in each stack; the editor loads them through FontFace (document.fonts.load) and says when the fallback is showing. A site font is never loaded from the site and unmatched fonts are listed. Unit-tested with a stand-in FontFace loader only: not checked in a browser and not yet seen live.",
+      "limitation": "Only fonts the owner approved are used, mapped to the self-hosted licensed fonts with a system fallback in each stack; the editor loads them through FontFace (document.fonts.load) and says when the fallback is showing. A site font is never loaded from the site and unmatched fonts are listed. Browser-verified in Chromium against stand-ins: the published page and the editor preview use the same heading and body fonts and the font files load from this app; unit-tested with a stand-in FontFace loader as well. Not seen live.",
       "advertisable": true
     },
     {
@@ -302,9 +302,9 @@
       "area": "Brand",
       "status": "implemented",
       "source": "config.imports.profile.assets, BusinessProfileReview.tsx, enhance/assetIntel.js (rankAssetsForRole, dHash near-duplicates, cropToAspect), profilePatch.js (gallery order), AssetChecks.tsx, brand.js (brandKitFrom images), profileImages.js (brandImageLibrary), brandKits.js, PageEditor.tsx",
-      "tests": "enhanceProfile.test.js, assetIntel.test.js, assetChecks.test.tsx, brandThemeImages.test.js",
+      "tests": "enhanceProfile.test.js, assetIntel.test.js, assetChecks.test.tsx, brandThemeImages.test.js, brandApply.test.js, features-brand.cjs",
       "verification": "unit+dom",
-      "limitation": "Approved, rights-cleared pictures are kept with the page's brand kit (up to 12) and the owner's saved kits, so another page for the same business offers them in every picture field; a picture rejected or without rights on that page is dropped. No new storage. Like saved kits, the stored kits stay in this browser for the signed-in owner. Picture measurements are still taken per session, not stored. Unit-tested only: not checked in a browser.",
+      "limitation": "Approved, rights-cleared pictures are kept with the page's brand kit (up to 12) and the owner's saved kits, so another page for the same business offers them in every picture field; a picture rejected or without rights on that page is dropped. No new storage. Like saved kits, the stored kits stay in this browser for the signed-in owner. Picture measurements are still taken per session, not stored. The Hero and the About (text + picture) section take the best approved picture (one the site marks as its main picture ranks first); rejected, third-party-rights and dead-link pictures are absent from the page and the public HTML. Browser-verified in Chromium against stand-ins; not seen live.",
       "advertisable": false
     },
     {
