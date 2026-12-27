@@ -15,6 +15,6 @@ const result={
  website_performance:{...m('D',48,['Sample data: the home page is slow to show its main image on phones.','Sample data: there is no clear order button on the first screen.'],['Compress the large home page images.','Put an order button above the fold.']),url:'https://example.com',performance_score:41,accessibility_score:74,seo_score:66,best_practices_score:70,core_web_vitals:{lcp:4.8,inp:210,cls:0.08,lcp_pass:false,inp_pass:false,cls_pass:true},mobile_friendly:true,ssl_valid:true,page_weight_mb:5.2,has_schema_markup:false,has_clear_cta:false},
  tech_stack:{...m('C',60,['Sample data: no online ordering or booking tool was detected.'],['Add online ordering for pickup.']),digital_maturity_score:44,cms:'WordPress',analytics:['Google Analytics'],marketing_automation:[],technology_gaps:['Online ordering','Email capture']},
 };
-db.prepare('delete from reports').run();
+db.prepare("delete from reports where id = 'sample-bakery-audit'").run();
 const ins=db.prepare('insert into reports (id,user_id,type,status,input,result,scores,is_widget_generated,created_at,updated_at) values (?,?,?,?,?,?,?,0,?,?)');
 ins.run('sample-bakery-audit',u,'audit','completed',JSON.stringify({businessName:'Sample Bakery Co.',city:'Springfield',state:'IL',url:'https://example.com'}),JSON.stringify(result),JSON.stringify(scores),now,now);
