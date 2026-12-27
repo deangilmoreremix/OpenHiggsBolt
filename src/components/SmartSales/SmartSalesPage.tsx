@@ -7,6 +7,7 @@ import { AdvancedAI } from './AdvancedAI';
 import { ModeSelector, SMARTSALES_MODES, type SmartSalesMode } from './ModeSelector';
 import SmartSalesSettings from '@/src/apps/smartsales/SmartSalesSettings';
 import { clearBriefing, peekBriefing, type PracticeBriefing } from '@/src/lib/smartsales/briefing';
+import { discoveredFromBriefing } from '@/src/lib/smartsales/discovered';
 import { relevantObjectionIds } from '@/src/lib/smartsales/pitch';
 import { PracticeBriefingPanel } from './PracticeBriefingPanel';
 import { useSmartSalesHelp } from './useSmartSalesHelp';
@@ -88,7 +89,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, initialSearch }:
         const objectionId = link.intent === 'objections' ? link.context.objectionId || (found ? relevantObjectionIds(found)[0] : undefined) : link.context.objectionId;
         setBriefing(found);
         setShowPitch(link.intent === 'pitch');
-        setContext(practiceContext({ ...link.context, industryId: link.context.industryId || found?.industryId, objectionId }));
+        setContext(practiceContext({ ...link.context, industryId: link.context.industryId || found?.industryId, objectionId, discovered: discoveredFromBriefing(found) }));
         setMode('free');
         return;
       }
@@ -154,7 +155,7 @@ export function SmartSalesPage({ customerId, onOpenApiSettings, initialSearch }:
           <FreePractice customerId={customerId} context={context} preferences={preferences.prefs} onOpenProgress={() => choose('progress')} onOpenLibrary={() => choose('library')} />
         </>
       ))}
-      {panel('local', <LocalAI customerId={customerId} />)}
+      {panel('local', <LocalAI customerId={customerId} context={context} briefing={briefing} />)}
       <div role="tabpanel" id="smartsales-panel-advanced" aria-labelledby="smartsales-tab-advanced" hidden={mode !== 'advanced'} className="min-h-0 flex-1">
         {advancedSeen && (
           <AdvancedAI key={customerId} customerId={customerId} context={context} request={hostedRequest} initialView={hostedStart} onOrigin={setPodOrigin} onWorkspaceChange={setWorkspace} onBackToFree={() => choose('free')} onOpenSettings={() => choose('settings')} />

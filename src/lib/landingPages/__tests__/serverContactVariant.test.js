@@ -139,3 +139,59 @@ describe('addContacts with a variant', () => {
     expect(db.tables.landing_page_contacts.length).toBe(before);
   });
 });
+
+describe('public contact resolution (allowlist, isolation, assets, revocation)', () => {
+  it('a variant for contact A never contains contact B data, and no private fields leak', async () => {
+    const { resolvePublicContact } = await import('../server/contactVariant.js');
+    const db = fakeDb();
+    const a = await createPage(db, 'user_a', { title: 'A', videoUrl: 'https://cdn.x.io/v.mp4', config: defaultConfig('puck-starter') });
+    await updatePage(db, 'user_a', a.id, { published: true });
+    const [ca, cb] = await addContacts(db, 'user_a', a.id, [
+      { fields: { firstname: 'Ann', company: 'Acme', email: 'ann@secret.co', custom1: 'AnnOnly' } },
+      { fields: { firstname: 'Bob', company: 'Bobs', email: 'bob@secret.co', custom1: 'BobOnly' } },
+    ]);
+    await setContactVariant(db, 'user_a', a.id, ca.id, { headline: 'For Acme', heroImage: 'https://img.test/acme.png' });
+    await setContactVariant(db, 'user_a', a.id, cb.id, { headline: 'For Bobs', heroImage: 'https://img.test/bobs.png' });
+    const r = await resolvePublicContact(db, a.id, ca.id);
+    const out = JSON.stringify(r);
+    expect(r.variant.headline).toBe('For Acme');
+    for (const leak of ['Bob', 'Bobs', 'BobOnly', 'bobs.png', 'secret.co', 'For Bobs']) expect(out).not.toContain(leak);
+    expect(Object.keys(r.tokens).every((k) => ['firstname', 'lastname', 'company', 'companylogo', 'role', 'city', 'custom1', 'custom2', 'custom3'].includes(k))).toBe(true);
+    expect(r.tokens.email).toBeUndefined();
+  });
+
+  it('an unapproved profile asset is absent from the public variant; approved ones stay', async () => {
+    const { resolvePublicContact } = await import('../server/contactVariant.js');
+    const db = fakeDb();
+    const cfg = { ...defaultConfig('puck-starter'), businessProfile: { assets: [
+      { url: 'https://img.test/ok.png', approved: true, rights: 'owned' },
+      { url: 'https://img.test/nope.png', approved: false, rights: 'owned' },
+      { url: 'https://img.test/unsure.png', approved: true, rights: 'unreviewed' },
+    ] } };
+    const a = await createPage(db, 'user_a', { title: 'A', videoUrl: 'https://cdn.x.io/v.mp4', config: cfg });
+    await updatePage(db, 'user_a', a.id, { published: true, config: { ...a.config, ...cfg } });
+    const [c] = await addContacts(db, 'user_a', a.id, [{ fields: { firstname: 'Ann' } }]);
+    await setContactVariant(db, 'user_a', a.id, c.id, { headline: 'Hi', heroImage: 'https://img.test/nope.png', logo: 'https://img.test/ok.png', products: [{ name: 'P', image: 'https://img.test/unsure.png' }] });
+    const { variant } = await resolvePublicContact(db, a.id, c.id);
+    const out = JSON.stringify(variant);
+    expect(out).not.toContain('nope.png');
+    expect(out).not.toContain('unsure.png');
+    expect(variant.logo).toBe('https://img.test/ok.png');
+  });
+
+  it('a revoked link resolves to nothing and can be restored; only the owner can revoke', async () => {
+    const { resolvePublicContact } = await import('../server/contactVariant.js');
+    const { setLinkRevoked } = await import('../server/contactVariantAdmin.js');
+    const db = fakeDb();
+    const a = await createPage(db, 'user_a', { title: 'A', videoUrl: 'https://cdn.x.io/v.mp4', config: defaultConfig('puck-starter') });
+    await updatePage(db, 'user_a', a.id, { published: true });
+    const [c] = await addContacts(db, 'user_a', a.id, [{ fields: { firstname: 'Ann' } }]);
+    await setContactVariant(db, 'user_a', a.id, c.id, GOOD);
+    expect((await resolvePublicContact(db, a.id, c.id)).variant).toBeTruthy();
+    await rejects(setLinkRevoked(db, 'user_b', a.id, c.id, true), 404);
+    await setLinkRevoked(db, 'user_a', a.id, c.id, true);
+    expect(await resolvePublicContact(db, a.id, c.id)).toEqual({ tokens: {}, variant: null });
+    await setLinkRevoked(db, 'user_a', a.id, c.id, false);
+    expect((await resolvePublicContact(db, a.id, c.id)).tokens.firstname).toBe('Ann');
+  });
+});

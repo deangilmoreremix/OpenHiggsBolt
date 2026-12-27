@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createTracker, captureAttribution, trackingEnabled } from '../tracker.js';
+import { createTracker, captureAttribution, trackingEnabled, linkKind } from '../tracker.js';
 
 let sent; let t; let live = [];
 const mk = (over = {}) => {
@@ -97,6 +97,21 @@ describe('what the page does', () => {
     tr.flush();
     expect(kinds().filter((k) => k.startsWith('scroll_'))).toEqual(['scroll_25', 'scroll_50', 'scroll_75', 'scroll_100']);
   });
+  it('a jump that never shows the 25% marker still records 25% when the 50% marker is reached (anchor button, fast fling)', () => {
+    let cb = null;
+    class FakeIO { constructor(f) { cb = f; } observe() {} unobserve() {} disconnect() {} }
+    vi.useFakeTimers();
+    const tr = mk({ IntersectionObserver: FakeIO });
+    vi.advanceTimersByTime(2100);   // the markers are placed two seconds after the page opens
+    const el = (m) => document.querySelector(`[data-vp-depth="${m}"]`);
+    cb([{ isIntersecting: true, target: el(50) }]);   // only the 50% marker ever entered the viewport
+    tr.flush();
+    expect(kinds().filter((k) => k.startsWith('scroll_'))).toEqual(['scroll_25', 'scroll_50']);
+    cb([{ isIntersecting: true, target: el(100) }]);
+    tr.flush();
+    expect(kinds().filter((k) => k.startsWith('scroll_'))).toEqual(['scroll_25', 'scroll_50', 'scroll_75', 'scroll_100']);
+    delete window.IntersectionObserver; vi.useRealTimers();
+  });
   it('records which button was clicked by its position (never its text) and booking links', () => {
     document.body.innerHTML = '<a class="pk-btn" href="#lead">Secret label one</a><a class="pk-btn" href="https://example.com/x">Two</a><a href="https://calendly.com/me/30">Book</a><a class="pk-btn pk-video-cta" href="https://x.io">v</a>';
     const tr = mk(); const links = document.querySelectorAll('a');
@@ -107,6 +122,16 @@ describe('what the page does', () => {
     const clicks = all().filter((e) => ['cta_click', 'booking_click'].includes(e.kind));
     expect(clicks.map((e) => [e.kind, e.componentId])).toEqual([['cta_click', 'button-2'], ['booking_click', 'booking-3']]);
     expect(JSON.stringify(sent)).not.toMatch(/Secret label|calendly|example\.com/);
+  });
+  it('records a hosted-checkout link as a purchase click on its own, not as a button click or booking', () => {
+    document.body.innerHTML = '<a class="pk-btn" href="https://buy.stripe.com/abc">Buy secret</a><a class="pk-btn" href="https://shop.stripe.com.evil.test/x">Not a checkout</a><a href="https://calendly.com/me/30">Book</a>';
+    const tr = mk(); const links = document.querySelectorAll('a');
+    links.forEach((l) => l.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+    tr.flush();
+    const clicks = all().filter((e) => ['cta_click', 'booking_click'].includes(e.kind));
+    expect(clicks.map((e) => [e.kind, e.componentId])).toEqual([['cta_click', 'purchase-1'], ['cta_click', 'button-2'], ['booking_click', 'booking-3']]);
+    expect(JSON.stringify(sent)).not.toMatch(/Buy secret|stripe/);
+    expect([linkKind('https://pay.gumroad.com/x'), linkKind('https://calendly.com/a'), linkKind('/local'), linkKind('https://example.com'), linkKind('javascript:void(0)')]).toEqual(['purchase', 'booking', '', '', '']);
   });
   it('records form start and how far (field number) but never what was typed', () => {
     document.body.innerHTML = '<form><input name="EMAIL"><input name="NAME"><input type="hidden" name="h"></form>';

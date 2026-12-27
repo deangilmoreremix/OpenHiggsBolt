@@ -22,8 +22,8 @@ beforeEach(() => { localStorage.clear(); clerk.user = { id: 'user_1' } })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('SavedProfileOffer', () => {
-  it('offers one "Use saved profile" action for this user and host, with no network call, and hands over an unreviewed profile', () => {
-    const fetchSpy = vi.fn(); vi.stubGlobal('fetch', fetchSpy)
+  it('offers one "Use saved profile" action for this user and host, reads no website (only the owner\'s own saved-clients list), and hands over an unreviewed profile', () => {
+    const fetchSpy = vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })); vi.stubGlobal('fetch', fetchSpy)
     seed('user_1')
     const onUse = vi.fn()
     render(<SavedProfileOffer website="https://www.acme.example/about" onUse={onUse} />)
@@ -33,7 +33,10 @@ describe('SavedProfileOffer', () => {
     const [profile, , note] = onUse.mock.calls[0]
     expect(profile.approvedFields).toEqual([]); expect(profile.products.every((x: any) => !x.approved)).toBe(true)
     expect(note).toMatch(/approve/i)
-    expect(fetchSpy).not.toHaveBeenCalled()
+    // The only request is the owner's own saved-businesses list (same origin); nothing reads the business's website and "Use" itself sends nothing.
+    const urls = fetchSpy.mock.calls.map((c: any[]) => String(c[0]))
+    expect(urls.every((u) => u === '/api/personalization/business-profiles')).toBe(true)
+    expect(urls.length).toBe(1)
   })
   it('shows nothing for another user, another host, or signed out', () => {
     seed('user_1')

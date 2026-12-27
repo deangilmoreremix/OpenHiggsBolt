@@ -27,6 +27,7 @@ import { foundSocialLinks } from './foundSocialLinks'
 import { foundAssetCounts } from './foundAssetCounts'
 import { verifyBusinessIdentity } from '../businessIdentity'
 import { PracticeCallAction } from './PracticeCallAction'
+import { SmartReportsAuditAction } from './SmartReportsAuditAction'
 import { SiteAuditPanel } from '../../../components/bizintel/audit/SiteAuditPanel'
 import { DiscoveryIntelPanel } from '../../../components/bizintel/discovery/DiscoveryIntelPanel'
 import { briefingFromLead, briefingFromProfile } from '@/src/lib/smartsales/briefing'
@@ -339,7 +340,7 @@ export function StepFindBusiness({
                   socialOnly={!isOwnedWebsite(business.website) && Boolean(business.facebook || business.instagram || business.website)}
                   ownership={business.ownership}
                   active={selectedBusiness?.id === business.id}
-                  extra={<PracticeCallAction briefing={briefingFromLead(business, 'leadfinder')} compact />}
+                  extra={<><PracticeCallAction briefing={briefingFromLead(business, 'leadfinder')} compact /><SmartReportsAuditAction website={isOwnedWebsite(business.website) ? business.website : null} name={business.name} place={[business.city, business.region].filter(Boolean).join(', ')} compact /></>}
                   onUse={() => selectBusiness(business)}
                 />
               ))}
