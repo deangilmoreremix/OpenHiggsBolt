@@ -28,7 +28,7 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
         ctx={ctx}
         cards={ctx.pendingSceneFormCards()}
         keyPrefix="pending-scene"
-        hint="以下场景需先「生成形态」后再编辑详情与配图"
+        hint="Create a look for these locations before editing"
         titleIcon={EnvironmentOutlined}
       />
       {/* 场景卡片列表（顶栏说明文案在 .scp-topbar-hint） */}
@@ -70,26 +70,26 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                   </div>
                   <div className="scene-card-actions-header">
                     <Button size="small" onClick={() => ctx.handleEditSceneSetting(scene.index)}>
-                      修改场景设定
+                      Edit location details
                     </Button>
                     {isStep3ListEditImageDisabled(sceneGenerationStatus[scene.index]) ? (
                       <Tooltip title={STEP3_EDIT_IMAGE_GENERATING_TOOLTIP} mouseEnterDelay={0.2}>
                         <span className="scp-edit-image-btn-wrap">
                           <Button size="small" disabled>
-                            编辑场景图
+                            Edit location image
                           </Button>
                         </span>
                       </Tooltip>
                     ) : (
                       <Button size="small" onClick={() => ctx.handleEditSceneImage(scene.index)}>
-                        编辑场景图
+                        Edit location image
                       </Button>
                     )}
                     <Button size="small" onClick={() => ctx.handleCopyScene(scene.index)}>
-                      复制场景
+                      Copy location
                     </Button>
                     <Button size="small" danger onClick={() => ctx.removeScene(scene.index)}>
-                      删除场景
+                      Delete location
                     </Button>
                   </div>
                 </div>
@@ -99,7 +99,7 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                     <div className="asset-visual-generating-block" role="status" aria-live="polite">
                       <div className="asset-visual-generating-block__shimmer" aria-hidden="true" />
                       <LoadingOutlined spin className="asset-visual-generating-block__icon flow-generation-spinner" />
-                      <p className="asset-visual-generating-block__text">正在生成场景图…</p>
+                      <p className="asset-visual-generating-block__text">Generating location image…</p>
                     </div>
                   </div>
                 ) : sceneGenerationStatus[scene.index] === 'failed' ? (
@@ -109,10 +109,10 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                         <div className="scene-card-failed-icon">
                           <img src={iconEmptyFail} alt="" className="scene-card-failed-icon-image" />
                         </div>
-                        <div className="scene-card-failed-text">生成失败</div>
+                        <div className="scene-card-failed-text">Generation failed</div>
                         <BillingQuoteConfirm
                           disabled={!ctx.canAutoGenerateSceneImage(scene.index)}
-                          title="确认重新生成该场景图？"
+                          title="Make this location image again?"
                           resolveRequest={() =>
                             ctx.resolveSceneAutoGenerateBillingRequest(scene.index)
                           }
@@ -123,7 +123,7 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                             className="scene-card-failed-retry"
                             disabled={!ctx.canAutoGenerateSceneImage(scene.index)}
                           >
-                            重新生成
+                            Regenerate
                           </Button>
                         </BillingQuoteConfirm>
                       </div>
@@ -154,15 +154,15 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                                 ctx.startEditImageTitle(
                                   scene.index,
                                   imgIdx,
-                                  img.title || `场景图${imgIdx + 1}`
+                                  img.title || `Image ${imgIdx + 1}`
                                 )
                               }
                             >
-                              {img.title || `场景图${imgIdx + 1}`}
+                              {img.title || `Image ${imgIdx + 1}`}
                             </span>
                           )}
                           <AssetCardCancelIcon
-                            label="取消场景"
+                            label="Remove image"
                             onClick={() => ctx.handleDeleteSceneImageByIndex(scene.index, imgIdx)}
                           />
                         </div>
@@ -180,14 +180,14 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                             icon={<FlowActionIcon src={iconPreview} className="footer-action-icon" />}
                             onClick={() => ctx.handlePreviewSceneImageByIndex(scene.index, imgIdx)}
                           >
-                            预览
+                            Preview
                           </Button>
                           {shouldShowAssetImageRegenerateAction(
                             img,
                             ctx.canAutoGenerateSceneImage(scene.index)
                           ) ? (
                             <BillingQuoteConfirm
-                              title="确认重新生成该场景图？"
+                              title="Make this location image again?"
                               resolveRequest={() => {
                                 const formId = Number(
                                   (img as { rpsFormId?: unknown }).rpsFormId
@@ -209,7 +209,7 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                                   />
                                 }
                               >
-                                重新生成
+                                Regenerate
                               </Button>
                             </BillingQuoteConfirm>
                           ) : (
@@ -221,14 +221,14 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                                 ctx.handleSceneImageMiddleActionByIndex(scene.index, imgIdx)
                               }
                             >
-                              替换
+                              Replace
                             </Button>
                           )}
                           <Button
                             icon={<FlowActionIcon src={iconDownload} className="footer-action-icon" />}
                             onClick={() => ctx.handleDownloadSceneImageByIndex(scene.index, imgIdx)}
                           >
-                            下载
+                            Download
                           </Button>
                         </div>
                       </div>
@@ -243,7 +243,7 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                             !ctx.canAutoGenerateSceneImage(scene.index) ||
                             sceneGenerationStatus[scene.index] === 'generating'
                           }
-                          title="确认生成该场景图？"
+                          title="Make this location image?"
                           resolveRequest={() =>
                             ctx.resolveSceneAutoGenerateBillingRequest(scene.index)
                           }
@@ -261,10 +261,10 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                               className="asset-generate-card__action-icon"
                               aria-hidden="true"
                             />
-                            自动生成
+                            Generate
                           </Button>
                         </BillingQuoteConfirm>
-                        <div className="asset-generate-card__or">或</div>
+                        <div className="asset-generate-card__or">or</div>
                         <Button
                           className="asset-generate-card__action"
                           onClick={() => ctx.handleImportSceneImage(scene.index)}
@@ -274,7 +274,7 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                             className="asset-generate-card__action-icon"
                             aria-hidden="true"
                           />
-                          图片导入
+                          Import image
                         </Button>
                       </div>
                     </div>

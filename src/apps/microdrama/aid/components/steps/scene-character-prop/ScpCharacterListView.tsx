@@ -30,7 +30,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
         ctx={ctx}
         cards={ctx.pendingCharacterFormCards()}
         keyPrefix="pending-character"
-        hint="以下角色需先「生成形态」后再编辑详情与配图"
+        hint="Create a look for these characters before editing"
         titleIcon={UserOutlined}
       />
       {/* 角色列表（顶栏说明文案在 .scp-topbar-hint） */}
@@ -73,7 +73,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                   </div>
                   <div className="character-card-actions-header">
                     <Button size="small" danger onClick={() => ctx.removeCharacter(character.index)}>
-                      删除角色
+                      Delete character
                     </Button>
                   </div>
                 </div>
@@ -106,7 +106,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                               </span>
                             )}
                             <div className="character-form-voiceover">
-                              <span className="voiceover-label">配音:</span>
+                              <span className="voiceover-label">Voice:</span>
                               <Button
                                 type="text"
                                 size="small"
@@ -115,7 +115,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                               >
                                 {form.voiceoverId?.startsWith('personal:') && <Avatar size={20}
                                   src={form.voiceoverAvatarUrl} icon={<AudioOutlined />} />}
-                                {form.voiceover || '无配音'}
+                                {form.voiceover || 'No voice'}
                                 <RightOutlined />
                               </Button>
                               {form.voiceover ? (
@@ -137,8 +137,8 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                     </span>
                                   ) : null}
                                   {playingVoicePreviewKey === `${character.index}-${formIndex}`
-                                    ? '播放中'
-                                    : '试听'}
+                                    ? 'Playing'
+                                    : 'Listen'}
                                 </Button>
                               ) : null}
                             </div>
@@ -151,7 +151,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                 ctx.handleEditCharacterFormSetting(character.index, formIndex)
                               }
                             >
-                              形态图设定
+                              Details
                             </Button>
                             {ctx.isCharacterFormEditImageDisabled(character.index, formIndex) ? (
                               <Tooltip
@@ -160,7 +160,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                               >
                                 <span className="scp-edit-image-btn-wrap">
                                   <Button size="small" disabled>
-                                    编辑形态图
+                                    Edit image
                                   </Button>
                                 </span>
                               </Tooltip>
@@ -171,21 +171,21 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                   ctx.handleEditCharacterFormImage(character.index, formIndex)
                                 }
                               >
-                                编辑形态图
+                                Edit image
                               </Button>
                             )}
                             <Button
                               size="small"
                               onClick={() => ctx.handleCopyCharacterForm(character.index, formIndex)}
                             >
-                              复制形态
+                              Copy look
                             </Button>
                             <Button
                               size="small"
                               danger
                               onClick={() => ctx.handleDeleteCharacterForm(character.index, formIndex)}
                             >
-                              删除形态
+                              Delete look
                             </Button>
                           </div>
                         </div>
@@ -217,12 +217,12 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                     className="scene-card-failed-icon-image"
                                   />
                                 </div>
-                                <div className="scene-card-failed-text">生成失败</div>
+                                <div className="scene-card-failed-text">Generation failed</div>
                                 <BillingQuoteConfirm
                                   disabled={
                                     !ctx.canAutoGenerateCharacterFormImage(character.index, formIndex)
                                   }
-                                  title="确认重新生成该角色形态图？"
+                                  title="Make this character image again?"
                                   resolveRequest={() =>
                                     resolveScpFormImageBillingRequest(
                                       ctx,
@@ -245,7 +245,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                       )
                                     }
                                   >
-                                    重新生成
+                                    Regenerate
                                   </Button>
                                 </BillingQuoteConfirm>
                               </div>
@@ -292,15 +292,15 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                               character.index,
                                               formIndex,
                                               imgIdx,
-                                              img.title || `形态图${imgIdx + 1}`
+                                              img.title || `Image ${imgIdx + 1}`
                                             )
                                           }
                                         >
-                                          {img.title || `形态图${imgIdx + 1}`}
+                                          {img.title || `Image ${imgIdx + 1}`}
                                         </span>
                                       )}
                                       <AssetCardCancelIcon
-                                        label="取消角色"
+                                        label="Remove image"
                                         onClick={() =>
                                           ctx.handleDeleteCharacterFormImageByIndex(
                                             character.index,
@@ -338,7 +338,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                           )
                                         }
                                       >
-                                        预览
+                                        Preview
                                       </Button>
                                       {shouldShowAssetImageRegenerateAction(
                                         img,
@@ -348,7 +348,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                         )
                                       ) ? (
                                         <BillingQuoteConfirm
-                                          title="确认重新生成该角色形态图？"
+                                          title="Make this character image again?"
                                           resolveRequest={() =>
                                             resolveScpFormImageBillingRequest(
                                               ctx,
@@ -373,7 +373,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                               />
                                             }
                                           >
-                                            重新生成
+                                            Regenerate
                                           </Button>
                                         </BillingQuoteConfirm>
                                       ) : (
@@ -392,7 +392,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                             )
                                           }
                                         >
-                                          替换
+                                          Replace
                                         </Button>
                                       )}
                                       <Button
@@ -407,7 +407,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                           )
                                         }
                                       >
-                                        下载
+                                        Download
                                       </Button>
                                     </div>
                                   </div>
@@ -424,7 +424,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                     characterFormGenerationStatus[`${character.index}-${formIndex}`] ===
                                       'generating'
                                   }
-                                  title="确认生成该角色形态图？"
+                                  title="Make this character image?"
                                   resolveRequest={() =>
                                     resolveScpFormImageBillingRequest(
                                       ctx,
@@ -454,10 +454,10 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                       className="asset-generate-card__action-icon"
                                       aria-hidden="true"
                                     />
-                                    自动生成
+                                    Generate
                                   </Button>
                                 </BillingQuoteConfirm>
-                                <div className="asset-generate-card__or">或</div>
+                                <div className="asset-generate-card__or">or</div>
                                 <Button
                                   className="asset-generate-card__action"
                                   onClick={() =>
@@ -469,7 +469,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                                     className="asset-generate-card__action-icon"
                                     aria-hidden="true"
                                   />
-                                  图片导入
+                                  Import image
                                 </Button>
                               </div>
                             </div>
@@ -487,7 +487,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                     icon={<PlusOutlined />}
                     onClick={() => ctx.handleAddCharacterForm(character.index)}
                   >
-                    新增形态
+                    Add look
                   </Button>
                 </div>
               </div>

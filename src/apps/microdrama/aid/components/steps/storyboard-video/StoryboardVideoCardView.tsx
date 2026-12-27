@@ -35,14 +35,14 @@ export function StoryboardVideoCardView(props: StoryboardVideoViewSharedProps) {
 
   function cardMenuItems(panel: StoryboardVideoPanel): MenuProps['items'] {
     const items: MenuProps['items'] = [
-      { key: 'edit', icon: <EditOutlined />, label: '编辑分镜视频' },
-      { key: 'copy', icon: <CopyOutlined />, label: '复制分镜' },
-      { key: 'remove', icon: <DeleteOutlined />, label: '删除分镜', danger: true },
-      { key: 'script', icon: <InfoCircleOutlined />, label: '分镜设计' }
+      { key: 'edit', icon: <EditOutlined />, label: 'Edit video' },
+      { key: 'copy', icon: <CopyOutlined />, label: 'Copy shot' },
+      { key: 'remove', icon: <DeleteOutlined />, label: 'Delete shot', danger: true },
+      { key: 'script', icon: <InfoCircleOutlined />, label: 'Storyboard' }
     ]
     if (getPanelStoryboardVideo(panel)) {
-      items.push({ key: 'dubbing', icon: <InfoCircleOutlined />, label: '音画同步' })
-      items.push({ key: 'soundtrack', label: '视频配音与翻配' })
+      items.push({ key: 'dubbing', icon: <InfoCircleOutlined />, label: 'Lip sync' })
+      items.push({ key: 'soundtrack', label: 'Soundtrack and dubbing' })
     }
     return items
   }
@@ -105,7 +105,7 @@ export function StoryboardVideoCardView(props: StoryboardVideoViewSharedProps) {
           </div>
           <div className="storyboard-card-body">
             <div className="storyboard-block storyboard-block-video">
-              <div className="storyboard-block-title">分镜视频：</div>
+              <div className="storyboard-block-title">Shot video:</div>
               <StoryboardVideoBlock
                 panel={panel}
                 index={index}

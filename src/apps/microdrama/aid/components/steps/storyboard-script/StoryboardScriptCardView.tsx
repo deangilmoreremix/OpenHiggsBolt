@@ -65,15 +65,15 @@ export function StoryboardScriptCardView({
   function cardMenuItems(): MenuProps['items'] {
     if (isProMode) {
       return [
-        { key: 'edit-script', icon: <EditOutlined />, label: '修改分镜脚本' },
-        { key: 'remove', icon: <DeleteOutlined />, label: '删除分镜', danger: true }
+        { key: 'edit-script', icon: <EditOutlined />, label: 'Edit script' },
+        { key: 'remove', icon: <DeleteOutlined />, label: 'Delete shot', danger: true }
       ]
     }
     return [
-      { key: 'edit-image', icon: <EditOutlined />, label: '编辑分镜图' },
-      { key: 'copy', icon: <CopyOutlined />, label: '复制分镜' },
-      { key: 'remove', icon: <DeleteOutlined />, label: '删除分镜', danger: true },
-      { key: 'to-video', icon: <InfoCircleOutlined />, label: '视频生成' }
+      { key: 'edit-image', icon: <EditOutlined />, label: 'Edit frame' },
+      { key: 'copy', icon: <CopyOutlined />, label: 'Copy shot' },
+      { key: 'remove', icon: <DeleteOutlined />, label: 'Delete shot', danger: true },
+      { key: 'to-video', icon: <InfoCircleOutlined />, label: 'Video' }
     ]
   }
 
@@ -97,8 +97,8 @@ export function StoryboardScriptCardView({
                   resolveRequest={() => resumeBillingRequest}
                   onConfirm={onResumePartialFailed}
                   disabled={isResumingPartialFailed || !resumeBillingRequest}
-                  title="确认续生失败项？"
-                  okText="续生"
+                  title="Retry the failed items?"
+                  okText="Retry"
                 >
                   <Button
                     type="primary"
@@ -107,7 +107,7 @@ export function StoryboardScriptCardView({
                     loading={isResumingPartialFailed}
                     disabled={!resumeBillingRequest}
                   >
-                    续生失败项
+                    Retry failed
                   </Button>
                 </BillingQuoteConfirm>
               ) : null}
@@ -118,10 +118,10 @@ export function StoryboardScriptCardView({
               {failedPanels.map((item, idx) => (
                 <div key={`failed-card-${item.id || idx}`} className="storyboard-failed-item">
                   <div className="storyboard-failed-item__title">
-                    {item.title || `分镜脚本${idx + 1}`}
+                    {item.title || `Shot ${idx + 1}`}
                   </div>
                   <div className="storyboard-failed-item__desc">
-                    {item.message || '生成失败，请重试'}
+                    {item.message || 'Generation failed. Try again'}
                   </div>
                 </div>
               ))}
@@ -188,7 +188,7 @@ export function StoryboardScriptCardView({
             >
               {!isProMode ? (
                 <div className="storyboard-block storyboard-block-small">
-                  <div className="storyboard-block-title">分镜图：</div>
+                  <div className="storyboard-block-title">Storyboard frame:</div>
                   <div
                     className={`storyboard-block-card${cover?.url ? ' has-image' : ''}${
                       generating ? ' storyboard-image-loading' : ''
@@ -201,17 +201,17 @@ export function StoryboardScriptCardView({
                       <div className="asset-visual-generating-block" role="status" aria-live="polite">
                         <div className="asset-visual-generating-block__shimmer" aria-hidden="true" />
                         <LoadingOutlined spin className="asset-visual-generating-block__icon flow-generation-spinner" />
-                        <p className="asset-visual-generating-block__text">正在生成分镜图…</p>
+                        <p className="asset-visual-generating-block__text">Generating frame…</p>
                       </div>
                     ) : cover ? (
                       <>
                         <div className="storyboard-block-card-header">
                           <span className="storyboard-block-image-title">
-                            {cover?.title || '分镜图'}
+                            {cover?.title || 'Frame'}
                           </span>
                           {/* 组件内部已 stopPropagation（原 @click.stop） */}
                           <AssetCardCancelIcon
-                            label="取消分镜图"
+                            label="Remove frame"
                             onClick={() =>
                               onDeleteStoryboardImage(index, getPanelCoverImageIndex(panel))
                             }
@@ -239,7 +239,7 @@ export function StoryboardScriptCardView({
                             }}
                             icon={<FlowActionIcon src={iconPreview} className="footer-action-icon" />}
                           >
-                            预览
+                            Preview
                           </Button>
                           <Button
                             onClick={(e) => {
@@ -248,7 +248,7 @@ export function StoryboardScriptCardView({
                             }}
                             icon={<FlowActionIcon src={iconReplace} className="footer-action-icon" />}
                           >
-                            替换
+                            Replace
                           </Button>
                           <Button
                             onClick={(e) => {
@@ -257,22 +257,22 @@ export function StoryboardScriptCardView({
                             }}
                             icon={<FlowActionIcon src={iconDownload} className="footer-action-icon" />}
                           >
-                            下载
+                            Download
                           </Button>
                         </div>
                       </>
                     ) : (
                       <>
                         <EditOutlined className="storyboard-block-icon" />
-                        <div className="storyboard-block-text">编辑分镜图片</div>
-                        <div className="storyboard-block-sub">点击去创建此分镜图片</div>
+                        <div className="storyboard-block-text">Edit frame image</div>
+                        <div className="storyboard-block-sub">Click to create this frame</div>
                       </>
                     )}
                   </div>
                 </div>
               ) : (
                 <div className="storyboard-block storyboard-block-script">
-                  <div className="storyboard-block-title">分镜脚本：</div>
+                  <div className="storyboard-block-title">Shot script:</div>
                   {panel.scriptContent ? (
                     <div
                       className="storyboard-script-content"
@@ -286,7 +286,7 @@ export function StoryboardScriptCardView({
                       className="storyboard-script-tip"
                       onClick={() => onOpenStoryboardScriptModal(index)}
                     >
-                      可点击「修改分镜脚本」或「自动生成分镜」生成脚本
+                      Use “Edit script” or “Plan shots” to write it
                     </div>
                   )}
                 </div>

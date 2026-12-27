@@ -29,7 +29,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
         ctx={ctx}
         cards={ctx.pendingPropFormCards()}
         keyPrefix="pending-prop"
-        hint="以下道具需先「生成形态」后再编辑详情与配图"
+        hint="Create a look for these props before editing"
         titleIcon={BlockOutlined}
       />
       {/* 道具列表（顶栏说明文案在 .scp-topbar-hint） */}
@@ -70,7 +70,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                   </div>
                   <div className="prop-card-actions-header">
                     <Button size="small" danger onClick={() => ctx.removeProp(prop.index)}>
-                      删除道具
+                      Delete prop
                     </Button>
                   </div>
                 </div>
@@ -108,7 +108,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                               size="small"
                               onClick={() => ctx.handleEditPropFormSetting(prop.index, formIndex)}
                             >
-                              形态图设定
+                              Details
                             </Button>
                             {ctx.isPropFormEditImageDisabled(prop.index, formIndex) ? (
                               <Tooltip
@@ -117,7 +117,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                               >
                                 <span className="scp-edit-image-btn-wrap">
                                   <Button size="small" disabled>
-                                    编辑形态图
+                                    Edit image
                                   </Button>
                                 </span>
                               </Tooltip>
@@ -126,21 +126,21 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                 size="small"
                                 onClick={() => ctx.handleEditPropFormImage(prop.index, formIndex)}
                               >
-                                编辑形态图
+                                Edit image
                               </Button>
                             )}
                             <Button
                               size="small"
                               onClick={() => ctx.handleCopyPropForm(prop.index, formIndex)}
                             >
-                              复制形态
+                              Copy look
                             </Button>
                             <Button
                               size="small"
                               danger
                               onClick={() => ctx.handleDeletePropForm(prop.index, formIndex)}
                             >
-                              删除形态
+                              Delete look
                             </Button>
                           </div>
                         </div>
@@ -157,7 +157,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                               />
                               <LoadingOutlined spin className="asset-visual-generating-block__icon flow-generation-spinner" />
                               <p className="asset-visual-generating-block__text">
-                                正在生成道具形态图…
+                                Generating prop image…
                               </p>
                             </div>
                           ) : propFormGenerationStatus[`${prop.index}-${formIndex}`] === 'failed' ? (
@@ -170,10 +170,10 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                     className="scene-card-failed-icon-image"
                                   />
                                 </div>
-                                <div className="scene-card-failed-text">生成失败</div>
+                                <div className="scene-card-failed-text">Generation failed</div>
                                 <BillingQuoteConfirm
                                   disabled={!ctx.canAutoGeneratePropFormImage(prop.index, formIndex)}
-                                  title="确认重新生成该道具形态图？"
+                                  title="Make this prop image again?"
                                   resolveRequest={() =>
                                     resolveScpFormImageBillingRequest(
                                       ctx,
@@ -191,7 +191,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                     className="scene-card-failed-retry"
                                     disabled={!ctx.canAutoGeneratePropFormImage(prop.index, formIndex)}
                                   >
-                                    重新生成
+                                    Regenerate
                                   </Button>
                                 </BillingQuoteConfirm>
                               </div>
@@ -238,15 +238,15 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                               prop.index,
                                               formIndex,
                                               imgIdx,
-                                              img.title || `形态图${imgIdx + 1}`
+                                              img.title || `Image ${imgIdx + 1}`
                                             )
                                           }
                                         >
-                                          {img.title || `形态图${imgIdx + 1}`}
+                                          {img.title || `Image ${imgIdx + 1}`}
                                         </span>
                                       )}
                                       <AssetCardCancelIcon
-                                        label="取消道具"
+                                        label="Remove image"
                                         onClick={() =>
                                           ctx.handleDeletePropFormImageByIndex(
                                             prop.index,
@@ -284,14 +284,14 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                           )
                                         }
                                       >
-                                        预览
+                                        Preview
                                       </Button>
                                       {shouldShowAssetImageRegenerateAction(
                                         img,
                                         ctx.canAutoGeneratePropFormImage(prop.index, formIndex)
                                       ) ? (
                                         <BillingQuoteConfirm
-                                          title="确认重新生成该道具形态图？"
+                                          title="Make this prop image again?"
                                           resolveRequest={() =>
                                             resolveScpFormImageBillingRequest(
                                               ctx,
@@ -316,7 +316,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                               />
                                             }
                                           >
-                                            重新生成
+                                            Regenerate
                                           </Button>
                                         </BillingQuoteConfirm>
                                       ) : (
@@ -335,7 +335,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                             )
                                           }
                                         >
-                                          替换
+                                          Replace
                                         </Button>
                                       )}
                                       <Button
@@ -350,7 +350,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                           )
                                         }
                                       >
-                                        下载
+                                        Download
                                       </Button>
                                     </div>
                                   </div>
@@ -367,7 +367,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                     propFormGenerationStatus[`${prop.index}-${formIndex}`] ===
                                       'generating'
                                   }
-                                  title="确认生成该道具形态图？"
+                                  title="Make this prop image?"
                                   resolveRequest={() =>
                                     resolveScpFormImageBillingRequest(
                                       ctx,
@@ -393,10 +393,10 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                       className="asset-generate-card__action-icon"
                                       aria-hidden="true"
                                     />
-                                    自动生成
+                                    Generate
                                   </Button>
                                 </BillingQuoteConfirm>
-                                <div className="asset-generate-card__or">或</div>
+                                <div className="asset-generate-card__or">or</div>
                                 <Button
                                   className="asset-generate-card__action"
                                   onClick={() => ctx.handleImportPropFormImage(prop.index, formIndex)}
@@ -406,7 +406,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                                     className="asset-generate-card__action-icon"
                                     aria-hidden="true"
                                   />
-                                  图片导入
+                                  Import image
                                 </Button>
                               </div>
                             </div>
@@ -424,7 +424,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                     icon={<PlusOutlined />}
                     onClick={() => ctx.handleAddPropForm(prop.index)}
                   >
-                    新增形态
+                    Add look
                   </Button>
                 </div>
               </div>
