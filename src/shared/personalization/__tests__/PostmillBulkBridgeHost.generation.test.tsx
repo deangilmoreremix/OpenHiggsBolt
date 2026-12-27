@@ -9,6 +9,7 @@ import { createApprovalStore } from '../bulkGenerationApproval'
 import { createBulkGenerate, type ApprovedGeneration, type GenerationProvider, type ModelCatalogLike } from '../bulkGeneration'
 import type { PostmillMasterCatalog } from '../postmillMasters'
 import { handleBridgeTokenRequest } from '@/lib/postmill/bridgeToken'
+import { createInMemoryLedgerStore, createSpendLedger } from '../../../../services/postmill/host-core/src/spendLedger'
 import { createRenderBridgeHost } from '../../../../services/postmill/bridge/src/runner'
 import { createHostVerifier } from '../../../../services/postmill/bridge/src/verifier'
 import { fakeBuildProjects, fakeExporter, fakeQueueFactory, envelope, startPayload, type FakeProps } from '../../../../services/postmill/bridge/test/helpers'
@@ -95,6 +96,7 @@ describe('handshake: the real token endpoint (paid generation on) -> capabilitie
     const fetchImpl = (async (url: string, init: RequestInit) => {
       const r = await handleBridgeTokenRequest(new Request(`https://app.example${url}`, { method: 'POST', headers: init.headers as HeadersInit, body: init.body as string }), {
         auth: async () => ({ userId: 'user_1', sessionClaims: { fea: 'u:smartvideo_full_access' } }), getPublicMetadata: async () => ({}), env,
+        getLedger: () => createSpendLedger({ store: createInMemoryLedgerStore(), caps: { dailyUsd: 50, monthlyUsd: 100 }, now: Date.now }),
       })
       return { ok: r.status === 200, status: r.status, json: async () => r.json() }
     }) as unknown as typeof fetch

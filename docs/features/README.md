@@ -93,6 +93,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |
 | SmartSocial menu entry, public page and demo | studio | live | Studio menu > Finish > Publish > SmartSocial; /smartsocial/; /smartsocial-demo/ | 2026-12-26 | [page](studio/smartsocial-menu-and-demo.md) |
+| SmartSocial MuAPI channels (YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, X) | studio | beta | Social > SmartSocial composer, calendar, dashboard channels | 2026-12-27 | [page](studio/smartsocial-muapi-channels.md) |
 | SmartWarmupAI feature pages | studio | live | /email-warmup (hub), /email-warmup/<feature>; SmartWarmupAI studio > Features | 2026-12-09 | [page](studio/smartwarmupai-feature-pages.md) |
 | Social Publishing | studio | live | Studio result > Publish | TBD | [page](studio/social-publishing.md) |
 | Storyboard — Send to lock and exact Fit | studio | beta | Studio > Storyboard > planner | 2026-11-30 | [page](studio/storyboard-generation-lock-and-fit.md) |
