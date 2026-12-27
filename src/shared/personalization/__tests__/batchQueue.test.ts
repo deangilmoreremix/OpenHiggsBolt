@@ -128,4 +128,28 @@ describe('speechProcessor', () => {
     expect(q.getJobs()[0]).toMatchObject({ status: 'failed', error: 'Missing location' })
     expect(e.synthesize).not.toHaveBeenCalled()
   })
+
+  describe('through the speech registry', () => {
+    const tone = () => ({ samples: new Float32Array(2400).fill(0.3), sampleRate: 24000 })
+    const store = { getItem: () => '1', setItem: () => undefined }
+    it('speaks each prospect their own line with a Piper voice, free-only', async () => {
+      const said: string[] = []
+      const run = vi.fn(async (_op: string, req: { text: string; voice: string }) => { said.push(req.text); return { wav: new Blob([new Uint8Array(8)]) } })
+      const q = new BatchPersonalizationQueue({ maxRetries: 0, processor: speechProcessor({ engine: {} as never, blobs: memoryBlobStore(), script: 'Hi {{first_name}} at {{business_name}}.', batchId: 'p1', provider: 'piper', voice: 'en_US-ryan-medium', language: 'en', piper: { run: run as never, storage: store, confirmDownload: () => true }, decode: async () => tone() }) })
+      q.add([rec('a', 'Zed Plumbing'), rec('b', 'Pine Dental')])
+      q.start(); await settle(q)
+      expect(q.getJobs().map((j) => j.status)).toEqual(['done', 'done'])
+      expect(said).toEqual(['Hi Person at Zed Plumbing.', 'Hi Person at Pine Dental.'])
+    })
+    it('fails the job (no other engine) when the voice does not exist or the download was refused', async () => {
+      const run = vi.fn()
+      const bad = new BatchPersonalizationQueue({ maxRetries: 0, processor: speechProcessor({ engine: {} as never, blobs: memoryBlobStore(), script: 'Hi {{first_name}}.', batchId: 'p2', provider: 'piper', voice: 'nope', language: 'en', piper: { run: run as never, storage: store } }) })
+      bad.add([rec('a', 'Zed')]); bad.start(); await settle(bad)
+      expect(bad.getJobs()[0].status).toBe('failed')
+      const no = new BatchPersonalizationQueue({ maxRetries: 0, processor: speechProcessor({ engine: {} as never, blobs: memoryBlobStore(), script: 'Hi {{first_name}}.', batchId: 'p3', provider: 'piper', voice: 'en_US-ryan-medium', language: 'en', piper: { run: run as never, storage: { getItem: () => null, setItem: () => undefined }, confirmDownload: () => false } }) })
+      no.add([rec('a', 'Zed')]); no.start(); await settle(no)
+      expect(no.getJobs()[0].status).toBe('failed')
+      expect(run).not.toHaveBeenCalled()
+    })
+  })
 })

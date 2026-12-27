@@ -6,6 +6,8 @@ import type { BatchRecord, Processor } from './BatchPersonalizationQueue'
 import type { LocalVoiceEngine, SynthesizeResult } from '../voice/LocalVoiceEngine'
 import { validateTemplates } from '../../registry/variableRegistry'
 import { encodeWav } from '../runtime/wav'
+import { speakLine } from '../speech/speakLine'
+import type { PiperOptions } from '../speech/piperSpeech'
 
 export interface SpeechJobResult { spokenText: string; durationSec: number; audioKey: string; bytes: number }
 
@@ -37,6 +39,17 @@ export interface SpeechBatchOptions {
   script: string
   voice?: string
   speed?: number
+  /**
+   * Engine from the speech registry ('kokoro' or 'piper'). When set, each line goes through `speakLine` (variables, pronunciation dictionary,
+   * sentence by sentence) and the registry's free-only dispatch: an engine failure fails that job, it is never retried on another engine.
+   * Left out, the Kokoro engine is called directly (the original behaviour).
+   */
+  provider?: string
+  language?: string
+  /** Piper download consent, asked once before the batch starts (a job never opens a dialog). */
+  piper?: PiperOptions
+  /** Test seam: decodes the Piper WAV (the browser's decoder is used when left out). */
+  decode?: (wav: Blob) => Promise<{ samples: Float32Array; sampleRate: number }>
   /** Namespaces stored audio so two batches never collide. */
   batchId: string
 }
@@ -47,6 +60,17 @@ export function speechProcessor(o: SpeechBatchOptions): Processor<SpeechJobResul
     const issues = validateTemplates([o.script], record.profile).filter((i) => i.severity === 'missing')
     if (issues.length) throw new Error(`Missing ${issues.map((i) => i.key).join(', ')}`)
     ctx.onProgress('Speaking…')
+    if (o.provider) {
+      const l = await speakLine({ script: o.script, profile: record.profile, provider: o.provider, voice: o.voice ?? '', language: o.language ?? 'en', speed: o.speed, businessName: record.label, recipientId: record.id }, {
+        signal: ctx.signal, piper: o.piper, decode: o.decode, onProgress: (m) => ctx.onProgress(m),
+        kokoro: async (req) => { const out = await o.engine.synthesize({ script: req.text, profile: null, voice: req.voice, speed: req.speed, preview: false }); return { samples: out.samples, sampleRate: out.sampleRate } },
+      })
+      if (ctx.signal.aborted) throw new Error('Cancelled.')
+      const wav = encodeWav(l.samples, l.sampleRate)
+      const key = `${o.batchId}/${record.id}.wav`
+      await o.blobs.put(key, wav)
+      return { spokenText: l.spokenText, durationSec: +l.durationSec.toFixed(2), audioKey: key, bytes: wav.size }
+    }
     const r: SynthesizeResult = await o.engine.synthesize({ script: o.script, profile: record.profile, voice: o.voice, speed: o.speed })
     if (ctx.signal.aborted) throw new Error('Cancelled.')
     const blob = encodeWav(r.samples, r.sampleRate)
