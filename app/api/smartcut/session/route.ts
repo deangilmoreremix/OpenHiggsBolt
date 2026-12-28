@@ -49,7 +49,7 @@ export async function POST() {
   try {
     userId = (await auth()).userId
     if (!userId) return reply({ error: 'UNAUTHENTICATED' }, 401)
-    if (!hasPaid(await resolveSmartVideoAccessForUser(userId))) {
+    if (!hasPaid(await resolveSmartVideoAccessForUser(userId, { throwOnReadError: true }))) {
       const refused = entitlementForbiddenResponse(ENTITLEMENTS.SMARTVIDEO_GO)
       refused.headers.set('Cache-Control', 'no-store')
       return refused

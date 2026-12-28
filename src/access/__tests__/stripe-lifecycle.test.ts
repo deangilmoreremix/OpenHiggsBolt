@@ -37,7 +37,7 @@ vi.mock('@clerk/nextjs/server', () => ({
   auth: vi.fn(async () => ({ userId: 'user_buyer' })),
   currentUser: vi.fn(async () => ({
     id: 'user_buyer',
-    emailAddresses: [{ emailAddress: 'buyer@example.com' }],
+    emailAddresses: [{ emailAddress: 'buyer@example.com', verification: { status: 'verified' } }],
   })),
 }));
 

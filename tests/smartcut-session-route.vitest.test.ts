@@ -10,7 +10,7 @@ const auth = vi.fn()
 const resolveSmartVideoAccessForUser = vi.fn()
 vi.mock('@clerk/nextjs/server', () => ({ auth: () => auth() }))
 vi.mock('@/access/resolveAccess', () => ({
-  resolveSmartVideoAccessForUser: (id: string) => resolveSmartVideoAccessForUser(id),
+  resolveSmartVideoAccessForUser: (id: string, options?: unknown) => resolveSmartVideoAccessForUser(id, options),
 }))
 
 import * as route from '@/app/api/smartcut/session/route'
@@ -72,7 +72,7 @@ describe('POST /api/smartcut/session', () => {
   ])('admits %s', async (_name, record) => {
     resolveSmartVideoAccessForUser.mockResolvedValue(record)
     expect((await POST()).status).toBe(200)
-    expect(resolveSmartVideoAccessForUser).toHaveBeenCalledWith('user_123')
+    expect(resolveSmartVideoAccessForUser).toHaveBeenCalledWith('user_123', { throwOnReadError: true })
   })
 
   it('502, not 403, when the purchase cannot be checked', async () => {
