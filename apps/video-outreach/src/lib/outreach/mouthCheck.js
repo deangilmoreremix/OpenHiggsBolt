@@ -185,12 +185,17 @@ export const framesWithin = (frames, seconds) => frames.filter((f) => f.t <= sec
  * ({ url, duration } or null, never a request). A prospect with no voiced greeting hears the `fallback` (url, seconds) in the campaign, so it is
  * counted under that; with no fallback either it is `unchecked`. Identical audio (same url) is ONE greeting. At most `cap` distinct greetings
  * (the first ones, in prospect order) are returned; `distinct` says how many exist.
- * @returns {{ groups:{url:string, seconds:number, ids:string[], names:string[]}[], distinct:number, total:number, unchecked:number, notChecked:number, capped:boolean }}
+ * `skip(contact)` true: not checked because their own clip plays (`skipped`).
+ * @returns {{ groups:{url:string, seconds:number, ids:string[], names:string[]}[], distinct:number, total:number, unchecked:number, skipped:number, notChecked:number, capped:boolean }}
  */
-export function collectGreetings({ contacts = [], lineFor, lookup, fallback = null, cap = MAX_DISTINCT_GREETINGS } = {}) {
-  const byUrl = new Map(); let unchecked = 0;
+export function collectGreetings({ contacts = [], lineFor, lookup, fallback = null, cap = MAX_DISTINCT_GREETINGS, skip = null } = {}) {
+  const byUrl = new Map(); let unchecked = 0; let skipped = 0;
   const fb = fallback?.url && Number(fallback.seconds) > 0 ? { url: fallback.url, seconds: Number(fallback.seconds) } : null;
   for (const c of contacts) {
+    // VO-09 A+B: a prospect whose own recorded name clip plays hears no synthetic greeting, so there is nothing to compare: counted as skipped, never ok or risky.
+    let skippedHere = false;
+    try { skippedHere = !!skip?.(c); } catch { skippedHere = false; }
+    if (skippedHere) { skipped += 1; continue; }
     let hit = null;
     try { const line = lineFor?.(c); hit = line ? lookup?.(line, c) : null; } catch { hit = null; }
     const g = hit?.url && Number(hit.duration) > 0 ? { url: hit.url, seconds: Number(hit.duration) } : fb;
@@ -200,7 +205,7 @@ export function collectGreetings({ contacts = [], lineFor, lookup, fallback = nu
   }
   if (!contacts.length && fb) byUrl.set(fb.url, { ...fb, ids: [], names: [] });
   const all = [...byUrl.values()]; const groups = all.slice(0, Math.max(1, cap));
-  return { groups, distinct: all.length, total: contacts.length, unchecked, notChecked: all.slice(groups.length).reduce((n, g) => n + g.ids.length, 0), capped: all.length > groups.length };
+  return { groups, distinct: all.length, total: contacts.length, unchecked, skipped, notChecked: all.slice(groups.length).reduce((n, g) => n + g.ids.length, 0), capped: all.length > groups.length };
 }
 
 const RANK = { ok: 0, unknown: 1, risky: 2 };

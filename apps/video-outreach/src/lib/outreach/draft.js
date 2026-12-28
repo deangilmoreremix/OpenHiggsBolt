@@ -24,7 +24,7 @@ import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; // VO-09: name card + greeting cover
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { normalizeLayout, siteMultiCam } from './siteLayouts.js';
-import { normalizeNameClips, spliceNameClips } from './nameClips.js';
+import { normalizeNameClips, spliceNameClips, usableClips } from './nameClips.js';
 import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
@@ -788,12 +788,16 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
     ].filter(Boolean);
 
   // VO-09: each prospect's own recorded "Hi name," clip plays in place of the recording's opening seconds (nameClips.js). Not combined with lip-sync.
-  tracks.splice(0, tracks.length, ...spliceNameClips(tracks, draft, { id, videoSeconds, T, silenceUrl: nameSilenceUrl, skip: !!synced || !!draft.voice?.lipsync, join: draft.nameJoin }).tracks);
+  const nameSplice = spliceNameClips(tracks, draft, { id, videoSeconds, T, silenceUrl: nameSilenceUrl, skip: !!synced || !!draft.voice?.lipsync, join: draft.nameJoin });
+  tracks.splice(0, tracks.length, ...nameSplice.tracks);
+  // Prospects whose own clip plays (VO-09 B) are told to the cover (VO-09 A): no cover and no AI caption for them (their voice is real); the name card follows its own toggle.
+  const usable = usableClips(draft);
+  const ownClips = Object.fromEntries(nameSplice.applied.map((cid) => [cid, Number(usable[cid]?.duration) || 0]));
 
   // Personal additions from the editor (src/lib/outreach/editTools.js personalTracks): text with {{tokens}} and the
   // prospect's website as B-roll, on top of everything, filled in for each prospect.
   // VO-09: the name card and the optional cover (held still / their picture) while the greeting plays; nothing unless the customer chose it.
-  tracks.push(...greetingCoverTracks(draft.greetingCover, T, { greetingSeconds, videoSeconds, personal, synced: !!synced, website, greetingStart: GREETING_START, variants, fallbackSeconds: Number(draft.voice.fallbackDuration) || 0, contactIds: (draft.contacts || []).map((c) => String(c.id)) }));
+  tracks.push(...greetingCoverTracks(draft.greetingCover, T, { greetingSeconds, videoSeconds, personal, synced: !!synced || !!draft.voice?.lipsync, website, greetingStart: GREETING_START, variants, fallbackSeconds: Number(draft.voice.fallbackDuration) || 0, contactIds: (draft.contacts || []).map((c) => String(c.id)), ownClips }));
   if (typeof extraTracks === 'function') tracks.push(...extraTracks(T));
   // Their pictures (opening / closing frame, scenes, logo overlay): clips whose picture is each prospect's own link value; a prospect without one just does not get that clip.
   tracks.push(...sceneTracks(draft.scenes, T));

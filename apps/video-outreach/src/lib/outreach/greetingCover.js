@@ -118,6 +118,22 @@ export function coverProblem(c, { synced = false, website = false, personal = tr
   return null;
 }
 
+/**
+ * VO-09 integration (A + B): a prospect whose own recorded name clip plays (nameClips.js) hears the presenter's real voice, not the synthetic
+ * greeting. They get NO cover and NO "AI-personalized" caption (both are hidden for them: their end is the start). The name card is a
+ * deliberate choice: it still follows its own toggle (it is not tied to the synthetic voice) and lasts as long as their clip.
+ * `ownClips` is { [contactId]: clipSeconds }.
+ */
+export function ownClipEnds(ownClips, { start = 0 } = {}) {
+  const cover = {}; const card = {};
+  for (const [id, d] of Object.entries(ownClips || {})) {
+    const sec = Number(d) || 0;
+    cover[id] = round(Number(start) || 0);
+    card[id] = round((Number(start) || 0) + (sec >= 0.5 ? sec : 0));
+  }
+  return { cover, card };
+}
+
 const pctClip = (c, T, ends = null) => {
   const { start, end, ...rest } = c;
   return { ...rest, left: (start / T) * 100, width: ((Math.min(end, T) - start) / T) * 100, ...(ends && Object.keys(ends).length ? { endByContact: ends } : {}) };
@@ -127,16 +143,19 @@ const pctClip = (c, T, ends = null) => {
  * The extra tracks for a video `T` seconds long. Same shape as scenes.sceneTracks: clips with left/width in % of T.
  * @param o { greetingSeconds (the longest), videoSeconds, personal (the greeting says a name), synced (paid lip-sync is on), website (website background),
  *   greetingStart (where the greeting audio starts on the timeline: the voiceover track's start), variants ({ [contactId]: { duration } }: each prospect's own greeting), fallbackSeconds + contactIds (the fallback greeting's measured length, heard by a listed prospect with no greeting of their own) }
+ *   ownClips: { [contactId]: seconds } of prospects whose own recorded clip plays (see ownClipEnds).
  *   The clips end at the campaign-wide window; each prospect that has a measured greeting gets its own shorter end (`endByContact`, read by timelineToComposition).
  */
-export function greetingCoverTracks(c, T, { greetingSeconds = 0, videoSeconds = 0, personal = true, synced = false, website = false, greetingStart = 0, variants = null, fallbackSeconds = 0, contactIds = [] } = {}) {
+export function greetingCoverTracks(c, T, { greetingSeconds = 0, videoSeconds = 0, personal = true, synced = false, website = false, greetingStart = 0, variants = null, fallbackSeconds = 0, contactIds = [], ownClips = null } = {}) {
   const n = normalizeGreetingCover(c); const len = Number(T) > 0 ? Number(T) : 0;
   if (!len || !personal || !greetingCoverActive(n)) return [];
   const at = Math.max(0, Number(greetingStart) || 0);
   const end = Math.min(at + coverWindow(n, { greetingSeconds, videoSeconds, start: at }), len);
   if (!(end - at >= 0.5)) return [];
   const ends = coverEndsByContact(n, variants, { videoSeconds, start: at, fallbackSeconds, contactIds });
-  const pct = (clip) => pctClip(clip, len, ends);
+  const own = ownClipEnds(ownClips, { start: at });
+  const pct = (clip) => pctClip(clip, len, { ...ends, ...own.cover });
+  const pctCard = (clip) => pctClip(clip, len, { ...ends, ...own.card });
   const tracks = [];
   const cover = !synced && n.mode !== 'none' && !(n.mode === 'freeze' && (website || !n.still));
   if (cover && n.mode === 'freeze') {
@@ -158,7 +177,7 @@ export function greetingCoverTracks(c, T, { greetingSeconds = 0, videoSeconds = 
     const spot = CARD_SPOTS[n.nameCard.position];
     // 1000x250 strap: its height is 4/9 of its width in a 16:9 frame (it keeps its own ratio).
     const clip = overlayClip(newOverlay('lower', { id: 'greeting-name-card', start: at, end, text: '{{firstname}}', title: n.nameCard.company ? '{{d company ""}}' : '', template: n.nameCard.template, left: spot.left, top: spot.top, width: 40, height: 17.8 }));
-    over.push(pct({ ...clip, requires: ['firstname'] }));
+    over.push(pctCard({ ...clip, requires: ['firstname'] }));
   }
   if (n.disclosure.on) {
     const clip = overlayClip(newOverlay('text', { id: 'greeting-disclosure', start: at, end, text: DISCLOSURE_TEXT, size: 2.6, background: true, left: 3, top: 90, width: 30, height: 6 }));

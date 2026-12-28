@@ -54,5 +54,10 @@ export function createGreetingCoverPanel({ getDraft, persist, rerender, ui }) {
     if (problem) { const p = el('p', 'text-xs text-amber-300/90', problem); p.setAttribute('data-greeting-cover-problem', ''); root.appendChild(p); }
     return root;
   }
-  return { render };
+  // Public actions for the Greeting-vs-mouth advice buttons (OutreachStudio wires them). Each changes only these settings and returns what it did.
+  /** Turn the name card on (its other choices stay). */
+  const enableNameCard = () => { if (!cover().nameCard.on) set({ nameCard: { ...cover().nameCard, on: true } }); return true; };
+  /** Hold a still of the presenter; their picture instead when a website background does not let the recording fill the frame. Returns the mode now set. */
+  const chooseCover = () => { const mode = usesBackground(getDraft()) ? 'cutaway' : 'freeze'; if (cover().mode !== mode) set({ mode }); return mode; };
+  return { render, enableNameCard, chooseCover };
 }

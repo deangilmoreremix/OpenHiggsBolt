@@ -8,6 +8,7 @@ import { contactProfile as defaultProfile, cachedVoice } from './draft.js';
 import { resolveLineFor } from '../editor/personalize/perContact.js';
 import { spokenText, respellingsFor } from './localVoiceover.js';
 import { collectGreetings } from './mouthCheck.js';
+import { hasUsableClip } from './nameClips.js';
 
 const nameOf = (c) => [c?.firstName, c?.lastName].filter(Boolean).join(' ') || c?.email || String(c?.id ?? '');
 
@@ -20,6 +21,8 @@ export function draftGreetings(draft, { contactProfile = defaultProfile, resolve
   const text = String(draft?.greeting || '').trim();
   const out = collectGreetings({
     contacts, fallback: single, ...(cap ? { cap } : {}),
+    // A prospect whose own recorded clip plays (nameClips.js; not with lip-sync) has no synthetic greeting: not checked.
+    skip: (c) => !v.lipsync && hasUsableClip(draft, c.raw),
     lineFor: text ? (c) => { const line = resolve(text, contactProfile(c.raw)); return line ? (local ? spokenText(line, respellingsFor(draft, c.id)) : line) : null; } : () => null,
     lookup: (spoken) => lookup(draft, spoken),
   });

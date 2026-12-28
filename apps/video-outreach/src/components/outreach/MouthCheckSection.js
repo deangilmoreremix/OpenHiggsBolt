@@ -39,6 +39,7 @@ export function createMouthSection({ el, button, getUrl, getGreeting, getGreetin
         rememberFaceConsent(storage);
       }
       const set = (await getGreetings?.()) || (single() ? { groups: [{ ...single(), ids: [], names: [] }], distinct: 1, total: 0, unchecked: 0, notChecked: 0, capped: false } : null);
+      if (!set?.groups?.length && set?.skipped) throw new Error(`Not checked: ${set.skipped === 1 ? 'the prospect' : `all ${set.skipped} prospects`} with a recorded name clip hear${set.skipped === 1 ? 's' : ''} your own voice, so there is no synthetic greeting to compare with your mouth.`);
       if (!set?.groups?.length) throw new Error('There is no greeting to compare with yet. Make the greeting first (Voice step).');
       const decoded = []; let unreadable = 0;
       for (let i = 0; i < set.groups.length; i += 1) {
@@ -85,11 +86,13 @@ export function createMouthSection({ el, button, getUrl, getGreeting, getGreetin
     if (multi) {
       const of = `${gr.total} checked greeting${gr.total === 1 ? '' : 's'} (${sum.prospects.risky + sum.prospects.ok + sum.prospects.unknown} prospects)`;
       const line = el('p', 'text-white/80', gr.risky ? `May look out of sync for ${gr.risky} of ${of}.` : gr.unknown ? `Not sure for ${gr.unknown} of ${of}; the rest look fine.` : `Looks fine for all ${of}.`);
+      if (st.set.skipped) line.textContent += ` ${st.set.skipped} more ${st.set.skipped === 1 ? 'prospect was' : 'prospects were'} not checked (their own recorded name clip plays).`;
       line.setAttribute('data-mouth-summary', ''); status.appendChild(line);
       if (sum.affectedNames.length) { const l = el('p', 'text-white/60', `First affected: ${sum.affectedNames.join(', ')}${sum.affectedMore ? ` and ${sum.affectedMore} more` : ''}.`); l.setAttribute('data-mouth-affected', ''); status.appendChild(l); }
     }
     const set = st.set; const notes = [];
     if (set.capped) notes.push(`Only the first ${set.groups.length} of ${set.distinct} different greetings were compared (${plural(set.notChecked, 'prospect')} not checked). The mouth was read once; only the comparison is repeated.`);
+    if (set.skipped) notes.push(`${plural(set.skipped, 'prospect')} ${set.skipped === 1 ? 'was' : 'were'} not checked: a name clip you recorded plays for ${set.skipped === 1 ? 'them' : 'each'}, so they hear your own voice, not a synthetic greeting. Not counted as fine or risky.`);
     if (set.unchecked) notes.push(`${plural(set.unchecked, 'prospect')} ${set.unchecked === 1 ? 'has' : 'have'} no greeting yet, and no fallback greeting, so ${set.unchecked === 1 ? 'it was' : 'they were'} not checked.`);
     if (set.unreadable) notes.push(`${plural(set.unreadable, 'greeting')} could not be read and ${set.unreadable === 1 ? 'was' : 'were'} left out.`);
     notes.forEach((t) => { const n = el('p', 'text-white/55', t); n.setAttribute('data-mouth-note', ''); status.appendChild(n); });

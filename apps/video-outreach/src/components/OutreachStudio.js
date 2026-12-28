@@ -40,6 +40,7 @@ import { serializeEdit } from '../lib/outreach/savedEdit.js';
 import { analyzeAudio, soundCheckFor } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
 import { createEyeCheck } from './outreach/EyeContactReport.js';
+import { buildAdviceOptions } from '../lib/outreach/mouthCheck.js';
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
@@ -1454,6 +1455,15 @@ export function OutreachStudio() {
     return box;
   }
 
+  // VO-09: the advice buttons of the "Greeting vs mouth" check open cards on the AI intro step: go there, then scroll to and focus the control.
+  const revealAdvice = (cardSel, focusSel, before) => {
+    if (step !== 2) goStep(2, '');
+    before?.();
+    const card = container.querySelector(cardSel);
+    card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    const target = container.querySelector(focusSel) || card;
+    if (target) { if (!target.hasAttribute('tabindex') && !/^(BUTTON|SELECT|INPUT|A)$/.test(target.tagName)) target.setAttribute('tabindex', '-1'); target.focus?.({ preventScroll: true }); }
+  };
   // Eye contact in the recording you have: read a few times a second in this browser with the app's one face model (nothing is uploaded),
   // then an ESTIMATED report with a timeline, ranges that jump the preview, and teleprompter advice. See outreach/EyeContactReport.js.
   const eyeCheck = createEyeCheck({
@@ -1470,13 +1480,17 @@ export function OutreachStudio() {
       // Each prospect's own greeting (already voiced: read from draft.voiceCache, no request), deduped, at most 12 different; the single greeting above is the fallback.
       getGreetings: async () => (await import('../lib/outreach/mouthGreetings.js')).draftGreetings(draft),
       hasGreetings: () => Object.keys(draft.voiceCache || {}).length > 0,
-      stamp: () => `${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}`,
+      stamp: () => `${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}|${draft.voice?.lipsync ? 'L' : ''}${Object.keys(usableClips(draft)).join(',')}`,
       getVideoSeconds: () => source()?.duration,
       scan: async (url, o) => (await import('../lib/recorder/mouthScan.js')).scanMouthWindow(url, o),
       loadGreeting: async (url, o) => (await import('../lib/recorder/mouthScan.js')).greetingEnvelope(url, o),
-      // ADVICE BUTTONS (the integrator wires them HERE, in one place; contract: ADVICE CONTRACT in lib/outreach/mouthCheck.js):
-      //   options: buildAdviceOptions({ 'name-card': (ctx) => ..., cover: (ctx) => ..., 'rerecord-name': (ctx) => ... })  (ctx.affectedIds = risky prospects)
-      //   The paid lip-sync is information only and never gets a button.
+      // ADVICE BUTTONS (contract: ADVICE CONTRACT in lib/outreach/mouthCheck.js). They live on the "AI intro" step, so each one moves there first.
+      // They only change the settings of those cards (never the video by itself); the paid lip-sync is information only and has no button.
+      options: buildAdviceOptions({
+        'name-card': () => { greetingCoverPanel.enableNameCard(); revealAdvice('[data-outreach-greeting-cover]', '[data-greeting-name-card] [role="switch"], [data-greeting-name-card] button'); },
+        cover: () => { greetingCoverPanel.chooseCover(); revealAdvice('[data-outreach-greeting-cover]', '[data-greeting-cover-mode]'); },
+        'rerecord-name': (ctx) => { revealAdvice('[data-name-clips]', '[data-name-clip-next]', () => nameClipPanel.highlight(ctx?.affectedIds || [])); },
+      }),
     },
   });
   const renderEyeCheck = () => eyeCheck.render();

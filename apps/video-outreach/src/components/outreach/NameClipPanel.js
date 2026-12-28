@@ -19,7 +19,7 @@ export function createNameClipPanel(o) {
   const { el, button } = o.ui;
   const measure = o.measure || measureTake;
   const probe = o.probe || probeVideoSeconds;
-  const state = { busy: new Set(), pending: new Map(), message: '', auto: true, open: null, playing: null };
+  const state = { busy: new Set(), pending: new Map(), message: '', auto: true, open: null, playing: null, highlight: new Set() };
 
   const contactOf = (id) => (o.getDraft().contacts || []).find((c) => String(c.id) === String(id));
   const say = (m) => { state.message = m; o.rerender(); };
@@ -98,6 +98,7 @@ export function createNameClipPanel(o) {
     const li = el('li', 'flex flex-col gap-2 rounded-xl border border-white/10 px-3 py-2.5');
     li.setAttribute('data-name-clip-row', r.contactId);
     li.setAttribute('data-state', r.state);
+    if (state.highlight.has(r.contactId)) { li.setAttribute('data-name-clip-affected', ''); li.className += ' border-amber-300/60'; }
     const top = el('div', 'flex flex-wrap items-center gap-2');
     const tone = r.state === 'recorded' ? 'text-emerald-300' : r.state === 'failed' || r.state === 'stale' ? 'text-amber-300' : 'text-white/55';
     top.append(el('span', 'min-w-0 flex-1 truncate text-sm font-bold', r.name), el('span', `text-xs font-semibold ${tone}`, busy ? 'Working…' : r.label));
@@ -222,5 +223,7 @@ export function createNameClipPanel(o) {
     return box;
   }
 
-  return { render, record, handleTake, retrySave, remove, state, clipState: (c) => clipState(o.getDraft(), c) };
+  /** Mark the prospects whose greeting looked out of sync (from the Greeting-vs-mouth check) so they are easy to find in the queue; [] clears it. */
+  const highlight = (ids = []) => { state.highlight = new Set((ids || []).map(String)); o.rerender(); };
+  return { render, highlight, record, handleTake, retrySave, remove, state, clipState: (c) => clipState(o.getDraft(), c) };
 }
