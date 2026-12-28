@@ -27,9 +27,10 @@ export async function loadPublicPage(db, key, viewerId = null, now = Date.now())
   if (!page) return { page: null, decision: { allowed: false, status: 404, reason: 'unpublished' }, isOwner: false };
   let decision = accessFor(page, { isOwner: false, now });
   let isOwner = false;
-  if (!decision.allowed && viewerId && await isPageOwner(db, page.id, viewerId)) {
+  // The signed-in owner is recognised on a LIVE page too (one narrow query, only for a signed-in viewer): the owner's own visits are never counted as visits.
+  if (viewerId && await isPageOwner(db, page.id, viewerId)) {
     isOwner = true;
-    decision = accessFor(page, { isOwner: true, now });
+    if (!decision.allowed) decision = accessFor(page, { isOwner: true, now });
   }
   return { page, decision, isOwner };
 }

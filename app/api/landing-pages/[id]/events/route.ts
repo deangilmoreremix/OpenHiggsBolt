@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { recordEvent } from '@/src/lib/landingPages/server/pages.js'
 import { recordInteractions } from '@/src/lib/landingPages/server/interactions.js'
-import { errorResponse, limited, publicKey, serviceDb } from '@/src/lib/landingPages/server/http'
+import { isPageOwner } from '@/src/lib/landingPages/server/publicAccess.js'
+import { errorResponse, limited, publicKey, serviceDb, signedInUser } from '@/src/lib/landingPages/server/http'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -34,6 +35,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!body || (!isBatch && raw.length > 2_000)) return NextResponse.json({ error: 'Send JSON', code: 'BAD_BODY' }, { status: 400 })
   try {
     const contactId = typeof body.contactId === 'string' ? body.contactId : null
+    // The signed-in owner of the page is not a visitor: their own views, plays and clicks are never stored (the page also sends nothing for them).
+    const viewer = await signedInUser().catch(() => null)
+    if (viewer && (await isPageOwner(await serviceDb(), (await params).id, viewer))) return NextResponse.json({ ok: true, ignored: 'owner' })
     if (isBatch) {
       await recordInteractions(await serviceDb(), (await params).id, body, contactId)
       return NextResponse.json({ ok: true })

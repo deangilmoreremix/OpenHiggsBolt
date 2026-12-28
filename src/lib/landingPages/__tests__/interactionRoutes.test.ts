@@ -53,6 +53,18 @@ describe('POST /events: the old single-event shape is unchanged', () => {
   })
 })
 
+describe('POST /events: the signed-in owner is not a visitor', () => {
+  it('stores nothing for the owner of the page (single event and batch), but still stores a visitor', async () => {
+    h.user = PAGE.clerk_user_id
+    expect(await (await eventsPost(req({ kind: 'view' }), ctx())).json()).toMatchObject({ ok: true, ignored: 'owner' })
+    expect(await (await eventsPost(req({ session: 'sess12345678', events: [{ kind: 'view', eventId: 'evt1abcdef' }] }), ctx())).json()).toMatchObject({ ignored: 'owner' })
+    expect(h.db.rpcCalls).toHaveLength(0)
+    h.user = 'user_other'
+    expect((await (await eventsPost(req({ kind: 'view' }), ctx())).json()).ignored).toBeUndefined()
+    expect(h.db.rpcCalls).toHaveLength(1)
+  })
+})
+
 describe('POST /events: the batch shape', () => {
   const batch = (events: unknown[], extra = {}) => ({ session: 'sess12345678', events, ...extra })
   it('stores a batch through the interaction function and never touches the totals', async () => {

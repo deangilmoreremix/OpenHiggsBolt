@@ -77,7 +77,7 @@ export default async function Page({ params, searchParams }: Props) {
   } catch {
     notFound()
   }
-  const { db, page, decision } = loaded
+  const { db, page, decision, isOwner } = loaded
   if (!page) notFound()
   if (!decision.allowed) {
     // Scheduled, ended, or private for this viewer. An ended page may send visitors to the owner's own https link;
@@ -125,5 +125,5 @@ export default async function Page({ params, searchParams }: Props) {
   const pub = { id: page.id, title: fillTokens(String(page.title ?? ''), fillWith), video_url: page.video_url, poster_url: posterForVariant(page.poster_url, resolved.variant), duration: page.duration ?? null, ...(qualification ? { qualification } : {}), ...(cfg.consent?.notice ? { consent: { notice: cfg.consent.notice } } : {}) }
   // The business's own contact details (VP-022): schema.org LocalBusiness for exactly what the section shows, worked out here before a protected email is taken out of the data.
   const contactLd = contactJsonLd(data)
-  return <PublicPage page={pub} data={protectContactEmails(data)} contactLd={contactLd} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} />
+  return <PublicPage page={pub} data={protectContactEmails(data)} contactLd={contactLd} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} isOwner={isOwner} />
 }

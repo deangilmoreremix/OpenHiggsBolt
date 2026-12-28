@@ -273,6 +273,11 @@ describe('public access (VP-106..113)', () => {
     const { db, id } = await setup({});
     expect(await loadPublicPage(db, id)).toMatchObject({ decision: { allowed: true, status: 200 }, isOwner: false });
   });
+  it('the signed-in owner is recognised on a LIVE page too (their visits are not counted); a stranger is not', async () => {
+    const { db, id } = await setup({});
+    expect(await loadPublicPage(db, id, 'owner1')).toMatchObject({ decision: { allowed: true }, isOwner: true });
+    expect(await loadPublicPage(db, id, 'stranger')).toMatchObject({ decision: { allowed: true }, isOwner: false });
+  });
   it('private: 404 for anonymous and other users, visible to the signed-in owner', async () => {
     const { db, id } = await setup({ visibility: 'private' });
     expect((await loadPublicPage(db, id, null)).decision).toMatchObject({ allowed: false, status: 404, reason: 'private' });
