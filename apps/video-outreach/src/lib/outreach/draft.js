@@ -212,7 +212,7 @@ function pageOf(saved) {
 }
 
 export function saveDraft(draft, storage = globalThis.localStorage) {
-  try { storage?.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage full or blocked: the draft stays in memory */ }
+  try { storage?.setItem(DRAFT_KEY, JSON.stringify(draft)); return true; } catch { return false; /* storage full or blocked: the draft stays in memory */ }
 }
 
 export function clearDraft(storage = globalThis.localStorage) {

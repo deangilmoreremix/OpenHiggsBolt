@@ -9,16 +9,20 @@
 const fs = require('fs'); const path = require('path');
 const L = require('../e2e-outreach/lib.cjs');
 const OUT = process.env.OV_OUT || path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const SCENARIO = process.env.SCENARIO || 'five'; const N = Number(process.env.N || (SCENARIO === 'big' ? 30 : 5)); const LAT = Number(process.env.LAT || 0);
+const SCENARIOS = ['five', 'big', 'pause', 'reload', 'stop', 'approved', 'everyone'];
+const SCENARIO = process.env.SCENARIO || 'five';
+if (!SCENARIOS.includes(SCENARIO)) { console.error(`Unknown SCENARIO "${SCENARIO}". Use one of: ${SCENARIOS.join(', ')}`); process.exit(2); }
+const N = Number(process.env.N || (SCENARIO === 'big' ? 30 : 5)); const LAT = Number(process.env.LAT || 0);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const { check, finish } = L.recorder(`vo10-${SCENARIO}`);
 const facts = {}; const note = (k, v) => { facts[k] = v; console.log('FACT', k, '=', typeof v === 'string' ? v : JSON.stringify(v)); };
 const contacts = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, firstName: `Pat${i}`, lastName: 'Test', email: `pat${i}@test${i}.example`, company: `Test Co ${i}`, jobTitle: '', website: '', address: '', backgroundImage: '', linkedin: '' }));
 
 (async () => {
-  const b = await L.chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--no-sandbox', '--no-proxy-server', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const exe = process.env.CHROME || ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'].find((x) => fs.existsSync(x)); // otherwise Playwright finds its own browser
+  const b = await L.chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--no-proxy-server', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   // The approved-only scenario needs reviewable prospects: each one has a (synthetic) approved research summary, so the review can approve them.
-  const research = SCENARIO === 'approved' ? Object.fromEntries(contacts(N).map((c) => [c.id, { status: 'complete', approved: { summary: 'Synthetic summary of a made-up business.' } }])) : undefined;
+  const research = SCENARIO === 'approved' || SCENARIO === 'everyone' ? Object.fromEntries(contacts(N).map((c) => [c.id, { status: 'complete', approved: { summary: 'Synthetic summary of a made-up business.' } }])) : undefined;
   const draft = L.baseDraft({ contacts: contacts(N), name: 'VO-10 batch (synthetic)', ...(research ? { research } : {}) });
   const s = await L.openStudio(b, { draft });
   const log = { tts: [], ttsOk: [], dialogs: [], publishes: [], uploads: [] };
@@ -35,7 +39,7 @@ const contacts = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, firs
   await s.ctx.route(/^https:\/\/sb\.standin\.test\/rest\/v1\/published_videos/, async (route) => {
     const req = route.request(); const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-    if (req.method() === 'POST' || req.method() === 'PATCH') { const row = JSON.parse(req.postData() || '{}'); log.publishes.push({ id: row.id, at: Date.now(), greetings: Object.keys((row.project && JSON.stringify(row.project).match(/greet-[^"]+/g)) || []).length }); return route.fulfill({ status: 201, contentType: 'application/json', headers: cors, body: JSON.stringify({ id: row.id, title: row.title, view_count: 0, updated_at: new Date().toISOString(), slug: null, privacy: 'unlisted', revision: 1 }) }); }
+    if (req.method() === 'POST' || req.method() === 'PATCH') { const row = JSON.parse(req.postData() || '{}'); log.publishes.push({ id: row.id, at: Date.now(), greetings: Object.keys((row.project && JSON.stringify(row.project).match(/greet-[^"]+/g)) || []).length, greetIds: [...new Set((row.project && JSON.stringify(row.project).match(/greet-[^"]+/g)) || [])].sort() }); return route.fulfill({ status: 201, contentType: 'application/json', headers: cors, body: JSON.stringify({ id: row.id, title: row.title, view_count: 0, updated_at: new Date().toISOString(), slug: null, privacy: 'unlisted', revision: 1 }) }); }
     return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
   });
   s.page.on('request', (r) => { if (r.method() === 'POST' && /storage\/v1\/object\//.test(r.url())) log.uploads.push(decodeURIComponent(r.url().split('/storage/v1/object/')[1] || '').split('/').slice(-1)[0].replace(/-?[0-9a-f]{8,}.*?(\.\w+)$/, '$1').slice(0, 40)); });
@@ -82,6 +86,7 @@ const contacts = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, firs
     d = await draftOf();
     const afterOthers = JSON.stringify(d.campaign.links.filter((l) => l.contactId !== 'p2'));
     check('every other prospect\'s link, thumbnail and state are byte-for-byte untouched', before === afterOthers);
+    { const pubs = log.publishes.slice(-2); check('the republished project keeps every greeting the first publish had (nobody else lost theirs)', pubs.length === 2 && pubs[0].greetIds.every((g) => pubs[1].greetIds.includes(g)), JSON.stringify(pubs.map((x) => x.greetIds.length))); }
     check('the retried prospect is voiced and out of the failed list', d.campaign.links.find((l) => l.contactId === 'p2')?.voiced === true && !d.voiceErrors?.p2);
     const st2 = await rowStates(); check('rows: all five ready after the retry', Object.values(st2).every((x) => x === 'ready'), JSON.stringify(st2));
     // Regenerate one that succeeded
@@ -93,6 +98,7 @@ const contacts = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, firs
     check('regenerate of a succeeded prospect made no new speech request (the saved greeting was reused) and asked for nothing', dl3.tts === 0 && dl3.dialogs === 0, JSON.stringify(dl3));
     check('regenerate republished once and remade only that prospect\'s thumbnail', dl3.publishes === 1 && d.campaign.links.find((l) => l.contactId === 'p0').thumbnailUrl !== thumbBefore);
     check('regenerate left every other prospect untouched', beforeR === JSON.stringify(d.campaign.links.filter((l) => l.contactId !== 'p0')));
+    { const pubs = log.publishes.slice(-2); check('regenerate republished the same greetings (none dropped, none swapped)', pubs.length === 2 && JSON.stringify(pubs[0].greetIds) === JSON.stringify(pubs[1].greetIds), JSON.stringify(pubs.map((x) => x.greetIds.length))); }
     check('nothing was published to anyone: no email, no send request', !s.state.requests.some((u) => /send|smtp|mailto|gmail/i.test(u) && !/sb\.standin|127\.0\.0\.1/.test(u)));
     await shot('after-regenerate');
   }
@@ -147,7 +153,7 @@ const contacts = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, firs
     check('published once', total.publishes === 1);
   }
 
-  if (SCENARIO === 'approved') {
+  if (SCENARIO === 'approved' || SCENARIO === 'everyone') {
     await generate(); await waitText(PUBLISHED, 120);
     check('a first generation (no campaign yet) covers everyone', (await linksOf()).length === N && Object.values(await rowStates()).every((x) => x === 'ready'));
     let noteEl = await F().locator('[data-outreach-scope-note]').allInnerTexts();
@@ -159,7 +165,9 @@ const contacts = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, firs
     await sleep(500); noteEl = await F().locator('[data-outreach-scope-note]').allInnerTexts(); note('scope note after approving 3', noteEl);
     check('with three approved the note says only those three are generated and why the rest are skipped', /Generating the 3 approved prospects; 2 skipped/.test(noteEl[0] || ''), JSON.stringify(noteEl));
     check('the button names the approved count and a "Generate everyone instead" button is offered', /Regenerate 3 approved/.test(await F().locator('[data-outreach-generate]').first().innerText()) && (await F().locator('[data-outreach-generate-everyone]').count()) === 1);
+    const everyoneRun = SCENARIO === 'everyone';
     const before = await linksOf(); const c1 = counts();
+    if (!everyoneRun) {
     await generate(); for (let i = 0; i < 80 && /Campaign published/.test(await text()); i += 1) await sleep(250); // the earlier message goes away when the run starts
     await waitText(PUBLISHED, 120); await sleep(800);
     const full = await text(); const dl = delta(c1, counts()); note('approved-only run message', (full.match(/Campaign published[^\n]*/) || [''])[0].slice(0, 400)); note('approved-only counts', dl);
@@ -171,8 +179,15 @@ const contacts = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, firs
     check('the approved ones got new thumbnails and nobody was voiced again', ['p0', 'p1', 'p2'].every((id) => before.find((l) => l.contactId === id).thumbnailUrl !== after.find((l) => l.contactId === id).thumbnailUrl) && dl.tts === 0, JSON.stringify(dl));
     check('one republish, six thumbnail files (3 prospects x main+still), no speech request', dl.publishes === 1 && dl.uploads <= 8, JSON.stringify(dl));
     await shot('approved-done');
-    // the explicit way out: everyone
-    await F().locator('[data-outreach-generate-everyone]').count();
+    } else { // the explicit way out: "Generate everyone instead", clicked for real while three are approved
+    const c3 = counts();
+    await F().locator('[data-outreach-generate-everyone]').click({ timeout: 8000 });
+    for (let i = 0; i < 80 && /Campaign published/.test(await text()); i += 1) await sleep(250); // the earlier message goes away when the run starts
+    await waitText(PUBLISHED, 120); await sleep(800);
+    const afterAll = await rowStates(); const linksAll = await linksOf();
+    check('"Generate everyone instead" really generated all prospects', Object.keys(afterAll).length === N && Object.values(afterAll).every((x) => x === 'ready') && linksAll.length === N, JSON.stringify(afterAll));
+    check('everyone-run published once more', counts().publishes - c3.publishes === 1, JSON.stringify(delta(c3, counts())));
+    }
   }
 
   if (SCENARIO === 'stop') {

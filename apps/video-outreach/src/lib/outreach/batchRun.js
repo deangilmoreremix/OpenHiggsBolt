@@ -53,7 +53,7 @@ export function generationScope({ contacts = [], review = null, only } = {}) {
   if (only === null || !rows.length || !approved.length) {
     return {
       mode: 'all', ids: all, skipped: [],
-      note: only === null || !rows.length ? '' : 'No prospect is approved yet, so every prospect is generated. Approve prospects in the review below and the next generation covers only those.',
+      note: only === null ? '' : !rows.length ? 'Nothing is reviewed yet, so every prospect is generated. Once some are approved in the review, the next generation covers only those.' : 'No prospect is approved yet, so every prospect is generated. Approve prospects in the review below and the next generation covers only those.',
     };
   }
   const keep = new Set(approved.map((r) => String(r.id)));
@@ -84,7 +84,7 @@ export function newBatch({ id, campaignId = '', scope, contacts, flags = {}, now
     const cid = String(c.id);
     return inScope.has(cid) ? freshItem(cid, flags) : { id: cid, skipped: clip(why.get(cid) || 'Skipped', 120), steps: {}, error: '' };
   });
-  return { v: 1, id: String(id), campaignId: String(campaignId), mode: scope.mode, state: 'running', published: false, resumed: false, flags: { site: !!flags.site, voice: !!flags.voice, lipsync: !!flags.lipsync }, startedAt: now, updatedAt: now, items };
+  return { v: 1, id: String(id), campaignId: String(campaignId), mode: scope.mode, state: 'running', published: false, resumed: false, flags: { site: !!flags.site, voice: !!flags.voice, lipsync: !!flags.lipsync }, targets: [...scope.ids], startedAt: now, updatedAt: now, items };
 }
 
 const freshItem = (id, flags) => ({
@@ -98,7 +98,7 @@ const freshItem = (id, flags) => ({
  */
 export function restartItems(batch, ids, flags = {}, now = Date.now()) {
   const target = new Set((ids || []).map(String));
-  return { ...batch, state: 'running', published: false, resumed: false, mode: 'only', updatedAt: now, flags: { site: !!flags.site, voice: !!flags.voice, lipsync: !!flags.lipsync }, items: batch.items.map((i) => (target.has(i.id) ? freshItem(i.id, flags) : i)) };
+  return { ...batch, state: 'running', published: false, resumed: false, mode: 'only', targets: [...target], updatedAt: now, flags: { site: !!flags.site, voice: !!flags.voice, lipsync: !!flags.lipsync }, items: batch.items.map((i) => (target.has(i.id) ? freshItem(i.id, flags) : i)) };
 }
 
 /** Set one step of one prospect. On a resumed run a step that already finished is left as it was. */
@@ -146,9 +146,11 @@ export function batchCounts(batch) {
 }
 
 /** Prospects in this run that are not finished (failed ones included: a resume tries them again). */
-export const pendingIds = (batch) => (batch?.items || []).filter((i) => !i.skipped && !Object.values(i.steps).every((s) => FINISHED.has(s))).map((i) => i.id);
-/** Ids that were part of the run (everything not skipped). */
-export const scopeIds = (batch) => (batch?.items || []).filter((i) => !i.skipped).map((i) => i.id);
+export const pendingIds = (batch) => (batch?.items || []).filter((i) => inRun(batch, i) && !Object.values(i.steps).every((s) => FINISHED.has(s))).map((i) => i.id);
+// The rows of earlier runs stay on screen; only the CURRENT run's targets (batch.targets) are ever resumed.
+const inRun = (batch, i) => !i.skipped && (!Array.isArray(batch.targets) || batch.targets.includes(i.id));
+/** Ids of the current run (what a Resume covers). */
+export const scopeIds = (batch) => (batch?.items || []).filter((i) => inRun(batch, i)).map((i) => i.id);
 
 /** A saved record is offered "Resume" when it was paused, or was still running when the tab closed, and work is left. */
 export const isResumable = (batch) => !!batch && (batch.state === 'paused' || batch.state === 'running') && pendingIds(batch).length > 0;
@@ -211,7 +213,7 @@ export async function voiceEach({ text, contacts, generate, voiceFor, signal, be
 /**
  * The greetings a subset run publishes. The run's own prospects take what was just voiced; every other prospect keeps the greeting that was
  * published for them before (`previous`), whatever the current script or voice settings would now look up in the cache, so republishing one
- * prospect never takes another prospect's greeting out of the campaign. A prospect with a fresh greeting (cache hit) uses it.
+ * prospect never changes or removes another prospect's greeting. Only a prospect with no published greeting on record uses a cache hit.
  * @returns {object} variants by contact id
  */
 export function carryVariants({ contacts = [], onlyIds = null, variants = {}, previous = {} }) {
@@ -219,8 +221,8 @@ export function carryVariants({ contacts = [], onlyIds = null, variants = {}, pr
   const out = { ...variants };
   for (const c of contacts) {
     const id = String(c.id);
-    if (onlyIds.has(id) || out[id]?.url) continue;
-    const p = previous?.[id];
+    if (onlyIds.has(id)) continue;
+    const p = previous?.[id]; // the published greeting wins over anything the cache holds now (an unpublished changed greeting must not slip in)
     if (p && typeof p.url === 'string' && p.url && !p.url.startsWith('blob:')) out[id] = p;
   }
   return out;
@@ -244,6 +246,34 @@ export function needsSpeechRequest({ draft, contact, line, cached, clipFree = tr
  */
 export function createDoneFlusher({ persist, record, every = 10 }) {
   let queue = [];
-  const flush = () => { if (!queue.length) return; persist(); const q = queue; queue = []; q.forEach(record); };
+  // persist() returns false when nothing was saved (storage full, another tab editing): the items then stay queued.
+  const flush = () => { if (!queue.length) return; if (persist() === false) return; const q = queue; queue = []; q.forEach(record); };
   return { add(item) { queue.push(item); if (queue.length >= every) flush(); }, flush, pending: () => queue.length };
+}
+
+/** The prospects of a run, from the full list (`ids` null = everyone). */
+export const scopeContacts = (contacts, ids) => (ids ? (contacts || []).filter((c) => ids.has(String(c.id))) : contacts || []);
+
+/**
+ * A subset run on a campaign published before greetings were recorded (no `previous`) cannot restore another prospect's greeting that the
+ * cache no longer holds. Names those prospects so the run can stop BEFORE anything is spent, rather than publish them with the fallback greeting.
+ * @param {{ contacts:object[], onlyIds:Set<string>|null, previous?:object, links?:object[], cachedFor:(c:object)=>boolean }} o
+ */
+export function subsetNeedsSnapshot({ contacts = [], onlyIds = null, previous = {}, links = [], cachedFor }) {
+  if (!onlyIds) return [];
+  const voiced = new Set((links || []).filter((l) => l?.voiced).map((l) => String(l.contactId)));
+  return contacts.filter((c) => { const id = String(c.id); return !onlyIds.has(id) && voiced.has(id) && !previous?.[id]?.url && !cachedFor(c); }).map((c) => String(c.id));
+}
+
+/** Did the composed thumbnail run explicitly fail for this prospect? (An old thumbnail kept as a fallback, or a quality-only warning, is not a failure.) */
+export const composedFailed = (res, contactId) => (res?.problems || []).some((p) => String(p.contactId) === String(contactId) && (p.issues || []).some((x) => x.id === 'failed'));
+
+/** Seconds of the shared lip-sync window, now versus when the campaign was published (0 or missing = unknown: not a change). */
+export const windowChanged = (published, now) => Number(published) > 0 && Number(now) > 0 && Math.abs(Number(published) - Number(now)) > 1e-6;
+
+/** Prospects outside a subset run whose published lip-sync clip would be missing from the republished campaign. */
+export function droppedClips({ contacts = [], onlyIds = null, links = [], clips = {} }) {
+  if (!onlyIds) return [];
+  const had = new Set((links || []).filter((l) => l?.lipsynced).map((l) => String(l.contactId)));
+  return contacts.map((c) => String(c.id)).filter((id) => !onlyIds.has(id) && had.has(id) && !clips?.[id]);
 }

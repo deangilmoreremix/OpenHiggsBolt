@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   generationScope, newBatch, restartItems, setStep, setState, rowState, rowText, batchCounts, pendingIds, scopeIds, isResumable, interrupted,
-  saveBatch, loadBatch, clearBatch, batchKey, voiceEach, summarizeReasons, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher,
+  saveBatch, loadBatch, clearBatch, batchKey, voiceEach, summarizeReasons, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher, scopeContacts, subsetNeedsSnapshot, composedFailed, droppedClips, windowChanged,
 } from '@vo/lib/outreach/batchRun.js';
 import { failedProspects, retryPlan, regeneratePlan, retryCostMessage, mergeRetriedLinks } from '@vo/lib/outreach/prospectRetry.js';
 import { lipsyncContacts, isLipsyncCached, clipKey, introKey, introSeconds } from '@vo/lib/outreach/lipsync.js';
@@ -26,9 +26,9 @@ describe('generationScope: who a generation covers', () => {
     expect(s.mode).toBe('all'); expect(s.ids).toHaveLength(5); expect(s.skipped).toEqual([]);
     expect(s.note).toMatch(/No prospect is approved yet/);
   });
-  it('before any review exists it is everyone and silent (a first generation)', () => {
+  it('before any review exists it is everyone and says so (a first generation)', () => {
     const s = generationScope({ contacts, review: null });
-    expect(s.mode).toBe('all'); expect(s.ids).toHaveLength(5); expect(s.note).toBe('');
+    expect(s.mode).toBe('all'); expect(s.ids).toHaveLength(5); expect(s.note).toMatch(/Nothing is reviewed yet, so every prospect is generated/);
   });
   it('only:null forces everyone even when some are approved', () => {
     expect(generationScope({ contacts, review: rowsOf(['approved', 'ready', 'ready', 'ready', 'ready']), only: null }).ids).toHaveLength(5);
@@ -312,3 +312,46 @@ describe('review fixes round 2', () => {
     expect(retryPlan({ ...draft, voice: { lipsync: false } }, 'c0')).toMatchObject({ voice: true, lipsync: false });
   });
 });
+
+describe('VO-10 A review round 4', () => {
+  it('a restarted run resumes only its own targets, not rows of earlier runs', () => {
+    const flags = { site: false, voice: true, lipsync: false };
+    const b = newBatch({ id: 'b', campaignId: 'k', scope: { ids: ['c0', 'c1', 'c2'], mode: 'all', skipped: [] }, contacts: people(3), flags });
+    const r = restartItems(b, ['c2'], flags);
+    r.items.find((i) => i.id === 'c1').steps.voice = 'failed';           // an older row that is still unfinished
+    expect(scopeIds(r)).toEqual(['c2']);
+    expect(pendingIds(r)).toEqual(['c2']);
+  });
+  it('the published greeting of every other prospect wins over a different cached one', () => {
+    const out = carryVariants({ contacts: people(3), onlyIds: new Set(['c0']), variants: { c0: { url: 'new0' }, c1: { url: 'cache1-changed' } }, previous: { c1: { url: 'pub1' }, c2: { url: 'pub2' } } });
+    expect(out).toEqual({ c0: { url: 'new0' }, c1: { url: 'pub1' }, c2: { url: 'pub2' } });
+  });
+  it('done is recorded only after a successful save', () => {
+    let ok = false; const rec = [];
+    const f = createDoneFlusher({ persist: () => ok, record: (id) => rec.push(id), every: 1 });
+    f.add('a'); expect(rec).toEqual([]);                                  // save failed: still pending
+    ok = true; f.flush(); expect(rec).toEqual(['a']);
+  });
+  it('a subset run only prepares its own prospects', () => {
+    expect(scopeContacts(people(4), new Set(['c1', 'c3'])).map((c) => c.id)).toEqual(['c1', 'c3']);
+    expect(scopeContacts(people(4), null)).toHaveLength(4);
+  });
+  it('a subset run on a campaign with no recorded greetings stops before spending', () => {
+    const links = [{ contactId: 'c0', voiced: true }, { contactId: 'c1', voiced: true }];
+    expect(subsetNeedsSnapshot({ contacts: people(2), onlyIds: new Set(['c0']), previous: {}, links, cachedFor: () => false })).toEqual(['c1']);
+    expect(subsetNeedsSnapshot({ contacts: people(2), onlyIds: new Set(['c0']), previous: { c1: { url: 'u' } }, links, cachedFor: () => false })).toEqual([]);
+    expect(subsetNeedsSnapshot({ contacts: people(2), onlyIds: new Set(['c0']), previous: {}, links, cachedFor: () => true })).toEqual([]);
+    expect(subsetNeedsSnapshot({ contacts: people(2), onlyIds: null, previous: {}, links, cachedFor: () => false })).toEqual([]);
+  });
+  it('another prospect cannot lose its lip-sync clip, or have the shared window change', () => {
+    const links = [{ contactId: 'c0', lipsynced: true }, { contactId: 'c1', lipsynced: true }];
+    expect(droppedClips({ contacts: people(2), onlyIds: new Set(['c0']), links, clips: { c0: {} } })).toEqual(['c1']);
+    expect(droppedClips({ contacts: people(2), onlyIds: new Set(['c0']), links, clips: { c0: {}, c1: {} } })).toEqual([]);
+    expect(windowChanged(4, 5)).toBe(true); expect(windowChanged(4, 4)).toBe(false); expect(windowChanged(undefined, 5)).toBe(false);
+  });
+  it('a composed thumbnail failure is the explicit failed issue only', () => {
+    const res = { problems: [{ contactId: 'c1', issues: [{ id: 'failed', level: 'error' }] }, { contactId: 'c2', issues: [{ id: 'contrast', level: 'warn' }] }] };
+    expect(composedFailed(res, 'c1')).toBe(true); expect(composedFailed(res, 'c2')).toBe(false); expect(composedFailed(res, 'c0')).toBe(false);
+  });
+});
+
