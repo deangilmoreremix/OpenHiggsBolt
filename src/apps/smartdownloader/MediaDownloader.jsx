@@ -44,7 +44,7 @@ function Field({ label, hint, children }) {
   );
 }
 
-function JobRow({ job, onCancel, onRetry, onDelete, onLibrary, onDevice, onHostedUrl }) {
+function JobRow({ job, onCancel, onRetry, onDelete, onLibrary, onDevice, onHostedUrl, onAction }) {
   const active = isActive(job.status);
   const label = job.status === 'failed' ? describeError(job.error) : STAGE_LABEL[job.stage] || STAGE_LABEL[job.status] || job.status;
   const pct = Math.max(0, Math.min(100, Math.round(job.percent || 0)));
@@ -71,6 +71,9 @@ function JobRow({ job, onCancel, onRetry, onDelete, onLibrary, onDevice, onHoste
         {active ? <button type="button" className={GHOST} onClick={() => onCancel(job)}>Cancel</button> : null}
         {job.status === 'done' ? <button type="button" className={PRIMARY} onClick={() => onLibrary(job)}>Add to Library</button> : null}
         {job.status === 'done' ? <button type="button" className={GHOST} onClick={() => onDevice(job)}>Save to device</button> : null}
+        {job.status === 'done' && job.kind !== 'audio' && onAction && onHostedUrl ? [['view', 'Watch'], ['personalize', 'Personalize']].map(([action, label]) => (
+          <button key={action} type="button" className={GHOST} onClick={() => onAction(action, job.title, () => onHostedUrl(job))}>{label}</button>
+        )) : null}
         {/* The download link is private and expires, so a Video Page needs a copy in the Library first. Audio cannot go on a page. */}
         {job.status === 'done' && job.kind !== 'audio' && onHostedUrl ? (
           <VideoPageStep mediaUrl={`job:${job.id}`} mediaType="video" title={job.title || undefined} studio="smartdownloader"
@@ -83,7 +86,7 @@ function JobRow({ job, onCancel, onRetry, onDelete, onLibrary, onDevice, onHoste
   );
 }
 
-export default function MediaDownloader({ api = mediaDownload, saveToLibrary = defaultSave, notify = () => {} }) {
+export default function MediaDownloader({ api = mediaDownload, saveToLibrary = defaultSave, notify = () => {}, onAction }) {
   const [tab, setTab] = useState('quick');
   const [url, setUrl] = useState('');
   const [info, setInfo] = useState(null);
@@ -189,7 +192,7 @@ export default function MediaDownloader({ api = mediaDownload, saveToLibrary = d
 
   const running = jobs.filter((j) => isActive(j.status));
   const jobRows = (list) => list.map((j) => (
-    <JobRow key={j.id} job={j} onCancel={cancel} onRetry={retry} onDelete={remove} onLibrary={addToLibrary} onDevice={saveToDevice} onHostedUrl={hostedUrlFor} />
+    <JobRow key={j.id} job={j} onCancel={cancel} onRetry={retry} onDelete={remove} onLibrary={addToLibrary} onDevice={saveToDevice} onAction={onAction} onHostedUrl={hostedUrlFor} />
   ));
   const hasRunning = running.length > 0;
 
