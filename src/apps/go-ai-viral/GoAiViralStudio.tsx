@@ -1285,14 +1285,14 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
 
       {styleItem && (
         <StudioTargetPicker
-          mediaType={styleItem.type as 'image' | 'video'}
-          targets={styleItem.type === 'video' ? VIDEO_DEMO_CREATE_TARGETS : undefined}
+          mediaType={styleItem.sourceType as 'image' | 'video'}
+          targets={styleItem.sourceType === 'video' ? VIDEO_DEMO_CREATE_TARGETS : undefined}
           onClose={() => setStyleItem(null)}
           record={{
             title: styleItem.title,
             prompt: styleItem.prompt,
             fullPrompt: styleItem.prompt,
-            mediaType: styleItem.type as 'image' | 'video',
+            mediaType: styleItem.sourceType as 'image' | 'video',
             media: (styleItem.record as PromptRecord).media,
             outputUrl: (styleItem.record as SeedancePrompt).outputUrl || null,
             detailHref: styleItem.sourceUrl || null,

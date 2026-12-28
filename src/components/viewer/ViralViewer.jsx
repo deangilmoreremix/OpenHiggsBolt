@@ -56,7 +56,8 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
     const s = createImageStage({ url: item.url, alt: item.title });
     const e = attachImageEdits(s, {
       toast: setStatus,
-      deps: { openAiEditor: async ({ url: from, onApply }) => { setEditor({ url: from, onApply }); return () => setEditor(null); } },
+      // The editor is drawn under the full-screen stage, so full screen ends first.
+      deps: { openAiEditor: async ({ url: from, onApply }) => { s.exitFullscreen(); setEditor({ url: from, onApply }); return () => setEditor(null); } },
     });
     const others = (item.fallbacks || []).filter((u) => u !== item.url);
     const onError = () => { const next = others.shift(); if (next) s.setUrl(next); };
@@ -67,6 +68,7 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
     stage.current = s;
     edits.current = e;
     if (wasFull.current) s.enterFullscreen();
+    wasFull.current = false;
     return () => {
       s.img.removeEventListener('error', onError);
       s.el.removeEventListener('ims:change', onChange);
@@ -89,6 +91,14 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
       const ours = !at || at === document.body || dialog.current?.contains(at);
       // A window opened from here (editor, studio picker, publish) owns the keyboard.
       if (editor || covered || !ours || e.defaultPrevented) return;
+      if (e.key === 'Tab') {
+        const controls = [...dialog.current.querySelectorAll('button:not([disabled]), a[href], input, video[controls]')].filter((c) => !c.closest('[hidden]'));
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        const edge = e.shiftKey ? first : last;
+        if (at === edge || !dialog.current.contains(at) || at === dialog.current) { e.preventDefault(); (e.shiftKey ? last : first)?.focus(); }
+        return;
+      }
       if (e.key === 'Escape') {
         e.preventDefault();
         if (stage.current?.isFullscreen()) stage.current.exitFullscreen();
@@ -113,10 +123,28 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
     }
     return uploads.current.get(url);
   };
+  // An upload can outlive the picture: a late one must not open anything for what is no longer on screen.
+  const latest = useRef(url);
+  latest.current = url;
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const shownUrl = async () => {
+    const from = url;
+    const web = await webUrl();
+    return alive.current && latest.current === from ? web : null;
+  };
+  // What leaves the viewer: the item as picked, or with its edited picture in place of the original.
+  const shownItem = async () => {
+    if (!edited) return item;
+    const web = await shownUrl();
+    if (!web) return null;
+    return { ...item, url: web, record: { ...item.record, media: [{ type: 'image', role: 'result', previewUrl: web, sourceUrl: web }] } };
+  };
   const run = (work) => async () => {
     setStatus('');
     try { await work(); } catch (err) { setStatus(err?.message || 'That did not work. Please try again.'); }
   };
+  const createStyle = run(async () => { const shown = await shownItem(); if (shown) onCreateStyle(shown); });
   const copy = (text, done) => run(async () => { await navigator.clipboard.writeText(await text()); setStatus(done); });
   const download = run(async () => {
     const blob = await loadImageBlob(url);
@@ -133,7 +161,7 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
   });
   const regenerate = () => {
     if (!image) openInEditor('video', { url: item.url, regenerate: true, prompt: item.prompt });
-    else onCreateStyle(item);
+    else createStyle();
   };
 
   const related = items.filter((i) => i.id !== item.id && i.tags?.some((t) => item.tags?.includes(t))).slice(0, 4);
@@ -181,10 +209,15 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
               ? <button type="button" onClick={download} className={PRIMARY}>Download image</button>
               : <a href={item.url} download target="_blank" rel="noopener noreferrer" className={PRIMARY}>Download MP4</a>}
             <button type="button" onClick={copy(webUrl, 'Link copied')} className={ACTION}>Get link</button>
-            <button type="button" onClick={run(async () => openPublish({ mediaUrl: await webUrl(), mediaType: kind, title: item.title.slice(0, 50) }))} className={ACTION}>Publish to Social</button>
-            <button type="button" onClick={(e) => openPersonalize({ source: buildViralPersonalizeSource(item.record), trigger: e.currentTarget })} className={ACTION}>Personalize</button>
-            <VideoPageStep mediaUrl={edited ? null : url} resolveUrl={edited ? webUrl : undefined} mediaType={kind} title={item.title} studio="go-ai-viral" label={image ? 'Video Pages' : 'Create landing page'} className={ACTION} />
-            <button type="button" onClick={() => onCreateStyle(item)} className={ACTION}>Create This Style</button>
+            <button type="button" onClick={run(async () => { const web = await shownUrl(); if (web) openPublish({ mediaUrl: web, mediaType: kind, title: item.title.slice(0, 50) }); })} className={ACTION}>Publish to Social</button>
+            <button type="button" onClick={(e) => {
+              const trigger = e.currentTarget;
+              const open = (shown) => openPersonalize({ source: buildViralPersonalizeSource(shown.record), trigger });
+              if (!edited) open(item);
+              else run(async () => { const shown = await shownItem(); if (shown) open(shown); })();
+            }} className={ACTION}>Personalize</button>
+            <VideoPageStep mediaUrl={url} resolveUrl={edited ? webUrl : undefined} mediaType={kind} title={item.title} studio="go-ai-viral" label={image ? 'Video Pages' : 'Create landing page'} className={ACTION} />
+            <button type="button" onClick={createStyle} className={ACTION}>Create This Style</button>
             {!image && <CaptionStudioAction videoUrl={item.url} className={ACTION}>💬 Add AI Captions</CaptionStudioAction>}
             {item.prompt && <button type="button" onClick={regenerate} className={ACTION}>Regenerate</button>}
             {image && <button type="button" onClick={save} className={ACTION}>Save to Assets</button>}

@@ -5,11 +5,13 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 const h = vi.hoisted(() => ({ personalize: vi.fn(), publish: vi.fn(), page: vi.fn(), save: vi.fn(async () => ({ url: 'https://s.test/saved.png' })) }));
 vi.mock('@/shared/personalization', () => ({ useDemoPersonalize: () => ({ openPersonalize: h.personalize }) }));
-vi.mock('@/shared/personalization/demoSources', () => ({ buildViralPersonalizeSource: (r) => ({ id: r.id }) }));
+vi.mock('@/shared/personalization/demoSources', () => ({ buildViralPersonalizeSource: (r) => ({ id: r.id, media: r.media }) }));
 vi.mock('@/components/SocialPublishProvider', () => ({ useSocialPublish: () => ({ openPublish: h.publish }) }));
 vi.mock('@/components/VideoPageStep', () => ({ VideoPageStep: (p) => <button onClick={() => h.page(p.mediaUrl)}>{p.label}</button> }));
 vi.mock('@/components/CaptionStudioAction', () => ({ default: ({ children }) => <button>{children}</button> }));
 vi.mock('../../modals/MediaViewerEmbed', () => ({ MediaViewerEmbed: (p) => <video data-testid="player" src={p.src} /> }));
+vi.mock('@/shared/personalization/image-editor/ImageEditorModal', () => ({ default: ({ onApply }) => <button onClick={() => onApply({ dataUrl: 'data:image/png;base64,AAAA' })}>apply edit</button> }));
+vi.mock('@/shared/personalization/backgroundRemoval/loadImageBlob', () => ({ loadImageBlob: async () => new Blob(['x'], { type: 'image/png' }) }));
 vi.mock('../../../../packages/studio/src/lib/assetStore', () => ({ saveUploadedFile: h.save }));
 
 import ViralViewer from '../ViralViewer.jsx';
@@ -52,7 +54,66 @@ describe('GO-Viral viewer', () => {
   it('personalizes the record and hides Source when there is no link', () => {
     show(pic('3', { sourceUrl: '' }));
     fireEvent.click(screen.getByText('Personalize'));
-    expect(h.personalize.mock.calls[0][0].source).toEqual({ id: '3' });
+    expect(h.personalize.mock.calls[0][0].source.id).toBe('3');
     expect(screen.queryByText('Source ↗')).toBeNull();
   });
 });
+
+describe('GO-Viral viewer review fixes', () => {
+  it('leaves full screen before the AI editor opens', async () => {
+    show();
+    act(() => { document.querySelector('[data-tool="fullscreen"]').click(); });
+    await act(async () => { document.querySelector('[data-edit="ai"]').click(); });
+    expect(document.querySelector('.ims.is-fullscreen')).toBeNull();
+  });
+  it('does not carry full screen to a later picture picked from More like this', () => {
+    const three = [pic('1'), pic('2'), pic('3')];
+    const props = { items: three, onSelect: vi.fn(), onClose: vi.fn(), onCreateStyle: vi.fn() };
+    const view = render(<ViralViewer item={three[0]} {...props} />);
+    act(() => { document.querySelector('[data-tool="fullscreen"]').click(); });
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    view.rerender(<ViralViewer item={three[1]} {...props} />);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    view.rerender(<ViralViewer item={three[2]} {...props} />);
+    expect(document.querySelector('.ims.is-fullscreen')).toBeNull();
+  });
+  it('keeps Tab inside the viewer', () => {
+    show();
+    const dialog = screen.getByRole('dialog');
+    const controls = dialog.querySelectorAll('button:not([disabled]), a[href], input');
+    const shown = [...controls].filter((c) => !c.closest('[hidden]'));
+    shown[shown.length - 1].focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(document.activeElement).toBe(shown[0]);
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(shown[shown.length - 1]);
+  });
+});
+
+describe('an edited picture', () => {
+  // The mocked AI editor hands back a local picture.
+  const makeEdit = async () => {
+    await act(async () => { document.querySelector('[data-edit="ai"]').click(); });
+    await act(async () => { screen.getByText('apply edit').click(); });
+  };
+  it('is what Create This Style and Personalize receive', async () => {
+    const onCreateStyle = vi.fn();
+    show(items[0], { onCreateStyle });
+    await makeEdit();
+    await act(async () => { screen.getByText('Create This Style').click(); });
+    expect(onCreateStyle.mock.calls[0][0].record.media[0].previewUrl).toBe('https://s.test/saved.png');
+    await act(async () => { screen.getByText('Personalize').click(); });
+    expect(h.personalize.mock.calls[0][0].source.media[0].previewUrl).toBe('https://s.test/saved.png');
+  });
+  it('is not published if the viewer has moved on while it uploaded', async () => {
+    let saved;
+    h.save.mockImplementationOnce(() => new Promise((r) => { saved = r; }));
+    const view = show();
+    await makeEdit();
+    await act(async () => { screen.getByText('Publish to Social').click(); });
+    view.unmount();
+    await act(async () => { saved({ url: 'https://s.test/late.png' }); });
+    expect(h.publish).not.toHaveBeenCalled();
+  });
+});
+

@@ -41,7 +41,7 @@
     "Use 'Recommended Model' to see prompts written for a particular model; the viewer shows the same value.",
     "Switch to the list layout under 'View' to see more rows at once.",
     "In 'Video Prompts' view 'With video + prompt' is selected by default; it keeps only items that have both a video and a prompt.",
-    "Check the 'Original Source' block in the viewer to credit the author when you reuse an idea.",
+    "Use 'Source' in the viewer to open the original post and credit the author when you reuse an idea.",
     "After 'Create This Style', check the receiving studio's settings. GO-Viral packages the prompt, a title, an aspect ratio and a preview reference. The aspect ratio is 16:9 for a video prompt and 1:1 for an image prompt. Each studio uses only what it supports."
   ],
   "bestPractices": [
@@ -412,7 +412,7 @@
       "description": "Look for prompt styles that are doing well before you make your own.",
       "steps": [
         "Sort by 'Newest first'.",
-        "Look for the 'Viral' mark (50 or more likes) in the cards.",
+        "Switch to 'List view' and look for the 'Viral' mark (50 or more likes) on the rows.",
         "Open the prompts you like."
       ]
     },
@@ -441,7 +441,7 @@
     },
     {
       "question": "How do I copy a prompt?",
-      "answer": "Click 'View Prompt' on a card, then 'Copy' or 'Copy Prompt'; the button shows 'Copied!' briefly."
+      "answer": "Click 'View Prompt' on a card, then 'Copy prompt'; a short message says 'Prompt copied'."
     },
     {
       "question": "How do I send a prompt to another studio?",
@@ -453,7 +453,7 @@
     },
     {
       "question": "Where does a prompt come from?",
-      "answer": "The 'Original Source' block shows the author and a 'View on X' link; the 'Curation' block credits ImgLume with a 'View record' link."
+      "answer": "The viewer shows the author under the title, and 'Source' opens the original post when there is one. ImgLume curates the feed."
     },
     {
       "question": "What are 'Feed' and 'Video Prompts'?",
@@ -576,11 +576,11 @@
       "steps": [
         "On a prompt card, click \"View Prompt\" (or click the card).",
         "Read the preview, the prompt text, and the author name at the top.",
-        "Check Recommended Model, Media Type, Categories, Language, Engagement and Curation.",
+        "Check the model, author and categories shown under the title.",
         "Click \"Copy\" next to the prompt text, or \"Copy Prompt\" at the bottom, to copy the prompt.",
         "Close the window with the close button, or press Escape."
       ],
-      "tip": "Click \"View on X\" next to the author to open the original post.",
+      "tip": "Click 'Source' to open the original post.",
       "notConfirmed": [
         "Clicking the card opens the same window in the code; the steps mention it as an alternative to the \"View Prompt\" button."
       ]
@@ -691,11 +691,11 @@
       "feature": "Copy Prompt and source links",
       "steps": [
         "Click a card or 'View Prompt'",
-        "Click 'Copy' or 'Copy Prompt' and wait for 'Copied!'",
+        "Click 'Copy prompt' and wait for 'Prompt copied'",
         "Paste the text where you need it",
-        "Click 'View on X' or 'Open on X' to see the original post"
+        "Click 'Source' to see the original post"
       ],
-      "tip": "Look at the 'Engagement' block in the window to see likes, reposts and replies on the original post.",
+      "tip": "Switch to 'List view' to compare likes, reposts and replies.",
       "notConfirmed": [
         "Whether the copied text is complete for very long prompts (the full prompt text is copied in the code)."
       ]
@@ -704,10 +704,10 @@
       "feature": "Previous, next and More like this",
       "steps": [
         "Open a prompt with 'View Prompt'",
-        "Scroll to 'All Media Assets'",
+        "Use the previous and next buttons, or a picture under 'More like this'",
         "Look at each thumbnail"
       ],
-      "tip": "If a prompt has several pictures, they are a good guide for the style when you send it to Image Studio.",
+      "tip": "Related pictures are a good way to compare a style before you send a prompt to Image Studio.",
       "notConfirmed": []
     },
     {

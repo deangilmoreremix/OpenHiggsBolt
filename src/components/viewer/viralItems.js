@@ -10,6 +10,8 @@ export function fromPrompt(record) {
   return {
     id: record.id,
     type,
+    // What the post is, which decides the studios offered, even when only its poster can be shown.
+    sourceType: record.mediaType === 'video' ? 'video' : 'image',
     url: type === 'video' ? video.videoUrl : image.imageUrl || '',
     fallbacks: type === 'image' ? image.candidates : [],
     poster: video?.posterUrl || '',
@@ -28,6 +30,7 @@ export function fromSeedance(record) {
   return {
     id: record.slug,
     type: 'video',
+    sourceType: 'video',
     url: video.videoUrl || record.outputUrl || '',
     fallbacks: [],
     poster: video.posterUrl || '',
