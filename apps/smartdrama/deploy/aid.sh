@@ -7121,7 +7121,8 @@ ensure_mysql_ready() {
          { [[ -f "${initSqlDir}/zz-muapi.sql" ]] && ! chmod 0644 -- "${initSqlDir}/zz-muapi.sql"; } ||
          { [[ -f "${initSqlDir}/zz-video-muapi.sql" ]] && ! chmod 0644 -- "${initSqlDir}/zz-video-muapi.sql"; } ||
          { [[ -f "${initSqlDir}/zz-voice.sql" ]] && ! chmod 0644 -- "${initSqlDir}/zz-voice.sql"; } ||
-         { [[ -f "${initSqlDir}/zz-agents-muapi.sql" ]] && ! chmod 0644 -- "${initSqlDir}/zz-agents-muapi.sql"; }; then
+         { [[ -f "${initSqlDir}/zz-agents-muapi.sql" ]] && ! chmod 0644 -- "${initSqlDir}/zz-agents-muapi.sql"; } ||
+         { [[ -f "${initSqlDir}/zz-muapi-catalog.sql" ]] && ! chmod 0644 -- "${initSqlDir}/zz-muapi-catalog.sql"; }; then
         err "无法准备内置 MySQL 的公开初始化 SQL: ${initSqlDir}/aid-init.sql"
         return 1
       fi
@@ -7249,6 +7250,7 @@ initialize_docker_managed_mysql_schema() {
   [[ -f "${REPO_DIR}/sql/zz-video-muapi.sql" ]] && seedFiles+=("${REPO_DIR}/sql/zz-video-muapi.sql")
   [[ -f "${REPO_DIR}/sql/zz-voice.sql" ]] && seedFiles+=("${REPO_DIR}/sql/zz-voice.sql")
   [[ -f "${REPO_DIR}/sql/zz-agents-muapi.sql" ]] && seedFiles+=("${REPO_DIR}/sql/zz-agents-muapi.sql")
+  [[ -f "${REPO_DIR}/sql/zz-muapi-catalog.sql" ]] && seedFiles+=("${REPO_DIR}/sql/zz-muapi-catalog.sql")
   docker_managed_mysql_root_exec "${rootPwd}" --default-character-set=utf8mb4 "${dbName}" < <(cat -- "${seedFiles[@]}") \
     || { err "AID 数据库基线导入失败"; return 1; }
   mark_sql_baseline_from_dir "${REPO_DIR}/sql" \
@@ -7360,7 +7362,7 @@ initialize_external_mysql() {
   fi
   log "外部数据库为空，按文件名顺序导入初始化 SQL..."
   # aid-init.sql is the complete baseline; v*.sql only upgrade existing databases.
-  for sqlFile in "${REPO_DIR}/sql/aid-init.sql" "${REPO_DIR}/sql/zz-english.sql" "${REPO_DIR}/sql/zz-muapi.sql" "${REPO_DIR}/sql/zz-video-muapi.sql" "${REPO_DIR}/sql/zz-voice.sql" "${REPO_DIR}/sql/zz-agents-muapi.sql"; do
+  for sqlFile in "${REPO_DIR}/sql/aid-init.sql" "${REPO_DIR}/sql/zz-english.sql" "${REPO_DIR}/sql/zz-muapi.sql" "${REPO_DIR}/sql/zz-video-muapi.sql" "${REPO_DIR}/sql/zz-voice.sql" "${REPO_DIR}/sql/zz-agents-muapi.sql" "${REPO_DIR}/sql/zz-muapi-catalog.sql"; do
     [[ -f "${sqlFile}" ]] || continue
     log "导入 $(basename "${sqlFile}")"
     docker_mysql_tool mysql --default-character-set=utf8mb4 "${dbName}" < "${sqlFile}" \
@@ -8555,6 +8557,10 @@ do_install_manual() (
     if [[ -f "${REPO_DIR}/sql/zz-agents-muapi.sql" ]]; then
       MYSQL_PWD="${dbPwd}" mysql --protocol=TCP --host "${dbHost}" --port "${dbPort}" --user "${dbUser}" \
         --default-character-set=utf8mb4 "${dbName}" < "${REPO_DIR}/sql/zz-agents-muapi.sql" || die "MuAPI agent model import failed"
+    fi
+    if [[ -f "${REPO_DIR}/sql/zz-muapi-catalog.sql" ]]; then
+      MYSQL_PWD="${dbPwd}" mysql --protocol=TCP --host "${dbHost}" --port "${dbPort}" --user "${dbUser}" \
+        --default-character-set=utf8mb4 "${dbName}" < "${REPO_DIR}/sql/zz-muapi-catalog.sql" || die "MuAPI model catalogue import failed"
     fi
     mark_sql_baseline_from_dir "${REPO_DIR}/sql" || die "初始化数据库迁移基线失败"
     ok "数据库初始化完成"

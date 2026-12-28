@@ -11,6 +11,7 @@ import { assetUrl } from '~/utils/assetUrl'
 import { userAssetOfficialQuery } from '~/utils/businessApi'
 import { uploadAudioToOssWithToast } from '~/utils/ossUpload'
 import type { UserAssetOfficialRow } from '~/types/business-api'
+import { MuapiMusicPanel } from '~/components/model-picker/MuapiMusicPanel'
 import './MusicPickerModal.css'
 
 const iconStartUrl = assetUrl(iconStartRaw)
@@ -307,6 +308,8 @@ export function MusicPickerModal({
             </div>
           ))}
         </div>
+
+        <MuapiMusicPanel onUse={({ name, url }) => emitConfirm({ type: 'local', name, url, volume: percentToVolume(volumePercentRef.current) })} />
 
         <div className="music-picker-footer">
           <div className="music-picker-volume-row">

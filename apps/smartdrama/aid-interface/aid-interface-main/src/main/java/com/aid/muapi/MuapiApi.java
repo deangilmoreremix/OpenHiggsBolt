@@ -89,6 +89,23 @@ public class MuapiApi {
         return new Submission(Outcome.UNKNOWN, null, status, body, "MuAPI 未返回请求编号");
     }
 
+    /** MuAPI's price for a request, as the JSON it returned, or null. Never creates a generation. */
+    public JsonNode estimate(AiModelConfigVo config, String model, Map<String, Object> payload) {
+        try {
+            HttpRequest request = authorized(config, "models/" + segment(model) + "/estimate-cost")
+                    .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(payload))).build();
+            HttpResponse<String> response = http.send(request,
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            return response.statusCode() / 100 == 2 ? tree(clean(config, response.body())) : null;
+        } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
+            return null;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
+    }
+
     public Prediction poll(AiModelConfigVo config, String requestId) {
         try {
             HttpRequest request = authorized(config, "predictions/" + segment(requestId) + "/result")

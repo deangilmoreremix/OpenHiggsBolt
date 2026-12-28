@@ -8,6 +8,7 @@ import com.aid.media.provider.ProviderSubmitResult;
 import com.aid.media.provider.ProviderTaskResult;
 import com.aid.muapi.Muapi;
 import com.aid.muapi.MuapiApi;
+import com.aid.muapi.MuapiCatalog;
 import com.aid.muapi.MuapiTasks;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -43,6 +44,10 @@ public class MuapiAudioProviderClient implements AudioProviderClient {
 
     @Override
     public void validate(AiModelConfigVo config, MediaAudioGenerateRequest request, boolean verifyMetadata) {
+        if (MuapiCatalog.has(config.getModelCode())) {
+            music(config, request);
+            return;
+        }
         if (request.getTtsText() == null || request.getTtsText().isBlank()) {
             throw new ServiceException("请输入配音文本");
         }
@@ -59,6 +64,7 @@ public class MuapiAudioProviderClient implements AudioProviderClient {
 
     private Map<String, Object> payload(AiModelConfigVo config, MediaAudioGenerateRequest request) {
         validate(config, request, false);
+        if (MuapiCatalog.has(config.getModelCode())) return music(config, request);
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("prompt", request.getTtsText());
         payload.put("voice_id", request.getVoiceCode());
@@ -74,6 +80,12 @@ public class MuapiAudioProviderClient implements AudioProviderClient {
         payload.put("format", FORMATS.contains(format) ? format : "mp3");
         payload.put("sample_rate", 32000);
         return payload;
+    }
+
+    private static Map<String, Object> music(AiModelConfigVo config, MediaAudioGenerateRequest request) {
+        MuapiCatalog.Input input = new MuapiCatalog.Input();
+        if (request.getOptions() != null) input.options = request.getOptions();
+        return MuapiCatalog.payload(config.getModelCode(), input);
     }
 
     @Override

@@ -8,6 +8,7 @@ import com.aid.media.provider.ProviderTaskResult;
 import com.aid.media.provider.VideoProviderClient;
 import com.aid.muapi.Muapi;
 import com.aid.muapi.MuapiApi;
+import com.aid.muapi.MuapiCatalog;
 import com.aid.muapi.MuapiTasks;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -71,11 +72,53 @@ public class MuapiVideoProviderClient implements VideoProviderClient {
 
     private static Map<String, Object> payload(AiModelConfigVo config, MediaVideoGenerateRequest request,
                                                boolean submitting) {
+        if (MuapiCatalog.has(config.getModelCode())) return catalog(config, request, submitting);
         String model = String.valueOf(config.getRealModelCode());
         if (LIP_SYNC.equals(model)) return lipSync(request, submitting);
         if (UPSCALE.equals(model)) return upscale(request, submitting);
         if (OMNI.equals(model)) return multiReference(config, request, submitting);
         return imageToVideo(config, request);
+    }
+
+    private static Map<String, Object> catalog(AiModelConfigVo config, MediaVideoGenerateRequest request,
+                                               boolean submitting) {
+        MuapiCatalog.Input input = new MuapiCatalog.Input();
+        Map<String, Object> options = new LinkedHashMap<>();
+        if (request.getOptions() != null) options.putAll(request.getOptions());
+        if (request.getAudio() != null) options.put("audio", request.getAudio());
+        if (request.getBgm() != null) options.put("bgm", request.getBgm());
+        input.options = options;
+        input.submitting = submitting;
+        String mode = MuapiCatalog.model(config.getModelCode()).mode();
+        boolean reference = "reference_to_video".equals(mode);
+        input.prompt = reference && request.getPrompt() != null ? placeholders(request.getPrompt()) : request.getPrompt();
+        input.duration = request.getDurationSeconds() != null ? request.getDurationSeconds()
+                : config.getDefaultDurationSeconds();
+        input.aspectRatio = request.getAspectRatio() != null && !request.getAspectRatio().isBlank()
+                ? request.getAspectRatio() : config.getDefaultAspectRatio();
+        Set<String> images = new LinkedHashSet<>();
+        add(images, request.getImageUrl());
+        add(images, options.get("referenceImages"));
+        for (String key : new String[] {"lastFrameImageUrl", "endImageUrl", "end_image_url"}) {
+            if (input.lastFrame == null && options.get(key) instanceof String url && !url.isBlank()) input.lastFrame = url.trim();
+        }
+        input.images = new ArrayList<>(images);
+        Set<String> videos = new LinkedHashSet<>(videoUrls(request));
+        add(videos, options.get("video_url"));
+        input.videos = new ArrayList<>(videos);
+        List<String> audios = new ArrayList<>();
+        if (request.getReferenceAudios() != null) {
+            request.getReferenceAudios().forEach(audio -> {
+                if (audio != null && MuapiTasks.isUrl(audio.getSampleUrl())) audios.add(audio.getSampleUrl());
+                else throw new ServiceException("参考音频不可用");
+            });
+        }
+        if (options.get("audio_url") instanceof String url && !url.isBlank()) audios.add(url.trim());
+        input.audios = audios;
+        if (submitting && request.sourceVideoIds() != null && videos.size() < request.sourceVideoIds().size()) {
+            throw new ServiceException("参考视频不可用");
+        }
+        return MuapiCatalog.payload(config.getModelCode(), input);
     }
 
     private static Map<String, Object> lipSync(MediaVideoGenerateRequest request, boolean submitting) {

@@ -24,6 +24,7 @@ Evidence: *E2E* = clicked in the browser for this document; *prior* = the named 
 | --- | --- | --- |
 | Home, My works, Canvas list, About, Invite page | works (page loads) | E2E load only, no actions |
 | Asset library | broken | loads, but category names are Chinese (database content) and sample style images are 404 until the sample media is installed |
+| Model picker (the studios' own) with the MuAPI catalogue | works | E2E on the canvas image and video nodes. The storyboard and asset panels use the same component but were not run. Other model lists (assistant model choice, upscale popover, canvas image tools, generation settings) are unchanged |
 | Billing / model price list | broken | loads, mostly Chinese (database content) |
 | FAQ | unverified | loads; seeded test entries |
 | Showcase and discovery (submit, review, detail) | unverified | empty showcase loads; `/case` and `/discovery` need an ID |
@@ -92,3 +93,14 @@ online users, jobs, server and Druid monitors.
 - Some assistant step titles and errors still show in Chinese.
 - SmartDrama credits are never charged for MuAPI models; the user pays MuAPI.
 - A submission MuAPI did not confirm is never resent.
+
+## MuAPI model catalogue
+
+`node tools/generate-muapi-catalog.mjs` turns `packages/studio/src/models.js` into `sql/zz-muapi-catalog.sql`, the
+server's parameter list and the picker's list (`--check` fails when they are stale). 488 models are listed: 90 text to
+image, 73 image to image, 113 text to video, 191 image to video, 7 video enhance, 6 lip sync, 8 audio (music and speech).
+145 are left out because SmartDrama cannot supply what they need: 1 text to image, 21 image to image, 8 text to video,
+8 image to video, 72 video editing, 10 picture lip sync, 3 recast, 4 motion, 18 audio. The script prints each reason.
+
+New installs load the SQL automatically. An existing install runs `sql/zz-muapi-catalog.sql` by hand, after
+`zz-muapi.sql` and `zz-video-muapi.sql`; running it again changes nothing.

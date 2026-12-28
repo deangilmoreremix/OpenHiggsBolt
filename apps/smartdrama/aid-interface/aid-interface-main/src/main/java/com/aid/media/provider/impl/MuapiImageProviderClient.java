@@ -8,6 +8,7 @@ import com.aid.media.provider.ProviderSubmitResult;
 import com.aid.media.provider.ProviderTaskResult;
 import com.aid.muapi.Muapi;
 import com.aid.muapi.MuapiApi;
+import com.aid.muapi.MuapiCatalog;
 import com.aid.muapi.MuapiTasks;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -40,7 +41,12 @@ public class MuapiImageProviderClient implements ImageProviderClient {
     @Override
     public void validateRequest(AiModelConfigVo config, MediaImageGenerateRequest request) {
         List<String> references = references(request);
-        if (upscaling(config)) {
+        if (MuapiCatalog.has(config.getModelCode())) {
+            if (request.getMaskImageUrl() != null && !request.getMaskImageUrl().isBlank()) {
+                throw new ServiceException("该模型不支持蒙版编辑");
+            }
+            catalogPayload(config, request);
+        } else if (upscaling(config)) {
             if (references.size() != 1) throw new ServiceException("图片高清需要一张原图");
         } else if (editing(config)) {
             if (references.isEmpty()) throw new ServiceException("该模型至少需要一张参考图");
@@ -63,6 +69,7 @@ public class MuapiImageProviderClient implements ImageProviderClient {
 
     private Map<String, Object> payload(AiModelConfigVo config, MediaImageGenerateRequest request) {
         validateRequest(config, request);
+        if (MuapiCatalog.has(config.getModelCode())) return catalogPayload(config, request);
         Map<String, Object> payload = new LinkedHashMap<>();
         if (upscaling(config)) {
             // The upscaler takes only the source picture and a target resolution.
@@ -81,6 +88,17 @@ public class MuapiImageProviderClient implements ImageProviderClient {
         }
         if (editing(config)) payload.put("images_list", references(request));
         return payload;
+    }
+
+    private static Map<String, Object> catalogPayload(AiModelConfigVo config, MediaImageGenerateRequest request) {
+        MuapiCatalog.Input input = new MuapiCatalog.Input();
+        input.prompt = request.getPrompt();
+        input.images = references(request);
+        Object ratio = option(request, "aspect_ratio", "aspectRatio");
+        input.aspectRatio = ratio == null ? null : ratio.toString().trim();
+        input.size = request.getSize() != null ? request.getSize().trim() : config.getDefaultSizeCode();
+        if (request.getOptions() != null) input.options = request.getOptions();
+        return MuapiCatalog.payload(config.getModelCode(), input);
     }
 
     @Override

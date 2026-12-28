@@ -3,4 +3,14 @@
 /* Utility text (including assistant document readers) shares the UI family. */
 @theme inline {
   --font-sans: var(--aid-font-sans);
+  /* Colour names the studio model picker (components/model-picker) is written with. */
+  --color-primary: #22d3ee;
+  --color-secondary: #a1a1aa;
+  --color-muted: #52525b;
+}
+
+/* The app's unlayered `* { margin: 0; padding: 0 }` reset beats Tailwind's layered utilities; give the studio picker its spacing back. */
+.muapi-model-picker, .muapi-model-picker *, .muapi-music, .muapi-music * {
+  margin: revert-layer;
+  padding: revert-layer;
 }

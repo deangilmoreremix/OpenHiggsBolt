@@ -12,6 +12,7 @@ import { ModelBillingRules } from '~/components/common/ModelBillingRules'
 import { shouldShowModelFreeBadge } from '~/utils/modelFreeStatus'
 import type { ModelOption } from '~/types/modelAgentOptions'
 import { resolveSelectedModelOption } from '~/utils/extractAgentModelSelection'
+import { MuapiModelPicker, muapiPickerKind } from '~/components/model-picker/MuapiModelPicker'
 import './ModelSelectDropdown.css'
 
 // 保持原导入路径兼容：原类型定义在本组件文件，现提升到 types/modelAgentOptions
@@ -64,6 +65,8 @@ export function ModelSelectDropdown({ value: suppliedValue, options, expanded, o
   const [transitionClass, setTransitionClass] = useState('')
   const renderedRef = useRef(false)
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const pickerKind = muapiPickerKind(options.map((option) => option.id))
 
   const optionsListStyle: CSSProperties = {
     ...editorPortalStyle,
@@ -280,7 +283,12 @@ export function ModelSelectDropdown({ value: suppliedValue, options, expanded, o
       {/* 下拉列表：挂到 body + fixed，避免在 overflow 容器内撑高滚动区、把底部按钮顶下去 */}
       {rendered && typeof document !== 'undefined'
         ? createPortal(
-            <div ref={optionsListRef} className={panelClass} style={optionsListStyle}>
+            pickerKind ? <div ref={optionsListRef} style={{ ...optionsListStyle, width: 'auto', maxHeight: 'none' }}>
+              <MuapiModelPicker kind={pickerKind} value={value.id}
+                options={options.map((option) => ({ code: option.id, name: option.name }))}
+                onSelect={(code) => { const picked = options.find((option) => option.id === code); if (picked) onSelect?.(picked) }}
+                onClose={() => onClose?.()} />
+            </div> : <div ref={optionsListRef} className={panelClass} style={optionsListStyle}>
               {options.map((option) => (
                 <div
                   key={option.id}

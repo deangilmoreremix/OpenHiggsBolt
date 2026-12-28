@@ -19,6 +19,7 @@ import { getStudioComposerPopupContainer } from '@/utils/studio/studioComposerPo
 import { StudioComposerChip } from './StudioComposerChip'
 import { StudioModelProviderIcon } from './StudioModelProviderIcon'
 import { StudioPanelSelectTrigger, type StudioPanelSelectSize } from './StudioPanelSelectTrigger'
+import { MuapiModelPicker, muapiPickerKind } from '@/components/model-picker/MuapiModelPicker'
 import './studio-canvas-dropdown.css'
 
 export function StudioModelPicker({
@@ -112,7 +113,9 @@ export function StudioModelPicker({
     onChangeRef.current(next.modelCode, next)
   }, [options, preferredModelCode, savedModelName, savedIsFree, savedCostCredits, hasSavedModelMeta, preserveInvalidSelection, syncDefaults, value])
 
-  if (popupPlacement) return (
+  const pickerKind = muapiPickerKind(options.map((item) => item.modelCode))
+
+  if (popupPlacement && !pickerKind) return (
     <StudioCanvasDropdownPopover
       open={!disabled && open}
       onOpenChange={next => setOpen(!disabled && next)}
@@ -146,14 +149,19 @@ export function StudioModelPicker({
   return (
     <StudioCanvasPopover
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={next => setOpen(!disabled && next)}
       trigger="click"
-      placement={variant === 'panel' ? 'topRight' : undefined}
-      nodePlacement={variant !== 'panel'}
+      placement={popupPlacement ?? (variant === 'panel' ? 'topRight' : undefined)}
+      nodePlacement={variant !== 'panel' && !popupPlacement}
       arrow={false}
       getPopupContainer={getStudioComposerPopupContainer}
       classNames={{ root: 'studio-composer-popover studio-composer-popover--canvas studio-canvas-dropdown-popover' }}
-      content={(
+      content={pickerKind ? (
+        <MuapiModelPicker kind={pickerKind} value={selectedValue}
+          options={options.map((item) => ({ code: item.modelCode, name: item.modelName, providerName: item.providerName ?? undefined }))}
+          onSelect={(code) => { const item = options.find((model) => model.modelCode === code); if (!disabled && item) onChange(code, item) }}
+          onClose={() => setOpen(false)} />
+      ) : (
         <div className="studio-model-menu studio-model-menu--fixed">
           <StudioModelMenuState loading={loading} error={error} hasModels={Boolean(options.length)} hasMatches retry={reload} />
           <div className="studio-model-menu__list studio-canvas-popover-scroll" role="listbox" aria-busy={loading} aria-label={ariaLabel}>

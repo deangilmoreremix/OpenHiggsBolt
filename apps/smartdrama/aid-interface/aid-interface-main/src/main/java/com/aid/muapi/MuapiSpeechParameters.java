@@ -16,7 +16,8 @@ public final class MuapiSpeechParameters {
     private MuapiSpeechParameters() { }
 
     public static void lift(AiModelConfigVo config, MediaAudioGenerateRequest request) {
-        if (config == null || !Muapi.PROTOCOL_SPEECH.equals(config.getProtocol()) || request.getOptions() == null) return;
+        if (config == null || !Muapi.PROTOCOL_SPEECH.equals(config.getProtocol()) || request.getOptions() == null
+                || MuapiCatalog.has(config.getModelCode())) return;
         Map<String, Object> options = new LinkedHashMap<>(request.getOptions());
         String text = text(options, "ttsText", "prompt");
         if (text != null) request.setTtsText(text);
