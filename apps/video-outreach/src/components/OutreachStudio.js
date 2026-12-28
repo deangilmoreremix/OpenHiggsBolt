@@ -45,6 +45,8 @@ import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js'
 import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createReviewPanel } from './outreach/ReviewPanel.js';
 import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
+import { createNameClipPanel } from './outreach/NameClipPanel.js';
+import { hasUsableClip, usableClips, silentWav } from '../lib/outreach/nameClips.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
 import { planAddContacts } from '../lib/outreach/campaignReview.js';
@@ -323,6 +325,20 @@ export function OutreachStudio() {
     insertLine: (text) => { draft.greeting = `${String(draft.greeting || '').trim()} ${text}`.trim(); draft.voice = { ...draft.voice, fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); },
     videoSeconds: () => Number(draft.video?.duration) || 0,
     speechStartSec: () => openingPause,
+  });
+  // VO-09: "Record the name yourself" (Voice step): a short "Hi name," clip per prospect, recorded with the existing recorder. src/lib/outreach/nameClips.js
+  const nameClipPanel = createNameClipPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button },
+    openRecorder: async ({ contact, line, note, onComplete }) => {
+      if (!(await gate('Video Outreach'))) return;
+      const { RecorderModal } = await import('./modals/RecorderModal.jsx');
+      const modal = new RecorderModal({ title: `Record the name: ${contact.firstName}`, script: line, notes: note ? [note] : [], onComplete });
+      modal.recordingType = 'camera';
+      modal.open();
+    },
+    upload: (file) => uploadToStorage(file, { kind: 'recording' }),
+    publish: () => generateCampaign({ confirmed: true }),
+    openingPause: () => openingPause,
   });
   // Campaign tiers (Prospects step) and the campaign-wide review (Generate step). Decisions are saved inside each prospect's research record (draft.research[id].review).
   let overflowContacts = []; // contacts an import did not have room for: kept aside, never dropped (campaignReview.planAddContacts)
@@ -2139,6 +2155,7 @@ export function OutreachStudio() {
     lipRow.append(el('span', 'flex-1', 'Lip sync'), lipSw);
     voice.appendChild(lipRow);
     if (draft.voice.lipsync) voice.appendChild(el('p', 'text-[11px] text-white/45', 'Your mouth says each prospect\u2019s name: one paid MuAPI lip-sync request per different greeting (about $0.05). Leave a pause at the start of your recording.'));
+    voice.appendChild(nameClipPanel.render());
     const langRow = el('div', 'flex flex-wrap items-center gap-2 text-[15px]');
     langRow.appendChild(el('span', 'flex-1', 'Language'));
     const lang = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-sm text-white');
@@ -3044,6 +3061,8 @@ export function OutreachStudio() {
       }
       if (draft.background.mode === 'map') await captureMaps();
       if (draft.background.mode === 'profile') await captureProfiles();
+      // VO-09: a prospect whose own recorded name clip is used does not need the AI greeting voiced (nothing is requested or paid for them). Not with lip-sync.
+      const voicedContacts = () => (draft.voice.lipsync ? draft.contacts : draft.contacts.filter((c) => !hasUsableClip(draft, c)));
       let variants = {};
       if (personal) {
         const [{ voiceForContacts }, audio] = await Promise.all([
@@ -3057,7 +3076,7 @@ export function OutreachStudio() {
           const lv = await import('../lib/outreach/localVoiceover.js');
           const { resolveLineFor } = await import('../lib/editor/personalize/perContact.js');
           const out = await lv.voiceLocalContacts({
-            draft, text: draft.greeting, profiles: draft.contacts.map((c) => contactProfile(c)), resolve: resolveLineFor, signal: abort.signal,
+            draft, text: draft.greeting, profiles: voicedContacts().map((c) => contactProfile(c)), resolve: resolveLineFor, signal: abort.signal,
             onProgress: ({ done, total, name }) => { progress = { total, done, phase: 'Voicing' }; onStage('voice', total ? done / total : 1); setBusy(`Voicing greetings: ${done} of ${total} (${name})…`); },
             // Same (text, voice, speed) as an earlier run: reused for free, so a retry only makes what failed.
             generate: async (spoken) => {
@@ -3074,7 +3093,7 @@ export function OutreachStudio() {
           if (out.failed.length) localVoiceNotice = `${out.failed.length} prospect${out.failed.length === 1 ? '' : 's'} could not be voiced (${out.failed.slice(0, 3).map((f) => f.name || f.id).join(', ')}${out.failed.length > 3 ? '…' : ''}: ${out.failed[0].error}). They will hear the fallback greeting. Generate again to retry only those: everything already voiced is reused.`;
         } else ({ variants } = await voiceForContacts({
           text: draft.greeting,
-          contacts: draft.contacts.map((c) => contactProfile(c)),
+          contacts: voicedContacts().map((c) => contactProfile(c)),
           signal: abort.signal,
           onProgress: ({ done, total, name }) => { progress = { total, done, phase: 'Voicing' }; onStage('voice', total ? done / total : 1); setBusy(`Voicing greetings: ${done} of ${total} (${name})…`); },
           // A greeting voiced in an earlier run is reused (same voice, language and words), so a retry only
@@ -3135,7 +3154,18 @@ export function OutreachStudio() {
       // The transcript and chapters as they fall in the edited video (they are kept on the original's timeline).
       if (draft.video?.url && !draft.video.width) { const m = await videoMeta(draft.video.url); if (m.width) draft.video = { ...draft.video, width: m.width, height: m.height }; }
       const aspect = draft.video?.width ? t.resolveAspect('auto', draft.video) : '';
-      const built = buildCampaignProject({ ...draft, captions: outputCaptions(), chapters: outputChapters() }, { variants, lipsync, extraTracks, aspect });
+      // The silent greeting entry for prospects whose own clip plays (saved once, reused).
+      let nameSilenceUrl = '';
+      if (!draft.voice.lipsync && draft.kind !== 'same' && Object.keys(usableClips(draft)).length) {
+        if (!/^https:\/\//.test(draft.nameSilence || '')) {
+          const { persistAudio } = await import('../lib/editor/agent/audioGen.js');
+          draft.nameSilence = await persistAudio(URL.createObjectURL(silentWav()), { upload: uploadToStorage, name: 'greeting-silence' });
+          persist();
+        }
+        nameSilenceUrl = /^https:\/\//.test(draft.nameSilence) ? draft.nameSilence : '';
+        if (!nameSilenceUrl) throw new Error('The silent greeting that keeps the AI voice off your name clips could not be saved. Check your connection and generate again.');
+      }
+      const built = buildCampaignProject({ ...draft, captions: outputCaptions(), chapters: outputChapters() }, { variants, lipsync, extraTracks, aspect, nameSilenceUrl });
       const project = preparePublishProject(built, { title: built.title });
       const id = draft.campaign?.id || makeSlug();
       await publishVideo(await ownerClient(), { id, project });
@@ -3152,6 +3182,8 @@ export function OutreachStudio() {
         ...(lipsync?.errors?.[l.contactId] ? { lipsyncError: lipsync.errors[l.contactId] } : {}),
         ...(page ? { pageLink: (() => { const ct = draft.contacts.find((c) => c.id === l.contactId) || {}; return landingLink(page.url, l.link, ct, research.landingTokensFor(ct)); })() } : {}),
       }));
+      // Which clip each prospect had when this went out (the queue says "not published yet" for a newer one).
+      draft.nameClipsPublished = draft.voice.lipsync ? {} : Object.fromEntries(Object.entries(usableClips(draft)).map(([cid, c]) => [cid, c.url]));
       draft.campaign = {
         id, url, publishedAt: new Date().toISOString(), ...(page ? { page } : {}),
         links: carryFollowUps(draft.campaign?.links, rebuilt), // "followed up" marks survive a retry
