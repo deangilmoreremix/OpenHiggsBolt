@@ -42,6 +42,8 @@ export async function downloadAudio(url, { signal, fetchImpl = globalThis.fetch.
       }
     } catch (e) { if (e instanceof AudioImportError || e?.name === 'AbortError') throw e; throw new AudioImportError('The download was interrupted.', 'network'); }
   } else {
+    // No stream to cut off: the whole body would be buffered before any cap could apply, so the size must be declared (and within the cap) first.
+    if (!(declared > 0)) throw new AudioImportError('The size of that file is not known, so it was not copied. Try another result.', 'unknown-size');
     const buf = new Uint8Array(await res.arrayBuffer());
     if (buf.byteLength > maxBytes) throw new AudioImportError(`That file is larger than ${Math.round(maxBytes / 1e6)} MB.`, 'too-large');
     chunks.push(buf); got = buf.byteLength;
