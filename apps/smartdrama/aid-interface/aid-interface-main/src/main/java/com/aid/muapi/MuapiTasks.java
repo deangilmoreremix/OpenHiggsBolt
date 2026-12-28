@@ -42,7 +42,10 @@ public final class MuapiTasks {
                 .providerStatus(poll.status()).rawResponse(poll.body());
         String url = poll.outputs().stream().filter(MuapiTasks::isUrl).findFirst().orElse(null);
         if (poll.succeeded() && url != null) {
-            return result.status("SUCCEEDED").resultUrl(url).resultUrls(java.util.List.of(url))
+            // Layer separation is the one request whose every output is wanted: the base picture, then the layers.
+            java.util.List<String> urls = String.valueOf(config.getRealModelCode()).contains("layer")
+                    ? poll.outputs().stream().filter(MuapiTasks::isUrl).toList() : java.util.List.of(url);
+            return result.status("SUCCEEDED").resultUrl(url).resultUrls(urls)
                     .querySuccessful(true).terminalConfirmed(true).build();
         }
         if (poll.succeeded() || poll.failed()) {

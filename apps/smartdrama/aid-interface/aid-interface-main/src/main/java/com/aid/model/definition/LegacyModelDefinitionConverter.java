@@ -69,6 +69,12 @@ public final class LegacyModelDefinitionConverter {
                 && Boolean.TRUE.equals(model.getSupportsLastFrame()) && result.stream().noneMatch(d -> "start_end_to_video".equals(d.getCode()))) {
             result.add(build(model, "start_end_to_video", capability));
         }
+        // MuAPI edit, layer and upscale models also serve the canvas tools listed here by the catalogue SQL.
+        var edits = capability.getJSONArray("editCapabilities");
+        if (edits != null) for (Object edit : edits) {
+            String code = String.valueOf(edit);
+            if (result.stream().noneMatch(d -> d.getCode().equals(code))) result.add(build(model, code, capability));
+        }
         ModelCapabilityDefinition preferred = result.stream().filter(d -> d.getCode().equals(primary)).findFirst().orElse(result.get(0));
         preferred.setDefaultCapability(true);
         return result;
@@ -123,6 +129,9 @@ public final class LegacyModelDefinitionConverter {
             case "image_to_image" -> "图生图";
             case "image_edit" -> "图片编辑";
             case "image_upscale" -> "图片高清";
+            case "image_inpainting" -> "区域重绘";
+            case "image_outpainting" -> "扩图";
+            case "image_layer_decomposition" -> "图层分离";
             case "text_to_video" -> "文生视频";
             case "image_to_video" -> "首帧图生视频";
             case "last_frame_to_video" -> "尾帧图生视频";
@@ -131,13 +140,17 @@ public final class LegacyModelDefinitionConverter {
             case "feature_video" -> "视频特征参考";
             case "video_edit" -> "视频编辑";
             case "lip_sync" -> "对口型";
+            case "video_to_music" -> "视频配音";
             case "audio" -> "语音合成";
             case "voice_clone" -> "音色克隆";
             default -> code;
         });
         definition.setGenerateMode(code);
         definition.setEvidenceStatus("LEGACY_PENDING_REVIEW");
-        definition.setParameters(LegacyModelParameterConverter.convert(model, capability));
+        var parameters = LegacyModelParameterConverter.convert(model, capability);
+        // Layer separation returns several pictures, so the single-output limit does not apply to it.
+        if ("image_layer_decomposition".equals(code)) parameters.removeIf(field -> "expectedImageCount".equals(field.getName()));
+        definition.setParameters(parameters);
         Map<String, Object> presentation = new LinkedHashMap<>();
         for (String field : ModelInvocationResolver.PRESENTATION_FIELDS) presentation.put(field, BeanUtil.getProperty(model, field));
         if (capability.containsKey("defaultSize")) presentation.put("defaultSizeCode", capability.get("defaultSize"));

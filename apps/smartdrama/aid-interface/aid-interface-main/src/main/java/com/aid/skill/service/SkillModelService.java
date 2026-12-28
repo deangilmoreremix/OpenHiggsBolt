@@ -42,6 +42,7 @@ public class SkillModelService {
     private final IAidAiProviderService providerService;
     private final IBillingDetailQueryService billingDetailQueryService;
     private final AidAiModelCapabilityMapper capabilityMapper;
+    private final com.aid.muapi.KeyedModels keyedModels;
 
     public Selection resolve(AidSkillVersion version, String requestedModelCode) {
         SkillModelConfiguration config = SkillModelConfiguration.from(version);
@@ -239,7 +240,10 @@ public class SkillModelService {
         Set<Long> providerIds = models.stream().map(AidAiModel::getProviderId)
                 .filter(Objects::nonNull).collect(Collectors.toSet());
         Set<Long> activeProviderIds = providers(providerIds, true).keySet();
+        Set<Long> keyed = keyedModels.providerIds();
+        Set<Long> dedicated = keyedModels.dedicatedModelIds();
         return models.stream().filter(model -> activeProviderIds.contains(model.getProviderId()))
+                .filter(model -> keyed.contains(model.getProviderId()) || dedicated.contains(model.getId()))
                 .filter(model -> compatible(model, outputKind))
                 .collect(Collectors.toMap(AidAiModel::getModelCode, Function.identity(),
                         (left, right) -> left, LinkedHashMap::new));

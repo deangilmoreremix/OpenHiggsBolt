@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as models from '../../../packages/studio/src/models.js'
+import { getVideoToolOptionDefinitions } from '../../../packages/studio/src/videoToolCapabilities.js'
 import { imageModelPickerEntries, videoModelMenuEntries } from '../../../packages/studio/src/modelFamilies.js'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -29,6 +30,29 @@ const MUSIC = /^(suno-create-music|suno-generate-sounds|minimax-music|lyria|mmau
 const LAST_FRAME = ['last_image', 'end_image_url', 'last_image_url', 'last_frame_url']
 const VIDEO_FIELDS = ['video_url', 'videos_list', 'video_files', 'video_urls', 'reference_video_urls']
 const AUDIO_FIELDS = ['audio_files', 'audios_list']
+
+// Canvas image tools. A mask model changes only the white area of mask_url; an instruction model
+// follows the tool's prompt (the server writes it for lighting, angle, emotion and element edits).
+const MASK = ['image_edit', 'image_inpainting', 'image_outpainting']
+const LAYERS = ['image_layer_decomposition']
+const EDIT = {
+  'qwen2-1-image-to-image': MASK,
+  'nano-banana-2-edit': ['image_edit'],
+  'nano-banana-pro-edit': ['image_edit'],
+  'bytedance-seedream-v4.5-edit': ['image_edit'],
+  'gpt-image-2-edit': ['image_edit'],
+  'flux-kontext-pro-i2i': ['image_edit'],
+  'bytedance-seedream-5.0-pro-layer': LAYERS,
+  'seedream-5.0-flash-layerize': LAYERS,
+}
+const TOOL_POOLS = {
+  image_edit: ['redraw', 'relight', 'touch_edit', 'emotion', 'multi_view', 'portrait_texture', 'style_apply'],
+  image_inpainting: ['redraw', 'erase'],
+  image_outpainting: ['expand'],
+  image_layer_decomposition: ['layer_split'],
+  image_upscale: ['upscale'],
+}
+const editsOf = (item) => (item.upscale || item.id === 'seedvr2-image-upscale' ? ['image_upscale'] : EDIT[item.endpoint || item.id] || [])
 
 const only = (required, allowed) => required.every((name) => allowed.includes(name))
 const missing = (required, allowed) => required.filter((name) => !allowed.includes(name)).join(', ')
@@ -89,7 +113,7 @@ for (const [group, list] of Object.entries(groups)) {
     const seeded = SEEDED[endpoint]
     if (seeded) {
       if (!codeByVariant.has(`${group}:${model.id}`)) codeByVariant.set(`${group}:${model.id}`, seeded)
-      listed.push({ group, id: model.id, code: seeded, seeded: true, type: group === 'audio' ? 'audio' : /i$/.test(group) ? 'image' : 'video' })
+      listed.push({ group, id: model.id, code: seeded, endpoint, seeded: true, type: group === 'audio' ? 'audio' : /i$/.test(group) ? 'image' : 'video' })
       continue
     }
     const verdict = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(endpoint) ? classify(group, model) : { reason: 'endpoint is not a single path segment' }
@@ -184,6 +208,7 @@ function row(item) {
   if (item.mode === 'lip_sync') Object.assign(capability, { lipSync: true, supportsVideoInput: true })
   if (item.type === 'audio') Object.assign(capability, { ttsTextRequired: true, ttsVoiceRequired: false, maxPromptCharacters: 5000 })
   if (p.prompt && item.type === 'image') capability.allowCustomWH = false
+  if (editsOf(item).length) capability.editCapabilities = editsOf(item)
   return {
     code: item.code,
     endpoint: item.endpoint,
@@ -213,6 +238,7 @@ function pools(item) {
   const type = `f.\`model_type\`='${item.type}'`
   const codesIn = (...names) => `f.\`func_code\` IN (${names.map(quote).join(',')})`
   if (item.upscale) return [[codesIn('image_upscale'), 'image_to_image']]
+  if (editsOf(item) === LAYERS) return []
   if (item.type === 'image') return [[`${type} AND f.\`generate_mode\`='${item.mode}' AND f.\`func_code\`<>'image_upscale'`, item.mode]]
   const canvas = (capability) => [codesIn('canvas.video.generate'), capability]
   if (item.mode === 'text_to_video') return [canvas('text_to_video')]
@@ -233,6 +259,14 @@ const sql = [
   'SET NAMES utf8mb4;',
   '',
 ]
+function bind(code, where, capability, preferred) {
+  sql.push(`UPDATE \`aid_ai_model_func_config\` f JOIN \`aid_ai_model\` m ON m.\`model_code\`=${quote(code)}`
+    + ` SET f.\`model_ids\`=JSON_ARRAY_APPEND(f.\`model_ids\`,'$',m.\`id\`) WHERE ${where} AND NOT JSON_CONTAINS(f.\`model_ids\`,CAST(m.\`id\` AS CHAR));`)
+  sql.push('INSERT INTO `aid_ai_business_model_binding` (`func_code`,`model_id`,`capability_code`,`default_capability`,`sort_order`,`create_by`,`create_time`)'
+    + ` SELECT f.\`func_code\`,m.\`id\`,${quote(capability)},${preferred ? 1 : 0},1000,'installation',NOW() FROM \`aid_ai_model_func_config\` f JOIN \`aid_ai_model\` m ON m.\`model_code\`=${quote(code)}`
+    + ` WHERE ${where} AND NOT EXISTS (SELECT 1 FROM \`aid_ai_business_model_binding\` b WHERE b.\`func_code\`=f.\`func_code\` AND b.\`model_id\`=m.\`id\`${preferred ? '' : ` AND b.\`capability_code\`=${quote(capability)}`});`)
+}
+
 for (const item of listed.filter((entry) => !entry.seeded)) {
   const r = row(item)
   const columns = {
@@ -248,14 +282,32 @@ for (const item of listed.filter((entry) => !entry.seeded)) {
   sql.push(`INSERT INTO \`aid_ai_model\` (\`provider_id\`,${names.map((n) => `\`${n}\``).join(',')},\`create_time\`)`
     + ` SELECT (SELECT \`id\` FROM \`aid_ai_provider\` WHERE \`provider_code\`='muapi'),${names.map((n) => quote(columns[n])).join(',')},NOW() FROM DUAL`
     + ` WHERE NOT EXISTS (SELECT 1 FROM \`aid_ai_model\` WHERE \`model_code\`=${quote(r.code)});`)
-  for (const [where, capability] of pools(item)) {
-    sql.push(`UPDATE \`aid_ai_model_func_config\` f JOIN \`aid_ai_model\` m ON m.\`model_code\`=${quote(r.code)}`
-      + ` SET f.\`model_ids\`=JSON_ARRAY_APPEND(f.\`model_ids\`,'$',m.\`id\`) WHERE ${where} AND NOT JSON_CONTAINS(f.\`model_ids\`,CAST(m.\`id\` AS CHAR));`)
-    sql.push('INSERT INTO `aid_ai_business_model_binding` (`func_code`,`model_id`,`capability_code`,`default_capability`,`sort_order`,`create_by`,`create_time`)'
-      + ` SELECT f.\`func_code\`,m.\`id\`,${quote(capability)},1,1000,'installation',NOW() FROM \`aid_ai_model_func_config\` f JOIN \`aid_ai_model\` m ON m.\`model_code\`=${quote(r.code)}`
-      + ` WHERE ${where} AND NOT EXISTS (SELECT 1 FROM \`aid_ai_business_model_binding\` b WHERE b.\`func_code\`=f.\`func_code\` AND b.\`model_id\`=m.\`id\`);`)
+  for (const [where, capability] of pools(item)) bind(r.code, where, capability, true)
+}
+
+// Also run on installations that already hold these rows.
+for (const item of listed.filter((entry) => editsOf(entry).length)) {
+  const list = editsOf(item).map(quote).join(',')
+  sql.push(`UPDATE \`aid_ai_model\` SET \`capability_json\`=JSON_SET(\`capability_json\`,'$.editCapabilities',JSON_ARRAY(${list}))${editsOf(item) === LAYERS ? ',\`max_output_count\`=17' : ''} WHERE \`model_code\`=${quote(item.code)};`)
+  const bound = new Set()
+  for (const capability of editsOf(item)) {
+    for (const pool of TOOL_POOLS[capability]) {
+      bind(item.code, `f.\`func_code\`=${quote(`canvas.image.${pool}`)}`, capability, !bound.has(pool))
+      bound.add(pool)
+    }
   }
 }
+
+// Video dubbing: the studios' HeyGen translate tool (speech translated, voice cloned, lips matched).
+// Its own request is built by MuapiDubbingProviderClient; the languages are the studios' list.
+const DUB = 'muapi-heygen-video-translate'
+const language = getVideoToolOptionDefinitions(models.v2vModels.find((model) => model.id === 'heygen-video-translate')).find((option) => option.name === 'language' || option.key === 'language' || option.id === 'language')
+const dubCapability = { muapiDubbing: true, outputModalities: ['VIDEO'], languages: language.enum, defaultLanguage: language.default }
+sql.push('INSERT INTO `aid_ai_model` (`provider_id`,`model_code`,`real_model_code`,`model_name`,`model_type`,`generate_mode`,`protocol`,`capability_json`,'
+  + '`supports_text_input`,`max_output_count`,`default_output_count`,`cost_credits`,`billing_multiplier`,`billing_mode`,`billing_version`,`is_free`,`priority`,`status`,`del_flag`,`capability_inited`,`create_by`,`create_time`)'
+  + ` SELECT (SELECT \`id\` FROM \`aid_ai_provider\` WHERE \`provider_code\`='muapi'),${quote(DUB)},'heygen-video-translate','HeyGen Video Translate','audio','video_to_music','muapi-dubbing',${quote(JSON.stringify(dubCapability))},`
+  + `0,1,1,0,1,'FIXED',1,1,50,'0','0',1,'installation',NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM \`aid_ai_model\` WHERE \`model_code\`=${quote(DUB)});`)
+bind(DUB, "f.`func_code` IN ('canvas.video.soundtrack','storyboard.video.soundtrack')", 'video_to_music', true)
 
 /** The studio's own picker entries, narrowed to the variants SmartDrama lists. */
 function pickerEntries(entries, groupNames) {

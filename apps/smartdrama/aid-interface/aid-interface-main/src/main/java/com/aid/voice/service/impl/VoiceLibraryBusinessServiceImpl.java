@@ -91,6 +91,9 @@ public class VoiceLibraryBusinessServiceImpl implements IVoiceLibraryBusinessSer
     @Resource
     private IAidAiModelService aidAiModelService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.aid.muapi.KeyedModels keyedModels;
+
     @Resource
     private IAidAiProviderService aidAiProviderService;
 
@@ -426,9 +429,11 @@ public class VoiceLibraryBusinessServiceImpl implements IVoiceLibraryBusinessSer
         mw.eq(AidAiModel::getDelFlag, DEL_FLAG_NORMAL);
         mw.in(AidAiModel::getProviderId, enabledProviderIds);
         Set<Long> modelIds = new HashSet<>();
+        Set<Long> keyed = keyedModels.providerIds();
+        Set<Long> dedicated = keyedModels.dedicatedModelIds();
         for (AidAiModel m : aidAiModelService.list(mw))
         {
-            modelIds.add(m.getId());
+            if (keyed.contains(m.getProviderId()) || dedicated.contains(m.getId())) modelIds.add(m.getId());
         }
         return modelIds;
     }

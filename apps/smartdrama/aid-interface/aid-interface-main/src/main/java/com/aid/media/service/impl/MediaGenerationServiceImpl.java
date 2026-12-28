@@ -6549,8 +6549,21 @@ public class MediaGenerationServiceImpl implements IMediaGenerationService, Medi
                         task.getId(), result.getResultIndex(), unavailable);
                 throw new LayerOutputInvalidException("图层分离结果暂时无法校验，请稍后重试");
             }
+            describeMuapiLayer(task, result, bytes);
             validateLayerImageBytes(result, bytes);
         }
+    }
+
+    /** MuAPI returns only addresses, so size and order come from the pictures themselves. */
+    private void describeMuapiLayer(AidMediaTask task, AidMediaResult result, byte[] bytes) {
+        if (StringUtils.isNotBlank(result.getMetadataJson())
+                || !com.aid.muapi.Muapi.PROTOCOL_IMAGE.equals(task.getProtocol())) return;
+        var size = com.aid.media.provider.ImageEditAssetSupport.decodeBinary(bytes, "layer").image();
+        String metadata = com.alibaba.fastjson2.JSON.toJSONString(Map.of("width", size.getWidth(),
+                "height", size.getHeight(), "zIndex", result.getResultIndex()));
+        result.setMetadataJson(metadata);
+        aidMediaResultMapper.update(null, new LambdaUpdateWrapper<AidMediaResult>()
+                .eq(AidMediaResult::getId, result.getId()).set(AidMediaResult::getMetadataJson, metadata));
     }
 
     private void validateLayerImageBytes(AidMediaResult result, byte[] generated) {
@@ -6633,6 +6646,7 @@ public class MediaGenerationServiceImpl implements IMediaGenerationService, Medi
                     : wholeImageEdit ? com.aid.media.provider.ImageEditAssetSupport.fitWholeImageResult(sourceImage, generated)
                     : com.aid.media.provider.ImageEditAssetSupport.protectResult(protection, generated);
             if (layerDecomposition) {
+                describeMuapiLayer(task, result, generated);
                 validateLayerImageBytes(result, generated);
             }
             UploadResult upload;

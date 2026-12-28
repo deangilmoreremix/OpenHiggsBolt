@@ -87,6 +87,8 @@ public class BillingDetailQueryServiceImpl implements IBillingDetailQueryService
 
     private final IAidAiModelService aiModelService;
     private final IAidAiProviderService aiProviderService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.aid.muapi.KeyedModels keyedModels;
     private final BillingPriceMultiplierService billingPriceMultiplierService;
 
     @Override
@@ -152,8 +154,11 @@ public class BillingDetailQueryServiceImpl implements IBillingDetailQueryService
             return group;
         }
 
+        Set<Long> keyed = keyedModels.providerIds();
+        Set<Long> dedicated = keyedModels.dedicatedModelIds();
         for (AidAiModel model : models)
         {
+            if (!keyed.contains(model.getProviderId()) && !dedicated.contains(model.getId())) continue;
             ModelBillingDetailVO vo = buildModelDetail(model, providerNameMap.get(model.getProviderId()),
                     providerLogoMap.get(model.getProviderId()), globalFactor);
             String type = model.getModelType();

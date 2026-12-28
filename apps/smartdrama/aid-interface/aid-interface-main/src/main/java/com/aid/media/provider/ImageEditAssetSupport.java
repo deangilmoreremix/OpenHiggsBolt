@@ -300,6 +300,40 @@ public final class ImageEditAssetSupport {
         return new OpenAiExpandPayload(png(canvas), png(mask));
     }
 
+    public record ExpandUrls(String image, String mask) { }
+
+    /** Expand for mask models: the source placed on the target canvas, and a mask that is white everywhere else. */
+    public static ExpandUrls toExpandUrls(MediaImageGenerateRequest request) {
+        BinaryImage source = readReference(request);
+        validateExpand(request, source.image(), null);
+        BufferedImage canvas = new BufferedImage(request.getTargetWidth(), request.getTargetHeight(),
+                BufferedImage.TYPE_INT_RGB);
+        BufferedImage mask = new BufferedImage(request.getTargetWidth(), request.getTargetHeight(),
+                BufferedImage.TYPE_INT_RGB);
+        Graphics2D paint = canvas.createGraphics();
+        Graphics2D select = mask.createGraphics();
+        try {
+            paint.setColor(java.awt.Color.GRAY);
+            paint.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+            paint.drawImage(source.image(), request.getSourceX(), request.getSourceY(), null);
+            select.setColor(java.awt.Color.WHITE);
+            select.fillRect(0, 0, mask.getWidth(), mask.getHeight());
+            select.setColor(java.awt.Color.BLACK);
+            select.fillRect(request.getSourceX(), request.getSourceY(), source.image().getWidth(),
+                    source.image().getHeight());
+        } finally {
+            paint.dispose();
+            select.dispose();
+        }
+        try {
+            return new ExpandUrls(OssFactory.instance().uploadSuffix(png(canvas), ".png", "image/png").getUrl(),
+                    OssFactory.instance().uploadSuffix(png(mask), ".png", "image/png").getUrl());
+        } catch (Exception ex) {
+            log.error("Expand canvas upload failed, error={}", ex.getMessage());
+            throw new ServiceException("蒙版转换失败");
+        }
+    }
+
     /** 万相 mask：白色为编辑区，黑色为保留区。 */
     public static String toWanMaskUrl(MediaImageGenerateRequest request) {
         BinaryImage source = readReference(request);

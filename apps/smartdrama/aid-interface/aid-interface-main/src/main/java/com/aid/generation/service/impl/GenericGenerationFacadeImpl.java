@@ -437,6 +437,9 @@ public class GenericGenerationFacadeImpl implements IGenericGenerationFacade {
         if ("ERASE".equals(operation) && StrUtil.isBlank(request.getPrompt())) {
             target.setPrompt("移除蒙版选区中的物体，并根据周围内容自然补全背景");
         }
+        if ("LAYER_SPLIT".equals(operation) && StrUtil.isBlank(request.getPrompt())) {
+            target.setPrompt("将图片分层：背景一层，每个主要物体单独放在透明图层上");
+        }
         if (structuredEdit) applyStructuredImageEdit(operation, edit, target.getPrompt(), userId, target);
         else if (edit.getSelections() != null || edit.getFaces() != null || edit.getPortrait() != null
                 || edit.getCamera() != null || edit.getStyle() != null) {

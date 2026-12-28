@@ -84,6 +84,8 @@ public class AiModelBusinessServiceImpl implements IAiModelBusinessService
     @org.springframework.beans.factory.annotation.Autowired
     private com.aid.media.provider.audio.OfficialAudioClientContract audioClientContract;
     private final IAidAiProviderService aiProviderService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.aid.muapi.KeyedModels keyedModels;
     /** 按功能编码查模型时需要读功能配置 */
     private final IAidAiModelFuncConfigService aiModelFuncConfigService;
     /** 组装模型计费明细（SKU 档位 / 价格折算口径与计费详情接口一致） */
@@ -202,7 +204,11 @@ public class AiModelBusinessServiceImpl implements IAiModelBusinessService
             return new ArrayList<>();
         }
 
-        models = models.stream().filter(model -> availableProviderIds.contains(model.getProviderId()) || relayModelIds.contains(model.getId())).toList();
+        Set<Long> keyed = keyedModels.providerIds();
+        Set<Long> dedicated = keyedModels.dedicatedModelIds();
+        models = models.stream().filter(model -> availableProviderIds.contains(model.getProviderId())
+                && (keyed.contains(model.getProviderId()) || dedicated.contains(model.getId()))
+                || relayModelIds.contains(model.getId())).toList();
         modelDefinitions.preload(models);
 
         if (CollectionUtil.isEmpty(models))
@@ -364,6 +370,8 @@ public class AiModelBusinessServiceImpl implements IAiModelBusinessService
         // preload 会把旧 capability_json 转为内存能力。只有已落入能力子表的模型，
         // 才必须具备显式业务能力绑定；否则历史模型会被误判成“模型池全部失效”。
         Set<Long> structuredModelIds = modelDefinitions.structuredModelIds(orderedModelIds);
+        Set<Long> keyed = keyedModels.providerIds();
+        Set<Long> dedicated = keyedModels.dedicatedModelIds();
         for (Long id : orderedModelIds)
         {
             AidAiModel model = modelById.get(id);
@@ -372,7 +380,9 @@ public class AiModelBusinessServiceImpl implements IAiModelBusinessService
                 // 无效 ID（已删除 / 已停用 / 从未存在），跳过但不报错
                 continue;
             }
-            if (!availableProviderIds.contains(model.getProviderId()) && !relayModelIds.contains(model.getId()))
+            boolean callable = availableProviderIds.contains(model.getProviderId())
+                    && (keyed.contains(model.getProviderId()) || dedicated.contains(model.getId()));
+            if (!callable && !relayModelIds.contains(model.getId()))
             {
                 // 模型对应的供应商已停用 / 已删除，视为该模型不可用
                 continue;

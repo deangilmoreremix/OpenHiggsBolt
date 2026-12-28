@@ -5729,6 +5729,8 @@ REDIS_DATABASE=0
 TOKEN_SECRET=
 # Encrypts each user's MuAPI key. Generated when empty; keep it backed up and do not change it.
 SMARTDRAMA_KEY_ENCRYPTION_SECRET=
+# Public address of the site (media links). Empty: derived from the HTTPS domain or the public IP.
+AID_PUBLIC_URL=
 # Creators sign in only through Clerk (CLERK_SIGN_IN.md). Without AID_CLERK_INSTANCES nobody can sign in.
 AID_CLERK_ENABLED=true
 AID_CLERK_INSTANCES=
@@ -5777,6 +5779,8 @@ REDIS_DATABASE=0
 TOKEN_SECRET=
 # Encrypts each user's MuAPI key. Generated when empty; keep it backed up and do not change it.
 SMARTDRAMA_KEY_ENCRYPTION_SECRET=
+# Public address of the site (media links). Empty: derived from the HTTPS domain or the public IP.
+AID_PUBLIC_URL=
 # Creators sign in only through Clerk (CLERK_SIGN_IN.md). Without AID_CLERK_INSTANCES nobody can sign in.
 AID_CLERK_ENABLED=true
 AID_CLERK_INSTANCES=
@@ -5975,6 +5979,8 @@ REDIS_DATABASE=0
 TOKEN_SECRET=
 # Encrypts each user's MuAPI key. Generated when empty; keep it backed up and do not change it.
 SMARTDRAMA_KEY_ENCRYPTION_SECRET=
+# Public address of the site (media links). Empty: derived from the HTTPS domain or the public IP.
+AID_PUBLIC_URL=
 # Creators sign in only through Clerk (CLERK_SIGN_IN.md). Without AID_CLERK_INSTANCES nobody can sign in.
 AID_CLERK_ENABLED=true
 AID_CLERK_INSTANCES=
@@ -6085,6 +6091,12 @@ EOF
   if [[ -z "$(conf_get SMARTDRAMA_KEY_ENCRYPTION_SECRET '')" ]]; then
     conf_set SMARTDRAMA_KEY_ENCRYPTION_SECRET "$(gen_secret)"
   fi
+  if [[ -z "$(conf_get AID_PUBLIC_URL '')" ]]; then
+    local publicUrl
+    publicUrl="$(default_public_url "$(conf_get HTTPS_ENABLED false)" "$(conf_get HTTPS_PUBLIC_DOMAIN '')" \
+      "$(conf_get HTTPS_PORT 443)" "$(conf_get HTTP_PORT 80)")"
+    [[ -z "${publicUrl}" ]] || conf_set AID_PUBLIC_URL "${publicUrl}"
+  fi
   write_deployment_descriptor systemd "${CONF}"
   return 0
 }
@@ -6168,6 +6180,8 @@ REDIS_DATABASE=0
 TOKEN_SECRET=
 # Encrypts each user's MuAPI key. Generated when empty; keep it backed up and do not change it.
 SMARTDRAMA_KEY_ENCRYPTION_SECRET=
+# Public address of the site (media links). Empty: derived from the HTTPS domain or the public IP.
+AID_PUBLIC_URL=
 # Creators sign in only through Clerk (CLERK_SIGN_IN.md). Without AID_CLERK_INSTANCES nobody can sign in.
 AID_CLERK_ENABLED=true
 AID_CLERK_INSTANCES=
@@ -6211,6 +6225,13 @@ EOF
       ok "${key} 留空，已自动生成强随机值写入 .env"
     fi
   done
+  if [[ -z "$(env_get AID_PUBLIC_URL '')" ]]; then
+    local publicUrl httpsOn=false
+    docker_profile_enabled https && httpsOn=true
+    publicUrl="$(default_public_url "${httpsOn}" "$(env_get HTTPS_PUBLIC_DOMAIN '')" \
+      "$(env_get HTTPS_PORT 443)" "$(env_get HTTP_PORT 80)")"
+    [[ -z "${publicUrl}" ]] || env_set AID_PUBLIC_URL "${publicUrl}"
+  fi
   if docker_profile_enabled mysql; then
     for key in MYSQL_ROOT_PASSWORD DB_PASSWORD; do
       if [[ -z "$(env_get "${key}" '')" ]]; then
@@ -7856,6 +7877,15 @@ detect_public_ipv4() {
     done
   fi
   return 1
+}
+
+default_public_url() { # default_public_url <https?> <domain> <https port> <http port>
+  local https="$1" domain="$2" port="$4" ip
+  if [[ "${https}" == "true" && -n "${domain}" && "${domain}" != "www.example.com" ]]; then
+    [[ "$3" == "443" ]] && echo "https://${domain}" || echo "https://${domain}:$3"
+  elif ip="$(detect_public_ipv4)"; then
+    [[ "${port}" == "80" ]] && echo "http://${ip}" || echo "http://${ip}:${port}"
+  fi
 }
 
 print_https_guidance() { # print_https_guidance <模式> <配置文件> <公网IP或空> <管理端路径>

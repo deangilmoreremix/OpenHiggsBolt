@@ -9,6 +9,7 @@ import { uploadFileToOssWithToast } from '@/utils/ossUpload'
 import { audioFieldContract, audioInitialParameters, audioParameterErrors, audioParametersWithPrompt, audioSet } from '@/utils/audioModelContract'
 import { validateStudioAudioAttachment } from '@/utils/studio/studioAudioInput'
 import { StudioAudioCapabilityFields } from '@/components/studio/composer/StudioAudioCapabilityPanel'
+import { ModelSelectDropdown } from '~/components/steps/ModelSelectDropdown'
 
 export interface StoryboardSoundtrackSource {
   projectId: string
@@ -43,6 +44,7 @@ export function StoryboardSoundtrackModal({ source, onClose }: { source: Storybo
   const [loading, setLoading] = useState(true)
   const [modelCode, setModelCode] = useState('')
   const [mode, setMode] = useState('')
+  const [pickerOpen, setPickerOpen] = useState(false)
   const [prompt, setPrompt] = useState('')
   const [parameters, setParameters] = useState<Record<string, unknown>>({})
   const [task, setTask] = useState<SoundtrackTask>()
@@ -147,9 +149,11 @@ export function StoryboardSoundtrackModal({ source, onClose }: { source: Storybo
         onClick={() => void execute(true)}>Generate</Button>]}>
     <Form layout="vertical" disabled={disabled}>
       <Form.Item label="Model">
-        <Select aria-label="Model" loading={loading} value={modelCode || undefined}
-          placeholder={loading ? 'Reading models' : 'No models available'}
-          options={models.map(model => ({ value: model.modelCode, label: model.modelName }))} onChange={model => choose(model)} />
+        {models.length ? <ModelSelectDropdown value={{ id: modelCode, name: selected?.modelName ?? '' }}
+          options={models.map(model => ({ id: model.modelCode, name: model.modelName }))} expanded={pickerOpen}
+          onToggle={() => setPickerOpen(open => !disabled && !open)} onClose={() => setPickerOpen(false)}
+          onSelect={option => { setPickerOpen(false); choose(option.id) }} />
+          : <Typography.Text type="secondary">{loading ? 'Reading models' : 'No models available'}</Typography.Text>}
       </Form.Item>
       <Form.Item label="Capability">
         <Select aria-label="Capability" value={mode || undefined}

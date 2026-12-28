@@ -134,7 +134,7 @@ class MuapiTest {
 
     @Test
     void imageSubmitsAndPolls() {
-        MuapiImageProviderClient client = new MuapiImageProviderClient(api);
+        MuapiImageProviderClient client = new MuapiImageProviderClient(api, null);
         MediaImageGenerateRequest request = new MediaImageGenerateRequest();
         request.setPrompt("a fox");
         request.setSize("1K");
@@ -186,7 +186,7 @@ class MuapiTest {
 
         MediaImageGenerateRequest image = new MediaImageGenerateRequest();
         image.setOptions(Map.of("referenceImages", List.of("https://v.example/a.png"), "resolution", "4K"));
-        new MuapiImageProviderClient(api).submit(config("seedvr2-image-upscale"), image);
+        new MuapiImageProviderClient(api, null).submit(config("seedvr2-image-upscale"), image);
         assertEquals(Map.of("image_url", "https://v.example/a.png", "resolution", "4k"), bodies.get(2));
 
         lipSync.setOptions(Map.of("video_url", "/profile/a.mp4", "audio_url", "https://v.example/a.wav"));
@@ -263,7 +263,7 @@ class MuapiTest {
             submitStatus = status;
             submitBody = "{}";
             requests.clear();
-            ProviderSubmitResult result = new MuapiImageProviderClient(api)
+            ProviderSubmitResult result = new MuapiImageProviderClient(api, null)
                     .submit(config("nano-banana-2"), request);
             assertNull(result.getProviderTaskId(), "status " + status);
             assertNull(result.getConfirmedFailureCode(), "status " + status);
@@ -277,7 +277,7 @@ class MuapiTest {
         submitBody = "{\"detail\":\"bad key " + KEY + "\"}";
         MediaImageGenerateRequest request = new MediaImageGenerateRequest();
         request.setPrompt("a fox");
-        ProviderSubmitResult result = new MuapiImageProviderClient(api).submit(config("nano-banana-2"), request);
+        ProviderSubmitResult result = new MuapiImageProviderClient(api, null).submit(config("nano-banana-2"), request);
         assertEquals("PROVIDER_REQUEST_REJECTED", result.getConfirmedFailureCode());
         assertFalse(JSON.toJSONString(result).contains(KEY));
     }
@@ -288,7 +288,7 @@ class MuapiTest {
         config.setApiKey(null);
         MediaImageGenerateRequest request = new MediaImageGenerateRequest();
         request.setPrompt("a fox");
-        assertThrows(RuntimeException.class, () -> new MuapiImageProviderClient(api).submit(config, request));
+        assertThrows(RuntimeException.class, () -> new MuapiImageProviderClient(api, null).submit(config, request));
         assertThrows(RuntimeException.class, () -> Muapi.requireKey(config));
         assertTrue(requests.isEmpty());
     }

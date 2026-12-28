@@ -25,6 +25,7 @@ public class OfficialAudioClientContract {
         JsonNode configured;
         try { configured = JSON.readTree(model.getCapabilityJson()); }
         catch (Exception invalid) { return null; }
+        if (configured.path("muapiDubbing").asBoolean()) return dubbing(configured);
         String operation = configured.path("officialAudioOperation").asText("");
         if (operation.isBlank()) return null;
         JsonNode contract = contracts.contract(operation);
@@ -77,6 +78,19 @@ public class OfficialAudioClientContract {
         }
         result.put("minimumBillableSeconds", operation.startsWith("sonilo.") ? 10 : 0);
         return result;
+    }
+
+    /** MuAPI video translate: one source video and a target language; the result is a video. */
+    private Map<String, Object> dubbing(JsonNode configured) {
+        Map<String, Object> schema = Map.of("type", "object", "required", List.of("video_url", "language"),
+                "properties", Map.of(
+                        "video_url", Map.of("type", "string", "title", "Source video"),
+                        "language", Map.of("type", "string", "title", "Target language",
+                                "enum", JSON.convertValue(configured.path("languages"), List.class),
+                                "default", configured.path("defaultLanguage").asText())));
+        return Map.of("schema", schema, "resultKind", "video", "managedFields", List.of(), "promptPath", "",
+                "files", Map.of("video_url", Map.of("mediaType", "VIDEO", "maxDurationSeconds", 120)),
+                "sharedChoices", Map.of(), "rules", List.of(), "choiceLabels", Map.of(), "minimumBillableSeconds", 0);
     }
 
     private List<Map<String, Object>> rules(String operation, JsonNode schema) {

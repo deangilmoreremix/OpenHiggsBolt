@@ -140,6 +140,8 @@ services:
       # Encrypts each user's own MuAPI key at rest. 32+ characters; changing it means users re-enter keys.
       SMARTDRAMA_KEY_ENCRYPTION_SECRET: ${SMARTDRAMA_KEY_ENCRYPTION_SECRET:-}
       # Sign-in through the main apps' Clerk (deploy/CLERK_SIGN_IN.md); off by default
+      # Fills the admin's "Resource access URL" on first start; aid.sh derives it from the domain or public IP
+      AID_PUBLIC_URL: ${AID_PUBLIC_URL:-}
       AID_CLERK_ENABLED: ${AID_CLERK_ENABLED:-true}
       AID_CLERK_INSTANCES: ${AID_CLERK_INSTANCES:-}
       AID_CLERK_SESSION_MAX_MINUTES: ${AID_CLERK_SESSION_MAX_MINUTES:-60}
