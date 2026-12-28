@@ -16,7 +16,7 @@ The studios are listed in a collapsible menu down the left side. Inside a studio
 until you click "Menu" in the top-left corner or press Shift+F; the choice is remembered.
 
 ## Where in the app
-Any /studio page. AI Apps, Library and GO-Viral always show the menu. On a phone, open it with the menu button.
+Any /studio page. AI Apps, Library, GO-Viral and GO AI Studio always show the menu. On a phone, open it with the menu button.
 
 ## Depends on
 Nothing. Choices are kept in the browser (`sv:sidebar`, `sv:studioFocus`).

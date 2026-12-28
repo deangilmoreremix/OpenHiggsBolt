@@ -14,7 +14,7 @@ describe('full-screen studio mode', () => {
     expect(result.current).toMatchObject({ focusRoute: true, hidden: true });
   });
 
-  it.each(['apps', 'library', 'go-ai-viral'])('keeps the menu on the %s page', (tab) => {
+  it.each(['apps', 'library', 'go-ai-viral', 'muapi-studio'])('keeps the menu on the %s page', (tab) => {
     const { result } = renderHook(() => useStudioFocus(tab));
     expect(result.current).toMatchObject({ focusRoute: false, hidden: false });
   });

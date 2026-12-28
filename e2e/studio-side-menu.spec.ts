@@ -13,7 +13,7 @@ test.describe('Studio side menu on desktop', () => {
     await showStudioMenu(page);
     const groups = page.locator('aside nav [role="group"]');
     expect(await groups.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).toEqual([
-      'Plan', 'Images', 'Video & Audio', 'Finish', 'Automate',
+      'Start here: check prices', 'Plan', 'Images', 'Video', 'Voice & Audio', 'Ready-Made Formats', 'Edit', 'Sell & Outreach', 'Automate',
     ]);
     await page.keyboard.press('Shift+F');
     await expect(page.locator('aside nav')).toHaveCount(0);

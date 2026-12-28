@@ -5,8 +5,9 @@ import { useCallback, useEffect, useState } from 'react';
 // bar are hidden by default. The "Menu" button or Shift+F brings them back, and the choice is remembered.
 const STORAGE_KEY = 'sv:studioFocus'; // 'off' = the user wants the menu and top bar in studios
 
-// Pages for browsing rather than making keep the menu.
-const BROWSE_TABS = new Set(['apps', 'library', 'go-ai-viral']);
+// Pages for browsing rather than making keep the menu. GO AI Studio is where people compare model prices before
+// picking a studio, so it keeps the menu too.
+const BROWSE_TABS = new Set(['apps', 'library', 'go-ai-viral', 'muapi-studio']);
 
 const savedChoice = () => {
   try { return localStorage.getItem(STORAGE_KEY) !== 'off'; } catch { return true; }
