@@ -299,8 +299,11 @@ def write_act(name, lines, t_lo, t_hi):
         body.append(f'<video id="c{i}" class="clip" src="{c.get("src", "assets/master30.mp4")}" data-start="{c["t"]}" data-duration="{c["d"]}" '
                     f'data-media-start="{c["ms"]}" data-track-index="0" muted playsinline></video>')
         tw.append(f'tl.fromTo("#c{i}",{{scale:1.10}},{{scale:1.075,duration:{c["d"]},ease:"none"}},{c["t"]});')
-        if c["match"]:
-            body.append(f'<div id="lb{i}" class="clip lbl" data-start="{c["t"] + 0.15:.3f}" data-duration="{max(0.5, c["d"] - 0.3):.3f}" data-track-index="3">{c["label"]}</div>')
+        # Keep each tool label inside its own shot (so it never overlaps the next label) and
+        # leave it out when the shot is too short to show the 0.25 s entrance plus a short hold.
+        lbl_dur = min(max(0.5, c["d"] - 0.3), c["d"] - 0.15)
+        if c["match"] and lbl_dur >= 0.3:
+            body.append(f'<div id="lb{i}" class="clip lbl" data-start="{c["t"] + 0.15:.3f}" data-duration="{lbl_dur:.3f}" data-track-index="3">{c["label"]}</div>')
             tw.append(f'tl.from("#lb{i}",{{opacity:0,y:-8,duration:.25,ease:"power2.out"}},{c["t"] + 0.15:.3f});')
     for j, k in enumerate(caps):
         body.append(f'<div id="cap{j}" class="clip cap" data-start="{k["t"]}" data-duration="{k["d"]}" data-track-index="2"><span>{k["text"]}</span></div>')

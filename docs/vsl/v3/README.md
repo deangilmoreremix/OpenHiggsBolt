@@ -3,7 +3,7 @@
 Rebuild of the v2.5 master (847.7 s) with no gaps, no replays, and b-roll that matches each narrated line.
 
 ## How it was made
-- OpenMontage **Hybrid** pipeline (`pipeline_defs/hybrid.yaml`). Render runtime **HyperFrames**, chosen by the owner (Remotion is not installed). B-roll source: footage already in the master ($0, no MuAPI, no stock).
+- OpenMontage **Hybrid** pipeline (`pipeline_defs/hybrid.yaml`). Render runtime **HyperFrames**, chosen by the owner (Remotion is not installed). B-roll source: footage already in the master ($0, no stock), plus real in-app recordings (`docs/vsl/v3/extra-broll/`, $0) and four generated MuAPI clips for 98.7 to 114.3 s (see the 2026-12-28 update at the end; $0.60). The committed `public/vsl/smartvideo-go-vsl.mp4` includes them.
 - `build_v3.py` stages: `prep`, `plan`, `render_a`, `render_c`, `anchor`, `assemble`. The final join uses OpenMontage's `video_stitch`.
 - `broll-plan.json` maps every narrated line in the first act (0-177 s) and last act (733 s on) to named windows of clean app footage, cued to the spoken word. Footage is never replayed. Captions are limited to one phrase plus one tool label (Hybrid allows at most two overlay layers).
 - Middle (about 177-731 s): every silence of 1.0 s or more is cut to about half a second (84 s removed in total, including the repeated result video). Fourteen dark flashes (page reloads in the recording) show stable footage from the same screen instead. The audio is built in one pass and cut only inside silences.
@@ -70,7 +70,7 @@ Pre-deploy checks (chapter data, faststart, loudness -17.7 LUFS, poster) pass; p
 - Rebuilt the opening act with the two b-roll cue words fixed (`voices`, `publishing`), close cues kept (`ads`/`posts` 0.36 s apart), and one-frame picture intervals kept, so the picture total (470.233 s) now equals the narration total. The renderer is pinned to `hyperframes@0.10.79`, and the build stops if a re-voiced narration file is missing.
 - Checked on the new file: social publishing now starts at about 12.93 s ("posts"), the audio studio at about 132.2 s ("voices") and social publishing at about 135.0 s ("publishing"). The three re-voiced lines ("over 140 templates", "over 20 purpose tools", "nearly 40 ready made apps") re-transcribe correctly.
 - Length 764.6 s, 22,938 frames, audio 764.632 s, one silence of 1.0 s or longer. The act joins at 177.57 s and about 647.8 s are inside silence (-64 dB and -91 dB).
-- Chapter chip 12:13 moved from 647 s to 648 s so it sits in the pause before "So let's recap." (647.55 to 648.16 s). The other chips are unchanged.
+- The recap chip (shown as 10:48, 648 s) moved from 647 s to 648 s so it sits in the pause before "So let's recap." (647.55 to 648.16 s). The other chips are unchanged; "What to do next" is still 12:13 (733 s).
 
 ## Update 2026-12-28 (MuAPI price b-roll)
 
