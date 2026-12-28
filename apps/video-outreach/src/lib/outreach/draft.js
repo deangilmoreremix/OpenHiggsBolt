@@ -701,6 +701,9 @@ export const contactValues = (c = {}) => {
 
 // ---------------------------------------------------------------- campaign
 
+// Where the greeting audio starts on the timeline. It is always the very start (the Record step asks for a pause there); the name card and the
+// greeting cover (VO-09) start from the same value so they stay in step with the audio if this ever moves.
+const GREETING_START = 0;
 // The greeting track must be as long as the longest greeting (and the lip-synced intro): the
 // player stops a clip's audio at its end, so a longer name would otherwise be cut off.
 const clipsTimeline = (draft, variants = {}, lipsync = null) => {
@@ -755,7 +758,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
     : [recording];
   // Same audio: no greeting track; everyone hears the recording as it is.
   const voiceTrack = same ? null : { id: `track-voiceover-${id}`, type: 'audio', name: 'Voiceover', muted: false, solo: false,
-    items: [{ id: `speech-outreach-${id}`, type: 'audio', role: 'voiceover', name: 'Greeting', src: draft.voice.fallbackUrl, volume: 1, tts, start: 0, end: greetingSeconds }] };
+    items: [{ id: `speech-outreach-${id}`, type: 'audio', role: 'voiceover', name: 'Greeting', src: draft.voice.fallbackUrl, volume: 1, tts, start: GREETING_START, end: GREETING_START + greetingSeconds }] };
 
   // Website background: each contact's site screenshot full frame (scrolling), the recording in a round
   // bubble on top (Multi-Cam picture-in-picture, which the public player draws).
@@ -780,7 +783,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
   // Personal additions from the editor (src/lib/outreach/editTools.js personalTracks): text with {{tokens}} and the
   // prospect's website as B-roll, on top of everything, filled in for each prospect.
   // VO-09: the name card and the optional cover (held still / their picture) while the greeting plays; nothing unless the customer chose it.
-  tracks.push(...greetingCoverTracks(draft.greetingCover, T, { greetingSeconds, videoSeconds, personal, synced: !!synced, website }));
+  tracks.push(...greetingCoverTracks(draft.greetingCover, T, { greetingSeconds, videoSeconds, personal, synced: !!synced, website, greetingStart: GREETING_START, variants, fallbackSeconds: Number(draft.voice.fallbackDuration) || 0, contactIds: (draft.contacts || []).map((c) => String(c.id)) }));
   if (typeof extraTracks === 'function') tracks.push(...extraTracks(T));
   // Their pictures (opening / closing frame, scenes, logo overlay): clips whose picture is each prospect's own link value; a prospect without one just does not get that clip.
   tracks.push(...sceneTracks(draft.scenes, T));

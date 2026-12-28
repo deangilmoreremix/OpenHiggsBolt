@@ -3141,7 +3141,7 @@ export function OutreachStudio() {
       // VO-09: the still of the presenter and where their first words start, for the name card and the greeting cover (nothing changes without a choice).
       if (draft.greetingCover) {
         const { prepareGreetingCover } = await import('../lib/outreach/greetingCoverRun.js');
-        draft.greetingCover = await prepareGreetingCover({ draft, upload: (f) => uploadToStorage(f, { signal: abort.signal, kind: 'image' }), signal: abort.signal });
+        draft.greetingCover = await prepareGreetingCover({ draft, upload: (f) => uploadToStorage(f, { signal: abort.signal, kind: 'image' }), signal: abort.signal, ask: async (q) => globalThis.confirm?.(`${q.title}\n\n${q.message}`) ?? false });
         persist();
       }
       const built = buildCampaignProject({ ...draft, captions: outputCaptions(), chapters: outputChapters() }, { variants, lipsync, extraTracks, aspect });

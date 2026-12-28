@@ -77,15 +77,32 @@ export function greetingCoverTokens(c) {
 }
 
 /**
- * The seconds the cover and the card last: the longest greeting (the voiceover's real duration), never past the recording, and never past
- * the start of the presenter's own first words when that is known (`introEnd`): the cover must not hide what they say.
- * 0 when there is nothing to cover.
+ * The seconds the cover and the card last: the greeting's real duration (the campaign's longest by default, one prospect's own when given),
+ * never past the recording, and never past the start of the presenter's own first words when that is known (`introEnd`): the cover must
+ * not hide what they say. `start` is where the greeting begins on the timeline (the voiceover track's start; 0 today), so the window is
+ * measured from there. 0 when there is nothing to cover.
  */
-export function coverWindow(c, { greetingSeconds = 0, videoSeconds = 0 } = {}) {
+export function coverWindow(c, { greetingSeconds = 0, videoSeconds = 0, start = 0 } = {}) {
   const n = normalizeGreetingCover(c);
+  const s = Math.max(0, Number(start) || 0);
   const g = Number(greetingSeconds) || 0; const v = Number(videoSeconds) || 0;
-  const end = Math.min(g, v || g, n.introEnd || Infinity);
+  const end = Math.min(g, v ? v - s : g, n.introEnd ? n.introEnd - s : Infinity);
   return end >= 0.5 ? round(end) : 0;
+}
+
+/**
+ * Each prospect's own end of the cover and card (seconds on the timeline): { [contactId]: end }. Built from the prospect's own voiceover
+ * duration. A listed prospect with no voiceover of their own hears the campaign's fallback greeting, so they get that recording's measured
+ * length (`fallbackSeconds`); with no measured length they are left out and keep the campaign-wide end. An end at or before `start` hides the
+ * clips for that prospect (their greeting is too short to cover).
+ */
+export function coverEndsByContact(c, variants, { videoSeconds = 0, start = 0, fallbackSeconds = 0, contactIds = [] } = {}) {
+  const out = {};
+  const put = (id, d) => { out[id] = round((Number(start) || 0) + coverWindow(c, { greetingSeconds: d, videoSeconds, start })); };
+  for (const [id, v] of Object.entries(variants || {})) { const d = Number(v?.duration); if (d > 0) put(id, d); }
+  const f = Number(fallbackSeconds);
+  if (f > 0) for (const id of contactIds || []) if (!(String(id) in out)) put(String(id), f);
+  return out;
 }
 
 /** Why the cover cannot do what was chosen (shown to the customer), or null. */
@@ -101,43 +118,51 @@ export function coverProblem(c, { synced = false, website = false, personal = tr
   return null;
 }
 
-const pct = (c, T) => { const { start, end, ...rest } = c; return { ...rest, left: (start / T) * 100, width: ((Math.min(end, T) - start) / T) * 100 }; };
+const pctClip = (c, T, ends = null) => {
+  const { start, end, ...rest } = c;
+  return { ...rest, left: (start / T) * 100, width: ((Math.min(end, T) - start) / T) * 100, ...(ends && Object.keys(ends).length ? { endByContact: ends } : {}) };
+};
 
 /**
  * The extra tracks for a video `T` seconds long. Same shape as scenes.sceneTracks: clips with left/width in % of T.
- * @param o { greetingSeconds, videoSeconds, personal (the greeting says a name), synced (paid lip-sync is on), website (website background) }
+ * @param o { greetingSeconds (the longest), videoSeconds, personal (the greeting says a name), synced (paid lip-sync is on), website (website background),
+ *   greetingStart (where the greeting audio starts on the timeline: the voiceover track's start), variants ({ [contactId]: { duration } }: each prospect's own greeting), fallbackSeconds + contactIds (the fallback greeting's measured length, heard by a listed prospect with no greeting of their own) }
+ *   The clips end at the campaign-wide window; each prospect that has a measured greeting gets its own shorter end (`endByContact`, read by timelineToComposition).
  */
-export function greetingCoverTracks(c, T, { greetingSeconds = 0, videoSeconds = 0, personal = true, synced = false, website = false } = {}) {
+export function greetingCoverTracks(c, T, { greetingSeconds = 0, videoSeconds = 0, personal = true, synced = false, website = false, greetingStart = 0, variants = null, fallbackSeconds = 0, contactIds = [] } = {}) {
   const n = normalizeGreetingCover(c); const len = Number(T) > 0 ? Number(T) : 0;
   if (!len || !personal || !greetingCoverActive(n)) return [];
-  const end = Math.min(coverWindow(n, { greetingSeconds, videoSeconds }), len);
-  if (!(end >= 0.5)) return [];
+  const at = Math.max(0, Number(greetingStart) || 0);
+  const end = Math.min(at + coverWindow(n, { greetingSeconds, videoSeconds, start: at }), len);
+  if (!(end - at >= 0.5)) return [];
+  const ends = coverEndsByContact(n, variants, { videoSeconds, start: at, fallbackSeconds, contactIds });
+  const pct = (clip) => pctClip(clip, len, ends);
   const tracks = [];
   const cover = !synced && n.mode !== 'none' && !(n.mode === 'freeze' && (website || !n.still));
   if (cover && n.mode === 'freeze') {
     tracks.push({ id: 'track-greeting-freeze', type: 'video', name: 'Greeting cover (held still)', muted: true, solo: false, items: [pct({
-      id: 'greeting-freeze', start: 0, end, type: 'image', src: n.still.url, fit: 'cover', fadeIn: 0.15, fadeOut: 0.25,
+      id: 'greeting-freeze', start: at, end, type: 'image', src: n.still.url, fit: 'cover', fadeIn: 0.15, fadeOut: 0.25,
       // A held picture that does not move at all can look like a freeze-up: an optional, very slow push in keeps it alive.
-      ...(n.drift ? { keyframes: { scale: [{ t: 0, v: 1, easing: 'linear' }, { t: end, v: 1.03, easing: 'linear' }] } } : {}),
-    }, len)] });
+      ...(n.drift ? { keyframes: { scale: [{ t: 0, v: 1, easing: 'linear' }, { t: end - at, v: 1.03, easing: 'linear' }] } } : {}),
+    })] });
   }
   if (cover && n.mode === 'cutaway') {
     const asset = cutawayAsset(n);
     tracks.push({ id: 'track-greeting-cutaway', type: 'video', name: 'Greeting cover (their picture)', muted: true, solo: false, items: [
-      pct({ id: 'greeting-cutaway-plate', start: 0, end, type: 'image', src: PLATE, fit: 'cover', fadeIn: 0.15, fadeOut: 0.25 }, len),
-      pct({ id: 'greeting-cutaway', start: 0, end, type: 'image', src: `{{${asset.token}}}`, fit: 'contain', transform: { x: 0, y: 0, scale: 0.8, rotation: 0 }, fadeIn: 0.15, fadeOut: 0.25 }, len),
+      pct({ id: 'greeting-cutaway-plate', start: at, end, type: 'image', src: PLATE, fit: 'cover', fadeIn: 0.15, fadeOut: 0.25 }),
+      pct({ id: 'greeting-cutaway', start: at, end, type: 'image', src: `{{${asset.token}}}`, fit: 'contain', transform: { x: 0, y: 0, scale: 0.8, rotation: 0 }, fadeIn: 0.15, fadeOut: 0.25 }),
     ] });
   }
   const over = [];
   if (n.nameCard.on) {
     const spot = CARD_SPOTS[n.nameCard.position];
     // 1000x250 strap: its height is 4/9 of its width in a 16:9 frame (it keeps its own ratio).
-    const clip = overlayClip(newOverlay('lower', { id: 'greeting-name-card', start: 0, end, text: '{{firstname}}', title: n.nameCard.company ? '{{d company ""}}' : '', template: n.nameCard.template, left: spot.left, top: spot.top, width: 40, height: 17.8 }));
-    over.push(pct({ ...clip, requires: ['firstname'] }, len));
+    const clip = overlayClip(newOverlay('lower', { id: 'greeting-name-card', start: at, end, text: '{{firstname}}', title: n.nameCard.company ? '{{d company ""}}' : '', template: n.nameCard.template, left: spot.left, top: spot.top, width: 40, height: 17.8 }));
+    over.push(pct({ ...clip, requires: ['firstname'] }));
   }
   if (n.disclosure.on) {
-    const clip = overlayClip(newOverlay('text', { id: 'greeting-disclosure', start: 0, end, text: DISCLOSURE_TEXT, size: 2.6, background: true, left: 3, top: 90, width: 30, height: 6 }));
-    over.push(pct(clip, len));
+    const clip = overlayClip(newOverlay('text', { id: 'greeting-disclosure', start: at, end, text: DISCLOSURE_TEXT, size: 2.6, background: true, left: 3, top: 90, width: 30, height: 6 }));
+    over.push(pct(clip));
   }
   if (over.length) tracks.push({ id: 'track-greeting-card', type: 'video', name: 'Name card', muted: false, solo: false, items: over });
   return tracks;
