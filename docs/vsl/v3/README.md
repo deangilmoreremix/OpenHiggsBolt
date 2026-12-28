@@ -86,3 +86,9 @@ Pre-deploy checks (chapter data, faststart, loudness -17.7 LUFS, poster) pass; p
   - 111.3 to 114.3 s, "more late nights, more Sunday night rendering": a 2 a.m. desk with a progress bar, a clock and the editor rubbing his face.
 - These are illustrative generated scenes, not app footage. Cost: 4 x $0.15 = $0.60 (quoted by MuAPI before running; balance $19.21 to $18.61), logged as runs 35 to 38 in `docs/vsl/v2/spend.md`, which now totals $11.00 against the original $5 cap.
 - Only the picture between 98.7 and 114.3 s changed. Outside it the opening act matches the previous build at 43 to 48 dB PSNR (re-render encoder noise), the rest is identical, and the audio is byte-identical. Length 764.6 s, 22,938 frames, one silence of 1.0 s or longer, seams in silence at -64 dB and -91 dB.
+
+## Update 2026-12-28 (tool labels kept inside their shot)
+
+- A review found that two very short opening-act shots ("video pages", 0.36 s at 12.52 s, and "images", 0.42 s at 130.8 s) got a tool label that outlasted the shot: "VIDEO PAGES" overlapped "SOCIAL PUBLISHING" in the same position for 0.14 s, and "IMAGES" overlapped the next label for 0.08 s. Five more labels ran 0.01 to 0.13 s past their shot.
+- `write_act` now clamps every label to its own shot and leaves it out when the shot is under 0.45 s, so those two labels are gone and the rest end with their shot. Act A was re-rendered and the file re-assembled.
+- Checked on the new file: audio byte-identical to the previous build; picture identical outside the opening act and within encoder noise inside it (52 to 61 dB PSNR); 764.6 s, 22,938 frames, one silence of 1.0 s or longer.
