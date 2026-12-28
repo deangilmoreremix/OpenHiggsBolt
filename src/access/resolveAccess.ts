@@ -1,7 +1,6 @@
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { getSupabaseAdmin } from '@/lib/supabaseServer';
 import {
-  ENTITLEMENTS,
   hasSmartVideoGo,
   hasSmartVideoViral,
   hasVideoOutreach,
@@ -30,6 +29,32 @@ export function isEmailOnlyClerkId(clerkUserId: string | null | undefined): bool
 }
 
 /**
+ * Who a `user_entitlements` row belongs to is decided by its `clerk_user_id`, never by its `email` (that column is not unique, and
+ * holds whatever was typed at Stripe):
+ *   user_x          the account's own row
+ *   email:<address> a guest purchase, waiting for the account that verifies the address
+ *   email:<address>#<checkout session> a further one, while that row exists: anybody can pay with somebody's address and then ask for
+ *                   the money back, which must not end what the owner of the address paid for
+ *   user_x#<row id> a guest purchase claimed by an account that already had a row. It stays a row of its own, because one row has
+ *                   one status and one Stripe customer/subscription: renewals, cancellations and refunds keep matching each purchase.
+ * `user_purchases.clerk_user_id` holds the key of the row the purchase is on.
+ */
+const LINKED_ROW_SEPARATOR = '#';
+
+/** The row key for a new guest purchase. */
+export async function newGuestRowKey(email: string, checkoutSessionId: string): Promise<string> {
+  const key = emailOnlyClerkId(email);
+  const { data, error } = await getSupabaseAdmin().from('user_entitlements').select('id').eq('clerk_user_id', key).maybeSingle();
+  if (error) throw new Error(`user_entitlements read failed: ${error.message}`);
+  return data ? `${key}${LINKED_ROW_SEPARATOR}${checkoutSessionId}` : key;
+}
+
+/** The Clerk user id in an account's own or linked row key. */
+export function accountIdOfRowKey(rowKey: string): string {
+  return isEmailOnlyClerkId(rowKey) ? rowKey : rowKey.split(LINKED_ROW_SEPARATOR)[0];
+}
+
+/**
  * The addresses Clerk has VERIFIED for the signed-in user. These decide the super user and who owns a purchase made by email, and
  * anyone can add an address they do not own to their account, where it stays unverified.
  */
@@ -55,60 +80,103 @@ function checkRead(error: { message: string } | null, { throwOnReadError }: Read
   if (error && throwOnReadError) throw new Error(`user_entitlements read failed: ${error.message}`);
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- rows come from an untyped client
+type EntitlementRow = Record<string, any>;
+
+/** The row with this key and the ones linked to it (`<key>#...`). For an account id: its own row and the guest purchases it claimed. */
+export async function readAccountRows(key: string, options: ReadOptions = {}): Promise<EntitlementRow[]> {
+  const { data, error } = await getSupabaseAdmin().from('user_entitlements').select('*').like('clerk_user_id', `${key}%`);
+  checkRead(error, options);
+  // The pattern finds too much: longer ids, and "_" (part of every Clerk id) matches any character.
+  return ((data || []) as EntitlementRow[]).filter(
+    (row) => row.clerk_user_id === key || String(row.clerk_user_id).startsWith(`${key}${LINKED_ROW_SEPARATOR}`)
+  );
+}
+
+/** What the rows give together. A row that is refunded, cancelled or pending adds nothing to the others. */
+function combineRows(userId: string, rows: EntitlementRow[]): EntitlementRow | null {
+  const base = rows.find((row) => row.clerk_user_id === userId) || rows[0];
+  const qualifying = rows.filter((row) => isQualifyingStatus(row.status));
+  if (!base || qualifying.length === 0) return base || null;
+  return {
+    ...base,
+    status: qualifying.includes(base) ? base.status : qualifying[0].status,
+    entitlements: Object.assign({}, ...qualifying.map((row) => row.entitlements || {})),
+  };
+}
+
 /**
- * When a buyer paid without a Clerk account, the webhook records the purchase
- * under an `email:<email>` placeholder row (see recordEmailOnlyPurchase).
- * That placeholder can never satisfy hasSmartVideoGo for a real Clerk user,
- * because isEmailOnlyClerkId() never matches a genuine Clerk userId.
- *
- * This helper adopts the placeholder: it repoints clerk_user_id to the real
- * Clerk userId so the purchase becomes visible to resolveSmartVideoAccess.
- * It is safe to call repeatedly — subsequent calls find no placeholder and
- * return null.
+ * Moves the guest purchases waiting under these addresses to the account, and returns the moved rows. ONLY pass addresses that
+ * Clerk says this account has VERIFIED. A purchase that is refunded, cancelled or still pending stays where it is, so claiming can
+ * never revive it; if it becomes active again, the next call moves it. Safe to repeat and to run twice at once.
  */
-async function adoptEmailOnlyPlaceholder(userId: string, options: ReadOptions = {}): Promise<{ clerk_user_id: string; email: string; entitlements: any; status: string; source: string } | null> {
-  const verifiedEmails = await getVerifiedEmailsForUser(userId);
+export async function claimVerifiedPurchases(
+  userId: string,
+  verifiedEmails: string[],
+  options: ReadOptions = {}
+): Promise<EntitlementRow[]> {
+  const keys = [...new Set(verifiedEmails.map(emailOnlyClerkId))];
+  if (keys.length === 0) return [];
+
+  const waiting = (await Promise.all(keys.map((key) => readAccountRows(key, options))))
+    .flat()
+    .filter((row) => isQualifyingStatus(row.status));
+  if (waiting.length === 0) return [];
+
   const supabase = getSupabaseAdmin();
+  const { data: own, error: ownError } = await supabase
+    .from('user_entitlements')
+    .select('id')
+    .eq('clerk_user_id', userId)
+    .maybeSingle();
+  checkRead(ownError, options);
 
-  for (const email of verifiedEmails) {
-    const normalizedEmail = email.toLowerCase().trim();
-    const { data: emailRow, error: readError } = await supabase
-      .from('user_entitlements')
-      .select('*')
-      .eq('email', normalizedEmail)
-      .maybeSingle();
-    checkRead(readError, options);
+  let hasOwnRow = Boolean(own);
+  const claimed: EntitlementRow[] = [];
+  for (const row of waiting) {
+    const moveTo = (target: string) =>
+      supabase
+        .from('user_entitlements')
+        .update({ clerk_user_id: target, updated_at: new Date().toISOString() })
+        .eq('id', row.id)
+        .eq('clerk_user_id', row.clerk_user_id);
+    const linkedKey = `${userId}${LINKED_ROW_SEPARATOR}${row.id}`;
 
-    if (!emailRow || !isEmailOnlyClerkId(emailRow.clerk_user_id)) {
-      continue;
+    let target = hasOwnRow ? linkedKey : userId;
+    let { error } = await moveTo(target);
+    if (error?.code === '23505' && target === userId) {
+      // The account got its own row in the meantime.
+      target = linkedKey;
+      ({ error } = await moveTo(target));
     }
-
-    const merged = (emailRow.entitlements || {}) as Record<string, boolean>;
-    const { error } = await supabase
-      .from('user_entitlements')
-      .update({
-        clerk_user_id: userId,
-        email: normalizedEmail,
-        status: 'active',
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', emailRow.id);
-
     if (error) {
-      console.error('[adoptEmailOnlyPlaceholder] failed:', error);
+      console.error('[claimVerifiedPurchases] failed:', error);
+      if (options.throwOnReadError) throw new Error(`user_entitlements update failed: ${error.message}`);
       continue;
     }
+    hasOwnRow = true;
 
-    return {
-      clerk_user_id: userId,
-      email: normalizedEmail,
-      entitlements: merged,
-      status: 'active',
-      source: emailRow.source || 'stripe',
-    };
+    // The ledger follows the row, so that a later refund or cancellation finds it.
+    const { error: ledgerError } = await supabase
+      .from('user_purchases')
+      .update({ clerk_user_id: target, updated_at: new Date().toISOString() })
+      .eq('clerk_user_id', row.clerk_user_id);
+    if (ledgerError) console.error('[claimVerifiedPurchases] ledger update failed:', ledgerError);
+
+    claimed.push({ ...row, clerk_user_id: target });
   }
+  return claimed;
+}
 
-  return null;
+/** Everything the account may use, after claiming what waits under its verified addresses. */
+async function resolveAccountRow(userId: string, verifiedEmails: string[], options: ReadOptions = {}): Promise<EntitlementRow | null> {
+  await claimVerifiedPurchases(userId, verifiedEmails, options);
+  return combineRows(userId, await readAccountRows(userId, options));
+}
+
+/** resolveAccountRow for a caller that only has the user id. */
+export async function getAccountRow(userId: string): Promise<EntitlementRow | null> {
+  return resolveAccountRow(userId, await getVerifiedEmailsForUser(userId));
 }
 
 export async function resolveSmartVideoAccess(): Promise<AccessResult> {
@@ -118,27 +186,12 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
     return { state: 'signed_out' };
   }
 
-  const supabase = getSupabaseAdmin();
-  let { data } = await supabase
-    .from('user_entitlements')
-    .select('*')
-    .eq('clerk_user_id', userId)
-    .maybeSingle();
-
   // Super user bypass: deanvideoremix.io@gmail.com gets full access to
   // everything (SmartVideo GO + go-ai-viral + reseller).
   const verifiedEmails = await getVerifiedEmailsForUser(userId);
   const isSuperUser = verifiedEmails.some((email) => isSuperUserEmail(email));
 
-  // Auto-adopt an email-only placeholder row if one exists for this user's
-  // verified email. Paid buyers who purchased before signing into Clerk are
-  // otherwise misclassified as unpaid/demo users.
-  if (!data) {
-    const adopted = await adoptEmailOnlyPlaceholder(userId);
-    if (adopted) {
-      data = adopted as any;
-    }
-  }
+  const data = await resolveAccountRow(userId, verifiedEmails);
 
   const entitlements = (data?.entitlements || {}) as UserEntitlements;
   const status = data?.status || 'inactive';
@@ -185,26 +238,11 @@ export async function resolveSmartVideoAccessForUser(
   clerkUserId: string,
   options: ReadOptions = {}
 ): Promise<AccessState | null> {
-  const supabase = getSupabaseAdmin();
-  let { data, error } = await supabase
-    .from('user_entitlements')
-    .select('*')
-    .eq('clerk_user_id', clerkUserId)
-    .maybeSingle();
-  checkRead(error, options);
-
   // Super user bypass via Clerk-verified email.
   const verifiedEmails = await getVerifiedEmailsForUser(clerkUserId);
   const isSuperUser = verifiedEmails.some((email) => isSuperUserEmail(email));
 
-  // Auto-adopt an email-only placeholder row if one exists for this user's
-  // verified email.
-  if (!data) {
-    const adopted = await adoptEmailOnlyPlaceholder(clerkUserId, options);
-    if (adopted) {
-      data = adopted as any;
-    }
-  }
+  const data = await resolveAccountRow(clerkUserId, verifiedEmails, options);
 
   const entitlements = (data?.entitlements || {}) as UserEntitlements;
   const status = data?.status || 'inactive';
@@ -237,6 +275,10 @@ export async function resolveSmartVideoAccessForUser(
   };
 }
 
+/**
+ * Adds an entitlement to one row, named by its key. `email` is only written on a new row: it can be an address typed at Stripe, so it
+ * never decides which row is used and never replaces the address of an existing one.
+ */
 export async function grantEntitlement(
   clerkUserId: string,
   email: string,
@@ -248,18 +290,23 @@ export async function grantEntitlement(
 
   const normalizedEmail = email.toLowerCase().trim();
 
-  const { data: existing } = await supabase
+  const { data: existing, error: readError } = await supabase
     .from('user_entitlements')
     .select('*')
     .eq('clerk_user_id', clerkUserId)
     .maybeSingle();
+  // Writing without knowing what the row holds would erase the buyer's other purchases.
+  if (readError) {
+    console.error('[grantEntitlement] read failed:', readError);
+    throw new Error('Failed to grant entitlement');
+  }
 
   const currentEntitlements = (existing?.entitlements || {}) as Record<string, boolean>;
   currentEntitlements[entitlementKey] = true;
 
   const payload: any = {
     clerk_user_id: clerkUserId,
-    email: normalizedEmail,
+    email: existing?.email || normalizedEmail,
     entitlements: currentEntitlements,
     status: 'active',
     source,
@@ -268,54 +315,6 @@ export async function grantEntitlement(
 
   if (metadata?.stripe_customer_id) payload.stripe_customer_id = metadata.stripe_customer_id;
   if (metadata?.stripe_subscription_id) payload.stripe_subscription_id = metadata.stripe_subscription_id;
-
-  if (existing) {
-    const { error } = await supabase
-      .from('user_entitlements')
-      .upsert(payload, { onConflict: 'clerk_user_id' });
-
-    if (error) {
-      console.error('[grantEntitlement] failed:', error);
-      throw new Error('Failed to grant entitlement');
-    }
-    return;
-  }
-
-  // No row keyed by this clerk id. If the buyer previously purchased without a
-  // Clerk account, the email-keyed placeholder row (`email:<email>`) already
-  // exists: adopt it instead of inserting a second row for the same email.
-  const { data: emailRow } = await supabase
-    .from('user_entitlements')
-    .select('*')
-    .eq('email', normalizedEmail)
-    .maybeSingle();
-
-  if (emailRow && isEmailOnlyClerkId(emailRow.clerk_user_id)) {
-    const merged = (emailRow.entitlements || {}) as Record<string, boolean>;
-    merged[entitlementKey] = true;
-
-    const adoptPayload: any = {
-      clerk_user_id: clerkUserId,
-      email: normalizedEmail,
-      entitlements: merged,
-      status: 'active',
-      source,
-      updated_at: new Date().toISOString(),
-    };
-    if (payload.stripe_customer_id) adoptPayload.stripe_customer_id = payload.stripe_customer_id;
-    if (payload.stripe_subscription_id) adoptPayload.stripe_subscription_id = payload.stripe_subscription_id;
-
-    const { error } = await supabase
-      .from('user_entitlements')
-      .update(adoptPayload)
-      .eq('id', emailRow.id);
-
-    if (error) {
-      console.error('[grantEntitlement] adopt failed:', error);
-      throw new Error('Failed to grant entitlement');
-    }
-    return;
-  }
 
   const { error } = await supabase
     .from('user_entitlements')
@@ -422,8 +421,8 @@ export async function revokeEntitlement(
  * Records a verified purchase for a buyer that has no Clerk account match.
  *
  * Writes (or merges into) the `email:<normalizedEmail>` placeholder row so the
- * purchase is durable and `restoreAccessByEmail` can adopt it once the buyer
- * signs in with the verified email. The placeholder key can never satisfy
+ * purchase is durable and `claimVerifiedPurchases` can move it to the account that
+ * verifies the email. The placeholder key can never satisfy
  * access for a real Clerk user — see EMAIL_ONLY_CLERK_ID_PREFIX.
  */
 export async function recordEmailOnlyPurchase(
@@ -473,23 +472,10 @@ export async function setEntitlementStatus(
   }
 }
 
-function getUserVerifiedEmails(userId: string): string[] {
-  return [];
-}
-
-function rowQualifies(row: any): boolean {
-  const entitlements = (row?.entitlements || {}) as Record<string, boolean>;
-  return (
-    isQualifyingStatus(row?.status) &&
-    (entitlements.smartvideo_go === true || entitlements.founders === true)
-  );
-}
-
 export async function restoreAccessByEmail(clerkUserId: string, email: string): Promise<{
   status: 'restored' | 'not_found' | 'already_active' | 'error';
   message?: string;
 }> {
-  const supabase = getSupabaseAdmin();
   const normalizedEmail = email.toLowerCase().trim();
 
   const { userId } = await auth();
@@ -503,58 +489,24 @@ export async function restoreAccessByEmail(clerkUserId: string, email: string): 
     return { status: 'error', message: 'You can only restore access for one of your own verified emails.' };
   }
 
-  const { data: ownRow } = await supabase
-    .from('user_entitlements')
-    .select('*')
-    .eq('clerk_user_id', clerkUserId)
-    .maybeSingle();
-
-  if (ownRow && rowQualifies(ownRow)) {
-    return { status: 'already_active', message: 'Access already active.' };
-  }
-
-  const { data: purchaser, error: purchaserError } = await supabase
-    .from('user_entitlements')
-    .select('*')
-    .eq('email', normalizedEmail)
-    .order('updated_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (purchaserError) {
-    console.error('[restoreAccessByEmail] lookup failed:', purchaserError);
-    return { status: 'error', message: 'Failed to look up purchase.' };
-  }
-
-  if (!purchaser) {
-    return { status: 'not_found', message: 'No qualifying purchase found for this email.' };
-  }
-
-  const alreadyGranted =
-    ((purchaser.entitlements || {}) as Record<string, boolean>).smartvideo_go === true ||
-    ((purchaser.entitlements || {}) as Record<string, boolean>).founders === true;
-
-  if (ownRow) {
-    await grantEntitlement(clerkUserId, email, ENTITLEMENTS.SMARTVIDEO_GO, 'founders');
-    return alreadyGranted
-      ? { status: 'already_active', message: 'Access already active.' }
-      : { status: 'restored', message: 'Access restored successfully.' };
-  }
-
-  const { error: adoptError } = await supabase
-    .from('user_entitlements')
-    .update({ clerk_user_id: clerkUserId, updated_at: new Date().toISOString() })
-    .eq('id', purchaser.id);
-
-  if (adoptError) {
-    console.error('[restoreAccessByEmail] adopt failed:', adoptError);
+  try {
+    const claimed = await claimVerifiedPurchases(clerkUserId, [normalizedEmail], { throwOnReadError: true });
+    const hasBase = claimed.some((row) => row.entitlements?.smartvideo_go === true || row.entitlements?.founders === true);
+    if (claimed.length > 0 && !hasBase) {
+      return { status: 'restored', message: 'Access restored successfully.' };
+    }
+    const rows = claimed.length > 0 ? claimed : await readAccountRows(clerkUserId, { throwOnReadError: true });
+    if (rows.some((row) => isQualifyingStatus(row.status))) {
+      return { status: 'already_active', message: 'Access already active.' };
+    }
+  } catch (err) {
+    console.error('[restoreAccessByEmail] failed:', err);
     return { status: 'error', message: 'Failed to restore access.' };
   }
 
-  if (alreadyGranted) {
-    return { status: 'already_active', message: 'Access already active.' };
-  }
-
-  await grantEntitlement(clerkUserId, email, ENTITLEMENTS.SMARTVIDEO_GO, 'founders');
-  return { status: 'restored', message: 'Access restored successfully.' };
+  // A row of another account is never moved, even when it carries this address: the address may only have been typed at checkout.
+  return {
+    status: 'not_found',
+    message: 'No active purchase found for this email. If you paid with it, please contact support.',
+  };
 }

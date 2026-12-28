@@ -9,7 +9,7 @@ const h = vi.hoisted(() => ({
   emails: [] as { emailAddress: string; verification?: { status: string } | null }[],
   rows: [] as Record<string, any>[],
   updates: [] as Record<string, any>[],
-  readError: null as null | ((col: string) => boolean),
+  readError: null as null | ((key: string) => boolean),
 }))
 
 vi.mock('@clerk/nextjs/server', () => ({
@@ -20,10 +20,16 @@ vi.mock('@clerk/nextjs/server', () => ({
 const supabase = () => ({
   from: () => {
     let filter: [string, unknown] = ['', '']
+    let many = false
     let write: Record<string, unknown> | null = null
     const run = () => {
-      if (write) { h.updates.push(write); return { data: null, error: null } }
-      if (h.readError?.(filter[0])) return { data: null, error: { message: 'connection reset' } }
+      if (write) {
+        h.updates.push(write)
+        if (filter[0] === 'clerk_user_id') h.rows = h.rows.map((r) => (r.clerk_user_id === filter[1] ? { ...r, ...write } : r))
+        return { data: null, error: null }
+      }
+      if (h.readError?.(String(filter[1]))) return { data: null, error: { message: 'connection reset' } }
+      if (many) return { data: h.rows.filter((r) => String(r[filter[0]]).startsWith(String(filter[1]).slice(0, -1))), error: null }
       return { data: h.rows.find((r) => r[filter[0]] === filter[1]) ?? null, error: null }
     }
     const q: any = {
@@ -31,6 +37,7 @@ const supabase = () => ({
       update: (payload: Record<string, unknown>) => { write = payload; return q },
       upsert: (payload: Record<string, unknown>) => { write = payload; return q },
       eq: (col: string, value: unknown) => { filter = [col, value]; return q },
+      like: (col: string, value: string) => { filter = [col, value]; many = true; return q },
       order: () => q,
       limit: () => q,
       maybeSingle: async () => run(),
@@ -93,16 +100,16 @@ describe('a verified address', () => {
     h.rows = [placeholder()]
     const access = await resolveSmartVideoAccessForUser('user_1')
     expect(access!.entitlements).toEqual({ smartvideo_go: true })
-    expect(h.updates).toEqual([expect.objectContaining({ clerk_user_id: 'user_1' })])
+    expect(h.updates[0]).toEqual(expect.objectContaining({ clerk_user_id: 'user_1' }))
   })
 })
 
 describe('a database read error', () => {
   const strict = () => resolveSmartVideoAccessForUser('user_1', { throwOnReadError: true })
 
-  it.each(['clerk_user_id', 'email'])('throws when asked to (reading by %s)', async (column) => {
+  it.each(['user_1', 'email:'])('throws when asked to (reading %s)', async (prefix) => {
     h.emails = [address(BUYER, 'verified')]
-    h.readError = (col) => col === column
+    h.readError = (key) => key.startsWith(prefix)
     await expect(strict()).rejects.toThrow('connection reset')
   })
 

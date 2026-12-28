@@ -2,9 +2,9 @@
  * Stripe buyer -> Clerk account.
  *
  * When someone pays in Stripe the webhook needs to know which Clerk account
- * the purchase belongs to. If the buyer already has an account (matched by
- * email) the grant goes straight to it. If not, the purchase is recorded on
- * an email placeholder row (adopted automatically when they sign in) and
+ * the purchase belongs to. If an account has verified the buyer's email the
+ * purchase goes straight to it. If not, the purchase waits on an email
+ * placeholder row (claimed automatically once an account verifies it) and
  * Clerk emails them an invitation to create their account.
  *
  * Invitations also work when Clerk sign-ups are set to "Restricted", so the
@@ -13,10 +13,15 @@
  */
 import { createClerkClient } from '@clerk/backend';
 
+type ClerkAccount = {
+  id: string;
+  emailAddresses?: Array<{ emailAddress: string; verification?: { status?: string } | null }>;
+};
+
 export interface ClerkLike {
   users: {
-    getUserList(params: { emailAddress: string[]; limit?: number }): Promise<
-      { data: Array<{ id: string }> } | Array<{ id: string }>
+    getUserList(params: { emailAddress: string[]; limit?: number; offset?: number }): Promise<
+      { data: ClerkAccount[] } | ClerkAccount[]
     >;
   };
   invitations: {
@@ -45,15 +50,30 @@ export function setClerkBackendForTests(client: ClerkLike | null): void {
   _client = client;
 }
 
-/** Clerk user id for this email, or null when the buyer has no account yet. */
+const PAGE_SIZE = 100;
+
+/**
+ * Clerk user id of the account that has VERIFIED this email, or null when there is none. Anyone can list an address they do not own on
+ * their account, so an unverified one must never receive a purchase. Every account that lists the address is looked at, however many:
+ * accounts that merely claim it must not hide the one that proved it.
+ */
 export async function findClerkUserIdByEmail(
   email: string,
   client: ClerkLike | null = getClerkBackend()
 ): Promise<string | null> {
   if (!client || !email) return null;
-  const result = await client.users.getUserList({ emailAddress: [email], limit: 1 });
-  const users = Array.isArray(result) ? result : result?.data || [];
-  return users[0]?.id || null;
+  const wanted = email.trim().toLowerCase();
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const result = await client.users.getUserList({ emailAddress: [wanted], limit: PAGE_SIZE, offset });
+    const users = Array.isArray(result) ? result : result?.data || [];
+    const owner = users.find((user) =>
+      user.emailAddresses?.some(
+        (e) => e.verification?.status === 'verified' && e.emailAddress.trim().toLowerCase() === wanted
+      )
+    );
+    if (owner) return owner.id;
+    if (users.length < PAGE_SIZE) return null;
+  }
 }
 
 function appUrl(): string {

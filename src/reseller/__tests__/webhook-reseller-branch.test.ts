@@ -54,6 +54,9 @@ vi.mock('@/lib/supabaseServer', () => ({
 
 vi.mock('@/access/resolveAccess', () => ({
   grantEntitlement: grantEntitlementMock,
+  isEmailOnlyClerkId: (key: string) => key.startsWith('email:'),
+  newGuestRowKey: async (email: string) => `email:${email}`,
+  claimVerifiedPurchases: vi.fn(),
 }));
 
 vi.mock('@/lib/reseller/entitlements', () => ({
@@ -150,7 +153,7 @@ describe('stripe webhook reseller branch (additive)', () => {
     expect(applyResellerPurchaseMock).toHaveBeenCalledTimes(1);
     expect(applyResellerPurchaseMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        clerkUserId: 'user_test_1',
+        rowKey: 'user_test_1',
         email: 'buyer@example.com',
         packageId: 'diy',
         stripeSessionId: 'cs_test_1',

@@ -232,10 +232,9 @@ function hasSmartVideoViral(entitlements, status) {
  * Replicates resolveSmartVideoAccessForUser() from src/access/resolveAccess.ts
  * against the Supabase user_entitlements table via the service-role client.
  *
- * Falls back to email-only placeholder rows (`clerk_user_id = 'email:<email>'`)
- * created when a buyer paid without a Clerk account. If a matching placeholder
- * is found for the user's email, it is adopted (clerk_user_id repointed
- * to the real Clerk userId) so paid status becomes visible.
+ * Reads the account's own row only. Purchases waiting under an email address
+ * are claimed in src/access/resolveAccess.ts, which can tell whether the account
+ * verified that address; a session token cannot.
  *
  * Returns { hasSmartVideoGo, hasSmartVideoViral, isSuperUser }.
  */
@@ -243,32 +242,11 @@ async function resolveHasSmartVideoGo(supabase, userId, email) {
   // Super user bypass via Clerk email.
   const isSuperUser = isSuperUserEmail(email);
 
-  const { data } = await supabase
+  const { data: row } = await supabase
     .from('user_entitlements')
     .select('*')
     .eq('clerk_user_id', userId)
     .maybeSingle();
-
-  // If no clerk_user_id row, check for an email-only placeholder row recorded
-  // by Stripe webhooks for this user's email.
-  let row = data;
-  if (!row && email && typeof email === 'string') {
-    const normalizedEmail = email.toLowerCase().trim();
-    const { data: emailRow } = await supabase
-      .from('user_entitlements')
-      .select('*')
-      .eq('email', normalizedEmail)
-      .maybeSingle();
-
-    if (emailRow && emailRow.clerk_user_id && String(emailRow.clerk_user_id).startsWith('email:')) {
-      // Adopt the placeholder: repoint clerk_user_id to the real Clerk userId.
-      await supabase
-        .from('user_entitlements')
-        .update({ clerk_user_id: userId, status: 'active', updated_at: new Date().toISOString() })
-        .eq('id', emailRow.id);
-      row = { ...emailRow, clerk_user_id: userId, status: 'active' };
-    }
-  }
 
   const entitlements = row?.entitlements || {};
   const status = row?.status;
