@@ -74,6 +74,7 @@ const RECORDER_STYLES = `
   .preview-toggle:disabled { opacity: .5; cursor: default; }
   .rec-main { flex: 1; display: flex; gap: 16px; min-height: 0; }
   .rec-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .eye-badge { position: absolute; left: 10px; top: 10px; z-index: 6; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,.62); border: 1px solid rgba(255,255,255,.25); color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; }
   .preview-viewport { container-type: inline-size; position: relative; padding: 0; width: min(100%, calc((100vh - 270px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--border); }
   .preview-viewport > div { position: absolute; inset: 0; }
   .preview-viewport .webcam-feed, .preview-viewport .screen-choice { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -198,6 +199,9 @@ export class RecorderModal extends BaseModal {
     this.activeMs = 0;      // recorded time, without pauses
     this.activeSince = null;
     this.previewFx = null;
+    this.eyeOptIn = false; // the opt-in question is showing
+    this.eyeStatusText = '';
+    this.eyeHolding = false;
     this.isRecording = false;
     this.isPaused = false;
     this.recordingTime = 0;
@@ -349,6 +353,7 @@ export class RecorderModal extends BaseModal {
           </div>
         `}
 
+        ${this.effects.eyeCorrect && this.usesCamera() ? '<div class="eye-badge" data-eye-badge role="status">Eye adjustment: experimental</div>' : ''}
         ${(live) && this.annotator ? this.renderDrawLayer() : ''}
         ${this.prompter.on && this.prompter.script.trim() && this.recordingType !== 'audio' ? this.renderPrompterOverlay() : ''}
         ${this.isRecording ? `
@@ -546,8 +551,60 @@ export class RecorderModal extends BaseModal {
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Mirror</span><input type="checkbox" ${fx.mirror ? 'checked' : ''} data-fx-mirror></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;" title="Crops in on your head and follows it smoothly. Uses the same on-device model as background blur."><span style="opacity:.7;width:84px;">Face framing</span><input type="checkbox" ${fx.frame ? 'checked' : ''} data-fx-frame><span style="opacity:.55;">Keep my face centred</span></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Compare</span><input type="checkbox" ${fx.compare ? 'checked' : ''} data-fx-compare><span style="opacity:.55;">Original on the left, result on the right (preview and recording).</span></label>
+        ${this.renderEyePanel()}
         <span style="font-size:11px;opacity:.5;">Effects run on your device, use no credits, and are recorded into the video.</span>
       </div>`;
+  }
+
+  // Experimental small gaze adjustment (src/lib/recorder/eyeCorrect.js). Off by default; turning it on asks first, every time.
+  renderEyePanel() {
+    const fx = this.effects;
+    const box = 'display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;';
+    if (this.eyeOptIn) {
+      return `
+        <div data-eye-optin role="alertdialog" aria-labelledby="eye-optin-title" style="${box}border-color:#f5b942;">
+          <b id="eye-optin-title" style="font-size:12px;">Eye contact correction (experimental)</b>
+          <span style="font-size:12px;">This alters how your eyes look in the recording. Experimental. Not available as automatic correction for large look-aways. Viewers may not be told unless you tell them.</span>
+          <span style="font-size:11px;opacity:.6;">Small adjustments only. It runs on your device with a face model (about 4 MB, downloaded once when you turn it on) and the change is recorded into the video. Glasses and glare are not detected, so check the result before you send.</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="preview-toggle active" data-eye-optin-yes>I understand, turn it on</button>
+            <button type="button" class="preview-toggle" data-eye-optin-no>Cancel</button>
+          </div>
+        </div>`;
+    }
+    return `
+      <div data-eye-panel style="${box}">
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Eye contact</span><input type="checkbox" ${fx.eyeCorrect ? 'checked' : ''} data-fx-eye><span>Eye contact correction (experimental, small adjustments only)</span></label>
+        ${fx.eyeCorrect ? `
+          <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Strength</span><input type="range" min="0" max="1" step="0.05" value="${fx.eyeStrength}" data-fx-eyestrength style="flex:1;"></label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="preview-toggle" data-eye-compare ${this.phase === 'setup' && this.webcamStream ? '' : 'disabled'} title="Hold to see the camera as it is, without the adjustment">Hold to see original</button>
+            <span style="font-size:11px;opacity:.6;">Preview only: the recording never has this overlay.</span>
+          </div>
+          <span style="font-size:12px;" data-eye-status aria-live="polite">${this.eyeStatusText || 'Starting…'}</span>` : ''}
+        <span style="font-size:11px;opacity:.5;">Experimental, small adjustments only. It never works on large look-aways, and it is baked into the take when you record. Turned off every time you open the recorder.</span>
+      </div>`;
+  }
+
+  // Live status from the pipeline (preview or take): updates the status line and the badge without redrawing the page.
+  onEyeStatus(st) {
+    this.eyeStatusText = st ? st.text : '';
+    this.paintEyeStatus();
+  }
+
+  paintEyeStatus() {
+    const line = this.overlay?.querySelector('[data-eye-status]');
+    if (line && this.eyeStatusText) line.textContent = this.eyeStatusText;
+    const badge = this.overlay?.querySelector('[data-eye-badge]');
+    if (badge) badge.textContent = this.eyeHolding ? 'Showing the original (not recorded)' : `Eye adjustment: experimental${this.eyeStatusText && /^Bypassed/.test(this.eyeStatusText) ? ' (bypassed)' : ''}`;
+  }
+
+  // Hold-to-compare: the preview shows the raw camera while held. Only the preview element changes; the recording is untouched.
+  holdEyeCompare(on) {
+    this.eyeHolding = on;
+    const el = this.overlay?.querySelector('.webcam-feed');
+    if (el && this.webcamStream && this.previewFx) el.srcObject = on ? this.webcamStream : this.previewFx.stream;
+    this.paintEyeStatus();
   }
 
   renderDrawLayer() {
@@ -881,6 +938,21 @@ export class RecorderModal extends BaseModal {
     on('[data-fx-touchup]', 'input', (e) => this.setEffects({ touchUp: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-mirror]', 'change', (e) => this.setEffects({ mirror: e.target.checked }));
     on('[data-fx-frame]', 'change', (e) => this.setEffects({ frame: e.target.checked }));
+    // Eye adjustment: switching it on asks first, every time; switching it off is immediate.
+    on('[data-fx-eye]', 'change', (e) => {
+      if (e.target.checked) { e.target.checked = false; this.eyeOptIn = true; this.rerender(); } else { this.eyeStatusText = ''; this.setEffects({ eyeCorrect: false }); }
+    });
+    on('[data-eye-optin-yes]', 'click', () => { this.eyeOptIn = false; this.eyeStatusText = ''; this.setEffects({ eyeCorrect: true }); });
+    on('[data-eye-optin-no]', 'click', () => { this.eyeOptIn = false; this.rerender(); });
+    on('[data-fx-eyestrength]', 'input', (e) => this.setEffects({ eyeStrength: Number(e.target.value) }, { rerender: false }));
+    const cmp = this.overlay.querySelector('[data-eye-compare]');
+    if (cmp) {
+      const hold = (v) => () => this.holdEyeCompare(v);
+      cmp.addEventListener('pointerdown', hold(true));
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((ev) => cmp.addEventListener(ev, hold(false)));
+      cmp.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.holdEyeCompare(true); } });
+      cmp.addEventListener('keyup', () => this.holdEyeCompare(false));
+    }
 
     on('[data-action="toggle-settings"]', 'click', () => {
       this.showSettings = !this.showSettings;
@@ -1005,6 +1077,7 @@ export class RecorderModal extends BaseModal {
     this.attachChosenDisplay();
     this.paintPrompter(this.prompterClock.elapsed());
     this.attachDrawing();
+    this.paintEyeStatus();
   }
 
   getPreviewUrl() {
@@ -1050,7 +1123,7 @@ export class RecorderModal extends BaseModal {
     if (this.previewFx) await this.previewFx.update(this.effects);
     if (!this.previewFx) {
       try {
-        this.previewFx = await applyCameraEffects(this.webcamStream, this.effects, { keepSource: true });
+        this.previewFx = await applyCameraEffects(this.webcamStream, this.effects, { keepSource: true, onEyeStatus: (st) => this.onEyeStatus(st) });
       } catch (err) {
         console.error('Camera effects failed:', err);
         this.notice = 'Camera effects are not available in this browser, so the camera is shown as it is.';
@@ -1412,7 +1485,7 @@ export class RecorderModal extends BaseModal {
     }
     // The recorded camera goes through the chosen effects (the original stream passes through when none).
     const withEffects = async (cam) => {
-      try { return (await applyCameraEffects(cam, this.effects)).stream; } catch (err) {
+      try { return (await applyCameraEffects(cam, this.effects, { onEyeStatus: (st) => this.onEyeStatus(st) })).stream; } catch (err) {
         console.error('Camera effects failed:', err);
         this.notice = 'Camera effects could not start, so this take is recorded without them.';
         return cam;
