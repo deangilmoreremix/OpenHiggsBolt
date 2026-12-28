@@ -437,9 +437,9 @@ def anchor():
         static = hold or (pa == aa and is_static(aa, ab))
         if hold:
             vf += f",trim=end_frame=1,tpad=stop_mode=clone:stop_duration={d:.4f},fps={FPS}"
-        # the two later-added hold patches (the Personalize wizard at 205 s and Publish to social at 703 s) do not take part in the in/out alternation, so every
-        # other push-in keeps the direction it had before they were added; they always push in.
-        extra_hold = hold and round(pa) in (205, 703)
+        # the Personalize-wizard hold (205 s) replaced one static part and takes its place in the in/out alternation; the extra Publish-to-social hold (703 s)
+        # stays out of it and always pushes in, so every other push-in keeps the direction it had before these two patches were added.
+        extra_hold = hold and round(pa) == 703
         if static and not extra_hold:
             nzoom += 1
         if static:  # static screen: slow push-in (alternating in/out) so it never sits dead
