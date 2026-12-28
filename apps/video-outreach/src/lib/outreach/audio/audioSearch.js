@@ -108,12 +108,12 @@ async function request(provider, url, { signal, fetchImpl, now }) {
       cache.set(key, { t: now(), value: body });
       if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
       return body;
-    })().finally(() => inflight.delete(key));
+    })().finally(() => { if (inflight.get(key) === entry) inflight.delete(key); });
     inflight.set(key, entry);
   }
   entry.refs += 1;
   return new Promise((resolve, reject) => {
-    const drop = () => { entry.refs -= 1; if (entry.refs <= 0) entry.controller.abort(); reject(Object.assign(new Error('Stopped'), { name: 'AbortError' })); };
+    const drop = () => { entry.refs -= 1; if (entry.refs <= 0) { entry.controller.abort(); if (inflight.get(key) === entry) inflight.delete(key); } reject(Object.assign(new Error('Stopped'), { name: 'AbortError' })); };
     if (signal?.aborted) { drop(); return; }
     signal?.addEventListener('abort', drop, { once: true });
     entry.promise.then((v) => { signal?.removeEventListener('abort', drop); resolve(v); }, (e) => { signal?.removeEventListener('abort', drop); reject(e); });
@@ -122,7 +122,9 @@ async function request(provider, url, { signal, fetchImpl, now }) {
 
 /**
  * Search one provider. params: { tab, query, category (chip word), length, allowShareAlike, page, signal }.
- * Returns { items, hasMore, hidden } where `hidden` = results left out by the licence rule. Throws AudioSearchError (check .rateLimited).
+ * Returns { items, hasMore, hidden, lengthHidden }: `hidden` = results left out by the licence rule (and, for Commons, the files the proxy
+ * left out for theirs), `lengthHidden` = results that were usable but not of the chosen length. Files of a format the studio cannot play are
+ * in neither. Throws AudioSearchError (check .rateLimited).
  */
 export async function searchAudio(provider, { tab = 'music', query = '', chip = '', length = 'any', allowShareAlike = false, page = 1, perPage = 20, signal } = {}, { fetchImpl = globalThis.fetch.bind(globalThis), now = Date.now } = {}) {
   if (!PROVIDERS[provider]?.enabled) throw new AudioSearchError(`${PROVIDERS[provider]?.label || provider} is not available.`);
@@ -135,6 +137,7 @@ export async function searchAudio(provider, { tab = 'music', query = '', chip = 
     if (OPENVERSE_LENGTH[length]) qs.set('length', OPENVERSE_LENGTH[length]);
     qs.set('license_type', 'commercial,modification');
     qs.set('license', allowShareAlike ? 'cc0,pdm,by,by-sa' : 'cc0,pdm,by');
+    if (allowShareAlike) qs.set('allow_share_alike', 'true'); // the proxy allows BY-SA only with this explicit flag
     if (!PROVIDERS.freesound.enabled) qs.set('excluded_source', 'freesound');
     qs.set('page', String(page)); qs.set('page_size', String(perPage));
   } else {
@@ -144,7 +147,9 @@ export async function searchAudio(provider, { tab = 'music', query = '', chip = 
   const body = await request(provider, url, { signal, fetchImpl, now });
   const raw = body.results || [];
   const make = provider === 'openverse' ? fromOpenverseAudio : fromWikimediaAudio;
-  const items = raw.map((r) => make(r, { tab, allowShareAlike })).filter(Boolean).filter((i) => lengthOk(i.duration, length));
+  const usable = raw.map((r) => make(r, { tab, allowShareAlike })).filter(Boolean);
+  const items = usable.filter((i) => lengthOk(i.duration, length));
+  const proxyHidden = provider === 'wikimedia' ? Math.max(0, Number(body.hiddenByLicense) || 0) : 0; // Commons files the proxy already left out for their licence
   const pages = Number(body.page_count);
-  return { items, hidden: raw.length - items.length, hasMore: provider === 'openverse' ? (Number.isFinite(pages) ? page < pages : raw.length >= perPage) : !!body.hasMore };
+  return { items, hidden: raw.length - usable.length + proxyHidden, lengthHidden: usable.length - items.length, hasMore: provider === 'openverse' ? (Number.isFinite(pages) ? page < pages : raw.length >= perPage) : !!body.hasMore };
 }

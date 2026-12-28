@@ -113,6 +113,30 @@ export function finishedDuration(finish, duration = 0) {
 }
 
 /**
+ * The reverse of the finishing pass for stretches of time: `ranges` ([[start, end]] seconds on the FINISHED timeline) → the same stretches on the
+ * timeline of the video BEFORE finishing (what was rendered), through the kept parts, their order and the speed. A stretch of a freeze frame has
+ * no counterpart before finishing and is left out; a range over several parts comes back as several ranges.
+ */
+export function finishedRangesToSource(ranges, finish, duration = 0) {
+  const f = normalizeFinish(finish);
+  const pieces = arrangement(f, duration);
+  const whole = pieces.length ? pieces : [{ kind: 'clip', from: 0, to: duration > 0 ? duration : null }];
+  const out = []; let off = 0;
+  for (const p of whole) {
+    if (p.kind === 'freeze') { off += p.hold / f.speed; continue; }
+    const to = p.to == null ? Infinity : p.to;
+    const len = (to - p.from) / f.speed;
+    for (const [a, b] of ranges) {
+      const x = Math.max(a, off); const y = Math.min(b, off + len);
+      if (y > x) out.push([r2(p.from + (x - off) * f.speed), r2(p.from + (y - off) * f.speed)]);
+    }
+    if (!Number.isFinite(len)) break;
+    off += len;
+  }
+  return out;
+}
+
+/**
  * Where moments of the video before finishing land in the finished video: maps the edit's segments ({ src, from, to }, back to back)
  * through the kept parts, the freeze and the speed, so captions and chapters stay on the finished timeline.
  * Segments come back with an optional `rate` (speed) that toOutputTime understands; a freeze is a { src: 'freeze' } segment.
