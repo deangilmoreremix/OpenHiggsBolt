@@ -16,7 +16,6 @@ import { FONT_OPTIONS } from '../puck/fontChoices.js';
 import { contrastRatio, readableOn } from '../templates.js';
 import { matchTemplates } from './templateMatch.js';
 import { OBJECTIVE_KEYS } from './objectives.js';
-import { OBJECTIVE_KEYS } from './objectives.js';
 import { approvedProfileImages, KIT_IMAGE_LIMIT, cleanKitImages } from './profileImages.js';
 
 const SUPPORTED_FONTS = new Set(FONT_OPTIONS.map((o) => o.value).filter(Boolean));
