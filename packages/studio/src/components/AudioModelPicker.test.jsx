@@ -57,4 +57,12 @@ describe('AudioModelPicker', () => {
     fireEvent.click(document.querySelector('[data-model-id="lyria-3"]'));
     expect(onSelect).toHaveBeenCalledWith('lyria-3');
   });
+
+  it('scrolls to the current model when opened, not again while searching', () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+    open();
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'suno' } });
+    expect(scroll).toHaveBeenCalledTimes(1);
+    scroll.mockRestore();
+  });
 });

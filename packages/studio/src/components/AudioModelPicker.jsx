@@ -46,6 +46,9 @@ const ProviderMark = ({ provider }) =>
     <span className="text-[10px] font-black">{provider.initials}</span>
   );
 
+// Defined outside the component so React runs it once, not on every render.
+const scrollToRow = (el) => el?.scrollIntoView?.({ block: "nearest" });
+
 export default function AudioModelPicker({ models, selectedId, onSelect, copy }) {
   const [type, setType] = useState("all");
   const [providerId, setProviderId] = useState("all");
@@ -118,7 +121,7 @@ export default function AudioModelPicker({ models, selectedId, onSelect, copy })
                 type="button"
                 aria-pressed={selected}
                 data-model-id={model.id}
-                ref={selected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+                ref={selected ? scrollToRow : undefined}
                 onClick={() => onSelect(model.id)}
                 className={`w-full text-left flex items-center gap-3 p-2.5 rounded-2xl border ${
                   selected ? "bg-white/5 border-white/10" : "border-transparent hover:bg-white/5"
