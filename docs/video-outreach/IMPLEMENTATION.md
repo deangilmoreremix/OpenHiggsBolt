@@ -369,6 +369,8 @@ Keep it **experimental and off by default** (it is). Ship the control only as a 
 
 `gazeCoach.js` stays identical in both repositories except its header comment and the `gazeVector` import line.
 
+Browser check of fix 1 on the built studio: `scripts/e2e-outreach/recorder-vo08-reopen.cjs` (enable, Close, reopen the full-screen recorder without a reload: badge and switch off, no new face model request, a fresh opt-in is asked for; 11 of 11 checks, Chromium fake camera with no face). The full-screen recorder needs `jsx: 'automatic'` in a scratch Vite config to render in this repository's studio build (its `tsconfig` has `jsx: preserve` and the studio config sets no esbuild JSX mode); the tests set it in `vitest.config.ts`, which now also dedupes `react` and `react-dom`.
+
 ## VO-08 coaching: eye-contact tracking, live coach, calibration, teleprompter guidance and report (OpenHiggsBolt port)
 
 Evidence: [evidence/vo-08-eye-coaching.md](evidence/vo-08-eye-coaching.md). Parity notes: [vo-08-port-note.md](vo-08-port-note.md) section 6. Feature page: `docs/features/studio/video-outreach-eye-coaching.md`. Levels: unit / build / browser (synthetic: an AI-generated still and a warped copy, fake camera, no GPU) / **real face (none)** / production (**none**).
