@@ -33,3 +33,7 @@ The existing recorder, storage upload and publish. No server, key, credit, model
 
 ## How to test
 `npx vitest run tests/video-outreach/outreach/nameClips.vitest.test.js tests/video-outreach/components/NameClipPanel.vitest.test.js`. Browser (synthetic, fake camera): `scripts/e2e-outreach/name-clips-vo09.cjs`, see `docs/video-outreach/evidence/vo-09-name-rerecord.md`. Real people, real voices and production are **not verified**.
+
+## Used together (VO-09 integration)
+The cover and the "AI-personalized" caption are not drawn for a clip prospect; the name card follows its own toggle. The mouth check does not check clip prospects (it counts them as not checked). The advice button "record the name yourself" opens this card and marks the prospects whose greeting looked out of sync.
+See `docs/video-outreach/IMPLEMENTATION.md`, section "VO-09 integration (A + B + C together)"; tests in `tests/video-outreach/outreach/vo09Integration.vitest.test.js`, browser proof `scripts/e2e-outreach-vo09/integration.cjs` (synthetic).

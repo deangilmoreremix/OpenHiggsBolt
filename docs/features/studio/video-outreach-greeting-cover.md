@@ -44,3 +44,7 @@ The existing lower-third, text and image clips of the editor, the per-prospect v
 
 ## How to test
 `npx vitest run tests/video-outreach/outreach/greetingCover.vitest.test.js tests/video-outreach/outreach/greetingCoverFollowup.vitest.test.js tests/video-outreach/components/GreetingCoverPanel.vitest.test.js`. Browser checks: `scripts/e2e-outreach-vo09/` (`generate-flow.cjs` drives the real Generate in the built studio, `export-flow.cjs` exports each prospect; synthetic presenter and tone greetings; see IMPLEMENTATION.md, VO-09). Not verified with a real face, a real person, a real greeting or in production.
+
+## Used together (VO-09 integration)
+A prospect whose own recorded name clip plays gets no held still, cutaway or caption (their voice is real); the name card still follows its own toggle and lasts as long as their clip. With lip-sync on, the cover steps aside and the card stays. The mouth-check advice buttons "name card" and "cover" open this card and turn those choices on.
+See `docs/video-outreach/IMPLEMENTATION.md`, section "VO-09 integration (A + B + C together)"; tests in `tests/video-outreach/outreach/vo09Integration.vitest.test.js`, browser proof `scripts/e2e-outreach-vo09/integration.cjs` (synthetic).

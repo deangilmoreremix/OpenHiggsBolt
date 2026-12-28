@@ -37,3 +37,7 @@ It is a guide. The numbers come from the face model's jawOpen, mouthClose, mouth
 
 ## How to test
 `npx vitest run tests/video-outreach/outreach/mouthCheck.vitest.test.js tests/video-outreach/outreach/mouthGreetings.vitest.test.js tests/video-outreach/components/MouthCheckSection.vitest.test.js`. Timing and the synthetic mouth clips: `scripts/e2e-outreach/vo09/perf.cjs`. Browser (a still portrait, no talking person): `scripts/e2e-outreach/recorder-vo09-mouth.cjs`. A person with real footage should check: does jawOpen follow speech on their face, with a beard, glasses and a side-on pose; do the thresholds (see IMPLEMENTATION.md, VO-09) give a sensible verdict on takes where they talk through the opening and takes where they stay silent.
+
+## Used together (VO-09 integration)
+Prospects whose own recorded name clip plays are not checked (not ok, not risky); the summary says how many were skipped. The advice buttons are wired in the studio: name card on, cover = hold a still (their picture on a website background), and open "Record the name yourself"; the paid lip-sync never has a button. The face-model consent is the one shared with the eye check and the still scan.
+See `docs/video-outreach/IMPLEMENTATION.md`, section "VO-09 integration (A + B + C together)"; tests in `tests/video-outreach/outreach/vo09Integration.vitest.test.js`, browser proof `scripts/e2e-outreach-vo09/integration.cjs` (synthetic).

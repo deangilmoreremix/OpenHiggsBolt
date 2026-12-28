@@ -1,0 +1,179 @@
+{
+  "spec": "vo-09-integration",
+  "ranAt": "2026-12-28T13:30:48.449Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 34,
+  "failed": 0,
+  "results": [
+    {
+      "name": "all three Voice-step cards are present: name clips (B), name card + cover (A)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ann and Cara have recorded clips",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "queue: Ann recorded, Bob/Dan not recorded, Cara→Cathy stale, the prospect without a first name skipped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "draft: name card on, caption on, cover = hold a still",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "one Generate published the campaign for all five prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "published track order is the deterministic one: camera (clip slot + body), voiceover, held still, name card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the same Generate made the still (A) and put the clips in the video (B)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "only Ann’s clip plays (Cara’s is stale), and Ann hears a silent greeting entry, not the AI voice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "project: Ann has NO cover and NO caption (end = start) but a name card as long as her clip; ordinary prospects have cover, card and caption for their own greeting",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Generate asked for the face model once (the still scan)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "consent stored under the one shared key",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ann’s clip is recorded as published (nameClipsPublished)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all three exports are valid MP4 (h264 + audio) and each lasts the planned time (the project’s timeline)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ann: her own recorded clip plays at the start (the picture moves; no held still)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ann’s output shows her own clip (the fake camera’s green test pattern) until the end of the clip slot, then the shared recording (the portrait)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ann has the name card (a dark box in the card area) and no \"AI-personalized\" caption (the caption area is plain footage like the control area)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Bob: the picture is held still from the start and moves again at the end of HIS greeting (about 2.66 s, minus the 0.25 s fade-out)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Fox (no first name): the held window follows the fallback greeting length (the 2.0 s fallback greeting), shorter than Bob’s",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Bob has the name card, Fox does not (same held still, only the card area differs; both show the caption)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio: Ann hears no AI greeting (no 550/660/770/330 Hz tone) but has sound (her own clip); Bob hears his greeting (550 Hz); Fox the fallback greeting (330 Hz)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Greeting vs mouth is in the Checks tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the mouth check finished and says \"Looks fine (estimated)\" (a still portrait: the mouth does not move)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no second face-model question: the consent from Generate is reused (one shared key)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ann (own clip) is counted as NOT checked: the summary says so and she is in no ok/risky count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the note says a name clip plays for her, so she hears your own voice, and she is not counted as fine or risky",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "(setup) name card off and cover none, ready for the advice buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RISKY verdict shown (INJECTED scan result: synthetic frames + envelope, not a real face): \"May look out of sync (estimated)\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "three actionable options have an Open button; the paid lip-sync is text only, with no button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ann is not among the affected prospects (not checked)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "name-card button: moves to the AI intro step, turns the name card ON and focuses its switch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cover button: moves to the AI intro step, sets \"hold a still\" and focuses the cover choice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "rerecord-name button: moves to the AI intro step, focuses the \"Record the name yourself\" card and marks the affected prospects (Bob, Cathy, Dan, the no-name one; not Ann)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the paid lip-sync was never switched on by any of this",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
