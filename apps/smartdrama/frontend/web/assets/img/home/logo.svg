@@ -1,0 +1,7 @@
+<svg width="120" height="60" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(-3 17) scale(0.47)">
+<path d="M15 11H41C45.42 11 49 14.58 49 19V37C49 41.42 45.42 45 41 45H15C10.58 45 7 41.42 7 37V19C7 14.58 10.58 11 15 11ZM15 15C12.79 15 11 16.79 11 19V37C11 39.21 12.79 41 15 41H41C43.21 41 45 39.21 45 37V19C45 16.79 43.21 15 41 15H15Z" fill="white"/>
+<path d="M23 20L37 28L23 36Z" fill="white"/>
+</g>
+<text x="24" y="35" fill="white" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" textLength="94" lengthAdjust="spacingAndGlyphs">SmartDrama</text>
+</svg>

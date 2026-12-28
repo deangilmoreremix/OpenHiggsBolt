@@ -31,6 +31,8 @@ import GoViralGate from '@/access/GoViralGate';
 import { getCommonCopy } from '../lib/locales';
 import { muapiAuthMessage, isMuapiKeyAuthMessage } from '../lib/muapiAuthMessage';
 import { shouldPromptForKeys } from '../lib/firstLoginKeyPrompt';
+import { TAB_GROUPS, groupItemIds } from './studioMenuGroups';
+import { smartdramaUrl } from '../lib/smartdramaUrl';
 import { Maximize2, Menu } from 'lucide-react';
 import StudioSidebar from './StudioSidebar';
 import { useStudioFocus } from './studioFocus';
@@ -492,6 +494,11 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
   }, [pathname, idFromParams, embedded]);
 
   const handleTabChange = (tabId) => {
+    // Standalone SmartDrama: a full navigation, so the sign-in carries.
+    if (tabId === 'microdrama' && !embedded && smartdramaUrl()) {
+      window.location.assign(smartdramaUrl());
+      return;
+    }
     if (tabId === 'brand-studio') {
       if (embedded) { setActiveTab('brand-studio'); return; }
       router.push('/brand-studio');

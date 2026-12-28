@@ -132,3 +132,32 @@ the RNNoise noise-suppression network (xiph/rnnoise, BSD-3-Clause, Copyright Jea
 Mark Borgerding) built to WebAssembly by shiguredo/rnnoise-wasm 2022.2.0 (Apache-2.0, Shiguredo Inc.) and taken from the npm package
 `@sapphi-red/web-noise-suppressor` 0.4.2 (MIT, Copyright (c) 2022 green). Only the `.wasm` file is used; none of the package's JavaScript
 is. It is downloaded by the browser only after the user agrees. The three licence texts are in `public/media/rnnoise/LICENSES.txt`.
+
+## aid-studio (AI Micro Drama storyboard, assets, video and voice screens, and step bar)
+
+`src/apps/microdrama/aid/` holds view components, stylesheets, icons and small helpers copied from
+[aid-studio](https://github.com/shijue-aid/aid-studio) (commit bef4539), with the text translated to English and some controls removed.
+`src/apps/microdrama/aid.scoped.css` is generated from those stylesheets by `scripts/build-microdrama-aid-css.mjs`. The files in
+`src/apps/microdrama/shim/` stand in for modules those views import. No logos are included.
+
+MIT License
+
+Copyright (c) 2026 光子讯息(杭州)科技有限公司
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
