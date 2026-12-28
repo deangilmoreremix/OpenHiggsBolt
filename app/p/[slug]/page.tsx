@@ -4,7 +4,7 @@ import { cache } from 'react'
 import { headers } from 'next/headers'
 import PublicPage from './PublicPage'
 import { resolvePublicContact, renderableVariant } from '@/src/lib/landingPages/server/contactVariant.js'
-import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
+import { applyVariantToPuck, posterForVariant } from '@/src/lib/landingPages/enhance/variants.js'
 import { publicExperiment, runningExperiment } from '@/src/lib/landingPages/enhance/experiments.js'
 import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
 import { signedInUser } from '@/src/lib/landingPages/server/http'
@@ -121,7 +121,8 @@ export default async function Page({ params, searchParams }: Props) {
   const ab = contactId || scheduleState(sanitizePublish(page.config?.publish)) !== 'live' ? null : publicExperiment(runningExperiment(cfg.experiments))
   // The form questions from "Form and scoring" go to the browser; the scoring rules stay on the server.
   const qualification = publicQualification(cfg.qualification)
-  const pub = { id: page.id, title: fillTokens(String(page.title ?? ''), fillWith), video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null, ...(qualification ? { qualification } : {}), ...(cfg.consent?.notice ? { consent: { notice: cfg.consent.notice } } : {}) }
+  // A prospect's own video never wears the page's picture for the page's own video (their thumbnail, picture or the provider's picture shows instead).
+  const pub = { id: page.id, title: fillTokens(String(page.title ?? ''), fillWith), video_url: page.video_url, poster_url: posterForVariant(page.poster_url, resolved.variant), duration: page.duration ?? null, ...(qualification ? { qualification } : {}), ...(cfg.consent?.notice ? { consent: { notice: cfg.consent.notice } } : {}) }
   // The business's own contact details (VP-022): schema.org LocalBusiness for exactly what the section shows, worked out here before a protected email is taken out of the data.
   const contactLd = contactJsonLd(data)
   return <PublicPage page={pub} data={protectContactEmails(data)} contactLd={contactLd} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} />

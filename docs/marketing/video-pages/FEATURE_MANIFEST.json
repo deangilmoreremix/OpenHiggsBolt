@@ -543,8 +543,8 @@
       "title": "Personalized Videos",
       "area": "Personalization",
       "status": "implemented",
-      "source": "enhance/variants.js (video), enhance/campaign.js (assignVideos), server/contactVariant.js, app/p/[slug]/page.tsx",
-      "tests": "enhanceVariants.test.js, serverContactVariant.test.js",
+      "source": "enhance/variants.js (video), enhance/campaign.js (assignVideos), server/contactVariant.js, app/p/[slug]/page.tsx, puck/components.jsx (VideoPlayer error state), src/apps/video-pages/CampaignPanel.tsx (videos), PersonalThumbnails.tsx (30 existing thumbnail styles), PageEditor.tsx (Preview as the prospect)",
+      "tests": "enhanceVariants.test.js, serverContactVariant.test.js, personalContent.test.jsx, features-t05-content.cjs",
       "verification": "unit+dom+browser",
       "limitation": "Resolved on the server for the contact's opaque link only (src/lib/landingPages/server/contactVariant.js resolvePublicContact, app/p/[slug]/page.tsx): allow-listed tokens and variant keys only, pictures the saved profile lists as unapproved are removed, a turned-off link shows the standard page. Covered by jsdom/stand-in database tests only; not browser-verified, and pictures that are not in the page profile (a prospect profile) rely on the owner approving them in the campaign panel.",
       "advertisable": true
@@ -555,7 +555,7 @@
       "area": "Personalization",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx, src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx",
-      "tests": "enhanceVariants.test.js, serverContactVariant.test.js",
+      "tests": "enhanceVariants.test.js, serverContactVariant.test.js, personalContent.test.jsx, features-t05-content.cjs",
       "verification": "unit+dom",
       "limitation": "Resolved on the server for the contact's opaque link only (src/lib/landingPages/server/contactVariant.js resolvePublicContact, app/p/[slug]/page.tsx): allow-listed tokens and variant keys only, pictures the saved profile lists as unapproved are removed, a turned-off link shows the standard page. Covered by jsdom/stand-in database tests only; not browser-verified, and pictures that are not in the page profile (a prospect profile) rely on the owner approving them in the campaign panel.",
       "advertisable": false
@@ -566,7 +566,7 @@
       "area": "Personalization",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx, src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx",
-      "tests": "enhanceVariants.test.js, serverContactVariant.test.js",
+      "tests": "enhanceVariants.test.js, serverContactVariant.test.js, personalContent.test.jsx, features-t05-content.cjs",
       "verification": "unit+dom",
       "limitation": "Resolved on the server for the contact's opaque link only (src/lib/landingPages/server/contactVariant.js resolvePublicContact, app/p/[slug]/page.tsx): allow-listed tokens and variant keys only, pictures the saved profile lists as unapproved are removed, a turned-off link shows the standard page. Covered by jsdom/stand-in database tests only; not browser-verified, and pictures that are not in the page profile (a prospect profile) rely on the owner approving them in the campaign panel.",
       "advertisable": false
@@ -577,7 +577,7 @@
       "area": "Personalization",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx, src/lib/landingPages/server/contactVariant.js, app/p/[slug]/page.tsx, app/api/landing-pages/[id]/contacts/[contactId]/revoke/route.ts, src/apps/video-pages/ContactsTab.tsx",
-      "tests": "enhanceVariants.test.js, serverContactVariant.test.js",
+      "tests": "enhanceVariants.test.js, serverContactVariant.test.js, personalContent.test.jsx, features-t05-content.cjs",
       "verification": "unit+dom",
       "limitation": "Resolved on the server for the contact's opaque link only (src/lib/landingPages/server/contactVariant.js resolvePublicContact, app/p/[slug]/page.tsx): allow-listed tokens and variant keys only, pictures the saved profile lists as unapproved are removed, a turned-off link shows the standard page. Covered by jsdom/stand-in database tests only; not browser-verified, and pictures that are not in the page profile (a prospect profile) rely on the owner approving them in the campaign panel.",
       "advertisable": false

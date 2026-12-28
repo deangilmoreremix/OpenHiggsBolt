@@ -220,3 +220,45 @@ Files to port to remix-new-editor:
 - Tests: `__tests__/t06ClientWiring.test.jsx`, edited `formOptions.test.jsx`, `videoPagesRender.test.jsx`, `publicPageGolden.test.jsx`, fixtures `publicPageRender.json`, `unchangedRender.json`.
 
 Needs a browser check: honeypot not visible/tabbable, consent box layout, CtaBar picker inside the real Puck editor (lazy usePuck), preset fills label on pick.
+
+# Task 05 content: personalised video, thumbnail, products, services and offers (OpenHiggsBolt)
+
+Status of each requirement before this task (existing code reused, nothing rebuilt): per-prospect `variant.video` (hero `slotVideo`) PASS for direct files only; the one video player and the embed facade (YouTube, Vimeo, Wistia) PASS; the 30 thumbnail styles and canvas drawing live only in Video Outreach / Thumbnail designer, no Video Pages hook; product and service cards from the approved profile PASS (name and description only); offers: a prospect offer overwrote the sender's own button-bar text.
+
+## T5.1 Defects found and repaired
+| # | Defect | Found by | Repair |
+|---|---|---|---|
+| 1 | A prospect's YouTube / Vimeo / Wistia video (and an HLS link) was silently dropped by `sanitizeVariant` (only `.mp4/.webm/.mov/.m4v`) | unit test, browser | `variantVideoUrl`: https file or playlist, or a provider video in canonical form via the existing `parseEmbed`; a provider address that is not a video, plain http and other pages are dropped |
+| 2 | Per-prospect video was only selectable from the library list, and only when the library had videos | browser | Videos step takes a pasted https file or provider address, an upload (existing library upload) and library videos |
+| 3 | A prospect's own video wore the generic page's poster (`poster_url`, the poster of the page's own video) | browser | `posterForVariant` (server and editor preview) drops it unless the prospect has a thumbnail or picture; the provider's own picture then shows |
+| 4 | A video file that could not load showed nothing; the browser's error event can also be lost before hydration | browser (404 file) | `VideoPlayer`: error state "This video can't be played here" with "Open the video in a new tab"; also reads the element's own `error` after mount |
+| 5 | The next prospect's video in the same tab kept the previous play state | unit + browser | `VideoPlayer` resets started/ended/time/error when the video changes |
+| 6 | A video the saved profile lists as not approved or without a rights decision could reach a personal page (only pictures were checked) | unit + browser | `unapprovedAssetUrls` also covers `profile.videos`, matching embeds by provider and id whatever the address form |
+| 7 | The editor's Preview as showed names only: the prospect's video, logo, picture, products and offer were not previewable, so preview and published page could differ | browser | read-only "Show this prospect's own page" built by the same `applyVariantToPuck` + `previewVariantFor` the public page uses; the editor stays mounted (nothing unsaved lost) |
+| 8 | A prospect's offer replaced the sender's own button-bar text (the sender appeared to make the prospect's offer) and carried no end date for the browser to re-check | unit | prospect offer is its own labelled "Offer from <business>" `ProfileCards` section with the published description, terms, price, discount, link and end date; ended offers removed by the existing `applyOfferWindows` on the server and in the browser |
+| 9 | A date-only offer end ("valid until 31 Dec") ended at the START of that day | unit | end of that day, as `windowInstant` already reads it |
+| 10 | Product / service cards dropped the picture, price and link; a saved customer's price was stuffed into the description | unit | cards carry published price and approved https link (and the picture in a picture-card section); `profileFromCustomer` keeps `price` apart |
+
+## T5.2 Missing functionality implemented
+`PersonalThumbnails.tsx` (Personal links > Thumbnails): one of the 30 existing styles through `outreachBridge` (`outreachTemplates`, `drawOutreachTemplate`), the prospect's business name and approved logo, a frame of their video (`openFrameSource`) or an uploaded picture, a per-prospect preview, PNG upload through the existing library upload, an own picture per prospect, stored as `variant.poster` and shown before play. The page's sharing card stays generic on purpose (no prospect data in link previews).
+
+## T5.3 Files to port to remix-new-editor (adapt to its own paths; do not copy directories)
+1. `src/lib/landingPages/enhance/variants.js`: `variantVideoUrl`, `poster`, card `price`/`url`, offer fields, prospect-offer section, `endInstant`, `posterForVariant`, `previewVariantFor`, `unapprovedAssetUrls` (videos + embeds).
+2. `src/lib/landingPages/enhance/campaign.js`: `prepareVariants` `posters`, price/url/`by`; `profileFromCustomer` price.
+3. `src/lib/landingPages/enhance/profileBlocks.js`: `validUntil` as an ISO instant.
+4. `src/lib/landingPages/puck/components.jsx` (`VideoPlayer`): error state, reset on video change.
+5. Public route (`app/p/[slug]/page.tsx` equivalent): `posterForVariant`.
+6. `src/apps/video-pages/CampaignPanel.tsx` (Videos step with link, upload, library; Thumbnails step), new `PersonalThumbnails.tsx`, `PageEditor.tsx` (Preview as the prospect), `tooltipCopy.ts` (`bulkThumbnails`). Remix needs the thumbnail bridge files under `components/social-publishing/thumbnail/designer/personalized/` and the library upload (`assetStore.saveUploadedFile`) it already has.
+7. Tests: `enhanceVariants.test.js` additions, `personalContent.test.jsx`, adapt `scripts/e2e-video-pages/features-t05-content.cjs` to Remix's harness.
+
+## T5.4 Deployment dependencies
+None for this code (no migration, key, service or paid call). Needs on production: the signed-in session for the asset library upload, a storage host that serves uploaded pictures and videos with CORS for frame capture (a logo or video host without CORS is reported and left out of the thumbnail, never faked), and the providers' own players for YouTube, Vimeo and Wistia (not exercised here).
+
+## T5.5 Verification (stand-ins; not production)
+- `features-t05-content.cjs`: 30 of 30 in Chromium on a fresh stand-in database (dev server, in-memory Supabase, Clerk signed out, owner calls answered by the real server functions, generated VP8 clip and SVG pictures, asset-library upload answered in the browser, YouTube/Vimeo/Wistia players not loaded). Includes the real Personal links panel (pasted YouTube address, pasted https file, library video, uploaded file; 30 thumbnail styles, canvas preview differs per prospect, thumbnails stored, own upload replaces one), the real `/p/<id>?c=` at 1280 and 390 px, the editor's Preview as, all ordered pairs checked in HTML and RSC data, client navigation between prospects, play/pause/volume/fullscreen on the native player. Results: `docs/video-pages/browser-results/results-t05-content.json`.
+- Re-run on fresh databases: `features-task05.cjs` 70 PASS / 0 FAIL, `features-personalise.cjs` 23 / 0, `features-site2page.cjs` 52 of 52.
+- vitest: `src/lib/landingPages` and `src/apps/video-pages` 3757 passed; the single failure is `serverPublish.test.js` "every top-level route folder of app/ is unusable as a slug", which fails only while the e2e harness folders `app/harness-e2e*` exist (they are copied in for a run and removed after; never committed).
+- Not exercised: the real YouTube, Vimeo and Wistia players, real Clerk, Supabase RLS, CDN CORS on real hosts, real library storage.
+
+## T5.6 Commits (OpenHiggsBolt, not pushed)
+`28af1fef` variants/campaign/offers/video kinds; `6f383ff3` player error state and reset; `9122fe47` editor Preview as the prospect; `6c18c46a` Videos step and Thumbnails step; the spec, manifest, feature page and this section are in the final commit of the branch.
