@@ -34,9 +34,9 @@ function fakeDb() {
   return { tables, from: builder };
 }
 
-const A = { headline: 'A video for Acme', subhead: 'Plumbing done right', ctaLabel: 'Book online', price: '$1,200.00', accent: '#1a2b3c',
+const A = { headline: 'A video for Acme', subhead: 'Plumbing done right', ctaLabel: 'Book online', price: '$1,200.00', priceMethod: 'typed', accent: '#1a2b3c',
   contact: { phone: '+1 813 555 0100', email: 'info@acme.example', address: '12 Main St, Tampa FL' }, bookingUrl: 'https://cal.com/acme/intro' };
-const B = { headline: 'A video for Bobs', price: '$99', contact: { phone: '+44 20 7946 0000', email: 'hi@bobs.example' } };
+const B = { headline: 'A video for Bobs', price: '$99', priceMethod: 'typed', contact: { phone: '+44 20 7946 0000', email: 'hi@bobs.example' } };
 
 async function setup() {
   const db = fakeDb();
@@ -46,7 +46,7 @@ async function setup() {
   const [cx] = await addContacts(db, 'user_b', b.id, [{ fields: { firstname: 'Xena', company: 'Other' } }]);
   await updatePage(db, 'user_a', a.id, { published: true }); await updatePage(db, 'user_b', b.id, { published: true });
   await setContactVariant(db, 'user_a', a.id, ca.id, A); await setContactVariant(db, 'user_a', a.id, cb.id, B);
-  await setContactVariant(db, 'user_b', b.id, cx.id, { headline: 'X video', price: '$7', contact: { email: 'x@other.example' } });
+  await setContactVariant(db, 'user_b', b.id, cx.id, { headline: 'X video', price: '$7', priceMethod: 'typed', contact: { email: 'x@other.example' } });
   return { db, a, b, ca, cb, cx };
 }
 
@@ -62,7 +62,7 @@ describe('sanitizeVariant: the new approved fields are strict', () => {
     for (const k of ['price', 'accent', 'bookingUrl', 'purchaseUrl', 'contact']) expect(v[k]).toBeUndefined();
     expect(JSON.stringify(v)).not.toMatch(/[<>]|javascript|mailto|tel:/);
     expect(sanitizeVariant({ contact: { phone: '123', email: 'a b@c.co' } })).toEqual({});
-    expect(sanitizeVariant({ price: '1' + 'x'.repeat(500) }).price).toHaveLength(40);
+    expect(sanitizeVariant({ price: '1' + 'x'.repeat(500), priceMethod: 'typed' }).price).toHaveLength(40);
   });
   it('contact must be an object; arrays, strings and extra keys are ignored', () => {
     expect(sanitizeVariant({ headline: 'h', contact: 'a@b.co' }).contact).toBeUndefined();
@@ -99,7 +99,7 @@ describe('no cross-prospect or cross-account leakage', () => {
     const { db, a, cb } = await setup();
     const r = await resolvePublicContact(db, a.id, cb.id);
     expect(JSON.stringify(r)).not.toMatch(/bob@bobs\.co/);
-    expect(Object.keys(r.variant || {}).every((k) => ['headline', 'price', 'contact'].includes(k))).toBe(true);
+    expect(Object.keys(r.variant || {}).every((k) => ['headline', 'price', 'priceMethod', 'contact'].includes(k))).toBe(true);
   });
   it('a stored variant with a forged link in a contact field is cleaned again on the way out', async () => {
     const { db, a, ca } = await setup();
@@ -111,6 +111,18 @@ describe('no cross-prospect or cross-account leakage', () => {
     await setContactVariant(db, 'user_a', a.id, ca.id, { headline: 'A video for Acme', accent: '#1a2b3c' });
     const v = await getContactVariant(db, a.id, ca.id);
     expect(v).toEqual({ headline: 'A video for Acme', accent: '#1a2b3c' });
+  });
+});
+
+describe('researched price expiry on the public render path', () => {
+  it('a researched price read over a day ago is not returned; a fresh one and a typed one are', async () => {
+    const { db, a, ca, cb } = await setup();
+    const row = (id) => db.tables.landing_page_contacts.find((c) => c.id === id).fields.variant;
+    row(ca.id).price = '$5'; row(ca.id).priceMethod = 'researched'; row(ca.id).priceReadAt = new Date(Date.now() - 2 * 86400000).toISOString();
+    expect((await getContactVariant(db, a.id, ca.id)).price).toBeUndefined();
+    row(ca.id).priceReadAt = new Date(Date.now() - 3600000).toISOString();
+    expect((await getContactVariant(db, a.id, ca.id)).price).toBe('$5');
+    expect((await getContactVariant(db, a.id, cb.id)).price).toBe('$99'); // typed
   });
 });
 

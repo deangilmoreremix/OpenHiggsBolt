@@ -33,6 +33,17 @@ export function variantPhone(v) {
 const EMAIL = /^[^\s@<>"'`()\\,;:]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 export const variantEmail = (v) => { const t = String(v ?? '').trim(); return t.length <= 120 && EMAIL.test(t) ? t : ''; };
 
+/** A researched price is shown for one day after it was read (the same rule as the Outreach studio's TTL_MS.prices). */
+export const PRICE_TTL_MS = 86400000;
+/** The variant without its price when that price was researched and is now older than PRICE_TTL_MS (or from the future). A typed price stays. */
+export function dropExpiredPrice(variant, now = Date.now()) {
+  if (!variant?.price || variant.priceMethod !== 'researched') return variant;
+  const age = now - Date.parse(variant.priceReadAt);
+  if (Number.isFinite(age) && age >= 0 && age <= PRICE_TTL_MS) return variant;
+  const { price: _p, priceMethod: _m, priceReadAt: _r, ...rest } = variant; void _p; void _m; void _r;
+  return rest;
+}
+
 export const VARIANT_LIMITS = Object.freeze({ products: 8, services: 8, bytes: 6000 });
 
 const card = (c) => {
@@ -50,10 +61,13 @@ export function sanitizeVariant(raw) {
   const c = r.contact && typeof r.contact === 'object' && !Array.isArray(r.contact) ? r.contact : {};
   const contact = { phone: variantPhone(c.phone)?.text || '', email: variantEmail(c.email), address: plain(c.address, 200).length >= 5 ? plain(c.address, 200) : '' };
   const cleanContact = Object.fromEntries(Object.entries(contact).filter(([, x]) => x));
+  // A price carries where it came from: a typed price never expires, a researched one needs the time it was read (it expires after PRICE_TTL_MS, see dropExpiredPrice).
   const price = plain(r.price, 40);
+  const priceMethod = r.priceMethod === 'typed' ? 'typed' : r.priceMethod === 'researched' && Number.isFinite(Date.parse(r.priceReadAt)) ? 'researched' : '';
+  const priceReadAt = priceMethod === 'researched' ? new Date(Date.parse(r.priceReadAt)).toISOString() : '';
   const out = {
     headline: plain(r.headline, 160), subhead: plain(r.subhead, 300), ctaLabel: plain(r.ctaLabel, 60),
-    price: /\d/.test(price) ? price : '', contact: Object.keys(cleanContact).length ? cleanContact : null,
+    price: /\d/.test(price) && priceMethod ? price : '', priceMethod: /\d/.test(price) && priceMethod ? priceMethod : '', priceReadAt: /\d/.test(price) ? priceReadAt : '', contact: Object.keys(cleanContact).length ? cleanContact : null,
     logo: safeImageUrl(r.logo), accent: HEX6.test(r.accent || '') ? String(r.accent).toLowerCase() : '',
     bookingUrl: isCalendarUrl(r.bookingUrl) ? clip(r.bookingUrl, 2048) : '', purchaseUrl: checkoutHref(clip(r.purchaseUrl, 2048)),
     heroImage: safeImageUrl(r.heroImage), video: VIDEO_EXT.test(https(r.video)) ? https(r.video) : '',
@@ -103,7 +117,7 @@ const expired = (endsAt, now) => { const t = Date.parse(endsAt || ''); return Nu
  * @returns {{data:object, applied:string[], fallbacks:string[]}}
  */
 export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = {}) {
-  const v = sanitizeVariant(variantRaw);
+  const v = dropExpiredPrice(sanitizeVariant(variantRaw), now);
   const data = clone(puckData);
   const applied = []; const fallbacks = [];
   const comps = componentsOf(data);
@@ -115,6 +129,7 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
   if (v.subhead) { if (!set(hero, 'subhead', v.subhead, 'subhead')) fallbacks.push('subhead'); }
   if (v.logo) { if (!set(nav, 'logo', v.logo, 'logo')) fallbacks.push('logo'); }
   // An approved price goes on the hero's small label; approved contact details go to the page's own contact block. A page without that block says so (no invented place).
+  if (sanitizeVariant(variantRaw).price && !v.price) fallbacks.push('price (the researched price is more than a day old)');
   if (v.price) { if (hero && !String(hero.props.chip || '').trim()) { hero.props.chip = v.price; applied.push('price'); } else fallbacks.push('price (this page has no free label to put it on)'); }
   if (v.contact) {
     const block = first('ContactDetails');

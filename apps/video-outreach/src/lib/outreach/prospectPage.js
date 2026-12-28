@@ -91,7 +91,9 @@ export function buildProspectVariant(prospect, profile, extras = {}) {
     if (k === 'subhead' && variant.subhead) continue; // an approved tagline / description already fills it
     if (k === 'accent' && variant.accent) { const i = included.indexOf('brand colour'); if (i >= 0) included.splice(i, 1); }
     variant[k] = av[k]; included.push(label);
+    if (k === 'price') { variant.priceMethod = av.priceMethod; if (av.priceReadAt) variant.priceReadAt = av.priceReadAt; }
   }
+  for (const o of list(profile.approvedVarsOmitted)) if (o?.what && o?.why) omitted.push({ what: clip(o.what, 40), why: clip(o.why, 160) });
   if (av.contact) { variant.contact = av.contact; included.push(`contact details (${Object.keys(av.contact).join(', ')})`); }
 
   // Items that exist but were not approved are reported, never transferred.

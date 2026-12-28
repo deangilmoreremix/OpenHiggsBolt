@@ -180,3 +180,56 @@ describe('shape', () => {
     expect(variableLines(base()['7'], { now: NOW5 }).missing).toHaveLength(9)
   })
 })
+
+// ---- review round: client and server agree on links and on price expiry
+import { sanitizeVariant, applyVariantToPuck } from '../../../src/lib/landingPages/enhance/variants.js'
+describe('links: the client reports what the page will really do', () => {
+  const mk = (b: string, p: string) => {
+    let r: any = base()
+    r = ok(approveVar(r, '7', 'bookingLink', { value: b, typed: true })); r = ok(approveVar(r, '7', 'purchaseLink', { value: p, typed: true }))
+    return buildProspectVariant(contact, approvedProfileFor(contact, { ...r['7'], approved: { ...r['7'].approved, businessName: 'Acme Plumbing' } }, profile, { now: NOW5 }), { now: NOW5 })
+  }
+  const page = () => ({ content: [{ type: 'Hero', props: { id: 'h', headline: 'G' } }, { type: 'CtaBar', props: { id: 'c', url: 'https://calendly.com/sender/intro' } }, { type: 'Band', props: { id: 'b', url: 'https://buy.stripe.com/sender' } }], root: { props: {} } })
+  it('a business-hosted booking or purchase link is not put in the variant, and the transfer says why', () => {
+    const out = mk('https://acme.example/book', 'https://acme.example/cart')
+    expect(out.variant.bookingUrl).toBeUndefined(); expect(out.variant.purchaseUrl).toBeUndefined()
+    expect(out.transfer.included).not.toContain('booking link'); expect(out.transfer.included).not.toContain('purchase link')
+    expect(out.transfer.omitted.map((o: any) => o.what)).toEqual(expect.arrayContaining(['booking link', 'purchase link']))
+    expect(out.transfer.omitted.find((o: any) => o.what === 'booking link').why).toMatch(/calendar service/)
+    // end to end: the server would have dropped them anyway
+    const s = sanitizeVariant({ headline: 'h', bookingUrl: 'https://acme.example/book', purchaseUrl: 'https://acme.example/cart' })
+    expect(s.bookingUrl).toBeUndefined(); expect(s.purchaseUrl).toBeUndefined()
+  })
+  it('a supported calendar / hosted-checkout link is included and the server swaps it', () => {
+    const out = mk('https://cal.com/acme/intro', 'https://buy.stripe.com/test_abc')
+    expect(out.variant).toMatchObject({ bookingUrl: 'https://cal.com/acme/intro', purchaseUrl: 'https://buy.stripe.com/test_abc' })
+    expect(out.transfer.included).toEqual(expect.arrayContaining(['booking link', 'purchase link']))
+    const r = applyVariantToPuck(page(), sanitizeVariant(out.variant))
+    expect(r.data.content[1].props.url).toBe('https://cal.com/acme/intro'); expect(r.data.content[2].props.url).toBe('https://buy.stripe.com/test_abc')
+    expect(r.applied).toEqual(expect.arrayContaining(['booking link', 'purchase link']))
+  })
+})
+
+describe('a researched price expires in the stored variant too; a typed one does not', () => {
+  const DAY = 86400000
+  const variantAt = (typed: boolean) => {
+    let r: any = base()
+    r = ok(typed ? approveVar(r, '7', 'price', { value: '$99', typed: true }) : approveVar(r, '7', 'price', pick('price', /1,200/)))
+    return buildProspectVariant(contact, approvedProfileFor(contact, { ...r['7'], approved: { ...r['7'].approved, businessName: 'Acme Plumbing' } }, profile, { now: NOW5 }), { now: NOW5 }).variant
+  }
+  const page = () => ({ content: [{ type: 'Hero', props: { id: 'h', headline: 'G' } }], root: { props: {} } })
+  it('keeps method and read time on the stored variant', () => {
+    expect(variantAt(false)).toMatchObject({ price: '$1,200.00', priceMethod: 'researched', priceReadAt: T5 })
+    expect(variantAt(true)).toMatchObject({ price: '$99', priceMethod: 'typed' })
+    expect(variantAt(true).priceReadAt).toBeUndefined()
+  })
+  it('server: fresh passes, after the TTL dropped, typed stays; a researched price with no read time is dropped', () => {
+    const fresh = sanitizeVariant(variantAt(false)); const typed = sanitizeVariant(variantAt(true))
+    expect(applyVariantToPuck(page(), fresh, { now: NOW5 }).data.content[0].props.chip).toBe('$1,200.00')
+    const late = applyVariantToPuck(page(), fresh, { now: NOW5 + 2 * DAY })
+    expect(late.data.content[0].props.chip).toBeUndefined(); expect(late.fallbacks.join('|')).toMatch(/price.*(old|expired)/)
+    expect(applyVariantToPuck(page(), typed, { now: NOW5 + 30 * DAY }).data.content[0].props.chip).toBe('$99')
+    expect(sanitizeVariant({ headline: 'h', price: '$5', priceMethod: 'researched' }).price).toBeUndefined()
+    expect(sanitizeVariant({ headline: 'h', price: '$5' }).price).toBeUndefined() // unknown provenance is not trusted
+  })
+})

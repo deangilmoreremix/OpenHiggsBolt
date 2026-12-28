@@ -16,6 +16,8 @@ import { safeUrl, TTL_MS } from './profile.js';
 import { approve } from './state.js';
 import { profileRevisionOf } from '../review/approvals.js';
 import { gap } from './itemShape.js';
+import { isCalendarUrl } from '../../../../../../src/lib/landingPages/enhance/calendarHosts.js';
+import { CHECKOUT_HOSTS } from '../../../../../../src/lib/landingPages/enhance/checkoutHosts.js';
 
 export const VAR_TRAIL_MAX = 10;
 
@@ -70,6 +72,17 @@ export function validateVar(field, raw) {
   if (!check) return { ok: false, reason: 'not a variable you can approve' };
   const value = check(raw);
   return value ? { ok: true, value } : { ok: false, reason: `that is not a usable ${VAR_FIELDS[field].label.toLowerCase()}` };
+}
+
+/**
+ * What a page can do with a link: 'calendar' (a supported booking service), 'checkout' (a hosted checkout) or ''. The page only ever swaps an existing link of the same
+ * kind (variants.js), so a business's own /book or /cart address is good for a script but is never put in a page variant.
+ */
+export function pageLinkKind(url) {
+  const u = link(url); if (!u) return '';
+  if (isCalendarUrl(u)) return 'calendar';
+  const host = new URL(u).hostname.toLowerCase();
+  return CHECKOUT_HOSTS.some((h) => host === h || host.endsWith(`.${h}`)) ? 'checkout' : '';
 }
 
 // ---------------------------------------------------------------- storing decisions
@@ -188,16 +201,16 @@ export function varDrift(rec, profile) {
 /**
  * The fields an approved-variable set contributes to ONE prospect's page variant (already validated; the server and prospectPage.js check again).
  * Every field comes ONLY from an approved variable: the chosen product / service's own price and links stay in scripts (VO-05), a page gets them only after they are approved here too.
- * @returns {{ fields:object, included:string[] }}
+ * @returns {{ fields:object, included:string[], omitted:{what:string,why:string}[] }}
  */
 export function variantFields(rec, { now = Date.now() } = {}) {
-  const v = varValues(rec, { now }).values;
-  const fields = {}; const included = [];
-  if (v.price) { fields.price = v.price; included.push('price'); }
+  const { values: v, sources } = varValues(rec, { now });
+  const fields = {}; const included = []; const omitted = [];
+  if (v.price) { const s = sources.price; fields.price = v.price; fields.priceMethod = s.typed ? 'typed' : 'researched'; if (!s.typed) fields.priceReadAt = s.readAt; included.push('price'); }
   if (v.headline) { fields.subhead = v.headline; included.push('business headline'); }
   if (v.ctatext) { fields.ctaLabel = v.ctatext; included.push('button text'); }
-  if (v.bookinglink) { fields.bookingUrl = v.bookinglink; included.push('booking link'); }
-  if (v.purchaselink) { fields.purchaseUrl = v.purchaselink; included.push('purchase link'); }
+  if (v.bookinglink) { if (pageLinkKind(v.bookinglink) === 'calendar') { fields.bookingUrl = v.bookinglink; included.push('booking link'); } else omitted.push({ what: 'booking link', why: 'not a supported calendar service, so the page keeps its own button (it is still used in scripts)' }); }
+  if (v.purchaselink) { if (pageLinkKind(v.purchaselink) === 'checkout') { fields.purchaseUrl = v.purchaselink; included.push('purchase link'); } else omitted.push({ what: 'purchase link', why: 'not a supported hosted checkout, so the page keeps its own button (it is still used in scripts)' }); }
   if (v.brandcolor) { fields.accent = v.brandcolor; included.push('brand colour'); }
   const contact = {};
   if (v.businessphone) contact.phone = v.businessphone;
@@ -205,7 +218,7 @@ export function variantFields(rec, { now = Date.now() } = {}) {
   if (v.businessaddress) contact.address = v.businessaddress;
   for (const k of Object.keys(contact)) included.push(k === 'phone' ? 'phone' : k === 'email' ? 'email' : 'address');
   if (Object.keys(contact).length) fields.contact = contact;
-  return { fields, included };
+  return { fields, included, omitted };
 }
 
 /** Re-validate a `variantFields` result (what prospectPage.js does with whatever it is handed). Anything invalid is dropped. */
@@ -213,8 +226,11 @@ export function cleanVariantFields(raw) {
   const r = raw && typeof raw === 'object' ? raw : {};
   const out = {};
   const put = (key, field, val) => { const c = validateVar(field, val); if (c.ok) out[key] = c.value; };
-  put('price', 'price', r.price); put('subhead', 'headline', r.subhead); put('ctaLabel', 'cta', r.ctaLabel);
-  put('bookingUrl', 'bookingLink', r.bookingUrl); put('purchaseUrl', 'purchaseLink', r.purchaseUrl); put('accent', 'brandColor', r.accent);
+  put('price', 'price', r.price);
+  if (out.price) { if (r.priceMethod === 'typed') out.priceMethod = 'typed'; else if (r.priceMethod === 'researched' && Number.isFinite(Date.parse(r.priceReadAt))) { out.priceMethod = 'researched'; out.priceReadAt = new Date(r.priceReadAt).toISOString(); } else delete out.price; } put('subhead', 'headline', r.subhead); put('ctaLabel', 'cta', r.ctaLabel);
+  if (pageLinkKind(r.bookingUrl) === 'calendar') put('bookingUrl', 'bookingLink', r.bookingUrl);
+  if (pageLinkKind(r.purchaseUrl) === 'checkout') put('purchaseUrl', 'purchaseLink', r.purchaseUrl);
+  put('accent', 'brandColor', r.accent);
   const c = r.contact && typeof r.contact === 'object' ? r.contact : {};
   const contact = {};
   for (const [k, field] of [['phone', 'phone'], ['email', 'email'], ['address', 'address']]) { const x = validateVar(field, c[k]); if (x.ok) contact[k] = x.value; }

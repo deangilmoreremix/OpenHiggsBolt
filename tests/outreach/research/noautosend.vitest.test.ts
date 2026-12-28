@@ -28,7 +28,7 @@ describe('no auto-send guard', () => {
     const allowed = /^(\.\.?\/)+(lib\/outreach\/)?(research\/|review\/)?(approvedVars|approvals|itemShape|facts|siteObservations|siteOpportunities|scriptPrep|messagePack|exportItems|profile|personalize|state|selectedItem|categories|followUp|followUpText)\.js$/
     for (const file of FILES) {
       const code = strip(readFileSync(resolve(SRC, file), 'utf8'))
-      for (const m of code.matchAll(/from\s+'([^']+)'/g)) expect(m[1], `${file} imports ${m[1]}`).toMatch(allowed)
+      for (const m of code.matchAll(/from\s+'([^']+)'/g)) expect(m[1], `${file} imports ${m[1]}`).toMatch(new RegExp(`${allowed.source}|landingPages\\/enhance\\/(calendarHosts|checkoutHosts)\\.js$`))
     }
   })
   it('the guard really catches a sender (self-test)', () => {

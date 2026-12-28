@@ -32,7 +32,7 @@ const src = (u) => ({ sourceUrl: `https://acme-plumbing.example/${u}`, readAt: T
 // What the server does for one personal link: the stored variant is re-sanitized, applied to a copy of the page, then rendered.
 const serve = (stored) => {
   const v = sanitizeVariant(stored);
-  const puck = Object.keys(v).length ? (sanitizePuck(applyVariantToPuck(data(), v).data) || data()) : data();
+  const puck = Object.keys(v).length ? (sanitizePuck(applyVariantToPuck(data(), v, { now: NOW }).data) || data()) : data();
   const d = filterHiddenSections(puck, { tokens: {}, personalLink: true, now: NOW });
   return renderToString(<PageContext.Provider value={{ page: { id: 'p1', video_url: 'https://cdn.test/page.mp4', title: 't' }, tokens: {}, personalLink: true, now: NOW, handlers: {}, preview: false }}><Render config={puckConfig} data={d} /></PageContext.Provider>);
 };

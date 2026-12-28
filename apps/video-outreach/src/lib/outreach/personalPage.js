@@ -38,7 +38,7 @@ export function approvedProfileFor(prospect, rec, profile = null, { now = Date.n
     services: v.service ? [{ name: v.service, approved: true, ...(chosenItem(rec, 'service')?.description ? { description: chosenItem(rec, 'service').description } : {}) }] : [],
     products: v.product ? [{ name: v.product, approved: true, ...(chosenItem(rec, 'product')?.description ? { description: chosenItem(rec, 'product').description } : {}) }] : [],
     offers: v.offer ? [{ name: v.offer, approved: true, ...(ends ? { endsAt: ends } : {}) }] : [],
-    approvedVars: variantFields(rec, { now }).fields,
+    ...(() => { const f = variantFields(rec, { now }); return { approvedVars: f.fields, approvedVarsOmitted: f.omitted }; })(),
   };
 }
 
