@@ -61,6 +61,7 @@ export const setContactVariant = async (pageId, contactId, variant) => (await ca
 export const clearContactVariant = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/variant`, { method: 'DELETE' })).contact;
 export const revokeContactLink = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/revoke`, { method: 'POST' })).contact;
 export const restoreContactLink = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/revoke`, { method: 'DELETE' })).contact;
+export const regenerateContactLink = async (pageId, contactId) => (await call(`/${encodeURIComponent(pageId)}/contacts/${encodeURIComponent(contactId)}/regenerate`, { method: 'POST' })).contact;
 export const fetchContactStats = async (pageId) => (await call(`/${encodeURIComponent(pageId)}/contacts/stats`)).stats;
 
 // MailerLite sync (owner; the key lives on the server)

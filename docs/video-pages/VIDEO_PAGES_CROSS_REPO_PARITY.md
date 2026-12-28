@@ -382,3 +382,11 @@ Full detail: `docs/video-pages/SCHEMA_CONTRACT.md`.
   3. Events are compatible (same RPC, kinds and payload). Leads are not: remix writes `video_leads`, OHB writes `landing_page_leads` plus a server `lead` interaction row. A shared dashboard needs remix's `lead-capture` to also store a `lead` interaction (server side, after the lead is stored) before lead conversion can be compared across the two.
   4. `listInteractions` order differs (remix descending, OHB ascending): sort by `ts` in consumers.
   5. Use the production `rate_limit_check` function in OHB's event, heat and lead routes (remix already does).
+
+## Task 07 bulk
+Branch `claude/sleepy-carson-v83qg0` (not pushed by this pass). Stand-ins are not production; no migration; analytics code untouched.
+
+- **Reused (already working):** campaign batches with Cancel / Resume / Retry and concurrency of 5 (VP-122), saved-profile to variant mapping, per-prospect approval, manual-edit preservation, sender CTA/booking untouched, Turn link off/on (revoke), CSV importer into the panel, Copy link and Preview.
+- **Implemented:** `screenProspects` (duplicates by website/name/existing contact, invalid rows, Ready vs Needs information with what is missing, "left out" list), `bulkCounts` line (selected / ready / completed / need attention / failed), Copy all links, Export links CSV as name, business, link, status (no e-mail; replaces the old e-mail-bearing export on the Contacts tab), New link (regenerate: `regenerateContactLink` + `/regenerate` route + `api.js`).
+- **Files to port to remix-new-editor:** `src/lib/landingPages/enhance/campaign.js` (the new functions at the end), `src/apps/video-pages/CampaignPanel.tsx` and `ContactsTab.tsx` (screened candidates, counts line, copy all, status CSV, New link), `src/lib/landingPages/server/contactVariantAdmin.js` (`regenerateContactLink`), `app/api/landing-pages/[id]/contacts/[contactId]/regenerate/route.ts`, `api.js` (`regenerateContactLink`), tests `enhanceBulkSelection.test.js` and the regenerate case in `serverContactVariant.test.js`, spec `features-t07-bulk.cjs` (+ `run.sh`, README).
+- **Required migrations:** none. **Deployment dependency:** none new.

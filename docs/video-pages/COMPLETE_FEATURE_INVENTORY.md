@@ -149,11 +149,11 @@ Status words are defined in FEATURE_MATRIX.md. Anything marked partial, depends 
 
 ## Campaigns
 
-- **VP-115 Bulk Business Import** (implemented; Businesses come from saved profiles (choose which) or the existing CSV import on the Contacts tab.)
+- **VP-115 Bulk Business Import** (implemented; Businesses come from saved profiles (choose which) or the existing CSV import on the Contacts tab; duplicates and unusable records are left out with a reason, each is Ready or Needs information.)
 - **VP-116 Bulk Business Profile Reuse** (implemented)
 - **VP-117 Bulk Page Preparation** (implemented; Resolved on the server for the contact's opaque link only (src/lib/landingPages/server/contactVariant.js resolvePublicContact, app/p/[slug]/page.tsx): allow-listed tokens and variant keys only, pictures the saved profile lists as unapproved are removed, a turned-off link shows the standard page. Covered by jsdom/stand-in database tests only; not browser-verified, and pictures that are not in the page profile (a prospect profile) rely on the owner approving them in the campaign panel.)
 - **VP-118 Bulk Video Assignment** (implemented; Library videos are manual-only: the owner picks one per contact, because a library video carries no business and is never matched by company. A video made for a specific company still matches automatically.)
-- **VP-119 Bulk Personalized Links** (implemented)
+- **VP-119 Bulk Personalized Links** (implemented; Copy all, status CSV, turn one link off, New link (old one stops).)
 - **VP-120 Campaign Readiness Report** (implemented)
 - **VP-121 Batch Progress** (implemented)
 - **VP-122 Cancel and Resume** (implemented; Batches resume from this browser only.)

@@ -1,14 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Download, ExternalLink, Trash2, Upload } from 'lucide-react'
-import { addContacts, fetchContactStats, fetchPageInteractionsResult, listContacts, removeContact, restoreContactLink, revokeContactLink } from '@/src/lib/landingPages/api.js'
+import { Copy, Download, ExternalLink, RefreshCw, Trash2, Upload } from 'lucide-react'
+import { addContacts, fetchContactStats, fetchPageInteractionsResult, listContacts, removeContact, regenerateContactLink, restoreContactLink, revokeContactLink } from '@/src/lib/landingPages/api.js'
 import { contactEngagement, engagementWords } from '@/src/lib/landingPages/enhance/analyticsModel.js'
-import { buildContacts, CONTACT_FIELDS, contactLabel, exportLinksCsv, guessMapping, MAX_CONTACTS_PER_IMPORT, parseCsv } from '@/src/lib/landingPages/csv.js'
+import { buildContacts, CONTACT_FIELDS, contactLabel, guessMapping, MAX_CONTACTS_PER_IMPORT, parseCsv } from '@/src/lib/landingPages/csv.js'
 import { personalUrl } from '@/src/lib/landingPages/ids.js'
 import SyncPanel from './SyncPanel'
 import CampaignPanel from './CampaignPanel'
-import { contactVariantState } from '@/src/lib/landingPages/enhance/campaign.js'
+import { contactVariantState, linksStatusCsv, linksText } from '@/src/lib/landingPages/enhance/campaign.js'
 import { useLibraryVideos } from './useLibraryVideos'
 import { ui } from './ui'
 import VpTip from './VpTip'
@@ -95,10 +95,17 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
   }
 
   const exportCsv = () => {
-    const blob = new Blob([exportLinksCsv(contacts || [], pageId, origin)], { type: 'text/csv' })
+    const blob = new Blob([linksStatusCsv(contacts || [], pageId, origin, profileRevision)], { type: 'text/csv' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob); a.download = 'personal-links.csv'; a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+
+  const copyAll = () => copy(linksText(contacts || [], pageId, origin))
+
+  const regenerate = async (id: string) => {
+    if (!window.confirm('Make a new link for this contact? The old link will stop working and show your standard page.')) return
+    try { await regenerateContactLink(pageId, id); setNote({ kind: 'ok', text: 'New link made. The old link no longer works.' }); await refresh() } catch (err) { setNote({ kind: 'error', text: err instanceof Error ? err.message : 'Could not make a new link' }) }
   }
 
   const toggleLink = async (id: string, revoked: boolean) => {
@@ -162,7 +169,10 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
       <div className={ui.panel}>
         <div className="flex items-center justify-between mb-3">
           <div className={ui.label}>{contacts ? `${contacts.length} contact${contacts.length === 1 ? '' : 's'}` : 'Contacts'}</div>
-          <button type="button" className={ui.ghost} disabled={!contacts?.length} onClick={exportCsv}><Download size={14} /> Export links (CSV)</button>
+          <div className="flex gap-2">
+            <button type="button" className={ui.ghost} disabled={!contacts?.length} onClick={() => void copyAll()} data-copy-all><Copy size={14} /> Copy all links</button>
+            <button type="button" className={ui.ghost} disabled={!contacts?.length} onClick={exportCsv}><Download size={14} /> Export links (CSV)</button>
+          </div>
         </div>
         {contacts === null ? <div className="text-xs text-white/40">Loading…</div> : null}
         {contacts && !contacts.length ? <div className="text-xs text-white/40">No contacts yet. Import a CSV or add one above.</div> : null}
@@ -184,6 +194,7 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
                 <button type="button" className={ui.ghost} onClick={() => void copy(personalUrl(pageId, c.id, origin))}><Copy size={12} /> Copy link</button>
                 <a className={ui.ghost} href={personalUrl(pageId, c.id, '')} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} /> Preview</a>
                 <button type="button" className={ui.ghost} onClick={() => void toggleLink(c.id, c.fields.linkRevoked === true)}>{c.fields.linkRevoked === true ? 'Turn link on' : 'Turn link off'}</button>
+                <button type="button" className={ui.ghost} aria-label={`Make a new link for ${contactLabel(c)}`} onClick={() => void regenerate(c.id)}><RefreshCw size={12} /> New link</button>
                 <button type="button" aria-label="Remove contact" className="text-red-400 hover:text-red-300" onClick={() => void remove(c.id)}><Trash2 size={14} /></button>
               </div>
             )

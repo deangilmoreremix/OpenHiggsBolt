@@ -1270,9 +1270,9 @@
       "area": "Campaigns",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/variants.js, src/lib/landingPages/enhance/campaign.js, src/apps/video-pages/CampaignPanel.tsx, customerProfile.js",
-      "tests": "CampaignPanel.test.tsx, enhanceCampaign.test.js",
+      "tests": "CampaignPanel.test.tsx, enhanceCampaign.test.js, enhanceBulkSelection.test.js",
       "verification": "unit+dom",
-      "limitation": "Businesses come from saved profiles (choose which) or the existing CSV import on the Contacts tab.",
+      "limitation": "Businesses come from saved profiles (choose which) or the existing CSV import on the Contacts tab; duplicates and unusable records are left out with a reason, each is Ready or Needs information.",
       "advertisable": false
     },
     {
@@ -1313,10 +1313,10 @@
       "title": "Bulk Personalized Links",
       "area": "Campaigns",
       "status": "implemented",
-      "source": "CampaignPanel.tsx (existing addContacts)",
-      "tests": "CampaignPanel.test.tsx",
+      "source": "CampaignPanel.tsx (existing addContacts), ContactsTab.tsx, campaign.js (linksStatusCsv, linksText), contactVariantAdmin.js (regenerateContactLink)",
+      "tests": "CampaignPanel.test.tsx, enhanceBulkSelection.test.js, serverContactVariant.test.js",
       "verification": "unit+dom+browser",
-      "limitation": "",
+      "limitation": "Copy all, status CSV, turn one link off, New link (old one stops).",
       "advertisable": true
     },
     {
