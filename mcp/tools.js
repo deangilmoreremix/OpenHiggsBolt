@@ -93,7 +93,7 @@ export const customTools = [
   {
     name: 'skill_run',
     description: 'Run a recipe from skills_list end to end (each step feeds the next). Image inputs must be public https URLs. Can take several minutes.',
-    input: { slug: z.string().min(1).max(120), inputs: z.record(z.any()).optional() },
+    input: { slug: z.string().min(1).max(120), inputs: z.record(z.string(), z.any()).optional() },
     run: async (a, client) => {
       const skill = skills[publicSlug(a.slug)];
       if (!skill) throw Object.assign(new Error(`Unknown recipe "${a.slug}". Use skills_list.`), { code: 'BAD_INPUT' });
@@ -117,7 +117,7 @@ export const customTools = [
   {
     name: 'workflow_run',
     description: 'Run a workflow with the given inputs and wait for its outputs (set wait=false to get a run_id for workflow_status).',
-    input: { workflow_id: ID, inputs: z.record(z.any()).optional(), wait: z.boolean().optional() },
+    input: { workflow_id: ID, inputs: z.record(z.string(), z.any()).optional(), wait: z.boolean().optional() },
     run: async (a, client) => {
       const sub = await client.raw('POST', `/workflow/${a.workflow_id}/api-execute`, { inputs: a.inputs || {} });
       const runId = sub.run_id || sub.id;
@@ -223,7 +223,7 @@ customTools.push(
   {
     name: 'design_agent_chat',
     description: 'Send a message to a Design Agent session. Returns a job_id: follow it with design_agent_job.',
-    input: { session_id: SESSION, message: z.string().min(1).max(8000), extra: z.record(z.any()).optional().describe('Other fields the Design Agent accepts (e.g. mode, references)') },
+    input: { session_id: SESSION, message: z.string().min(1).max(8000), extra: z.record(z.string(), z.any()).optional().describe('Other fields the Design Agent accepts (e.g. mode, references)') },
     run: (a, client) => studio(client, 'design-agent', { route: 'chat', method: 'POST', body: { ...(a.extra || {}), sessionId: a.session_id, message: a.message } }),
   },
   {
@@ -257,7 +257,7 @@ customTools.push(
   {
     name: 'design_agent_run_skill',
     description: 'Run one of the Design Agent\'s expert skills in a session by name, with its inputs.',
-    input: { session_id: SESSION, skill_name: z.string().min(1).max(120), inputs: z.record(z.any()).optional(), model: z.string().optional() },
+    input: { session_id: SESSION, skill_name: z.string().min(1).max(120), inputs: z.record(z.string(), z.any()).optional(), model: z.string().optional() },
     run: (a, client) => studio(client, 'design-agent', { route: 'run-skill', method: 'POST', body: { sessionId: a.session_id, skill_name: a.skill_name, inputs: a.inputs, model: a.model } }),
   },
 
@@ -355,16 +355,16 @@ customTools.push(
   {
     name: 'video_pages_create',
     description: 'Create a draft Video Page around a video (permanent https link). It is not public until video_pages_publish.',
-    input: { title: z.string().max(200).optional(), video_url: z.string().url(), poster_url: z.string().url().optional(), duration: z.number().optional(), config: z.record(z.any()).optional().describe('Page settings (sanitized by the app)') },
+    input: { title: z.string().max(200).optional(), video_url: z.string().url(), poster_url: z.string().url().optional(), duration: z.number().optional(), config: z.record(z.string(), z.any()).optional().describe('Page settings (sanitized by the app)') },
     run: (a, client) => pg(client, { action: 'create', ...a }),
   },
-  { name: 'video_pages_update', description: 'Change a page title, poster or settings.', input: { id: PAGE_ID, title: z.string().max(200).optional(), poster_url: z.string().url().optional(), config: z.record(z.any()).optional() }, run: (a, client) => pg(client, { action: 'update', ...a }) },
+  { name: 'video_pages_update', description: 'Change a page title, poster or settings.', input: { id: PAGE_ID, title: z.string().max(200).optional(), poster_url: z.string().url().optional(), config: z.record(z.string(), z.any()).optional() }, run: (a, client) => pg(client, { action: 'update', ...a }) },
   { name: 'video_pages_publish', risk: 'publish', description: 'Make a Video Page public at its link.', input: { id: PAGE_ID }, run: (a, client) => pg(client, { action: 'publish', id: a.id }) },
   { name: 'video_pages_unpublish', description: 'Take a Video Page offline (it stays saved).', input: { id: PAGE_ID }, run: (a, client) => pg(client, { action: 'unpublish', id: a.id }) },
   { name: 'video_pages_delete', risk: 'destructive', description: 'Delete a Video Page and its stats.', input: { id: PAGE_ID }, run: (a, client) => pg(client, { action: 'delete', id: a.id }) },
   { name: 'video_pages_stats', risk: 'read', description: 'Views, plays, completions, clicks and leads for a page, plus per-contact activity.', input: { id: PAGE_ID }, run: (a, client) => pg(client, { action: 'stats', id: a.id }) },
   { name: 'video_pages_contacts', risk: 'read', description: 'Recipients of personalized links for a page.', input: { id: PAGE_ID }, run: (a, client) => pg(client, { action: 'contacts', id: a.id }) },
-  { name: 'video_pages_add_contacts', description: 'Add recipients (up to 500 per call). Each contact is an object like { firstname, company, city }.', input: { id: PAGE_ID, contacts: z.array(z.record(z.string())).min(1).max(500) }, run: (a, client) => pg(client, { action: 'add_contacts', id: a.id, contacts: a.contacts.map((fields) => ({ fields })) }) },
+  { name: 'video_pages_add_contacts', description: 'Add recipients (up to 500 per call). Each contact is an object like { firstname, company, city }.', input: { id: PAGE_ID, contacts: z.array(z.record(z.string(), z.string())).min(1).max(500) }, run: (a, client) => pg(client, { action: 'add_contacts', id: a.id, contacts: a.contacts.map((fields) => ({ fields })) }) },
   { name: 'video_pages_remove_contact', risk: 'destructive', description: 'Remove a recipient.', input: { id: PAGE_ID, contact_id: z.string().min(6).max(40) }, run: (a, client) => pg(client, { action: 'remove_contact', id: a.id, contact_id: a.contact_id }) },
 );
 
@@ -388,7 +388,7 @@ customTools.push(
   {
     name: 'social_publish', risk: 'publish',
     description: 'Post a video or image to one of your connected accounts (youtube, instagram, tiktok, facebook, linkedin, pinterest, threads, x). Checked against that platform\'s limits first. Needs confirm: true; costs a small fee.',
-    input: { platform: z.enum(['youtube', 'instagram', 'tiktok', 'facebook', 'linkedin', 'pinterest', 'threads', 'x']), account_id: z.union([z.string(), z.number()]), media_url: z.string().url(), media_type: z.enum(['video', 'image']).optional(), title: z.string().max(200).optional(), caption: z.string().max(5000).optional(), tags: z.string().max(500).optional().describe('Comma separated'), settings: z.record(z.any()).optional().describe('Platform settings, e.g. { privacy: "public" }') },
+    input: { platform: z.enum(['youtube', 'instagram', 'tiktok', 'facebook', 'linkedin', 'pinterest', 'threads', 'x']), account_id: z.union([z.string(), z.number()]), media_url: z.string().url(), media_type: z.enum(['video', 'image']).optional(), title: z.string().max(200).optional(), caption: z.string().max(5000).optional(), tags: z.string().max(500).optional().describe('Comma separated'), settings: z.record(z.string(), z.any()).optional().describe('Platform settings, e.g. { privacy: "public" }') },
     run: (a, client) => studio(client, 'social', { action: 'publish', platform: a.platform, account_id: a.account_id, media_url: a.media_url, media_type: a.media_type, title: a.title, caption: a.caption, tags: a.tags, settings: a.settings }),
   },
   { name: 'social_publish_status', risk: 'read', description: 'Check a post started with social_publish.', input: { request_id: ID }, run: (a, client) => studio(client, 'social', { action: 'status', request_id: a.request_id }) },
@@ -405,7 +405,7 @@ customTools.push(
   {
     name: 'edit_tool_run', timeoutMs: 900_000,
     description: 'Run one of the Edit studio\'s tools by slug (see edit_tools_list) with the model\'s inputs (prompt, image_url / images_list, video_url…). Uses the tool\'s default model unless you name another from its list.',
-    input: { tool: z.string().min(1).max(80), model: z.string().max(120).optional(), inputs: z.record(z.any()) },
+    input: { tool: z.string().min(1).max(80), model: z.string().max(120).optional(), inputs: z.record(z.string(), z.any()) },
     run: async (a, client) => {
       const tool = getEditToolBySlug(a.tool);
       if (!tool) throw Object.assign(new Error(`Unknown edit tool "${String(a.tool).slice(0, 40)}". Use edit_tools_list.`), { code: 'BAD_INPUT' });
@@ -449,6 +449,6 @@ customTools.push({
 const builder = (action) => (a, client) => client.studio('builders', { action, ...a });
 customTools.push(
   { name: 'cinema_options', risk: 'read', description: 'Cinema Studio\'s camera bodies, lenses, focal lengths (mm) and apertures.', input: {}, run: builder('cinema_options') },
-  { name: 'cinema_prompt', risk: 'read', description: 'Cinema Studio\'s camera and lens prompt: turns a scene description plus a camera, lens, focal length and aperture (from cinema_options) into the prompt the studio sends. Free; use the result with image_generate or video_generate.', input: { prompt: z.string().min(1).max(4000), camera: z.string().max(60), lens: z.string().max(60), focal_length: z.union([z.string(), z.number()]).transform(String), aperture: z.string().max(10) }, run: builder('cinema_prompt') },
+  { name: 'cinema_prompt', risk: 'read', description: 'Cinema Studio\'s camera and lens prompt: turns a scene description plus a camera, lens, focal length and aperture (from cinema_options) into the prompt the studio sends. Free; use the result with image_generate or video_generate.', input: { prompt: z.string().min(1).max(4000), camera: z.string().max(60), lens: z.string().max(60), focal_length: z.union([z.string(), z.number()]), aperture: z.string().max(10) }, run: builder('cinema_prompt') },
   { name: 'prompt_starters', risk: 'read', description: 'The Image studio\'s quick-start prompts and the enhancer tags (quality, lighting, mood, style) you can add to a prompt.', input: {}, run: builder('enhancers') },
 );
