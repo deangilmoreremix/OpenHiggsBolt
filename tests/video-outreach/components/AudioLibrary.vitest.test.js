@@ -52,6 +52,29 @@ describe('the audio library browser in the Audio tool (browser DOM, mocked netwo
     expect(uploads).toHaveLength(1);
     expect($('[data-audio-credits]').textContent).toContain('Calm piano by Ann, CC BY 4.0');
   });
+  it('a generated preview gives its object URL back when it stops and when it plays to its end', async () => {
+    setup();
+    const made = []; const revoked = [];
+    URL.createObjectURL = () => { const u = `blob:t${made.length}`; made.push(u); return u; };
+    URL.revokeObjectURL = (u) => { revoked.push(u); };
+    const players = [];
+    const RealAudio = globalThis.Audio;
+    vi.stubGlobal('Audio', function Audio() { const a = new RealAudio(); players.push(a); return a; });
+    $('[data-audio-browse-music]').click();
+    await until(() => $('[data-audio-item]'));
+    document.querySelector('[data-audio-tab="generated"]').click();
+    await until(() => $('[data-audio-play="gen-sfx-pop-1"]'));
+    $('[data-audio-play="gen-sfx-pop-1"]').click();
+    await until(() => made.length === 1);
+    $('[data-audio-play="gen-sfx-pop-1"]').click(); // stop
+    expect(revoked).toEqual(['blob:t0']);
+    await until(() => $('[data-audio-play="gen-sfx-pop-1"]'));
+    $('[data-audio-play="gen-sfx-pop-1"]').click(); // play again, then let it finish
+    await until(() => made.length === 2);
+    players[players.length - 1].dispatchEvent(new Event('ended'));
+    expect(revoked).toEqual(['blob:t0', 'blob:t1']);
+    $('[data-audio-tab="music"]').click();
+  });
   it('previews by streaming the one file and downloads nothing until Add', async () => {
     const { fetchMock } = setup();
     $('[data-audio-browse-music]').click();

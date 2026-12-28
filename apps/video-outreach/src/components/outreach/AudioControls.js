@@ -73,7 +73,10 @@ export function audioLibraryControls(body, o, ui) {
     const here = btn('Move to playhead', { attr: 'data-sfx-move' }); here.addEventListener('click', () => o.update((e) => { e.audio.sfx[i].at = Math.max(0, o.now() || 0); }));
     const mute = btn(s.muted ? 'Unmute' : 'Mute', { attr: 'data-sfx-mute' }); mute.addEventListener('click', () => o.update((e) => { e.audio.sfx[i].muted = !e.audio.sfx[i].muted; }));
     const rm = btn('Remove', { attr: 'data-sfx-remove' }); rm.addEventListener('click', () => o.update((e) => { e.audio.sfx = e.audio.sfx.filter((_, j) => j !== i); }));
-    row.append(el('span', 'text-white/80', `🔔 ${s.name} at ${fmt(s.at)}`), soloPreview(s.src, ui), here, mute, rm);
+    const at = el('input', 'w-20 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-white');
+    Object.assign(at, { type: 'number', step: '0.1', min: '0', value: String(s.at) }); at.setAttribute('data-sfx-at', ''); at.setAttribute('aria-label', 'Plays at (seconds)');
+    at.addEventListener('change', () => o.update((e) => { e.audio.sfx[i].at = Math.max(0, Number(at.value) || 0); }));
+    row.append(el('span', 'text-white/80', `🔔 ${s.name} at ${fmt(s.at)}`), at, soloPreview(s.src, ui), here, mute, rm);
     body.append(row);
     const ll = licenceLine(s, ui); if (ll) body.append(ll);
     body.append(slider('Effect volume', s.volume, { min: 0, max: 1, show: pct, attr: 'data-sfx-volume' }, (v, soft) => o.update((e) => { e.audio.sfx[i].volume = v; }, { soft })));

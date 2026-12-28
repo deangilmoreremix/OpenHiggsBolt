@@ -37,7 +37,7 @@ export function licenseRecord(item, { modification = '' } = {}) {
   const url = licenseUrl(t.code, t.version, item?.license?.url || item?.licenseUrl);
   const title = String(item?.name || '').slice(0, 120);
   const creator = String(item?.creator || item?.user || '').slice(0, 120);
-  const provider = String(item?.provider || '').slice(0, 60);
+  const provider = providerLabel(item).slice(0, 60);
   return {
     kind: 'cc', code: t.code, version: t.version, label, url, provider, title, creator,
     creatorUrl: httpsOnly(item?.creatorUrl), sourceUrl: httpsOnly(item?.landingUrl || item?.pageURL),
@@ -46,6 +46,10 @@ export function licenseRecord(item, { modification = '' } = {}) {
     modification: String(modification || '').slice(0, 200),
   };
 }
+
+const PROVIDER_LABEL = { openverse: 'Openverse', wikimedia: 'Wikimedia Commons' };
+/** "Openverse (jamendo)" / "Wikimedia Commons": where the file was found, for the credit line. */
+export const providerLabel = (item) => `${PROVIDER_LABEL[item?.provider] || String(item?.provider || '')}${item?.provider === 'openverse' && item?.origin ? ` (${item.origin})` : ''}`.trim();
 
 export const uploadedLicense = (name) => ({ kind: 'uploaded', code: 'uploaded', label: 'Your own file', title: String(name || '').slice(0, 120), creator: '', provider: '', url: '', sourceUrl: '', attributionRequired: false, attribution: '', modification: '' });
 

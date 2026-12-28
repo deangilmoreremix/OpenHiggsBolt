@@ -9,9 +9,9 @@ describe('audio licences (unit)', () => {
     for (const l of ['by-nc', 'by-nd', 'by-nc-sa', 'by-nc-nd', 'sampling+', '', 'all rights reserved']) expect(licenceAllowed(l, '3.0', { allowShareAlike: true }), l).toBe(false);
   });
   it('stores creator, title, source, licence name and link, credit text and a modification note', () => {
-    const r = licenseRecord({ name: 'Rain', creator: 'Ann', provider: 'openverse', landingUrl: 'https://example.org/rain', license: { code: 'by', version: '4.0', url: '' } }, { modification: 'Faded' });
+    const r = licenseRecord({ name: 'Rain', creator: 'Ann', provider: 'openverse', origin: 'jamendo', landingUrl: 'https://example.org/rain', license: { code: 'by', version: '4.0', url: '' } }, { modification: 'Faded' });
     expect(r).toMatchObject({ kind: 'cc', code: 'by', label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/', creator: 'Ann', title: 'Rain', sourceUrl: 'https://example.org/rain', attributionRequired: true, modification: 'Faded' });
-    expect(r.attribution).toBe('Rain by Ann, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via openverse');
+    expect(r.attribution).toBe('Rain by Ann, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Openverse (jamendo)');
   });
   it('needs no credit for CC0 but keeps the licence record', () => {
     const r = licenseRecord({ name: 'Tone', license: { code: 'cc0', version: '1.0' } });

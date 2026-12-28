@@ -27,7 +27,7 @@ export function mountAudioLibrary(box, { o, ui, mode = 'music' }) {
   const audio = new Audio(); audio.preload = 'none';
   let playingId = ''; let objectUrl = '';
   const stopAudio = () => { audio.pause(); audio.removeAttribute('src'); audio.load?.(); if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ''; } playingId = ''; };
-  audio.addEventListener('ended', () => { playingId = ''; paintList(); });
+  audio.addEventListener('ended', () => { stopAudio(); paintList(); }); // a finished preview gives its object URL back at once
   audio.addEventListener('error', () => { if (!audio.getAttribute('src')) return; playingId = ''; status = 'That preview could not be played. Try another result.'; paintList(); });
 
   const wrap = el('div', 'flex flex-col gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-3');
