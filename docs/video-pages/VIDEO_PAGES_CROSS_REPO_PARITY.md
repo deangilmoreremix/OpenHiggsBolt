@@ -410,3 +410,7 @@ Full detail: `docs/video-pages/SCRAPLING_CONTRACT.md`. Nothing was deployed, run
 - **Remix:** same defects, listed with file, function, input and fix in `SCRAPLING_CONTRACT.md` section 5 (R1 to R4) for the remix port. Not edited here.
 - **No periodic worker traffic:** no scheduled function, keep-alive or polling loop touches the worker in either repository; the only polling is user-started and bounded.
 - **Owner needs to:** check `/health` of the live worker, redeploy if it is older than `2026.12.28`, confirm the pod secret `BEAM_DISCOVERY_SECRET` matches Netlify.
+
+## Task 08 release readiness
+
+`main` is merged into the branch (clean). Merge fallout repaired: the new `licenses` and `vendor` top-level routes are reserved as link names (code + unapplied migration `20261228020000_reserve_licenses_vendor_slugs.sql`, tests updated). The exact merge, migration, redeploy and Beam steps, and the stage-by-stage status, are in `docs/video-pages/RELEASE_CHECKLIST.md`.
