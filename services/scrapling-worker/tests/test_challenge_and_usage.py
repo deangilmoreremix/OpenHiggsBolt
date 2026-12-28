@@ -132,7 +132,7 @@ def test_bytes_fetched_counts_real_response_bytes(monkeypatch):
 
 
 def test_job_usage_model_defaults_and_crawl_result_usage(monkeypatch):
-    assert JobUsage().model_dump() == {"pages_crawled": 0, "bytes_fetched": 0, "duration_ms": 0, "pages_blocked": 0}
+    assert JobUsage().model_dump() == {"pages_crawled": 0, "bytes_fetched": 0, "duration_ms": 0, "pages_blocked": 0, "pages_fetched": 0, "elapsed_seconds": 0.0, "mode": ""}  # the last three are the remix-new-editor names, kept (VO-05 parity)
     monkeypatch.setattr(crawler_mod, "validate_url", lambda u: None)
     c = ScraplingCrawler(CrawlConfig(per_domain_delay_ms=0, checkpoint_dir="/tmp/_t_ckpt2"))
     c._bytes_fetched = 4321  # what _http_get would have accumulated

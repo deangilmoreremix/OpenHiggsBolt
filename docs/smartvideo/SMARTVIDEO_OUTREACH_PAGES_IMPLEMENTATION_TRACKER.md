@@ -2,7 +2,7 @@
 
 Branch `claude/sleepy-carson-v83qg0` in both repositories. Written 2026-12-16. This file maps the master prompt's sections onto the two feature trackers that already hold the item-by-item records, and lists what this pass changed.
 
-- Item records: `docs/video-pages/IMPLEMENTATION_PROGRESS.md` (VP-001 to VP-134) and `docs/video-outreach/FEATURE_MATRIX.md` (VO-P, VO-B, VO-V, VO-S, VO-T, VO-L, VO-C, VO-O: 128 items). Acceptance of the Outreach repair: `docs/VIDEO_OUTREACH_INTEGRATION_TRACKER.md` (VO-FIX-001 to 030).
+- Item records: `docs/video-pages/IMPLEMENTATION_PROGRESS.md` (VP-001 to VP-134) and `docs/video-outreach/FEATURE_MATRIX.md` (VO-P, VO-B, VO-V, VO-S, VO-T, VO-L, VO-C, VO-O, and VO-I added by VO-05: 133 items). Acceptance of the Outreach repair: `docs/VIDEO_OUTREACH_INTEGRATION_TRACKER.md` (VO-FIX-001 to 030).
 - **Nothing here is production verified.** None of the changes are merged or deployed (PR [OpenHiggsBolt#401](https://github.com/deangilmoreremix/OpenHiggsBolt/pull/401) to `main`, [remix-new-editor#564](https://github.com/deangilmoreremix/remix-new-editor/pull/564) to `develop`, both draft). A signed-in run on go.smartvid.app on 2026-12-16 confirmed the original defect on live (the host hooks `__ovOpenVideoPages` and `__ovOpenPersonalization` do not exist there).
 - Browser checks were run in Chromium only, against stand-ins for Supabase and Clerk. Firefox and Safari were not run.
 

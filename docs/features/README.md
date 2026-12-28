@@ -110,6 +110,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Worker compute budget and usage | personalization | beta | Behind the scenes: the discovery worker's /usage route and its crawl limits | 2026-12-11 | [page](personalization/worker-compute-budget.md) |
 | AI Micro Drama | studio | beta | Studio > AI Micro Drama | 2026-12-22 | [page](studio/microdrama.md) |
 | Ask GO AI (help assistant) with studio how-to videos | studio | beta | every studio (floating "Ask GO AI" button, bottom right), Brand Studio, Photo Studio and the Academy | 2026-12-03 | [page](studio/ask-go-ai.md) |
+| Audio model picker | studio | beta | Studio > Audio | 2026-12-28 | [page](studio/audio-model-picker.md) |
 | Brand Studio menu refresh and GO-Viral Academy tab | studio | live | Brand Studio > left menu > Brands; GO-Viral > header tabs > Academy | 2026-12-26 | [page](studio/brand-menu-and-viral-academy-fixes.md) |
 | Business intelligence tools | studio | beta | Lead Finder / Personalizer, Business overview, Campaign wizard | 2026-12-17 | [page](studio/business-intelligence.md) |
 | Caption Studio | studio | live | Clipping Studio > clip > Captions; Personalization > Captions > Studio | 2026-11-20 | [page](studio/caption-studio.md) |
@@ -150,6 +151,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Outreach | studio | live | Studio tab bar > Video Outreach (/studio/video-outreach) | 2026-12-02 | [page](studio/video-outreach.md) |
 | Video Outreach - experimental small gaze adjustment (recorder) | studio | beta | Video Outreach > Record step > Camera > Effects > Eye contact correction (experimental) | 2026-12-28 | [page](studio/video-outreach-eye-correction.md) |
 | Video Outreach - eye-contact coaching and report (recorder and Checks) | studio | beta | Video Outreach > Record step > Camera > Settings > Coach my eye contact (estimated); Record step > Checks > Eye contact in your recording | 2026-12-28 | [page](studio/video-outreach-eye-coaching.md) |
+| Video Outreach - free local script writer and local voice | studio | beta | Video Outreach > Script (Write with a model on this device) and Video Outreach > Voice (Free local voice) | 2026-12-28 | [page](studio/video-outreach-local-writer-and-voice.md) |
 | Video Outreach - free music, sound effects and ducking (audio library) | studio | beta | Video Outreach > Record step > Edit video > Audio (Find free music, Find a sound effect, Level under speech, Audio credits) | 2026-12-28 | [page](studio/video-outreach-audio-library.md) |
 | Video Outreach - greeting vs mouth check (Checks) | studio | beta | Video Outreach > Record step > Checks > Eye contact in your recording > Greeting vs mouth | 2026-12-28 | [page](studio/video-outreach-greeting-mouth-check.md) |
 | Video Outreach - name card and greeting cover (no lip-sync) | studio | beta | Video Outreach > Voice step > Name card and greeting cover | 2026-12-28 | [page](studio/video-outreach-greeting-cover.md) |

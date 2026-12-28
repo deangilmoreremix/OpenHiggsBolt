@@ -25,7 +25,7 @@ import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; /
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { normalizeLayout, siteMultiCam } from './siteLayouts.js';
 import { normalizeNameClips, spliceNameClips, usableClips, recordingSeconds } from './nameClips.js';
-import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport } from './localVoiceover.js';
+import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport, LOCAL_VOICE_OPTIONS } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
 // Sendspark-style: record, the AI intro (voice + greeting), the page, prospects, then generate and
@@ -327,6 +327,13 @@ export function stepErrors(draft, step) {
 }
 
 /** The voice the greeting is spoken in, as Smart Speech / agent-audio understand it. */
+/** The voice, as a person reads it on the Generate step (the free local voice is named, not shown as the unused stock voice). */
+export function voiceSummary(voice = {}) {
+  if (voice.mode === 'clone') return 'Your cloned voice';
+  if (voice.mode === 'local') { const o = LOCAL_VOICE_OPTIONS.find((v) => v.id === localVoiceId(voice.localVoice)); return `Free local voice${o ? ` (${o.label})` : ''}`; }
+  return String(voice.stockVoice || '').replace(/_/g, ' ');
+}
+
 export function voiceSettings(draft) {
   const v = draft.voice || {};
   // Free local voice (Kokoro, in the browser): no cloud provider, no credits.

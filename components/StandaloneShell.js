@@ -341,6 +341,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
   // Unified notification bus: no-op when rendered outside <NotificationProvider>.
   let emit, emitNotification;
   try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- it only throws without a provider; the hook order never changes
     ({ emit, emitNotification } = useNotification());
   } catch {
     emit = () => {};
