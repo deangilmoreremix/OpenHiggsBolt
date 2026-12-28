@@ -38,11 +38,16 @@ describe('Download MP4 on a video.twimg.com video', () => {
     vi.stubGlobal('fetch', fetched);
     URL.createObjectURL = () => 'blob:x';
     URL.revokeObjectURL = () => {};
+    const saved = vi.spyOn(window.HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const view = show('https://video.twimg.com/a.mp4');
     const click = new window.MouseEvent('click', { bubbles: true, cancelable: true });
     view.getByText('Download MP4').dispatchEvent(click);
     expect(click.defaultPrevented).toBe(true);
     await vi.waitFor(() => expect(fetched).toHaveBeenCalledWith('https://video.twimg.com/a.mp4', expect.anything()));
+    await vi.waitFor(() => expect(saved).toHaveBeenCalled());
+    expect(saved.mock.instances[0].href).toBe('blob:x');
+    expect(saved.mock.instances[0].download).toMatch(/\.mp4$/);
+    saved.mockRestore();
     vi.unstubAllGlobals();
   });
 });
