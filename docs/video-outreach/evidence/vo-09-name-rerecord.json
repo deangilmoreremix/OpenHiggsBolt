@@ -1,0 +1,199 @@
+{
+  "spec": "vo-09-name-clips",
+  "ranAt": "2026-12-28T13:01:28.654Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 38,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the Record-the-name card is in the Voice step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the wording says: record it yourself, nothing is generated, no lip-sync",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "five prospects listed; the one without a first name is skipped (never guessed from the email or company)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "each row shows the line to read",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a pronunciation note is kept in the draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the existing recorder (camera mode) opens for the first prospect, its teleprompter holds the line, and it is read as that prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the pronunciation note is in the recorder’s notes (never on screen in the take)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ann’s clip is saved with her id, the name it was recorded for, its length and a stored https url",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after a clip the recorder opens for the next prospect (Bob) by itself, with his line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after Cara the queue goes on to the next prospect that still needs a clip (Dan); closing that window records nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "three prospects recorded, Dan (no clip) and the no-name prospect untouched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "three different clip files were stored, each with sound",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the campaign is generated and published for all five prospects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the published project carries the three clips in a clip slot ahead of the shared body",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "  ... slot variants are exactly the three recorded prospects (never Dan, never the no-name prospect)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "  ... slot is the longest clip rounded up to a tenth; the body starts there and nothing of the recording is lost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "  ... the greeting voice is silent entries for the clip prospects only; Dan and the no-name prospect keep the AI greeting",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the clip prospects were not voiced (nothing was requested for them)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the prospect table says which prospects hear their own clip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all five exports are valid MP4 files with video and audio, and all have the same length (the join is at the same moment for everybody)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "  ... and that length is the recording’s (nothing added), within a frame or two",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after the slot every export shows the shared recording (blue)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "at the greeting position Ann, Bob and Cara show their own camera clip (not the blue recording); Dan and the no-name prospect show the recording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the right clip is in the right prospect’s output (closest stored clip frame = their own)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clip prospects have no AI greeting tone under their clip; Dan hears his greeting (660 Hz) and the no-name prospect a fallback greeting (770 Hz voiced, or the 330 Hz stored fallback)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the clip’s own sound is in the output (not silent)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the shared recording’s own sound (440 Hz) plays after the slot in every export",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the shortest clip (c1, 2.2 s) in the 3.2 s slot: what shows at the end of the slot is recorded below",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "re-recording Bob replaces only Bob’s clip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the queue says Bob’s new clip is not in the published video yet and offers to publish again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "publishing again: Bob’s new clip is in the project, Ann and Cara keep theirs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Bob’s second export shows his NEW clip, not the old one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ann’s second export still shows her own (unchanged) clip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after Cara’s approved name changed to Cathy her clip is marked stale and she is asked to record again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cathy’s export no longer contains Cara’s clip: she sees the shared recording and hears her own AI greeting (550 Hz)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the studio never kept Cara’s old clip as Cathy’s",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a 9.5 s take is refused (limit 8 s) and nothing is saved for Dan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

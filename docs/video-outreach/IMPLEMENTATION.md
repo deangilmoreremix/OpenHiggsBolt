@@ -417,3 +417,35 @@ Wording: it **measures and coaches**; it does not correct eye contact. The pixel
 ### Limits left
 Real-face thresholds and calibration quality are unverified. The Remotion Recorder studio has the teleprompter Width setting but no live coach. The coach reads the camera on the main thread with the CPU delegate. The consent in the recorder is an inline panel and in the Checks card a browser confirm box (remix-new-editor uses its own dialog for both). Calibration and the report do not know about glasses or glare.
 
+
+## VO-09 gap B: record the name yourself, per prospect (OpenHiggsBolt)
+
+The presenter records a short "Hi {name}," clip for each prospect, in their own voice and on camera. The clip plays at the greeting position of that prospect's video. It is an alternative to the synthetic greeting voice, never a replacement: the Kokoro greeting and the optional paid MuAPI lip-sync path are unchanged. There is **no lip-sync of any kind and no change to any pixel of a face**; the clip is played as recorded.
+
+### What is reused and what is new
+- Reused unchanged: `RecorderModal` (camera mode, teleprompter with the script line, notes, "Read as" prospect, recovery journal with Web Locks), `uploadToStorage` (50 MB limit, retries, the existing storage-quota handling), `persistAudio`, the draft in localStorage, `buildCampaignProject`, the `clip.aiPerContact.variants[contactId]` per-contact video mechanism, `tts.variants[contactId]` for the greeting voice, `timelineToComposition`, `renderContactVideo` (per-prospect MP4) and `generateCampaign` (bulk). No new table, bucket, dependency, endpoint or paid call.
+- New: `lib/outreach/nameClips.js` (pure rules, splice), `components/outreach/NameClipPanel.js` (the "Record the name yourself" card in the Voice step), tests, and `scripts/e2e-outreach/name-clips-vo09.cjs`.
+- Shared-file edit sites: `lib/outreach/draft.js` (import; four draft fields `nameClips`, `nameClipsPublished`, `nameSilence`, `nameJoin` with `loadDraft` normalising them; `buildCampaignProject(..., nameSilenceUrl)` and one splice line before "Personal additions"); `components/OutreachStudio.js` (imports, panel creation before "Campaign tiers", `voice.appendChild(nameClipPanel.render())`, `voicedContacts()` in `generateCampaign` so clip prospects are not voiced, the silent greeting upload, `nameClipsPublished`, the table "Hears" text). `RecorderModal.jsx` is not changed.
+
+### How it works
+- Queue: every prospect with an **approved first name** is listed (a prospect without one is skipped, never guessed from the email or company). Each row shows the line "Hi {firstname},", its state (not recorded / recorded / failed / stale / in video or not yet in video), an optional pronunciation note (passed to the recorder as a note, never shown in the take), and Record / Re-record / Play / Remove. After a take, the recorder opens for the next prospect that still needs one (can be turned off); the arrow keys move between Record buttons.
+- Take checks (`judgeTake`): refused over 8 s, under 0.5 s, no audio, or silent; warns over 5 s or when quiet. The length used is the longest of the recorder's count, the decoded sound and the file's own length, so a clip is never cut short. Screen-only and audio-only takes are refused.
+- Keys and staleness: a clip is stored under the prospect id and the name text it was recorded for (`id|lowercased name`). If the approved name changes, the clip is `stale`, is never used, and the row asks for a new recording.
+- Splice (`spliceNameClips`): the recording's first `slot` seconds are replaced by the prospect's clip as an intro edit part; the rest of the recording follows from `trimIn + slot`. `slot` is the longest clip rounded up to 0.1 s. A shared project has one timeline length, so every prospect's video has the **same length** as before and nothing is added.
+- Honest trade-off: for prospects with a clip, the first `slot` seconds of the shared recording are not heard or seen. The panel warns (reusing the lip-sync "opening pause" idea) if the recording speaks in that window. A clip shorter than the slot ends early inside the slot and its last frame is held (measured below).
+- Greeting voice: a clip prospect's greeting variant is a 0.1 s silent WAV (uploaded once) so the synthetic greeting never plays over their own voice, and they are skipped when voices are generated (nothing requested or paid for them). A prospect without a clip keeps the campaign greeting, with the campaign's fallback if they have none. If the silent file cannot be stored, publishing stops with an error rather than layering the synthetic greeting.
+- Optional join: `nameJoin` `cut` (default) or `fade` (a fade transition at the end of the slot; it also applies to prospects without a clip, and the UI says so).
+- Level matching: the recorder's existing "Even out my voice" is advised (a warning if the take is quiet), not forced.
+- Exclusions: with lip-sync turned on, clips are not used (the panel says so); `kind: 'same'` or a recording shorter than the slot means no splice.
+- Preview and export agree because both read the same published project through `timelineToComposition`. A new or replaced clip reaches the published project on "Publish again" (the panel shows which clips are not yet in the video).
+
+### Evidence
+| Item | Level |
+|---|---|
+| 41 new tests (`nameClips.vitest.test.js` 27, `NameClipPanel.vitest.test.js` 14 incl. real-length rule); scoped run 182 files passed, 1 skipped; 2046 tests passed, 1 skipped (was 180 / 2005) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| `scripts/e2e-outreach/name-clips-vo09.cjs`: 38 of 38 checks (3 prospects recorded with the fake camera and mic, queue states, bulk generate, five per-prospect MP4 exports analysed with ffprobe/ffmpeg: right clip in the right prospect's output at the greeting position, same length for all, audio present, Dan and the no-name prospect fall back to the shared recording with their greeting, re-record replaces only Bob, a renamed prospect's clip goes stale and is not used, a 9.5 s take is refused). Results `docs/video-outreach/evidence/vo-09-name-rerecord.json`, screenshots in `docs/video-outreach/evidence/vo-09-name-rerecord/` | browser (synthetic) |
+| A real person, real voices (Kokoro), real Supabase/Storage, GPU, phone, production | **none** |
+
+### Limits left
+Everything in the browser run is synthetic: a fake camera and microphone (no real person), seeded tones instead of Kokoro greetings, in-memory stand-ins for Supabase and storage. The clip replaces the opening seconds of the shared recording rather than lengthening the video. A failed take is kept only in memory for the session (a closed tab loses it; the recorder's own journal still recovers an interrupted recording). A new clip needs "Publish again" to reach already-shared links. Name clips and lip-sync are mutually exclusive. Join quality (cut vs fade) on a real recording was not judged.
