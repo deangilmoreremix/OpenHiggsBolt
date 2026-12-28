@@ -262,7 +262,7 @@ window.__timelines["main"] = tl;
 # (act, start, end, file, source offset); times are the act's own clock (Act A: wav seconds; Act C: seconds after C_START).
 EXTRA = [
     ("hf_a", 107.2, 113.6, "tabs_and_queue.mp4", 4.3),   # "more tabs, more late nights, more Sunday night rendering": studio bar, hopping between studios
-    ("hf_c", 35.5, 41.7, "muapi_price.mp4", 4.5),         # "Generation runs on your own MUAPI key": the key dialog ("Enter your Muapi.ai key")
+    ("hf_c", 35.5, 41.7, "muapi_price.mp4", 1.5),         # "Generation runs on your own MUAPI key": the key dialog ("Enter your Muapi.ai key")
     ("hf_c", 114.13, 117.41, "cta_button.mp4", 7.7),     # "Click the button on this page": landing page, hovering the Personalize a Business button
 ]
 
