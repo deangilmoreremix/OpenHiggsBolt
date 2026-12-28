@@ -2,6 +2,33 @@
 
 Branch: `feat/video-outreach-scrapling-enhancements`. The per-item status is in [FEATURE_MATRIX.md](FEATURE_MATRIX.md) (generated from `scripts/video-outreach-matrix.mjs`). Read that first: this work does **not** deliver all 104 items. See "What is and is not done" below.
 
+## Merge ledger (VO-04 to VO-09)
+
+Taken from the GitHub pull request records (`merge_commit_sha`, `merged_at`) when this table was written. "Merged" means merged into the base branch only; none of it is production-verified. OHB merges into `main`; remix-new-editor (RNE) merges into `develop`.
+
+| Item | OHB pull request | OHB merge commit | RNE pull request | RNE merge commit |
+|---|---|---|---|---|
+| VO-04 local AI voiceover and script writer | 489 | `5b0a23ef22872a7dce13881d17c4802d416a5393` | 632 | `4de6c60c9019bd4da81eac5ad565db4bac7f8b74` |
+| VO-04 review fixes | none recorded here | | 680 (fixes for PR 632 review defects) | `07ac954cf6dbfa525413697156cb9cce5178bea2` |
+| VO-05 Scrapling research | 493 | `c363e58da9d0e1b1ec8f01a859ce25a1d329bcd3` | 633 | `05a458db555762016fb2b42d6496a14729eedf6e` |
+| VO-05 review fixes | none recorded here | | 681 (port of OHB 493 review findings) | `7059cdb65314fafeb6d616fde592a315db10ebb3` |
+| VO-06 recording, audio, editing, export | 499 | `a91ec48ff2cb32119e327feb554fda59ec161bbf` | 639 | `6e65b4096c86369826727e5ce89d760ecb3dbbbf` |
+| VO-07 free sound effects, music, audio library | 505 | `44c80310920e2e91ba3245e0629fd62374406ed1` | 651 | `9087bb4110ff5011fec2f4c1abd007f844c93b34` |
+| VO-07 review fixes | 510 | `9c6f550e7c5ad44304721faf44b87f9ec2b7ff15` | 653 | `dc77a5bc2294f947fe7be748f9be7ccf4f153fd0` |
+| VO-08 eye-contact coaching and experimental gaze adjustment | 518 | `545424d4cb1c996af47d2dfc6d2c056c6c722184` | 658 | `10c0c4fdb8466ba66c5474689a0d50933d119414` |
+| Recorder JSX runtime fix (studio build) | 524 | `34d4bcffa2e1b01f29db7e0ef412112d98552871` | none recorded here | |
+| VO-09 name card, greeting cover, record-the-name, mouth check | 528 | `062eddb0998cee845c3578bffc01019139f99f7b` | 673 | `c3826eed84bf751e8f65ba581f8651e477a394de` |
+
+Merge times (UTC, 2026-12-28): OHB 499 04:33, 505 06:27, 510 07:59, 518 11:46, 524 15:02, 528 16:09, 489 18:49, 493 18:50. RNE 632, 633, 639 04:13 to 04:14, 651 06:31, 653 07:59, 658 11:51, 680 17:19, 681 17:19, 673 18:39.
+
+### Owner decisions still open
+
+These are not resolved by any pull request above.
+
+- (a) Two competing approval stores on the shared Supabase project: OHB `outreach_prospect_reviews` / `outreach_business_profiles` against RNE `outreach_research_profiles` / `outreach_research_approvals`.
+- (b) Two different 30-layout thumbnail engines (one in each repository).
+- (c) Two video-reply storage designs: bucket `page-responses` against bucket `page-video-responses`.
+
 ## What was added to the existing studio
 
 Everything lives inside the existing Video Outreach app (`apps/video-outreach`). Nothing was duplicated: the research card is one new section on the existing Prospects step, and the existing writer, thumbnail, website-background and landing-link code was extended rather than replaced.
@@ -177,6 +204,8 @@ Evidence: [evidence/vo-06-workflow.md](evidence/vo-06-workflow.md). One headless
 
 ## VO-07: free sound effects, background music and audio library
 
+**Status: merged.** OHB pull request 505 into `main` as `44c80310920e2e91ba3245e0629fd62374406ed1`; RNE pull request 651 into `develop` as `9087bb4110ff5011fec2f4c1abd007f844c93b34`. Not production-verified.
+
 Evidence: [evidence/vo-07-audio.md](evidence/vo-07-audio.md). Levels: unit / build / browser (synthetic: stand-in providers, host page, storage) / live-provider (**none**) / production (**none**).
 
 ### Audit before the work
@@ -255,6 +284,8 @@ Each added asset stores title, creator, source URL, licence name and URL, the cr
 
 ### VO-07 review fixes
 
+**Status: merged.** OHB pull request 510 into `main` as `9c6f550e7c5ad44304721faf44b87f9ec2b7ff15`; RNE pull request 653 into `develop` as `dc77a5bc2294f947fe7be748f9be7ccf4f153fd0`. Not production-verified.
+
 Follow-up to the review of pull request 505 (branch `fix/vo-07-review-findings`, after the merge `44c80310`). Every inline comment was checked against the code; a regression test was written first and seen to fail on the merged code where the defect was in code (browser check below for ducking). Levels: unit / build / browser (synthetic) / live-provider (**none**) / production (**none**).
 
 | Finding | Verdict | Fix |
@@ -297,6 +328,8 @@ Limits left: a failed silence scan is retried on every preview refresh (not reme
 
 
 ## VO-08: experimental small gaze adjustment in the recorder (OpenHiggsBolt part)
+
+**Status: merged.** OHB pull request 518 into `main` as `545424d4cb1c996af47d2dfc6d2c056c6c722184` (this pull request carries both the gaze adjustment and the coaching sections below); RNE pull request 658 into `develop` as `10c0c4fdb8466ba66c5474689a0d50933d119414`. Not production-verified; no real-face check.
 
 Evidence: [evidence/vo-08-eye-correction.md](evidence/vo-08-eye-correction.md). Porting guide for remix-new-editor: [vo-08-port-note.md](vo-08-port-note.md). Levels: unit / build / browser (synthetic: a still, fake camera, software rendering, no GPU) / **real face (none)** / production (**none**).
 
@@ -373,6 +406,8 @@ Browser check of fix 1 on the built studio: `scripts/e2e-outreach/recorder-vo08-
 
 ## VO-08 coaching: eye-contact tracking, live coach, calibration, teleprompter guidance and report (OpenHiggsBolt port)
 
+**Status: merged** (with VO-08 above: OHB 518, RNE 658; see the merge ledger). Not production-verified; no real-face check.
+
 Evidence: [evidence/vo-08-eye-coaching.md](evidence/vo-08-eye-coaching.md). Parity notes: [vo-08-port-note.md](vo-08-port-note.md) section 6. Feature page: `docs/features/studio/video-outreach-eye-coaching.md`. Levels: unit / build / browser (synthetic: an AI-generated still and a warped copy, fake camera, no GPU) / **real face (none)** / production (**none**).
 
 Wording: it **measures and coaches**; it does not correct eye contact. The pixel correction above is a separate experimental option. Every figure is labelled "estimated".
@@ -420,6 +455,8 @@ Real-face thresholds and calibration quality are unverified. The Remotion Record
 
 
 ## VO-09 A (gap A): name card and greeting cover, no lip-sync
+
+**Status: merged.** VO-09 (A, B, C, the integration and the final repairs below) was merged as OHB pull request 528 into `main` as `062eddb0998cee845c3578bffc01019139f99f7b`; RNE pull request 673 into `develop` as `c3826eed84bf751e8f65ba581f8651e477a394de`. Not production-verified.
 
 Wording used everywhere: "Covers the mouth while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice." Nothing in this task lip-syncs, alters the mouth or face, or claims to. The optional paid MuAPI lip-sync (`lib/outreach/lipsync.js`) is unchanged, opt-in and never switched on here; when it is on, the cover steps aside (the mouth is already matched) and only the name card stays.
 
@@ -663,4 +700,16 @@ What the exports show (frame colour of the presenter is blue, a recorded clip is
 
 ## Recorder JSX runtime in the studio build
 
+**Status: merged.** OHB pull request 524 into `main` as `34d4bcffa2e1b01f29db7e0ef412112d98552871`. Not production-verified.
+
 The full-screen recorder (`src/features/recorder`, `.tsx`) is written for the automatic JSX runtime, and several files use JSX with no React value import (`RescanDevices.tsx` imports nothing from React as a value; `RecordingView.tsx` has only `import type React`). The studio is built by `apps/video-outreach/vite.config.mjs` (root script `build:video-outreach`), which has no React plugin, and the folder has no `tsconfig.json`, so esbuild emitted bare `React.createElement` and the recorder threw `ReferenceError: React is not defined` as soon as it opened. `vite.config.mjs` now sets `esbuild: { jsx: 'automatic' }`; files that import React are unaffected. `tests/video-outreach/recorder/jsxRuntime.vitest.test.js` transforms every recorder `.tsx` with that config and fails on any unbound `React.*`. Checked in Chromium against the built studio: before, "React is not defined" and no recorder; after, the recorder opens and `recorder-vo08-reopen.cjs` passes 11 of 11 (Chromium fake camera, stand-in host; not production).
+
+## VO-09 known limitations carried forward
+
+**Status: merged** (OHB 528, RNE 673). What follows is not done or not verified as of this ledger.
+
+1. The optional "Short fade" between a recorded name clip and the shared recording does nothing on website-background layouts: the second-camera track is excluded from transition pairing in `timelineToComposition`. It is cosmetic. It was found by review on RNE 673; it probably applies to this repository too, but that has **not been verified here**.
+2. Carried forward to VO-11: real-face calibration, real devices, Firefox, Safari and mobile.
+3. Carried forward to VO-12: production verification of go.smartvid.app and smartvid.app; legal review of the face-model licence (the model cards say Apache-2.0, but the stated intended use is "AR entertainment"); redeploy of the Beam / Scrapling worker (the deployed worker is older than the source; this needs owner approval and Beam credentials, and has not been done); Freesound API terms.
+
+The open owner decisions (approval stores, thumbnail engines, video-reply storage) are listed in the merge ledger at the top of this file.
