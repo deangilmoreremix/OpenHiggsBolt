@@ -1446,6 +1446,13 @@ export function OutreachStudio() {
     ask: async (q) => globalThis.confirm?.(`${q.title}\n\n${q.message}`) ?? false,
     rerender: () => render(),
     seek: (t) => editActions.seekMs(t * 1000),
+    // VO-09: does the greeting play over a moving mouth? (information only; never touches the paid lip-sync). See lib/outreach/mouthCheck.js.
+    mouth: {
+      getGreeting: () => (draft.voice?.fallbackUrl && Number(draft.voice.fallbackDuration) > 0 ? { url: draft.voice.fallbackUrl, seconds: Number(draft.voice.fallbackDuration) } : null),
+      getVideoSeconds: () => source()?.duration,
+      scan: async (url, o) => (await import('../lib/recorder/mouthScan.js')).scanMouthWindow(url, o),
+      loadGreeting: async (url) => (await import('../lib/recorder/mouthScan.js')).greetingEnvelope(url),
+    },
   });
   const renderEyeCheck = () => eyeCheck.render();
 
