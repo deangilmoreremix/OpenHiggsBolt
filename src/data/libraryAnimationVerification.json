@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-28",
+  "generated": "2026-12-29",
   "verified": [
     "ai-answer-rank",
     "ai-chat-reveal",
@@ -664,11 +664,11 @@
     "zoom-through-transition"
   ],
   "weak": {
-    "hw-path-text": "export does not yet match the preview closely enough to count as verified (round 15a)",
-    "instagram-follow": "export does not yet match the preview closely enough to count as verified (round 15a)",
-    "mg:ss-step-list": "export does not yet match the preview closely enough to count as verified (round 15a)",
-    "stop-motion-cadence": "export does not yet match the preview closely enough to count as verified (round 15a)",
-    "tiktok-follow": "export does not yet match the preview closely enough to count as verified (round 15a)"
+    "hw-path-text": "export differs from the preview (up to 8208 px at 2.4 s); cause not isolated (slice-final34)",
+    "instagram-follow": "export lacks the dark card behind the content (up to 9911 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)",
+    "tiktok-follow": "export lacks the dark card behind the content (up to 9446 px); removing applyOpacityGroupCompat restores it, real trigger unknown (slice-final34)",
+    "mg:ss-step-list": "export differs from the preview in 7781 / 50873 px at 0.8 s only; cause not isolated (slice-final34)",
+    "stop-motion-cadence": "export differs from the preview in 4180 / 14999 / 16402 px; cause not isolated (slice-final34)"
   },
   "fail": {}
 }
