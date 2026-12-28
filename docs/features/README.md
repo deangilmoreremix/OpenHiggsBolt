@@ -115,6 +115,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Clip fullscreen preview and Layers view toggle | studio | live | AI Clipping Studio > Extracted Video Clips; Layers Studio > layer carousel | 2026-12-26 | [page](studio/clipping-fullscreen-and-layers-view-toggle.md) |
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |
 | GO AI Studio | studio | live | Studio menu > Automate > GO AI Studio (/studio/go-ai-studio) | 2026-12-09 | [page](studio/go-ai-studio.md) |
+| GO-Viral image and video viewers | studio | beta | GO-Viral > Feed or Video Prompts > a card | 2026-12-28 | [page](studio/go-viral-viewers.md) |
 | Grouped studio menu | studio | live | Landing page header > All studios; Studio side menu > studios in workflow order (GO AI Studio first, Plan, Images, Video, Voice & Audio, Ready-Made Formats, Edit, Sell & Outreach, Automate) | 2026-12-03 | [page](studio/studio-menu.md) |
 | Library video viewer and Edit video | studio | beta | Library > click a video | 2026-12-27 | [page](studio/library-video-viewer.md) |
 | Media downloader (OpenGrab) | studio | beta | Studio > SmartDownloader, when MEDIA_DOWNLOADER=opengrab | 2026-11-29 | [page](studio/media-downloader-opengrab.md) |
@@ -134,6 +135,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Outcomes page (/outcomes) | studio | beta | /outcomes; public, no sign-in | 2026-12-27 | [page](studio/outcomes-page.md) |
 | Personalize button in every studio | studio | live | Studio > (AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, AI Micro Drama, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
 | Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
+| Reload after a failed script download | studio | live | Any page (shows only when a page script fails to download) | 2026-12-27 | [page](studio/reload-after-failed-script-download.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |
 | SmartReports | studio | beta | Studio menu > Finish > Marketing & Outreach > SmartReports (/studio/smartreports) | 2026-12-16 | [page](studio/smart-reports.md) |
@@ -143,6 +145,8 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Studio demo videos | studio | beta | Internal tooling (no in-app route). Output lands in video/studio-demos/out/ | 2026-11-29 | [page](studio/studio-demo-videos.md) |
 | Studio side menu and full-screen studio mode | studio | live | /studio (left side menu) | 2026-12-28 | [page](studio/side-menu.md) |
 | Video Outreach | studio | live | Studio tab bar > Video Outreach (/studio/video-outreach) | 2026-12-02 | [page](studio/video-outreach.md) |
+| Video Outreach - experimental small gaze adjustment (recorder) | studio | beta | Video Outreach > Record step > Camera > Effects > Eye contact correction (experimental) | 2026-12-28 | [page](studio/video-outreach-eye-correction.md) |
+| Video Outreach - eye-contact coaching and report (recorder and Checks) | studio | beta | Video Outreach > Record step > Camera > Settings > Coach my eye contact (estimated); Record step > Checks > Eye contact in your recording | 2026-12-28 | [page](studio/video-outreach-eye-coaching.md) |
 | Video Outreach - free music, sound effects and ducking (audio library) | studio | beta | Video Outreach > Record step > Edit video > Audio (Find free music, Find a sound effect, Level under speech, Audio credits) | 2026-12-28 | [page](studio/video-outreach-audio-library.md) |
 | Video Outreach - Reduce background noise (recorder) | studio | beta | Video Outreach > Record > camera / screen / audio recorder > Settings > Reduce background noise | 2026-12-16 | [page](studio/video-outreach-reduce-background-noise.md) |
 | Video Outreach - saved profiles, duplicates, approvals and website insights | studio | beta | Video Outreach > Prospects step (saved-profile chips, duplicate notice, Review card, Research > Website insights) | 2026-12-11 | [page](studio/video-outreach-prospect-review.md) |
