@@ -18,6 +18,12 @@ import { cleanVariantFields } from './research/approvedVars.js';
 
 const clip = (v, n = 160) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const https = (v) => { const s = clip(v, 2048); return /^https:\/\/[^\s"'<>()\\]+$/i.test(s) && !/[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i.test(s) ? s : ''; };
+/** A thumbnail a page may use: a plain https address, at most 2048 characters, no credentials, and not an animated GIF. The server checks the same rules again. */
+function stillThumbnail(v) {
+  if (typeof v !== 'string' || v.length > 2048) return '';
+  const u = https(v);
+  try { const x = new URL(u); return u && !x.username && !x.password && !/\.gif$/i.test(x.pathname) ? u : ''; } catch { return ''; }
+}
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const PAGE_ID = /^[A-Za-z0-9_-]{8,32}$/;
 const CONTACT_ID = /^[A-Za-z0-9_-]{6,40}$/;
@@ -102,7 +108,10 @@ export function buildProspectVariant(prospect, profile, extras = {}) {
   const unapprovedPics = assets.filter((a) => a && !rightsOk(a) && a !== logo).length;
   if (unapprovedPics) omitted.push({ what: `${unapprovedPics} picture(s)`, why: 'not approved or no usage rights' });
   if (val(profile.business?.phone) || val(profile.business?.email)) { if (!approvedField.has('business.phone') && !approvedField.has('business.email')) omitted.push({ what: 'contact details', why: 'not approved' }); }
-  if (extras.thumbnail && https(extras.thumbnail)) included.push('thumbnail'); else omitted.push({ what: 'thumbnail', why: 'none made yet' });
+  // This prospect's OWN thumbnail (the caller picks it from this prospect's link only): a still https picture. It becomes the video's poster on their page and the picture in their link's preview.
+  const still = stillThumbnail(extras.thumbnail);
+  if (still) { variant.thumbnail = still; included.push('thumbnail'); }
+  else omitted.push({ what: 'thumbnail', why: extras.thumbnail ? 'an animated GIF cannot be a page picture; it needs a still' : 'none made yet' });
   if (!variant.headline) warnings.push('Without an approved business name the page falls back to the standard headline.');
   if (!variant.heroImage && !variant.video) warnings.push('No picture or video: the page keeps the master design’s own.');
   return { ok: !!Object.keys(variant).length, ...(Object.keys(variant).length ? {} : { reason: 'Nothing approved to put on this prospect’s page' }), variant, transfer: { included, omitted }, warnings, ...(https(extras.bookingUrl) ? { bookingUrl: https(extras.bookingUrl) } : {}) };

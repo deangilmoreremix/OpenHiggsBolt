@@ -10,6 +10,7 @@ import { createBulkDriver } from '../../lib/outreach/bulkDriver.js';
 import { makeBulkWorker } from '../../lib/outreach/bulkSteps.js';
 import { hostCreatePersonalPage, hostPageInteractions } from '../../lib/outreach/hostBridge.js';
 import { renderPersonalPagesCard } from './PersonalPages.js';
+import { createPageReviewGlue } from './PageReviewGlue.js';
 
 /**
  * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, research:{runner:{profileOf:Function}}, review:{factsStatusOf:Function},
@@ -40,6 +41,9 @@ export function createInsightsGlue({ getDraft, persist, rerender, research, revi
     ui.busy.delete(id); rerender();
   }
 
+  // The review table and its one explicit Publish button (VO-10 slice C): PageReviewGlue.js.
+  const pageReview = createPageReviewGlue({ getDraft, persist, rerender, driver, setPagesOption: () => { ui.options = { ...ui.options, pages: true }; }, pagesReason, win });
+
   async function loadInteractions(pageIds) {
     const host = hostPageInteractions(win);
     if (!host) { ui.interactions = { status: 'unavailable', events: [], reason: 'this version of the app has no way to read page visit events.' }; rerender(); return; }
@@ -55,6 +59,8 @@ export function createInsightsGlue({ getDraft, persist, rerender, research, revi
   return {
     driver,
     pagesCard: () => renderPersonalPagesCard({ contacts: getDraft().contacts || [], available: !pagesReason(), unavailableReason: pagesReason() && `Personal pages are not available: ${pagesReason()}`, factsStatusOf: (c) => review.factsStatusOf(c), busy: ui.busy, messages: ui.messages, create: createPage, showAll: ui.showAll, setShowAll: () => { ui.showAll = true; rerender(); } }),
+    /** The review and share card (slice C). `downloadText(name, text)` is the studio's own download helper. */
+    pageReviewCard: pageReview.card,
     /** Extra options for renderBulkCard. */
     bulk: () => ({ snapshot: driver.snapshot(), actions: { start: (stage) => driver.start(stage), continueRun: () => driver.continueRun(), cancel: () => driver.cancel(), retry: () => driver.retry(), raise: () => driver.raise() }, options: ui.options, setOption: (k, on) => { ui.options = { ...ui.options, [k]: !!on }; rerender(); }, pagesReason: pagesReason(), nameOf }),
     /** Extra options for renderEngagementCard. */
