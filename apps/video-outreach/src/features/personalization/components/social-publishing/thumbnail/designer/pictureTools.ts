@@ -138,7 +138,7 @@ export async function runFreeTool(id: FreeToolId, img: DrawableImage): Promise<s
   if (id === 'sharpen') return pixelsToPng(sharpenPixels(readPixels(toCanvas(img, 4096))));
   if (id === 'enhance') return pixelsToPng(autoEnhancePixels(readPixels(toCanvas(img, 4096))));
   const canvas = toCanvas(img, 4096);
-  const { createMediaPipeSegmenter } = await import('@ohb/shared/personalization/preview/cutout/segmenter');
+  const { createMediaPipeSegmenter } = await import('@/shared/personalization/preview/cutout/segmenter');
   const segmenter = await createMediaPipeSegmenter();
   try {
     const mask = refineMask(segmenter.segment(canvas), { feather: 0.3, shift: 0.1 });
