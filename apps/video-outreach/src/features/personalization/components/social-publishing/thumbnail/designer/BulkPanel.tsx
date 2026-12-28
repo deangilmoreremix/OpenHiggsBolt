@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, Loader2, RefreshCw, Upload, X } from 'lucide-react';
-import { createZip, safeFileName } from '@vo/lib/outreach/zipStore.js';
+// @ts-expect-error plain JS module
+import { createZip, safeFileName } from '../../../../../../lib/outreach/zipStore.js';
 import { chip, Hint, inputStyle } from './designerUi';
 import { loadImage, naturalSize } from './designerAssets';
 import type { ExportFormat } from './exportImage';

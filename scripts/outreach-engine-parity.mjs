@@ -43,6 +43,8 @@ export const SHARED = [
     'recommend', 'renderWorker', 'resize', 'savedDesigns', 'shortlist', 'siteScan', 'templateFonts', 'templatePreview', 'templates', 'tips', 'useTemplateFonts', 'videoFrames', 'websiteDiscovery', 'workerRender',
   ].map((n) => `personalized/${n}.ts`),
 ]
+/** Host modules from src/shared/ that the shared designer files import through @ohb/shared; the bundle keeps a byte-identical vendored copy (src/shared/<name> -> <bundle>/shared/<name>). */
+export const VENDORED_SHARED = ['personalization/backgroundRemoval/loadImageBlob.ts']
 export const ADAPTER_PATCH = {
   'ThumbnailDesigner.tsx': 'the bundle hosts the designer inside Video Outreach: no visual-asset-tools disclosure (host-only bizintel component), optional `graphics`/`compact` props, and the saved-designs remote is the bundle client',
   'EditRegionPanel.tsx': 'the bundle talks to its own refine endpoint with the Images 2.6 native markup layer (@ohb/lib/openaiImageOptions)',
@@ -64,12 +66,15 @@ const PLAIN_JS = "// @ts-expect-error plain JS module\n"
 /** The mechanical rewrites that turn a host file into what the bundle copy should contain. */
 export function forBundle(file, text) {
   let t = text
-    .replace(/from '@\/src\/shared\//g, "from '@ohb/shared/").replace(/from '@\/shared\//g, "from '@ohb/shared/").replace(/from '@\/lib\//g, "from '@ohb/lib/")
+    .replace(/((?:from|import\()\s*)'@\/(?:src\/)?shared\//g, "$1'@ohb/shared/").replace(/((?:from|import\()\s*)'@\/lib\//g, "$1'@ohb/lib/")
     .replace(/((?:from|import\()\s*)'(?:\.\.\/)+src\/shared\//g, "$1'@ohb/shared/")
   if (file.startsWith('personalized/')) {
     // Plain-JS modules of the studio: five folders up in the host (src/...), seven in the bundle (src/ is next to features/).
     t = t.replace(/^(import [^\n]* from )'(?:\.\.\/){5}src\/((?:components|lib)\/[^']+\.js)'/gm, `${PLAIN_JS}$1'../../../../../../../$2'`)
       .replace(/^(import [^\n]* from )'@vo\/(lib\/[^']+\.js)'/gm, `${PLAIN_JS}$1'../../../../../../../$2'`)
+  } else {
+    // Panels in designer/ itself: six folders up reaches the bundle's src/.
+    t = t.replace(/^(import [^\n]* from )'@vo\/(lib\/[^']+\.js)'/gm, `${PLAIN_JS}$1'../../../../../../$2'`)
   }
   for (const [from, to] of LIME) t = t.replace(from, to)
   return t
@@ -112,6 +117,12 @@ export function check({ sync = false } = {}) {
     const want = forBundle(f, a)
     if (b === want) continue
     if (sync) { fs.mkdirSync(path.dirname(bundlePath(f)), { recursive: true }); fs.writeFileSync(bundlePath(f), want); console.log(`synced ${f}`) } else problems.push(`${f}: the bundle copy differs from the host (run: node scripts/outreach-engine-parity.mjs --sync)`)
+  }
+  for (const v of VENDORED_SHARED) {
+    const a = read(path.join(root, 'src/shared', v)); const bp = path.join(BUNDLE_BASE, 'shared', v); const b = read(bp)
+    if (a == null) { problems.push(`src/shared/${v}: VENDORED_SHARED but missing from the host`); continue }
+    if (a === b) continue
+    if (sync) { fs.mkdirSync(path.dirname(bp), { recursive: true }); fs.writeFileSync(bp, a); console.log(`synced shared/${v}`) } else problems.push(`shared/${v}: the vendored copy differs from src/shared/${v} (run --sync)`)
   }
   for (const f of Object.keys(ADAPTER_PATCH)) {
     const a = read(hostPath(f)); const b = read(bundlePath(f))
