@@ -1771,6 +1771,7 @@ export function OutreachStudio() {
         downloadText: downloadCsv, rerender: () => render(), ...glue.interactions(),
       }),
       glue.pagesCard(),
+      glue.pageReviewCard({ downloadText: downloadCsv }),
       renderBulkCard({ draft, contacts: draft.contacts, links: draft.campaign.links, stage: insightsUi.stage, setStage: (n) => { insightsUi.stage = n; render(); }, downloadText: downloadCsv, bulk: glue.bulk() }),
     );
     return box;

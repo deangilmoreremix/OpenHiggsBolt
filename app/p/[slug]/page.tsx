@@ -37,6 +37,15 @@ const load = cache(async (key: string) => {
   return { db, ...(await loadPublicPage(db, key, viewer)) }
 })
 
+/**
+ * One read of ONE contact's row per request, shared by generateMetadata (the social preview picture) and the page (tokens, variant, poster).
+ * Only this page's own contact resolves: an id that is not valid, not this page's, revoked or unknown gives nothing (the generic page and the generic preview).
+ */
+const contactOf = cache(async (pageId: string, contactId: string) => {
+  const { createServerClient } = await import('@/lib/supabase')
+  return resolvePublicContact(createServerClient(), pageId, contactId)
+})
+
 async function originOf() {
   const h = await headers()
   const host = (h.get('x-forwarded-host') || h.get('host') || '').split(',')[0].trim()
@@ -55,7 +64,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     if (!page) return { title: 'Page not found', robots: { index: false } }
     if (!decision.allowed) return NOT_AVAILABLE
     const personal = typeof sp.c === 'string' && CONTACT_ID_RE.test(sp.c)
-    const meta = buildMetadata(page, { personal, origin: await originOf() }) as Metadata
+    // The one thing a personal link adds to the preview: that contact's OWN validated thumbnail (a still https picture). Title and text stay the generic page's.
+    const personalImage = personal ? (await contactOf(page.id, sp.c as string)).variant?.thumbnail || '' : ''
+    const meta = buildMetadata(page, { personal, origin: await originOf(), personalImage }) as Metadata
     // The owner can preview a page that is not live (private, scheduled, ended): search engines must never keep it.
     if (scheduleState(sanitizePublish(page.config?.publish)) !== 'live') meta.robots = { index: false, follow: false }
     return meta
@@ -74,7 +85,7 @@ export default async function Page({ params, searchParams }: Props) {
   } catch {
     notFound()
   }
-  const { db, page, decision } = loaded
+  const { page, decision } = loaded
   if (!page) notFound()
   if (!decision.allowed) {
     // Scheduled, ended, or private for this viewer. An ended page may send visitors to the owner's own https link;
@@ -87,7 +98,7 @@ export default async function Page({ params, searchParams }: Props) {
   const raw = typeof sp.c === 'string' ? sp.c : ''
   const contactId = CONTACT_ID_RE.test(raw) ? raw : null
   // One read of this contact's row: allow-listed tokens and the approved variant. Revoked or unknown links get neither.
-  const resolved = contactId ? await resolvePublicContact(db, page.id, contactId) : { tokens: {}, variant: null }
+  const resolved = contactId ? await contactOf(page.id, contactId) : { tokens: {}, variant: null }
   const tokens = resolved.tokens
   // Privacy: sections hidden for this viewer (personal link, company, city, field or date rules) are removed here, before
   // the data is serialized to the browser, so their text cannot be read from the HTML. Device rules stay CSS-only (nothing
@@ -114,7 +125,9 @@ export default async function Page({ params, searchParams }: Props) {
   const ab = contactId || scheduleState(sanitizePublish(page.config?.publish)) !== 'live' ? null : publicExperiment(runningExperiment(cfg.experiments))
   // The form questions from "Form and scoring" go to the browser; the scoring rules stay on the server.
   const qualification = publicQualification(cfg.qualification)
-  const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null, ...(qualification ? { qualification } : {}) }
+  // A personal link's video poster is that contact's own thumbnail when there is one (pages whose picture slot is not the hero's still get it).
+  const poster = resolved.variant?.thumbnail || page.poster_url || null
+  const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: poster, duration: page.duration ?? null, ...(qualification ? { qualification } : {}) }
   // The business's own contact details (VP-022): schema.org LocalBusiness for exactly what the section shows, worked out here before a protected email is taken out of the data.
   const contactLd = contactJsonLd(data)
   return <PublicPage page={pub} data={protectContactEmails(data)} contactLd={contactLd} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} />
