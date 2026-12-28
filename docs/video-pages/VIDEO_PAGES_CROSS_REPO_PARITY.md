@@ -287,3 +287,11 @@ Honeypot off-screen, `aria-hidden`, skipped by Tab and Shift+Tab, sent as `websi
 
 ### Not exercised
 Real Clerk sign-in and the real owner routes, Supabase RLS, real e-mail/webhook/CRM delivery, real booking providers, a real phone (390 px was Chromium with touch emulation). Note: the form's default click-demo pointer still swallows the first tap on the inline List Builder form by design (it hides itself after a few seconds).
+
+## Task 05/06 gap closure
+Branch `claude/sleepy-carson-v83qg0` (not pushed by this pass). Stand-ins are not production.
+
+- **Booking fallback link.** OpenHiggsBolt has no embedded booking calendar (no Calendly/Cal.com/Google iframe and no CSP `frame-src` for them), so there is nothing to fall back from here. The thank-you booking button is already an ordinary new-tab link; it now re-checks the address (`safeUrl`) and carries `data-booking-fallback`. The embed with an always-present "Calendar not showing? Open the booking page" link exists only in remix (`OutreachActions`); it is not ported and would need a CSP `frame-src` decision first. The sender's booking URL is never overwritten by a prospect's contact (checked in the workflow spec, step E24).
+- **Owner chooses which card details appear (VP-017/018/050/051).** `ProfileCards` gets `showImage`, `showPrice`, `showDescription`, `showLink` (stored only when `false`; absent = shown). Honoured by every renderer of the section: editor preview, `/p/`, and prospect variant cards (variants keep the section's props and only replace its items; no price is invented).
+- **Workflows A-E.** `scripts/e2e-video-pages/features-t0506-workflows.cjs` (added to `run.sh` and the README).
+- **Files to port to remix-new-editor:** `src/lib/landingPages/puck/profileBlocks.jsx` (`ProfileCards` props + render), `puck/config.jsx` (`SHOW_FIELD`, four fields, defaultProps), `enhance/profileBlocks.js` (`CARD_SHOW_KEYS`, sanitizer), `puck/components.jsx` (thank-you button `safeUrl` guard), test `__tests__/t0506GapClosure.test.jsx`, spec `features-t0506-workflows.cjs`. In remix the cards live under `src/lib/landingPages/editor/`; apply the same changes there.
