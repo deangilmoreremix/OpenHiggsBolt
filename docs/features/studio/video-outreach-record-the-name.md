@@ -26,13 +26,15 @@ Video Outreach > Voice step > "Record the name yourself". The list shows every p
 ## Things to know
 - The clip replaces the first few seconds of the shared recording for that prospect (as long as your longest clip), so the video is the same length for everybody. The studio warns if the recording speaks during that window.
 - A clip belongs to one prospect and the exact name it was recorded for. If the approved name changes, it is marked out of date and is not used until you record it again.
+- One rule decides who gets a clip: it must be at most 8 s and the shared recording must keep at least 0.5 s after it. A clip that does not fit is marked "too long for the recording" with a warning, and is not used: that prospect still gets the personalized greeting (their voiceover is still generated), and the other clips still play. Shorten or replace the clip, lengthen the recording, or choose "Use the personalized greeting".
+- Removing or replacing a clip you already published is a pending change: the links you sent keep playing the previously published video until you press "Publish again", and the button stays visible until then. If republishing fails, the previous published video is unchanged.
 - Not used when lip-sync is turned on. The optional paid lip-sync and the Kokoro voiceover are unchanged.
 
 ## Depends on
 The existing recorder, storage upload and publish. No server, key, credit, model, table or new dependency.
 
 ## How to test
-`npx vitest run tests/video-outreach/outreach/nameClips.vitest.test.js tests/video-outreach/components/NameClipPanel.vitest.test.js`. Browser (synthetic, fake camera): `scripts/e2e-outreach/name-clips-vo09.cjs`, see `docs/video-outreach/evidence/vo-09-name-rerecord.md`. Real people, real voices and production are **not verified**.
+`npx vitest run tests/video-outreach/outreach/nameClips.vitest.test.js tests/video-outreach/outreach/vo09Repairs.vitest.test.js tests/video-outreach/components/NameClipPanel.vitest.test.js`. Browser (synthetic, fake camera): `scripts/e2e-outreach/name-clips-vo09.cjs`, see `docs/video-outreach/evidence/vo-09-name-rerecord.md`. Real people, real voices and production are **not verified**.
 
 ## Used together (VO-09 integration)
 The cover and the "AI-personalized" caption are not drawn for a clip prospect; the name card follows its own toggle. The mouth check does not check clip prospects (it counts them as not checked). The advice button "record the name yourself" opens this card and marks the prospects whose greeting looked out of sync.

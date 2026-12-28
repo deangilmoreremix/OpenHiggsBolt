@@ -43,7 +43,7 @@ export function createGreetingCoverPanel({ getDraft, persist, rerender, ui }) {
     }
     if (c.mode === 'cutaway') {
       root.append(row('Picture', select('Cutaway picture', c.cutaway.asset, CUTAWAY_ASSETS.map((a) => [a.key, a.label]), (asset) => set({ cutaway: { asset } }), 'data-greeting-cover-asset')),
-        el('p', 'text-[11px] text-white/45', 'Uses the picture you chose for each prospect on the research card. A prospect without one sees a plain dark card with their name.'));
+        el('p', 'text-[11px] text-white/45', 'Uses the picture you chose for each prospect on the research card. A prospect without one sees a plain dark screen. The cutaway does not show a name by itself: turn on \u201cName card\u201d above to show their first name over it.'));
     }
 
     root.appendChild(row(`Caption “${DISCLOSURE_TEXT}”`, toggle(c.disclosure.on, (on) => set({ disclosure: { on } }), { label: 'Disclosure caption' }), 'data-greeting-disclosure'));

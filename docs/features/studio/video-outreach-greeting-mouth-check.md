@@ -41,3 +41,6 @@ It is a guide. The numbers come from the face model's jawOpen, mouthClose, mouth
 ## Used together (VO-09 integration)
 Prospects whose own recorded name clip plays are not checked (not ok, not risky); the summary says how many were skipped. The advice buttons are wired in the studio: name card on, cover = hold a still (their picture on a website background), and open "Record the name yourself"; the paid lip-sync never has a button. The face-model consent is the one shared with the eye check and the still scan.
 See `docs/video-outreach/IMPLEMENTATION.md`, section "VO-09 integration (A + B + C together)"; tests in `tests/video-outreach/outreach/vo09Integration.vitest.test.js`, browser proof `scripts/e2e-outreach-vo09/integration.cjs` (synthetic).
+
+## Changing the recording or the greeting mid-check
+A check belongs to the recording and the greetings it started on. If either changes while it runs, the outdated run is stopped (the face model is released), its state is cleared and the button is free for a new check; an old result never replaces a newer one. The check is advisory: it never blocks recording, generating or publishing.

@@ -9,8 +9,9 @@
 //   - name card: the editor's lower third (overlay-lower-third) with {{firstname}} (and {{company}}), shown only while the greeting plays.
 //     The clip says `requires: ['firstname']`: a prospect with no first name does not get a card (a name is never invented).
 //   - freeze: a still of the presenter (a frame of the recording, taken at the start) is held over the camera for the greeting window.
-//   - cutaway: a plain plate and the prospect's own approved picture (logo / product / service / location, the same {{tokens}} the Pictures
-//     card uses). A prospect without that picture sees the plate. The Kokoro voiceover plays over it.
+//   - cutaway: a plain dark plate and the prospect's own approved picture (logo / product / service / location, the same {{tokens}} the Pictures
+//     card uses). A prospect without that picture sees the plain dark plate. It shows NO name by itself: the name appears only when the separate
+//     Name card is on. Drawn above the presenter's bubble too (coversCamera). The Kokoro voiceover plays over it.
 //   - disclosure: a small caption ("AI-personalized greeting"), off by default, from the editor's text overlay.
 // The recording itself is never touched. Default is "none": a campaign that does not choose anything is built exactly as before.
 import { SCENE_KINDS } from './scenes.js';
@@ -168,8 +169,8 @@ export function greetingCoverTracks(c, T, { greetingSeconds = 0, videoSeconds = 
   if (cover && n.mode === 'cutaway') {
     const asset = cutawayAsset(n);
     tracks.push({ id: 'track-greeting-cutaway', type: 'video', name: 'Greeting cover (their picture)', muted: true, solo: false, items: [
-      pct({ id: 'greeting-cutaway-plate', start: at, end, type: 'image', src: PLATE, fit: 'cover', fadeIn: 0.15, fadeOut: 0.25 }),
-      pct({ id: 'greeting-cutaway', start: at, end, type: 'image', src: `{{${asset.token}}}`, fit: 'contain', transform: { x: 0, y: 0, scale: 0.8, rotation: 0 }, fadeIn: 0.15, fadeOut: 0.25 }),
+      pct({ id: 'greeting-cutaway-plate', start: at, end, type: 'image', src: PLATE, fit: 'cover', coversCamera: true, fadeIn: 0.15, fadeOut: 0.25 }),
+      pct({ id: 'greeting-cutaway', start: at, end, type: 'image', src: `{{${asset.token}}}`, fit: 'contain', coversCamera: true, transform: { x: 0, y: 0, scale: 0.8, rotation: 0 }, fadeIn: 0.15, fadeOut: 0.25 }),
     ] });
   }
   const over = [];

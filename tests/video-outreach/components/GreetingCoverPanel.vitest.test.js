@@ -43,3 +43,14 @@ describe('greeting cover panel', () => {
     expect(q('[data-greeting-cover-problem]').textContent).toMatch(/Lip-sync is on/);
   });
 });
+
+describe('cutaway copy (VO-09 regression)', () => {
+  it('says the cutaway is a dark screen with their picture and shows no name by itself; the name comes from the Name card', () => {
+    const { host } = mount({ greetingCover: { mode: 'cutaway' } });
+    const note = host.textContent;
+    expect(note).toMatch(/A prospect without one sees a plain dark screen/);
+    expect(note).toMatch(/does not show a name by itself/);
+    expect(note).toMatch(/turn on .Name card. above/);
+    expect(note).not.toMatch(/plain dark card with their name/);
+  });
+});

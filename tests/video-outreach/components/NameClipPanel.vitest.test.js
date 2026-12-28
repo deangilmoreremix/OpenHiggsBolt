@@ -144,7 +144,8 @@ describe('Record the name yourself: the queue', () => {
     $('[data-name-clip-remove="c1"]').click(); await tick();
     expect($('[data-name-clip-row="c1"]').getAttribute('data-state')).toBe('missing');
     expect(draft.nameClips.c1).toEqual({ note: 'Jane: "jayn"' });
-    expect(draft.nameClipsPublished.c1).toBeUndefined();
+    // the published snapshot is kept: the published video still contains the clip until a successful republication
+    expect(draft.nameClipsPublished.c1).toMatch(/name-c1/);
   });
 
   it('offers to publish again after a clip changed, not before a campaign exists', async () => {
@@ -188,3 +189,86 @@ describe('Record the name yourself: the queue', () => {
     expect($('[data-name-clip-message]').textContent).toMatch(/8\.3 s/);
   });
 });
+
+describe('Published clips: remove, replace, republish (VO-09 regression)', () => {
+  const rec = async (id, d = 2.4, n = 0) => { $(`[data-name-clip-record="${id}"]`).click(); await tick(); await opened.filter((x) => x.contact.id === id).pop().onComplete(take({ duration: d })); await vi.waitFor(() => expect(draft.nameClips[id]?.url).toBeTruthy()); };
+  const published = async () => {
+    setup(); panel.state.auto = false;
+    draft.campaign = { id: 'camp1', links: [] };
+    await rec('c1'); await rec('c2');
+    draft.nameClipsPublished = { c1: draft.nameClips.c1.url, c2: draft.nameClips.c2.url };
+    redraw();
+  };
+
+  it('removing a published clip is a pending change: the row says so, "Publish again" stays, and the old snapshot is kept', async () => {
+    await published();
+    expect($('[data-name-clip-publish]')).toBeNull();
+    const oldUrl = draft.nameClipsPublished.c1;
+    $('[data-name-clip-remove="c1"]').click(); await tick();
+    expect(draft.nameClipsPublished.c1).toBe(oldUrl);
+    const row = $('[data-name-clip-row="c1"]');
+    expect(row.getAttribute('data-state')).toBe('missing');
+    expect(row.getAttribute('data-name-clip-pending')).toBe('removed');
+    expect(row.textContent).toMatch(/published link still plays your previous clip until you publish again/);
+    expect($('[data-name-clip-message]').textContent).toMatch(/still plays the old clip until you publish again/);
+    expect($('[data-name-clip-message]').textContent).not.toMatch(/hear the campaign.s greeting again/);
+    expect($('[data-name-clip-publish]')).toBeTruthy();
+    expect($('[data-name-clip-row="c2"]').getAttribute('data-name-clip-pending')).toBeNull();
+  });
+
+  it('replacing a published clip is pending until republished; republishing success clears it', async () => {
+    const { publishedSnapshot } = await import('@vo/lib/outreach/nameClips.js');
+    await published();
+    const oldUrl = draft.nameClipsPublished.c2;
+    $('[data-name-clip-record="c2"]').click(); await tick();
+    await opened.filter((x) => x.contact.id === 'c2').pop().onComplete(take({ duration: 2.6 })); await tick(); await tick();
+    // the browser upload names the file the same; make the replacement a different url
+    draft.nameClips.c2.url = 'https://files.test/name-c2-new.webm'; redraw();
+    expect(draft.nameClipsPublished.c2).toBe(oldUrl);
+    expect($('[data-name-clip-row="c2"]').getAttribute('data-name-clip-pending')).toBe('replaced');
+    expect($('[data-name-clip-publish]')).toBeTruthy();
+    // what the studio does only AFTER a successful publication
+    draft.nameClipsPublished = publishedSnapshot(draft); redraw();
+    expect(draft.nameClipsPublished.c2).toBe('https://files.test/name-c2-new.webm');
+    expect($('[data-name-clip-row="c2"]').getAttribute('data-name-clip-pending')).toBeNull();
+    expect($('[data-name-clip-publish]')).toBeNull();
+  });
+
+  it('a removal republished successfully drops the prospect from the snapshot; a failed republication (snapshot untouched) keeps Publish again', async () => {
+    const { publishedSnapshot } = await import('@vo/lib/outreach/nameClips.js');
+    await published();
+    $('[data-name-clip-remove="c1"]').click(); await tick();
+    const before = { ...draft.nameClipsPublished };
+    // republication FAILS: the studio throws before it assigns the snapshot, so nothing changed
+    expect(draft.nameClipsPublished).toEqual(before);
+    redraw();
+    expect($('[data-name-clip-publish]')).toBeTruthy();
+    expect($('[data-name-clip-row="c1"]').getAttribute('data-name-clip-pending')).toBe('removed');
+    // republication SUCCEEDS
+    draft.nameClipsPublished = publishedSnapshot(draft); redraw();
+    expect(Object.keys(draft.nameClipsPublished)).toEqual(['c2']);
+    expect($('[data-name-clip-publish]')).toBeNull();
+  });
+});
+
+describe('Ineligible clips: warning and fallback (VO-09 regression)', () => {
+  it('a clip longer than the recording allows is flagged, offers shorten/replace or the personalized greeting, and does not block the other clip', async () => {
+    setup(); panel.state.auto = false;
+    draft.video = { url: 'https://files.test/main.mp4', duration: 3 };
+    $('[data-name-clip-record="c1"]').click(); await tick();
+    await opened.filter((x) => x.contact.id === 'c1').pop().onComplete(take({ duration: 3 })); await tick(); await tick();
+    $('[data-name-clip-record="c2"]').click(); await tick();
+    await opened.filter((x) => x.contact.id === 'c2').pop().onComplete(take({ duration: 2 })); await tick(); await tick();
+    const jane = $('[data-name-clip-row="c1"]'); const omar = $('[data-name-clip-row="c2"]');
+    expect(jane.hasAttribute('data-name-clip-not-fitting')).toBe(true);
+    expect(omar.hasAttribute('data-name-clip-not-fitting')).toBe(false);
+    expect(jane.textContent).toMatch(/does not fit the 3 s shared recording/);
+    expect(jane.textContent).toMatch(/personalized greeting instead/);
+    expect($('[data-name-clip-ineligible-warning]').textContent).toMatch(/1 clip does not fit your 3 s recording.*Jane \(3.0 s\)/);
+    expect($('[data-name-clip-record="c1"]')).toBeTruthy(); // shorten / replace
+    $('[data-name-clip-use-greeting="c1"]').click(); await tick(); // use the personalized greeting
+    expect($('[data-name-clip-row="c1"]').getAttribute('data-state')).toBe('missing');
+    expect($('[data-name-clip-ineligible-warning]')).toBeNull();
+  });
+});
+

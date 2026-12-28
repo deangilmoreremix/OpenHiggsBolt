@@ -32,7 +32,7 @@ Video Outreach > Voice step, under "Lip sync": Name card (company, style, positi
 
 ## Rules
 - A prospect without a first name gets no card. A name is never invented.
-- Only the pictures already chosen for each prospect on the research card are used; a prospect without one sees a plain card.
+- Only the pictures already chosen for each prospect on the research card are used; a prospect without one sees a plain dark screen. The picture cutaway shows no name by itself: the first name appears only when the separate Name card toggle is on. The cutaway is drawn above the presenter's bubble, so the presenter is not left speaking over it.
 - The recording is never changed; the cover and the card are extra clips, so the preview, the export and the Video Page show the same.
 - The cover and the card last as long as that prospect's own greeting (its real duration; the fallback greeting's length for a prospect with no greeting of their own), never past the recording or past the moment the presenter starts talking. They start where the greeting audio starts (the very start today).
 - For "hold a still", the still is the best frame of the first 2.5 s (a face, closed mouth, open eyes) when the person agrees to download the face model once (same question as the eye-contact check, runs on this computer, nothing extra is uploaded). Otherwise, or with no face found, it is the frame at 0.1 s.

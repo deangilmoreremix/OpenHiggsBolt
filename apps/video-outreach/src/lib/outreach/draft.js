@@ -24,7 +24,7 @@ import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; // VO-09: name card + greeting cover
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { normalizeLayout, siteMultiCam } from './siteLayouts.js';
-import { normalizeNameClips, spliceNameClips, usableClips } from './nameClips.js';
+import { normalizeNameClips, spliceNameClips, usableClips, recordingSeconds } from './nameClips.js';
 import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
@@ -714,7 +714,7 @@ const GREETING_START = 0;
 // The greeting track must be as long as the longest greeting (and the lip-synced intro): the
 // player stops a clip's audio at its end, so a longer name would otherwise be cut off.
 const clipsTimeline = (draft, variants = {}, lipsync = null) => {
-  const videoSeconds = Math.max(1, Math.round(Number(draft.video.duration) || 30));
+  const videoSeconds = recordingSeconds(draft);
   const greetingSeconds = Math.max(0.5, Number(draft.voice.fallbackDuration) || 2,
     ...Object.values(variants || {}).map((v) => Number(v?.duration) || 0),
     lipsync?.introUrl ? Number(lipsync.seconds) || 0 : 0);

@@ -169,6 +169,8 @@ export function timelineToComposition(state, { fps = 30, quality = '1080p', aspe
         ...(clip.zoom ? { clipZoom: clip.zoom } : {}),
         ...(clip.transform ? { clipTransform: clip.transform } : {}),
         ...(clip.anim ? { clipAnim: clip.anim } : {}), // [remix] Stage 2 keyframes + motion modifiers
+        // VO-09: the greeting cutaway is drawn ABOVE the presenter's picture-in-picture bubble too (multiCam.js applyMultiCam), so the presenter is not left speaking over it.
+        ...(clip.coversCamera ? { coversCamera: true } : {}),
         keyframes: clip.keyframes || null,
         // [remix] OpenChatCut clip fades (seconds)
         ...(clip.fadeIn > 0 ? { fadeIn: clip.fadeIn } : {}),

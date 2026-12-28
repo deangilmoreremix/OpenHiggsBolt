@@ -27,8 +27,14 @@ export function createMouthSection({ el, button, getUrl, getGreeting, getGreetin
   const canRun = (url) => !!url && (!!single() || !!hasGreetings?.());
   const setProgress = (text) => { if (st?.state === 'working') { st.progress = text; const n = document.querySelector?.('[data-mouth-progress]'); if (n) n.textContent = text; } };
 
+  // A run (or a result) belongs to the recording URL and the greeting stamp it started with. When either changes, it is outdated.
+  const outdated = (s) => !!s && (s.url !== getUrl() || s.key !== keyOf(getUrl()));
+  // Drop an outdated run: abort it (so the face model and video are released), forget its state, so nothing stale is shown and the button is free.
+  const dropIfOutdated = () => { if (st && outdated(st)) { if (st.state === 'working') st.ac?.abort(); st = null; return true; } return false; };
+
   async function run() {
     const url = getUrl();
+    dropIfOutdated(); // an outdated "Checking\u2026" never blocks a new check
     if (!canRun(url) || st?.state === 'working') return;
     const key = keyOf(url); const ac = new AbortController(); const mine = { state: 'working', url, key, progress: 'Looking at the opening\u2026', ac };
     st = mine; rerender();
@@ -51,11 +57,13 @@ export function createMouthSection({ el, button, getUrl, getGreeting, getGreetin
       const videoSeconds = getVideoSeconds?.();
       const seconds = greetingWindow(Math.max(...decoded.map((d) => d.g.seconds)), videoSeconds);
       const res = await scan(url, { seconds, signal: ac.signal, onProgress: (p) => setProgress(p.message) });
-      if (st !== mine || getUrl() !== url) return; // the recording changed, or this run was replaced
+      if (st !== mine) return; // this run was replaced by a newer one (or cancelled): its result is never shown
+      if (outdated(mine)) { st = null; rerender(); return; } // the recording or the greeting changed while it ran: clear it, the button is free again
       const items = decoded.map(({ g, audio }) => ({ ...g, result: analyzeMouth({ frames: framesWithin(res.frames, greetingWindow(g.seconds, videoSeconds)), env: audio.env, hopSec: audio.hopSec }) }));
       st = { state: 'done', url, key, seconds, set: { ...set, unreadable }, summary: summarizeGreetingChecks(items) };
     } catch (err) {
       if (st !== mine) return;
+      if (outdated(mine)) { st = null; rerender(); return; }
       const stopped = err?.name === 'AbortError';
       st = { state: stopped && !err.declined ? 'stopped' : 'error', url, key, message: err?.declined ? 'Not checked: the face model was not downloaded.' : stopped ? 'Stopped. Nothing was checked, and the face model was released.' : (err?.message || 'The greeting could not be compared with your mouth.') };
     }
@@ -120,7 +128,7 @@ export function createMouthSection({ el, button, getUrl, getGreeting, getGreetin
     box.appendChild(el('div', 'text-sm font-bold', 'Greeting vs mouth'));
     const status = el('div', 'flex flex-col gap-1 text-xs'); status.setAttribute('role', 'status');
     const url = getUrl();
-    st = st && st.url === url && st.key === keyOf(url) ? st : (st?.state === 'working' ? st : null); // a result belongs to the recording and greetings it was measured on
+    dropIfOutdated(); // a result (or a run in progress) belongs to the recording and greetings it was measured on
     const ready = canRun(url); const working = st?.state === 'working';
     const run_ = button(working ? 'Checking\u2026' : st?.state === 'done' ? 'Check again' : 'Check greeting vs mouth', { small: true });
     run_.setAttribute('data-mouth-check-run', ''); run_.disabled = !ready || working;

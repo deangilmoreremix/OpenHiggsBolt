@@ -47,7 +47,7 @@ import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createReviewPanel } from './outreach/ReviewPanel.js';
 import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
 import { createNameClipPanel } from './outreach/NameClipPanel.js';
-import { hasUsableClip, usableClips, silentWav, nameLine } from '../lib/outreach/nameClips.js';
+import { voicedContacts as voicedContactsOf, eligibleClips, ineligibleClips, publishedSnapshot, silentWav, nameLine } from '../lib/outreach/nameClips.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
 import { planAddContacts } from '../lib/outreach/campaignReview.js';
@@ -1480,7 +1480,7 @@ export function OutreachStudio() {
       // Each prospect's own greeting (already voiced: read from draft.voiceCache, no request), deduped, at most 12 different; the single greeting above is the fallback.
       getGreetings: async () => (await import('../lib/outreach/mouthGreetings.js')).draftGreetings(draft),
       hasGreetings: () => Object.keys(draft.voiceCache || {}).length > 0,
-      stamp: () => `${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}|${draft.voice?.lipsync ? 'L' : ''}${Object.keys(usableClips(draft)).join(',')}`,
+      stamp: () => `${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}|${draft.voice?.lipsync ? 'L' : ''}${Object.keys(eligibleClips(draft)).join(',')}`,
       getVideoSeconds: () => source()?.duration,
       scan: async (url, o) => (await import('../lib/recorder/mouthScan.js')).scanMouthWindow(url, o),
       loadGreeting: async (url, o) => (await import('../lib/recorder/mouthScan.js')).greetingEnvelope(url, o),
@@ -3092,8 +3092,8 @@ export function OutreachStudio() {
       }
       if (draft.background.mode === 'map') await captureMaps();
       if (draft.background.mode === 'profile') await captureProfiles();
-      // VO-09: a prospect whose own recorded name clip is used does not need the AI greeting voiced (nothing is requested or paid for them). Not with lip-sync.
-      const voicedContacts = () => (draft.voice.lipsync ? draft.contacts : draft.contacts.filter((c) => !hasUsableClip(draft, c)));
+      // VO-09: a prospect whose own recorded name clip WILL PLAY (nameClips.js eligibleClips: the same rule the splice uses) does not need the AI greeting voiced. A clip that does not fit the recording never removes a prospect from voicing: they get the personalized greeting. Not with lip-sync.
+      const voicedContacts = () => voicedContactsOf(draft);
       let variants = {};
       if (personal) {
         const [{ voiceForContacts }, audio] = await Promise.all([
@@ -3193,7 +3193,7 @@ export function OutreachStudio() {
       }
       // The silent greeting entry for prospects whose own clip plays (saved once, reused).
       let nameSilenceUrl = '';
-      if (!draft.voice.lipsync && draft.kind !== 'same' && Object.keys(usableClips(draft)).length) {
+      if (!draft.voice.lipsync && draft.kind !== 'same' && Object.keys(eligibleClips(draft)).length) {
         if (!/^https:\/\//.test(draft.nameSilence || '')) {
           const { persistAudio } = await import('../lib/editor/agent/audioGen.js');
           draft.nameSilence = await persistAudio(URL.createObjectURL(silentWav()), { upload: uploadToStorage, name: 'greeting-silence' });
@@ -3220,7 +3220,8 @@ export function OutreachStudio() {
         ...(page ? { pageLink: (() => { const ct = draft.contacts.find((c) => c.id === l.contactId) || {}; return landingLink(page.url, l.link, ct, research.landingTokensFor(ct)); })() } : {}),
       }));
       // Which clip each prospect had when this went out (the queue says "not published yet" for a newer one).
-      draft.nameClipsPublished = draft.voice.lipsync ? {} : Object.fromEntries(Object.entries(usableClips(draft)).map(([cid, c]) => [cid, c.url]));
+      // Only now, after the publication succeeded: until then the previous snapshot stays (a removed or replaced clip is a pending change; a failed publish keeps the old one).
+      draft.nameClipsPublished = publishedSnapshot(draft);
       draft.campaign = {
         id, url, publishedAt: new Date().toISOString(), ...(page ? { page } : {}),
         links: carryFollowUps(draft.campaign?.links, rebuilt), // "followed up" marks survive a retry
@@ -3238,7 +3239,9 @@ export function OutreachStudio() {
       onStage('page');
       if (!(await publishCampaignPage({ quiet: true }))) return false; // the page failed: its message stays
       busy = '';
-      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.${localVoiceNotice ? ` ${localVoiceNotice}` : ''}`;
+      const tooLong = draft.voice.lipsync ? [] : ineligibleClips(draft);
+      const clipWarn = tooLong.length ? ` ${tooLong.length} recorded name clip${tooLong.length === 1 ? ' does' : 's do'} not fit the shared recording (${tooLong.slice(0, 5).map((c) => `${c.name} ${c.duration.toFixed(1)} s`).join(', ')}${tooLong.length > 5 ? '…' : ''}) and ${tooLong.length === 1 ? 'was' : 'were'} not used: ${tooLong.length === 1 ? 'that prospect hears' : 'those prospects hear'} the personalized greeting. Shorten or replace the clip in the Voice step, or use the greeting.` : '';
+      notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.${localVoiceNotice ? ` ${localVoiceNotice}` : ''}${clipWarn}`;
       onStage('done');
       render();
       return true;

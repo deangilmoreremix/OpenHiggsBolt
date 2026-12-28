@@ -89,11 +89,11 @@ export function applyMultiCam(layers, tracks, mc) {
     if (l.trackId === mainId && mainBox) return { ...l, box: mainBox, camera: 'main' };
     return l;
   });
-  // Second camera above every other media layer.
+  // Second camera above every other media layer, except a layer that covers the camera on purpose (VO-09 greeting cutaway): that one is drawn above it.
   const second = out.filter((l) => l.camera === 'second');
   const rest = out.filter((l) => l.camera !== 'second');
   let at = -1;
-  rest.forEach((l, i) => { if (isMedia(l)) at = i; });
+  rest.forEach((l, i) => { if (isMedia(l) && !l.coversCamera) at = i; });
   rest.splice(at + 1, 0, ...second);
   return rest;
 }

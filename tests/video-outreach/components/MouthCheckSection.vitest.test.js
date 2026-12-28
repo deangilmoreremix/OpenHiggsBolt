@@ -154,6 +154,96 @@ describe('per-prospect greetings, Cancel and advice buttons (SYNTHETIC)', () => 
   });
 });
 
+describe('Greeting vs mouth: outdated runs are cancelled, never stuck (VO-09 regression)', () => {
+  const consented = { 'outreach-vision-consent:face': '1' };
+  const redraw = (m) => document.body.replaceChildren(m.ec.render());
+  // a scan the test finishes by hand; it also rejects when its signal aborts, like the real one
+  function manual() {
+    const calls = [];
+    const scanImpl = vi.fn((u, o) => new Promise((resolve, reject) => {
+      const c = { url: u, signal: o.signal, finish: (frames = follow) => resolve({ frames, failed: 0 }) };
+      o.signal.addEventListener('abort', () => reject(Object.assign(new Error('Stopped'), { name: 'AbortError' })));
+      calls.push(c);
+    }));
+    return { calls, scanImpl };
+  }
+  beforeEach(() => { document.body.innerHTML = ''; });
+
+  it('the recording is replaced mid-check: the old run is aborted, "Checking..." is cleared and a new check can start', async () => {
+    const { calls, scanImpl } = manual();
+    const m = make({ stored: consented, scanImpl });
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    expect($('[data-mouth-check-run]').disabled).toBe(true);
+    m.state.url = 'blob:b'; redraw(m); // the studio re-renders after the upload
+    expect(calls[0].signal.aborted).toBe(true);
+    expect($('[data-mouth-check-run]').disabled).toBe(false);
+    expect($('[data-mouth-check-run]').textContent).toBe('Check greeting vs mouth');
+    expect($('[data-mouth-cancel]')).toBeNull(); expect($('[data-mouth-progress]')).toBeNull();
+    expect(m.ec.mouth.state()).toBeNull();
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[1].url).toBe('blob:b');
+    calls[1].finish();
+    await vi.waitFor(() => expect(m.ec.mouth.state()?.state).toBe('done'));
+  });
+
+  it('a run that finishes after the recording changed clears itself instead of returning silently (no stuck button)', async () => {
+    const { calls, scanImpl } = manual();
+    const m = make({ stored: consented, scanImpl });
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    m.state.url = 'blob:b'; // no re-render in between: only the run's own guard can notice
+    calls[0].finish();
+    await vi.waitFor(() => expect(m.ec.mouth.state()).toBeNull());
+    expect($('[data-mouth-check-run]').disabled).toBe(false);
+    expect($('[data-mouth-timeline]')).toBeNull();
+  });
+
+  it('the greeting changes mid-check: the outdated run is dropped and its result is never shown', async () => {
+    const { calls, scanImpl } = manual();
+    const m = make({ stored: consented, scanImpl });
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    m.state.greeting = { url: 'g2.wav', seconds: 2 }; redraw(m);
+    expect(calls[0].signal.aborted).toBe(true);
+    expect($('[data-mouth-check-run]').disabled).toBe(false);
+    calls[0].finish(); // too late: must not appear
+    await new Promise((r) => setTimeout(r, 10));
+    expect(m.ec.mouth.state()).toBeNull();
+    expect($('[data-mouth-summary]')).toBeNull();
+  });
+
+  it('overlapping runs: the old result can never overwrite the newer one', async () => {
+    const { calls, scanImpl } = manual();
+    const m = make({ stored: consented, scanImpl });
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    m.state.url = 'blob:b'; // start a new check straight away, without a re-render in between
+    m.ec.mouth.run();
+    await vi.waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[0].signal.aborted).toBe(true);
+    calls[1].finish(still); // newer run: a mouth that does not move
+    await vi.waitFor(() => expect(m.ec.mouth.state()?.state).toBe('done'));
+    const verdict = m.ec.mouth.state().summary.verdict;
+    calls[0].finish(follow); // the old run answers late
+    await new Promise((r) => setTimeout(r, 10));
+    expect(m.ec.mouth.state().url).toBe('blob:b');
+    expect(m.ec.mouth.state().summary.verdict).toBe(verdict);
+  });
+
+  it('stays advisory: the check never blocks anything, and Cancel still works', async () => {
+    const { calls, scanImpl } = manual();
+    const m = make({ stored: consented, scanImpl });
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    $('[data-mouth-cancel]').click();
+    await vi.waitFor(() => expect(m.ec.mouth.state()?.state).toBe('stopped'));
+    expect($('[data-mouth-check-run]').disabled).toBe(false);
+    expect($('[data-outreach-mouth-check]').textContent).toMatch(/does not lip-sync or change your video|Stopped/);
+  });
+});
+
 describe('mouthScan (browser side, with stand-ins)', () => {
   it('reads only the window, one frame at a time, and releases the model and the video', async () => {
     const release = vi.fn(); const close = vi.fn(); const seen = [];

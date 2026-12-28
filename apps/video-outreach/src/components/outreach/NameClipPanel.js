@@ -6,7 +6,7 @@
 // Nothing is synthesised and nothing is lip-synced: the clip is the presenter's own footage, played at the greeting position (nameClips.js).
 import {
   NAME_CLIP_MAX_SECONDS, queueRows, queueSummary, nextToRecord, judgeTake, measureTake, probeVideoSeconds, withClip, withFailure, withNote, withoutClip,
-  usableClips, slotSeconds, slotWarning, clipState,
+  eligibleClips, ineligibleClips, recordingSeconds, pendingClipChanges, slotSeconds, slotWarning, clipState,
 } from '../../lib/outreach/nameClips.js';
 
 /**
@@ -88,8 +88,13 @@ export function createNameClipPanel(o) {
     const draft = o.getDraft();
     draft.nameClips = withoutClip(draft.nameClips, contact);
     state.pending.delete(String(contact.id));
-    if (draft.nameClipsPublished) delete draft.nameClipsPublished[String(contact.id)];
-    o.persist(); say(`The clip for ${contact.firstName} was removed. They hear the campaign\u2019s greeting again.`);
+    // draft.nameClipsPublished is NOT touched: it records what the published video still contains. It changes only after a successful publication,
+    // so the removal is a pending change and "Publish again" stays available.
+    const stillPublished = !!draft.nameClipsPublished?.[String(contact.id)];
+    o.persist();
+    say(stillPublished
+      ? `The clip for ${contact.firstName} was removed. Their published link still plays the old clip until you publish again; then they hear the campaign\u2019s greeting.`
+      : `The clip for ${contact.firstName} was removed. They hear the campaign\u2019s greeting.`);
   }
 
   function row(r) {
@@ -100,8 +105,10 @@ export function createNameClipPanel(o) {
     li.setAttribute('data-state', r.state);
     if (state.highlight.has(r.contactId)) { li.setAttribute('data-name-clip-affected', ''); li.className += ' border-amber-300/60'; }
     const top = el('div', 'flex flex-wrap items-center gap-2');
-    const tone = r.state === 'recorded' ? 'text-emerald-300' : r.state === 'failed' || r.state === 'stale' ? 'text-amber-300' : 'text-white/55';
-    top.append(el('span', 'min-w-0 flex-1 truncate text-sm font-bold', r.name), el('span', `text-xs font-semibold ${tone}`, busy ? 'Working…' : r.label));
+    const tone = r.state === 'recorded' && !r.fits ? 'text-amber-300' : r.state === 'recorded' ? 'text-emerald-300' : r.state === 'failed' || r.state === 'stale' ? 'text-amber-300' : 'text-white/55';
+    top.append(el('span', 'min-w-0 flex-1 truncate text-sm font-bold', r.name), el('span', `text-xs font-semibold ${tone}`, busy ? 'Working…' : r.state === 'recorded' && !r.fits ? 'Recorded: too long for the recording' : r.label));
+    if (r.state === 'recorded' && !r.fits) li.setAttribute('data-name-clip-not-fitting', '');
+    if (r.pending) li.setAttribute('data-name-clip-pending', r.pending);
     if (r.line) {
       const line = el('span', 'rounded-md bg-white/[0.06] px-2 py-1 text-xs text-white/80', r.line);
       line.setAttribute('data-name-clip-line', '');
@@ -109,7 +116,12 @@ export function createNameClipPanel(o) {
     }
     li.appendChild(top);
     li.appendChild(el('p', 'text-[11px] text-white/50', busy ? 'Please wait.' : r.error ? r.error : r.outcome));
-    if (r.state === 'recorded') li.appendChild(el('p', 'text-[11px] text-white/45', `${r.duration.toFixed(1)} s${r.inVideo ? ' · in the published video' : ' · not published yet'}${r.warnings.length ? ` · ${r.warnings[0]}` : ''}`));
+    if (r.state === 'recorded') li.appendChild(el('p', 'text-[11px] text-white/45', `${r.duration.toFixed(1)} s${!r.fits ? ' · not used' : r.inVideo ? ' · in the published video' : ' · not published yet'}${r.warnings.length ? ` · ${r.warnings[0]}` : ''}`));
+    if (r.pending) {
+      const pl = el('p', 'text-[11px] text-amber-300', r.pending === 'removed' ? 'Pending: published links still play the old clip until you publish again.' : r.pending === 'replaced' ? 'Pending: published links still play the previous clip until you publish again.' : 'Pending: not in the published video yet.');
+      pl.setAttribute('data-name-clip-pending-note', r.pending); li.appendChild(pl);
+    }
+    if (r.state === 'recorded' && !r.fits) { const w = el('p', 'text-[11px] text-amber-300', 'Shorten or replace the clip (Record again), or use the personalized greeting instead.'); w.setAttribute('data-name-clip-fit-warning', ''); li.appendChild(w); }
     if (r.state !== 'no-name') {
       const acts = el('div', 'flex flex-wrap items-center gap-2');
       const label = r.state === 'recorded' ? 'Record again' : r.state === 'failed' ? 'Record again' : 'Record';
@@ -131,6 +143,12 @@ export function createNameClipPanel(o) {
         play.setAttribute('data-name-clip-play', r.contactId);
         play.addEventListener('click', () => { state.playing = state.playing === r.contactId ? null : r.contactId; o.rerender(); });
         acts.appendChild(play);
+      }
+      if (r.state === 'recorded' && !r.fits) {
+        const use = button('Use the personalized greeting', { small: true });
+        use.setAttribute('data-name-clip-use-greeting', r.contactId);
+        use.addEventListener('click', () => remove(contact));
+        acts.appendChild(use);
       }
       if (r.state === 'recorded' || r.state === 'stale') {
         const del = button('Remove clip', { small: true });
@@ -192,9 +210,15 @@ export function createNameClipPanel(o) {
     auto.append(cb, el('span', '', 'Go to the next prospect after each clip'));
     tools.append(go, auto);
     box.appendChild(tools);
-    const usable = usableClips(draft);
-    const warn = slotWarning(slotSeconds(usable, Number(draft.video?.duration) || 0), o.openingPause?.());
-    if (Object.keys(usable).length && !slotSeconds(usable, Number(draft.video?.duration) || 0)) box.appendChild(el('p', 'text-xs text-amber-300', 'Your recording is too short to hold the clips at its start, so they are not used. Record a longer video or shorter clips.'));
+    const seconds = recordingSeconds(draft);
+    const usable = eligibleClips(draft, seconds);
+    const warn = slotWarning(slotSeconds(usable, seconds), o.openingPause?.());
+    const tooLong = ineligibleClips(draft, seconds);
+    if (tooLong.length) {
+      const names = tooLong.slice(0, 5).map((c) => `${c.name} (${c.duration.toFixed(1)} s)`).join(', ') + (tooLong.length > 5 ? `, and ${tooLong.length - 5} more` : '');
+      const w = el('p', 'text-xs text-amber-300', `${tooLong.length} clip${tooLong.length === 1 ? ' does' : 's do'} not fit your ${seconds} s recording and ${tooLong.length === 1 ? 'is' : 'are'} not used: ${names}. ${tooLong.length === 1 ? 'That prospect gets' : 'Those prospects get'} the personalized greeting instead. Shorten or replace the clip, lengthen the recording, or leave it as it is. The other clips still play.`);
+      w.setAttribute('data-name-clip-ineligible-warning', ''); box.appendChild(w);
+    }
     if (warn) { const w = el('p', 'text-xs text-amber-300', warn); w.setAttribute('data-name-clip-slot-warning', ''); box.appendChild(w); }
     const list = el('ul', 'flex max-h-96 flex-col gap-2 overflow-auto');
     list.setAttribute('role', 'list');
@@ -208,14 +232,16 @@ export function createNameClipPanel(o) {
     sel.addEventListener('change', () => { draft.nameJoin = sel.value === 'fade' ? 'fade' : 'cut'; o.persist(); o.rerender(); });
     joinRow.append(el('span', '', 'Where the clip ends:'), sel, el('span', 'text-white/45', 'The fade is the editor\u2019s own transition and also shows, at the same moment, for prospects without a clip.'));
     box.appendChild(joinRow);
-    const unpublished = rows.filter((r) => r.state === 'recorded' && !r.inVideo).length;
-    const stale = rows.filter((r) => r.state === 'stale' && draft.nameClipsPublished?.[r.contactId]).length;
-    if ((unpublished || stale) && draft.campaign?.id && o.publish) {
+    // Pending publication changes: a new, replaced, removed, renamed or no-longer-fitting clip all differ from what the last publication contained.
+    const pendingCount = Object.keys(pendingClipChanges(draft, seconds)).length;
+    const unpublished = rows.filter((r) => r.state === 'recorded' && r.fits && !r.inVideo).length;
+    if (pendingCount && draft.campaign?.id && o.publish) {
       const pub = button('Publish again so the changes take effect', { small: true, primary: true });
       pub.setAttribute('data-name-clip-publish', '');
       pub.disabled = state.busy.size > 0;
       pub.addEventListener('click', () => o.publish());
       box.appendChild(pub);
+      box.appendChild(el('p', 'text-xs text-white/50', 'Until then, the links you already sent keep playing the video as it was last published.'));
     } else if (unpublished) box.appendChild(el('p', 'text-xs text-white/50', 'The clips are used when you generate the campaign (step 5).'));
     const msg = el('p', 'text-xs text-white/70', state.message);
     msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); msg.setAttribute('data-name-clip-message', '');
