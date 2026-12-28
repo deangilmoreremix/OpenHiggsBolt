@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  ApiOutlined,
   ContactsOutlined,
   DeleteOutlined,
   HistoryOutlined,
@@ -26,6 +27,7 @@ import {
   AccountSessionsSection,
   AccountWechatSection
 } from './AccountSettingsSections'
+import { MuapiKeySection } from './MuapiKeySection'
 import { useAccountVerificationCode } from './useAccountVerificationCode'
 import { isClerkMode, signOutUser } from '~/utils/clerkAuth'
 import './account-settings.css'
@@ -39,13 +41,14 @@ const NAV_ITEMS: Array<{
   { key: 'password', label: 'Change password', icon: LockOutlined },
   { key: 'contact', label: 'Phone or email', icon: ContactsOutlined },
   { key: 'wechat', label: 'WeChat binding', icon: WechatOutlined },
+  { key: 'muapi', label: 'MuAPI key', icon: ApiOutlined },
   { key: 'sessions', label: 'Devices and sessions', icon: LaptopOutlined },
   { key: 'history', label: 'Login history', icon: HistoryOutlined },
   { key: 'cancel', label: 'Delete account', icon: DeleteOutlined, danger: true }
 ]
 
 /** Clerk owns credentials, so only AID's own session screens remain. */
-const CLERK_SECTIONS: AccountSettingsSection[] = ['sessions', 'history']
+const CLERK_SECTIONS: AccountSettingsSection[] = ['muapi', 'sessions', 'history']
 
 export function AccountSettingsHost() {
   const theme = useV10Theme()
@@ -142,6 +145,7 @@ export function AccountSettingsHost() {
               {section === 'contact' && <AccountContactSection {...sectionProps} />}
               {section === 'wechat' && <AccountWechatSection {...sectionProps} />}
               {section === 'sessions' && <AccountSessionsSection {...sectionProps} />}
+              {section === 'muapi' && <MuapiKeySection />}
               {section === 'history' && <AccountLoginHistorySection />}
               {section === 'cancel' && <AccountCancelSection {...sectionProps} />}
             </>

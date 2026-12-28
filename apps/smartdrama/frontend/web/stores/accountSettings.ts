@@ -4,6 +4,7 @@ export type AccountSettingsSection =
   | 'password'
   | 'contact'
   | 'wechat'
+  | 'muapi'
   | 'sessions'
   | 'history'
   | 'cancel'
