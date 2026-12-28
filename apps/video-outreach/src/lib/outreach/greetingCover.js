@@ -152,13 +152,19 @@ export function greetingCoverTracks(c, T, { greetingSeconds = 0, videoSeconds = 
   if (!len || !personal || !greetingCoverActive(n)) return [];
   const at = Math.max(0, Number(greetingStart) || 0);
   const end = Math.min(at + coverWindow(n, { greetingSeconds, videoSeconds, start: at }), len);
-  if (!(end - at >= 0.5)) return [];
+  // The name card has its OWN base window: the longer of the synthetic greeting window and the longest recorded name clip that plays (ownClips holds
+  // only eligible clips, nameClips.js clipFits). endByContact can only shorten a base window, so the base must already be the longest one; each prospect's
+  // own end (their greeting, or their clip) then trims it to exactly their length. Cover and caption keep the synthetic window.
+  const clipMax = Math.max(0, ...Object.values(ownClips || {}).map((v) => Number(v) || 0));
+  const cardEnd = n.nameCard.on && clipMax >= 0.5 ? Math.min(Math.max(end, at + clipMax), len) : end;
+  const coverOn = end - at >= 0.5;
+  if (!coverOn && !(cardEnd - at >= 0.5)) return [];
   const ends = coverEndsByContact(n, variants, { videoSeconds, start: at, fallbackSeconds, contactIds });
   const own = ownClipEnds(ownClips, { start: at });
   const pct = (clip) => pctClip(clip, len, { ...ends, ...own.cover });
   const pctCard = (clip) => pctClip(clip, len, { ...ends, ...own.card });
   const tracks = [];
-  const cover = !synced && n.mode !== 'none' && !(n.mode === 'freeze' && (website || !n.still));
+  const cover = coverOn && !synced && n.mode !== 'none' && !(n.mode === 'freeze' && (website || !n.still));
   if (cover && n.mode === 'freeze') {
     tracks.push({ id: 'track-greeting-freeze', type: 'video', name: 'Greeting cover (held still)', muted: true, solo: false, items: [pct({
       id: 'greeting-freeze', start: at, end, type: 'image', src: n.still.url, fit: 'cover', fadeIn: 0.15, fadeOut: 0.25,
@@ -177,10 +183,10 @@ export function greetingCoverTracks(c, T, { greetingSeconds = 0, videoSeconds = 
   if (n.nameCard.on) {
     const spot = CARD_SPOTS[n.nameCard.position];
     // 1000x250 strap: its height is 4/9 of its width in a 16:9 frame (it keeps its own ratio).
-    const clip = overlayClip(newOverlay('lower', { id: 'greeting-name-card', start: at, end, text: '{{firstname}}', title: n.nameCard.company ? '{{d company ""}}' : '', template: n.nameCard.template, left: spot.left, top: spot.top, width: 40, height: 17.8 }));
+    const clip = overlayClip(newOverlay('lower', { id: 'greeting-name-card', start: at, end: cardEnd, text: '{{firstname}}', title: n.nameCard.company ? '{{d company ""}}' : '', template: n.nameCard.template, left: spot.left, top: spot.top, width: 40, height: 17.8 }));
     over.push(pctCard({ ...clip, requires: ['firstname'] }));
   }
-  if (n.disclosure.on) {
+  if (coverOn && n.disclosure.on) {
     const clip = overlayClip(newOverlay('text', { id: 'greeting-disclosure', start: at, end, text: DISCLOSURE_TEXT, size: 2.6, background: true, left: 3, top: 90, width: 30, height: 6 }));
     over.push(pct(clip));
   }

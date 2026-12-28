@@ -178,3 +178,49 @@ describe('greeting cutaway is drawn above the presenter (camera-only, website ba
     expect(media[media.length - 1].camera).toBe('second');
   });
 });
+
+describe('name card lasts exactly each prospect\'s own greeting or clip (review fix)', () => {
+  // 20 s recording, fallback greeting 1.5 s, name card on (cover off). Ann's clip 4 s; Bob has the AI greeting (1.4 s); Eve no variant (fallback 1.5 s).
+  const ann = { id: 'a', firstName: 'Ann', email: 'a@x.test' }; const bob = { id: 'b', firstName: 'Bob', email: 'b@x.test' }; const eve = { id: 'e', firstName: 'Eve', email: 'e@x.test' };
+  const mk = (clips, secs = 20, mode = 'none') => {
+    const d = defaultDraft();
+    d.video = { url: 'https://store/rec.webm', duration: secs };
+    d.voice = { ...d.voice, mode: 'local', fallbackUrl: 'https://store/g.wav', fallbackDuration: 1.5 };
+    d.greeting = 'Hi {{firstname}}'; d.cta = { enabled: false }; d.header = 'h'; d.message = 'm';
+    d.contacts = [ann, bob, eve]; d.greetingCover = { nameCard: { on: true }, mode, disclosure: { on: true } };
+    d.nameClips = {};
+    for (const [c, sec] of clips) d.nameClips = withClip(d.nameClips, c, { url: `https://store/${c.id}.webm`, duration: sec });
+    return d;
+  };
+  const variants = { b: { url: 'https://store/gb.mp3', duration: 1.4, text: 'Hi Bob', name: 'Bob' } };
+  const cardSecs = (d, c, id = 'greeting-name-card') => {
+    const p = buildCampaignProject(d, { variants, nameSilenceUrl: SILENCE, now: 1 });
+    const l = timelineToComposition(p, { profile: { id: c.id, variables: { firstName: c.firstName } } }).layers.find((x) => x.id === id);
+    return l ? l.durationInFrames / 30 : 0;
+  };
+  it('a 4 s clip with a 1.5 s fallback greeting: Ann\'s card lasts 4 s, Bob 1.4 s, Eve 1.5 s', () => {
+    const d = mk([[ann, 4]]);
+    expect(cardSecs(d, ann)).toBeCloseTo(4, 1);
+    expect(cardSecs(d, bob)).toBeCloseTo(1.4, 1);
+    expect(cardSecs(d, eve)).toBeCloseTo(1.5, 1);
+  });
+  it('mixed clip and non-clip prospects: each card equals its own length; no cover or caption for the clip prospect', () => {
+    const d = mk([[ann, 4], [bob, 2.4]], 20, 'none');
+    expect(cardSecs(d, ann)).toBeCloseTo(4, 1);
+    expect(cardSecs(d, bob)).toBeCloseTo(2.4, 1);
+    expect(cardSecs(d, eve)).toBeCloseTo(1.5, 1);
+    expect(cardSecs(d, ann, 'greeting-disclosure')).toBe(0);
+    expect(cardSecs(d, eve, 'greeting-disclosure')).toBeCloseTo(1.5, 1); // caption keeps the synthetic window
+  });
+  it('an ineligible clip does not extend the card: it keeps the greeting window', () => {
+    const d = mk([[ann, 4]], 4); // 4 s recording: the 4 s clip does not fit
+    expect(cardSecs(d, ann)).toBeCloseTo(1.5, 1);
+    expect(cardSecs(d, bob)).toBeCloseTo(1.4, 1);
+  });
+  it('the cover window itself is not lengthened by a long clip', () => {
+    const d = mk([[ann, 4]], 20, 'cutaway'); d.greetingCover.cutaway = { asset: 'logo' };
+    const p = buildCampaignProject(d, { variants, nameSilenceUrl: SILENCE, now: 1 });
+    const l = timelineToComposition(p, { profile: { id: 'e', variables: { logoUrl: 'https://store/l.png' } } }).layers.find((x) => x.id === 'greeting-cutaway-plate');
+    expect(l.durationInFrames / 30).toBeCloseTo(1.5, 1);
+  });
+});
