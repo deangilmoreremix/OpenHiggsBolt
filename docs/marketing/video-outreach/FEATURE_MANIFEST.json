@@ -5,14 +5,14 @@
   "note": "VO ids are traceability ids for the enhancement spec. Counts here are items by status, not a marketing feature count. Nothing here has been verified on a live deployment (see each feature's verification field).",
   "summary": {
     "existing": 8,
-    "enhanced": 12,
-    "new": 100,
+    "enhanced": 15,
+    "new": 102,
     "partial": 8,
     "not_implemented": 0
   },
   "verificationSummary": {
-    "implemented-not-runtime-verified": 108,
-    "runtime-verified-standin": 15,
+    "implemented-not-runtime-verified": 110,
+    "runtime-verified-standin": 18,
     "production-verified": 0,
     "deployment-blocked": 5,
     "not-built": 0
@@ -766,6 +766,123 @@
       "demoVideos": [],
       "verifiedMetrics": [],
       "limits": "Written from what was recorded. Copy only; nothing is sent."
+    },
+    {
+      "id": "VO-I01",
+      "name": "The product or service a video is about",
+      "category": "Discovery integration",
+      "status": "new",
+      "verification": "runtime-verified-standin",
+      "verificationEvidence": "docs/outreach/browser-results/vo05.json",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/selectedItem.js",
+        "apps/video-outreach/src/lib/outreach/research/personalize.js",
+        "apps/video-outreach/src/lib/outreach/research/facts.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/selectedItem.vitest.test.ts",
+        "tests/outreach/research/vo05panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Choosing an item approves it with the details its own page published (description, price as printed, buy or booking link). A price older than a day is left out unless typed. Nothing is used before the choice, and a rescan that changes a detail is shown, not applied."
+    },
+    {
+      "id": "VO-I02",
+      "name": "Look again at only some kinds of content",
+      "category": "Discovery integration",
+      "status": "new",
+      "verification": "runtime-verified-standin",
+      "verificationEvidence": "docs/outreach/browser-results/vo05.json",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/categories.js",
+        "apps/video-outreach/src/lib/outreach/research/runner.js",
+        "apps/video-outreach/src/lib/outreach/research/client.js",
+        "apps/video-outreach/src/components/outreach/ResearchPanel.js"
+      ],
+      "tests": [
+        "tests/outreach/research/categories.vitest.test.ts",
+        "tests/outreach/research/vo05panel.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Sends the ticked kinds (same twelve as the personalization modal) and replaces only those in the stored profile; approvals, the chosen item and rejected pictures are kept. A first partial reading is marked partial and never answers a full request."
+    },
+    {
+      "id": "VO-I03",
+      "name": "Everything the worker publishes reaches the Outreach profile",
+      "category": "Discovery integration",
+      "status": "enhanced",
+      "verification": "implemented-not-runtime-verified",
+      "verificationEvidence": null,
+      "evidence": "contract",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/research/profile.js",
+        "apps/video-outreach/src/lib/outreach/research/diff.js"
+      ],
+      "tests": [
+        "tests/outreach/research/beamAdapter.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Item pages, buy and booking links, price parts, offer links and dates, people, calls to action, headlines, extra contact points and video titles are now kept with their source page. Verified against a fixture written from schemas.py, not against the deployed worker."
+    },
+    {
+      "id": "VO-I04",
+      "name": "Finished discovery jobs are read from the saved row",
+      "category": "Discovery integration",
+      "status": "enhanced",
+      "verification": "implemented-not-runtime-verified",
+      "verificationEvidence": null,
+      "evidence": "unit",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "app/api/personalization/discover-assets/route.ts",
+        "netlify/functions/_personalization/app/api/personalization/discover-assets/route.ts",
+        "apps/video-outreach/src/lib/outreach/research/client.js"
+      ],
+      "tests": [
+        "tests/discover-assets-no-wake.vitest.test.ts",
+        "tests/outreach/research/categories.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "A finished job is no longer re-read from the worker (which would wake a scaled-to-zero worker); Outreach now polls the same /status route as the modal and Video Pages and reads a Stop as a stop. Scale-to-zero itself is not measured here."
+    },
+    {
+      "id": "VO-I05",
+      "name": "The chosen item's description goes to the prospect's page",
+      "category": "Discovery integration",
+      "status": "enhanced",
+      "verification": "runtime-verified-standin",
+      "verificationEvidence": "docs/outreach/browser-results/vo05.json",
+      "evidence": "component",
+      "aiCreditsRequired": false,
+      "serverProcessingRequired": false,
+      "sourceFiles": [
+        "apps/video-outreach/src/lib/outreach/personalPage.js"
+      ],
+      "tests": [
+        "tests/outreach/research/selectedItem.vitest.test.ts"
+      ],
+      "screenshots": [],
+      "demoVideos": [],
+      "verifiedMetrics": [],
+      "limits": "Only the chosen product or service name and the description its page published go to the page variant. Price, the prospect's buy and booking links and pictures stay out, and the sender's own links are never replaced."
     },
     {
       "id": "VO-L01",

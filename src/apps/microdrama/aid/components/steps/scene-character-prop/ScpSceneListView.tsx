@@ -116,7 +116,7 @@ export function ScpSceneListView({ ctx }: { ctx: ScpCtx }) {
                   </div>
                 ) : sceneImages[scene.index] && sceneImages[scene.index].length > 0 ? (
                   <div className="scene-card-list">
-                    {sceneImages[scene.index].map((img: any, imgIdx: number) => (
+                    {sceneImages[scene.index].map((img, imgIdx) => (
                       <div
                         key={`manual-scene-${scene.index}-img-${imgIdx}`}
                         className="scene-card scene-card-auto"

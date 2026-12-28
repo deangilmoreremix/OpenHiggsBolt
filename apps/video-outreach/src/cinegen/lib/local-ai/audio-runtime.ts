@@ -132,10 +132,30 @@ function withAbortableFetch<T>(signal: AbortSignal, fn: () => Promise<T>): Promi
   loadChain = run.catch(() => undefined);
   return run;
 }
+/**
+ * Where the ONNX runtime's wasm comes from, and where it runs. By default Transformers.js loads the runtime from cdn.jsdelivr.net and runs the
+ * model on the page's own thread, which froze the page for up to 10 s while the voice model loaded and for the whole of each sentence. Here the
+ * runtime files are the ones bundled with the studio (the same copy kokoro.worker.js uses; see apps/video-outreach/vite.config.mjs) and
+ * `proxy` runs the session in a worker, so the page keeps responding. A browser that cannot start the proxy worker keeps the old behaviour.
+ */
+export async function configureOnnxRuntime(t: { env: { backends?: { onnx?: { wasm?: Record<string, unknown> } } } }): Promise<void> {
+  const wasm = t.env.backends?.onnx?.wasm;
+  if (!wasm) return;
+  try {
+    const [mjs, bin] = await Promise.all([
+      import('../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url'),
+      import('../../../../node_modules/kokoro-js/node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url'),
+    ]);
+    const abs = (u: string) => new URL(u, globalThis.location?.href ?? 'http://localhost/').href;
+    wasm.wasmPaths = { mjs: abs((mjs as { default: string }).default), wasm: abs((bin as { default: string }).default) };
+  } catch { /* bundled files not available (tests, other hosts): the library's default CDN location is used */ }
+  if (typeof Worker !== 'undefined') wasm.proxy = true;
+}
 async function transformers() {
   const t = await import('@huggingface/transformers');
   t.env.useBrowserCache = true;
   t.env.allowLocalModels = false;
+  await configureOnnxRuntime(t as never);
   return t;
 }
 

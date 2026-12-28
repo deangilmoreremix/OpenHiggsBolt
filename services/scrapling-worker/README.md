@@ -27,6 +27,7 @@ crawler.py        CoreEngine crawl loop, asset extraction, JS-shell escalation, 
 business_extractor.py  Contacts, hours, catalog, testimonials, offers, CTAs, brand
 structured_facts.py    JSON-LD FAQs, jobs, menu items, listings, credentials
 site_signals.py   Phase 26: FAQs, ratings/reviews, events, team, headlines, industry hints
+published_facts.py  Microdata and labelled-text FAQ pairs, events and the one published rating (the remix-new-editor worker's addition)
 checkpoints.py    File-based checkpoint store (resume / cancellation)
 requirements.txt  Pinned dependencies
 tests/            Unit tests
@@ -106,7 +107,7 @@ A full page with a reCAPTCHA contact form, a login link or the word Cloudflare i
 
 ### Usage metering
 
-`result.usage` (and `usage` on the status response) = `{pages_crawled, bytes_fetched, duration_ms, pages_blocked}` per job.
+`result.usage` (and `usage` on the status response) = `{pages_crawled, bytes_fetched, duration_ms, pages_blocked, pages_fetched, elapsed_seconds, mode}` per job (`pages_fetched`/`elapsed_seconds`/`mode` are the names the remix-new-editor worker used; `mode` is the depth, plus `+render` when a browser was allowed). While a crawl runs, the status route reports the live counts.
 `bytes_fetched` is the response body bytes read from the network for the job (pages, sitemap, robots, CSS), capped per
 response by the body limit. Metering only; there is no billing logic. A job resumed from a checkpoint meters only the
 resumed run.
@@ -153,3 +154,29 @@ TypeScript engine unchanged.
 
 ## One crawl per site at a time
 If a request arrives for a site (www ignored) that is already being read with the same settings (depth, page and asset limits, categories, sections), the worker does not start a second crawl. The new request gets its own job id, `shared_crawl: true`, and reads the running crawl's progress and result. It uses no concurrency slot and makes no extra requests to the site. Cancelling a shared request only detaches it; the crawl keeps running for the request that started it. A finished or cancelled crawl is never shared. This is in the worker code on the PR branch; the worker deployed today does not have it until it is redeployed.
+
+## VO-05 additions (worker source only: REQUIRES REDEPLOY, nothing here has run on Beam)
+
+Worker version `2026.12.28` (`2026.12.27` plus the parity merge below). All additive; no key was renamed or removed. Details and evidence level per category:
+`docs/video-outreach/evidence/vo-05-worker-reconciliation.md`; what ran locally: `docs/video-outreach/evidence/vo-05-worker-local-runs.md`.
+
+| Feature (`/health` features) | What it does |
+|---|---|
+| `provenance` | Every fact row carries `basis` (`extracted`: read as published from structured data, a meta tag, a link, a heading or a price field; `inferred`: a rule decided that ordinary text, a class name or a layout means something) next to its existing `source_url`. `business_profile.provenance` summarises 19 sections (business_name, description, logos, brand_colors, products, product_images, product_prices, services, service_images, people, locations, videos, offers, testimonials, contact, headlines, ctas, booking_purchase_links, other_assets) as `{count, basis: extracted/inferred/mixed/none, methods, source_urls}`. A section with nothing published says `none`. New: `name_source_url`/`name_method`, `about_method`. Rows with no `method` of their own (products, services, quotes) are labelled from the extractor's own confidence tier (0.85 or more = structured data = extracted); that rule is documented in `provenance.py`. Asset ids are now stable (a hash of the picture address) so a caller can keep an approval or rejection across a partial re-read. |
+| `result_cache` | A finished, error-free, unblocked result is kept (memory, and the existing `scrapling_crawl_checkpoints` row `cache:<hash>` when Supabase is configured; no new table) for `SCRAPLING_RESULT_CACHE_TTL_SECONDS` (default 21600; 0 = off). The same crawl key (start page, depth, page budget, asset budget, categories, sections) is answered from it with `cache_hit: true` and `cached_at`, no site request, no concurrency slot. `cache_reuse: false` always reads the site and refreshes the entry. Previously `cache_reuse`/`cache_hit` existed in the contract but nothing was stored. |
+| `host_throttle` | `throttle.py` hands out one time slot at a time per host across every job in the process (the old per-fetch sleep let a 4-wide pool fire four requests together and ignored other jobs on the same site). The interval is the larger of 500 ms, robots `Crawl-delay` and the 429/503 back-off. |
+| `progress_state` | Every checkpoint save carries `payload.progress = {status running/complete/cancelled/timed_out, depth, pages_crawled, pages_known, max_pages, assets_found, updated_at}` in the existing checkpoint row, so a status screen can read job progress from Supabase instead of polling the worker (and a scaled-to-zero worker is not woken to answer). The app-side reader is not part of this change. |
+| `browser_limit` | At most `SCRAPLING_MAX_BROWSERS` (default 1) headless browsers at once across all jobs; a page that cannot get a slot within 30 s is read from its static HTML. Each `StealthyFetcher.fetch` call opens and closes its own browser, so no Chromium outlives its page. |
+
+Not changed: the Quick/Deep/Complete page budgets (8/24/40 default; caller maximum 50/24/40), robots handling, SSRF checks, challenge detection, retry rule (one retry after 429/503), the 300 s job limit, the concurrency gate (3 jobs), `beam_app.py` resources (2 shared CPUs, 4 GiB, no GPU, one container, `keep_warm_seconds=10`).
+
+## Parity with the remix-new-editor worker (2026.12.28)
+
+The two repositories had diverged: remix-new-editor `develop` carried one extra change (`b2d6306be`, 2026-12-16) that this copy lacked. It is merged here, and the folder is now byte-identical in both repositories (`node scripts/worker-parity.mjs --compare <other repo>`). Decisions per file are in `docs/scrapling-worker/VO-05-PARITY.md`.
+
+| `/health` feature | What it adds |
+|---|---|
+| `microdata_facts` | `published_facts.py`: schema.org microdata FAQ pairs (`method: microdata`, kept ahead of a heading-guess pair for the same question), pairs marked by a `faq-question`/`faq-answer` class (`page-markup`), microdata and HTML events, and one published rating from an AggregateRating block or from text that says outright it is a rating (`RatingSummary.method`: `json-ld`, `microdata` or `page-text`; used only when no page's JSON-LD publishes one). Nothing is computed or averaged. JSON-LD events now cap field lengths, resolve relative links and refuse non-http links. |
+| `job_usage` | `usage` on the status route while the crawl runs (live `pages_fetched`, `bytes_fetched`, `elapsed_seconds`, `mode`) and the same names added to the finished `JobUsage`. `/usage` also totals `pages_fetched` and `bytes_fetched`. |
+
+`basis` rules (provenance.py) cover the new rows: `microdata` is extracted, `page-markup` and `page-text` are inferred.

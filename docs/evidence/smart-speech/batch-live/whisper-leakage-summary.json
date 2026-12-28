@@ -1,0 +1,52 @@
+{
+ "headtts/ada__en": {
+  "similarity": 0.94,
+  "heard": "High AIDA, analytical engines gets the Lantern discount.",
+  "other_recipient_words_heard": false
+ },
+ "headtts/grace__en": {
+  "similarity": 0.95,
+  "heard": "High-grace compiler works gets the Walnut discount.",
+  "other_recipient_words_heard": false
+ },
+ "kokoro/ada__en": {
+  "similarity": 0.94,
+  "heard": "High AIDA, Analytical Engines gets the Lantern discount.",
+  "other_recipient_words_heard": false
+ },
+ "kokoro/grace__en": {
+  "similarity": 0.95,
+  "heard": "High-grace compiler works gets the Walnut discount.",
+  "other_recipient_words_heard": false
+ },
+ "piper/ada__en": {
+  "similarity": 0.9,
+  "heard": "High Aida, analytical engines guess the Lantern discount.",
+  "other_recipient_words_heard": false
+ },
+ "piper/grace__en": {
+  "similarity": 0.95,
+  "heard": "High Grace Compiler Works gets the Walnut discount.",
+  "other_recipient_words_heard": false
+ },
+ "supertonic/ada__en": {
+  "similarity": 0.98,
+  "heard": "Hiata analytical engines gets the Lantern discount.",
+  "other_recipient_words_heard": false
+ },
+ "supertonic/grace__en": {
+  "similarity": 0.9,
+  "heard": "High-gray compiler works gets the Walnut discount.",
+  "other_recipient_words_heard": false
+ },
+ "supertonic__fr/ada__fr": {
+  "similarity": 0.88,
+  "heard": "Bonjourada, Analytica Lungine reçoit la lanterne Disco.",
+  "other_recipient_words_heard": false
+ },
+ "supertonic__fr/grace__fr": {
+  "similarity": 0.83,
+  "heard": "Bonjour Grèce, Compiléwork reçoit la wall nu Disco.",
+  "other_recipient_words_heard": false
+ }
+}

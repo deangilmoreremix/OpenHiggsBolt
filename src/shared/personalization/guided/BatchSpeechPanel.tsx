@@ -4,6 +4,10 @@ import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryBu
 import { BatchPersonalizationQueue, idbQueueStore, type BatchJob, type BatchRecord } from '../localAI/batch/BatchPersonalizationQueue'
 import { idbBlobStore, speechProcessor, type SpeechJobResult } from '../localAI/batch/speechBatch'
 import { KOKORO_VOICES } from '../localAI/voice/LocalVoiceEngine'
+import { PROVIDER_IDS, providerDef, voicesFor, checkChoice, modelStatus, languageName } from '../localAI/speech/speechRegistry'
+import { piperVoiceDownloaded } from '../localAI/speech/piperSpeech'
+import { supertonicDownloaded } from '../localAI/speech/supertonicSpeech'
+import { headDownloaded } from '../localAI/speech/headSpeech'
 import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
 import { loadClients } from '../clientProfile'
@@ -12,7 +16,7 @@ import { batchRecordsFromClients, suggestBatchLines } from '../localAI/batch/cli
 const STATE_KEY = 'personalization.batch.speech.v1'
 const blobs = idbBlobStore()
 
-interface Saved { batchId: string; script: string; voice: string }
+interface Saved { batchId: string; script: string; voice: string; provider?: string; language?: string }
 const readSaved = (): Saved | null => { try { const v = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); return v && v.batchId ? v : null } catch { return null } }
 const writeSaved = (s: Saved | null) => { try { if (s) localStorage.setItem(STATE_KEY, JSON.stringify(s)); else localStorage.removeItem(STATE_KEY) } catch { /* not remembered */ } }
 
@@ -27,7 +31,20 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
   const { engine, state, ensure } = useLocalVoice()
   const [open, setOpen] = useState(defaultOpen)
   const [script, setScript] = useState('Hi {{first_name}}, I made this video for {{business_name}}.')
+  const [provider, setProvider] = useState('kokoro')
+  const [language, setLanguage] = useState('en')
   const [voice, setVoice] = useState(KOKORO_VOICES[0].id)
+  const def = providerDef(provider)!
+  const voices = voicesFor(provider, language)
+  const choice = checkChoice({ provider, voice, language })
+  const status = modelStatus(provider, voice)
+  const chooseProvider = (id: string) => {
+    const d = providerDef(id)!
+    const lang = d.languages.some(([c]) => c === language) ? language : 'en'
+    const list = voicesFor(id, lang)
+    setProvider(id); setLanguage(lang); setVoice((list.find(([v]) => v === d.defaultVoice) ?? list[0])[0])
+  }
+  const chooseLanguage = (lang: string) => { setLanguage(lang); const list = voicesFor(provider, lang); if (!list.some(([v]) => v === voice)) setVoice(list[0]?.[0] ?? voice) }
   const [, tick] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
@@ -40,14 +57,14 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
   }, [open])
   const lines = useMemo(() => suggestBatchLines(records), [records])
   const missing = useMemo(() => records.filter((r) => validateTemplates([script], r.profile).some((i) => i.severity === 'missing')).length, [records, script])
-  const consent = state?.consent ?? false
+  const consent = provider === 'kokoro' ? (state?.consent ?? modelStatus('kokoro', '').state === 'downloaded') : true // a Piper, Supertonic or HeadTTS voice asks for its one-time download when the batch starts
 
   const attach = (q: BatchPersonalizationQueue<SpeechJobResult>) => { queue.current = q; q.subscribe(() => tick((n) => n + 1)); tick((n) => n + 1) }
 
-  const makeQueue = (batchId: string, sc: string, vc: string, eng: Awaited<ReturnType<typeof ensure>>) =>
+  const makeQueue = (batchId: string, sc: string, vc: string, eng: Awaited<ReturnType<typeof ensure>>, prov: string, lang: string) =>
     new BatchPersonalizationQueue<SpeechJobResult>({
       store: idbQueueStore<SpeechJobResult>(batchId),
-      processor: speechProcessor({ engine: eng, blobs, script: sc, voice: vc, batchId }),
+      processor: speechProcessor({ engine: eng, blobs, script: sc, voice: vc, batchId, provider: prov, language: lang, piper: { confirmDownload: () => true }, supertonic: { confirmDownload: () => true }, headtts: { confirmDownload: () => true } }),
       resolveRecord: (id) => records.find((r) => r.id === id),
       concurrency: 1,
       maxRetries: 1,
@@ -59,14 +76,23 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
   const download = () => run(async () => { const e = await ensure(); await e.prepare() })
   const run = async (fn: () => Promise<void>) => { setError(null); try { await fn() } catch (e) { setError(e instanceof Error ? e.message : String(e)) } }
 
+  // A Piper, Supertonic or HeadTTS voice: the one-time download is asked here, once, with its real size, before any job starts; "no" stops the batch (no other engine is tried).
+  const askDownload = (prov: string, v: string) => {
+    if (prov === 'piper' ? piperVoiceDownloaded(v) : prov === 'supertonic' ? supertonicDownloaded() : headDownloaded()) return true
+    const name = providerDef(prov)!.label
+    return !!globalThis.confirm?.(`${prov === 'piper' ? `The Piper voice ${v}` : `The ${name} voices`} need${prov === 'piper' ? 's' : ''} a one-time ${modelStatus(prov, v).sizeMB} MB download to this browser. The text stays on your device. Download now?`)
+  }
   const start = () => run(async () => {
+    if (!choice.ok) { setError(choice.reason); return }
     const e = await ensure()
-    if (!e.modelState().consent) { setError('Download the voice model first.'); return }
-    await e.prepare()
+    if (provider === 'kokoro') {
+      if (!e.modelState().consent) { setError('Download the voice model first.'); return }
+      await e.prepare()
+    } else if (!askDownload(provider, voice)) { setError('The voice was not downloaded, so the batch was not started.'); return }
     const batchId = `batch-${Date.now().toString(36)}`
-    const q = makeQueue(batchId, script, voice, e)
+    const q = makeQueue(batchId, script, voice, e, provider, language)
     const { queued, duplicates } = q.add(records)
-    writeSaved({ batchId, script, voice })
+    writeSaved({ batchId, script, voice, provider, language })
     setNote(duplicates.length ? `${duplicates.length} duplicate contact${duplicates.length > 1 ? 's' : ''} skipped.` : null)
     attach(q)
     if (queued) q.start()
@@ -74,10 +100,12 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
 
   const resumePrevious = () => run(async () => {
     const saved = recovered; if (!saved) return
-    const e = await ensure(); await e.prepare()
-    const q = makeQueue(saved.batchId, saved.script, saved.voice, e)
+    const prov = saved.provider ?? 'kokoro', lang = saved.language ?? 'en'
+    const e = await ensure()
+    if (prov === 'kokoro') await e.prepare(); else if (!askDownload(prov, saved.voice)) { setError('The voice was not downloaded, so the batch was not resumed.'); return }
+    const q = makeQueue(saved.batchId, saved.script, saved.voice, e, prov, lang)
     if (!(await q.restore())) { writeSaved(null); setRecovered(null); setError('The previous batch could not be restored.'); return }
-    setScript(saved.script); setVoice(saved.voice); setRecovered(null)
+    setScript(saved.script); setProvider(prov); setLanguage(lang); setVoice(saved.voice); setRecovered(null)
     attach(q); q.resume()
   })
 
@@ -127,13 +155,21 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
                 </div>
               )}
               <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                <select data-testid="batch-voice" aria-label="Voice" value={voice} onChange={(e) => setVoice(e.target.value)} style={{ ...inputStyle, minHeight: 28, width: 'auto', fontSize: 11 }}>
-                  {KOKORO_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+                <select data-testid="batch-provider" aria-label="Voice engine" value={provider} onChange={(e) => chooseProvider(e.target.value)} style={{ ...inputStyle, minHeight: 28, width: 'auto', fontSize: 11 }}>
+                  {PROVIDER_IDS.map((id) => <option key={id} value={id}>{providerDef(id)!.title}</option>)}
+                </select>
+                {def.languages.length > 1 && <select data-testid="batch-language" aria-label="Language" value={language} onChange={(e) => chooseLanguage(e.target.value)} style={{ ...inputStyle, minHeight: 28, width: 'auto', fontSize: 11 }}>
+                  {def.languages.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+                </select>}
+                <select data-testid="batch-voice" aria-label="Voice" value={voice} onChange={(e) => setVoice(e.target.value)} style={{ ...inputStyle, minHeight: 28, width: 'auto', maxWidth: 260, fontSize: 11 }}>
+                  {voices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </select>
                 <span data-testid="batch-count" style={hintStyle}>{records.length} saved client{records.length === 1 ? '' : 's'}{missing ? ` · ${missing} lack a value this line uses and will fail` : ''}</span>
               </div>
+              {!choice.ok && <div role="alert" data-testid="batch-choice" style={{ color: '#fca5a5', fontSize: 11 }}>{choice.reason}</div>}
+              <div data-testid="batch-engine-card" style={hintStyle}>{def.title}: {[def.modelName, def.licence].filter(Boolean).join(', ')}. {status.state === 'downloaded' ? 'Downloaded to this browser.' : `Needs a one-time ${status.sizeMB} MB download, asked before it starts.`} Free: nothing is sent to a paid service{language !== 'en' ? `; speaking ${languageName(language)}` : ''}.</div>
               {!consent && <button type="button" data-testid="batch-download" onClick={() => void download()} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>Download the voice model (93 MB, once)</button>}
-              <button type="button" data-testid="batch-start" disabled={!records.length || !consent} onClick={() => void start()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 12 }}>Speak for {records.length} contact{records.length === 1 ? '' : 's'}</button>
+              <button type="button" data-testid="batch-start" disabled={!records.length || !consent || !choice.ok} onClick={() => void start()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 12 }}>Speak for {records.length} contact{records.length === 1 ? '' : 's'}</button>
               {!records.length && <div style={hintStyle}>No saved clients yet. Find a business in step 1 and it is saved here.</div>}
             </>
           )}
@@ -164,7 +200,7 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
           )}
           {note && <div style={hintStyle}>{note}</div>}
           {error && <div role="alert" data-testid="batch-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
-          <p style={{ ...hintStyle, margin: 0 }}>Free, in your browser, one contact at a time so memory stays low. Nothing continues after you close the page; reopen it to resume. The voice is synthetic and English only.</p>
+          <p style={{ ...hintStyle, margin: 0 }}>Free, in your browser, one contact at a time so memory stays low. Nothing continues after you close the page; reopen it to resume. The voice is synthetic. Every contact hears a line filled with their own details; a voice that fails is reported, never swapped for another engine.</p>
           {engine && null}
         </div>
       )}

@@ -1,0 +1,163 @@
+{
+  "hosts": {
+    "127.0.0.1:3261": 177,
+    "clerk.example.com": 24,
+    "fonts.googleapis.com": 3,
+    "fonts.gstatic.com": 3,
+    "huggingface.co": 12,
+    "us.aws.cdn.hf.co": 4
+  },
+  "apiCalls": [
+    "/api/personalization/business-profiles",
+    "/api/personalization/project"
+  ],
+  "supertonic": {
+    "label": "supertonic",
+    "engine": "supertonic",
+    "language": "en",
+    "voice": "F1",
+    "card": "Supertonic voices (free, in your browser): Supertonic 3 (31 languages, 10 voices). Downloaded to this browser. Free: nothing is sent to a paid service.",
+    "downloadButtonShown": false,
+    "jobs": [
+      "Compiler Works Done“Hi Grace, Compiler Works gets the walnut discount.” · 3.62sSave audio",
+      "Analytical Engines Done“Hi Ada, Analytical Engines gets the lantern discount.” · 3.85sSave audio"
+    ],
+    "dialogs": [],
+    "requestedTexts": [
+      "Hi Grace, Compiler Works gets the walnut discount.",
+      "Hi Ada, Analytical Engines gets the lantern discount."
+    ],
+    "workerCalls": [
+      {
+        "task": "speak",
+        "voice": "F1",
+        "language": "en"
+      },
+      {
+        "task": "speak",
+        "voice": "F1",
+        "language": "en"
+      }
+    ],
+    "modelRequests": 0,
+    "onnxRequests": 0,
+    "huggingFaceRequests": [],
+    "piperRuntimeRequests": [],
+    "hostsThisPage": [
+      "clerk.example.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com"
+    ],
+    "requestCheck": {
+      "captured": 69,
+      "hosts": [
+        "127.0.0.1:3261",
+        "clerk.example.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com"
+      ],
+      "paid": [],
+      "unknownHosts": []
+    },
+    "wavs": {
+      "grace": {
+        "file": "supertonic-grace__en.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "44100",
+        "channels": 1,
+        "durationSec": 3.62,
+        "mean": -26.6,
+        "max": -9.1
+      },
+      "ada": {
+        "file": "supertonic-ada__en.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "44100",
+        "channels": 1,
+        "durationSec": 3.85,
+        "mean": -25.8,
+        "max": -6.4
+      }
+    }
+  },
+  "supertonic__fr": {
+    "label": "supertonic__fr",
+    "engine": "supertonic",
+    "language": "fr",
+    "voice": "F2",
+    "card": "Supertonic voices (free, in your browser): Supertonic 3 (31 languages, 10 voices). Downloaded to this browser. Free: nothing is sent to a paid service; speaking French.",
+    "downloadButtonShown": false,
+    "jobs": [
+      "Compiler Works Done“Bonjour Grace, Compiler Works reçoit la walnut discount.” · 3.83sSave audio",
+      "Analytical Engines Done“Bonjour Ada, Analytical Engines reçoit la lantern discount.” · 4.08sSave audio"
+    ],
+    "dialogs": [],
+    "requestedTexts": [
+      "Bonjour Grace, Compiler Works reçoit la walnut discount.",
+      "Bonjour Ada, Analytical Engines reçoit la lantern discount."
+    ],
+    "workerCalls": [
+      {
+        "task": "speak",
+        "voice": "F2",
+        "language": "fr"
+      },
+      {
+        "task": "speak",
+        "voice": "F2",
+        "language": "fr"
+      }
+    ],
+    "modelRequests": 2,
+    "onnxRequests": 0,
+    "huggingFaceRequests": [
+      "huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/F2.json",
+      "huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles%2FF2.json"
+    ],
+    "piperRuntimeRequests": [],
+    "hostsThisPage": [
+      "clerk.example.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co"
+    ],
+    "requestCheck": {
+      "captured": 71,
+      "hosts": [
+        "127.0.0.1:3261",
+        "clerk.example.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "huggingface.co"
+      ],
+      "paid": [],
+      "unknownHosts": []
+    },
+    "wavs": {
+      "grace": {
+        "file": "supertonic__fr-grace__fr.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "44100",
+        "channels": 1,
+        "durationSec": 3.83,
+        "mean": -26.5,
+        "max": -8.5
+      },
+      "ada": {
+        "file": "supertonic__fr-ada__fr.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "44100",
+        "channels": 1,
+        "durationSec": 4.08,
+        "mean": -26.1,
+        "max": -9.2
+      }
+    }
+  },
+  "negativeControl": {
+    "captured": 43,
+    "flagged": [
+      "api.elevenlabs.io/v1/text-to-speech/test"
+    ]
+  }
+}

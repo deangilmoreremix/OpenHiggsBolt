@@ -566,6 +566,12 @@ export function StepFindBusiness({
                   onApply={!isAnonymous ? applyProfileFact : undefined}
                   client={clientForm}
                   onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })}
+                  onApplyColors={!isAnonymous ? (colors) => ctx.updatePreviewBrandColors(colors) : undefined}
+                  onUseVideo={!isAnonymous ? async (url) => {
+                    const { fetchWebsiteVideo } = await import('../websiteVideo')
+                    const { blob, title } = await fetchWebsiteVideo(url)
+                    ctx.setPreviewVideo({ url: URL.createObjectURL(blob), poster: null, title, kind: 'uploaded' })
+                  } : undefined}
                   photos={
                     <div data-testid="discovered-assets">
                       {/* The same grid and handlers as Advanced Editing, in its calmer presentation. */}

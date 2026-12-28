@@ -68,6 +68,35 @@ All of this is on one branch and is additive. To remove it: revert the merge com
 - **Background note (V04, V14):** `backgroundNote()` in `lib/outreach/draft.js` says what each prospect will get, including a failed capture.
 - **Tests:** `tests/outreach/research/finish.vitest.test.ts` (26) and `branddeep.vitest.test.ts` (9). Not run against a live worker, and the brand card has not been looked at in a real browser by eye.
 
+## VO-04: free browser voiceovers and local script writer
+
+Evidence files: `evidence/vo-04-kokoro.md`, `evidence/vo-04-writer.md`, `evidence/vo-04-workflow.md`. Levels use the vocabulary above. "Runtime" here means real Chromium, real model inference, WASM only; only the Supabase storage and REST backend was a local stand-in.
+
+| Capability | Level | Notes |
+| --- | --- | --- |
+| Kokoro voiceover: preview, personalised greetings, batch, retry, Stop, progress | runtime-verified | 3 distinct greetings; Stop in about 150 ms; retry voices only the missing prospects |
+| Kokoro full-script voiceover | runtime-verified (preview only) | 23.8 s clip plays; not added as an editor track |
+| Greeting to editor Voiceover track, save, reload, reopen | runtime-verified (stand-in backend) | `provider: local-kokoro`, 3 variants survive reopen |
+| Voiceover in the exported per-prospect MP4 | runtime-verified | H.264+AAC, 12 s; correlation 0.73 with that prospect's own greeting |
+| Model caching and reuse (both engines) | runtime-verified | 0 model requests after first use and after a full browser restart |
+| No download at studio open | runtime-verified | 0 external requests |
+| Local writer: intro, CTA, script, promotion, Write again, Stop and retry | runtime-verified | about 1 token/s; full scripts from the 360M model are weak and are flagged |
+| Facts check gates Use | runtime-verified (gate), unit-verified (45-draft coverage) | the 45-draft run was Node CPU, not the browser |
+| Script to teleprompter; script to Kokoro hand-off | runtime-verified | |
+| Unsupported browser and low-memory fallbacks | browser-verified (simulated) | WebAssembly or IndexedDB removed; 2 GB device memory |
+| WebGPU and `shader-f16` path | unit-verified only | no GPU adapter in the sandbox |
+| Free memory button | unit-verified only | |
+| Firefox, Safari, real Supabase and sign-in | not verified | |
+| `kokoro.worker.js` (template-generator voiceover) | implemented, not integrated | no UI uses it |
+
+Known limits: browser memory stays high after Kokoro release (about 4.3 GB peak process tree); a q4f16 install whose WebGPU session fails would silently download the 372 MiB WASM file; Hugging Face 429s clear on retry. The eSpeak NG / phonemizer GPL-3.0 notice is kept; the owner has confirmed the licence.
+
+### VO-04 review round (pull request 489)
+
+- **Stop no longer lets a second job overlap (P2, `audio-manager.ts`).** Stop still rejects the caller at once, but the queue slot stays held until the runtime's own generation settles; a late result of a stopped job is dropped, a late failure is swallowed, and `remove()` waits for it before disposing the runtime (`unload()` already refused while busy). Regression tests `tests/outreach/audioManagerQueue.vitest.test.ts` (4; 3 fail on the previous code). Unit-verified with an injected runtime only; not re-run in a browser.
+- **Feature registry (P1).** New page `docs/features/studio/video-outreach-local-writer-and-voice.md` (Write again, voice preview, Free memory, local voice) and the regenerated `docs/features/README.md`.
+- **Merge with main.** Merged `origin/main` (VO-06 to VO-09); conflicts only in `draft.js` imports and this file, both sides kept. The VO-04 changes modify files that already exist on main (`localVoiceover.js`, `localWriter.js`, `localLlm.js`, `audio-manager.ts`, the two panels); no module was duplicated, so nothing was dropped.
+
 
 ## VO-06: recording, audio, editing and export
 
@@ -660,6 +689,27 @@ What the exports show (frame colour of the presenter is blue, a recorded clip is
 **Review round 4.** (1) An unmeasured opening pause (`null` while the silence scan runs, `undefined`, NaN) is now unknown everywhere before any comparison or `toFixed`: `slotWarning` (it threw on `null`) and `lipsync.pauseWarning` (same pattern). (2) The opening pause is measured for every voice source (local, stock, cloned), once per recording and again when the recording changes, with the existing silence scan; the name-clip slot warning therefore works for stock and cloned voices. The Studio wiring is not unit-tested (the panel and warning logic are). (3) The mouth-check stamp now includes `greetingIdentity(draft)`, a hash of who hears which audio (groups with audio, length, prospect ids and names, skipped and unchecked counts, fallback), so a rename drops a finished result and an unrelated edit keeps it. Other `toFixed` / `>= 0` uses in the files touched by this PR were audited: they operate on numbers that are always finite (clip durations, recording seconds).
 
 **Review round 5.** The mouth check now scans the video the campaign publishes (`draft.video`: the applied edit when there is one, else the original) and measures the greeting window from that video's duration; its stamp includes the effective url and duration, so applying or changing an edit drops an old result. The eye-contact check and the sound check still read the original recording (`source()`): they judge the presenter's recording for editing and recording quality, not the published greeting window, so they are not the same mismatch and were left as they are.
+
+## VO-05 review fixes (PR 493)
+
+Review findings on the research card, all in `apps/video-outreach/src/lib/outreach/research/`. No new dependency, key, migration or deployment; the Scrapling worker is not changed or deployed.
+
+| Finding | Repair | Where |
+|---|---|---|
+| P1. New research controls not in the feature registry | Research feature page lists the controls and code paths; `node scripts/build-feature-index.mjs` re-run | `docs/features/studio/video-outreach-research.md`, feature index |
+| P2. Refresh / repeated Look again reused the service cache | `client.start({ cacheReuse })` sends `cacheReuse: false` (the field the discover-assets route and the worker's `cache_reuse` already support); the runner passes it whenever `refresh` is true (an explicit refresh, or any scoped scan) | `client.js`, `runner.js` `runGroup` |
+| P2. Quick then products-only Complete scan was stored as full-profile depth | New `install()` in the runner: a scoped reading keeps the stored depth (`prev.depth`) and appends `{ kinds, depth, at }` to `scans`; with nothing earlier it is stored partial | `runner.js` |
+| P2. Scoped selection lost on resume | `begin()` saves `scope` (kinds) and `refresh` on the record; `resume()` reads them and goes through the same `install()` (scoped merge, partial handling, change recording) | `state.js`, `runner.js` |
+
+### Evidence (honest labels)
+
+| Check | Result | Kind |
+|---|---|---|
+| `tests/outreach/research/reviewfix3.vitest.test.ts` (6): cacheReuse sent only on refresh/scoped, depth after Quick then products-only Complete (three requests), scope saved on the record, resume merges only the chosen kinds without erasing, first scoped scan stays partial after resume. All 6 fail on the previous code. | pass | unit |
+| Scoped run `npx vitest run apps/video-outreach tests/video-outreach tests/outreach netlify/functions`: 196 files passed, 1 skipped; 2246 tests passed, 1 skipped (includes the 6 new) | pass | unit |
+| eslint on the changed files: exit 0; `VITE_SUPABASE_URL=https://sb.test npx vite build` in `apps/video-outreach`: exit 0 | pass | lint / build |
+| `python -m pytest services/scrapling-worker`: not runnable here (the `scrapling` package is not installed and no dependency was added); the worker is not changed | not run | n/a |
+| Not verified: a live worker or deployed discovery route (no deployment was made) | not verified | n/a |
 
 ## Recorder JSX runtime in the studio build
 

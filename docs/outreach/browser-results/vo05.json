@@ -1,0 +1,199 @@
+{
+  "spec": "vo05",
+  "ranAt": "2026-12-27T09:34:38.551Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 38,
+  "failed": 0,
+  "results": [
+    {
+      "name": "[desktop] a product chooser is offered with the published price, and nothing is chosen yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] before choosing, no chosen item is stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the chosen product shows its description, price as printed, buy link and source page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the chosen service shows its description and booking link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] choosing approved the item with its source page and the approved name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a rejected picture is remembered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the \"Chosen product\" script uses the product name and its page description for this prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the script reaches the draft (greeting or recording script), with nothing unapproved in it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] after a reload the chosen product is still shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the plan says a new read is needed even though a stored result exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] only one new request went out, asking for the product kind only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] looking again kept the chosen product (old price), the approved name and the rejected picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the new price is shown as a change that takes a new choice to accept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] what changed is listed for review",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the page request carries the chosen product with the description its page published",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] the page request carries the chosen service and its description",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no price, buy link, booking link or picture of the prospect went to the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no request left the machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a product chooser is offered with the published price, and nothing is chosen yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] before choosing, no chosen item is stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the chosen product shows its description, price as printed, buy link and source page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the chosen service shows its description and booking link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] choosing approved the item with its source page and the approved name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] a rejected picture is remembered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the \"Chosen product\" script uses the product name and its page description for this prospect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the script reaches the draft (greeting or recording script), with nothing unapproved in it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] after a reload the chosen product is still shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the plan says a new read is needed even though a stored result exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] only one new request went out, asking for the product kind only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] looking again kept the chosen product (old price), the approved name and the rejected picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the new price is shown as a change that takes a new choice to accept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] what changed is listed for review",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the page request carries the chosen product with the description its page published",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] the page request carries the chosen service and its description",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no price, buy link, booking link or picture of the prospect went to the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no request left the machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[phone] no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

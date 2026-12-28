@@ -62,6 +62,8 @@ export default defineConfig({
       'components/**/*.test.{js,jsx,ts,tsx}',
       'packages/**/*.test.{js,jsx,ts,tsx}',
       'src/apps/**/__tests__/*.{js,jsx,ts,tsx}',
+      // Video Outreach local writer (SmolLM2 in the browser): prompts, facts check, worker protocol and panel.
+      'apps/video-outreach/src/**/__tests__/{local,LocalWriter,aiWriter}*.test.js',
       'tests/**/*.test.{js,jsx,ts,tsx}',
       'netlify/functions/__tests__/**/*.test.{js,mjs,ts}',
       'app/api/reseller/**/*.test.{js,jsx,ts,tsx}',

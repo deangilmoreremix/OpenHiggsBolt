@@ -55,6 +55,10 @@ FAKE = textwrap.dedent('''
         model, body = url.rsplit("/", 1)[1], json.loads(request.content)
         with open(os.path.join(FIX, "calls.jsonl"), "a") as log:
             log.write(json.dumps([model, body]) + "\\n")
+        if mode == "submit-timeout" and model != "claude-sonnet-4-6":
+            raise httpx.ReadTimeout("timed out", request=request)
+        if mode == "submit-502" and model != "claude-sonnet-4-6":
+            return httpx.Response(502)
         if mode == "unauthorized" and model != "claude-sonnet-4-6":
             return httpx.Response(401)
         if mode == "no-video" and ("seedance" in model or "kling" in model):
@@ -330,3 +334,21 @@ def boarded_without_images(client):
     for action in ("script", "assets"):
         run(client, pid, action)
     return pid
+
+
+@pytest.mark.parametrize("mode", ["submit-timeout", "submit-502"])
+def test_an_uncertain_submission_is_not_sent_again(client, monkeypatch, fixtures, mode):
+    pid = boarded(client)
+    submitted(fixtures)
+    monkeypatch.setenv("FAKE_MODE", mode)
+    project = run(client, pid, "frames")
+    assert all(s["status"] == "failed" and "already have accepted" in s["error"] for s in project["shots"])
+    assert len(submitted(fixtures)) == 2
+    monkeypatch.setenv("FAKE_MODE", "")
+    project = run(client, pid, "frames")
+    assert project["task"]["error"] and submitted(fixtures) == []
+    # Changing the inputs is the way out: it asks for a different job.
+    shots = [{**project["shots"][0], "visual": "Different"}, project["shots"][1]]
+    assert patch(client, pid, shots=shots).status_code == 200
+    run(client, pid, "frames")
+    assert len(submitted(fixtures)) == 1
