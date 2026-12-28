@@ -8,6 +8,7 @@ import { useTemplateFonts } from './personalized/useTemplateFonts';
 import { ensureTemplateFonts, templateFontsLoaded } from './personalized/templateFonts';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
 import WebsitePictures, { type PictureSlot } from './WebsitePictures';
+import { useLibraryPictures } from './libraryPictures';
 import { loadImageBlob } from '@ohb/shared/personalization/backgroundRemoval/loadImageBlob';
 import { Hint, chip, inputStyle } from './designerUi';
 import { applyBranding, BRANDING_MODES, type BrandingMode, type SenderBrand } from './personalized/branding';
@@ -17,9 +18,11 @@ import { BrandPaletteRow, PresetBar, shrinkLogo } from './BrandControls';
 import { brandFontReady } from './personalized/brandFont';
 import { getRecent, noteRecent } from './personalized/shortlist';
 import {
-  CATEGORIES, SAMPLE_DATA, SHARED_SLOTS, TIPS, businessScope, foreignSlots, scopeLabel, type AssetRole, type TipKey, applyBrandFont, compileThumbnail, getTemplate, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
+  CATEGORIES, SAMPLE_DATA, SHARED_SLOTS, TIPS, businessScope, foreignSlots, sameBusiness, scopeLabel, type AssetRole, type TipKey, applyBrandFont, compileThumbnail, getTemplate, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
 } from './personalized';
 
+type FactField = 'headline' | 'subtitle' | 'offer' | 'location' | 'brandColor';
+const FACT_NAMES: Record<FactField, string> = { headline: 'headline', subtitle: 'subtitle', offer: 'offer', location: 'city', brandColor: 'brand colour' };
 type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo' | 'senderLogoUrl';
 type Pic = { src: string; w: number; h: number; img: DrawableImage };
 /** Where a found picture can go in this panel. Each has a real destination; the role is what an approved picture is remembered as. */
@@ -69,7 +72,7 @@ export function handedFields(d?: Partial<ThumbData>): { location: string; accent
 }
 
 export default function PersonalizePanel({ width, height, measure, initialData, onApply, editStamp }: PersonalizePanelProps) {
-  const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', secondaryColor: initialData?.secondaryColor ?? '', accentColor: initialData?.accentColor ?? '', landingUrl: '' });
+  const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', headline: initialData?.headline ?? '', subtitle: '', location: (initialData?.location ?? '').trim(), cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', secondaryColor: initialData?.secondaryColor ?? '', accentColor: initialData?.accentColor ?? '', landingUrl: '' });
   const [brandNote, setBrandNote] = useState<string | null>(null);
   const [mode, setMode] = useState<BrandingMode>('prospect');
   const [senderColor, setSenderColor] = useState('');
@@ -104,6 +107,17 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   // A picture that finishes loading after the business was changed belongs to the business now shown, not the one when it started.
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
+  // Wording and colours taken from a website belong to that business. Each is remembered with its owner and dropped if the design moves to another business; anything typed by hand is the person's own and stays.
+  const factOwner = useRef<Partial<Record<FactField, string>>>({});
+  useEffect(() => {
+    const stale = (Object.entries(factOwner.current) as Array<[FactField, string]>).filter(([, owner]) => !sameBusiness(owner, scope));
+    if (!stale.length) return;
+    const from = scopeLabel(stale[0][1]);
+    setForm((f) => { const next = { ...f }; for (const [k] of stale) next[k] = ''; return next; });
+    for (const [k] of stale) delete factOwner.current[k];
+    setPendingFact(null);
+    setNotice(`Cleared the ${stale.map(([k]) => FACT_NAMES[k]).join(', ')} that came from ${from}, so ${stale.length === 1 ? 'it is' : 'they are'} not used for ${scopeLabel(scope) || 'this business'}.`);
+  }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
   const place = (key: PicKey, pic: Pic, forScope: string = scopeRef.current) => { setPics((p) => ({ ...p, [key]: pic })); setOwners((o) => ({ ...o, [key]: SHARED_SLOTS.has(key) ? '' : forScope })); };
   /** A found picture is used as it is when the browser may read it; otherwise through the app's own download route (it refuses private addresses). */
   const bringIn = async (url: string, what: string): Promise<{ src: string; img: DrawableImage }> => {
@@ -118,18 +132,40 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const useFoundPicture = async (url: string, key: PicKey) => {
     const label = PIC_FIELDS.find((f) => f.key === key)?.label.toLowerCase() ?? 'picture';
     const mine = beginSlotOp(key);
+    // The business this picture was chosen for is fixed when the request starts; the website may be changed while it loads.
+    const startScope = scopeRef.current;
     const { src, img } = await bringIn(url, label);
     if (slotOps.current[key] !== mine) throw new Error(`A newer picture was chosen for the ${label}, so this one was not used.`);
+    if (!sameBusiness(startScope, scopeRef.current)) throw new Error(`The business changed while the ${label} was loading, so that picture was not used.`);
     const sz = naturalSize(img);
-    place(key, { src, w: sz.w, h: sz.h, img });
+    place(key, { src, w: sz.w, h: sz.h, img }, startScope);
   };
   /** A picture already cropped here (a data URL, so it is safe to export). */
   const useCroppedPicture = async (dataUrl: string, key: PicKey) => {
     const mine = beginSlotOp(key);
+    const startScope = scopeRef.current;
     const img = await loadImage(dataUrl);
     if (slotOps.current[key] !== mine) throw new Error('A newer picture was chosen for this spot, so the cropped one was not used.');
+    if (!sameBusiness(startScope, scopeRef.current)) throw new Error('The business changed while the picture was loading, so it was not used.');
     const sz = naturalSize(img);
-    place(key, { src: dataUrl, w: sz.w, h: sz.h, img });
+    place(key, { src: dataUrl, w: sz.w, h: sz.h, img }, startScope);
+  };
+  const library = useLibraryPictures();
+  const [pendingFact, setPendingFact] = useState<{ changes: Partial<Record<FactField, string>>; owner: string } | null>(null);
+  /** Puts what a website's deep read found into the fields. A field the person typed is never replaced until they confirm. */
+  const useFact = (kind: 'headline' | 'offer' | 'location' | 'testimonial' | 'color', value: string, attribution?: string) => {
+    const owner = scopeRef.current;
+    const changes: Partial<Record<FactField, string>> = kind === 'color' ? { brandColor: value }
+      : kind === 'testimonial' ? { headline: `\u201c${value.replace(/^[\u201c"]|[\u201d"]$/g, '')}\u201d`, subtitle: attribution ? `\u2014 ${attribution}` : '' }
+      : { [kind]: value };
+    const typed = (Object.keys(changes) as FactField[]).filter((k) => form[k].trim() && form[k].trim() !== (changes[k] ?? '').trim() && !(factOwner.current[k] && sameBusiness(factOwner.current[k] as string, owner)));
+    if (typed.length) { setPendingFact({ changes, owner }); return; }
+    commitFact(changes, owner);
+  };
+  const commitFact = (changes: Partial<Record<FactField, string>>, owner: string) => {
+    for (const k of Object.keys(changes) as FactField[]) factOwner.current[k] = owner;
+    setForm((f) => ({ ...f, ...changes }));
+    setPendingFact(null);
   };
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | 'All'>('All');
@@ -191,11 +227,9 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     const hex = isHex(f.brandColor) ? f.brandColor : '';
     return applyBranding({
       ...base, firstName: f.firstName.trim(), fullName: f.firstName.trim(), businessName: f.businessName.trim(), website: f.website.trim(), domain,
-      industry: f.industry.trim(), offer: f.offer.trim(), cta: f.cta.trim(), brandColor: hex, secondaryColor: isHex(f.secondaryColor) ? f.secondaryColor : '', accentColor: isHex(f.accentColor) ? f.accentColor : handedFields(initialData).accentColor, brandFont: fontFamily,
+      industry: f.industry.trim(), offer: f.offer.trim(), location: f.location.trim(), cta: f.cta.trim(), brandColor: hex, secondaryColor: isHex(f.secondaryColor) ? f.secondaryColor : '', accentColor: isHex(f.accentColor) ? f.accentColor : handedFields(initialData).accentColor, brandFont: fontFamily,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
       photoUrls: pics.photo ? [pics.photo.src] : [], qrUrl: qr,
-      // The form has no fields for these two, so values handed in (a finished audit's place and second brand colour) are kept as given instead of being blanked.
-      location: handedFields(initialData).location,
     }, m, sb);
   }, [form, pics, qr, fontFamily, mode, senderColor, senderSecond, senderAccent, coPos, initialData]);
   const blank: ThumbData = useMemo(() => ({ ...SAMPLE_DATA, isSample: false, firstName: '', lastName: '', fullName: '', businessName: '', website: '', domain: '', offer: '', cta: '', durationSeconds: null, location: '' }), []);
@@ -244,7 +278,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     setRecent(noteRecent(tpl.id));
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name under Contact details to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
     const used: ThumbData = { ...(opts.data ?? data), isSample: false };
-    const c = compileThumbnail(tpl, used, { width, height, measure, assetSizes: sizes });
+    const c = compileThumbnail(tpl, used, { width, height, measure, assetSizes: sizes, ...(form.headline.trim() ? { headline: form.headline, subtitle: form.subtitle } : {}) });
     onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: used, sizes, ...(opts.keepLocked ? { keepLocked: true } : {}) });
     setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (add it under Contact details and apply again).` : ''}`);
   };
@@ -260,7 +294,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     setPaletteNote((n) => ({ ...n, [side]: made.length ? `The logo has fewer colours, so the ${made.join(' and ')} colour ${made.length > 1 ? 'were' : 'was'} made from the main one. Change ${made.length > 1 ? 'them' : 'it'} if you like.` : null }));
     return { primary: found.primary, secondary: found.secondary, accent: found.accent };
   };
-  const setThem = (c: Partial<BrandPalette>) => setForm((f) => ({ ...f, brandColor: c.primary ?? '', secondaryColor: c.secondary ?? '', accentColor: c.accent ?? '' }));
+  const setThem = (c: Partial<BrandPalette>) => { delete factOwner.current.brandColor; setForm((f) => ({ ...f, brandColor: c.primary ?? '', secondaryColor: c.secondary ?? '', accentColor: c.accent ?? '' })); };
   const setMe = (c: Partial<BrandPalette>) => { setSenderColor(c.primary ?? ''); setSenderSecond(c.secondary ?? ''); setSenderAccent(c.accent ?? ''); };
 
   /**
@@ -313,7 +347,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const field = (label: string, key: keyof typeof form, ph: string, tip?: TipKey) => (
     <div className="relative">
       <label className="block text-[10px] text-white/50">{label}
-        <input value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} placeholder={ph} maxLength={120} className="mt-0.5 w-full rounded-lg px-2 py-1.5 text-[11px]" style={inputStyle} />
+        <input value={form[key]} onChange={(e) => { delete factOwner.current[key as FactField]; setForm((f) => ({ ...f, [key]: e.target.value })); }} placeholder={ph} maxLength={120} className="mt-0.5 w-full rounded-lg px-2 py-1.5 text-[11px]" style={inputStyle} />
       </label>
       {tip && <span className="absolute right-0 top-0"><Hint tip={TIPS[tip]} /></span>}
     </div>
@@ -374,6 +408,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         {field('Website', 'website', 'nairdental.com', 'website')}
         {field('Industry', 'industry', 'e.g. dental, restaurant', 'industry')}
         {field('Offer', 'offer', 'e.g. Free first consult', 'offer')}
+        {field('Headline (optional)', 'headline', 'Leave empty for the layout\u2019s own wording')}
+        {field('City or area', 'location', 'e.g. Austin, TX')}
         {field('Call to action', 'cta', 'e.g. Watch your video', 'cta')}
         {field('Landing page link (makes a QR code)', 'landingUrl', 'https://…', 'landingUrl')}
         <div className="col-span-full">
@@ -452,10 +488,19 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
             </div>
           </div>
         )}
+        {pendingFact && (
+          <div role="alert" data-testid="fact-confirm" className="space-y-1 rounded-lg p-2 text-[11px] text-amber-100" style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.3)' }}>
+            <p>You already typed a {(Object.keys(pendingFact.changes) as FactField[]).filter((k) => form[k].trim() && form[k].trim() !== (pendingFact.changes[k] ?? '').trim()).map((k) => FACT_NAMES[k]).join(' and ')}. Replace {(Object.keys(pendingFact.changes) as FactField[]).filter((k) => form[k].trim()).length > 1 ? 'them' : 'it'} with what the website says?</p>
+            <div className="flex gap-1.5">
+              <button type="button" data-testid="fact-replace" onClick={() => commitFact(pendingFact.changes, pendingFact.owner)} className="rounded-lg px-2 py-1 text-[11px] font-medium" style={chip(true)}>Replace mine</button>
+              <button type="button" data-testid="fact-keep" onClick={() => setPendingFact(null)} className="rounded-lg px-2 py-1 text-[11px] text-white/80 hover:bg-white/10" style={{ border: '1px solid rgba(255,255,255,0.15)' }}>Keep mine</button>
+            </div>
+          </div>
+        )}
         <WebsitePictures website={form.website} scope={scope} slots={FOUND_SLOTS.map((f) => ({ key: f.key, label: f.label, role: f.role, filled: !!pics[f.key], suggestFor: f.suggestFor }))}
           onUse={(url, key) => useFoundPicture(url, key as PicKey)}
           prepare={async (url) => { const { img } = await bringIn(url, 'picture'); const sz = naturalSize(img); return { image: img, w: sz.w, h: sz.h }; }}
-          onUseCropped={(dataUrl, key) => useCroppedPicture(dataUrl, key as PicKey)} />
+          onUseCropped={(dataUrl, key) => useCroppedPicture(dataUrl, key as PicKey)} onFact={useFact} library={library} />
         <button type="button" onClick={() => goTo('layouts')} className="rounded-lg px-3 py-1.5 text-[11px] font-medium" style={chip(true)}>Back to layouts</button>
       </div>
     </div>

@@ -51,6 +51,7 @@ export const ADAPTER_PATCH = {
   'personalized/emailHtml.ts': 'the bundle sanitises URLs with its own lib/security.js instead of the host safeUrl.ts',
   'personalized/exportMedia.ts': 'the bundle encodes GIFs with its own lib/outreach/thumbnail.js encoder instead of the host gifClient',
   'personalized/qr.ts': 'the qrcode package ships no types in the bundle build',
+  'libraryPictures.ts': 'the bundle lists pictures from its own asset library (lib/assetLibrary.js, as the signed-in caller) instead of the host Video Pages library reader',
 }
 export const BUNDLE_ONLY = {
   'personalized/cloudClient.ts': 'the bundle signs designs in with its own Supabase client (lib/supabase.js); the host does this in its own account layer',

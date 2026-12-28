@@ -120,7 +120,7 @@ export function toThumbData(profile: Profile | null | undefined, extra: Partial<
 }
 
 /**
- * The Personalization Modal's brand block ({ businessName, headline, offer, cta, website, logoUrl, productUrl, serviceUrl })
+ * The Personalization Modal's brand block ({ businessName, headline, offer, cta, website, brandColor, location, logoUrl, productUrl, serviceUrl })
  * as thumbnail values. Only what is present and safe is returned; nothing is invented, and a picture address that is not
  * https, data or blob is dropped.
  */
@@ -138,6 +138,8 @@ export function brandToThumbData(b: Record<string, unknown> | null | undefined):
   const service = safeImageUrl(b.serviceUrl); if (service) out.serviceUrls = [service]
   const shot = safeImageUrl(b.websiteShotUrl); if (shot) out.screenshotUrl = shot
   const presenter = safeImageUrl(b.presenterUrl); if (presenter) out.presenterUrl = presenter
+  const color = t('brandColor'); if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) out.brandColor = color
+  if (t('location')) out.location = t('location')
   return out
 }
 
