@@ -31,11 +31,10 @@ Lead Finder and the Personalizer's Find a business step; Business overview in th
 ## Depends on
 - `/api/bizintel/site-audit` and `/api/bizintel/public-intel` need sign-in, respect robots.txt and are rate limited. `/api/bizintel/discovery/registry`, `/discovery/article` and `/domain-check` back the other panels.
 - `BIZINTEL_CONTACT_EMAIL` must be set for SEC EDGAR lookups; without it that source is skipped.
-- Free AI downloads a small model in the browser only after consent; drafts need review and a rule fallback is used when no model is available.
 - Nothing is sent from our servers; Domain health reports readiness (SPF, DKIM, DMARC, MX, certificate, RDAP), not inbox placement.
 
 ## Known gaps
-- The Email kit and Free AI panels are no longer mounted in Video Outreach or SmartAgentSDR; only the test harness (`e2e/freeai-local.spec.ts`) uses them.
+- The Email kit and Free AI panels are not mounted anywhere in the app; only the test harness (`e2e/freeai-local.spec.ts`) uses them.
 - The article and feed reader exists as an endpoint with no button found in the interface.
 - The brand palette, image check, marketing graphic and business video tools (`VisualAssetTools`) are mounted as a collapsed section, "Brand colours, image check, graphics and business videos", below the export panel of the Social Publishing thumbnail designer (`components/social-publishing/thumbnail/designer/ThumbnailDesigner.tsx`). No studio guide describes that section yet, because the designer is not tied to one guide file. In this repo the graphics use the Canvas renderer (Konva is not installed) and the video report is off until `mediainfo.js` is added at the root.
 
