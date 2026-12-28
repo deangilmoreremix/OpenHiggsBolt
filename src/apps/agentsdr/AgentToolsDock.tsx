@@ -20,7 +20,7 @@ export default function AgentToolsDock() {
         </div>
       )}
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}
-        style={{ marginRight: 144, background: '#09090b', border: '1px solid #22d3ee', color: '#22d3ee', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        style={{ marginRight: 140, background: '#09090b', border: '1px solid #22d3ee', color: '#22d3ee', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
         {open ? 'Close tools' : 'Email kit and Free AI'}
       </button>
     </div>
