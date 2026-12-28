@@ -13,9 +13,11 @@ import { PERSONAL_DEFAULTS, PERSONAL_TOKENS, checkCtaLink, fallbackWords } from 
 import { useCustomers } from './useCustomers'
 import { ui } from './ui'
 import VpTip from './VpTip'
+import PersonalThumbnails from './PersonalThumbnails'
+import { normalizeVideo } from '@/src/lib/landingPages/handoff.js'
 
 type Contact = { id: string; fields: Record<string, any>; created_at?: string }
-type Video = { id: string; url: string; businessKey: string; label?: string }
+type Video = { id: string; url: string; businessKey: string; label?: string; poster?: string }
 type Batch = { id: string; pageId: string; ownerId: string; state: string; items: { id: string; status: string; attempts: number; error: string }[] }
 
 /** Contacts are added a few at a time so a closed tab or a failure loses at most one small chunk. */
@@ -27,7 +29,7 @@ const storageOrNull = (): Storage | null => { try { return typeof window !== 'un
  * Bulk campaign preparation inside the Personal links tab: add the owner's customers as contacts in small durable
  * chunks, check how complete each contact's page is, attach videos by business, and export approved links.
  */
-export default function CampaignPanel({ pageId, ownerId = 'local', contacts, origin = '', videos = [], profileRevision = 0, senderName = '', cta = null, pageWords = null, onContactsChanged }: {
+export default function CampaignPanel({ pageId, ownerId = 'local', contacts, origin = '', videos: libraryVideos = [], profileRevision = 0, senderName = '', cta = null, pageWords = null, onContactsChanged }: {
   pageId: string; ownerId?: string; contacts: Contact[]; origin?: string; videos?: Video[]
   /** The sender's own business name (this page's business profile), used for {{sender}}. */
   senderName?: string
@@ -102,6 +104,18 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
   const [useBusinessLinks, setUseBusinessLinks] = useState(false)
 
+  // Videos the owner adds here: a pasted https video link, a YouTube / Vimeo / Wistia address (played by the existing player, never downloaded), or an uploaded file.
+  const [ownVideos, setOwnVideos] = useState<Video[]>([])
+  const [videoLink, setVideoLink] = useState('')
+  const [videoNote, setVideoNote] = useState('')
+  const videos = useMemo(() => [...libraryVideos, ...ownVideos], [libraryVideos, ownVideos])
+  const addOwnVideo = (v: { url: string; title?: string; posterUrl?: string | null } | null) => {
+    if (!v) { setVideoNote('Paste a permanent https link to a video file (.mp4, .webm, .mov) or a YouTube, Vimeo or Wistia video address.'); return false }
+    setOwnVideos((cur) => (cur.some((x) => x.url === v.url) ? cur : [...cur, { id: `own-${cur.length}-${Math.random().toString(36).slice(2, 8)}`, url: v.url, businessKey: '', label: v.title || 'My video', ...(v.posterUrl ? { poster: v.posterUrl } : {}) }]))
+    setVideoNote(''); return true
+  }
+  // Pictures shown before each prospect's video: the thumbnails made or uploaded below, else the chosen video's own picture (when it has one).
+  const [madePosters, setMadePosters] = useState<Record<string, string>>({})
   // A video is required only when the owner is using videos for this campaign: one made for a company, or one picked by hand.
   const needsVideo = useMemo(() => videos.some((v) => v.businessKey) || Object.values(overrides).some(Boolean), [videos, overrides])
   const assignment = useMemo(() => (assignVideos as any)(contacts, videos, overrides), [contacts, videos, overrides])
@@ -109,7 +123,8 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   const [words, setWords] = useState<{ headline: string; subhead: string; ctaLabel: string }>({ ...PERSONAL_DEFAULTS })
   const [wordsOn, setWordsOn] = useState(false)   // off keeps the headline and description each personal page already had
   const [previewId, setPreviewId] = useState('')
-  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, needsVideo: needsVideo, useBusinessLinks, templates: wordsOn ? words : null, sender: senderName }), [contacts, profilesByKey, assignment, needsVideo, useBusinessLinks, wordsOn, words, senderName])
+  const posters = useMemo(() => { const o: Record<string, string> = {}; for (const ct of contacts) { const url = assignment.assigned[ct.id]; const own = videos.find((v) => v.url === url)?.poster; if (own) o[ct.id] = own; if (madePosters[ct.id]) o[ct.id] = madePosters[ct.id] } return o }, [contacts, assignment, videos, madePosters])
+  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, posters, needsVideo: needsVideo, useBusinessLinks, templates: wordsOn ? words : null, sender: senderName }), [contacts, profilesByKey, assignment, posters, needsVideo, useBusinessLinks, wordsOn, words, senderName])
   const report = useMemo(() => readinessReport(items), [items])
   const previewItem: any = useMemo(() => items.find((i: any) => i.contactId === previewId) || items[0] || null, [items, previewId])
   const ctaCheck = useMemo(() => (cta?.url ? checkCtaLink(cta.url) : null), [cta])
@@ -451,10 +466,22 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         )}
       </div>
 
-      {videos.length ? (
-        <div className="flex flex-col gap-2">
+      {contacts.length ? (
+        <div className="flex flex-col gap-2" data-campaign-videos>
           <div className={ui.label}>3. Videos <VpTip id="bulkVideos" /></div>
           <p className="text-[11px] text-white/40">A video made for a company is matched to the contact with that company; videos from your library are never matched on their own, so pick one for each contact; a video that cannot be used is listed below.</p>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
+            <input className={ui.input} style={{ width: '18rem', maxWidth: '100%' }} type="url" placeholder="https://… video file, YouTube, Vimeo or Wistia" aria-label="Add a video link" value={videoLink} onChange={(e) => setVideoLink(e.target.value)} data-campaign-video-link />
+            <button type="button" className={ui.ghost} data-campaign-video-add onClick={() => { if (addOwnVideo(normalizeVideo({ url: videoLink.trim(), kind: 'video' }))) setVideoLink('') }}>Add video</button>
+            <label className={ui.ghost}>Upload video
+              <input type="file" accept="video/mp4,video/webm,video/quicktime" className="sr-only" aria-label="Upload a video" data-campaign-video-upload onChange={async (e) => {
+                const file = e.target.files?.[0]; e.currentTarget.value = ''; if (!file) return
+                setVideoNote('Uploading…')
+                try { const { saveUploadedFile } = await import('studio/src/lib/assetStore.js'); const asset = await saveUploadedFile(file); addOwnVideo(asset ? normalizeVideo(asset) : null); if (!asset) setVideoNote('Could not upload that file. Videos up to 100MB (mp4, webm, mov) work best.') } catch { setVideoNote('Could not upload that file.') }
+              }} />
+            </label>
+          </div>
+          {videoNote ? <p className="text-xs text-amber-300" role="status" data-campaign-video-note>{videoNote}</p> : null}
           <div className="flex flex-col gap-1">
             {contacts.slice(0, MAX_BATCH).map((ct) => (
               <label key={ct.id} className="flex items-center gap-2 text-xs text-white/70">
@@ -474,8 +501,10 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         </div>
       ) : null}
 
+      {contacts.length ? <PersonalThumbnails contacts={contacts} items={items as any} videoFor={(id) => assignment.assigned[id] || ''} posters={madePosters} onPosters={setMadePosters} /> : null}
+
       <div className="flex flex-col gap-2">
-        <div className={ui.label}>{videos.length ? '4' : '3'}. Export approved links</div>
+        <div className={ui.label}>5. Export approved links</div>
         <label className="flex items-center gap-2 text-xs text-white/70">
           <input type="checkbox" checked={includeEmail} onChange={(e) => setIncludeEmail(e.target.checked)} />
           Include email addresses in the file (off by default)
