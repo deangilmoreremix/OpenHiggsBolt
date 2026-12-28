@@ -15,6 +15,7 @@ import { SavedProfileOffer, SaveToClients, SavedProfileUpdate, SwitchBusiness } 
 import { finishSavedImport } from '@/src/shared/profileBridge/profileSync'
 import { SectionsPanel } from './SectionsPanels'
 import LogoVariants from './LogoVariants'
+import { getTemplate } from '@/src/lib/landingPages/templates.js'
 import { ui } from './ui'
 import VpTip from './VpTip'
 
@@ -31,12 +32,14 @@ export type BusinessProfilePanelProps = {
   /** The page's search and sharing settings (config.publish) and the way to change them; the description ideas can fill them. */
   publish?: any
   onPublish?: (next: any) => void
+  /** The design this page started from: wording the owner changed from the design's own text is never replaced by default. */
+  templateId?: string
 }
 
 const GROUP_LABEL: Record<string, string> = { brand: 'Brand', copy: 'Words', sections: 'Sections', gallery: 'Pictures', contact: 'Contact' }
 const show = (v: any) => (v == null ? 'nothing' : typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 80)
 
-export default function BusinessProfilePanel({ getData, applyData, profile, onProfile, rootBrand, brandKit, onBrandKit, defaultOpen = false, publish, onPublish }: BusinessProfilePanelProps) {
+export default function BusinessProfilePanel({ getData, applyData, profile, onProfile, rootBrand, brandKit, onBrandKit, defaultOpen = false, publish, onPublish, templateId }: BusinessProfilePanelProps) {
   const [open, setOpen] = useState(defaultOpen)
   const [proposals, setProposals] = useState<any[]>([])
   const [unplaced, setUnplaced] = useState<{ what: string; why: string }[]>([])
@@ -55,7 +58,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
   const preview = () => {
     const data = getData()
     baseline.current = data
-    const r = buildProposals(approvedView(profile), data, { insert: true })
+    const r = buildProposals(approvedView(profile), data, { insert: true, original: templateId ? getTemplate(templateId)?.puckData : undefined })
     setProposals(r.proposals); setUnplaced(r.unplaced); setSelected(new Set(defaultSelection(r.proposals)))
   }
   useEffect(() => { if (open && profile) preview() }, [open, profile]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -114,7 +117,7 @@ export default function BusinessProfilePanel({ getData, applyData, profile, onPr
     const r = applyProposals(current, proposals, selected, { manualPaths })
     if (r.applied.length) { applyData(r.data); setLast({ previous: r.previous, label: `${r.applied.length} change${r.applied.length === 1 ? '' : 's'}` }) }
     setMessage(`${r.applied.length} applied${r.skipped.length ? `, ${r.skipped.length} kept as they were (${[...new Set(r.skipped.map((s: any) => s.reason))].join('; ')})` : ''}.`)
-    const next = buildProposals(approvedView(profile), r.applied.length ? r.data : current, { insert: true })
+    const next = buildProposals(approvedView(profile), r.applied.length ? r.data : current, { insert: true, original: templateId ? getTemplate(templateId)?.puckData : undefined })
     baseline.current = r.applied.length ? r.data : current
     setProposals(next.proposals); setUnplaced(next.unplaced); setSelected(new Set(defaultSelection(next.proposals)))
   }
