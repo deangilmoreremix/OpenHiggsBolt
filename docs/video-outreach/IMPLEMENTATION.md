@@ -622,3 +622,7 @@ Numbers from the browser run: each export 12.011 s against a planned 12 s timeli
 
 ### Limits left
 The recording used is a still portrait with a moving marker, so the mouth check sees a mouth that does not move; the displayed risky state is injected. Cutaway ("their picture") with a clip prospect is covered by unit tests only, not exported. The scratch build used for the browser run is made outside the repository (react de-duplicated to one copy, `esbuild.jsx` automatic, the `mouthScan.js` stub).
+
+## Recorder JSX runtime in the studio build
+
+The full-screen recorder (`src/features/recorder`, `.tsx`) is written for the automatic JSX runtime, and several files use JSX with no React value import (`RescanDevices.tsx` imports nothing from React as a value; `RecordingView.tsx` has only `import type React`). The studio is built by `apps/video-outreach/vite.config.mjs` (root script `build:video-outreach`), which has no React plugin, and the folder has no `tsconfig.json`, so esbuild emitted bare `React.createElement` and the recorder threw `ReferenceError: React is not defined` as soon as it opened. `vite.config.mjs` now sets `esbuild: { jsx: 'automatic' }`; files that import React are unaffected. `tests/video-outreach/recorder/jsxRuntime.vitest.test.js` transforms every recorder `.tsx` with that config and fails on any unbound `React.*`. Checked in Chromium against the built studio: before, "React is not defined" and no recorder; after, the recorder opens and `recorder-vo08-reopen.cjs` passes 11 of 11 (Chromium fake camera, stand-in host; not production).
