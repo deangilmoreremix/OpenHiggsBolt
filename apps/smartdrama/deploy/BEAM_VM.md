@@ -27,7 +27,7 @@ git clone -b claude/funny-fermat-9rgpeq git@github.com:deangilmoreremix/OpenHigg
 ```
 
 Check GitHub's host key fingerprint against GitHub's published list when ssh asks. After the branch is merged,
-clone `develop` instead. No GitHub access from the VM: run `beam vm sync smartdrama ./OpenHiggsBolt` on your
+clone `main` instead. No GitHub access from the VM: run `beam vm sync smartdrama ./OpenHiggsBolt` on your
 computer (needs rsync) and work in `/workspace`.
 
 ## 3. Install
