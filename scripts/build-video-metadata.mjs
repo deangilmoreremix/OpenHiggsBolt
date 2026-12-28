@@ -77,6 +77,7 @@ const FEATURE_OF = {
   'public/demos/tour.mp4': 'Studio tour',
   'public/demos/agentsdr-promo.mp4': demos.get('agentsdr')?.name,
   'public/landing/hero-converge.mp4': 'Landing page',
+  'public/white-label/smartvideo-go-white-label.mp4': 'White Label',
 };
 const INTERNAL_FEATURE = [[/smartsales/, 'SmartSales AI'], [/^(vp-|video-pages)/, 'Video Pages'], [/^(vo-|outreach-|video-outreach)/, 'Video Outreach']];
 
@@ -121,18 +122,33 @@ function probe(file) {
   };
 }
 
+/** Recordings made with Playwright whose "made with" text does not say so. */
+const ALSO_PLAYWRIGHT = new Set(['audio', 'cinema', 'image', 'video', 'smartdownloader'].map((id) => `public/demos/${id}.mp4`));
+
+/** Every title reads "Feature – type". */
+function labelFor(file, g, feature, name) {
+  if (file === 'public/demos/tour.mp4') return 'SmartVideo GO – Studio tour';
+  if (file === 'public/demos/agentsdr-promo.mp4') return `${feature} – Product video`;
+  if (g.key === 'studio-demo') return `${feature} – Walkthrough`;
+  if (g.key === 'deep-dive') return `${feature} – Deep dive`;
+  if (g.internal) return `${feature} – Walkthrough: ${name.replace(new RegExp(`^${feature} `), '')}`;
+  if (g.key === 'studio-reel') return `${feature} – Clip: ${name}`;
+  if (g.key === 'white-label') return 'White Label – Sales film';
+  if (g.key === 'sales') return 'Sales video – SmartVideo GO';
+  if (g.key === 'brand') return 'Brand – Animated header logo';
+  return `${feature} – ${name.replace(/^Landing /, '').replace(/^hero/, 'Hero')}`;
+}
+
 function entry(file, g) {
   const m = { ...g.meta?.(file), ...manual[file] };
   const id = stem(file);
   const name = m.name ?? words(id);
-  // A studio has both a walkthrough and a deep dive, so say which one this is.
-  const suffix = { 'studio-demo': manual[file] ? '' : ' walkthrough', 'deep-dive': ' deep dive' }[g.key] ?? '';
-  const title = (id === 'muapi-studio' ? 'GO AI Studio' : name) + suffix;
-  const description = m.description || `${title}: ${g.feature.toLowerCase()} sample.`;
+  const description = m.description || `${name}: ${g.feature.toLowerCase()} sample.`;
   const feature = FEATURE_OF[file]
     ?? (g.internal ? INTERNAL_FEATURE.find(([re]) => re.test(id))?.[1] : null)
     ?? (g.key === 'studio-demo' || g.key === 'deep-dive' ? studioName(id) : null)
-    ?? g.feature;
+    ?? (g.key === 'studio-reel' ? 'GO AI Studio' : g.feature);
+  const title = labelFor(file, g, feature, name);
   const madeWith = (g.key === 'studio-demo' && NOT_STUDIO_PROMO[id]) || m.tool || g.tool;
   const tech = probe(file);
   const shape = tech.width === tech.height ? 'square' : tech.width > tech.height ? 'landscape' : 'vertical';
@@ -142,6 +158,7 @@ function entry(file, g) {
   const tags = [...new Set([
     'smartvideo', slug(feature), kind,
     ...(madeWith.includes('video-shotcraft') ? ['video-shotcraft'] : []),
+    ...(madeWith.includes('Playwright') || ALSO_PLAYWRIGHT.has(file) ? ['playwright'] : []),
     ...[m.category, m.group, m.groupLabel, m.source].filter(Boolean).map(slug),
     shape,
     ...(g.internal ? ['internal'] : []),

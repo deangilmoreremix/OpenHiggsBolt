@@ -3,13 +3,14 @@
     "file": "public/demos/agents.mp4",
     "url": "/demos/agents.mp4",
     "id": "agents",
-    "title": "Agents walkthrough",
+    "title": "Agents – Walkthrough",
     "description": "Browse ready-made agents or create your own, then chat with one to get work done. Your agents and conversations stay together in one place.",
     "tags": [
       "smartvideo",
       "agents",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -21,7 +22,7 @@
     "durationSeconds": 40.2,
     "width": 1280,
     "height": 720,
-    "bytes": 1145260,
+    "bytes": 1145276,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -30,7 +31,7 @@
     "file": "public/demos/agentsdr-promo.mp4",
     "url": "/demos/agentsdr-promo.mp4",
     "id": "agentsdr-promo",
-    "title": "SmartAgentSDR product video",
+    "title": "SmartAgentSDR – Product video",
     "description": "Short product film for SmartAgentSDR, built from real screens with sound effects.",
     "tags": [
       "smartvideo",
@@ -47,7 +48,7 @@
     "durationSeconds": 36.2,
     "width": 1280,
     "height": 720,
-    "bytes": 3092349,
+    "bytes": 3092353,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -56,13 +57,14 @@
     "file": "public/demos/agentsdr.mp4",
     "url": "/demos/agentsdr.mp4",
     "id": "agentsdr",
-    "title": "SmartAgentSDR walkthrough",
+    "title": "SmartAgentSDR – Walkthrough",
     "description": "One workspace for leads, companies and outreach across email and LinkedIn. AI drafts the replies and you approve them, with every conversation tracked on a pipeline board.",
     "tags": [
       "smartvideo",
       "smartagentsdr",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -74,7 +76,7 @@
     "durationSeconds": 45.1,
     "width": 1280,
     "height": 720,
-    "bytes": 2175393,
+    "bytes": 2175409,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -83,13 +85,14 @@
     "file": "public/demos/ai-influencer.mp4",
     "url": "/demos/ai-influencer.mp4",
     "id": "ai-influencer",
-    "title": "AI Influencer Studio walkthrough",
+    "title": "AI Influencer Studio – Walkthrough",
     "description": "Build a consistent virtual character by choosing attributes instead of writing prompts. Shuffle for ideas, add your own detail, and generate the character you will reuse across content.",
     "tags": [
       "smartvideo",
       "ai-influencer-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -101,7 +104,7 @@
     "durationSeconds": 26.7,
     "width": 1280,
     "height": 720,
-    "bytes": 960030,
+    "bytes": 960046,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -110,13 +113,14 @@
     "file": "public/demos/apps.mp4",
     "url": "/demos/apps.mp4",
     "id": "apps",
-    "title": "SmartVideo GO AI Apps walkthrough",
+    "title": "SmartVideo GO AI Apps – Walkthrough",
     "description": "A collection of finished AI apps you can preview, organized by category. Search the catalog to find the one that fits your business.",
     "tags": [
       "smartvideo",
       "smartvideo-go-ai-apps",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -128,7 +132,7 @@
     "durationSeconds": 23.6,
     "width": 1280,
     "height": 720,
-    "bytes": 928812,
+    "bytes": 928828,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -137,12 +141,13 @@
     "file": "public/demos/audio.mp4",
     "url": "/demos/audio.mp4",
     "id": "audio",
-    "title": "Audio Studio walkthrough",
+    "title": "Audio Studio – Walkthrough",
     "description": "Write the style and the lyrics, and generate a full track you can play and save. Use it for soundtracks, jingles and background music.",
     "tags": [
       "smartvideo",
       "audio-studio",
       "walkthrough",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -154,7 +159,7 @@
     "durationSeconds": 25.7,
     "width": 1280,
     "height": 720,
-    "bytes": 810695,
+    "bytes": 810711,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -163,13 +168,14 @@
     "file": "public/demos/brand-studio.mp4",
     "url": "/demos/brand-studio.mp4",
     "id": "brand-studio",
-    "title": "Brand Studio walkthrough",
+    "title": "Brand Studio – Walkthrough",
     "description": "Paste your website and Brand Studio reads your brand, then helps you plan campaigns and generate on-brand assets for them. Keep every brand and campaign in one place.",
     "tags": [
       "smartvideo",
       "brand-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -181,7 +187,7 @@
     "durationSeconds": 46.4,
     "width": 1280,
     "height": 720,
-    "bytes": 1446614,
+    "bytes": 1446630,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -190,13 +196,14 @@
     "file": "public/demos/caption-studio.mp4",
     "url": "/demos/caption-studio.mp4",
     "id": "caption-studio",
-    "title": "Caption Studio walkthrough",
+    "title": "Caption Studio – Walkthrough",
     "description": "Add captions to a video with transcription that runs on your device: it writes out the speech, lets you fix any word, and applies a caption look.",
     "tags": [
       "smartvideo",
       "caption-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "edit-transform",
       "landscape"
     ],
@@ -208,7 +215,7 @@
     "durationSeconds": 48.5,
     "width": 1280,
     "height": 720,
-    "bytes": 1941919,
+    "bytes": 1941935,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -217,12 +224,13 @@
     "file": "public/demos/cinema.mp4",
     "url": "/demos/cinema.mp4",
     "id": "cinema",
-    "title": "Cinema Studio walkthrough",
+    "title": "Cinema Studio – Walkthrough",
     "description": "Compose a film still the way a cinematographer would: describe the scene, then set the camera, lens and look. Ideal for key art, mood boards and storyboard frames.",
     "tags": [
       "smartvideo",
       "cinema-studio",
       "walkthrough",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -234,7 +242,7 @@
     "durationSeconds": 26.1,
     "width": 1280,
     "height": 720,
-    "bytes": 742376,
+    "bytes": 742392,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -243,13 +251,14 @@
     "file": "public/demos/clipping.mp4",
     "url": "/demos/clipping.mp4",
     "id": "clipping",
-    "title": "AI Clipping walkthrough",
+    "title": "AI Clipping – Walkthrough",
     "description": "Upload a long video and get its best moments cut into short clips automatically. Preview each clip, add captions, or share it straight to social.",
     "tags": [
       "smartvideo",
       "ai-clipping",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "edit-transform",
       "landscape"
     ],
@@ -261,7 +270,7 @@
     "durationSeconds": 21.8,
     "width": 1280,
     "height": 720,
-    "bytes": 759579,
+    "bytes": 759595,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -270,13 +279,14 @@
     "file": "public/demos/design-agent.mp4",
     "url": "/demos/design-agent.mp4",
     "id": "design-agent",
-    "title": "Design Agent walkthrough",
+    "title": "Design Agent – Walkthrough",
     "description": "Chat with an agent that plans a design, asks for approval, then produces the assets. Attach references and get a finished set back in the same conversation.",
     "tags": [
       "smartvideo",
       "design-agent",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -288,7 +298,7 @@
     "durationSeconds": 33.2,
     "width": 1280,
     "height": 720,
-    "bytes": 1248404,
+    "bytes": 1248420,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -297,13 +307,14 @@
     "file": "public/demos/edit.mp4",
     "url": "/demos/edit.mp4",
     "id": "edit",
-    "title": "Edit Studio walkthrough",
+    "title": "Edit Studio – Walkthrough",
     "description": "A set of focused tools for fixing and changing media: edit an image with words, upscale, remove backgrounds or watermarks, swap faces and more. Pick a tool, add your file, and run it.",
     "tags": [
       "smartvideo",
       "edit-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "edit-transform",
       "landscape"
     ],
@@ -315,7 +326,7 @@
     "durationSeconds": 21.7,
     "width": 1280,
     "height": 720,
-    "bytes": 765646,
+    "bytes": 765662,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -324,13 +335,14 @@
     "file": "public/demos/go-ai-viral.mp4",
     "url": "/demos/go-ai-viral.mp4",
     "id": "go-ai-viral",
-    "title": "GO-Viral walkthrough",
+    "title": "GO-Viral – Walkthrough",
     "description": "A searchable library of prompts behind videos that already work. Filter by category and model, copy any prompt, or open it directly in the studio that can run it.",
     "tags": [
       "smartvideo",
       "go-viral",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -342,7 +354,7 @@
     "durationSeconds": 39.6,
     "width": 1280,
     "height": 720,
-    "bytes": 2004372,
+    "bytes": 2004388,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -351,12 +363,13 @@
     "file": "public/demos/image.mp4",
     "url": "/demos/image.mp4",
     "id": "image",
-    "title": "Image Studio walkthrough",
+    "title": "Image Studio – Walkthrough",
     "description": "Describe a scene, pick a model and aspect ratio, and get images back in seconds. Add reference images when you want a specific look, character or product.",
     "tags": [
       "smartvideo",
       "image-studio",
       "walkthrough",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -368,7 +381,7 @@
     "durationSeconds": 24.4,
     "width": 1280,
     "height": 720,
-    "bytes": 680845,
+    "bytes": 680861,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -377,13 +390,14 @@
     "file": "public/demos/layers.mp4",
     "url": "/demos/layers.mp4",
     "id": "layers",
-    "title": "Layers Studio walkthrough",
+    "title": "Layers Studio – Walkthrough",
     "description": "Break a flat image into separate layers, such as subject, foreground and background, then move, restyle or replace each one. Upscale, remove backgrounds and expand the canvas without leaving the editor.",
     "tags": [
       "smartvideo",
       "layers-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -395,7 +409,7 @@
     "durationSeconds": 27.5,
     "width": 1280,
     "height": 720,
-    "bytes": 1423303,
+    "bytes": 1423319,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -404,13 +418,14 @@
     "file": "public/demos/lipsync.mp4",
     "url": "/demos/lipsync.mp4",
     "id": "lipsync",
-    "title": "Lip Sync walkthrough",
+    "title": "Lip Sync – Walkthrough",
     "description": "Pair a portrait or a video with an audio track and get a natural talking result. Works for spokespeople, characters and brand mascots.",
     "tags": [
       "smartvideo",
       "lip-sync",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "edit-transform",
       "landscape"
     ],
@@ -422,7 +437,7 @@
     "durationSeconds": 29.5,
     "width": 1280,
     "height": 720,
-    "bytes": 865660,
+    "bytes": 865676,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -431,13 +446,14 @@
     "file": "public/demos/marketing.mp4",
     "url": "/demos/marketing.mp4",
     "id": "marketing",
-    "title": "Marketing Studio walkthrough",
+    "title": "Marketing Studio – Walkthrough",
     "description": "Turn a product photo and a short script into a finished ad video. Add an avatar or reference images and reference them in your script.",
     "tags": [
       "smartvideo",
       "marketing-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -449,7 +465,7 @@
     "durationSeconds": 31,
     "width": 1280,
     "height": 720,
-    "bytes": 900402,
+    "bytes": 900418,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -458,13 +474,14 @@
     "file": "public/demos/microdrama.mp4",
     "url": "/demos/microdrama.mp4",
     "id": "microdrama",
-    "title": "AI Micro Drama walkthrough",
+    "title": "AI Micro Drama – Walkthrough",
     "description": "Type a story idea, or paste a scene script, and it writes the script, plans the shots, generates frames and clips and joins them into one short drama. It runs on your own MuAPI key and uses paid credits.",
     "tags": [
       "smartvideo",
       "ai-micro-drama",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -476,7 +493,7 @@
     "durationSeconds": 36.9,
     "width": 1280,
     "height": 720,
-    "bytes": 1063843,
+    "bytes": 1063859,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -485,13 +502,14 @@
     "file": "public/demos/motion-control.mp4",
     "url": "/demos/motion-control.mp4",
     "id": "motion-control",
-    "title": "Motion Control walkthrough",
+    "title": "Motion Control – Walkthrough",
     "description": "Take the movement from a reference video and apply it to your own character or object. Choose whether to transfer the motion or swap objects, and add scene details.",
     "tags": [
       "smartvideo",
       "motion-control",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "edit-transform",
       "landscape"
     ],
@@ -503,7 +521,7 @@
     "durationSeconds": 29.4,
     "width": 1280,
     "height": 720,
-    "bytes": 953401,
+    "bytes": 953417,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -512,13 +530,14 @@
     "file": "public/demos/motion-director.mp4",
     "url": "/demos/motion-director.mp4",
     "id": "motion-director",
-    "title": "Motion Director walkthrough",
+    "title": "Motion Director – Walkthrough",
     "description": "Describe a motion video and get a storyboard of shots you can approve, then build the film. Open it in the workbench to adjust every shot, transition, caption and sound on a timeline.",
     "tags": [
       "smartvideo",
       "motion-director",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "edit-transform",
       "landscape"
     ],
@@ -530,7 +549,7 @@
     "durationSeconds": 46.1,
     "width": 1280,
     "height": 720,
-    "bytes": 1730926,
+    "bytes": 1730942,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -539,13 +558,14 @@
     "file": "public/demos/muapi-studio.mp4",
     "url": "/demos/muapi-studio.mp4",
     "id": "muapi-studio",
-    "title": "GO AI Studio walkthrough",
+    "title": "GO AI Studio – Walkthrough",
     "description": "A model-first workspace across image, video, audio, avatar and 3D. Pick any model, set its parameters, generate in batches and compare results with a running cost.",
     "tags": [
       "smartvideo",
       "go-ai-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -557,7 +577,7 @@
     "durationSeconds": 29.1,
     "width": 1280,
     "height": 720,
-    "bytes": 1149227,
+    "bytes": 1149243,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -566,13 +586,14 @@
     "file": "public/demos/personalization.mp4",
     "url": "/demos/personalization.mp4",
     "id": "personalization",
-    "title": "Personalization walkthrough",
+    "title": "Personalization – Walkthrough",
     "description": "Take any demo video and brand it for a specific business: find their logo and photos from their website, fill in their details, and preview the personalized version before you send it.",
     "tags": [
       "smartvideo",
       "personalization",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -584,7 +605,7 @@
     "durationSeconds": 49.9,
     "width": 1280,
     "height": 720,
-    "bytes": 1827579,
+    "bytes": 1827595,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -593,13 +614,14 @@
     "file": "public/demos/recast.mp4",
     "url": "/demos/recast.mp4",
     "id": "recast",
-    "title": "Body Swap walkthrough",
+    "title": "Body Swap – Walkthrough",
     "description": "Replace the person in a video with your own character while keeping the original movement, timing and scene. Useful for brand characters and consistent talent.",
     "tags": [
       "smartvideo",
       "body-swap",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "edit-transform",
       "landscape"
     ],
@@ -611,7 +633,7 @@
     "durationSeconds": 29.5,
     "width": 1280,
     "height": 720,
-    "bytes": 879202,
+    "bytes": 879218,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -620,13 +642,14 @@
     "file": "public/demos/skills.mp4",
     "url": "/demos/skills.mp4",
     "id": "skills",
-    "title": "Skills walkthrough",
+    "title": "Skills – Walkthrough",
     "description": "Ready-made multi-step recipes for common jobs, such as a social pack from one product name. Choose a recipe, fill in one field, and every step runs automatically.",
     "tags": [
       "smartvideo",
       "skills",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -638,7 +661,7 @@
     "durationSeconds": 35.7,
     "width": 1280,
     "height": 720,
-    "bytes": 1559744,
+    "bytes": 1559760,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -647,13 +670,14 @@
     "file": "public/demos/smartchat.mp4",
     "url": "/demos/smartchat.mp4",
     "id": "smartchat",
-    "title": "SmartChat walkthrough",
+    "title": "SmartChat – Walkthrough",
     "description": "A video editor you talk to: say what you want and the agent edits the timeline, then adjust it by hand. It is not hosted for this site yet, so the tab says it is not available; this demo records the editor locally with scripted sample replies.",
     "tags": [
       "smartvideo",
       "smartchat",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "edit-transform",
       "landscape"
     ],
@@ -665,7 +689,7 @@
     "durationSeconds": 34.3,
     "width": 1280,
     "height": 720,
-    "bytes": 1419375,
+    "bytes": 1419391,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -674,12 +698,13 @@
     "file": "public/demos/smartdownloader.mp4",
     "url": "/demos/smartdownloader.mp4",
     "id": "smartdownloader",
-    "title": "SmartDownloader walkthrough",
+    "title": "SmartDownloader – Walkthrough",
     "description": "Screen recording of SmartDownloader downloading a clip, transcribing it and separating speakers, with voice-over.",
     "tags": [
       "smartvideo",
       "smartdownloader",
       "walkthrough",
+      "playwright",
       "edit-transform",
       "landscape"
     ],
@@ -691,7 +716,7 @@
     "durationSeconds": 58.1,
     "width": 1280,
     "height": 720,
-    "bytes": 1568383,
+    "bytes": 1568399,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -700,13 +725,14 @@
     "file": "public/demos/smartreports.mp4",
     "url": "/demos/smartreports.mp4",
     "id": "smartreports",
-    "title": "SmartReports walkthrough",
+    "title": "SmartReports – Walkthrough",
     "description": "Audit a local business and get a graded report with strengths, gaps and next steps, then download it as PDF, Word, PowerPoint or Excel. It is included with SmartVideo full access, and the business in this demo is made up.",
     "tags": [
       "smartvideo",
       "smartreports",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -718,7 +744,7 @@
     "durationSeconds": 34.9,
     "width": 1280,
     "height": 720,
-    "bytes": 1563072,
+    "bytes": 1563088,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -727,12 +753,13 @@
     "file": "public/demos/smartsales.mp4",
     "url": "/demos/smartsales.mp4",
     "id": "smartsales",
-    "title": "SmartSales AI walkthrough",
+    "title": "SmartSales AI – Walkthrough",
     "description": "Practise sales calls out loud against an AI customer, then read a scored coaching report. Free Practice runs in your browser at no cost. The Library has 56 sales scenarios, including the SmartVideo Sales Playbook with 14 priced offers, and Academy and Progress help you improve.",
     "tags": [
       "smartvideo",
       "smartsales-ai",
       "walkthrough",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -744,7 +771,7 @@
     "durationSeconds": 103.3,
     "width": 1280,
     "height": 720,
-    "bytes": 1374149,
+    "bytes": 1374165,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -753,13 +780,14 @@
     "file": "public/demos/smartwarmupai.mp4",
     "url": "/demos/smartwarmupai.mp4",
     "id": "smartwarmupai",
-    "title": "SmartWarmupAI walkthrough",
+    "title": "SmartWarmupAI – Walkthrough",
     "description": "Keep email deliverability healthy by warming up your mailboxes automatically. See analytics, deliverability and every campaign from one dashboard.",
     "tags": [
       "smartvideo",
       "smartwarmupai",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -771,7 +799,7 @@
     "durationSeconds": 33.3,
     "width": 1280,
     "height": 720,
-    "bytes": 1569319,
+    "bytes": 1569335,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -780,13 +808,14 @@
     "file": "public/demos/social-publishing.mp4",
     "url": "/demos/social-publishing.mp4",
     "id": "social-publishing",
-    "title": "Social Publishing walkthrough",
+    "title": "Social Publishing – Walkthrough",
     "description": "Post a finished video to your connected channels without leaving the studio. Write the title and description, choose the destination and review before it goes out.",
     "tags": [
       "smartvideo",
       "social-publishing",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -798,7 +827,7 @@
     "durationSeconds": 49,
     "width": 1280,
     "height": 720,
-    "bytes": 1584086,
+    "bytes": 1584102,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -807,13 +836,14 @@
     "file": "public/demos/storyboard.mp4",
     "url": "/demos/storyboard.mp4",
     "id": "storyboard",
-    "title": "Storyboard walkthrough",
+    "title": "Storyboard – Walkthrough",
     "description": "Turn a story brief into numbered scenes, refine each shot, then generate a storyboard video. Import a script or add your characters to keep every scene consistent.",
     "tags": [
       "smartvideo",
       "storyboard",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -825,7 +855,7 @@
     "durationSeconds": 42.5,
     "width": 1280,
     "height": 720,
-    "bytes": 1142320,
+    "bytes": 1142336,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -834,13 +864,14 @@
     "file": "public/demos/thumbnail-studio.mp4",
     "url": "/demos/thumbnail-studio.mp4",
     "id": "thumbnail-studio",
-    "title": "Thumbnail Studio walkthrough",
+    "title": "Thumbnail Studio – Walkthrough",
     "description": "Start from a proven template and style, add your idea, and generate 16:9 thumbnails built to get clicks. Everything you make is saved so you can come back to it.",
     "tags": [
       "smartvideo",
       "thumbnail-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -852,7 +883,7 @@
     "durationSeconds": 33.2,
     "width": 1280,
     "height": 720,
-    "bytes": 1011556,
+    "bytes": 1011572,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -861,7 +892,7 @@
     "file": "public/demos/tour.mp4",
     "url": "/demos/tour.mp4",
     "id": "tour",
-    "title": "SmartVideo GO studio tour",
+    "title": "SmartVideo GO – Studio tour",
     "description": "A combined tour of the studios, cut from the individual walkthrough recordings.",
     "tags": [
       "smartvideo",
@@ -876,7 +907,7 @@
     "durationSeconds": 148.9,
     "width": 1280,
     "height": 720,
-    "bytes": 4067158,
+    "bytes": 4067162,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -885,13 +916,14 @@
     "file": "public/demos/vfx-studio.mp4",
     "url": "/demos/vfx-studio.mp4",
     "id": "vfx-studio",
-    "title": "VFX Studio walkthrough",
+    "title": "VFX Studio – Walkthrough",
     "description": "Pick a visual effect, drop in a photo, and get a short effects clip, with no compositing skills needed. Browse the effect library by look and preview each one first.",
     "tags": [
       "smartvideo",
       "vfx-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -903,7 +935,7 @@
     "durationSeconds": 32.4,
     "width": 1280,
     "height": 720,
-    "bytes": 1846196,
+    "bytes": 1846212,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -912,7 +944,7 @@
     "file": "public/demos/video-outreach.mp4",
     "url": "/demos/video-outreach.mp4",
     "id": "video-outreach",
-    "title": "Video Outreach walkthrough",
+    "title": "Video Outreach – Walkthrough",
     "description": "Record one video and send it to a whole list, each person getting their own greeting, landing page and link. Add contacts, generate the campaign and share from your own mailbox.",
     "tags": [
       "smartvideo",
@@ -929,7 +961,7 @@
     "durationSeconds": 50.2,
     "width": 1280,
     "height": 720,
-    "bytes": 2359727,
+    "bytes": 2359731,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -938,13 +970,14 @@
     "file": "public/demos/video-pages.mp4",
     "url": "/demos/video-pages.mp4",
     "id": "video-pages",
-    "title": "Video Pages walkthrough",
+    "title": "Video Pages – Walkthrough",
     "description": "Wrap a video in a branded landing page with a call to action and lead form, then publish it with a shareable link. Pick a design, edit any word, and track views and leads.",
     "tags": [
       "smartvideo",
       "video-pages",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "grow-publish",
       "landscape"
     ],
@@ -956,7 +989,7 @@
     "durationSeconds": 49.9,
     "width": 1280,
     "height": 720,
-    "bytes": 1351403,
+    "bytes": 1351419,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -965,12 +998,13 @@
     "file": "public/demos/video.mp4",
     "url": "/demos/video.mp4",
     "id": "video",
-    "title": "Video Studio walkthrough",
+    "title": "Video Studio – Walkthrough",
     "description": "Generate video from text or from an image with the leading video models side by side. Choose length, ratio and quality, then render clips you can edit, caption or publish.",
     "tags": [
       "smartvideo",
       "video-studio",
       "walkthrough",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -982,7 +1016,7 @@
     "durationSeconds": 26.1,
     "width": 1280,
     "height": 720,
-    "bytes": 1319811,
+    "bytes": 1319827,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -991,13 +1025,14 @@
     "file": "public/demos/workflows.mp4",
     "url": "/demos/workflows.mp4",
     "id": "workflows",
-    "title": "Workflows walkthrough",
+    "title": "Workflows – Walkthrough",
     "description": "Run multi-step creative pipelines from ready-made templates, or build your own by connecting models. Fill in a few inputs and the whole sequence runs for you.",
     "tags": [
       "smartvideo",
       "workflows",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -1009,7 +1044,7 @@
     "durationSeconds": 41,
     "width": 1280,
     "height": 720,
-    "bytes": 1281133,
+    "bytes": 1281149,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1018,13 +1053,14 @@
     "file": "public/demos/zackd.mp4",
     "url": "/demos/zackd.mp4",
     "id": "zackd",
-    "title": "Zack D Studio walkthrough",
+    "title": "Zack D Studio – Walkthrough",
     "description": "A guided pipeline for short explainer videos: topic, script, characters, keyframes, animated clips and a final cut. Start from a finished template or build your own step by step.",
     "tags": [
       "smartvideo",
       "zack-d-studio",
       "walkthrough",
       "video-shotcraft",
+      "playwright",
       "create",
       "landscape"
     ],
@@ -1036,7 +1072,7 @@
     "durationSeconds": 27.6,
     "width": 1280,
     "height": 720,
-    "bytes": 1517872,
+    "bytes": 1517888,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1045,12 +1081,13 @@
     "file": "public/deep-dives/agents.mp4",
     "url": "/deep-dives/agents.mp4",
     "id": "agents",
-    "title": "Agents deep dive",
+    "title": "Agents – Deep dive",
     "description": "Build and chat with AI specialists",
     "tags": [
       "smartvideo",
       "agents",
       "deep-dive",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -1062,7 +1099,7 @@
     "durationSeconds": 84.8,
     "width": 1280,
     "height": 720,
-    "bytes": 5181034,
+    "bytes": 5181050,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1071,12 +1108,13 @@
     "file": "public/deep-dives/agentsdr.mp4",
     "url": "/deep-dives/agentsdr.mp4",
     "id": "agentsdr",
-    "title": "SmartAgentSDR deep dive",
+    "title": "SmartAgentSDR – Deep dive",
     "description": "AI sales rep: leads, outreach sequences, inbox and pipeline",
     "tags": [
       "smartvideo",
       "smartagentsdr",
       "deep-dive",
+      "playwright",
       "publish-and-grow",
       "landscape"
     ],
@@ -1088,7 +1126,7 @@
     "durationSeconds": 223.6,
     "width": 1280,
     "height": 800,
-    "bytes": 7514502,
+    "bytes": 7514518,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1097,12 +1135,13 @@
     "file": "public/deep-dives/ai-influencer.mp4",
     "url": "/deep-dives/ai-influencer.mp4",
     "id": "ai-influencer",
-    "title": "AI Influencer Studio deep dive",
+    "title": "AI Influencer Studio – Deep dive",
     "description": "Design a character by clicking attributes, not writing prompts",
     "tags": [
       "smartvideo",
       "ai-influencer-studio",
       "deep-dive",
+      "playwright",
       "characters-and-performance",
       "landscape"
     ],
@@ -1114,7 +1153,7 @@
     "durationSeconds": 112.9,
     "width": 1280,
     "height": 720,
-    "bytes": 9762227,
+    "bytes": 9762243,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1123,12 +1162,13 @@
     "file": "public/deep-dives/apps.mp4",
     "url": "/deep-dives/apps.mp4",
     "id": "apps",
-    "title": "SmartVideo GO AI Apps deep dive",
+    "title": "SmartVideo GO AI Apps – Deep dive",
     "description": "The reseller program and ready-made AI apps",
     "tags": [
       "smartvideo",
       "smartvideo-go-ai-apps",
       "deep-dive",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -1140,7 +1180,7 @@
     "durationSeconds": 99.2,
     "width": 1280,
     "height": 720,
-    "bytes": 8977693,
+    "bytes": 8977709,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1149,12 +1189,13 @@
     "file": "public/deep-dives/audio.mp4",
     "url": "/deep-dives/audio.mp4",
     "id": "audio",
-    "title": "Audio Studio deep dive",
+    "title": "Audio Studio – Deep dive",
     "description": "Music, remix, extend, mashup, sound effects and speech",
     "tags": [
       "smartvideo",
       "audio-studio",
       "deep-dive",
+      "playwright",
       "create-media",
       "landscape"
     ],
@@ -1166,7 +1207,7 @@
     "durationSeconds": 111.3,
     "width": 1280,
     "height": 720,
-    "bytes": 9705060,
+    "bytes": 9705076,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1175,12 +1216,13 @@
     "file": "public/deep-dives/brand-studio.mp4",
     "url": "/deep-dives/brand-studio.mp4",
     "id": "brand-studio",
-    "title": "Brand Studio deep dive",
+    "title": "Brand Studio – Deep dive",
     "description": "Paste a website and get a Brand DNA to build campaigns on",
     "tags": [
       "smartvideo",
       "brand-studio",
       "deep-dive",
+      "playwright",
       "plan-and-brand",
       "landscape"
     ],
@@ -1192,7 +1234,7 @@
     "durationSeconds": 79.7,
     "width": 1280,
     "height": 720,
-    "bytes": 5642047,
+    "bytes": 5642063,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1201,12 +1243,13 @@
     "file": "public/deep-dives/caption.mp4",
     "url": "/deep-dives/caption.mp4",
     "id": "caption",
-    "title": "Caption Studio deep dive",
+    "title": "Caption Studio – Deep dive",
     "description": "Free captions, generated on your own device",
     "tags": [
       "smartvideo",
       "caption-studio",
       "deep-dive",
+      "playwright",
       "edit-and-finish",
       "landscape"
     ],
@@ -1218,7 +1261,7 @@
     "durationSeconds": 163.2,
     "width": 1280,
     "height": 720,
-    "bytes": 14200790,
+    "bytes": 14200806,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1227,12 +1270,13 @@
     "file": "public/deep-dives/cinema.mp4",
     "url": "/deep-dives/cinema.mp4",
     "id": "cinema",
-    "title": "Cinema Studio deep dive",
+    "title": "Cinema Studio – Deep dive",
     "description": "Pick the camera, lens, focal length and aperture, then shoot",
     "tags": [
       "smartvideo",
       "cinema-studio",
       "deep-dive",
+      "playwright",
       "create-media",
       "landscape"
     ],
@@ -1244,7 +1288,7 @@
     "durationSeconds": 124.7,
     "width": 1280,
     "height": 720,
-    "bytes": 8741143,
+    "bytes": 8741159,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1253,12 +1297,13 @@
     "file": "public/deep-dives/clipping.mp4",
     "url": "/deep-dives/clipping.mp4",
     "id": "clipping",
-    "title": "AI Clipping deep dive",
+    "title": "AI Clipping – Deep dive",
     "description": "One long video in, short shareable clips out",
     "tags": [
       "smartvideo",
       "ai-clipping",
       "deep-dive",
+      "playwright",
       "edit-and-finish",
       "landscape"
     ],
@@ -1270,7 +1315,7 @@
     "durationSeconds": 124.4,
     "width": 1280,
     "height": 720,
-    "bytes": 9679395,
+    "bytes": 9679411,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1279,12 +1324,13 @@
     "file": "public/deep-dives/design-agent.mp4",
     "url": "/deep-dives/design-agent.mp4",
     "id": "design-agent",
-    "title": "Design Agent deep dive",
+    "title": "Design Agent – Deep dive",
     "description": "Chat to plan the work, then generate the assets",
     "tags": [
       "smartvideo",
       "design-agent",
       "deep-dive",
+      "playwright",
       "plan-and-brand",
       "landscape"
     ],
@@ -1296,7 +1342,7 @@
     "durationSeconds": 76.6,
     "width": 1280,
     "height": 720,
-    "bytes": 4064603,
+    "bytes": 4064619,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1305,12 +1351,13 @@
     "file": "public/deep-dives/edit.mp4",
     "url": "/deep-dives/edit.mp4",
     "id": "edit",
-    "title": "Edit Studio deep dive",
+    "title": "Edit Studio – Deep dive",
     "description": "A shelf of single-purpose editing tools",
     "tags": [
       "smartvideo",
       "edit-studio",
       "deep-dive",
+      "playwright",
       "edit-and-finish",
       "landscape"
     ],
@@ -1322,7 +1369,7 @@
     "durationSeconds": 107.3,
     "width": 1280,
     "height": 720,
-    "bytes": 9009505,
+    "bytes": 9009521,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1331,12 +1378,13 @@
     "file": "public/deep-dives/go-ai-viral.mp4",
     "url": "/deep-dives/go-ai-viral.mp4",
     "id": "go-ai-viral",
-    "title": "GO-Viral deep dive",
+    "title": "GO-Viral – Deep dive",
     "description": "A feed of viral prompts you can open in a studio",
     "tags": [
       "smartvideo",
       "go-viral",
       "deep-dive",
+      "playwright",
       "plan-and-brand",
       "landscape"
     ],
@@ -1348,7 +1396,7 @@
     "durationSeconds": 130.6,
     "width": 1280,
     "height": 720,
-    "bytes": 19414496,
+    "bytes": 19414512,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1357,12 +1405,13 @@
     "file": "public/deep-dives/image.mp4",
     "url": "/deep-dives/image.mp4",
     "id": "image",
-    "title": "Image Studio deep dive",
+    "title": "Image Studio – Deep dive",
     "description": "Prompts, models, ratios, batches, effects, face swap and draw-to-edit",
     "tags": [
       "smartvideo",
       "image-studio",
       "deep-dive",
+      "playwright",
       "create-media",
       "landscape"
     ],
@@ -1374,7 +1423,7 @@
     "durationSeconds": 162,
     "width": 1280,
     "height": 720,
-    "bytes": 12616224,
+    "bytes": 12616240,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1383,12 +1432,13 @@
     "file": "public/deep-dives/layers.mp4",
     "url": "/deep-dives/layers.mp4",
     "id": "layers",
-    "title": "Layers Studio deep dive",
+    "title": "Layers Studio – Deep dive",
     "description": "Split a picture into layers and edit each one",
     "tags": [
       "smartvideo",
       "layers-studio",
       "deep-dive",
+      "playwright",
       "edit-and-finish",
       "landscape"
     ],
@@ -1400,7 +1450,7 @@
     "durationSeconds": 205.1,
     "width": 1280,
     "height": 720,
-    "bytes": 22325083,
+    "bytes": 22325099,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1409,12 +1459,13 @@
     "file": "public/deep-dives/lipsync.mp4",
     "url": "/deep-dives/lipsync.mp4",
     "id": "lipsync",
-    "title": "Lip Sync deep dive",
+    "title": "Lip Sync – Deep dive",
     "description": "Make a portrait or a video speak any audio",
     "tags": [
       "smartvideo",
       "lip-sync",
       "deep-dive",
+      "playwright",
       "characters-and-performance",
       "landscape"
     ],
@@ -1426,7 +1477,7 @@
     "durationSeconds": 99.9,
     "width": 1280,
     "height": 720,
-    "bytes": 6083382,
+    "bytes": 6083398,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1435,12 +1486,13 @@
     "file": "public/deep-dives/marketing.mp4",
     "url": "/deep-dives/marketing.mp4",
     "id": "marketing",
-    "title": "Marketing Studio deep dive",
+    "title": "Marketing Studio – Deep dive",
     "description": "A product photo and a script become a video ad with an AI presenter",
     "tags": [
       "smartvideo",
       "marketing-studio",
       "deep-dive",
+      "playwright",
       "create-media",
       "landscape"
     ],
@@ -1452,7 +1504,7 @@
     "durationSeconds": 105.3,
     "width": 1280,
     "height": 720,
-    "bytes": 11473423,
+    "bytes": 11473439,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1461,12 +1513,13 @@
     "file": "public/deep-dives/media.mp4",
     "url": "/deep-dives/media.mp4",
     "id": "media",
-    "title": "SmartDownloader deep dive",
+    "title": "SmartDownloader – Deep dive",
     "description": "Bring in video you have the right to use from a link",
     "tags": [
       "smartvideo",
       "smartdownloader",
       "deep-dive",
+      "playwright",
       "edit-and-finish",
       "landscape"
     ],
@@ -1478,7 +1531,7 @@
     "durationSeconds": 88.7,
     "width": 1280,
     "height": 720,
-    "bytes": 4646858,
+    "bytes": 4646874,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1487,12 +1540,13 @@
     "file": "public/deep-dives/motion-control.mp4",
     "url": "/deep-dives/motion-control.mp4",
     "id": "motion-control",
-    "title": "Motion Control deep dive",
+    "title": "Motion Control – Deep dive",
     "description": "Your character performs the exact moves of a reference video",
     "tags": [
       "smartvideo",
       "motion-control",
       "deep-dive",
+      "playwright",
       "characters-and-performance",
       "landscape"
     ],
@@ -1504,7 +1558,7 @@
     "durationSeconds": 135.3,
     "width": 1280,
     "height": 720,
-    "bytes": 11311718,
+    "bytes": 11311734,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1513,12 +1567,13 @@
     "file": "public/deep-dives/motion-director.mp4",
     "url": "/deep-dives/motion-director.mp4",
     "id": "motion-director",
-    "title": "Motion Director deep dive",
+    "title": "Motion Director – Deep dive",
     "description": "Turn a product into an editable cinematic film",
     "tags": [
       "smartvideo",
       "motion-director",
       "deep-dive",
+      "playwright",
       "plan-and-brand",
       "landscape"
     ],
@@ -1530,7 +1585,7 @@
     "durationSeconds": 174.1,
     "width": 1280,
     "height": 720,
-    "bytes": 19215359,
+    "bytes": 19215375,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1539,12 +1594,13 @@
     "file": "public/deep-dives/muapi-studio.mp4",
     "url": "/deep-dives/muapi-studio.mp4",
     "id": "muapi-studio",
-    "title": "GO AI Studio deep dive",
+    "title": "GO AI Studio – Deep dive",
     "description": "A generator for any model in the catalog",
     "tags": [
       "smartvideo",
       "go-ai-studio",
       "deep-dive",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -1556,7 +1612,7 @@
     "durationSeconds": 139.3,
     "width": 1280,
     "height": 720,
-    "bytes": 11965204,
+    "bytes": 11965220,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1565,12 +1621,13 @@
     "file": "public/deep-dives/outreach.mp4",
     "url": "/deep-dives/outreach.mp4",
     "id": "outreach",
-    "title": "Video Outreach deep dive",
+    "title": "Video Outreach – Deep dive",
     "description": "One video, personalized per person, from your own mailbox",
     "tags": [
       "smartvideo",
       "video-outreach",
       "deep-dive",
+      "playwright",
       "publish-and-grow",
       "landscape"
     ],
@@ -1582,7 +1639,7 @@
     "durationSeconds": 137.7,
     "width": 1280,
     "height": 720,
-    "bytes": 9881901,
+    "bytes": 9881917,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1591,12 +1648,13 @@
     "file": "public/deep-dives/photo-studio.mp4",
     "url": "/deep-dives/photo-studio.mp4",
     "id": "photo-studio",
-    "title": "Photo Studio deep dive",
+    "title": "Photo Studio – Deep dive",
     "description": "Place your product in studio-grade scenes",
     "tags": [
       "smartvideo",
       "photo-studio",
       "deep-dive",
+      "playwright",
       "plan-and-brand",
       "landscape"
     ],
@@ -1608,7 +1666,7 @@
     "durationSeconds": 62.4,
     "width": 1280,
     "height": 720,
-    "bytes": 4617708,
+    "bytes": 4617724,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1617,12 +1675,13 @@
     "file": "public/deep-dives/recast.mp4",
     "url": "/deep-dives/recast.mp4",
     "id": "recast",
-    "title": "Body Swap deep dive",
+    "title": "Body Swap – Deep dive",
     "description": "Swap a different character into any performance",
     "tags": [
       "smartvideo",
       "body-swap",
       "deep-dive",
+      "playwright",
       "characters-and-performance",
       "landscape"
     ],
@@ -1634,7 +1693,7 @@
     "durationSeconds": 100.5,
     "width": 1280,
     "height": 720,
-    "bytes": 7169723,
+    "bytes": 7169739,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1643,12 +1702,13 @@
     "file": "public/deep-dives/skills.mp4",
     "url": "/deep-dives/skills.mp4",
     "id": "skills",
-    "title": "Recipes deep dive",
+    "title": "Skills – Deep dive",
     "description": "Ready-made creative starting points",
     "tags": [
       "smartvideo",
       "skills",
       "deep-dive",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -1660,7 +1720,7 @@
     "durationSeconds": 86.7,
     "width": 1280,
     "height": 720,
-    "bytes": 8047839,
+    "bytes": 8047854,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1669,12 +1729,13 @@
     "file": "public/deep-dives/smartwarmupai.mp4",
     "url": "/deep-dives/smartwarmupai.mp4",
     "id": "smartwarmupai",
-    "title": "SmartWarmupAI deep dive",
+    "title": "SmartWarmupAI – Deep dive",
     "description": "Cold email workspace: accounts, warmup and campaigns",
     "tags": [
       "smartvideo",
       "smartwarmupai",
       "deep-dive",
+      "playwright",
       "publish-and-grow",
       "landscape"
     ],
@@ -1686,7 +1747,7 @@
     "durationSeconds": 135.5,
     "width": 1280,
     "height": 720,
-    "bytes": 18123180,
+    "bytes": 18123196,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1695,12 +1756,13 @@
     "file": "public/deep-dives/social.mp4",
     "url": "/deep-dives/social.mp4",
     "id": "social",
-    "title": "Social Publishing deep dive",
+    "title": "Social Publishing – Deep dive",
     "description": "Write, pick a thumbnail and post from any result",
     "tags": [
       "smartvideo",
       "social-publishing",
       "deep-dive",
+      "playwright",
       "publish-and-grow",
       "landscape"
     ],
@@ -1712,7 +1774,7 @@
     "durationSeconds": 173.6,
     "width": 1280,
     "height": 720,
-    "bytes": 15543112,
+    "bytes": 15543128,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1721,12 +1783,13 @@
     "file": "public/deep-dives/storyboard.mp4",
     "url": "/deep-dives/storyboard.mp4",
     "id": "storyboard",
-    "title": "Storyboard deep dive",
+    "title": "Storyboard – Deep dive",
     "description": "Turn a brief into a board of frames you can edit, draw and time",
     "tags": [
       "smartvideo",
       "storyboard",
       "deep-dive",
+      "playwright",
       "plan-and-brand",
       "landscape"
     ],
@@ -1738,7 +1801,7 @@
     "durationSeconds": 144.2,
     "width": 1280,
     "height": 720,
-    "bytes": 3774526,
+    "bytes": 3774542,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1747,12 +1810,13 @@
     "file": "public/deep-dives/thumbnail-studio.mp4",
     "url": "/deep-dives/thumbnail-studio.mp4",
     "id": "thumbnail-studio",
-    "title": "Thumbnail Studio deep dive",
+    "title": "Thumbnail Studio – Deep dive",
     "description": "Templates, styles and sizes built for click-through",
     "tags": [
       "smartvideo",
       "thumbnail-studio",
       "deep-dive",
+      "playwright",
       "create-media",
       "landscape"
     ],
@@ -1764,7 +1828,7 @@
     "durationSeconds": 127.5,
     "width": 1280,
     "height": 720,
-    "bytes": 9395084,
+    "bytes": 9395100,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1773,12 +1837,13 @@
     "file": "public/deep-dives/vfx-studio.mp4",
     "url": "/deep-dives/vfx-studio.mp4",
     "id": "vfx-studio",
-    "title": "VFX Studio deep dive",
+    "title": "VFX Studio – Deep dive",
     "description": "Camera moves, effects and transformations from a single image",
     "tags": [
       "smartvideo",
       "vfx-studio",
       "deep-dive",
+      "playwright",
       "characters-and-performance",
       "landscape"
     ],
@@ -1790,7 +1855,7 @@
     "durationSeconds": 101.2,
     "width": 1280,
     "height": 720,
-    "bytes": 8349107,
+    "bytes": 8349123,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1799,12 +1864,13 @@
     "file": "public/deep-dives/video.mp4",
     "url": "/deep-dives/video.mp4",
     "id": "video",
-    "title": "Video Studio deep dive",
+    "title": "Video Studio – Deep dive",
     "description": "Text to video, animate an image, start and end frames, edit and extend",
     "tags": [
       "smartvideo",
       "video-studio",
       "deep-dive",
+      "playwright",
       "create-media",
       "landscape"
     ],
@@ -1816,7 +1882,7 @@
     "durationSeconds": 131.2,
     "width": 1280,
     "height": 720,
-    "bytes": 12246213,
+    "bytes": 12246229,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1825,12 +1891,13 @@
     "file": "public/deep-dives/videopages.mp4",
     "url": "/deep-dives/videopages.mp4",
     "id": "videopages",
-    "title": "Video Pages deep dive",
+    "title": "Video Pages – Deep dive",
     "description": "Turn a video into a branded landing page",
     "tags": [
       "smartvideo",
       "video-pages",
       "deep-dive",
+      "playwright",
       "publish-and-grow",
       "landscape"
     ],
@@ -1842,7 +1909,7 @@
     "durationSeconds": 162.1,
     "width": 1280,
     "height": 720,
-    "bytes": 17280813,
+    "bytes": 17280829,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1851,12 +1918,13 @@
     "file": "public/deep-dives/workflows.mp4",
     "url": "/deep-dives/workflows.mp4",
     "id": "workflows",
-    "title": "Workflows deep dive",
+    "title": "Workflows – Deep dive",
     "description": "A whole production pipeline as one reusable recipe",
     "tags": [
       "smartvideo",
       "workflows",
       "deep-dive",
+      "playwright",
       "automate",
       "landscape"
     ],
@@ -1868,7 +1936,7 @@
     "durationSeconds": 206.4,
     "width": 1280,
     "height": 720,
-    "bytes": 16145902,
+    "bytes": 16145918,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1877,12 +1945,13 @@
     "file": "public/deep-dives/zackd.mp4",
     "url": "/deep-dives/zackd.mp4",
     "id": "zackd",
-    "title": "Zack D Studio deep dive",
+    "title": "Zack D Studio – Deep dive",
     "description": "One curiosity question becomes a vertical animated explainer",
     "tags": [
       "smartvideo",
       "zack-d-studio",
       "deep-dive",
+      "playwright",
       "create-media",
       "landscape"
     ],
@@ -1894,7 +1963,7 @@
     "durationSeconds": 116.4,
     "width": 1280,
     "height": 720,
-    "bytes": 14315589,
+    "bytes": 14315605,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1903,12 +1972,13 @@
     "file": "public/vsl/smartvideo-go-vsl.mp4",
     "url": "/vsl/smartvideo-go-vsl.mp4",
     "id": "smartvideo-go-vsl",
-    "title": "SmartVideo GO sales video",
+    "title": "Sales video – SmartVideo GO",
     "description": "The main sales video for SmartVideo GO.",
     "tags": [
       "smartvideo",
       "sales-video",
       "sales",
+      "playwright",
       "landscape"
     ],
     "feature": "Sales video",
@@ -1919,7 +1989,7 @@
     "durationSeconds": 847.7,
     "width": 1280,
     "height": 720,
-    "bytes": 39967245,
+    "bytes": 39967261,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1928,15 +1998,14 @@
     "file": "public/white-label/smartvideo-go-white-label.mp4",
     "url": "/white-label/smartvideo-go-white-label.mp4",
     "id": "smartvideo-go-white-label",
-    "title": "SmartVideo GO White Label business film",
+    "title": "White Label – Sales film",
     "description": "Your own AI video business: the proof, the studios and tools, how you earn and what is included.",
     "tags": [
       "smartvideo",
-      "white-label-page",
       "white-label",
       "landscape"
     ],
-    "feature": "White Label page",
+    "feature": "White Label",
     "videoType": "White Label page",
     "route": "/white-label",
     "madeWith": "Not recorded in repo",
@@ -1944,7 +2013,7 @@
     "durationSeconds": 249.9,
     "width": 1280,
     "height": 720,
-    "bytes": 17945747,
+    "bytes": 17945711,
     "hasAudio": true,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1953,15 +2022,15 @@
     "file": "public/white-label/studio-reel/reel-1.mp4",
     "url": "/white-label/studio-reel/reel-1.mp4",
     "id": "reel-1",
-    "title": "Text to video",
+    "title": "GO AI Studio – Clip: Text to video",
     "description": "One sentence in, a fantasy flyover out.",
     "tags": [
       "smartvideo",
-      "white-label-page",
+      "go-ai-studio",
       "studio-reel",
       "landscape"
     ],
-    "feature": "White Label page",
+    "feature": "GO AI Studio",
     "videoType": "White Label page",
     "route": "/white-label",
     "madeWith": "GO AI Studio generation",
@@ -1969,7 +2038,7 @@
     "durationSeconds": 5,
     "width": 1280,
     "height": 720,
-    "bytes": 933247,
+    "bytes": 933262,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -1978,15 +2047,15 @@
     "file": "public/white-label/studio-reel/reel-2.mp4",
     "url": "/white-label/studio-reel/reel-2.mp4",
     "id": "reel-2",
-    "title": "Text to video: product macro",
+    "title": "GO AI Studio – Clip: Text to video: product macro",
     "description": "A product close-up from a text prompt.",
     "tags": [
       "smartvideo",
-      "white-label-page",
+      "go-ai-studio",
       "studio-reel",
       "landscape"
     ],
-    "feature": "White Label page",
+    "feature": "GO AI Studio",
     "videoType": "White Label page",
     "route": "/white-label",
     "madeWith": "GO AI Studio generation",
@@ -1994,7 +2063,7 @@
     "durationSeconds": 5,
     "width": 1280,
     "height": 720,
-    "bytes": 528519,
+    "bytes": 528534,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2003,15 +2072,15 @@
     "file": "public/white-label/studio-reel/reel-3.mp4",
     "url": "/white-label/studio-reel/reel-3.mp4",
     "id": "reel-3",
-    "title": "Text to video: cinematic",
+    "title": "GO AI Studio – Clip: Text to video: cinematic",
     "description": "A cinematic character scene from a prompt.",
     "tags": [
       "smartvideo",
-      "white-label-page",
+      "go-ai-studio",
       "studio-reel",
       "landscape"
     ],
-    "feature": "White Label page",
+    "feature": "GO AI Studio",
     "videoType": "White Label page",
     "route": "/white-label",
     "madeWith": "GO AI Studio generation",
@@ -2019,7 +2088,7 @@
     "durationSeconds": 5,
     "width": 1280,
     "height": 720,
-    "bytes": 484724,
+    "bytes": 484739,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2028,15 +2097,15 @@
     "file": "public/white-label/studio-reel/reel-5.mp4",
     "url": "/white-label/studio-reel/reel-5.mp4",
     "id": "reel-5",
-    "title": "Image to video",
+    "title": "GO AI Studio – Clip: Image to video",
     "description": "A still photograph brought to life.",
     "tags": [
       "smartvideo",
-      "white-label-page",
+      "go-ai-studio",
       "studio-reel",
       "landscape"
     ],
-    "feature": "White Label page",
+    "feature": "GO AI Studio",
     "videoType": "White Label page",
     "route": "/white-label",
     "madeWith": "GO AI Studio generation",
@@ -2044,7 +2113,7 @@
     "durationSeconds": 5,
     "width": 1280,
     "height": 720,
-    "bytes": 675535,
+    "bytes": 675550,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2053,15 +2122,15 @@
     "file": "public/white-label/studio-reel/reel-6.mp4",
     "url": "/white-label/studio-reel/reel-6.mp4",
     "id": "reel-6",
-    "title": "Image to video: character",
+    "title": "GO AI Studio – Clip: Image to video: character",
     "description": "A character image animated into a scene.",
     "tags": [
       "smartvideo",
-      "white-label-page",
+      "go-ai-studio",
       "studio-reel",
       "landscape"
     ],
-    "feature": "White Label page",
+    "feature": "GO AI Studio",
     "videoType": "White Label page",
     "route": "/white-label",
     "madeWith": "GO AI Studio generation",
@@ -2069,7 +2138,7 @@
     "durationSeconds": 5,
     "width": 1280,
     "height": 720,
-    "bytes": 364732,
+    "bytes": 364747,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2078,15 +2147,15 @@
     "file": "public/white-label/studio-reel/reel-7.mp4",
     "url": "/white-label/studio-reel/reel-7.mp4",
     "id": "reel-7",
-    "title": "Image to video: concept",
+    "title": "GO AI Studio – Clip: Image to video: concept",
     "description": "A concept image turned into motion.",
     "tags": [
       "smartvideo",
-      "white-label-page",
+      "go-ai-studio",
       "studio-reel",
       "landscape"
     ],
-    "feature": "White Label page",
+    "feature": "GO AI Studio",
     "videoType": "White Label page",
     "route": "/white-label",
     "madeWith": "GO AI Studio generation",
@@ -2094,7 +2163,7 @@
     "durationSeconds": 5,
     "width": 1280,
     "height": 720,
-    "bytes": 494915,
+    "bytes": 494930,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2103,15 +2172,15 @@
     "file": "public/white-label/studio-reel/reel-8.mp4",
     "url": "/white-label/studio-reel/reel-8.mp4",
     "id": "reel-8",
-    "title": "Image to video: portrait",
+    "title": "GO AI Studio – Clip: Image to video: portrait",
     "description": "A portrait animated with natural movement.",
     "tags": [
       "smartvideo",
-      "white-label-page",
+      "go-ai-studio",
       "studio-reel",
       "landscape"
     ],
-    "feature": "White Label page",
+    "feature": "GO AI Studio",
     "videoType": "White Label page",
     "route": "/white-label",
     "madeWith": "GO AI Studio generation",
@@ -2119,7 +2188,7 @@
     "durationSeconds": 5,
     "width": 1280,
     "height": 720,
-    "bytes": 574956,
+    "bytes": 574971,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2128,7 +2197,7 @@
     "file": "public/landing/hero-bg-abstract.mp4",
     "url": "/landing/hero-bg-abstract.mp4",
     "id": "hero-bg-abstract",
-    "title": "Landing hero background (abstract)",
+    "title": "Landing page – Hero background (abstract)",
     "description": "Abstract background variant for the landing hero.",
     "tags": [
       "smartvideo",
@@ -2144,7 +2213,7 @@
     "durationSeconds": 4,
     "width": 1280,
     "height": 720,
-    "bytes": 298927,
+    "bytes": 298936,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2153,7 +2222,7 @@
     "file": "public/landing/hero-bg-sm.mp4",
     "url": "/landing/hero-bg-sm.mp4",
     "id": "hero-bg-sm",
-    "title": "Landing hero background (mobile)",
+    "title": "Landing page – Hero background (mobile)",
     "description": "Smaller copy of the hero background for phones.",
     "tags": [
       "smartvideo",
@@ -2169,7 +2238,7 @@
     "durationSeconds": 12,
     "width": 480,
     "height": 540,
-    "bytes": 486395,
+    "bytes": 486404,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2178,7 +2247,7 @@
     "file": "public/landing/hero-bg.mp4",
     "url": "/landing/hero-bg.mp4",
     "id": "hero-bg",
-    "title": "Landing hero background (desktop)",
+    "title": "Landing page – Hero background (desktop)",
     "description": "Background video wall behind the landing page hero.",
     "tags": [
       "smartvideo",
@@ -2194,7 +2263,7 @@
     "durationSeconds": 12,
     "width": 1280,
     "height": 720,
-    "bytes": 1354759,
+    "bytes": 1354768,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2203,7 +2272,7 @@
     "file": "public/landing/hero-converge.mp4",
     "url": "/landing/hero-converge.mp4",
     "id": "hero-converge",
-    "title": "Landing hero converge animation",
+    "title": "Landing page – Hero converge animation",
     "description": "Animated hero composition, kept alongside the still now shown on the landing page.",
     "tags": [
       "smartvideo",
@@ -2219,7 +2288,7 @@
     "durationSeconds": 14.5,
     "width": 1920,
     "height": 1080,
-    "bytes": 876704,
+    "bytes": 876713,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2228,7 +2297,7 @@
     "file": "public/brand/logo-header.mp4",
     "url": "/brand/logo-header.mp4",
     "id": "logo-header",
-    "title": "Animated header logo",
+    "title": "Brand – Animated header logo",
     "description": "The animated logo shown in the landing page header.",
     "tags": [
       "smartvideo",
@@ -2243,7 +2312,7 @@
     "durationSeconds": 6.7,
     "width": 428,
     "height": 86,
-    "bytes": 166465,
+    "bytes": 166475,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2252,12 +2321,13 @@
     "file": "docs/marketing/demos/outreach-bulk-cancel-resume.webm",
     "url": null,
     "id": "outreach-bulk-cancel-resume",
-    "title": "Bulk campaign: cancel and continue",
+    "title": "Video Outreach – Walkthrough: Bulk campaign: cancel and continue",
     "description": "Research all, business names typed and facts approved for Ann and Bob only; a bulk run with Make personal pages on; Cancel part-way; Continue finishes what was queued without redoing finished prospects. Cara, Dev and Eli fail on purpose because their facts were never approved, and the card says why.",
     "tags": [
       "smartvideo",
       "video-outreach",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2269,7 +2339,7 @@
     "durationSeconds": 29,
     "width": 1280,
     "height": 720,
-    "bytes": 2041393,
+    "bytes": 2041437,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2278,12 +2348,13 @@
     "file": "docs/marketing/demos/outreach-prospect-personal-page.webm",
     "url": null,
     "id": "outreach-prospect-personal-page",
-    "title": "Outreach prospect to personal page",
+    "title": "Video Outreach – Walkthrough: Outreach prospect to personal page",
     "description": "Research Ann, type her business name and approve her facts in the Review card; the Personal pages card keeps the other prospects locked (\"Facts not approved\"); Create personal page returns a draft page link that is explicitly not published.",
     "tags": [
       "smartvideo",
       "video-outreach",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2295,7 +2366,7 @@
     "durationSeconds": 15.8,
     "width": 1280,
     "height": 720,
-    "bytes": 1172481,
+    "bytes": 1172525,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2304,12 +2375,13 @@
     "file": "docs/marketing/demos/smartsales.webm",
     "url": null,
     "id": "smartsales",
-    "title": "SmartSales AI demo recording",
+    "title": "SmartSales AI – Walkthrough: demo recording",
     "description": "Browser recording of SmartSales AI.",
     "tags": [
       "smartvideo",
       "smartsales-ai",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2321,7 +2393,7 @@
     "durationSeconds": 104.8,
     "width": 1280,
     "height": 720,
-    "bytes": 6913444,
+    "bytes": 6913473,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2330,12 +2402,13 @@
     "file": "docs/marketing/demos/video-outreach-demo.webm",
     "url": null,
     "id": "video-outreach-demo",
-    "title": "Video Outreach demo recording (stand-in data)",
+    "title": "Video Outreach – Walkthrough: demo recording (stand-in data)",
     "description": "Prospects, review, research, thumbnails and bulk run, on stand-in data.",
     "tags": [
       "smartvideo",
       "video-outreach",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2347,7 +2420,7 @@
     "durationSeconds": 61.4,
     "width": 1280,
     "height": 720,
-    "bytes": 4236963,
+    "bytes": 4236992,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2356,12 +2429,13 @@
     "file": "docs/marketing/demos/video-pages-demo.webm",
     "url": null,
     "id": "video-pages-demo",
-    "title": "Video Pages demo recording (stand-in data)",
+    "title": "Video Pages – Walkthrough: demo recording (stand-in data)",
     "description": "Create from website, quality check, interactive video and lead form, on stand-in data.",
     "tags": [
       "smartvideo",
       "video-pages",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2373,7 +2447,7 @@
     "durationSeconds": 58.5,
     "width": 1280,
     "height": 720,
-    "bytes": 4353291,
+    "bytes": 4353320,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2382,12 +2456,13 @@
     "file": "docs/marketing/demos/vp-create-from-website.webm",
     "url": null,
     "id": "vp-create-from-website",
-    "title": "Create from website: review before anything is added",
+    "title": "Video Pages – Walkthrough: Create from website: review before anything is added",
     "description": "1. New page, then Create from website with a made-up address. 2. The review screen: facts and pictures start unticked and the screen says nothing is added until approved. 3. Ticking business name and phone; pictures that cannot be loaded stay unapproved (they need a rights choice and an explicit Approve). 4. The \"Approve and see designs\" button at the end.",
     "tags": [
       "smartvideo",
       "video-pages",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2399,7 +2474,7 @@
     "durationSeconds": 25.6,
     "width": 1280,
     "height": 720,
-    "bytes": 1123099,
+    "bytes": 1123141,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2408,12 +2483,13 @@
     "file": "docs/marketing/demos/vp-interactive-cues.webm",
     "url": null,
     "id": "vp-interactive-cues",
-    "title": "Interactive video: cues and seeking",
+    "title": "Video Pages – Walkthrough: Interactive video: cues and seeking",
     "description": "Chapters listed and the timed button hidden; playing shows the \"Book a call\" button and a hotspot; clicking the chapter Details seeks the video; seeking back to 1.0 s; seeking to the end shows the end screen.",
     "tags": [
       "smartvideo",
       "video-pages",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2425,7 +2501,7 @@
     "durationSeconds": 16.2,
     "width": 1280,
     "height": 720,
-    "bytes": 929886,
+    "bytes": 929927,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2434,12 +2510,13 @@
     "file": "docs/marketing/demos/vp-lead-to-leads-tab.webm",
     "url": null,
     "id": "vp-lead-to-leads-tab",
-    "title": "Lead form to the Leads tab",
+    "title": "Video Pages – Walkthrough: Lead form to the Leads tab",
     "description": "A visitor fills in the lead form on a published page and sends it; the owner opens the page in the studio and its Leads tab, which shows the lead with what was typed and the counters updated.",
     "tags": [
       "smartvideo",
       "video-pages",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2451,7 +2528,7 @@
     "durationSeconds": 17.1,
     "width": 1280,
     "height": 720,
-    "bytes": 909853,
+    "bytes": 909894,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2460,12 +2537,13 @@
     "file": "docs/marketing/demos/vp-personalized-isolation.webm",
     "url": null,
     "id": "vp-personalized-isolation",
-    "title": "Personalized pages for 3 businesses: isolation",
+    "title": "Video Pages – Walkthrough: Personalized pages for 3 businesses: isolation",
     "description": "The same published page opened with no personal link, then with the personal link of Brightline Bakery (Maya), Acme Plumbing (Sam) and Evergreen Dental (Ria), then without a link again. Each personal page shows only that business's own headline, subhead and services; the plain page afterwards shows none of them.",
     "tags": [
       "smartvideo",
       "video-pages",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2477,7 +2555,7 @@
     "durationSeconds": 32.8,
     "width": 1280,
     "height": 720,
-    "bytes": 2276826,
+    "bytes": 2276868,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2486,12 +2564,13 @@
     "file": "docs/outreach/recordings/vo-host-desktop.webm",
     "url": null,
     "id": "vo-host-desktop",
-    "title": "Video Outreach host recording (desktop)",
+    "title": "Video Outreach – Walkthrough: host recording (desktop)",
     "description": "Desktop recording of the Video Outreach host window.",
     "tags": [
       "smartvideo",
       "video-outreach",
       "walkthrough",
+      "playwright",
       "landscape",
       "internal"
     ],
@@ -2503,7 +2582,7 @@
     "durationSeconds": 34.8,
     "width": 1440,
     "height": 900,
-    "bytes": 1027927,
+    "bytes": 1027956,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
@@ -2512,12 +2591,13 @@
     "file": "docs/outreach/recordings/vo-host-phone.webm",
     "url": null,
     "id": "vo-host-phone",
-    "title": "Video Outreach host recording (phone)",
+    "title": "Video Outreach – Walkthrough: host recording (phone)",
     "description": "Phone-width recording of the Video Outreach host window.",
     "tags": [
       "smartvideo",
       "video-outreach",
       "walkthrough",
+      "playwright",
       "vertical",
       "internal"
     ],
@@ -2529,7 +2609,7 @@
     "durationSeconds": 24.2,
     "width": 390,
     "height": 844,
-    "bytes": 384413,
+    "bytes": 384442,
     "hasAudio": false,
     "embeddedTitle": true,
     "descriptionSource": "app"
