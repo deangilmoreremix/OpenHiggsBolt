@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-12-24T13:19:10.245Z",
+  "standIn": [
+    "Supabase REST (stand-in, in memory)",
+    "Clerk signed out; owner routes answered in the browser by the REAL server functions as a fixed owner",
+    "saved businesses seeded in localStorage and the personalization routes (no discovery)",
+    "SVG stand-ins for pictures"
+  ],
+  "checks": [
+    {
+      "vp": [
+        "VP-115"
+      ],
+      "name": "the existing importer reads a CSV of 5 businesses: columns are mapped automatically and the preview says 5 ready, none skipped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-115",
+        "VP-119"
+      ],
+      "name": "Import stores 5 contacts, one per business, with their company and first name (stand-in database)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-120",
+        "VP-056"
+      ],
+      "name": "the campaign panel picks the imported contacts up and finds each one's saved profile: 5 of 5 personal pages complete, no discovery request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-116"
+      ],
+      "name": "the review of an imported contact shows that business's own words and nothing of the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-121",
+        "VP-123"
+      ],
+      "name": "saving writes one variant per imported contact (5 requests, 5 contacts each with a headline)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-056",
+        "VP-046"
+      ],
+      "name": "each imported contact's link shows its own name, logo, colour, subheading, offer, product and service, and no generic words",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-117",
+        "VP-056"
+      ],
+      "name": "no business's words, pictures, logos, colours or links appear on another imported business's page (all 20 ordered pairs)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "the CSV e-mail addresses never appear on any public page; the plain link still shows the standard page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-115",
+        "VP-123"
+      ],
+      "name": "importing the same CSV again adds nothing: the importer marks all 5 as already in the list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-056"
+      ],
+      "name": "no page error in the CSV run",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notTestable": [
+    {
+      "vp": "VP-115",
+      "reason": "Stand-ins only: real Clerk, the real Supabase table and a live discovery worker are not available. The CSV is imported through the existing importer; saved businesses come from seeded localStorage."
+    }
+  ]
+}

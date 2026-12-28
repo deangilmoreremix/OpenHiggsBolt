@@ -25,6 +25,10 @@ import EditToolIcon from "./EditToolIcon.jsx";
 import AssetLibraryButton from "../AssetLibraryButton.jsx";
 import { VideoPageStep } from "../../../../../components/VideoPageStep";
 
+// Same compact cyan-outlined look as the Personalize control in the prompt bars.
+const VIDEO_PAGE_TOOLBAR_CLASS =
+  "h-[38px] px-2 flex items-center gap-1 shrink-0 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#16161a]/60";
+
 const CATALOG_LABELS = {
   t2i: "Text to image",
   i2i: "Image to image",
@@ -185,6 +189,11 @@ export default function EditToolPlayground({
   onGenerationEnd,
   onGenerationComplete,
   onGenerationError,
+  /**
+   * Optional renderer for the shared Personalization Modal hand-off, injected
+   * by the app root. Called as `renderPersonalizeAction(options, { placement: "toolbar" })`.
+   */
+  renderPersonalizeAction,
 }) {
   const models = useMemo(() => getEditToolModels(tool), [tool]);
   const [modelKey, setModelKey] = useState(() => editToolModelKey(getDefaultEditToolModel(tool)));
@@ -332,6 +341,37 @@ export default function EditToolPlayground({
   };
 
   const activeRun = runs.find((run) => run.id === activeRunId) || runs[0] || null;
+
+  // ── Personalization hand-off ─────────────────────────────────────────────
+  // The newest finished image/video result wins; otherwise the first uploaded
+  // image/video. Audio and non-media results are not personalizable.
+  const personalizeSource = useMemo(() => {
+    for (const run of runs) {
+      if (run.status !== "done") continue;
+      const output = run.outputs.find((item) => item?.url && item.type !== "audio");
+      if (output) return { url: output.url, mediaType: output.type === "video" ? "video" : "image" };
+    }
+    for (const slot of slots) {
+      if (slot.kind !== "image" && slot.kind !== "video") continue;
+      const url = uploads[slot.key]?.[0];
+      if (url) return { url, mediaType: slot.kind };
+    }
+    return { url: null, mediaType: "image" };
+  }, [runs, slots, uploads]);
+  const studioPersonalizeOptions = useMemo(
+    () => ({
+      originStudio: "edit",
+      studioProjectId: [
+        tool.slug,
+        model?.id || "model",
+        personalizeSource.url ? personalizeSource.url.split("/").pop() : "no-media",
+      ].join(":"),
+      title: `${tool.name} result`,
+      media: { mediaType: personalizeSource.mediaType, url: personalizeSource.url },
+      prompt: { text: effectivePrompt, model: model?.id, modelName: model?.name },
+    }),
+    [tool.slug, tool.name, model, personalizeSource, effectivePrompt],
+  );
   const firstSlotFor = (type) => slots.find((slot) => slot.kind === type);
 
   const multipleCatalogs = new Set(models.map((entry) => entry.catalog)).size > 1;
@@ -513,14 +553,40 @@ export default function EditToolPlayground({
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleGenerate}
-            disabled={Object.keys(uploading).length > 0}
-            className="rounded-xl bg-[#22d3ee] px-4 py-3 text-sm font-black text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {running ? "Run again" : "Generate"}
-          </button>
+          <div className="flex items-stretch gap-2">
+            {/* Always-visible Personalize control (disabled until there is media). */}
+            {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
+            {/* Always-visible Video Page control too: disabled until there is an image or video. */}
+            {personalizeSource.url ? (
+              <VideoPageStep
+                mediaUrl={personalizeSource.url}
+                mediaType={personalizeSource.mediaType}
+                title={tool.name}
+                studio="edit"
+                label="Video page"
+                className={VIDEO_PAGE_TOOLBAR_CLASS}
+              />
+            ) : (
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                data-video-page-step
+                title="Upload or generate an image or video first, then put it on a Video Page"
+                className={VIDEO_PAGE_TOOLBAR_CLASS}
+              >
+                Video page
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={Object.keys(uploading).length > 0}
+              className="flex-1 rounded-xl bg-[#22d3ee] px-4 py-3 text-sm font-black text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {running ? "Run again" : "Generate"}
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">

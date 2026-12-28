@@ -31,7 +31,9 @@ describe('studio demos data', () => {
     expect(fs.existsSync(path.join(publicDir, STUDIO_TOUR.videoSrc)), 'missing tour video').toBe(true)
     expect(fs.existsSync(path.join(publicDir, STUDIO_TOUR.posterSrc)), 'missing tour poster').toBe(true)
     expect(STUDIO_TOUR.seconds).toBeGreaterThan(60)
-    expect(STUDIO_TOUR.studios).toBe(STUDIO_DEMOS.length)
+    // The tour is a rendered, narrated video: it covers the studios that existed when it was made, so demos added later (like SmartDownloader,
+    // which is a plain screen recording) are not in it until the tour is re-rendered. It must never claim more studios than there are demos.
+    expect(STUDIO_TOUR.studios).toBeLessThanOrEqual(STUDIO_DEMOS.length)
     let last = -1
     for (const c of STUDIO_TOUR.chapters) {
       expect(c.startSec).toBeGreaterThan(last)
@@ -40,6 +42,9 @@ describe('studio demos data', () => {
       last = c.startSec
     }
     const counted = STUDIO_TOUR.chapters.reduce((n, c) => n + c.count, 0)
-    expect(counted).toBe(STUDIO_DEMOS.length)
+    expect(counted).toBe(STUDIO_TOUR.studios)
+    for (const c of STUDIO_TOUR.chapters) {
+      expect(c.count).toBeLessThanOrEqual(STUDIO_DEMOS.filter((d) => d.category === c.title).length)
+    }
   })
 })

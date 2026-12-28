@@ -1330,7 +1330,9 @@ export default function ImageStudio({
       title: "Image Studio image",
       media: {
         mediaType: "image",
-        url: uploadedImageUrls[0] ?? null,
+        // An uploaded reference wins; otherwise personalize the latest result,
+        // so the prompt-bar button works right after a text-to-image run.
+        url: uploadedImageUrls[0] ?? history[0]?.url ?? null,
         poster: null,
         aspectRatio: selectedAr,
       },
@@ -1340,7 +1342,7 @@ export default function ImageStudio({
         modelName: selectedModelDisplayName,
       },
     }),
-    [selectedModelId, selectedModelDisplayName, selectedAr, uploadedImageUrls, prompt],
+    [selectedModelId, selectedModelDisplayName, selectedAr, uploadedImageUrls, history, prompt],
   );
   const currentMode = imageMode ? "i2i" : "t2i";
   const selectedVariant = imageModelCatalog.variantById.get(selectedModelId);
@@ -2165,7 +2167,7 @@ export default function ImageStudio({
               {/* Draw button */}
               <button
                 type="button"
-                className={promptControlClassName()}
+                className={promptControlClassName({ compact: true })}
                 onClick={() => setIsDrawModalOpen(true)}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="opacity-40 text-white group-hover:text-[#22d3ee] transition-colors">
@@ -2180,7 +2182,7 @@ export default function ImageStudio({
               {/* Recipes button → Skills hub */}
               <button
                 type="button"
-                className={promptControlClassName({ className: "border-[#22d3ee]/40" })}
+                className={promptControlClassName({ compact: true, className: "border-[#22d3ee]/40" })}
                 onClick={() => router.push("/studio/skills")}
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="opacity-60 text-[#22d3ee] group-hover:text-[#22d3ee] transition-colors">
@@ -2189,7 +2191,7 @@ export default function ImageStudio({
                   <path d="M4 14h6v6H4z" />
                   <path d="M14 14h6v6h-6z" />
                 </svg>
-                <span className="text-[#22d3ee]/80 group-hover:text-[#22d3ee] transition-colors">
+                <span className="text-xs font-semibold text-[#22d3ee]/80 group-hover:text-[#22d3ee] transition-colors">
                   Recipes
                 </span>
               </button>
@@ -2208,6 +2210,8 @@ export default function ImageStudio({
                   })
                 }
               />
+              {/* Always-visible Personalize control, like Draw / Recipes / Library. */}
+              {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
             </PromptControls>
 
             {/* Generate button */}

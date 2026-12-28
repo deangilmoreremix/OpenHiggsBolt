@@ -16,6 +16,8 @@ const api = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn(), get: vi.fn(), up
 vi.mock('@/src/lib/outreach/api', () => ({ outreachApi: api }))
 vi.mock('@/src/apps/video-pages/MediaChooser', () => ({ default: () => null }))
 vi.mock('../../src/apps/video-pages/MediaChooser', () => ({ default: () => null }))
+// The host's Personalization window needs its own provider (mounted by the app shell); these tests are about access, not that window.
+vi.mock('@/src/shared/personalization/studioEntry', () => ({ useStudioPersonalize: () => ({ open: vi.fn(), isOpen: false, result: null }) }))
 
 import VideoOutreachStudio from '@/src/apps/video-outreach/VideoOutreachStudio'
 

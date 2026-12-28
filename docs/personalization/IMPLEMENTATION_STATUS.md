@@ -91,3 +91,5 @@ No PR, open or merged, contains the worker, Beam client, deep discovery UI or an
 **Unverified:** live Beam worker (old code; needs redeploy and matching `BEAM_DISCOVERY_SECRET`), scale-to-zero, budget guard, 100-site benchmark, screenshots, Video Outreach (30 items, not started).
 
 Manifest statuses were reset: no feature is marked tested or production verified.
+
+Every feature now carries a `verification` level in `FEATURE_MANIFEST.json` and in the Verification column of `FEATURE_MATRIX.md`: `existing-not-reverified` (already on main, not re-checked), `built` (code exists, no test recorded), `unit-tested` (automated tests pass) or `production-verified` (run on the deployed app or worker; set by hand only). Today: 49 existing-not-reverified, 22 built, 64 unit-tested, 0 production-verified. Run `node scripts/sync-feature-verification.mjs` after editing a `statusNote`; `--check` fails if the two files are out of date.

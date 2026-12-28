@@ -5,9 +5,11 @@ export const NAV_ITEMS = [
   { label: 'Demos', href: '#deep-dives' },
   { label: 'How to create', href: '/how-to-create' },
   { label: 'Studio guides', href: '/studios' },
+  { label: 'Outcomes', href: '/outcomes' },
   { label: 'Studio', href: '#studio' },
   { label: 'Workflow', href: '#workflow' },
   { label: 'Pricing', href: '#pricing' },
+  { label: 'White Label', href: '/white-label' },
   { label: 'FAQ', href: '#faq' }
 ];
 

@@ -28,7 +28,7 @@ export const TAB_GROUPS = [
     hint: 'Make the video, then the sound',
     sections: [
       { label: 'Generate', items: ['video', 'cinema', 'vfx-studio'] },
-      { label: 'Ready-made formats', items: ['marketing', 'zackd', 'motion-director'] },
+      { label: 'Ready-made formats', items: ['marketing', 'zackd', 'microdrama', 'motion-director'] },
       { label: 'Performance', items: ['motion-control', 'recast', 'lipsync'] },
       { label: 'Sound', items: ['audio'] },
     ],
@@ -38,9 +38,9 @@ export const TAB_GROUPS = [
     label: 'Finish',
     hint: 'Cut, polish and get it seen',
     sections: [
-      { label: 'Edit', items: ['smartdownloader', 'clipping', 'edit'] },
+      { label: 'Edit', items: ['smartdownloader', 'clipping', 'edit', 'smartchat'] },
       { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach'] },
-      { label: 'Marketing & Outreach', items: ['agentsdr'] },
+      { label: 'Marketing & Outreach', items: ['smartreports', 'agentsdr', 'smartsales'] },
     ],
   },
   {
@@ -65,6 +65,7 @@ export const TAB_DESCRIPTIONS = {
   'vfx-studio': 'Camera moves, effects and transformations from one image',
   marketing: 'A product photo and a script become a video ad',
   zackd: 'One curiosity question becomes a vertical explainer',
+  microdrama: 'One story idea becomes a short drama',
   'motion-director': 'Turn a product into an editable cinematic film',
   'motion-control': 'Your character performs a reference video\'s moves',
   recast: 'Swap a different character into any performance',
@@ -73,9 +74,12 @@ export const TAB_DESCRIPTIONS = {
   'smartdownloader': 'Bring in video you have the right to use from a link',
   clipping: 'One long video in, short shareable clips out',
   edit: 'A shelf of single-purpose editing tools',
+  smartchat: 'Describe the edit in chat, then fine-tune it on a timeline',
   'thumbnail-studio': 'Templates, styles and sizes built for click-through',
   smartwarmupai: 'Cold email accounts, warmup and campaigns',
   agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
+  smartreports: 'Audit a local business, scan a market, and export the report as Word, PowerPoint, Excel or video',
+  smartsales: 'Practise sales calls with AI customers, get scored coaching and learn in the academy',
   'video-outreach': 'One video, personalized per person, sent from your mailbox',
   workflows: 'A whole production pipeline as one reusable recipe',
   agents: 'Build and chat with AI specialists',
@@ -83,12 +87,18 @@ export const TAB_DESCRIPTIONS = {
   apps: 'The reseller program and ready-made AI apps',
 };
 
-// Studios that need an upgrade or add-on. Shown with a small badge, never hidden.
+// Studios that need an upgrade, or come as a bonus. Shown with a small badge, never hidden.
 export const TAB_BADGES = {
   'go-ai-viral': 'Upgrade',
-  'video-outreach': 'Add-on',
+  'video-outreach': 'Upgrade',
   apps: 'Reseller',
-  agentsdr: 'Add-on',
+  agentsdr: 'Upgrade',
+  smartwarmupai: 'Upgrade',
+  smartsales: 'Bonus',
+  smartreports: 'Bonus',
+  smartchat: 'Bonus',
+  smartdownloader: 'Bonus',
+  'muapi-studio': 'Bonus',
 };
 
 export const groupItemIds = (group) =>
@@ -111,6 +121,7 @@ export const TAB_LABELS = {
   'vfx-studio': 'VFX Studio',
   marketing: 'Marketing Studio',
   zackd: 'Zack D Studio',
+  microdrama: 'AI Micro Drama',
   'motion-director': 'Motion Director',
   'motion-control': 'Motion Control',
   recast: 'Body Swap',
@@ -119,9 +130,12 @@ export const TAB_LABELS = {
   'smartdownloader': 'SmartDownloader',
   clipping: 'AI Clipping',
   edit: 'Edit Studio',
+  smartchat: 'SmartChat',
   'thumbnail-studio': 'Thumbnail Studio',
   smartwarmupai: 'SmartWarmupAI',
   agentsdr: 'SmartAgentSDR',
+  smartreports: 'SmartReports',
+  smartsales: 'SmartSales AI',
   'video-outreach': 'Video Outreach',
   workflows: 'Workflows',
   agents: 'Agents',

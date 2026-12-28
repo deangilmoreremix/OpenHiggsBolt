@@ -7,20 +7,31 @@
 // composited on a canvas whose stream replaces the camera's video track (audio is kept).
 
 // Bundled by Vite from node_modules (14 MB WASM, not committed); the model is self-hosted.
-import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
-import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
+import { wasmLoaderPath, wasmBinaryPath } from './mediapipeAssets.js';
+import { faceBoxFromMask, stepFraming } from './faceFrame.js';
 
-export const SEGMENTER_MODEL = '/recorder/models/selfie_segmenter.tflite';
+// The model ships in the host app's public/mediapipe folder (the same file the Personalization cut-out uses).
+export const SEGMENTER_MODEL = '/mediapipe/selfie_segmenter.tflite';
 
+// Built-in backgrounds are drawn from small inline SVGs (no image files to host, nothing to download).
+const svgBackground = (body) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">${body}</svg>`)}`;
 export const BUILTIN_BACKGROUNDS = [
-  { id: 'office', label: 'Office', src: '/recorder/backgrounds/office.jpg' },
-  { id: 'studio', label: 'Studio', src: '/recorder/backgrounds/studio.jpg' },
-  { id: 'gradient', label: 'Gradient', src: '/recorder/backgrounds/gradient.jpg' },
+  { id: 'office', label: 'Office', src: svgBackground('<defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8edf2"/><stop offset="1" stop-color="#cfd8e1"/></linearGradient></defs><rect width="1280" height="720" fill="url(#w)"/><rect x="90" y="110" width="300" height="360" rx="8" fill="#b9c6d3"/><rect x="110" y="130" width="260" height="150" fill="#f4f7fa"/><rect x="110" y="300" width="260" height="150" fill="#dfe7ee"/><rect x="860" y="90" width="320" height="200" rx="6" fill="#f8fafc" stroke="#aebccb" stroke-width="6"/><rect y="560" width="1280" height="160" fill="#a9b6c3"/>') },
+  { id: 'studio', label: 'Studio', src: svgBackground('<defs><radialGradient id="s" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#4a5160"/><stop offset="1" stop-color="#12141a"/></radialGradient></defs><rect width="1280" height="720" fill="url(#s)"/><rect x="150" y="80" width="14" height="560" fill="#7b8294" opacity=".5"/><rect x="1116" y="80" width="14" height="560" fill="#7b8294" opacity=".5"/>') },
+  { id: 'gradient', label: 'Gradient', src: svgBackground('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/>') },
 ];
 
 const STORE_KEY = 'recorder-camera-effects';
 
-/** Effect settings with defaults. mode: 'none' | 'blur' | 'background'. */
+const clamp = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+
+/**
+ * Effect settings with defaults. mode: 'none' | 'blur' | 'background'.
+ * bgKind: 'image' | 'video' (a looping video background, never saved). bgScale/bgX/bgY place the
+ * background (1 = fills the frame, x/y -1..1 slide it when scaled up), bgBrightness dims or lifts it,
+ * shadow drops a soft shadow behind the person, edge softens the cut-out edge, smooth reduces mask
+ * flicker between frames, compare shows the original on the left half (preview only, never saved).
+ */
 export function effectsSettings(e = {}) {
   const mode = ['blur', 'background'].includes(e.mode) ? e.mode : 'none';
   const background = typeof e.background === 'string' && e.background ? e.background : 'office';
@@ -30,12 +41,35 @@ export function effectsSettings(e = {}) {
     blur: Math.max(0, Math.min(1, Number(e.blur ?? 0.6))),
     touchUp: Math.max(0, Math.min(1, Number(e.touchUp) || 0)),
     mirror: !!e.mirror,
+    bgKind: e.bgKind === 'video' ? 'video' : 'image',
+    bgScale: clamp(e.bgScale, 1, 3, 1),
+    bgX: clamp(e.bgX, -1, 1, 0),
+    bgY: clamp(e.bgY, -1, 1, 0),
+    bgBrightness: clamp(e.bgBrightness, 0.2, 1.8, 1),
+    shadow: clamp(e.shadow, 0, 1, 0),
+    edge: clamp(e.edge, 0, 1, 0.5),
+    smooth: clamp(e.smooth, 0, 0.9, 0.5),
+    compare: !!e.compare,
+    // Face framing: crop in on the presenter's head and follow it smoothly. Off by default.
+    frame: !!e.frame,
+    // The presenter themselves: zoom in on the camera picture (1 = as it is, centred) and lift or dim it. Both are recorded.
+    zoom: clamp(e.zoom, 1, 2.5, 1),
+    brightness: clamp(e.brightness, 0.5, 1.5, 1),
   };
 }
 
+/** The part of the camera picture a zoom shows: `base` (the whole picture or a face-framing crop) shrunk about its centre. */
+export function zoomRect(base, zoom = 1) {
+  const z = Math.max(1, Number(zoom) || 1);
+  if (z === 1) return base;
+  const w = base.w / z;
+  const h = base.h / z;
+  return { x: base.x + (base.w - w) / 2, y: base.y + (base.h - h) / 2, w, h };
+}
+
 /** Does anything need processing? (Off by default: the camera is passed through untouched.) */
-export const effectsActive = (s) => s.mode !== 'none' || s.touchUp > 0 || s.mirror;
-export const needsSegmentation = (s) => s.mode !== 'none';
+export const effectsActive = (s) => s.mode !== 'none' || s.touchUp > 0 || s.mirror || s.frame || (s.zoom ?? 1) > 1 || (s.brightness ?? 1) !== 1;
+export const needsSegmentation = (s) => s.mode !== 'none' || s.frame; // face framing reads the head from the same person mask
 
 /** The image URL for a background setting: a built-in id, or an uploaded image's data URL. */
 export function backgroundSrc(background) {
@@ -49,58 +83,127 @@ export function loadEffects(storage = globalThis.localStorage) {
 }
 
 export function saveEffects(s, storage = globalThis.localStorage) {
-  // Uploaded backgrounds are data URLs; keep them out of storage when too large.
-  const keep = String(s.background).length > 1_500_000 ? { ...s, background: 'office' } : s;
+  // Uploaded backgrounds are data URLs; keep them out of storage when too large. A video background is a
+  // temporary object URL and compare is a preview aid, so neither is remembered.
+  const { compare, ...rest } = s; // eslint-disable-line no-unused-vars
+  let keep = String(rest.background).length > 1_500_000 ? { ...rest, background: 'office' } : rest;
+  if (keep.bgKind === 'video') keep = { ...keep, bgKind: 'image', background: 'office' };
   try { storage?.setItem(STORE_KEY, JSON.stringify(keep)); } catch { /* storage full or blocked */ }
 }
 
-const cover = (ctx, img, w, h) => {
+/** Where a background of iw x ih is drawn in a w x h frame: fills it (cover), then scaled and slid. */
+export function backgroundRect(iw, ih, w, h, { scale = 1, x = 0, y = 0 } = {}) {
+  const s = Math.max(w / iw, h / ih) * Math.max(1, scale);
+  const dw = iw * s;
+  const dh = ih * s;
+  // Sliding is limited to the part that overflows the frame, so no edge of the picture ever shows.
+  return { dx: (w - dw) / 2 + (x * (dw - w)) / 2, dy: (h - dh) / 2 + (y * (dh - h)) / 2, dw, dh };
+}
+
+const cover = (ctx, img, w, h, place) => {
   const iw = img.videoWidth || img.naturalWidth || img.width;
   const ih = img.videoHeight || img.naturalHeight || img.height;
   if (!iw || !ih) return;
-  const s = Math.max(w / iw, h / ih);
-  ctx.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s);
+  const { dx, dy, dw, dh } = backgroundRect(iw, ih, w, h, place);
+  ctx.drawImage(img, dx, dy, dw, dh);
 };
+
+/**
+ * Temporal smoothing of the person mask (flicker reduction): each pixel is blended with the previous
+ * frame's value, `amount` 0 = no smoothing, 0.9 = heavy. Returns a Float32Array to use this frame;
+ * resets when the mask size changes. Pure, no browser needed.
+ */
+export function createMaskSmoother() {
+  let prev = null;
+  return (confidence, amount) => {
+    if (!(amount > 0) || !prev || prev.length !== confidence.length) {
+      prev = Float32Array.from(confidence);
+      return prev;
+    }
+    for (let i = 0; i < confidence.length; i += 1) prev[i] = prev[i] * amount + confidence[i] * (1 - amount);
+    return prev;
+  };
+}
 
 /**
  * Draw one processed frame. `person` is a canvas holding just the person (the frame masked by
  * the segmentation), or null when segmentation isn't needed. Pure canvas calls, testable with a
  * fake context.
  */
-export function compositeFrame(ctx, { frame, person = null, settings, backgroundImage = null, width, height }) {
+export function compositeFrame(ctx, { frame, person = null, settings, backgroundImage = null, width, height, crop = null }) {
   ctx.save();
+  // `crop` (face framing): a source rectangle of the camera picture that fills the output. The person mask shares the camera's geometry.
+  const zoom = settings.zoom ?? 1;
+  const view = zoom > 1 || crop ? zoomRect(crop || { x: 0, y: 0, w: width, h: height }, zoom) : null;
+  const put = (img) => (view ? ctx.drawImage(img, view.x, view.y, view.w, view.h, 0, 0, width, height) : ctx.drawImage(img, 0, 0, width, height));
+  const bright = settings.bgBrightness ?? 1;
+  const me = settings.brightness ?? 1; // the presenter's own brightness
+  const drawPerson = () => {
+    if (me !== 1) ctx.filter = `brightness(${me})`;
+    if ((settings.shadow ?? 0) > 0) {
+      ctx.shadowColor = `rgba(0,0,0,${(0.25 + settings.shadow * 0.5).toFixed(2)})`;
+      ctx.shadowBlur = Math.round(8 + settings.shadow * 40);
+      ctx.shadowOffsetY = Math.round(settings.shadow * 12);
+    }
+    put(person);
+    ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    if (me !== 1) ctx.filter = 'none';
+  };
   if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, width, 0);
   if (settings.mode === 'background' && person) {
     if (settings.mirror) ctx.setTransform(1, 0, 0, 1, 0, 0); // backgrounds (text, logos) stay readable
-    if (backgroundImage) cover(ctx, backgroundImage, width, height);
+    if (bright !== 1) ctx.filter = `brightness(${bright})`;
+    if (backgroundImage) cover(ctx, backgroundImage, width, height, { scale: settings.bgScale, x: settings.bgX, y: settings.bgY });
     else { ctx.fillStyle = '#20232a'; ctx.fillRect(0, 0, width, height); }
+    if (bright !== 1) ctx.filter = 'none';
     if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, width, 0);
-    ctx.drawImage(person, 0, 0, width, height);
+    drawPerson();
   } else if (settings.mode === 'blur' && person) {
-    ctx.filter = `blur(${Math.round(4 + settings.blur * 20)}px)`;
-    ctx.drawImage(frame, 0, 0, width, height);
+    ctx.filter = `blur(${Math.round(4 + settings.blur * 20)}px)${bright !== 1 ? ` brightness(${bright})` : ''}`;
+    put(frame);
     ctx.filter = 'none';
-    ctx.drawImage(person, 0, 0, width, height);
+    drawPerson();
   } else {
-    ctx.drawImage(frame, 0, 0, width, height);
+    if (me !== 1) ctx.filter = `brightness(${me})`;
+    put(frame);
+    if (me !== 1) ctx.filter = 'none';
   }
   if (settings.touchUp > 0) {
     // Touch-up: a softened copy of the person (or the whole frame) blended over, a little brighter.
     ctx.globalAlpha = 0.25 + settings.touchUp * 0.45;
     ctx.filter = `blur(${(1 + settings.touchUp * 2.5).toFixed(1)}px) brightness(${(1 + settings.touchUp * 0.06).toFixed(3)})`;
-    ctx.drawImage(person || frame, 0, 0, width, height);
+    put(person || frame);
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
   }
+  if (settings.compare) {
+    // Before and after: the untouched camera on the left half, the result on the right.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath();
+    ctx.rect(0, 0, width / 2, height);
+    ctx.clip();
+    if (settings.mirror) ctx.setTransform(-1, 0, 0, 1, width, 0);
+    ctx.filter = 'none';
+    ctx.drawImage(frame, 0, 0, width, height);
+  }
   ctx.restore();
+  if (settings.compare) {
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(width / 2) - 1, 0, 2, height);
+    ctx.restore();
+  }
 }
 
 /** Person confidence (0..1 per pixel) → an alpha mask ImageData. */
-export function maskToImageData(confidence, width, height, ImageDataCtor = globalThis.ImageData) {
+export function maskToImageData(confidence, width, height, ImageDataCtor = globalThis.ImageData, edge = 0.5) {
   const data = new Uint8ClampedArray(width * height * 4);
+  // A soft ramp keeps hair edges instead of a hard cut-out. edge 0.5 = the default ramp (0.25..0.75);
+  // 0 = a sharp cut, 1 = a wide feather.
+  const ramp = 0.15 + Math.max(0, Math.min(1, edge)) * 0.7;
+  const lo = 0.5 - ramp / 2;
   for (let i = 0; i < width * height; i += 1) {
-    // A soft ramp keeps hair edges instead of a hard cut-out.
-    const a = Math.max(0, Math.min(1, (confidence[i] - 0.25) / 0.5));
+    const a = Math.max(0, Math.min(1, (confidence[i] - lo) / ramp));
     data[i * 4 + 3] = Math.round(a * 255);
   }
   return new ImageDataCtor(data, width, height);
@@ -166,17 +269,33 @@ export async function applyCameraEffects(source, settings, deps = {}) {
 
   let segmenter = deps.segmenter || null;
   let background = null;
+  let bgVideo = null;
+  const smoother = createMaskSmoother();
+  const releaseBgVideo = () => { if (bgVideo) { bgVideo.pause?.(); bgVideo.removeAttribute?.('src'); bgVideo.srcObject = null; bgVideo = null; } };
   const prepare = async () => {
     if (needsSegmentation(s) && !segmenter) segmenter = await getSegmenter();
-    background = s.mode === 'background' ? await loadImage(backgroundSrc(s.background)) : null;
+    releaseBgVideo();
+    if (s.mode === 'background' && s.bgKind === 'video' && /^(blob:|data:video\/)/.test(s.background)) {
+      // A looping video as the virtual background; plays on the same clock as the camera.
+      bgVideo = doc.createElement('video');
+      bgVideo.muted = true; bgVideo.loop = true; bgVideo.playsInline = true;
+      bgVideo.src = s.background;
+      await bgVideo.play().catch(() => {});
+      background = bgVideo;
+    } else {
+      background = s.mode === 'background' ? await loadImage(backgroundSrc(s.background)) : null;
+    }
   };
   await prepare();
 
   let stopped = false;
   let lastTs = -1;
+  let framing = null; // { crop, lost, active } while face framing is on
+  let frameNo = 0;
   const draw = () => {
     if (stopped) return;
     let person = null;
+    let crop = null;
     if (needsSegmentation(s) && segmenter && video.readyState >= 2) {
       const ts = Math.max(lastTs + 1, Math.round(performance.now()));
       lastTs = ts;
@@ -185,7 +304,15 @@ export async function applyCameraEffects(source, settings, deps = {}) {
       if (mask) {
         const mw = mask.width; const mh = mask.height;
         if (maskCanvas.width !== mw || maskCanvas.height !== mh) { maskCanvas.width = mw; maskCanvas.height = mh; }
-        mctx.putImageData(maskToImageData(mask.getAsFloat32Array(), mw, mh), 0, 0);
+        mctx.putImageData(maskToImageData(smoother(mask.getAsFloat32Array(), s.smooth), mw, mh, globalThis.ImageData, s.edge), 0, 0);
+        if (s.frame) {
+          // The head is read from the mask a few times a second (cheap), the crop eases toward it every frame.
+          frameNo += 1;
+          if (frameNo % 3 === 1 || !framing) {
+            const face = faceBoxFromMask(mask.getAsFloat32Array(), mw, mh, { step: 4 });
+            framing = stepFraming(framing, face, width, height, { aspect: width / height });
+          }
+        }
         result.close?.();
         pctx.globalCompositeOperation = 'copy';
         pctx.drawImage(video, 0, 0, width, height);
@@ -196,7 +323,9 @@ export async function applyCameraEffects(source, settings, deps = {}) {
         person = personCanvas;
       }
     }
-    compositeFrame(ctx, { frame: video, person, settings: s, backgroundImage: background, width, height });
+    if (s.frame && framing?.active) crop = framing.crop;
+    else if (!s.frame) framing = null;
+    compositeFrame(ctx, { frame: video, person, settings: s, backgroundImage: background, width, height, crop });
     schedule();
   };
   const schedule = () => {
@@ -212,6 +341,7 @@ export async function applyCameraEffects(source, settings, deps = {}) {
     if (stopped) return;
     stopped = true;
     video.srcObject = null;
+    releaseBgVideo();
     if (!deps.keepSource) source.getTracks().forEach((t) => t.stop());
   };
   // Whoever stops the recorded track (end of take, closing the recorder) also releases the camera.

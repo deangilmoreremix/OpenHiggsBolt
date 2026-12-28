@@ -65,7 +65,7 @@ export default function VFXGenerate({ apiKey, onRequestApiKey, onDismissApiKey, 
   onRequestApiKey?: () => void;
   onDismissApiKey?: () => void;
   templateData?: { prompt?: string; aspectRatio?: string; [key: string]: any };
-  renderPersonalizeAction?: (options: unknown) => React.ReactNode;
+  renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode;
 }) {
   const saved = loadUIState();
 
@@ -495,9 +495,7 @@ export default function VFXGenerate({ apiKey, onRequestApiKey, onDismissApiKey, 
           loading={loading}
           onGenerate={handleGenerate}
           onCancel={cancelVideo}
-          personalizeAction={
-            studioPersonalizeOptions.media.url ? renderPersonalizeAction?.(studioPersonalizeOptions) : null
-          }
+          personalizeAction={renderPersonalizeAction?.(studioPersonalizeOptions, { placement: 'toolbar' })}
         />
 
         {/* Finished video */}

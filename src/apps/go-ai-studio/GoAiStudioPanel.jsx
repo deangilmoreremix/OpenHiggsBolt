@@ -12,10 +12,10 @@
 
 import GoAiStudio from './GoAiStudio';
 
-export default function GoAiStudioPanel({ apiKey, onRequestApiKey }) {
+export default function GoAiStudioPanel({ apiKey, onRequestApiKey, renderPersonalizeAction }) {
   return (
     <div className="absolute inset-0">
-      <GoAiStudio apiKey={apiKey || ''} onRequestApiKey={onRequestApiKey} />
+      <GoAiStudio apiKey={apiKey || ''} onRequestApiKey={onRequestApiKey} renderPersonalizeAction={renderPersonalizeAction} />
     </div>
   );
 }

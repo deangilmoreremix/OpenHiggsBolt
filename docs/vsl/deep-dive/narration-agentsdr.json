@@ -1,0 +1,790 @@
+[
+ {
+  "id": "intro",
+  "title": "SmartAgentSDR",
+  "shot": "leads-database",
+  "lines": [
+   {
+    "id": "intro_01",
+    "text": "This is SmartAgentSDR. Your AI sales rep, in one workspace. Leads and enrichment. Outreach on email, LinkedIn and WhatsApp. An inbox where the A I drafts every reply. And a pipeline that keeps every deal moving.",
+    "rect": [
+     0.2,
+     0.17,
+     0.77,
+     0.8
+    ],
+    "tag": "Your AI sales rep"
+   },
+   {
+    "id": "intro_02",
+    "text": "In the next few minutes we will walk through every part of it, so you know exactly what you are getting. Everything on screen is sample data from a made up company.",
+    "rect": [
+     0.2,
+     0.02,
+     0.77,
+     0.95
+    ],
+    "tag": "Every feature, start to finish"
+   }
+  ]
+ },
+ {
+  "id": "workspace",
+  "title": "Your private workspace",
+  "shot": "analytics",
+  "lines": [
+   {
+    "id": "workspace_01",
+    "text": "It opens inside your SmartVideo account. There is no separate login. Your plan signs you straight into your own private workspace, and nothing is shared with any other customer.",
+    "rect": [
+     0,
+     0.9,
+     0.19,
+     0.1
+    ],
+    "tag": "One account. Private workspace.",
+    "cam": [
+     0,
+     0,
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "id": "workspace_02",
+    "text": "The sidebar is your map. Analytics at the top. Then the C R M, with Action required, Funnel and Sequences. Then Leads. Then Outreach across Email, LinkedIn and WhatsApp. Tables and Prospecting for your data. And Settings.",
+    "rect": [
+     0,
+     0,
+     0.19,
+     1
+    ],
+    "tag": "Everything in one sidebar",
+    "cam": [
+     0,
+     0,
+     0.5,
+     0.8
+    ]
+   }
+  ]
+ },
+ {
+  "id": "analytics",
+  "title": "Analytics",
+  "shot": "analytics",
+  "lines": [
+   {
+    "id": "analytics_01",
+    "text": "Start with Analytics. One page shows how conversations turn into meetings and customers, and which channels bring them in.",
+    "rect": [
+     0.2,
+     0.02,
+     0.77,
+     0.15
+    ],
+    "tag": "Analytics"
+   },
+   {
+    "id": "analytics_02",
+    "text": "Replies, positive replies, meetings, customers and your median first response time, each one compared with the previous period.",
+    "rect": [
+     0.2,
+     0.19,
+     0.78,
+     0.23
+    ],
+    "tag": "Replies \u00b7 Meetings \u00b7 Customers"
+   },
+   {
+    "id": "analytics_03",
+    "text": "Replies by sentiment show what people actually said, day by day, so you can see interest rise and fall.",
+    "rect": [
+     0.2,
+     0.42,
+     0.52,
+     0.5
+    ],
+    "tag": "Replies by sentiment"
+   },
+   {
+    "id": "analytics_04",
+    "text": "And Needs attention lists what is waiting right now. Action required, follow ups due, drafts to review, and any mailbox, LinkedIn or WhatsApp connection that has dropped.",
+    "rect": [
+     0.73,
+     0.42,
+     0.25,
+     0.5
+    ],
+    "tag": "Needs attention"
+   },
+   {
+    "id": "analytics_05",
+    "text": "Tabs for Email, LinkedIn and WhatsApp break the numbers down by channel.",
+    "rect": [
+     0.19,
+     0.115,
+     0.31,
+     0.05
+    ],
+    "tag": "Per-channel breakdown"
+   }
+  ]
+ },
+ {
+  "id": "actions",
+  "title": "Action required",
+  "shot": "action-required-queue",
+  "lines": [
+   {
+    "id": "actions_01",
+    "text": "Action required is your daily queue. Every reply, draft and follow up that needs a person's decision lands here.",
+    "rect": [
+     0.2,
+     0.02,
+     0.77,
+     0.12
+    ],
+    "tag": "Action required"
+   },
+   {
+    "id": "actions_02",
+    "text": "Counters show what is in the queue, the A I written drafts waiting for your approval, follow ups that are due, and any errors.",
+    "rect": [
+     0.2,
+     0.12,
+     0.77,
+     0.19
+    ],
+    "tag": "Queue \u00b7 Drafts \u00b7 Due \u00b7 Errors"
+   },
+   {
+    "id": "actions_03",
+    "text": "Each row shows the contact, how the reply was classified, like meeting requested or trial requested, their latest message, and the draft the A I prepared.",
+    "rect": [
+     0.2,
+     0.34,
+     0.77,
+     0.64
+    ],
+    "tag": "Every reply, classified"
+   },
+   {
+    "id": "actions_04",
+    "text": "Edit the draft, or send it with one click. Nothing the A I writes goes out without you.",
+    "rect": [
+     0.71,
+     0.44,
+     0.26,
+     0.54
+    ],
+    "tag": "AI drafts. You approve."
+   },
+   {
+    "id": "actions_05",
+    "text": "Filter by category, channel, action type or due time to work through the queue fast.",
+    "rect": [
+     0.48,
+     0.34,
+     0.5,
+     0.06
+    ],
+    "tag": "Filter the queue"
+   }
+  ]
+ },
+ {
+  "id": "funnel",
+  "title": "Funnel",
+  "shot": "pipeline-board",
+  "lines": [
+   {
+    "id": "funnel_01",
+    "text": "Funnel is your pipeline as a board. Pick a view, like Interested, not booked, and see every lead as a card in its stage column.",
+    "rect": [
+     0.2,
+     0.03,
+     0.3,
+     0.07
+    ],
+    "tag": "Funnel board"
+   },
+   {
+    "id": "funnel_02",
+    "text": "Information requested. Case study. Meeting requested. Each card shows the latest message, what is due next, and whether it is overdue.",
+    "rect": [
+     0.2,
+     0.17,
+     0.78,
+     0.8
+    ],
+    "tag": "Every deal in its stage"
+   },
+   {
+    "id": "funnel_03",
+    "text": "The A I reply is ready on the card, so you can edit it or send it without leaving the board.",
+    "rect": [
+     0.2,
+     0.17,
+     0.25,
+     0.8
+    ],
+    "tag": "Reply from the card"
+   },
+   {
+    "id": "funnel_04",
+    "text": "Filter by stage, status, channel and last contact. Views are saved and shared with your team.",
+    "rect": [
+     0.2,
+     0.11,
+     0.62,
+     0.07
+    ],
+    "tag": "Saved, shared views"
+   }
+  ]
+ },
+ {
+  "id": "sequences",
+  "title": "Sequences",
+  "shot": "follow-up-sequences",
+  "lines": [
+   {
+    "id": "sequences_01",
+    "text": "Sequences are reusable follow up flows. Build one once, publish it, and assign it to the C R M categories that should use it.",
+    "rect": [
+     0.2,
+     0.02,
+     0.78,
+     0.1
+    ],
+    "tag": "Follow-up sequences"
+   },
+   {
+    "id": "sequences_02",
+    "text": "See how many are published, how many are in use, and which are not assigned yet.",
+    "rect": [
+     0.2,
+     0.14,
+     0.77,
+     0.2
+    ],
+    "tag": "Published \u00b7 In use \u00b7 Unassigned"
+   },
+   {
+    "id": "sequences_03",
+    "text": "Each sequence lists its steps and where it is used. After the meeting. Book the meeting. Bump after out of office. A customer check in.",
+    "rect": [
+     0.2,
+     0.5,
+     0.25,
+     0.48
+    ],
+    "tag": "Ready-made flows"
+   },
+   {
+    "id": "sequences_04",
+    "text": "The auto send switch decides who is in control. Leave it off and every reply waits for your approval. Turn it on and the follow ups send themselves. And steps stop the moment a lead replies.",
+    "rect": [
+     0.73,
+     0.5,
+     0.15,
+     0.48
+    ],
+    "tag": "Auto-send: your choice"
+   }
+  ]
+ },
+ {
+  "id": "leads",
+  "title": "Leads",
+  "shot": "leads-database",
+  "lines": [
+   {
+    "id": "leads_01",
+    "text": "Leads is one searchable database of every person you can reach.",
+    "rect": [
+     0.2,
+     0.02,
+     0.5,
+     0.1
+    ],
+    "tag": "Leads"
+   },
+   {
+    "id": "leads_02",
+    "text": "Each row shows the person, their company, the channels you can reach them on, the outreach they are in, and their C R M status, with A I notes like action required or due dates.",
+    "rect": [
+     0.2,
+     0.17,
+     0.77,
+     0.8
+    ],
+    "tag": "Person \u00b7 Company \u00b7 Channels \u00b7 Status"
+   },
+   {
+    "id": "leads_03",
+    "text": "Search and filter your people, and save the views you use most.",
+    "rect": [
+     0.47,
+     0.2,
+     0.5,
+     0.05
+    ],
+    "tag": "Search \u00b7 Filter \u00b7 Saved views"
+   },
+   {
+    "id": "leads_04",
+    "text": "Bring in your own list. Import people from a C S V or Excel file, map your columns to lead fields, and check the preview before you confirm.",
+    "rect": [
+     0.88,
+     0.02,
+     0.1,
+     0.06
+    ],
+    "tag": "Import CSV or Excel"
+   }
+  ]
+ },
+ {
+  "id": "companies",
+  "title": "Companies",
+  "shot": "companies",
+  "lines": [
+   {
+    "id": "companies_01",
+    "text": "The Companies tab groups the same people by employer. Here are eighty four companies, with how many people you have at each, and the campaigns they are in.",
+    "rect": [
+     0.2,
+     0.17,
+     0.77,
+     0.8
+    ],
+    "tag": "Companies"
+   },
+   {
+    "id": "companies_02",
+    "text": "So you can reach several people at one company, without losing the thread.",
+    "rect": [
+     0.42,
+     0.25,
+     0.1,
+     0.72
+    ],
+    "tag": "Several contacts per company"
+   },
+   {
+    "id": "companies_03",
+    "text": "Links to each company's site and LinkedIn are one click away.",
+    "rect": [
+     0.82,
+     0.25,
+     0.15,
+     0.72
+    ],
+    "tag": "Site + LinkedIn links"
+   }
+  ]
+ },
+ {
+  "id": "tables",
+  "title": "Tables and enrichment",
+  "shot": "tables-and-enrichment",
+  "lines": [
+   {
+    "id": "tables_01",
+    "text": "Tables are spreadsheets for your data. Organize workbooks and folders for account research, event lists, or inbound lead scoring.",
+    "rect": [
+     0.2,
+     0.11,
+     0.77,
+     0.34
+    ],
+    "tag": "Tables"
+   },
+   {
+    "id": "tables_02",
+    "text": "Then add A I or lookup columns that enrich every row in bulk, like a company summary or a verified email, before you contact anyone.",
+    "rect": [
+     0.2,
+     0.17,
+     0.77,
+     0.3
+    ],
+    "tag": "AI + lookup enrichment"
+   },
+   {
+    "id": "tables_03",
+    "text": "Drag a row onto a folder to file it. Enrichment providers use their own keys in settings, and any column they cannot fill simply stays blank.",
+    "rect": [
+     0.2,
+     0.46,
+     0.5,
+     0.05
+    ],
+    "tag": "Drag to organize"
+   }
+  ]
+ },
+ {
+  "id": "email",
+  "title": "Email campaigns",
+  "shot": "email-campaigns",
+  "lines": [
+   {
+    "id": "email_01",
+    "text": "Email campaigns are the core of outbound. Create a campaign, write or generate each step, pick your leads and the mailboxes that send, and start it.",
+    "rect": [
+     0.2,
+     0.02,
+     0.78,
+     0.1
+    ],
+    "tag": "Create a campaign"
+   },
+   {
+    "id": "email_02",
+    "text": "At the top, active campaigns, leads, emails sent and replies, with your reply rate.",
+    "rect": [
+     0.2,
+     0.12,
+     0.77,
+     0.2
+    ],
+    "tag": "Sends \u00b7 Replies \u00b7 Reply rate"
+   },
+   {
+    "id": "email_03",
+    "text": "Every campaign shows its leads, how many have been sent, replies, and when the last email went out.",
+    "rect": [
+     0.2,
+     0.32,
+     0.77,
+     0.62
+    ],
+    "tag": "Every campaign at a glance"
+   },
+   {
+    "id": "email_04",
+    "text": "Filter by active, paused, draft or completed. Pause one, finish one, or keep a draft until you are ready.",
+    "rect": [
+     0.2,
+     0.41,
+     0.3,
+     0.06
+    ],
+    "tag": "Active \u00b7 Paused \u00b7 Draft \u00b7 Done"
+   }
+  ]
+ },
+ {
+  "id": "inbox",
+  "title": "Master Inbox",
+  "shot": "email-inbox",
+  "lines": [
+   {
+    "id": "inbox_01",
+    "text": "The Master Inbox brings every email reply from every connected mailbox into one place.",
+    "rect": [
+     0.2,
+     0.02,
+     0.78,
+     0.1
+    ],
+    "tag": "Master Inbox"
+   },
+   {
+    "id": "inbox_02",
+    "text": "Replies are classified by what the person meant. Trial requested. Information requested. Meeting done. Not required right now.",
+    "rect": [
+     0.2,
+     0.12,
+     0.24,
+     0.85
+    ],
+    "tag": "Replies classified by intent"
+   },
+   {
+    "id": "inbox_03",
+    "text": "Open a thread and the details panel shows their C R M record. Stage, sequence, next step, last reply, the whole conversation, and the contact.",
+    "rect": [
+     0.77,
+     0.12,
+     0.2,
+     0.85
+    ],
+    "tag": "Full CRM record, beside the thread"
+   },
+   {
+    "id": "inbox_04",
+    "text": "And right there, the A I reply is ready. Review the draft, edit it, and send. You approve every message.",
+    "rect": [
+     0.46,
+     0.75,
+     0.3,
+     0.16
+    ],
+    "tag": "AI reply ready. You approve."
+   }
+  ]
+ },
+ {
+  "id": "linkedin",
+  "title": "LinkedIn campaigns",
+  "shot": "linkedin-campaigns",
+  "lines": [
+   {
+    "id": "linkedin_01",
+    "text": "LinkedIn campaigns run connection requests and follow up messages as a sequence, from your connected LinkedIn accounts. The same way as email, for people who do not answer email.",
+    "rect": [
+     0.2,
+     0.02,
+     0.78,
+     0.1
+    ],
+    "tag": "LinkedIn outreach"
+   },
+   {
+    "id": "linkedin_02",
+    "text": "Track leads, invites sent, acceptance rate and replies.",
+    "rect": [
+     0.2,
+     0.12,
+     0.77,
+     0.19
+    ],
+    "tag": "Invited \u00b7 Accepted \u00b7 Replied"
+   },
+   {
+    "id": "linkedin_03",
+    "text": "Each campaign shows its senders, and how many leads are not invited, invited, accepted and replied.",
+    "rect": [
+     0.2,
+     0.34,
+     0.77,
+     0.34
+    ],
+    "tag": "Funnel per campaign"
+   },
+   {
+    "id": "linkedin_04",
+    "text": "Campaigns, Messages and Search all live under LinkedIn in the sidebar.",
+    "rect": [
+     0.01,
+     0.47,
+     0.16,
+     0.14
+    ],
+    "tag": "Campaigns \u00b7 Messages \u00b7 Search",
+    "cam": [
+     0,
+     0.2,
+     0.5,
+     0.7
+    ]
+   }
+  ]
+ },
+ {
+  "id": "whatsapp",
+  "title": "WhatsApp campaigns",
+  "shot": "whatsapp-campaigns",
+  "lines": [
+   {
+    "id": "whatsapp_01",
+    "text": "WhatsApp message campaigns work the same way, for leads who have a phone number. Use the channel your market actually answers on.",
+    "rect": [
+     0.2,
+     0.02,
+     0.6,
+     0.12
+    ],
+    "tag": "WhatsApp outreach"
+   },
+   {
+    "id": "whatsapp_02",
+    "text": "See leads, how many were messaged, replied, and your reply rate, and which numbers send each campaign.",
+    "rect": [
+     0.2,
+     0.14,
+     0.77,
+     0.2
+    ],
+    "tag": "Messaged \u00b7 Replied \u00b7 Reply rate"
+   },
+   {
+    "id": "whatsapp_03",
+    "text": "A reply on any channel stops the sequence, so nobody gets chased after they have answered. Call campaigns and a messages inbox sit right here too.",
+    "rect": [
+     0.01,
+     0.53,
+     0.17,
+     0.1
+    ],
+    "tag": "Replies stop the sequence",
+    "cam": [
+     0,
+     0.2,
+     0.5,
+     0.7
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tasks",
+  "title": "Tasks",
+  "shot": "tasks",
+  "lines": [
+   {
+    "id": "tasks_01",
+    "text": "Tasks keep the human steps next to the automated ones. Calls, manual messages and follow ups, with due dates, so nothing falls between steps.",
+    "rect": [
+     0.2,
+     0.02,
+     0.77,
+     0.1
+    ],
+    "tag": "Tasks"
+   },
+   {
+    "id": "tasks_02",
+    "text": "They come from a sequence, or you add one from any thread in the inbox. Search, and filter by pending or done.",
+    "rect": [
+     0.2,
+     0.14,
+     0.24,
+     0.84
+    ],
+    "tag": "Created by sequences or by you"
+   },
+   {
+    "id": "tasks_03",
+    "text": "Open a task to read or edit it, and move through the list with keyboard shortcuts.",
+    "rect": [
+     0.55,
+     0.64,
+     0.3,
+     0.05
+    ],
+    "tag": "Keyboard shortcuts"
+   }
+  ]
+ },
+ {
+  "id": "knowledge",
+  "title": "Knowledge base",
+  "shot": "knowledge-base",
+  "lines": [
+   {
+    "id": "knowledge_01",
+    "text": "In Settings, Knowledge is where the A I learns your business. Add documents with your product facts, pricing, objection handling and case studies.",
+    "rect": [
+     0.38,
+     0.04,
+     0.58,
+     0.74
+    ],
+    "tag": "Knowledge base"
+   },
+   {
+    "id": "knowledge_02",
+    "text": "Mark a document Always included and it goes into every draft. The A I can only use what you add here, so better source material means fewer generic messages.",
+    "rect": [
+     0.38,
+     0.18,
+     0.58,
+     0.6
+    ],
+    "tag": "Always-included documents"
+   }
+  ]
+ },
+ {
+  "id": "mailboxes",
+  "title": "Connect your mailboxes",
+  "shot": "connect-your-mailboxes",
+  "lines": [
+   {
+    "id": "mailboxes_01",
+    "text": "Connect the mailboxes you send from in Settings, Email. Every email campaign sends from the mailboxes you connect here.",
+    "rect": [
+     0.38,
+     0.04,
+     0.58,
+     0.2
+    ],
+    "tag": "Email accounts"
+   },
+   {
+    "id": "mailboxes_02",
+    "text": "See how many are connected, which need attention, how many have sent today, and how much capacity is left.",
+    "rect": [
+     0.38,
+     0.2,
+     0.58,
+     0.22
+    ],
+    "tag": "Connected \u00b7 Sent today \u00b7 Capacity left"
+   },
+   {
+    "id": "mailboxes_03",
+    "text": "Each mailbox has its own daily limit and sending hours in its own time zone, so you stay at a safe volume. Pair it with Smart Warmup A I to warm those mailboxes up before you scale.",
+    "rect": [
+     0.38,
+     0.43,
+     0.58,
+     0.55
+    ],
+    "tag": "Per-mailbox limits + sending hours"
+   }
+  ]
+ },
+ {
+  "id": "settings",
+  "title": "Settings",
+  "shot": "knowledge-base",
+  "lines": [
+   {
+    "id": "settings_01",
+    "text": "Settings covers the rest of your organization. Members and teams, A P I keys, A I assistants and instructions, your A I provider, lead categories and columns, and appearance.",
+    "rect": [
+     0.2,
+     0.09,
+     0.15,
+     0.77
+    ],
+    "tag": "Members \u00b7 Teams \u00b7 API keys \u00b7 AI provider"
+   }
+  ]
+ },
+ {
+  "id": "outro",
+  "title": "SmartAgentSDR",
+  "shot": "pipeline-board",
+  "lines": [
+   {
+    "id": "outro_01",
+    "text": "That is SmartAgentSDR. Leads and enrichment. Email, LinkedIn and WhatsApp outreach. An A I inbox, sequences, tasks, a pipeline board, analytics and a knowledge base. All in your own private workspace.",
+    "rect": [
+     0.2,
+     0.03,
+     0.78,
+     0.94
+    ],
+    "tag": "Your AI sales rep"
+   },
+   {
+    "id": "outro_02",
+    "text": "Click the upgrade button on this page to get SmartAgentSDR, and put your outreach on autopilot.",
+    "rect": [
+     0.2,
+     0.17,
+     0.78,
+     0.8
+    ],
+    "tag": "Get SmartAgentSDR"
+   }
+  ]
+ }
+]

@@ -11,7 +11,10 @@
  * `formOptions` is optional and absent from existing designs, so saved pages and designs are unchanged until it is used.
  */
 import React, { useEffect, useState } from 'react';
+import VpTip from '@/src/apps/video-pages/VpTip';
 import { personalizerTokens, leadPayload } from './optinForm.jsx';
+import { sanitizeAfterSubmit, sanitizeAfterRules, matchAfterRule, RULE_OPS, MAX_AFTER_RULES } from '../enhance/sales.js';
+import { QUALIFICATION_PRESETS } from '../enhance/formRules.js';
 
 export const FORM_KINDS = [
   { label: 'Lead Generator (boxes are optional unless marked required)', value: 'lead-generator' },
@@ -28,11 +31,11 @@ const T = (label) => ({ type: 'text', label });
 
 export const FORM_OPTION_DEFAULTS = {
   kind: 'lead-generator', gate: false, skip: false, skipText: 'Skip', askEveryVisit: false,
-  afterAction: 'message', afterUrl: '', afterButtonText: 'Continue',
+  afterAction: 'message', afterUrl: '', afterButtonText: 'Continue', afterRules: [],
   privacyLink: '', privacyLinkText: 'Privacy policy',
   pointer: false, pointerText: 'Fill out your details to continue', pointerSeconds: 6,
   fbPixelId: '', gaMeasurementId: '', tiktokPixelId: '', gtmId: '',
-  buttonColor: '', boxRadius: '',
+  buttonColor: '', boxRadius: '', qualification: '',
 };
 
 /** The Puck field shown inside the form's own component: "Lead form options". */
@@ -45,9 +48,22 @@ export const formOptionsField = () => ({
     skip: yesNo('Let visitors skip the form (when it is shown full screen)'),
     skipText: T('Skip button text'),
     askEveryVisit: yesNo('Ask returning visitors every visit'),
-    afterAction: { type: 'radio', label: 'After the form is sent', options: AFTER_ACTIONS },
+    afterAction: { type: 'radio', label: 'After the form is sent', options: AFTER_ACTIONS, labelIcon: <VpTip id="afterSubmit" /> },
     afterUrl: T('Thank-you button / redirect link (https)'),
     afterButtonText: T('Thank-you button text'),
+    afterRules: {
+      type: 'array', label: 'Rules: send some answers somewhere else (the first rule that matches wins; up to 5)', max: MAX_AFTER_RULES, labelIcon: <VpTip id="afterRules" />,
+      getItemSummary: (r) => (r?.key ? `${r.key} ${r.op === 'has_answer' ? 'has an answer' : `${(RULE_OPS.find((x) => x.value === r.op) || RULE_OPS[0]).label} ${r.value || '…'}`}` : 'New rule'),
+      defaultItemProps: { key: '', op: 'is', value: '', action: 'button', url: '', buttonText: 'Continue' },
+      arrayFields: {
+        key: T('When this box (its key, for example budget)'),
+        op: { type: 'select', label: 'Test', options: RULE_OPS },
+        value: T('this answer'),
+        action: { type: 'radio', label: 'Then', options: [{ label: 'Show a thank-you button', value: 'button' }, { label: 'Open another page', value: 'redirect' }] },
+        url: T('Where to (https link)'),
+        buttonText: T('Thank-you button text'),
+      },
+    },
     privacyLink: T('Privacy policy link (https)'),
     privacyLinkText: T('Privacy policy link text'),
     pointer: yesNo('Show a pointer (arrow and bubble) at the form'),
@@ -57,6 +73,7 @@ export const formOptionsField = () => ({
     gaMeasurementId: T('Google Analytics 4 id (G-XXXXXXXXXX)'),
     tiktokPixelId: T('TikTok Pixel id'),
     gtmId: T('Google Tag Manager id (GTM-XXXXXXX)'),
+    qualification: { type: 'select', label: 'Add a qualification question (last step)', options: [{ label: 'None', value: '' }, ...Object.values(QUALIFICATION_PRESETS).map((p) => ({ label: p.label, value: p.key }))] },
     buttonColor: T('Button colour override (#hex, empty = the design)'),
     boxRadius: { type: 'number', label: 'Box corner radius override (px, empty = the design)', min: 0, max: 40 },
   },
@@ -75,10 +92,11 @@ export function normalizeOptions(raw) {
     kind: ['lead-generator', 'list-builder', 'personalizer'].includes(o.kind) ? o.kind : d.kind,
     gate: o.gate === true, skip: o.skip === true, skipText: text(o.skipText, d.skipText, 30), askEveryVisit: o.askEveryVisit === true,
     afterAction: ['message', 'button', 'redirect'].includes(o.afterAction) ? o.afterAction : d.afterAction,
-    afterUrl: https(o.afterUrl), afterButtonText: text(o.afterButtonText, d.afterButtonText, 40),
+    afterUrl: https(o.afterUrl), afterButtonText: text(o.afterButtonText, d.afterButtonText, 40), afterRules: sanitizeAfterRules(o.afterRules),
     privacyLink: https(o.privacyLink), privacyLinkText: text(o.privacyLinkText, d.privacyLinkText, 40),
     pointer: o.pointer === true, pointerText: text(o.pointerText, d.pointerText, 80), pointerSeconds: Number.isFinite(Number(o.pointerSeconds)) ? Math.max(0, Math.min(30, Number(o.pointerSeconds))) : d.pointerSeconds,
     fbPixelId: text(o.fbPixelId, '', 20), gaMeasurementId: text(o.gaMeasurementId, '', 14), tiktokPixelId: text(o.tiktokPixelId, '', 32), gtmId: text(o.gtmId, '', 12),
+    qualification: Object.prototype.hasOwnProperty.call(QUALIFICATION_PRESETS, o.qualification) ? o.qualification : '',
     buttonColor: HEX.test(String(o.buttonColor || '').trim()) ? String(o.buttonColor).trim() : '',
     boxRadius: o.boxRadius !== '' && o.boxRadius != null && Number.isFinite(radius) ? Math.max(0, Math.min(40, radius)) : null,
   };
@@ -91,10 +109,20 @@ export const hasTracking = (o) => !!(o.fbPixelId || o.gaMeasurementId || o.tikto
 export const fieldRequired = (f, kind) => kind === 'list-builder' || !!f.required;
 
 /** Where a visitor goes after sending: nothing extra, a thank-you button, or a redirect (https only). */
-export const afterSubmitPlan = (o, rootForm = { action: 'message', url: '' }) => {
+export const afterSubmitPlan = (o, rootForm = { action: 'message', url: '' }, answers = null) => {
+  // Conversion action rules (VP-090): what the visitor typed can send them somewhere else; the first matching rule wins, otherwise the normal plan below.
+  const hit = answers ? matchAfterRule(o.afterRules, answers) : null;
+  if (hit) return hit.action === 'redirect' ? { action: 'redirect', url: hit.url, text: '', rule: hit.id } : { action: 'button', url: hit.url, text: hit.buttonText, rule: hit.id };
   if (o.afterAction === 'button' && o.afterUrl) return { action: 'button', url: o.afterUrl, text: o.afterButtonText };
   if (o.afterAction === 'redirect' && o.afterUrl) return { action: 'redirect', url: o.afterUrl, text: '' };
   if (rootForm.action === 'redirect' && /^https:/i.test(rootForm.url || '')) return { action: 'redirect', url: rootForm.url, text: '' };
+  // Page-wide extras (checked by sanitizeAfterSubmit): a booking link, a download, or a scroll to a section.
+  if (['calendar', 'download', 'scroll'].includes(rootForm.action)) {
+    const x = sanitizeAfterSubmit({ kind: rootForm.action, url: rootForm.url, value: rootForm.url });
+    if (x.kind === 'calendar') return { action: 'button', url: x.url, text: 'Book a time' };
+    if (x.kind === 'download') return { action: 'button', url: x.url, text: 'Download' };
+    if (x.kind === 'scroll') return { action: 'scroll', url: x.value, text: '' };
+  }
   return { action: 'message', url: '', text: '' };
 };
 

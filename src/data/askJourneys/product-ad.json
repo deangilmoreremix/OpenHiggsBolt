@@ -1,0 +1,105 @@
+{
+  "id": "product-ad",
+  "title": "Make a product ad video",
+  "goal": "You end up with a short product ad video (an .mp4 file) built from a polished photo of your own product, with an optional music or voice track you made yourself.",
+  "bestFor": "Shop owners and marketers who have one picture of a product and want a short ad without filming anything.",
+  "whatYouNeed": [
+    "A MuAPI key saved in Settings (Photo Studio, Marketing Studio, Audio Studio and Edit Studio all generate through it), and an account with SmartVideo GO access for Photo Studio.",
+    "One picture of your product: a PNG, JPEG or WebP file, or a public web address that opens the picture directly.",
+    "A short ad script (what the ad should show and say), for example one or two sentences about the product.",
+    "Optional: an idea for a music or voice track, for example a music style or the sentence to be spoken."
+  ],
+  "studios": ["photo-studio", "marketing", "audio", "edit"],
+  "steps": [
+    {
+      "n": 1,
+      "studio": "photo-studio",
+      "action": "Turn your product picture into a styled product photo (optional if your picture already looks good).",
+      "buttons": ["Product image URL", "Upload", "Generate photoshoot", "Open"],
+      "details": "Open Photo Studio at /photo-studio. Click a category (for example General), then one of its five style buttons (for example Studio white). You must pick a style, or Generate photoshoot stays greyed out. Paste your picture address into Product image URL, or click Upload and choose a PNG, JPEG or WebP file. Click Generate photoshoot and wait for the spinner to stop. If a red message appears, check your MuAPI key and that the picture link is public, then try again.",
+      "result": "One product photo shown in a panel under the button and listed under Recent photoshoots. There is no download button.",
+      "handoff": "Click Open under the photo. It opens in a new browser tab, where you save it to your computer with your browser. You will upload that file in the next step."
+    },
+    {
+      "n": 2,
+      "studio": "marketing",
+      "action": "Make the ad video from your photo and a short script.",
+      "buttons": ["Upload Product", "Video Format Presets", "Aspect Ratio", "Resolution", "Duration", "Launch", "Download"],
+      "details": "Open Marketing Studio at /studio/marketing. Click the first round button (Upload Product) and choose the photo you saved; JPG, PNG and WEBP up to 10MB are accepted. Type your script in the big box; write @image1 where you mean the product. Pick a video format (UGC, Tutorial, Unboxing, Hyper Motion, Product Review or TV Spot), then an aspect ratio, resolution (720p or 1080p) and a duration from 4s to 15s. Click Launch and wait while it shows Generating.... A popup asks for a script or product image if either is missing.",
+      "result": "The finished ad opens full screen and is added at the top of the gallery on the same page. Downloaded files are named marketing-ad-<number>.mp4.",
+      "handoff": "Hover the ad in the gallery and click Download to keep the file. Marketing Studio does not take an audio file, so any music or voice has to be added in a later step."
+    },
+    {
+      "n": 3,
+      "studio": "audio",
+      "action": "Optional: make a music track or a voice-over to go with the ad.",
+      "buttons": ["Audio Model", "Generate Track", "Save", "New Generation"],
+      "details": "Open Audio Studio at /studio/audio. Under Audio Model pick a model; the fields below change with it. Suno Create Music only needs Style (for example Pop or Jazz). Minimax Speech HD / Turbo needs a Prompt (the words to speak) and a Voice ID. Look at the Estimated cost line, then click Generate Track and wait for the player to appear. If a field is missing you get Please complete the required field followed by its name. Press Play to listen, then click Save to download an mp3.",
+      "result": "One audio track in the player under Now Playing, an mp3 file after you click Save, and a card under Generation History.",
+      "handoff": "Keep the mp3. In Edit Studio you can pick it from the Saved button of an audio box, or upload the mp3 file there (mp3, wav or webm, up to 10 MB)."
+    },
+    {
+      "n": 4,
+      "studio": "edit",
+      "action": "Optional: finish the ad in Edit Studio with the AI Video Editor, using your audio as a reference.",
+      "buttons": ["AI Video Editor", "Source video", "Saved", "Generate", "Download"],
+      "details": "Open Edit Studio at /studio/edit and click the AI Video Editor card. In the Source video box, drop your ad file, click Saved and pick the ad under Videos, or paste a video link (MP4, WebM or MOV, up to 50 MB) and click Add. If the model shows an Audio box, add your mp3 there with Saved or by uploading it. Type what to change in the Prompt box, such as the lighting or the setting, then click Generate. This asks the AI to edit the whole video, so the result can differ from your original ad; keep the original file. For a simpler fix, the Watermark Remover card removes logos and text from a video.",
+      "result": "An edited video in the Result panel, with Download, Use as input and Add to Video Page under it. It is also kept in the This session strip while you stay on the page.",
+      "handoff": "Click Download to save the final video. To run another pass, click Use as input to send it into the first video box."
+    }
+  ],
+  "checkpoints": [
+    "After step 1, the photo shows your real product (shape and colour) in the style you picked, and you have saved it as a file.",
+    "After step 2, the ad plays full screen and you have downloaded the .mp4.",
+    "After step 3 (if you did it), the mp3 plays under Now Playing and you clicked Save.",
+    "After step 4 (if you did it), you compared the edited video with your original ad and kept the better one."
+  ],
+  "troubleshooting": [
+    {
+      "problem": "Generate photoshoot is greyed out.",
+      "fix": "Click one style button, add a product image (paste an address or click Upload), and check your MuAPI key is saved in Settings. Changing the category clears the style, so click a style again."
+    },
+    {
+      "problem": "The product in the photo does not look like mine.",
+      "fix": "Use a clear, well-lit picture on a plain background, and make sure a pasted link opens the image directly without a login. Or upload the file instead."
+    },
+    {
+      "problem": "Marketing Studio says Please upload a product image or Please enter an ad script.",
+      "fix": "Both are required. Upload the photo with the first round button (Upload Product) and type your script in the big box, then click Launch again."
+    },
+    {
+      "problem": "The audio step says Please complete the required field.",
+      "fix": "Fill the field it names. Each Audio Model has its own required fields, for example Style for Suno Create Music, or Prompt and Voice ID for the speech models."
+    },
+    {
+      "problem": "Edit Studio refuses my file.",
+      "fix": "Check the type and size: images JPG, PNG or WebP up to 10 MB, videos MP4, WebM or MOV up to 50 MB, audio MP3, WAV or WebM up to 10 MB. A pasted link must start with http:// or https://."
+    }
+  ],
+  "relatedJourneys": [],
+  "sourceFiles": [
+    "src/data/askKb/photo-studio.json",
+    "src/data/askKb/marketing.json",
+    "src/data/askKb/audio.json",
+    "src/data/askKb/edit.json",
+    "app/(brand-studio)/photo-studio/page.tsx",
+    "packages/studio/src/components/MarketingStudio.jsx",
+    "packages/studio/src/messages/en/marketingStudio.json",
+    "packages/studio/src/messages/en/audioStudio.json",
+    "packages/studio/src/components/AssetLibraryButton.jsx",
+    "packages/studio/src/lib/assetStore.js",
+    "packages/studio/src/muapi.js",
+    "packages/studio/src/editTools.js",
+    "packages/studio/src/editToolRunner.js",
+    "packages/studio/src/components/edit/EditToolPlayground.jsx",
+    "packages/studio/src/models.js"
+  ],
+  "notConfirmed": [
+    "Photo Studio results are not saved to the shared Saved library by the code I read, so the Open then save then upload route is the only confirmed way to carry the photo into Marketing Studio.",
+    "Whether the ad made by Marketing Studio already contains sound or speech. Its request sends only a script, images and an optional video, with no audio file.",
+    "Whether the mp3 from Audio Studio becomes the actual soundtrack of the video in Edit Studio. The AI Video Editor model data describes an audio input as a reference that guides audio generation, not a mix-in, and I did not run it.",
+    "Whether the Audio box appears for every model in the AI Video Editor card. It appears only for models that declare an audio input; Seedance 2.5 Video Edit (the card's default) does in its model data.",
+    "That every finished generation lands in Saved. The code saves a result to the library on a best-effort basis, so use Download and upload if it is missing.",
+    "Cost of each generation, generation times, and which plan or access level unlocks each studio (not shown in the code I read; the Estimated cost figure in Audio Studio comes from a service)."
+  ]
+}

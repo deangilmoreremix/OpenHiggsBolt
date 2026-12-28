@@ -21,6 +21,30 @@ beforeEach(() => {
 });
 afterEach(() => { stopPersonalizeRails(); vi.useRealTimers(); document.body.innerHTML = ''; });
 
+describe('3D carousel hit-testing', () => {
+  it('lifts the tab and the compare bar a pixel forward, on the card before opening and again after the stage closes', async () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store, onPreviewApprove: vi.fn(), onPractice: vi.fn() });
+    await tick();
+    const rail = document.querySelector('[data-pz-rail]');
+    expect(rail.style.transform).toContain('translateZ(1px)');
+    const barOnCard = document.querySelector('[data-pz-viewbar]');
+    expect(barOnCard).not.toBeNull();
+    expect(barOnCard.style.transform).toContain('translateZ(1px)');
+    expect(barOnCard.style.transform).toContain('translateX(-50%)');
+    rail.querySelector('button').click();
+    await tick();
+    expect(document.querySelector('[data-pz-stage-root]')).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await tick();
+    expect(document.querySelector('[data-pz-stage-root]')).toBeNull();
+    const barBack = document.querySelector('[data-pz-viewbar]');
+    expect(barBack).not.toBeNull();
+    expect(barBack.style.transform).toContain('translateZ(1px)');
+    expect(barBack.closest('[data-pz-frame]')).not.toBeNull();
+  });
+});
+
 describe('recipes', () => {
   it('only the landing page gets rails: other pages never do', async () => {
     document.body.removeAttribute('data-pz-scope');
@@ -239,5 +263,22 @@ describe('Preview and approve hand-off', () => {
     expect(assetsFromDetails(state)).toBeTruthy();
     expect(brandColorsFromDetails({ brand: { accent: 'red' } })).toBeUndefined();
     expect(assetsFromDetails({ brand: { logo: '' } })).toBeUndefined();
+  });
+});
+
+describe('Preview and approve hand-off from the practice studio', () => {
+  it('passes the studio settings to the card handler, and nothing extra from the rail', async () => {
+    const { registerPreviewApprove, defaultPreviewApprove } = await import('../handoff.js');
+    const fn = vi.fn().mockReturnValue(true);
+    registerPreviewApprove('x', fn);
+    document.body.innerHTML = CARD();
+    const frame = document.querySelector('[data-pz-frame]');
+    const state = { inputs: { firstName: 'Dana' } };
+    const settings = { videoTrimStart: 2, layers: [] };
+    await defaultPreviewApprove(frame, state, null, { previewSettings: settings });
+    expect(fn).toHaveBeenLastCalledWith(state, null, { previewSettings: settings });
+    // The rail path has no studio state: the handler is called with exactly the two arguments it always got.
+    await defaultPreviewApprove(frame, state, null);
+    expect(fn.mock.calls[1]).toEqual([state, null]);
   });
 });

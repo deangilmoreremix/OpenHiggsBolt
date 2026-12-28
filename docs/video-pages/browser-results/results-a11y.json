@@ -1,0 +1,4179 @@
+{
+ "tool": "axe-core 4.11.3",
+ "tags": [
+  "wcag2a",
+  "wcag2aa"
+ ],
+ "widths": [
+  1280,
+  390
+ ],
+ "note": "Published /p/<id> pages, one per design. No rule disabled, no selector excluded. Third-party iframes are not entered (axe runs in the top frame only).",
+ "before": {
+  "puck-starter": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-leadiq": {
+   "390": {
+    "violations": 1,
+    "nodes": 4,
+    "rules": {
+     "aria-required-children": 4
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 4,
+    "rules": {
+     "aria-required-children": 4
+    }
+   }
+  },
+  "puck-lead": {
+   "390": {
+    "violations": 2,
+    "nodes": 7,
+    "rules": {
+     "aria-required-children": 3,
+     "color-contrast": 4
+    }
+   },
+   "1280": {
+    "violations": 2,
+    "nodes": 7,
+    "rules": {
+     "aria-required-children": 3,
+     "color-contrast": 4
+    }
+   }
+  },
+  "puck-reach": {
+   "390": {
+    "violations": 2,
+    "nodes": 5,
+    "rules": {
+     "color-contrast": 4,
+     "scrollable-region-focusable": 1
+    }
+   },
+   "1280": {
+    "violations": 2,
+    "nodes": 4,
+    "rules": {
+     "color-contrast": 3,
+     "scrollable-region-focusable": 1
+    }
+   }
+  },
+  "puck-persona": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-spark": {
+   "390": {
+    "violations": 2,
+    "nodes": 4,
+    "rules": {
+     "aria-required-children": 3,
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 2,
+    "nodes": 4,
+    "rules": {
+     "aria-required-children": 3,
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-mono": {
+   "390": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   }
+  },
+  "puck-poster": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-local": {
+   "390": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   }
+  },
+  "puck-enterprise": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-neon": {
+   "390": {
+    "violations": 2,
+    "nodes": 4,
+    "rules": {
+     "aria-required-children": 3,
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 2,
+    "nodes": 4,
+    "rules": {
+     "aria-required-children": 3,
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pb-agent": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-eats": {
+   "390": {
+    "violations": 1,
+    "nodes": 2,
+    "rules": {
+     "color-contrast": 2
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 2,
+    "rules": {
+     "color-contrast": 2
+    }
+   }
+  },
+  "puck-pb-auto": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pb-health": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pb-creator": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pb-pro": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-agency": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pb-shop": {
+   "390": {
+    "violations": 1,
+    "nodes": 9,
+    "rules": {
+     "color-contrast": 9
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 9,
+    "rules": {
+     "color-contrast": 9
+    }
+   }
+  },
+  "puck-pb-enterprise": {
+   "390": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   }
+  },
+  "puck-pb-analytics": {
+   "390": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   }
+  },
+  "puck-pa-estate": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-bistro": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pa-motors": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pa-business": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pa-travel": {
+   "390": {
+    "violations": 1,
+    "nodes": 9,
+    "rules": {
+     "color-contrast": 9
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 9,
+    "rules": {
+     "color-contrast": 9
+    }
+   }
+  },
+  "puck-pa-fitness": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-learn": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-local": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pa-spa": {
+   "390": {
+    "violations": 1,
+    "nodes": 7,
+    "rules": {
+     "color-contrast": 7
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 7,
+    "rules": {
+     "color-contrast": 7
+    }
+   }
+  },
+  "puck-pa-creative": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-results": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-realtor": {
+   "390": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   }
+  },
+  "puck-dreamhome": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-plumbing": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pc-pest": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-landscape": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-cleaning": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-vet": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-vision": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-insurance": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-preschool": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-moving": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pc-solar": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-dental": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-chiro": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pd-medspa": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pd-salon": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-restaurant": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pc-roofing": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pc-hvac": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-detailing": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-realestate": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-gym": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-septic-long": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pc-septic-short": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pc-radon-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-radon-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-crawl-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-crawl-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-tub-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-tub-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-pool-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-pool-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-drone-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-grooming-short": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pd-drone-long": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pd-grooming-long": {
+   "390": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   }
+  },
+  "puck-pd-bees-long": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pd-grease-long": {
+   "390": {
+    "violations": 1,
+    "nodes": 2,
+    "rules": {
+     "color-contrast": 2
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 2,
+    "rules": {
+     "color-contrast": 2
+    }
+   }
+  },
+  "puck-pd-backflow-long": {
+   "390": {
+    "violations": 1,
+    "nodes": 3,
+    "rules": {
+     "color-contrast": 3
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 2,
+    "rules": {
+     "color-contrast": 2
+    }
+   }
+  },
+  "puck-pc-crawl-beforeafter": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-septic-elite": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-septic-pumping": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pd-crawl-worker": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pd-crawl-neon": {
+   "390": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   },
+   "1280": {
+    "violations": 1,
+    "nodes": 1,
+    "rules": {
+     "color-contrast": 1
+    }
+   }
+  },
+  "puck-pc-bees-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  }
+ },
+ "beforeDetail": {
+  "puck-starter": {
+   "390": [],
+   "1280": []
+  },
+  "puck-leadiq": {
+   "390": [
+    {
+     "rule": "aria-required-children",
+     "impact": "critical",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">S</i><b>Sarah Chen</b></span><span>Acme Co.</span><span>100% watched</span><span class=\"",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(3)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">J</i><b>James Miller</b></span><span>BrightTech</span><span>87% watched</span><span clas",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(4)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">E</i><b>Elena Rodriguez</b></span><span>GrowthLabs</span><span>72% watched</span><span c",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "aria-required-children",
+     "impact": "critical",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">S</i><b>Sarah Chen</b></span><span>Acme Co.</span><span>100% watched</span><span class=\"",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(3)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">J</i><b>James Miller</b></span><span>BrightTech</span><span>87% watched</span><span clas",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(4)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">E</i><b>Elena Rodriguez</b></span><span>GrowthLabs</span><span>72% watched</span><span c",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-lead": {
+   "390": [
+    {
+     "rule": "aria-required-children",
+     "impact": "critical",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">A</i><b>Alex Carter</b></span><span>Acme Co.</span><span class=\"pk-pill\">Qualified</span",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(3)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">T</i><b>Taylor Reed</b></span><span>NovaTech</span><span class=\"pk-pill\">In Progress</sp",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(4)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">M</i><b>Morgan Lee</b></span><span>BrightPath</span><span class=\"pk-pill\">New</span></di",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      }
+     ]
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": ".pk-kpi-cell:nth-child(1) > b",
+       "html": "<b>2,847</b>",
+       "why": "Element has insufficient color contrast of 3.59 (foreground color: #2b7de9, background color: #eaf3ff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-kpi-cell:nth-child(2) > b",
+       "html": "<b>+42%</b>",
+       "why": "Element has insufficient color contrast of 2.9 (foreground color: #1fa463, background color: #e6f8ee, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2) > .pk-pill",
+       "html": "<span class=\"pk-pill\">Qualified</span>",
+       "why": "Element has insufficient color contrast of 3.81 (foreground color: #1c8a55, background color: #dff5e8, font size: 8.3pt (11px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "aria-required-children",
+     "impact": "critical",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">A</i><b>Alex Carter</b></span><span>Acme Co.</span><span class=\"pk-pill\">Qualified</span",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(3)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">T</i><b>Taylor Reed</b></span><span>NovaTech</span><span class=\"pk-pill\">In Progress</sp",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(4)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">M</i><b>Morgan Lee</b></span><span>BrightPath</span><span class=\"pk-pill\">New</span></di",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      }
+     ]
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": ".pk-kpi-cell:nth-child(1) > b",
+       "html": "<b>2,847</b>",
+       "why": "Element has insufficient color contrast of 3.59 (foreground color: #2b7de9, background color: #eaf3ff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-kpi-cell:nth-child(2) > b",
+       "html": "<b>+42%</b>",
+       "why": "Element has insufficient color contrast of 2.9 (foreground color: #1fa463, background color: #e6f8ee, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2) > .pk-pill",
+       "html": "<span class=\"pk-pill\">Qualified</span>",
+       "why": "Element has insufficient color contrast of 3.81 (foreground color: #1c8a55, background color: #dff5e8, font size: 8.3pt (11px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-reach": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "samples": [
+      {
+       "target": ".rc-logo:nth-child(1)",
+       "html": "<li class=\"rc-logo\">HubSpot</li>",
+       "why": "Element has insufficient color contrast of 3.07 (foreground color: #ff5c35, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".rc-logo:nth-child(2)",
+       "html": "<li class=\"rc-logo\">salesforce</li>",
+       "why": "Element has insufficient color contrast of 2.92 (foreground color: #00a1e0, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".rc-logo:nth-child(5)",
+       "html": "<li class=\"rc-logo\">shopify</li>",
+       "why": "Element has insufficient color contrast of 3.87 (foreground color: #5e8e3e, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".rc-q-track",
+       "html": "<div class=\"rc-q-track\">",
+       "why": "Element should have focusable content"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".rc-logo:nth-child(1)",
+       "html": "<li class=\"rc-logo\">HubSpot</li>",
+       "why": "Element has insufficient color contrast of 3.07 (foreground color: #ff5c35, background color: #ffffff, font size: 12.8pt (17px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".rc-logo:nth-child(2)",
+       "html": "<li class=\"rc-logo\">salesforce</li>",
+       "why": "Element has insufficient color contrast of 2.92 (foreground color: #00a1e0, background color: #ffffff, font size: 12.8pt (17px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".rc-logo:nth-child(5)",
+       "html": "<li class=\"rc-logo\">shopify</li>",
+       "why": "Element has insufficient color contrast of 3.87 (foreground color: #5e8e3e, background color: #ffffff, font size: 12.8pt (17px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "rule": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".rc-q-track",
+       "html": "<div class=\"rc-q-track\">",
+       "why": "Element should have focusable content"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-persona": {
+   "390": [],
+   "1280": []
+  },
+  "puck-spark": {
+   "390": [
+    {
+     "rule": "aria-required-children",
+     "impact": "critical",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(1)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">A</i><b>Alex M.</b></span><span>Marketing Agency</span><span class=\"pk-pill\">Viewed</spa",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">J</i><b>Jamie R.</b></span><span>Real Estate</span><span class=\"pk-pill\">Clicked</span><",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(3)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">T</i><b>Taylor K.</b></span><span>SaaS Startup</span><span class=\"pk-pill\">Replied</span",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      }
+     ]
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Schedule a Demo</a>",
+       "why": "Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #fb5a5f, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "aria-required-children",
+     "impact": "critical",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(1)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">A</i><b>Alex M.</b></span><span>Marketing Agency</span><span class=\"pk-pill\">Viewed</spa",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">J</i><b>Jamie R.</b></span><span>Real Estate</span><span class=\"pk-pill\">Clicked</span><",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(3)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">T</i><b>Taylor K.</b></span><span>SaaS Startup</span><span class=\"pk-pill\">Replied</span",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      }
+     ]
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Schedule a Demo</a>",
+       "why": "Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #fb5a5f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-mono": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": "div:nth-child(1) > em",
+       "html": "<em>↑ +67%</em>",
+       "why": "Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 6.4pt (8.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "div:nth-child(2) > em",
+       "html": "<em>↑ +12.6 pp</em>",
+       "why": "Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 6.4pt (8.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "div:nth-child(3) > em",
+       "html": "<em>↑ +58%</em>",
+       "why": "Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 6.4pt (8.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": "div:nth-child(1) > em",
+       "html": "<em>↑ +67%</em>",
+       "why": "Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 6.4pt (8.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "div:nth-child(2) > em",
+       "html": "<em>↑ +12.6 pp</em>",
+       "why": "Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 6.4pt (8.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "div:nth-child(3) > em",
+       "html": "<em>↑ +58%</em>",
+       "why": "Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 6.4pt (8.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-poster": {
+   "390": [],
+   "1280": []
+  },
+  "puck-local": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-nav-login",
+       "html": "<span class=\"pk-nav-login\">Request Demo</span>",
+       "why": "Element has insufficient color contrast of 4.15 (foreground color: #d1560f, background color: #ffffff, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Schedule a Consultation</a>",
+       "why": "Element has insufficient color contrast of 4.15 (foreground color: #ffffff, background color: #d1560f, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".lc-news-form > .pk-btn.pk-btn--primary[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Sign Me Up</button>",
+       "why": "Element has insufficient color contrast of 4.15 (foreground color: #ffffff, background color: #d1560f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-nav-login",
+       "html": "<span class=\"pk-nav-login\">Request Demo</span>",
+       "why": "Element has insufficient color contrast of 4.15 (foreground color: #d1560f, background color: #ffffff, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Schedule a Consultation</a>",
+       "why": "Element has insufficient color contrast of 4.15 (foreground color: #ffffff, background color: #d1560f, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".lc-news-form > .pk-btn.pk-btn--primary[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Sign Me Up</button>",
+       "why": "Element has insufficient color contrast of 4.15 (foreground color: #ffffff, background color: #d1560f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-enterprise": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 4.12 (foreground color: #ffffff, background color: #1a7af0, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 4.12 (foreground color: #ffffff, background color: #1a7af0, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-neon": {
+   "390": [
+    {
+     "rule": "aria-required-children",
+     "impact": "critical",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">S</i><b>Sarah Chen</b></span><span>Acme Co.</span><span>100% watched</span><span class=\"",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(3)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">J</i><b>James Miller</b></span><span>BrightTech</span><span>87% watched</span><span clas",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(4)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">E</i><b>Elena Rodriguez</b></span><span>GrowthLabs</span><span>72% watched</span><span c",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      }
+     ]
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2) > .pk-pill",
+       "html": "<span class=\"pk-pill\">Hot Lead</span>",
+       "why": "Element has insufficient color contrast of 3.29 (foreground color: #ffffff, background color: #16a34a, font size: 8.3pt (11px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "aria-required-children",
+     "impact": "critical",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">S</i><b>Sarah Chen</b></span><span>Acme Co.</span><span>100% watched</span><span class=\"",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(3)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">J</i><b>James Miller</b></span><span>BrightTech</span><span>87% watched</span><span clas",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      },
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(4)",
+       "html": "<div class=\"pk-tr\" role=\"row\"><span class=\"pk-td-who\"><i class=\"pk-dot\">E</i><b>Elena Rodriguez</b></span><span>GrowthLabs</span><span>72% watched</span><span c",
+       "why": "Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      }
+     ]
+    },
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-tr[role=\"row\"]:nth-child(2) > .pk-pill",
+       "html": "<span class=\"pk-pill\">Hot Lead</span>",
+       "why": "Element has insufficient color contrast of 3.29 (foreground color: #ffffff, background color: #16a34a, font size: 8.3pt (11px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pb-agent": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-eats": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "samples": [
+      {
+       "target": "#lead > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send Me My Video</button>",
+       "why": "Element has insufficient color contrast of 2.98 (foreground color: #ffffff, background color: #f0701b, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-in > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send</button>",
+       "why": "Element has insufficient color contrast of 2.98 (foreground color: #ffffff, background color: #f0701b, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "samples": [
+      {
+       "target": "#lead > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send Me My Video</button>",
+       "why": "Element has insufficient color contrast of 2.98 (foreground color: #ffffff, background color: #f0701b, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-in > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send</button>",
+       "why": "Element has insufficient color contrast of 2.98 (foreground color: #ffffff, background color: #f0701b, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pb-auto": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 3.45 (foreground color: #e0242b, background color: #1d2027, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 3.45 (foreground color: #e0242b, background color: #1d2027, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pb-health": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 4.04 (foreground color: #1f5fe0, background color: #d3dcef, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 4.04 (foreground color: #1f5fe0, background color: #d3dcef, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pb-creator": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.75 (foreground color: #6a4cff, background color: #2f215a, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.75 (foreground color: #6a4cff, background color: #2f215a, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pb-pro": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-agency": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.86 (foreground color: #6d4aff, background color: #212643, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.86 (foreground color: #6d4aff, background color: #212643, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pb-shop": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "samples": [
+      {
+       "target": "#lead > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send My Video</button>",
+       "why": "Element has insufficient color contrast of 3.44 (foreground color: #ffffff, background color: #2f9e44, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(1) > .pk-feats > li > span > small",
+       "html": "<small>Send a deal made for each customer.</small>",
+       "why": "Element has insufficient color contrast of 4.42 (foreground color: #626b62, background color: #e7e6e0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(2) > .pk-feats > li > span > small",
+       "html": "<small>Make every order feel special.</small>",
+       "why": "Element has insufficient color contrast of 4.42 (foreground color: #626b62, background color: #e7e6e0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "samples": [
+      {
+       "target": "#lead > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send My Video</button>",
+       "why": "Element has insufficient color contrast of 3.44 (foreground color: #ffffff, background color: #2f9e44, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(1) > .pk-feats > li > span > small",
+       "html": "<small>Send a deal made for each customer.</small>",
+       "why": "Element has insufficient color contrast of 4.42 (foreground color: #626b62, background color: #e7e6e0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(2) > .pk-feats > li > span > small",
+       "html": "<small>Make every order feel special.</small>",
+       "why": "Element has insufficient color contrast of 4.42 (foreground color: #626b62, background color: #e7e6e0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pb-enterprise": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": "#lead > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Request a Demo</button>",
+       "why": "Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #2a7bff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 3.32 (foreground color: #2a7bff, background color: #1d2f5d, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-in > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send</button>",
+       "why": "Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #2a7bff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": "#lead > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Request a Demo</button>",
+       "why": "Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #2a7bff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 3.32 (foreground color: #2a7bff, background color: #1d2f5d, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-in > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send</button>",
+       "why": "Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #2a7bff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pb-analytics": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": "#lead > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Get Started</button>",
+       "why": "Element has insufficient color contrast of 4.18 (foreground color: #ffffff, background color: #5a6cff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 3.4 (foreground color: #5a6cff, background color: #21255a, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-in > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send</button>",
+       "why": "Element has insufficient color contrast of 4.18 (foreground color: #ffffff, background color: #5a6cff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": "#lead > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Get Started</button>",
+       "why": "Element has insufficient color contrast of 4.18 (foreground color: #ffffff, background color: #5a6cff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 3.4 (foreground color: #5a6cff, background color: #21255a, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-band-in > form > .pk-btn--primary.pk-btn[type=\"submit\"]",
+       "html": "<button type=\"submit\" class=\"pk-btn pk-btn--primary\">Send</button>",
+       "why": "Element has insufficient color contrast of 4.18 (foreground color: #ffffff, background color: #5a6cff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pa-estate": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-bistro": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.78 (foreground color: #d92b2b, background color: #3d2a22, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.78 (foreground color: #d92b2b, background color: #3d2a22, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pa-motors": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.85 (foreground color: #1f6df0, background color: #202f4e, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.85 (foreground color: #1f6df0, background color: #202f4e, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pa-business": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 4.24 (foreground color: #1f5fe0, background color: #dae1ef, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 4.24 (foreground color: #1f5fe0, background color: #dae1ef, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pa-travel": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "samples": [
+      {
+       "target": "article:nth-child(1) > .pk-feats > li > span > small",
+       "html": "<small>Hand-picked places for every season.</small>",
+       "why": "Element has insufficient color contrast of 4.2 (foreground color: #577183, background color: #e1eaf0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(2) > .pk-feats > li > span > small",
+       "html": "<small>Local advice before you go.</small>",
+       "why": "Element has insufficient color contrast of 4.2 (foreground color: #577183, background color: #e1eaf0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(3) > .pk-feats > li > span > small",
+       "html": "<small>Deals on selected trips.</small>",
+       "why": "Element has insufficient color contrast of 4.2 (foreground color: #577183, background color: #e1eaf0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 9,
+     "samples": [
+      {
+       "target": "article:nth-child(1) > .pk-feats > li > span > small",
+       "html": "<small>Hand-picked places for every season.</small>",
+       "why": "Element has insufficient color contrast of 4.2 (foreground color: #577183, background color: #e1eaf0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(2) > .pk-feats > li > span > small",
+       "html": "<small>Local advice before you go.</small>",
+       "why": "Element has insufficient color contrast of 4.2 (foreground color: #577183, background color: #e1eaf0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(3) > .pk-feats > li > span > small",
+       "html": "<small>Deals on selected trips.</small>",
+       "why": "Element has insufficient color contrast of 4.2 (foreground color: #577183, background color: #e1eaf0, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pa-fitness": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-learn": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-local": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.22 (foreground color: #278232, background color: #294330, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.22 (foreground color: #278232, background color: #294330, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pa-spa": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "samples": [
+      {
+       "target": "article:nth-child(1) > .pk-feats > li > span > small",
+       "html": "<small>Massage, facials and body treatments.</small>",
+       "why": "Element has insufficient color contrast of 4.21 (foreground color: #77695b, background color: #ece4da, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(2) > .pk-feats > li > span > small",
+       "html": "<small>Simple rituals for every day.</small>",
+       "why": "Element has insufficient color contrast of 4.21 (foreground color: #77695b, background color: #ece4da, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(3) > .pk-feats > li > span > small",
+       "html": "<small>Seasonal packages and gift cards.</small>",
+       "why": "Element has insufficient color contrast of 4.21 (foreground color: #77695b, background color: #ece4da, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 7,
+     "samples": [
+      {
+       "target": "article:nth-child(1) > .pk-feats > li > span > small",
+       "html": "<small>Massage, facials and body treatments.</small>",
+       "why": "Element has insufficient color contrast of 4.21 (foreground color: #77695b, background color: #ece4da, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(2) > .pk-feats > li > span > small",
+       "html": "<small>Simple rituals for every day.</small>",
+       "why": "Element has insufficient color contrast of 4.21 (foreground color: #77695b, background color: #ece4da, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(3) > .pk-feats > li > span > small",
+       "html": "<small>Seasonal packages and gift cards.</small>",
+       "why": "Element has insufficient color contrast of 4.21 (foreground color: #77695b, background color: #ece4da, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pa-creative": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.15 (foreground color: #4a3df0, background color: #2f254c, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-band-text > .pk-eyebrow-plain",
+       "html": "<small class=\"pk-eyebrow-plain\">Let's talk</small>",
+       "why": "Element has insufficient color contrast of 2.15 (foreground color: #4a3df0, background color: #2f254c, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-results": {
+   "390": [],
+   "1280": []
+  },
+  "puck-realtor": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": "article:nth-child(1) > figure > figcaption > span > small",
+       "html": "<small>Realtor®, Austin, TX</small>",
+       "why": "Element has insufficient color contrast of 4.44 (foreground color: #6a7893, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(2) > figure > figcaption > span > small",
+       "html": "<small>Real Estate Agent, Denver, CO</small>",
+       "why": "Element has insufficient color contrast of 4.44 (foreground color: #6a7893, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(3) > figure > figcaption > span > small",
+       "html": "<small>Realtor®, Scottsdale, AZ</small>",
+       "why": "Element has insufficient color contrast of 4.44 (foreground color: #6a7893, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": "article:nth-child(1) > figure > figcaption > span > small",
+       "html": "<small>Realtor®, Austin, TX</small>",
+       "why": "Element has insufficient color contrast of 4.44 (foreground color: #6a7893, background color: #ffffff, font size: 8.9pt (11.8755px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(2) > figure > figcaption > span > small",
+       "html": "<small>Real Estate Agent, Denver, CO</small>",
+       "why": "Element has insufficient color contrast of 4.44 (foreground color: #6a7893, background color: #ffffff, font size: 8.9pt (11.8755px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "article:nth-child(3) > figure > figcaption > span > small",
+       "html": "<small>Realtor®, Scottsdale, AZ</small>",
+       "why": "Element has insufficient color contrast of 4.44 (foreground color: #6a7893, background color: #ffffff, font size: 8.9pt (11.8755px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-dreamhome": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-plumbing": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.35 (foreground color: #ffffff, background color: #ff8a1f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.35 (foreground color: #ffffff, background color: #ff8a1f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pc-pest": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-landscape": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-cleaning": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-vet": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-vision": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-insurance": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-preschool": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-moving": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.6 (foreground color: #ffffff, background color: #ff7a1a, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.6 (foreground color: #ffffff, background color: #ff7a1a, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pc-solar": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-dental": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-chiro": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">Built for Chiropractic Clinics</span>",
+       "why": "Element has insufficient color contrast of 3.71 (foreground color: #0b8f86, background color: #f0f9f9, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">Built for Chiropractic Clinics</span>",
+       "why": "Element has insufficient color contrast of 3.71 (foreground color: #0b8f86, background color: #f0f9f9, font size: 11.5pt (15.36px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pd-medspa": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">FOR LOCAL MED SPAS</span>",
+       "why": "Element has insufficient color contrast of 4.23 (foreground color: #b8566c, background color: #fcf4f5, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">FOR LOCAL MED SPAS</span>",
+       "why": "Element has insufficient color contrast of 4.23 (foreground color: #b8566c, background color: #fcf4f5, font size: 11.5pt (15.36px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pd-salon": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-restaurant": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">Built for Local Restaurants</span>",
+       "why": "Element has insufficient color contrast of 3.87 (foreground color: #f6b63a, background color: #6a5455, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">Built for Local Restaurants</span>",
+       "why": "Element has insufficient color contrast of 3.87 (foreground color: #f6b63a, background color: #6a5455, font size: 11.5pt (15.36px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pc-roofing": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.35 (foreground color: #ffffff, background color: #ff8a1f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.35 (foreground color: #ffffff, background color: #ff8a1f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pc-hvac": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-detailing": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-realestate": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-gym": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-septic-long": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.35 (foreground color: #ffffff, background color: #ff8a1f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.35 (foreground color: #ffffff, background color: #ff8a1f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pc-septic-short": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.35 (foreground color: #ffffff, background color: #ff8a1f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.35 (foreground color: #ffffff, background color: #ff8a1f, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pc-radon-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-radon-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-crawl-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-crawl-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-tub-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-tub-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-pool-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-pool-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-drone-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-grooming-short": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.53 (foreground color: #ffffff, background color: #ff6ad5, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-nav-cta",
+       "html": "<a class=\"pk-btn pk-btn--primary pk-nav-cta\" href=\"#lead\">Get Started</a>",
+       "why": "Element has insufficient color contrast of 2.53 (foreground color: #ffffff, background color: #ff6ad5, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pd-drone-long": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.49 (foreground color: #ffffff, background color: #19e8ff, font size: 10.5pt (14.04px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.49 (foreground color: #ffffff, background color: #19e8ff, font size: 18.0pt (24px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pd-grooming-long": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">A Personalized Video for you</span>",
+       "why": "Element has insufficient color contrast of 2.89 (foreground color: #ff6ad5, background color: #515662, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[href$=\"#video\"]",
+       "html": "<a class=\"pk-btn pk-btn--primary\" href=\"#video\">Watch Your Personalized Video</a>",
+       "why": "Element has insufficient color contrast of 2.53 (foreground color: #ffffff, background color: #ff6ad5, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 2.53 (foreground color: #ffffff, background color: #ff6ad5, font size: 10.5pt (14.04px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">A Personalized Video for you</span>",
+       "why": "Element has insufficient color contrast of 2.89 (foreground color: #ff6ad5, background color: #515662, font size: 11.5pt (15.36px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[href$=\"#video\"]",
+       "html": "<a class=\"pk-btn pk-btn--primary\" href=\"#video\">Watch Your Personalized Video</a>",
+       "why": "Element has insufficient color contrast of 2.53 (foreground color: #ffffff, background color: #ff6ad5, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 2.53 (foreground color: #ffffff, background color: #ff6ad5, font size: 18.0pt (24px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pd-bees-long": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.54 (foreground color: #ffffff, background color: #ffc83a, font size: 10.5pt (14.04px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.54 (foreground color: #ffffff, background color: #ffc83a, font size: 18.0pt (24px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pd-grease-long": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">A Personalized Video for you</span>",
+       "why": "Element has insufficient color contrast of 4.07 (foreground color: #ffb21f, background color: #515662, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.8 (foreground color: #ffffff, background color: #ffb21f, font size: 10.5pt (14.04px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">A Personalized Video for you</span>",
+       "why": "Element has insufficient color contrast of 4.07 (foreground color: #ffb21f, background color: #515662, font size: 11.5pt (15.36px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.8 (foreground color: #ffffff, background color: #ffb21f, font size: 18.0pt (24px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pd-backflow-long": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">A Personalized Video for you</span>",
+       "why": "Element has insufficient color contrast of 2.21 (foreground color: #ff4a4a, background color: #515662, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[href$=\"#video\"]",
+       "html": "<a class=\"pk-btn pk-btn--primary\" href=\"#video\">Watch Your Personalized Video</a>",
+       "why": "Element has insufficient color contrast of 3.31 (foreground color: #ffffff, background color: #ff4a4a, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 3.31 (foreground color: #ffffff, background color: #ff4a4a, font size: 10.5pt (14.04px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "samples": [
+      {
+       "target": ".pk-eyebrow",
+       "html": "<span class=\"pk-eyebrow\">A Personalized Video for you</span>",
+       "why": "Element has insufficient color contrast of 2.21 (foreground color: #ff4a4a, background color: #515662, font size: 11.5pt (15.36px), font weight: bold). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": "a[href$=\"#video\"]",
+       "html": "<a class=\"pk-btn pk-btn--primary\" href=\"#video\">Watch Your Personalized Video</a>",
+       "why": "Element has insufficient color contrast of 3.31 (foreground color: #ffffff, background color: #ff4a4a, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pc-crawl-beforeafter": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-septic-elite": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-septic-pumping": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.27 (foreground color: #ffffff, background color: #8cff1f, font size: 10.5pt (14.04px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.27 (foreground color: #ffffff, background color: #8cff1f, font size: 18.0pt (24px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pd-crawl-worker": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.27 (foreground color: #ffffff, background color: #8cff1f, font size: 10.5pt (14.04px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.27 (foreground color: #ffffff, background color: #8cff1f, font size: 18.0pt (24px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pd-crawl-neon": {
+   "390": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.49 (foreground color: #ffffff, background color: #19e8ff, font size: 10.5pt (14.04px), font weight: bold). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    }
+   ],
+   "1280": [
+    {
+     "rule": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "samples": [
+      {
+       "target": ".pk-ctabar > p",
+       "html": "<p>Ready to get started? Watch your personalized introduction and connect with a local specialist.</p>",
+       "why": "Element has insufficient color contrast of 1.49 (foreground color: #ffffff, background color: #19e8ff, font size: 18.0pt (24px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+     ]
+    }
+   ]
+  },
+  "puck-pc-bees-short": {
+   "390": [],
+   "1280": []
+  }
+ },
+ "totals": {
+  "before": {
+   "nodes": 194,
+   "designsWithViolations": 41,
+   "designs": 77
+  },
+  "after": {
+   "nodes": 0,
+   "designsWithViolations": 0,
+   "designs": 77
+  }
+ },
+ "after": {
+  "puck-local": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-enterprise": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-neon": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-agent": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-eats": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-pro": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-estate": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-business": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-fitness": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-learn": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-local": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-creative": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-results": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-realtor": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-dreamhome": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-plumbing": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-pest": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-landscape": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-cleaning": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-vet": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-vision": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-insurance": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-preschool": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-moving": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-solar": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-dental": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-chiro": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-medspa": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-salon": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-restaurant": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-roofing": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-hvac": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-detailing": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-realestate": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-gym": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-septic-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-septic-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-radon-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-radon-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-crawl-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-crawl-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-tub-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-tub-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-pool-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-pool-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-drone-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-grooming-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-drone-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-bees-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-crawl-beforeafter": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-septic-elite": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-septic-pumping": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-crawl-worker": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-crawl-neon": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pc-bees-short": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-starter": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-leadiq": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-persona": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-spark": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-mono": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-poster": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-auto": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-health": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-creator": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-agency": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-shop": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-enterprise": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pb-analytics": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-bistro": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-motors": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-travel": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pa-spa": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-grooming-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-grease-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-pd-backflow-long": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-lead": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  },
+  "puck-reach": {
+   "390": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   },
+   "1280": {
+    "violations": 0,
+    "nodes": 0,
+    "rules": {}
+   }
+  }
+ },
+ "afterDetail": {
+  "puck-local": {
+   "390": [],
+   "1280": []
+  },
+  "puck-enterprise": {
+   "390": [],
+   "1280": []
+  },
+  "puck-neon": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-agent": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-eats": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-pro": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-estate": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-business": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-fitness": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-learn": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-local": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-creative": {
+   "390": [],
+   "1280": []
+  },
+  "puck-results": {
+   "390": [],
+   "1280": []
+  },
+  "puck-realtor": {
+   "390": [],
+   "1280": []
+  },
+  "puck-dreamhome": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-plumbing": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-pest": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-landscape": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-cleaning": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-vet": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-vision": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-insurance": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-preschool": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-moving": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-solar": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-dental": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-chiro": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-medspa": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-salon": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-restaurant": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-roofing": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-hvac": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-detailing": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-realestate": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-gym": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-septic-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-septic-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-radon-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-radon-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-crawl-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-crawl-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-tub-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-tub-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-pool-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-pool-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-drone-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-grooming-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-drone-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-bees-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-crawl-beforeafter": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-septic-elite": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-septic-pumping": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-crawl-worker": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-crawl-neon": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pc-bees-short": {
+   "390": [],
+   "1280": []
+  },
+  "puck-starter": {
+   "390": [],
+   "1280": []
+  },
+  "puck-leadiq": {
+   "390": [],
+   "1280": []
+  },
+  "puck-persona": {
+   "390": [],
+   "1280": []
+  },
+  "puck-spark": {
+   "390": [],
+   "1280": []
+  },
+  "puck-mono": {
+   "390": [],
+   "1280": []
+  },
+  "puck-poster": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-auto": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-health": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-creator": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-agency": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-shop": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-enterprise": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pb-analytics": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-bistro": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-motors": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-travel": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pa-spa": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-grooming-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-grease-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-pd-backflow-long": {
+   "390": [],
+   "1280": []
+  },
+  "puck-lead": {
+   "390": [],
+   "1280": []
+  },
+  "puck-reach": {
+   "390": [],
+   "1280": []
+  }
+ },
+ "summary": {
+  "designs": 77,
+  "beforeNodes": 194,
+  "afterNodes": 0,
+  "beforeByRule": {
+   "aria-required-children": 26,
+   "color-contrast": 166,
+   "scrollable-region-focusable": 2
+  },
+  "afterByRule": {},
+  "remaining": "none in wcag2a/wcag2aa on the published pages of the 77 designs at 1280 and 390",
+  "excluded": "third-party iframes only in the sense that axe is injected in the top frame (no embeds are on these seeded pages); no rule disabled, no selector excluded",
+  "notCovered": "Needs a human: axe cannot judge text over photos/gradients (reported as incomplete, not violations), and best-practice rules (heading order, landmarks) are outside wcag2a/wcag2aa."
+ }
+}

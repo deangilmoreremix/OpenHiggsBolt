@@ -8,6 +8,7 @@
  * Clerk `sub`); public reads go straight to the REST API with the anon key.
  */
 
+import { normalizePage } from '../../outreach/pageProfile.js';
 import { cleanTranscript } from '../../outreach/transcript.js';
 import { isUnreplacedMergeTag } from '../personalize/emailMergeLink.js';
 import { isImageTokenKey, shareableImageValue } from '../../personalization/imageReadiness.js';
@@ -200,7 +201,7 @@ export function cleanLanding(landing = {}) {
     const labelB = typeof landing.cta.labelB === 'string' ? str(landing.cta.labelB, 60) : '';
     if (url && label) cta = { label, url, ...(landing.cta.embed === true ? { embed: true } : {}), ...(labelB && labelB.toLowerCase() !== label.toLowerCase() ? { labelB } : {}) };
   }
-  return { header: str(landing.header, 200), message: String(landing.message ?? '').trim().slice(0, 1000), fallbacks, cta };
+  return { header: str(landing.header, 200), message: String(landing.message ?? '').trim().slice(0, 1000), fallbacks, cta, ...(landing.page && landing.page.on ? { page: normalizePage(landing.page) } : {}) };
 }
 
 /**
@@ -521,6 +522,27 @@ export async function fetchVideoStats(client, id) {
     watchSeconds: Math.max(0, Math.round(Number(r.watch_seconds) || 0)),
     lastSeen: r.last_seen || null,
   }));
+}
+
+const missingRpc = (error, name) => error && (error.code === 'PGRST202' || error.code === '42883' || new RegExp(name).test(String(error.message || '')));
+
+/**
+ * Per-prospect engagement inside a date range (UTC days, inclusive) from video_contact_engagement: sessions, unique viewers, pauses,
+ * replays, thumbnail clicks and the rest. Resolves to null when the database function is not installed yet, so the studio can say so.
+ */
+export async function fetchContactEngagement(client, id, { from, to }) {
+  const { data, error } = await client.rpc('video_contact_engagement', { p_video_id: id, p_from: from, p_to: to });
+  if (missingRpc(error, 'video_contact_engagement')) return null;
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+/** Thumbnail designs with their clicks and what those sessions did (video_thumbnail_performance); null when not installed yet. */
+export async function fetchThumbnailPerformance(client, id, { from, to }) {
+  const { data, error } = await client.rpc('video_thumbnail_performance', { p_video_id: id, p_from: from, p_to: to });
+  if (missingRpc(error, 'video_thumbnail_performance')) return null;
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
 }
 
 /** Submit a viewer's lead for a published video (stored for its owner). */

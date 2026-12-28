@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../_shared/clerkAuth.js', () => ({ withClerkAuth: (fn) => fn }));
-const { handle, buildRequest, buildWriteRequest, usableOption, SCHEMA } = await import('../landing-rewrite.js');
+const { handle, buildRequest, buildWriteRequest, usableOption, SCHEMA } = await import('../landing-rewrite.mjs');
 
 const KEY = 'sk-test0123456789abcdefghijkl';
 const ok = (obj) => new Response(JSON.stringify({ output_text: JSON.stringify(obj) }), { status: 200 });

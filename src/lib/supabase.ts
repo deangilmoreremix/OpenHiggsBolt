@@ -9,8 +9,12 @@ let browserSingleton: SupabaseClient | undefined
 function getBrowserClient(): SupabaseClient {
   if (browserSingleton) return browserSingleton
 
-  const url = env('NEXT_PUBLIC_SUPABASE_URL')
-  const key = env('NEXT_PUBLIC_SUPABASE_ANON_KEY')
+  // Reference NEXT_PUBLIC_* as literal `process.env.NAME` expressions. Next.js
+  // only inlines them into the browser bundle when written this way; going
+  // through `env(name)` leaves `process.env` empty in the browser and this
+  // client then throws on every signed-in page (see regression test).
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
   if (!url || !key) {
     throw new Error(
@@ -22,7 +26,11 @@ function getBrowserClient(): SupabaseClient {
   return browserSingleton
 }
 
-export const supabase: SupabaseClient = getBrowserClient()
+export const supabase: SupabaseClient = new Proxy({} as SupabaseClient, {
+  get(_target, prop: string | symbol) {
+    return Reflect.get(getBrowserClient(), prop)
+  },
+}) as SupabaseClient
 
 export function createServerClient(): SupabaseClient {
   const url = env('SUPABASE_URL') || env('NEXT_PUBLIC_SUPABASE_URL') || ''

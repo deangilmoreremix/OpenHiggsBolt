@@ -8,7 +8,12 @@
 //   * query parameters or route names that could expose PII
 //
 // The `error` and `reset` props are provided by Next.js App Router; we never
-// render `error.message` to the page so internal details stay out of the UI.
+// render `error.message` to the page so internal details stay out of the UI. The
+// error's name, a truncated message and the digest are written to the visitor's
+// own browser console only (see logBoundaryError).
+
+import { useEffect } from 'react';
+import { logBoundaryError } from '../lib/logBoundaryError';
 
 export default function GlobalError({
   error,
@@ -17,6 +22,10 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    logBoundaryError('global', error);
+  }, [error]);
+
   return (
     <html lang="en">
       <body

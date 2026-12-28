@@ -129,13 +129,15 @@
       "feature": "Create Agent",
       "explanation": "The inline form creates a plain system-prompt-driven agent (skill list is sent empty) and then opens its chat page at /agents/<agent id>. The full create page at /agents/create is from the ai-agent package and may offer more.",
       "useCase": "A personal assistant with your own rules.",
-      "restrictions": "Inline form: Name and System Prompt are required."
+      "restrictions": "Inline form: Name and System Prompt are required.",
+      "inputRequired": "A name and a System Prompt (the role and rules you want the agent to follow), with your API key set up. Description and Welcome Message are optional."
     },
     {
       "feature": "My Chats",
       "explanation": "Lists conversations with agent name, title and 'N msgs'; click to reopen.",
       "useCase": "Continue previous work",
-      "restrictions": "Needs a loaded list"
+      "restrictions": "Needs a loaded list",
+      "inputRequired": "At least one earlier chat with an agent, and your API key set up so the list can load. Until then the tab shows 'No chats yet'."
     }
   ],
   "featureExplanations": [
@@ -144,14 +146,80 @@
       "explanation": "Cards under Templates and My Agents.",
       "whyToUse": "Find an assistant for your task.",
       "inputRequired": "None",
-      "restrictions": "The list comes from MuAPI. 'No agents found' shows when it is empty."
+      "restrictions": "The list comes from MuAPI. 'No agents found' shows when it is empty.",
+      "details": "The agent gallery is the set of cards under the Templates and My Agents tabs. Templates shows ready-made agents provided by MuAPI. My Agents shows agents you created. You browse the cards and click one to open it.\n\nUse it to find an assistant for your task. Nothing needs to be prepared. The list comes from MuAPI. When it is empty, 'No agents found' shows. Try several template agents before you create your own."
     },
     {
       "feature": "Conversations",
       "explanation": "Cards under My Chats.",
       "whyToUse": "Return to a conversation.",
       "inputRequired": "None",
-      "restrictions": "'No chats yet' shows when it is empty, with a Browse Templates button."
+      "restrictions": "'No chats yet' shows when it is empty, with a Browse Templates button.",
+      "details": "Conversations are the cards under the My Chats tab. There is one card per past conversation. Each shows the agent name, the chat title (or 'New Chat'), how long ago it was updated and a message count. Click a card to reopen the chat with its history.\n\nUse it to return to a conversation instead of starting over. Nothing needs to be prepared. When the list is empty, 'No chats yet' shows with a Browse Templates button."
+    },
+    {
+      "feature": "Message box and Send",
+      "explanation": "In the studio's own agent chat, the box at the bottom says 'Message this agent...'. Press Enter or click Send to send; Shift+Enter starts a new line. Your message shows on the right and the agent's reply on the left.",
+      "whyToUse": "Talk to an agent and get answers.",
+      "inputRequired": "An open agent chat and your MuAPI key.",
+      "restrictions": "Send is disabled while the box is empty or while a reply is being waited for. Messages are text only; this chat has no attachment control. A failed send shows 'Failed to send message'.",
+      "details": "In the studio's own agent chat, the box at the bottom says 'Message this agent...'. You type your message, then press Enter or click Send. Shift+Enter starts a new line. Your message shows on the right and the agent's reply on the left.\n\nUse it to talk to an agent and get answers. You need an open agent chat and your MuAPI key. Send is disabled while the box is empty or while a reply is being waited for. Messages are text only, because this chat has no attachment control. A failed send shows 'Failed to send message'."
+    },
+    {
+      "feature": "Agent replies and waiting",
+      "explanation": "After you send, a small spinner shows while the agent works. The reply appears as formatted text with lists, bold text and tables when the agent uses them. The chat address then changes to include the conversation, so you can come back to it.",
+      "whyToUse": "Read answers clearly and continue the same conversation.",
+      "inputRequired": "A sent message.",
+      "restrictions": "The studio waits for up to about 5 minutes. After that it shows 'Agent response timed out.' Failed requests show the error text under the chat.",
+      "details": "After you send a message, a small spinner shows while the agent works. The reply then appears as formatted text, with lists, bold text and tables when the agent uses them. The chat address changes to include the conversation, so you can come back to it.\n\nUse it to read answers clearly and continue the same conversation. You need a sent message. The studio waits for up to about 5 minutes. After that it shows 'Agent response timed out.' Failed requests show the error text under the chat. If a reply never arrives, resend the message."
+    },
+    {
+      "feature": "Welcome Message",
+      "explanation": "A welcome message is the first line an agent shows in an empty chat before you type anything. On the create form it is the optional field 'Welcome Message (optional)' with the hint 'Hi! How can I help you today?'.",
+      "whyToUse": "Greet people and tell them what the agent can do.",
+      "inputRequired": "A created agent that has a welcome message.",
+      "restrictions": "Optional. It shows only while the chat has no messages.",
+      "details": "A welcome message is the first line an agent shows in an empty chat, before you type anything. On the create form it is the optional field 'Welcome Message (optional)', with the hint 'Hi! How can I help you today?'.\n\nUse it to greet people and tell them what the agent can do. It needs a created agent that has a welcome message. The field is optional. The message shows only while the chat has no messages."
+    },
+    {
+      "feature": "System Prompt (agent instructions)",
+      "explanation": "System Prompt on the create form holds the rules and role for the agent, with the hint 'You are a helpful assistant that...'. It is a required, multi-line box.",
+      "whyToUse": "Decide how your agent behaves and what it focuses on.",
+      "inputRequired": "Words describing the role and rules you want.",
+      "restrictions": "Required. Create Agent stays disabled until both Name and System Prompt are filled. Agents made with this inline form have no extra tools attached.",
+      "details": "System Prompt on the create form holds the rules and role for the agent. It is a required, multi-line box with the hint 'You are a helpful assistant that...'. The agent follows these instructions in every chat.\n\nUse it to decide how your agent behaves and what it focuses on. Write words describing the role and rules you want. Create Agent stays disabled until both Name and System Prompt are filled. Agents made with this inline form have no extra tools attached."
+    },
+    {
+      "feature": "Agent name and description",
+      "explanation": "On the create form, Name (hint 'e.g. Caption Crafter Pro') is required and Description (hint 'What does this agent help with?') is optional. The name appears on the agent's card and at the top of its chat.",
+      "whyToUse": "Make the agent easy to find and recognise.",
+      "inputRequired": "A name for the agent.",
+      "restrictions": "Name is required; Description is optional. While saving, the button reads 'Creating...' and a rejected save shows 'Failed to create agent'.",
+      "details": "On the create form, Name is required, with the hint 'e.g. Caption Crafter Pro'. Description is optional, with the hint 'What does this agent help with?'. The name appears on the agent's card and at the top of its chat.\n\nUse them to make the agent easy to find and recognize in My Agents. Give a clear name and a short description. While saving, the button reads 'Creating...'. A rejected save shows 'Failed to create agent'."
+    },
+    {
+      "feature": "Agent card details",
+      "explanation": "Each card on Templates and My Agents shows a picture or a placeholder, a category label, the agent name and, for community agents, 'By' and the owner name. Clicking anywhere on the card opens the agent.",
+      "whyToUse": "Pick the right agent at a glance.",
+      "inputRequired": "None.",
+      "restrictions": "When no category is set, the label reads 'AI Assistant'. When no name is set, the card reads 'Unnamed Agent'. Cards have no edit or delete button.",
+      "details": "Each card on Templates and My Agents shows a picture or a placeholder, a category label and the agent name. Community agents also show 'By' and the owner name. Clicking anywhere on the card opens the agent.\n\nUse the card to pick the right agent at a glance. Nothing needs to be prepared. When no category is set, the label reads 'AI Assistant'. When no name is set, the card reads 'Unnamed Agent'. Cards have no edit or delete button."
+    },
+    {
+      "feature": "Full-screen agent chat page",
+      "explanation": "Clicking a card opens the agent on its own full-screen page with a 'Back to Studio' link at the top left. The create page works the same way: the + Create button opens a full-screen page.",
+      "whyToUse": "Chat with more room, then go back to the list.",
+      "inputRequired": "An agent to open and your MuAPI key.",
+      "restrictions": "These pages are drawn by a separate package, so the controls inside them are not documented here. 'Back to Studio' returns you to the Agents tab.",
+      "details": "Clicking a card opens the agent on its own full-screen page. It has a 'Back to Studio' link at the top left. The create page works the same way, because the + Create button opens a full-screen page.\n\nUse it to chat with more room, then go back to the list. You need an agent to open and your MuAPI key. These pages are drawn by a separate package, so the controls inside them are not documented here. 'Back to Studio' returns you to the Agents tab."
+    },
+    {
+      "feature": "Retry and Browse Templates buttons",
+      "explanation": "If a list cannot load, the page shows an error line such as 'Failed to load.' with a Retry button. An empty list shows 'No agents found', and an empty My Chats shows 'No chats yet' with a 'Browse Templates' button.",
+      "whyToUse": "Recover from an empty or failed list.",
+      "inputRequired": "None.",
+      "restrictions": "Retry may not reload the list by itself. Switching to another tab and back triggers a fresh load.",
+      "details": "If a list cannot load, the page shows an error line such as 'Failed to load.' with a Retry button. An empty list shows 'No agents found'. An empty My Chats shows 'No chats yet' with a 'Browse Templates' button.\n\nUse them to recover from an empty or failed list. Nothing needs to be prepared. Retry may not reload the list by itself. Switching to another tab and back triggers a fresh load, so try that if the list stays empty."
     }
   ],
   "outputs": [
@@ -434,6 +502,106 @@
       "tip": "Each card shows how long ago the chat was updated, such as \"5m ago\" or \"2d ago\".",
       "notConfirmed": [
         "A conversation card opens the agent's chat page for that conversation; I did not open that page to confirm the earlier messages load."
+      ]
+    },
+    {
+      "feature": "Message box and Send",
+      "steps": [
+        "Open an agent from the Agents tab",
+        "Click the box that says 'Message this agent...'",
+        "Type your message",
+        "Press Enter or click Send"
+      ],
+      "tip": "Use Shift+Enter for a longer message with several lines.",
+      "notConfirmed": [
+        "The full-screen chat page is drawn by a separate package, so its controls may differ."
+      ]
+    },
+    {
+      "feature": "Agent replies and waiting",
+      "steps": [
+        "Send a message and wait for the spinner to finish",
+        "Read the reply in the left bubble",
+        "Send a follow-up in the same chat to keep the conversation going",
+        "If you see 'Agent response timed out.', send the message again"
+      ],
+      "tip": "Your later messages in the same chat continue that conversation, so you do not need to repeat earlier details.",
+      "notConfirmed": [
+        "How long a typical reply takes."
+      ]
+    },
+    {
+      "feature": "Welcome Message",
+      "steps": [
+        "Open the create form and find 'Welcome Message (optional)'",
+        "Type a short greeting",
+        "Click Create Agent",
+        "Open the agent to see the greeting at the top of the empty chat"
+      ],
+      "tip": "Keep it to one friendly sentence that says what to ask.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "System Prompt (agent instructions)",
+      "steps": [
+        "Open the create form",
+        "Type the role and rules in System Prompt",
+        "Fill in Name",
+        "Click Create Agent"
+      ],
+      "tip": "Say who the agent is and what it should or should not do, in plain sentences.",
+      "notConfirmed": [
+        "How the agent reads or limits its instructions."
+      ]
+    },
+    {
+      "feature": "Agent name and description",
+      "steps": [
+        "Open the create form",
+        "Type a name in Name",
+        "Optionally describe it in Description",
+        "Click Create Agent and wait for the chat to open"
+      ],
+      "tip": "Pick a name that says the job, so you can spot it later under My Agents.",
+      "notConfirmed": [
+        "Where the Description text is shown after saving."
+      ]
+    },
+    {
+      "feature": "Agent card details",
+      "steps": [
+        "Open the Agents tab",
+        "Choose Templates or My Agents",
+        "Read the category and name on each card",
+        "Click a card to open its chat"
+      ],
+      "tip": "Check the 'By' name to see whether an agent comes from the community.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Full-screen agent chat page",
+      "steps": [
+        "Click an agent card",
+        "Chat on the full-screen page",
+        "Click 'Back to Studio' at the top left to return to the list",
+        "Click My Chats to find the conversation again"
+      ],
+      "tip": "Your finished chats are listed under My Chats, so you can leave without losing them.",
+      "notConfirmed": [
+        "Buttons and fields inside the full-screen chat and create pages."
+      ]
+    },
+    {
+      "feature": "Retry and Browse Templates buttons",
+      "steps": [
+        "Read the message shown in place of the cards",
+        "Click Retry, or switch to another tab and back",
+        "On 'No chats yet', click Browse Templates",
+        "Pick an agent and send your first message"
+      ],
+      "tip": "If a list stays empty, check that your MuAPI key is set up.",
+      "notConfirmed": [
+        "Why Retry sometimes does not reload."
       ]
     }
   ],

@@ -145,8 +145,8 @@ export function AppLayout() {
     visible: playbackBarVisible
   })
   const currentPage = pathToPage(pathname)
-  const supportedSitesUrl = withDesktopUtm('https://vidbee.org/supported-sites/')
-  const toolsUrl = withDesktopUtm('https://vidbee.org/tools/')
+  const supportedSitesUrl = withDesktopUtm('/smartviddownloader-help/supported-sites/')
+  const toolsUrl = withDesktopUtm('/smartviddownloader-help/tools/')
   const analyticsEnabled = settingsLoaded && settings.enableAnalytics !== false
 
   useDownloadEvents()

@@ -22,11 +22,14 @@ import {
   createElement,
   useCallback,
   useContext,
+  useRef,
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
 } from 'react';
 
+import toast from 'react-hot-toast';
+import { ensureHostedMedia, isBrowserOnlyUrl, isHostedHttps } from './hostedMedia';
 import { SmartVideoAccessContext } from '../../access/SmartVideoAccessProvider';
 import { ENTITLEMENTS } from '../../access/entitlements';
 import { useDemoPersonalize } from './DemoPersonalizeProvider';
@@ -57,6 +60,7 @@ export type PersonalizationOriginStudio =
   | 'cinema'
   | 'marketing'
   | 'recast'
+  | 'edit'
   | 'ai-influencer'
   | 'vfx-studio'
   | 'thumbnail-studio'
@@ -65,11 +69,24 @@ export type PersonalizationOriginStudio =
   | 'workflows'
   | 'agents'
   | 'design-agent'
+  | 'motion-director'
   | 'apps'
   | 'social-publishing'
   | 'brand-studio'
   | 'photo-studio'
+  | 'go-ai-studio'
+  | 'zackd'
   | 'academy'
+  | 'audio'
+  | 'smartwarmupai'
+  | 'agentsdr'
+  | 'go-ai-viral'
+  | 'smartdownloader'
+  | 'video-outreach'
+  | 'smartchat'
+  | 'smartreports'
+  | 'smartsales'
+  | 'library'
   | 'demo-personalization';
 
 /** The media a studio hands to the modal. */
@@ -259,6 +276,7 @@ export function useStudioPersonalize(): {
   result: GenerationResult | null
 } {
   const { openPersonalize, isOpen, result } = useDemoPersonalize()
+  const latestOpen = useRef(0)
 
   // `useSmartVideoAccess()` already degrades to a permissive no-op when its
   // provider is missing, but the context is read directly here so the
@@ -277,26 +295,42 @@ export function useStudioPersonalize(): {
         return Promise.resolve(undefined)
       }
 
-      const source = buildStudioPersonalizeSource(options)
+      const hosted = isBrowserOnlyUrl(options.media.url)
+      const ticket = ++latestOpen.current
 
-      const run = () => {
+      const run = async (opts: StudioPersonalizeOptions) => {
+        const source = buildStudioPersonalizeSource(opts)
         openPersonalize({
           source,
-          trigger: options.trigger ?? null,
-          access: options.access ?? 'authenticated',
-          originStudio: options.originStudio,
-          initialAssets: options.initialAssets,
-          onComplete: options.onComplete,
-          returnTo: options.returnTo,
-          returnPayload: options.returnPayload,
+          trigger: opts.trigger ?? null,
+          access: opts.access ?? 'authenticated',
+          originStudio: opts.originStudio,
+          initialAssets: opts.initialAssets,
+          onComplete: opts.onComplete,
+          returnTo: opts.returnTo,
+          returnPayload: opts.returnPayload,
         })
+      }
+
+      // A result that only lives in the browser is uploaded first, so the modal gets a link the server can read.
+      const prepare = async () => {
+        if (!hosted) return run(options)
+        const url = await ensureHostedMedia(options.media.url, options.media.mediaType)
+        if (!url) {
+          toast.error('Could not upload this for personalizing. Save or upload it first, then try again.')
+          return undefined
+        }
+        // A newer Personalize click happened while this one uploaded: do not replace what the user opened since.
+        if (ticket !== latestOpen.current) return undefined
+        const poster = isHostedHttps(options.media.poster) ? options.media.poster : null
+        return run({ ...options, media: { ...options.media, url, poster } })
       }
 
       // Same gate every studio uses for its own generate action
       // (src/apps/cinema/pages/CinemaGenerate.tsx, src/apps/thumbnail-studio,
       // app/(brand-studio)/photo-studio, …). The modal's own 401/403 handling
       // stays unchanged — this only raises the UpgradeModal up-front.
-      return requireEntitlement(ENTITLEMENTS.SMARTVIDEO_GO, run)
+      return requireEntitlement(ENTITLEMENTS.SMARTVIDEO_GO, prepare)
     },
     [openPersonalize, requireEntitlement],
   )
@@ -336,6 +370,49 @@ export function PersonalizeStep({
       },
       className,
       style,
+    },
+    children ?? 'Personalize',
+  )
+}
+
+/**
+ * Personalize control for a studio's prompt bar (next to Generate).
+ *
+ * Unlike {@link PersonalizeStep}, which renders nothing without source media,
+ * this is ALWAYS visible so the modal is discoverable from the input itself.
+ * With no media to hand over it is `aria-disabled` and says why, rather than
+ * silently doing nothing.
+ */
+export function PersonalizeToolbarButton({
+  options,
+  children,
+  className,
+  disabledClassName,
+  emptyHint = 'Upload or generate something first, then personalize it',
+}: {
+  options: StudioPersonalizeOptions
+  children?: ReactNode
+  className?: string
+  disabledClassName?: string
+  emptyHint?: string
+}) {
+  const { open } = useStudioPersonalize()
+  const hasMedia = Boolean(options?.media?.url)
+
+  return createElement(
+    'button',
+    {
+      type: 'button',
+      'aria-disabled': !hasMedia,
+      title: hasMedia ? 'Open the Personalization modal' : emptyHint,
+      'data-help': 'personalize',
+      'data-testid': 'studio-personalize-toolbar-button',
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation()
+        if (!hasMedia) return
+        void open({ ...options, trigger: event.currentTarget })
+      },
+      className: hasMedia ? className : [className, disabledClassName].filter(Boolean).join(' '),
     },
     children ?? 'Personalize',
   )

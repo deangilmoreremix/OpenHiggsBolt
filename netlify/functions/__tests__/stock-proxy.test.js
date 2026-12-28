@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { handler as pixabay, pixabayUrl, routes as pixabayRoutes } from '../pixabay.js';
-import { handler as pexels, pexelsUrl } from '../pexels.js';
+import { v1Handler as pixabay, pixabayUrl, routes as pixabayRoutes } from '../pixabay.mjs';
+import { v1Handler as pexels, pexelsUrl } from '../pexels.mjs';
 import { routePath, cleanParams } from '../_shared/stockProxy.js';
 
 const ev = (path, query = {}, headers = {}) => ({ httpMethod: 'GET', path, queryStringParameters: query, headers });

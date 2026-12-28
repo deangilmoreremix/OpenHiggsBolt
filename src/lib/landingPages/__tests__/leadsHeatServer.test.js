@@ -1,16 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
-import { sanitizeFormSettings, getFormSettings, saveFormSettings, recordHeat, pageHeat, pageLeads, deliverLead, testWebhooks, defaultFormSettings } from '../server/leadsHeat.js';
+import { sanitizeFormSettings, getFormSettings, saveFormSettings, recordHeat, pageHeat, pageLeads, deliverLead, testWebhooks, defaultFormSettings, alertOwner, testOwnerAlert, recentDeliveries, MAX_OWNER_ALERTS_PER_HOUR } from '../server/leadsHeat.js';
 
 /** A tiny fake of the Supabase service client: tables are arrays, rpc is recorded. */
-function fakeDb({ pages = [], settings = [], leads = [], contacts = [], rpc = {} } = {}) {
+function fakeDb({ pages = [], settings = [], leads = [], contacts = [], rpc = {}, deliveries = [] } = {}) {
   const calls = { rpc: [], inserts: [], upserts: [] };
   const table = (name) => {
-    const src = { landing_pages: pages, landing_page_form_settings: settings, landing_page_leads: leads, landing_page_contacts: contacts, webhook_deliveries: [] }[name] || [];
+    const src = { landing_pages: pages, landing_page_form_settings: settings, landing_page_leads: leads, landing_page_contacts: contacts, webhook_deliveries: deliveries }[name] || [];
     let rows = [...src]; const filters = [];
     const api = {
       select: () => api,
       eq: (k, v) => { rows = rows.filter((r) => r[k] === v); filters.push([k, v]); return api; },
       order: () => api, limit: () => api,
+      gte: (k, v) => { rows = rows.filter((r) => String(r[k]) >= v); return api; },
       maybeSingle: async () => ({ data: rows[0] || null, error: null }),
       then: (res) => res({ data: rows, error: null }),
       insert: async (r) => { calls.inserts.push([name, r]); return { error: null }; },
@@ -120,5 +121,92 @@ describe('webhook delivery', () => {
     const d = deps(); const res = await testWebhooks(db, 'userA', 'page1234', d); expect(res[0].ok).toBe(true);
     expect(JSON.parse(d.fetchFn.mock.calls[0][1].body).test).toBe(true);
     await expect(testWebhooks(db, 'userB', 'page1234', deps())).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('owner e-mail alert ("Email me new leads")', () => {
+  const NOW = 1_700_000_000_000;
+  const fakeAdapter = (over = {}) => ({ configured: true, resolveRecipient: vi.fn(async () => 'owner@example.com'), send: vi.fn(async () => ({ ok: true })), ...over });
+  const deps = (adapter) => ({ adapter, nowFn: () => NOW, newId: () => 'del-9' });
+  const logged = (db) => db.calls.inserts.filter(([t]) => t === 'webhook_deliveries').flatMap(([, rows]) => rows);
+  const noHooks = { fetchFn: vi.fn(), sleepFn: async () => {}, nowFn: () => NOW, resolvesPublic: async () => true, newId: () => 'x' };
+
+  it('is off by default and the setting is a strict boolean', () => {
+    expect(defaultFormSettings().emailOwner).toBe(false);
+    expect(sanitizeFormSettings({ emailOwner: 'true' }).emailOwner).toBe(false);
+    expect(sanitizeFormSettings({ emailOwner: true }).emailOwner).toBe(true);
+  });
+  it('sends nothing when the setting is off', async () => {
+    const db = fakeDb({ pages: [page()], settings: [{ page_id: 'page1234', settings: { emailOwner: false } }] });
+    const a = fakeAdapter();
+    expect(await deliverLead(db, { pageId: 'page1234', contactId: null, data: { EMAIL: 'v@x.co' } }, noHooks, '', {}, deps(a))).toEqual([]);
+    expect(a.send).not.toHaveBeenCalled();
+  });
+  it('mails only the owner\'s verified address, ignores any address in the settings, and escapes the lead', async () => {
+    const db = fakeDb({ pages: [page()], settings: [{ page_id: 'page1234', settings: { emailOwner: true, emailAddress: 'victim@example.com', emailEnabled: false } }] });
+    const a = fakeAdapter();
+    const out = await deliverLead(db, { pageId: 'page1234', contactId: null, data: { EMAIL: 'v@x.co', NAME: '<script>alert(1)</script>\r\nBcc: x@y.z' } }, noHooks, '', {}, deps(a));
+    expect(out).toEqual([{ via: 'owner-email', ok: true, error: null }]);
+    expect(a.resolveRecipient).toHaveBeenCalledWith('userA');
+    const mail = a.send.mock.calls[0][0];
+    expect(mail.to).toBe('owner@example.com');
+    expect(mail.html).not.toContain('<script>'); expect(mail.html).toContain('&lt;script&gt;');
+    expect(mail.subject).not.toMatch(/[\r\n]/);
+    expect(logged(db)[0]).toMatchObject({ clerk_user_id: 'userA', project_id: 'page1234', url_host: 'owner-email', ok: true });
+  });
+  it('runs even when the lead-capture function delivered the webhooks', async () => {
+    const db = fakeDb({ pages: [page()], settings: [{ page_id: 'page1234', settings: { emailOwner: true } }] });
+    const capture = { url: 'https://proj.supabase.co', key: 'k', fetchImpl: async () => ({ ok: true, json: async () => ({ ok: true }) }) };
+    const a = fakeAdapter();
+    const out = await deliverLead(db, { pageId: 'page1234', contactId: null, data: { a: 'b' } }, noHooks, '', capture, deps(a));
+    expect(out).toEqual([{ via: 'lead-capture', ok: true }, { via: 'owner-email', ok: true, error: null }]);
+  });
+  it('surfaces failures in the delivery log instead of swallowing them', async () => {
+    const cases = [
+      [fakeAdapter({ configured: false }), /not set up/],
+      [fakeAdapter({ resolveRecipient: async () => null }), /no verified e-mail/],
+      [fakeAdapter({ resolveRecipient: async () => ({ transient: true }) }), /try again/],
+      [fakeAdapter({ send: async () => ({ ok: false, error: 'resend_http_500' }) }), /resend_http_500/],
+      [fakeAdapter({ send: async () => { throw new Error('boom'); } }), /send failed/],
+    ];
+    for (const [a, re] of cases) {
+      const db = fakeDb({ pages: [page()], settings: [{ page_id: 'page1234', settings: { emailOwner: true } }] });
+      const out = await deliverLead(db, { pageId: 'page1234', contactId: null, data: { a: 'b' } }, noHooks, '', {}, deps(a));
+      expect(out[0]).toMatchObject({ via: 'owner-email', ok: false });
+      expect(out[0].error).toMatch(re);
+      expect(logged(db)[0]).toMatchObject({ url_host: 'owner-email', ok: false, error: out[0].error });
+    }
+  });
+  it('caps alerts at 20 per page per hour, counted from the log', async () => {
+    const recent = (n, host = 'owner-email') => Array.from({ length: n }, (_, i) => ({ project_id: 'page1234', url_host: host, created_at: new Date(NOW - 60_000).toISOString(), id: i }));
+    const a = fakeAdapter();
+    const full = fakeDb({ pages: [page()], deliveries: recent(MAX_OWNER_ALERTS_PER_HOUR) });
+    const r = await alertOwner(full, { pageId: 'page1234', ownerId: 'userA', data: { a: 'b' } }, deps(a));
+    expect(r.ok).toBe(false); expect(r.error).toMatch(/20 alert e-mails per hour/); expect(a.send).not.toHaveBeenCalled();
+    expect(logged(full)[0]).toMatchObject({ url_host: 'owner-email-limited', ok: false });
+    const old = fakeDb({ pages: [page()], deliveries: recent(30).map((d) => ({ ...d, created_at: new Date(NOW - 2 * 3600_000).toISOString() })) });
+    expect((await alertOwner(old, { pageId: 'page1234', ownerId: 'userA', data: { a: 'b' } }, deps(a))).ok).toBe(true);
+    const other = fakeDb({ pages: [page()], deliveries: recent(30).map((d) => ({ ...d, project_id: 'otherpage' })) });
+    expect((await alertOwner(other, { pageId: 'page1234', ownerId: 'userA', data: { a: 'b' } }, deps(a))).ok).toBe(true);
+  });
+  it('never mails guest-owned pages', async () => {
+    const a = fakeAdapter();
+    expect((await alertOwner(fakeDb(), { pageId: 'page1234', ownerId: 'guest_1', data: { a: 'b' } }, deps(a))).ok).toBe(false);
+    expect(a.send).not.toHaveBeenCalled();
+  });
+  it('the test e-mail belongs to the owner and is marked as a test', async () => {
+    const db = fakeDb({ pages: [page()] });
+    const a = fakeAdapter();
+    expect((await testOwnerAlert(db, 'userA', 'page1234', deps(a))).ok).toBe(true);
+    expect(a.send.mock.calls[0][0].subject).toMatch(/^\[Test\]/);
+    await expect(testOwnerAlert(db, 'userB', 'page1234', deps(a))).rejects.toMatchObject({ status: 404 });
+  });
+  it('lists the latest deliveries with hosts only, for the owner', async () => {
+    const db = fakeDb({ pages: [page()], deliveries: [
+      { delivery_id: 'd1', project_id: 'page1234', clerk_user_id: 'userA', url_host: 'owner-email', ok: false, http_status: null, attempts: 1, error: 'x', created_at: 't1' },
+      { delivery_id: 'd2', project_id: 'page1234', clerk_user_id: 'userB', url_host: 'hooks.example.com', ok: true, http_status: 200, attempts: 1, error: null, created_at: 't2' },
+    ] });
+    const rows = await recentDeliveries(db, 'userA', 'page1234');
+    expect(rows).toEqual([{ id: 'd1', channel: 'email', host: 'your e-mail', ok: false, status: null, attempts: 1, error: 'x', at: 't1' }]);
   });
 });

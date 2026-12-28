@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { encryptKey, decryptKey } from '../_shared/socialKeyCrypto.js'
 import { processJob, runTick, summarize, backoffMs, PUBLISH_ENDPOINTS } from '../_shared/scheduledPublish.js'
 import { pushTypeBlock } from '../_shared/pushAdapter.js'
-import { handle as keyHandle } from '../social-publish-key.js'
+import { handle as keyHandle } from '../social-publish-key.mjs'
 
 const ENV = { SCHEDULER_KEY_SECRET: Buffer.alloc(32, 7).toString('base64'), SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc' }
 const KEY = 'muapi-test-key-0123456789'

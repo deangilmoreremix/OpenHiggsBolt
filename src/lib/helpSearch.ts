@@ -57,6 +57,8 @@ export interface Index {
   docs: Prepared[];
   df: Map<string, number>;
   avgLen: number;
+  /** Lower-cased studio names ("video studio") and their ids, so a question that names a studio finds it. */
+  studioNames: Map<string, string>;
 }
 
 export function buildIndex(chunks: HelpChunk[]): Index {
@@ -70,7 +72,13 @@ export function buildIndex(chunks: HelpChunk[]): Index {
     total += toks.length;
     return { chunk, tf, len: toks.length, titleTokens: new Set(tokenize(chunk.title)), phraseTokens: (chunk.phrases ?? []).map((p) => new Set(tokenize(p))) };
   });
-  return { docs, df, avgLen: docs.length ? total / docs.length : 1 };
+  const studioNames = new Map<string, string>();
+  for (const chunk of chunks) {
+    if (chunk.kind !== 'studio' || !chunk.studioId || !chunk.title.includes(' — ')) continue;
+    const name = chunk.title.split(' — ')[0].trim().toLowerCase();
+    if (name.length >= 4 && !studioNames.has(name)) studioNames.set(name, chunk.studioId);
+  }
+  return { docs, df, avgLen: docs.length ? total / docs.length : 1, studioNames };
 }
 
 const K1 = 1.4;
@@ -94,6 +102,10 @@ export function search(index: Index, query: string, opts: SearchOptions = {}): {
   const weights = new Map<string, number>(q.map((t) => [t, 1]));
   for (const t of q) for (const r of RELATED.get(t) ?? []) if (!weights.has(r)) weights.set(r, SYNONYM_WEIGHT);
   const N = index.docs.length;
+  // a question that names a studio ("how do I use Video Studio") should find that studio's own guide first
+  const lowerQuery = query.toLowerCase();
+  const namedStudios = new Set<string>();
+  for (const [name, id] of index.studioNames) if (lowerQuery.includes(name)) namedStudios.add(id);
   const scored: { chunk: HelpChunk; score: number }[] = [];
   for (const d of index.docs) {
     if (opts.excludeKinds?.includes(d.chunk.kind)) continue;
@@ -122,6 +134,7 @@ export function search(index: Index, query: string, opts: SearchOptions = {}): {
     }
     score *= 0.6 + 0.4 * (matched / q.length); // reward covering more of the question
     if (opts.studioId && d.chunk.studioId === opts.studioId) score *= 1.35;
+    if (d.chunk.kind === 'studio' && d.chunk.studioId && namedStudios.has(d.chunk.studioId)) score *= 1.5;
     scored.push({ chunk: d.chunk, score });
   }
   scored.sort((a, b) => b.score - a.score);

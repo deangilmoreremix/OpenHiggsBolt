@@ -92,6 +92,13 @@ const DRAFTS: readonly Draft[] = [
     steps: ['Write the brief', 'Review and edit the scenes', 'Generate the storyboard'],
   },
 
+  {
+    id: 'microdrama', name: 'AI Micro Drama', category: 'Create', href: '/studio/microdrama',
+    tagline: 'One story idea, one short drama',
+    summary: 'Type a story idea, or paste a scene script, and it writes the script, plans the shots, generates frames and clips and joins them into one short drama. It runs on your own MuAPI key and uses paid credits.',
+    steps: ['Type your story idea', 'Pick a visual style and video shape', 'Generate, then play and download the drama'],
+  },
+
   // ── Edit & transform ───────────────────────────────────────────────────────
   {
     id: 'edit', name: 'Edit Studio', category: 'Edit & transform', href: '/studio/edit',
@@ -135,6 +142,19 @@ const DRAFTS: readonly Draft[] = [
     summary: 'Describe a motion video and get a storyboard of shots you can approve, then build the film. Open it in the workbench to adjust every shot, transition, caption and sound on a timeline.',
     steps: ['Describe your video', 'Review the storyboard and approve it', 'Open the film in the workbench'],
   },
+  {
+    id: 'smartdownloader', name: 'SmartDownloader', category: 'Edit & transform', href: '/studio/smartdownloader',
+    tagline: 'Bring in video from a link, then work with its words',
+    summary: 'Paste a link to a video you have the right to use and download it, then turn what was said into a transcript with every speaker labelled. Search it, summarize it, translate it or ask questions about it with AI.',
+    steps: ['Paste a link and download the video or audio', 'Open the transcript and search what was said', 'Name the speakers, then add an AI provider for summaries'],
+  },
+
+  {
+    id: 'smartchat', name: 'SmartChat', category: 'Edit & transform', href: '/studio/smartchat',
+    tagline: 'Describe the edit, then fine-tune it',
+    summary: 'A video editor you talk to: say what you want and the agent edits the timeline, then adjust it by hand. It is not hosted for this site yet, so the tab says it is not available; this demo records the editor locally with scripted sample replies.',
+    steps: ['Add your clip and say what you want', 'The agent edits the timeline', 'Play it back and adjust by hand'],
+  },
 
   // ── Automate ───────────────────────────────────────────────────────────────
   {
@@ -162,13 +182,19 @@ const DRAFTS: readonly Draft[] = [
     steps: ['Filter recipes by goal', 'Open a recipe and add your product', 'Run it and open the results'],
   },
   {
-    id: 'muapi-studio', name: 'Studio', category: 'Automate', href: '/studio/muapi-studio',
+    id: 'muapi-studio', name: 'Studio', category: 'Automate', href: '/studio/go-ai-studio',
     tagline: 'Every model, one workspace',
     summary: 'A model-first workspace across image, video, audio, avatar and 3D. Pick any model, set its parameters, generate in batches and compare results with a running cost.',
     steps: ['Pick a model', 'Write the prompt and set parameters', 'Generate a batch and compare'],
   },
 
   // ── Grow & publish ─────────────────────────────────────────────────────────
+  {
+    id: 'smartreports', name: 'SmartReports', category: 'Grow & publish', href: '/studio/smartreports',
+    tagline: 'Local business audits you can export',
+    summary: 'Audit a local business and get a graded report with strengths, gaps and next steps, then download it as PDF, Word, PowerPoint or Excel. It is included with SmartVideo full access, and the business in this demo is made up.',
+    steps: ['Open an audit of a business', 'Read the grade, gaps and next steps', 'Download it as a client-ready file'],
+  },
   {
     id: 'brand-studio', name: 'Brand Studio', category: 'Grow & publish', href: '/brand-studio',
     tagline: 'Your brand, turned into campaigns',
@@ -216,6 +242,24 @@ const DRAFTS: readonly Draft[] = [
     tagline: 'Warm up inboxes on autopilot',
     summary: 'Keep email deliverability healthy by warming up your mailboxes automatically. See analytics, deliverability and every campaign from one dashboard.',
     steps: ['Open the dashboard', 'Check analytics and deliverability', 'Review your campaigns'],
+  },
+  {
+    id: 'video-outreach', name: 'Video Outreach', category: 'Grow & publish', href: '/studio/video-outreach',
+    tagline: 'One video, personalized per person',
+    summary: 'Record one video and send it to a whole list, each person getting their own greeting, landing page and link. Add contacts, generate the campaign and share from your own mailbox.',
+    steps: ['Record your video', 'Add your contacts', 'Generate the campaign and share'],
+  },
+  {
+    id: 'agentsdr', name: 'SmartAgentSDR', category: 'Grow & publish', href: '/studio/agentsdr',
+    tagline: 'An AI sales rep for your pipeline',
+    summary: 'One workspace for leads, companies and outreach across email and LinkedIn. AI drafts the replies and you approve them, with every conversation tracked on a pipeline board.',
+    steps: ['Browse your leads and companies', 'Run email and LinkedIn campaigns', 'Approve AI replies and track the pipeline'],
+  },
+  {
+    id: 'smartsales', name: 'SmartSales AI', category: 'Grow & publish', href: '/studio/smartsales',
+    tagline: 'Rehearse the call, then get graded',
+    summary: 'Practise sales calls out loud against an AI customer, then read a scored coaching report. Free Practice runs in your browser at no cost. The Library has 56 sales scenarios, including the SmartVideo Sales Playbook with 14 priced offers, and Academy and Progress help you improve.',
+    steps: ['Pick an industry, a customer or a SmartVideo offer, and a difficulty', 'Start the call and talk or type your replies', 'End the call and read your coaching report'],
   },
 ];
 

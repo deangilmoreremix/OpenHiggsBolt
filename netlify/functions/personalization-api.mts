@@ -173,7 +173,7 @@ export default async (request: Request, context: Context): Promise<Response> => 
       try {
         return await handler(req, { params: Promise.resolve(match.params) })
       } catch (err) {
-        console.error('[personalization-api] unhandled error:', (err as Error)?.message || err)
+        console.error('[personalization-api] unhandled error:', (err as Error)?.stack || (err as Error)?.message || err)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
       }
     },

@@ -66,6 +66,17 @@ const UPGRADE_GATE_RE = /upgrade/i;
 const MODAL_SHAPE_RE =
   /fixed\s+inset-0|fixed\s+inset\b|position:\s*['"]fixed['"]|position:\s*['"]?fixed['"]?|inset:\s*0|inset-0|top-0\s+left-0\s+right-0\s+bottom-0/i;
 
+/**
+ * The landing-page demo rail and free practice studio (`personalization/rail`,
+ * `personalization/practice`). They are vanilla-DOM overlays injected into the
+ * public marketing page's demo cards, so they must clear that page's own
+ * stacking (3D carousel, sticky headers) and use the max 32-bit z-index. They
+ * never mount alongside the Personalization Modal or the upgrade gate (the
+ * studio app), so they cannot occlude them. Allowed only at that exact value.
+ */
+const STANDALONE_DEMO_OVERLAY_RE = /^src[\\/]shared[\\/]personalization[\\/](rail|practice)[\\/]/;
+const STANDALONE_DEMO_OVERLAY_Z = 2147483000;
+
 /** Toasts are intentionally topmost. */
 const TOAST_RE = /toast/i;
 /** Dropdowns are intentionally above their own panel. */
@@ -127,7 +138,7 @@ export function findLayeringOffenders(files) {
     const lines = file.text.split('\n');
     lines.forEach((line, idx) => {
       const tail = line.match(/z-\[(\d{2,5})\]/);
-      const inline = line.match(/zIndex:\s*['"]?(\d{2,5})/);
+      const inline = line.match(/zIndex:\s*['"]?(\d{2,10})/);
       const value = tail ? Number(tail[1]) : inline ? Number(inline[1]) : null;
       if (value === null || value < CEILING) return;
 
@@ -140,6 +151,8 @@ export function findLayeringOffenders(files) {
       // The two allowed layers, at their exact values.
       if (value === 250 && PERSONALIZATION_MODAL_RE.test(file.path)) return;
       if (value === 300 && UPGRADE_GATE_RE.test(file.path)) return;
+      // The landing-page demo overlays, at their exact value.
+      if (value === STANDALONE_DEMO_OVERLAY_Z && STANDALONE_DEMO_OVERLAY_RE.test(file.path)) return;
 
       offenders.push({ file: file.path, line: idx + 1, value, text: line.trim() });
     });
@@ -205,6 +218,14 @@ describe('z-index ceiling — no modal may layer at or above z-[250] except the 
     ]);
     expect(offenders).toHaveLength(1);
     expect(offenders[0].value).toBe(2000);
+  });
+
+  it('allows the landing-page demo overlays only at their exact value', () => {
+    const src = (z) => `const o = { position: 'fixed', inset: 0, zIndex: ${z} };`;
+    expect(findLayeringOffenders([{ path: 'src/shared/personalization/rail/personalizeRail.js', text: src(2147483000) }])).toEqual([]);
+    expect(findLayeringOffenders([{ path: 'src/shared/personalization/practice/practiceMount.jsx', text: src(2147483000) }])).toEqual([]);
+    expect(findLayeringOffenders([{ path: 'src/shared/personalization/rail/personalizeRail.js', text: src(2147483001) }])).toHaveLength(1);
+    expect(findLayeringOffenders([{ path: 'src/apps/example/SomeModal.tsx', text: src(2147483000) }])).toHaveLength(1);
   });
 
   it('detects a synthetic Tailwind modal at z-[300] that is not the upgrade gate', () => {

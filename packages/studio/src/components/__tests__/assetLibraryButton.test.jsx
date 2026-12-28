@@ -16,6 +16,10 @@ vi.mock("../../lib/assetStore.js", () => ({
 }));
 
 import AssetLibraryButton from "../AssetLibraryButton.jsx";
+import { SocialPublishProvider } from "../../../../../components/SocialPublishProvider";
+
+// The library popover renders PublishStep, which needs the provider the app shell mounts.
+const withPublish = ({ children }) => <SocialPublishProvider apiKey={null}>{children}</SocialPublishProvider>;
 
 describe("AssetLibraryButton", () => {
   beforeEach(() => { cleanup(); listAssets.mockClear(); deleteAsset.mockClear(); });
@@ -23,7 +27,7 @@ describe("AssetLibraryButton", () => {
 
   it("lists the saved assets and hands the chosen one back", async () => {
     const onSelect = vi.fn();
-    render(<AssetLibraryButton kinds={["image"]} onSelect={onSelect} />);
+    render(<AssetLibraryButton kinds={["image"]} onSelect={onSelect} />, { wrapper: withPublish });
     fireEvent.click(screen.getByRole("button", { name: "Library" }));
     const use = await screen.findByRole("button", { name: "Use b.png" });
     fireEvent.click(use);
@@ -32,7 +36,7 @@ describe("AssetLibraryButton", () => {
   });
 
   it("removes an asset from the library", async () => {
-    render(<AssetLibraryButton kinds={["image"]} onSelect={() => {}} />);
+    render(<AssetLibraryButton kinds={["image"]} onSelect={() => {}} />, { wrapper: withPublish });
     fireEvent.click(screen.getByRole("button", { name: "Library" }));
     fireEvent.click(await screen.findByRole("button", { name: /Remove a\.png/ }));
     await waitFor(() => expect(deleteAsset).toHaveBeenCalledWith("a1"));
@@ -40,7 +44,7 @@ describe("AssetLibraryButton", () => {
   });
 
   it("offers a tab per media kind", async () => {
-    render(<AssetLibraryButton kinds={["image", "video"]} onSelect={() => {}} />);
+    render(<AssetLibraryButton kinds={["image", "video"]} onSelect={() => {}} />, { wrapper: withPublish });
     fireEvent.click(screen.getByRole("button", { name: "Library" }));
     fireEvent.click(await screen.findByRole("tab", { name: "Videos" }));
     await waitFor(() => expect(listAssets).toHaveBeenLastCalledWith({ kind: "video" }));
@@ -53,7 +57,7 @@ describe("AssetLibraryButton", () => {
         ? new Promise((r) => { resolveImages = () => r([{ id: "i1", kind: "image", url: "https://x.test/i.png", name: "i.png" }]); })
         : Promise.resolve([{ id: "v1", kind: "video", url: "https://x.test/v.mp4", name: "v.mp4" }]),
     );
-    const { rerender } = render(<AssetLibraryButton kinds={["image", "video"]} onSelect={() => {}} />);
+    const { rerender } = render(<AssetLibraryButton kinds={["image", "video"]} onSelect={() => {}} />, { wrapper: withPublish });
     fireEvent.click(screen.getByRole("button", { name: "Library" }));
     fireEvent.click(await screen.findByRole("tab", { name: "Videos" }));
     await screen.findByRole("button", { name: "Use v.mp4" });

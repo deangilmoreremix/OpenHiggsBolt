@@ -17,8 +17,8 @@ const TAB_LABELS_IN_SHELL = Object.fromEntries([...tabsBlock.matchAll(/\{\s*id:\
 const TAB_IDS = [...tabsBlock.matchAll(/\{\s*id:\s*'([^']+)'/g)].map((m) => m[1]);
 
 describe('header studio menu groups', () => {
-  it('reads the 28 studio tabs from the shell', () => {
-    expect(TAB_IDS).toHaveLength(28);
+  it('reads the 32 studio tabs from the shell', () => {
+    expect(TAB_IDS).toHaveLength(32);
   });
 
   it('puts every studio tab in exactly one group, except the ones hidden on purpose', () => {
@@ -37,7 +37,7 @@ describe('header studio menu groups', () => {
   it('never leads a group with an upgrade-only studio', () => {
     for (const group of TAB_GROUPS) {
       const ids = groupItemIds(group);
-      if (ids.length > 1) expect(TAB_BADGES[ids[0]]).toBeUndefined();
+      if (ids.length > 1) expect(TAB_BADGES[ids[0]]).not.toBe('Upgrade');
     }
   });
 
@@ -52,7 +52,11 @@ describe('header studio menu groups', () => {
     expect(video.indexOf('audio')).toBe(video.indexOf('lipsync') + 1);
     // Edit, Publish and Marketing & Outreach studios are all in Finish, in section order.
     const finish = groupItemIds(TAB_GROUPS.find((g) => g.id === 'finish'));
-    expect(finish).toEqual(['smartdownloader', 'clipping', 'edit', 'thumbnail-studio', 'smartwarmupai', 'video-outreach', 'agentsdr']);
+    expect(finish).toEqual(['smartdownloader', 'clipping', 'edit', 'smartchat', 'thumbnail-studio', 'smartwarmupai', 'video-outreach', 'smartreports', 'agentsdr', 'smartsales']);
+  });
+
+  it('tags the bonus studios', () => {
+    for (const id of ['smartsales', 'smartreports', 'smartchat', 'smartdownloader', 'muapi-studio']) expect(TAB_BADGES[id], id).toBe('Bonus');
   });
 
   it('describes every studio', () => {

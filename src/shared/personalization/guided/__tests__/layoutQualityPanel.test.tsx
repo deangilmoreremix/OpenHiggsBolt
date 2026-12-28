@@ -17,6 +17,7 @@ function quality(r: QualityReport, extra: Partial<LayoutQualityState> = {}): Lay
   return {
     report: r, sampling: 'done', zones: [], rightsNeedConfirmation: false,
     profile: {} as never, show: vi.fn(), applyRecommended: vi.fn(() => 0), restoreRecommended: vi.fn(() => 0), markSubject: vi.fn(),
+    manualMoves: [], applyManualMoves: vi.fn(() => 0), undo: vi.fn(), canUndo: false,
     ...extra,
   }
 }

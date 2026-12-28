@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { buildToolRequest, normalizeResult, handle, TOOLS } from '../cinegen.js';
+import { buildToolRequest, normalizeResult, handle, TOOLS } from '../cinegen.mjs';
 
 const key = 'mu_test_key_0123456789';
 const submit = (tool, params, post, k = key, user = 'u') => handle({ action: 'submit', tool, params }, user, { key: k, post });

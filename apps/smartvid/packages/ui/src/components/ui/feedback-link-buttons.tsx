@@ -30,7 +30,7 @@ const FEEDBACK_SOURCE_LABEL = 'Source URL'
 const FEEDBACK_ERROR_LABEL = 'Error'
 const FEEDBACK_COMMAND_LABEL = 'yt-dlp command'
 const FEEDBACK_MAX_GITHUB_URL_LENGTH = 7000
-const FAQ_URL = 'https://vidbee.org/docs/faq/'
+const FAQ_URL = '/smartviddownloader-help/faq/'
 
 /** Normalize an error for feedback links. */
 const normalizeErrorText = (value?: string | null): string =>
@@ -157,12 +157,6 @@ export const FeedbackLinkButtons = ({
     }
 
     const feedbackLinks = [
-      {
-        icon: Github,
-        label: t('about.resources.githubIssues'),
-        href: githubUrl,
-        group: 'feedback'
-      },
       {
         icon: Mail,
         label: t('download.feedback.email'),

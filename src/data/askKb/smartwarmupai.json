@@ -104,14 +104,172 @@
     {
       "feature": "Dashboard / Help switch",
       "explanation": "Moves between the dashboard and the Help site without leaving the studio. Shown only when the Help site is built.",
-      "whyToUse": "Look something up and go straight back."
+      "whyToUse": "Look something up and go straight back.",
+      "useCase": "Look something up in the Help site and go straight back to the dashboard.",
+      "inputRequired": "Nothing to prepare. The Help site just needs to be built for your site.",
+      "restrictions": "The switch only appears when the Help site has been built; otherwise you see only the dashboard."
     }
   ],
   "featureExplanations": [
     {
       "feature": "Demo data",
       "explanation": "Every request is answered from recorded data and changes stay in memory, so nothing is sent.",
-      "whyToUse": "Explore safely."
+      "whyToUse": "Explore safely.",
+      "inputRequired": "Nothing to connect. The SmartWarmupAI dashboard just needs to have been built for your site.",
+      "restrictions": "It runs on recorded sample data and changes stay in memory only, so nothing is sent or saved to a real account.",
+      "details": "This studio runs on a demo build of the SmartWarmupAI dashboard. Every request is answered from recorded sample data, and any change you make is kept only in memory. You open the dashboard, click through its pages, and try creating, editing or deleting things. Nothing leaves the studio.\n\nThis helps when you want to learn the dashboard safely. You do not need to connect anything. The dashboard only has to have been built for your site. Remember that nothing is sent or saved to a real account. If the dashboard does not load, the site was not built at deploy time. Run the build:smartwarmupai script and redeploy."
+    },
+    {
+      "feature": "Accounts (mailboxes)",
+      "explanation": "Accounts is the first page of the Email section and the page the studio opens on. It lists every connected sender mailbox with its status, sends today, warmup progress and health. Add account offers Google, Microsoft or Other (SMTP / IMAP), and Import mailboxes brings in many at once from a file.",
+      "whyToUse": "Every warmup message and campaign email goes out through a mailbox you connect, so this is where you start.",
+      "inputRequired": "A mailbox you own. For the demo, nothing needs connecting.",
+      "restrictions": "The Help guide says Import mailboxes takes up to 5,000 rows from a CSV, TSV or XLSX file or a pasted list. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Accounts is the first page of the Email section, and it is the page the studio opens on. It lists every connected sender mailbox with its status, sends today, warmup progress and health. 'Add account' offers Google, Microsoft or Other (SMTP / IMAP). 'Import mailboxes' brings in many mailboxes at once from a file.\n\nStart here because every warmup message and campaign email goes out through a mailbox you connect. You need a mailbox you own, but the demo needs nothing connected. The Help guide says an import takes up to 5,000 rows from a CSV, TSV or XLSX file or a pasted list. In this demo, nothing is really sent or saved."
+    },
+    {
+      "feature": "Warmup tab on a mailbox",
+      "explanation": "Opening a mailbox from Accounts shows a drawer with a Warmup tab. There you start or pause warmup, choose where warmup mail is filed (its own folder, the inbox or archive), and see today's sends against the ramp.",
+      "whyToUse": "Warm a new mailbox gradually instead of sending cold email from it at once.",
+      "inputRequired": "A connected mailbox.",
+      "restrictions": "The Help guide says new mailboxes start with warmup off, and that warmup does not guarantee inbox placement. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Click a mailbox on the Accounts page to open a drawer. The drawer has a Warmup tab. There you start or pause warmup. You also choose where warmup mail is filed: its own folder, the inbox or the archive. The tab shows today's sends against the ramp.\n\nUse it to warm a new mailbox gradually instead of sending cold email from it at once. You need a connected mailbox. The Help guide says new mailboxes start with warmup off. It also says warmup does not guarantee inbox placement. Warmup means gradually sending and receiving mail so a mailbox builds a good sending reputation. This studio uses demo data, so nothing is really sent."
+    },
+    {
+      "feature": "Campaigns",
+      "explanation": "Campaigns lists your outreach campaigns. New campaign opens a guided flow with the steps Leads, Emails, Schedule and Review, ending in Launch or Save as draft.",
+      "whyToUse": "Send a sequence of emails to a list from your connected mailboxes.",
+      "inputRequired": "Connected mailboxes and a lead list.",
+      "restrictions": "The Help guide says nothing sends until the campaign launches, and that Launch checks your list first. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Campaigns lists your outreach campaigns. Click 'New campaign' to open a guided flow. The flow has four steps: Leads, Emails, Schedule and Review. It ends with Launch or Save as draft.\n\nUse it to send a sequence of emails to a list from your connected mailboxes. You need connected mailboxes and a lead list first. The Help guide says nothing sends until the campaign launches. It also says Launch checks your list first, so you get a chance to fix problems. Saving as a draft lets you stop before that point. In this demo build, nothing is really sent or saved."
+    },
+    {
+      "feature": "Sequence steps canvas",
+      "explanation": "A campaign has a Steps tab with a visual canvas. Each email is a card under Start; a + adds a follow-up, and clicking a line sets the wait in days. Stop on reply is a toggle in the flow toolbar.",
+      "whyToUse": "Plan the first email and follow-ups, and make a reply stop the follow-ups.",
+      "inputRequired": "A campaign.",
+      "restrictions": "The Help guide says a sequence holds up to 50 steps, a wait is 0 to 60 days, and a step can have up to 5 A/B variants. Send test mails the saved step, not unsaved edits.",
+      "details": "Each campaign has a Steps tab with a visual canvas. Every email is a card under Start. Click the + to add a follow-up. Click a line between cards to set the wait in days. 'Stop on reply' is a toggle in the flow toolbar.\n\nUse it to plan the first email and the follow-ups, and to make a reply stop the follow-ups. You need a campaign. The Help guide gives these limits: a sequence holds up to 50 steps, a wait is 0 to 60 days, and a step can have up to 5 A/B variants. Send test mails the saved step, not unsaved edits, so save first."
+    },
+    {
+      "feature": "Inbox (Unibox)",
+      "explanation": "Inbox is at the top of the menu and shows every connected mailbox in one place, with a scope rail on the left, a conversation list and the open thread where you reply.",
+      "whyToUse": "Read and answer replies without logging into each mailbox.",
+      "inputRequired": "Connected mailboxes that have received mail.",
+      "restrictions": "The Help guide says warmup mail stays out of the Inbox and remote images stay hidden until you click Load images. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Inbox is at the top of the menu. The Unibox is the dashboard's combined inbox page. It shows every connected mailbox in one place. A scope rail on the left narrows the view. A conversation list sits beside it, and the open thread is where you reply.\n\nUse it to read and answer replies without logging into each mailbox. You need connected mailboxes that have received mail. The Help guide says warmup mail stays out of the Inbox. It also says remote images stay hidden until you click 'Load images'. This studio runs on demo data, so nothing is really sent or saved."
+    },
+    {
+      "feature": "Contacts and import",
+      "explanation": "Contacts lists the people you reach out to. You can import a file, map its columns, filter and sort the list, edit one or many contacts, add labels and see an activity timeline.",
+      "whyToUse": "Keep one list of prospects to use in campaigns.",
+      "inputRequired": "A CSV, TSV or XLSX file of contacts, with at least one column that holds the email address.",
+      "restrictions": "The Help guide says imports take files up to 50 MB and 50,000 rows, and contacts match on email so one address is one contact. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Contacts lists the people you reach out to. You can import a file and map its columns. You can filter and sort the list, and edit one or many contacts. You can also add labels and see an activity timeline for a contact.\n\nUse it to keep one list of prospects for your campaigns. You need a CSV, TSV or XLSX file with at least one column that holds the email address. The Help guide says imports take files up to 50 MB and 50,000 rows. Contacts match on email, so one address is one contact. In this demo, nothing is really sent or saved."
+    },
+    {
+      "feature": "Segments",
+      "explanation": "Under Contacts you can save a set of filters as a Segment (name, color, conditions that match all or any), and watch a live count of matching contacts.",
+      "whyToUse": "Reuse the same audience across campaigns without rebuilding the filter.",
+      "inputRequired": "Contacts in the workspace.",
+      "restrictions": "The Help guide says a workspace can have up to 200 segments, each with up to 50 conditions, and a segment linked to a campaign cannot be deleted until detached.",
+      "details": "A segment is a saved set of filters. Under Contacts, you give the segment a name and a color. You set conditions that match all or any of the rules. A live count shows how many contacts match.\n\nUse segments to reuse the same audience across campaigns without rebuilding the filter each time. You need contacts in the workspace. The Help guide gives these limits: a workspace can have up to 200 segments, and each segment can have up to 50 conditions. A segment linked to a campaign cannot be deleted until you detach it from that campaign."
+    },
+    {
+      "feature": "Lead finder",
+      "explanation": "Lead finder searches a map for businesses in an area you choose, lets you read each business's website for people and emails, then filter, score, export or add them to contacts and campaigns.",
+      "whyToUse": "Build a prospect list from local businesses.",
+      "inputRequired": "A category or search term and an area on the map; some sources need your own key.",
+      "restrictions": "The Help guide lists OpenStreetMap as a free source without a key and others that need your own key. Results can be paged with Load more. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Lead finder searches a map for businesses in an area you choose. You can read each business's website for people and emails. Then you can filter and score the results. You can export them, or add them to contacts and campaigns.\n\nUse it to build a prospect list from local businesses. You need a category or search term and an area on the map. Some sources need your own key. The Help guide lists OpenStreetMap as a free source that needs no key. Other sources need your own key. Results can be paged with 'Load more'. In this demo, nothing is really sent or saved."
+    },
+    {
+      "feature": "Forms",
+      "explanation": "Forms builds a hosted lead-capture form. A builder, a Design tab, a Settings tab and a Share tab let you style it, publish it, copy a link or embed code and see submissions.",
+      "whyToUse": "Turn website visitors into contacts.",
+      "inputRequired": "Nothing to prepare, and a website if you want to embed it.",
+      "restrictions": "The Help guide says a submission with an email answer creates or updates a contact, and a form never causes immediate mail. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Forms builds a hosted lead-capture form. A builder lets you add the fields. A Design tab styles the form. A Settings tab holds its options. A Share tab lets you publish it and copy a link or embed code. You can also see the submissions.\n\nUse it to turn website visitors into contacts. You do not need to prepare anything. You only need a website if you want to embed the form. The Help guide says a submission with an email answer creates or updates a contact. It also says a form never causes immediate mail. In this demo, nothing is really saved."
+    },
+    {
+      "feature": "Templates",
+      "explanation": "Templates stores reusable email subjects and bodies for cold opens, follow-ups and replies. New template opens a form with a name, subject and body, and merge fields such as the contact's first name can be inserted.",
+      "whyToUse": "Reuse good emails instead of rewriting them.",
+      "inputRequired": "A name, subject and body.",
+      "restrictions": "The page has a search box labelled 'Search by name or subject...'. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Templates stores reusable email subjects and bodies. You can keep cold opens, follow-ups and replies. Click 'New template' to open a form with a name, subject and body. You can insert merge fields, such as the contact's first name. A search box labelled 'Search by name or subject...' helps you find one.\n\nUse templates so you reuse good emails instead of rewriting them. You need a name, a subject and a body. This studio runs on recorded demo data, so nothing is really sent or saved. Treat any template you create as a sample."
+    },
+    {
+      "feature": "Analytics and Reports",
+      "explanation": "Analytics shows sends, opens, clicks, replies and bounces for the whole workspace, each campaign and each mailbox over 7d, 30d or 90d. Reports builds a shareable client report with a link and optional scheduled emails.",
+      "whyToUse": "See what works and share results with a client.",
+      "inputRequired": "Campaign activity to measure.",
+      "restrictions": "The Help guide says opens and clicks only count when tracking is on, and the report link is shown once when created. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Analytics shows sends, opens, clicks, replies and bounces. You can view the whole workspace, each campaign or each mailbox over 7d, 30d or 90d. Reports builds a shareable client report. It gives you a link and optional scheduled emails.\n\nUse it to see what works and to share results with a client. You need campaign activity to measure. The Help guide says opens and clicks only count when tracking is on. It also says the report link is shown once when you create it, so copy it right away. This studio runs on recorded demo data, so the numbers are samples."
+    },
+    {
+      "feature": "Deliverability",
+      "explanation": "Deliverability shows bounce, complaint and spam-placement health and the health band of each mailbox, with 7d, 30d and 90d windows and at-risk lists.",
+      "whyToUse": "Spot a mailbox or campaign that is hurting your sending.",
+      "inputRequired": "Mailboxes with some sending history.",
+      "restrictions": "The Help guide describes health bands (Healthy, Watch, Throttled, Quarantine, Blocked) and automatic suppression after a bounce, complaint or unsubscribe. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Deliverability shows how healthy your sending is. It covers bounce, complaint and spam-placement rates. It also shows the health band of each mailbox. You can switch between 7d, 30d and 90d windows. It also lists at-risk mailboxes.\n\nUse it to spot a mailbox or campaign that is hurting your sending. You need mailboxes with some sending history. The Help guide describes the health bands: Healthy, Watch, Throttled, Quarantine and Blocked. It also says a bounce, complaint or unsubscribe leads to automatic suppression. This studio runs on recorded demo data, so nothing is really sent."
+    },
+    {
+      "feature": "Placement tests",
+      "explanation": "Placement tests send a copy of an email from one of your mailboxes to seed inboxes and show where each copy landed: the primary inbox, a tab, spam or nowhere.",
+      "whyToUse": "Check where your email would really land before a campaign.",
+      "inputRequired": "A connected sending mailbox and a campaign step or an email you write.",
+      "restrictions": "The Help guide says every copy is a real send and counts toward the mailbox's daily limit, and a copy not seen within 120 minutes is marked never arrived. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "A placement test sends a copy of an email from one of your mailboxes to seed inboxes. It then shows where each copy landed. The result can be the primary inbox, a tab, spam or nowhere.\n\nUse it to check where your email would really land before a campaign. You need a connected sending mailbox. You also need a campaign step or an email you write. The Help guide says every copy is a real send and counts toward the mailbox's daily limit. It also says a copy not seen within 120 minutes is marked never arrived. This studio uses demo data, so nothing is really sent."
+    },
+    {
+      "feature": "CRM: Pipelines, Deals, Tasks and Meetings",
+      "explanation": "The CRM section has four pages: Pipelines, Deals, Tasks and Meetings. They track what happens after a reply, including booked calls and a New meeting button for logging a call yourself.",
+      "whyToUse": "Follow a prospect from reply to booked call in one place.",
+      "inputRequired": "Contacts or replies to track.",
+      "restrictions": "The Help guide says a manual meeting needs a title and a contact name or email. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "The CRM section has four pages: Pipelines, Deals, Tasks and Meetings. They track what happens after a prospect replies. This includes booked calls. A 'New meeting' button lets you log a call yourself.\n\nUse the CRM to follow a prospect from reply to booked call in one place. You need contacts or replies to track. The Help guide says a manual meeting needs a title and a contact name or email. Fill in both before you save it. This studio runs on recorded demo data, so nothing you log is really saved to a real account."
+    },
+    {
+      "feature": "Automations",
+      "explanation": "Automations is a visual flow builder. A trigger, such as Reply received, connects to action steps and If / else branches, and Test dry-runs it on sample data.",
+      "whyToUse": "Do routine follow-up work automatically when something happens.",
+      "inputRequired": "Integrations connected for the actions you want.",
+      "restrictions": "The Help guide says nothing takes effect until you Save, and Test saves first. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Automations is a visual flow builder. You pick a trigger, such as 'Reply received'. You connect it to action steps and If / else branches. 'Test' dry-runs the flow on sample data.\n\nUse it to do routine follow-up work automatically when something happens. You need integrations connected for the actions you want. The Help guide says nothing takes effect until you Save. It also says Test saves first. So a test is a good way to check the flow, but it will also store your changes. This studio uses demo data, so nothing is really sent."
+    },
+    {
+      "feature": "Integrations",
+      "explanation": "Integrations is a directory of apps you can connect. Find an app in Discover, All apps or a category, or search, then select Connect and sign in or paste a key or webhook URL.",
+      "whyToUse": "Send events such as replies and bookings to the tools you already use.",
+      "inputRequired": "An account with the tool you want to connect.",
+      "restrictions": "The Help guide says an expired connection shows as reconnect required. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Integrations is a directory of apps you can connect. Find an app in Discover, All apps or a category, or use the search. Select 'Connect'. Then sign in, or paste a key or webhook URL, depending on the app.\n\nUse it to send events such as replies and bookings to the tools you already use. You need an account with the tool you want to connect. The Help guide says an expired connection shows as reconnect required, so check for that label if events stop arriving. This studio runs on recorded demo data, so nothing is really sent or saved."
+    },
+    {
+      "feature": "Ask Remie (AI assistant)",
+      "explanation": "Remie is an AI chat panel in the dashboard, opened from the blue blob in the top bar or with Cmd/Ctrl + I. It knows the page you are on and asks you to Approve or Skip before it changes anything.",
+      "whyToUse": "Get answers and quick actions in plain words.",
+      "inputRequired": "A role with the Use AI permission.",
+      "restrictions": "The Help guide says Remie needs a paid plan and charges tokens to the workspace balance, and it only does what your role allows. This build has billing switched off.",
+      "details": "Remie is an AI chat panel in the dashboard. Open it from the blue blob in the top bar, or press Cmd/Ctrl + I. It knows the page you are on. It asks you to Approve or Skip before it changes anything.\n\nUse it to get answers and quick actions in plain words. You need a role with the Use AI permission. The Help guide says Remie needs a paid plan and charges tokens to the workspace balance. It also says Remie only does what your role allows. This build has billing switched off. Read each request before you approve it."
+    },
+    {
+      "feature": "API Keys and Audit log",
+      "explanation": "API Keys, under Resources, creates scoped programmatic keys with a name, optional description and an allowed-IP list; the secret is shown once. Audit log lists changes made in the workspace over the last 90 days.",
+      "whyToUse": "Connect other tools safely and see who changed what.",
+      "inputRequired": "The Manage API keys permission for keys; an owner or admin role for the audit log.",
+      "restrictions": "The audit log is for owners and admins only. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "API Keys sits under Resources. It creates scoped programmatic keys. Each key has a name, an optional description and an allowed-IP list. The secret is shown once, so copy it when it appears. The Audit log lists changes made in the workspace over the last 90 days.\n\nUse keys to connect other tools safely, and use the log to see who changed what. You need the Manage API keys permission for keys. You need an owner or admin role for the audit log. The audit log is for owners and admins only. This studio runs on demo data, so nothing is really saved."
+    },
+    {
+      "feature": "Settings",
+      "explanation": "Settings has Account (Profile, Notifications, Security), Workspace (Members, Teams, Roles & access, Workspace, Sending, Website tracking, Branding, Inbox tagging, AI skills, Limits), Developers and Advanced sections.",
+      "whyToUse": "Manage your profile, team, sending behaviour and notifications.",
+      "inputRequired": "Permissions vary by page; some pages are owner-only.",
+      "restrictions": "Billing pages are removed from this product. Several pages need the Manage settings permission. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Settings is split into sections. Account has Profile, Notifications and Security. Workspace has Members, Teams, Roles & access, Workspace, Sending, Website tracking, Branding, Inbox tagging, AI skills and Limits. There are also Developers and Advanced sections.\n\nUse it to manage your profile, your team, sending behavior and notifications. Permissions vary by page, and some pages are owner-only. Several pages need the Manage settings permission. Billing pages are removed from this product, so you will not find them. This studio runs on recorded demo data, so nothing is really sent or saved."
     }
   ],
   "outputDetails": [
@@ -207,6 +365,265 @@
         "The knowledge file says nothing is sent. The code shows that demo mode answers API calls from recorded data, but whether the studio runs in demo mode in production was not checked.",
         "Whether the demo changes reset on page reload was not checked.",
         "If the dashboard is not built yet, the page shows \"The SmartWarmupAI dashboard has not been built yet.\""
+      ]
+    },
+    {
+      "feature": "Accounts (mailboxes)",
+      "steps": [
+        "Open SmartWarmupAI; it opens on Accounts",
+        "Choose Add account",
+        "Pick Google, Microsoft or Other (SMTP / IMAP)",
+        "Follow the sign-in or settings that appear",
+        "Open a mailbox to see its drawer with its tabs"
+      ],
+      "tip": "A mailbox that shows Checking... is still being checked; wait before reading a health state.",
+      "notConfirmed": [
+        "The default daily limits quoted in the Help guide; this build does not use a real backend.",
+        "Exact screens and labels inside the dashboard were not opened here; the demo build does not connect to real accounts."
+      ]
+    },
+    {
+      "feature": "Warmup tab on a mailbox",
+      "steps": [
+        "Open Accounts and click a mailbox",
+        "Go to the Warmup tab of its drawer",
+        "Start warmup",
+        "Choose where warmup mail is filed",
+        "Use Pause or Stop later to end it, keeping the ramp history"
+      ],
+      "tip": "Keep warmup running after campaigns start; the Help guide advises it.",
+      "notConfirmed": [
+        "Ramp numbers, pool rules and plan access shown in the Help guide; not exercised here."
+      ]
+    },
+    {
+      "feature": "Campaigns",
+      "steps": [
+        "Open Campaigns and choose New campaign",
+        "On Leads, name the campaign and pick lead lists",
+        "On Emails, write the first email and follow-ups",
+        "On Schedule, set when, days, hours, mailboxes and limit",
+        "On Review, choose Launch or Save as draft"
+      ],
+      "tip": "Save as draft if you are not ready; closing the flow with anything filled in also saves a draft.",
+      "notConfirmed": [
+        "Exact screens and labels inside the dashboard were not opened here; the demo build does not connect to real accounts."
+      ]
+    },
+    {
+      "feature": "Sequence steps canvas",
+      "steps": [
+        "Open a campaign and go to the Steps tab",
+        "Click a card to write its subject and body",
+        "Press + to add a follow-up",
+        "Click the line into a step to set the wait",
+        "Turn on Stop on reply"
+      ],
+      "tip": "Save a step before using Send test so the test shows your latest edit.",
+      "notConfirmed": [
+        "Exact screens and labels inside the dashboard were not opened here; the demo build does not connect to real accounts."
+      ]
+    },
+    {
+      "feature": "Inbox (Unibox)",
+      "steps": [
+        "Open Inbox from the menu",
+        "Pick a folder, view or mailbox in the scope rail",
+        "Click a conversation to read the thread",
+        "Reply in the thread; From starts on the mailbox that holds the message"
+      ],
+      "tip": "The Help guide says instant sends wait 30 seconds by default, so you can Cancel one before it goes.",
+      "notConfirmed": [
+        "Exact screens and labels inside the dashboard were not opened here; the demo build does not connect to real accounts."
+      ]
+    },
+    {
+      "feature": "Contacts and import",
+      "steps": [
+        "Open Contacts and start an import",
+        "Upload the file; nothing is written yet",
+        "Map columns, with at least one mapped to Email",
+        "On Review, choose Leave as is or Update details for existing contacts",
+        "Click Import"
+      ],
+      "tip": "Check the counts on the Review step before you confirm the import.",
+      "notConfirmed": [
+        "Exact screens and labels inside the dashboard were not opened here; the demo build does not connect to real accounts."
+      ]
+    },
+    {
+      "feature": "Segments",
+      "steps": [
+        "Open Contacts then Segments, and choose New segment",
+        "Name it and pick a color",
+        "Add conditions and choose all or any",
+        "Check the live count and save"
+      ],
+      "tip": "You can also set filters on the contact list and press Save as segment.",
+      "notConfirmed": [
+        "Exact screens and labels inside the dashboard were not opened here; the demo build does not connect to real accounts."
+      ]
+    },
+    {
+      "feature": "Lead finder",
+      "steps": [
+        "Open Lead finder",
+        "Pick a category or type what to look for, and set Where",
+        "Search the visible map or draw an area first",
+        "Press Search this area",
+        "Add the leads you want to contacts or export them"
+      ],
+      "tip": "Draw the exact area first so only businesses inside it are kept.",
+      "notConfirmed": [
+        "Which sources are connected in this build."
+      ]
+    },
+    {
+      "feature": "Forms",
+      "steps": [
+        "Open Forms and choose New form",
+        "Add and arrange blocks in the builder",
+        "Style it on the Design tab and set labels or a campaign on Settings",
+        "Press Publish",
+        "Copy a link or embed code from the Share tab"
+      ],
+      "tip": "Edits to a published form go live when you save.",
+      "notConfirmed": [
+        "Exact screens and labels inside the dashboard were not opened here; the demo build does not connect to real accounts."
+      ]
+    },
+    {
+      "feature": "Templates",
+      "steps": [
+        "Open Templates under Resources",
+        "Choose New template",
+        "Enter a name, a subject and the body",
+        "Insert contact fields where needed",
+        "Click Create template"
+      ],
+      "tip": "Use a field like {{.FirstName}} where the page's own examples do.",
+      "notConfirmed": [
+        "Which preset templates are shown."
+      ]
+    },
+    {
+      "feature": "Analytics and Reports",
+      "steps": [
+        "Open Analytics and pick 7d, 30d or 90d",
+        "Open a campaign to read per-step stats",
+        "For a client report, open Reports and choose New report",
+        "Pick what it covers and the sections to show",
+        "Select Create link and copy it"
+      ],
+      "tip": "If a rate looks wrong, switch the chart to that metric to find the day it moved.",
+      "notConfirmed": [
+        "Exact screens and labels inside the dashboard were not opened here; the demo build does not connect to real accounts."
+      ]
+    },
+    {
+      "feature": "Deliverability",
+      "steps": [
+        "Open Deliverability",
+        "Pick a window with the range tabs",
+        "Read the headline bounce and complaint rates",
+        "Open the at-risk lists to see what is flagged"
+      ],
+      "tip": "Switch the chart to a metric to find the day a rate spiked.",
+      "notConfirmed": [
+        "The exact thresholds shown in the Help guide; this build is on demo data."
+      ]
+    },
+    {
+      "feature": "Placement tests",
+      "steps": [
+        "Open Placement tests and start a new test",
+        "Choose a sending mailbox and a seed panel",
+        "Pick a campaign step or write a subject and body",
+        "Choose Spaced or Quick pace",
+        "Watch the results appear"
+      ],
+      "tip": "Spaced is the default pace in the Help guide; use Quick when you need a fast answer.",
+      "notConfirmed": [
+        "Costs and monthly test allowances in the Help guide; billing is switched off in this build."
+      ]
+    },
+    {
+      "feature": "CRM: Pipelines, Deals, Tasks and Meetings",
+      "steps": [
+        "Open the CRM section in the menu",
+        "Use Pipelines and Deals to follow prospects",
+        "Use Tasks for follow-ups",
+        "Open Meetings and choose New meeting to log a call"
+      ],
+      "tip": "Connect a scheduling tool under Integrations if you want booked calls to appear automatically.",
+      "notConfirmed": [
+        "Which CRM pages show in this build; the menu hides some items by permission."
+      ]
+    },
+    {
+      "feature": "Automations",
+      "steps": [
+        "Open Automations and choose New automation",
+        "Pick a trigger",
+        "Press + to add actions or an If / else",
+        "Press Test to dry-run it",
+        "Press Save and make sure it is switched on"
+      ],
+      "tip": "Test first; it runs on sample data.",
+      "notConfirmed": [
+        "Exact screens and labels inside the dashboard were not opened here; the demo build does not connect to real accounts."
+      ]
+    },
+    {
+      "feature": "Integrations",
+      "steps": [
+        "Open Integrations under Resources",
+        "Find an app in Discover, All apps or by search",
+        "Select Connect",
+        "Sign in or paste the key or webhook URL",
+        "Check the connection status"
+      ],
+      "tip": "Use Integrations first, then build an Automation that uses it.",
+      "notConfirmed": [
+        "Which apps are available in this build."
+      ]
+    },
+    {
+      "feature": "Ask Remie (AI assistant)",
+      "steps": [
+        "Open the Remie panel from the top bar",
+        "Ask in plain words, such as summarize this campaign",
+        "Choose Approve or Skip on each approval card",
+        "Use the stop button to end a run"
+      ],
+      "tip": "Ask from the page that matches your question so Remie sees it.",
+      "notConfirmed": [
+        "Whether Remie works in this demo build."
+      ]
+    },
+    {
+      "feature": "API Keys and Audit log",
+      "steps": [
+        "Open API Keys and choose Create key",
+        "Name it and set its scope and allowed IPs",
+        "Copy the secret when shown; it is not shown again",
+        "Open Audit log and use Search or Clear filters"
+      ],
+      "tip": "Name each key after the tool that uses it so you can revoke the right one.",
+      "notConfirmed": [
+        "Exact scope names in the form."
+      ]
+    },
+    {
+      "feature": "Settings",
+      "steps": [
+        "Open Settings from the bottom of the menu",
+        "Choose a section in the left list",
+        "Change a setting and save"
+      ],
+      "tip": "Use Notifications to choose which events reach your bell and email.",
+      "notConfirmed": [
+        "What each page contains in this demo build."
       ]
     }
   ],

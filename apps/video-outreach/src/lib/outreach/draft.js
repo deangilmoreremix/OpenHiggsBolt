@@ -20,6 +20,10 @@
  */
 
 import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
+import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
+import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
+import { normalizeLayout, siteMultiCam } from './siteLayouts.js';
+import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
 // Sendspark-style: record, the AI intro (voice + greeting), the page, prospects, then generate and
@@ -55,7 +59,8 @@ export function defaultDraft() {
   return {
     version: 1,
     video: null,
-    voice: { mode: 'clone', cloneVoiceId: '', stockVoice: 'Wise_Woman', consent: null, fallbackUrl: '', fallbackDuration: 0 },
+    voice: { mode: 'clone', cloneVoiceId: '', stockVoice: 'Wise_Woman', consent: null, fallbackUrl: '', fallbackDuration: 0, localVoice: 'af_heart', speed: 1, respell: {} },
+    respell: {}, // per-prospect respellings { [contactId]: { Nguyen: 'win' } } for the free local voice
     greeting: 'Hi {{firstname}}!',
     header: 'Hi {{firstname}}, I made this for you',
     message: 'Excited to show how we can help {{company}}.',
@@ -91,6 +96,10 @@ export function defaultDraft() {
     siteErrors: {},
     // Company logos found while capturing websites: { [site home page]: image URL }.
     siteLogos: {},
+    // Prospect research (src/lib/outreach/research/): { [contact id]: record }. The public results live in a separate store, shared across campaigns.
+    research: {},
+    // Pictures inside the video (opening and closing frames, product / service / location scenes, brand overlay) and what the video page shows (scenes.js, pageProfile.js).
+    scenes: normalizeScenes({}), pageSettings: normalizePage({}), pageProfiles: [], brandProfiles: [],
     email: { ...DEFAULT_EMAIL },
     // The recording script (Script card, AI writer), shown in the recorder's teleprompter.
     script: '',
@@ -123,7 +132,8 @@ export function loadDraft(storage = globalThis.localStorage) {
     return {
       ...base,
       ...saved,
-      voice: { ...base.voice, ...(saved.voice || {}) },
+      voice: { ...base.voice, ...(saved.voice || {}), respell: cleanRespellings(saved.voice?.respell), speed: clampSpeed(saved.voice?.speed), localVoice: localVoiceId(saved.voice?.localVoice) },
+      respell: cleanProspectRespellings(saved.respell),
       fallbacks: { ...base.fallbacks, ...(saved.fallbacks || {}) },
       cta: { ...base.cta, ...(saved.cta || {}) },
       sender: { ...base.sender, ...(saved.sender || {}) },
@@ -135,6 +145,10 @@ export function loadDraft(storage = globalThis.localStorage) {
       profileShots: saved.profileShots && typeof saved.profileShots === 'object' ? saved.profileShots : {},
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
+      research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
+      scenes: normalizeScenes(saved.scenes), pageSettings: normalizePage(saved.pageSettings),
+      pageProfiles: Array.isArray(saved.pageProfiles) ? saved.pageProfiles.filter((p) => p && typeof p.name === 'string').slice(0, 30) : [],
+      brandProfiles: Array.isArray(saved.brandProfiles) ? saved.brandProfiles.filter((p) => p && typeof p.name === 'string' && p.values && typeof p.values === 'object').slice(0, 30) : [],
       voiceCache: saved.voiceCache && typeof saved.voiceCache === 'object' ? saved.voiceCache : {},
       chapters: Array.isArray(saved.chapters) ? saved.chapters : [],
       email: { ...base.email, ...(saved.email || {}), thumb: { ...base.email.thumb, ...(saved.email?.thumb || {}) } },
@@ -159,6 +173,12 @@ export async function voiceFromCache(draft, line, make, { max = MAX_CONTACTS + 1
   const entries = Object.entries(draft.voiceCache && typeof draft.voiceCache === 'object' ? draft.voiceCache : {}).slice(-(max - 1));
   draft.voiceCache = { ...Object.fromEntries(entries), [key]: { url: made.url, duration: made.duration } };
   return { ...made, reused: false };
+}
+
+/** A greeting voiced earlier (same voice, language and words) -> { url, duration }, or null. Never makes a request. */
+export function cachedVoice(draft, line) {
+  const hit = draft.voiceCache?.[JSON.stringify(speakRequest(draft, line))];
+  return hit && typeof hit.url === 'string' && hit.url && !hit.url.startsWith('blob:') ? { url: hit.url, duration: hit.duration } : null;
 }
 
 /** The three kinds of dynamic video (Create Dynamic Videos), with the greeting each starts with. */
@@ -250,6 +270,9 @@ export function stepErrors(draft, step) {
     if (v.mode === 'clone') {
       if (!CLONE_VOICE_ID.test(v.cloneVoiceId || '')) errors.push('Clone your voice, or choose a stock voice.');
       if (!v.consent?.at) errors.push('Confirm the voice is your own before using it.');
+    } else if (v.mode === 'local') {
+      const lang = localLanguageSupport(draft.language);
+      if (!lang.ok) errors.push(lang.reason);
     } else if (!STOCK_VOICES.includes(v.stockVoice)) {
       errors.push('Choose a stock voice.');
     }
@@ -298,6 +321,8 @@ export function stepErrors(draft, step) {
 /** The voice the greeting is spoken in, as Smart Speech / agent-audio understand it. */
 export function voiceSettings(draft) {
   const v = draft.voice || {};
+  // Free local voice (Kokoro, in the browser): no cloud provider, no credits.
+  if (v.mode === 'local') return { provider: 'local-kokoro', voice: localVoiceId(v.localVoice), speed: clampSpeed(v.speed) };
   if (v.mode === 'clone' && CLONE_VOICE_ID.test(v.cloneVoiceId || '')) {
     return { provider: 'minimax', voice: v.cloneVoiceId, cloneVoiceId: v.cloneVoiceId };
   }
@@ -307,6 +332,8 @@ export function voiceSettings(draft) {
 /** The request body for /api/agent-audio that speaks `text` in the chosen voice. */
 export function speakRequest(draft, text) {
   const s = voiceSettings(draft);
+  // The cache key of a local greeting is this request: (text as spoken, voice, speed). Respellings are already in `text`.
+  if (s.provider === 'local-kokoro') return { provider: 'local-kokoro', text, voice: s.voice, speed: s.speed };
   // The greeting's language (Customize → Output language), spoken in that language by MiniMax.
   const lang = draft.language && draft.language !== 'English' ? { languageBoost: draft.language } : {};
   return { provider: 'minimax', text, voice: s.voice, speed: 1, ...(s.cloneVoiceId ? { cloneVoiceId: s.cloneVoiceId } : {}), ...lang };
@@ -516,9 +543,15 @@ export function siteKey(raw) {
   }
 }
 
-/** Every website a campaign needs a screenshot of: each contact's site, then the fallback. */
+/** The storage key of a captured PAGE of a prospect's site (a product, service or offer page chosen from research). */
+export const pageKey = (url) => (/^https:\/\/\S+$/i.test(String(url || '')) ? `page:${url}` : null);
+
+/** Every website a campaign needs a screenshot of: each contact's site (or the chosen page of it), then the fallback. */
 export function sitesToCapture(draft) {
-  const sites = new Set((draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => siteKey(c.website)).filter(Boolean));
+  const keys = (draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
+  const sites = new Set(keys);
+  // A prospect whose chosen page cannot be captured falls back to their home page, so that is captured too.
+  for (const c of draft.contacts || []) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
   const fallback = siteKey(draft.background?.fallbackSite);
   if (fallback) sites.add(fallback);
   return [...sites];
@@ -536,6 +569,7 @@ export const onMissingOf = (draft) => (draft.background?.onMissing === 'error' ?
 /** A contact's website background: 'uploaded' (their own screenshot), 'own' (captured), 'error' (could not be captured), 'none' (no website), 'pending' (not checked yet). */
 export function siteStatus(draft, c) {
   if (/^https:\/\//i.test(String(c?.backgroundShot || ''))) return 'uploaded';
+  if (c?.backgroundPage && draft.siteShots?.[pageKey(c.backgroundPage)]) return 'own'; // the page they chose was captured, whatever happened to the home page
   const key = siteKey(c?.website);
   if (!key) return 'none';
   if (draft.siteShots?.[key]) return 'own';
@@ -555,7 +589,8 @@ export const BUBBLE_CORNERS = [['bottom-left', 'Bottom left'], ['bottom-right', 
 /** The camera bubble setting with defaults: { mode: 'fixed' | 'spotlight', corner }. */
 export function bubbleOf(draft) {
   const b = draft.background?.bubble || {};
-  return { mode: b.mode === 'spotlight' ? 'spotlight' : 'fixed', corner: BUBBLE_CORNERS.some(([k]) => k === b.corner) ? b.corner : 'bottom-left' };
+  // layout (siteLayouts.js): 'bubble' (the default), 'window', 'split' or 'stack'.
+  return { mode: b.mode === 'spotlight' ? 'spotlight' : 'fixed', corner: BUBBLE_CORNERS.some(([k]) => k === b.corner) ? b.corner : 'bottom-left', layout: normalizeLayout(b.layout) };
 }
 
 /** The published picture-in-picture for the bubble: a corner at 26% of the frame, or Spotlight (40%, bottom centre). */
@@ -582,11 +617,26 @@ export function addressesToCapture(draft) {
 export function backgroundShotFor(draft, c) {
   const mode = draft.background?.mode;
   // An uploaded screenshot (Prospects → Upload screenshot) wins over the captured one.
-  if (mode === 'website') return (/^https:\/\//i.test(String(c.backgroundShot || '')) ? c.backgroundShot : '') || draft.siteShots?.[siteKey(c.website)] || '';
+  if (mode === 'website') return (/^https:\/\//i.test(String(c.backgroundShot || '')) ? c.backgroundShot : '') || (c.backgroundPage ? draft.siteShots?.[pageKey(c.backgroundPage)] : '') || draft.siteShots?.[siteKey(c.website)] || '';
   if (mode === 'image') return c.backgroundImage || '';
   if (mode === 'map') return draft.mapShots?.[mapKey(c.address)] || '';
   if (mode === 'profile') return draft.profileShots?.[cardKey(cardDetails(c, draft.fallbacks), cardSide(draft), cardTheme(draft))] || '';
   return '';
+}
+
+/**
+ * What this prospect's video will show behind the camera, in words, so a failed capture is never a surprise. state: 'off' | 'own' | 'uploaded' | 'fallback' | 'error' | 'none'.
+ * 'error' means the campaign is set to stop for this prospect; 'fallback' means your fallback picture is used instead.
+ */
+export function backgroundNote(draft, c) {
+  if (!usesBackground(draft)) return { state: 'off', text: '' };
+  if (draft.background?.mode !== 'website') return backgroundShotFor(draft, c) ? { state: 'own', text: 'Their background picture is ready.' } : fallbackShotFor(draft) ? { state: 'fallback', text: 'No picture of their own: your fallback picture is used.' } : { state: 'none', text: 'No background picture for this prospect.' };
+  const s = siteStatus(draft, c);
+  if (s === 'uploaded') return { state: 'uploaded', text: 'Using the screenshot you uploaded.' };
+  if (s === 'own') return { state: 'own', text: 'Their website picture is ready.' };
+  const why = s === 'error' ? `Their website could not be captured (${siteErrorFor(draft, c)})` : s === 'none' ? 'No website for this prospect' : 'Their website has not been captured yet';
+  if (onMissingOf(draft) === 'error' && (s === 'error' || s === 'none')) return { state: 'error', text: `${why}. The campaign will stop for this prospect until it is fixed.` };
+  return fallbackShotFor(draft) ? { state: 'fallback', text: `${why}. Your fallback picture is used instead.` } : { state: 'none', text: `${why}, and there is no fallback picture yet.` };
 }
 
 /** The picture for contacts without their own. */
@@ -611,15 +661,42 @@ export function contactProfile(c, siteShots = {}, backgroundUrl = '') {
     contact: { firstName: c.firstName, lastName: c.lastName, name: fullName, email: c.email, company: c.company, ...(c.jobTitle ? { title: c.jobTitle } : {}) },
     social: { website: c.website },
     variables: {
+      ...tokenVariables(c), // approved research values (lower-case tokens: product, service, offer, city, ...); they do not overlap the contact fields below, which would win on a clash
       firstName: c.firstName, lastName: c.lastName, fullName, email: c.email, company: c.company, website: c.website,
       ...(c.jobTitle ? { jobTitle: c.jobTitle } : {}),
       ...(shot ? { websiteShotUrl: shot } : {}),
+      ...extraVariables(c),
     },
   };
 }
 
+// Researched facts the user has approved reach every {{token}} (greeting, header, message, email, thumbnail) through one registered source, so the
+// text and the spoken voice always agree. With no source registered (or no approved fact) the values are exactly the contact's own fields.
+let tokenSource = null;
+/** Register `(contact) => ({ product: '...', ... })` (keys lower-cased); pass null to remove it. */
+export const registerTokenSource = (fn) => { tokenSource = typeof fn === 'function' ? fn : null; };
+/** The approved research values for a contact, for the voiced greeting (the same values the written text uses). */
+const tokenVariables = (c) => { try { return (tokenSource && tokenSource(c)) || {}; } catch { return {}; } };
+
+// Pictures and colours the user chose per prospect (research card) travel in that prospect's link as extra values. Register `(contact) => ({ productImageUrl: 'https://...', ... })`.
+let variableSource = null;
+export const registerVariableSource = (fn) => { variableSource = typeof fn === 'function' ? fn : null; };
+const extraVariables = (c) => { try { return { ...((variableSource && variableSource(c)) || {}), ...experienceVars(c) }; } catch { return {}; } };
+
+// Personalized overlay text (experience.js: headline, call to action, opening and closing text) travels in the prospect's link like the researched values.
+// Register `(contact) => ({ expheadline: '...', ... })`; pass null to remove it.
+let experienceSource = null;
+export const registerExperienceSource = (fn) => { experienceSource = typeof fn === 'function' ? fn : null; };
+const experienceVars = (c) => { try { return (experienceSource && experienceSource(c)) || {}; } catch { return {}; } };
+
 /** Values for the studio's {{tokens}} (keys lower-cased, as fillTemplate reads them). */
-export const contactValues = (c = {}) => ({ firstname: c.firstName || '', lastname: c.lastName || '', email: c.email || '', company: c.company || '', jobtitle: c.jobTitle || '', website: c.website || '' });
+export const contactValues = (c = {}) => {
+  const base = { firstname: c.firstName || '', lastname: c.lastName || '', email: c.email || '', company: c.company || '', jobtitle: c.jobTitle || '', website: c.website || '' };
+  let extra = null;
+  try { extra = tokenSource ? tokenSource(c) : null; } catch { extra = null; }
+  // The contact's own fields always win over a researched value of the same name.
+  return extra ? { ...extra, ...Object.fromEntries(Object.entries(base).filter(([, v]) => v)), ...Object.fromEntries(Object.entries(base).filter(([k]) => !(k in extra))) } : base;
+};
 
 // ---------------------------------------------------------------- campaign
 
@@ -651,11 +728,11 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
   const personal = tokensIn(greeting).length > 0;
 
   const tts = {
-    provider: 'minimax',
+    provider: voice.provider || 'minimax',
     voice: voice.voice,
     ...(voice.cloneVoiceId ? { cloneVoiceId: voice.cloneVoiceId } : {}),
     ...(draft.language && draft.language !== 'English' ? { languageBoost: draft.language } : {}),
-    speed: 1,
+    speed: voice.speed || 1,
     text: greeting,
     fallback: personal ? fillTemplate(greeting, {}, draft.fallbacks) : '',
     personalized: personal,
@@ -702,6 +779,8 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
   // Personal additions from the editor (src/lib/outreach/editTools.js personalTracks): text with {{tokens}} and the
   // prospect's website as B-roll, on top of everything, filled in for each prospect.
   if (typeof extraTracks === 'function') tracks.push(...extraTracks(T));
+  // Their pictures (opening / closing frame, scenes, logo overlay): clips whose picture is each prospect's own link value; a prospect without one just does not get that clip.
+  tracks.push(...sceneTracks(draft.scenes, T));
   const chapters = (draft.chapters || []).filter((c) => Number.isFinite(c?.startMs) && c.title).slice(0, 20).map((c) => ({ startMs: Math.max(0, Math.round(c.startMs)), title: String(c.title).slice(0, 80) }));
   return {
     title: name.slice(0, 200),
@@ -710,7 +789,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
     // The video's own shape (a square or vertical recording plays uncropped); a website background stays 16:9.
     ...(aspect && !website && aspect !== '16:9' ? { aspect } : {}),
     ...(chapters.length > 1 ? { chapters } : {}),
-    ...(website ? { multiCam: { mode: 'pip', mainTrackId: `track-bg-${id}`, secondTrackId: `track-cam-${id}`, pip: bubblePip(draft) } } : {}),
+    ...(website ? { multiCam: bubbleOf(draft).layout === 'bubble' ? { mode: 'pip', mainTrackId: `track-bg-${id}`, secondTrackId: `track-cam-${id}`, pip: bubblePip(draft) } : siteMultiCam(bubbleOf(draft).layout, bubbleOf(draft), { mainTrackId: `track-bg-${id}`, secondTrackId: `track-cam-${id}` }) } : {}),
     kind: 'outreach',
     campaign: { name: name.slice(0, 120), contacts: (draft.contacts || []).length },
     // Captions made in the Record step: the landing page's transcript (times match the recording,
@@ -719,6 +798,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
     landing: {
       header: String(draft.header || '').trim(),
       message: String(draft.message || '').trim(),
+      ...(pageForProject(draft.pageSettings) ? { page: pageForProject(draft.pageSettings) } : {}),
       fallbacks: { ...draft.fallbacks },
       cta: draft.cta?.enabled
         ? { label: String(draft.cta.label).trim(), url: draft.cta.url, ...(draft.cta.embed && calendarEmbedUrl(draft.cta.url) ? { embed: true } : {}), ...(draft.cta.abTest && String(draft.cta.labelB || '').trim() ? { labelB: String(draft.cta.labelB).trim() } : {}) }
@@ -732,7 +812,9 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
 /** Each contact's link, given the campaign's watch URL and the personalLink helper. */
 export function campaignLinks(draft, watchUrl, personalLink, variants = {}) {
   const website = usesBackground(draft);
-  const tokens = ['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : [])];
+  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.pageSettings),
+    // Approved research values (product, service, city, ...): a recipient's copy fills {{product}} etc. only from what the link carries.
+    ...(draft.contacts || []).flatMap((c) => [...Object.keys(tokenVariables(c)), ...Object.keys(experienceVars(c))])])];
   return (draft.contacts || []).map((c) => ({
     contactId: c.id,
     name: [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email,

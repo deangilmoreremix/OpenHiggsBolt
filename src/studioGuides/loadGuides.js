@@ -27,7 +27,7 @@ function load() {
     kb[file.slice(0, -'.json'.length)] = JSON.parse(fs.readFileSync(path.join(KB_DIR, file), 'utf8'));
   }
   // Studio id -> the videos made for that studio: the narrated full-length how-to (public/deep-dives, the guide's tour) and the
-  // short promo (public/demos, listed under "Example videos"). Both are the product's own recordings of the real app, so the
+  // short promo (public/demos, the guide's "Promo video" section). Both are the product's own recordings of the real app, so the
   // results shown in them are sample media.
   const DIVE_ALIAS = { 'caption-studio': 'caption', recipes: 'skills' };
   const DEMO_ALIAS = { recipes: 'skills' };
@@ -45,24 +45,26 @@ function load() {
   const media = {};
   for (const id of Object.keys(kb)) {
     const dive = STUDIO_DEEP_DIVES.find((d) => d.id === DIVE_ALIAS[id]) || deepDiveForStudio(id);
-    if (!dive) continue;
+    const demo = demoForStudio(DEMO_ALIAS[id] || id);
+    // A studio with a short demo but no narrated how-to yet (SmartSales AI) still gets its promo and a hero image from the demo's poster.
+    if (!dive && !demo) continue;
     // Where the poster frame is nearly empty, a better frame of the same video lives in public/studio-guides/.
-    const frame = `/studio-guides/${dive.id}.jpg`;
-    const image = publicImageExists(frame) ? frame : dive.posterSrc;
+    const frame = dive ? `/studio-guides/${dive.id}.jpg` : '';
+    const image = dive ? (publicImageExists(frame) ? frame : dive.posterSrc) : demo.posterSrc;
     // A screenshot of the studio itself (public/studio-guides/shots/<studio>.jpg) is the hero when one exists.
     const sh = SHOTS[id] || {};
     const shot = sh.hero || `/studio-guides/shots/${id}.jpg`;
     const hero = publicImageExists(shot) ? shot : image;
-    const demo = demoForStudio(DEMO_ALIAS[id] || id);
     media[id] = {
-      video: dive.videoSrc,
+      video: dive ? dive.videoSrc : '',
       poster: image,
       image: hero,
       featureShots: sh.features || {},
-      seconds: dive.seconds,
-      tagline: dive.tagline,
-      videos: [...(demo ? [promo(demo, kb[id].name || id)] : []), ...(CAPTION_ON.has(id) ? captionVideos() : [])],
-      videosIntro: 'A short promo of the studio in use. Results shown in the recordings are sample media.',
+      seconds: dive ? dive.seconds : 0,
+      tagline: dive ? dive.tagline : kb[id].shortDescription || '',
+      promo: demo ? { name: kb[id].name || id, src: demo.videoSrc, poster: demo.posterSrc, seconds: Math.round(demo.seconds) } : null,
+      videos: CAPTION_ON.has(id) ? captionVideos() : [],
+      videosIntro: 'Screen recordings of this studio in use. Results shown in the recordings are sample media.',
     };
   }
   const guides = buildGuides(kb, {}, media);

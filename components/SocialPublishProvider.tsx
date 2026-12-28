@@ -108,6 +108,9 @@ export function SocialPublishProvider({
       writeCopy: {
         ...EMPTY_WRITE_COPY,
         master: title || caption || '',
+        // The Write step's Title box reads the write copy: carry the given title there too (it was only in socialCopy).
+        title,
+        ...(title ? { platforms: { youtube: { title } } } : {}),
       },
       socialCopy: {
         ...EMPTY_COPY,
@@ -226,6 +229,7 @@ export function PublishStep({
   caption,
   className,
   style,
+  label = 'Post to social',
 }: {
   mediaUrl?: string | null;
   mediaType?: 'image' | 'video';
@@ -233,6 +237,7 @@ export function PublishStep({
   caption?: string;
   className?: string;
   style?: React.CSSProperties;
+  label?: string;
 }) {
   const { openPublish } = useSocialPublish();
   if (!mediaUrl) return null;
@@ -251,7 +256,7 @@ export function PublishStep({
       style={style}
     >
       <Share2 size={14} className="text-[#22d3ee]" />
-      <span>Post to social</span>
+      <span>{label}</span>
       <span className="flex items-center gap-1 ml-1 opacity-70">
         {platforms.map((p) => {
           const Icon = PLATFORM_ICONS[p];

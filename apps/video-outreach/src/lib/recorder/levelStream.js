@@ -8,6 +8,18 @@ import workletUrl from './voiceLeveler.worklet.js?worker&url';
 const NAME = 'voice-leveler';
 
 /**
+ * The voice leveler on an existing AudioContext (used on its own below and inside the one-context live chain, liveChain.js).
+ * @returns {Promise<{ node: AudioWorkletNode, dispose: () => void }>}
+ */
+export async function attachLevel(ctx, input, { NodeCtor = globalThis.AudioWorkletNode, moduleUrl = workletUrl } = {}) {
+  if (!ctx.audioWorklet?.addModule) throw new Error('no AudioWorklet');
+  await ctx.audioWorklet.addModule(moduleUrl);
+  const node = new NodeCtor(ctx, NAME, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
+  input.connect(node);
+  return { node, dispose() { try { input.disconnect(node); node.disconnect(); } catch { /* gone */ } } };
+}
+
+/**
  * @param {MediaStream} stream
  * @returns {Promise<{ stream: MediaStream, leveled: boolean, stop: () => void }>}
  */
@@ -23,12 +35,10 @@ export async function levelStream(stream, {
   let ctx;
   try {
     ctx = new AudioCtx();
-    if (!ctx.audioWorklet?.addModule) throw new Error('no AudioWorklet');
-    await ctx.audioWorklet.addModule(moduleUrl);
     const source = ctx.createMediaStreamSource(new Stream([track]));
-    const node = new NodeCtor(ctx, NAME, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
+    const stage = await attachLevel(ctx, source, { NodeCtor, moduleUrl });
     const dest = ctx.createMediaStreamDestination();
-    source.connect(node); node.connect(dest);
+    stage.node.connect(dest);
     await ctx.resume?.();
     const processed = dest.stream.getAudioTracks()[0];
     if (!processed) throw new Error('no processed track');
@@ -36,7 +46,7 @@ export async function levelStream(stream, {
     // Stopping the take stops the original microphone too (the recorder stops every sourceTrack).
     out.sourceTracks = [...(stream.sourceTracks || []), track];
     out.stopMix = stream.stopMix; // a mixer behind this stream (computer sound + microphone) is still closed with the take
-    return { stream: out, leveled: true, stop() { try { source.disconnect(); node.disconnect(); } catch { /* gone */ } ctx.close?.().catch?.(() => {}); } };
+    return { stream: out, leveled: true, stop() { try { source.disconnect(); stage.dispose(); } catch { /* gone */ } ctx.close?.().catch?.(() => {}); } };
   } catch {
     try { ctx?.close?.(); } catch { /* gone */ }
     return passthrough;

@@ -24,6 +24,18 @@ describe('captureSite', () => {
     expect(progress.length).toBe(3);
   });
 
+  it('retries once after a bare gateway 502 (the first request after a deploy), never after the app\'s own capture failure', async () => {
+    const answers = [new Response('Bad Gateway', { status: 502 }), json(200, capture)];
+    const fetchMock = vi.fn(async () => answers.shift()!);
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(captureSite('acme.io', { pollMs: 1 })).resolves.toMatchObject({ title: 'Acme' });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const own = vi.fn(async () => json(502, { code: 'CAPTURE_FAILED', error: 'The page could not be captured' }));
+    vi.stubGlobal('fetch', own);
+    await expect(captureSite('acme.io', { pollMs: 1 })).rejects.toMatchObject({ code: 'CAPTURE_FAILED' });
+    expect(own).toHaveBeenCalledTimes(1);
+  });
+
   it('fails at once with the job\'s own error', async () => {
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => (String(input).includes('/status') ? json(200, { state: 'error', code: 'URL_REJECTED', error: 'That address cannot be captured.' }) : json(202, { jobId: 'j' }))));
     await expect(captureSite('acme.io', { pollMs: 1 })).rejects.toMatchObject({ code: 'URL_REJECTED', message: 'That address cannot be captured.' });

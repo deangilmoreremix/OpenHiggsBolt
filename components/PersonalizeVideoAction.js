@@ -19,7 +19,7 @@
  * root has alias resolution; the studio package does not.
  */
 
-import { PersonalizeStep } from '@/shared/personalization/studioEntry';
+import { PersonalizeStep, PersonalizeToolbarButton } from '@/shared/personalization/studioEntry';
 
 /**
  * Renders the shared Personalization Modal trigger for one studio.
@@ -37,5 +37,18 @@ export default function PersonalizeVideoAction({ options, className, children })
     <PersonalizeStep options={options} className={className}>
       {children ?? 'Personalize'}
     </PersonalizeStep>
+  );
+}
+
+/**
+ * The always-visible Personalize control for a studio's prompt bar.
+ * Same hand-off as {@link PersonalizeVideoAction}, but it stays on screen
+ * (disabled, with a hint) when the studio has no source media yet.
+ */
+export function PersonalizeToolbarAction({ options, className, disabledClassName, emptyHint = undefined, children }) {
+  return (
+    <PersonalizeToolbarButton options={options} className={className} disabledClassName={disabledClassName} emptyHint={emptyHint}>
+      {children ?? 'Personalize'}
+    </PersonalizeToolbarButton>
   );
 }

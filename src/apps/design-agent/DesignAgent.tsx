@@ -345,7 +345,7 @@ function GoAiPlanCard({ plan, onApprove, onReject, busy }: { plan: PendingPlan; 
   )
 }
 
-export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templateData }: { apiKey?: string; onRequestApiKey?: () => void; templateData?: { prompt?: string; slug?: string; [key: string]: any } }) {
+export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templateData, renderPersonalizeAction }: { apiKey?: string; onRequestApiKey?: () => void; templateData?: { prompt?: string; slug?: string; [key: string]: any }; renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode }) {
   const { requireEntitlement } = useSmartVideoAccess();
   const apiKey = propApiKey || ''
   const [projects, setProjects] = useState<Project[]>(loadProjects)
@@ -742,6 +742,30 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
 
   const canSend = Boolean(input.trim() || selectedTemplate || attachments.length)
 
+  // Personalize hand-off: the asset open in the viewer, else the newest image or
+  // video the agent produced. Null when there is none (the control then disables itself).
+  const personalizeAsset = useMemo(() => {
+    const isVisual = (asset?: Asset | null): asset is Asset => Boolean(asset && asset.url && (asset.type === 'image' || asset.type === 'video'))
+    if (isVisual(selectedAsset)) return selectedAsset
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const found = [...(messages[i].assets ?? [])].reverse().find(isVisual)
+      if (found) return found
+    }
+    return null
+  }, [messages, selectedAsset])
+  const studioPersonalizeOptions = useMemo(() => ({
+    originStudio: 'design-agent' as const,
+    studioProjectId: `${activeProject?.id ?? 'home'}:${personalizeAsset?.id ?? 'no-asset'}`,
+    title: personalizeAsset?.name || 'Design Agent asset',
+    media: {
+      mediaType: personalizeAsset?.type === 'video' ? 'video' as const : 'image' as const,
+      url: personalizeAsset?.url ?? null,
+      poster: null,
+    },
+    prompt: { text: input || messages.filter(m => m.role === 'user').slice(-1)[0]?.content || '' },
+  }), [activeProject, personalizeAsset, input, messages])
+  const personalizeControl = renderPersonalizeAction?.(studioPersonalizeOptions, { placement: 'toolbar' })
+
   const referenceInput = (
     <input
       ref={fileInputRef}
@@ -786,6 +810,7 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
                 <div className="flex flex-wrap items-center gap-2">
                   <AttachButton onClick={() => fileInputRef.current?.click()} disabled={uploading || attachments.length >= MAX_ATTACHMENTS} />
                   <TemplatesPill onClick={() => setShowTemplates(true)} />
+                  {personalizeControl}
                   {selectedTemplate && <SelectedChip label={selectedTemplate.id} onClear={() => setSelectedTemplate(null)} />}
                   <span className="text-[10px]" style={{ color: semantic.textMuted }}>{attachments.length}/{MAX_ATTACHMENTS} references</span>
                   <div className="flex-1" />
@@ -854,6 +879,7 @@ export default function DesignAgent({ apiKey: propApiKey, onRequestApiKey, templ
             <div className="flex flex-wrap items-center gap-2">
               <AttachButton onClick={() => fileInputRef.current?.click()} disabled={uploading || attachments.length >= MAX_ATTACHMENTS} />
               <TemplatesPill onClick={() => setShowTemplates(true)} />
+              {personalizeControl}
               {selectedTemplate && <SelectedChip label={selectedTemplate.id} onClear={() => setSelectedTemplate(null)} />}
               <span className="text-[10px]" style={{ color: semantic.textMuted }}>{attachments.length}/{MAX_ATTACHMENTS} references</span>
               <div className="flex-1" />

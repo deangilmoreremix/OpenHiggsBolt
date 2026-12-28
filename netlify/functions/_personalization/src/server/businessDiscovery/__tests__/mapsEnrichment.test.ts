@@ -9,7 +9,7 @@ import { computeActivityScore } from '../businessScoring'
 import type { BusinessDiscoveryRecord } from '../types'
 
 const require = createRequire(import.meta.url)
-const scraper = require('../../../../../_mapsBusinessScraper.cjs')
+const scraper = require('../../../../../_shared/_mapsBusinessScraper.cjs')
 
 describe('classifyWebsiteType', () => {
   it.each([

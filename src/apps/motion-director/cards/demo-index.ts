@@ -127,6 +127,7 @@ import { TypewriterErrorRetype as c123, TYPEWRITER_ERROR_RETYPE_DURATION as d123
 import { VerticalWordRollBlurCycle as c124, VERTICAL_WORD_ROLL_BLUR_CYCLE_DURATION as d124 } from "../demosrc/typography/vertical-word-roll-blur-cycle/VerticalWordRollBlurCycle";
 import { WordRelayFilmstrip as c125, WORD_RELAY_FILMSTRIP_DURATION as d125 } from "../demosrc/typography/word-relay-filmstrip/WordRelayFilmstrip";
 import { WordRelayGeometry as c126, WORD_RELAY_GEOMETRY_DURATION as d126 } from "../demosrc/typography/word-relay-geometry/WordRelayGeometry";
+import { ClipCardLooping as cClipLoop, CLIPCARD_LOOPING_DURATION as dClipLoop } from "../demosrc/ui-entrance/clipcard-looping/ClipCardLooping";
 import { AvatarBracketCarousel as c127, AVATAR_BRACKET_CAROUSEL_DURATION as d127 } from "../demosrc/ui-entrance/avatar-bracket-carousel/AvatarBracketCarousel";
 import { BezierSourceConvergeMerge as c128, BEZIER_SOURCE_CONVERGE_MERGE_DURATION as d128 } from "../demosrc/ui-entrance/bezier-source-converge-merge/BezierSourceConvergeMerge";
 import { CardStack as c129, CARD_STACK_DURATION as d129 } from "../demosrc/ui-entrance/card-stack/CardStack";
@@ -289,6 +290,7 @@ export const DEMO_MODULES: DemoModule[] = [
   { stem: "VerticalWordRollBlurCycle", slug: "vertical-word-roll-blur-cycle", component: c124 as unknown as React.ComponentType<Record<string, unknown>>, duration: d124, durationSource: "export" },
   { stem: "WordRelayFilmstrip", slug: "word-relay-filmstrip", component: c125 as unknown as React.ComponentType<Record<string, unknown>>, duration: d125, durationSource: "export" },
   { stem: "WordRelayGeometry", slug: "word-relay-geometry", component: c126 as unknown as React.ComponentType<Record<string, unknown>>, duration: d126, durationSource: "export" },
+  { stem: "ClipCardLooping", slug: "clipcard-looping", component: cClipLoop as unknown as React.ComponentType<Record<string, unknown>>, duration: dClipLoop, durationSource: "export" },
   { stem: "AvatarBracketCarousel", slug: "avatar-bracket-carousel", component: c127 as unknown as React.ComponentType<Record<string, unknown>>, duration: d127, durationSource: "export" },
   { stem: "BezierSourceConvergeMerge", slug: "bezier-source-converge-merge", component: c128 as unknown as React.ComponentType<Record<string, unknown>>, duration: d128, durationSource: "export" },
   { stem: "CardStack", slug: "card-stack", component: c129 as unknown as React.ComponentType<Record<string, unknown>>, duration: d129, durationSource: "export" },

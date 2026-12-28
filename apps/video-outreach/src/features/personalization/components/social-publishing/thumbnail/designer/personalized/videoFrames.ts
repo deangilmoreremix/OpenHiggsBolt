@@ -57,12 +57,17 @@ export async function openFrameSource(src: File | Blob | string): Promise<FrameS
 /** Finds a face detector without sending anything anywhere: the browser's own, else the app's local MediaPipe model (asks before downloading it). */
 async function faceFinder(): Promise<{ detect: (c: HTMLCanvasElement) => Promise<Box[] | null>; close: () => void; note: string | null } | null> {
   try {
-    const { nativeFaceDetectorAvailable, detectFaceBoxes } = await import('./faceZones')
+    const { nativeFaceDetectorAvailable, detectFaceBoxes } = await import('@ohb/shared/personalization/intelligence/faceZones')
     if (nativeFaceDetectorAvailable()) return { detect: (c) => detectFaceBoxes(c, c.width, c.height), close: () => {}, note: null }
   } catch { /* fall through */ }
-  // This bundled copy has no local MediaPipe model, so without the browser's own detector frames are ranked by sharpness, light and contrast.
-  // No detector ran, so every frame keeps faces = null and is not scored as "no face".
-  return { detect: async () => null, close: () => {}, note: 'Face checks are not available in this browser: frames were ranked by sharpness, light and contrast.' }
+  try {
+    const { createMediaPipeDetector, boxOf } = await import('@ohb/shared/personalization/localAI/face/FaceTrackingEngine')
+    const d = await createMediaPipeDetector()
+    return { detect: async (c) => (await d.detect(c)).map((lm: unknown) => boxOf(lm as never) as unknown as Box).map((b: Box) => ({ x: b.x, y: b.y, w: b.w, h: b.h })), close: () => d.close(), note: null }
+  } catch (e) {
+    // No detector ran, so every frame keeps faces = null and is not scored as "no face".
+    return { detect: async () => null, close: () => {}, note: (e as Error)?.name === 'AbortError' ? 'Face checks skipped (model not downloaded): frames were ranked by sharpness, light and contrast.' : 'Face checks are not available in this browser: frames were ranked by sharpness, light and contrast.' }
+  }
 }
 
 /** Samples 12-30 frames, scores them and returns the best six. Cancellable; releases everything it opened. */

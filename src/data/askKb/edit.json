@@ -123,25 +123,29 @@
       "feature": "Per-tool address",
       "explanation": "Opening a tool changes the address to /studio/edit/<tool-name>; the browser Back button returns to the gallery.",
       "useCase": "Bookmark or share a specific tool.",
-      "restrictions": "Only valid tool and app names open. An unknown name shows the gallery."
+      "restrictions": "Only valid tool and app names open. An unknown name shows the gallery.",
+      "inputRequired": "Just a tool open in the gallery. To come back later you need the full address, which ends in /studio/edit/ followed by the tool's name."
     },
     {
       "feature": "Use as input",
       "explanation": "Adds a result to the first upload box of the matching kind (image, video or audio) and shows 'Added as input.'",
       "useCase": "Chain two passes of the same tool.",
-      "restrictions": "Only appears when the tool has an upload box of that type."
+      "restrictions": "Only appears when the tool has an upload box of that type.",
+      "inputRequired": "A finished result of the same kind (image, video or audio) as one of the tool's upload boxes."
     },
     {
       "feature": "This session",
       "explanation": "After a second run a strip of thumbnails appears under the Result panel; click one to view that run.",
       "useCase": "Compare variations",
-      "restrictions": "Kept only while the tool is open. It is not a saved history."
+      "restrictions": "Kept only while the tool is open. It is not a saved history.",
+      "inputRequired": "At least two runs of the same tool in the same visit."
     },
     {
       "feature": "Add to Video Page",
       "explanation": "Image and video results have an Add to Video Page button that opens the Video Pages picker with that result attached.",
       "useCase": "Put a result on a landing page.",
-      "restrictions": "Needs a hosted https result link. Otherwise the button is disabled."
+      "restrictions": "Needs a hosted https result link. Otherwise the button is disabled.",
+      "inputRequired": "A finished image or video result whose link starts with https. Audio results do not get this button."
     }
   ],
   "featureExplanations": [
@@ -150,154 +154,248 @@
       "explanation": "Describe a picture and generate it from text.",
       "whyToUse": "New images from a prompt.",
       "inputRequired": "Prompt",
-      "restrictions": "Models limited to the text-to-image list."
+      "restrictions": "Models limited to the text-to-image list.",
+      "details": "Open the 'AI Image Generator' card in Edit Studio and type what you want to see in the 'Prompt' box. Click 'Generate' and the picture appears under 'Result'. Click 'Download' to save it. If a 'Model' dropdown appears, pick the model first.\n\nUse it when you need a new image made from words alone. The Prompt is the only required input, so you can start without any upload. The Model list is limited to text-to-image models. Generation needs your own MuAPI key. Without it, Generate shows 'Add your muapi API key to run this tool.' and the settings window opens. The wording of the prompt placeholder depends on the model you choose."
     },
     {
       "feature": "AI Video Generator",
       "explanation": "Turn a prompt into a video clip.",
       "whyToUse": "New clips from text",
       "inputRequired": "Prompt",
-      "restrictions": "Models limited to the text-to-video list."
+      "restrictions": "Models limited to the text-to-video list.",
+      "details": "Open the 'AI Video Generator' card and describe the clip in the 'Prompt' box. Pick a model from the 'Model' dropdown if one is shown, then change any options under 'Settings'. Click 'Generate' and watch the 'Generating…' timer count up. When the clip is ready, click 'Download'.\n\nUse it to make a new video clip from text alone. The Prompt is required. The Model list is limited to text-to-video models. Choose the model before you touch Settings, because changing the model resets Settings to that model's defaults. The options under Settings depend on the model. Like every Edit Studio tool, it needs your own MuAPI key before it will run."
     },
     {
       "feature": "Image to Video",
       "explanation": "Upload a photo and bring it to life as a video, guided by an optional prompt.",
       "whyToUse": "Animate stills",
       "inputRequired": "Image (start frame on some models)",
-      "restrictions": "Some models add End frame or Reference video boxes."
+      "restrictions": "Some models add End frame or Reference video boxes.",
+      "details": "Open the 'Image to Video' card, click 'Upload image' and choose a photo, or drag one onto the box. You can also describe the motion in the optional Prompt box. Some models show extra boxes such as 'Reference video' or 'Audio'. Click 'Generate', then 'Download' the clip. To swap the photo, click 'Replace image'.\n\nUse it to animate a still picture. The image is the only required input. On some models it works as the start frame, and some models add an End frame or Reference video box. The boxes you see depend on the model, so pick the model first and check which boxes are marked *. Image files can be JPG, PNG or WebP, up to 10 MB."
     },
     {
       "feature": "Image Upscale",
       "explanation": "Increase resolution and recover detail in low-quality images.",
       "whyToUse": "Sharper, larger images",
       "inputRequired": "Image",
-      "restrictions": "Upscale models only"
+      "restrictions": "Upscale models only",
+      "details": "Open the 'Image Upscale' card, click 'Upload image' and choose the picture, or drag it onto the box. You can also paste an image link and click 'Add'. Click 'Generate' and wait for the result. Then click 'Download' to save the larger image.\n\nUse it when a picture is too small or too soft and you want a sharper, larger version that recovers detail. The image is the only required input. Only upscale models are offered in the Model list. Upscale options and their names depend on the model. The file must be a JPG, PNG or WebP image up to 10 MB. Generation needs your own MuAPI key."
     },
     {
       "feature": "Background Remover",
       "explanation": "Remove the background from any image and get a transparent PNG.",
       "whyToUse": "Cut-outs",
       "inputRequired": "Image",
-      "restrictions": "Single model"
+      "restrictions": "Single model",
+      "details": "Open the 'Background Remover' card, click 'Upload image' and choose the picture, or drag it onto the box. You can also paste an image link and click 'Add'. Click 'Generate'. When the result appears, click 'Download' to save the transparent PNG.\n\nUse it to make a clean cut-out of a product, a person or any subject, with no background behind it. The image is the only required input. This tool has a single model, so no Model dropdown is shown. It is also a quick way to prepare a product photo for another tool. Images can be JPG, PNG or WebP, up to 10 MB."
     },
     {
       "feature": "Watermark Remover",
       "explanation": "Remove watermarks, logos, captions and unwanted text from videos.",
       "whyToUse": "Clean up footage you have the rights to.",
       "inputRequired": "Source video",
-      "restrictions": "Video only"
+      "restrictions": "Video only",
+      "details": "Open the 'Watermark Remover' card, click 'Upload video' and choose your clip, or drag it onto the box. You can also paste a video link or pick a saved video. Click 'Generate' and wait for the result. Then click 'Download' to save the cleaned video.\n\nUse it to remove watermarks, logos, captions or unwanted text from footage you have the rights to. The Source video is the only required input. This tool works on video only. It does not take an image. Videos can be MP4, WebM or MOV, up to 50 MB. A larger file is refused with a message, so check the size before you upload."
     },
     {
       "feature": "Face Swap",
       "explanation": "Replace a face in a video or image with the face from a reference photo.",
       "whyToUse": "Swap a face",
       "inputRequired": "Face image plus the video (video model) or the photo (image model)",
-      "restrictions": "Use only with permission of the people shown."
+      "restrictions": "Use only with permission of the people shown.",
+      "details": "Open the 'Face Swap' card and pick a model from the 'Model' dropdown. For a video model, add a 'Source video' and a 'Face image'. For an image model, add the photo that has the face you want to replace, plus the reference face. Click 'Generate', then 'Download' the result.\n\nUse it to replace a face in a video or an image with the face from a reference photo. Choose the model first, because the video model and the image model ask for different boxes. Check which boxes are marked * after you pick. On image models the box label may read 'Reference image' instead of 'Face image'. Use it only with the permission of the people shown."
     },
     {
       "feature": "Product Shot",
       "explanation": "Place a product photo into a professional, on-brand scene.",
       "whyToUse": "Product visuals",
       "inputRequired": "Product image",
-      "restrictions": "Two models"
+      "restrictions": "Two models",
+      "details": "Open the 'Product Shot' card. Click 'Upload image' under 'Product image' and add your product photo. Then describe the scene in the 'Prompt' box. The placeholder reads 'Describe the product scene'. Click 'Generate' and then 'Download' the result. Click 'Use as input' under a result to run a second pass on it.\n\nUse it to place a product into a professional, on-brand scene without a photo shoot. The product image is required. Say in the prompt where you want the product to sit. The tool offers two models, and you can switch between them in the 'Model' dropdown. Whether the prompt is required depends on the model."
     },
     {
       "feature": "Lip Sync",
       "explanation": "Sync a video or portrait to an audio track.",
       "whyToUse": "Talking footage",
       "inputRequired": "Source video or Portrait image, plus Audio track.",
-      "restrictions": "Audio track box is required."
+      "restrictions": "Audio track box is required.",
+      "details": "Open the 'Lip Sync' card and pick a model. Add the face with 'Source video' or 'Portrait image', depending on the model. Then add the voice or song under 'Audio track'. Click 'Generate' and 'Download' the result. If your file is already online, paste its https link and click 'Add' instead of uploading.\n\nUse it to make talking footage, where the mouth follows the sound. You need a Source video or a Portrait image, plus an Audio track. The Audio track box is required. Audio can be MP3, WAV or WebM, up to 10 MB. Some models also show an optional prompt, 'Describe the performance (optional)'. Check the boxes marked * after you choose the model."
     },
     {
       "feature": "AI Image Editor",
       "explanation": "Change objects, styles, clothes or lighting in a photo by describing the edit.",
       "whyToUse": "Prompt-based photo edits",
       "inputRequired": "Image and a prompt",
-      "restrictions": "Image-to-image edit models"
+      "restrictions": "Image-to-image edit models",
+      "details": "Open the 'AI Image Editor' card and click 'Upload image' to add the photo you want to change. Describe the change in the 'Prompt' box, for example clothes or lighting. If a 'Mask image' box appears, it is required, so add the mask there. Click 'Generate', then 'Download' the result.\n\nUse it for prompt-based photo edits, such as changing objects, styles, clothes or lighting. It needs an image and a prompt. Only image-to-image edit models are listed. Which models show a 'Mask image' box or a required prompt depends on the model. To keep editing, click 'Use as input' under a result. It puts the result back in the image box for another pass."
     },
     {
       "feature": "AI Video Editor",
       "explanation": "Edit an existing video with a prompt: change the scene, style or subject.",
       "whyToUse": "Restyle footage",
       "inputRequired": "Source video",
-      "restrictions": "Video-to-video edit models"
+      "restrictions": "Video-to-video edit models",
+      "details": "Open the 'AI Video Editor' card and pick a model. Click 'Upload video' under 'Source video', or paste a video link and click 'Add'. If a 'Reference image' box appears, add an image there. If a 'Prompt' box appears, describe the edit. Click 'Generate' and then 'Download' the result.\n\nUse it to restyle footage you already have by changing the scene, style or subject. The Source video is the only input that always applies. Only video-to-video edit models are offered. The model decides whether the Reference image and Prompt boxes appear, so pick it first. Videos can be MP4, WebM or MOV, up to 50 MB."
     },
     {
       "feature": "Motion Controls",
       "explanation": "Drive new characters and assets with the motion and camera of a reference video.",
       "whyToUse": "Transfer motion",
       "inputRequired": "Motion reference video and character images (or Source video plus Character image on some models)",
-      "restrictions": "Both boxes required"
+      "restrictions": "Both boxes required",
+      "details": "Open the 'Motion Controls' card. Click 'Upload video' under 'Motion reference video' and choose the clip whose motion you want. Click 'Upload image' under 'Character / asset images' and add your character. If the 'Mode' field is shown under 'Settings', choose a mode. Click 'Generate', then 'Download'.\n\nUse it to move a new character or asset with the motion and camera of a reference video. Both the motion video and the character images are required. On the video-to-video model, the boxes may read 'Source video' and 'Character image' instead. The Mode setting starts on motion transfer. The other choice is objects swap. The Prompt box is optional extra direction."
     },
     {
       "feature": "AI Audio & Music",
       "explanation": "Generate music, speech and sound effects from text.",
       "whyToUse": "Soundtracks and voice",
       "inputRequired": "Prompt (some models also take source files)",
-      "restrictions": "Output is audio, shown with an audio player."
+      "restrictions": "Output is audio, shown with an audio player.",
+      "details": "Open the 'AI Audio & Music' card and pick a model. If a 'Prompt' box appears, describe the music, voice or sound effect you want. If the model asks for source files, add them to the boxes shown, such as 'Source audio'. Click 'Generate', play the result in the audio player, and click 'Download'.\n\nUse it to create soundtracks, speech and sound effects from text. The Prompt is the main input. Some models also take source files. Read the grey hint in the Prompt box, because it comes from the chosen model and tells you what to write. The output is audio only. It is shown in an audio player, and audio results do not get the 'Add to Video Page' button."
     },
     {
       "feature": "Anime Generator",
       "explanation": "Create anime-style artwork from a prompt, or turn a photo into Ghibli-style art.",
       "whyToUse": "Anime looks",
       "inputRequired": "Prompt (text model) or Image (photo model)",
-      "restrictions": "Two models"
+      "restrictions": "Two models",
+      "details": "Open the 'Anime Generator' card and pick a model from the 'Model' dropdown. For a text model, type your idea in the 'Prompt' box. For the photo model, click 'Upload image' and add your photo. Click 'Generate' and then 'Download' the result.\n\nUse it to get an anime look. It can create anime-style artwork from a prompt, or turn a photo into Ghibli-style art. The tool offers two models, so the input depends on which one you choose: a prompt for the text model, an image for the photo model. On a result, 'Use as input' loads it back into the image box for another pass when the chosen model has one."
     },
     {
       "feature": "Remove Object",
       "explanation": "Erase unwanted objects from a photo and let the AI fill the gap.",
       "whyToUse": "Clean up a picture",
       "inputRequired": "Image (plus any extra box the model shows)",
-      "restrictions": "Single model"
+      "restrictions": "Single model",
+      "details": "Open the 'Remove Object' card. Under 'Source image', click 'Upload image' and choose the photo. Under 'Mask image', add a picture that marks the area to remove. Click 'Generate' and wait for the picture to appear under 'Result'. Then click 'Download' to save the cleaned picture.\n\nUse it to erase unwanted objects from a photo and let the AI fill the gap. The 'Mask image' is required, and Generate will not run without it. This screen has no painting tool, so make the mask in another image editor first. This tool has a single model. Which colour or shape in the mask marks the area to erase is not defined, and the result quality depends on the remote AI service."
     },
     {
       "feature": "Extend Image",
       "explanation": "Paint in more scene around the edges of a photo (outpainting).",
       "whyToUse": "Widen a frame",
       "inputRequired": "Image",
-      "restrictions": "Single model"
+      "restrictions": "Single model",
+      "details": "Open the 'Extend Image' card. Under 'Reference image', click 'Upload image' and choose your photo, or drag it onto the box. Click 'Generate' and wait for the result under 'Result'. Then click 'Download' to save the wider picture, or 'Use as input' to extend it again.\n\nUse it to paint in more scene around the edges of a photo, which is also called outpainting. It helps when you want to widen a frame. The image is the only required input. There are no size or direction controls on this screen, so the AI decides how much scene to add and where. The tool has a single model. The outcome is decided by the remote AI service."
     },
     {
       "feature": "Reframe",
       "explanation": "Re-crop and re-compose an image for a new aspect ratio.",
       "whyToUse": "Fit a new format",
       "inputRequired": "Image",
-      "restrictions": "Single model"
+      "restrictions": "Single model",
+      "details": "Open the 'Reframe' card and, under 'Reference image', click 'Upload image' and choose your picture. Under 'Settings', set 'Aspect Ratio' to 16:9, 9:16, 1:1, 4:3 or 3:4. You can also set 'Render Speed' (Turbo, Balanced or Quality) and 'Style' (Auto, General, Realistic or Design). Click 'Generate', then 'Download'.\n\nUse it to fit a picture to a new format, for example a vertical or wide frame. The image is the only required input. Aspect Ratio starts at 1:1, so change it before you click Generate or the result stays square. The tool has a single model. Whether the new frame crops the picture or adds scene to fill it is decided by the remote AI service."
     },
     {
       "feature": "Change Dress",
       "explanation": "Put a chosen outfit onto a person in a photo.",
       "whyToUse": "Outfit swaps",
       "inputRequired": "Photo of a person plus the outfit image, as the model's boxes ask.",
-      "restrictions": "Single model"
+      "restrictions": "Single model",
+      "details": "Open the 'Change Dress' card. Under 'Model image', click 'Upload image' and choose a photo of the person. Under 'Garment image', click 'Upload image' and choose a picture of the outfit. Click 'Generate', wait for the 'Result', then click 'Download'.\n\nUse it to try an outfit on a person in a photo. Both boxes are required, and they are not interchangeable. Put the person in 'Model image' and the outfit in 'Garment image'. The tool has a single model. How closely the outfit fits the person, and the output quality, are decided by the remote AI service."
     },
     {
       "feature": "Enhance Skin",
       "explanation": "Natural-looking skin retouching for portraits.",
       "whyToUse": "Portrait retouching",
       "inputRequired": "Image",
-      "restrictions": "Single model"
+      "restrictions": "Single model",
+      "details": "Open the 'Enhance Skin' card. Under 'Reference image', click 'Upload image' and choose a portrait photo. Click 'Generate' and wait for the result under 'Result'. Then click 'Download' to save the retouched photo.\n\nUse it for natural-looking skin retouching on portraits. The image is the only required input. This screen has no strength setting, so compare the result with the original before you use it. The tool has a single model. How strong the retouching is, and the output quality, are decided by the remote AI service. Images can be JPG, PNG or WebP, up to 10 MB."
     },
     {
       "feature": "Colorize",
       "explanation": "Add full color to black-and-white photos.",
       "whyToUse": "Restore old photos",
       "inputRequired": "Image",
-      "restrictions": "Single model"
+      "restrictions": "Single model",
+      "details": "Open the 'Colorize' card. Under 'Reference image', click 'Upload image' and choose your black-and-white photo. Click 'Generate' and wait for the result under 'Result'. Then click 'Download' to save the coloured photo.\n\nUse it to add full color to black-and-white photos, which helps when you restore old pictures. The image is the only required input. This screen has no color controls, so you cannot choose specific colors. The tool has a single model. The colors chosen, and the output quality, are decided by the remote AI service."
     },
     {
       "feature": "Add Watermark",
       "explanation": "Place a watermark or logo on an image.",
       "whyToUse": "Brand your images",
       "inputRequired": "Image (plus any extra box the model shows)",
-      "restrictions": "Single model"
+      "restrictions": "Single model",
+      "details": "Open the 'Add Watermark' card. Under 'Source image', click 'Upload image' and choose the picture to brand. Under 'Watermark image', choose your logo. Under 'Settings', set 'Position', 'Opacity' and 'Scale'. Click 'Generate', then 'Download' the result.\n\nUse it to brand your images with a logo or watermark. The logo is a required upload. The Position, Opacity and Scale settings only change how it is placed. Position starts at bottom-right, Opacity starts at 0.7, and Scale starts at 0.2, which is 20% of the picture. The tool has a single model. How the logo looks on the final picture is decided by the remote AI service."
     },
     {
       "feature": "Apps",
       "explanation": "72 ready-made look cards grouped by category (Trending, Ads & Products, Games & Characters, Professional, Enhance & Style, Video Editing, Face & Identity). Pick a Style, optionally move sliders and add Extra details.",
       "whyToUse": "Fast styled results without writing a long prompt.",
       "inputRequired": "The upload boxes the app's model needs.",
-      "restrictions": "Each app uses one fixed model. The category names are not gallery filters."
+      "restrictions": "Each app uses one fixed model. The category names are not gallery filters.",
+      "details": "Apps are ready-made cards, 72 in all, grouped by category: Trending, Ads & Products, Games & Characters, Professional, Enhance & Style, Video Editing and Face & Identity. Click a card such as 'AI Stylist', upload what its boxes ask for, and pick a Style. You can move sliders if shown and type in 'Extra details'. Click 'Generate'.\n\nUse apps for fast styled results without writing a long prompt. The app combines its built-in prompt, your Style, any moved sliders and your words. Each app uses one fixed model, so you read its boxes before you upload. Many apps have no Style row. The category names are not gallery filters. Output quality depends on the remote AI service."
+    },
+    {
+      "feature": "Category filter",
+      "explanation": "Above the gallery, the buttons All, Image, Video and Audio narrow the cards to one kind of media. Each card also carries a small badge with its kind in the top-left corner.",
+      "whyToUse": "Find the right tool faster when you only want pictures, videos or sound.",
+      "inputRequired": "Nothing. Open the Edit Studio gallery.",
+      "restrictions": "The filter only hides cards by media kind; it is not a name search. Tools and apps are filtered together, and apps count as Image or Video, never Audio.",
+      "details": "Above the gallery, the buttons 'All', 'Image', 'Video' and 'Audio' narrow the cards to one kind of media. Click one to see only that kind, and click 'All' to bring every card back. Each card also carries a small badge with its kind in the top-left corner.\n\nUse it to find the right tool faster when you only want pictures, videos or sound. It needs no input. Just open the Edit Studio gallery. The filter only hides cards by media kind. It is not a name search. Tools and apps are filtered together, and apps count as Image or Video, never Audio."
+    },
+    {
+      "feature": "Tool cards",
+      "explanation": "Each gallery card shows a picture, a kind badge, the tool name, a one-line hint and a footer such as 3 models, 1 model, N styles or App. Hovering reveals Open playground, and clicking the card opens that tool.",
+      "whyToUse": "Judge a tool at a glance before you open it.",
+      "inputRequired": "Nothing.",
+      "restrictions": "If a card picture does not load, the card keeps its coloured icon and still works. Apps show N styles (or App) in the footer instead of a model count.",
+      "details": "Each gallery card shows a picture, a kind badge, the tool name, a one-line hint and a footer such as '3 models', '1 model', 'N styles' or 'App'. Hover over a card to see 'Open playground'. Click the card to open that tool.\n\nUse the cards to judge a tool at a glance before you open it. A higher model count means a Model dropdown with more choices inside the tool. Apps show 'N styles' or 'App' in the footer instead of a model count. If a card picture does not load, the card keeps its colored icon and still works. No input is needed."
+    },
+    {
+      "feature": "Switch tool menu",
+      "explanation": "Inside a tool, the Switch tool menu at the top right lists every tool (group Tools) and every app (group Apps). Choosing one opens it straight away. The button ← All tools returns to the gallery.",
+      "whyToUse": "Hop between tools without going back to the gallery each time.",
+      "inputRequired": "A tool open in the playground.",
+      "restrictions": "Switching opens a fresh playground: the uploads, prompt, settings and This session results of the old tool are not carried over.",
+      "details": "Inside a tool, the 'Switch tool' menu at the top right lists every tool under 'Tools' and every app under 'Apps'. Choose one and it opens straight away. The button '← All tools' returns you to the gallery.\n\nUse it to hop between tools without going back to the gallery each time. You need a tool open in the playground. Switching opens a fresh playground. The uploads, prompt, settings and 'This session' results of the old tool are not carried over. Click 'Download' or 'Use as input' before you switch, because the old results are cleared."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "When a tool offers more than one model, a Model dropdown sits at the top of the left column with a short description of the chosen model under it. If the models are of different kinds, such as Text to image or Video to video, they are grouped in the list.",
+      "whyToUse": "Choose the engine that fits your input and goal.",
+      "inputRequired": "A tool whose card shows more than one model.",
+      "restrictions": "Not shown for a tool with a single model. Changing the model resets Settings to that model's defaults; uploaded files stay only in boxes the new model also has, and are trimmed to the number that box allows.",
+      "details": "When a tool offers more than one model, a 'Model' dropdown sits at the top of the left column. A short description of the chosen model appears under it. If the models are of different kinds, such as Text to image or Video to video, they are grouped in the list.\n\nUse it to choose the engine that fits your input and goal. It only appears on a tool whose card shows more than one model. Choose the model first, then upload files. Changing the model resets Settings to its defaults. Uploaded files stay only in boxes the new model also has, and they are trimmed to the number that box allows."
+    },
+    {
+      "feature": "Upload boxes",
+      "explanation": "Each tool shows the upload boxes its model needs. Click a box or drop a file on it, paste a link under the box and click Add, or click Saved to pick something you uploaded or made before. Added files show as small thumbnails with an x to remove them.",
+      "whyToUse": "Give the tool the pictures, videos or audio it works on.",
+      "inputRequired": "A file of the right kind, a link starting with http or https, or an item from Saved.",
+      "restrictions": "A box marked * is required; (optional) can be skipped; some say up to N files. Limits: images 10 MB, videos 50 MB, audio 10 MB. A wrong file kind or a link without http/https is refused with a message. Uploading needs your MuAPI key.",
+      "details": "Each tool shows the upload boxes its model needs. Click a box or drop a file on it. You can also paste a link under the box and click 'Add', or click 'Saved' to pick something you uploaded or made before. Added files show as small thumbnails with an x to remove them.\n\nUse the boxes to give the tool the pictures, videos or audio it works on. A box marked * is required. A box marked (optional) can be skipped, and some say 'up to N' files. Limits are images 10 MB, videos 50 MB and audio 10 MB. A wrong file kind, or a link without http or https, is refused with a message. Uploading needs your MuAPI key."
+    },
+    {
+      "feature": "Settings panel",
+      "explanation": "Below the prompt, the Settings panel lists the options of the chosen model, such as aspect ratio, resolution, duration or on/off switches. Fields can be dropdowns, switches, number or text boxes, or lists with + Add and Remove.",
+      "whyToUse": "Control the shape and length of the result.",
+      "inputRequired": "A model that has options; the panel is hidden otherwise.",
+      "restrictions": "The options differ for every model. Changing the model resets them to the new model's defaults, and empty values are simply not sent.",
+      "details": "Below the prompt, the 'Settings' panel lists the options of the chosen model, such as aspect ratio, resolution, duration or on/off switches. Fields can be dropdowns, switches, number or text boxes, or lists with '+ Add' and 'Remove'. Change what you need, then click 'Generate'.\n\nUse it to control the shape and length of the result. It only shows when the model has options, so it is hidden otherwise. The options differ for every model. Set the model first, because changing the model resets Settings to the new model's defaults. Empty values are simply not sent."
+    },
+    {
+      "feature": "Generate button and checks",
+      "explanation": "Generate starts the run. First the tool checks that every required upload box has a file, that a required Prompt is filled in and that a model is chosen. While a run is active the button reads Run again.",
+      "whyToUse": "Know why a run did not start and fix it quickly.",
+      "inputRequired": "A MuAPI key, the required inputs and, where marked *, a prompt.",
+      "restrictions": "Without a key you see Add your muapi API key to run this tool. and the key window opens. Messages: Please add: followed by the box name, Please enter a prompt., Choose a model. The button is disabled while an upload runs. Clicking Run again starts another run.",
+      "details": "The 'Generate' button starts the run. First the tool checks that every required upload box has a file, that a required Prompt is filled in and that a model is chosen. While a run is active, the button reads 'Run again'. Clicking it starts another run.\n\nUse the messages to learn why a run did not start. You need a MuAPI key, the required inputs and, where marked *, a prompt. Without a key you see 'Add your muapi API key to run this tool.' and the key window opens. Other messages are 'Please add:' followed by the box name, 'Please enter a prompt.' and 'Choose a model.' The button is disabled while an upload runs."
+    },
+    {
+      "feature": "Result panel and Download",
+      "explanation": "The Result panel on the right says Your result will appear here. before the first run, shows Generating... with a seconds counter and a request number while it works, a red message if it fails, and the finished image, video or audio player when done. Every result has a Download link.",
+      "whyToUse": "See the outcome and save it.",
+      "inputRequired": "A finished run.",
+      "restrictions": "Several outputs are shown side by side, each with its own buttons. Download opens the file link in a new tab for saving. The panel keeps results only while the tool is open.",
+      "details": "The 'Result' panel on the right says 'Your result will appear here.' before the first run. While it works, it shows 'Generating...' with a seconds counter and a request number. If the run fails, a red message appears. When it is done, you see the finished image, video or audio player. Every result has a 'Download' link.\n\nUse it to see the outcome and save it. You need a finished run. Several outputs are shown side by side, each with its own buttons. 'Download' opens the file link in a new tab for saving. The panel keeps results only while the tool is open, so download what you want to keep."
+    },
+    {
+      "feature": "Personalize button",
+      "explanation": "Next to Generate there is a Personalize button. It opens the Personalization window with the newest finished image or video result, or, if there is none, the first image or video you uploaded.",
+      "whyToUse": "Turn a result into personalized content without leaving the tool.",
+      "inputRequired": "At least one image or video result, or an uploaded image or video.",
+      "restrictions": "Always visible but inactive until there is media; hovering says Upload or generate something first, then personalize it. Audio results and audio uploads are not used.",
+      "details": "Next to 'Generate' there is a 'Personalize' button. It opens the Personalization window with the newest finished image or video result. If there is none, it uses the first image or video you uploaded.\n\nUse it to turn a result into personalized content without leaving the tool. You need at least one image or video result, or an uploaded image or video. The button is always visible but inactive until there is media. Hovering says 'Upload or generate something first, then personalize it.' Audio results and audio uploads are not used."
     }
   ],
   "outputs": [
@@ -673,7 +771,7 @@
         "Click \"Generate\" and wait while the \"Generating…\" timer counts up.",
         "Click \"Download\" to save the clip."
       ],
-      "tip": "",
+      "tip": "Pick the model first, then set Settings: changing the model resets Settings to that model's defaults.",
       "notConfirmed": [
         "The options under \"Settings\" depend on the chosen model."
       ]
@@ -729,7 +827,7 @@
         "Click \"Generate\" and wait for the result.",
         "Click \"Download\" to save the cleaned video."
       ],
-      "tip": "",
+      "tip": "Under the video box you can also paste a video link or pick a saved video, instead of uploading from your computer.",
       "notConfirmed": []
     },
     {
@@ -742,7 +840,7 @@
         "For an image model, click \"Upload image\" in the image box, then add the photo that has the face you want to replace.",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "Choose the model first. The video model and the image model ask for different upload boxes, so check which boxes are marked * after you pick.",
       "notConfirmed": [
         "On image models the box label may read \"Reference image\" rather than \"Face image\". Check the label on screen."
       ]
@@ -757,7 +855,7 @@
         "Describe the scene in the \"Prompt\" box. The placeholder reads \"Describe the product scene\".",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "The Prompt box is the scene description, so say where you want the product to sit. Click \"Use as input\" under a result to run a second pass on it.",
       "notConfirmed": [
         "Whether the prompt box is required depends on the model. I confirmed the label for the first model only."
       ]
@@ -787,7 +885,7 @@
         "Describe the change in the \"Prompt\" box, for example clothes or lighting.",
         "Click \"Generate\", then \"Download\" the result or \"Use as input\" to keep editing it."
       ],
-      "tip": "",
+      "tip": "Click \"Use as input\" under a result to put it back in the image box and make another edit on top of it.",
       "notConfirmed": [
         "Which edit models show a \"Mask image\" box or a required prompt depends on the model."
       ]
@@ -802,7 +900,7 @@
         "If a \"Reference image\" box appears, add an image there. If a \"Prompt\" box appears, describe the edit.",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "Pick the model first: it decides whether the Reference image and Prompt boxes appear. You can paste a video link and click \"Add\" instead of uploading.",
       "notConfirmed": [
         "Which edit models show a \"Prompt\" box or a \"Reference image\" box depends on the model."
       ]
@@ -817,7 +915,7 @@
         "If the \"Mode\" field is shown under \"Settings\", choose the mode you want.",
         "Click \"Generate\" and then \"Download\" the result."
       ],
-      "tip": "",
+      "tip": "The Mode setting starts on motion transfer; the other choice is objects swap. The Prompt box here is optional extra direction.",
       "notConfirmed": [
         "The \"Mode\" options are stored as motion_transfer and objects_swap. The labels on screen may differ.",
         "On the video-to-video motion model the boxes may read \"Source video\" and \"Character image\" instead."
@@ -833,7 +931,7 @@
         "If the model asks for source files, add them to the boxes shown, such as \"Source audio\".",
         "Click \"Generate\", play the result in the audio player, and click \"Download\" to save it."
       ],
-      "tip": "",
+      "tip": "Read the grey hint in the Prompt box: it comes from the chosen model and tells you what to write. Upload boxes show only for models that take source files.",
       "notConfirmed": [
         "Whether a \"Prompt\" box appears depends on the model."
       ]
@@ -969,6 +1067,125 @@
         "The boxes and options of each of the 72 apps were not checked one by one; only the shared screen logic was verified.",
         "Output quality and generation behaviour depend on the remote AI service."
       ]
+    },
+    {
+      "feature": "Category filter",
+      "steps": [
+        "Open the Edit Studio tab so the gallery headed AI tools, one click away is showing.",
+        "Look at the filter buttons above the cards.",
+        "Click Image, Video or Audio to show only that kind.",
+        "Click All to bring every card back.",
+        "Click the card you want to open it."
+      ],
+      "tip": "The kind badge on each card lets you tell a tool apart before you open it.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Tool cards",
+      "steps": [
+        "Open the gallery.",
+        "Read the name, hint and footer of a card; the footer tells you how many models or styles it has.",
+        "Hover the card to see Open playground.",
+        "Click the card to open the tool."
+      ],
+      "tip": "A higher model count means a Model dropdown with more choices inside the tool.",
+      "notConfirmed": [
+        "Which models each card lists (read from the model catalog at runtime, not enumerated here)."
+      ]
+    },
+    {
+      "feature": "Switch tool menu",
+      "steps": [
+        "Open any tool from the gallery.",
+        "Open the Switch tool menu at the top right.",
+        "Pick another tool or app under Tools or Apps.",
+        "Add the inputs the new tool asks for.",
+        "Click ← All tools to go back to the gallery."
+      ],
+      "tip": "Download a result or use Use as input before switching, because the old tool's results are cleared.",
+      "notConfirmed": []
+    },
+    {
+      "feature": "Model picker",
+      "steps": [
+        "Open a tool whose card says 2 or more models.",
+        "Open the Model dropdown.",
+        "Read the description that appears under the chosen model.",
+        "Pick another model if needed.",
+        "Check the upload boxes and Settings that appear, and add any input that was removed."
+      ],
+      "tip": "Choose the model first, then upload files, so the boxes you fill match the model.",
+      "notConfirmed": [
+        "What each model costs or how good it is (no price or quality information in this screen's code)."
+      ]
+    },
+    {
+      "feature": "Upload boxes",
+      "steps": [
+        "Click the upload box, or drop a file on it.",
+        "Or paste a link under the box and click Add.",
+        "Or click Saved to choose a file from your earlier uploads and generations.",
+        "Watch Uploading... and the percentage while the file goes up.",
+        "Click the x on a thumbnail to remove it; a single-file box then offers Replace."
+      ],
+      "tip": "Generate stays disabled while a file is still uploading, so wait for the percentage to finish.",
+      "notConfirmed": [
+        "What the Saved picker offers beyond earlier uploads and generations (it is a shared component)."
+      ]
+    },
+    {
+      "feature": "Settings panel",
+      "steps": [
+        "Choose the model first.",
+        "Scroll to the Settings panel in the left column.",
+        "Change the dropdowns, switches or numbers you need.",
+        "For list fields click + Add, or Remove on an entry.",
+        "Click Generate."
+      ],
+      "tip": "Set the model before you tweak Settings, because a model change resets them.",
+      "notConfirmed": [
+        "The exact option names and allowed values per model, and whether any option changes the cost."
+      ]
+    },
+    {
+      "feature": "Generate button and checks",
+      "steps": [
+        "Fill the boxes marked * and the Prompt if it is marked *.",
+        "Click Generate.",
+        "If a message appears, fix what it names and click again.",
+        "Watch the Result panel for Generating... and a seconds counter.",
+        "Click Run again for another variation."
+      ],
+      "tip": "Read the box name in the Please add message; it tells you exactly which upload is missing.",
+      "notConfirmed": [
+        "How long a run takes and what it costs (not shown in this code)."
+      ]
+    },
+    {
+      "feature": "Result panel and Download",
+      "steps": [
+        "Click Generate and watch the Result panel.",
+        "When the result appears, play or look at it.",
+        "Click Download to save the file.",
+        "Use Use as input or Add to Video Page if you want to continue with it.",
+        "Read the red message if the run failed and adjust your inputs."
+      ],
+      "tip": "If nothing comes back, the panel shows an error instead of an empty result; change the input and run again.",
+      "notConfirmed": [
+        "How long a result link stays available."
+      ]
+    },
+    {
+      "feature": "Personalize button",
+      "steps": [
+        "Upload an image or video, or generate a result.",
+        "Click Personalize next to Generate.",
+        "Continue in the Personalization window that opens."
+      ],
+      "tip": "Generate first if you want the new result to be the one that is sent over.",
+      "notConfirmed": [
+        "What the Personalization window offers after it opens (a separate shared window)."
+      ]
     }
   ],
   "advancedFeatureDirections": [
@@ -981,7 +1198,7 @@
         "Or use your browser's Back button to return to the gallery.",
         "To bookmark or share a tool, copy the address while that tool is open."
       ],
-      "tip": "",
+      "tip": "Copy the address while the tool is open to bookmark it; opening it later goes straight to that tool. Anyone you share it with still needs their own MuAPI key to generate.",
       "notConfirmed": []
     },
     {
@@ -1002,7 +1219,7 @@
         "A strip of thumbnails titled \"This session\" appears under the \"Result\" panel.",
         "Click a thumbnail to view that run in the \"Result\" panel."
       ],
-      "tip": "",
+      "tip": "Click \"Download\" on any result you want to keep. The strip is cleared when you leave the tool.",
       "notConfirmed": [
         "Whether the strip is cleared when you leave the tool was not checked in code."
       ]

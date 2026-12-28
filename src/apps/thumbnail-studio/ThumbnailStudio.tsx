@@ -11,6 +11,9 @@ import { ImageGallery, MuapiImageStream, ImageEditor } from '@/shared/components
 import { PublishStep } from '@/components/SocialPublishProvider'
 import { VideoPageStep } from '@/components/VideoPageStep'
 import ThumbnailDesigner from '@/components/social-publishing/thumbnail/designer/ThumbnailDesigner'
+import type { ThumbData } from '@/components/social-publishing/thumbnail/designer/personalized/data'
+import { peekHandoffSlot, thumbDataFromHandoff } from '@/src/lib/smartreports/handoff'
+import { useConsumeHandoffSlot } from '@/src/lib/smartreports/useHandoffSlot'
 import type { DesignerResult } from '@/components/social-publishing/thumbnail/designer/ThumbnailDesigner'
 import { AssistStep } from '@/components/AiAssistantProvider'
 import type { GeneratedImage, GenerationRequest, SizePreset } from '@/shared/components/ImageGen'
@@ -265,11 +268,16 @@ function saveLocal(images: GeneratedImage[]): boolean {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function ThumbnailStudio({ apiKey, templateData, renderPersonalizeAction }: { apiKey?: string; templateData?: { prompt?: string; tags?: string[]; [key: string]: any }; renderPersonalizeAction?: (options: unknown) => React.ReactNode }) {
+export default function ThumbnailStudio({ apiKey, templateData, renderPersonalizeAction }: { apiKey?: string; templateData?: { prompt?: string; tags?: string[]; [key: string]: any }; renderPersonalizeAction?: (options: unknown, context?: { placement?: 'toolbar' }) => React.ReactNode }) {
   const { requireEntitlement } = useSmartVideoAccess();
 
   // Tabs
-  const [activeTab, setActiveTab] = useState<'generate' | 'design' | 'mine' | 'community'>('generate')
+  // A business handed over by a finished SmartReports audit: open the free designer on the Personalize tab with it filled in (nothing is generated or published).
+  // The one-use slot is cleared only once the designer tab has actually shown it (not on mount), so a remount or an error before that point does not lose the business, and
+  // it is read again when the designer tab is opened in case the hand-over arrived after this studio was already mounted.
+  const [fromReport, setFromReport] = useState(() => peekHandoffSlot('thumbnail'))
+  const [activeTab, setActiveTab] = useState<'generate' | 'design' | 'mine' | 'community'>(fromReport ? 'design' : 'generate')
+  useConsumeHandoffSlot('thumbnail', activeTab === 'design', fromReport, setFromReport)
 
   // Generate form
   const [prompt, setPrompt] = useState('')
@@ -538,21 +546,19 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
    * the same rule Vibe Motion and AI Influencer follow.
    */
   const personalizeMediaUrl = lastImageUrl || myImages[0]?.url || null
-  const studioPersonalizeOptions = personalizeMediaUrl
-    ? {
-        originStudio: 'thumbnail-studio' as const,
-        studioProjectId: `${selectedModel} : ${selectedSize.ratio} : ${personalizeMediaUrl.split('/').pop() || 'no-image'}`,
-        title: 'My thumbnail',
-        category: 'thumbnail-studio',
-        media: {
-          mediaType: 'image' as const,
-          url: personalizeMediaUrl,
-          poster: null,
-          aspectRatio: selectedSize.ratio,
-        },
-        prompt: { text: buildPrompt(), model: selectedModel, modelName: MODELS.find(m => m.value === selectedModel)?.label },
-      }
-    : null
+  const studioPersonalizeOptions = {
+      originStudio: 'thumbnail-studio' as const,
+      studioProjectId: `${selectedModel} : ${selectedSize.ratio} : ${personalizeMediaUrl?.split('/').pop() || 'no-image'}`,
+      title: 'My thumbnail',
+      category: 'thumbnail-studio',
+      media: {
+        mediaType: 'image' as const,
+        url: personalizeMediaUrl || null,
+        poster: null,
+        aspectRatio: selectedSize.ratio,
+      },
+      prompt: { text: buildPrompt(), model: selectedModel, modelName: MODELS.find(m => m.value === selectedModel)?.label },
+    }
 
   const handleReuse = useCallback((img: GeneratedImage) => {
     setPrompt(img.prompt)
@@ -942,10 +948,9 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
               }
             </button>
 
-            {/* Shared Personalization trigger — appears only when there is
-                source media to hand over (PersonalizeStep renders nothing
-                without `media.url`). */}
-            {studioPersonalizeOptions && renderPersonalizeAction?.(studioPersonalizeOptions)}
+            {/* Shared Personalization trigger — always visible; disabled with a
+                hint until there is source media to hand over. */}
+            {studioPersonalizeOptions && renderPersonalizeAction?.(studioPersonalizeOptions, { placement: 'toolbar' })}
 
             {/* Multi-turn refinement */}
             {lastImageUrl && myImages.length > 0 && (
@@ -1043,6 +1048,7 @@ export default function ThumbnailStudio({ apiKey, templateData, renderPersonaliz
             <ThumbnailDesigner
               aspectRatio={selectedSize.ratio}
               headline=""
+              personalization={fromReport ? (thumbDataFromHandoff(fromReport) as Partial<ThumbData>) : undefined}
               onDone={handleFreeDesignDone}
               onCancel={() => setActiveTab('generate')}
             />

@@ -10,6 +10,11 @@ describe('landing header menu', () => {
     expect(labels.indexOf('Studio guides')).toBe(labels.indexOf('How to create') + 1);
   });
 
+  it('has its own White Label link in the header', () => {
+    const item = NAV_ITEMS.find((i) => i.label === 'White Label');
+    expect(item?.href).toBe('/white-label');
+  });
+
   it('keeps every item unique so the menu keys stay stable', () => {
     const hrefs = NAV_ITEMS.map((item) => item.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);

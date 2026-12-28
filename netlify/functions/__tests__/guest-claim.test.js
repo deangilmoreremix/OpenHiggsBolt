@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
-import { claim } from '../guest-claim.js';
-import { guestKeys, mintCredential, mintToken, newGuestId } from '../guest-token.js';
+import { claim } from '../guest-claim.mjs';
+import { guestKeys, mintCredential, mintToken, newGuestId } from '../guest-token.mjs';
 
 const env = { SUPABASE_JWT_SECRET: 'test-jwt-secret-test-jwt-secret-1234', SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service-secret' };
 const keys = guestKeys(env);

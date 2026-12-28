@@ -135,8 +135,9 @@ describe.each(PUCK_TEMPLATES.map((t) => [t.name, t]))('design: %s', (_n, t) => {
     expect((out.match(/<h1/g) || []).length).toBe(1);
     expect((out.match(/<video/g) || []).length).toBe(1);
     expect(out).toContain('pk-form');
-    // Designs whose copy uses {{tokens}} must greet the contact; the supplied Results copy has none.
-    if (JSON.stringify(t.puckData).includes('{{')) expect(out).toContain('Maya');
+    // Designs whose copy uses the contact's own tokens must greet the contact; the supplied Results copy has none.
+    // (A form box the personal link already answers, such as Name, is no longer shown, so it cannot be the greeting; see VP-071.)
+    if (/\{\{\s*(firstname|lastname|name|company)\b/.test(JSON.stringify(t.puckData))) expect(out).toContain('Maya');
     expect(out).not.toMatch(/\{\{|\[\[/);
   });
   it('is flowing markup: no zoom, no fixed canvas, safe links only', () => {
