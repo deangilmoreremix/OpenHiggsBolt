@@ -15,6 +15,8 @@
 import { FONT_OPTIONS } from '../puck/fontChoices.js';
 import { contrastRatio, readableOn } from '../templates.js';
 import { matchTemplates } from './templateMatch.js';
+import { OBJECTIVE_KEYS } from './objectives.js';
+import { OBJECTIVE_KEYS } from './objectives.js';
 import { approvedProfileImages, KIT_IMAGE_LIMIT, cleanKitImages } from './profileImages.js';
 
 const SUPPORTED_FONTS = new Set(FONT_OPTIONS.map((o) => o.value).filter(Boolean));
@@ -24,13 +26,7 @@ const HEX6 = /^#[0-9a-f]{6}$/i;
 // ---------------------------------------------------------------------------------------------------------------
 // template matching
 
-const OBJECTIVES = Object.freeze({
-  leads: { blocks: ['ContactBand', 'Hero'], label: 'capture leads' },
-  bookings: { blocks: ['ContactBand', 'CtaBar'], label: 'get bookings' },
-  awareness: { blocks: ['Showcase', 'FeaturesCard'], label: 'introduce the business' },
-  sales: { blocks: ['Grid', 'CtaBar', 'FeaturesCard'], label: 'sell products' },
-});
-export const OBJECTIVE_KEYS = Object.freeze(Object.keys(OBJECTIVES));
+export { OBJECTIVE_KEYS };
 
 /**
  * Rank the existing designs for this business (hierarchical industry matching lives in templateMatch.js). Deterministic:
