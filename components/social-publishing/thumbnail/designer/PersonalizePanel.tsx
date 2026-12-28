@@ -191,11 +191,11 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     const hex = isHex(f.brandColor) ? f.brandColor : '';
     return applyBranding({
       ...base, firstName: f.firstName.trim(), fullName: f.firstName.trim(), businessName: f.businessName.trim(), website: f.website.trim(), domain,
-      industry: f.industry.trim(), offer: f.offer.trim(), cta: f.cta.trim(), brandColor: hex, secondaryColor: isHex(f.secondaryColor) ? f.secondaryColor : '', accentColor: isHex(f.accentColor) ? f.accentColor : '', brandFont: fontFamily,
+      industry: f.industry.trim(), offer: f.offer.trim(), cta: f.cta.trim(), brandColor: hex, secondaryColor: isHex(f.secondaryColor) ? f.secondaryColor : '', accentColor: isHex(f.accentColor) ? f.accentColor : handedFields(initialData).accentColor, brandFont: fontFamily,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
       photoUrls: pics.photo ? [pics.photo.src] : [], qrUrl: qr,
       // The form has no fields for these two, so values handed in (a finished audit's place and second brand colour) are kept as given instead of being blanked.
-      ...handedFields(initialData),
+      location: handedFields(initialData).location,
     }, m, sb);
   }, [form, pics, qr, fontFamily, mode, senderColor, senderSecond, senderAccent, coPos, initialData]);
   const blank: ThumbData = useMemo(() => ({ ...SAMPLE_DATA, isSample: false, firstName: '', lastName: '', fullName: '', businessName: '', website: '', domain: '', offer: '', cta: '', durationSeconds: null, location: '' }), []);
