@@ -11,7 +11,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import VideoOutreachPreview from './VideoOutreachPreview'
-import OutreachToolsBar from './OutreachToolsBar'
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider'
 import { outreachBusinessesFor, outreachContextFor } from '@/src/lib/outreach/profileContext'
 import { sharedPayloadFor } from '@/src/shared/profileBridge/savedProfileStore'
@@ -126,7 +125,6 @@ export function VideoOutreachFrame({ userId }: { userId: string }) {
           <span className="text-white/40">Already read and saved for you, so these websites are not read again.</span>
         </div>
       ) : null}
-      <OutreachToolsBar />
       <iframe
         title="Video Outreach"
         src={VIDEO_OUTREACH_APP_URL}

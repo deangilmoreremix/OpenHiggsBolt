@@ -14,7 +14,6 @@
 // so looking at it never wakes the pod.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSmartVideoAccess } from '@/access/SmartVideoAccessProvider';
-import AgentToolsDock from './AgentToolsDock';
 
 const ENDPOINT = '/api/smartagentsdr/session';
 const CHECKOUT_URL = process.env.NEXT_PUBLIC_SMART_AGENT_SDR_CHECKOUT_URL || '/#pricing';
@@ -387,7 +386,6 @@ export default function AgentSDR() {
         allow="clipboard-write; fullscreen; microphone"
         style={{ width: '100%', flex: 1, minHeight: 0, border: 0, display: 'block' }}
       />
-      <AgentToolsDock />
     </div>
   );
 }
