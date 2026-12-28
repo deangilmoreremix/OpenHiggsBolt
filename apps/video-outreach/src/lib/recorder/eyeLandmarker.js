@@ -34,7 +34,7 @@ async function create() {
 export async function acquireFaceLandmarker(deps = {}) {
   if (!shared) {
     const make = deps.create || create;
-    const entry = { users: 0, lastTs: -1, landmarker: null, promise: null };
+    const entry = { users: 0, lastTs: -1, landmarker: null, promise: null, last: null, lastAt: -Infinity };
     entry.promise = make().then((lm) => { entry.landmarker = lm; return lm; }).catch((err) => { if (shared === entry) shared = null; throw err; });
     shared = entry;
   }
@@ -55,8 +55,17 @@ export async function acquireFaceLandmarker(deps = {}) {
       try { result = landmarker.detectForVideo(video, ts); } catch { return null; }
       stats.lastMs = performance.now() - t0; stats.totalMs += stats.lastMs; stats.count += 1;
       const face = result?.faceLandmarks?.[0];
-      if (!face) return { landmarks: null, blendshapes: null };
-      return { landmarks: face.map((p) => ({ x: p.x, y: p.y, z: p.z })), blendshapes: result.faceBlendshapes?.[0] || null };
+      const out = face ? { landmarks: face.map((p) => ({ x: p.x, y: p.y, z: p.z })), blendshapes: result.faceBlendshapes?.[0] || null } : { landmarks: null, blendshapes: null };
+      entry.last = out; entry.lastAt = performance.now();
+      return out;
+    },
+    /**
+     * The newest reading any user of this instance made within `maxAgeMs`, or null. Lets a second consumer of the SAME camera
+     * (the eye-contact coach next to the eye adjustment) reuse a reading instead of running the model again.
+     */
+    latest(maxAgeMs = 150) {
+      if (released || !entry.last || performance.now() - entry.lastAt > maxAgeMs) return null;
+      return entry.last;
     },
     release() {
       if (released) return;
