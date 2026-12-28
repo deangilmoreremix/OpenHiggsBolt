@@ -17,7 +17,7 @@ import { BrandPaletteRow, PresetBar, shrinkLogo } from './BrandControls';
 import { brandFontReady } from './personalized/brandFont';
 import { getRecent, noteRecent } from './personalized/shortlist';
 import {
-  CATEGORIES, SAMPLE_DATA, SHARED_SLOTS, TIPS, businessScope, foreignSlots, scopeLabel, type AssetRole, type TipKey, applyBrandFont, compileThumbnail, getTemplate, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
+  CATEGORIES, SAMPLE_DATA, SHARED_SLOTS, TIPS, businessScope, foreignSlots, sameBusiness, scopeLabel, type AssetRole, type TipKey, applyBrandFont, compileThumbnail, getTemplate, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
 } from './personalized';
 
 type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo' | 'senderLogoUrl';
@@ -118,18 +118,23 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const useFoundPicture = async (url: string, key: PicKey) => {
     const label = PIC_FIELDS.find((f) => f.key === key)?.label.toLowerCase() ?? 'picture';
     const mine = beginSlotOp(key);
+    // The business this picture was chosen for is fixed when the request starts; the website may be changed while it loads.
+    const startScope = scopeRef.current;
     const { src, img } = await bringIn(url, label);
     if (slotOps.current[key] !== mine) throw new Error(`A newer picture was chosen for the ${label}, so this one was not used.`);
+    if (!sameBusiness(startScope, scopeRef.current)) throw new Error(`The business changed while the ${label} was loading, so that picture was not used.`);
     const sz = naturalSize(img);
-    place(key, { src, w: sz.w, h: sz.h, img });
+    place(key, { src, w: sz.w, h: sz.h, img }, startScope);
   };
   /** A picture already cropped here (a data URL, so it is safe to export). */
   const useCroppedPicture = async (dataUrl: string, key: PicKey) => {
     const mine = beginSlotOp(key);
+    const startScope = scopeRef.current;
     const img = await loadImage(dataUrl);
     if (slotOps.current[key] !== mine) throw new Error('A newer picture was chosen for this spot, so the cropped one was not used.');
+    if (!sameBusiness(startScope, scopeRef.current)) throw new Error('The business changed while the picture was loading, so it was not used.');
     const sz = naturalSize(img);
-    place(key, { src: dataUrl, w: sz.w, h: sz.h, img });
+    place(key, { src: dataUrl, w: sz.w, h: sz.h, img }, startScope);
   };
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | 'All'>('All');
