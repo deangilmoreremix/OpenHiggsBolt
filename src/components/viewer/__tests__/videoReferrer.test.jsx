@@ -30,3 +30,19 @@ describe('a video.twimg.com video in the GO-Viral viewer', () => {
     expect(policy()).not.toBe('no-referrer');
   });
 });
+
+// A plain cross-origin <a download> ignores "download", so the file only opens in another tab.
+describe('Download MP4 on a video.twimg.com video', () => {
+  it('saves the file', async () => {
+    const fetched = vi.fn(async () => new Response('mp4'));
+    vi.stubGlobal('fetch', fetched);
+    URL.createObjectURL = () => 'blob:x';
+    URL.revokeObjectURL = () => {};
+    const view = show('https://video.twimg.com/a.mp4');
+    const click = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+    view.getByText('Download MP4').dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(fetched).toHaveBeenCalledWith('https://video.twimg.com/a.mp4', expect.anything()));
+    vi.unstubAllGlobals();
+  });
+});

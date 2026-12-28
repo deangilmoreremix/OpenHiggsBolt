@@ -159,6 +159,22 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
   };
   const createStyle = run(async () => { const shown = await shownItem(); if (shown) onCreateStyle(shown); });
   const copy = (text, done) => run(async () => { await navigator.clipboard.writeText(await text()); setStatus(done); });
+  // A browser ignores "download" on another site's file, so read it and save it here.
+  const saveVideo = async (event) => {
+    event.preventDefault();
+    setStatus('Downloading…');
+    try {
+      const res = await fetch(item.url, { referrerPolicy: 'no-referrer' });
+      if (!res.ok) throw new Error();
+      const href = URL.createObjectURL(await res.blob());
+      Object.assign(document.createElement('a'), { href, download: `go-viral-${item.id}.mp4` }).click();
+      setTimeout(() => URL.revokeObjectURL(href), 10_000);
+      setStatus('');
+    } catch {
+      setStatus('The video could not be downloaded. Open it from Source instead.');
+    }
+  };
+
   const download = run(async () => {
     const blob = await loadImageBlob(url);
     const href = URL.createObjectURL(blob);
@@ -220,7 +236,7 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
           <div className="flex flex-wrap gap-2">
             {image
               ? <button type="button" onClick={download} className={PRIMARY}>Download image</button>
-              : <a href={item.url} download target="_blank" rel="noopener noreferrer" className={PRIMARY}>Download MP4</a>}
+              : <a href={item.url} download target="_blank" rel="noopener noreferrer" onClick={hideAddress ? saveVideo : undefined} className={PRIMARY}>Download MP4</a>}
             <button type="button" onClick={copy(webUrl, 'Link copied')} className={ACTION}>Get link</button>
             <button type="button" onClick={run(async () => { const web = await shownUrl(); if (web) openPublish({ mediaUrl: web, mediaType: kind, title: item.title.slice(0, 50) }); })} className={ACTION}>Publish to Social</button>
             <button type="button" onClick={(e) => {
