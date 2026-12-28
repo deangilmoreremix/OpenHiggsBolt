@@ -13,8 +13,9 @@ export const runtime = 'nodejs'
  * POST /api/smartcut/session → { url }
  *
  * Single sign-on for the hosted SmartChat editor (apps/openchatcut, served from its own origin behind hosted/gate.mjs). The editor has no
- * login page: this is how a customer gets in. The customer must be signed in with Clerk and have paid (or be the super user). The reply is a URL on the editor carrying a one-use token signed for 60 seconds; the tab loads it in its frame and the gate
- * sets its own session cookie.
+ * login page: this is how a customer gets in. The customer must be signed in with Clerk and have paid (or be the super user). The reply
+ * is a URL on the editor carrying a one-use token signed for 60 seconds and for that editor's origin alone; the tab loads it in its
+ * frame and the gate sets its own session cookie.
  *
  * Environment (server only): SMARTCUT_SSO_SECRET (>= 32 random characters, the same value as the Beam secret of that name) and
  * SMARTCUT_URL (https address of the editor). See apps/openchatcut/BEAM_DEPLOY.md.
@@ -65,5 +66,5 @@ export async function POST() {
     console.error('[smartcut-session] not configured (SMARTCUT_SSO_SECRET >= 32 chars, SMARTCUT_URL https)')
     return reply({ error: 'not_configured' }, 503)
   }
-  return reply({ url: `${origin}/_gate/exchange?token=${encodeURIComponent(signToken(userId, secret))}` })
+  return reply({ url: `${origin}/_gate/exchange?token=${encodeURIComponent(signToken(userId, secret, origin))}` })
 }

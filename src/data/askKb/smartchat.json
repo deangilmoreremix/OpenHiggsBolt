@@ -263,7 +263,10 @@
     "The editor is not hosted yet, so the tab currently shows SmartChat is not available yet",
     "Projects, the agent and export run in the hosted editor, not in this app",
     "The agent needs a model key configured in the editor",
-    "Not covered by this app's Library or credits"
+    "Not covered by this app's Library or credits",
+    "One person can use it at a time. While someone else has it open, the page says 'The editor is busy, try again in a few minutes'.",
+    "An outside coding agent (such as Claude Code, Codex or Cursor) cannot connect to the editor. The plug icon in the top bar describes that, but it does not work here.",
+    "Each user has 1 GB of storage in the editor."
   ],
   "limitationDetails": [
     {

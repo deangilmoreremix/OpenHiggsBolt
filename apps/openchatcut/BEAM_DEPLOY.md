@@ -16,7 +16,7 @@ This copy lives in `OpenHiggsBolt` and is cyan. The `remix-new-editor` copy (`ap
 | Editors at once | 1. A second user is told "The editor is busy, try again in a few minutes" (two did not fit in 4 GB during an export) |
 | An editor stops after | 5 minutes without a request from its user |
 | The server stops after | 5 more minutes without any request (`--keep-warm-seconds 300`), then costs nothing |
-| Storage per user | 1 GB |
+| Storage per user | 1 GB. An editor that adds files beyond it, or while the disk has under 512 MB free, is stopped; its user can open it again to delete |
 | Exports | One at a time on the whole server |
 | Data | Durable disk (10 GB) at `/home/node/.openchatcut`: `users/<id>/` for each user, `registry.json`, and `unassigned/` |
 
@@ -61,14 +61,27 @@ take a copy first.
    checked here that stopping makes one. If there is none, ask Beam how to take one
    before you deploy.
 
-2. Create the sign-in secret, at least 32 characters. The SmartVideo GO site (Netlify) needs
-   the same value as `SMARTCUT_SSO_SECRET`:
+2. **The sign-in secret: made once, used four times.** The SmartVideo and SmartVideo GO
+   editors run in the same Beam account, so they share the one Beam secret
+   `SMARTCUT_SSO_SECRET`, and both sites on Netlify get the same value. That is safe: each
+   token and session is signed for one editor's address, and the other editor refuses it.
+   Look first whether it is there already, from the other site's setup:
 
    ```bash
-   SECRET="$(openssl rand -hex 32)"
-   beam secret create SMARTCUT_SSO_SECRET "$SECRET"
-   echo "$SECRET"   # copy into Netlify, then close this terminal
+   beam secret list
    ```
+
+   - **Not listed:** create it (at least 32 characters).
+
+     ```bash
+     beam secret create SMARTCUT_SSO_SECRET "$(openssl rand -hex 32)"
+     ```
+
+   - **Listed:** use it as it is. Do not create, modify or delete it: that would end every
+     sign-in on the other site until its Netlify value and its editor were updated too.
+
+   Either way, `beam secret show SMARTCUT_SSO_SECRET` prints the value to copy into Netlify
+   (see "Connect the host app"). Close the terminal afterwards.
 
 ## Deploy
 
@@ -95,11 +108,12 @@ beam logs smartchat-go
   old version is stopped first; expect a short outage on each redeploy.
 
 The server refuses to start, and says why in `beam logs`, if the secret or one of the two
-addresses is missing.
+addresses is missing, or if its self-test finds that one user ID can read another's files.
 
 ## Connect the host app
 
-Set these on go.smartvid.app (Netlify project `marvelous-strudel-a6dc23`), server side only, then redeploy the site:
+Set these on go.smartvid.app (Netlify project `marvelous-strudel-a6dc23`), server side only, before merging the
+sign-in changes to `main`, or redeploy the site afterwards:
 
 ```bash
 SMARTCUT_URL=https://smartchat-go-d7607cf-latest-5199.app.beam.cloud   # the stable -latest- address
@@ -107,13 +121,62 @@ SMARTCUT_SSO_SECRET=...                                                # the val
 ```
 
 Use the stable address shown by `beam deployment list` if it differs from the one above, here and in
-`SMARTCUT_PUBLIC_ORIGIN`. `middleware.js` allows `SMARTCUT_URL` in the CSP `frame-src`. The tab signs the customer in
+`SMARTCUT_PUBLIC_ORIGIN`: tokens are signed for the origin of `SMARTCUT_URL`, and the gate refuses them if its own
+address is another. `middleware.js` allows `SMARTCUT_URL` in the CSP `frame-src`. The tab signs the customer in
 through `POST /api/smartcut/session`; `NEXT_PUBLIC_SMARTCHAT_URL` is now read in local development only.
+
+## Staging checklist (required before real users)
+
+Run every line against the deployed server, signed in with test accounts, before the site
+points real users at it. If one fails, stop the deployment and do not go live. None of it has
+been checked on Beam yet: it was only run in Docker.
+
+For the lines that need a shell inside the running server: open SmartChat so that it is
+awake, take its ID from `beam container list`, then `beam shell --container-id <id>` (not
+tried here with a deployed server; if it does not open a root shell, ask Beam).
+
+- [ ] **Root, and able to change user ID.** `beam logs smartchat-go` shows
+      `self-test passed: user IDs are kept apart`. The server does not start otherwise, and
+      says why.
+- [ ] **Hard links.** The next log line is `fs.protected_hardlinks is 1`. The server only
+      reports this; any other value is a stop.
+- [ ] **The disk keeps owners and modes across a restart.** In the shell,
+      `ls -ln /home/node/.openchatcut/users` shows each folder as `drwx------` with its own
+      number, 20000 and up. Wait until the server has scaled to zero, open SmartChat again,
+      and see the same numbers and modes.
+- [ ] **Host arrives unchanged.** SmartChat opens in the site. "Wrong address" means that
+      Beam changes the Host header or that `SMARTCUT_PUBLIC_ORIGIN` is wrong.
+- [ ] **User IDs cannot read what Beam put in the container.** In the shell:
+
+      ```bash
+      as() { setpriv --reuid=20000 --regid=20000 --clear-groups --no-new-privs -- "$@"; }
+      for p in /proc/[0-9]*; do [ "$(stat -c %u $p)" = 0 ] && as cat $p/environ 2>/dev/null; done | tr '\0' '\n'
+      as grep -rlsF "$SMARTCUT_SSO_SECRET" /etc /run /var /tmp /home /root /mnt /opt 2>/dev/null
+      as find / -xdev -type f -readable \( -iname '*secret*' -o -iname '*token*' -o -iname '*credential*' \) \
+        -not -path '/app/*' -not -path '/usr/*' -not -path '/proc/*' 2>/dev/null
+      mount | grep -v -E ' (proc|sysfs|tmpfs|devpts|mqueue|cgroup2?) '
+      ```
+
+      The first two must print nothing (`echo ${#SMARTCUT_SSO_SECRET}` must print 32 or more,
+      or the second one proves nothing). Look at each file the third one lists, and at each
+      folder Beam mounted, and make sure that nothing in them is a key or another user's.
+- [ ] **Limits.** While an editor is open:
+      `for p in /proc/[0-9]*; do [ "$(stat -c %u $p)" -ge 20000 ] && cat $p/oom_score_adj && grep processes $p/limits; done`
+      shows 800 and 2048 for the editor.
+- [ ] **Memory with one export.** Export a project of a minute or more in 1080p and watch the
+      container's memory in Beam's dashboard. It must stay under 4 GB, and SmartChat must
+      still answer afterwards. (Docker: 3.4 to 3.6 GiB with a 30-second film, so this is tight.)
+- [ ] **AI chat.** With a model key saved in Settings, the agent answers and edits.
+- [ ] **render-still.** Project thumbnails appear on the project list, and the agent can look
+      at a frame. (In the sandbox this failed for lack of access to Google Fonts.)
+- [ ] **Logout.** Sign out of the site, then open the editor's frame address again: it says
+      "Reopen SmartCut to keep editing". Sign in as another user: their own projects show.
+- [ ] **Isolation.** `node hosted/proof.mjs` passes (see "Check it works").
 
 ## Check it works
 
-1. `<address>/health` answers `ok`. `<address>/` on its own says "Reopen SmartCut to keep
-   editing": nobody gets in without the site.
+1. `<address>/health` answers `ok`. `<address>/` on its own says "SmartCut opens only inside
+   the SmartVideo site": the editor never opens as a tab, only in the site's frame.
 2. Sign in to go.smartvid.app, open SmartChat, create a project, upload a clip, add it
    to the timeline and export MP4.
 3. With a second account (close the first and wait 5 minutes: one editor runs at a time),
@@ -129,6 +192,20 @@ through `POST /api/smartcut/session`; `NEXT_PUBLIC_SMARTCHAT_URL` is now read in
 
    No container of `smartchat-go` should be running. Open SmartChat again and confirm
    the project is still there. If it is gone, the disk is not attached.
+
+## Stop the old open editor
+
+An older deployment named `openchatcut` (disk `openchatcut-data`) runs the editor with no
+sign-in: anyone with its address can open, change and delete what is on it. The gate does not
+protect it. **With the owner's go-ahead**, once nothing points at it, stop it:
+
+```bash
+beam deployment list                     # the deployment named openchatcut
+beam deployment stop <deployment id>
+```
+
+Stopping keeps the disk. Do not delete `openchatcut-data` before the owner has confirmed that
+nothing on it is needed.
 
 ## Rolling back
 

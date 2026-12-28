@@ -100,7 +100,9 @@ describe('POST /api/smartcut/session', () => {
     expect(res.headers.get('cache-control')).toBe('no-store')
     const { url } = await res.json()
     expect(url.startsWith(`${ORIGIN}/_gate/exchange?token=`)).toBe(true)
-    expect(verifyToken(new URL(url).searchParams.get('token'), SECRET)?.sub).toBe('user_123')
+    const token = new URL(url).searchParams.get('token')
+    expect(verifyToken(token, SECRET, ORIGIN)?.sub).toBe('user_123')
+    expect(verifyToken(token, SECRET, 'https://other-editor.example.test')).toBeNull()
   })
 
   it('allows a localhost editor outside production only', () => {

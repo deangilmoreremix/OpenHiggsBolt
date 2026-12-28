@@ -54,6 +54,10 @@ media, keys and jobs.
   401 asks the viewer to sign in, 403 shows the upgrade window (it sells SmartVideo GO), 503 says it is not available yet.
 - The editor is taken out of the page after 5 minutes hidden or 15 minutes without input (not while an export or upload runs), and the tab
   shows `SmartCut is paused` with `Resume`. This lets the Beam server scale to zero.
+- One person can use the editor at a time; a second one is told that it is busy. Each has 1 GB, and an editor that writes past it is
+  stopped. Outside coding agents (MCP) cannot connect.
+- The editor opens only in the tab's frame. As a browser tab of its own it is refused: all customers' editors share one address, and a
+  tab could reach into another customer's frame. So links in the editor that open a result in a new tab show the refusal.
 - Signing out, or changing account, ends the editor's session even when SmartChat is closed (`components/SmartCutSignOut.jsx`).
 
 Hosting: `apps/openchatcut/BEAM_DEPLOY.md` has the exact commands and `apps/openchatcut/beam.yaml` records the settings. The gate has not
