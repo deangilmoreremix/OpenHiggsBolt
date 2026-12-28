@@ -117,7 +117,7 @@
       "explanation": "Optional extra requirements for the story",
       "whyToUse": "Part of the drama workflow.",
       "inputRequired": "An idea or script.",
-      "details": "Extra requirements is a free text field under Advanced. Use it for the mood, pacing, colours or character details that your idea does not mention.\n\nIt is optional. A few plain sentences are enough to steer the story.",
+      "details": "Extra requirements is a free text field under Advanced. Use it for the mood, pacing, colors or character details that your idea does not mention.\n\nIt is optional. A few plain sentences are enough to steer the story.",
       "restrictions": "Up to 2,000 characters."
     },
     {
@@ -345,7 +345,7 @@
   },
   "notConfirmed": [
     "Credit cost per drama",
-    "Behaviour with a live MuAPI key"
+    "Behavior with a live MuAPI key"
   ],
   "featureDirections": [
     {
@@ -379,7 +379,7 @@
       "feature": "Optional extra requirements for the story",
       "steps": [
         "Open Advanced under the story box.",
-        "Type mood, pacing, colour or character details in Extra requirements.",
+        "Type mood, pacing, color or character details in Extra requirements.",
         "Click Generate as usual."
       ],
       "tip": "Keep it to a few plain sentences."

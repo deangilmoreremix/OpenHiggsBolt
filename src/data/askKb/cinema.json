@@ -83,7 +83,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read CinemaStudio.jsx (camera, lens, focal and aperture lists and defaults, prompt building, model choice, upload and drag-drop handlers, history cap, persistence, hand-off, overlay close behaviour), cinemaStudio.json, uploadContract.js and the uploadFile check in muapi.js. Existing counts, defaults and labels matched; corrected the drag-and-drop claim (only the picture button takes drops), the model names, and added recipes/templates and the error path.",
+    "evidence": "Read CinemaStudio.jsx (camera, lens, focal and aperture lists and defaults, prompt building, model choice, upload and drag-drop handlers, history cap, persistence, hand-off, overlay close behavior), cinemaStudio.json, uploadContract.js and the uploadFile check in muapi.js. Existing counts, defaults and labels matched; corrected the drag-and-drop claim (only the picture button takes drops), the model names, and added recipes/templates and the error path.",
     "verifiedAt": "2026-12-08",
     "verifiedBy": "Code review (LLM-assisted)"
   },

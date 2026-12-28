@@ -287,7 +287,7 @@
     },
     {
       "feature": "People, stock clips and preview frames",
-      "explanation": "On the storyboard step the studio may show extra choices: whether to show people and testimonials found on your site, whether to add short stock cutaway clips (B-roll on or off, with Swap and Remove for each clip), and preview frames of the first shots before any video is made.",
+      "explanation": "On the storyboard step the studio may show extra choices. You can choose whether to show people and testimonials found on your site. You can choose whether to add short stock cutaway clips (B-roll on or off, with Swap and Remove for each clip). You may also see preview frames of the first shots before any video is made.",
       "whyToUse": "To control who appears in the film and see the look before building.",
       "inputRequired": "A storyboard from the director.",
       "restrictions": "People are left out unless you click \"Show people and testimonials\". Stock clips are on by default, with at most one per 15 seconds. Clicking \"B-roll on\" or \"B-roll off\" shows \"Finding clips…\" while clips are fetched.",
@@ -573,7 +573,7 @@
     },
     {
       "question": "What happens if I leave while rendering?",
-      "answer": "The render is cancelled; the studio asks you to confirm first."
+      "answer": "The render is canceled; the studio asks you to confirm first."
     },
     {
       "question": "Where is Continue editing?",

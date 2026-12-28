@@ -50,11 +50,30 @@ const id = (m, what) => {
   return encodeURIComponent(m[1]);
 };
 
+// `commercial` is always part of it: a client asking for `modification` alone does not get a search that ignores commercial use.
 const licenseType = (v) => {
   const wanted = String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
-  const ok = wanted.filter((x) => x === 'commercial' || x === 'modification');
-  return ok.length ? ok.join(',') : 'commercial';
+  return wanted.includes('modification') ? 'commercial,modification' : 'commercial';
 };
+
+// The studio's licence policy for audio, enforced here as well as in the browser: CC0, public domain and CC BY; CC BY-SA only when the caller
+// says so with the explicit flag allow_share_alike=true. Anything else (non-commercial, no-derivatives, unknown) is dropped from the list.
+const AUDIO_LICENSES = ['cc0', 'pdm', 'by'];
+const audioLicense = (v, allowShareAlike) => {
+  const allowed = allowShareAlike === 'true' ? [...AUDIO_LICENSES, 'by-sa'] : AUDIO_LICENSES;
+  const asked = String(v || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+  if (!asked.length) return ''; // no codes asked for: the caller only narrowed by license_type (the personalization picker does this) and gets that
+  const ok = asked.filter((x, i) => allowed.includes(x) && asked.indexOf(x) === i);
+  return ok.length ? ok.join(',') : AUDIO_LICENSES.join(',');
+};
+// Catalogues left out of audio results whatever the caller says: Freesound (its API terms need an agreement for commercial use). A caller can
+// leave out more catalogues, but cannot ask for Freesound.
+const SOURCE_NAME = /^[a-z0-9_-]{1,40}$/;
+const sourceList = (v) => String(v || '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => SOURCE_NAME.test(x));
+const audioSources = (q) => ({
+  source: sourceList(q.source).filter((x) => x !== 'freesound').join(','),
+  excluded_source: [...new Set(['freesound', ...sourceList(q.excluded_source)])].join(','),
+});
 
 const common = (q) => ({
   page: q.page || '1',
@@ -87,6 +106,8 @@ export const routes = [
     length: str(q.length), // shortest | short | medium | long
     genres: str(q.genres),
     ...common(q),
+    license: audioLicense(q.license, str(q.allow_share_alike)),
+    ...audioSources(q),
   }, ctx)],
   [/^audio\/([^/]+)$/, (_q, m, ctx) => get(`/audio/${id(m, 'audio')}/`, {}, ctx)],
   [/^health$/, async () => ({ status: 'ok', baseUrl: OPENVERSE_BASE_URL, hasServerToken: Boolean((process.env.OPENVERSE_API_TOKEN || '').trim()) })],

@@ -49,7 +49,7 @@
     "Fill in the required fields first; the studio stops with a message if one is empty.",
     "Keep voice or source samples clean and short; the Suno Voice Cloning description asks for a clean 10-second recording.",
     "Use New Generation to iterate: your last settings are kept so you only change what you want to improve.",
-    "Name your track in Title (when the model has it) so the downloaded file and history card are easy to recognise."
+    "Name your track in Title (when the model has it) so the downloaded file and history card are easy to recognize."
   ],
   "inputs": [
     "Audio Model dropdown",
@@ -325,10 +325,10 @@
     {
       "feature": "Track title and file name",
       "explanation": "Many models have a Title field. The title names the result in the player and in Generation History, and the Save button uses it for the downloaded file.",
-      "whyToUse": "Keep your tracks easy to recognise.",
+      "whyToUse": "Keep your tracks easy to recognize.",
       "inputRequired": "A model with a Title field (optional).",
       "restrictions": "Without a title the studio uses the prompt, then 'Generated <model name>'. The download is an mp3 named after the title with spaces turned into underscores, or generated_audio.mp3.",
-      "details": "Many models have a Title field. The title names the result in the player and in Generation History. The Save button also uses it for the downloaded file. A placeholder example is 'Peaceful Piano Meditation'.\n\nUse it to keep your tracks easy to recognise. The field is optional and exists only on models that have a Title field. Without a title, the studio uses the prompt, then 'Generated <model name>'. The download is an mp3 named after the title with spaces turned into underscores, or generated_audio.mp3. Suno Add Vocals and Suno Add Instrumental require a title."
+      "details": "Many models have a Title field. The title names the result in the player and in Generation History. The Save button also uses it for the downloaded file. A placeholder example is 'Peaceful Piano Meditation'.\n\nUse it to keep your tracks easy to recognize. The field is optional and exists only on models that have a Title field. Without a title, the studio uses the prompt, then 'Generated <model name>'. The download is an mp3 named after the title with spaces turned into underscores, or generated_audio.mp3. Suno Add Vocals and Suno Add Instrumental require a title."
     },
     {
       "feature": "Generate Track button",

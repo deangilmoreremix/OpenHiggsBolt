@@ -169,11 +169,11 @@
     },
     {
       "feature": "Clips Gallery and clip preview",
-      "explanation": "In the default mode the result page shows the heading \"Extracted Video Clips\" with a card for each clip, labelled \"Clip #1\", \"Clip #2\" and so on, shaped to your chosen aspect ratio. Hovering a card plays a muted preview.",
+      "explanation": "In the default mode the result page shows the heading \"Extracted Video Clips\" with a card for each clip, labeled \"Clip #1\", \"Clip #2\" and so on, shaped to your chosen aspect ratio. Hovering a card plays a muted preview.",
       "whyToUse": "Review every highlight at a glance before you download or post it.",
       "inputRequired": "A finished run with Coordinates Only switched off.",
       "restrictions": "If the service returns no clips, the page shows \"No video clips generated. Try re-running.\" Clicking a card does not open a larger player.",
-      "details": "In the default mode, the result page shows the heading 'Extracted Video Clips'. Below it is a card for each clip, labelled 'Clip #1', 'Clip #2' and so on. The cards are shaped to your chosen aspect ratio. Hover a card to play a muted preview.\n\nUse it to review every highlight at a glance before you download or post it. You need a finished run with Coordinates Only switched off. Clicking a card does not open a larger player, so use Download to watch the full file. If the service returns no clips, the page shows 'No video clips generated. Try re-running.'"
+      "details": "In the default mode, the result page shows the heading 'Extracted Video Clips'. Below it is a card for each clip, labeled 'Clip #1', 'Clip #2' and so on. The cards are shaped to your chosen aspect ratio. Hover a card to play a muted preview.\n\nUse it to review every highlight at a glance before you download or post it. You need a finished run with Coordinates Only switched off. Clicking a card does not open a larger player, so use Download to watch the full file. If the service returns no clips, the page shows 'No video clips generated. Try re-running.'"
     },
     {
       "feature": "Clip actions on each card",
@@ -248,7 +248,7 @@
   "modeExplanations": [
     {
       "mode": "Clips Gallery Mode",
-      "description": "Default. After Generate, the main area shows the heading Extracted Video Clips and a grid of rendered clips labelled Clip #1, Clip #2 and so on. Clips preview silently when you hover over them.",
+      "description": "Default. After Generate, the main area shows the heading Extracted Video Clips and a grid of rendered clips labeled Clip #1, Clip #2 and so on. Clips preview silently when you hover over them.",
       "acronymExpanded": "N/A",
       "useCase": "Getting finished short clips to download or post."
     },
@@ -290,7 +290,7 @@
   "outputDetails": [
     {
       "outputType": "highlight clips",
-      "description": "Rendered short videos shown under Extracted Video Clips, each labelled Clip #n with the aspect ratio and an AI Clipping tag.",
+      "description": "Rendered short videos shown under Extracted Video Clips, each labeled Clip #n with the aspect ratio and an AI Clipping tag.",
       "postGenerationActions": [
         "Hover a clip to preview it (muted)",
         "Copy Link (shows a URL copied alert)",
@@ -543,7 +543,7 @@
         "Click Generate.",
         "Download the best clips."
       ],
-      "expectedOutput": "A gallery of rendered clips labelled Clip #1, Clip #2 and so on.",
+      "expectedOutput": "A gallery of rendered clips labeled Clip #1, Clip #2 and so on.",
       "businessImpact": "Less time scrubbing through long recordings to find posting material."
     },
     {

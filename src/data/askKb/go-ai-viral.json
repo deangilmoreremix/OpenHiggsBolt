@@ -18,7 +18,7 @@
   ],
   "howToUse": "Open /studio/go-ai-viral, browse or search the Feed, click 'View Prompt' on a card, then use 'Copy Prompt' or 'Open in Studio'.",
   "howToSteps": [
-    "Open GO-Viral (route /studio/go-ai-viral). If your account has not unlocked it, you see a locked screen titled 'GO-Viral is sold separately' with an 'Unlock GO-Viral' button instead of the feed; every other studio stays open.",
+    "Open GO-Viral (route /studio/go-ai-viral). If your account has not unlocked it, you see a locked screen titled 'GO-Viral is sold separately'. It has an 'Unlock GO-Viral' button instead of the feed. Every other studio stays open.",
     "At the top of the studio, choose a view with the three buttons: 'Feed' (the default), 'Video Prompts' or 'Academy'. The header also shows a count next to 'SmartVideo GO AI' (for example '120 prompts'), or a dash while it loads.",
     "To find prompts, use the Search box in the left sidebar (placeholder 'Search prompts, tags...' in Feed, 'Search video prompts...' in Video Prompts). In the Feed view the list updates about half a second after you stop typing.",
     "Narrow the list with the sidebar groups: 'Sort By' ('Newest first' or 'Oldest first'), 'Categories' (starting with 'All categories') and 'Recommended Model' (starting with 'All models'). These three apply to the Feed. In 'Video Prompts' view you also get 'Availability' ('With video + prompt', 'With video only', 'All prompts') and 'Source Language' ('All languages' or one language), which are the filters that view uses along with search.",
@@ -213,7 +213,7 @@
     },
     {
       "feature": "Prompt cards",
-      "explanation": "Each prompt in Feed is a card with a preview picture, a category label, a heart count, the title, two lines of the prompt, an 'Open Source' link and three buttons: 'View Prompt', 'Personalize This Demo' and 'Create This Style'. 'View details' sits on the picture.",
+      "explanation": "Each prompt in Feed is a card with a preview picture, a category label, a heart count, the title, two lines of the prompt and an 'Open Source' link. It has three buttons: 'View Prompt', 'Personalize This Demo' and 'Create This Style'. 'View details' sits on the picture.",
       "whyToUse": "Scan many ideas quickly and act on the one you like.",
       "inputRequired": "Nothing to prepare.",
       "restrictions": "If a picture cannot load the studio tries another link, then shows an icon. The heart count only shows when the post has engagement data. Clicking the card itself opens 'Prompt Details'.",
