@@ -125,6 +125,12 @@ function probe(file) {
 /** Recordings made with Playwright whose "made with" text does not say so. */
 const ALSO_PLAYWRIGHT = new Set(['audio', 'cinema', 'image', 'video', 'smartdownloader'].map((id) => `public/demos/${id}.mp4`));
 
+/**
+ * Has sound but no spoken words (checked with speech-to-text). Every other file with an audio track is
+ * labelled voiceover, so add a new music-only video here.
+ */
+const NO_SPEECH = new Set(['public/demos/agentsdr-promo.mp4', 'public/demos/video-outreach.mp4']);
+
 /** Every title reads "Feature – type". */
 function labelFor(file, g, feature, name) {
   if (file === 'public/demos/tour.mp4') return 'SmartVideo GO – Studio tour';
@@ -155,11 +161,13 @@ function entry(file, g) {
   // deep-dive = the long narrated videos; walkthrough = a recording of someone using the app.
   const kind = { 'public/demos/tour.mp4': 'studio-tour', 'public/demos/agentsdr-promo.mp4': 'product-video' }[file]
     ?? (g.key === 'studio-demo' || g.internal ? 'walkthrough' : g.key);
+  const voiceover = tech.hasAudio && !NO_SPEECH.has(file);
   const tags = [...new Set([
     'smartvideo', slug(feature), kind,
     ...(madeWith.includes('video-shotcraft') ? ['video-shotcraft'] : []),
     ...(madeWith.includes('Playwright') || ALSO_PLAYWRIGHT.has(file) ? ['playwright'] : []),
     ...[m.category, m.group, m.groupLabel, m.source].filter(Boolean).map(slug),
+    ...(voiceover ? ['voiceover'] : []),
     shape,
     ...(g.internal ? ['internal'] : []),
   ])];
@@ -169,6 +177,7 @@ function entry(file, g) {
     url: file.startsWith('public/') ? file.slice('public'.length) : null,
     id, title, description, tags,
     feature,
+    voiceover,
     videoType: g.feature,
     route: m.route ?? g.route ?? null,
     madeWith,
@@ -188,6 +197,10 @@ for (const g of GROUPS) {
 
 if (process.argv.includes('--embed')) {
   for (const v of videos) {
+    const comment = `Made with ${v.madeWith}. Tags: ${v.tags.join(', ')}`;
+    const now = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_entries', 'format_tags', v.file]).toString()).format.tags ?? {};
+    const lower = Object.fromEntries(Object.entries(now).map(([k, val]) => [k.toLowerCase(), val]));
+    if (lower.title === v.title && lower.album === v.feature && lower.comment === comment) continue;
     const tmp = v.file.replace(/(\.\w+)$/, '.tagged$1');
     execFileSync('ffmpeg', [
       '-y', '-v', 'error', '-i', v.file, '-map', '0', '-c', 'copy', '-map_metadata', '0',
@@ -195,7 +208,7 @@ if (process.argv.includes('--embed')) {
       '-metadata', `description=${v.description}`,
       '-metadata', `album=${v.feature}`,
       '-metadata', `genre=${v.videoType}`,
-      '-metadata', `comment=Made with ${v.madeWith}. Tags: ${v.tags.join(', ')}`,
+      '-metadata', `comment=${comment}`,
       ...(v.file.endsWith('.mp4') ? ['-movflags', '+faststart'] : []),
       tmp,
     ]);
@@ -210,15 +223,15 @@ fs.writeFileSync('docs/videos/video-metadata.json', JSON.stringify(videos, null,
 const groups = Map.groupBy(videos, (v) => v.videoType);
 const count = (list, test) => list.filter(test).length;
 const mb = (list) => (list.reduce((n, v) => n + v.bytes, 0) / 1e6).toFixed(1);
-const row = (name, l) => `| ${name} | ${l.length} | ${mb(l)} | ${count(l, (v) => v.descriptionSource === 'generated')} | ${count(l, (v) => !v.poster)} | ${count(l, (v) => !v.hasAudio)} | ${count(l, (v) => v.embeddedTitle)} |`;
+const row = (name, l) => `| ${name} | ${l.length} | ${mb(l)} | ${count(l, (v) => v.descriptionSource === 'generated')} | ${count(l, (v) => !v.poster)} | ${count(l, (v) => !v.hasAudio)} | ${count(l, (v) => v.voiceover)} | ${count(l, (v) => v.embeddedTitle)} |`;
 const gaps = (title, test) => `## ${title}\n\n${videos.filter(test).map((v) => `- \`${v.file}\``).join('\n') || 'None.'}\n`;
 
 fs.writeFileSync('docs/videos/AUDIT.md', `# Video metadata audit
 
 Built by \`node scripts/build-video-metadata.mjs\`. Full records (title, description, tags, page, tool, size) are in \`video-metadata.json\`.
 
-| Video type | Videos | MB | Description needed | No poster | No audio track | Title inside file |
-|---|---|---|---|---|---|---|
+| Video type | Videos | MB | Description needed | No poster | No audio track | Voiceover | Title inside file |
+|---|---|---|---|---|---|---|---|
 ${[...groups].map(([n, l]) => row(n, l)).join('\n')}
 ${row('**Total**', videos)}
 
@@ -231,6 +244,7 @@ Tracked video files: ${tracked.length}. In scope: ${videos.length}.
 - Personalization output: \`public/landing/personalized*/\`, \`public/landing/before-after-personalize.mp4\`, \`public/landing/style-clips/\`, \`public/landing/caption-looks/\`, \`public/landing/design-looks/\`.
 - Test fixtures and evidence clips: \`docs/remotion-upgrade/\`, \`docs/motion-*/\`, \`scripts/\`, \`src/\`, \`.claude/\`, \`video/\`.
 
+${gaps('Has sound but no voiceover', (v) => v.hasAudio && !v.voiceover)}
 ${gaps('No written description', (v) => v.descriptionSource === 'generated')}
 ${gaps('No poster image', (v) => !v.poster && !v.file.startsWith('docs/'))}`);
 
