@@ -56,7 +56,7 @@ export function parseDirectorProjectText(text: string, maximumBytes = MAX_DIRECT
     throw new Error('Invalid director project JSON')
   }
   const envelope = readRecord(parsed, 'Director project')
-  if (envelope.kind !== DIRECTOR_PROJECT_KIND) throw new Error('Not a valid AID director project file')
+  if (envelope.kind !== DIRECTOR_PROJECT_KIND) throw new Error('Not a valid SmartDrama director project file')
   if (![1, 2, 3].includes(Number(envelope.schemaVersion ?? envelope.version))) throw new Error(`Unsupported director project version ${String(envelope.version)}`)
   return normalizeDirectorScene(validateDirectorSceneExtras(envelope.scene, readScene(envelope.scene)))
 }

@@ -159,7 +159,7 @@ export default function ValueField({ name, value, onChange, models, category, sa
           rows={3}
           maxLength={300}
           showCount
-          placeholder="e.g. [Visual AID] Your verification code is {code}"
+          placeholder="e.g. [SmartDrama] Your verification code is {code}"
         />
         <div style={{ marginTop: 6, color: '#64748b', fontSize: 12 }}>
           Content must include  <code>{'{code}'}</code>; write the signature directly at the start of the template.

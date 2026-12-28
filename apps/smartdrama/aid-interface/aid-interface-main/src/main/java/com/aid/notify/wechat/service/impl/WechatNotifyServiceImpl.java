@@ -197,7 +197,7 @@ public class WechatNotifyServiceImpl implements IWechatNotifyService
                 }
 
                 Map<String, String> data = new LinkedHashMap<>();
-                data.put("accountName", "AID账户");
+                data.put("accountName", "SmartDrama账户");
                 data.put("currentBalance", balanceAmountText(userId));
                 data.put("alarmTime", nowText());
                 sendTemplate(userId, WechatNotifyConfigServiceImpl.EVENT_BALANCE_INSUFFICIENT,
@@ -1172,7 +1172,7 @@ public class WechatNotifyServiceImpl implements IWechatNotifyService
         Map<String, String> data = new LinkedHashMap<>();
         if (WechatNotifyConfigServiceImpl.EVENT_BALANCE_INSUFFICIENT.equals(eventType))
         {
-            data.put("accountName", "AID账户");
+            data.put("accountName", "SmartDrama账户");
             data.put("currentBalance", "￥0.50");
             data.put("alarmTime", nowText());
             return data;

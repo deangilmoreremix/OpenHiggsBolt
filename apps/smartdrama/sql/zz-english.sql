@@ -442,7 +442,7 @@ UPDATE `sys_config` SET `config_name` = 'Receipt check interval (seconds)' WHERE
 UPDATE `sys_config` SET `config_name` = '3D previz scene assistant' WHERE `config_name` = '预演台场景助手';
 
 -- sys_dept.dept_name
-UPDATE `sys_dept` SET `dept_name` = 'AID Tech' WHERE `dept_name` = 'aid科技';
+UPDATE `sys_dept` SET `dept_name` = 'SmartDrama Tech' WHERE `dept_name` = 'aid科技';
 UPDATE `sys_dept` SET `dept_name` = 'Shenzhen Head Office' WHERE `dept_name` = '深圳总公司';
 UPDATE `sys_dept` SET `dept_name` = 'Changsha Branch' WHERE `dept_name` = '长沙分公司';
 UPDATE `sys_dept` SET `dept_name` = 'R&D' WHERE `dept_name` = '研发部门';
@@ -537,7 +537,7 @@ UPDATE `aid_ai_model` SET `model_name` = 'Doubao Seedance 2.5' WHERE `model_name
 UPDATE `aid_ai_model` SET `model_name` = 'Tencent Cloud Video Portrait Segmentation' WHERE `model_name` = '腾讯云视频人像分割';
 UPDATE `aid_ai_model` SET `model_name` = 'Tencent Cloud Voice/Background Separation' WHERE `model_name` = '腾讯云人声与背景声分离';
 UPDATE `aid_ai_model` SET `model_name` = 'Tencent Cloud Subtitle Removal' WHERE `model_name` = '腾讯云智能去字幕';
-UPDATE `aid_ai_model` SET `model_name` = 'AID Video Upscale' WHERE `model_name` = 'AID视频高清';
+UPDATE `aid_ai_model` SET `model_name` = 'SmartDrama Video Upscale' WHERE `model_name` = 'AID视频高清';
 UPDATE `aid_ai_model` SET `model_name` = 'MiniMax H3 Image Prompt Enhancer' WHERE `model_name` = 'MiniMax H3 图片提示词增强';
 UPDATE `aid_ai_model` SET `model_name` = 'MiniMax H3 Video Prompt Enhancer' WHERE `model_name` = 'MiniMax H3 视频提示词增强';
 
@@ -1589,7 +1589,7 @@ UPDATE `aid_config` SET `remark` = 'Jobs above the limit keep queuing' WHERE `re
 UPDATE `aid_config` SET `remark` = 'Alibaba Cloud IMS access key ID; enable Intelligent Media Services and grant it OSS access' WHERE `remark` = '阿里云IMS访问密钥ID；需先开通智能媒体服务并授权其访问OSS';
 UPDATE `aid_config` SET `remark` = 'Alibaba Cloud IMS access key; stored server-side only, never shown in plain text' WHERE `remark` = '阿里云IMS访问密钥；仅保存于服务端，页面不会回显明文';
 UPDATE `aid_config` SET `remark` = 'Must match the current OSS Endpoint region; only Shanghai, Beijing, Shenzhen, Hangzhou, Singapore and US West' WHERE `remark` = '必须与当前OSS Endpoint地域完全一致；仅支持上海、北京、深圳、杭州、新加坡和美国西部';
-UPDATE `aid_config` SET `remark` = 'Uses the AID managed runtime by default; if custom, give the absolute executable path' WHERE `remark` = '默认使用AID受管运行时；自定义时填写可执行文件绝对路径';
+UPDATE `aid_config` SET `remark` = 'Uses the SmartDrama managed runtime by default; if custom, give the absolute executable path' WHERE `remark` = '默认使用AID受管运行时；自定义时填写可执行文件绝对路径';
 UPDATE `aid_config` SET `remark` = 'Minimum storyboard shot count anchor; see the config page for rules' WHERE `remark` = '分镜镜头数下限锚点，规则详见配置页说明';
 UPDATE `aid_config` SET `remark` = 'Text auto-replied when a user follows the account; blank sends nothing' WHERE `remark` = '用户关注公众号后自动回复的文本内容，留空不回复';
 UPDATE `aid_config` SET `remark` = 'When on, export recognizes speech shot by shot for videos with dialogue' WHERE `remark` = '开启后导出时逐分镜同步识别有台词的视频';
@@ -1609,7 +1609,7 @@ UPDATE `aid_config` SET `remark` = 'Blank uses the Java temp directory; the runt
 UPDATE `aid_config` SET `remark` = 'Maximum runtime of one local render job' WHERE `remark` = '单个本地合成任务的最长执行时间';
 UPDATE `aid_config` SET `remark` = 'Jobs above the limit keep queuing; size by CPU, memory and disk throughput' WHERE `remark` = '达到上限后的任务继续排队，建议按CPU、内存和磁盘吞吐设置';
 UPDATE `aid_config` SET `remark` = '0 lets FFmpeg choose automatically' WHERE `remark` = '0表示由FFmpeg自动选择';
-UPDATE `aid_config` SET `remark` = 'Font file for local FFmpeg subtitle burn-in; defaults to the CJK font detected or set up by AID. For a custom one give an absolute, readable server path with the needed glyphs.' WHERE `remark` = '本地FFmpeg烧录字幕使用的字体文件；默认使用AID自动检测或初始化的中文字体。自定义时请填写服务器字体文件绝对路径，并确保运行账户可读且字体包含中文字形。';
+UPDATE `aid_config` SET `remark` = 'Font file for local FFmpeg subtitle burn-in; defaults to the CJK font detected or set up by SmartDrama. For a custom one give an absolute, readable server path with the needed glyphs.' WHERE `remark` = '本地FFmpeg烧录字幕使用的字体文件；默认使用AID自动检测或初始化的中文字体。自定义时请填写服务器字体文件绝对路径，并确保运行账户可读且字体包含中文字形。';
 UPDATE `aid_config` SET `remark` = 'Only a directory inside the current bucket; output storage follows the file storage config' WHERE `remark` = '只填写当前存储桶内目录，输出存储由文件存储配置自动确定';
 UPDATE `aid_config` SET `remark` = 'Media processing price tiers: SD, HD, FHD, 2K, 4K' WHERE `remark` = '用于媒体处理计价档位：SD、HD、FHD、2K、4K';
 UPDATE `aid_config` SET `remark` = 'H.264 by default' WHERE `remark` = '默认使用H.264';
@@ -1664,7 +1664,7 @@ UPDATE `aid_ai_provider` SET `remark` = 'Vidu multimodal (image/video); callback
 UPDATE `aid_ai_provider` SET `remark` = 'DeepSeek platform (OpenAI-compatible /chat/completions, base_url without /v1); api_key set by operator; concurrency per account flash=2500/pro=500, upstream 429 beyond' WHERE `remark` = 'DeepSeek 开放平台（OpenAI 兼容 /chat/completions，base_url 无 /v1）；api_key 待运营填写；并发上限账号粒度 flash=2500/pro=500，超限上游 429';
 UPDATE `aid_ai_provider` SET `remark` = 'Kling 3.0 official new API; polling by default; Bearer API key; put the whsec_ Webhook Secret in api_secret before enabling callbacks' WHERE `remark` = '可灵 3.0 官方新版 API；默认纯轮询；API Key 使用 Bearer；启用回调前在 api_secret 填写 whsec_ Webhook Secret';
 UPDATE `aid_ai_provider` SET `remark` = 'Official Image API; enable after configuring CNY SKUs per output pixel tier; keys are not stored in SQL' WHERE `remark` = '官方 Image API；按输出像素档位配置人民币 SKU 后启用，不在 SQL 中保存密钥';
-UPDATE `aid_ai_provider` SET `remark` = 'Official AID relay' WHERE `remark` = '视觉AID官方中转站';
+UPDATE `aid_ai_provider` SET `remark` = 'Official SmartDrama relay' WHERE `remark` = '视觉AID官方中转站';
 
 -- aid_onboarding_tour_config.description
 UPDATE `aid_onboarding_tour_config` SET `description` = 'First-login welcome guide' WHERE `description` = '首次登录欢迎引导';
@@ -2302,7 +2302,7 @@ UPDATE `aid_ai_model_protocol_binding` SET `definition_json` = REPLACE(`definiti
 UPDATE `aid_ai_model_protocol_binding` SET `definition_json` = REPLACE(`definition_json`, '"unit": "秒"', '"unit": "s"') WHERE INSTR(`definition_json`, '"unit": "秒"') > 0;
 
 -- WeChat follow auto-reply.
-UPDATE `aid_config` SET `config_value` = '🎉 Welcome to Visual AID!\n[AID: open-source AI comic and video creation platform] Turn a novel into a film in one click. Everyone can be a director.\n\n✨ What you can do with AID:\n📖 Import a novel or script; AI breaks down the plot and builds storyboards\n🎨 Consistent character, prop and scene images, with models from many providers\n🎬 Turn storyboard images into video in one click, with dubbing and lip sync\n🧩 Visual editing across the whole workflow, with final video export\n\n💎 We are fully open source, transparent and self-hostable:\nRepository: gitee.com/gzxx-2025/aid-studio\nWebsite:\n\nWhether you write web novels, love comics, or want to turn a story into video, try it and tell us what you think. Your feedback keeps AID improving!\n\n✨ Visual AID, so every story gets seen ✨' WHERE `category` = 'wxLogin' AND `config_name` = 'wxLoginSubscribeReply' AND INSTR(`config_value`, '欢迎关注视觉AID') > 0;
+UPDATE `aid_config` SET `config_value` = '🎉 Welcome to SmartDrama!\n[SmartDrama: open-source AI comic and video creation platform] Turn a novel into a film in one click. Everyone can be a director.\n\n✨ What you can do with SmartDrama:\n📖 Import a novel or script; AI breaks down the plot and builds storyboards\n🎨 Consistent character, prop and scene images, with models from many providers\n🎬 Turn storyboard images into video in one click, with dubbing and lip sync\n🧩 Visual editing across the whole workflow, with final video export\n\nTry it and tell us what you think.' WHERE `category` = 'wxLogin' AND `config_name` = 'wxLoginSubscribeReply' AND INSTR(`config_value`, '欢迎关注视觉AID') > 0;
 
 -- Upload type names (display) in the per-type upload limits.
 UPDATE `aid_config` SET `config_value` = REPLACE(REPLACE(REPLACE(REPLACE(`config_value`, '"name":"图片"', '"name":"Image"'), '"name":"视频"', '"name":"Video"'), '"name":"音频"', '"name":"Audio"'), '"name":"文档"', '"name":"Document"') WHERE `config_name` = 'uploadTypeLimits';
@@ -2376,3 +2376,12 @@ UPDATE `aid_ai_voice_library` SET `sample_text` = 'Please rest assured, I''ll lo
 UPDATE `aid_ai_voice_library` SET `sample_text` = 'Thank you for waiting. It''s been taken care of.' WHERE `sample_text` = '感谢您的耐心等待，已经处理好了。';
 UPDATE `aid_ai_voice_library` SET `sample_text` = 'Hello! Happy to help you!' WHERE `sample_text` = '您好呀！很高兴为您服务！';
 UPDATE `aid_ai_voice_library` SET `sample_text` = 'I''ve logged your issue and will follow up right away.' WHERE `sample_text` = '您的问题我已经记录，马上跟进。';
+
+-- SmartDrama: clear the upstream makers' links, QR code and legal documents shipped in the seed
+-- data. Matches only the shipped values, so links an admin configures are kept.
+UPDATE `aid_config` SET `config_value` = '' WHERE `category` = 'basic' AND `config_name` IN
+ ('tutorial_url', 'open_source_git_url', 'open_source_gitee_url', 'terms_of_service', 'privacy_policy',
+  'personal_information_collection_list', 'app_permissions_description', 'third_party_sdk_and_information_sharing_list')
+ AND (`config_value` LIKE '%gzxxaitdb.feishu.cn%' OR `config_value` LIKE '%gzxx-2025/aid-studio%');
+UPDATE `aid_config` SET `config_value` = '' WHERE `category` = 'basic' AND `config_name` = 'exchange_image_url'
+ AND `config_value` = '/profile/aid/2026/07/21/adc6942b6f0c4ffcb663961cb63e9adf.jpg';

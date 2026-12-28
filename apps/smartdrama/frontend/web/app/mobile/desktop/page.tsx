@@ -42,7 +42,7 @@ export default function MobileDesktopPage() {
     <div className={styles.page}>
       <HtmlShellClass classes="mobile-only-shell" />
       <div className={styles.panel}>
-        <img src={logoUrl} alt="AID Studio" className={styles.logo} />
+        <img src={logoUrl} alt="SmartDrama" className={styles.logo} />
         <div className={styles.hero}>
           <img src={picUrl} alt="Redefining short drama creation with AI" className={styles.heroImage} />
         </div>

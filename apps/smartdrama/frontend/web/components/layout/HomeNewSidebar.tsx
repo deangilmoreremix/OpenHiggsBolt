@@ -17,28 +17,19 @@ import AidHoverLogo from '~/components/atoms/AidHoverLogo'
 import SidebarNavHoverIcon from '~/components/atoms/SidebarNavHoverIcon'
 import OpenSourcePanel, { type FloatingPanelHandle } from '~/components/common/OpenSourcePanel'
 import DiscussionGroupPanel from '~/components/common/DiscussionGroupPanel'
-import InvitePromoPanel from '~/components/common/InvitePromoPanel'
 import starlightCoinUrl from '~/assets/img/home/starlightCoin.svg'
 import inviteIconUrl from '~/assets/img/home/pic-Invitation.svg'
 import groupAvtorUrl from '~/assets/img/home/Group-avtor.svg'
 import { assetUrl } from '~/utils/assetUrl'
 import { toLayoutPx } from '~/utils/viewportZoom'
-import {
-  clearInvitePromoDismiss,
-  dismissInvitePromo,
-  isInvitePromoDismissed
-} from '~/utils/invitePromoDismiss'
 import { useUserStore } from '~/stores/user'
 import { useAuthPublicConfig } from '~/composables/useAuthPublicConfig'
-import { useHomeHeroContentReady } from '~/composables/useHomeHeroContentReady'
-import { useOnboardingEngine } from '~/hooks/useOnboardingEngine'
 import { formatCreditAmount } from '~/components/common/recharge/rechargeFormat'
 import { useV10Theme } from '~/utils/v10ThemePreference'
 import '~/components/home/theme/home-theme.css'
 import './HomeNewSidebar.css'
 
 /** 首页首屏就绪后再稍等片刻，避免与 Hero 同时抢注意力 */
-const INVITE_PROMO_SHOW_DELAY_MS = 800
 const compactCreditAmount = new Intl.NumberFormat('en-US', {
   notation: 'compact',
   maximumFractionDigits: 0
@@ -104,13 +95,11 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
       openSourceGitUrl,
       exchangeImageUrl,
       invitePromotionEnabled,
-      inviteRebateRatioText,
       loadPublicConfig
     } = useAuthPublicConfig()
 
     const isLoggedIn = !!token
     const unreadCount = useUnreadStudioNotifications()
-    const userId = String(user?.id ?? '').trim()
     const userAvatarUrl =
       (isLoggedIn ? user?.avatar?.trim() : '') || assetUrl(groupAvtorUrl)
     const balance = Number(user?.balance ?? 0)
@@ -140,26 +129,6 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
     const [discussionGroupPanelStyle, setDiscussionGroupPanelStyle] = useState<
       Record<string, string>
     >({})
-
-    const { homeHeroContentReady } = useHomeHeroContentReady()
-
-    const { activeSession, paused, versionUpgradePrompt } = useOnboardingEngine()
-    const [invitePromo, setInvitePromo] = useState<{ userId: string; open: boolean } | null>(null)
-    const invitePromoForUser = invitePromo?.userId === userId ? invitePromo : null
-    const canShowInvitePromo = Boolean(
-      !skeleton && galleryActive && homeHeroContentReady && isLoggedIn && userId &&
-      invitePromotionEnabled && !activeSession && !paused && !versionUpgradePrompt
-    )
-
-    useEffect(() => {
-      if (!canShowInvitePromo || invitePromoForUser || isInvitePromoDismissed(userId)) return
-      const timer = window.setTimeout(() => {
-        setInvitePromo((current) => current?.userId === userId
-          ? current
-          : { userId, open: !isInvitePromoDismissed(userId) })
-      }, INVITE_PROMO_SHOW_DELAY_MS)
-      return () => window.clearTimeout(timer)
-    }, [canShowInvitePromo, invitePromoForUser, userId])
 
     useImperativeHandle(
       ref,
@@ -211,13 +180,7 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
       setShowDiscussionGroupPanel(false)
     }
 
-    function onInvitePromoClose() {
-      if (userId) dismissInvitePromo(userId)
-      setInvitePromo({ userId, open: false })
-    }
-
-    function onInvitePromoInvite() {
-      onInvitePromoClose()
+    function onInviteClick() {
       onInvite?.()
     }
 
@@ -302,18 +265,7 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
       if (!showDiscussionGroupNav) closeDiscussionGroupPanel()
     }, [showDiscussionGroupNav])
 
-    // 对齐 Vue watch(isLoggedIn, (now, was))：登出瞬间清理邀请卡状态
-    const wasLoggedInRef = useRef(isLoggedIn)
-    useEffect(() => {
-      const wasLoggedIn = wasLoggedInRef.current
-      wasLoggedInRef.current = isLoggedIn
-      if (wasLoggedIn && !isLoggedIn) {
-        clearInvitePromoDismiss()
-        setInvitePromo(null)
-      }
-    }, [isLoggedIn])
-
-    const brandChildren = <AidHoverLogo className="home-new-logo" alt="AID" />
+    const brandChildren = <AidHoverLogo className="home-new-logo" alt="SmartDrama" />
 
     return (
       <aside
@@ -425,7 +377,7 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
                   type="button"
                   className={`home-new-invite-gift${inviteActive ? ' is-active' : ''}`}
                   aria-current={inviteActive ? 'page' : undefined}
-                  onClick={onInvitePromoInvite}
+                  onClick={onInviteClick}
                 >
                   <img src={assetUrl(inviteIconUrl)} alt="Invite rewards" width={60} height={46} />
                 </button>
@@ -481,13 +433,6 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
               floatingStyle={discussionGroupPanelStyle}
               qrImageUrl={exchangeImageUrl}
             />
-            {canShowInvitePromo && invitePromoForUser?.open ? (
-              <InvitePromoPanel
-                rebateRatioText={inviteRebateRatioText}
-                onClose={onInvitePromoClose}
-                onInvite={onInvitePromoInvite}
-              />
-            ) : null}
           </>
         ) : null}
       </aside>

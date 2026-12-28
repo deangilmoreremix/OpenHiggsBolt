@@ -108,7 +108,7 @@ export function LoginModal({ visible = true }: LoginModalProps) {
       <section className="mobile-login-card" role="dialog" aria-modal="true" aria-label="Sign in" onClick={(event) => event.stopPropagation()}>
         <button type="button" className="mobile-login-close" aria-label="Close sign-in" onClick={closeLoginModal}>×</button>
         <div className="mobile-login-brand">
-          <img src={platformLogoUrl || MOBILE_LOGO_URL} alt="Shijue AID" />
+          <img src={platformLogoUrl || MOBILE_LOGO_URL} alt="SmartDrama" />
         </div>
         <h2>Welcome back</h2>
         <p className="mobile-login-subtitle">Sign in to keep browsing and creating</p>
@@ -187,11 +187,11 @@ export function LoginModal({ visible = true }: LoginModalProps) {
               {platformLogoUrl ? (
                 <img
                   src={platformLogoUrl}
-                  alt={siteName || 'AID'}
+                  alt={siteName || 'SmartDrama'}
                   className="h-16 w-16 object-contain"
                 />
               ) : (
-                <AidHoverLogo className="!h-16 !w-16 !min-w-0" alt={siteName || 'AID'} />
+                <AidHoverLogo className="!h-16 !w-16 !min-w-0" alt={siteName || 'SmartDrama'} />
               )}
               <h2 className={LOGIN_MODAL_TITLE_CLASS}>{TITLE_MAP[tab]}</h2>
             </div>

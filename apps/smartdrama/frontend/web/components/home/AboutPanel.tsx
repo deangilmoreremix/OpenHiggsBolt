@@ -67,7 +67,7 @@ export default function AboutPanel() {
         <section className="about-page__hero">
           <img className="about-page__hero-bg" src={aboutBanner} alt="" aria-hidden="true" />
           <div className="about-page__hero-content">
-            <p className="about-page__intro">AID Comic Drama Workshop helps creators and teams</p>
+            <p className="about-page__intro">SmartDrama helps creators and teams</p>
             <p className="about-page__intro">with the full chain from scriptwriting, asset preparation and storyboarding to video generation, audio-video sync and final output.</p>
             <p className="about-page__intro">Multi-model collaboration and a visual workflow lower the bar for video production and get ideas made faster.</p>
             <div className="about-page__mission">
@@ -149,23 +149,21 @@ export default function AboutPanel() {
                 </div>
               </dl>
             </div>
-            <div className="about-page__qrcode">
-              {exchangeImageUrl ? (
+            {exchangeImageUrl ? (
+              <div className="about-page__qrcode">
                 <img
                   className="about-page__qrcode-box about-page__qrcode-img"
                   src={exchangeImageUrl}
                   alt="Community QR code"
                 />
-              ) : (
-                <div className="about-page__qrcode-box" aria-hidden="true" />
-              )}
-              <span className="about-page__qrcode-label">QR code</span>
-            </div>
+                <span className="about-page__qrcode-label">QR code</span>
+              </div>
+            ) : null}
           </div>
         </section>
 
         <footer className="about-page__footer">
-          <span>© {currentYear} AID Comic Drama Workshop</span>
+          <span>© {currentYear} SmartDrama</span>
         </footer>
       </div>
     </div>

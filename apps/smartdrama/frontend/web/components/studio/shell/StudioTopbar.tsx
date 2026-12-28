@@ -282,7 +282,7 @@ export function StudioTopbar({
     if (titleReadOnly) return
     if (studioMode === 'flow') {
       useCreationStore.getState().setWorkTitle(value)
-      setTitle(`AID Studio · ${(value.trim() || 'Untitled work')}`)
+      setTitle(`SmartDrama · ${(value.trim() || 'Untitled work')}`)
       syncTitleInputWidth()
       return
     }
@@ -313,7 +313,7 @@ export function StudioTopbar({
     const store = useCreationStore.getState()
     const trimmed = (store.workTitle || '').trim() || 'Untitled work'
     store.setWorkTitle(trimmed)
-    setTitle(`AID Studio · ${trimmed}`)
+    setTitle(`SmartDrama · ${trimmed}`)
     if (trimmed === workTitleSaveBaselineRef.current) {
       syncTitleInputWidth()
       return
@@ -337,13 +337,13 @@ export function StudioTopbar({
       if (isProjectPublicLockError(error)) {
         message.error(projectPublicLockUserHint())
         useCreationStore.getState().setWorkTitle(workTitleSaveBaselineRef.current)
-        setTitle(`AID Studio · ${workTitleSaveBaselineRef.current}`)
+        setTitle(`SmartDrama · ${workTitleSaveBaselineRef.current}`)
         return
       }
       const err = error as { msg?: string; message?: string }
       message.error(err?.msg || err?.message || 'Failed to save title')
       useCreationStore.getState().setWorkTitle(workTitleSaveBaselineRef.current)
-      setTitle(`AID Studio · ${workTitleSaveBaselineRef.current}`)
+      setTitle(`SmartDrama · ${workTitleSaveBaselineRef.current}`)
     } finally {
       syncTitleInputWidth()
     }
@@ -355,7 +355,7 @@ export function StudioTopbar({
         <div className="studio-topbar__project">
           <Dropdown menu={projectMenu} trigger={['click']} placement="bottomLeft" classNames={dropdownClassNames}>
             <button type="button" className="studio-topbar__aid-trigger" aria-label="Work menu">
-              <AidHoverLogo className="studio-topbar__aid-logo" alt="AID" />
+              <AidHoverLogo className="studio-topbar__aid-logo" alt="SmartDrama" />
               {studioMode === 'free' ? <DownOutlined className="studio-topbar__project-chevron" aria-hidden /> : null}
             </button>
           </Dropdown>

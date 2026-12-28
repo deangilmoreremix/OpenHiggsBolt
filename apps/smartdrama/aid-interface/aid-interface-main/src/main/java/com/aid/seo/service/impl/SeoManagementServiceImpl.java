@@ -93,7 +93,7 @@ public class SeoManagementServiceImpl implements SeoManagementService {
         Map<String, String> basic = configValues("basic");
         SeoModels.Settings result = new SeoModels.Settings();
         result.setSiteUrl(normalizeSiteUrl(values.get("site_url"), false));
-        result.setSiteName(firstNotBlank(values.get("site_name"), basic.get("site_name"), "AID"));
+        result.setSiteName(firstNotBlank(values.get("site_name"), basic.get("site_name"), "SmartDrama"));
         result.setTitleSuffix(firstNotBlank(values.get("title_suffix"), result.getSiteName()));
         result.setDefaultDescription(firstNotBlank(values.get("default_description"), basic.get("site_description")));
         result.setDefaultKeywords(firstNotBlank(values.get("default_keywords"), basic.get("site_keywords")));

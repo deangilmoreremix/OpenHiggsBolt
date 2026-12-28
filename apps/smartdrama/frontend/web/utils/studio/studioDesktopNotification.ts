@@ -50,7 +50,7 @@ export function studioGenerationCompleteNotice(task: StudioGenerationNoticeTask)
   const prompt = clipNoticeText(task.prompt || '', 80)
   const headline = `${project} · ${label}${spatial ? '' : 'Node'}${named}`
   return {
-    title: `AID · ${toastTitle}`,
+    title: `SmartDrama · ${toastTitle}`,
     body: prompt ? `${headline}\n${prompt}` : `${headline} done`,
     toastTitle
   }

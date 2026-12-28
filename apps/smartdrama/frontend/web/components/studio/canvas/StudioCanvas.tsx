@@ -2000,7 +2000,7 @@ function StudioCanvasInner({
       data-studio-guide="canvas"
       className={`studio-canvas${studioMode === 'free' ? ' studio-canvas--free' : ''}${expandZoomLocked ? ' is-zoom-locked' : ''}`}
       role="region"
-      aria-label={studioMode === 'flow' ? 'AID Studio workflow canvas' : 'AID Studio infinite canvas'}
+      aria-label={studioMode === 'flow' ? 'SmartDrama workflow canvas' : 'SmartDrama infinite canvas'}
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onKeyUp={(event) => { if (event.code === 'Space') setSpacePanning(false) }}

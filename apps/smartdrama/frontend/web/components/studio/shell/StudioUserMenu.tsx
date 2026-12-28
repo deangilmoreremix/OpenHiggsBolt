@@ -32,7 +32,7 @@ import { StudioCanvasTooltip } from '@/components/studio/canvas/StudioCanvasTool
 import { signOutUser } from '~/utils/clerkAuth'
 
 function userDisplayName(user: ReturnType<typeof useUserStore.getState>['user']) {
-  return user?.nickName?.trim() || user?.username?.trim() || user?.email?.trim() || (user?.id ? `User ${user.id}` : 'AID user')
+  return user?.nickName?.trim() || user?.username?.trim() || user?.email?.trim() || (user?.id ? `User ${user.id}` : 'SmartDrama user')
 }
 
 function expiryText(value?: string | null) {

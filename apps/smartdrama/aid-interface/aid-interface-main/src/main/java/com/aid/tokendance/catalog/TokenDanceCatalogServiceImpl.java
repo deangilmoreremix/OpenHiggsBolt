@@ -170,7 +170,7 @@ public class TokenDanceCatalogServiceImpl implements ITokenDanceCatalogService {
         TokenDanceCatalogSnapshot snapshot = catalogManager.current(true);
         if (TokenDanceCompatibilityPolicy.blockedReason(snapshot.bundle(), modelId) != null) {
             log.info("TokenDance 不兼容模型拒绝目录修复: modelId={}", modelId);
-            throw new ServiceException("不兼容AID禁止导入");
+            throw new ServiceException("不兼容SmartDrama禁止导入");
         }
         JsonNode entry = requireSelection(snapshot, modelId, protocol);
         AidAiModel candidate = buildModel(snapshot, providerId, entry, protocol);

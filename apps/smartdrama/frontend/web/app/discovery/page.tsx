@@ -63,7 +63,7 @@ function DiscoveryDetailContent() {
   const activeCoverUrl = String(detail?.coverUrl || '').trim()
   const publisherName =
     String(detail?.publisherName || '').trim() ||
-    (String(detail?.sourceType || '').toUpperCase() === 'ADMIN' ? 'AID Picks' : 'User')
+    (String(detail?.sourceType || '').toUpperCase() === 'ADMIN' ? 'SmartDrama Picks' : 'User')
   const publisherAvatar = String(detail?.publisherAvatar || '').trim()
 
   useEffect(() => {

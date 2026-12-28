@@ -80,7 +80,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class DiscoveryMediaBusinessServiceImpl implements IDiscoveryMediaBusinessService
 {
-    private static final String ADMIN_PUBLISHER_NAME = "AID精选";
+    private static final String ADMIN_PUBLISHER_NAME = "SmartDrama精选";
     private static final Set<String> DEFAULT_IMAGE_EXTENSIONS = Set.of(
             "jpg", "jpeg", "png", "gif", "bmp", "webp", "avif", "heic", "heif");
     private static final Set<String> DEFAULT_VIDEO_EXTENSIONS = Set.of(

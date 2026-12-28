@@ -1120,7 +1120,7 @@ requestKey已被其他音频参数使用	requestKey was already used with differ
 素材地址错误	Invalid asset URL
 翻唱素材不可用	Cover source material unavailable
 至少提供2张关键帧图片	Provide at least 2 keyframe images
-视觉AID官方中转编码由系统保留	The official Visual AID relay code is reserved by the system
+SmartDrama官方中转编码由系统保留	The official SmartDrama relay code is reserved by the system
 请先补齐参考视频元数据	Complete the reference video metadata first
 请提供首尾帧图片	Please provide first and last frame images
 请提供首帧图片	Please provide a first frame image

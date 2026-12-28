@@ -168,7 +168,7 @@ export default function TokenDanceAccountModal({ open, provider, onClose }: Prop
     setReplacedHint(credential?.credentialHint);
     try {
       const response: any = await startTokenDanceAuthorization(providerId, {
-        mode: authMode, keyName: 'Visual AID',
+        mode: authMode, keyName: 'SmartDrama',
         callbackUrl: authMode === 'CALLBACK' ? tokenDanceCallbackUrl() : undefined
       });
       const view = response.data as TokenDanceAuthorizationView;
@@ -337,7 +337,7 @@ export default function TokenDanceAccountModal({ open, provider, onClose }: Prop
       ]} />
       <Divider orientation="left">Create or replace API Key</Divider>
       <Space direction="vertical" style={{ width: '100%' }} size={10}>
-        <Typography.Text type="secondary">Click to sign in and confirm on TokenDance; the key is saved automatically on return. App: Visual AID.</Typography.Text>
+        <Typography.Text type="secondary">Click to sign in and confirm on TokenDance; the key is saved automatically on return. App: SmartDrama.</Typography.Text>
         <details>
           <summary style={{ cursor: 'pointer' }}>Cannot return automatically? Use the fallback method</summary>
           <Radio.Group value={authMode} onChange={(event) => changeAuthorizationMode(event.target.value)} style={{ marginTop: 8 }}>

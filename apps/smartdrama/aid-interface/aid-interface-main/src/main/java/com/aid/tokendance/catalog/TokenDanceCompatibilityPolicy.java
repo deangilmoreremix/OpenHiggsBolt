@@ -16,11 +16,11 @@ final class TokenDanceCompatibilityPolicy {
         // 内置策略优先；远程目录删除字段、改为 false 或换用其他协议都不能解除本地禁入。
         JsonNode local = LOCAL.path("models").path(modelId);
         if (local.path("importBlocked").asBoolean(false)) {
-            return local.path("reason").asText("不兼容 AID，禁止导入");
+            return local.path("reason").asText("不兼容 SmartDrama，禁止导入");
         }
         JsonNode remote = bundle.path("aidCompatibilityPolicy").path("models").path(modelId);
         return remote.path("importBlocked").asBoolean(false)
-                ? remote.path("reason").asText("不兼容 AID，禁止导入") : null;
+                ? remote.path("reason").asText("不兼容 SmartDrama，禁止导入") : null;
     }
 
     static JsonNode bundled() { return LOCAL.deepCopy(); }

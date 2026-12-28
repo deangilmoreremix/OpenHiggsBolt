@@ -236,7 +236,7 @@ function GlobalSettingsButton({ overview, onSaved }: { overview: BalanceOverview
           </Card>
           <Card size="small" title={<><MobileOutlined /> SMS balance alerts</>} className="settings-section">
             <Form.Item name="smsTemplateId" label="Balance alert template ID / SMSBao content template" extra="For Alibaba/Tencent Cloud enter an approved template ID; for SMSBao enter full content with {provider}, {balance}, {status} placeholders.">
-              <Input disabled={!overview.channels.SMS.enabled} placeholder="e.g. SMS_123456; for SMSBao: [AID] {provider} balance {balance}" />
+              <Input disabled={!overview.channels.SMS.enabled} placeholder="e.g. SMS_123456; for SMSBao: [SmartDrama] {provider} balance {balance}" />
             </Form.Item>
           </Card>
           <Card size="small" title={<><WechatOutlined /> WeChat template message</>} className="settings-section">

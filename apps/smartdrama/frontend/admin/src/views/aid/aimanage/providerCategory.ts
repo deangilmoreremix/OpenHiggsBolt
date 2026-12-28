@@ -4,7 +4,7 @@ export const isOfficialRelay = (provider?: Partial<Provider> | null) => provider
 
 export type ProviderCategory = 'AID' | 'AGGREGATOR' | 'OFFICIAL';
 export const PROVIDER_CATEGORIES: { value: ProviderCategory; label: string; description: string }[] = [
-  { value: 'AID', label: 'AID official service', description: 'Uses the Relay station' },
+  { value: 'AID', label: 'Official relay', description: 'Uses the Relay station' },
   { value: 'AGGREGATOR', label: 'Third-party aggregator', description: 'Access models via an aggregator' },
   { value: 'OFFICIAL', label: 'Official vendors', description: 'Connect directly to the model vendor' }
 ];

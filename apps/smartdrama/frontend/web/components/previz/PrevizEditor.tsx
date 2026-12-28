@@ -916,7 +916,7 @@ export function PrevizAuthoring({
             },
             {
               key: "PACKAGE",
-              label: "AID project package · fully editable",
+              label: "SmartDrama project package · fully editable",
               description: "Includes objects, cameras, animation and embedded assets",
             },
             {

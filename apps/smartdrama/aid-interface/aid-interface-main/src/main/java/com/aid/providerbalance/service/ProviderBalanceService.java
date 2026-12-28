@@ -1102,7 +1102,7 @@ public class ProviderBalanceService {
             String html = "<div style=\"font-family:Arial,sans-serif;line-height:1.7\"><h2>"
                     + HtmlUtils.htmlEscape(title) + "</h2><p>" + HtmlUtils.htmlEscape(content)
                     + "</p><p>本消息由供应商余额监控自动发送。</p></div>";
-            String messageId = mailTemplateFactory.sendHtml(recipient.getTargetValue(), "[AID] " + title, html);
+            String messageId = mailTemplateFactory.sendHtml(recipient.getTargetValue(), "[SmartDrama] " + title, html);
             return new ProviderBalanceDispatch.Outcome(State.SUCCESS, messageId, null);
         }
         ProviderBalanceSettings settings = getSettings();
@@ -1199,7 +1199,7 @@ public class ProviderBalanceService {
                     () -> assertChannelEnabled("EMAIL"), () -> {
                         String html = buildDailyReport(reportRows, providers);
                         String messageId = mailTemplateFactory.sendHtml(recipient.getTargetValue(),
-                                "[AID] 供应商余额日报 " + today, html);
+                                "[SmartDrama] 供应商余额日报 " + today, html);
                         return new ProviderBalanceDispatch.Outcome(State.SUCCESS, messageId, null);
                     });
         }

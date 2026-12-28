@@ -262,14 +262,14 @@ export default function FaqPanel() {
           </div>
 
           <footer className="help-center-page__footer">
-            <div className="help-center-page__qrcode-wrap">
-              {exchangeImageUrl ? (
-                <img src={exchangeImageUrl} alt="Support QR code" className="help-center-page__qrcode" />
-              ) : (
-                <div className="help-center-page__qrcode help-center-page__qrcode--placeholder" />
-              )}
-            </div>
-            <p className="help-center-page__qrcode-label">Scan to contact support</p>
+            {exchangeImageUrl ? (
+              <>
+                <div className="help-center-page__qrcode-wrap">
+                  <img src={exchangeImageUrl} alt="Support QR code" className="help-center-page__qrcode" />
+                </div>
+                <p className="help-center-page__qrcode-label">Scan to contact support</p>
+              </>
+            ) : null}
           </footer>
         </div>
       </div>

@@ -28,7 +28,7 @@ export function PageLoadingOverlay({ label = 'Loading page…' }: { label?: stri
 export function RouteLoadingScreen({ label, brand }: { label: string; brand?: string }) {
   return (
     <div className="route-overlay aid-loading-screen" role="status" aria-live="polite" aria-label={label}>
-      <AppLoadingIndicator label={label} brand={brand || 'AID'} />
+      <AppLoadingIndicator label={label} brand={brand || 'SmartDrama'} />
     </div>
   )
 }

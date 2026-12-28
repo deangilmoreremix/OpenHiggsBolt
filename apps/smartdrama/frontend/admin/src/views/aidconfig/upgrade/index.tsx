@@ -81,6 +81,9 @@ import StatCard from '@/components/StatCard';
 import './style.less';
 import NginxPanel from './NginxPanel';
 
+/** SmartDrama: hides release and tutorial pages published by the upstream project. */
+const ownLink = (url?: string) => (url && !/gzxx|aidstudio/i.test(url) ? url : undefined);
+
 const { Paragraph, Text } = Typography;
 
 const formatBytes = (value?: number): string => {
@@ -755,7 +758,7 @@ export default function UpgradeConfigPage() {
               type="error"
               showIcon
               message="CPU of 4 cores or fewer, or memory of 4 GiB or less, is a high-risk configuration for online upgrade"
-              description="Online upgrade pulls and builds the server, admin and web apps locally, which may keep CPU and memory full, make AID unresponsive, get builds killed, and in severe cases crash the server."
+              description="Online upgrade pulls and builds the server, admin and web apps locally, which may keep CPU and memory full, make SmartDrama unresponsive, get builds killed, and in severe cases crash the server."
             />
           )}
           <Descriptions size="small" column={1} className="upgrade-page__confirm-details">
@@ -882,30 +885,30 @@ export default function UpgradeConfigPage() {
 
   const releaseLinks = (
     <Space className="upgrade-page__release-links" wrap size={[16, 8]}>
-      {status?.giteeReleaseUrl && (
-        <a href={status.giteeReleaseUrl} target="_blank" rel="noreferrer">
+      {ownLink(status?.giteeReleaseUrl) && (
+        <a href={ownLink(status?.giteeReleaseUrl)} target="_blank" rel="noreferrer">
           <FileTextOutlined /> Gitee releases page
         </a>
       )}
-      {status?.githubReleaseUrl && (
-        <a href={status.githubReleaseUrl} target="_blank" rel="noreferrer">
+      {ownLink(status?.githubReleaseUrl) && (
+        <a href={ownLink(status?.githubReleaseUrl)} target="_blank" rel="noreferrer">
           <FileTextOutlined /> GitHub releases page
         </a>
       )}
-      {status?.docsUrl && (
-        <a href={status.docsUrl} target="_blank" rel="noreferrer">
+      {ownLink(status?.docsUrl) && (
+        <a href={ownLink(status?.docsUrl)} target="_blank" rel="noreferrer">
           <FileTextOutlined /> Tutorial
         </a>
       )}
-      {status?.promptDocsUrl && (
-        <a href={status.promptDocsUrl} target="_blank" rel="noreferrer">
+      {ownLink(status?.promptDocsUrl) && (
+        <a href={ownLink(status?.promptDocsUrl)} target="_blank" rel="noreferrer">
           <FileTextOutlined /> Prompt tutorial
         </a>
       )}
     </Space>
   );
   const hasReleaseLinks = Boolean(
-    status?.giteeReleaseUrl || status?.githubReleaseUrl || status?.docsUrl || status?.promptDocsUrl
+    ownLink(status?.giteeReleaseUrl) || ownLink(status?.githubReleaseUrl) || ownLink(status?.docsUrl) || ownLink(status?.promptDocsUrl)
   );
 
   const releaseNotes = status?.releaseNotes?.trim() || '';
@@ -2242,7 +2245,7 @@ export default function UpgradeConfigPage() {
         </div>
         <div className="upgrade-page__terminal-title">
           <CodeOutlined />
-          <span>AID Upgrade Console</span>
+          <span>SmartDrama Upgrade Console</span>
           <Tag
             color={
               terminalStateMeta.alert === 'error' ? 'red' : terminalStateMeta.alert === 'success' ? 'green' : 'blue'

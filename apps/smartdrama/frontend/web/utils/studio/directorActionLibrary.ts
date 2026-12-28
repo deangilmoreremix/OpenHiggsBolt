@@ -99,13 +99,13 @@ export function sampleDirectorImportedAction(
   )
 }
 export async function readDirectorActionFile(file: File): Promise<DirectorActionAsset> {
-  if (!file.size || file.size > 8 * 1024 * 1024) throw new Error('Choose a BVH or AID action JSON under 8MB')
+  if (!file.size || file.size > 8 * 1024 * 1024) throw new Error('Choose a BVH or SmartDrama action JSON under 8MB')
   const text = await file.text()
   if (/\.bvh$/i.test(file.name)) return importBvh(text, file.name)
-  if (!/\.json$/i.test(file.name)) throw new Error('BVH and AID action JSON only; FBX not supported')
+  if (!/\.json$/i.test(file.name)) throw new Error('BVH and SmartDrama action JSON only; FBX not supported')
   const data = JSON.parse(text)
   if (data.kind !== 'aid-director-action' || data.version !== 1)
-    throw new Error('Choose an AID action file; download the template')
+    throw new Error('Choose a SmartDrama action file; download the template')
   const result = {
     id: studioId('motion'),
     source: 'aid',

@@ -660,7 +660,7 @@ export default function DiscoverySubmissionModal({
         <div className="discovery-submission-modal__footer">
           <p className="discovery-submission-modal__disclaimer">
             <span className="discovery-submission-modal__disclaimer-mark">*</span>
-            Submit only content you own or are fully licensed to use. Approved works are shown publicly in Discover for AID users to view and use. You bear full responsibility for the work's copyright; the platform is not liable for infringement disputes.
+            Submit only content you own or are fully licensed to use. Approved works are shown publicly in Discover for SmartDrama users to view and use. You bear full responsibility for the work's copyright; the platform is not liable for infringement disputes.
           </p>
           <div className="discovery-submission-modal__actions">
             <Button

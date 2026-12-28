@@ -217,7 +217,7 @@ function ActionLibrary({
             onChange={(e) => setSearch(e.target.value)}
             allowClear
           />
-          <StudioCanvasTooltip title="Import BVH or AID action file">
+          <StudioCanvasTooltip title="Import BVH or SmartDrama action file">
             <Button
               icon={<ImportOutlined />}
               aria-label="Import action"
@@ -283,7 +283,7 @@ function ActionLibrary({
           ) : null}
         </div>
         <footer>
-          <p>Supports BVH humanoid skeletons and AID action JSON up to 60 s. BVH converts to blockout joint performance; horizontal movement is still path-driven.</p>
+          <p>Supports BVH humanoid skeletons and SmartDrama action JSON up to 60 s. BVH converts to blockout joint performance; horizontal movement is still path-driven.</p>
           <Button
             type="text"
             size="small"

@@ -166,7 +166,7 @@ public class SmsConfigManager {
         properties.setSmsBaoApiKey(getCacheValue("smsBaoApiKey", ""));
         properties.setSmsBaoProductId(getCacheValue("smsBaoProductId", ""));
         properties.setSmsBaoContentTemplate(getCacheValue(
-                "smsBaoContentTemplate", "【视觉AID】您的验证码是{code}"));
+                "smsBaoContentTemplate", "【SmartDrama】您的验证码是{code}"));
         return properties;
     }
 }

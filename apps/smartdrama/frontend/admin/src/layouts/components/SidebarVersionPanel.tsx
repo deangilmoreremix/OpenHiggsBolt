@@ -14,6 +14,9 @@ import { useNavigate } from 'react-router-dom';
 
 import { useUpgradeStore } from '@/store/useUpgradeStore';
 
+/** SmartDrama: hides release and tutorial pages published by the upstream project. */
+const ownLink = (url?: string) => (url && !/gzxx|aidstudio/i.test(url) ? url : undefined);
+
 interface Props {
   collapsed: boolean;
 }
@@ -64,7 +67,7 @@ export default function SidebarVersionPanel({ collapsed }: Props) {
       <div className="version-popover__header">
         <div>
           <div className="version-popover__eyebrow">Version status</div>
-          <div className="version-popover__caption">AID Version Center</div>
+          <div className="version-popover__caption">SmartDrama Version Center</div>
         </div>
         <Tooltip title="Check for updates again" placement="left">
           <Button
@@ -116,22 +119,22 @@ export default function SidebarVersionPanel({ collapsed }: Props) {
         </div>
       </div>
 
-      {(status.giteeReleaseUrl || status.githubReleaseUrl || status.docsUrl) && (
+      {(ownLink(status.giteeReleaseUrl) || ownLink(status.githubReleaseUrl) || ownLink(status.docsUrl)) && (
         <div className="version-popover__resources">
           <span className="version-popover__resources-label">Releases and help</span>
           <div className="version-popover__resource-links">
-            {status.giteeReleaseUrl && (
-              <a href={status.giteeReleaseUrl} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+            {ownLink(status.giteeReleaseUrl) && (
+              <a href={ownLink(status.giteeReleaseUrl)} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
                 <LinkOutlined /> Gitee
               </a>
             )}
-            {status.githubReleaseUrl && (
-              <a href={status.githubReleaseUrl} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+            {ownLink(status.githubReleaseUrl) && (
+              <a href={ownLink(status.githubReleaseUrl)} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
                 <GithubOutlined /> GitHub
               </a>
             )}
-            {status.docsUrl && (
-              <a href={status.docsUrl} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+            {ownLink(status.docsUrl) && (
+              <a href={ownLink(status.docsUrl)} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
                 <LinkOutlined /> Tutorial
               </a>
             )}

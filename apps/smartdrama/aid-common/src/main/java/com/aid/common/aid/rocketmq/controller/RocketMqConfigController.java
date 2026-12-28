@@ -57,7 +57,7 @@ public class RocketMqConfigController
     /** 测试Topic */
     private static final String TEST_TOPIC = "AID_TEST_TOPIC";
     /** 测试消息内容 */
-    private static final String TEST_BODY = "AID RocketMQ连接测试消息";
+    private static final String TEST_BODY = "SmartDrama RocketMQ连接测试消息";
 
     /**
      * 测试连接：发送一条消息，然后尝试消费验证

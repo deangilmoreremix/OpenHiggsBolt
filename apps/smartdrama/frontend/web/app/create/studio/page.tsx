@@ -85,8 +85,8 @@ function StudioWorkspaceEntry() {
   const displayTitle = canvasProjectId
     ? 'Loading the free canvas'
     : projectId
-      ? `AID Studio · Project ${projectId}`
-      : 'AID Studio · Start creating'
+      ? `SmartDrama · Project ${projectId}`
+      : 'SmartDrama · Start creating'
 
   useEffect(() => {
     // Hydrate before choosing between the workspace and signed-out view.

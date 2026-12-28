@@ -370,7 +370,7 @@ function SettingsPanel({ settings, onSaved }: { settings: SeoSettings; onSaved: 
             <Form.Item name="siteUrl" label="Public site URL" extra="Protocol and domain only, e.g. https://www.example.com" rules={[{ required: true, message: 'Enter the public site URL' }, { type: 'url', message: 'Enter a full URL' }]}><Input placeholder="https://www.example.com" /></Form.Item>
             <Row gutter={14}>
               <Col span={12}><Form.Item name="siteName" label="Site name" rules={[{ required: true }]}><Input maxLength={80} /></Form.Item></Col>
-              <Col span={12}><Form.Item name="titleSuffix" label="Page title suffix"><Input maxLength={80} placeholder="e.g. AID Studio" /></Form.Item></Col>
+              <Col span={12}><Form.Item name="titleSuffix" label="Page title suffix"><Input maxLength={80} placeholder="e.g. SmartDrama" /></Form.Item></Col>
             </Row>
             <Form.Item name="defaultDescription" label="Default description" extra="Used when a page has no description of its own; 80–160 characters recommended"><Input.TextArea rows={3} maxLength={300} showCount /></Form.Item>
             <Form.Item name="defaultKeywords" label="Default keywords" extra="Comma separated; each page also auto-generates keywords from its title"><Input maxLength={500} placeholder="AI video,creation tools,storyboard" /></Form.Item>

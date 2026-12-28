@@ -57,7 +57,7 @@ const ACTION_CARD_DESCRIPTIONS = {
   tutorial: 'Get started in three minutes'
 } as const
 
-const HOME_TITLE = 'Create with AID'
+const HOME_TITLE = 'Create with SmartDrama'
 
 const RATIO_OPTIONS: AspectRatioOption<HomeComposerRatio>[] = [
   { value: '16:9', label: '16:9' },

@@ -126,7 +126,7 @@ const REQUIRED_SMS_BAO_FIELDS = [
     id: -414,
     configName: 'smsBaoContentTemplate',
     configDict: 'SMS content template (with signature)',
-    configValue: '【视觉AID】您的验证码是{code}',
+    configValue: '【SmartDrama】您的验证码是{code}',
     orderNum: 23
   }
 ];

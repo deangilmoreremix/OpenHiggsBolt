@@ -39,7 +39,7 @@ export async function readPackage(
   if (file.size > 80 * 1024 * 1024) throw new Error("Project package exceeds 80MB");
   const value = JSON.parse(await file.text());
   if (value.format !== "AID-3D-BOX" || value.packageVersion !== 1)
-    throw new Error("Choose an AID 3D-HUB package; old director desk formats don't mix");
+    throw new Error("Choose a SmartDrama 3D-HUB package; old director desk formats don't mix");
   if(value.project?.scene?.directorLayer)throw new Error("Enhanced 3D previz data must be imported as a full project");
   validateScene(value.project?.scene);
   const p = value.project as PrevizProject;

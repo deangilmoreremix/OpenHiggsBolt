@@ -48,7 +48,7 @@ export function skillAuthoringPrompt(material = '') {
   return (
     (material
       ? 'Use the skill authoring assistant to import and refine an existing Skill with me. First confirm the materials, goal and methods to keep in chat, then organize the main file, system prompt and any needed reference files.'
-      : 'Use the skill authoring assistant to create a Skill for AID with me. First ask whether I want to design it from scratch, distill it from this conversation or from the current canvas; once the method and source are confirmed, ask for the goal, inputs and expected output, then organize the main file, system prompt and any needed reference files.') +
+      : 'Use the skill authoring assistant to create a Skill for SmartDrama with me. First ask whether I want to design it from scratch, distill it from this conversation or from the current canvas; once the method and source are confirmed, ask for the goal, inputs and expected output, then organize the main file, system prompt and any needed reference files.') +
     '\nRead only conversations, nodes and files that are currently accessible; if there is no valid canvas reference, ask me to choose first and do not guess the content.' +
     '\nAfter server validation passes, save it as my private draft for further editing; do not publish, activate or make it public automatically.' +
     (material ? '\nThe following files are authoring material only; check their methods and references first:\n' + material : '')

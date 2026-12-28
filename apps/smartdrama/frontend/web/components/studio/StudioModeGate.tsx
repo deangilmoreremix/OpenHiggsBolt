@@ -16,7 +16,7 @@ export function StudioModeGate({
   return (
     <main className="studio-mode-gate">
       <div className="studio-mode-gate__panel">
-        <span className="studio-mode-gate__eyebrow">AID Studio · Workspace</span>
+        <span className="studio-mode-gate__eyebrow">SmartDrama · Workspace</span>
         <h1>Enter free canvas</h1>
         <p>Start from any node and organize assets and content freely.</p>
         {error ? <p className="studio-mode-gate__error" role="alert">{error}</p> : null}

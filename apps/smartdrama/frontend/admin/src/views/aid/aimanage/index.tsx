@@ -57,7 +57,8 @@ export default function AimanagePage() {
   const bindingRequest = useRef<object>();
   const [tokenDanceAction, setTokenDanceAction] = useState<'account' | 'catalog' | null>(null);
   const providerRequest = useManagementListing('providers', async () => (await listManagementProviders()).data ?? [], providerRevision);
-  const providerList = useMemo(() => [...(providerRequest.data ?? EMPTY_PROVIDERS)].sort(compareProviders), [providerRequest.data]);
+  // SmartDrama: the upstream project's paid relay is not offered.
+  const providerList = useMemo(() => (providerRequest.data ?? EMPTY_PROVIDERS).filter(provider => !isOfficialRelay(provider)).sort(compareProviders), [providerRequest.data]);
   const providerLoading = providerRequest.loading;
   const relayProvider = providerList.find(isOfficialRelay);
   const activeProvider = providerList.find(provider => provider.id === selectedProviderId)

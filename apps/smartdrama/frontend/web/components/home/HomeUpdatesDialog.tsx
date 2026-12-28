@@ -130,7 +130,7 @@ export default function HomeUpdatesDialog({ onDismiss }: { onDismiss: () => void
             }}>
               <LeftOutlined aria-hidden />
             </button>
-          ) : <span className="home-updates-mark">AID</span>}
+          ) : <span className="home-updates-mark">SmartDrama</span>}
           <h2 id={titleId}>{selected ? 'Announcement details' : 'Latest announcements'}</h2>
         </div>
         <button type="button" aria-label="Close dialog" className="home-updates-icon" onClick={close}>

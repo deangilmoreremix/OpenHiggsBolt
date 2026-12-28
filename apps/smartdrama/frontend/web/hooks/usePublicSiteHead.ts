@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { loadPublicConfig,useAuthPublicConfig } from '~/composables/useAuthPublicConfig'
 import { setBaseSeo } from '~/utils/seoHead'
-const DEFAULT_TITLE = 'AID'
+const DEFAULT_TITLE = 'SmartDrama'
 const DEFAULT_DESCRIPTION = 'A comic and anime video creation platform with a full script-to-film workflow'
 const DEFAULT_FAVICON = '/favicon.svg'
 

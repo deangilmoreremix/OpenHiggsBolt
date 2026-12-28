@@ -20,7 +20,7 @@ export function CanvasSignedOutView() {
             items: [{ key: 'home', label: 'Back to home', icon: <HomeOutlined />, onClick: () => router.push('/') }]
           }}>
             <button type="button" className="studio-topbar__aid-trigger canvas-signed-out__home" aria-label="Work menu">
-              <AidHoverLogo className="studio-topbar__aid-logo" alt="AID" />
+              <AidHoverLogo className="studio-topbar__aid-logo" alt="SmartDrama" />
               <DownOutlined className="studio-topbar__project-chevron" aria-hidden />
             </button>
           </Dropdown>

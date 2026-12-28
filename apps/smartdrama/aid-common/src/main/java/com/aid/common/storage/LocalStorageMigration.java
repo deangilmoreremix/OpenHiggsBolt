@@ -133,7 +133,7 @@ public final class LocalStorageMigration {
     private static void writeState(Path target,Properties state)throws IOException {
         Path temporary=Files.createTempFile(target.getParent(),".aid-state-",".tmp");
         try {
-            try(var output=Files.newOutputStream(temporary,StandardOpenOption.WRITE)){state.store(output,"AID local storage migration");}
+            try(var output=Files.newOutputStream(temporary,StandardOpenOption.WRITE)){state.store(output,"SmartDrama local storage migration");}
             try(var channel=FileChannel.open(temporary,StandardOpenOption.WRITE)){channel.force(true);}
             Files.move(temporary,target,StandardCopyOption.ATOMIC_MOVE);
             forceDirectory(target.getParent());

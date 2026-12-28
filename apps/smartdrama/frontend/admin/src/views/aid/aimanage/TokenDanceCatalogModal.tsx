@@ -131,7 +131,7 @@ const statusTag = (status?: string) => {
 
 const COMPATIBILITY_LABELS: Record<string, { label: string; color?: string }> = {
   IMPORTABLE: { label: 'Importable', color: 'success' },
-  AID_INCOMPATIBLE: { label: 'Incompatible with AID', color: 'error' },
+  AID_INCOMPATIBLE: { label: 'Incompatible with SmartDrama', color: 'error' },
   UPGRADE_REQUIRED: { label: 'Upgrade required', color: 'warning' },
   PROTOCOL_UNSUPPORTED: { label: 'Protocol not supported', color: 'error' },
   CAPABILITY_UNSUPPORTED: { label: 'Capability not supported', color: 'error' },
@@ -648,7 +648,7 @@ export default function TokenDanceCatalogModal({ open, provider, onClose, onImpo
               { value: 'IMPORTED', label: 'Imported' },
               { value: 'UPDATE_AVAILABLE', label: 'Catalog update available' },
               { value: 'UPGRADE_REQUIRED', label: 'Upgrade required' },
-              { value: 'AID_INCOMPATIBLE', label: 'Incompatible with AID · import forbidden' },
+              { value: 'AID_INCOMPATIBLE', label: 'Incompatible with SmartDrama · import forbidden' },
               { value: 'DEPRECATED', label: 'Disabled' }
             ]} />
           </Space>

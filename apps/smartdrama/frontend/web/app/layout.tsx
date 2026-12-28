@@ -47,22 +47,22 @@ const baiduSiteVerification = process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION?.t
 
 export const metadata: Metadata = {
   title: {
-    default: 'Shijue AID · AI Comic Drama Workflow Guide',
-    template: '%s - Shijue AID'
+    default: 'SmartDrama · AI Comic Drama Workflow Guide',
+    template: '%s - SmartDrama'
   },
-  description: 'Shijue AID is an all-in-one platform for AI comic dramas, AI comics and AI video. It covers ideas, scripts, character and scene design, storyboards, AI art, voice-over and final output, helping creators and content teams produce finished works efficiently.',
+  description: 'SmartDrama is an all-in-one platform for AI comic dramas, AI comics and AI video. It covers ideas, scripts, character and scene design, storyboards, AI art, voice-over and final output, helping creators and content teams produce finished works efficiently.',
   keywords: ['AI video', 'AI creation', 'Script', 'Storyboard', 'Video generation'],
   robots: { index: true, follow: true },
   openGraph: {
-    title: 'Shijue AID · AI Comic Drama Workflow Guide',
-    description: 'Shijue AID,AI comic drama,AI comics,AI video,AI short drama,AI film,novel promos,AI art,AI storyboard,AI voice-over,image to video,text to video,all-in-one AI creation platform',
+    title: 'SmartDrama · AI Comic Drama Workflow Guide',
+    description: 'SmartDrama,AI comic drama,AI comics,AI video,AI short drama,AI film,novel promos,AI art,AI storyboard,AI voice-over,image to video,text to video,all-in-one AI creation platform',
     type: 'website',
     locale: 'en_US'
   },
   twitter: {
     card: 'summary',
-    title: 'Shijue AID - AI Comic Drama Workflow Guide',
-    description: 'Shijue AID is an all-in-one platform for AI comic dramas, AI comics and AI video. It covers ideas, scripts, character and scene design, storyboards, AI art, voice-over and final output, helping creators and content teams produce finished works efficiently.'
+    title: 'SmartDrama - AI Comic Drama Workflow Guide',
+    description: 'SmartDrama is an all-in-one platform for AI comic dramas, AI comics and AI video. It covers ideas, scripts, character and scene design, storyboards, AI art, voice-over and final output, helping creators and content teams produce finished works efficiently.'
   },
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
