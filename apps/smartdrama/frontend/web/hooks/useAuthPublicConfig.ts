@@ -175,7 +175,6 @@ export function useAuthPublicConfig() {
     registerBonusBadgeText: registerBonusAmountText
       ? `Sign up and get ${registerBonusAmountText} credits`
       : 'Sign up bonus credits',
-    invitePromotionEnabled: config?.promotion?.invite?.enabled === true,
     inviteRebateRatioText: Number.isFinite(inviteRebateRatio) ? String(inviteRebateRatio) : '10',
     tutorialUrl: trimConfigText(config?.basic?.tutorial_url),
     openSourceGiteeUrl: trimConfigText(config?.basic?.open_source_gitee_url),

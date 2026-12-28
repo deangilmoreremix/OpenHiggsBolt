@@ -180,15 +180,6 @@ export function HomeLegacyShell({ children }: { children: ReactNode }) {
     openCreditConsume()
   }
 
-  function openInvite() {
-    closeUserMenu()
-    if (!isLoggedIn) {
-      goLogin()
-      return
-    }
-    router.push('/invite')
-  }
-
   function handleLogout() {
     Modal.confirm({
       className: 'home-confirm-modal',
@@ -409,7 +400,6 @@ export function HomeLegacyShell({ children }: { children: ReactNode }) {
         onRecharge={openRechargeFromMenu}
         onCreditConsume={openCreditConsumeFromMenu}
         onNotifications={() => { closeUserMenu(); notifications.client.open() }}
-        onInvite={openInvite}
         onLogout={handleLogout}
       />
     </div>

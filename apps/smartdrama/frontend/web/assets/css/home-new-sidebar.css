@@ -172,21 +172,6 @@
   width: 100%;
 }
 
-.home-new-invite-gift {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  min-height: 50px;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  cursor: pointer;
-}
-.home-new-invite-gift img { display: block; width: 60px; height: 46px; object-fit: contain; }
-.home-new-invite-gift:hover,
-.home-new-invite-gift.is-active { background: var(--v10-s2); }
-
 .home-new-user {
   display: flex;
   flex-direction: column;
@@ -239,7 +224,6 @@
   background: color-mix(in srgb, var(--v10-text) 12%, var(--v10-s1));
 }
 .home-new-credit-card__recharge:focus-visible { outline: 2px solid var(--v10-brand); outline-offset: -3px; }
-.home-new-invite-gift:focus-visible { outline: 2px solid var(--v10-brand); outline-offset: 1px; }
 
 .home-new-points-ico {
   flex: 0 0 10px;

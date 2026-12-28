@@ -10,8 +10,7 @@ import {
   WalletOutlined,
   HistoryOutlined,
   LogoutOutlined,
-  BellOutlined,
-  GiftOutlined
+  BellOutlined
 } from '@ant-design/icons'
 import { useOnboardingEngine } from '~/composables/useOnboardingEngine'
 import { useOnboardingStore } from '~/stores/onboarding'
@@ -36,7 +35,6 @@ export interface UserMenuDropdownProps {
   onRecharge: () => void
   onCreditConsume: () => void
   onNotifications: () => void
-  onInvite: () => void
   onLogout: () => void
 }
 
@@ -47,14 +45,14 @@ export interface UserMenuDropdownHandle {
 
 export const UserMenuDropdown = forwardRef<UserMenuDropdownHandle, UserMenuDropdownProps>(
   function UserMenuDropdown(
-    { open, floatingStyle = {}, onFaq, onBilling, onRecharge, onCreditConsume, onNotifications, onInvite, onLogout },
+    { open, floatingStyle = {}, onFaq, onBilling, onRecharge, onCreditConsume, onNotifications, onLogout },
     ref
   ) {
     const user = useUserStore((s) => s.user)
     const unreadCount = useUnreadStudioNotifications()
     const globalDismissed = useOnboardingStore((s) => s.globalDismissed)
     const onboardingEngine = useOnboardingEngine()
-    const { invitePromotionEnabled, loadPublicConfig } = useAuthPublicConfig()
+    const { loadPublicConfig } = useAuthPublicConfig()
     const {
       showWechatNotifyRow,
       wechatNotifyChecked,
@@ -169,17 +167,6 @@ export const UserMenuDropdown = forwardRef<UserMenuDropdownHandle, UserMenuDropd
             <WalletOutlined aria-hidden />
             <span>Buy credits</span>
           </button>
-          {invitePromotionEnabled ? (
-            <button
-              type="button"
-              className="user-menu-dropdown__item"
-              role="menuitem"
-              onClick={onInvite}
-            >
-              <GiftOutlined aria-hidden />
-              <span>Invite rewards</span>
-            </button>
-          ) : null}
           <button type="button" className="user-menu-dropdown__item" role="menuitem" onClick={onFaq}>
             <QuestionCircleOutlined aria-hidden />
             <span>FAQ</span>

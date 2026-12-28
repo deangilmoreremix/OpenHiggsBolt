@@ -18,7 +18,6 @@ import SidebarNavHoverIcon from '~/components/atoms/SidebarNavHoverIcon'
 import OpenSourcePanel, { type FloatingPanelHandle } from '~/components/common/OpenSourcePanel'
 import DiscussionGroupPanel from '~/components/common/DiscussionGroupPanel'
 import starlightCoinUrl from '~/assets/img/home/starlightCoin.svg'
-import inviteIconUrl from '~/assets/img/home/pic-Invitation.svg'
 import groupAvtorUrl from '~/assets/img/home/Group-avtor.svg'
 import { assetUrl } from '~/utils/assetUrl'
 import { toLayoutPx } from '~/utils/viewportZoom'
@@ -45,7 +44,6 @@ interface HomeNewSidebarProps {
   galleryActive?: boolean
   worksActive?: boolean
   assetsActive?: boolean
-  inviteActive?: boolean
   skeleton?: boolean
   /** 首页壳：品牌与案例广场使用 Link；流程页使用 button */
   useRouterLinks?: boolean
@@ -56,7 +54,6 @@ interface HomeNewSidebarProps {
   onTutorial?: () => void
   onOpenSource?: () => void
   onDiscussionGroup?: () => void
-  onInvite?: () => void
   onRecharge?: () => void
   onLogin?: () => void
   onToggleUserMenu?: () => void
@@ -69,7 +66,6 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
       galleryActive = false,
       worksActive = false,
       assetsActive = false,
-      inviteActive = false,
       skeleton = false,
       useRouterLinks = false,
       onBrand,
@@ -79,7 +75,6 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
       onTutorial: _onTutorial,
       onOpenSource,
       onDiscussionGroup,
-      onInvite,
       onRecharge,
       onLogin,
       onToggleUserMenu,
@@ -94,7 +89,6 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
       openSourceGiteeUrl,
       openSourceGitUrl,
       exchangeImageUrl,
-      invitePromotionEnabled,
       loadPublicConfig
     } = useAuthPublicConfig()
 
@@ -178,10 +172,6 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
 
     function closeDiscussionGroupPanel() {
       setShowDiscussionGroupPanel(false)
-    }
-
-    function onInviteClick() {
-      onInvite?.()
     }
 
     function toggleOpenSourcePanel() {
@@ -372,16 +362,6 @@ const HomeNewSidebar = forwardRef<HomeNewSidebarHandle, HomeNewSidebarProps>(
             <div className="skeleton-sidebar-footer" />
           ) : (
             <>
-              {invitePromotionEnabled ? (
-                <button
-                  type="button"
-                  className={`home-new-invite-gift${inviteActive ? ' is-active' : ''}`}
-                  aria-current={inviteActive ? 'page' : undefined}
-                  onClick={onInviteClick}
-                >
-                  <img src={assetUrl(inviteIconUrl)} alt="Invite rewards" width={60} height={46} />
-                </button>
-              ) : null}
               <div className={isLoggedIn ? 'home-new-user' : 'home-new-user home-new-user--guest'}>
                 {isLoggedIn ? (
                   <div className="home-new-credit-card" role="group" aria-label="Credits and top-up">

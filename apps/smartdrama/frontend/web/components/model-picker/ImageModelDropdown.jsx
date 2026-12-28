@@ -17,6 +17,7 @@ const PROVIDER_LOGOS = {
   meshy: "https://cdn.muapi.ai/models/meshy-3.png",
   tripo3d: "https://cdn.muapi.ai/models/tripo3d.png",
   grok: "https://cdn.muapi.ai/models/xai.png",
+  xai: "https://cdn.muapi.ai/models/xai.png",
   muapi: "https://cdn.muapi.ai/models/muapi.png",
   midjourney: "https://cdn.muapi.ai/models/midjourney.png",
   vidu: "https://cdn.muapi.ai/models/vidu.png",
@@ -32,7 +33,7 @@ const PROVIDER_LOGOS = {
   stability: "https://cdn.muapi.ai/models/stability.png"
 };
 
-const invertLogos = ['openai', 'blackforest', 'runway', 'ideogram', 'lightricks', 'grok'];
+const invertLogos = ['openai', 'blackforest', 'runway', 'ideogram', 'lightricks', 'grok', 'xai'];
 
 export default function ImageModelDropdown({ selectedModel, onSelect, onClose, entries, entryByVariantId, copy = imageCopy }) {
   const t = copy.modelDropdown;
