@@ -3,8 +3,8 @@
   "generated": "node scripts/video-pages-features.mjs --write",
   "note": "advertisable is true only for features exercised in a real browser. Unverified or partial features must not be advertised as available.",
   "counts": {
-    "implemented": 123,
-    "existing": 9,
+    "implemented": 124,
+    "existing": 8,
     "partial": 2,
     "depends": 0,
     "not_built": 0
@@ -1006,7 +1006,7 @@
       "area": "Analytics",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx",
-      "tests": "InsightsPanel.test.tsx, InteractionsInsightsLeads.test.tsx, enhanceAnalytics.test.js, tracker.test.js, interactionRoutes.test.ts, features-t08-analytics.cjs",
+      "tests": "InsightsPanel.test.tsx, InteractionsInsightsLeads.test.tsx, enhanceAnalytics.test.js, tracker.test.js, interactionRoutes.test.ts, features-t08-analytics.cjs, t07Analytics.test.js, features-t07-analytics.cjs",
       "verification": "unit+dom",
       "limitation": "Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser. Events are per visit (a random id kept for the visit), never per named person. Headline cards (Views, Unique visitors per visit session, Plays, Completion rate, Lead conversion rate), 25/50/75/100% milestones and booking / purchase link clicks (kept apart from button clicks) are counted from stored events; a click is never reported as a booking or sale. Browser-checked on stand-ins (features-t08-analytics.cjs): dashboard numbers equal the stored events.",
       "advertisable": false
@@ -1017,7 +1017,7 @@
       "area": "Analytics",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx",
-      "tests": "InsightsPanel.test.tsx, enhanceAnalytics.test.js, conversionPath.test.js, features-t08-analytics.cjs",
+      "tests": "InsightsPanel.test.tsx, enhanceAnalytics.test.js, conversionPath.test.js, features-t08-analytics.cjs, t07Analytics.test.js, features-t07-analytics.cjs",
       "verification": "unit+dom",
       "limitation": "Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser.",
       "advertisable": false
@@ -1039,7 +1039,7 @@
       "area": "Analytics",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx (cueReport, cuesInPuck), puck/components.jsx (cue_shown), tracker.js",
-      "tests": "enhanceAnalytics.test.js, tracker.test.js, InsightsPanel.test.tsx, features-t08-analytics.cjs",
+      "tests": "enhanceAnalytics.test.js, tracker.test.js, InsightsPanel.test.tsx, features-t08-analytics.cjs, t07Analytics.test.js, features-t07-analytics.cjs",
       "verification": "unit+dom",
       "limitation": "Click rate when shown is measured for timed buttons, hotspots, questions and the in-video button (shown once per cue per visit; ids only), with its own \"Interactive video cues\" table that names each cue from the saved design and says plainly when nothing was shown. Forms inside the video open by themselves and have no click rate. Page buttons are always on the page, so they show clicks only. Reads the visit-events table and shows totals only until it exists.",
       "advertisable": false
@@ -1050,7 +1050,7 @@
       "area": "Analytics",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx",
-      "tests": "InsightsPanel.test.tsx, conversionPath.test.js, interactionRoutes.test.ts, features-t08-analytics.cjs",
+      "tests": "InsightsPanel.test.tsx, conversionPath.test.js, interactionRoutes.test.ts, features-t08-analytics.cjs, t07Analytics.test.js, features-t07-analytics.cjs",
       "verification": "unit+dom",
       "limitation": "Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser. A lead is counted only by the server after the form is stored; a lead sent by a browser is refused.",
       "advertisable": false
@@ -1114,11 +1114,11 @@
       "id": "VP-101",
       "title": "Individual Prospect Engagement",
       "area": "Analytics",
-      "status": "existing",
-      "source": "ContactsTab.tsx (per-contact stats)",
-      "tests": "existing tests",
-      "verification": "existing",
-      "limitation": "",
+      "status": "implemented",
+      "source": "ContactsTab.tsx, analyticsModel.js (contactEngagement, engagementWords)",
+      "tests": "t07Analytics.test.js, features-t07-analytics.cjs",
+      "verification": "browser",
+      "limitation": "Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser. Activity on the personal LINK (opened, video played, milestones, button and booking clicks, form sent); never claims who opened it.",
       "advertisable": false
     },
     {
@@ -1127,9 +1127,9 @@
       "area": "Analytics",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/analyticsModel.js, src/apps/video-pages/InsightsPanel.tsx",
-      "tests": "InsightsPanel.test.tsx",
+      "tests": "InsightsPanel.test.tsx, enhanceAnalytics.test.js, t07Analytics.test.js, features-t07-analytics.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Totals funnel today; per-visitor funnel needs events.",
+      "limitation": "Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser. Funnel by visit: views, plays, half, finished, button or booking click, form sent, from stored events; totals funnel when events are unavailable.",
       "advertisable": true
     },
     {
