@@ -41,16 +41,16 @@ public class MuapiImageProviderClient implements ImageProviderClient {
     public void validateRequest(AiModelConfigVo config, MediaImageGenerateRequest request) {
         List<String> references = references(request);
         if (editing(config)) {
-            if (references.isEmpty()) throw new ServiceException("This model needs at least one reference image");
-            if (references.size() > MAX_REFERENCES) throw new ServiceException("Too many reference images");
+            if (references.isEmpty()) throw new ServiceException("该模型至少需要一张参考图");
+            if (references.size() > MAX_REFERENCES) throw new ServiceException("参考图数量过多");
         } else if (!references.isEmpty()) {
-            throw new ServiceException("This model does not accept reference images");
+            throw new ServiceException("该模型不支持参考图");
         }
         if (request.getMaskImageUrl() != null && !request.getMaskImageUrl().isBlank()) {
-            throw new ServiceException("This model does not support masked editing");
+            throw new ServiceException("该模型不支持蒙版编辑");
         }
         if (request.getExpectedImageCount() != null && request.getExpectedImageCount() > 1) {
-            throw new ServiceException("This model makes one image per request");
+            throw new ServiceException("该模型每次只能生成一张图片");
         }
     }
 
@@ -121,7 +121,7 @@ public class MuapiImageProviderClient implements ImageProviderClient {
         }
         if (wanted == null) wanted = config.getDefaultAspectRatio();
         String ratio = wanted == null || wanted.toString().isBlank() ? "1:1" : wanted.toString().trim();
-        if (!RATIOS.contains(ratio)) throw new ServiceException("Unsupported aspect ratio");
+        if (!RATIOS.contains(ratio)) throw new ServiceException("不支持的画面比例");
         return ratio;
     }
 

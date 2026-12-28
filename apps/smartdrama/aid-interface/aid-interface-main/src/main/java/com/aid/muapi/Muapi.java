@@ -11,7 +11,7 @@ public final class Muapi {
     public static final String PROTOCOL_VIDEO = "muapi-video";
     public static final String PROTOCOL_SPEECH = "muapi-speech";
     public static final String NO_KEY_MESSAGE =
-            "Add your MuAPI API key under Account settings, MuAPI key, to use this model";
+            "请先在账户设置的“MuAPI 密钥”中添加您的 MuAPI API Key";
 
     private Muapi() { }
 

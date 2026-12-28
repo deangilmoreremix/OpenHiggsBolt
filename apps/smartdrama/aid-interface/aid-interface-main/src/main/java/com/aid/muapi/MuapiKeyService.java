@@ -30,7 +30,7 @@ public class MuapiKeyService {
     public void save(long userId, String apiKey) {
         String value = apiKey == null ? "" : apiKey.trim();
         if (!KEY.matcher(value).matches()) {
-            throw new ServiceException("That does not look like a MuAPI API key");
+            throw new ServiceException("这不像是有效的 MuAPI API Key");
         }
         AidUserMuapiKey row = new AidUserMuapiKey();
         row.setUserId(userId);

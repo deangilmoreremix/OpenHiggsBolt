@@ -1403,3 +1403,40 @@ Skill版本缺少SKILL.md	The Skill version has no SKILL.md
 操作失败，请稍后重试	Something went wrong. Please try again.
 任务执行异常	The task failed to run.
 提示词时间戳须为整数秒	Prompt timestamps must be whole seconds.
+请先在账户设置的“MuAPI 密钥”中添加您的 MuAPI API Key	Add your MuAPI API key under Account settings, MuAPI key, to use this model
+无法连接 MuAPI	Could not connect to MuAPI
+MuAPI 请求已中断	The MuAPI request was interrupted
+MuAPI 地址必须是 https 链接	The MuAPI address must be an https URL
+MuAPI 标识无效	Invalid MuAPI identifier
+您的 MuAPI 账户余额不足	Your MuAPI account has insufficient balance
+MuAPI 拒绝了您的 API Key	MuAPI rejected your API key
+MuAPI 请求过于频繁，请稍后再试	MuAPI rate limit reached, try again shortly
+已保存的 MuAPI 密钥无法读取，请重新保存	Your saved MuAPI key can no longer be read. Please save it again
+这不像是有效的 MuAPI API Key	That does not look like a MuAPI API key
+请输入配音文本	Speech text is required
+配音文本过长	Speech text is too long
+请选择音色	Choose a voice
+该模型至少需要一张参考图	This model needs at least one reference image
+参考图数量过多	Too many reference images
+该模型不支持参考图	This model does not accept reference images
+该模型不支持蒙版编辑	This model does not support masked editing
+该模型每次只能生成一张图片	This model makes one image per request
+不支持的画面比例	Unsupported aspect ratio
+该模型不支持参考音频或视频	This model does not accept reference audio or video
+该模型需要首帧图片	This model needs a first frame image
+该模型只支持首帧图片	This model accepts only a first frame
+该模型只支持首帧和尾帧图片	This model accepts only a first and a last frame
+该模型只能生成 5 秒或 10 秒视频	This model makes 5 or 10 second clips
+该模型只能生成 4 至 15 秒视频	This model makes 4 to 15 second clips
+MuAPI 未返回文本	MuAPI returned no text
+MuAPI 生成失败	MuAPI generation failed
+MuAPI 尚未完成生成，请求未重复发送	MuAPI has not finished yet. The request was not sent again
+该模型仅支持文本，不支持图片或文件	This model accepts text only, not images or files
+请输入提示词	A prompt is required
+请使用主站账号登录后再保存 MuAPI 密钥	Sign in with your app account to save a MuAPI key
+MuAPI 生成失败：{}	MuAPI generation failed: {}
+MuAPI 返回 HTTP {}	MuAPI returned HTTP {}
+MuAPI 未确认该请求。任务可能仍在执行并已计费，因此未重复发送	MuAPI did not confirm the request. It may still be running and billed, so it was not sent again
+不支持的登录方式	This sign-in method is not supported
+服务器未配置 MuAPI 密钥存储	MuAPI key storage is not configured on this server
+MuAPI 未返回请求编号	MuAPI returned no request id

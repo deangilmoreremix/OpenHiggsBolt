@@ -59,7 +59,7 @@ public class MuapiVideoProviderClient implements VideoProviderClient {
         }
         if (request.getReferenceAudios() != null && !request.getReferenceAudios().isEmpty()
                 || request.sourceVideoIds() != null && !request.sourceVideoIds().isEmpty()) {
-            throw new ServiceException("This model does not accept reference audio or video");
+            throw new ServiceException("该模型不支持参考音频或视频");
         }
         Set<String> images = new LinkedHashSet<>();
         add(images, request.getImageUrl());
@@ -71,17 +71,17 @@ public class MuapiVideoProviderClient implements VideoProviderClient {
                 if (lastFrame == null && value instanceof String url && !url.isBlank()) lastFrame = url.trim();
             }
         }
-        if (images.isEmpty()) throw new ServiceException("This model needs a first frame image");
+        if (images.isEmpty()) throw new ServiceException("该模型需要首帧图片");
         add(images, lastFrame);
         if (images.size() > (kling ? 1 : 2)) {
-            throw new ServiceException(kling ? "This model accepts only a first frame"
-                    : "This model accepts only a first and a last frame");
+            throw new ServiceException(kling ? "该模型只支持首帧图片"
+                    : "该模型只支持首帧和尾帧图片");
         }
         int duration = request.getDurationSeconds() != null ? request.getDurationSeconds()
                 : config.getDefaultDurationSeconds() != null ? config.getDefaultDurationSeconds() : 5;
         if (kling ? duration != 5 && duration != 10 : duration < 4 || duration > 15) {
-            throw new ServiceException(kling ? "This model makes 5 or 10 second clips"
-                    : "This model makes 4 to 15 second clips");
+            throw new ServiceException(kling ? "该模型只能生成 5 秒或 10 秒视频"
+                    : "该模型只能生成 4 至 15 秒视频");
         }
         String ratio = request.getAspectRatio();
         if ((ratio == null || ratio.isBlank()) && request.getOptions() != null) {
@@ -91,7 +91,7 @@ public class MuapiVideoProviderClient implements VideoProviderClient {
         if (ratio == null || ratio.isBlank()) ratio = config.getDefaultAspectRatio();
         if (ratio == null || ratio.isBlank()) ratio = "16:9";
         if (!(kling ? KLING_RATIOS : SEEDANCE_RATIOS).contains(ratio)) {
-            throw new ServiceException("Unsupported aspect ratio");
+            throw new ServiceException("不支持的画面比例");
         }
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("prompt", request.getPrompt());

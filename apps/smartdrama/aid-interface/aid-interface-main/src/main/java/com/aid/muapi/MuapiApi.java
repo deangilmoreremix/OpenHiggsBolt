@@ -68,13 +68,13 @@ public class MuapiApi {
         try {
             response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (ConnectException | HttpConnectTimeoutException unreachable) {
-            return new Submission(Outcome.NOT_SENT, null, 0, null, "Could not connect to MuAPI");
+            return new Submission(Outcome.NOT_SENT, null, 0, null, "无法连接 MuAPI");
         } catch (IOException lost) {
             return new Submission(Outcome.UNKNOWN, null, 0, null,
-                    "MuAPI did not confirm the request. It may still be running and billed, so it was not sent again");
+                    "MuAPI 未确认该请求。任务可能仍在执行并已计费，因此未重复发送");
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            return new Submission(Outcome.UNKNOWN, null, 0, null, "The MuAPI request was interrupted");
+            return new Submission(Outcome.UNKNOWN, null, 0, null, "MuAPI 请求已中断");
         }
         int status = response.statusCode();
         String body = clean(config, response.body());
@@ -86,7 +86,7 @@ public class MuapiApi {
         if (status >= 200 && SEGMENT.matcher(id).matches()) {
             return new Submission(Outcome.ACCEPTED, id, status, body, null);
         }
-        return new Submission(Outcome.UNKNOWN, null, status, body, "MuAPI returned no request id");
+        return new Submission(Outcome.UNKNOWN, null, status, body, "MuAPI 未返回请求编号");
     }
 
     public Prediction poll(AiModelConfigVo config, String requestId) {
@@ -130,14 +130,14 @@ public class MuapiApi {
         boolean loopback = allowLoopbackHttp && "http".equalsIgnoreCase(uri.getScheme())
                 && ("127.0.0.1".equals(host) || "localhost".equals(host));
         if (host == null || uri.getUserInfo() != null || !(secure || loopback)) {
-            throw new IllegalStateException("The MuAPI address must be an https URL");
+            throw new IllegalStateException("MuAPI 地址必须是 https 链接");
         }
         return uri;
     }
 
     private static String segment(String value) {
         if (value == null || !SEGMENT.matcher(value).matches()) {
-            throw new IllegalArgumentException("Invalid MuAPI identifier");
+            throw new IllegalArgumentException("MuAPI 标识无效");
         }
         return value;
     }
@@ -159,10 +159,10 @@ public class MuapiApi {
 
     private static String describe(int status) {
         return switch (status) {
-            case 401, 403 -> "MuAPI rejected your API key";
-            case 402 -> "Your MuAPI account has insufficient balance";
-            case 429 -> "MuAPI rate limit reached, try again shortly";
-            default -> "MuAPI returned HTTP " + status;
+            case 401, 403 -> "MuAPI 拒绝了您的 API Key";
+            case 402 -> "您的 MuAPI 账户余额不足";
+            case 429 -> "MuAPI 请求过于频繁，请稍后再试";
+            default -> "MuAPI 返回 HTTP " + status;
         };
     }
 }

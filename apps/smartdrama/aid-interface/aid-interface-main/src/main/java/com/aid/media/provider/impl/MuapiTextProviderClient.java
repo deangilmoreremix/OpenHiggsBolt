@@ -108,12 +108,12 @@ public class MuapiTextProviderClient implements TextProviderClient {
             if (poll.succeeded()) {
                 String text = poll.outputs().stream().filter(value -> !MuapiTasks.isUrl(value))
                         .findFirst().orElse(null);
-                return text == null ? ProviderSubmissionFailures.reportedFailure("MuAPI returned no text",
+                return text == null ? ProviderSubmissionFailures.reportedFailure("MuAPI 未返回文本",
                         config.getRealModelCode())
                         : ProviderSubmitResult.builder().directText(text).rawResponse(poll.body()).build();
             }
             if (poll.failed()) {
-                return ProviderSubmissionFailures.reportedFailure("MuAPI generation failed: " + poll.error(),
+                return ProviderSubmissionFailures.reportedFailure("MuAPI 生成失败：" + poll.error(),
                         config.getRealModelCode());
             }
             try {
@@ -125,7 +125,7 @@ public class MuapiTextProviderClient implements TextProviderClient {
         }
         // The request was accepted and may be billed; report it as unconfirmed, never send it again.
         return ProviderSubmissionFailures.unknownResponse(
-                "MuAPI has not finished yet. The request was not sent again");
+                "MuAPI 尚未完成生成，请求未重复发送");
     }
 
     private static Map<String, Object> payload(MediaTextGenerateRequest request) {
@@ -138,7 +138,7 @@ public class MuapiTextProviderClient implements TextProviderClient {
                     for (MediaTextGenerateRequest.TextContentPart part : message.getParts()) {
                         if (part.getUrl() != null && !part.getUrl().isBlank()) {
                             throw new com.aid.common.exception.ServiceException(
-                                    "This model accepts text only, not images or files");
+                                    "该模型仅支持文本，不支持图片或文件");
                         }
                         if (part.getText() != null && !part.getText().equals(message.getContent())) {
                             if (!text.isEmpty()) text.append('\n');
@@ -160,7 +160,7 @@ public class MuapiTextProviderClient implements TextProviderClient {
             turns.add(new String[] {"User", request.getPrompt()});
         }
         if (turns.isEmpty() && system.isEmpty()) {
-            throw new com.aid.common.exception.ServiceException("A prompt is required");
+            throw new com.aid.common.exception.ServiceException("请输入提示词");
         }
         String prompt = turns.isEmpty() ? String.join("\n\n", system)
                 : turns.size() == 1 ? turns.get(0)[1]

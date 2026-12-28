@@ -49,7 +49,7 @@ public class MuapiKeyCipher {
 
     private byte[] run(int mode, long userId, byte[] iv, byte[] input) {
         if (secret.length() < MIN_SECRET_LENGTH) {
-            throw new ServiceException("MuAPI key storage is not configured on this server");
+            throw new ServiceException("服务器未配置 MuAPI 密钥存储");
         }
         try {
             byte[] key = MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8));
@@ -63,6 +63,6 @@ public class MuapiKeyCipher {
     }
 
     private static ServiceException unreadable() {
-        return new ServiceException("Your saved MuAPI key can no longer be read. Please save it again");
+        return new ServiceException("已保存的 MuAPI 密钥无法读取，请重新保存");
     }
 }

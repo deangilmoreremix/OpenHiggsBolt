@@ -44,11 +44,11 @@ public class MuapiAudioProviderClient implements AudioProviderClient {
     @Override
     public void validate(AiModelConfigVo config, MediaAudioGenerateRequest request, boolean verifyMetadata) {
         if (request.getTtsText() == null || request.getTtsText().isBlank()) {
-            throw new ServiceException("Speech text is required");
+            throw new ServiceException("请输入配音文本");
         }
-        if (request.getTtsText().length() > MAX_CHARS) throw new ServiceException("Speech text is too long");
+        if (request.getTtsText().length() > MAX_CHARS) throw new ServiceException("配音文本过长");
         if (request.getVoiceCode() == null || request.getVoiceCode().isBlank()) {
-            throw new ServiceException("Choose a voice");
+            throw new ServiceException("请选择音色");
         }
     }
 

@@ -47,7 +47,7 @@ public final class MuapiTasks {
         }
         if (poll.succeeded() || poll.failed()) {
             String message = poll.error() == null || poll.error().isBlank()
-                    ? "MuAPI generation failed" : "MuAPI generation failed: " + poll.error();
+                    ? "MuAPI 生成失败" : "MuAPI 生成失败：" + poll.error();
             return result.status("FAILED").errorMessage(message)
                     .querySuccessful(true).terminalConfirmed(true).build();
         }
