@@ -6,14 +6,18 @@ import { researchValues } from './personalize.js';
 import { observeSite } from './siteObservations.js';
 import { src, gap } from './itemShape.js';
 import { itemTokenSource } from './selectedItem.js';
+import { varTokenSource } from './approvedVars.js';
 
 const norm = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 const KEY = { businessname: 'businessName' };
 
 /** Where an approved or typed research value came from: your own typing, or the page the matching fact was read from. */
-function provenance(token, value, rec, profile) {
+function provenance(token, value, rec, profile, now = Date.now()) {
   const typed = String(rec?.overrides?.[KEY[token] || token] ?? '').trim();
   if (typed && norm(typed) === norm(value)) return [src('Typed by you')];
+  // An approved business variable (VO-10) says which page it was read from and when; a typed one says so.
+  const approvedVar = varTokenSource(rec, token, { now });
+  if (approvedVar) return approvedVar.typed ? [src('Typed by you')] : [src(`From their website${approvedVar.readAt ? `, read ${approvedVar.readAt.slice(0, 10)}` : ''}`, approvedVar.url)];
   const chosen = itemTokenSource(rec, token);
   if (chosen) return chosen.typed ? [src('Typed by you')] : [src('From their website', chosen.url)];
   const p = profile || {};
@@ -45,7 +49,7 @@ export function resolveFacts(contact, rec, profile, { now = Date.now() } = {}) {
   if (String(c.firstName || '').trim()) facts.firstname = { value: String(c.firstName).trim(), sources: mine };
   if (String(c.company || '').trim()) facts.company = { value: String(c.company).trim(), sources: mine };
   const rv = researchValues(rec, { now });
-  for (const [token, value] of Object.entries(rv.values)) facts[token] = { value, sources: provenance(token, value, rec, profile) };
+  for (const [token, value] of Object.entries(rv.values)) facts[token] = { value, sources: provenance(token, value, rec, profile, now) };
   const left = Object.fromEntries(rv.left.map((l) => [l.token, l.reason]));
   const ok = new Set(Array.isArray(rec?.approved?.observations) ? rec.approved.observations : []);
   const all = profile ? observeSite(profile).observations : [];

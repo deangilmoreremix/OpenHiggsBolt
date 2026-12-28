@@ -71,7 +71,28 @@ export const emptyRecord = (contactKey, businessKey = '') => ({ contactKey, busi
 
 const touch = (rec, items, now) => ({ ...rec, rev: (rec.rev || 0) + 1, updatedAt: now, items });
 const get = (reviews, ck) => reviews?.[ck] || null;
-const stamp = (decision, ctx, now, note) => ({ decision, profileRevision: ctx?.revision || '', fingerprint: ctx?.fingerprint || '', at: now, ...(note ? { note: String(note).slice(0, 300) } : {}) });
+/** How many earlier decisions an item remembers (the visible approval trail). Older ones are dropped. */
+export const TRAIL_MAX = 10;
+/** The decisions an item went through before `prev`'s replacement, newest first, including `prev` itself: { decision, at, profileRevision, note }. */
+const historyOf = (prev) => {
+  if (!prev || typeof prev !== 'object') return [];
+  const own = prev.decision || prev.conflict || prev.at ? [{ decision: prev.decision || (prev.conflict ? 'conflict' : 'revoked'), at: prev.at || '', profileRevision: prev.profileRevision || '', ...(prev.note ? { note: prev.note } : {}) }] : [];
+  return [...own, ...(Array.isArray(prev.history) ? prev.history : [])].slice(0, TRAIL_MAX - 1);
+};
+const stamp = (decision, ctx, now, note, prev) => {
+  const history = historyOf(prev);
+  return { decision, profileRevision: ctx?.revision || '', fingerprint: ctx?.fingerprint || '', at: now, ...(note ? { note: String(note).slice(0, 300) } : {}), ...(history.length ? { history } : {}) };
+};
+
+/**
+ * The visible approval trail of one item, newest first, from the stored stamp and its short history (at most TRAIL_MAX):
+ * { decision: 'approved'|'overridden'|'revoked'|'conflict', at, profileRevision, note? }. A revoke marker shows as 'revoked'.
+ */
+export function trailOf(item) {
+  if (!item) return [];
+  const cur = item.decision || item.conflict || item.at ? [{ decision: item.decision || (item.conflict ? 'conflict' : 'revoked'), at: item.at || '', profileRevision: item.profileRevision || '', ...(item.note ? { note: item.note } : {}) }] : [];
+  return [...cur, ...(Array.isArray(item.history) ? item.history : [])].slice(0, TRAIL_MAX);
+};
 const checkKind = (kind) => KINDS.includes(kind);
 
 /** Approve one item. Refused when the item is missing (override it instead, with a reason). */
@@ -79,7 +100,7 @@ export function approve(reviews, ck, kind, ctx, { now = new Date().toISOString()
   if (!checkKind(kind)) return { reviews, ok: false, reason: 'unknown item' };
   if (!ctx?.present) return { reviews, ok: false, reason: 'it is missing; override it with a reason instead' };
   const rec = get(reviews, ck) || emptyRecord(ck, businessKey);
-  return { reviews: { ...reviews, [ck]: touch(rec, { ...rec.items, [kind]: stamp('approved', ctx, now, note) }, now) }, ok: true, reason: '' };
+  return { reviews: { ...reviews, [ck]: touch(rec, { ...rec.items, [kind]: stamp('approved', ctx, now, note, rec.items?.[kind]) }, now) }, ok: true, reason: '' };
 }
 
 /** Knowingly go ahead without (or despite) this item. A reason is required and kept with the decision. */
@@ -87,14 +108,14 @@ export function override(reviews, ck, kind, ctx, { reason = '', now = new Date()
   if (!checkKind(kind)) return { reviews, ok: false, reason: 'unknown item' };
   if (String(reason).trim().length < MIN_REASON) return { reviews, ok: false, reason: 'say why you are going ahead' };
   const rec = get(reviews, ck) || emptyRecord(ck, businessKey);
-  return { reviews: { ...reviews, [ck]: touch(rec, { ...rec.items, [kind]: stamp('overridden', ctx, now, String(reason).trim()) }, now) }, ok: true, reason: '' };
+  return { reviews: { ...reviews, [ck]: touch(rec, { ...rec.items, [kind]: stamp('overridden', ctx, now, String(reason).trim(), rec.items?.[kind]) }, now) }, ok: true, reason: '' };
 }
 
 /** Take a decision back. The record keeps a marker (not a deletion) so a sync cannot bring the old approval back. */
 export function revoke(reviews, ck, kind, { now = new Date().toISOString() } = {}) {
   const rec = get(reviews, ck);
   if (!rec || !decided(rec.items[kind])) return reviews;
-  return { ...reviews, [ck]: touch(rec, { ...rec.items, [kind]: { decision: null, profileRevision: '', fingerprint: '', at: now } }, now) };
+  return { ...reviews, [ck]: touch(rec, { ...rec.items, [kind]: { decision: null, profileRevision: '', fingerprint: '', at: now, ...(historyOf(rec.items[kind]).length ? { history: historyOf(rec.items[kind]) } : {}) } }, now) };
 }
 
 /**
@@ -111,7 +132,7 @@ export function approveMany(reviews, targets, kinds = KINDS, { now = new Date().
       const st = statusOf(items[kind], ctx);
       if (st === 'approved' || st === 'overridden') continue;
       if (st === 'exception') { skipped.push({ ck: t.ck, kind, reason: 'missing' }); continue; }
-      items = { ...items, [kind]: stamp('approved', ctx, now) }; changed = true; approved += 1;
+      items = { ...items, [kind]: stamp('approved', ctx, now, '', items[kind]) }; changed = true; approved += 1;
     }
     if (changed) { rec = rec || emptyRecord(t.ck, t.businessKey || ''); out = { ...out, [t.ck]: touch(rec, items, now) }; }
   }
