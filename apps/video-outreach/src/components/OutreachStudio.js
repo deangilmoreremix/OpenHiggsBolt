@@ -3211,7 +3211,7 @@ export function OutreachStudio() {
     try {
       onStage('site');
       const shotsBefore = new Set(Object.keys(draft.siteShots || {}));
-      if (flags.site && !alreadyPublished) await captureSites({ onProgress: (part) => onStage('site', part), ...(onlyIds ? { only: targets.map((c) => siteKey(c.website)).filter(Boolean), requireFallback: false } : {}) });
+      if (flags.site && !alreadyPublished) await captureSites({ onProgress: (part) => onStage('site', part), ...(onlyIds ? { only: sitesToCapture(draft, onlyIds), requireFallback: false } : {}) });
       if (flags.site) targets.forEach((c) => { const k = c.website ? siteKey(c.website) : ''; if (k && draft.siteErrors?.[k]) stepOf(c.id, 'site', 'failed', draft.siteErrors[k]); else settle(c.id, 'site', !k || shotsBefore.has(k) ? 'cached' : 'done'); });
       // Error handling "show an error": nothing is made (or paid for) until every prospect has a working website.
       const problems = backgroundProblems(draft).filter(isTarget);

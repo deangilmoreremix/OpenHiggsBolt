@@ -290,3 +290,25 @@ describe('review fixes: a subset run never changes the others', () => {
     expect(disk.batch).toHaveLength(11);
   });
 });
+
+describe('review fixes round 2', () => {
+  it('a subset capture includes the home page AND the chosen background page of every targeted prospect, and nobody else\'s', async () => {
+    const { sitesToCapture } = await import('@vo/lib/outreach/draft.js');
+    const draft = { background: { fallbackSite: '' }, contacts: [
+      { id: 'a', website: 'https://a.example/', backgroundPage: 'https://a.example/about' },
+      { id: 'b', website: 'https://b.example/', backgroundPage: 'https://b.example/team' },
+      { id: 'c', website: 'https://c.example/' },
+    ] };
+    expect(sitesToCapture(draft, new Set(['a'])).sort()).toEqual(['https://a.example/', 'page:https://a.example/about']);
+    expect(sitesToCapture(draft, new Set(['c']))).toEqual(['https://c.example/']);
+    expect(sitesToCapture(draft)).toHaveLength(5); // unchanged for a full run
+  });
+  it('retrying a failed greeting voice in a lip-sync campaign also redoes the dependent lip-sync, and asks before paying for it', () => {
+    const draft = { background: { mode: 'solid' }, kind: 'greeting', voice: { lipsync: true, mode: 'stock' }, contacts: people(2), voiceErrors: { c0: 'voice failed' }, campaign: { links: [] } };
+    const plan = retryPlan(draft, 'c0');
+    expect(plan).toMatchObject({ voice: true, lipsync: true, only: ['c0'] });
+    const ask = retryCostMessage(plan, { voiceCached: false, lipsyncCached: false });
+    expect(ask).toMatch(/paid speech request/); expect(ask).toMatch(/paid lip-sync video request/);
+    expect(retryPlan({ ...draft, voice: { lipsync: false } }, 'c0')).toMatchObject({ voice: true, lipsync: false });
+  });
+});

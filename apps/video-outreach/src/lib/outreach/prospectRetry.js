@@ -52,8 +52,9 @@ export function retryPlan(draft, contactId) {
   if (!failed) return null;
   const c = (draft.contacts || []).find((x) => String(x.id) === id);
   const sites = failed.kinds.includes('site') && c?.website ? [siteKey(c.website)] : [];
-  const lipsync = failed.kinds.includes('lipsync') && !!draft.voice?.lipsync;
   const voice = failed.kinds.includes('voice');
+  // A greeting that failed to voice never reached lip-sync, so making the voice again also makes the lip-sync that depends on it (paid, asked first).
+  const lipsync = (failed.kinds.includes('lipsync') || voice) && !!draft.voice?.lipsync;
   if (!sites.length && !lipsync && !voice) return null;
   return { contactId: id, name: failed.name, kinds: failed.kinds, sites, voice, lipsync, only: [id] };
 }
