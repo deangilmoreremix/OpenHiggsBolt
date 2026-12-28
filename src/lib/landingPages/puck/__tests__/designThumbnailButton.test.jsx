@@ -56,4 +56,13 @@ describe('Design a thumbnail beside the video-slot picture', () => {
     render(<Field label="Video you made" kind="video" />);
     expect(screen.queryByRole('button', { name: /thumbnail/i })).toBeNull();
   });
+
+  it('the animated cover field asks the designer for a GIF and puts the saved GIF in the field', async () => {
+    open.mockResolvedValue({ url: 'https://cdn.example/c.gif', gif: true, stillUrl: 'https://cdn.example/c.jpg', project: { layers: [] } });
+    const onChange = vi.fn();
+    render(<Field label="Animated cover picture (a GIF from the thumbnail designer; moves until the video is played)" onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Make an animated cover' }));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith('https://cdn.example/c.gif'));
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ want: 'gif' }));
+  });
 });
