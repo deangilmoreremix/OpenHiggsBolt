@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 const SRC = resolve(__dirname, '../../../apps/video-outreach/src')
 const FILES = [
   'lib/outreach/research/itemShape.js', 'lib/outreach/research/facts.js', 'lib/outreach/research/siteObservations.js', 'lib/outreach/research/siteOpportunities.js',
-  'lib/outreach/research/scriptPrep.js', 'lib/outreach/research/selectedItem.js', 'lib/outreach/research/categories.js', 'lib/outreach/research/messagePack.js', 'lib/outreach/research/exportItems.js', 'lib/outreach/followUpText.js',
+  'lib/outreach/research/scriptPrep.js', 'lib/outreach/research/selectedItem.js', 'lib/outreach/research/categories.js', 'lib/outreach/research/messagePack.js', 'lib/outreach/research/exportItems.js', 'lib/outreach/research/approvedVars.js', 'lib/outreach/followUpText.js',
   'components/outreach/WebsiteInsights.js',
 ]
 const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1')
@@ -25,7 +25,7 @@ describe('no auto-send guard', () => {
     expect(code, `${file}: imports`).not.toMatch(FORBIDDEN_IMPORTS)
   })
   it('every import in these files stays inside the pure personalization modules', () => {
-    const allowed = /^(\.\.?\/)+(lib\/outreach\/)?(research\/)?(itemShape|facts|siteObservations|siteOpportunities|scriptPrep|messagePack|exportItems|profile|personalize|state|selectedItem|categories|followUp|followUpText)\.js$/
+    const allowed = /^(\.\.?\/)+(lib\/outreach\/)?(research\/|review\/)?(approvedVars|approvals|itemShape|facts|siteObservations|siteOpportunities|scriptPrep|messagePack|exportItems|profile|personalize|state|selectedItem|categories|followUp|followUpText)\.js$/
     for (const file of FILES) {
       const code = strip(readFileSync(resolve(SRC, file), 'utf8'))
       for (const m of code.matchAll(/from\s+'([^']+)'/g)) expect(m[1], `${file} imports ${m[1]}`).toMatch(allowed)

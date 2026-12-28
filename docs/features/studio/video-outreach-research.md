@@ -13,6 +13,12 @@ code:
   - apps/video-outreach/src/lib/outreach/research/categories.js
   - apps/video-outreach/src/lib/outreach/research/selectedItem.js
   - apps/video-outreach/src/lib/outreach/research/personalize.js
+  - apps/video-outreach/src/lib/outreach/research/approvedVars.js
+  - apps/video-outreach/src/components/outreach/ApprovedVarsCard.js
+  - apps/video-outreach/src/components/outreach/ReviewPanel.js
+  - apps/video-outreach/src/lib/outreach/review/trail.js
+  - apps/video-outreach/src/lib/outreach/prospectPage.js
+  - src/lib/landingPages/enhance/variants.js
   - docs/video-outreach/FEATURE_MATRIX.md
 ---
 
@@ -26,6 +32,10 @@ Reads each prospect's website and shows what was found with the page it came fro
 - **Scoped scans never claim more depth than they read.** A scoped scan does not raise the stored profile's depth (a Quick profile followed by a products-only Complete scan is still Quick, so a later full Complete request reads the whole site). What each scoped scan covered is kept in the stored entry (`scans`: kinds and depth). A first-ever scoped scan is marked partial and never answers a full request.
 - **Chosen item and script variables:** pick one product, service or offer per prospect (`selectedItem.js`) and use it in the script through the item variables.
 - **Resume, Retry failed, Stop:** a scan interrupted by a reload or lost connection can be resumed; the chosen kinds and the refresh intent are saved on the prospect's research record (`scope`, `refresh`), so Resume merges only those kinds into the earlier profile and records the changes the same way a direct run does.
+
+- **Details for pages and messages (approved variables):** nine details per prospect, each used only after you approve it or type it: price, headline, call-to-action text, booking link, purchase link, phone, email, address and brand colour (`approvedVars.js`, `ApprovedVarsCard.js`). Each approved value keeps the page it was read from and when (a typed one says so). Tokens: `{{price}}`, `{{headline}}`, `{{ctaText}}`, `{{bookingLink}}`, `{{purchaseLink}}`, `{{businessPhone}}`, `{{businessEmail}}`, `{{businessAddress}}`, `{{brandColor}}`. A missing or unapproved one drops its sentence in a script and shows the `[add: ...]` gap in the message pack's "Approved business details" item; a researched price older than a day is not used. Approvals live in `approved.vars`, so a new scan of the same website keeps them (a value the new scan no longer shows is flagged, not removed).
+- **Personal page variant:** an approved price, business headline, button text, booking and purchase links, brand colour and contact details go into that prospect's page variant (`prospectPage.js` re-checks them, `variants.js sanitizeVariant` checks them again on the server). Links must be https with no secret in the address; the phone and email are validated before the `tel:` / `mailto:` links are built; the colour must be `#rrggbb`; text has its HTML removed and a length cap. A fact that is not approved is simply absent from the variant. The chosen product's own price and links stay in scripts (VO-05).
+- **Approval history:** the Review card shows, per prospect, a compact "Approval history": when each item and each approved detail was approved, rejected or taken back, which research revision it was against, the note and where the value came from (at most 10 entries per item, kept with the existing review record; no new storage).
 
 ## Where in the app
 Video Outreach > Prospects step > Research card.
