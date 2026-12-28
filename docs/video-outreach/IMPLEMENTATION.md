@@ -71,6 +71,25 @@ All of this is on one branch and is additive. To remove it: revert the merge com
 
 ## VO-06: recording, audio, editing and export
 
+**Status: merged.** OpenHiggsBolt pull request 499 was merged into `main` as `a91ec48ff2cb32119e327feb554fda59ec161bbf` (head `c40f4b002`). remix-new-editor pull request 639 was merged into `develop` as `6e65b4096c86369826727e5ce89d760ecb3dbbbf`. Nothing in VO-06 is production-verified.
+
+### VO-06 carried forward
+
+**To VO-11 (Firefox, Safari, mobile)**
+- The live A/V sync fix needs insertable streams, which only Chromium has. Other browsers keep the old, slightly late, live monitor.
+- Web Locks are missing in old Safari, so two tabs can record at once there.
+- The File System Access save path exists only in Chromium; other browsers download.
+- WebCodecs / `VideoEncoder` support varies, so the export format and size options differ by browser.
+- `MediaRecorder` codecs differ (WebM VP8/VP9 and Opus in Chromium and Firefox, MP4 in Safari).
+
+**To VO-12 (final production verification and repository parity)**
+- Nothing in VO-06 has been run on go.smartvid.app or smartvid.app.
+- Real camera, microphone and screen runs: every recording so far used Chromium's fake devices and a canvas stand-in for the screen.
+- The live-sync offset on real devices: only a synthetic Chromium fixture was measured (about 7 ms after the fix).
+- Screen + Camera recovery and the File System Access write path in a real browser.
+- remix-new-editor: re-run the full build on the final commit and review the 8 stubbed imports. The 27 changed source files of pull request 639 were checked: 452 imports, 0 unresolved.
+- Lint and type errors that predate the branch: 36 `no-explicit-any` lint errors and 2 `tsc` errors.
+
 ### Recorder, recovery, teleprompter and presenter
 
 Evidence and details: [evidence/vo-06-recorder.md](evidence/vo-06-recorder.md). Levels: implemented / build-verified / browser-verified (synthetic: fake camera and microphone, canvas stand-in for the screen, stand-in host page) / production-verified (none yet).
@@ -154,3 +173,83 @@ Evidence: [evidence/vo-06-workflow.md](evidence/vo-06-workflow.md). One headless
 | Studio build | build-verified |
 | Tests | `npx vitest run apps/video-outreach tests/video-outreach tests/outreach`: 106 files passed, 1 skipped; 1128 tests passed |
 | Production (go.smartvid.app, smartvid.app) | not verified |
+
+
+## VO-07: free sound effects, background music and audio library
+
+Evidence: [evidence/vo-07-audio.md](evidence/vo-07-audio.md). Levels: unit / build / browser (synthetic: stand-in providers, host page, storage) / live-provider (**none**) / production (**none**).
+
+### Audit before the work
+
+| Area | State before | Where |
+|---|---|---|
+| Stock media picker | partial: Pixabay / Pexels video and image picker; no audio | `src/lib/editor/addons/stockBrowser.js` |
+| Openverse | partial: proxy returned audio records; studio never used them. A React audio picker existed for the personalization modal only | `netlify/functions/openverse.mjs`, `src/shared/personalization/OpenverseAudioPicker.tsx` |
+| Wikimedia Commons | partial: images only | `netlify/functions/wikimedia.mjs` |
+| Freesound | blocked: API terms need a commercial agreement; a page scraper exists for another studio and is not used here | `src/server/freesound.ts` |
+| Audio upload | existing: one background file | `EditorTools.js` |
+| Music controls | partial: file, volume | `editTools.js` |
+| Sound effects | missing | none |
+| Audio timeline tracks | existing: music and voiceovers as timeline clips | `editTools.js` `editProject` |
+| Mixing, fades, trim, loop, rate | existing in the composition (`trimBefore`, fades, volume keyframes) but not exposed | `TimelineComposition.jsx` |
+| Ducking | partial: only for generated templates | `lib/editor/agent/audioGen.js` |
+| FFmpeg audio processing | existing: finishing pass, loudness, voiceover remix | `mediaTools.js` |
+| Procedural sound | missing | none |
+| Licence / attribution | partial: `mediaLicense.js` for images; nothing stored per audio asset | `netlify/functions/_shared/mediaLicense.js` |
+| Caching | partial: none for audio search | none |
+
+### What was added (all inside the existing studio, no new service, no table)
+
+- `lib/outreach/audio/audioSearch.js`: Openverse and Wikimedia search through `/api/openverse` and `/api/wikimedia`, shared in-flight requests, 5 minute cache, 429 hold until Retry-After, length filter. `audioImport.js`: https only, no credentials, audio content type, 25 MB cap, retry on network or server errors, abort. `audioLicense.js`: allow-list (CC0, public domain, CC BY; BY-SA only if ticked; NC, ND, unknown never), per-asset licence record and the credits text. `audioMix.js`: music, effects and ducking as data, turned into timeline clips. `soundGen.js`: seeded procedural effects and musical pieces.
+- `components/outreach/AudioLibraryPane.js` (lazy chunk, with the generator) and `AudioControls.js`, wired into the existing Audio tab. Tabs: Background music, Sound effects, Ambient, Generated, Uploaded; debounced search, category chips, length and licence filters, one shared preview player, Add, Cancel, Show more.
+- `wikimedia.mjs` `/audio/search`; `openverse.mjs` forwards `excluded_source`.
+- `editTools.js`: `audio.sfx`, `audio.duck`, music `trimIn / fadeIn / fadeOut / loop / muted / at / license`; `deferredMix` hands effects to the FFmpeg pass with the voiceovers when that pass rearranges the video. `OutreachStudio.js`: speech ranges for ducking (captions, otherwise one silence scan per recording, cached).
+- The recipe is `draft.edit`, so audio choices, ducking and licence data are saved with the draft and with campaign templates and apply to each prospect's personalised version. No campaign engine was added.
+
+### Provider and licence matrix
+
+| Provider | API key for customers | Asset licences offered | Provider terms | Status |
+|---|---|---|---|---|
+| Openverse | none (anonymous, server proxy) | CC0, public domain, CC BY (BY-SA opt-in); `license_type=commercial,modification`; Freesound-sourced results excluded | anonymous rate limits apply | built; **not verified live** (429 from the sandbox) |
+| Wikimedia Commons | none | same allow-list, from the file's own licence metadata | request etiquette, rate limits | built; **not verified live** (429, upload host blocked); the `duration` field is unconfirmed |
+| Freesound | would need its own commercial API agreement | n/a | API terms are separate from asset licences and need authorisation | **disabled** (`PROVIDERS.freesound.enabled = false`); no request is made |
+| Generated here | none | original, no credit needed | none | built, tested |
+| Uploads | none | recorded as "your own file" | none | built |
+
+Provider API terms and asset licences are different things: a permissive asset licence does not authorise an API use that the provider's terms restrict, which is why Freesound stays off.
+
+### Free API and library table
+
+| Name | Purpose | Key | Licence | Decision |
+|---|---|---|---|---|
+| Openverse API | discovery of music and effects | no | API free, anonymous limits | used |
+| Wikimedia Commons API | public domain and CC audio | no | free API | used |
+| Freesound API | effects | would need one | commercial terms need an agreement | not enabled |
+| Web Audio API / OfflineAudioContext | preview, decode | no | browser | used (existing) |
+| FFmpeg.wasm | finishing pass, loudness, remix | no | existing dependency | used (existing) |
+| ZzFX | tiny procedural effects | no | MIT | **not added**: the studio's own seeded generator covers the effects and the musical pieces and is deterministic for tests |
+| Tone.js | sequencing and synths | no | MIT | **not added**: a real-time framework, not needed for short offline renders; size not measured here |
+
+### Attribution
+
+Each added asset stores title, creator, source URL, licence name and URL, the credit line and a modification note ("faded, looped, lowered under speech, mixed with other audio"). The Audio tab shows "Audio credits" with a Copy button. Generated sounds and your own uploads need no credit.
+
+### Evidence summary
+
+| Item | Level |
+|---|---|
+| Generator (every preset audible, seeded, loops join), licence rules, mix data, search, import, picker UI | unit: 47 new tests in `tests/video-outreach/audio`, 7 in `AudioLibrary.vitest.test.js`; scoped run `apps/video-outreach tests/video-outreach tests/outreach` plus the two proxy test files: 119 files passed, 1 skipped; 1265 tests passed, 1 skipped |
+| Studio build | build (exit 0); lazy chunks `soundGen` and `AudioLibraryPane` |
+| Picker, preview, add, licence record, credits, sound effects, ducking, loop, reload | browser (synthetic): 40 of 40 checks |
+| MP4 and WebM exports analysed with ffprobe / ffmpeg: ducking -9.1 dB, effects at 5.000 s and 7.300 s, loop repeats exactly, loudness -15.4 LUFS | browser (synthetic) |
+| Openverse and Wikimedia Commons answering real requests | live-provider: **not verified** |
+| Production | **none** |
+
+### Known limits
+
+- Neither live provider was reached from the sandbox (429, proxy block). Wikimedia `duration` is unconfirmed.
+- Music is rearranged with the video when the finishing pass reorders it; very long tracks are capped at 25 MB.
+- Ogg decoding on Safari and Firefox, and mobile behaviour: VO-11.
+- Share-alike results are opt-in and add a credit and licence obligation to the finished video.
+- Freesound stays disabled until its API terms are authorised.
+
