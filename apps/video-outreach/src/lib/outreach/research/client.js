@@ -18,12 +18,12 @@ const fail = (status, error, extra = {}) => ({ ok: false, status, error, ...extr
 export function createResearchClient({ fetchImpl = globalThis.fetch?.bind(globalThis), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => Date.now(), base = ENDPOINT } = {}) {
   const json = async (res) => { try { return await res.json(); } catch { return {}; } };
 
-  /** Begin (or reuse) a job. `jobId` makes a repeated start idempotent on the service side. */
-  async function start({ website, depth = 'quick', maxPages, categories, profileSections, includeAssets, jobId, signal }) {
+  /** Begin (or reuse) a job. `jobId` makes a repeated start idempotent on the service side. `cacheReuse: false` makes the service read the site again instead of answering from its stored result (an explicit refresh). */
+  async function start({ website, depth = 'quick', maxPages, categories, profileSections, includeAssets, cacheReuse, jobId, signal }) {
     let res;
     try {
       res = await fetchImpl(base, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal,
-        body: JSON.stringify({ websiteUrl: website, depth, ...(maxPages ? { maxPages } : {}), ...(categories?.length ? { categories } : {}), ...(profileSections?.length ? { profileSections } : {}), ...(includeAssets === false ? { includeAssets: false } : {}), ...(jobId ? { jobId } : {}) }) });
+        body: JSON.stringify({ websiteUrl: website, depth, ...(maxPages ? { maxPages } : {}), ...(categories?.length ? { categories } : {}), ...(profileSections?.length ? { profileSections } : {}), ...(includeAssets === false ? { includeAssets: false } : {}), ...(cacheReuse === false ? { cacheReuse: false } : {}), ...(jobId ? { jobId } : {}) }) });
     } catch (e) { return fail(0, e?.name === 'AbortError' ? 'cancelled' : 'could not reach the research service', { retryable: e?.name !== 'AbortError' }); }
     const body = await json(res);
     if (res.status === 429) return fail(429, 'too many requests, try again shortly', { retryable: true, retryAfter: Number(res.headers?.get?.('Retry-After')) || 60 });
