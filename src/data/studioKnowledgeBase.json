@@ -14533,11 +14533,11 @@
         "A chat-driven video editor: describe the finished video, or pick a starter such as Clean talking-head edit, Motion package, Long-form highlights, Product story, AI visual or Knowledge video",
         "A timeline you can also edit by hand, with a media panel (My Media, Sequences, Library, Transcript, Captions, Skills), a preview and tracks",
         "Opens in its own frame inside this app. While the editor is not hosted for the site, the tab shows SmartChat is not available yet and loads nothing",
-        "Signs you in to your own editor, and pauses it when nobody is using it: after 5 minutes hidden or 15 minutes without input. Resume reopens it",
+        "For paying customers (a SmartVideo GO purchase or another paid upgrade). Signs you in to your own editor, and pauses it when nobody is using it: after 5 minutes hidden or 15 minutes without input. Resume reopens it",
         "Buttons use the outline-only SmartVideo GO design: a transparent surface, a thin border, and cyan text on the primary action"
       ],
       "shortDescription": "Describe the video edit you want in chat, let the agent work on a timeline, then fine-tune it by hand: cut, trim, caption and export. SmartChat opens inside this app once it is hosted for your site; until then the tab says it is not available yet.",
-      "fullDescription": "SmartChat is a video editor you talk to. You describe what you want, the agent edits on a timeline, and you can take over at any point with the normal editing tools. It is the OpenChatCut editor, shown here with SmartVideo GO's colours and buttons. The editor needs its own server for projects and the agent, so it runs on its own address and this tab frames it. When that address is not set up for the site, the tab shows the message SmartChat is not available yet and loads nothing. When it is set up, the tab signs you in and shows Loading SmartChat… until the editor loads; if it does not load, a Retry button appears. A tab hidden for 5 minutes, or unused for 15, shows SmartCut is paused with a Resume button. This guide covers the tab and how it behaves today. The editor's own screens and what its agent can do are described only in general terms because they live in the hosted editor, not in this app.",
+      "fullDescription": "SmartChat is a video editor you talk to. You describe what you want, the agent edits on a timeline, and you can take over at any point with the normal editing tools. It is the OpenChatCut editor, shown here with SmartVideo GO's colours and buttons. The editor needs its own server for projects and the agent, so it runs on its own address and this tab frames it. When that address is not set up for the site, the tab shows the message SmartChat is not available yet and loads nothing. SmartChat is for paying customers: it needs a SmartVideo GO purchase or another paid upgrade on your account. A free account sees an Unlock button instead. When it is set up, the tab signs you in and shows Loading SmartChat… until the editor loads; if it does not load, a Retry button appears. A tab hidden for 5 minutes, or unused for 15, shows SmartCut is paused with a Resume button. This guide covers the tab and how it behaves today. The editor's own screens and what its agent can do are described only in general terms because they live in the hosted editor, not in this app.",
       "whenToUse": [
         "You want to edit a video by describing the result instead of working every control yourself",
         "You want an agent to do a first cut, captions or a motion package, and then adjust it on a timeline",
@@ -14565,7 +14565,7 @@
           "restrictions": "Retry signs you in again; it cannot fix an editor that is down."
         }
       ],
-      "howToUse": "Open SmartChat from Finish > Edit in the studio menu. If you see SmartChat is not available yet, the editor is not hosted for this site and there is nothing to do yet. If you see Loading SmartChat…, wait for the editor to load; if a Retry button appears, click it. If you see SmartCut is paused, click Resume.",
+      "howToUse": "Open SmartChat from Finish > Edit in the studio menu. It needs a paid account; a free account is offered Unlock. If you see SmartChat is not available yet, the editor is not hosted for this site and there is nothing to do yet. If you see Loading SmartChat…, wait for the editor to load; if a Retry button appears, click it. If you see SmartCut is paused, click Resume.",
       "howToSteps": [
         "Open the studio menu and go to Finish, then Edit, then SmartChat (or go to /studio/smartchat).",
         "If the tab says SmartChat is not available yet, the editor is not set up for this site. Check back later.",
@@ -14786,8 +14786,6 @@
       "notConfirmed": [
         "Where and when the editor will be hosted",
         "Which AI models the hosted editor's agent offers, and what it costs",
-        "Whether SmartChat will need a paid plan or add-on",
-        "How a signed-in customer will reach their own workspace in the editor",
         "What formats and lengths the hosted editor can import and export",
         "Whether finished exports are added to this app's Library"
       ],

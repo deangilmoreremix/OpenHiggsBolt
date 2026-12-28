@@ -59,7 +59,7 @@ const STYLE = `
 
 const NOTICES = {
   signin: { title: 'Sign in to use SmartChat', body: 'Your projects and media are kept under your SmartVideo GO account.', action: 'Sign in' },
-  locked: { title: 'SmartChat is included with SmartVideo GO', body: 'Unlock SmartVideo GO to edit videos with SmartChat.', action: 'Unlock' },
+  locked: { title: 'SmartChat is included with paid SmartVideo GO access', body: 'Buy SmartVideo GO, or restore your purchase, to edit videos with SmartChat.', action: 'Unlock' },
   unavailable: { title: 'SmartChat is not available yet', body: 'The editor is not connected to this site yet. Please check back soon.' },
   failed: { title: 'SmartChat did not load', body: 'The editor did not respond. Check your connection and try again.', action: 'Retry' },
   paused: { title: 'SmartCut is paused', action: 'Resume' },

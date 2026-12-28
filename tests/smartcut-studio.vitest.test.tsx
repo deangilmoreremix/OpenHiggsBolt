@@ -142,13 +142,20 @@ describe('SmartChat: opening', () => {
   it('on 403 shows why and opens the upgrade window once', async () => {
     answers = [[403, { error: 'PAYMENT_REQUIRED' }]]
     await mount()
-    expect(text()).toContain('SmartChat is included with SmartVideo GO')
+    expect(text()).toContain('SmartChat is included with paid SmartVideo GO access')
     expect(frame()).toBeNull()
     expect(openUpgradeModal.mock.calls).toEqual([['smartchat']])
     await authBecomes({})
     expect(openUpgradeModal).toHaveBeenCalledTimes(1)
     await click('Unlock')
     expect(openUpgradeModal).toHaveBeenCalledTimes(2)
+  })
+
+  it('the upgrade window it opens sells SmartVideo GO at the pricing section', async () => {
+    const { default: fs } = await import('node:fs')
+    const modal = fs.readFileSync('src/access/UpgradeModal.tsx', 'utf8')
+    expect(modal).toContain("process.env.NEXT_PUBLIC_SMARTVIDEO_GO_CHECKOUT_URL || '/#pricing'")
+    expect(fs.readFileSync('components/landing/LandingPage.js', 'utf8')).toContain('<section id="pricing"')
   })
 
   it('says it is not available yet on 503 not_configured', async () => {

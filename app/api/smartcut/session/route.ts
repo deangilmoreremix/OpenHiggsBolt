@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { entitlementForbiddenResponse, requireApiEntitlement } from '@/access/apiRequireEntitlement'
-import { ENTITLEMENTS } from '@/access/entitlements'
+import { entitlementForbiddenResponse } from '@/access/apiRequireEntitlement'
+import { ENTITLEMENTS, isQualifyingStatus, type AccessState } from '@/access/entitlements'
+import { resolveSmartVideoAccessForUser } from '@/access/resolveAccess'
 // One signer for both sides: the editor's gate on Beam verifies tokens with this same file (apps/openchatcut/hosted).
 import { signToken } from '../../../../apps/openchatcut/hosted/token.mjs'
 
@@ -12,8 +13,7 @@ export const runtime = 'nodejs'
  * POST /api/smartcut/session → { url }
  *
  * Single sign-on for the hosted SmartChat editor (apps/openchatcut, served from its own origin behind hosted/gate.mjs). The editor has no
- * login page: this is how a customer gets in. The customer must be signed in with Clerk and have SmartVideo GO access (or be the super
- * user). The reply is a URL on the editor carrying a one-use token signed for 60 seconds; the tab loads it in its frame and the gate
+ * login page: this is how a customer gets in. The customer must be signed in with Clerk and have paid (or be the super user). The reply is a URL on the editor carrying a one-use token signed for 60 seconds; the tab loads it in its frame and the gate
  * sets its own session cookie.
  *
  * Environment (server only): SMARTCUT_SSO_SECRET (>= 32 random characters, the same value as the Beam secret of that name) and
@@ -34,22 +34,30 @@ export function smartcutOrigin(env: Record<string, string | undefined> = process
   }
 }
 
+/**
+ * Paid users only. Base SmartVideo GO access (hasSmartVideoGo, state 'paid') is true for every signed-in account and each editor costs
+ * server time and disk, so it does not count: the customer's row must be in good standing AND grant something.
+ */
+function hasPaid(access: AccessState | null): boolean {
+  if (!access) return false
+  if (access.isSuperUser) return true
+  return isQualifyingStatus(access.status) && Object.values(access.entitlements || {}).some((v) => v === true)
+}
+
 export async function POST() {
-  let userId: string | null = null
+  let userId: string | null
   try {
-    const gate = await requireApiEntitlement(ENTITLEMENTS.SMARTVIDEO_GO)
-    if (!gate.allowed) {
-      if (gate.status === 401) return reply({ error: 'UNAUTHENTICATED' }, 401)
+    userId = (await auth()).userId
+    if (!userId) return reply({ error: 'UNAUTHENTICATED' }, 401)
+    if (!hasPaid(await resolveSmartVideoAccessForUser(userId))) {
       const refused = entitlementForbiddenResponse(ENTITLEMENTS.SMARTVIDEO_GO)
       refused.headers.set('Cache-Control', 'no-store')
       return refused
     }
-    userId = (await auth()).userId
   } catch (err) {
     console.error('[smartcut-session] access check failed:', err instanceof Error ? err.message : err)
     return reply({ error: 'clerk_unavailable' }, 502)
   }
-  if (!userId) return reply({ error: 'UNAUTHENTICATED' }, 401)
 
   const secret = process.env.SMARTCUT_SSO_SECRET
   const origin = smartcutOrigin()

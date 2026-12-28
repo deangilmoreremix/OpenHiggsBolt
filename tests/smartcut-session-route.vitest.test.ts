@@ -1,5 +1,5 @@
 /**
- * POST /api/smartcut/session: only a signed-in customer with SmartVideo GO access gets a one-use URL on the hosted SmartChat editor.
+ * POST /api/smartcut/session: only a paying customer (or the super user) gets a one-use URL on the hosted SmartChat editor.
  * Tokens are checked with the editor gate's own verifier (apps/openchatcut/hosted/token.mjs), so the two sides cannot drift apart.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -21,12 +21,17 @@ const SECRET = 'x'.repeat(48)
 const ORIGIN = 'https://editor.example.test'
 const ENV = { SMARTCUT_SSO_SECRET: SECRET, SMARTCUT_URL: `${ORIGIN}/` }
 
+// What resolveSmartVideoAccessForUser returns. hasSmartVideoGo is true for every signed-in account, so it must not count.
+const access = (over: Record<string, unknown> = {}) => ({
+  status: 'active', entitlements: { smartvideo_go: true }, hasSmartVideoGo: true, isSuperUser: false, ...over,
+})
+
 let saved: NodeJS.ProcessEnv
 beforeEach(() => {
   saved = { ...process.env }
   Object.assign(process.env, ENV)
   auth.mockReset().mockResolvedValue({ userId: 'user_123' })
-  resolveSmartVideoAccessForUser.mockReset().mockResolvedValue({ hasSmartVideoGo: true, isSuperUser: false })
+  resolveSmartVideoAccessForUser.mockReset().mockResolvedValue(access())
 })
 afterEach(() => { process.env = saved; vi.restoreAllMocks() })
 
@@ -42,16 +47,32 @@ describe('POST /api/smartcut/session', () => {
     expect(res.headers.get('cache-control')).toBe('no-store')
   })
 
-  it('403 PAYMENT_REQUIRED without SmartVideo GO access', async () => {
-    resolveSmartVideoAccessForUser.mockResolvedValue({ hasSmartVideoGo: false, isSuperUser: false })
+  it.each([
+    ['a free account with no row (base SmartVideo GO, state paid)', access({ status: 'inactive', entitlements: {} })],
+    ['a row whose status is inactive', access({ status: 'inactive' })],
+    ['an expired purchase', access({ status: 'expired' })],
+    ['a revoked purchase', access({ status: 'revoked' })],
+    ['a preview row', access({ status: 'preview' })],
+    ['an active row with nothing granted', access({ entitlements: {} })],
+    ['an active row with only false values', access({ entitlements: { smartvideo_go: false, founders: false } })],
+    ['no access record', null],
+  ])('403 PAYMENT_REQUIRED for %s', async (_name, record) => {
+    resolveSmartVideoAccessForUser.mockResolvedValue(record)
     const res = await POST()
     expect(res.status).toBe(403)
-    expect(await res.json()).toMatchObject({ error: 'PAYMENT_REQUIRED', entitlement: 'smartvideo_go' })
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    expect(await res.json()).toMatchObject({ error: 'PAYMENT_REQUIRED', upgradeRequired: true })
   })
 
-  it('lets the super user through', async () => {
-    resolveSmartVideoAccessForUser.mockResolvedValue({ hasSmartVideoGo: false, isSuperUser: true })
+  it.each([
+    ['an active purchase', access()],
+    ['a lifetime purchase', access({ status: 'lifetime', entitlements: { founders: true } })],
+    ['any other product', access({ entitlements: { video_outreach: true } })],
+    ['the super user with no row', access({ status: 'inactive', entitlements: {}, isSuperUser: true })],
+  ])('admits %s', async (_name, record) => {
+    resolveSmartVideoAccessForUser.mockResolvedValue(record)
     expect((await POST()).status).toBe(200)
+    expect(resolveSmartVideoAccessForUser).toHaveBeenCalledWith('user_123')
   })
 
   it('502, not 403, when the purchase cannot be checked', async () => {
