@@ -690,6 +690,27 @@ What the exports show (frame colour of the presenter is blue, a recorded clip is
 
 **Review round 5.** The mouth check now scans the video the campaign publishes (`draft.video`: the applied edit when there is one, else the original) and measures the greeting window from that video's duration; its stamp includes the effective url and duration, so applying or changing an edit drops an old result. The eye-contact check and the sound check still read the original recording (`source()`): they judge the presenter's recording for editing and recording quality, not the published greeting window, so they are not the same mismatch and were left as they are.
 
+## VO-05 review fixes (PR 493)
+
+Review findings on the research card, all in `apps/video-outreach/src/lib/outreach/research/`. No new dependency, key, migration or deployment; the Scrapling worker is not changed or deployed.
+
+| Finding | Repair | Where |
+|---|---|---|
+| P1. New research controls not in the feature registry | Research feature page lists the controls and code paths; `node scripts/build-feature-index.mjs` re-run | `docs/features/studio/video-outreach-research.md`, feature index |
+| P2. Refresh / repeated Look again reused the service cache | `client.start({ cacheReuse })` sends `cacheReuse: false` (the field the discover-assets route and the worker's `cache_reuse` already support); the runner passes it whenever `refresh` is true (an explicit refresh, or any scoped scan) | `client.js`, `runner.js` `runGroup` |
+| P2. Quick then products-only Complete scan was stored as full-profile depth | New `install()` in the runner: a scoped reading keeps the stored depth (`prev.depth`) and appends `{ kinds, depth, at }` to `scans`; with nothing earlier it is stored partial | `runner.js` |
+| P2. Scoped selection lost on resume | `begin()` saves `scope` (kinds) and `refresh` on the record; `resume()` reads them and goes through the same `install()` (scoped merge, partial handling, change recording) | `state.js`, `runner.js` |
+
+### Evidence (honest labels)
+
+| Check | Result | Kind |
+|---|---|---|
+| `tests/outreach/research/reviewfix3.vitest.test.ts` (6): cacheReuse sent only on refresh/scoped, depth after Quick then products-only Complete (three requests), scope saved on the record, resume merges only the chosen kinds without erasing, first scoped scan stays partial after resume. All 6 fail on the previous code. | pass | unit |
+| Scoped run `npx vitest run apps/video-outreach tests/video-outreach tests/outreach netlify/functions`: 196 files passed, 1 skipped; 2246 tests passed, 1 skipped (includes the 6 new) | pass | unit |
+| eslint on the changed files: exit 0; `VITE_SUPABASE_URL=https://sb.test npx vite build` in `apps/video-outreach`: exit 0 | pass | lint / build |
+| `python -m pytest services/scrapling-worker`: not runnable here (the `scrapling` package is not installed and no dependency was added); the worker is not changed | not run | n/a |
+| Not verified: a live worker or deployed discovery route (no deployment was made) | not verified | n/a |
+
 ## Recorder JSX runtime in the studio build
 
 The full-screen recorder (`src/features/recorder`, `.tsx`) is written for the automatic JSX runtime, and several files use JSX with no React value import (`RescanDevices.tsx` imports nothing from React as a value; `RecordingView.tsx` has only `import type React`). The studio is built by `apps/video-outreach/vite.config.mjs` (root script `build:video-outreach`), which has no React plugin, and the folder has no `tsconfig.json`, so esbuild emitted bare `React.createElement` and the recorder threw `ReferenceError: React is not defined` as soon as it opened. `vite.config.mjs` now sets `esbuild: { jsx: 'automatic' }`; files that import React are unaffected. `tests/video-outreach/recorder/jsxRuntime.vitest.test.js` transforms every recorder `.tsx` with that config and fails on any unbound `React.*`. Checked in Chromium against the built studio: before, "React is not defined" and no recorder; after, the recorder opens and `recorder-vo08-reopen.cjs` passes 11 of 11 (Chromium fake camera, stand-in host; not production).

@@ -76,6 +76,12 @@ const rows = [
   ['VO-V13', 'Brand overlays', 'Backgrounds', 'new', [`${A}lib/outreach/scenes.js`, `${R}scenes.js`, `${A}components/outreach/ScenesPanel.js`], [`${T}scenes.vitest.test.ts`, `${T}scenespanel.vitest.test.ts`], 'Pictures in the video > Brand overlay', 'unit', 'Their logo (the one you approved) in a free corner; a prospect without one gets no overlay.'],
   ['VO-V14', 'Background preview', 'Backgrounds', 'enhanced', [PANEL], t('panel'), 'Research card image previews before Use', 'component', 'Images are previewed before choosing, and a note says what background each prospect will get, including a failed capture.'],
   // ---- Scripts
+  // VO-05 (2026-12-27): the shared Scrapling discovery reaching Outreach and Video Pages. Stand-in evidence is a contract-shaped fixture, never worker output.
+  ['VO-I01', 'The product or service a video is about', 'Discovery integration', 'new', [`${R}selectedItem.js`, `${R}personalize.js`, `${R}facts.js`, PANEL], t('selectedItem', 'vo05panel'), 'Research card > Details > The product / service this video is about', 'component', 'Choosing an item approves it with the details its own page published (description, price as printed, buy or booking link). A price older than a day is left out unless typed. Nothing is used before the choice, and a rescan that changes a detail is shown, not applied.'],
+  ['VO-I02', 'Look again at only some kinds of content', 'Discovery integration', 'new', [`${R}categories.js`, `${R}runner.js`, `${R}client.js`, PANEL], t('categories', 'vo05panel'), 'Research card > Look again at only some kinds of content', 'component', 'Sends the ticked kinds (same twelve as the personalization modal) and replaces only those in the stored profile; approvals, the chosen item and rejected pictures are kept. A first partial reading is marked partial and never answers a full request.'],
+  ['VO-I03', 'Everything the worker publishes reaches the Outreach profile', 'Discovery integration', 'enhanced', [`${R}profile.js`, `${R}diff.js`], t('beamAdapter'), 'Research card > What was found', 'contract', 'Item pages, buy and booking links, price parts, offer links and dates, people, calls to action, headlines, extra contact points and video titles are now kept with their source page. Verified against a fixture written from schemas.py, not against the deployed worker.'],
+  ['VO-I04', 'Finished discovery jobs are read from the saved row', 'Discovery integration', 'enhanced', ['app/api/personalization/discover-assets/route.ts', 'netlify/functions/_personalization/app/api/personalization/discover-assets/route.ts', `${R}client.js`], ['tests/discover-assets-no-wake.vitest.test.ts', ...t('categories')], 'Behind the research card, the modal and Video Pages', 'unit', 'A finished job is no longer re-read from the worker (which would wake a scaled-to-zero worker); Outreach now polls the same /status route as the modal and Video Pages and reads a Stop as a stop. Scale-to-zero itself is not measured here.'],
+  ['VO-I05', 'The chosen item\'s description goes to the prospect\'s page', 'Discovery integration', 'enhanced', ['apps/video-outreach/src/lib/outreach/personalPage.js'], t('selectedItem'), 'Generate & share > Personal pages', 'component', 'Only the chosen product or service name and the description its page published go to the page variant. Price, the prospect\'s buy and booking links and pictures stay out, and the sender\'s own links are never replaced.'],
   ['VO-S01', 'Business-specific scripts', 'Scripts', 'new', [`${R}personalize.js`, PANEL], t('personalize', 'panel'), 'Research card > Script templates', 'component', ''],
   ['VO-S02', 'Personalized introductions', 'Scripts', 'enhanced', [`${A}lib/outreach/draft.js`, `${R}personalize.js`], t('personalize', 'panel'), 'Greeting and email text', 'component', ''],
   ['VO-S03', 'Product scripts', 'Scripts', 'new', [`${R}personalize.js`], t('personalize'), 'Script templates (needs an approved product)', 'unit', ''],
@@ -191,6 +197,9 @@ const STATE_OVERRIDES = {
   'VO-T13': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
   'VO-T14': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
   'VO-V17': ['runtime-verified-standin', 'docs/outreach/browser-results/thumbnails.json'],
+  'VO-I01': ['runtime-verified-standin', 'docs/outreach/browser-results/vo05.json'],
+  'VO-I02': ['runtime-verified-standin', 'docs/outreach/browser-results/vo05.json'],
+  'VO-I05': ['runtime-verified-standin', 'docs/outreach/browser-results/vo05.json'],
   // Need something unapplied.
   'VO-O06': ['deployment-blocked', WORKER_REDEPLOY],
   'VO-O07': ['deployment-blocked', WORKER_REDEPLOY],
@@ -220,9 +229,9 @@ for (const it of items) {
   if (it.status === 'partial' && !it.gap) problems.push(`${it.id}: partial must state what is missing`);
   if (it.status === 'not_implemented' && it.tests.length) problems.push(`${it.id}: not_implemented must not list tests`);
 }
-const expected = { P: 18, B: 12, V: 17, S: 15, T: 14, L: 17, C: 20, O: 15 };
+const expected = { I: 5, P: 18, B: 12, V: 17, S: 15, T: 14, L: 17, C: 20, O: 15 };
 for (const [k, n] of Object.entries(expected)) { const c = items.filter((i) => i.id.startsWith(`VO-${k}`)).length; if (c !== n) problems.push(`VO-${k}: expected ${n} items, found ${c}`); }
-if (items.length !== 128) problems.push(`expected 128 items (104 original + 24 added 2026-12-13), found ${items.length}`);
+if (items.length !== 133) problems.push(`expected 133 items (104 original + 24 added 2026-12-13 + 5 added by VO-05), found ${items.length}`);
 
 const count = (s) => items.filter((i) => i.status === s).length;
 const summary = Object.fromEntries(STATUSES.map((s) => [s, count(s)]));
