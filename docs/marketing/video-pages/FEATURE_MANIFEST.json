@@ -775,7 +775,7 @@
       "area": "Leads",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/formRules.js, puck/components.jsx (LeadFormBody)",
-      "tests": "videoPagesRender.test.jsx, enhanceFormsSales.test.js",
+      "tests": "videoPagesRender.test.jsx, enhanceFormsSales.test.js, t06ClientWiring.test.jsx, features-t06-leads.cjs",
       "verification": "unit+dom+browser",
       "limitation": "",
       "advertisable": true
@@ -851,8 +851,8 @@
       "title": "Appointment Booking",
       "area": "Leads",
       "status": "existing",
-      "source": "existing calendar embed",
-      "tests": "existing tests",
+      "source": "existing calendar embed; puck/ctaPresets.js + CtaPresetFields.jsx (Book a call preset), formOptions.jsx (afterSubmitPlan booking button)",
+      "tests": "existing tests, t06ClientWiring.test.jsx, features-t06-leads.cjs",
       "verification": "existing",
       "limitation": "Confirmed bookings need a booking integration and server-side confirmation.",
       "advertisable": false
@@ -863,7 +863,7 @@
       "area": "Leads",
       "status": "implemented",
       "source": "server/leadStore.js (storeLead, withRepeatCounts), formRules.js (submissionId), app/api/landing-pages/[id]/lead/route.ts, LeadsTab.tsx",
-      "tests": "interactionsServer.test.js, conversionPath.test.js, videoPagesRender.test.jsx",
+      "tests": "interactionsServer.test.js, conversionPath.test.js, videoPagesRender.test.jsx, t06ClientWiring.test.jsx, features-t06-leads.cjs",
       "verification": "unit+dom",
       "limitation": "Needs supabase/migrations/20261210120000_landing_page_interactions.sql applied (not applied by this change); until then the lead and event routes fall back to the old shape and the panel shows totals only. Not checked in a browser. Repeat policy: the same submission id, or an identical resend by the same e-mail within 10 minutes, is stored once; any other repeat is stored and flagged in the Leads list.",
       "advertisable": false
