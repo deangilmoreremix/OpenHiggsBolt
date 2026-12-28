@@ -49,6 +49,7 @@ const explain = (e: unknown): string => {
 export const clerkUserId = (): string | null => { try { return (globalThis as { Clerk?: { user?: { id?: string } } }).Clerk?.user?.id || null } catch { return null } }
 
 /** The table through the app's signed-in client; null where the app has no such client (the browser copy is then all there is). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function appRemote(loadClient: (uid: string) => Promise<any>): DesignRemote {
   return {
     async list(uid) {

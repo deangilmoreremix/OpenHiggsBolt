@@ -11,7 +11,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import { ACCOUNT_LIBRARY_CHANGED, liveStudioHistory, listAccountGenerations } from '@/src/lib/accountGenerations.js';
 import {
-  LATEST_CREATION_EMPTY_HINT,
   PERSONALIZE_CHROME_STUDIOS,
   latestCreationToPersonalizeOptions,
 } from '@/shared/personalization/latestCreation';
@@ -19,7 +18,6 @@ import {
 // The prompt-bar look, shared by the studios' own buttons and this one.
 export const PERSONALIZE_TOOLBAR_CLASS =
   'h-[38px] px-2 flex items-center gap-1 shrink-0 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30';
-export const PERSONALIZE_TOOLBAR_DISABLED_CLASS = 'opacity-50 cursor-not-allowed hover:bg-[#16161a]/60';
 
 export const PersonalizeSparkIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -70,13 +68,11 @@ export function useLatestCreationOptions(studioTab, originStudio) {
  * @param {string} props.studioTab shell tab id (a key of PERSONALIZE_CHROME_STUDIOS), or any id when `originStudio` is given
  * @param {string} [props.originStudio] overrides the origin studio recorded on the project
  * @param {string} [props.className]
- * @param {string} [props.disabledClassName]
  */
 export default function LatestCreationPersonalize({
   studioTab,
   originStudio,
   className = PERSONALIZE_TOOLBAR_CLASS,
-  disabledClassName = PERSONALIZE_TOOLBAR_DISABLED_CLASS,
 }) {
   const options = useLatestCreationOptions(studioTab, originStudio);
 
@@ -84,8 +80,6 @@ export default function LatestCreationPersonalize({
     <PersonalizeToolbarAction
       options={options}
       className={className}
-      disabledClassName={disabledClassName}
-      emptyHint={LATEST_CREATION_EMPTY_HINT}
     >
       <PersonalizeSparkIcon />
       Personalize
