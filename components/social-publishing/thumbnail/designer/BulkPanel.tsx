@@ -11,7 +11,7 @@ import { exportProjectPreferWorker } from './personalized/workerRender';
 import type { DesignProject, ImageLayer } from './model';
 import type { RenderAssets } from './render';
 import {
-  BULK_FIELDS, CSV_TEMPLATE, FIELD_CHOICES, MAX_BULK_ROWS, compileThumbnail, contactData, contactsFromTable, savedContactsTable, findDuplicates, guessMapping, manifestCsv,
+  BULK_FIELDS, CSV_TEMPLATE, FIELD_CHOICES, MAX_BULK_ROWS, compileThumbnail, contactData, templateForContact, contactsFromTable, savedContactsTable, findDuplicates, guessMapping, manifestCsv,
   clearJob, getTemplate, jobProgress, loadJob, parseTable, retryable, runBatch, saveJob, type BatchResult, type BulkJob, type BulkContact, type BulkFieldId, type BulkMapping, type ManifestRow, type ThumbData, type ThumbTemplate,
 } from './personalized';
 import type { Measure } from './model';
@@ -31,11 +31,13 @@ const save = (blob: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 };
 
-export function BulkPanel({ template: tplProp, baseData: baseProp, width: wProp, height: hProp, measure }: { template: ThumbTemplate | null; baseData: ThumbData | null; width: number; height: number; measure: Measure }) {
+export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp, width: wProp, height: hProp, measure }: { custom?: { name: string; project: DesignProject } | null; template: ThumbTemplate | null; baseData: ThumbData | null; width: number; height: number; measure: Measure }) {
   // A batch brought back after a reload keeps the layout, size and campaign details it was made with, whatever the designer has open now.
   const [resumed, setResumed] = useState<{ template: ThumbTemplate; base: ThumbData | null; width: number; height: number } | null>(null);
   const template = resumed?.template ?? tplProp;
-  const ready = !!template;
+  /** Your own template (a saved design with fields) for this run. It sets the size and layout; a resumed batch keeps its built-in layout. */
+  const useCustom = !!custom && !resumed;
+  const ready = useCustom || !!template;
   const baseData = resumed ? resumed.base : baseProp;
   const width = resumed?.width ?? wProp;
   const height = resumed?.height ?? hProp;
@@ -78,7 +80,7 @@ export function BulkPanel({ template: tplProp, baseData: baseProp, width: wProp,
 
   // Keep the batch in this browser as it changes, so a reload can pick it up where it stopped.
   useEffect(() => {
-    if (!template || table.length < 2) return;
+    if (!template || useCustom || table.length < 2) return;
     const t = setTimeout(() => {
       const rows: BulkJob['rows'] = {};
       for (const [k, r] of Object.entries(results)) {
@@ -90,7 +92,7 @@ export function BulkPanel({ template: tplProp, baseData: baseProp, width: wProp,
       void saveJob({ v: 1, id: jobId.current, templateId: template.id, width, height, base, text, mapping, wording, overrides, removed: [...removed], format, rows, createdAt: Date.now(), updatedAt: Date.now() });
     }, 700);
     return () => clearTimeout(t);
-  }, [template, table, text, mapping, wording, overrides, removed, format, results, baseData, width, height]);
+  }, [template, useCustom, table, text, mapping, wording, overrides, removed, format, results, baseData, width, height]);
 
   const resume = useCallback((j: BulkJob) => {
     const tpl = getTemplate(j.templateId);
@@ -132,9 +134,25 @@ export function BulkPanel({ template: tplProp, baseData: baseProp, width: wProp,
 
   /** One contact: lay the template out with their values, load only the pictures they have (shared by address between contacts), draw, encode. */
   const makeOne = useCallback(async (c: BulkContact): Promise<Made> => {
-    if (!template) throw new Error('Pick a layout first.');
+    if (!template && !useCustom) throw new Error('Pick a layout first.');
     const b = built.get(c.key) ?? contactData(c, baseData, wording);
     if (b.errors.length) throw new Error(b.errors[0]);
+    if (useCustom && custom) {
+      // Your template: this contact's values and own logo / website picture go in; a slot they have nothing for is left out.
+      const ct = templateForContact(custom.project, b.data, measure);
+      const assets: RenderAssets = {};
+      const srcs = new Set<string>();
+      for (const l of ct.project.layers) if (l.kind === 'image' && !l.hidden && l.src) srcs.add(l.src);
+      if (ct.project.background.imageSrc) srcs.add(ct.project.background.imageSrc);
+      for (const src of srcs) {
+        try { assets[src] = await image(src); } catch { throw new Error('A picture could not be loaded. Check the link, or replace it with an uploaded picture.'); }
+      }
+      const out = await exportProjectPreferWorker(ct.project, assets, { format, maxBytes: MAX_BYTES });
+      const note = [...b.warnings, ...(ct.left.length ? [`No ${ct.left.map((x) => (x === 'logo' ? 'logo' : 'website picture')).join(' or ')} for this contact, so that spot is left out`] : []),
+        ...(ct.shrunk.length ? [`${ct.shrunk.join(' and ')} ${ct.shrunk.length > 1 ? 'were' : 'was'} made smaller to fit`] : []), ...(ct.overflow.length ? [`${ct.overflow.join(' and ')} ${ct.overflow.length > 1 ? 'are' : 'is'} still very long at the smallest size, so it may be cut`] : [])].join('; ');
+      return { blob: out.blob, width: out.width, height: out.height, bytes: out.blob.size, note };
+    }
+    if (!template) throw new Error('Pick a layout first.');
     let compiled = compileThumbnail(template, b.data, { width, height, measure, headline: b.data.headline || undefined, subtitle: b.data.subtitle || undefined });
     const wanted = (p: typeof compiled.project) => {
       const list = p.layers.filter((l): l is ImageLayer => l.kind === 'image').map((l) => l.src);
@@ -153,7 +171,7 @@ export function BulkPanel({ template: tplProp, baseData: baseProp, width: wProp,
     const out = await exportProjectPreferWorker(compiled.project, assets, { format, maxBytes: MAX_BYTES });
     const note = [...b.warnings, ...(compiled.missing.length ? [`No ${compiled.missing.join(', ')} for this contact, so that spot is left empty`] : [])].join('; ');
     return { blob: out.blob, width: out.width, height: out.height, bytes: out.blob.size, note };
-  }, [template, built, baseData, wording, width, height, measure, format]);
+  }, [template, useCustom, custom, built, baseData, wording, width, height, measure, format]);
 
   const run = useCallback(async (only?: BulkContact[]) => {
     if (!ready || running) return;
@@ -223,7 +241,8 @@ export function BulkPanel({ template: tplProp, baseData: baseProp, width: wProp,
           <button type="button" onClick={() => { void clearJob(); setKept(null); }} className="rounded-lg px-3 py-1 text-white/60 hover:bg-white/10">Discard</button>
         </div>
       )}
-      {template && <p className="text-[11px] text-white/70">Layout: <strong>{template.name}</strong> at {width} × {height}.</p>}
+      {useCustom && custom && <p className="text-[11px] text-white/70" data-testid="bulk-custom">Your template: <strong>{custom.name}</strong> at {custom.project.width} × {custom.project.height}. Each contact&rsquo;s own values, logo and website picture are used.</p>}
+      {!useCustom && template && <p className="text-[11px] text-white/70">Layout: <strong>{template.name}</strong> at {width} × {height}.</p>}
 
       <div className="grid grid-cols-1 gap-2 rounded-lg p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="bulk-wording">
         <p className="text-[11px] font-semibold text-white/80">Wording for everyone<Hint tip={{ title: 'Fields in your wording', body: 'Write the headline once and drop in fields such as the first name or business name; each contact gets their own. If a contact does not have a field, that line falls back to the layout\'s own wording instead of showing a blank or a placeholder. A headline column in your list wins over this.' }} /></p>

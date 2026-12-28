@@ -65,6 +65,8 @@ export interface ThumbnailDesignerProps {
   /** Open on the "Edit a region" panel. */
   openEditRegion?: boolean;
   onDone: (result: DesignerResult) => void;
+  /** A host that wants the animated GIF (not just the picture): when set, a made GIF can be handed over with its still. */
+  onGifDone?: (result: { gif: Blob; still: Blob; width: number; height: number; project: DesignProject }) => void;
   onCancel?: () => void;
 }
 
@@ -111,7 +113,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
   );
 }
 
-export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
+export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, openEditRegion, onDone, onGifDone, onCancel }: ThumbnailDesignerProps) {
   // Read the saved design once: both the opening picture and the opening tab come from this one result.
   const [savedDesign] = useState<DesignProject | null>(() => sanitizeProject(initialProject));
   const [project, setProject] = useState<DesignProject>(() => {
@@ -157,6 +159,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   /** The contact values of the last applied template, so {{fields}} in text resolve for them. */
   const lastData = useRef<ThumbData | null>(null);
   /** The motion saved with a template of the user's own, used for its GIF. */
+  const [bulkCustom, setBulkCustom] = useState<{ name: string; project: DesignProject } | null>(null);
   const [customAnim, setCustomAnim] = useState<AnimationKind | null>(null);
   const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }>; layers: string } | null>(null);
   // Which template record belongs with each design state, so undo and redo bring the template back too (not only its layers).
@@ -593,12 +596,12 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           </div>
 
           <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
-              <TemplateLibrary project={project} refreshKey={tab} onOpen={(p, anim) => { applied.current = null; lastData.current = null; gifGen.current += 1; setGifFrames([]); setCustomAnim((anim as AnimationKind | null) ?? null); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
+              <TemplateLibrary project={project} refreshKey={tab} bulkName={bulkCustom?.name ?? null} onUseInBulk={(d) => { setBulkCustom(d ? { name: d.name, project: structuredClone(d.project) } : null); if (d) setMessage(`Bulk will use your template "${d.name}". Open the Bulk tab to choose the contacts.`); }} onOpen={(p, anim) => { applied.current = null; lastData.current = null; gifGen.current += 1; setGifFrames([]); setCustomAnim((anim as AnimationKind | null) ?? null); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
               <MyTemplates refreshKey={tab} onOpen={(p) => { applied.current = null; lastData.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
               <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { lastData.current = info.data; const out = info.keepLocked ? keepLocked(project, next) : next; applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(out) }; commit(out); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
             </div>
           <div role="tabpanel" id="designer-panel-bulk" aria-labelledby="designer-tab-bulk" hidden={tab !== 'bulk'}>
-              <BulkPanel template={applied.current?.template ?? null} baseData={applied.current?.data ?? null} width={project.width} height={project.height} measure={measure} />
+              <BulkPanel custom={bulkCustom} template={applied.current?.template ?? null} baseData={applied.current?.data ?? null} width={project.width} height={project.height} measure={measure} />
             </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
               <VideoFramesPanel videoUrl={videoUrl} savedFrame={project.videoFrame ?? null} onUseBackground={(u, r) => void fromVideoFrame(u, 'background', r)} onUsePicture={(u, r) => void fromVideoFrame(u, 'picture', r)} onUseForGif={(u) => void chooseGifFrames(u)} />
@@ -662,7 +665,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
 
       <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab(p.layers.length > 0 ? 'layers' : 'personalize'); }} />
-      <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? customAnim} pictureProblem={gifPictureProblem} />
+      <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? customAnim} pictureProblem={gifPictureProblem} onUseGif={onGifDone ? (r) => onGifDone({ gif: r.gif, still: r.still, width: r.settings.width, height: r.settings.height, project: projectRef.current }) : undefined} />
       <VisualAssetToolsDisclosure accent="#22d3ee" />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={shown} assets={assets} />

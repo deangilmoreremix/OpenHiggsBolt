@@ -9,7 +9,7 @@ import ThumbnailDesigner from '../../../components/social-publishing/thumbnail/d
 /**
  * @param {HTMLElement} host
  * @param {{aspectRatio?: string, videoUrl?: string, headline?: string, backgroundImageUrl?: string,
- *   initialProject?: object|null, personalization?: object, onDone: (result: object) => void, onCancel?: () => void}} o
+ *   initialProject?: object|null, personalization?: object, onDone: (result: object) => void, onGifDone?: (result: object) => void, onCancel?: () => void}} o
  * @returns {{ unmount: () => void }}
  */
 export function mountDesigner(host, o) {
@@ -24,6 +24,7 @@ export function mountDesigner(host, o) {
         initialProject={o.initialProject || null}
         personalization={o.personalization}
         onDone={o.onDone}
+        onGifDone={o.onGifDone}
         onCancel={o.onCancel}
       />,
     );

@@ -23,6 +23,8 @@ export interface ExportPanelProps {
   /** Set while a picture the design needs is still loading or failed to load: a GIF would silently leave it out. */
   pictureProblem?: string | null;
   onGif?: (r: GifExportResult) => void;
+  /** Set by a host that wants the GIF itself (the Video Pages animated cover): adds a "Use as animated cover" button. */
+  onUseGif?: (r: GifExportResult) => void;
 }
 
 function download(blob: Blob, name: string, meta?: { kind: 'gif' | 'still'; width: number; height: number }) {
@@ -33,7 +35,7 @@ function download(blob: Blob, name: string, meta?: { kind: 'gif' | 'still'; widt
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export default function ExportPanel({ project, assets, canRelayout, onResize, videoFrames, defaultAnimation, pictureProblem, onGif }: ExportPanelProps) {
+export default function ExportPanel({ project, assets, canRelayout, onResize, videoFrames, defaultAnimation, pictureProblem, onGif, onUseGif }: ExportPanelProps) {
   const [open, setOpen] = useState(false);
   const [cw, setCw] = useState(project.width);
   const [ch, setCh] = useState(project.height);
@@ -177,6 +179,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
               <div className="flex flex-wrap gap-1.5">
                 <button type="button" onClick={() => download(result.gif, `thumbnail-${Date.now()}.gif`, { kind: 'gif', width: result.settings.width, height: result.settings.height })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)}><Download size={11} />GIF</button>
                 <button type="button" onClick={() => download(result.still, `thumbnail-still-${Date.now()}.jpg`, { kind: 'still', width: result.settings.width, height: result.settings.height })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)}><Download size={11} />Still JPEG (for email apps that don&rsquo;t animate)</button>
+                {onUseGif && result.fits && <button type="button" data-testid="gif-use-cover" onClick={() => onUseGif(result)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-white hover:bg-white/10" style={chip(true)}>Use as animated cover</button>}
               </div>
             </div>
           )}
