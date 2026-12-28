@@ -130,6 +130,19 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const fill = useTokens();
   const slotVideoUrl = fill(slotVideo).trim();
   const baseSrc = clips.clip?.url || (isPlayableVideo(slotVideoUrl) ? httpsMedia(slotVideoUrl) : '') || pageVideo;
+  // Another video (another prospect, another page edit) starts from the beginning: nothing of the previous one carries over.
+  const videoId = clips.active ? '' : baseSrc;
+  const lastVideo = useRef(videoId);
+  useEffect(() => {
+    if (lastVideo.current === videoId) return;
+    lastVideo.current = videoId;
+    if (clips.active) return;
+    setStarted(false); setEnded(false); setTime(0); setCtaShown(false); setMediaError(false);
+  }, [videoId]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // A video file that cannot load or play (a broken link, a format the browser cannot read) says so and offers the link, instead of staying silent.
+  const [mediaError, setMediaError] = useState(false);
+  // The browser may have failed to load the file before the page was hydrated (the error event is then gone): read the element's own state once it is ours.
+  useEffect(() => { const v = ref.current; if (v && v.error && baseSrc && !isHlsUrl(baseSrc)) setMediaError(true); }, [baseSrc]);   // eslint-disable-line react-hooks/exhaustive-deps
   const src = qualities.length && levels[quality]?.url ? levels[quality].url : baseSrc;
   // An approved YouTube / Vimeo / Wistia video plays inside this same slot (facade first, the provider's player only after play is pressed).
   const embed = useMemo(() => { const e = parseEmbed(src); return e && e.https ? e : null; }, [src]);
@@ -318,7 +331,8 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         src={src && !hlsOn ? `${fragment ? src.replace(/#t=[^#]*$/, '') : src}${fragment}` : undefined}
         poster={posterUrl || undefined}
         aria-label={still || mock ? (page?.title ? `Picture for ${page.title}` : 'Video placeholder') : (page?.title || 'Video')}
-        onError={hlsOn ? () => setHlsError((m) => m || 'This video could not be played.') : undefined}
+        onError={hlsOn ? () => setHlsError((m) => m || 'This video could not be played.') : () => setMediaError(true)}
+        onLoadedData={() => setMediaError(false)}
         onLoadedMetadata={(e) => { const r = resume.current; if (!r) return; resume.current = null; const v = e.currentTarget; v.currentTime = Math.min(r.t, Number.isFinite(v.duration) ? v.duration : r.t); if (r.play) void v.play?.(); }}
         onPlay={(e) => { setNear(true); seekToStart(e.currentTarget); setStarted(true); setEnded(false); once('play', () => handlers.onPlay?.()); }}
         onTimeUpdate={(e) => {
@@ -342,6 +356,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       </video>}
       {embed && (viewer.extras === 'yes' || levels.length > 0 || subtitlesLink) ? <p className="pk-embed-note" role="note" data-embed-note>Speed, quality, picture-in-picture and captions for this {EMBED_LABEL[embed.provider]} video use {EMBED_LABEL[embed.provider]}&apos;s own controls. Chapters, buttons and the transcript still follow the video.</p> : null}
       {hlsError ? <p className="pk-status" role="alert">{hlsError}</p> : null}
+      {mediaError && !embed && !hlsOn && src ? <div className="pk-embed-error" role="alert" data-video-error><p className="pk-embed-error-title">This video can&apos;t be played here.</p><a className="pk-btn pk-btn--secondary pk-embed-error-link" href={src} target="_blank" rel="noopener noreferrer">Open the video in a new tab</a></div> : null}
       {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
       {ctaOn && !layer && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{fill(viewer.ctaLabel)}</SafeLink> : null}
       {showPlay ? <button type="button" className="pk-video-play" aria-label={src ? 'Play video' : 'Video placeholder: your video goes here'} onClick={play} tabIndex={src ? 0 : -1} /> : null}
