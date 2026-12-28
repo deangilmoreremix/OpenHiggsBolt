@@ -1,0 +1,171 @@
+{
+  "base": "http://127.0.0.1:3261",
+  "results": [
+    {
+      "label": "fresh-1",
+      "seconds": 8.157,
+      "summary": "Finished · 2 of 2 done",
+      "runtimeRequests": [
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data"
+      ],
+      "jsdelivr": [],
+      "runtimeResponses": [
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data",
+          "status": 200
+        }
+      ],
+      "failed": [],
+      "requestCheck": {
+        "captured": 80,
+        "paid": [],
+        "hosts": [
+          "127.0.0.1:3261",
+          "clerk.example.com",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co"
+        ]
+      }
+    },
+    {
+      "label": "fresh-2",
+      "seconds": 6.856,
+      "summary": "Finished · 2 of 2 done",
+      "runtimeRequests": [
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data"
+      ],
+      "jsdelivr": [],
+      "runtimeResponses": [
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data",
+          "status": 200
+        }
+      ],
+      "failed": [],
+      "requestCheck": {
+        "captured": 80,
+        "paid": [],
+        "hosts": [
+          "127.0.0.1:3261",
+          "clerk.example.com",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co"
+        ]
+      }
+    },
+    {
+      "label": "fresh-3",
+      "seconds": 6.179,
+      "summary": "Finished · 2 of 2 done",
+      "runtimeRequests": [
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data"
+      ],
+      "jsdelivr": [],
+      "runtimeResponses": [
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data",
+          "status": 200
+        }
+      ],
+      "failed": [],
+      "requestCheck": {
+        "captured": 80,
+        "paid": [],
+        "hosts": [
+          "127.0.0.1:3261",
+          "clerk.example.com",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co"
+        ]
+      }
+    },
+    {
+      "label": "fresh-4",
+      "seconds": 6.279,
+      "summary": "Finished · 2 of 2 done",
+      "runtimeRequests": [
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data"
+      ],
+      "jsdelivr": [],
+      "runtimeResponses": [
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data",
+          "status": 200
+        }
+      ],
+      "failed": [],
+      "requestCheck": {
+        "captured": 80,
+        "paid": [],
+        "hosts": [
+          "127.0.0.1:3261",
+          "clerk.example.com",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co"
+        ]
+      }
+    },
+    {
+      "label": "fresh-5",
+      "seconds": 6.809,
+      "summary": "Finished · 2 of 2 done",
+      "runtimeRequests": [
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+        "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data"
+      ],
+      "jsdelivr": [],
+      "runtimeResponses": [
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.06eda409.wasm",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:3261/_next/static/media/piper_phonemize.6ef46c37.data",
+          "status": 200
+        }
+      ],
+      "failed": [],
+      "requestCheck": {
+        "captured": 80,
+        "paid": [],
+        "hosts": [
+          "127.0.0.1:3261",
+          "clerk.example.com",
+          "fonts.googleapis.com",
+          "fonts.gstatic.com",
+          "huggingface.co"
+        ]
+      }
+    },
+    {
+      "label": "own-503-once",
+      "summary": "Finished · 2 of 2 done",
+      "ownWasmRequests": 2,
+      "jsdelivr": []
+    }
+  ]
+}

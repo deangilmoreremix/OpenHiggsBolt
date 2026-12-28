@@ -1,0 +1,17 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "ada__fr",
+      "similarity": 0.88,
+      "expected": "Bonjour Ada, Analytical Engines reçoit la lantern discount.",
+      "heard": "Bonjourada, Analytica Lungine reçoit la lanterne Disco."
+    },
+    {
+      "lang": "grace__fr",
+      "similarity": 0.83,
+      "expected": "Bonjour Grace, Compiler Works reçoit la walnut discount.",
+      "heard": "Bonjour Grèce, Compiléwork reçoit la wall nu Disco."
+    }
+  ]
+}
