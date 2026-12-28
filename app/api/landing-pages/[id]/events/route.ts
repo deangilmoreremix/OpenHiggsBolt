@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { recordEvent } from '@/src/lib/landingPages/server/pages.js'
 import { recordInteractions } from '@/src/lib/landingPages/server/interactions.js'
 import { isPageOwner } from '@/src/lib/landingPages/server/publicAccess.js'
-import { errorResponse, limited, publicKey, serviceDb, signedInUser } from '@/src/lib/landingPages/server/http'
+import { errorResponse, limitedShared, limitedSharedByAddress, serviceDb, signedInUser } from '@/src/lib/landingPages/server/http'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -26,10 +26,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const body = raw.length <= 12_000 ? parse(raw) : null
   // Batches carry up to 20 events, so they get their own, more generous bucket; the single-event limit is unchanged.
   const isBatch = !!body && Array.isArray(body.events)
-  const blocked = isBatch ? limited(publicKey('lp-events', req), { windowMs: 60_000, max: 60 }) : limited(publicKey('lp-event', req), { windowMs: 60_000, max: 90 })
+  const blocked = isBatch ? await limitedSharedByAddress('events', req, { windowMs: 60_000, max: 60 }) : await limitedSharedByAddress('event', req, { windowMs: 60_000, max: 90 })
   if (blocked) return blocked
   // One page cannot be flooded from many addresses either: a generous per-page ceiling on top of the per-address limit.
-  const pageBlocked = limited(`lp-events-page:${(await params).id}`, { windowMs: 60_000, max: 1200 })
+  const pageBlocked = await limitedShared('events-page', (await params).id, { windowMs: 60_000, max: 1200 })
   if (pageBlocked) return pageBlocked
   // the single-event shape keeps its original 2 kB cap
   if (!body || (!isBatch && raw.length > 2_000)) return NextResponse.json({ error: 'Send JSON', code: 'BAD_BODY' }, { status: 400 })

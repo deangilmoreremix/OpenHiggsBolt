@@ -50,7 +50,8 @@ function memDb(seed: Record<string, Row[]>) {
   }
   return {
     tables, rpcCalls, signed, from,
-    rpc: async (fn: string, args: any) => { rpcCalls.push([fn, args]); return { data: rpcData[fn] ?? [], error: null } },
+    // rate_limit_check (the shared limiter) is not a data write: no answer here makes the routes use the in-memory fallback
+    rpc: async (fn: string, args: any) => { if (fn !== 'rate_limit_check') rpcCalls.push([fn, args]); return { data: rpcData[fn] ?? [], error: null } },
     storage: { from: () => ({ createSignedUrl: async (p: string) => { signed.push(p); return { data: { signedUrl: `https://signed.test/${p}` }, error: null } }, list: async () => ({ data: [], error: null }), remove: async () => ({ error: null }), upload: async () => ({ error: null }) }) },
   }
 }

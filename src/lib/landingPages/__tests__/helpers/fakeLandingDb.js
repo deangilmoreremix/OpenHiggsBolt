@@ -31,5 +31,5 @@ export function fakeDb({ pages = [], leads = [], rpc = {}, missing = [], failIns
     };
     return api;
   };
-  return { tables, rpcCalls, from: builder, rpc: async (fn, args) => { rpcCalls.push([fn, args]); if (rpc[fn] instanceof Error) return { data: null, error: rpc[fn].error }; if (typeof rpc[fn] === 'function') return rpc[fn](args); return { data: rpc[fn] ?? [], error: null }; } };
+  return { tables, rpcCalls, from: builder, rpc: async (fn, args) => { if (fn !== 'rate_limit_check') rpcCalls.push([fn, args]); /* the shared limiter is not a data write */ if (rpc[fn] instanceof Error) return { data: null, error: rpc[fn].error }; if (typeof rpc[fn] === 'function') return rpc[fn](args); return { data: rpc[fn] ?? [], error: null }; } };
 }
