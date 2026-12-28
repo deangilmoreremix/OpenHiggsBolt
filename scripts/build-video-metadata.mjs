@@ -65,7 +65,7 @@ function sidecar(file) {
 const manual = {
   'public/demos/tour.mp4': { name: 'SmartVideo GO studio tour', description: 'A combined tour of the studios, cut from the individual walkthrough recordings.' },
   'public/demos/agentsdr-promo.mp4': { name: 'SmartAgentSDR product video', description: 'Short product film for SmartAgentSDR, built from real screens with sound effects.', route: '/demos/agentsdr/', tool: 'video-shotcraft + Remotion' },
-  'public/demos/smartdownloader.mp4': { name: 'SmartDownloader walkthrough', description: 'Screen recording of SmartDownloader downloading a clip, transcribing it and separating speakers, with voice-over.', tool: 'Screen recording + ElevenLabs voice' },
+  'public/demos/smartdownloader.mp4': { name: 'SmartDownloader walkthrough', description: 'Screen recording of SmartDownloader downloading a clip, transcribing it and separating speakers, with voice-over.' },
   'public/vsl/smartvideo-go-vsl.mp4': { name: 'SmartVideo GO sales video', description: 'The main sales video for SmartVideo GO.', tool: 'Playwright capture + edit' },
   'public/white-label/smartvideo-go-white-label.mp4': { name: 'SmartVideo GO White Label business film', description: 'Your own AI video business: the proof, the studios and tools, how you earn and what is included.', route: '/white-label' },
   'public/brand/logo-header.mp4': { name: 'Animated header logo', description: 'The animated logo shown in the landing page header.', route: '/' },
@@ -80,10 +80,34 @@ const manual = {
   'docs/outreach/recordings/vo-host-phone.webm': { name: 'Video Outreach host recording (phone)', description: 'Phone-width recording of the Video Outreach host window.' },
 };
 
+// ── The product feature each video belongs to ────────────────────────────────
+/** Deep dive and recording ids that differ from the studio's own id. */
+const SAME_STUDIO = { caption: 'caption-studio', social: 'social-publishing', videopages: 'video-pages', outreach: 'video-outreach', media: 'smartdownloader' };
+const studioName = (id) => id === 'muapi-studio' ? dives.get(id)?.name : demos.get(SAME_STUDIO[id] ?? id)?.name ?? dives.get(id)?.name;
+const FEATURE_OF = {
+  'public/demos/tour.mp4': 'Studio tour',
+  'public/demos/agentsdr-promo.mp4': demos.get('agentsdr')?.name,
+  'public/landing/hero-converge.mp4': 'Landing page',
+};
+const INTERNAL_FEATURE = [[/smartsales/, 'SmartSales AI'], [/^(vp-|video-pages)/, 'Video Pages'], [/^(vo-|outreach-|video-outreach)/, 'Video Outreach']];
+
+/** Walkthroughs not rendered through the video-shotcraft shot template (StudioPromo.tsx). */
+const NOT_STUDIO_PROMO = {
+  audio: 'Screen recording of real results, Kokoro voice',
+  cinema: 'Screen recording of real results, Kokoro voice',
+  image: 'Screen recording of real results, Kokoro voice',
+  video: 'Screen recording of real results, Kokoro voice',
+  smartdownloader: 'Screen recording + ElevenLabs voice',
+  smartsales: 'Playwright recording',
+  'video-outreach': 'Recording from remix-new-editor',
+  tour: 'Remotion (cut from the walkthroughs)',
+};
+const SHOTCRAFT = 'Playwright + Remotion (video-shotcraft)';
+
 // ── Which folders are ours ───────────────────────────────────────────────────
 const fromData = (map, f) => map.get(stem(f)) ?? {};
 const GROUPS = [
-  { dir: 'public/demos', key: 'studio-demo', feature: 'Studio walkthroughs', tool: 'Playwright + Remotion', route: '/demos/', meta: (f) => fromData(demos, f) },
+  { dir: 'public/demos', key: 'studio-demo', feature: 'Studio walkthroughs', tool: SHOTCRAFT, route: '/demos/', meta: (f) => fromData(demos, f) },
   { dir: 'public/deep-dives', key: 'deep-dive', feature: 'Studio deep dives', tool: 'Playwright screen session + narration', route: '/', meta: (f) => fromData(dives, f) },
   { dir: 'public/vsl', key: 'sales', feature: 'Sales video', tool: 'Playwright capture + edit', route: '/' },
   { dir: 'public/white-label', key: 'white-label', feature: 'White Label page', tool: 'Not recorded in repo', route: '/white-label' },
@@ -122,13 +146,21 @@ function entry(file, g) {
   const name = m.name ?? words(id);
   // A studio has both a walkthrough and a deep dive, so say which one this is.
   const suffix = { 'studio-demo': manual[file] ? '' : ' walkthrough', 'deep-dive': ' deep dive' }[g.key] ?? '';
-  const title = name + suffix;
+  const title = (id === 'muapi-studio' ? 'GO AI Studio' : name) + suffix;
   const description = m.description || `${title}: ${g.feature.toLowerCase()} sample.`;
+  const feature = FEATURE_OF[file]
+    ?? (g.internal ? INTERNAL_FEATURE.find(([re]) => re.test(id))?.[1] : null)
+    ?? (g.key === 'studio-demo' || g.key === 'deep-dive' ? studioName(id) : null)
+    ?? g.feature;
+  const madeWith = (g.key === 'studio-demo' && NOT_STUDIO_PROMO[id]) || m.tool || g.tool;
   const tech = probe(file);
   const shape = tech.width === tech.height ? 'square' : tech.width > tech.height ? 'landscape' : 'vertical';
+  // deep-dive = the long narrated videos; walkthrough = a recording of someone using the app.
+  const kind = { 'public/demos/tour.mp4': 'studio-tour', 'public/demos/agentsdr-promo.mp4': 'product-video' }[file]
+    ?? (g.key === 'studio-demo' || g.internal ? 'walkthrough' : g.key);
   const tags = [...new Set([
-    'smartvideo', g.key, slug(g.feature),
-    ...(demos.has(id) || dives.has(id) ? [id] : []),
+    'smartvideo', slug(feature), kind,
+    ...(madeWith.includes('video-shotcraft') ? ['video-shotcraft'] : []),
     ...[m.category, m.group, m.groupLabel, m.source].filter(Boolean).map(slug),
     shape,
     ...(g.internal ? ['internal'] : []),
@@ -138,9 +170,10 @@ function entry(file, g) {
     file,
     url: file.startsWith('public/') ? file.slice('public'.length) : null,
     id, title, description, tags,
-    feature: g.feature,
+    feature,
+    videoType: g.feature,
     route: m.route ?? g.route ?? null,
-    madeWith: m.tool ?? g.tool,
+    madeWith,
     poster: poster ?? null,
     ...tech,
     // "generated" means nobody wrote this description; a person should.
@@ -162,6 +195,8 @@ if (process.argv.includes('--embed')) {
       '-y', '-v', 'error', '-i', v.file, '-map', '0', '-c', 'copy', '-map_metadata', '0',
       '-metadata', `title=${v.title}`,
       '-metadata', `description=${v.description}`,
+      '-metadata', `album=${v.feature}`,
+      '-metadata', `genre=${v.videoType}`,
       '-metadata', `comment=Made with ${v.madeWith}. Tags: ${v.tags.join(', ')}`,
       ...(v.file.endsWith('.mp4') ? ['-movflags', '+faststart'] : []),
       tmp,
@@ -174,7 +209,7 @@ if (process.argv.includes('--embed')) {
 fs.mkdirSync('docs/videos', { recursive: true });
 fs.writeFileSync('docs/videos/video-metadata.json', JSON.stringify(videos, null, 2) + '\n');
 
-const groups = Map.groupBy(videos, (v) => v.feature);
+const groups = Map.groupBy(videos, (v) => v.videoType);
 const count = (list, test) => list.filter(test).length;
 const mb = (list) => (list.reduce((n, v) => n + v.bytes, 0) / 1e6).toFixed(1);
 const row = (name, l) => `| ${name} | ${l.length} | ${mb(l)} | ${count(l, (v) => v.descriptionSource === 'generated')} | ${count(l, (v) => !v.poster)} | ${count(l, (v) => !v.hasAudio)} | ${count(l, (v) => v.embeddedTitle)} |`;
@@ -184,7 +219,7 @@ fs.writeFileSync('docs/videos/AUDIT.md', `# Video metadata audit
 
 Built by \`node scripts/build-video-metadata.mjs\`. Full records (title, description, tags, page, tool, size) are in \`video-metadata.json\`.
 
-| Feature | Videos | MB | Description needed | No poster | No audio track | Title inside file |
+| Video type | Videos | MB | Description needed | No poster | No audio track | Title inside file |
 |---|---|---|---|---|---|---|
 ${[...groups].map(([n, l]) => row(n, l)).join('\n')}
 ${row('**Total**', videos)}

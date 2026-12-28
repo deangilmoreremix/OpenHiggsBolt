@@ -2,21 +2,21 @@
 
 Built by `node scripts/build-video-metadata.mjs`. Full records (title, description, tags, page, tool, size) are in `video-metadata.json`.
 
-| Feature | Videos | MB | Description needed | No poster | No audio track | Title inside file |
+| Video type | Videos | MB | Description needed | No poster | No audio track | Title inside file |
 |---|---|---|---|---|---|---|
-| Studio walkthroughs | 39 | 56.0 | 0 | 0 | 1 | 0 |
-| Studio deep dives | 33 | 356.4 | 0 | 0 | 0 | 0 |
-| Sales video | 1 | 40.0 | 0 | 0 | 0 | 0 |
-| White Label page | 8 | 22.0 | 0 | 1 | 7 | 0 |
-| Landing page | 4 | 3.0 | 0 | 4 | 4 | 0 |
-| Brand | 1 | 0.2 | 0 | 0 | 1 | 0 |
-| Timeline Editor designs | 97 | 42.2 | 0 | 0 | 97 | 0 |
-| Timeline Editor library | 219 | 22.3 | 2 | 0 | 219 | 0 |
-| Scenes and transitions | 49 | 16.6 | 0 | 0 | 49 | 0 |
-| Caption styles | 32 | 16.0 | 0 | 0 | 32 | 0 |
-| Colour looks, photo styles and layouts | 34 | 16.8 | 0 | 0 | 34 | 0 |
-| Internal demo recordings | 11 | 25.4 | 0 | 11 | 11 | 0 |
-| **Total** | 528 | 616.8 | 2 | 16 | 455 | 0 |
+| Studio walkthroughs | 39 | 56.0 | 0 | 0 | 1 | 39 |
+| Studio deep dives | 33 | 356.4 | 0 | 0 | 0 | 33 |
+| Sales video | 1 | 40.0 | 0 | 0 | 0 | 1 |
+| White Label page | 8 | 22.0 | 0 | 1 | 7 | 8 |
+| Landing page | 4 | 3.0 | 0 | 4 | 4 | 4 |
+| Brand | 1 | 0.2 | 0 | 0 | 1 | 1 |
+| Timeline Editor designs | 97 | 42.2 | 0 | 0 | 97 | 97 |
+| Timeline Editor library | 219 | 22.3 | 2 | 0 | 219 | 219 |
+| Scenes and transitions | 49 | 16.6 | 0 | 0 | 49 | 49 |
+| Caption styles | 32 | 16.0 | 0 | 0 | 32 | 32 |
+| Colour looks, photo styles and layouts | 34 | 16.8 | 0 | 0 | 34 | 34 |
+| Internal demo recordings | 11 | 25.4 | 0 | 11 | 11 | 11 |
+| **Total** | 528 | 617.0 | 2 | 16 | 455 | 528 |
 
 Tracked video files: 945. In scope: 528.
 
