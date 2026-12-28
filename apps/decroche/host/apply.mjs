@@ -1238,8 +1238,9 @@ export function plan({ target = APP } = {}) {
 
 export function apply({ target = APP } = {}) {
   const result = plan({ target });
-  if (result.errors.length) return result;
-
+  // Do not return early on errors: overlay files must still be copied and
+  // patches that CAN be applied must be applied, even if some upstream files
+  // have moved or been renamed.
   for (const copy of result.copies) {
     mkdirSync(dirname(copy.to), { recursive: true });
     copyFileSync(copy.from, copy.to);
@@ -1285,7 +1286,9 @@ function main(argv) {
     `\n${applied}/${PATCHES.length} patches applied, ${pendingPatches} pending, ${pendingCopies} overlay file(s) to copy, ${result.errors.length} error(s) — target ${target}`,
   );
 
-  if (result.errors.length) return 1;
+// Missing upstream files are not fatal during --apply: overlay files are
+// copied and matching patches are applied. Only --check fails on errors.
+  if (check && result.errors.length) return 1;
   if (check && (pendingCopies > 0 || pendingPatches > 0)) {
     console.error('--check: the host layer is not fully applied.');
     return 1;
