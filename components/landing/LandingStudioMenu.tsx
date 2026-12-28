@@ -29,7 +29,7 @@ function Item({ id, onPick }: { id: string; onPick: () => void }) {
       <span className="flex items-center gap-2 text-[13px] font-medium text-white/90">
         {(TAB_LABELS as Record<string, string>)[id] ?? id}
         {badge && (
-          <span className="flex-shrink-0 whitespace-nowrap rounded-full border border-purple-400/50 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-purple-300">
+          <span className={`flex-shrink-0 whitespace-nowrap rounded-full border px-1.5 py-px text-[10px] font-bold uppercase tracking-wide ${badge === 'Bonus' ? 'border-amber-400 bg-amber-400 text-black' : 'border-purple-400/50 text-purple-300'}`}>
             {badge}
           </span>
         )}
@@ -153,7 +153,7 @@ export default function LandingStudioMenu({ variant }: { variant: 'desktop' | 'm
             style={{ marginLeft: shift }}
             role="region"
             aria-label="All studios, in the order you make a video"
-            className="absolute left-1/2 top-full z-50 mt-3 w-[min(66rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl"
+            className="absolute left-1/2 top-full z-50 mt-3 w-[min(66rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain"
           >
             <div className="px-1 pb-3">
               <WhiteLabelLink onPick={close} />
