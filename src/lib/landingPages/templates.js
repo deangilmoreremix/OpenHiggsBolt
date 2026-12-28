@@ -282,8 +282,8 @@ export function cleanEmail(value) {
 /** Safe href for an action button, or '' when the value is missing or unsafe. */
 export function ctaHref(kind, value) {
   const v = String(value ?? '').trim();
-  if (kind === 'phone') { const n = cleanPhone(v); return n ? `tel:${n}` : ''; }
-  if (kind === 'sms') { const n = cleanPhone(v); return n ? `sms:${n}` : ''; }
+  if (kind === 'phone') { const n = cleanPhone(v.replace(/^tel:/i, '')); return n ? `tel:${n}` : ''; }
+  if (kind === 'sms') { const n = cleanPhone(v.replace(/^sms:/i, '')); return n ? `sms:${n}` : ''; }
   if (kind === 'email') { const e = cleanEmail(v.replace(/^mailto:/i, '')); return e ? `mailto:${e}` : ''; }
   if (kind === 'download') return safeImageUrl(v); // https only
   if (kind === 'calendar') return safeBookingUrl(v).startsWith('https:') ? safeBookingUrl(v) : '';

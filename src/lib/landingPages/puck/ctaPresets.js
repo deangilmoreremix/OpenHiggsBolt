@@ -4,6 +4,9 @@
  */
 import { CTA_PRESETS, ctaHref } from '../templates.js';
 
+/** Button texts that are only a placeholder (a new button, the bottom bar's starting text): picking a button type replaces them. Anything else is the owner's own words and is kept. */
+export const PLACEHOLDER_LABELS = Object.freeze(['Button', 'Book a Free Consultation']);
+
 export const presetById = (id) => CTA_PRESETS.find((p) => p.id === id) || null;
 
 const PLACEHOLDER = {
@@ -46,7 +49,7 @@ export function presetPatch(item, id) {
   const p = presetById(id);
   if (!p) return { ctaPreset: '' };
   const label = String(item?.label ?? '').trim();
-  const ownLabel = label && !CTA_PRESETS.some((x) => x.label === label) && label !== 'Button';
+  const ownLabel = label && !CTA_PRESETS.some((x) => x.label === label) && !PLACEHOLDER_LABELS.includes(label);
   const patch = { ctaPreset: p.id, label: ownLabel ? item.label : p.label };
   if (p.kind === 'form') patch.url = '#lead';
   else if (!ctaHref(p.kind, item?.url)) patch.url = '';
@@ -55,3 +58,6 @@ export function presetPatch(item, id) {
 
 /** The value to store when the owner types a destination: the cleaned link when valid (tel:, mailto:, https), else what they typed. */
 export const storeDestination = (id, typed) => ctaDestination(id, typed) || String(typed ?? '');
+
+/** The link a saved button points to: a typed phone number or address of a button type that needs one becomes tel: / mailto:; everything else is checked by SafeLink as before. */
+export const buttonHref = (b) => (b?.ctaPreset && ctaDestination(b.ctaPreset, b.url)) || b?.url;

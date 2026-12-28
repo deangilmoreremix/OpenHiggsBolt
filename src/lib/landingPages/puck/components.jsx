@@ -20,6 +20,7 @@ import { cuesFor, buildAnswerLead, activeCues, chaptersOf, currentChapter, seekT
 import { parseJson, useClips, useNarrow, CueLayer, CueBox, EndScreen, PlayerBar, Transcript } from './interactiveLayer.jsx';
 import { makeSubmissionId, leadMeta } from './leadMeta.js';
 import { leadErrorText, HONEYPOT_STYLE } from './leadGuards.js';
+import { ctaDestination, buttonHref } from './ctaPresets.js';
 import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION_PRESETS, withQualification } from '../enhance/formRules.js';
 import { thankYouText } from '../enhance/sales.js';
 
@@ -732,7 +733,7 @@ export function Hero({ variant = 'copy-video-form', logo, logoAlt, logoW, logoH,
         <AccentText as="h1" className="pk-headline" text={headline} />
         {subhead ? <p className="pk-subhead">{t(subhead)}</p> : null}
         {asList(bullets).length ? <ul className="pk-bullets">{asList(bullets).map((b, i) => <li key={i}>{t(b.text)}</li>)}</ul> : null}
-        {asList(buttons).length ? <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={b.url}>{t(b.label)}</SafeLink>)}</div> : null}
+        {asList(buttons).length ? <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={buttonHref(b)}>{t(b.label)}</SafeLink>)}</div> : null}
       </div>
       <div className="pk-hero-video" id="video">
         <VideoPlayer poster={photo} slotImage={slotImage} slotVideo={slotVideo} bakedPlay={bakedPlay} />
@@ -969,7 +970,7 @@ export function ButtonCard({ columns, eyebrow, title, text, buttons }) {
       {eyebrow ? <span className="pk-eyebrow-plain">{t(eyebrow)}</span> : null}
       <h3 className="pk-card-title">{t(title)}</h3>
       {text ? <p className="pk-card-text">{t(text)}</p> : null}
-      <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={b.url}>{t(b.label)}</SafeLink>)}</div>
+      <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={buttonHref(b)}>{t(b.label)}</SafeLink>)}</div>
     </CardShell>
   );
 }
@@ -1036,9 +1037,10 @@ export function Showcase({ variant = 'split', title, text, bullets, buttonLabel,
 }
 
 /** A full-width button bar (usually the last thing on a phone-style page). */
-export function CtaBar({ text, label, url, icon, icons }) {
+export function CtaBar({ text, label, url, icon, icons, ctaPreset }) {
   const t = useTokens();
-  const href = safeUrl(url) || anchor(url) || '#lead';
+  // A typed phone number or e-mail address (button type "Call business" / "Send email") becomes tel: / mailto:; any other value is checked as before.
+  const href = (ctaPreset && ctaDestination(ctaPreset, url)) || safeUrl(url) || anchor(url) || '#lead';
   const ext = /^https?:/i.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
   const social = (Array.isArray(icons) ? icons : []).filter((i) => i && ICON_PATHS[i.icon] && (safeUrl(i.url) || anchor(i.url))).slice(0, 6);
   if (!text) {

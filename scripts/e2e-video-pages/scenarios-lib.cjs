@@ -39,7 +39,7 @@ function pageRow(id, puck, over = {}) {
   const base = clone(seedJson.pages.StartPage01);
   return { ...base, id, title: `Scenario ${id}`, published: true, view_count: 0, created_at: stamp, updated_at: stamp, ...over, config: { ...base.config, ...(over.config || {}), puck } };
 }
-const contactRow = (id, pageId, fields) => ({ id, page_id: pageId, fields, created_at: stamp });
+const contactRow = (id, pageId, fields, owner) => ({ id, page_id: pageId, fields, created_at: stamp, ...(owner ? { clerk_user_id: owner } : {}) });
 
 let ipCounter = 0;
 /** One browser context, signed out, with the CDN stand-ins (clip, svg pictures) and per-context rate-limit identity. */

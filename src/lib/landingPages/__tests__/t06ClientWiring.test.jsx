@@ -189,3 +189,44 @@ describe('List Builder form click-demo pointer', () => {
     } finally { vi.useRealTimers(); }
   });
 });
+
+describe('bottom button bar: button types', () => {
+  it('a placeholder text is replaced by the preset, the owner\'s own text is kept', () => {
+    expect(presetPatch({ label: 'Book a Free Consultation', url: '#lead' }, 'call').label).toBe('Call business');
+    expect(presetPatch({ label: 'Button', url: '' }, 'email').label).toBe('Send email');
+    expect(presetPatch({ label: 'Talk to Ana today', url: '' }, 'call').label).toBe('Talk to Ana today');
+    expect(presetPatch({ label: 'Call business', url: '' }, 'email').label).toBe('Send email');
+  });
+  it('renders a typed phone number or e-mail address of a call / e-mail bar as tel: / mailto:, and a bad one falls back to the form', async () => {
+    const { CtaBar } = await import('../puck/components.jsx');
+    const href = (props) => mount(ctx(), <CtaBar label="Go" text="" icon="" icons={[]} {...props} />).querySelector('a').getAttribute('href');
+    expect(href({ ctaPreset: 'call', url: '+1 555 123 4567' })).toBe('tel:+15551234567');
+    expect(href({ ctaPreset: 'email', url: 'hello@biz.com' })).toBe('mailto:hello@biz.com');
+    expect(href({ ctaPreset: 'book', url: 'https://calendly.com/a/b' })).toBe('https://calendly.com/a/b');
+    expect(href({ ctaPreset: 'call', url: 'javascript:alert(1)' })).toBe('#lead');
+    expect(href({ url: 'javascript:alert(1)' })).toBe('#lead');
+    expect(href({ url: 'tel:+15551234567' })).toBe('tel:+15551234567');
+  });
+});
+
+describe('button link typed key by key', () => {
+  it('a stored tel: / mailto: value is accepted by the same check (no false error after reopening)', () => {
+    expect(ctaDestinationError('call', 'tel:+15559876543')).toBe('');
+    expect(ctaDestinationError('call', '+1 555 987 6543')).toBe('');
+    expect(ctaDestinationError('call', 'abc')).not.toBe('');
+    expect(ctaDestinationError('email', 'mailto:hello@biz.com')).toBe('');
+  });
+  it('the typed value is kept as typed until the box is left, then stored clean; the public button uses the clean link', async () => {
+    let current = null;
+    const Row = () => { const [it, setIt] = React.useState({ ctaPreset: 'call', label: 'Call business', url: '', style: 'primary' }); current = it; return <CtaButtonRow id="b0" item={it} onChange={setIt} onRemove={() => {}} />; };
+    const root = mount(null, <Row />);
+    const box = root.querySelector('#b0-url');
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    for (const typed of ['+', '+1', '+1 5', '+1 55', '+1 555', '+1 5559', '+1 55598']) { setter.call(box, typed); act(() => { box.dispatchEvent(new Event('input', { bubbles: true })); }); expect(current.url).toBe(typed); }
+    act(() => { box.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
+    expect(current.url).toBe('tel:+155598');
+    const { buttonHref } = await import('../puck/ctaPresets.js');
+    expect(buttonHref({ ctaPreset: 'call', url: '+1 555 987 6543' })).toBe('tel:+15559876543');
+    expect(buttonHref({ url: 'https://x.com' })).toBe('https://x.com');
+  });
+});

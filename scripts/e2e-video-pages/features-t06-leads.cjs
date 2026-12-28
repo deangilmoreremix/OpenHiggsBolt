@@ -54,10 +54,12 @@ const text = async (loc) => (await loc.innerText().catch(() => '')).trim();
     [P_OTHER]: row(P_OTHER, puckOf(hero('hero-t06d')), { clerk_user_id: USER_B, title: 'Other owner page' }),
     [P_LIST]: row(P_LIST, { content: [hero('hero-t06e', { showForm: 'no' }), { type: 'Band', props: { id: 'band-t06', title: 'Join the list', text: 'Get updates.', buttonLabel: 'Subscribe', placeholder: 'Your email' } }, { type: 'ListBuilderForm', props: { id: 'lb-t06', config: { ...defaultListBuilder('list-builder'), enabled: false } } }, filler], root: root(), zones: {} }, { config: { consent: { notice: NOTICE } } }),
   }, {
-    [C1]: L.contactRow(C1, P_LEAD, { firstname: 'Maya', company: 'Brightline', email: 'maya-private@example.com' }),
-    [C2]: L.contactRow(C2, P_LEAD, { firstname: 'Omar', company: 'Greenfield', email: 'omar-private@example.com' }),
+    [C1]: L.contactRow(C1, P_LEAD, { firstname: 'Maya', company: 'Brightline', email: 'maya-private@example.com' }, USER_A),
+    [C2]: L.contactRow(C2, P_LEAD, { firstname: 'Omar', company: 'Greenfield', email: 'omar-private@example.com' }, USER_A),
   }, { resetLeads: true });
 
+  const only = (n) => !process.env.ONLY || process.env.ONLY === n;   // ONLY=forms | cta runs one half
+  if (only('forms')) {
   // ================================================================== (1) the public lead form
   {
     const { ctx, p, r } = await visit(browser, P_LEAD);
@@ -251,7 +253,7 @@ const text = async (loc) => (await loc.innerText().catch(() => '')).trim();
   // ================================================================== (3) leads reach the right owner/page/prospect; another owner sees nothing
   {
     // a personal-link visit for each prospect, a direct visit, and one lead on the other owner's page
-    const send = async (id, qs, name, email) => { const { ctx, p } = await visit(browser, id, { qs }); await form(p).locator('input[name=name]').fill(name); await form(p).locator('input[name=email]').fill(email); const c = form(p).locator('input[name=pk-consent]'); if (await c.count()) await c.check(); await form(p).locator('button[type=submit]').click(); await L.waitFor(async () => /thank|inbox/i.test(await text(p.locator('.pk-form--done, .pk-thanks').first())), 25000); await sleep(300); await ctx.close(); };
+    const send = async (id, qs, name, email) => { const { ctx, p } = await visit(browser, id, { qs }); const nb = form(p).locator('input[name=name]'); if (await nb.count()) await nb.fill(name); await form(p).locator('input[name=email]').fill(email); const c = form(p).locator('input[name=pk-consent]'); if (await c.count()) await c.check(); await form(p).locator('button[type=submit]').click(); await L.waitFor(async () => /thank|inbox/i.test(await text(p.locator('.pk-form--done, .pk-thanks').first())), 25000); await sleep(300); await ctx.close(); };
     await send(P_LEAD, `?c=${C1}`, 'Maya B', `maya.${RUN}@example.org`);
     await send(P_LEAD, `?c=${C2}`, 'Omar G', `omar.${RUN}@example.org`);
     await send(P_LEAD, '', 'Direct D', `direct.${RUN}@example.org`);
@@ -259,7 +261,7 @@ const text = async (loc) => (await loc.innerText().catch(() => '')).trim();
     const real = await leadsSrv.pageLeads(db, USER_A, P_LEAD);
     const mine = real.filter((l) => new RegExp(RUN).test(J(l.answers || l.data || l)));
     const byWho = Object.fromEntries(mine.map((l) => [l.who, l.contactId]));
-    check('owner (REAL pageLeads): the lead sent from Maya\'s personal link is matched to Maya and the one from Omar\'s link to Omar; the direct one has no contact', mine.some((l) => /Maya/.test(l.who) && l.contactId === C1) && mine.some((l) => /Omar/.test(l.who) && l.contactId === C2) && mine.some((l) => !l.contactId), J(byWho));
+    check('owner (REAL pageLeads): the lead from Maya\'s personal link is matched to Maya, the one from Omar\'s link to Omar, the direct one to no contact (' + J(byWho) + ')', mine.some((l) => /Maya/.test(l.who) && l.contactId === C1) && mine.some((l) => /Omar/.test(l.who) && l.contactId === C2) && mine.some((l) => !l.contactId && l.who === 'Direct visit') && mine.length === 3, J(mine.map((l) => [l.who, l.contactId])));
     check('owner (REAL pageLeads): the other page\'s lead is not in this page\'s list', !J(real).includes('Other Owner Lead') && !J(real).includes(`other.${RUN}`), '');
     let other = null; try { other = await leadsSrv.pageLeads(db, USER_B, P_LEAD); } catch (e) { other = { error: e.status || e.message }; }
     check('another owner (REAL pageLeads as user B on page A): refused with not-found, no rows', other && other.error === 404 || (other && /not found/i.test(String(other.error))), J(other).slice(0, 200));
@@ -320,6 +322,8 @@ const text = async (loc) => (await loc.innerText().catch(() => '')).trim();
     await B.ctx.close();
   }
 
+  }
+
   // ================================================================== (2) CTA presets inside the REAL Puck editor
   const bar = (id, over = {}) => ({ type: 'CtaBar', props: { id, text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [], ...over } });
   const store = { row: row(P_CTA, { content: [hero('hero-cta', { showForm: 'yes', buttons: [{ label: 'Button', url: '', style: 'secondary' }] }), bar('bar-a'), bar('bar-b'), filler], root: root(), zones: {} }, { published: false, duration: 6 }), puts: [] };
@@ -358,8 +362,9 @@ const text = async (loc) => (await loc.innerText().catch(() => '')).trim();
   const pick = async (e, id) => { await e.fr.locator(`[data-puck-component="${id}"]`).first().click(); await e.p.waitForTimeout(1200); };
   const saveBtn = (p) => p.getByRole('button', { name: 'Save', exact: true }).first();
   const savedProps = (id) => store.puts.at(-1)?.config?.puck?.content?.find((x) => x.props?.id === id)?.props || null;
+  const alerts = async (p) => (await p.locator('[role=alert]:visible').allInnerTexts()).map((t) => t.trim()).filter((t) => t && !/preview video/i.test(t));
   const PRESETS = [['book', 'Book a call'], ['consult', 'Request a consultation'], ['quote', 'Get a quote'], ['contact', 'Contact us'], ['website', 'Visit website'], ['offer', 'View offer'], ['call', 'Call business'], ['email', 'Send email']];
-  {
+  if (only('cta')) {
     const e = await openEditor(); const p = e.p;
     await pick(e, 'bar-a');
     const sel = p.locator('select[id$="-preset"]:visible').first();
@@ -381,19 +386,19 @@ const text = async (loc) => (await loc.innerText().catch(() => '')).trim();
     const url = () => p.locator('input[name="url"]:visible, input[id$="url"]:visible').first();
     await sel.selectOption('call'); await p.waitForTimeout(500);
     await url().fill('abc'); await p.waitForTimeout(500);
-    const err1 = await p.locator('[role=alert]:visible').allInnerTexts();
+    const err1 = await alerts(p);
     check('CTA bar (Call business): a link that is not a phone number shows an inline error', err1.some((t) => /phone number/i.test(t)), J(err1));
-    await url().fill('javascript:alert(1)'); await p.waitForTimeout(500);
-    const errJs = await p.locator('[role=alert]:visible').allInnerTexts();
-    check('CTA bar (Visit website): a javascript: link is refused by the inline error', (await sel.selectOption('website'), await p.waitForTimeout(500), (await p.locator('[role=alert]:visible').allInnerTexts()).some((t) => /https/i.test(t))), J(errJs));
+    await sel.selectOption('website'); await p.waitForTimeout(500); await url().fill('javascript:alert(1)'); await p.waitForTimeout(500);
+    const errJs = await alerts(p);
+    check('CTA bar (Visit website): a javascript: link shows the inline "https://" error', errJs.some((t) => /https/i.test(t)), J(errJs));
     // final states for bar-a: Book a call + Calendly
     await sel.selectOption('book'); await p.waitForTimeout(400); await setLabel('Book a call'); await url().fill('https://calendly.com/t06/intro'); await p.waitForTimeout(500);
-    check('CTA bar (Book a call): a valid booking link clears the error', (await p.locator('[role=alert]:visible').count()) === 0, J(await p.locator('[role=alert]:visible').allInnerTexts()));
+    check('CTA bar (Book a call): a valid booking link clears the error', (await alerts(p)).length === 0, J(await alerts(p)));
     // bar-b: Call business + typed phone
     await pick(e, 'bar-b');
     const sel2 = p.locator('select[id$="-preset"]:visible').first();
     await sel2.selectOption('call'); await p.waitForTimeout(600); await url().fill('+1 555 123 4567'); await p.waitForTimeout(500);
-    check('CTA bar (Call business): a real phone number shows no error', (await p.locator('[role=alert]:visible').count()) === 0, J(await p.locator('[role=alert]:visible').allInnerTexts()));
+    check('CTA bar (Call business): a real phone number shows no error and the button text filled to "Call business"', (await alerts(p)).length === 0 && (await lbl()) === 'Call business', J(await alerts(p)) + ' label=' + (await lbl()));
     // Hero buttons: six presets with the destinations the owner typed (one starts invalid)
     await pick(e, 'hero-cta');
     const rows = [
@@ -407,11 +412,12 @@ const text = async (loc) => (await loc.innerText().catch(() => '')).trim();
     for (let i = 0; i < rows.length; i += 1) {
       await hsel.nth(i).selectOption(rows[i][0]); await p.waitForTimeout(300);
       const input = p.locator('input[id*="buttons"][id$="-url"]:visible').nth(i);
-      await input.fill(rows[i][1]); await p.waitForTimeout(250);
+      if (i === 0) await input.pressSequentially(rows[i][1], { delay: 25 }); else await input.fill(rows[i][1]);   // row 0 is typed key by key: the stored clean value must not mangle what is being typed
+      await p.waitForTimeout(250);
     }
-    const heroLabels = await p.evaluate(() => [...document.querySelectorAll('input[id*="buttons"][id$="-label"]')].map((i) => i.value));
+    const heroLabels = await p.evaluate(() => [...document.querySelectorAll('input[id*="buttons"][id$="-label"]')].filter((i) => i.offsetParent).map((i) => i.value));
     check('Hero buttons: picking a preset filled each row\'s text (' + heroLabels.join(' / ') + ')', J(heroLabels) === J(['Call business', 'Send email', 'Book a call', 'Book a call', 'Visit website', 'View offer']), J(heroLabels));
-    const heroErr = await p.locator('[role=alert]:visible').allInnerTexts();
+    const heroErr = await alerts(p);
     check('Hero buttons: the javascript: link on the "View offer" row shows an inline error; the five good rows show none', heroErr.length === 1 && /https/i.test(heroErr[0]), J(heroErr));
     // save with the invalid one still there (the public page must still render no javascript: link), then publish and look
     await saveBtn(p).click(); await p.waitForTimeout(2500);
@@ -437,11 +443,11 @@ const text = async (loc) => (await loc.innerText().catch(() => '')).trim();
     // reopen
     const e2 = await openEditor(); const p2 = e2.p;
     await pick(e2, 'hero-cta');
-    const reHero = await p2.evaluate(() => [...document.querySelectorAll('select[id*="buttons"][id$="-preset"]')].map((s) => s.value));
-    const reUrls = await p2.evaluate(() => [...document.querySelectorAll('input[id*="buttons"][id$="-url"]')].map((s) => s.value));
+    const reHero = await p2.evaluate(() => [...document.querySelectorAll('select[id*="buttons"][id$="-preset"]')].filter((s) => s.offsetParent).map((s) => s.value));
+    const reUrls = await p2.evaluate(() => [...document.querySelectorAll('input[id*="buttons"][id$="-url"]')].filter((s) => s.offsetParent).map((s) => s.value));
     check('reopen: the Hero\'s six button types and links are still there', J(reHero) === J(['call', 'email', 'book', 'book', 'website', 'offer']) && reUrls[0] === 'tel:+15559876543' && reUrls[5] === 'https://t06biz.com/offer', J({ reHero, reUrls }));
     await pick(e2, 'bar-a');
-    const reBar = await p2.evaluate(() => { const s = document.querySelector('select[id$="-preset"]'); const u = [...document.querySelectorAll('input')].find((i) => /url$/.test(i.name || '') || /url$/.test(i.id || '')); return { preset: s && s.value, url: u && u.value }; });
+    const reBar = await p2.evaluate(() => { const s = [...document.querySelectorAll('select[id$="-preset"]')].find((x) => x.offsetParent); const u = [...document.querySelectorAll('input')].filter((x) => x.offsetParent).find((i) => /url$/.test(i.name || '') || /url$/.test(i.id || '')); return { preset: s && s.value, url: u && u.value }; });
     check('reopen: the bottom bar still shows "Book a call" and its Calendly link', reBar.preset === 'book' && reBar.url === 'https://calendly.com/t06/intro', J(reBar));
     await e2.ctx.close();
   }
