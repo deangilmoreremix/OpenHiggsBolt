@@ -92,7 +92,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Video Pages - website to page flow (template matching, summary, headline ideas) | personalization | beta | Video Pages > New page > Create from website | 2026-12-16 | [page](personalization/video-pages-website-to-page-flow.md) |
 | What we found, in tabs | personalization | beta | Personalization window > Simple mode > Find your business | 2026-12-10 | [page](personalization/found-content-tabs.md) |
 | Worker compute budget and usage | personalization | beta | Behind the scenes: the discovery worker's /usage route and its crawl limits | 2026-12-11 | [page](personalization/worker-compute-budget.md) |
-| AI Micro Drama | studio | beta | Studio > AI Micro Drama | 2026-12-22 | [page](studio/microdrama.md) |
+| SmartDrama | studio | beta | Studio > SmartDrama | 2026-12-22 | [page](studio/microdrama.md) |
 | Ask GO AI (help assistant) with studio how-to videos | studio | beta | every studio (floating "Ask GO AI" button, bottom right), Brand Studio, Photo Studio and the Academy | 2026-12-03 | [page](studio/ask-go-ai.md) |
 | Brand Studio menu refresh and GO-Viral Academy tab | studio | live | Brand Studio > left menu > Brands; GO-Viral > header tabs > Academy | 2026-12-26 | [page](studio/brand-menu-and-viral-academy-fixes.md) |
 | Business intelligence tools | studio | beta | Lead Finder / Personalizer, Business overview, Campaign wizard, Video Outreach, SmartAgentSDR | 2026-12-17 | [page](studio/business-intelligence.md) |

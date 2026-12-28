@@ -12841,7 +12841,7 @@
     },
     {
       "id": "microdrama",
-      "name": "AI Micro Drama",
+      "name": "SmartDrama",
       "route": "/studio/microdrama",
       "description": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
       "keyFeatures": [
@@ -12852,9 +12852,9 @@
         "Live progress for each stage",
         "Watch and download the finished video"
       ],
-      "howToUse": "Open AI Micro Drama at /studio/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
+      "howToUse": "Open SmartDrama at /studio/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
       "howToSteps": [
-        "Open AI Micro Drama from the studio menu, or go to /studio/microdrama.",
+        "Open SmartDrama from the studio menu, or go to /studio/microdrama.",
         "Choose Idea to Video or Script to Video.",
         "Type your story idea, or paste your scene script.",
         "Pick a visual style and add any extra requirements.",
@@ -12913,7 +12913,7 @@
         "verifiedBy": "Code review"
       },
       "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
-      "fullDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open AI Micro Drama Generator.",
+      "fullDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open SmartDrama Generator.",
       "whenToUse": [
         "You want a whole short drama from one idea"
       ],
@@ -13088,7 +13088,7 @@
       "competitivePositioning": "A fixed automatic pipeline, not an editor.",
       "gettingStarted": [
         "Add your MuAPI key in Settings.",
-        "Open AI Micro Drama.",
+        "Open SmartDrama.",
         "Type an idea and click Generate."
       ],
       "bestPractices": [

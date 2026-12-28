@@ -1,10 +1,10 @@
 ---
-name: AI Micro Drama
+name: SmartDrama
 area: studio
 status: beta
 added: 2026-12-22
 pr: none
-route: Studio > AI Micro Drama
+route: Studio > SmartDrama
 code:
   - src/apps/microdrama/MicroDramaStudio.jsx
   - src/apps/microdrama/ProjectView.jsx
@@ -14,7 +14,7 @@ code:
 
 ## What it does
 
-Turns a story idea, or your own scene script, into a short drama on the user's MuAPI key. "Make my drama" does it in one click (the unmodified upstream Open AI Micro Drama Generator). "Step by step" saves a project with seven steps: Settings, Script (with AI rewrite), Assets (reusable characters, locations, props), Storyboard, Video, Voice (voices and lip sync) and Export (MP4 plus SRT). Each paid button shows the cost estimate first and runs only after Confirm.
+Turns a story idea, or your own scene script, into a short drama on the user's MuAPI key. "Make my drama" does it in one click (the unmodified upstream Open SmartDrama Generator). "Step by step" saves a project with seven steps: Settings, Script (with AI rewrite), Assets (reusable characters, locations, props), Storyboard, Video, Voice (voices and lip sync) and Export (MP4 plus SRT). Each paid button shows the cost estimate first and runs only after Confirm.
 
 ## Where in the app
 

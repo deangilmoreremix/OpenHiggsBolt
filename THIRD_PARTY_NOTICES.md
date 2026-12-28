@@ -129,7 +129,7 @@ Mark Borgerding) built to WebAssembly by shiguredo/rnnoise-wasm 2022.2.0 (Apache
 `@sapphi-red/web-noise-suppressor` 0.4.2 (MIT, Copyright (c) 2022 green). Only the `.wasm` file is used; none of the package's JavaScript
 is. It is downloaded by the browser only after the user agrees. The three licence texts are in `public/media/rnnoise/LICENSES.txt`.
 
-## aid-studio (Micro Drama storyboard, assets, video and voice screens, and step bar)
+## aid-studio (SmartDrama storyboard, assets, video and voice screens, and step bar)
 
 `src/apps/microdrama/aid/` holds view components, stylesheets, icons and small helpers copied from
 [aid-studio](https://github.com/shijue-aid/aid-studio) (commit bef4539), with the text translated to English and some controls removed.

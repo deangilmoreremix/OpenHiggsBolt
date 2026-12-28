@@ -1,4 +1,4 @@
-# Micro Drama Studio: step-by-step projects
+# SmartDrama: step-by-step projects
 
 The contract between the gateway (`gateway/`) and both screens (OpenHiggsBolt `src/apps/microdrama`,
 remix-new-editor `src/components/studios/MicroDramaStudio`). Features: step-by-step flow, editing midway

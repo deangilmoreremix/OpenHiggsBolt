@@ -1,4 +1,4 @@
-# MicroDrama upstream copy
+# SmartDrama upstream copy
 
 - Source: https://github.com/Anil-matcha/Open-AI-Micro-Drama-Generator
 - Commit: `6861d7ac19a7c90d840b5d544468ef47d66a67fc`

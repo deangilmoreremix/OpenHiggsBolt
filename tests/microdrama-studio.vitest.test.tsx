@@ -12,7 +12,7 @@ const type = (value: string) => fireEvent.change(document.querySelector('#md-pro
 const generate = () => screen.getByRole('button', { name: 'Make my drama' }) as HTMLButtonElement;
 const calls = (method: string, end: string) => (globalThis.fetch as any).mock.calls.filter(([url, init]: any[]) => (init?.method || 'GET') === method && url.endsWith(end));
 
-describe('AI Micro Drama screen', () => {
+describe('SmartDrama screen', () => {
   const fetchMock = vi.fn();
   beforeEach(() => { localStorage.clear(); fetchMock.mockReset(); fetchMock.mockResolvedValue(reply({ projects: [] })); vi.stubGlobal('fetch', fetchMock); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -73,7 +73,7 @@ describe('AI Micro Drama screen', () => {
   });
 });
 
-describe('AI Micro Drama step-by-step project', () => {
+describe('SmartDrama step-by-step project', () => {
   const id = 'c'.repeat(32);
   const base = () => ({
     id, settings: { mode: 'idea2video', idea: 'two bakers', script: '', title: '', style: 'Cinematic', notes: '', aspect_ratio: '16:9', clip_seconds: 5, video_model: 'seedance' },

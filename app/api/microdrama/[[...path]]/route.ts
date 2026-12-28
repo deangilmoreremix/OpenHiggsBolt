@@ -27,7 +27,7 @@ async function handle(req: NextRequest, ctx: Ctx) {
 
   const base = process.env.MICRODRAMA_GATEWAY_URL?.replace(/\/+$/, '')
   const token = process.env.MICRODRAMA_GATEWAY_TOKEN
-  if (!base || !token) return fail(503, 'AI Micro Drama is not set up on this site yet')
+  if (!base || !token) return fail(503, 'SmartDrama is not set up on this site yet')
 
   const path = (await ctx.params).path?.join('/') ?? ''
   const method = req.method
@@ -76,11 +76,11 @@ async function handle(req: NextRequest, ctx: Ctx) {
   try {
     const res = await fetch(url, { method, headers, cache: 'no-store', body: body && JSON.stringify(body), signal: AbortSignal.timeout(25_000) })
     const data = await res.json()
-    if (!res.ok) return fail(res.status, typeof data.detail === 'string' ? data.detail : 'AI Micro Drama request failed')
+    if (!res.ok) return fail(res.status, typeof data.detail === 'string' ? data.detail : 'SmartDrama request failed')
     const { video_path, ...rest } = data
     return NextResponse.json(absolute(video_path ? { ...rest, video_url: `${base}${video_path}` } : rest, base), { status: res.status })
   } catch {
-    return fail(502, 'The AI Micro Drama server did not answer. Try again in a moment.')
+    return fail(502, 'The SmartDrama server did not answer. Try again in a moment.')
   }
 }
 

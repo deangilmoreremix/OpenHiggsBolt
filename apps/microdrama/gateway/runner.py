@@ -1,4 +1,4 @@
-"""Runs ONE upstream MicroDrama job in its own process.
+"""Runs ONE upstream SmartDrama job in its own process.
 
 Upstream reads MUAPI_KEY from the environment, so a process per job gives every user their own key
 without editing upstream. Progress events are appended to events.jsonl in the job directory (cwd).
