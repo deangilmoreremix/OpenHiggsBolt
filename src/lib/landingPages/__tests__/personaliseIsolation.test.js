@@ -105,14 +105,17 @@ describe('unresolved placeholders never reach output', () => {
 });
 
 describe('escaping and clamping', () => {
-  it('clamps long text and keeps html/rtl/emoji as plain text that React escapes', () => {
+  it('clamps long text; markup is removed from the stored words, rtl/emoji stay plain text that React escapes', () => {
     const evil = '<script>alert(1)</script> "q" \u202Eevil 😀 ' + 'x'.repeat(500);
     const v = sanitizeVariant({ headline: evil, ctaLabel: evil });
     expect(v.headline.length).toBeLessThanOrEqual(160);
     expect(v.ctaLabel.length).toBeLessThanOrEqual(60);
     const html = renderToStaticMarkup(createElement('h1', null, fillTokens(v.headline, {})));
-    expect(html).not.toMatch(/<script>/);
-    expect(html).toMatch(/&lt;script&gt;/);
+    // VO-10 on main: tags are stripped when the variant is stored (plain()), so no markup survives, escaped or not.
+    expect(v.headline).not.toMatch(/[<>]/);
+    expect(html).not.toMatch(/<script/i);
+    expect(html).not.toMatch(/&lt;script/i);
+    expect(html).toMatch(/alert\(1\)/);
   });
   it('contact tokens are clamped to 200 chars', async () => {
     const r = await resolvePublicContact(fakeDb({ landing_pages: [{ id: PAGE, published: true }], landing_page_contacts: [{ id: A, page_id: PAGE, fields: { firstname: 'a'.repeat(900) } }] }), PAGE, A);
