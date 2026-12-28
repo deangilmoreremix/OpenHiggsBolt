@@ -2,7 +2,7 @@
 
 **Why:** go.smartvid.app should work like smartvid.app: every studio easy to find down the left side.
 
-**Goals:** collapsible side menu (68px / 232px, groups fold, choices remembered); phone slide-in; full-screen
+**Goals:** collapsible side menu (76px / 232px, groups fold, choices remembered); phone slide-in; full-screen
 studio mode, hidden menu and top bar by default, "Menu" corner button and Shift+F.
 **Non-goals:** no change to the landing page menu, the Academy page, or which studios exist.
 **Anti-goals:** losing notifications or Personalize in full screen.

@@ -10,7 +10,7 @@
 export const HIDDEN_FROM_MENU = ['motion-studio'];
 
 export const TAB_GROUPS = [
-  { id: 'start', label: 'Start here: check prices', hint: 'See what each model costs', items: ['muapi-studio'] },
+  { id: 'start', label: 'Start here: check prices', short: 'Start here', hint: 'See what each model costs', items: ['muapi-studio'] },
   { id: 'plan', label: 'Plan', hint: 'Decide what to make, in your brand', items: ['brand-studio', 'storyboard', 'design-agent', 'go-ai-viral'] },
   { id: 'images', label: 'Images', hint: 'Make the pictures and characters', items: ['image', 'ai-influencer', 'layers', 'thumbnail-studio'] },
   { id: 'video', label: 'Video', hint: 'Make the video', items: ['video', 'cinema', 'vfx-studio', 'motion-director', 'motion-control', 'recast'] },

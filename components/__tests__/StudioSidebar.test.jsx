@@ -29,12 +29,25 @@ describe('studio side menu', () => {
 
   it('starts narrow, widens, and remembers it', () => {
     menu();
-    expect(aside().style.width).toBe('68px');
+    expect(aside().style.width).toBe('76px');
     fireEvent.click(screen.getByRole('button', { name: 'Expand menu' }));
     expect(aside().style.width).toBe('232px');
     cleanup();
     menu();
     expect(aside().style.width).toBe('232px');
+  });
+
+  it('keeps words whole in the narrow menu', () => {
+    menu();
+    const text = (id) => item(id).querySelector('span').textContent;
+    expect(aside().style.width).toBe('76px');
+    expect(text('smartdownloader')).toBe('Smart\u200bDownloader');
+    expect(text('agentsdr')).toBe('Smart\u200bAgent\u200bSDR');
+    expect(item('smartdownloader').getAttribute('aria-label')).toBe('SmartDownloader');
+    expect(screen.getByText('Start here')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Expand menu' }));
+    expect(text('smartdownloader')).toBe('SmartDownloader');
+    expect(screen.getByText('Start here: check prices')).toBeTruthy();
   });
 
   it('folds a group and remembers it, but keeps the open studio visible', () => {

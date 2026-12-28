@@ -10,7 +10,7 @@ import {
 import { TAB_BADGES, TAB_LABELS, TAB_GROUPS, groupIdForTab, groupItemIds } from './studioMenuGroups';
 
 const STORAGE_KEY = 'sv:sidebar';
-const NARROW_WIDTH = 68;
+const NARROW_WIDTH = 76;
 const WIDE_WIDTH = 232;
 
 export const STUDIO_ICONS = {
@@ -23,6 +23,9 @@ export const STUDIO_ICONS = {
   agentsdr: Users, smartsales: Phone,
   workflows: Workflow, agents: Bot, 'muapi-studio': Sparkles, apps: AppWindow,
 };
+
+// Long product names may only wrap between their words in the narrow menu, never mid-word.
+const narrowLabel = (label) => label.replace(/^Smart(?=[A-Z])/, 'Smart\u200b').replace(/(?=SDR$)/, '\u200b');
 
 // Menu state (wide or narrow, and which groups are folded) is remembered per browser.
 const loadState = () => {
@@ -62,14 +65,14 @@ export default function StudioSidebar({ activeTab, onSelect, showLibrary = false
   }, [activeTab, collapsed, mobileOpen]);
 
   const itemClass = (active) => `flex w-full flex-shrink-0 cursor-pointer rounded-xl transition-colors ${
-    isWide ? 'flex-row items-center gap-3 px-3 py-2 text-left' : 'flex-col items-center gap-1 px-1 py-2 text-center'
+    isWide ? 'flex-row items-center gap-3 px-3 py-2 text-left' : 'flex-col items-center gap-1 px-0.5 py-2 text-center'
   } ${active ? 'bg-[#22d3ee]/10 text-[#22d3ee]' : 'text-white/50 hover:bg-white/5 hover:text-white'}`;
   const labelClass = isWide ? 'min-w-0 flex-1 truncate text-xs font-semibold' : 'w-full break-words text-[8px] font-bold uppercase leading-tight';
 
   const content = (id, label, Icon, badge) => (
     <>
       <Icon size={18} className="shrink-0" aria-hidden="true" />
-      <span className={labelClass}>{label}</span>
+      <span className={labelClass}>{isWide ? label : narrowLabel(label)}</span>
       {isWide && badge && <span className="shrink-0 rounded-full border border-amber-400/40 px-1.5 text-[9px] font-bold uppercase text-amber-300">{badge}</span>}
     </>
   );
@@ -116,9 +119,9 @@ export default function StudioSidebar({ activeTab, onSelect, showLibrary = false
                   type="button"
                   aria-expanded={!closed}
                   onClick={() => toggleGroup(group.id)}
-                  className="mt-2 flex w-full items-center justify-center gap-1 border-t border-white/5 pt-3 pb-1 text-[8px] font-black uppercase tracking-[0.14em] text-white/30 hover:text-white/70"
+                  className={`mt-2 flex w-full items-center justify-center gap-1 border-t border-white/5 pt-3 pb-1 text-[8px] font-black uppercase text-white/30 hover:text-white/70 ${isWide ? 'tracking-[0.14em]' : 'tracking-normal'}`}
                 >
-                  <span className="min-w-0 text-center">{group.label}</span>
+                  <span className="min-w-0 text-center">{isWide ? group.label : group.short || group.label}</span>
                   <ChevronDown size={12} aria-hidden="true" className={`shrink-0 transition-transform ${closed ? '-rotate-90' : ''}`} />
                 </button>
                 {!closed && groupItemIds(group).map((id) => studioButton(id, TAB_LABELS[id] || id, STUDIO_ICONS[id] || Sparkles))}
