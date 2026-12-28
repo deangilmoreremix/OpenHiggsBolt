@@ -31,7 +31,7 @@ const PAGE_STEPS = [
   },
   {
     title: 'Branding is applied for you',
-    text: 'An approved logo and the brand colours fill the page header, hero and footer. With no approved logo, the business name shows as text. Prices and offer dates are shown as the business published them.',
+    text: 'An approved logo and the brand colors fill the page header, hero and footer. With no approved logo, the business name shows as text. Prices and offer dates are shown as the business published them.',
   },
   {
     title: 'Personalize it for each business',

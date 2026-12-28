@@ -9,7 +9,7 @@
     "Reference images: add them with the reference button, drag files onto the studio, or pick from Library; the number allowed depends on the model.",
     "Aspect ratio, resolution (shown only for models that have it), model-specific PARAMS (a few models include a Seed field there), and Effect Type (models with effects)",
     "Batch size stepper from 1 to 4 images per click (shown as n/4)",
-    "Swap Face upload (labelled Face) for face-swap models.",
+    "Swap Face upload (labeled Face) for face-swap models.",
     "Draw to Edit modal (Draw button) for sketching on an image and generating from it with Nano Banana Pro or Nano Banana 2.",
     "Gallery tiles with Download, Delete, copy, publish, assistant and fullscreen preview."
   ],
@@ -61,7 +61,7 @@
     },
     {
       "name": "Swap Face",
-      "description": "Second upload (labelled Face) shown for face-swap models.",
+      "description": "Second upload (labeled Face) shown for face-swap models.",
       "required": false,
       "whenToUse": "Face-swap models only",
       "restrictions": "Required for those models: 'Please upload a swap face image.'"
@@ -215,11 +215,11 @@
     },
     {
       "feature": "Effect Type and Swap Face",
-      "explanation": "Some image-to-image models show an Effect button that opens an 'Effect Type' list, and face-swap models show an extra upload button labelled 'Face' (tooltip 'Swap Face') next to the reference image.",
+      "explanation": "Some image-to-image models show an Effect button that opens an 'Effect Type' list, and face-swap models show an extra upload button labeled 'Face' (tooltip 'Swap Face') next to the reference image.",
       "whyToUse": "Apply a ready-made effect or put a face from a second picture onto your reference.",
       "inputRequired": "A reference image, and for face swap also a face image.",
       "restrictions": "These buttons appear only for models that support them. A face-swap model will not run until you add the face image ('Please upload a swap face image.').",
-      "details": "Some image-to-image models show an Effect button. It opens an 'Effect Type' list. Face-swap models show an extra upload button labelled 'Face', with the tooltip 'Swap Face', next to the reference image. Use it to add the face that goes onto your reference.\n\nUse them to apply a ready-made effect or to put a face from a second picture onto your reference. You need a reference image. For face swap, you also need a face image. These buttons appear only for models that support them. A face-swap model will not run until you add the face image. Otherwise you see 'Please upload a swap face image.'"
+      "details": "Some image-to-image models show an Effect button. It opens an 'Effect Type' list. Face-swap models show an extra upload button labeled 'Face', with the tooltip 'Swap Face', next to the reference image. Use it to add the face that goes onto your reference.\n\nUse them to apply a ready-made effect or to put a face from a second picture onto your reference. You need a reference image. For face swap, you also need a face image. These buttons appear only for models that support them. A face-swap model will not run until you add the face image. Otherwise you see 'Please upload a swap face image.'"
     },
     {
       "feature": "Reference upload panel",
@@ -555,7 +555,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read ImageStudio.jsx (upload limits, generate validation, batch, history and persistence, prompt bar), DrawModal.jsx (models, ratios, flow), AssetLibraryButton.jsx, ModelParameterControls.jsx, imageStudio.json and models.js/modelParameters.js (counted which image models list PARAMS and Seed). Corrected the 'no seed' claim, removed the unfound 'Saved' label, and added Draw to Edit details, the mobile gallery menu, the Grok Edit recipe boxes and the batch-failure behaviour.",
+    "evidence": "Read ImageStudio.jsx (upload limits, generate validation, batch, history and persistence, prompt bar), DrawModal.jsx (models, ratios, flow), AssetLibraryButton.jsx, ModelParameterControls.jsx, imageStudio.json and models.js/modelParameters.js (counted which image models list PARAMS and Seed). Corrected the 'no seed' claim, removed the unfound 'Saved' label, and added Draw to Edit details, the mobile gallery menu, the Grok Edit recipe boxes and the batch-failure behavior.",
     "verifiedAt": "2026-12-08",
     "verifiedBy": "Code review (LLM-assisted)"
   },
@@ -722,7 +722,7 @@
       ],
       "tip": "Use a different browser or device and your gallery will not be there.",
       "notConfirmed": [
-        "Behaviour in private browsing or when browser storage is full."
+        "Behavior in private browsing or when browser storage is full."
       ]
     }
   ],
