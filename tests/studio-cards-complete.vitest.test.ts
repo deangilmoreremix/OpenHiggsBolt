@@ -10,8 +10,8 @@ const filled = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
 const NO_DOCUMENTED_LIMIT = new Set(['agentsdr / Analytics', 'agentsdr / Do Not Contact']);
 
 describe('every studio guide card is complete', () => {
-  it('has all 31 entries, each with a description, how-to steps and a page to link to', () => {
-    expect(all).toHaveLength(31);
+  it('has all 35 entries, each with a description, how-to steps and a page to link to', () => {
+    expect(all).toHaveLength(35);
     for (const [id, g] of all) {
       expect(filled(g.shortDescription), id).toBe(true);
       expect(g.howToSteps.length, id).toBeGreaterThan(2);

@@ -27,6 +27,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const isBatch = !!body && Array.isArray(body.events)
   const blocked = isBatch ? limited(publicKey('lp-events', req), { windowMs: 60_000, max: 60 }) : limited(publicKey('lp-event', req), { windowMs: 60_000, max: 90 })
   if (blocked) return blocked
+  // One page cannot be flooded from many addresses either: a generous per-page ceiling on top of the per-address limit.
+  const pageBlocked = limited(`lp-events-page:${(await params).id}`, { windowMs: 60_000, max: 1200 })
+  if (pageBlocked) return pageBlocked
   // the single-event shape keeps its original 2 kB cap
   if (!body || (!isBatch && raw.length > 2_000)) return NextResponse.json({ error: 'Send JSON', code: 'BAD_BODY' }, { status: 400 })
   try {
@@ -35,6 +38,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       await recordInteractions(await serviceDb(), (await params).id, body, contactId)
       return NextResponse.json({ ok: true })
     }
+    // A lead is counted only by the server, after the form submission is stored (submitLead). A browser cannot report one.
+    if (body.kind === 'lead') return NextResponse.json({ error: 'Leads are counted when the form is sent', code: 'BAD_KIND' }, { status: 400 })
     await recordEvent(await serviceDb(), (await params).id, String(body.kind || ''), contactId)
     return NextResponse.json({ ok: true })
   } catch (err) {

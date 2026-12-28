@@ -1,6 +1,6 @@
 'use client';
 
-// SmartVideo GO: SmartDrama. Idea or script -> short drama. The pipeline is the unmodified
+// SmartVideo GO: AI Micro Drama. Idea or script -> short drama. The pipeline is the unmodified
 // https://github.com/Anil-matcha/Open-AI-Micro-Drama-Generator (apps/microdrama); this is its screen,
 // with a one-click path and a step-by-step project path (apps/microdrama/STUDIO_API.md),
 // built like the other studios (shared PromptComposer, gallery cards, empty-state hero).
@@ -26,7 +26,7 @@ function load(apiKey) {
   try { return JSON.parse(localStorage.getItem(scopedPersistKey(STORE_KEY, apiKey)) || '[]'); } catch { return []; }
 }
 
-export default function MicroDramaStudio({ apiKey }) {
+export default function MicroDramaStudio({ apiKey, renderPersonalizeAction }) {
   const [jobs, setJobs] = useState([]);
   const [text, setText] = useState('');
   const [notes, setNotes] = useState('');
@@ -42,7 +42,17 @@ export default function MicroDramaStudio({ apiKey }) {
   const [brokenUrls, setBrokenUrls] = useState([]);
   const [projects, setProjects] = useState([]);
   const [projectId, setProjectId] = useState(null);
+  // False until the gateway answers /projects: an older gateway only makes one-click dramas.
+  const [canStep, setCanStep] = useState(false);
   const running = jobs.find((j) => j.status === 'running');
+  // Personalize and Video page use the newest finished drama; with none yet they ask for a file or open the picker.
+  const latest = jobs.find((j) => j.status === 'completed' && j.video_url && !brokenUrls.includes(j.video_url));
+  const personalizeOptions = {
+    originStudio: 'microdrama',
+    studioProjectId: latest?.id || 'new',
+    title: 'Micro drama',
+    media: { mediaType: 'video', url: latest?.video_url || null },
+  };
 
   useEffect(() => {
     setJobs(load(apiKey));
@@ -110,7 +120,7 @@ export default function MicroDramaStudio({ apiKey }) {
   );
 
   async function loadProjects() {
-    try { setProjects((await call('projects')).projects || []); } catch { setProjects([]); }
+    try { setProjects((await call('projects')).projects || []); setCanStep(true); } catch { setProjects([]); setCanStep(false); }
   }
   useEffect(() => {
     setProjectId(null);
@@ -150,7 +160,7 @@ export default function MicroDramaStudio({ apiKey }) {
             <div className="flex flex-col items-center justify-center w-full min-h-full pt-6 pb-72 sm:pb-52 lg:pb-32 animate-fade-in-up">
               <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-center px-4 flex flex-col items-center">
                 <span className="text-white font-black uppercase text-xl sm:text-3xl tracking-wide mb-1 opacity-90">Start creating with</span>
-                <span className="text-[#22d3ee] font-black uppercase text-2xl sm:text-4xl sm:mt-1 tracking-tight">SmartDrama</span>
+                <span className="text-[#22d3ee] font-black uppercase text-2xl sm:text-4xl sm:mt-1 tracking-tight">AI Micro Drama</span>
               </h1>
               <p className="text-white/40 text-xs sm:text-sm font-medium tracking-wide text-center max-w-lg leading-relaxed px-4">
                 Type one idea. It writes the script, designs the storyboard, generates the frames and clips, and joins them into one short drama.
@@ -197,11 +207,14 @@ export default function MicroDramaStudio({ apiKey }) {
               <button type="button" id="md-advanced-btn" {...tip('advanced')} aria-expanded={advanced} onClick={() => setAdvanced(!advanced)} className={promptControlClassName({ active: advanced })}>
                 <span className={PROMPT_CONTROL_LABEL_CLASS}>Advanced</span><PromptChevronIcon />
               </button>
+              {renderPersonalizeAction?.(personalizeOptions, { placement: 'toolbar' })}
             </PromptControls>
             <div className="flex items-center gap-2">
-              <button type="button" id="md-steps-btn" {...tip('steps')} onClick={createProject} disabled={starting || !text.trim()} className={promptControlClassName({ className: 'disabled:opacity-40' })}>
-                <span className={PROMPT_CONTROL_LABEL_CLASS}>Step by step</span>
-              </button>
+              {canStep && (
+                <button type="button" id="md-steps-btn" {...tip('steps')} onClick={createProject} disabled={starting || !text.trim()} className={promptControlClassName({ className: 'disabled:opacity-40' })}>
+                  <span className={PROMPT_CONTROL_LABEL_CLASS}>Step by step</span>
+                </button>
+              )}
               <PromptAction onClick={generate} disabled={starting || !!running || !text.trim()} data-help-text="Starts the whole drama. It uses credits from your MuAPI key; no cost estimate is shown.">
                 {starting || running ? 'Working' : <span>Make my drama</span>}
               </PromptAction>

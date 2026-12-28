@@ -12,13 +12,24 @@ const type = (value: string) => fireEvent.change(document.querySelector('#md-pro
 const generate = () => screen.getByRole('button', { name: 'Make my drama' }) as HTMLButtonElement;
 const calls = (method: string, end: string) => (globalThis.fetch as any).mock.calls.filter(([url, init]: any[]) => (init?.method || 'GET') === method && url.endsWith(end));
 
-describe('SmartDrama screen', () => {
+describe('AI Micro Drama screen', () => {
   const fetchMock = vi.fn();
   beforeEach(() => { localStorage.clear(); fetchMock.mockReset(); fetchMock.mockResolvedValue(reply({ projects: [] })); vi.stubGlobal('fetch', fetchMock); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-  it('gives every control its own hover help', () => {
+  const stepButton = () => screen.findByRole('button', { name: 'Step by step' });
+
+  it('hides Step by step when the gateway has no /projects, keeping one click', async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 404, json: async () => ({ error: 'Not Found' }) });
     render(<MicroDramaStudio />);
+    await waitFor(() => expect(calls('GET', '/projects')).toHaveLength(1));
+    expect(screen.queryByRole('button', { name: 'Step by step' })).toBeNull();
+    expect(generate()).toBeTruthy();
+  });
+
+  it('gives every control its own hover help', async () => {
+    render(<MicroDramaStudio />);
+    await stepButton();
     pick('#md-mode-btn', 'Script to Video');
     click('#md-advanced-btn');
     const controls = [...document.querySelectorAll('textarea, input, button[id^="md-"]'), generate()];
@@ -73,7 +84,7 @@ describe('SmartDrama screen', () => {
   });
 });
 
-describe('SmartDrama step-by-step project', () => {
+describe('AI Micro Drama step-by-step project', () => {
   const id = 'c'.repeat(32);
   const base = () => ({
     id, settings: { mode: 'idea2video', idea: 'two bakers', script: '', title: '', style: 'Cinematic', notes: '', aspect_ratio: '16:9', clip_seconds: 5, video_model: 'seedance' },
@@ -106,6 +117,7 @@ describe('SmartDrama step-by-step project', () => {
   it('creates a project from the settings without running anything paid', async () => {
     render(<MicroDramaStudio />);
     type('two bakers');
+    await screen.findByText('Step by step');
     press('Step by step');
     await screen.findByDisplayValue('INT. BAKERY');
     expect(JSON.parse(posted('/projects')[0][1].body).settings).toMatchObject({ idea: 'two bakers', mode: 'idea2video', clip_seconds: 5 });

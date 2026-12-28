@@ -24,9 +24,9 @@ describe('noise removal strength', () => {
     expect(mod.clampAmount('x', 0.8)).toBe(0.8)
     expect(mod.clampAmount(undefined)).toBe(1)
   })
-  it('at strength 0 the take is the original sound, delayed by the stage latency (never silenced or altered)', async () => {
+  it('at strength 0 the take is the original sound, delayed by the whole stage latency (engine queue plus the WASM lag) (never silenced or altered)', async () => {
     const { p } = await loadProcessor(0)
-    const delay = p.engine.latencySamples
+    const delay = p.latencySamples
     const ins: number[] = []; const outs: number[] = []
     for (let b = 0; b < 40; b += 1) {
       const i = block(b); const o = new Float32Array(128)

@@ -15,7 +15,8 @@ import StudioTooltips from './studio-tooltips/StudioTooltips';
 import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import { createPortal } from 'react-dom';
 import LatestCreationVideoPage from '@/components/LatestCreationVideoPage';
-import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PERSONALIZE_TOOLBAR_DISABLED_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
+import ToolbarVideoPage from '@/components/ToolbarVideoPage';
+import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
 import { PERSONALIZE_CHROME_STUDIOS } from '@/shared/personalization/latestCreation';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
 import { saveCompletedToAccount } from '../src/lib/accountGenerations.js';
@@ -32,6 +33,9 @@ import { muapiAuthMessage, isMuapiKeyAuthMessage } from '../lib/muapiAuthMessage
 import { shouldPromptForKeys } from '../lib/firstLoginKeyPrompt';
 import { TAB_GROUPS, groupItemIds } from './studioMenuGroups';
 import { smartdramaUrl } from '../lib/smartdramaUrl';
+import { Maximize2, Menu } from 'lucide-react';
+import StudioSidebar from './StudioSidebar';
+import { useStudioFocus } from './studioFocus';
 import { openVideoPageFor, normalizeVideo } from '@/src/lib/landingPages/handoff.js';
 import { useNotification } from '@/components/NotificationProvider';
 import { studioCategory } from '@/lib/notifications/studioEvents';
@@ -132,21 +136,18 @@ const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
 // The prompt-bar control. It matches the other prompt controls (Draw, Recipes,
 // Library) and, unlike the result-area buttons below, is always rendered.
 // Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
-// A studio with no media of its own yet (Edit's tool gallery) asks for `latest`: the button then hands over the newest saved creation.
-const personalizeToolbar = (options, context) => context?.latest && !options?.media?.url ? (
+const personalizeToolbar = (options, context) => (
   <>
-    <LatestCreationPersonalize studioTab={options?.originStudio} originStudio={options?.originStudio} />
-    <LatestCreationVideoPage studioTab={options?.originStudio} originStudio={options?.originStudio} />
+    <PersonalizeToolbarAction
+      options={options}
+      className={PERSONALIZE_TOOLBAR_CLASS}
+    >
+      <PersonalizeSparkIcon />
+      Personalize
+    </PersonalizeToolbarAction>
+    {/* A studio that draws its own Video page button asks for `videoPage: false`. */}
+    {context?.videoPage !== false && <ToolbarVideoPage options={options} />}
   </>
-) : (
-  <PersonalizeToolbarAction
-    options={options}
-    className={PERSONALIZE_TOOLBAR_CLASS}
-    disabledClassName={PERSONALIZE_TOOLBAR_DISABLED_CLASS}
-  >
-    <PersonalizeSparkIcon />
-    Personalize
-  </PersonalizeToolbarAction>
 );
 const isToolbarPlacement = (context) => context?.placement === 'toolbar';
 
@@ -192,7 +193,7 @@ const TABS = [
   { id: 'cinema',  label: 'Cinema Studio' },
   { id: 'storyboard', label: 'Storyboard' },
   { id: 'zackd', label: 'Zack D Studio' },
-  { id: 'microdrama', label: 'SmartDrama' },
+  { id: 'microdrama', label: 'AI Micro Drama' },
   { id: 'marketing', label: 'Marketing Studio' },
   { id: 'motion-director', label: 'Motion Director' },
   { id: 'recast', label: 'Body Swap' },
@@ -401,20 +402,13 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
   const persistedGenerations = useRef(new Set());
   const [authError, setAuthError] = useState(null);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
-  const [personalizeSlot, setPersonalizeSlot] = useState(null);
-  const tabNavRef = useRef(null);
   const [hasMounted, setHasMounted] = useState(false);
-  // Keep the open studio's tab visible in the scrolling tab row (the header
-  // only renders once mounted, so re-run when it appears).
-  useEffect(() => {
-    const nav = tabNavRef.current;
-    const btn = nav?.querySelector(`[data-tab="${activeTab}"]`);
-    if (!nav || !btn) return;
-    const left = btn.offsetLeft - nav.offsetLeft;
-    if (left < nav.scrollLeft || left + btn.offsetWidth > nav.scrollLeft + nav.clientWidth) {
-      nav.scrollLeft = Math.max(0, left - nav.clientWidth / 2 + btn.offsetWidth / 2);
-    }
-  }, [activeTab, hasMounted, isHeaderVisible]);
+  const [personalizeSlot, setPersonalizeSlot] = useState(null);
+  // Side menu and full-screen studio mode. The embedded landing demo never goes full screen.
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const studioFocus = useStudioFocus(activeTab, !embedded && !demoMode);
+  const showChrome = isHeaderVisible && !studioFocus.hidden;
+  useEffect(() => { setMobileMenuOpen(false); }, [activeTab, showChrome]);
   // Drag and Drop State
   const [isDragging, setIsDragging] = useState(false);
   const [droppedFiles, setDroppedFiles] = useState(null);
@@ -1028,7 +1022,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
 
   return (
     <div 
-      className="h-screen bg-[#030303] flex flex-col overflow-hidden text-white relative"
+      className="h-screen bg-[#030303] flex overflow-hidden text-white relative"
       onDragOver={handleDragOver}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
@@ -1051,11 +1045,53 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
         </div>
       )}
 
+      {showChrome && (
+        <StudioSidebar
+          activeTab={activeTab}
+          onSelect={handleTabChange}
+          showLibrary={!demoMode && isSignedIn}
+          academyActive={pathname === '/academy'}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      <div className="flex-1 min-w-0 flex flex-col">
+      {/* Full screen: one slim strip brings the menu back. It takes its own row, so it never covers a studio's controls. */}
+      {isHeaderVisible && studioFocus.hidden && (
+        <div className="flex-shrink-0 h-9 flex items-center gap-1 pr-3" data-testid="studio-focus-bar">
+          <button type="button" onClick={studioFocus.toggle} aria-label="Show menu and top bar" title="Show menu (Shift+F)"
+            className="self-stretch flex items-center gap-1.5 rounded-br-xl border-b border-r border-white/10 bg-[#0f0f12] px-3 text-xs font-semibold text-white/80 hover:text-white">
+            <Menu size={14} aria-hidden="true" />
+            Menu
+          </button>
+          <div className="flex min-w-0 items-center gap-1 [&_button]:!py-1 [&_button]:!text-[11px]">
+            {!demoMode && <NotificationBell />}
+            <PreviewModeBadge />
+            <div ref={setPersonalizeSlot} className="flex items-center" data-testid="studio-personalize-header-slot" />
+          </div>
+        </div>
+      )}
       {/* Header */}
-      {isHeaderVisible && (
+      {showChrome && (
         <header className="flex-shrink-0 h-14 border-b border-white/[0.03] flex items-center justify-between px-3 md:px-6 bg-black/20 backdrop-blur-md z-40 gap-2 md:gap-4">
           {/* Left: Logo */}
           <div className="flex-shrink-0 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open studio menu"
+              className="md:hidden w-9 h-9 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center"
+            >
+              <Menu size={18} aria-hidden="true" />
+            </button>
+            {studioFocus.focusRoute && (
+              <button type="button" onClick={studioFocus.toggle} aria-label="Hide menu and top bar (full screen)" title="Full screen (Shift+F)"
+                className="h-9 px-2 rounded-lg border border-white/10 bg-white/5 text-white/80 hover:text-white flex items-center gap-1.5 text-xs font-semibold">
+                <Maximize2 size={14} aria-hidden="true" />
+                <span className="hidden lg:inline">Full screen</span>
+              </button>
+            )}
             <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
@@ -1064,87 +1100,11 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
             <span className="text-sm font-bold tracking-tight hidden sm:block">SmartVideo GO</span>
           </div>
 
-          {/* Center: studio links in the order a user makes a video, with fade edges */}
-          <div className="flex-1 min-w-0 mx-1 sm:mx-6 relative overflow-hidden h-full flex items-center justify-start">
-            <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[#030303] to-transparent pointer-events-none z-10" />
-
-             <nav
-               ref={tabNavRef}
-               aria-label="Studios"
-               onWheel={(e) => {
-                 // A mouse wheel scrolls vertically; turn it into a sideways
-                 // scroll so every studio tab is reachable without a trackpad.
-                 const el = e.currentTarget;
-                 if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
-                   el.scrollLeft += e.deltaY;
-                 }
-               }}
-               className="flex items-center gap-4 overflow-x-auto scrollbar-none w-full h-full pl-8 pr-8"
-             >
-               {TAB_GROUPS.map((group, index) => (
-                 <div key={group.id} role="group" aria-label={group.label} className="flex items-center gap-4 h-full flex-shrink-0">
-                   {index > 0 && <span aria-hidden="true" className="h-4 w-px bg-white/10 flex-shrink-0" />}
-                   <span className="text-[10px] font-bold uppercase tracking-wider text-white/25 flex-shrink-0 select-none">{group.label}</span>
-                   {groupItemIds(group).map((id) => (
-                     <button
-                       key={id}
-                       data-tab={id}
-                       onClick={() => handleTabChange(id)}
-                       className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
-                         activeTab === id
-                           ? 'text-[#22d3ee]'
-                           : 'text-white/50 hover:text-white'
-                       }`}
-                     >
-                       <span className="relative z-10">{tabLabel(id)}</span>
-                       {activeTab === id && (
-                         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
-                       )}
-                     </button>
-                   ))}
-                 </div>
-               ))}
-               <span aria-hidden="true" className="h-4 w-px bg-white/10 flex-shrink-0" />
-               <Link
-                 href="/academy"
-                 className={`relative inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full ${
-                   pathname === '/academy'
-                     ? 'text-[#22d3ee]'
-                     : 'text-white/50 hover:text-white'
-                 }`}
-               >
-                 <span className="relative z-10">Academy</span>
-                 {pathname === '/academy' && (
-                   <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
-                 )}
-               </Link>
-               {!demoMode && isSignedIn && (
-                 <button
-                   data-tab="library"
-                   onClick={() => handleTabChange('library')}
-                   title="Library — everything you have generated, saved to your account"
-                   aria-label="Library"
-                   aria-current={activeTab === 'library' ? 'page' : undefined}
-                   className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
-                     activeTab === 'library' ? 'text-[#22d3ee]' : 'text-white/50 hover:text-white'
-                   }`}
-                 >
-                   <span className="relative z-10">Library</span>
-                   {activeTab === 'library' && (
-                     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
-                   )}
-                 </button>
-               )}
-             </nav>
-
-            <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#030303] to-transparent pointer-events-none z-10" />
-          </div>
-
           {/* Right: Actions */}
-          <div className="flex-shrink-0 flex items-center gap-2 md:gap-4">
+          <div className="min-w-0 flex items-center justify-end gap-2 md:gap-4">
             {/* Studios with no prompt bar of their own: one Personalize button here, handing over the latest saved image/video. */}
             {/* The header sits above DemoPersonalizeProvider, so the button is portaled into this slot from inside it. */}
-            <div ref={setPersonalizeSlot} className="flex items-center" data-testid="studio-personalize-header-slot" />
+            <div ref={setPersonalizeSlot} className="flex min-w-0 items-center overflow-x-auto scrollbar-none" data-testid="studio-personalize-header-slot" />
             <div className="flex items-center gap-2 md:gap-3 bg-white/5 px-2 md:px-3 py-1.5 rounded-full border border-white/5 transition-colors">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
               <div className="flex flex-col">
@@ -1197,7 +1157,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {persistentStudio('video', (active) => <VideoStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionVideo} {...generationCallbacks['video']} />)}
          {persistentStudio('clipping', (active) => <ClippingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} renderCaptionAction={renderCaptionAction} {...generationCallbacks['clipping']} />)}
          {persistentStudio('motion-control', (active) => <MotionControlStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['motion-control']} />)}
-         {persistentStudio('lipsync', (active) => <LipSyncStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['lipsync']} />)}
+         {persistentStudio('lipsync', (active) => <LipSyncStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['lipsync']} />)}
          {persistentStudio('cinema', (active) => <CinemaStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['cinema']} />)}
          {persistentStudio('audio', (active) => <AudioStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['audio']} />)}
          {persistentStudio('marketing', (active) => <MarketingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['marketing']} />)}
@@ -1213,7 +1173,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
-         {persistentStudio('microdrama', () => <MicroDramaStudio apiKey={apiKey} />)}
+         {persistentStudio('microdrama', () => <MicroDramaStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} />)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
@@ -1236,6 +1196,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
       </DemoPersonalizeProvider>
       </SocialPublishProvider>
       </AiAssistantProvider>
+      </div>
 
       {/* Hover help for every studio control (cyan/purple scheme of this app). */}
       <StudioTooltips />

@@ -36,7 +36,7 @@
     "Use 'Start & end frames' to control the first and last picture (upload start frame, then end frame).",
     "Use 'Use references' to guide a video with uploaded images, videos or audio on models that accept them.",
     "If you upload a file the current model cannot use, the studio switches to a version of the same family that can, or tells you '<family> does not support <image/video/audio> references.'",
-    "Duration, resolution and aspect ratio choices differ by model; if a choice is greyed out the message 'Unavailable for this version' appears.",
+    "Duration, resolution and aspect ratio choices differ by model; if a choice is grayed out the message 'Unavailable for this version' appears.",
     "Prompt, model, settings, uploaded media links and the gallery are remembered in this browser (the gallery keeps the newest 30 videos)."
   ],
   "bestPractices": [
@@ -573,7 +573,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read VideoStudio.jsx (upload size limits, generate validation, gallery actions, history cap, Draw and Library buttons), VideoModelControls.jsx and videoStudio.json (all quoted labels and error text). Corrected the gallery size (newest 30), the Extend button description (arrow with tooltip), Veo tool prerequisites, Seed wording and the Draw result behaviour.",
+    "evidence": "Read VideoStudio.jsx (upload size limits, generate validation, gallery actions, history cap, Draw and Library buttons), VideoModelControls.jsx and videoStudio.json (all quoted labels and error text). Corrected the gallery size (newest 30), the Extend button description (arrow with tooltip), Veo tool prerequisites, Seed wording and the Draw result behavior.",
     "verifiedAt": "2026-12-08",
     "verifiedBy": "Code review (LLM-assisted)"
   },
@@ -665,7 +665,7 @@
         "Click Generate and wait while it shows 'Generating...'",
         "Find the video at the top of the gallery"
       ],
-      "tip": "If Generate is greyed out, check whether a file is still uploading.",
+      "tip": "If Generate is grayed out, check whether a file is still uploading.",
       "notConfirmed": [
         "How long a video takes and what it costs."
       ]

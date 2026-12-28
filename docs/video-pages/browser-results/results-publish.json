@@ -1370,14 +1370,6 @@
       "reason": "The lazy part (preload \"none\" and loading a clip only when it scrolls near the viewport, via observeNear/videoPreload) is not wired into the video player: the matrix says \"the video player keeps its existing metadata preload\", and a page has one video, so there is no offscreen clip whose network request can be observed. Only the unit tests exercise the helpers."
     },
     {
-      "vp": "VP-133",
-      "reason": "Older design animations are not covered by reduced motion (the matrix lists VP-133 as partial: \"Applied to the new interactive layer; older design animations are unchanged\"); only the new interactive layer is asserted above."
-    },
-    {
-      "vp": "VP-114",
-      "reason": "Branded sharing assets are not built (matrix: \"QR and social image settings exist; branded asset generation is not built\"): there is no branded QR/thumbnail composition, export or library to drive in the UI. What exists is browser-tested above (social card picture saved and previewed, QR as SVG/PNG, share link); the public og:image is not rendered either (see the VP-108 enforcement check)."
-    },
-    {
       "vp": "VP-105",
       "reason": "Slug uniqueness/collision handling needs the deferred landing_page_slugs claim table and a server route; the editor only validates format. Nothing exists to exercise in a browser."
     },

@@ -364,7 +364,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check(['VP-017', 'VP-018', 'VP-004', 'VP-005'], 'the panel proposes services and products for existing card sections', /Services section/.test(body) && /Products section/.test(body), body.slice(0, 700));
     check('VP-022', 'the panel proposes a footer contact line', /Footer contact line/.test(body));
     const accentLabel = p.locator('label:has-text("Page accent colour")');
-    check('VP-025', 'a low-contrast brand colour carries a visible warning and is not ticked by default', (await accentLabel.count()) === 1 && /Low contrast/.test(await accentLabel.innerText()) && !(await accentLabel.locator('input').isChecked()), (await accentLabel.innerText().catch(() => '')));
+    check('VP-025', 'a site colour that is too dark to read on the page (#3a2418) is never proposed: the readable site colour (#c0392b) is the page accent proposal', (await accentLabel.count()) === 1 && /#c0392b/i.test(await accentLabel.innerText()) && !/#3a2418/i.test(await accentLabel.innerText()), (await accentLabel.innerText().catch(() => '')));
     // apply the ticked ones
     await scope.locator('button:has-text("Apply selected")').click(); await p.waitForTimeout(800);
     const msg = await scope.locator('[role=status]:has-text("applied")').first().innerText(); check(['VP-015', 'VP-016'], 'Apply selected reports how many changes were made', /\d+ applied/.test(msg), msg);
@@ -391,7 +391,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
     check('VP-025', 'after undo the original accent is saved again', patch.config.puck.root.props.accent === cfg0.puck.root.props.accent, `${patch.config.puck.root.props.accent} vs ${cfg0.puck.root.props.accent}`);
     // tone
     const before = S.disc.length;
-    await scope.locator('select').first().selectOption('friendly'); await p.waitForTimeout(300);
+    await scope.locator('select:has(option[value="friendly"])').first().selectOption('friendly'); await p.waitForTimeout(300);
     check('VP-029', 'choosing a tone shows plain writing guidance and makes no discovery or AI call', /warm sentences/.test(await scope.innerText()) && S.disc.length === before);
     await scope.locator('button:has-text("Apply brand colours and fonts")').click(); patch = await saveEditor(p, S);
     const keptTone = JSON.stringify(patch.config).match(/friendly/g);
@@ -452,14 +452,14 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
       const cfg = await templateConfig('puck-pb-eats', 'Disc seeded eats'); cfg.businessProfile = mk();
       await openEditor(p, S, pageRow('DiscSeed0001', 'Disc seeded eats', cfg)); await openPanel(p);
       const txt = await p.locator('[data-business-profile-panel]').innerText();
-      const faqL = p.locator('label:has-text("FAQ (from your website)")'); const offL = p.locator('label:has-text("Offer banner text")'); const quoteL = p.locator('label:has-text("Testimonials")');
-      check('VP-020', 'approved published questions and answers are proposed for the existing FAQ section, labelled as from the website', (await faqL.count()) === 1 && (await faqL.locator('input').isChecked()), txt.slice(0, 400));
+      const faqL = p.locator('label:has-text("Questions and answers section")'); /* Task 07 renamed the proposal */ const offL = p.locator('label:has-text("Offer banner text")'); const quoteL = p.locator('label:has-text("Testimonials")');
+      check('VP-020', 'approved published questions and answers are proposed for the existing FAQ section, ticked by default', (await faqL.count()) === 1 && (await faqL.locator('input').isChecked()), `labels=${await faqL.count()} checked=${await faqL.first().locator('input').isChecked().catch(() => 'n/a')} ` + (await p.locator('label').allInnerTexts()).filter((t) => /FAQ|question/i.test(t)).join(' || ').slice(0, 600));
       check(['VP-021', 'VP-008'], 'an offer that ended in the past is blocked ("This offer ended on 2020-03-01") and cannot be ticked', (await offL.count()) === 1 && /This offer ended on 2020-03-01/.test(await offL.innerText()) && (await offL.locator('input').isDisabled()), (await offL.innerText().catch(() => 'none')));
       check(['VP-011'], 'a testimonial without confirmed permission is never offered for the page', (await quoteL.count()) === 0 && !/Best pasta/.test(await p.locator('[data-business-profile-panel] fieldset').allInnerTexts().then((a) => a.join(' '))), txt.slice(0, 300));   // the quote may be SHOWN for the owner to review (outside the page proposals), but is never a proposal
       check(['VP-011'], 'the owner has a way to confirm permission for a testimonial in the UI', /permission|I have permission|confirm.*quote/i.test(await p.locator('[data-business-profile-panel]').innerText()) && (await p.locator('[data-business-profile-panel] input[aria-label*="permission" i]').count()) > 0, 'A testimonial found on the site is shown nowhere (not in review, not as a blocked proposal) and no control sets its permission to granted, so a discovered testimonial can never be reviewed or used');
       await shot(p, 'discovery-editor-faq-offer-blocked-desktop', true);
       // tick everything not blocked, apply, save
-      for (const cb of await p.locator('[data-business-profile-panel] fieldset input[type=checkbox]:not(:disabled)').all()) if (!(await cb.isChecked())) await cb.check();
+      for (const cb of await p.locator('[data-business-profile-panel] fieldset:not([data-featured-picker]) > label > input[type=checkbox]:not(:disabled)').all()) if (!(await cb.isChecked())) await cb.check();
       await p.locator('button:has-text("Apply selected")').click(); await p.waitForTimeout(800);
       const patch = await saveEditor(p, S); const puck = patch.config.puck; const faq = ofType(puck, 'FaqCard')[0]; const js = JSON.stringify(puck);
       check('VP-020', 'saved: the FAQ section holds the website\'s own question and answer', JSON.stringify(faq.props.items) === JSON.stringify([{ q: 'Do you take walk-ins?', a: 'Yes, until 9pm.' }]), JSON.stringify(faq.props.items));
@@ -474,7 +474,7 @@ async function approveEverything(scope, { assetRights = 'owned' } = {}) {
       await openEditor(p, S, pageRow('DiscSeed0002', 'Disc seeded gallery', cfg)); await openPanel(p);
       const txt = await p.locator('[data-business-profile-panel]').innerText();
       check(['VP-019', 'VP-006'], 'gallery: the approved owned picture is proposed for the image slot, the third-party one is not offered at all', /Picture 1/.test(txt) && !/people\.jpg/.test(txt), txt.slice(0, 500));
-      for (const cb of await p.locator('[data-business-profile-panel] fieldset input[type=checkbox]:not(:disabled)').all()) if (!(await cb.isChecked())) await cb.check();
+      for (const cb of await p.locator('[data-business-profile-panel] fieldset:not([data-featured-picker]) > label > input[type=checkbox]:not(:disabled)').all()) if (!(await cb.isChecked())) await cb.check();
       await p.locator('button:has-text("Apply selected")').click(); await p.waitForTimeout(800);
       const patch = await saveEditor(p, S); const img = ofType(patch.config.puck, 'PageImage')[0];
       check(['VP-019', 'VP-006'], 'saved: the gallery slot has the owned picture and its description for screen readers; the stock picture is nowhere', img && img.props.src === IMG + 'dish.jpg' && img.props.alt === 'Pasta dish' && !/people\.jpg/.test(JSON.stringify(patch.config.puck)), JSON.stringify(img && img.props).slice(0, 200));

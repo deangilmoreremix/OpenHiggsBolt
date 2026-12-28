@@ -251,7 +251,7 @@
     }
   ],
   "troubleshooting": [
-    "Run workflow is greyed out.",
+    "Run workflow is grayed out.",
     "Add your API key message.",
     "Upload failed",
     "A workflow step shows error.",
@@ -259,7 +259,7 @@
   ],
   "troubleshootingSteps": [
     {
-      "issue": "Run workflow is greyed out.",
+      "issue": "Run workflow is grayed out.",
       "steps": [
         "Look for inputs marked with * and fill each one.",
         "Wait for any Uploading... message to finish.",
@@ -545,7 +545,7 @@
       "feature": "Approval step",
       "steps": [
         "Start the workflow with \"Run workflow\" on its card, and fill in its inputs.",
-        "Wait for the numbered step labelled \"Review and approve\". The run pauses there.",
+        "Wait for the numbered step labeled \"Review and approve\". The run pauses there.",
         "Look at the preview of the previous step's result, which shows above the buttons.",
         "Click \"Approve and continue\" to carry on with the remaining steps.",
         "Or click \"Stop\" to end the run at this point."

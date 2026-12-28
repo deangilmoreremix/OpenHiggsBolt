@@ -75,7 +75,7 @@ describe('White Label studios and extra proof', () => {
   it('renders the studio, made-in, niche, money and comparison sections without loading any video', () => {
     const { container } = render(<WhiteLabelPage />);
     const studios = screen.getByRole('heading', { level: 2, name: /Every studio you get/ }).closest('section')!;
-    for (const g of WHITE_LABEL_STUDIO_GROUPS) expect(within(studios).getByRole('heading', { level: 3, name: new RegExp(g.label) })).toBeTruthy();
+    for (const g of WHITE_LABEL_STUDIO_GROUPS) expect(within(studios).getByRole('heading', { level: 3, name: new RegExp(`^${g.label}\\s*${g.hint}$`) })).toBeTruthy();
     for (const v of WHITE_LABEL_REEL) expect(screen.getByRole('button', { name: `Play the ${v.name} video` }), v.id).toBeTruthy();
     for (const v of WHITE_LABEL_NICHES) expect(screen.getByRole('button', { name: `Play the ${v.name} video` }), v.id).toBeTruthy();
     for (const m of WHITE_LABEL_MONEY_STEPS) expect(screen.getByText(m.title)).toBeTruthy();

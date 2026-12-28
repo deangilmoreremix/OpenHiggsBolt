@@ -22,33 +22,20 @@ export interface LibraryItem {
   studio?: string
   type?: string
   timestamp?: string | number | null
+  /** The account API (`/api/generations`) dates a row with this; local browser history uses `timestamp`. */
+  created_at?: string | number | null
   parameters?: Record<string, unknown>
 }
 
-/** Tooltip while there is nothing in the library to hand over. */
-export const LATEST_CREATION_EMPTY_HINT =
-  'Create something in an image or video studio first, then personalize it'
-
 /** Shell tab id -> the origin studio recorded on the Personalization project. */
 export const PERSONALIZE_CHROME_STUDIOS: Record<string, PersonalizationOriginStudio> = {
-  audio: 'audio',
-  workflows: 'workflows',
-  agents: 'agents',
-  smartwarmupai: 'smartwarmupai',
-  agentsdr: 'agentsdr',
-  'go-ai-viral': 'go-ai-viral',
-  smartdownloader: 'smartdownloader',
-  'video-outreach': 'video-outreach',
-  smartchat: 'smartchat',
-  smartreports: 'smartreports',
-  smartsales: 'smartsales',
-  library: 'library',
   apps: 'apps',
   'brand-studio': 'brand-studio',
 }
 
 const timeOf = (item: LibraryItem): number => {
-  const t = typeof item.timestamp === 'number' ? item.timestamp : Date.parse(String(item.timestamp ?? ''))
+  const raw = item.timestamp ?? item.created_at
+  const t = typeof raw === 'number' ? raw : Date.parse(String(raw ?? ''))
   return Number.isFinite(t) ? t : 0
 }
 

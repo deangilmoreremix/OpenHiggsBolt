@@ -13,6 +13,41 @@ const NAME = 'rnnoise-denoise';
 const READY_MS = 4000;
 
 /**
+ * The RNNoise stage on an existing AudioContext: loads the worklet module, creates the node and connects `input` to it. The caller connects
+ * `node` onward, resumes the context and awaits `ready` (it rejects when the filter does not start). Used on its own (denoiseStream below)
+ * and inside the one-context live chain (liveChain.js).
+ * @returns {Promise<{ node: AudioWorkletNode, ready: Promise<{ sampleRate:number, latencySamples?:number }>, setAmount, stats, dispose }>}
+ */
+export async function attachDenoise(ctx, input, { NodeCtor = globalThis.AudioWorkletNode, moduleUrl = workletUrl, amount = 1, readyMs = READY_MS, onError = () => {} } = {}) {
+  await ctx.audioWorklet.addModule(moduleUrl);
+  const node = new NodeCtor(ctx, NAME, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { amount } });
+  const waiting = new Map(); // pending stats() calls
+  const ready = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('the noise filter did not start in time')), readyMs);
+    node.port.onmessage = (e) => {
+      const m = e.data || {};
+      if (m.type === 'ready') { clearTimeout(timer); resolve(m); }
+      else if (m.type === 'error') { clearTimeout(timer); reject(new Error(m.message)); onError(m.message); }
+      else if (m.type === 'stats') { waiting.get('stats')?.(m); waiting.delete('stats'); }
+    };
+    node.onprocessorerror = () => { clearTimeout(timer); const msg = 'the noise filter stopped'; reject(new Error(msg)); onError(msg); };
+  });
+  ready.catch(() => {}); // a failure is reported through `ready` to whoever awaits it
+  input.connect(node);
+  return {
+    node, ready,
+    setAmount(v) { try { node.port.postMessage({ type: 'amount', amount: v }); } catch { /* gone */ } },
+    stats: () => new Promise((resolve) => { waiting.set('stats', resolve); node.port.postMessage({ type: 'stats' }); setTimeout(() => resolve({}), 1000); }),
+    dispose() {
+      try { node.port.postMessage({ type: 'dispose' }); } catch { /* gone */ }
+      try { input.disconnect(node); } catch { /* gone */ }
+      try { node.disconnect(); } catch { /* gone */ }
+      try { node.port.close(); } catch { /* gone */ }
+    },
+  };
+}
+
+/**
  * @param {MediaStream} stream
  * @returns {Promise<{ stream: MediaStream, denoised: boolean, reason?: string, sampleRate?: number, stats?: () => Promise<object>, stop: () => void }>}
  */
@@ -38,22 +73,11 @@ export async function denoiseStream(stream, {
     try { ctx = new AudioCtx({ sampleRate, latencyHint: 'interactive' }); } catch { ctx = new AudioCtx(); }
     await ctx.audioWorklet.addModule(moduleUrl);
     const source = ctx.createMediaStreamSource(new Stream([track]));
-    const node = new NodeCtor(ctx, NAME, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { amount } });
-    const waiting = new Map(); // pending stats() calls
-    const ready = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('the noise filter did not start in time')), readyMs);
-      node.port.onmessage = (e) => {
-        const m = e.data || {};
-        if (m.type === 'ready') { clearTimeout(timer); resolve(m); }
-        else if (m.type === 'error') { clearTimeout(timer); reject(new Error(m.message)); onError(m.message); }
-        else if (m.type === 'stats') { waiting.get('stats')?.(m); waiting.delete('stats'); }
-      };
-      node.onprocessorerror = () => { clearTimeout(timer); const msg = 'the noise filter stopped'; reject(new Error(msg)); onError(msg); };
-    });
+    const stage = await attachDenoise(ctx, source, { NodeCtor, moduleUrl, amount, readyMs, onError }, true);
     const dest = ctx.createMediaStreamDestination();
-    source.connect(node); node.connect(dest);
+    stage.node.connect(dest);
     await ctx.resume?.();
-    const info = await ready;
+    const info = await stage.ready;
     const processed = dest.stream.getAudioTracks()[0];
     if (!processed) throw new Error('no processed track');
     const out = new Stream([...(stream.getVideoTracks?.() || []), processed]);
@@ -62,12 +86,11 @@ export async function denoiseStream(stream, {
     out.stopMix = stream.stopMix; // a mixer behind this stream (computer sound + microphone) is still closed with the take
     return {
       stream: out, denoised: true, sampleRate: info.sampleRate,
-      setAmount(v) { try { node.port.postMessage({ type: 'amount', amount: v }); } catch { /* gone */ } },
-      stats: () => new Promise((resolve) => { waiting.set('stats', resolve); node.port.postMessage({ type: 'stats' }); setTimeout(() => resolve({}), 1000); }),
+      setAmount: stage.setAmount,
+      stats: stage.stats,
       stop() {
-        try { node.port.postMessage({ type: 'dispose' }); } catch { /* gone */ }
-        try { source.disconnect(); node.disconnect(); } catch { /* gone */ }
-        try { node.port.close(); } catch { /* gone */ }
+        try { source.disconnect(); } catch { /* gone */ }
+        stage.dispose();
         processed.stop();
         ctx.close?.().catch?.(() => {});
       },

@@ -220,7 +220,7 @@
     },
     {
       "feature": "Extra direction",
-      "explanation": "A text box labelled \"Extra direction (optional)\" next to Aspect and Resolution. Whatever you type is added to the scene instructions as additional direction.",
+      "explanation": "A text box labeled \"Extra direction (optional)\" next to Aspect and Resolution. Whatever you type is added to the scene instructions as additional direction.",
       "whyToUse": "Add your own wishes, such as props, colors or mood, on top of the chosen style.",
       "inputRequired": "Nothing; it is optional.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
@@ -312,7 +312,7 @@
   ],
   "troubleshootingSteps": [
     {
-      "issue": "'Generate photoshoot' is greyed out.",
+      "issue": "'Generate photoshoot' is grayed out.",
       "steps": [
         "Click one style button.",
         "Paste a product image address or click 'Upload'.",
@@ -577,7 +577,7 @@
       ],
       "tip": "Pick a brand in the brand dropdown (or \"No brand\") first, since the brand's palette and logo guide the scene.",
       "notConfirmed": [
-        "\"Generate photoshoot\" stays greyed out until a style and a product image are chosen. If no MuAPI key is saved, the page asks you to add one in Settings."
+        "\"Generate photoshoot\" stays grayed out until a style and a product image are chosen. If no MuAPI key is saved, the page asks you to add one in Settings."
       ]
     },
     {
@@ -589,7 +589,7 @@
         "Optional: if the brand has pictures from its site, click one under \"Or pick an image found on the brand's site\".",
         "Choose a category and a style, then click \"Generate photoshoot\"."
       ],
-      "tip": "\"Upload\" stays greyed out until a MuAPI key is saved in Settings, and a product image is required before you can generate.",
+      "tip": "\"Upload\" stays grayed out until a MuAPI key is saved in Settings, and a product image is required before you can generate.",
       "notConfirmed": [
         "How site pictures are collected for a brand (not traced).",
         "The upload size limit (only the file types were checked).",
@@ -668,7 +668,7 @@
         "Click \"Generate photoshoot\" and wait for the spinner to stop.",
         "Check the result panel and \"Recent photoshoots\"."
       ],
-      "tip": "If the button is grey, check the three needs in order: style, product picture, then the key message above it.",
+      "tip": "If the button is gray, check the three needs in order: style, product picture, then the key message above it.",
       "notConfirmed": [
         "How long a photo takes to be made."
       ]

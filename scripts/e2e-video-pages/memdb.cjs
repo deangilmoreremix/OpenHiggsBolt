@@ -1,7 +1,7 @@
 // In-memory stand-in for the supabase-js query builder (select/insert/upsert/delete with eq, in, order, limit).
 // The e2e specs run the REAL src/lib/landingPages/server/*.js functions against it, behind routes the browser calls.
 module.exports = function memDb() {
-  const tables = { landing_pages: [], landing_page_drafts: [], landing_page_versions: [] };
+  const tables = { landing_pages: [], landing_page_drafts: [], landing_page_versions: [], landing_page_library_items: [] };
   let tick = 0;
   const builder = (name) => {
     let op = 'select'; let payload = null; let single = false; let maybe = false; let lim = Infinity; let ord = null; let key = null; const filters = [];
@@ -9,7 +9,7 @@ module.exports = function memDb() {
       const match = (r) => filters.every(([k, v, kind]) => (kind === 'in' ? v.includes(r[k]) : r[k] === v));
       let out = tables[name].filter(match);
       if (op === 'insert') { const made = { created_at: new Date(Date.UTC(2026, 5, 1, 0, 0, ++tick)).toISOString(), view_count: 0, updated_at: new Date().toISOString(), ...payload }; tables[name].push(made); out = [made]; }
-      if (op === 'upsert') { const ex = tables[name].find((r) => r[key] === payload[key]); if (ex) { Object.assign(ex, payload); out = [ex]; } else { tables[name].push({ ...payload }); out = [tables[name][tables[name].length - 1]]; } }
+      if (op === 'upsert') { const keys = String(key).split(','); const ex = tables[name].find((r) => keys.every((k) => r[k] === payload[k])); if (ex) { Object.assign(ex, payload); out = [ex]; } else { tables[name].push({ ...payload }); out = [tables[name][tables[name].length - 1]]; } }
       if (op === 'delete') { tables[name] = tables[name].filter((r) => !out.includes(r)); out = []; }
       if (ord) out = [...out].sort((a, b) => (String(a[ord.k]) < String(b[ord.k]) ? 1 : -1) * (ord.asc ? -1 : 1));
       out = out.slice(0, lim);

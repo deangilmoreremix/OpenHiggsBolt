@@ -12841,7 +12841,7 @@
     },
     {
       "id": "microdrama",
-      "name": "SmartDrama",
+      "name": "AI Micro Drama",
       "route": "/studio/microdrama",
       "description": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
       "keyFeatures": [
@@ -12852,9 +12852,9 @@
         "Live progress for each stage",
         "Watch and download the finished video"
       ],
-      "howToUse": "Open SmartDrama at /studio/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
+      "howToUse": "Open AI Micro Drama at /studio/microdrama, type an idea or paste a script, pick a style and click Generate. It runs on your own MuAPI key and uses paid credits.",
       "howToSteps": [
-        "Open SmartDrama from the studio menu, or go to /studio/microdrama.",
+        "Open AI Micro Drama from the studio menu, or go to /studio/microdrama.",
         "Choose Idea to Video or Script to Video.",
         "Type your story idea, or paste your scene script.",
         "Pick a visual style and add any extra requirements.",
@@ -12913,7 +12913,7 @@
         "verifiedBy": "Code review"
       },
       "shortDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them.",
-      "fullDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open SmartDrama Generator.",
+      "fullDescription": "Turns a story idea, or your own scene script, into a short drama: it writes the script, designs a storyboard, generates frames and clips on your MuAPI key and joins them. The pipeline is the open-source Open AI Micro Drama Generator.",
       "whenToUse": [
         "You want a whole short drama from one idea"
       ],
@@ -13088,7 +13088,7 @@
       "competitivePositioning": "A fixed automatic pipeline, not an editor.",
       "gettingStarted": [
         "Add your MuAPI key in Settings.",
-        "Open SmartDrama.",
+        "Open AI Micro Drama.",
         "Type an idea and click Generate."
       ],
       "bestPractices": [
@@ -14812,7 +14812,15 @@
           "tip": "If it still does not load after Try again, reload the page and open SmartChat again."
         }
       ],
-      "advancedFeatureExplanations": [],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Manual timeline editing",
+          "explanation": "Besides chatting, you can cut, trim, caption and export on the timeline yourself.",
+          "whyToUse": "Fine-tune what the agent did, or edit without it.",
+          "inputRequired": "Clips on the timeline.",
+          "restrictions": "Needs the hosted editor to be set up for the site."
+        }
+      ],
       "academyGuidance": [
         {
           "resource": "SmartVideo GO Academy",
@@ -15539,6 +15547,339 @@
       ],
       "advancedFeatures": [
         "Bulk export for other tools"
+      ]
+    },
+    {
+      "id": "smartreports",
+      "name": "SmartReports",
+      "route": "/studio/smartreports",
+      "description": "Audit a local business: enter its name and place, get a graded report with strengths, gaps and next steps, and download it as PDF, Word, PowerPoint or Excel. SmartReports is included with SmartVideo full access.",
+      "shortDescription": "Audit a local business: enter its name and place, get a graded report with strengths, gaps and next steps, and download it as PDF, Word, PowerPoint or Excel. SmartReports is included with SmartVideo full access.",
+      "fullDescription": "SmartReports turns a local business into a graded report. Enter the business name and place, and the service gathers what its data sources can reach, such as the business profile, reviews, competitors, website speed and technology, then sets out strengths, gaps and next steps. Sources that are not available are reported as such rather than filled in.\n\nThe tab opens the hosted SmartReports service in a frame. It is the open-source PhantomReach app with the SmartVideo name and look. Anyone can open the tab; people without full access see an Unlock button.",
+      "keyFeatures": [
+        "New business audit",
+        "Saved audit history",
+        "Graded report",
+        "Audit coverage notes",
+        "PDF, DOCX, PPTX and XLSX export",
+        "Free site audit"
+      ],
+      "howToUse": "Open SmartReports at /studio/smartreports, choose New Audit, enter the business, and read the report when it finishes. Use the buttons at the top of the report to download it.",
+      "howToSteps": [
+        "Open SmartReports: choose it in the studio tab bar, or go to /studio/smartreports.",
+        "If you see Unlock SmartReports, sign in with full access.",
+        "Choose New Audit and enter the business name, city, state and website.",
+        "Wait for the audit to finish, then open the report.",
+        "Read the grade, strengths, gaps and next steps, and check the coverage notes.",
+        "Download the report as PDF, DOCX, PPTX or XLSX."
+      ],
+      "gettingStarted": [
+        "You need SmartVideo full access.",
+        "Start with a business you know, so you can check the findings."
+      ],
+      "tips": [
+        "Add the website address: the speed and technology checks need it.",
+        "Read the coverage notes before you send a report to anyone."
+      ],
+      "bestPractices": [
+        "Treat results as a point-in-time snapshot and confirm key facts before quoting them."
+      ],
+      "inputs": [
+        "business name",
+        "city and state",
+        "website address",
+        "optional focus note"
+      ],
+      "requiredInputs": [
+        "business name"
+      ],
+      "optionalInputs": [
+        "city and state",
+        "website address",
+        "optional focus note"
+      ],
+      "outputs": [
+        "graded report on screen",
+        "PDF, DOCX, PPTX or XLSX file"
+      ],
+      "limitations": [
+        "Needs SmartVideo full access",
+        "What a report covers depends on which data sources are available; unavailable ones are labelled",
+        "Results are a snapshot from the time of the audit",
+        "The written AI summary needs your own OpenAI key"
+      ],
+      "troubleshooting": [
+        "It says SmartReports is not set up yet: the service has not been configured on this deployment.",
+        "It could not open: use Try again after a moment."
+      ],
+      "faqs": [
+        {
+          "question": "Do I need my own keys?",
+          "answer": "The free site audit needs none. The written AI summary uses your own OpenAI key from your SmartVideo API settings."
+        },
+        {
+          "question": "Which files can I download?",
+          "answer": "PDF, DOCX, PPTX and XLSX."
+        },
+        {
+          "question": "Why does a report say a source was not checked?",
+          "answer": "That source was not available for this audit, so nothing was filled in for it."
+        }
+      ],
+      "relatedStudios": [
+        "smartsales",
+        "video-outreach",
+        "agentsdr"
+      ],
+      "sourceFiles": [
+        "src/apps/smartreports/SmartReports.jsx",
+        "app/api/smartreports/session/route.ts",
+        "apps/smartreports/README.md",
+        "apps/smartreports-brand/README.md"
+      ],
+      "verification": {
+        "status": "code-review",
+        "evidence": "Source read, and the vendored app run locally with made-up sample data; the hosted service and live data sources were not exercised.",
+        "verifiedAt": "2026-12-27",
+        "verifiedBy": "Code review (LLM-assisted)"
+      },
+      "featureExplanations": [
+        {
+          "feature": "New business audit",
+          "explanation": "Enter the business name, city, state and website, with an optional note on what to focus on.",
+          "whyToUse": "Start a report for a lead or client.",
+          "inputRequired": "A business name.",
+          "details": "A new audit starts with the business name. City, state and website help find the right business, and an optional note says what to focus on.\n\nThe service then gathers what its data sources can reach and builds a report for that one business."
+        },
+        {
+          "feature": "Saved audit history",
+          "explanation": "Past audits are listed with their grade, place and date.",
+          "whyToUse": "Reopen a report without running it again.",
+          "inputRequired": "A finished audit.",
+          "details": "Every audit you run is saved in a list with its overall grade, the place and the date it was made. Choose View Report to open one again.\n\nOpening a saved report does not run the audit a second time."
+        },
+        {
+          "feature": "Graded report",
+          "explanation": "An overall score out of 100 with grades by area, key numbers, a top strength, a critical gap and recommended next steps.",
+          "whyToUse": "See quickly what is strong and what to fix.",
+          "inputRequired": "A finished audit.",
+          "details": "The report opens with a score out of 100 and grades by area, followed by key numbers, a top strength, a critical gap, a hidden opportunity and recommended next steps.\n\nWhat it can cover depends on which data sources were available for that audit."
+        },
+        {
+          "feature": "Audit coverage notes",
+          "explanation": "The report says which sources were checked and which were unavailable.",
+          "whyToUse": "Know how far to trust each part.",
+          "inputRequired": "A finished audit.",
+          "details": "An Audit Coverage panel says how many sources were checked, sampled or not checked, and reminds you that the results are a snapshot from that moment.\n\nRead it before you share a report, and confirm anything important that was not checked."
+        },
+        {
+          "feature": "PDF, DOCX, PPTX and XLSX export",
+          "explanation": "Buttons on the report download it as a file.",
+          "whyToUse": "Hand the findings to a client in the format they use.",
+          "inputRequired": "A finished audit.",
+          "details": "The buttons at the top of a finished report download it as a PDF, a Word document, a PowerPoint deck or an Excel workbook.\n\nPick whichever your client already uses, open the file and read it through before you send it to anyone."
+        },
+        {
+          "feature": "Free site audit",
+          "explanation": "Checks a public website without any data keys, from the sidebar of the hosted service.",
+          "whyToUse": "Get a first look at a site before a full audit.",
+          "inputRequired": "A public website address.",
+          "details": "The free site audit needs no data keys. You give it a public website address and it reads the public pages, then scores them and lists what to fix first.\n\nIt is a first look at a website, separate from the full business audit."
+        }
+      ],
+      "useCases": [
+        {
+          "title": "Pitch a local business",
+          "description": "Show a prospect what you would fix first.",
+          "steps": [
+            "Run an audit.",
+            "Check the findings.",
+            "Download the PowerPoint."
+          ]
+        }
+      ],
+      "whenToUse": [
+        "You want a client-ready audit of a local business"
+      ],
+      "whenToUseAnother": [
+        "Use Video Outreach to turn findings into a personal video"
+      ],
+      "bestFor": "Agencies and freelancers who sell marketing or web work to local businesses.",
+      "notConfirmed": [
+        "How long an audit takes on the hosted service",
+        "Which data sources are configured on the hosted service"
+      ],
+      "inputDetails": [
+        {
+          "name": "business name",
+          "description": "The local business to audit.",
+          "required": true,
+          "whenToUse": "Every new audit."
+        },
+        {
+          "name": "city and state",
+          "description": "Helps find the right business.",
+          "required": false,
+          "whenToUse": "When the name is common."
+        },
+        {
+          "name": "website address",
+          "description": "Used by the speed and technology checks.",
+          "required": false,
+          "whenToUse": "When the business has a website."
+        },
+        {
+          "name": "focus note",
+          "description": "What the report should concentrate on.",
+          "required": false,
+          "whenToUse": "When you have one question to answer."
+        }
+      ],
+      "generationModes": [
+        "Business audit",
+        "Free site audit"
+      ],
+      "modeExplanations": [
+        {
+          "mode": "Business audit",
+          "description": "Builds a graded report for one business from the data sources that are available.",
+          "acronymExpanded": "N/A",
+          "useCase": "Preparing to pitch a local business"
+        },
+        {
+          "mode": "Free site audit",
+          "description": "Audits a website without your own keys.",
+          "acronymExpanded": "N/A",
+          "useCase": "A quick first check"
+        }
+      ],
+      "modelCapabilities": "The written AI summary uses your own OpenAI key from your SmartVideo API settings.",
+      "modelExplanations": "There is no model picker on this tab. The written AI summary uses your own OpenAI key.",
+      "outputDetails": [
+        {
+          "outputType": "graded report",
+          "description": "Grade, strengths, gaps and next steps on screen.",
+          "postGenerationActions": [
+            "Download as PDF, DOCX, PPTX or XLSX"
+          ]
+        }
+      ],
+      "limitationDetails": [
+        {
+          "limitation": "Data sources vary",
+          "impact": "Some sections may say a source was not checked.",
+          "workaround": "Read the coverage notes and confirm key facts yourself."
+        },
+        {
+          "limitation": "Full access required",
+          "impact": "Without it the tab shows an Unlock button.",
+          "workaround": "Sign in with full access."
+        }
+      ],
+      "troubleshootingSteps": [
+        {
+          "issue": "It says SmartReports is not set up yet",
+          "steps": [
+            "The service has not been configured on this deployment.",
+            "There is nothing to fix on your side."
+          ]
+        },
+        {
+          "issue": "It could not open",
+          "steps": [
+            "Wait a moment.",
+            "Choose Try again."
+          ]
+        }
+      ],
+      "commonProblems": [
+        {
+          "problem": "A source was not checked",
+          "whyItHappens": "That source was not available for this audit.",
+          "howToFix": "Add the website address and confirm the fact yourself."
+        }
+      ],
+      "exampleWorkflows": [
+        {
+          "title": "Pitch a local business",
+          "steps": [
+            "Choose New Audit and enter the business.",
+            "Read the grade, gaps and coverage notes.",
+            "Download the PowerPoint."
+          ]
+        }
+      ],
+      "glossary": {
+        "Audit": "One check of one business.",
+        "Coverage notes": "Which data sources the report could and could not use."
+      },
+      "relatedStudioGuidance": [
+        {
+          "studio": "Video Outreach",
+          "relationship": "Turns findings into a personal video",
+          "whenToMove": "After you have read the report",
+          "why": "To send the prospect what you found."
+        }
+      ],
+      "featureDirections": [
+        {
+          "feature": "New business audit",
+          "steps": [
+            "Open SmartReports.",
+            "Enter the business name, city, state and website, with an optional note on what to focus on."
+          ]
+        },
+        {
+          "feature": "Saved audit history",
+          "steps": [
+            "Open SmartReports.",
+            "Past audits are listed with their grade, place and date."
+          ]
+        },
+        {
+          "feature": "Graded report",
+          "steps": [
+            "Open SmartReports.",
+            "An overall score out of 100 with grades by area, key numbers, a top strength, a critical gap and recommended next steps."
+          ]
+        },
+        {
+          "feature": "Audit coverage notes",
+          "steps": [
+            "Open SmartReports.",
+            "The report says which sources were checked and which were unavailable."
+          ]
+        },
+        {
+          "feature": "PDF, DOCX, PPTX and XLSX export",
+          "steps": [
+            "Open SmartReports.",
+            "Buttons on the report download it as a file."
+          ]
+        },
+        {
+          "feature": "Free site audit",
+          "steps": [
+            "Open SmartReports.",
+            "Checks a public website without any data keys, from the sidebar of the hosted service."
+          ]
+        }
+      ],
+      "advancedFeatureExplanations": [
+        {
+          "feature": "Written summary with your own OpenAI key",
+          "explanation": "When you have saved your own OpenAI key in SmartVideo, a free site audit adds a short written narrative from its scores and findings.",
+          "whyToUse": "Get a readable paragraph to start from.",
+          "inputRequired": "Your OpenAI key saved in SmartVideo API settings.",
+          "restrictions": "There is no platform key; without yours the summary card shows without the narrative."
+        }
+      ],
+      "advancedFeatures": [],
+      "academyGuidance": [
+        {
+          "resource": "SmartVideo GO Academy",
+          "whatYouLearn": "Lessons on pricing your services and turning an audit into a client conversation."
+        }
       ]
     }
   ],

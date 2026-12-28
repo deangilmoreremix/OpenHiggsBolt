@@ -6,6 +6,7 @@ import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { createLibraryStore, importSection, listPageSections, makeSavedSection, makeSavedTemplate, missingTypes, LIBRARY_LIMITS, TEMPLATE_LEAVES_OUT } from '@/src/lib/landingPages/enhance/library.js'
 import { createKitStore, makeSavedKit, kitForPage, applySavedKit } from '@/src/lib/landingPages/enhance/brandKits.js'
 import { ui } from './ui'
+import { syncNote, useLibrarySync } from './useLibrarySync'
 
 const KNOWN_TYPES = Object.keys((puckConfig as any).components || {})
 const labelFor = (t: string) => (puckConfig as any).components?.[t]?.label || t
@@ -32,9 +33,10 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData, b
   const [secName, setSecName] = useState('')
   const [tplName, setTplName] = useState('')
   const [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const account = useLibrarySync(ownerId)   // the same lists on the account, so they follow the owner to another device
 
   const refresh = useCallback(() => { if (store) setLib(store.read()); if (kitStore) setKits(kitStore.read()); setPageSections(listPageSections(getData(), labelFor)) }, [store, kitStore, getData])
-  useEffect(() => { refresh() }, [refresh])
+  useEffect(() => { refresh() }, [refresh, account.version])
 
   if (!store) return <div className={`${ui.panel} text-xs text-white/50`}>Sign in to keep your own sections and templates.</div>
 
@@ -44,6 +46,7 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData, b
     const w = store.saveSection(r.section)
     if (!w.ok) { setNote({ kind: 'error', text: w.error }); return }
     setLib(w.library); setSecName('')
+    account.push('section', w.library.sections.find((x: any) => x.name.toLowerCase() === r.section.name.toLowerCase()))
     setNote({ kind: 'ok', text: `${w.replaced ? 'Updated' : 'Saved'} “${r.section.name}”.${r.section.removed ? ` ${r.section.removed} private setting${r.section.removed === 1 ? '' : 's'} left out.` : ''}` })
   }
   const addSection = (s: any) => {
@@ -58,6 +61,7 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData, b
     const w = store.saveTemplate(r.template)
     if (!w.ok) { setNote({ kind: 'error', text: w.error }); return }
     setLib(w.library); setTplName('')
+    account.push('template', w.library.templates.find((x: any) => x.name.toLowerCase() === r.template.name.toLowerCase()))
     setNote({ kind: 'ok', text: `${w.replaced ? 'Updated' : 'Saved'} template “${r.template.name}”. Find it under “My templates” when you create a page.` })
   }
   const saveKit = () => {
@@ -67,6 +71,7 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData, b
     const w = kitStore.save(r.kit)
     if (!w.ok) { setNote({ kind: 'error', text: w.error }); return }
     setKits(w.kits); setKitName('')
+    account.push('brand_kit', w.kits.find((x: any) => x.name.toLowerCase() === r.kit.name.toLowerCase()))
     setNote({ kind: 'ok', text: `${w.replaced ? 'Updated' : 'Saved'} brand kit “${r.kit.name}”. Use it on any of your pages.` })
   }
   const applyKit = (k: any) => {
@@ -77,20 +82,21 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData, b
   }
   const delKit = (id: string) => {
     const r = kitStore?.remove(id)
-    if (r?.ok) { setKits(r.kits); setNote(null) } else if (r) setNote({ kind: 'error', text: r.error })
+    if (r?.ok) { setKits(r.kits); setNote(null); account.remove('brand_kit', id) } else if (r) setNote({ kind: 'error', text: r.error })
   }
   const del = (kind: 'section' | 'template', id: string) => {
     const r = kind === 'section' ? store.removeSection(id) : store.removeTemplate(id)
-    if (r.ok) { setLib(r.library); setNote(null) } else setNote({ kind: 'error', text: r.error })
+    if (r.ok) { setLib(r.library); setNote(null); account.remove(kind, id) } else setNote({ kind: 'error', text: r.error })
   }
 
   return (
     <div className="grid gap-5" data-library-panel>
+      <p data-library-sync={account.state} className="text-[11px] text-white/40">{syncNote(account.state)}</p>
       {note ? <div role={note.kind === 'error' ? 'alert' : 'status'} className={note.kind === 'error' ? ui.error : ui.ok}>{note.text}</div> : null}
 
       <section aria-labelledby="lib-sec">
         <h3 id="lib-sec" className={ui.label}>Saved sections</h3>
-        <p className="text-xs text-white/50 mt-1 mb-2">Keep a section you like and add it to any page. Only you can see these, in this browser.</p>
+        <p className="text-xs text-white/50 mt-1 mb-2">Keep a section you like and add it to any page. Only you can see these. They stay in this browser and, when you are signed in, are also saved to your account.</p>
         <div className="flex flex-wrap items-end gap-2">
           <label className="grid gap-1 text-[11px] text-white/50">Section on this page
             <select className={ui.input} value={pick} onChange={(e) => setPick(e.target.value)} onFocus={refresh} aria-label="Section to save">
@@ -146,7 +152,7 @@ export default function LibraryPanel({ ownerId, getData, getConfig, applyData, b
 
       <section aria-labelledby="lib-kit">
         <h3 id="lib-kit" className={ui.label}>My brand kits</h3>
-        <p className="text-xs text-white/50 mt-1 mb-2">Keep this page&apos;s colours, fonts, logo and tone as a kit and apply it to another page. Only you can see these, in this browser.</p>
+        <p className="text-xs text-white/50 mt-1 mb-2">Keep this page&apos;s colours, fonts, logo and tone as a kit and apply it to another page. Only you can see these. They stay in this browser and, when you are signed in, are also saved to your account.</p>
         <div className="flex flex-wrap items-end gap-2">
           <label className="grid gap-1 text-[11px] text-white/50">Kit name
             <input className={ui.input} value={kitName} maxLength={LIBRARY_LIMITS.name} placeholder="e.g. Joe's Pizza brand" aria-label="Brand kit name" onChange={(e) => setKitName(e.target.value)} />

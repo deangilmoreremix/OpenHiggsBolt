@@ -1,4 +1,4 @@
-// Choices, hover help and shared classes for the SmartDrama screen.
+// Choices, hover help and shared classes for the AI Micro Drama screen.
 // Upstream's own choices (client/components/IdeaForm.js).
 export const STYLES = [
   { id: 'Cinematic', label: 'Cinematic', description: 'Epic film quality' },

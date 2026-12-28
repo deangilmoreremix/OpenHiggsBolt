@@ -183,7 +183,7 @@ const nextConfig = {
     ] }]
   },
   async redirects() {
-    // Direct visits to the built-in SmartDrama tab go to the standalone app when it is set.
+    // Direct visits to the built-in AI Micro Drama tab go to the standalone app when it is set.
     const smartdrama = smartdramaUrl();
     return [
       ...(smartdrama

@@ -4,6 +4,7 @@ import { cleanup, render, waitFor } from '@testing-library/react';
 
 let access: Record<string, unknown>;
 vi.mock('@/access/SmartVideoAccessProvider', () => ({ useSmartVideoAccess: () => access }));
+vi.mock('@/src/shared/personalization/DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ({ openPersonalize: () => {} }) }));
 import SmartReports from '../../src/apps/smartreports/SmartReports';
 
 const buyer = (userId: string) => ({ isLoading: false, isPaid: true, isSuperUser: false, isSignedIn: true, userId, openUpgradeModal: () => {} });
