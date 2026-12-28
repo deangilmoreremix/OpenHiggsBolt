@@ -23,6 +23,10 @@ export interface ExportPanelProps {
   /** Set while a picture the design needs is still loading or failed to load: a GIF would silently leave it out. */
   pictureProblem?: string | null;
   onGif?: (r: GifExportResult) => void;
+  /** Set by a host that wants the GIF itself (the Video Pages animated cover): adds a "Use as animated cover" button. */
+  onUseGif?: (r: GifExportResult, madeFrom: unknown) => void;
+  /** Called when a GIF starts being made; whatever it returns (the host's copy of the design) is handed back with that GIF, so a later edit cannot change what "use" sends. */
+  onGifStart?: () => unknown;
 }
 
 function download(blob: Blob, name: string, meta?: { kind: 'gif' | 'still'; width: number; height: number }) {
@@ -33,7 +37,7 @@ function download(blob: Blob, name: string, meta?: { kind: 'gif' | 'still'; widt
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export default function ExportPanel({ project, assets, canRelayout, onResize, videoFrames, defaultAnimation, pictureProblem, onGif }: ExportPanelProps) {
+export default function ExportPanel({ project, assets, canRelayout, onResize, videoFrames, defaultAnimation, pictureProblem, onGif, onUseGif, onGifStart }: ExportPanelProps) {
   const [open, setOpen] = useState(false);
   const [cw, setCw] = useState(project.width);
   const [ch, setCh] = useState(project.height);
@@ -50,6 +54,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GifExportResult | null>(null);
+  const [madeFrom, setMadeFrom] = useState<unknown>(null);
   const [gifUrl, setGifUrl] = useState<string | null>(null);
   const [mp4Ok, setMp4Ok] = useState<boolean | null>(null);
   const [mp4, setMp4] = useState<Mp4Result | null>(null);
@@ -71,6 +76,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
   const run = async () => {
     if (pictureProblem) { setError(pictureProblem); return; } // same rule as the still export: never offer a GIF with a picture missing
     setError(null); setBusy(true); setStatus('Starting…');
+    const snapshot = onGifStart?.();
     const ac = new AbortController(); abort.current = ac;
     try {
       const deps = await browserDeps();
@@ -79,7 +85,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
         settings: { seconds, fps, colors, width }, maxBytes: Math.round(maxMb * 1048576), autoReduce: auto, backgrounds: videoFrames, signal: ac.signal, onProgress: setStatus,
       });
       if (gifUrl) URL.revokeObjectURL(gifUrl);
-      setGifUrl(URL.createObjectURL(r.gif)); setResult(r); onGif?.(r);
+      setGifUrl(URL.createObjectURL(r.gif)); setResult(r); setMadeFrom(snapshot); onGif?.(r);
       setStatus(null);
     } catch (e) {
       setStatus(null);
@@ -177,6 +183,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
               <div className="flex flex-wrap gap-1.5">
                 <button type="button" onClick={() => download(result.gif, `thumbnail-${Date.now()}.gif`, { kind: 'gif', width: result.settings.width, height: result.settings.height })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)}><Download size={11} />GIF</button>
                 <button type="button" onClick={() => download(result.still, `thumbnail-still-${Date.now()}.jpg`, { kind: 'still', width: result.settings.width, height: result.settings.height })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)}><Download size={11} />Still JPEG (for email apps that don&rsquo;t animate)</button>
+                {onUseGif && result.fits && <button type="button" data-testid="gif-use-cover" onClick={() => onUseGif(result, madeFrom)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-white hover:bg-white/10" style={chip(true)}>Use as animated cover</button>}
               </div>
             </div>
           )}

@@ -14,6 +14,7 @@
 
 import { useEffect } from 'react';
 import { logBoundaryError } from '../lib/logBoundaryError';
+import { reloadOnceForChunkError } from '../lib/reloadOnChunkError';
 
 export default function GlobalError({
   error,
@@ -24,6 +25,8 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     logBoundaryError('global', error);
+    // A failed script download fixes itself on a reload, so do it once before the visitor has to click.
+    reloadOnceForChunkError(error);
   }, [error]);
 
   return (

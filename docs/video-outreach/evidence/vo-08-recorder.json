@@ -1,0 +1,149 @@
+{
+  "spec": "vo-08-recorder",
+  "ranAt": "2026-12-28T09:37:17.575Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 28,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the effects panel has the eye contact control, worded as experimental / small adjustments only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "it is OFF by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the face model is NOT requested while it is off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ticking it opens the opt-in dialog with the exact warning",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing is on and no model is fetched while the dialog is open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cancel leaves it off and still fetches nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the strength slider appears with a LOW default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the model loads once (after the opt-in) and the status line shows the live state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the status line carries tracking confidence",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a persistent badge is on the preview, worded experimental",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the choice is NOT saved as on (eyeCorrect:false in storage while it is on)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hold-to-compare swaps the PREVIEW to the untouched camera while held, and back on release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "during the take the badge is shown in the page (and only there)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the take is saved as a playable video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after closing and reopening the recorder it is OFF again (not remembered)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the opt-in dialog is asked again on the second enable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the model is not downloaded a second time (the browser keeps it)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "with it off there is no badge in the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the comparison takes are saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all takes decode",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the recorded take contains the adjusted eyes: the eye boxes differ from the strength-0 take; the rest of the picture does not",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the badge corner of the take is no darker than a corner without a badge (the overlay is in the page, not in the recording)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the strength-0 take matches the still closely (so the canvas path itself changes no picture detail)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors in the recorder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing left the machine except the stand-in model URL (face model served from disk)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "with no face in view the status says \"Bypassed: No face found\" (the take is recorded as the camera shows it)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the badge says bypassed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors (no face case)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

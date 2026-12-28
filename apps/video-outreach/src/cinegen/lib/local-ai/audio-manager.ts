@@ -44,6 +44,7 @@ export class AudioModelManager {
   private listeners = new Set<() => void>();
   private queue: Job[] = [];
   private running: Job | null = null;
+  private runningDone: Promise<void> | null = null;
   private seq = 0;
   private consents: Record<string, { at: number; optedIn: boolean }> = {};
 
@@ -119,7 +120,8 @@ export class AudioModelManager {
       const cached = this.getState(id).cached;
       this.patch(id, { status: 'downloading', progress: 0, error: undefined, device, message: cached ? 'Loading from cache…' : `Downloading ${m.name} (${m.sizeMB} MB)…` });
       try {
-        const io = { signal: ctl.signal, onProgress: (message: string, fraction: number) => this.patch(id, { message, progress: Math.max(0, Math.min(1, fraction)) }) };
+        // the runtime reports file reads as "Downloading ..." even when they come from the browser's saved copy: say what is really happening
+        const io = { signal: ctl.signal, onProgress: (message: string, fraction: number) => this.patch(id, { message: cached ? message.replace(/^Downloading/, 'Loading saved copy of') : message, progress: Math.max(0, Math.min(1, fraction)) }) };
         let used: Device = device;
         let rt: ModelRuntime;
         try { rt = await this.deps.load(m, device, io); } catch (e) {
@@ -153,12 +155,27 @@ export class AudioModelManager {
   /** Cancel a running download / load. */
   cancelInstall(id: string): boolean { const i = this.installs.get(id); if (!i) return false; i.ctl.abort(); return true; }
 
+  /**
+   * Free the memory of a loaded model without deleting its downloaded files: the next use loads it again from the browser's saved copy (no download).
+   * Does nothing while a generation or a load is running. Returns whether anything was released.
+   */
+  async unload(id: string): Promise<boolean> {
+    this.model(id);
+    if (this.running || this.queue.length || this.installs.has(id)) return false;
+    const rt = this.runtimes.get(id); if (!rt) return false;
+    this.runtimes.delete(id);
+    await rt.dispose().catch(() => undefined);
+    this.patch(id, { status: 'absent', progress: 0, message: 'Unloaded', error: undefined });
+    return true;
+  }
+
   /** Unload and delete the cached files of `id`; generations using it are cancelled. */
   async remove(id: string): Promise<void> {
     const m = this.model(id);
     this.cancelInstall(id);
     for (const j of [...this.queue, ...(this.running ? [this.running] : [])].filter((q) => q.model.id === id)) this.cancelJob(j.id);
     await this.installs.get(id)?.promise.catch(() => undefined);
+    await this.runningDone?.catch(() => undefined);
     const rt = this.runtimes.get(id); this.runtimes.delete(id);
     await rt?.dispose().catch(() => undefined);
     await this.deps.deleteCache(m).catch(() => undefined);
@@ -184,7 +201,14 @@ export class AudioModelManager {
             if (!this.runtimes.has(id)) { onProgress('Preparing model…'); await this.install(id); }
             const rt = this.runtimes.get(id); if (!rt) throw new ManagerError('failed', 'Model is not loaded.');
             if (ctl.signal.aborted) throw cancelled();
-            const out = await rt.generate(req, { signal: ctl.signal, onProgress });
+            // A stop is felt at once by the caller (its promise rejects now), but the runtime cannot interrupt the sentence it is
+            // speaking, so the queue slot stays occupied until that work really settles. Otherwise the next job would run on the same
+            // runtime at the same time, and unload()/remove() could dispose it mid-inference. A late result is discarded.
+            const onAbort = () => reject(cancelled());
+            ctl.signal.addEventListener('abort', onAbort, { once: true });
+            let out: RawAudio;
+            try { out = await rt.generate(req, { signal: ctl.signal, onProgress }); }
+            finally { ctl.signal.removeEventListener('abort', onAbort); }
             if (ctl.signal.aborted) throw cancelled();
             resolve(out);
           } catch (e) { reject(ctl.signal.aborted ? cancelled() : e); }
@@ -211,6 +235,8 @@ export class AudioModelManager {
     if (this.running) return;
     const job = this.queue.shift(); if (!job) return;
     this.running = job; this.emit();
-    try { await job.run(); } finally { this.running = null; this.emit(); void this.pump(); }
+    const done = job.run();
+    this.runningDone = done;
+    try { await done; } finally { this.running = null; this.runningDone = null; this.emit(); void this.pump(); }
   }
 }

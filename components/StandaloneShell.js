@@ -15,7 +15,8 @@ import StudioTooltips from './studio-tooltips/StudioTooltips';
 import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import { createPortal } from 'react-dom';
 import LatestCreationVideoPage from '@/components/LatestCreationVideoPage';
-import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PERSONALIZE_TOOLBAR_DISABLED_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
+import ToolbarVideoPage from '@/components/ToolbarVideoPage';
+import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
 import { PERSONALIZE_CHROME_STUDIOS } from '@/shared/personalization/latestCreation';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
 import { saveCompletedToAccount } from '../src/lib/accountGenerations.js';
@@ -30,6 +31,8 @@ import GoViralGate from '@/access/GoViralGate';
 import { getCommonCopy } from '../lib/locales';
 import { muapiAuthMessage, isMuapiKeyAuthMessage } from '../lib/muapiAuthMessage';
 import { shouldPromptForKeys } from '../lib/firstLoginKeyPrompt';
+import { TAB_GROUPS, groupItemIds } from './studioMenuGroups';
+import { smartdramaUrl } from '../lib/smartdramaUrl';
 import { Maximize2, Menu } from 'lucide-react';
 import StudioSidebar from './StudioSidebar';
 import { useStudioFocus } from './studioFocus';
@@ -133,21 +136,18 @@ const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
 // The prompt-bar control. It matches the other prompt controls (Draw, Recipes,
 // Library) and, unlike the result-area buttons below, is always rendered.
 // Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
-// A studio with no media of its own yet (Edit's tool gallery) asks for `latest`: the button then hands over the newest saved creation.
-const personalizeToolbar = (options, context) => context?.latest && !options?.media?.url ? (
+const personalizeToolbar = (options, context) => (
   <>
-    <LatestCreationPersonalize studioTab={options?.originStudio} originStudio={options?.originStudio} />
-    <LatestCreationVideoPage studioTab={options?.originStudio} originStudio={options?.originStudio} />
+    <PersonalizeToolbarAction
+      options={options}
+      className={PERSONALIZE_TOOLBAR_CLASS}
+    >
+      <PersonalizeSparkIcon />
+      Personalize
+    </PersonalizeToolbarAction>
+    {/* A studio that draws its own Video page button asks for `videoPage: false`. */}
+    {context?.videoPage !== false && <ToolbarVideoPage options={options} />}
   </>
-) : (
-  <PersonalizeToolbarAction
-    options={options}
-    className={PERSONALIZE_TOOLBAR_CLASS}
-    disabledClassName={PERSONALIZE_TOOLBAR_DISABLED_CLASS}
-  >
-    <PersonalizeSparkIcon />
-    Personalize
-  </PersonalizeToolbarAction>
 );
 const isToolbarPlacement = (context) => context?.placement === 'toolbar';
 
@@ -339,6 +339,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
   // Unified notification bus: no-op when rendered outside <NotificationProvider>.
   let emit, emitNotification;
   try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- it only throws without a provider; the hook order never changes
     ({ emit, emitNotification } = useNotification());
   } catch {
     emit = () => {};
@@ -494,6 +495,11 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
   }, [pathname, idFromParams, embedded]);
 
   const handleTabChange = (tabId) => {
+    // Standalone SmartDrama: a full navigation, so the sign-in carries.
+    if (tabId === 'microdrama' && !embedded && smartdramaUrl()) {
+      window.location.assign(smartdramaUrl());
+      return;
+    }
     if (tabId === 'brand-studio') {
       if (embedded) { setActiveTab('brand-studio'); return; }
       router.push('/brand-studio');
@@ -1152,7 +1158,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {persistentStudio('video', (active) => <VideoStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionVideo} {...generationCallbacks['video']} />)}
          {persistentStudio('clipping', (active) => <ClippingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} renderCaptionAction={renderCaptionAction} {...generationCallbacks['clipping']} />)}
          {persistentStudio('motion-control', (active) => <MotionControlStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['motion-control']} />)}
-         {persistentStudio('lipsync', (active) => <LipSyncStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['lipsync']} />)}
+         {persistentStudio('lipsync', (active) => <LipSyncStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['lipsync']} />)}
          {persistentStudio('cinema', (active) => <CinemaStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['cinema']} />)}
          {persistentStudio('audio', (active) => <AudioStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['audio']} />)}
          {persistentStudio('marketing', (active) => <MarketingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['marketing']} />)}
@@ -1168,7 +1174,7 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
          {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
-         {persistentStudio('microdrama', () => <MicroDramaStudio apiKey={apiKey} />)}
+         {persistentStudio('microdrama', () => <MicroDramaStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} />)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}

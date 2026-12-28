@@ -1,0 +1,325 @@
+{
+  "ranAt": "2026-12-28T09:37:51.000Z",
+  "conditions": "headless Chromium, software rendering (no GPU), Chromium fake camera looping an AI-generated portrait still, MediaPipe Face Landmarker on CPU/WebAssembly",
+  "640x480": {
+    "inference": {
+      "width": 640,
+      "height": 480,
+      "loadMs": 1919.3000000000466,
+      "firstMs": 934.8999999999069,
+      "warm": {
+        "n": 57,
+        "mean": 29.501754385966546,
+        "median": 28.4000000001397,
+        "p95": 37.60000000009313,
+        "max": 40
+      },
+      "found": 60,
+      "frames": 60,
+      "gaze": {
+        "turn": -0.09021380754574482,
+        "gaze": 0.02153135789511229,
+        "down": -0.023643894531867493
+      },
+      "looking": {
+        "looking": true,
+        "gaze": 0.022,
+        "turn": -0.09
+      },
+      "landmarks": 478
+    },
+    "stepCost": {
+      "width": 640,
+      "height": 480,
+      "step": {
+        "n": 600,
+        "mean": 0.018500000000155222,
+        "median": 0,
+        "p95": 0.10000000009313226,
+        "max": 1.1000000000931323
+      },
+      "render": {
+        "n": 597,
+        "mean": 0.8031825795648792,
+        "median": 0.30000000004656613,
+        "p95": 1.8999999999068677,
+        "max": 7.699999999953434
+      },
+      "rendered": 597,
+      "iterations": 600
+    },
+    "pipelineOff": {
+      "settings": {
+        "touchUp": 0.2
+      },
+      "fps": 29.333333333333332,
+      "frameGap": {
+        "n": 175,
+        "mean": 33.90342857142856,
+        "median": 33.30000000000109,
+        "p95": 33.400000000001455,
+        "max": 50
+      },
+      "timerLate": {
+        "n": 592,
+        "mean": 0.05067567567567568,
+        "median": 0,
+        "p95": 6.199999999953434,
+        "max": 11.199999999953434
+      },
+      "eye": {
+        "frames": 0,
+        "avgStepMs": 0,
+        "inferenceMs": 0,
+        "interval": 80
+      },
+      "status": null,
+      "statusesSeen": []
+    },
+    "pipelineOn": {
+      "settings": {
+        "touchUp": 0.2,
+        "eyeCorrect": true,
+        "eyeStrength": 1
+      },
+      "fps": 25.375,
+      "frameGap": {
+        "n": 202,
+        "mean": 39.107425742574264,
+        "median": 33.39999999999782,
+        "p95": 50.099999999998545,
+        "max": 66.70000000000073
+      },
+      "timerLate": {
+        "n": 678,
+        "mean": 1.7249262536873156,
+        "median": 0,
+        "p95": 26.199999999953434,
+        "max": 44.699999999953434
+      },
+      "eye": {
+        "frames": 207,
+        "avgStepMs": 5.418357487920906,
+        "inferenceMs": 31.600000000093132,
+        "interval": 181.7660091044912
+      },
+      "status": {
+        "state": "idle",
+        "reason": "looking_at_camera",
+        "confidence": 1,
+        "fade": 1,
+        "maxShift": 0,
+        "text": "Already looking at the camera: no adjustment (tracking 100%)"
+      },
+      "statusesSeen": [
+        "{\"state\":\"idle\",\"reason\":\"looking_at_camera\",\"conf\":1}"
+      ]
+    },
+    "canvasIdentity": {
+      "width": 640,
+      "height": 480,
+      "eyesDrawn": 2,
+      "shifts": [
+        2.1308126803734813,
+        2.3129375003209693
+      ],
+      "pixelsChanged": 1018,
+      "changedOutsideMask": 0,
+      "changedAtMaskEdge": 18,
+      "maxChannelDelta": 147
+    },
+    "errors": []
+  },
+  "1280x720": {
+    "inference": {
+      "width": 1280,
+      "height": 720,
+      "loadMs": 1841,
+      "firstMs": 978.8999999999069,
+      "warm": {
+        "n": 57,
+        "mean": 51.905263157892286,
+        "median": 50.4000000001397,
+        "p95": 67.80000000004657,
+        "max": 70.69999999995343
+      },
+      "found": 60,
+      "frames": 60,
+      "gaze": {
+        "turn": -0.09839765330833444,
+        "gaze": 0.024862373307632968,
+        "down": -0.016945794265419423
+      },
+      "looking": {
+        "looking": true,
+        "gaze": 0.025,
+        "turn": -0.098
+      },
+      "landmarks": 478
+    },
+    "stepCost": {
+      "width": 1280,
+      "height": 720,
+      "step": {
+        "n": 600,
+        "mean": 0.02333333333255723,
+        "median": 0,
+        "p95": 0.10000000009313226,
+        "max": 1.1000000000931323
+      },
+      "render": {
+        "n": 598,
+        "mean": 1.9260869565225958,
+        "median": 0.7000000001862645,
+        "p95": 4.2999999998137355,
+        "max": 8.599999999860302
+      },
+      "rendered": 598,
+      "iterations": 600
+    },
+    "pipelineOff": {
+      "settings": {
+        "touchUp": 0.2
+      },
+      "fps": 18.5,
+      "frameGap": {
+        "n": 110,
+        "mean": 53.18000000000001,
+        "median": 50,
+        "p95": 83.40000000000146,
+        "max": 100
+      },
+      "timerLate": {
+        "n": 343,
+        "mean": 7.318075801748864,
+        "median": 0,
+        "p95": 36.199999999953434,
+        "max": 65.60000000009313
+      },
+      "eye": {
+        "frames": 0,
+        "avgStepMs": 0,
+        "inferenceMs": 0,
+        "interval": 80
+      },
+      "status": null,
+      "statusesSeen": []
+    },
+    "pipelineOn": {
+      "settings": {
+        "touchUp": 0.2,
+        "eyeCorrect": true,
+        "eyeStrength": 1
+      },
+      "fps": 17.375,
+      "frameGap": {
+        "n": 138,
+        "mean": 57.12246376811595,
+        "median": 50.099999999998545,
+        "p95": 116.69999999999709,
+        "max": 133.29999999999927
+      },
+      "timerLate": {
+        "n": 435,
+        "mean": 8.210344827586207,
+        "median": 0,
+        "p95": 56.60000000009313,
+        "max": 99.0999999998603
+      },
+      "eye": {
+        "frames": 170,
+        "avgStepMs": 6.859411764700952,
+        "inferenceMs": 34.799999999813735,
+        "interval": 224.8731821032589
+      },
+      "status": {
+        "state": "idle",
+        "reason": "looking_at_camera",
+        "confidence": 1,
+        "fade": 1,
+        "maxShift": 0,
+        "text": "Already looking at the camera: no adjustment (tracking 100%)"
+      },
+      "statusesSeen": [
+        "{\"state\":\"idle\",\"reason\":\"looking_at_camera\",\"conf\":1}"
+      ]
+    },
+    "canvasIdentity": {
+      "width": 1280,
+      "height": 720,
+      "eyesDrawn": 2,
+      "shifts": [
+        5.386307559047906,
+        5.917270737053653
+      ],
+      "pixelsChanged": 2322,
+      "changedOutsideMask": 0,
+      "changedAtMaskEdge": 79,
+      "maxChannelDelta": 195
+    },
+    "errors": []
+  },
+  "gazeBeforeAfter": {
+    "fixture": "p640 still with both irises slid right by 10 % of the eye width (a synthetic look-away); gaze units are shares of the eye width, + = toward the right of the picture",
+    "lookAway": {
+      "before": {
+        "turn": -0.09422299375381471,
+        "gaze": 0.010250850223607388,
+        "down": -0.07394831448326222
+      },
+      "after": {
+        "turn": -0.09469753026055217,
+        "gaze": 0.06583018147243003,
+        "down": -0.0016366981350022236
+      }
+    },
+    "runs": [
+      {
+        "strength": 0.4,
+        "raw": {
+          "n": 25,
+          "gaze": 0.06738145328518204,
+          "down": 0.0046211153954728475,
+          "turn": -0.09465663877396766
+        },
+        "out": {
+          "n": 25,
+          "gaze": 0.06902594689979485,
+          "down": 0.005611054926366115,
+          "turn": -0.09447487780312348
+        },
+        "status": {
+          "state": "correcting",
+          "reason": null,
+          "confidence": 1,
+          "fade": 1,
+          "maxShift": 0.5475835892219338,
+          "text": "Small adjustment active (tracking 100%)"
+        }
+      },
+      {
+        "strength": 1,
+        "raw": {
+          "n": 25,
+          "gaze": 0.06739177204510152,
+          "down": 0.004336998092279756,
+          "turn": -0.094648951746895
+        },
+        "out": {
+          "n": 25,
+          "gaze": 0.06251877710615038,
+          "down": 0.0020468395971155753,
+          "turn": -0.09431443445922649
+        },
+        "status": {
+          "state": "correcting",
+          "reason": null,
+          "confidence": 1,
+          "fade": 1,
+          "maxShift": 1.2922449427847231,
+          "text": "Small adjustment active (tracking 100%)"
+        }
+      }
+    ]
+  }
+}

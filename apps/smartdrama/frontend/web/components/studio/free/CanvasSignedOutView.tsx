@@ -1,0 +1,42 @@
+'use client'
+
+import { Dropdown } from 'antd'
+import { DownOutlined, HomeOutlined, UserOutlined } from '@ant-design/icons'
+import { useRouter } from 'next/navigation'
+import AidHoverLogo from '@/components/atoms/AidHoverLogo'
+import { requestSignIn } from '~/utils/signIn'
+import { StudioFreeThemeProvider } from '@/components/studio/theme/StudioFreeThemeProvider'
+import './canvas-signed-out.css'
+
+export function CanvasSignedOutView() {
+  const router = useRouter()
+
+  return <StudioFreeThemeProvider enabled syncWithSiteTheme>
+    <main className="studio-workspace studio-workspace--free canvas-signed-out h-dvh w-full" aria-label="Free canvas signed out">
+      <header className="studio-topbar">
+        <div className="studio-topbar__left">
+          <Dropdown trigger={['click']} placement="bottomLeft" menu={{
+            className: 'studio-toolbar-more-menu studio-toolbar-more-menu--canvas',
+            items: [{ key: 'home', label: 'Back to home', icon: <HomeOutlined />, onClick: () => router.push('/') }]
+          }}>
+            <button type="button" className="studio-topbar__aid-trigger canvas-signed-out__home" aria-label="Work menu">
+              <AidHoverLogo className="studio-topbar__aid-logo" alt="SmartDrama" />
+              <DownOutlined className="studio-topbar__project-chevron" aria-hidden />
+            </button>
+          </Dropdown>
+          <span className="studio-topbar__project-divider" aria-hidden />
+          <span className="canvas-signed-out__title">Free canvas</span>
+        </div>
+        <div className="studio-topbar__right">
+          <button type="button" className="canvas-signed-out__login" aria-label="Sign in" onClick={() => requestSignIn()}>
+            <UserOutlined aria-hidden /> <span>Sign in</span>
+          </button>
+        </div>
+      </header>
+      <section className="canvas-signed-out__center" aria-live="polite">
+        <p>Sign in to keep creating</p>
+        <span>This canvas session ended. Sign in at the top right to return.</span>
+      </section>
+    </main>
+  </StudioFreeThemeProvider>
+}

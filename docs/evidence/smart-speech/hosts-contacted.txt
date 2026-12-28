@@ -1,0 +1,7 @@
+
+cdn.jsdelivr.net
+clerk.example.com
+fonts.googleapis.com
+fonts.gstatic.com
+huggingface.co
+us.aws.cdn.hf.co

@@ -173,7 +173,10 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     return () => { live = false; handle?.destroy(); };
   }, [hlsOn, src]);
   const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
-  const userImage = safeImageUrl(fill(slotImage)) || pageImage;
+  // An animated cover (a GIF made in the thumbnail designer) moves over the picture until the video is played.
+  // The picture the owner chose for the slot still wins over it.
+  const coverUrl = safeImageUrl(viewer.cover) || '';
+  const userImage = safeImageUrl(fill(slotImage)) || pageImage || coverUrl;
   const designPoster = safeImageUrl(poster) || (/^\/landing-art\/[a-z0-9/_-]+\.(webp|png|jpe?g)$/i.test(poster) ? poster : '');
   // An embed's own picture (the one found with the video, else YouTube's) beats the design's stock picture, never the owner's own.
   const embedPicture = embed ? safeImageUrl(embedMeta?.thumbnail) || providerThumbnail(embed) : '';

@@ -57,6 +57,8 @@ from robots import RobotsRules, robots_from_response
 from sitemap import parse_sitemap
 import brand_style
 import shopify
+from provenance import annotate
+from throttle import THROTTLE
 from image_filter import is_junk_image
 from scrapling.parser import Selector
 from durable_checkpoint import save_checkpoint as _durable_save, load_checkpoint as _durable_load
@@ -101,6 +103,18 @@ def canonical_page_url(url: str) -> str:
     pairs = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=False) if not k.lower().startswith(_TRACKING_PARAMS)]
     query = urlencode(sorted(pairs))
     return f"{netloc}{path}" + (f"?{query}" if query else "")
+
+
+def _max_browsers() -> int:
+    try:
+        return max(1, int(os.environ.get("SCRAPLING_MAX_BROWSERS", "1")))
+    except ValueError:
+        return 1
+
+
+# Headless browsers running at once in this process. StealthyFetcher.fetch opens and closes its own browser for every call (no
+# process outlives the call), so this bound is also the bound on Chromium processes the worker can hold.
+_BROWSER_SLOTS = threading.BoundedSemaphore(_max_browsers())
 
 
 @dataclass
@@ -168,6 +182,11 @@ def _logo_region(img: Any) -> str | None:
 
 
 
+def stable_asset_id(source_url: str) -> str:
+    """`disc_` plus a hash of the picture's address (fragment ignored): stable across crawls, distinct per picture."""
+    return "disc_" + hashlib.sha256(source_url.split("#", 1)[0].encode("utf-8")).hexdigest()[:12]
+
+
 def _best_in_order(assets: list[DiscoveredAsset], limit: int) -> list[DiscoveredAsset]:
     """At most `limit` pictures: the best by quality and relevance, kept in the order they were found (not just the first ones met)."""
     if len(assets) <= limit:
@@ -201,6 +220,9 @@ class ScraplingCrawler:
         # Called after the homepage and after every page, with the result so far (partial results while running).
         self.on_progress: Optional[Callable[[CrawlResult, int], None]] = None
         self._rendered_pages = 0
+        self._pages_known = 0
+        self._last_payload: dict | None = None
+        self._pages_fetched = 0  # documents read at _http_get (VO-05 parity: from the RNE usage counters)
         # What a browser actually showed for the first page it rendered (see _render_sync). None when no page was rendered.
         self._rendered_style: dict | None = None
 
@@ -214,6 +236,14 @@ class ScraplingCrawler:
             self.config.checkpoint_dir,
             f"crawl_{int(self._start_time)}_{os.getpid()}.json",
         )
+
+    def usage_snapshot(self) -> dict:
+        """Pages fetched, bytes read, seconds since start and the mode. Counts only."""
+        with self._bytes_lock:
+            pages, size = self._pages_fetched, self._bytes_fetched
+        elapsed = round(time.monotonic() - self._start_time, 2) if self._start_time else 0.0
+        return {"pages_fetched": pages, "bytes_fetched": size, "elapsed_seconds": elapsed,
+                "mode": self.config.depth + ("+render" if self.config.render_js else "")}
 
     async def stop(self) -> None:
         # Static/stealth fetchers use classmethods; nothing to close.
@@ -271,7 +301,7 @@ class ScraplingCrawler:
             self._fingerprints.discard(self._fingerprint(url))
         self._visited = {u for u in self._visited if u in restored}
 
-    def _save_checkpoint(self, result: CrawlResult) -> None:
+    def _save_checkpoint(self, result: CrawlResult, final: str | None = None) -> None:
         if not self._checkpoint_path:
             return
         payload = {
@@ -285,7 +315,10 @@ class ScraplingCrawler:
             # The pages the business profile is built from. Without them a resumed crawl would skip these pages and
             # build the profile from only the pages fetched after the restart, losing facts found on the earlier ones.
             "pages": dict(self._packed_pages),
+            # Read from the Supabase row (payload->progress) to show progress without asking the worker; see progress_state().
+            "progress": self.progress_state(result, final),
         }
+        self._last_payload = payload
         # File-based checkpoint (local/dev).
         try:
             with open(self._checkpoint_path, "w", encoding="utf-8") as f:
@@ -295,6 +328,32 @@ class ScraplingCrawler:
         # Durable Supabase checkpoint (survives worker termination / scale to zero).
         try:
             _durable_save(self.config.job_id or result.website_url, payload)
+        except Exception:
+            pass
+
+    def progress_state(self, result: CrawlResult, status: str | None = None) -> dict:
+        """What a status screen needs, small enough to read straight from the checkpoint row. `status` is running while the crawl
+        goes on; the last save says complete / error / cancelled, and the worker adds timed_out when its time limit stops a crawl."""
+        if status is None:
+            status = "cancelled" if self._cancelled else "running"
+        return {
+            "status": status,
+            "depth": self.config.depth,
+            "pages_crawled": result.pages_crawled,
+            "pages_known": max(self._pages_known, result.pages_crawled),
+            "max_pages": self.config.max_pages,
+            "assets_found": len(result.assets),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    def save_terminal(self, status: str) -> None:
+        """Record how a crawl ended when it did not reach its own final save (the worker's time limit): the last payload, new status."""
+        payload = getattr(self, "_last_payload", None)
+        if not isinstance(payload, dict):
+            return
+        payload = {**payload, "progress": {**(payload.get("progress") or {}), "status": status, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        try:
+            _durable_save(self.config.job_id or payload.get("website_url", ""), payload)
         except Exception:
             pass
 
@@ -562,7 +621,10 @@ class ScraplingCrawler:
             if not self._is_allowed_by_robots(url):
                 return
             async with semaphore:
-                await asyncio.sleep(self._crawl_delay_s(url))
+                # One slot at a time per host, shared by every job on this worker (throttle.py): the pool above is only an upper bound.
+                await asyncio.sleep(THROTTLE.reserve(urlparse(url).hostname or "", self._crawl_delay_s(url)))
+                if self._cancelled:
+                    return
                 html = await self._fetch(url)
                 if html is None:
                     return
@@ -606,6 +668,9 @@ class ScraplingCrawler:
             if asset.source_url in seen:
                 continue
             seen.add(asset.source_url)
+            # The same picture gets the same id on every read of the site, so a caller can keep an approval or a rejection it already
+            # recorded when part of the site is read again (the random id used to change on every crawl).
+            asset.id = stable_asset_id(asset.source_url)
             deduped.append(asset)
         result.assets = _best_in_order(deduped, self.config.max_assets)
         result.raw_candidates = len(deduped)
@@ -642,16 +707,19 @@ class ScraplingCrawler:
                 self._merge_logos(result)
             if self.config.profile_sections:
                 result.business_profile = restrict_profile(profile, self.config.profile_sections)
+        if result.business_profile is not None:
+            annotate(result.business_profile, result.assets)  # extracted vs inferred, per fact and per section (provenance.py)
         if not self.config.include_assets:
             result.assets = []
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
         result.bytes_fetched = self._bytes_fetched
-        self._save_checkpoint(result)
+        self._save_checkpoint(result, final="cancelled" if self._cancelled else "complete")
         return result
 
     def _notify(self, result: CrawlResult, pages_known: int) -> None:
         """Tell the job store how far the crawl is. Never lets a reporting failure break the crawl."""
+        self._pages_known = pages_known
         if self.on_progress is None:
             return
         try:
@@ -694,7 +762,7 @@ class ScraplingCrawler:
     def _backfill_profile(new: BusinessProfile, old: BusinessProfile) -> BusinessProfile:
         """A resumed crawl only re-reads some pages, so facts from the earlier run fill whatever this run found nothing for."""
         for name in BusinessProfile.model_fields:
-            if name in ("extracted_at", "content_hash", "extraction_method"):
+            if name in ("extracted_at", "content_hash", "extraction_method", "provenance"):
                 continue
             if not getattr(new, name) and getattr(old, name):
                 setattr(new, name, getattr(old, name))
@@ -868,6 +936,18 @@ class ScraplingCrawler:
         address is checked once more after. Any failure returns None so the static HTML is used instead."""
         if self._rendered_pages >= self.MAX_RENDERED_PAGES:
             return None
+        # Browsers are the heaviest thing this worker runs: at most SCRAPLING_MAX_BROWSERS at once across all jobs (default 1).
+        # A page that cannot get a slot in time is read from its static HTML instead of queueing a job behind a browser.
+        if not _BROWSER_SLOTS.acquire(timeout=self.BROWSER_SLOT_WAIT_S):
+            return None
+        try:
+            return self._render_guarded(url)
+        finally:
+            _BROWSER_SLOTS.release()
+
+    BROWSER_SLOT_WAIT_S = 30.0
+
+    def _render_guarded(self, url: str) -> str | None:
         self._rendered_pages += 1
         try:
             from scrapling.fetchers import StealthyFetcher
@@ -1004,6 +1084,7 @@ class ScraplingCrawler:
                             if len(body) > limit:
                                 break
                         with self._bytes_lock:
+                            self._pages_fetched += 1
                             self._bytes_fetched += min(len(body), limit)
                         return resp.status_code, bytes(body[:limit]).decode(resp.encoding or "utf-8", errors="replace")
         except Exception:

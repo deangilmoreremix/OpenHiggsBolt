@@ -49,5 +49,18 @@
     "heading": "Generation History ({count})",
     "untitled": "Untitled Audio",
     "fallbackModel": "Audio"
+  },
+  "picker": {
+    "allProviders": "All Providers",
+    "searchPlaceholder": "Search models...",
+    "noModels": "No models found",
+    "types": {
+      "all": "All",
+      "speech": "Speech",
+      "music": "Music",
+      "sfx": "SFX",
+      "clone": "Clone",
+      "edit": "Edit"
+    }
   }
 }

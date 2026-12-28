@@ -213,7 +213,7 @@
     },
     {
       "feature": "Generate all frames / Retry failed",
-      "explanation": "'Generate all frames' draws every frame with a description, two at a time (frames that already have a picture are drawn again, each as another paid request), with a progress bar and a count like '3/6 · 1 failed'. The same button becomes 'Stop'. 'Retry failed' reruns frames that failed. Finished frames are kept when you stop ('Stopped. Finished frames are kept.'). When done you see 'All frames generated' or 'N frame(s) failed. Use \"Retry failed\".'.",
+      "explanation": "'Generate all frames' draws every frame with a description, two at a time, with a progress bar and a count like '3/6 · 1 failed'. Frames that already have a picture are drawn again, each as another paid request. The same button becomes 'Stop'. 'Retry failed' reruns frames that failed. Finished frames are kept when you stop ('Stopped. Finished frames are kept.'). When done you see 'All frames generated' or 'N frame(s) failed. Use \"Retry failed\".'.",
       "whyToUse": "Draw the whole board in one go.",
       "inputRequired": "At least one frame with a description ('Describe at least one frame first.') and an API key.",
       "restrictions": "Each frame is tried up to 3 times before failing and each image has a 180-second time limit.",

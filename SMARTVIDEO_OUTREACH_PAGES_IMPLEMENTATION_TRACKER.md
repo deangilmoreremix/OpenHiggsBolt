@@ -54,3 +54,17 @@ The record of third-party licences is `THIRD_PARTY_NOTICES.md`. Points that need
 ## 5. Cost
 
 Everything above runs in the browser except what already used Beam or Supabase. The journal for cut-off recordings writes each 10 s piece to the visitor's own IndexedDB and deletes it when the take ends normally; it uses no network and no paid service.
+
+## 6. VO-05: shared Scrapling discovery into Outreach and Video Pages
+
+Branch `feat/vo-05-integration` (not merged, no PR, nothing deployed). Full audit: `docs/video-outreach/evidence/vo-05-integration-audit.md`. The Python worker is on `feat/vo-05-worker` and is not touched here.
+
+| Area | Status | Evidence |
+|---|---|---|
+| Chosen product / service drives `{{productDescription}}`, `{{productPrice}}`, `{{productLink}}`, `{{serviceDescription}}`, `{{servicePrice}}`, `{{bookingLink}}` (VO-I01) | implemented, integrated, build-verified, **browser-verified against a stand-in** | `tests/outreach/research/selectedItem.vitest.test.ts` (12), `vo05panel.vitest.test.ts` (6), `scripts/e2e-outreach/vo05.cjs` 38/38 in Chromium (desktop and phone), `docs/outreach/browser-results/vo05.json` |
+| Look again at only the ticked kinds, approvals kept (VO-I02) | same | `categories.vitest.test.ts` (8), `vo05.cjs` |
+| Outreach profile keeps what the worker publishes (VO-I03) | implemented, unit-tested against a **contract fixture** | `beamAdapter.vitest.test.ts` (9); fixture written from `schemas.py`, not worker output |
+| Finished jobs are not re-read from the worker; Outreach polls `/status`; Stop reads as stop (VO-I04) | implemented, unit-tested | `tests/discover-assets-no-wake.vitest.test.ts` (4; fails without the fix) |
+| Chosen item's description to the prospect's page variant (VO-I05) | implemented, browser-verified against the stand-in host (the request it receives) | `vo05.cjs`; the real Video Pages editor was not opened |
+| Personalization Modal | audited, unchanged | see audit |
+| Live Beam, Supabase, go.smartvid.app / smartvid.app, scale-to-zero measurement | **not run** | needs the worker deployment and credentials |

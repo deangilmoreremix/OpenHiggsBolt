@@ -1,0 +1,52 @@
+Smart Speech: redistributed third-party runtime components, licences and corresponding source
+=============================================================================================
+
+This folder is served with the app (/licenses/smart-speech/). The same list is in THIRD_PARTY_NOTICES.md at the repository root.
+
+1. Piper phonemiser runtime  (files: piper_phonemize.wasm, piper_phonemize.data; in the repository under
+   src/shared/personalization/localAI/speech/vendor/piper/runtime/)
+   - npm package @diffusionstudio/piper-wasm 1.0.0, build/piper_phonemize.wasm and build/piper_phonemize.data, unmodified.
+     SHA-256: wasm b777cd107a91d2bcc6a1ea46f2c26a662a7407394fe84589198aeaa83dd7a9d6
+              data 29f1025eb23a5b5c192cd14a6efbce4509402ff265405072ee6f7d1a09b78f8c
+     The package declares MIT (author Konstantin Paulus). Package: https://www.npmjs.com/package/@diffusionstudio/piper-wasm/v/1.0.0
+     Repository: https://github.com/diffusion-studio/piper-wasm (its README lists the exact build steps).
+   - The binary is built from:
+       a. piper-phonemize (MIT, Copyright (c) 2023 Michael Hansen), built from the fork https://github.com/wide-video/piper-phonemize
+          (upstream https://github.com/rhasspy/piper-phonemize). Licence copy: piper-phonemize-LICENSE-MIT.txt
+       b. eSpeak NG (GPL-3.0-or-later, Copyright (c) the eSpeak NG authors), built from the fork https://github.com/rhasspy/espeak-ng
+          (upstream https://github.com/espeak-ng/espeak-ng). Its data files are embedded in piper_phonemize.data.
+          Licence copies: espeak-ng-COPYING-GPL-3.0.txt (GNU GPL version 3) and espeak-ng-COPYING.UCD.txt (Unicode data files terms).
+       c. Emscripten 3.1.47 (toolchain; MIT/UIUC) for the WebAssembly build.
+   - Corresponding source: the Piper phonemiser runtime is distributed here unmodified in the form published on npm. The source of the
+     parts above is at the repositories named in (a) and (b); the build recipe is in the package README (npm tarball above). The
+     files are unmodified, so the same corresponding source applies to the copy served by this app. See "Open items" below.
+
+2. Piper loader  (src/shared/personalization/localAI/speech/vendor/piper/vits-web.js, piper-DeOu3H9E.js)
+   - Vendored from @diffusionstudio/vits-web 1.0.3, MIT (declared in the package; no licence file is shipped in the package or found
+     in its repository). The changes are listed in the header comment of vits-web.js. It runs with onnxruntime-web (MIT, Copyright (c)
+     Microsoft Corporation), installed from npm into the app build.
+   - Piper voice models are downloaded by the browser from https://huggingface.co/diffusionstudio/piper-voices after consent; they are
+     not redistributed by this app. Each voice has its own licence on its model card (rhasspy/piper-voices).
+
+3. HeadTTS runtime  (public/vendor/headtts/)
+   - HeadTTS 1.4.0 (npm @met4citizen/headtts, https://github.com/met4citizen/HeadTTS), MIT, Copyright (c) 2025 Mika Suominen
+     (public/vendor/headtts/LICENSE). headtts.mjs, language.mjs, language-en-us.mjs and utils.mjs are unmodified;
+     worker-tts.mjs has two local changes, marked "Local change for this app" in the file (no blob: URL for the ONNX loader; ONNX runtime
+     files read from this app's own folder).
+   - en-us.txt is the CMU Pronouncing Dictionary 0.7b converted by HeadTTS, Copyright (C) 1993-2015 Carnegie Mellon University
+     (BSD-style licence; the full notice is kept at the top of the file).
+   - public/vendor/headtts/transformers-4.3.1/ (served from this app instead of cdn.jsdelivr.net):
+       transformers.min.js: @huggingface/transformers 4.3.1, Apache-2.0 (LICENSE-transformers.js.txt),
+         https://github.com/huggingface/transformers.js ; unmodified file from the npm package (dist/transformers.min.js).
+         It bundles onnxruntime-web (MIT) code.
+       ort-wasm-simd-threaded.mjs and ort-wasm-simd-threaded.wasm: onnxruntime-web 1.31.0-dev.20260914-8d85527a0 (the version
+         transformers 4.3.1 pins), MIT, Copyright (c) Microsoft Corporation (LICENSE-onnxruntime.txt); unmodified from the npm package.
+         The wasm links third-party code; Microsoft's notices for that repository at the same commit are in ThirdPartyNotices-onnxruntime.txt.
+         Source: https://github.com/microsoft/onnxruntime (commit 8d85527a010e294a26b274749f74294b2a32cec5).
+   - The Kokoro model and voices (Apache-2.0 per the model card) are downloaded by the browser from huggingface.co after consent; they
+     are not redistributed by this app.
+
+Open items (also recorded in SMART_SPEECH_BLOCKERS.md)
+   - The exact source commits of rhasspy/espeak-ng and wide-video/piper-phonemize used for the 1.0.0 binary are not stated by the package
+     (its README clones the default branch with --depth 1). The repositories are named above; the pinned commits cannot be given.
+   - No licence file for @diffusionstudio/piper-wasm or @diffusionstudio/vits-web was found (package.json declares MIT only).

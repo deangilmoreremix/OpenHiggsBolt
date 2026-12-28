@@ -68,6 +68,35 @@ All of this is on one branch and is additive. To remove it: revert the merge com
 - **Background note (V04, V14):** `backgroundNote()` in `lib/outreach/draft.js` says what each prospect will get, including a failed capture.
 - **Tests:** `tests/outreach/research/finish.vitest.test.ts` (26) and `branddeep.vitest.test.ts` (9). Not run against a live worker, and the brand card has not been looked at in a real browser by eye.
 
+## VO-04: free browser voiceovers and local script writer
+
+Evidence files: `evidence/vo-04-kokoro.md`, `evidence/vo-04-writer.md`, `evidence/vo-04-workflow.md`. Levels use the vocabulary above. "Runtime" here means real Chromium, real model inference, WASM only; only the Supabase storage and REST backend was a local stand-in.
+
+| Capability | Level | Notes |
+| --- | --- | --- |
+| Kokoro voiceover: preview, personalised greetings, batch, retry, Stop, progress | runtime-verified | 3 distinct greetings; Stop in about 150 ms; retry voices only the missing prospects |
+| Kokoro full-script voiceover | runtime-verified (preview only) | 23.8 s clip plays; not added as an editor track |
+| Greeting to editor Voiceover track, save, reload, reopen | runtime-verified (stand-in backend) | `provider: local-kokoro`, 3 variants survive reopen |
+| Voiceover in the exported per-prospect MP4 | runtime-verified | H.264+AAC, 12 s; correlation 0.73 with that prospect's own greeting |
+| Model caching and reuse (both engines) | runtime-verified | 0 model requests after first use and after a full browser restart |
+| No download at studio open | runtime-verified | 0 external requests |
+| Local writer: intro, CTA, script, promotion, Write again, Stop and retry | runtime-verified | about 1 token/s; full scripts from the 360M model are weak and are flagged |
+| Facts check gates Use | runtime-verified (gate), unit-verified (45-draft coverage) | the 45-draft run was Node CPU, not the browser |
+| Script to teleprompter; script to Kokoro hand-off | runtime-verified | |
+| Unsupported browser and low-memory fallbacks | browser-verified (simulated) | WebAssembly or IndexedDB removed; 2 GB device memory |
+| WebGPU and `shader-f16` path | unit-verified only | no GPU adapter in the sandbox |
+| Free memory button | unit-verified only | |
+| Firefox, Safari, real Supabase and sign-in | not verified | |
+| `kokoro.worker.js` (template-generator voiceover) | implemented, not integrated | no UI uses it |
+
+Known limits: browser memory stays high after Kokoro release (about 4.3 GB peak process tree); a q4f16 install whose WebGPU session fails would silently download the 372 MiB WASM file; Hugging Face 429s clear on retry. The eSpeak NG / phonemizer GPL-3.0 notice is kept; the owner has confirmed the licence.
+
+### VO-04 review round (pull request 489)
+
+- **Stop no longer lets a second job overlap (P2, `audio-manager.ts`).** Stop still rejects the caller at once, but the queue slot stays held until the runtime's own generation settles; a late result of a stopped job is dropped, a late failure is swallowed, and `remove()` waits for it before disposing the runtime (`unload()` already refused while busy). Regression tests `tests/outreach/audioManagerQueue.vitest.test.ts` (4; 3 fail on the previous code). Unit-verified with an injected runtime only; not re-run in a browser.
+- **Feature registry (P1).** New page `docs/features/studio/video-outreach-local-writer-and-voice.md` (Write again, voice preview, Free memory, local voice) and the regenerated `docs/features/README.md`.
+- **Merge with main.** Merged `origin/main` (VO-06 to VO-09); conflicts only in `draft.js` imports and this file, both sides kept. The VO-04 changes modify files that already exist on main (`localVoiceover.js`, `localWriter.js`, `localLlm.js`, `audio-manager.ts`, the two panels); no module was duplicated, so nothing was dropped.
+
 
 ## VO-06: recording, audio, editing and export
 
@@ -294,3 +323,394 @@ Evidence for the fixes:
 
 Limits left: a failed silence scan is retried on every preview refresh (not remembered), so a recording that cannot be decoded repeats the attempt; the ducking curve for a reordered or frozen finishing pass follows the music as rendered before that pass; Freesound is now excluded for every caller of the Openverse audio route, including the personalization audio picker.
 
+
+
+## VO-08: experimental small gaze adjustment in the recorder (OpenHiggsBolt part)
+
+Evidence: [evidence/vo-08-eye-correction.md](evidence/vo-08-eye-correction.md). Porting guide for remix-new-editor: [vo-08-port-note.md](vo-08-port-note.md). Levels: unit / build / browser (synthetic: a still, fake camera, software rendering, no GPU) / **real face (none)** / production (**none**).
+
+Wording used everywhere: "experimental small gaze adjustment", "eye contact correction (experimental, small adjustments only)". Never "AI eye contact fix". Detection (the coaching measure) is never labelled as correction.
+
+### Audit before the work
+
+| Area | State before | Where |
+|---|---|---|
+| Face tracking engine | existing: MediaPipe Face Landmarker, 478 landmarks, used by the talking photo (IMAGE mode, CPU) | `features/personalization/.../localAI/face/FaceTrackingEngine.ts` |
+| Frame pipeline on the recorded camera | existing: a canvas whose `captureStream(30)` replaces the camera track, with segmentation, blur, backgrounds, touch-up, face framing | `lib/recorder/effects.js` |
+| Face framing | existing, from the person mask only (no landmarks) | `lib/recorder/faceFrame.js` |
+| Gaze measure | missing in this repo (exists in remix-new-editor `faceFrame.js`) | none |
+| Camera effects panel (modal and studio recorder) | existing | `components/modals/RecorderModal.jsx`, `features/recorder/app/CameraEffects.tsx` |
+| Shared GL context | none (the effects canvas is 2D; MediaPipe makes its own) | so the warp uses Canvas 2D |
+| Eye correction, calibration, coaching UI and reports | missing. Coaching, reports and calibration are another task's work and are **not** built here | none |
+
+### What was added (this repository)
+
+| File | What it does |
+|---|---|
+| `src/lib/recorder/gaze.js` | `gazeVector`, `gazeOf`, `eyeContactSummary`: a faithful copy of the remix-new-editor functions (same names, signatures, indices, thresholds; a test compares the sources). The coaching work reuses this file |
+| `src/lib/recorder/eyeCorrect.js` | Pure geometry and state: per-eye shift, clamps, blink gate, bypass rules, smoothing, fade, status text. No browser APIs |
+| `src/lib/recorder/eyeCorrectRender.js` | Canvas 2D renderer: feathered eyelid mask, displacement field `mask x shift`, bilinear warp of the eye patch, pure `warpPatch` for tests, scratch canvas freed on dispose |
+| `src/lib/recorder/eyeLandmarker.js` | The shared Face Landmarker in VIDEO mode (CPU delegate), loaded only when the feature is on, reference counted, closed with its last user |
+| `src/lib/recorder/effects.js` | Wired into the existing frame loop: `eyeCorrect` and `eyeStrength` settings, landmarks about 6 to 12 times a second with the last result reused, the adjusted frame replaces the camera frame for every later step, `onEyeStatus`, `eyeStatus()`, `eyeStats()`, release on stop or disable; `getEyeSession` / `setEyeSession` for the studio recorder; saved settings never keep it on |
+| `RecorderModal.jsx` | Effects panel: the control, opt-in dialog, strength slider, hold-to-compare, live status line, persistent badge (page DOM only) |
+| `CameraEffects.tsx`, `Stream.tsx` | The same control in the studio recorder; hold-to-compare shows the raw camera in a separate element, never touching the recorded track |
+
+### The algorithm and its limits
+
+- **Target**: slide each iris toward the middle of its eyelid opening. Deviation is the average of the two eyes (landmark noise differs eye to eye; per-eye correction would look cross-eyed), vertical weighted 0.5.
+- **Proportional, never a fixed stare**: the shift is the deviation minus a dead band (4 % of the eye width) times the strength (UI default 0.3), so it is zero at the lens and grows smoothly.
+- **Clamp**: at most 15 % of the centre-to-corner distance (half the eye width) by default, hard ceiling 25 %. The iris edge keeps at least 35 % of its radius clear of the eyelid (binary search shrinks the shift).
+- **Large look-aways are left alone**: the gain falls from 1 at 16 % of the eye width to 0 at 30 %.
+- **Bypass is gradual** (fade up 450 ms, down 180 ms) and names a reason: no face, eyes not clear, tracking paused (no landmarks for 0.6 to 1.2 s), face cut by the edge, face too small (under 12 px per eye, full from 28 px), head turned (0.10 to 0.18, the coaching "looking" limit is 0.12), head tilted (0.30 to 0.50 rad), tracking jumping, blink, look-away too large.
+- **Blink**: gate closes with the eyelid opening (closed below 12 % of the eye width, open from 20 %) and with the blendshape blink score; ramps in and out.
+- **Smoothing**: exponential (110 ms) with a 0.12 px dead band.
+- **Renderer**: mask feather about a quarter of the eyelid opening (1.5 to 6 px), alpha exactly 0 outside the opening so every pixel outside the mask is copied unchanged.
+- **Cannot be detected** (stated in the UI notes and the evidence): glasses, glare, reflections, hair or a hand over an eye, and naturalness.
+
+### Rules the code enforces (each has a test)
+
+- Off by default; never stored as on; the opt-in dialog is asked on every enable; the model and engine are not fetched until then.
+- The adjustment is baked into the captured track at record time, so the **recording and the export use what the preview showed** (same code, same settings). The page's badge, status line and hold-to-compare are not in the recording (checked on the pixels of two takes).
+- If the model cannot load, the take is recorded as the camera shows it and the status says so.
+- No new dependency, model, server call, table, key or credit use.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| 47 new tests; scoped run 174 files passed, 1 skipped; 1933 tests passed, 1 skipped (was 170 / 1886) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0; the Face Landmarker loader is its own lazy chunk | build |
+| `scripts/e2e-outreach/recorder-vo08.cjs`: 28 of 28 checks (flow, takes, badge, bypass) | browser (synthetic) |
+| `scripts/e2e-outreach/vo08/perf.cjs`: inference 27 to 52 ms, geometry 0.02 ms, render 0.8 to 1.9 ms, output 1 to 10 fps slower on a software-rendered 4 core machine (full table in the evidence file) | browser (synthetic), no GPU |
+| Real faces, real look-aways, glasses, GPU, phone | **none** |
+| Production | **none** |
+
+### Recommendation and limits
+
+Keep it **experimental and off by default** (it is). Ship the control only as a labelled experiment until people have reviewed real recordings made with it, on real webcams, with and without glasses. The model's gaze number reacts to only a fraction of a pixel shift, tracking runs on the main thread (30 to 50 ms a look on this CPU-only machine; a worker or the GPU delegate was not tried), and the correction is small by design. Calibration and coaching reports are not part of this slice.
+
+
+### Review fixes (three defects found in review)
+
+1. **Consent.** The eye adjustment's session flag (`eyeSession` in `lib/recorder/effects.js`) is module state, so closing the recorder and reopening it without a page reload used to bring the correction back with no new opt-in. `mountRecorderStudio` (`features/recorder/mount.tsx`) now clears it when the studio opens and again when it closes, and the camera stream (`Stream.tsx`) stops a camera that finished starting after the studio closed, so the face model and pipeline are released. The quick recorder panel keeps its setting only on its own instance and `saveEffects` stores it as off, so a new panel starts off. Test: `tests/video-outreach/recorder/recorderEyeConsent.vitest.test.tsx`.
+2. **Run length.** A look-away run no longer stays open across a closed-eye (or no-face) interval, so closed time is never counted as looking away. Test: `gazeCoach` "review fixes".
+3. **Share penalty.** `notLookingShare` is the time inside runs of at least 1 second over rated time, so glances under 1 second no longer lower the score; the percentages still count every second. Test: `gazeCoach` "review fixes".
+
+`gazeCoach.js` stays identical in both repositories except its header comment and the `gazeVector` import line.
+
+Browser check of fix 1 on the built studio: `scripts/e2e-outreach/recorder-vo08-reopen.cjs` (enable, Close, reopen the full-screen recorder without a reload: badge and switch off, no new face model request, a fresh opt-in is asked for; 11 of 11 checks, Chromium fake camera with no face). The full-screen recorder needs `jsx: 'automatic'` in a scratch Vite config to render in this repository's studio build (its `tsconfig` has `jsx: preserve` and the studio config sets no esbuild JSX mode); the tests set it in `vitest.config.ts`, which now also dedupes `react` and `react-dom`.
+
+## VO-08 coaching: eye-contact tracking, live coach, calibration, teleprompter guidance and report (OpenHiggsBolt port)
+
+Evidence: [evidence/vo-08-eye-coaching.md](evidence/vo-08-eye-coaching.md). Parity notes: [vo-08-port-note.md](vo-08-port-note.md) section 6. Feature page: `docs/features/studio/video-outreach-eye-coaching.md`. Levels: unit / build / browser (synthetic: an AI-generated still and a warped copy, fake camera, no GPU) / **real face (none)** / production (**none**).
+
+Wording: it **measures and coaches**; it does not correct eye contact. The pixel correction above is a separate experimental option. Every figure is labelled "estimated".
+
+### Ported from remix-new-editor (same behaviour and exports)
+
+| Here | From remix-new-editor | Note |
+|---|---|---|
+| `src/lib/recorder/gazeCoach.js` | `src/lib/outreach/gazeCoach.js` | copy, importing `gazeVector` from `gaze.js` instead of `faceFrame.js`. Consistency score `100 - 40*min(1,notLooking/0.5) - 35*min(1,longestRun/8 s) - 25*min(1,runsPerMinute/6)` over runs of at least 1 second (a run ends at looking, no face or closed eyes; `notLooking` is the time inside those runs, glances under 1 second are not penalised), sensitivity presets, 400 ms blink filter, hysteresis and dwell, reading detection, calibration, timeline, report, teleprompter advice, throttled warnings. Storage keys `outreach-gaze-coach`, `outreach-gaze-sensitivity`, `outreach-gaze-calibration` |
+| `tests/video-outreach/recorder/gazeCoach.vitest.test.js` | its 34 unit tests | ported unchanged |
+| `src/lib/recorder/teleprompter.js` | `width` setting | `full` / `medium` / `narrow` (margin 0 / 15 / 28 %), old saved settings load as full |
+| `src/components/outreach/EyeContactReport.js` | same file | scan 6 frames a second, at most 400; clickable ranges seek the preview; sensitivity menu re-reads saved frames; "Not sure" below 40% coverage |
+
+### Added for this repository (it had no shared live loop, scanner or consent helper)
+
+| File | What it does |
+|---|---|
+| `src/lib/recorder/gazeLive.js` | `startGazeLoop` (about 8 readings a second of the camera, over the shared Face Landmarker in `eyeLandmarker.js`; reuses a reading the eye adjustment made in the last 125 ms), `scanFaces` (hidden video seeked frame by frame, then released), `scanTimes`, `faceFromReading`, the face-model consent flag (same key as remix-new-editor, `outreach-vision-consent:face`) |
+| `src/lib/recorder/eyeLandmarker.js` | one added method, `latest(maxAgeMs)`: the newest reading any user made, so two features on one camera run the model once. Nothing else changed |
+| `RecorderModal.jsx` | the quick recorder (the one the Video Outreach Record step opens): settings switch, consent panel, sensitivity, calibrate and reset, live strip (chip, lens marker, warning, advice buttons), teleprompter Width select, `syncGaze` after every redraw, `stopGaze` on disable and close |
+| `features/recorder/app/Teleprompter.tsx` | the full Recorder studio's teleprompter menu gets the Width setting (no live coach there) |
+| `OutreachStudio.js` | the report card in the existing Checks tab, `editActions.seekMs` |
+
+### Rules the code enforces (each has a test)
+- Off by default; remembered once switched on, but only when the face-model download was agreed to in this browser. The model and engine load only when the coach is on and the camera is in use (the first loop tick), never before.
+- One face engine: the same `face_landmarker.task` and instance as the eye adjustment; reference counted; the loop releases it on switch off, closing the recorder or an error.
+- The live strip is a DOM layer over the preview (like the teleprompter), `pointer-events:none` except its advice buttons; the recording is made from the camera and screen streams, so it is never in the video (compared on the pixels of two takes).
+- Warnings only while recording and not paused, after the state has lasted 2.5 to 5 s by sensitivity, then a cool-down of 8 to 20 s, and never during a blink.
+- Calibration only before recording; refused with a plain message when the face is not clear.
+- No server, key, credit, dependency, model, table or Beam call.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| 63 new tests; scoped run 179 files passed, 1 skipped; 1996 tests passed, 1 skipped (was 174 / 1933) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| `scripts/e2e-outreach/recorder-vo08-gaze.cjs`: 36 of 36 checks | browser (synthetic) |
+| Real faces, blinks, reading, calibration on a person, glasses, GPU, phone | **none** |
+| Production | **none** |
+
+### Limits left
+Real-face thresholds and calibration quality are unverified. The Remotion Recorder studio has the teleprompter Width setting but no live coach. The coach reads the camera on the main thread with the CPU delegate. The consent in the recorder is an inline panel and in the Checks card a browser confirm box (remix-new-editor uses its own dialog for both). Calibration and the report do not know about glasses or glare.
+
+
+
+## VO-09 A (gap A): name card and greeting cover, no lip-sync
+
+Wording used everywhere: "Covers the mouth while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice." Nothing in this task lip-syncs, alters the mouth or face, or claims to. The optional paid MuAPI lip-sync (`lib/outreach/lipsync.js`) is unchanged, opt-in and never switched on here; when it is on, the cover steps aside (the mouth is already matched) and only the name card stays.
+
+Why: a spoken name that is swapped in per prospect is played over a presenter whose mouth did not say it. Rather than fake the mouth, hide it for the few seconds the greeting plays, and show the name in writing.
+
+### Audit before the work
+
+| Area | State before | Where |
+|---|---|---|
+| Name strap | existing editor overlay (`overlay-lower-third`, 8 templates), personal when its text has `{{tokens}}`; no campaign setting, no link to the greeting length | `addons/lowerThirds.js`, `editTools.js` |
+| Pictures per prospect | existing: scenes (`{{logoUrl}}`, product / service / location pictures chosen on the research card); a prospect without the picture just does not get the clip | `lib/outreach/scenes.js` |
+| Greeting length | existing: the voiceover track runs to the longest per-prospect voiceover (`clipsTimeline` in `draft.js`) | `draft.js` |
+| Freeze frame | existing only as the finishing pass (inserts time, one for the whole recording, mixes audio after); not usable as a per-prospect cover | `finishFilters.js` |
+| Skip when a value is missing | missing for text: an unresolved `{{firstname}}` stays as written in the composition | `tokenSchema.js` |
+
+### What was added
+
+| File | What it does |
+|---|---|
+| `lib/outreach/greetingCover.js` (new) | Settings (`draft.greetingCover`, default: nothing), `coverWindow`, `coverProblem`, `greetingCoverTracks`, `greetingCoverTokens`. Builds ordinary timeline clips with the editor's own `newOverlay` / `overlayClip` (lower third, text), so preview, export and the Video Page read one model |
+| `lib/outreach/greetingCoverRun.js` (new) | Studio side, at Generate: one JPEG frame of the recording (reused until the recording changes), and where the presenter's own first words start (same silence scan the lip-sync warning uses) |
+| `components/outreach/GreetingCoverPanel.js` (new) | Settings under "Lip sync" in the Voice step, with the explanation and the optional "AI-personalized greeting" caption |
+| `lib/editor/addons/requiredValues.js` (new) | `missingRequired(clip, profile)`: a clip with `requires: ['firstname']` is left out for a contact without that value (never a raw token, never an invented name) |
+| Shared files (small edits) | `draft.js`: import, one `tracks.push(...greetingCoverTracks(...))` before `extraTracks`, one token in `campaignLinks`. `OutreachStudio.js`: import, panel created next to `localVoicePanel`, `voice.appendChild(greetingCoverPanel.render())` before the language row, one `prepareGreetingCover` call before `buildCampaignProject`. `timelineToComposition.js` and `overlayRender.js`: one `missingRequired` line each |
+
+### How it behaves
+
+- **Name card**: the editor's lower third, `{{firstname}}` (and `{{d company ""}}` if chosen), style and position from the existing lower-third templates, shown for the greeting window only. A prospect with no first name gets no card.
+- **Window**: the longest voiceover's real duration (the same number the voiceover track uses), cut to the recording and to the start of the presenter's first words when known (`introEnd`), so the cover never hides what they say. The window is shared by the campaign: a shorter name is covered for the same length as the longest.
+- **Hold a still**: a frame of the recording (0.1 s in) is held over the camera for the window, fading in (0.15 s) and out (0.25 s). Optional very slow push-in (to 103 %) so it does not read as a freeze-up. Not offered with a background layout (the recording is a bubble there).
+- **Their picture** (cutaway): a dark plate plus the prospect's own approved picture (`{{logoUrl}}` and the product / service / location tokens, the same rule as scenes). **The cutaway shows no name by itself.** A prospect without the picture sees a plain dark screen; their first name is on screen only when the separate **Name card** toggle is on (it is off by default). The cutaway clips carry `coversCamera`, so `multiCam.js` draws them above the presenter's picture-in-picture bubble too (website / image / map backgrounds); before, the bubble was drawn above them and the presenter stayed visible, speaking, over the cutaway.
+- **Caption**: "AI-personalized greeting", off by default, the editor's plain text overlay, for the same window.
+- **Non-destructive**: the recording, its audio and the voiceover track are untouched; everything is extra clips on the published campaign, so export and the Video Page hand-off get it through `preparePublishProject` unchanged.
+- **Default**: no `greetingCover` in the draft (or "none", nothing on) builds exactly the project built before (test).
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| `tests/video-outreach/outreach/greetingCover.vitest.test.js` (22) and `components/GreetingCoverPanel.vitest.test.js` (3): defaults, normalisation, window from the real duration, card timing, skip without a name (in the composition), cutaway plate, freeze, lip-sync on, no-choice equals before, Video Page hand-off keeps the clips, studio preparation | unit |
+| Scoped run `npx vitest run apps/video-outreach tests/video-outreach tests/outreach netlify/functions`: 182 files passed, 1 skipped; 2030 tests passed, 1 skipped (was 180 / 2005) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| Real export (Chromium, the studio's export runner, WebCodecs) of four 8 s MP4s from a synthetic presenter (moving test pattern), a 1 kHz tone as the greeting and an orange square as the logo, measured with ffprobe / ffmpeg (`scripts/e2e-outreach-vo09/`): duration 8.000 s = plan, H.264 1280x720 30 fps + AAC. Hold a still: frame-to-frame difference 0.001 (YAVG) from 0.5 s to 2.1 s, against 2.4 to 3.2 on the same pattern without the cover; the frame at 1.2 s shows the 0.1 s timestamp. Card: visible 0.07 s to 2.37 s inside the 2.4 s window, gone after. Greeting tone 0.00 to 2.40 s, same start as the card. Cutaway: plate, logo and card on screen at 1.2 s. A prospect without a first name: no card, cover still held | browser (synthetic) |
+| A real person, a real Kokoro greeting, a real prospect list, phone, how it looks to a viewer | **none** |
+| Production | **none** |
+
+### Limits left
+
+- The window is the longest greeting of the campaign, not each prospect's own length.
+- The cover starts at 0 s: the greeting plays at the start of the recording (the Record step already asks for a pause there). A greeting that is placed later is not supported.
+- Hold a still needs the recording to fill the frame (no background layout); use the picture cutaway there. A still of a person who is moving at 0.1 s may be a blink or a half-open mouth: the first 0.1 s of a recording is not checked.
+- The skip rule reads the contact's first name as it is in the list; a wrong or misspelt name is shown as written. Nothing is looked up.
+- The caption wording is a plain disclosure the customer may show; whether it is required is the customer's decision, not legal advice.
+- The studio preview of one prospect is not re-checked in a real browser UI: the settings panel is tested in jsdom, the clips in the real export.
+
+### VO-09 gap A follow-up: each prospect's own window, the start, a better still, and the Generate flow proved in a browser
+
+Corrections to the section above (the "Window" bullet and the first two "Limits left" no longer apply as written).
+
+- **Per-prospect window.** The card and cover clips still end at the campaign-wide window (so the editor preview and a link with no contact show that), but each clip now carries `endByContact: { [contactId]: endSeconds }`, read by `timelineToComposition` (`clipSeconds(clip, T, profile)`; it only ever shortens). A prospect's end is their own voiceover duration (`variants[id].duration`), cut to the recording and to the presenter's first words (`introEnd`). A listed prospect with no greeting of their own (no first name, or not voiced) hears the fallback greeting, so they get the fallback's measured length (`draft.voice.fallbackDuration`); with no measured length they keep the campaign-wide end. A greeting under 0.5 s means no cover and no card for that prospect. "Same audio" campaigns still get nothing. A contact id the link does not carry (a bare page with no `?c=`) keeps the campaign-wide end, which is also what the editor preview shows. The slow push-in keyframe still runs to the campaign-wide end, so for a shorter prospect it stops a little short of 103 %.
+- **Start offset.** The voiceover track starts at 0 today and still does. That value is now one constant (`GREETING_START` in `draft.js`) used by the voiceover item and passed to `greetingCoverTracks`, which starts the cover, the card and the caption from it and measures the window from it. Moving the greeting later would move all of them together; nothing places it later yet.
+- **Still frame.** `lib/outreach/stillScore.js` (new, pure): `scoreStill` (face present; opening = `jawOpen` minus `mouthClose`; eyes from `eyeBlinkLeft/Right`; a mouth open more than 0.25 or an eye shut more than 0.5 is never chosen), `stillScanTimes` (0.1 s to 2.5 s at 4 fps), `pickStillTime` (best score, the earlier of near ties). `greetingCoverRun.js` `bestStillTime` reads those frames with the existing shared Face Landmarker (`acquireFaceLandmarker`, `videoSeeker`, `faceFromReading`) only after the same face-model consent as the eye check (`outreach-vision-consent:face`, a browser confirm box as in the other scans). Declined, no model, no face, or no frame that qualifies: the 0.1 s frame exactly as before. The landmarker and the hidden video are released in `finally`; only the already-uploaded still is uploaded. The chosen time is stored in `draft.greetingCover.still.at`. A still made earlier is reused for the same recording, so it is not re-chosen if the person agrees to the face model later (change the recording or clear the setting to redo it).
+- **Shared-file edit sites.** `draft.js`: `GREETING_START` const, voiceover `start/end`, the `greetingCoverTracks(...)` call (adds `greetingStart`, `variants`, `fallbackSeconds`, `contactIds`). `timelineToComposition.js`: `clipSeconds` takes the profile and applies `endByContact`; one call site. `OutreachStudio.js`: the `prepareGreetingCover` call gains an `ask` function (the face-model question). `greetingCover.js`, `greetingCoverRun.js`: edited; `stillScore.js`: new.
+
+#### Evidence (follow-up)
+
+| Item | Level |
+|---|---|
+| `tests/video-outreach/outreach/greetingCoverFollowup.vitest.test.js` (18): own window per prospect (own, capped by recording and first words, fallback length, none, preview), same audio gets nothing, start offset, scoring, picking, scan times, consent asked first and declined means no model, release in `finally`, abort, the chosen time reaches the still | unit (synthetic readings, no real faces) |
+| Real Chromium, the built studio, the real UI (`scripts/e2e-outreach-vo09/generate-flow.cjs`): AI intro step (the Voice section) > name card on > cover "hold a still" or "their picture" > Generate for 3 prospects (Annabelle, Bo, one with no first name). Stand-ins: host page and signed-in user, Supabase (uploads kept in memory), the speech service (tone files of 3.6 s, 1.4 s; the no-name prospect plays the 2.0 s fallback), a fake MuAPI key, the presenter (a moving test pattern, silent for 3 s then a 220 Hz tone), the face model file (upstream file served locally). No real person, voice or service | browser (synthetic) |
+| What the UI really did: the cost question, then (hold a still only) the face-model question; the model was requested; the still was captured, uploaded (a 22 KB JPEG) and wired in; `introEnd` measured 3.0 s from the recording's audio; 3 campaign links; project tracks `track-greeting-freeze` / `track-greeting-cutaway` and `track-greeting-card`; no page errors. The test pattern has no face, so the scan found none and the 0.1 s frame was kept. Answering Cancel to the face-model question: no model request, same 0.1 s frame. With the model file unreachable: the model request failed and Generate still finished with the 0.1 s frame | browser (synthetic) |
+| Export of the published project with the studio's own export runner (Chromium, WebCodecs), per prospect, measured with ffprobe / ffmpeg: 8.000 s H.264 1280x720 + AAC each. Hold a still, frame-to-frame difference near 0 inside each prospect's own window and 3.0 or more after it: Annabelle ends at 3.0 s (capped by her first words, her greeting is 3.6 s), Bo at 1.4 s, the no-name prospect at 2.0 s (the fallback). Card "Annabelle" and "Bo" visible in the window, none for the no-name prospect. Cutaway: plate, picture (Annabelle only) and card; Bo and the no-name prospect see the plate. Greeting tones per prospect at the planned lengths | browser (synthetic) |
+| A real face (the closed-mouth, open-eyes choice with the real model on a person), a real device, a real Kokoro or paid greeting, production | **none** |
+
+#### Defects found by the browser run
+
+None in the cover flow. Notes: the export runner needs a single React copy in the build (a version mismatch between two installed copies breaks it; this sandbox needed a scratch build config outside the repo, the product build is unchanged). The stand-in host answers 404 for the studio's Netlify token function; that is not the product.
+
+#### Limits left (after this follow-up)
+
+- A prospect not listed in the campaign (a bare link with no `?c=`) and the editor preview show the campaign-wide window.
+- Greeting placed later than 0 s is carried by one constant but not offered anywhere.
+- The still is chosen only from the first 2.5 s and only with the face model; a recording where the face is not found keeps the 0.1 s frame. Blendshape thresholds (0.25 mouth, 0.5 eyes) are unverified on real faces.
+- The still is not re-chosen for a recording it was already made for.
+
+## VO-09 B (gap B): record the name yourself, per prospect (OpenHiggsBolt)
+
+The presenter records a short "Hi {name}," clip for each prospect, in their own voice and on camera. The clip plays at the greeting position of that prospect's video. It is an alternative to the synthetic greeting voice, never a replacement: the Kokoro greeting and the optional paid MuAPI lip-sync path are unchanged. There is **no lip-sync of any kind and no change to any pixel of a face**; the clip is played as recorded.
+
+### What is reused and what is new
+- Reused unchanged: `RecorderModal` (camera mode, teleprompter with the script line, notes, "Read as" prospect, recovery journal with Web Locks), `uploadToStorage` (50 MB limit, retries, the existing storage-quota handling), `persistAudio`, the draft in localStorage, `buildCampaignProject`, the `clip.aiPerContact.variants[contactId]` per-contact video mechanism, `tts.variants[contactId]` for the greeting voice, `timelineToComposition`, `renderContactVideo` (per-prospect MP4) and `generateCampaign` (bulk). No new table, bucket, dependency, endpoint or paid call.
+- New: `lib/outreach/nameClips.js` (pure rules, splice), `components/outreach/NameClipPanel.js` (the "Record the name yourself" card in the Voice step), tests, and `scripts/e2e-outreach/name-clips-vo09.cjs`.
+- Shared-file edit sites: `lib/outreach/draft.js` (import; four draft fields `nameClips`, `nameClipsPublished`, `nameSilence`, `nameJoin` with `loadDraft` normalising them; `buildCampaignProject(..., nameSilenceUrl)` and one splice line before "Personal additions"); `components/OutreachStudio.js` (imports, panel creation before "Campaign tiers", `voice.appendChild(nameClipPanel.render())`, `voicedContacts()` in `generateCampaign` so clip prospects are not voiced, the silent greeting upload, `nameClipsPublished`, the table "Hears" text). `RecorderModal.jsx` is not changed.
+
+### How it works
+- Queue: every prospect with an **approved first name** is listed (a prospect without one is skipped, never guessed from the email or company). Each row shows the line "Hi {firstname},", its state (not recorded / recorded / failed / stale / in video or not yet in video), an optional pronunciation note (passed to the recorder as a note, never shown in the take), and Record / Re-record / Play / Remove. After a take, the recorder opens for the next prospect that still needs one (can be turned off); the arrow keys move between Record buttons.
+- Take checks (`judgeTake`): refused over 8 s, under 0.5 s, no audio, or silent; warns over 5 s or when quiet. The length used is the longest of the recorder's count, the decoded sound and the file's own length, so a clip is never cut short. Screen-only and audio-only takes are refused.
+- Keys and staleness: a clip is stored under the prospect id and the name text it was recorded for (`id|lowercased name`). If the approved name changes, the clip is `stale`, is never used, and the row asks for a new recording.
+- Splice (`spliceNameClips`): the recording's first `slot` seconds are replaced by the prospect's clip as an intro edit part; the rest of the recording follows from `trimIn + slot`. `slot` is the longest clip rounded up to 0.1 s. A shared project has one timeline length, so every prospect's video has the **same length** as before and nothing is added.
+- Honest trade-off: for prospects with a clip, the first `slot` seconds of the shared recording are not heard or seen. The panel warns (reusing the lip-sync "opening pause" idea) if the recording speaks in that window. A clip shorter than the slot ends early inside the slot and its last frame is held (measured below).
+- Greeting voice: a clip prospect's greeting variant is a 0.1 s silent WAV (uploaded once) so the synthetic greeting never plays over their own voice, and they are skipped when voices are generated (nothing requested or paid for them). A prospect without a clip keeps the campaign greeting, with the campaign's fallback if they have none. If the silent file cannot be stored, publishing stops with an error rather than layering the synthetic greeting.
+- Optional join: `nameJoin` `cut` (default) or `fade` (a fade transition at the end of the slot; it also applies to prospects without a clip, and the UI says so).
+- Level matching: the recorder's existing "Even out my voice" is advised (a warning if the take is quiet), not forced.
+- Exclusions: with lip-sync turned on, clips are not used (the panel says so); `kind: 'same'` or a recording shorter than the slot means no splice.
+- Preview and export agree because both read the same published project through `timelineToComposition`. A new or replaced clip reaches the published project on "Publish again" (the panel shows which clips are not yet in the video).
+
+### Evidence
+| Item | Level |
+|---|---|
+| 41 new tests (`nameClips.vitest.test.js` 27, `NameClipPanel.vitest.test.js` 14 incl. real-length rule); scoped run 182 files passed, 1 skipped; 2046 tests passed, 1 skipped (was 180 / 2005) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| `scripts/e2e-outreach/name-clips-vo09.cjs`: 38 of 38 checks (3 prospects recorded with the fake camera and mic, queue states, bulk generate, five per-prospect MP4 exports analysed with ffprobe/ffmpeg: right clip in the right prospect's output at the greeting position, same length for all, audio present, Dan and the no-name prospect fall back to the shared recording with their greeting, re-record replaces only Bob, a renamed prospect's clip goes stale and is not used, a 9.5 s take is refused). Results `docs/video-outreach/evidence/vo-09-name-rerecord.json`, screenshots in `docs/video-outreach/evidence/vo-09-name-rerecord/` | browser (synthetic) |
+| A real person, real voices (Kokoro), real Supabase/Storage, GPU, phone, production | **none** |
+
+### Limits left
+Everything in the browser run is synthetic: a fake camera and microphone (no real person), seeded tones instead of Kokoro greetings, in-memory stand-ins for Supabase and storage. The clip replaces the opening seconds of the shared recording rather than lengthening the video. A failed take is kept only in memory for the session (a closed tab loses it; the recorder's own journal still recovers an interrupted recording). A new clip needs "Publish again" to reach already-shared links. Name clips and lip-sync are mutually exclusive. Join quality (cut vs fade) on a real recording was not judged.
+
+## VO-09 C (gap C): greeting vs mouth check (OpenHiggsBolt)
+
+Feature page: `docs/features/studio/video-outreach-greeting-mouth-check.md`. Levels: unit / build / browser (synthetic: a still portrait, a tone-burst greeting, no GPU) / **real talking face (none)** / production (**none**).
+
+Wording: it **checks whether the greeting would play over a moving mouth**; it measures and advises. It does not lip-sync, does not change a pixel, and does not touch the optional paid MuAPI lip-sync (shown as information only, never blocked or switched on). Every figure is "estimated".
+
+### Added (new modules; two small edits to shared files)
+
+| File | What it does |
+|---|---|
+| `src/lib/outreach/mouthCheck.js` | Pure. Mouth activity series, light smoothing, per-take normalisation, "visibly talking" decision, RMS speech envelope (20 ms hop), correlation, verdict, `mouthAdvice(verdict)` returning option ids `['name-card','cover','rerecord-name','paid-lipsync']` for the integrator to wire (empty unless risky) |
+| `src/lib/recorder/mouthScan.js` | Reads only the greeting window (10 frames a second, at most 10 s) with the shared Face Landmarker in `eyeLandmarker.js` (reuses `videoSeeker` and `faceFromReading` from `gazeLive.js`); decodes the greeting audio on the device; releases the model and the hidden video |
+| `src/components/outreach/MouthCheckSection.js` | The "Greeting vs mouth" section: button, same consent key and question as the gaze scan, verdict, timeline, safe options as text |
+| `EyeContactReport.js` (shared) | one import, one optional `mouth` option, one `appendChild` of the section before `return box` |
+| `OutreachStudio.js` (shared) | one `mouth: { getGreeting, getVideoSeconds, scan, loadGreeting }` option in the existing `createEyeCheck({...})` call (about line 1441) |
+
+### Formula and thresholds (constants exported from `mouthCheck.js`)
+- `raw = jawOpen*(1 - 0.5*mouthClose) + 0.4*max(mouthFunnel, mouthPucker)`; gaps of one frame are filled, then smoothed with weights 0.15/0.7/0.15 (light: at 10 fps a 4 Hz syllable rhythm is only 2.5 frames a cycle).
+- `lo`/`hi` = 10th/95th percentile of the scanned window; `range = hi - lo`; normalised `n = clamp((raw - lo) / max(range, 0.03), 0, 1)`. The 0.03 floor is the only absolute value: a still mouth is not stretched into fake movement.
+- Visibly talking = `range >= 0.03` and at least 20% of frames with `n >= 0.4` and `flux >= 0.15` (share of steps with `|dn| >= 0.12`).
+- Greeting envelope: RMS, 20 ms hop, 40 ms window, averaged over each frame slot, divided by its 95th percentile.
+- Agreement = best Pearson correlation of mouth and envelope over lags of -200..+200 ms, floored at 0, from at least 8 paired frames.
+- Verdict: **unknown** under 40% face coverage (never scored), no frames or too few; **ok** when not visibly talking, or agreement >= 0.6; **risky** when visibly talking and agreement < 0.6.
+- Limits of the score: a lag search lets some chance correlation in; a 10 fps sample cannot see fast closures; it says nothing about what was said.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| `mouthCheck.vitest.test.js` (17) and `MouthCheckSection.vitest.test.js` (9): talking correlated, talking uncorrelated, closed mouth, a slow open, no face, 36.7% vs 40% coverage, normalisation across takes and across voice loudness, lag tolerance, consent, advice ids, release | unit (synthetic series) |
+| Studio build `VITE_SUPABASE_URL=https://sb.test npx vite build` | build |
+| `scripts/e2e-outreach/recorder-vo09-mouth.cjs`: button, consent (accepted and declined), 20-frame window, "ok" verdict on a still portrait, model released (a second run requests the model again), nothing uploaded | browser (synthetic) |
+| jawOpen on real talking faces, "risky" on a real mouth, beards, glasses, side-on poses, threshold usability | **none** |
+| Production | **none** |
+
+### Limits left
+The "risky" display and the advice list were exercised only on synthetic series; the fake camera shows no person who talks. The check uses the one greeting on the Voice step, not each prospect's own. The option buttons (name card, cover, re-record the name) are not wired here: they render only if the studio passes a handler per option id (`options`), which the integrator does when those features exist.
+
+### VO-09 gap C follow-up: each prospect's greeting, a responsive and cancellable scan, advice contract, synthetic mouth signal
+
+This supersedes "Limits left" above where they differ. Levels: unit / build / browser (synthetic) / **real talking face (none)** / production (**none**).
+
+1. **Per-prospect greetings.** `lib/outreach/mouthGreetings.js` `draftGreetings(draft)` finds each prospect's own greeting the way the campaign does: the greeting text with that prospect's details filled in (`resolveLineFor(contactProfile(c))`, after the local-voice respellings when the free local voice is on), looked up with `cachedVoice` in `draft.voiceCache` (where the Voice step and the campaign keep voiced greetings). It never makes a voice request. A prospect with no voiced greeting falls back to the single Voice-step greeting (as the campaign plays it); with neither, it is counted as not checked. Identical audio (same URL) is one greeting. At most **12 distinct greetings** (`MAX_DISTINCT_GREETINGS`, the first ones in prospect order) are decoded; the card says how many were left out. The mouth is scanned **once** over the longest greeting (at most 10 s); each greeting is then judged on the frames inside its own length (`framesWithin`). The summary (`summarizeGreetingChecks`) is the **worst** greeting's verdict (risky, then not sure, then ok), the count ("May look out of sync for 4 of 12 checked greetings (9 prospects)"), the first 5 affected prospects, and the timeline of the worst greeting. Unknown/ok semantics and the 40% coverage floor are unchanged. Draft edits that change greetings (`stamp`) invalidate an old result.
+2. **Main-thread scan.** The scan runs on the main thread (the shared Face Landmarker lives there and is reference counted with the live check). It now gives the page a turn after every frame (`scheduler.yield()` when present, else `setTimeout(0)`), shows progress text and a **Cancel** button that aborts at the next frame (and the greeting loads), and releases the model and the hidden video in `finally`. Measured with `scripts/e2e-outreach/vo09/perf.cjs` (`docs/video-outreach/evidence/vo-09-perf.json`), real code, headless Chromium, 4 vCPU sandbox VM, **software rendering, no GPU: an upper bound**; the source is the synthetic portrait video below. Two runs each:
+
+   | Window | Frames | Wall time | of which model load | Longest long task (all) | Longest long task after the model was ready | Longest rAF gap after the model was ready | One face read (median / max) |
+   |---|---|---|---|---|---|---|---|
+   | 2 s | 20 | 1.81 s, 1.82 s | 0.73 s, 0.74 s | 149 ms, 149 ms | 99 ms, 74 ms | 83 ms, 67 ms | 27 / 96 ms, 27 / 75 ms |
+   | 10 s | 100 | 7.76 s, 7.60 s | 0.86 s, 0.77 s | 193 ms, 151 ms | 85 ms, 78 ms | 67 ms, 50 ms | 26 / 85 ms, 26 / 78 ms |
+
+   Reading: about 0.7 to 0.9 s of each scan is building the model (every run builds it again because it is released at the end), a 10 s window costs about 7.7 s of wall time, and between frames the page is free (median rAF gap 16.7 ms). The page is blocked for one face read at a time (median about 27 ms, worst seen about 100 ms) and for about 150 to 190 ms once, while the model is built. On a real device the CPU model runs on different hardware; this is not a device measurement. A Cancel after 5 frames returned in about 1.0 s with the model released (browser spec).
+3. **Advice buttons: the contract.** The section renders the advice ids from `mouthAdvice()` (`name-card`, `cover`, `rerecord-name`, `paid-lipsync`; empty unless risky). The studio passes `mouth: { options }` in the `createEyeCheck({...})` call in `OutreachStudio.js` (the comment there marks the spot): `options = buildAdviceOptions({ 'name-card': (ctx) => ..., cover: (ctx) => ..., 'rerecord-name': (ctx) => ... })`. A handler is `(ctx) => void` with `ctx = { affectedIds: string[] }` (ids of the prospects whose greeting looks risky; `[]` for the single-greeting fallback). `buildAdviceOptions` keeps only those three ids and only functions; `paid-lipsync` (and `paid-lip-sync`) can never be wired: it stays information only, is never switched on or blocked. An id with no handler is shown as text only; a handler that throws is contained. `adviceItems()` is the tested helper the section renders from. The sibling branches (name card, name re-record) are not imported here.
+4. **Synthetic mouth signal (the honest result).** `scripts/e2e-outreach/vo09/perf.cjs` runs the real Face Landmarker over three 10 s clips made locally with ffmpeg from a public-domain NASA portrait (a real photograph, not a talking person): `talk` (a dark ellipse over the mouth whose height follows a 4 Hz envelope), `held` (a constant half-open ellipse) and `none` (no ellipse). **The model's jawOpen did not respond to the drawn mouth**: jawOpen over the 100 frames was 0.007 to 0.013 for `talk` (median 0.011, range 0.006), 0.011 to 0.014 for `held` and 0.007 to 0.012 for `none`; the correlation of jawOpen with the 4 Hz envelope that was drawn was 0.23 for `talk` against 0.09 and 0.07 for the two controls (not a usable response, and nothing on which to tune). The shipped verdict therefore stayed `ok` / `at-rest` for all three against synthetic greeting envelopes (in step, a quarter cycle late, steady). So the "risky" path through the real face model was **not** exercised; it stays unit-tested on synthetic series only, and how jawOpen behaves on real faces that talk (the model's own notes: it peaks near 0.18) remains **unverified**. No threshold was changed.
+5. **Not done / still open.** Real faces, real devices, beards, glasses, side-on poses, production. Per-prospect greetings are only those already voiced (before "Generate", prospects use the fallback greeting or are not checked). The 12-greeting cap means a large campaign is checked on its first 12 different greetings.
+
+## VO-09 integration (A + B + C together)
+
+The three VO-09 branches (A name card and greeting cover, B record the name yourself, C greeting-vs-mouth check) were merged and wired. Nothing here lip-syncs, alters a face or mouth, adds a dependency, model, table, paid API or Beam deployment; `lipsync.js` and pricing are untouched.
+
+### Rules between the three (each has a test in `tests/video-outreach/outreach/vo09Integration.vitest.test.js`)
+- **Clip prospect (B) vs cover and card (A).** A prospect whose own clip plays hears their real voice (their greeting entry is a 0.1 s silent file). They get **no held still, no picture cutaway and no "AI-personalized" caption**. The **name card still follows its own toggle** (deliberate: the card is not tied to a synthetic voice) and lasts as long as their clip. Without this wiring a clip prospect fell into the campaign fallback window and was covered; `draft.js` now passes `ownClips` to `greetingCoverTracks`, which gives them an end equal to the start for cover and caption and their clip length for the card (`ownClipEnds`). A greeting under 0.5 s never gets a cover or card from A on its own.
+- **Lip-sync on.** The cover steps aside (the card stays) and name clips are not used. The build now treats `draft.voice.lipsync` as "synced" for the cover too, so the build agrees with what both panels say even before a lip-synced intro exists.
+- **Mouth check (C) and clip prospects.** They are **not checked** (not ok, not risky, not counted under the fallback greeting): `collectGreetings({ skip })` returns `skipped`; the summary line says "N more prospects were not checked (their own recorded name clip plays)" and a note says why. If every prospect has a clip the check says so instead of comparing nothing. The result is re-made when clips change (the stamp includes them).
+- **One face-model consent.** `outreach-vision-consent:face` is read and written by the eye check, the still scan (A) and the mouth scan (C); one question per browser, and each scan releases the model and hidden video in `finally` (tests count the release calls).
+- **Track order** is fixed: the camera track (clip slot, then the body of the recording), the greeting voiceover, the optional join (`nameJoin: fade`), the held still or cutaway, the name card and caption, the editor's personal additions, then the pictures. Preview, export and the Video Page all read the one built project (`preparePublishProject` keeps the order and every cover field); a test compares the composition of each prospect from the built and the published project.
+- **Publish again.** One Generate (or "Publish again") makes the still (A) and puts the clips in the video (B). A new or replaced clip shows "not published yet" until it is published; a cover change resets the campaign so Generate is needed; neither status is wrong when only one of them changed.
+
+### Advice buttons (C's contract, wired in `OutreachStudio.js`)
+`createEyeCheck({ mouth: { options: buildAdviceOptions({...}) } })`: `name-card` turns the name card on and focuses its switch; `cover` sets "hold a still" (their picture when a website background is used) and focuses the choice; `rerecord-name` focuses "Record the name yourself" and marks the affected prospects in its queue (`data-name-clip-affected`). Each moves to the AI intro step first. The paid lip-sync is never given a button. Small public methods were added to the panels: `GreetingCoverPanel.enableNameCard()`, `.chooseCover()`, `NameClipPanel.highlight(ids)`.
+
+### Evidence
+| Item | Level |
+|---|---|
+| `vo09Integration.vitest.test.js`: 22 tests (12 fail without the wiring) | unit |
+| Scoped run `npx vitest run apps/video-outreach tests/video-outreach tests/outreach netlify/functions`: 189 files passed, 1 skipped; 2157 tests passed, 1 skipped | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| `scripts/e2e-outreach-vo09/integration.cjs`: 34 of 34 checks. One campaign of 5 prospects (Ann has a recorded clip, Bob and Dan ordinary, Cara renamed Cathy so her clip is stale, one without a first name), cover = hold a still, name card and caption on, one Generate, three MP4 exports with the studio's own export runner, analysed with ffprobe and ffmpeg | browser (synthetic) |
+| Mouth check run on the synthetic presenter (still portrait): "Looks fine"; Ann counted as not checked; no second face-model question | browser (synthetic) |
+| RISKY verdict display and the three advice buttons: the scan result is **injected** (a scratch build swaps `mouthScan.js` for a stub that returns synthetic frames and a synthetic greeting envelope when `window.__ovMouthInject` is set); no real face produced it | browser (injected) |
+| A real person, real talking mouth, real device, real voices, real storage, production | **none** |
+
+Numbers from the browser run: each export 12.011 s against a planned 12 s timeline; Ann's slot 2.4 s (her clip, 2.4 s, Cara's stale 2.8 s clip is not used); Ann's picture is the camera clip until 2.4 s, then the recording, with a name card and no caption, and she hears no AI tone; Bob's held still ends at about 2.43 s (his 2.66 s greeting minus the 0.25 s fade-out) and he has the card; the no-name prospect's still ends at about 1.77 s (the 2.0 s fallback greeting minus the fade-out) and has no card; the face model was asked for once in the whole session (at Generate) and not again at the mouth check.
+
+### Limits left
+The recording used is a still portrait with a moving marker, so the mouth check sees a mouth that does not move; the displayed risky state is injected. Cutaway ("their picture") with a clip prospect is covered by unit tests only, not exported. The scratch build used for the browser run is made outside the repository (react de-duplicated to one copy, `esbuild.jsx` automatic, the `mouthScan.js` stub).
+
+## VO-09 final repairs (review findings on PR 528)
+
+These are personalized-greeting alternatives. None of this modifies the presenter's mouth, and no lip-sync is claimed. No new dependency, key, model or migration.
+
+| Finding | Repair | Where |
+|---|---|---|
+| A. A prospect whose clip does not fit the recording was left out of voiceover generation while the splice was rejected, so they heard no greeting at all | One shared rule `clipFits(duration, recordingSeconds)` (at most 8 s, at least 0.5 s of recording after the clip, length rounded up to a tenth). `eligibleClips` / `ineligibleClips` / `hasUsableClip` / `voicedContacts` / `publishedSnapshot` / `spliceNameClips` / `slotSeconds` all use it, and the timeline uses the same `recordingSeconds`. A clip that does not fit never removes a prospect from voicing, and never blocks the clips that do fit (the slot follows the longest eligible clip). The queue row and a panel banner say which clips are not used and offer "Record again" (shorten or replace) or "Use the personalized greeting"; the Generate notice repeats it | `nameClips.js`, `NameClipPanel.js`, `OutreachStudio.js`, `draft.js`, `mouthGreetings.js` |
+| B. Removing or replacing a published clip made "Publish again" disappear and implied links had changed | `draft.nameClipsPublished` is the snapshot of what the last publication contained and is changed only by a successful publication (`publishedSnapshot()`, assigned after `publishVideo` returns). `pendingClipChanges()` compares it with what would be published now (added / replaced / removed, including a renamed or no-longer-fitting clip). The row shows "Pending", the Publish again button stays while anything is pending, and the messages say published links keep the previous clip until republished. A failed republication leaves the snapshot and the previous published video untouched | same |
+| C. Mouth check stuck on "Checking..." when the recording, greeting or campaign changed mid-check | A run belongs to its recording URL and greeting stamp. `render()`, `run()` and the end of a run drop an outdated run (aborting it, clearing the state), so the button is free for a new check; an old result can never replace a newer one (identity check on the run). Still advisory only | `MouthCheckSection.js` |
+| D. Cutaway copy promised a name; presenter bubble stayed over the cutaway | Copy corrected in `GreetingCoverPanel.js`, in the header of `greetingCover.js` and above. The cutaway clips are drawn above the bubble (`coversCamera`, one line in `timelineToComposition.js`, one condition in `multiCam.js`) | see above |
+
+### Evidence (honest labels)
+
+| Check | Result | Kind |
+|---|---|---|
+| `tests/video-outreach/outreach/vo09Repairs.vitest.test.js` (15): the one rule, mixed eligible and ineligible clips (3 s recording, clips of 3.0 / 2.0 / 2.4 s), voicing keeps the ineligible prospect, splice / voicing / mouth check / snapshot agree, pending removal / replacement / rename / new clip, cutaway above the bubble | pass | unit |
+| `components/NameClipPanel.vitest.test.js` (+4: remove keeps the snapshot and the Publish again button, replace, republish success, republish failure, ineligible warning with shorten / replace / use-greeting), `components/MouthCheckSection.vitest.test.js` (+5: recording swapped mid-check, outdated run finishing late, greeting changed, overlapping runs, still advisory; the four that test the repair fail on the code before it), `components/GreetingCoverPanel.vitest.test.js` (+1: cutaway copy) | pass | unit (jsdom) |
+| Scoped run `npx vitest run apps/video-outreach tests/video-outreach tests/outreach netlify/functions`: 191 files passed, 1 skipped; 2186 tests passed, 1 skipped | pass | unit |
+| `VITE_SUPABASE_URL=https://sb.test npx vite build` in `apps/video-outreach` after merging main (recorder JSX fix, #524): exit 0 | pass | build |
+| Real Chromium (headless, the build's own `export-runner.html`, WebCodecs), 13 MP4s, H.264 1280x720 + AAC, measured with ffprobe / ffmpeg (`scripts/e2e-outreach-vo09/repairs-*`). Stand-ins: synthetic colour "presenter", tones for voices, a colour square for the logo; **no real person, voice, face or device** | see below | browser, synthetic |
+
+What the exports show (frame colour of the presenter is blue, a recorded clip is red, a replacement clip is green; tones identify whose audio plays):
+
+- Recorded name clip (10 s recording, Ann, 2.4 s clip): red frames 0 to 2.4 s, then the blue recording; audio 440 Hz (the clip) then 220 Hz (the recording). Bob (no clip) hears his own greeting tone (880 Hz), the prospect without a name hears the fallback greeting (770 Hz). All exports 10.005 s, equal to the planned 10 s timeline of the preview model.
+- Name card on and off: Bob's card ("Bob") is drawn on the cutaway frames; the prospect without a first name has none; with the card off there is no name anywhere on the cutaway.
+- Greeting cover on a website-style background (presenter in a bubble): the bubble centre is the dark plate (RGB 10,12,16) during the greeting and the presenter again afterwards (25,80,158). The same composition built the way it was before the repair shows the presenter (25,80,158) in the bubble during the greeting. A prospect with no picture sees a plain dark frame (11,11,14) and no name.
+- Ineligible clip (3 s recording, Jane's clip 3.0 s): Jane's export is the plain recording with her own greeting tone (1000 Hz); Omar's 2.0 s clip plays (red frames, 440 Hz); Lena (no clip) has her greeting (880 Hz). All 3.008 s, equal to the plan.
+- Removed and replaced clips: the project published with Ann's clip plays it (red, 440 Hz); after removal and republication Ann sees the recording and hears her own greeting (1200 Hz); after replacement she sees the green clip and 660 Hz. Until republication the previously published project is unchanged (the snapshot is kept; the failed-republication case is a unit test, not exercised against a real failing network).
+- Not covered here: the studio UI itself in Chromium (the panels are tested in jsdom; the earlier integration harness `integration.cjs` was not re-run against these repairs), real storage / publication, real faces and real devices. Screen+camera is one recording file in this studio, so it is the same composition as camera-only. This sandbox's install has two React copies (19.3.0 at the repo root, 19.3.1 in `apps/video-outreach`), so the exports used a scratch build of the same source that aliases React to one copy (as the earlier harnesses did); the plain studio build above is the one that exited 0. Real-face calibration, real-device testing and cross-browser verification are carried forward to VO-11.
+
+**Name card length (review fix).** The name card has its own base window: the longer of the synthetic greeting window and the longest recorded clip that plays (eligible by `clipFits`); each prospect's `endByContact` trims it to exactly their own greeting or clip, never beyond the recording. Cover and caption keep the synthetic window (a long clip does not lengthen them). Before, `endByContact` could only shorten the base, so a 4 s clip with a 1.5 s greeting lost its card after 1.5 s. Measured (real Chromium export through the studio build's export runner, synthetic media): Ann, 4 s clip, 1.5 s fallback greeting: the card "Ann" is on screen at 3.5 s and gone at 4.4 s (clip ends at 4.0 s); Bob (AI greeting 1.6 s) has his card at 0.8 s and not at 3.5 s; all exports 10.005 s against the planned 10 s. Unit tests: `vo09Repairs.vitest.test.js` (4 added).
+
+**Camera below the cutaway even with later scenes (review fix).** `applyMultiCam` now places the camera above every non-covering media layer and puts all `coversCamera` layers (and the name card / caption that followed them) directly above it, wherever they sit in the list; `sceneTracks()` is appended after the cover tracks, so a closing or other scene used to push the camera above the cutaway. Without a covering layer the order is unchanged. Measured (real Chromium export through the studio build's export runner, synthetic media; website-style background, cutaway at the start, name card, closing picture scene): bubble centre RGB (13,15,19), the dark plate, at 0.5 s and 1.2 s (greeting window 1.6 s), presenter (25,80,158) at 2.0 s, 5.0 s and 8.5 s; closing scene visible at 8.5 s; export 10.005 s against the planned 10 s. Layer order of the composition: site, closing scene, camera, cutaway plate, cutaway picture, name card. Unit tests: `vo09Repairs.vitest.test.js` (4 added; the two that cover the scene case fail on the previous code).
+
+**Review round 4.** (1) An unmeasured opening pause (`null` while the silence scan runs, `undefined`, NaN) is now unknown everywhere before any comparison or `toFixed`: `slotWarning` (it threw on `null`) and `lipsync.pauseWarning` (same pattern). (2) The opening pause is measured for every voice source (local, stock, cloned), once per recording and again when the recording changes, with the existing silence scan; the name-clip slot warning therefore works for stock and cloned voices. The Studio wiring is not unit-tested (the panel and warning logic are). (3) The mouth-check stamp now includes `greetingIdentity(draft)`, a hash of who hears which audio (groups with audio, length, prospect ids and names, skipped and unchecked counts, fallback), so a rename drops a finished result and an unrelated edit keeps it. Other `toFixed` / `>= 0` uses in the files touched by this PR were audited: they operate on numbers that are always finite (clip durations, recording seconds).
+
+**Review round 5.** The mouth check now scans the video the campaign publishes (`draft.video`: the applied edit when there is one, else the original) and measures the greeting window from that video's duration; its stamp includes the effective url and duration, so applying or changing an edit drops an old result. The eye-contact check and the sound check still read the original recording (`source()`): they judge the presenter's recording for editing and recording quality, not the published greeting window, so they are not the same mismatch and were left as they are.
+
+## VO-05 review fixes (PR 493)
+
+Review findings on the research card, all in `apps/video-outreach/src/lib/outreach/research/`. No new dependency, key, migration or deployment; the Scrapling worker is not changed or deployed.
+
+| Finding | Repair | Where |
+|---|---|---|
+| P1. New research controls not in the feature registry | Research feature page lists the controls and code paths; `node scripts/build-feature-index.mjs` re-run | `docs/features/studio/video-outreach-research.md`, feature index |
+| P2. Refresh / repeated Look again reused the service cache | `client.start({ cacheReuse })` sends `cacheReuse: false` (the field the discover-assets route and the worker's `cache_reuse` already support); the runner passes it whenever `refresh` is true (an explicit refresh, or any scoped scan) | `client.js`, `runner.js` `runGroup` |
+| P2. Quick then products-only Complete scan was stored as full-profile depth | New `install()` in the runner: a scoped reading keeps the stored depth (`prev.depth`) and appends `{ kinds, depth, at }` to `scans`; with nothing earlier it is stored partial | `runner.js` |
+| P2. Scoped selection lost on resume | `begin()` saves `scope` (kinds) and `refresh` on the record; `resume()` reads them and goes through the same `install()` (scoped merge, partial handling, change recording) | `state.js`, `runner.js` |
+
+### Evidence (honest labels)
+
+| Check | Result | Kind |
+|---|---|---|
+| `tests/outreach/research/reviewfix3.vitest.test.ts` (6): cacheReuse sent only on refresh/scoped, depth after Quick then products-only Complete (three requests), scope saved on the record, resume merges only the chosen kinds without erasing, first scoped scan stays partial after resume. All 6 fail on the previous code. | pass | unit |
+| Scoped run `npx vitest run apps/video-outreach tests/video-outreach tests/outreach netlify/functions`: 196 files passed, 1 skipped; 2246 tests passed, 1 skipped (includes the 6 new) | pass | unit |
+| eslint on the changed files: exit 0; `VITE_SUPABASE_URL=https://sb.test npx vite build` in `apps/video-outreach`: exit 0 | pass | lint / build |
+| `python -m pytest services/scrapling-worker`: not runnable here (the `scrapling` package is not installed and no dependency was added); the worker is not changed | not run | n/a |
+| Not verified: a live worker or deployed discovery route (no deployment was made) | not verified | n/a |
+
+## Recorder JSX runtime in the studio build
+
+The full-screen recorder (`src/features/recorder`, `.tsx`) is written for the automatic JSX runtime, and several files use JSX with no React value import (`RescanDevices.tsx` imports nothing from React as a value; `RecordingView.tsx` has only `import type React`). The studio is built by `apps/video-outreach/vite.config.mjs` (root script `build:video-outreach`), which has no React plugin, and the folder has no `tsconfig.json`, so esbuild emitted bare `React.createElement` and the recorder threw `ReferenceError: React is not defined` as soon as it opened. `vite.config.mjs` now sets `esbuild: { jsx: 'automatic' }`; files that import React are unaffected. `tests/video-outreach/recorder/jsxRuntime.vitest.test.js` transforms every recorder `.tsx` with that config and fails on any unbound `React.*`. Checked in Chromium against the built studio: before, "React is not defined" and no recorder; after, the recorder opens and `recorder-vo08-reopen.cjs` passes 11 of 11 (Chromium fake camera, stand-in host; not production).
