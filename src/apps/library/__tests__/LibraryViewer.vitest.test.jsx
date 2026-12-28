@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-vi.mock('../../../components/modals/MediaViewerEmbed', () => ({ MediaViewerEmbed: ({ src }) => <div data-testid="player">{src}</div> }));
+vi.mock('../../../components/modals/MediaViewerEmbed', () => ({ MediaViewerEmbed: ({ src, poster }) => <div data-testid="player" data-poster={poster}>{src}</div> }));
 vi.mock('@/components/SocialPublishProvider', () => ({ PublishStep: () => <button type="button">Post to social</button> }));
 vi.mock('@/components/VideoPageStep', () => ({ VideoPageStep: () => <button type="button">Video Page</button> }));
 vi.mock('@/components/CaptionStudioAction', () => ({ default: () => <button type="button">Free Captions</button> }));
@@ -44,6 +44,41 @@ describe('LibraryViewer', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
     outside.remove();
+  });
+  it('saves and removes a thumbnail, and says when it fails', async () => {
+    const onThumbnail = vi.fn().mockRejectedValueOnce(new Error('no')).mockResolvedValue();
+    open({ item: { ...item, thumbnail_url: 'https://cdn.example.com/t.jpg' }, onThumbnail });
+    fireEvent.click(screen.getByRole('button', { name: 'Change thumbnail' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove thumbnail' }));
+    await screen.findByText('The thumbnail could not be saved. Try again.');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove thumbnail' }));
+    await screen.findByText('Thumbnail removed');
+    expect(onThumbnail).toHaveBeenLastCalledWith(null);
+  });
+  it('does not report one video\'s save on another', async () => {
+    let finish;
+    const onThumbnail = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
+    const props = { others: [], onSelect: vi.fn(), onClose: vi.fn(), onThumbnail };
+    const view = render(<LibraryViewer item={{ ...item, thumbnail_url: 'https://cdn.example.com/t.jpg' }} {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Change thumbnail' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove thumbnail' }));
+    await screen.findByText('Saving…');
+    view.rerender(<LibraryViewer item={other} {...props} />);
+    expect(screen.queryByText('Saving…')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Use this frame' }).disabled).toBe(false);
+    finish();
+  });
+  it('leaves the player alone when the thumbnail changes', () => {
+    const props = { others: [], onSelect: vi.fn(), onClose: vi.fn() };
+    const view = render(<LibraryViewer item={item} {...props} />);
+    const player = screen.getByTestId('player');
+    view.rerender(<LibraryViewer item={{ ...item, thumbnail_url: 'https://cdn.example.com/t.jpg' }} {...props} />);
+    expect(screen.getByTestId('player')).toBe(player);
+    expect(player.getAttribute('data-poster')).toBeNull();
+  });
+  it('offers no thumbnail for a video that is not saved to the account', () => {
+    open();
+    expect(screen.queryByRole('button', { name: /thumbnail/i })).toBeNull();
   });
   it('keeps the editors behind Edit video', () => {
     open();

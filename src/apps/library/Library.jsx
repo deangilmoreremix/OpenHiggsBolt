@@ -5,7 +5,7 @@
 // With a provider key it also lists the account's older results (the same list GO AI Studio shows), so work made before
 // GO saved to the account, or outside GO, is here too. Those entries can be saved to the account with one click.
 import { useCallback, useEffect, useState } from 'react';
-import { claimLocalHistory, listAccountGenerations, deleteAccountGeneration, saveGenerationToAccount } from '../../lib/accountGenerations.js';
+import { claimLocalHistory, listAccountGenerations, deleteAccountGeneration, saveGenerationToAccount, setAccountThumbnail } from '../../lib/accountGenerations.js';
 import { listMuapiHistory, mergeLibrary } from '../../lib/muapiHistory.js';
 import { PublishStep } from '@/components/SocialPublishProvider';
 import { VideoPageStep } from '@/components/VideoPageStep';
@@ -81,6 +81,11 @@ export default function Library({ apiKey = '' }) {
     } catch { /* the list refreshes next time it opens */ }
   };
 
+  const setThumbnail = async (url, image) => {
+    const thumbnailUrl = await setAccountThumbnail(url, image);
+    setItems((list) => (list || []).map((i) => (i.url === url ? { ...i, thumbnail_url: thumbnailUrl } : i)));
+  };
+
   const remove = async (url) => {
     if (!window.confirm('Remove this from your library? The file itself is not deleted.')) return;
     try {
@@ -134,7 +139,7 @@ export default function Library({ apiKey = '' }) {
             {item.type === 'video'
               ? (
                 <button type="button" onClick={() => setViewingUrl(item.url)} aria-label={`Play ${item.prompt || 'video'}`} className="block w-full aspect-square bg-black">
-                  <video src={item.url} muted preload="metadata" className="w-full h-full object-cover" />
+                  <video src={item.url} poster={item.thumbnail_url || undefined} muted preload="metadata" className="w-full h-full object-cover" />
                 </button>
               )
               : (
@@ -202,6 +207,7 @@ export default function Library({ apiKey = '' }) {
           onSelect={(i) => setViewingUrl(i.url)}
           onClose={closeViewer}
           onSave={viewing.source === 'older' ? () => saveToLibrary(viewing).catch(() => setError('Could not save it. Try again.')) : undefined}
+          onThumbnail={viewing.source === 'older' ? undefined : (image) => setThumbnail(viewing.url, image)}
           onRemove={viewing.source === 'older' ? undefined : () => remove(viewing.url)}
         />
       )}
