@@ -14,8 +14,11 @@ const NODE_CANVAS_TESTS = [
   'components/social-publishing/thumbnail/designer/personalized/__tests__/personalized.test.ts',
   'components/social-publishing/thumbnail/designer/personalized/__tests__/framePick.test.ts',
   'components/social-publishing/thumbnail/designer/personalized/__tests__/exportGif.test.ts',
+  'components/social-publishing/thumbnail/designer/personalized/__tests__/brandCompile.test.ts',
+  'components/social-publishing/thumbnail/designer/personalized/__tests__/textEffects.test.ts',
   'components/social-publishing/thumbnail/designer/__tests__/imageLayerLook.test.ts',
   'components/social-publishing/thumbnail/designer/__tests__/qrFontPlay.test.ts',
+  'components/social-publishing/thumbnail/designer/__tests__/screenshotAnnotations.test.ts',
   'components/social-publishing/thumbnail/designer/__tests__/softBlur.test.ts',
 ];
 
