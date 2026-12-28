@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { cache } from 'react'
 import { headers } from 'next/headers'
 import PublicPage from './PublicPage'
-import { resolvePublicContact } from '@/src/lib/landingPages/server/contactVariant.js'
+import { resolvePublicContact, renderableVariant } from '@/src/lib/landingPages/server/contactVariant.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
 import { publicExperiment, runningExperiment } from '@/src/lib/landingPages/enhance/experiments.js'
 import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
@@ -101,7 +101,7 @@ export default async function Page({ params, searchParams }: Props) {
   let puck = cfg.puck
   if (contactId) {
     try {
-      const variant = resolved.variant
+      const variant = renderableVariant(resolved.variant)
       if (variant) puck = sanitizePuck(applyVariantToPuck(cfg.puck, variant).data) || cfg.puck
     } catch { puck = cfg.puck }
   }

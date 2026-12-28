@@ -76,3 +76,13 @@ export async function resolvePublicContact(db, pageId, contactId) {
     return empty;
   }
 }
+
+/**
+ * The variant as the PUBLIC page may render it. Text, pictures and cards are the prospect's; every destination is the
+ * sender's own and comes from the page, never from a stored contact row, so a booking or checkout link in the row is dropped.
+ */
+export function renderableVariant(variant) {
+  if (!variant || typeof variant !== 'object') return null;
+  const { bookingUrl, purchaseUrl, ...rest } = variant;
+  return Object.keys(rest).length ? rest : null;
+}

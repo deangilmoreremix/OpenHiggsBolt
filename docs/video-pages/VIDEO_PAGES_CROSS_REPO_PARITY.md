@@ -144,3 +144,6 @@ Scenarios A and B of discovery timed out once when two dev servers shared memory
 ## T3.7 Remaining deployment dependencies
 Live Beam/Scrapling worker (saved-business reuse needs none; a first read does), real Clerk sign-in, Supabase RLS, hosted pictures and videos. No migration is required by Task 03 (`publish.samplesOk` lives in the existing page config JSON).
 
+
+## Task 04: server isolation (personalised pages)
+The public route `/p/[slug]` resolves one prospect's variant on the server only, for that prospect's opaque `?c=` link. It sends no-store headers (`next.config.mjs`), builds metadata from the generic page (never the variant), and now (a) drops any `bookingUrl` / `purchaseUrl` stored in a variant row (`renderableVariant`), so every link stays the sender's own, and (b) never lets an unresolved placeholder through: `fillTokens` handles `{{x}}`, `{x}`, `${x}`, `[x]`, `%X%`, `<<x>>`, `*|X|*` with safe fallbacks ("there", "your business", "your industry"), and `stripPii` (metadata) uses it. Files to port to remix: `src/lib/landingPages/templates.js` (fillTokens), `src/lib/landingPages/enhance/publishing.js` (stripPii import/line), `src/lib/landingPages/server/contactVariant.js` (renderableVariant), `app/p/[slug]/page.tsx` (use renderableVariant), `src/lib/landingPages/__tests__/personaliseIsolation.test.js`.
