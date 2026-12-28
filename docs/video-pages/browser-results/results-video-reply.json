@@ -1,0 +1,292 @@
+{
+ "checks": [
+  {
+   "vp": "desktop",
+   "name": "the block renders with no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "Record and file choice are offered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "the live camera preview shows a stream with video and audio",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "the timer advances while recording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "the recording is a playable WebM blob and the camera view is gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "nothing was sent before pressing Send",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "the thank-you message appears",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "exactly one upload went to /response with a WebM body",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "the lead holds the visitor answers and the private file path",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "storage holds the same bytes as the recording, with the WebM header",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "the stored file loads in a video element",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "the owner playback route needs a sign-in",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "an unpublished page refuses a reply (404)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "HTML posing as a video is refused (400)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "a wrong content type is refused (400)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "a bad email is refused (400)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "an oversize upload is refused before it is read (413)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "refused replies stored nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "a client sending many replies is rate limited (429)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "a failed upload shows the error and keeps the recording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "retrying stored exactly one more reply, with its file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "a blocked camera is explained and a file can still be chosen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "desktop",
+   "name": "a chosen video file goes to the same review step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "the block renders with no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "Record and file choice are offered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "the live camera preview shows a stream with video and audio",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "the timer advances while recording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "the recording is a playable WebM blob and the camera view is gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "nothing was sent before pressing Send",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "the thank-you message appears",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "exactly one upload went to /response with a WebM body",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "the lead holds the visitor answers and the private file path",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "storage holds the same bytes as the recording, with the WebM header",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "the stored file loads in a video element",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "the owner playback route needs a sign-in",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "an unpublished page refuses a reply (404)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "HTML posing as a video is refused (400)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "a wrong content type is refused (400)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "a bad email is refused (400)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "an oversize upload is refused before it is read (413)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "refused replies stored nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "a client sending many replies is rate limited (429)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "a failed upload shows the error and keeps the recording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "retrying stored exactly one more reply, with its file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "a blocked camera is explained and a file can still be chosen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "vp": "phone",
+   "name": "a chosen video file goes to the same review step",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

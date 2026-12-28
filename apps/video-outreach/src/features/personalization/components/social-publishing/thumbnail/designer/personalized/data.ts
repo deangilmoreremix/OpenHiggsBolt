@@ -4,6 +4,8 @@
  * No second token format: values are read with resolveToken, text with resolveTokensInText.
  * Nothing is invented: a field with no value stays empty and templates fall back to a shorter wording.
  */
+import type { BrandingMode, SenderBrand } from './branding'
+import type { CoLogoPos } from './brandKit'
 // @ts-expect-error plain JS module
 import { resolveToken, resolveTokensInText, TOKEN_PATTERN } from '../../../../../../../components/personalize/tokenSchema.js'
 
@@ -27,10 +29,19 @@ export interface ThumbData {
   landingUrl: string
   durationSeconds: number | null
   brandColor: string
+  /** A second brand colour (used for the second end of the background). Empty = the template's own. */
+  secondaryColor?: string
   accentColor: string
   brandFont: string
   /** Picture URLs. Empty string = not available (never replaced by a made-up picture). */
   logoUrl: string
+  /** Second logo for co-branded thumbnails (the sender's, shown as a small badge). Empty = none. */
+  coLogoUrl?: string
+  /** Which corner the sender's logo badge sits in. */
+  coLogoPos?: CoLogoPos
+  /** Whose brand this data wears and the sender's brand, carried so Bulk can brand every contact the same way. */
+  brandMode?: BrandingMode
+  senderBrand?: SenderBrand
   screenshotUrl: string
   presenterUrl: string
   contactPhotoUrl: string
@@ -62,7 +73,8 @@ export const safeImageUrl = (u: unknown): string => {
 }
 
 export function industryOf(raw: string): Industry {
-  const s = raw.toLowerCase()
+  // "real-estate" and "real_estate" are the same trade as "real estate".
+  const s = raw.toLowerCase().replace(/[-_]+/g, ' ')
   const has = (...w: string[]) => w.some((x) => s.includes(x))
   if (has('real estate', 'realtor', 'property', 'realty', 'broker')) return 'real-estate'
   if (has('restaurant', 'cafe', 'café', 'bistro', 'food', 'bar ', 'pizza', 'catering')) return 'restaurant'
@@ -107,6 +119,30 @@ export function toThumbData(profile: Profile | null | undefined, extra: Partial<
   return { ...base, ...extra }
 }
 
+/**
+ * The Personalization Modal's brand block ({ businessName, headline, offer, cta, website, brandColor, location, logoUrl, productUrl, serviceUrl })
+ * as thumbnail values. Only what is present and safe is returned; nothing is invented, and a picture address that is not
+ * https, data or blob is dropped.
+ */
+export function brandToThumbData(b: Record<string, unknown> | null | undefined): Partial<ThumbData> {
+  if (!b || typeof b !== 'object') return {}
+  const out: Partial<ThumbData> = {}
+  const t = (k: string) => clean(b[k])
+  if (t('businessName')) out.businessName = t('businessName')
+  if (t('offer')) out.offer = t('offer')
+  if (t('cta')) out.cta = t('cta')
+  if (t('headline') && t('headline') !== t('cta')) out.headline = t('headline')
+  if (t('website')) { out.website = t('website'); out.domain = domainOf(t('website')) }
+  const logo = safeImageUrl(b.logoUrl); if (logo) out.logoUrl = logo
+  const product = safeImageUrl(b.productUrl); if (product) out.productUrls = [product]
+  const service = safeImageUrl(b.serviceUrl); if (service) out.serviceUrls = [service]
+  const shot = safeImageUrl(b.websiteShotUrl); if (shot) out.screenshotUrl = shot
+  const presenter = safeImageUrl(b.presenterUrl); if (presenter) out.presenterUrl = presenter
+  const color = t('brandColor'); if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) out.brandColor = color
+  if (t('location')) out.location = t('location')
+  return out
+}
+
 /** The labelled sample used to preview templates. It is clearly not a real prospect. */
 export const SAMPLE_DATA: ThumbData = {
   firstName: 'Alex', lastName: 'Morgan', fullName: 'Alex Morgan', businessName: 'Sample Business Co', website: 'https://example.com', domain: 'example.com',
@@ -118,7 +154,7 @@ export const SAMPLE_DATA: ThumbData = {
 const TOKEN_KEYS: (keyof ThumbData)[] = ['firstName', 'lastName', 'fullName', 'businessName', 'domain', 'industry', 'location', 'offer', 'cta', 'headline', 'subtitle', 'greeting']
 
 /** The profile shape resolveToken understands, built from ThumbData (used for template strings). */
-const profileOf = (d: ThumbData) => ({ variables: { ...d.custom, ...Object.fromEntries(TOKEN_KEYS.map((k) => [k, d[k] as string])), website: d.website, company: d.businessName } })
+export const profileOf = (d: ThumbData) => ({ variables: { ...d.custom, ...Object.fromEntries(TOKEN_KEYS.map((k) => [k, d[k] as string])), website: d.website, company: d.businessName, callToAction: d.cta } })
 
 /** True when every {{token}} in the text has a value. */
 export function tokensResolve(text: string, d: ThumbData): boolean {

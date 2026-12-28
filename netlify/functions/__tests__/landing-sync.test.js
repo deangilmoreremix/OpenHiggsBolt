@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../_shared/clerkAuth.js', () => ({ withClerkAuth: (fn) => fn }));
 
-const { handle, subscriberBody, MAX_CONTACTS, LINK_FIELD_NAME } = await import('../landing-sync.js');
+const { handle, subscriberBody, MAX_CONTACTS, LINK_FIELD_NAME } = await import('../landing-sync.mjs');
 const { userMailerLiteKey } = await import('../_shared/byok.js');
 
 const KEY = 'ml_test_token_0123456789abcdef';

@@ -158,6 +158,14 @@ class Testimonial(BaseModel):
     # What it is about, when the page says: a product or service name (Review.itemReviewed, or the item it was nested in),
     # or a success story's own heading. Used only to match a review to the product or service it is about.
     about: Optional[str] = None
+    # Added for Task 04 (VP-011). All as the page published them; absent when it did not. Older readers ignore unknown fields.
+    author_role: Optional[str] = None  # job title next to the author's name
+    author_company: Optional[str] = None  # business the author works for
+    author_image: Optional[str] = None  # the author's photo address, as published
+    best_rating: Optional[float] = None  # Review.reviewRating.bestRating
+    published_by: Optional[str] = None  # "third_party" when the quote comes from a review platform's widget or page; None = the site's own
+    source_name: Optional[str] = None  # the platform / publisher named by the markup ("Google", "Trustpilot" ...)
+    platform: Optional[str] = None  # google | yelp | trustpilot | facebook | tripadvisor | ... when recognised
 
 
 class RatingSummary(BaseModel):
@@ -177,9 +185,47 @@ class Offer(BaseModel):
     promo_code: Optional[str] = None
     conditions: Optional[str] = None  # "on orders over $50; new customers only"
     limited: Optional[bool] = None  # True only when the text itself says it is limited ("limited time", "while supplies last")
+    # Added for Task 03 (VP-008): as published, never calculated. Older workers do not send these, so every one is optional.
+    title: Optional[str] = None  # the offer's own name/heading when the structured data gives one
+    valid_from: Optional[str] = None  # ISO date or date-time exactly as the page states it
+    price: Optional[str] = None  # a price the offer states (JSON-LD Offer price), kept as text
+    price_currency: Optional[str] = None
+    # Added for Task 03A (VP-008 completion). Same rule: published words only, never calculated; older workers send none of these.
+    description: Optional[str] = None  # the offer's own description when it differs from `text`
+    discount_percent: Optional[float] = None  # 20.0 for "20% off"; only when the text states a percentage
+    discount_amount: Optional[str] = None  # "$50" for "$50 off", kept as printed (no currency is assumed)
+    availability: Optional[str] = None  # schema.org availability exactly as published (e.g. "LimitedAvailability"); never turned into a scarcity claim
+    image_url: Optional[str] = None  # the offer's, or its product's / event's, own picture
+    url: Optional[str] = None  # the page or link the offer itself points to (purchase / booking / details), absolute
     source_url: str
-    method: str  # json-ld | page-text
+    method: str  # json-ld | page-text | tracked-element
     confidence: float
+
+
+class VideoItem(BaseModel):
+    """A video the site itself publishes (VP-007). Nothing is searched for, downloaded or re-hosted: this is only the address and what the page printed about it."""
+    url: str  # https/http address of the file or the embed
+    kind: str  # file (a hosted video file or HLS playlist) | embed (a provider's player or watch page)
+    provider: Optional[str] = None  # youtube | vimeo | wistia for an embed; None for a file
+    title: Optional[str] = None  # title / aria-label / JSON-LD name / link text as published
+    thumbnail_url: Optional[str] = None  # poster attribute, JSON-LD thumbnailUrl or og:image next to an og:video; never derived from the provider
+    source_url: str  # the page the video was found on
+    method: str  # video-tag | iframe | json-ld | og-video | link
+    confidence: float
+
+
+class ContactPoint(BaseModel):
+    """A contact detail the site publishes (VP-009): a phone or email link, a contact page, or a contact form. Business-owned details only."""
+    kind: str  # phone | email | contact_page | contact_form | address | hours (address and hours are Task 03A additions; older readers ignore unknown kinds)
+    value: str  # the number / address / URL / opening-hours text as published
+    label: Optional[str] = None  # link text or form heading as published
+    source_url: str
+    method: str  # tel | mailto | link | form | json-ld | html-address | text
+    confidence: float
+    # Added for Task 03A (VP-009). A detail that belongs to one branch carries that branch's id (the `location_id` of an entry in `locations`).
+    location_id: Optional[str] = None
+    location_name: Optional[str] = None
+    contact_type: Optional[str] = None  # schema.org ContactPoint.contactType as published ("customer service", "sales" ...)
 
 
 class SellingPoint(BaseModel):
@@ -193,6 +239,15 @@ class SellingPoint(BaseModel):
 class FaqItem(BaseModel):
     question: str
     answer: str
+    source_url: str
+    method: str  # json-ld | page-markup
+    confidence: float
+
+
+class FaqQuestion(BaseModel):
+    """A question the site publishes (FAQPage / Question markup) with NO answer text. Kept apart from FaqItem so an answer is never invented
+    and every consumer of `faqs` can keep relying on `answer`. The customer supplies the answer in review."""
+    question: str
     source_url: str
     method: str  # json-ld | page-markup
     confidence: float
@@ -283,6 +338,8 @@ class BusinessProfile(BaseModel):
     multi_location: bool = False
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
+    video_items: list[VideoItem] = Field(default_factory=list)  # the same videos with title, thumbnail, kind and source page; `videos` stays for older readers
+    contact_points: list[ContactPoint] = Field(default_factory=list)  # every extra phone, email, contact page and contact form the site publishes
     # Structured signals from a page's own schema.org data (structured_facts.py); empty when a page has none.
     jobs: list[dict] = Field(default_factory=list)
     menu_items: list[dict] = Field(default_factory=list)
@@ -302,6 +359,8 @@ class BusinessProfile(BaseModel):
     # Typed FAQs and events (business_extractor + site_signals merged by the crawler) and the site's published average rating.
     rating_summary: Optional[RatingSummary] = None
     faqs: list[FaqItem] = Field(default_factory=list)
+    # Questions the site published with no answer text ("question found, answer needed"). Additive; never holds an answer.
+    unanswered_questions: list[FaqQuestion] = Field(default_factory=list)
     events: list[PublishedEvent] = Field(default_factory=list)
     extraction_method: str = "scrapling_static"
     extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")

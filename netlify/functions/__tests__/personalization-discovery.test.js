@@ -45,15 +45,16 @@ vi.mock('@supabase/supabase-js', () => ({
 const verifyClerkToken = vi.fn(async () => null);
 vi.mock('../_shared/clerkAuth.js', () => ({ verifyClerkToken: (...args) => verifyClerkToken(...args) }));
 
-const discoveryModule = await import('../personalization-discovery.js');
-const { handler } = discoveryModule;
+const discoveryModule = await import('../personalization-discovery.mjs');
+const { v1Handler: handler } = discoveryModule;
 
 // Netlify runs a function that has a default export as a request/response (v2) function and rejects this handler's
 // { statusCode, headers, body } reply (HTTP 502 "Function returned an unsupported value" on production). Keep it named-only.
 describe('export shape', () => {
-  it('is a classic handler: a named export and no default export', () => {
-    expect(typeof discoveryModule.handler).toBe('function');
-    expect(discoveryModule.default).toBeUndefined();
+  it('is a v2 function (default export, no named handler) wrapping the v1 handler', () => {
+    expect(typeof discoveryModule.v1Handler).toBe('function');
+    expect(typeof discoveryModule.default).toBe('function');
+    expect(discoveryModule.handler).toBeUndefined();
   });
 });
 

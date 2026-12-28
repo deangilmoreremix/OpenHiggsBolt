@@ -688,6 +688,124 @@ export class CaptionStudioModal extends ModalShell {
     if (j) this.download(`${(j.title || 'captions').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_')}.srt`, captionsToSrt(sortCaptions(j.captions || []), { combineMs: (j.style || this.style).combineMs }), 'application/x-subrip');
   }
 
+  // ---------------------------------------------------------------- your videos
+  /** Source of the clip: "Your videos" (everything made in the app, no upload) or a file from this computer. */
+  renderSource() {
+    const chips = `<div class="csm-src">${[['library', '🎞 Your videos', this.library.length], ['upload', '📁 Upload a file', null]].map(([id, l, n]) => `<button type="button" class="csm-chip${this.source === id ? ' on' : ''}" data-act="src" data-s="${id}">${l}${n ? `<span class="csm-badge">${n}</span>` : ''}</button>`).join('')}</div>`;
+    const upload = `<div class="csm-drop" data-act="pick" data-drop>
+        <input type="file" accept="video/*,audio/*" hidden data-file />
+        ${this.srcName && this.source === 'upload' ? `<strong>${esc(this.srcName)}</strong><div class="csm-hint">Click or drop to replace</div>` : '<strong>Drop a finished video here or click to browse</strong><div class="csm-hint">MP4, MOV, WebM, MP3, WAV…</div>'}
+      </div>`;
+    return chips + (this.source === 'library' ? this.renderLibrary() : upload);
+  }
+
+  renderLibrary() {
+    if (!this.library.length) return `<div class="csm-vempty" data-testid="csm-vempty">${this.libraryLoading ? 'Looking for your videos…' : 'No videos made yet. Create one in any studio and it shows up here, or upload a file.'}</div>`;
+    const list = filterVideos(this.library, { query: this.libQuery, studio: this.libStudio });
+    const shown = list.slice(0, this.libLimit);
+    const cards = shown.map((v) => `<button type="button" class="csm-vcard${this.selectedUrl === v.url ? ' on' : ''}" data-act="pick-video" data-id="${esc(v.id)}" data-testid="csm-vcard" aria-pressed="${this.selectedUrl === v.url}"><span class="csm-vthumb"><video src="${esc(v.url)}#t=0.1" preload="metadata" muted playsinline tabindex="-1"></video>${this.captionedUrls.has(v.url) ? '<span class="csm-vbadge">Captioned</span>' : ''}</span><span class="csm-vtitle">${esc(v.title)}</span><span class="csm-vmeta">${esc(v.label)} · ${esc(new Date(v.createdAt).toLocaleDateString())}</span></button>`).join('');
+    return `<div class="csm-chips">${studioCounts(this.library).map(([id, l, n]) => `<button type="button" class="csm-chip${this.libStudio === id ? ' on' : ''}" data-act="lib-studio" data-v="${esc(id)}">${esc(l)}<span class="csm-badge">${n}</span></button>`).join('')}</div>
+      <label class="csm-row"><span>Search</span><input type="search" data-lib-q placeholder="Search your videos…" value="${esc(this.libQuery)}" /></label>
+      <p class="csm-hint">Showing ${shown.length} of ${this.library.length} videos · pick one to caption it, nothing is uploaded</p>
+      <div class="csm-vgrid" data-testid="csm-vgrid">${cards || '<div class="csm-vempty">No video matches.</div>'}</div>
+      ${list.length > shown.length ? `<button type="button" class="csm-mini" data-act="lib-more">Show more (${list.length - shown.length})</button>` : ''}`;
+  }
+
+  /** Every video made in the app (host list + this visit) with the clip the Studio was opened with first and picked. */
+  async loadLibrary() {
+    const current = this.opts.videoUrl ? { url: this.opts.videoUrl, title: this.srcName } : null;
+    this.library = await loadVideos({ current, load: this.opts.videoLibrary });
+    this.libraryLoading = false;
+    if (!this.srcUrl && this.library[0]) this.selectVideo(this.library[0]);
+    if (!this.library.length && !this.srcUrl) this.source = 'upload';
+    if (this.overlay && !this.busy) this.refresh();
+  }
+
+  selectVideo(card) {
+    this.selectedUrl = card.url;
+    if (card.url !== this.srcUrl) this.setSource(card.url, card.title);
+  }
+
+  pickVideo(id) {
+    const card = this.library.find((v) => v.id === id);
+    if (card) this.selectVideo(card);
+  }
+
+  /** A video was just made: add it, and pick it when nothing is picked yet. */
+  onNewVideo(card) {
+    this.library = addVideo(this.library, card);
+    if (!this.srcUrl && this.source === 'library') this.selectVideo(card);
+    else if (this.overlay && !this.busy && this.tab === 'generate') this.refresh();
+  }
+
+  async loadFrame(url) {
+    this.frame = '';
+    const still = await captureFrame(url);
+    if (this.srcUrl !== url || !still) return;
+    this.frame = still;
+    if (this.overlay && !this.busy && (this.tab === 'style' || this.tab === 'generate')) this.refresh();
+  }
+
+  /** The look drawn over a real picture: the picked video's own frame, else the host's sample image. Nothing made-up. */
+  lookPic(p, key) {
+    const real = typeof this.opts.lookImage === 'function' ? this.opts.lookImage(key) : '';
+    if (real) return `<img class="csm-pic csm-pic-img" src="${esc(real)}" alt="${esc(p.label)} caption look" loading="lazy" decoding="async" />`;
+    const img = this.frame || this.opts.sampleImage;
+    if (!img) return '';
+    const u = String(img).replace(/["'\\\n()]/g, ''); // goes inside style="…": no quotes or brackets
+    const stroke = p.stroke ? `-webkit-text-stroke:1px ${esc(p.strokeColor || '#000')};paint-order:stroke fill;` : '';
+    const box = p.boxed ? `background:${esc(p.highlightColor)};padding:0 4px;border-radius:4px;` : '';
+    return `<span class="csm-pic" style="background-image:url('${u}')"><span style="font-family:${esc(p.fontFamily)},system-ui,sans-serif;font-weight:${p.bold ? 800 : 500};${p.italic ? 'font-style:italic;' : ''}color:${esc(p.color)};${p.uppercase ? 'text-transform:uppercase;' : ''}${stroke}${box}">Make it pop</span></span>`;
+  }
+
+  // ---------------------------------------------------------------- history
+  async refreshJobs() {
+    try { this.jobs = (await listJobs()).map((j) => ({ ...j, hasVideo: !!j.video })); } catch { this.jobs = []; }
+    this.captionedUrls = new Set(this.jobs.map((j) => j.sourceUrl).filter(Boolean));
+    if (this.overlay && !this.busy && (this.tab === 'history' || this.tab === 'generate')) this.refresh();
+  }
+
+  async saveCurrentJob(extra = {}) {
+    if (!this.captions.length) return;
+    const last = this.captions[this.captions.length - 1];
+    const rec = await saveJob({
+      id: this.jobId || undefined, title: this.srcName || 'Untitled video', durationSec: this.video?.duration > 0 && Number.isFinite(this.video.duration) ? this.video.duration : last.endMs / 1000,
+      language: this.language, languageLabel: languageLabel(this.language, this.captions.map((c) => c.text).join('')), lookName: this.lookName(), processingMs: this.processingMs || 0, fileSize: this.srcBlob?.size || 0,
+      sourceUrl: this.srcBlob || /^blob:/.test(this.srcUrl) ? '' : this.srcUrl, captions: this.captions, style: this.style, ...(this.srcBlob ? { video: this.srcBlob } : {}), ...extra,
+    });
+    this.jobId = rec.id;
+    this._jobSig = JSON.stringify([this.captions, this.style]);
+    this.refreshJobs();
+  }
+
+  renderHistory() {
+    if (!this.jobs.length) return '<h3 class="csm-sec-title"><span class="glyph">🕘</span>Caption history</h3><div class="csm-vempty" data-testid="csm-history-empty">No caption jobs yet. They are kept in this browser only.</div>';
+    const cards = this.jobs.map((j) => `<article class="csm-job" data-testid="csm-job"><h5>${esc(j.title || 'Untitled video')}</h5><dl>`
+      + `<div><dt>Duration</dt><dd>${formatDuration(j.durationSec)}</dd></div><div><dt>Language</dt><dd>${esc(j.languageLabel || j.language || '—')}</dd></div><div><dt>Caption style</dt><dd>${esc(j.lookName || '—')}</dd></div>`
+      + `<div><dt>Processing time</dt><dd>${j.processingMs ? `${(j.processingMs / 1000).toFixed(1)}s` : '—'}</dd></div><div><dt>File size</dt><dd>${formatBytes(j.fileSize)}</dd></div><div><dt>Created</dt><dd>${esc(new Date(j.createdAt).toLocaleString())}</dd></div></dl>`
+      + `<div class="csm-chips"><button type="button" class="csm-btn primary" data-act="job-open" data-id="${esc(j.id)}">${j.hasVideo ? 'Open &amp; edit' : 'Open script'}</button><button type="button" class="csm-mini" data-act="job-srt" data-id="${esc(j.id)}">SRT</button><button type="button" class="csm-mini" data-act="job-del" data-id="${esc(j.id)}">Delete</button></div></article>`).join('');
+    return `<h3 class="csm-sec-title"><span class="glyph">🕘</span>Caption history<span class="grow"></span><button type="button" class="csm-mini" data-act="job-clear">Clear all</button></h3><div class="csm-jobs" data-testid="csm-jobs">${cards}</div>`;
+  }
+
+  async openJob(id) {
+    const j = await getJob(id);
+    if (!j) return;
+    // a job without a kept video must not stay attached to the video that was picked before: clear it (and any render) first
+    if (j.video) this.setSource(j.video, j.title); else if (j.sourceUrl) this.setSource(j.sourceUrl, j.title); else { this.setSource('', j.title); this.selectedUrl = ''; }
+    this.captions = sortCaptions(j.captions || []);
+    this.style = this.coerceFont({ ...this.style, ...(j.style || {}) });
+    ensureCaptionFont(this.style, this.fontText());
+    this._jobSig = JSON.stringify([this.captions, this.style]);
+    this.jobId = j.id; this.processingMs = j.processingMs || 0; this.language = CAPTION_LANGUAGES.some(([v]) => v === j.language) ? j.language : 'auto'; // the code, never the display label
+    this.note = `Opened “${j.title}” from your history.`;
+    this.tab = 'edit'; this.refresh();
+  }
+
+  async exportJob(id) {
+    const j = await getJob(id);
+    if (j) this.download(`${(j.title || 'captions').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_')}.srt`, captionsToSrt(sortCaptions(j.captions || []), { combineMs: (j.style || this.style).combineMs }), 'application/x-subrip');
+  }
+
   renderGenerate() {
     const caps = this.caps;
     const engines = ENGINES.filter((e) => e.file && (e.device !== 'webgpu' || caps?.webgpu));

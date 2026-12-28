@@ -2468,8 +2468,10 @@ export default function LayersStudio({
                               : "bg-white/5 text-white/60 hover:text-white border-white/10"
                           }`}
                           title={copy.carousel.viewOnlyActive}
+                          aria-label={isSoloMode ? copy.carousel.showAllLayers : copy.carousel.showOneLayer}
+                          aria-pressed={isSoloMode}
                         >
-                          {isSoloMode ? copy.carousel.soloActive : copy.carousel.stackMode}
+                          {isSoloMode ? copy.carousel.showAllLayers : copy.carousel.showOneLayer}
                         </button>
                         <button
                           onClick={handleDownloadAll}

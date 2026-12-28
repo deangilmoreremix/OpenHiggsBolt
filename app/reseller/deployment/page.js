@@ -1,4 +1,5 @@
 import DeploymentCenter from '@/components/reseller/DeploymentCenter';
+import HelpAgent from '@/components/help/HelpAgent';
 
 export const metadata = {
   title: 'Reseller Deployment Center — SmartVideo GO AI Apps',
@@ -7,5 +8,10 @@ export const metadata = {
 };
 
 export default function ResellerDeploymentPage() {
-  return <DeploymentCenter />;
+  return (
+    <>
+      <DeploymentCenter />
+      <HelpAgent studioId="apps" studioLabel="the Reseller Deployment Center" />
+    </>
+  );
 }

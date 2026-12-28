@@ -25,7 +25,7 @@ const WEBSITE_LOCALE_PREFIXES: Record<LanguageCode, string> = {
 
 /**
  * Build a website URL that follows the current desktop language.
- * Development opens the local home app. Production uses vidbee.org.
+ * Development opens the local home app. Every website link opens the Help site (public/smartviddownloader-help).
  * Languages unavailable on the website fall back to the unprefixed English route.
  * @param pathname - Website pathname, with or without a leading slash
  * @param language - Current desktop language code
@@ -35,7 +35,9 @@ export function buildLocalizedSmartvidUrl(pathname: string, language: string): s
   const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`
   const localePrefix = WEBSITE_LOCALE_PREFIXES[normalizeLanguageCode(language)]
   const localizedPath = localePrefix ? `/${localePrefix}${normalizedPath}` : normalizedPath
-  return new URL(localizedPath, SMARTVID_ORIGIN).toString()
+  void localizedPath
+  void SMARTVID_ORIGIN
+  return '/smartviddownloader-help/'
 }
 
 /**

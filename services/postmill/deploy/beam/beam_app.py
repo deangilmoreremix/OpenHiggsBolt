@@ -26,7 +26,7 @@ SCALE TO ZERO (the owner's requirement, never an always-on container):
     UNMEASURED) and nothing in this file raises it above 900. A very large value would be an always-on container: the module refuses it.
   * SMARTVIDEO_SCALE_TO_ZERO=1 leaves only daily and weekly Inngest schedules (9 crons at most, patches 0005 and 0025).
   * The wake-up is a request to WAKE_HEALTH_PATH (GET /api/health/live): the host apps' handoff function sends it before opening the iframe
-    (netlify/functions/postmill-session.js, POSTMILL_WAKE_PROBE) and shows "starting" until it answers. Beam has no separate readiness setting that we
+    (netlify/functions/postmill-session.mjs, POSTMILL_WAKE_PROBE) and shows "starting" until it answers. Beam has no separate readiness setting that we
     rely on; the first answer from that path is the cold-start measurement.
   * Graceful shutdown: entrypoint.sh traps SIGTERM and INT, forwards TERM to the broker and to upstream's supervisor, waits, and exits 0. Beam's
     grace period before SIGKILL is not documented (UNMEASURED); in-memory state (webhook delivery status, agent rate counters) is lost at every sleep by design.

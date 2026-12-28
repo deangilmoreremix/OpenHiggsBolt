@@ -24,6 +24,7 @@ const KEY: Record<string, (i: Obj) => string> = {
   testimonials: (i) => norm(i.text),
   selling_points: (i) => norm(i.text),
   faqs: (i) => norm(i.question),
+  unanswered_questions: (i) => norm(i.question),
   events: (i) => norm(i.name) + '|' + norm(i.start_date),
   opening_hours: (i) => norm(i.day),
   locations: (i) => norm(i.address) || norm(i.location_id),
@@ -66,6 +67,12 @@ export function mergeProfiles(
   for (const name of Object.keys(KEY)) {
     const merged = mergeList(name, (base as Obj)[name], (extra as Obj)[name])
     if (merged) out[name] = merged
+  }
+  // A question that one of the two now answers is no longer open.
+  if (Array.isArray(out.unanswered_questions)) {
+    const answered = new Set(((out.faqs ?? []) as Obj[]).map((f) => norm(f.question)))
+    const open = (out.unanswered_questions as Obj[]).filter((q) => !answered.has(norm(q.question)))
+    if (open.length) out.unanswered_questions = open; else delete out.unanswered_questions
   }
   const videos = unique((base as Obj).videos, (extra as Obj).videos)
   if (videos) out.videos = videos

@@ -8,7 +8,7 @@ vi.mock('@clerk/nextjs', () => ({ useUser: () => ({ user: clerk.user }) }))
 import { SavedProfileOffer, SaveToClients } from '../SavedProfileBridge'
 import { beamToVideoPages } from '@/src/shared/profileBridge/profileBridge'
 import { saveProfileToClients } from '@/src/shared/profileBridge/savedProfileStore'
-import { loadClients } from '@/src/shared/personalization/clientProfile'
+import { createClient, loadClients } from '@/src/shared/personalization/clientProfile'
 import { approveProfile } from '@/src/lib/landingPages/enhance/businessProfile.js'
 
 const S = 'https://acme.example/'
@@ -22,8 +22,8 @@ beforeEach(() => { localStorage.clear(); clerk.user = { id: 'user_1' } })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('SavedProfileOffer', () => {
-  it('offers one "Use saved profile" action for this user and host, with no network call, and hands over an unreviewed profile', () => {
-    const fetchSpy = vi.fn(); vi.stubGlobal('fetch', fetchSpy)
+  it('offers one "Use saved profile" action for this user and host, reads no website (only the owner\'s own saved-clients list), and hands over an unreviewed profile', () => {
+    const fetchSpy = vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })); vi.stubGlobal('fetch', fetchSpy)
     seed('user_1')
     const onUse = vi.fn()
     render(<SavedProfileOffer website="https://www.acme.example/about" onUse={onUse} />)
@@ -33,7 +33,10 @@ describe('SavedProfileOffer', () => {
     const [profile, , note] = onUse.mock.calls[0]
     expect(profile.approvedFields).toEqual([]); expect(profile.products.every((x: any) => !x.approved)).toBe(true)
     expect(note).toMatch(/approve/i)
-    expect(fetchSpy).not.toHaveBeenCalled()
+    // The only request is the owner's own saved-businesses list (same origin); nothing reads the business's website and "Use" itself sends nothing.
+    const urls = fetchSpy.mock.calls.map((c: any[]) => String(c[0]))
+    expect(urls.every((u) => u === '/api/personalization/business-profiles')).toBe(true)
+    expect(urls.length).toBe(1)
   })
   it('shows nothing for another user, another host, or signed out', () => {
     seed('user_1')
@@ -43,6 +46,27 @@ describe('SavedProfileOffer', () => {
     const b = render(<SavedProfileOffer website="other.example" onUse={() => {}} />); expect(b.container.innerHTML).toBe(''); b.unmount()
     clerk.user = null
     const c = render(<SavedProfileOffer website="acme.example" onUse={() => {}} />); expect(c.container.innerHTML).toBe('')
+  })
+})
+
+describe('SavedProfileOffer: device-local profiles', () => {
+  const deviceLocal = () => createClient({ businessName: 'Acme Plumbing', website: 'acme.example', savedProfile: { schemaVersion: 1, savedAt: new Date().toISOString(), depth: 'deep', host: 'acme.example', profile: { name: 'Acme Plumbing', products: [{ name: 'Faucet', source_url: S }] } as any } })
+  it('labels it "Saved on this device (not synced)" and "Claim for my account" stamps the owner and removes the label', () => {
+    const c = deviceLocal()
+    render(<SavedProfileOffer website="acme.example" onUse={() => {}} />)
+    expect(document.body.textContent).toMatch(/Saved on this device \(not synced\)/)
+    fireEvent.click(screen.getByRole('button', { name: 'Claim for my account' }))
+    expect((loadClients().find((x) => x.id === c.id) as any).savedProfile.ownerId).toBe('user_1')
+    expect(document.body.textContent).not.toMatch(/not synced/)
+    expect(screen.queryByRole('button', { name: 'Claim for my account' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Use saved profile' })).toBeTruthy()
+  })
+  it('offers nothing, and no claim, for a profile stamped for another user', () => {
+    const c = deviceLocal()
+    const raw = JSON.parse(localStorage.getItem('smartvideo_clients')!); raw[c.id].savedProfile.ownerId = 'user_2'; localStorage.setItem('smartvideo_clients', JSON.stringify(raw))
+    const r = render(<SavedProfileOffer website="acme.example" onUse={() => {}} />)
+    expect(r.container.innerHTML).toBe('')
+    expect(screen.queryByRole('button', { name: 'Claim for my account' })).toBeNull()
   })
 })
 

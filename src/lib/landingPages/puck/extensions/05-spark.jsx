@@ -58,9 +58,9 @@ function SparkLeads({ columns, title, rows, buttonLabel, buttonUrl }) {
       <div className="pk-table" role="table">
         {list(rows).map((r, i) => (
           <div key={i} className="pk-tr" role="row">
-            <span className="pk-td-who"><i className="pk-dot">{String(r.name || '?').slice(0, 1).toUpperCase()}</i><b>{t(r.name)}</b></span>
-            {r.role ? <span>{t(r.role)}</span> : null}
-            {r.tag ? <span className="pk-pill">{t(r.tag)}</span> : null}
+            <span className="pk-td-who" role="cell"><i className="pk-dot" aria-hidden="true">{String(r.name || '?').slice(0, 1).toUpperCase()}</i><b>{t(r.name)}</b></span>
+            {r.role ? <span role="cell">{t(r.role)}</span> : null}
+            {r.tag ? <span className="pk-pill" role="cell">{t(r.tag)}</span> : null}
           </div>
         ))}
       </div>

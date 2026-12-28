@@ -154,6 +154,25 @@ describe('question cues with answers (VP-064)', () => {
     const none = await run({ answer: 'none', action: { kind: 'seek', value: '4' } });
     expect(none.root.querySelector('.pk-question input')).toBeNull(); expect(none.root.querySelector('.pk-question button').textContent).toBe('Continue');
   });
+  it('a question holds the video: it pauses when the question appears, again when a seek back re-arms it, and resumes once the answer is sent', async () => {
+    const pause = window.HTMLMediaElement.prototype.pause; const play = window.HTMLMediaElement.prototype.play; pause.mockClear();
+    const { root } = await run({ choices: ['A', 'B'] });
+    expect(root.querySelector('.pk-question')).not.toBeNull();
+    expect(pause).toHaveBeenCalledTimes(1);
+    const video = root.querySelector('video');
+    tick(video, 2.5); expect(pause).toHaveBeenCalledTimes(1);   // still the same open question: no repeated pause while the viewer keeps watching
+    tick(video, 0.2); expect(root.querySelector('.pk-question')).toBeNull();   // seeking back disarms it
+    tick(video, 2); expect(pause).toHaveBeenCalledTimes(2);   // and re-arms (and pauses) it
+    play.mockClear();
+    click(root.querySelectorAll('.pk-question input[type=radio]')[0]);
+    await act(async () => { root.querySelector('.pk-question form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+  it('a question marked answer:none (text plus Continue) does not pause the video', async () => {
+    const pause = window.HTMLMediaElement.prototype.pause; pause.mockClear();
+    await run({ answer: 'none', action: { kind: 'seek', value: '4' } });
+    expect(pause).not.toHaveBeenCalled();
+  });
   const both = JSON.stringify([{ id: 'c', type: 'cta', start: 1, label: 'Book now', action: { kind: 'link', value: 'https://example.com/b' } }, { id: 'h', type: 'hotspot', start: 1, label: 'Mug', x: 0.7, y: 0.6, action: { kind: 'link', value: 'https://example.com/m' } }]);
   it('wide screens: the timed button sits in its own box on the picture, apart from the hotspot overlay', () => {
     const { root } = mount(ctx(), { cues: both }, <VideoPlayer />);

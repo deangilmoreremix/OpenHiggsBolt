@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { generateKeyPairSync } from 'node:crypto';
-import { createHandler, hasPostmillAccess, postmillOrigin, serviceIsUp, DEFAULT_HOST_APP, HEALTH_PATH } from '../postmill-session.js';
+import { createHandler, hasPostmillAccess, postmillOrigin, serviceIsUp, DEFAULT_HOST_APP, HEALTH_PATH } from '../postmill-session.mjs';
 // Contract check: what this function signs must be accepted by the Postmill identity broker, and nothing else.
 import { verifyHandoffJwt } from '../../../services/postmill/broker/src/tokens.mjs';
 

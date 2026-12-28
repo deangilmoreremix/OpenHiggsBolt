@@ -61,7 +61,7 @@
 - `src/apps/cinema/` — Cinema studio pages.
 - `src/apps/design-agent/` — Design agent UI.
 - `src/apps/social-publishing/` — Social publishing UI.
-- `src/apps/storyboard/` — Full storyboard tool (canvas, camera controls, timeline, export).
+- `src/apps/storyboard/` — Storyboard tab: an iframe host (`StoryboardFrame.tsx`) for the remix Storyboard Studio, which is built from `apps/video-outreach` as `storyboard.html`, plus the model list used by `app/api/storyboard`.
 - `src/apps/thumbnail-studio/` — Thumbnail studio.
 - `src/apps/vfx-studio/` — VFX studio.
 - `app/brand-studio/`, `app/brand/[id]/`, `app/campaign/[id]/` — Brand management.

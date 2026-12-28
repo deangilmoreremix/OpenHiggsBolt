@@ -47,8 +47,9 @@ describe('VslPlayer', () => {
     expect(video.play).toHaveBeenCalled();
   });
 
-  it('is honest that results are samples', () => {
+  it('is honest that studio results are real and the walkthrough business is a sample', () => {
     render(<VslPlayer />);
-    expect(screen.getByText(/sample content/i)).toBeTruthy();
+    expect(screen.getByText(/real MuAPI output/i)).toBeTruthy();
+    expect(screen.getByText(/sample business/i)).toBeTruthy();
   });
 });

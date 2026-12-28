@@ -67,6 +67,16 @@ export interface BeamDiscoveryResponse {
   duration_ms: number
   cache_hit: boolean
   error?: string
+  /** Phase 26 (additive; absent on a worker that has not been redeployed). */
+  usage?: BeamJobUsage
+  blocked_reason?: string | null
+}
+
+export interface BeamJobUsage {
+  pages_crawled?: number
+  bytes_fetched?: number
+  duration_ms?: number
+  pages_blocked?: number
 }
 
 export interface BeamJobStatus {
@@ -83,6 +93,7 @@ export interface BeamJobStatus {
   shared_crawl?: boolean
   result?: BeamDiscoveryResponse
   error?: string
+  usage?: BeamJobUsage
 }
 
 /**
@@ -94,7 +105,18 @@ export function isBeamTransportError(b: BeamJobStatus | { error: string }): b is
   return !('job_id' in b)
 }
 
-/** True when the Beam worker is configured and reachable for configuration. */
+/** An aborted call (our own timeout) is `BEAM_TIMEOUT`; every other failure to reach the worker is `BEAM_UNREACHABLE`. Mapped to customer wording by `classifyDiscoveryFailure`. */
+function transportErrorCode(err: unknown): string {
+  if (err instanceof Error && (err.name === 'AbortError' || err.name === 'TimeoutError')) return 'BEAM_TIMEOUT'
+  return `BEAM_UNREACHABLE: ${err instanceof Error ? err.message : 'unknown'}`
+}
+
+/** True when the worker no longer knows the job (`BEAM_404`): it restarted and held no checkpoint. Resubmitting the same request is safe. */
+export function isBeamJobNotFound(b: unknown): boolean {
+  return Boolean(b) && typeof b === 'object' && !('job_id' in (b as object)) && (b as { error?: unknown }).error === 'BEAM_404'
+}
+
+/** True when the worker is configured and reachable for configuration. */
 export function isBeamConfigured(): boolean {
   return Boolean(BEAM_URL && INTERNAL_SECRET)
 }
@@ -135,10 +157,7 @@ export async function startBeamDiscovery(
     const data = (await response.json()) as { job_id?: string; status?: string; error?: string }
     return { jobId: data.job_id || '', error: data.error }
   } catch (err) {
-    return {
-      jobId: '',
-      error: `BEAM_UNREACHABLE: ${err instanceof Error ? err.message : 'unknown'}`,
-    }
+    return { jobId: '', error: transportErrorCode(err) }
   }
 }
 
@@ -169,9 +188,7 @@ export async function getBeamJobStatus(
     }
     return (await response.json()) as BeamJobStatus
   } catch (err) {
-    return {
-      error: `BEAM_UNREACHABLE: ${err instanceof Error ? err.message : 'unknown'}`,
-    }
+    return { error: transportErrorCode(err) }
   }
 }
 
@@ -180,14 +197,22 @@ export async function cancelBeamJob(jobId: string): Promise<boolean> {
   if (!isBeamConfigured()) return false
   try {
     const url = `${BEAM_URL.replace(/\/+$/, '')}/discover/cancel`
-    await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-internal-service-token': INTERNAL_SECRET,
-      },
-      body: JSON.stringify({ job_id: jobId }),
-    } as RequestInit)
+    // Bounded like the start and status calls: a worker that stopped answering must not hold the caller (the campaign drainer waits on this).
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+    try {
+      await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-internal-service-token': INTERNAL_SECRET,
+        },
+        body: JSON.stringify({ job_id: jobId }),
+        signal: controller.signal,
+      } as RequestInit)
+    } finally {
+      clearTimeout(timer)
+    }
     return true
   } catch {
     return false

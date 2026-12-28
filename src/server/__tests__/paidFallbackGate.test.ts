@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // A public address for every host, so the safe-fetch checks pass without any real DNS.
 vi.mock('node:dns/promises', () => ({ lookup: vi.fn(async () => [{ address: '93.184.216.34', family: 4 }]) }))
 
-import { discoverBusinessAssetsFreeFirst as discoverUntyped } from '../../../netlify/functions/_personalizationAssets.js'
+import { discoverBusinessAssetsFreeFirst as discoverUntyped } from '../../../netlify/functions/_shared/_personalizationAssets.js'
 
 // The JS module's inferred parameter type leaves out websiteUrl, so give it the shape it really takes.
 const discoverBusinessAssetsFreeFirst = discoverUntyped as unknown as (options: { websiteUrl: string; allowPaidFallback?: boolean }) => Promise<{ providerAttempts: string[] }>

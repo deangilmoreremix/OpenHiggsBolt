@@ -70,7 +70,7 @@
 .pk-d-neon .pk-card-text, .pk-d-neon .pk-kpi-cell, .pk-d-neon .pk-stat span { color: #c4cce8; }
 .pk-d-neon .pk-win { border-color: rgba(167,139,250,.4); background: rgba(15,18,50,.65); }
 .pk-d-neon .pk-win-side li.is-on { background: linear-gradient(90deg, #4c3fc4, #6d4fe0); }
-.pk-d-neon .pk-pill { background: #16a34a; color: #fff; } .pk-d-neon .pk-tr:nth-child(3) .pk-pill { background: #2563eb; } .pk-d-neon .pk-tr:nth-child(4) .pk-pill { background: #7c3aed; }
+.pk-d-neon .pk-pill { background: #12823b; color: #fff; } .pk-d-neon .pk-tr:nth-child(3) .pk-pill { background: #2563eb; } .pk-d-neon .pk-tr:nth-child(4) .pk-pill { background: #7c3aed; }
 .pk-d-neon .pk-dot { background: #334155; color: #e2e8f0; }
 .pk-d-neon .pk-stat { background: rgba(255,255,255,.04); } .pk-d-neon .pk-stat b { color: #19e6ee; }
 .pk-d-neon .pk-btn--secondary { color: #e8edff; }

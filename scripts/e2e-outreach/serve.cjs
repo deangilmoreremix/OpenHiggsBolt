@@ -11,13 +11,16 @@ http.createServer((req, res) => {
   let file;
   if (p === '/harness.html') file = path.join(__dirname, 'harness.html');
   else if (p.startsWith('/mediapipe/')) file = path.join(__dirname, '../../public/mediapipe', p.slice(11)); // the host app's own model files
+  else if (p.startsWith('/thumbnail-fonts/')) file = path.join(__dirname, '../../public/thumbnail-fonts', p.slice(17)); // the host app's own template fonts
   else if (p.startsWith('/standin/')) file = path.join(process.env.OV_ASSETS || path.join(__dirname, 'assets'), p.slice(9));
   else if (p.startsWith('/video-outreach-app/')) file = path.join(BUILD, p.slice('/video-outreach-app/'.length));
   else if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
   else { res.writeHead(404); return res.end('not found'); }
   fs.readFile(file, (e, buf) => {
     if (e) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless' });
+    // TEST STAND-IN, not a production header set: it only mirrors what netlify.toml sends for /video-outreach-app/* (the same CORS / CORP headers),
+    // so the sandboxed export runner (origin null) can load its modules here. The server listens on 127.0.0.1 only.
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless', 'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin' }); // netlify.toml sends Access-Control-Allow-Origin: * for /video-outreach-app/* (the sandboxed export runner has origin null and loads its modules cross-origin)
     res.end(buf);
   });
 }).listen(PORT, '127.0.0.1', () => console.log('serving', BUILD, 'on', PORT));

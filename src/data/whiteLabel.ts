@@ -4,7 +4,7 @@
 import { deepDiveForStudio } from './studioDeepDives';
 import { STUDIO_TOUR } from './studioDemos';
 import { VSL } from './vsl';
-import { TAB_BADGES, TAB_DESCRIPTIONS, TAB_GROUPS, TAB_LABELS, groupItemIds } from '../../components/studioMenuGroups';
+import { TAB_DESCRIPTIONS, TAB_GROUPS, TAB_LABELS, groupItemIds } from '../../components/studioMenuGroups';
 
 export const WHITE_LABEL_PATH = '/white-label';
 export const WHITE_LABEL_NAME = 'SmartVideo GO White Label Business Edition';
@@ -19,7 +19,7 @@ export const WHITE_LABEL_EARNINGS_NOTE = 'Illustrative gross revenue, not profit
 
 export const WHITE_LABEL_INCLUDES = [
   { title: 'Your own brand', body: 'Your logo, your name and your custom domain on the platform you sell.' },
-  { title: 'All creative studios + personalization', body: 'Every studio, plus the personalization workflow that turns one video into one for each business.' },
+  { title: 'Every studio and tool + personalization', body: 'Every studio and tool, including GO-Viral, Video Outreach, SmartWarmupAI and SmartAgentSDR, plus the personalization workflow that turns one video into one for each business.' },
   { title: 'Resale rights + client accounts', body: 'Sell access or video services to your own customers, and serve them under your name.' },
   { title: 'Training + sales and launch kit', body: 'Training and a sales and launch kit to help you package, price and sell.' },
 ] as const;
@@ -50,8 +50,8 @@ export const WHITE_LABEL_ROADMAP = [
 ] as const;
 
 export const WHITE_LABEL_FAQ = [
-  { q: 'What is included in the $999/year?', a: 'Your own brand, logo and custom domain; all of the creative studios plus the personalization workflow; resale rights and client accounts; and training with a sales and launch kit.' },
-  { q: 'What costs extra?', a: `${WHITE_LABEL_COST_NOTE} Studios marked Upgrade or Add-on in the studio menu are priced separately.` },
+  { q: 'What is included in the $999/year?', a: 'Your own brand, logo and custom domain; every studio and tool (GO-Viral, Video Outreach, SmartWarmupAI and SmartAgentSDR included) plus the personalization workflow; resale rights and client accounts; and training with a sales and launch kit.' },
+  { q: 'What costs extra?', a: `${WHITE_LABEL_COST_NOTE} Every studio and tool, including GO-Viral, Video Outreach, SmartWarmupAI and SmartAgentSDR, is included in the ${WHITE_LABEL_PRICE_LABEL}.` },
   { q: 'Will I make money?', a: 'The revenue figures on this page are arithmetic examples, not forecasts or promises. Results depend on your offer, your sales and your delivery.' },
   { q: 'Do I need to build anything myself?', a: 'No. The studios, the personalization workflow, client accounts and the training are part of the platform you are buying. Your work is choosing a market, making an offer and selling it.' },
   { q: 'How do I make my first sale?', a: 'Pick one market, build a sample campaign for a real business in it, and show them the result. The roadmap above and the training and launch kit walk through each step.' },
@@ -64,11 +64,11 @@ export type WhiteLabelVideo = { id: string; name: string; tagline: string; video
 /** The main film, shown first and larger than the rest. */
 export const WHITE_LABEL_FILM: WhiteLabelVideo = {
   id: 'film',
-  name: 'The SmartVideo GO White Label business, in six minutes',
-  tagline: 'Everything you get, the studios behind it, how it is sold and what is included.',
+  name: 'The SmartVideo GO White Label business, in four minutes',
+  tagline: 'Your own AI video business: the proof, every studio and tool, how you earn and what is included.',
   videoSrc: '/white-label/smartvideo-go-white-label.mp4',
   posterSrc: '/white-label/poster.jpg',
-  seconds: 360,
+  seconds: 249,
 };
 
 const dive = (id: string, tagline: string): WhiteLabelVideo => {
@@ -104,7 +104,6 @@ const studioFor = (id: string): WhiteLabelStudio => {
     id,
     label,
     description,
-    badge: (TAB_BADGES as Record<string, string>)[id],
     video: d ? { id: `studio-${id}`, name: label, tagline: description, videoSrc: d.videoSrc, posterSrc: d.posterSrc, seconds: d.seconds } : undefined,
   };
 };

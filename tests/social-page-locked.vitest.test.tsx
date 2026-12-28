@@ -76,4 +76,12 @@ describe('Social page: locked preview for people who have not bought', () => {
     await waitFor(() => expect(container.querySelector('[data-social-status]')).not.toBeNull())
     expect(container.querySelector('[data-social-preview]')).toBeNull()
   })
+
+  it('not_configured (production today: no Postmill service): a clear line, not an endless "Opening Social…"', async () => {
+    stub([[503, { error: 'not_configured' }]])
+    const { container } = render(<SocialPage />)
+    await waitFor(() => expect(container.querySelector('[data-social-status]')?.textContent).toBe('Social is not set up on this site yet.'))
+    expect(container.querySelector('[data-social-preview]')).toBeNull()
+    expect(container.querySelector('iframe')).toBeNull()
+  })
 })

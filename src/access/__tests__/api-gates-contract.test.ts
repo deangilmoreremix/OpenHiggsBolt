@@ -27,6 +27,8 @@ const GATE_SYMBOL = 'requireApiEntitlement'
 // diff below catches a NEW gated route that is not yet listed here.
 // ---------------------------------------------------------------------------
 const PAID_PATHS: string[] = [
+  // SmartReports sign-in: signs a 60 second token for the pod; needs SmartVideo access (requireApiEntitlement).
+  'app/api/smartreports/session/route.ts',
   // MCP: users mint keys (entitlement-checked) and the gateway runs generations with them.
   'app/api/mcp-keys/route.ts',
   'app/api/mcp-gateway/[[...path]]/route.ts',

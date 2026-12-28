@@ -7,10 +7,12 @@
  * Labels contain "picture" / "video you made" so withImagePickers() swaps in the library-aware fields.
  */
 import { transcriptField } from './transcriptField.jsx';
+import { cueEditorField } from './cueEditorField.jsx';
 
 export const slotFields = () => ({
   slotImage: { type: 'text', label: 'Picture in the video slot (e.g. a personalized image; use {{custom3}} to show each contact\'s own picture)' },
   slotVideo: { type: 'text', label: 'Video in the video slot (a video you made)' },
+  viewerCover: { type: 'text', label: 'Animated cover picture (a GIF from the thumbnail designer; moves until the video is played)' },
   viewerStart: { type: 'number', label: 'Start the video at (seconds)', min: 0 },
   viewerEnd: { type: 'number', label: 'Stop the video at (seconds, 0 = the end)', min: 0 },
   viewerPosterAt: { type: 'number', label: 'Show the frame at (seconds) as the picture, when no picture is set', min: 0 },
@@ -19,7 +21,7 @@ export const slotFields = () => ({
   viewerCtaAt: { type: 'number', label: 'Show a button at (seconds, 0 = off; always shown here in the editor)', min: 0 },
   viewerCtaLabel: { type: 'text', label: 'Button text on the video' },
   viewerCtaUrl: { type: 'text', label: 'Button link on the video (https, mailto: or #lead)' },
-  viewerCues: { type: 'textarea', label: 'Interactive moments (advanced; a JSON list, empty = none). Each: {"type":"cta|hotspot|question|form|chapter|end","start":5,"label":"Text","action":{"kind":"link|scroll|seek","value":"https://… | #lead | 30"},"x":0.5,"y":0.5}' },
+  viewerCues: cueEditorField('Interactive moments (timeline editor; the JSON stays under Advanced)'),
   viewerBranching: { type: 'textarea', label: 'Choose-your-path clips (advanced; JSON {"start":"a","nodes":[{"id","title","url","choices":[{"label","to"}]}]}, empty = off)' },
   viewerPlaylist: { type: 'textarea', label: 'Playlist of clips (advanced; JSON list of {"title","url"}, empty = off)' },
   viewerExtras: { type: 'radio', label: 'Speed menu and Picture-in-Picture button under the video', options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },
@@ -29,4 +31,4 @@ export const slotFields = () => ({
   bakedPlay: { type: 'radio', label: "The design's picture already shows a play button", options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }] },
 });
 
-export const SLOT_DEFAULTS = { slotImage: '', slotVideo: '', bakedPlay: 'no', viewerStart: 0, viewerEnd: 0, viewerPosterAt: 0, viewerSubtitles: '', viewerOverlay: '', viewerCtaAt: 0, viewerCtaLabel: '', viewerCtaUrl: '', viewerCues: '', viewerBranching: '', viewerPlaylist: '', viewerExtras: 'no', viewerTranscript: '', viewerTranscriptShow: 'yes', viewerQualities: '' };
+export const SLOT_DEFAULTS = { slotImage: '', slotVideo: '', bakedPlay: 'no', viewerCover: '', viewerStart: 0, viewerEnd: 0, viewerPosterAt: 0, viewerSubtitles: '', viewerOverlay: '', viewerCtaAt: 0, viewerCtaLabel: '', viewerCtaUrl: '', viewerCues: '', viewerBranching: '', viewerPlaylist: '', viewerExtras: 'no', viewerTranscript: '', viewerTranscriptShow: 'yes', viewerQualities: '' };

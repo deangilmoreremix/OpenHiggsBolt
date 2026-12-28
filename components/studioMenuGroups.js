@@ -1,6 +1,6 @@
-// How the LANDING page header groups the studios. Ordered the way a user makes a video:
-// plan it, make the images, make the video and its sound, finish (edit and publish), then automate.
-// Only existing studio tabs belong here (the ids in StandaloneShell's TABS; the signed-in header itself is unchanged). Modals and
+// How the landing page header and the studio side menu group the studios. GO AI Studio comes first, so people can
+// check model prices; then the order a user makes a video: plan, images, video, sound, formats, edit, sell, automate.
+// Only existing studio tabs belong here (the ids in StandaloneShell's TABS). Modals and
 // buttons (Video Pages, Social Publishing, Recipes) are not tabs and are not listed.
 // Each studio appears in exactly one group. Studios that need an upgrade stay visible,
 // but always sit at the end of their group.
@@ -10,45 +10,15 @@
 export const HIDDEN_FROM_MENU = ['motion-studio'];
 
 export const TAB_GROUPS = [
-  {
-    id: 'plan',
-    label: 'Plan',
-    hint: 'Decide what to make, in your brand',
-    items: ['brand-studio', 'storyboard', 'design-agent', 'go-ai-viral'],
-  },
-  {
-    id: 'images',
-    label: 'Images',
-    hint: 'Make the pictures and characters',
-    items: ['image', 'ai-influencer', 'layers'],
-  },
-  {
-    id: 'video',
-    label: 'Video & Audio',
-    hint: 'Make the video, then the sound',
-    sections: [
-      { label: 'Generate', items: ['video', 'cinema', 'vfx-studio'] },
-      { label: 'Ready-made formats', items: ['marketing', 'zackd', 'motion-director'] },
-      { label: 'Performance', items: ['motion-control', 'recast', 'lipsync'] },
-      { label: 'Sound', items: ['audio'] },
-    ],
-  },
-  {
-    id: 'finish',
-    label: 'Finish',
-    hint: 'Cut, polish and get it seen',
-    sections: [
-      { label: 'Edit', items: ['smartdownloader', 'clipping', 'edit'] },
-      { label: 'Publish', items: ['thumbnail-studio', 'smartwarmupai', 'video-outreach', 'smartsocial'] },
-      { label: 'Marketing & Outreach', items: ['agentsdr'] },
-    ],
-  },
-  {
-    id: 'automate',
-    label: 'Automate',
-    hint: 'Repeat the work at scale',
-    items: ['workflows', 'agents', 'muapi-studio', 'apps'],
-  },
+  { id: 'start', label: 'Start here: check prices', hint: 'See what each model costs', items: ['muapi-studio'] },
+  { id: 'plan', label: 'Plan', hint: 'Decide what to make, in your brand', items: ['brand-studio', 'storyboard', 'design-agent', 'go-ai-viral'] },
+  { id: 'images', label: 'Images', hint: 'Make the pictures and characters', items: ['image', 'ai-influencer', 'layers', 'thumbnail-studio'] },
+  { id: 'video', label: 'Video', hint: 'Make the video', items: ['video', 'cinema', 'vfx-studio', 'motion-director', 'motion-control', 'recast'] },
+  { id: 'audio', label: 'Voice & Audio', hint: 'Give it a voice and sound', items: ['lipsync', 'audio'] },
+  { id: 'formats', label: 'Ready-Made Formats', hint: 'Start from a proven format', items: ['marketing', 'zackd', 'microdrama'] },
+  { id: 'edit', label: 'Edit', hint: 'Cut and polish', items: ['edit', 'clipping', 'smartchat', 'smartdownloader'] },
+  { id: 'sell', label: 'Sell & Outreach', hint: 'Get it seen and win clients', items: ['smartreports', 'video-outreach', 'smartsocial', 'smartwarmupai', 'agentsdr', 'smartsales'] },
+  { id: 'automate', label: 'Automate', hint: 'Repeat the work at scale', items: ['workflows', 'agents', 'apps'] },
 ];
 
 // One line under each studio in the menu.
@@ -65,6 +35,7 @@ export const TAB_DESCRIPTIONS = {
   'vfx-studio': 'Camera moves, effects and transformations from one image',
   marketing: 'A product photo and a script become a video ad',
   zackd: 'One curiosity question becomes a vertical explainer',
+  microdrama: 'One story idea becomes a short drama',
   'motion-director': 'Turn a product into an editable cinematic film',
   'motion-control': 'Your character performs a reference video\'s moves',
   recast: 'Swap a different character into any performance',
@@ -73,9 +44,12 @@ export const TAB_DESCRIPTIONS = {
   'smartdownloader': 'Bring in video you have the right to use from a link',
   clipping: 'One long video in, short shareable clips out',
   edit: 'A shelf of single-purpose editing tools',
+  smartchat: 'Describe the edit in chat, then fine-tune it on a timeline',
   'thumbnail-studio': 'Templates, styles and sizes built for click-through',
   smartwarmupai: 'Cold email accounts, warmup and campaigns',
   agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
+  smartreports: 'Audit a local business, scan a market, and export the report as Word, PowerPoint, Excel or video',
+  smartsales: 'Practise sales calls with AI customers, get scored coaching and learn in the academy',
   'video-outreach': 'One video, personalized per person, sent from your mailbox',
   smartsocial: 'Plan, design and approve social posts; Bulk Create personalized videos',
   workflows: 'A whole production pipeline as one reusable recipe',
@@ -84,13 +58,19 @@ export const TAB_DESCRIPTIONS = {
   apps: 'The reseller program and ready-made AI apps',
 };
 
-// Studios that need an upgrade or add-on. Shown with a small badge, never hidden.
+// Studios that need an upgrade, or come as a bonus. Shown with a small badge, never hidden.
 export const TAB_BADGES = {
   'go-ai-viral': 'Upgrade',
-  'video-outreach': 'Add-on',
+  'video-outreach': 'Upgrade',
   apps: 'Reseller',
-  agentsdr: 'Add-on',
+  agentsdr: 'Upgrade',
+  smartwarmupai: 'Upgrade',
+  smartsales: 'Bonus',
   smartsocial: 'Upgrade', // locked preview for people without full access (app/social/page.tsx)
+  smartreports: 'Bonus',
+  smartchat: 'Bonus',
+  smartdownloader: 'Bonus',
+  'muapi-studio': 'Bonus',
 };
 
 export const groupItemIds = (group) =>
@@ -113,6 +93,7 @@ export const TAB_LABELS = {
   'vfx-studio': 'VFX Studio',
   marketing: 'Marketing Studio',
   zackd: 'Zack D Studio',
+  microdrama: 'AI Micro Drama',
   'motion-director': 'Motion Director',
   'motion-control': 'Motion Control',
   recast: 'Body Swap',
@@ -121,9 +102,12 @@ export const TAB_LABELS = {
   'smartdownloader': 'SmartDownloader',
   clipping: 'AI Clipping',
   edit: 'Edit Studio',
+  smartchat: 'SmartChat',
   'thumbnail-studio': 'Thumbnail Studio',
   smartwarmupai: 'SmartWarmupAI',
   agentsdr: 'SmartAgentSDR',
+  smartreports: 'SmartReports',
+  smartsales: 'SmartSales AI',
   'video-outreach': 'Video Outreach',
   smartsocial: 'SmartSocial',
   workflows: 'Workflows',

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { handler as openverse, openverseUrl } from '../openverse.js';
+import { v1Handler as openverse, openverseUrl } from '../openverse.mjs';
 
 const ev = (path, query = {}, headers = {}) => ({ httpMethod: 'GET', path, queryStringParameters: query, headers });
 const ok = (body) => ({ ok: true, json: async () => body, text: async () => JSON.stringify(body) });
@@ -29,6 +29,11 @@ describe('Openverse proxy', () => {
     expect(new URL(fetchMock.mock.calls[0][0]).pathname).toBe('/v1/audio/');
     const body = JSON.parse(res.body);
     expect(body.results[0]).toMatchObject({ creator: 'Ann', license: 'by', license_url: expect.stringContaining('creativecommons.org') });
+  });
+
+  it('audio search can leave out a catalogue (Freesound) and narrow to licence codes, and still never opens up non-commercial', async () => {
+    await openverse(ev('/api/openverse/audio/search', { query: 'whoosh', excluded_source: 'freesound', license: 'cc0,pdm,by', license_type: 'commercial,modification', category: 'sound_effect' }));
+    expect(Object.fromEntries(new URL(fetchMock.mock.calls[0][0]).searchParams)).toMatchObject({ excluded_source: 'freesound', license: 'cc0,pdm,by', license_type: 'commercial,modification', category: 'sound_effect', mature: 'false' });
   });
 
   it('user token header wins over the server token, sent only as a Bearer to Openverse', async () => {

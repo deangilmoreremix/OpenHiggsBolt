@@ -4,7 +4,7 @@
 
 | Integration | remix-new-editor | OpenHiggsBolt | State |
 |---|---|---|---|
-| SSO handoff (Clerk -> Postmill) | `netlify/functions/postmill-session.js` (host id `smartvid`) | same file (host id `go`) | built, unit-tested, not run against real Clerk or a deployed Postmill |
+| SSO handoff (Clerk -> Postmill) | `netlify/functions/postmill-session.mjs` (host id `smartvid`) | same file (host id `go`) | built, unit-tested, not run against real Clerk or a deployed Postmill |
 | Identity broker | `services/postmill/broker/` (shared service; same code in both repos) | same | built, 7 tests, simulated-host login against real Postmill locally |
 | Database isolation | `services/postmill/db/` | same | rehearsed on a throwaway Postgres; **not applied to Supabase** |
 | Publish gate patch | `services/postmill/patches/` (carried patches 0001 to 0009) | same | verified on a locally patched backend (0 social providers, 29 Inngest functions) |

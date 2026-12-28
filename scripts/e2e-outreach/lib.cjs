@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const BASE = process.env.BASE || 'http://127.0.0.1:3222';
 const ROOT = path.resolve(__dirname, '../..');
-const SHOTS = path.join(ROOT, 'docs/outreach/screenshots'); const RESULTS = path.join(ROOT, 'docs/outreach/browser-results');
+const SHOTS = process.env.OV_SHOTS || path.join(ROOT, 'docs/outreach/screenshots'); const RESULTS = process.env.OV_RESULTS || path.join(ROOT, 'docs/outreach/browser-results');
 fs.mkdirSync(SHOTS, { recursive: true }); fs.mkdirSync(RESULTS, { recursive: true });
 
 const VIEWS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
@@ -91,8 +91,11 @@ const onboardingDone = { step: 6, completedAt: '2026-12-01T10:00:00.000Z', first
 async function openStudio(browser, { view = 'desktop', draft = baseDraft(), saved = null, fresh = true, rpcRows = [], storageFail = false, research = null, events = null, hostFail = '' } = {}) {
   const ctx = await browser.newContext({ viewport: VIEWS[view], acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], deviceScaleFactor: 1 });
   const page = await ctx.newPage();
-  const state = { blocked: [], researchCalls: [], rpc: [], errors: [], consoleErrors: [], clipboard: [] };
+  const state = { blocked: [], researchCalls: [], rpc: [], errors: [], consoleErrors: [], clipboard: [], requests: [] };
   page.on('pageerror', (e) => state.errors.push(String(e && e.message || e)));
+  // Only host + path are kept (query strings can carry tokens) and the list is capped, so a long run cannot grow it without bound.
+  const redact = (u) => { try { const x = new URL(u); return x.protocol === 'data:' ? 'data:' : `${x.origin === 'null' ? x.protocol : x.origin}${x.pathname}`; } catch { return String(u).split(/[?#]/)[0]; } };
+  page.on('request', (r) => { if (state.requests.length < 5000) state.requests.push(redact(r.url())); }); // every request of the page, its frames and workers (the workflow spec checks what was downloaded)
   page.on('console', (m) => { if (m.type() === 'error') state.consoleErrors.push(m.text()); });
   page.on('dialog', (d) => { state.lastDialog = d.message(); d.accept(d.defaultValue() || 'stand-in reason'); });
   await ctx.addInitScript(({ draft, flag, done }) => {

@@ -249,7 +249,7 @@
         "status": "unit-tested",
         "targets": [
           {
-            "file": "netlify/functions/postmill-session.js",
+            "file": "netlify/functions/postmill-session.mjs",
             "symbol": "signHandoffJwt"
           }
         ],
@@ -262,7 +262,7 @@
         "status": "unit-tested",
         "targets": [
           {
-            "file": "netlify/functions/postmill-session.js",
+            "file": "netlify/functions/postmill-session.mjs",
             "symbol": "signHandoffJwt"
           }
         ],
@@ -352,7 +352,7 @@
         "status": "unit-tested",
         "targets": [
           {
-            "file": "netlify/functions/postmill-session.js",
+            "file": "netlify/functions/postmill-session.mjs",
             "symbol": "signHandoffJwt"
           }
         ],
@@ -365,7 +365,7 @@
         "status": "unit-tested",
         "targets": [
           {
-            "file": "netlify/functions/postmill-session.js",
+            "file": "netlify/functions/postmill-session.mjs",
             "symbol": "signHandoffJwt"
           }
         ],
@@ -1999,7 +1999,7 @@
         "status": "integration-tested",
         "targets": [
           {
-            "file": "netlify/functions/postmill-session.js",
+            "file": "netlify/functions/postmill-session.mjs",
             "symbol": "signHandoffJwt"
           }
         ],
@@ -2014,7 +2014,7 @@
         "status": "integration-tested",
         "targets": [
           {
-            "file": "netlify/functions/postmill-session.js",
+            "file": "netlify/functions/postmill-session.mjs",
             "symbol": "signHandoffJwt"
           }
         ],

@@ -10,6 +10,10 @@ import {
   type StudioDeepDive,
 } from '@/data/studioDeepDives';
 import { formatDemoLength } from '@/data/studioDemos';
+import { upgradeProductForDeepDive, type UpgradeProduct } from '@/data/upgradePricing';
+import UpgradeCta from './UpgradeCta';
+import UpgradePricingModal from './UpgradePricingModal';
+import OfferExitPopup from './OfferExitPopup';
 
 const ALL = 'All';
 const HASH_PREFIX = '#deep-dive-';
@@ -34,6 +38,7 @@ export default function StudioDeepDivesSection({
   const reduced = useReducedMotion();
   const [family, setFamily] = useState<string>(ALL);
   const [selectedId, setSelectedId] = useState<string>(dives[0]?.id ?? '');
+  const [pricing, setPricing] = useState<UpgradeProduct | null>(null);
   const playerRef = useRef<HTMLDivElement>(null);
 
   const families = useMemo(() => {
@@ -156,6 +161,11 @@ export default function StudioDeepDivesSection({
               {selected.seconds > 0 && (
                 <p className="mt-4 text-sm text-white/50">Deep dive · {formatDemoLength(selected.seconds)}</p>
               )}
+              {(() => {
+                const upgrade = upgradeProductForDeepDive(selected.id);
+                return upgrade ? <UpgradeCta product={upgrade} onOpen={() => setPricing(upgrade)} /> : null;
+              })()}
+
               <div className="mt-6">
                 <Link
                   href={selected.href}
@@ -216,6 +226,11 @@ export default function StudioDeepDivesSection({
           Generating in the app uses your own MuAPI key. What you get depends on your own prompts and the model you pick.
         </p>
       </div>
+      {(() => {
+        const upgrade = upgradeProductForDeepDive(selected.id);
+        return upgrade && !pricing ? <OfferExitPopup key={upgrade.id} product={upgrade} /> : null;
+      })()}
+      {pricing && <UpgradePricingModal product={pricing} onClose={() => setPricing(null)} />}
     </section>
   );
 }

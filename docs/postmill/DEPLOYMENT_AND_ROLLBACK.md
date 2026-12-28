@@ -6,7 +6,7 @@
 
 ## Host apps (Netlify)
 - Production for `remix-new-editor` builds from `develop` on Netlify project `smartvideo2` (smartvid.app); PRs target `develop` and get Deploy Previews. OHB follows its own base branch (`main`). Deploys and checks are Netlify only.
-- What reaches production from this work today: the Openverse proxy and picker, `postmill-session.js` (inert without `POSTMILL_URL`, `POSTMILL_SSO_PRIVATE_KEY`: returns `503 not_configured`), and the adapter modules (no UI reaches them).
+- What reaches production from this work today: the Openverse proxy and picker, `postmill-session.mjs` (inert without `POSTMILL_URL`, `POSTMILL_SSO_PRIVATE_KEY`: returns `503 not_configured`), and the adapter modules (no UI reaches them).
 - Rollback: revert the merge on the base branch and let Netlify rebuild, or restore the previous deploy in Netlify (publish an earlier deploy). The Openverse route can be disabled by removing the `/api/openverse/*` rule in `netlify.toml`. The handoff function cannot do anything until its env vars are set, so unset them to disable.
 
 ## Database (shared Supabase project)

@@ -3,8 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { cache } from 'react'
 import { headers } from 'next/headers'
 import PublicPage from './PublicPage'
-import { getContactTokens } from '@/src/lib/landingPages/server/pages.js'
-import { getContactVariant } from '@/src/lib/landingPages/server/contactVariant.js'
+import { resolvePublicContact } from '@/src/lib/landingPages/server/contactVariant.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
 import { publicExperiment, runningExperiment } from '@/src/lib/landingPages/enhance/experiments.js'
 import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
@@ -12,6 +11,9 @@ import { signedInUser } from '@/src/lib/landingPages/server/http'
 import { buildMetadata, scheduleState, sanitizePublish } from '@/src/lib/landingPages/enhance/publishing.js'
 import { sanitizeConfig, sanitizePuck, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
 import { filterHiddenSections } from '@/src/lib/landingPages/puck/visibilityRules.js'
+import { applyOfferWindows } from '@/src/lib/landingPages/enhance/offerWindow.js'
+import { contactJsonLd } from '@/src/lib/landingPages/enhance/extraSections.js'
+import { protectContactEmails } from '@/src/lib/landingPages/enhance/contactSections.js'
 import { CONTACT_ID_RE } from '@/src/lib/landingPages/ids.js'
 import { publicQualification } from '@/src/lib/landingPages/enhance/formRules.js'
 
@@ -84,7 +86,9 @@ export default async function Page({ params, searchParams }: Props) {
   if (!cfg.puck) notFound()
   const raw = typeof sp.c === 'string' ? sp.c : ''
   const contactId = CONTACT_ID_RE.test(raw) ? raw : null
-  const tokens = contactId ? await getContactTokens(db, page.id, contactId) : {}
+  // One read of this contact's row: allow-listed tokens and the approved variant. Revoked or unknown links get neither.
+  const resolved = contactId ? await resolvePublicContact(db, page.id, contactId) : { tokens: {}, variant: null }
+  const tokens = resolved.tokens
   // Privacy: sections hidden for this viewer (personal link, company, city, field or date rules) are removed here, before
   // the data is serialized to the browser, so their text cannot be read from the HTML. Device rules stay CSS-only (nothing
   // private). The route is force-dynamic, so date windows are decided per request and never frozen into a cached page.
@@ -97,16 +101,21 @@ export default async function Page({ params, searchParams }: Props) {
   let puck = cfg.puck
   if (contactId) {
     try {
-      const variant = await getContactVariant(db, page.id, contactId)
+      const variant = resolved.variant
       if (variant) puck = sanitizePuck(applyVariantToPuck(cfg.puck, variant).data) || cfg.puck
     } catch { puck = cfg.puck }
   }
-  const data = filterHiddenSections(puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: Date.now() })
+  // The clock is read once per request. An offer that has ended, or has not started yet, is removed here (its words are then not in the HTML), and the page
+  // carries the offers' dates so the browser re-checks them (PublicPage). Nothing about the offer window is ever cached: the route is force-dynamic and sends no-store.
+  const serverNow = Date.now()
+  const data = applyOfferWindows(filterHiddenSections(puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: serverNow }), serverNow)
   // A running A/B test: the HTML holds only the original page. The browser gets arm ids and weights (never the words), picks its
   // arm and fetches that one arm's changes. Personal links are never part of a test.
   const ab = contactId || scheduleState(sanitizePublish(page.config?.publish)) !== 'live' ? null : publicExperiment(runningExperiment(cfg.experiments))
   // The form questions from "Form and scoring" go to the browser; the scoring rules stay on the server.
   const qualification = publicQualification(cfg.qualification)
   const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null, ...(qualification ? { qualification } : {}) }
-  return <PublicPage page={pub} data={data} contactId={contactId} tokens={tokens} ab={ab} />
+  // The business's own contact details (VP-022): schema.org LocalBusiness for exactly what the section shows, worked out here before a protected email is taken out of the data.
+  const contactLd = contactJsonLd(data)
+  return <PublicPage page={pub} data={protectContactEmails(data)} contactLd={contactLd} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} />
 }

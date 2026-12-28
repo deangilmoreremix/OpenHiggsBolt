@@ -13,7 +13,7 @@
  * product rows (those gate other products and are never consulted here). A failed or unknown lookup is a refusal. Without CLERK_SECRET_KEY in `env`
  * (tests, an unconfigured host) the Billing step is skipped and only legacy access counts.
  */
-import { hasPostmillAccess } from '../../../netlify/functions/postmill-session.js'
+import { hasPostmillAccess } from '../../../netlify/functions/postmill-session.mjs'
 import { actorVerifyConfigFromEnv, handleAgentEntitlement, verifyActorToken, type ActorVerdict, type ActorVerifyConfig } from '../../../services/postmill/host-core/src/actorToken'
 import { billingGrantsFeature } from '../../../services/postmill/host-core/src/billingAccess'
 import type { BridgeAppId } from '../../../services/postmill/bridge/src/protocol'

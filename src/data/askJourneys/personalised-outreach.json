@@ -1,0 +1,150 @@
+{
+  "id": "personalised-outreach",
+  "title": "Send personalised video outreach",
+  "goal": "You end up with one recorded video turned into a personal link and landing page for each person on your list, ready to send from your own mailbox, with a way to see who watched.",
+  "bestFor": "Sales and service people who want to reach a list of prospects with a video that greets each person by name.",
+  "whatYouNeed": [
+    "Access to Video Outreach, which is sold separately (without it you only see a read-only sample), and a signed-in account.",
+    "A short video: record one in the browser or upload one (10 seconds to 2 minutes is the advice, with a two-second quiet pause at the start if you want an AI greeting).",
+    "Your own MuAPI key if you want a cloned or stock-voice greeting (Settings, API keys).",
+    "A contact list: a .csv with an email column, up to 500 contacts, and ideally Company and Website columns."
+  ],
+  "studios": [
+    "video-outreach",
+    "video-pages",
+    "agentsdr"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "studio": "video-outreach",
+      "action": "Create a dynamic video, record or upload it, and set the greeting and landing page.",
+      "buttons": [
+        "Create Dynamic Video",
+        "Camera",
+        "Screen",
+        "Both",
+        "Upload",
+        "Share video",
+        "My cloned voice",
+        "Stock voice",
+        "Make the fallback greeting",
+        "Continue",
+        "Choose landing page",
+        "Edit page"
+      ],
+      "details": "Open Video Outreach and click \"Create Dynamic Video\". Name it and pick a kind: \"Multiple variables\", \"AI greeting\" or \"Same audio\" (no AI voice). Record with \"Camera\", \"Screen\" or \"Both\", or use \"Upload\", then click \"Share video\". For a spoken greeting choose \"My cloned voice\" or \"Stock voice\" and type the greeting, for example \"Hi {{firstname}}!\" (70 characters at most). Click \"Make the fallback greeting\" and play it, then \"Continue\". On the Page step click \"Choose landing page\", then \"Edit page\". Fill in Header, Message, Button label and Booking link.",
+      "result": "A finished dynamic video with a greeting and a landing page design, kept as a draft in the studio.",
+      "handoff": "Stay in this studio. The landing page you pick here is built into the campaign, so there is nothing to carry over. Continue to the Prospects step."
+    },
+    {
+      "n": 2,
+      "studio": "video-outreach",
+      "action": "Add your contacts, then generate the campaign.",
+      "buttons": [
+        "Download template",
+        "Upload a .csv",
+        "Add from Lead Finder",
+        "Add contact",
+        "Import",
+        "Generate campaign",
+        "Regenerate and republish"
+      ],
+      "details": "On the Prospects step (titled \"Add contacts\") click \"Download template\" if you need the column layout, then \"Upload a .csv\" and match the columns if asked, then \"Import\". You can also click \"Add contact\" to type one person in. The limit is 500 contacts per campaign. \"Generate campaign\" stays disabled until the Record, AI intro, Page and Prospects steps have no problems. Click it and wait; \"Stop\" cancels. After any later change click \"Regenerate and republish\" so every link updates.",
+      "result": "A personal link and landing page for each prospect, listed under \"Generated videos\".",
+      "handoff": "Open a prospect's row menu and use \"Copy link\", \"Copy email\", \"Gmail\", \"Outlook\", \"Email app\" or \"LinkedIn\". Or click \"Download mail-merge .csv\", \"Download .csv of links\" or \"Download share pack (.zip)\" to send from another mail tool."
+    },
+    {
+      "n": 3,
+      "studio": "video-pages",
+      "action": "Optional: open the Video Pages window to make a separate, standalone page with personal links.",
+      "buttons": [
+        "Add to Video Page",
+        "Choose a landing page",
+        "Save as my page",
+        "Publish",
+        "Personal links",
+        "Choose a CSV file",
+        "Import",
+        "Copy link",
+        "Export links (CSV)"
+      ],
+      "details": "Video Pages is a window, not a page. It opens when you click \"Add to Video Page\" on a finished video or picture in a studio, or from \"My pages\". Pick a design, edit the page and click \"Save as my page\". Then open the page, click \"Publish\" (personal links only work on a published page) and open the \"Personal links\" tab. Click \"Choose a CSV file\", match each column, then \"Import\" (up to 1000 rows). \"Copy link\" copies one contact's link and \"Export links (CSV)\" downloads all of them. This is separate from the page inside your Video Outreach campaign, which is not saved in Video Pages.",
+      "result": "A published page and one personal link per contact in the Video Pages window, with views and clicks you can check there.",
+      "handoff": "Nothing moves in automatically. Copy a contact's link or use \"Export links (CSV)\", then paste or import those links into whatever you send with, by hand."
+    },
+    {
+      "n": 4,
+      "studio": "agentsdr",
+      "action": "Optional: use SmartAgentSDR as your lead and follow-up tool, carrying links across by hand.",
+      "buttons": [
+        "Leads",
+        "Sequences",
+        "Funnel",
+        "Action required",
+        "Analytics",
+        "Unlock"
+      ],
+      "details": "SmartAgentSDR is a separate studio sold on its own. Without it you see a locked preview with sample data. When it is unlocked you open CRM, Leads, add leads or import a CSV or XLSX file, and mark anyone who must not be contacted. In Settings you connect a Google Workspace mailbox for email, or Unipile for LinkedIn and WhatsApp. You build a sequence with follow-up steps under Sequences. Drafted replies wait in \"Action required\" until you approve them. It does not make video, and it has no link to Video Outreach or Video Pages in the code, so copy any video link into your own message text yourself.",
+      "result": "Leads, sequences and a reply inbox inside SmartAgentSDR. Replies come back to \"Action required\" for your approval."
+    }
+  ],
+  "checkpoints": [
+    "Before generating: the Record, AI intro, Page and Prospects steps show no problems, and your contacts are 500 or fewer.",
+    "After generating: open one prospect's link and check that the greeting and the landing page look right.",
+    "Before sending: in the email section, put {{link}} on its own line in the message.",
+    "After sending: use \"See engagement\" to watch \"Recent activity\" and \"Who to follow up first\"."
+  ],
+  "troubleshooting": [
+    {
+      "problem": "I only see \"Spring promo (sample)\" and every button asks me to unlock.",
+      "fix": "That is the read-only sample shown without a purchase. Click \"Unlock Video Outreach\", or use the restore form if you bought with another email."
+    },
+    {
+      "problem": "\"Generate campaign\" is greyed out.",
+      "fix": "Finish the Record, AI intro, Page and Prospects steps. The header may be up to 120 characters, the message 500 and the button label 40."
+    },
+    {
+      "problem": "A prospect has no website to show in the background.",
+      "fix": "Type a \"Fallback URL\" on the AI intro step, or click \"Upload screenshot\" on that prospect's row."
+    },
+    {
+      "problem": "The Gmail or Outlook button did not send anything.",
+      "fix": "It only opens a ready draft in your mail. Nothing is sent from the studio, so you press send yourself."
+    },
+    {
+      "problem": "SmartAgentSDR says it is not set up yet or shows a preview.",
+      "fix": "It needs to be unlocked for your account and set up on the site. Click \"Unlock\" in the preview to see the offer."
+    }
+  ],
+  "relatedJourneys": [],
+  "sourceFiles": [
+    "src/data/askKb/video-outreach.json",
+    "src/data/askKb/video-pages.json",
+    "src/data/askKb/agentsdr.json",
+    "apps/video-outreach/src/components/OutreachStudio.js",
+    "apps/video-outreach/src/components/VideoPagesButton.js",
+    "apps/video-outreach/src/components/studio/landingPageAction.js",
+    "apps/video-outreach/src/lib/outreach/draft.js",
+    "apps/video-outreach/src/lib/outreach/email.js",
+    "docs/features/studio/video-outreach.md",
+    "src/apps/video-pages/LandingPagePicker.tsx",
+    "src/apps/video-pages/LandingPagePickerModal.tsx",
+    "src/apps/video-pages/ContactsTab.tsx",
+    "src/apps/video-pages/MyPagesModal.tsx",
+    "src/apps/video-pages/VideoPagesStudio.tsx",
+    "components/VideoPageStep.tsx",
+    "src/apps/agentsdr/AgentSDR.jsx",
+    "docs/SMARTAGENTSDR_FEATURES.md",
+    "docs/features/studio/smartagentsdr.md"
+  ],
+  "notConfirmed": [
+    "Any direct handoff between Video Outreach and SmartAgentSDR, or between Video Pages and SmartAgentSDR. None was found in the code, so they are treated as separate tools.",
+    "Whether SmartAgentSDR email, LinkedIn or WhatsApp sending works for your account. The repo notes say these need your own Google Workspace mailbox or Unipile account and were not tested against live accounts.",
+    "Whether a sequence message in SmartAgentSDR accepts a pasted video link (the embedded app's own screens and exact button names are not in this repo).",
+    "Exactly how the embedded SmartAgentSDR menus are named beyond CRM, Leads, Sequences, Funnel, Action required and Analytics.",
+    "Whether a page made inside Video Outreach can be opened later from Video Pages. The code says it is not saved there.",
+    "How long a campaign takes to generate, and any credit cost of voice cloning or generation.",
+    "The exact controls in the Create Dynamic Videos window beyond the name and the three kinds."
+  ]
+}

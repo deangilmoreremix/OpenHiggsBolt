@@ -17,8 +17,8 @@ const TAB_LABELS_IN_SHELL = Object.fromEntries([...tabsBlock.matchAll(/\{\s*id:\
 const TAB_IDS = [...tabsBlock.matchAll(/\{\s*id:\s*'([^']+)'/g)].map((m) => m[1]);
 
 describe('header studio menu groups', () => {
-  it('reads the 29 studio tabs from the shell', () => {
-    expect(TAB_IDS).toHaveLength(29);
+  it('reads the 33 studio tabs from the shell', () => {
+    expect(TAB_IDS).toHaveLength(33);
   });
 
   it('puts every studio tab in exactly one group, except the ones hidden on purpose', () => {
@@ -37,22 +37,29 @@ describe('header studio menu groups', () => {
   it('never leads a group with an upgrade-only studio', () => {
     for (const group of TAB_GROUPS) {
       const ids = groupItemIds(group);
-      if (ids.length > 1) expect(TAB_BADGES[ids[0]]).toBeUndefined();
+      if (ids.length > 1) expect(TAB_BADGES[ids[0]]).not.toBe('Upgrade');
     }
   });
 
-  it('keeps Images and Video as separate steps and Lip Sync only under Video', () => {
-    const labels = TAB_GROUPS.map((g) => g.label);
-    expect(labels).toEqual(['Plan', 'Images', 'Video & Audio', 'Finish', 'Automate']);
-    expect(groupIdForTab('image')).toBe('images');
-    expect(groupIdForTab('video')).toBe('video');
-    expect(groupIdForTab('lipsync')).toBe('video');
-    // Audio Studio follows the performance studios, inside Video & Audio.
-    const video = groupItemIds(TAB_GROUPS.find((g) => g.id === 'video'));
-    expect(video.indexOf('audio')).toBe(video.indexOf('lipsync') + 1);
-    // Edit, Publish and Marketing & Outreach studios are all in Finish, in section order.
-    const finish = groupItemIds(TAB_GROUPS.find((g) => g.id === 'finish'));
-    expect(finish).toEqual(['smartdownloader', 'clipping', 'edit', 'thumbnail-studio', 'smartwarmupai', 'video-outreach', 'smartsocial', 'agentsdr']);
+  it('starts with GO AI Studio, so prices can be checked first, then follows the way a video gets made', () => {
+    expect(TAB_GROUPS.map((g) => g.label)).toEqual(['Start here: check prices', 'Plan', 'Images', 'Video', 'Voice & Audio', 'Ready-Made Formats', 'Edit', 'Sell & Outreach', 'Automate']);
+    const items = Object.fromEntries(TAB_GROUPS.map((g) => [g.id, groupItemIds(g)]));
+    expect(items).toEqual({
+      start: ['muapi-studio'],
+      plan: ['brand-studio', 'storyboard', 'design-agent', 'go-ai-viral'],
+      images: ['image', 'ai-influencer', 'layers', 'thumbnail-studio'],
+      video: ['video', 'cinema', 'vfx-studio', 'motion-director', 'motion-control', 'recast'],
+      audio: ['lipsync', 'audio'],
+      formats: ['marketing', 'zackd', 'microdrama'],
+      edit: ['edit', 'clipping', 'smartchat', 'smartdownloader'],
+      sell: ['smartreports', 'video-outreach', 'smartsocial', 'smartwarmupai', 'agentsdr', 'smartsales'],
+      automate: ['workflows', 'agents', 'apps'],
+    });
+    expect(groupIdForTab('muapi-studio')).toBe('start');
+  });
+
+  it('tags the bonus studios', () => {
+    for (const id of ['smartsales', 'smartreports', 'smartchat', 'smartdownloader', 'muapi-studio']) expect(TAB_BADGES[id], id).toBe('Bonus');
   });
 
   it('describes every studio', () => {
@@ -73,8 +80,9 @@ describe('header studio menu groups', () => {
     }
   });
 
-  it('lists the studios in the signed-in header as plain links in that order (no dropdown), without a per-studio guide link', () => {
-    expect(shell).toContain('TAB_GROUPS.map');
+  it('shows the studios in the side menu, not in a header row, without a per-studio guide link', () => {
+    expect(shell).toContain('<StudioSidebar');
+    expect(shell).not.toContain('TAB_GROUPS.map');
     expect(shell).not.toContain('StudioMenu');
     expect(shell).not.toContain('getStudioGuide');
   });

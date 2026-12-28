@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
+import { useEditVideo } from "../editHandoff";
 import toast, { Toaster } from "react-hot-toast";
 import { generateVideo, generateI2V, processV2V, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
@@ -2686,6 +2687,35 @@ export default function VideoStudio({
   };
 
   // ── render ────────────────────────────────────────────────────────────────
+  // "Edit video" from the Library.
+  useEditVideo("video", ({ url, regenerate, prompt: savedPrompt, aspectRatio }) => {
+    if (regenerate) {
+      // Regenerate needs a model that takes a prompt: leave a video-editing model or workflow.
+      const { v2vMode: editing, selectedWorkflowId: workflow } = selectionRef.current;
+      const fallback = videoModelCatalog.variantById.get(defaultModel.id);
+      if ((editing || workflow) && fallback) {
+        reconcileReferencesForModel(fallback.model);
+        applySelectedVariant(fallback, fallback.mode, videoModelCatalog.familyByVariantId.get(fallback.model.id));
+      }
+      setPrompt(savedPrompt);
+      if (aspectRatio === "9:16" || aspectRatio === "16:9") setSelectedAr(aspectRatio);
+      return;
+    }
+    // Keep the selected model when it takes a video outside a workflow. Otherwise open on the watermark
+    // remover (what the "video ready" hint says): a workflow reads its own media slots, not this one.
+    const { selectedModel: current, selectedWorkflowId: workflowId } = selectionRef.current;
+    const takesVideo = (entry) => entry && getModelMediaCapabilities(entry.model).video.maxItems > 0;
+    let variant = videoModelCatalog.variantById.get(current);
+    if (workflowId || !takesVideo(variant)) {
+      variant = videoModelCatalog.variantById.get("video-watermark-remover");
+      if (!takesVideo(variant)) return;
+      reconcileReferencesForModel(variant.model);
+      applySelectedVariant(variant, "v2v", videoModelCatalog.familyByVariantId.get(variant.model.id));
+    }
+    // Replace, don't append: the chosen video is the one to edit.
+    setUploadedVideoUrls([url]);
+  }, apiKey);
+
   return (
     <div
       ref={containerRef}
@@ -3414,6 +3444,7 @@ export default function VideoStudio({
                     onClick={toggleDropdown("ar")}
                     className={promptControlClassName({
                       active: openDropdown === "ar",
+                    compact: true,
                     })}
                   >
                     <PromptAspectRatioIcon />
@@ -3530,6 +3561,7 @@ export default function VideoStudio({
                     onClick={toggleDropdown("duration")}
                     className={promptControlClassName({
                       active: openDropdown === "duration",
+                    compact: true,
                     })}
                   >
                     <PromptDurationIcon />
@@ -3581,6 +3613,7 @@ export default function VideoStudio({
                     onClick={toggleDropdown("resolution")}
                     className={promptControlClassName({
                       active: openDropdown === "resolution",
+                    compact: true,
                     })}
                   >
                     <PromptQualityIcon />

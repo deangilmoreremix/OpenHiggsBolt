@@ -4,7 +4,7 @@
  * Internal only: requires the same x-internal-service-token as personalization-browser-discovery.
  * Uses the same serverless Chromium stack. No anti-detection: a consent wall/CAPTCHA returns { blocked: true }.
  */
-const { scrapeMapsListings } = require('./_mapsBusinessScraper.cjs')
+const { scrapeMapsListings } = require('./_shared/_mapsBusinessScraper.cjs')
 
 // Same resolution as the API route (shims/internalSecret.ts): explicit secret, else one derived from the service key.
 function resolveSecret() {
@@ -87,4 +87,9 @@ function createHandler(overrides = {}) {
   }
 }
 
-module.exports = { createHandler, handler: createHandler() }
+module.exports = { createHandler, v1Handler: createHandler() }
+
+// Netlify v2 function: no AWS Lambda 4 KB limit on the site's environment variables. The v1 handler runs through
+// the adapter; it stays exported as `v1Handler` for the tests.
+const { v2: toV2Function } = require('./_shared/v2.cjs')
+module.exports.default = toV2Function(module.exports.v1Handler)

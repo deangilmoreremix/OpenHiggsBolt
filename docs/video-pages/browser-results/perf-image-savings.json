@@ -1,0 +1,215 @@
+{
+  "skipped": [
+    "repo test-assets/sample-person.png"
+  ],
+  "label": "LOCAL MEASUREMENT (sharp in the sandbox; not production, not a CDN)",
+  "sharp": {
+    "aom": "3.13.1",
+    "archive": "3.8.2",
+    "cairo": "1.18.4",
+    "cgif": "0.5.0",
+    "exif": "0.6.25",
+    "expat": "2.7.3",
+    "ffi": "3.5.2",
+    "fontconfig": "2.17.1",
+    "freetype": "2.14.1",
+    "fribidi": "1.0.16",
+    "glib": "2.86.1",
+    "harfbuzz": "12.1.0",
+    "heif": "1.20.2",
+    "highway": "1.3.0",
+    "imagequant": "2.4.1",
+    "lcms": "2.17",
+    "mozjpeg": "0826579",
+    "pango": "1.57.0",
+    "pixman": "0.46.4",
+    "png": "1.6.50",
+    "proxy-libintl": "0.5",
+    "rsvg": "2.61.2",
+    "spng": "0.7.4",
+    "tiff": "4.7.1",
+    "vips": "8.17.3",
+    "webp": "1.6.0",
+    "xml2": "2.15.1",
+    "zlib-ng": "2.2.5",
+    "sharp": "0.34.5"
+  },
+  "when": "2026-12-15T19:43:43.753Z",
+  "rows": [
+    {
+      "label": "generated gallery g0.jpg (1600x1067 q92, noisy)",
+      "width": 1600,
+      "height": 1067,
+      "format": "jpeg",
+      "originalBytes": 465091,
+      "variants": {
+        "webp-q80-same-size": {
+          "bytes": 179512,
+          "savedPct": 61.4,
+          "encodeMs": 167
+        },
+        "avif-q50-same-size": {
+          "bytes": 97112,
+          "savedPct": 79.1,
+          "encodeMs": 6041
+        },
+        "jpeg-mozjpeg-q80-same-size": {
+          "bytes": 255808,
+          "savedPct": 45,
+          "encodeMs": 150
+        },
+        "webp-q80-max-1200w": {
+          "bytes": 125334,
+          "savedPct": 73.1,
+          "encodeMs": 110
+        },
+        "webp-q80-max-800w (phone gallery tile)": {
+          "bytes": 80368,
+          "savedPct": 82.7,
+          "encodeMs": 60
+        }
+      }
+    },
+    {
+      "label": "generated gallery g1.jpg (1600x1067 q92, noisy)",
+      "width": 1600,
+      "height": 1067,
+      "format": "jpeg",
+      "originalBytes": 478587,
+      "variants": {
+        "webp-q80-same-size": {
+          "bytes": 187136,
+          "savedPct": 60.9,
+          "encodeMs": 162
+        },
+        "avif-q50-same-size": {
+          "bytes": 83336,
+          "savedPct": 82.6,
+          "encodeMs": 5630
+        },
+        "jpeg-mozjpeg-q80-same-size": {
+          "bytes": 267639,
+          "savedPct": 44.1,
+          "encodeMs": 148
+        },
+        "webp-q80-max-1200w": {
+          "bytes": 125788,
+          "savedPct": 73.7,
+          "encodeMs": 110
+        },
+        "webp-q80-max-800w (phone gallery tile)": {
+          "bytes": 79768,
+          "savedPct": 83.3,
+          "encodeMs": 58
+        }
+      }
+    },
+    {
+      "label": "generated gallery g10.jpg (1600x1067 q92, noisy)",
+      "width": 1600,
+      "height": 1067,
+      "format": "jpeg",
+      "originalBytes": 534209,
+      "variants": {
+        "webp-q80-same-size": {
+          "bytes": 237636,
+          "savedPct": 55.5,
+          "encodeMs": 167
+        },
+        "avif-q50-same-size": {
+          "bytes": 100976,
+          "savedPct": 81.1,
+          "encodeMs": 4130
+        },
+        "jpeg-mozjpeg-q80-same-size": {
+          "bytes": 309520,
+          "savedPct": 42.1,
+          "encodeMs": 157
+        },
+        "webp-q80-max-1200w": {
+          "bytes": 170784,
+          "savedPct": 68,
+          "encodeMs": 113
+        },
+        "webp-q80-max-800w (phone gallery tile)": {
+          "bytes": 99244,
+          "savedPct": 81.4,
+          "encodeMs": 64
+        }
+      }
+    },
+    {
+      "label": "generated gallery g11.jpg (1600x1067 q92, noisy)",
+      "width": 1600,
+      "height": 1067,
+      "format": "jpeg",
+      "originalBytes": 535670,
+      "variants": {
+        "webp-q80-same-size": {
+          "bytes": 233350,
+          "savedPct": 56.4,
+          "encodeMs": 166
+        },
+        "avif-q50-same-size": {
+          "bytes": 110584,
+          "savedPct": 79.4,
+          "encodeMs": 4097
+        },
+        "jpeg-mozjpeg-q80-same-size": {
+          "bytes": 308375,
+          "savedPct": 42.4,
+          "encodeMs": 153
+        },
+        "webp-q80-max-1200w": {
+          "bytes": 166610,
+          "savedPct": 68.9,
+          "encodeMs": 113
+        },
+        "webp-q80-max-800w (phone gallery tile)": {
+          "bytes": 94470,
+          "savedPct": 82.4,
+          "encodeMs": 62
+        }
+      }
+    },
+    {
+      "label": "repo public/banner.png",
+      "width": 640,
+      "height": 640,
+      "format": "jpeg",
+      "originalBytes": 61435,
+      "variants": {
+        "webp-q80-same-size": {
+          "bytes": 41330,
+          "savedPct": 32.7,
+          "encodeMs": 38
+        },
+        "avif-q50-same-size": {
+          "bytes": 23740,
+          "savedPct": 61.4,
+          "encodeMs": 1046
+        },
+        "jpeg-mozjpeg-q80-same-size": {
+          "bytes": 53512,
+          "savedPct": 12.9,
+          "encodeMs": 34
+        },
+        "webp-q80-max-1200w": {
+          "bytes": 41330,
+          "savedPct": 32.7,
+          "encodeMs": 38
+        },
+        "webp-q80-max-800w (phone gallery tile)": {
+          "bytes": 41330,
+          "savedPct": 32.7,
+          "encodeMs": 37
+        }
+      }
+    }
+  ],
+  "totals": {
+    "originalBytes": 2074992,
+    "webp1200Bytes": 629846,
+    "savedPct": 69.6
+  }
+}

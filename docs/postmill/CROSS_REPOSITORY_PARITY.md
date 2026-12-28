@@ -10,14 +10,14 @@
 |---|---|---|
 | Base branch | `develop` | `main` |
 | Stack | Vite SPA + Netlify functions | Next 15 + React 19 + Netlify functions |
-| Handoff host id | `smartvid` | `go` (`netlify/functions/postmill-session.js`, only the id and header comments differ) |
+| Handoff host id | `smartvid` | `go` (`netlify/functions/postmill-session.mjs`, only the id and header comments differ) |
 | Personalization code path | `src/features/personalization/shared/personalization/` | `src/shared/personalization/` |
 | Real render harness and evidence | `tools/postmill-render-harness/`, `docs/postmill/evidence/render-remix/` | none yet |
 | MuAPI clients | `src/lib/muapi.js` (+ Supabase `muapi-proxy`) | `src/lib/muapi.js`, `packages/studio/src/muapi.js` |
 | Social platforms exposed | 4 | 8 |
 
 ## Same in both (as of this writing)
-`netlify/functions/openverse.js`, `services/postmill/broker/src/server.mjs`, `services/postmill/db/guard.mjs` are byte-identical (compared with `diff -q`). `netlify/functions/postmill-session.js` differs only in the three lines above. Same 43 tests pass in both for the five test files listed in `TEST_REPORT.md`.
+`netlify/functions/openverse.js`, `services/postmill/broker/src/server.mjs`, `services/postmill/db/guard.mjs` are byte-identical (compared with `diff -q`). `netlify/functions/postmill-session.mjs` differs only in the three lines above. Same 43 tests pass in both for the five test files listed in `TEST_REPORT.md`.
 
 ## Commits (same work, different SHAs)
 | Work | remix | OHB |

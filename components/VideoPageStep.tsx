@@ -98,3 +98,54 @@ export function VideoPageStep({
 }
 
 export default VideoPageStep;
+
+/**
+ * Always-visible "Video page" control for a toolbar: the real button when there is media, otherwise one that opens
+ * the page picker with nothing attached, where the image or video can be chosen.
+ */
+export function VideoPageButton({
+  mediaUrl,
+  mediaType = 'image',
+  title,
+  studio,
+  posterUrl,
+  resolveUrl,
+  label = 'Video page',
+  className,
+}: {
+  mediaUrl?: string | null;
+  mediaType?: 'image' | 'video';
+  title?: string;
+  studio?: string;
+  posterUrl?: string | null;
+  resolveUrl?: () => Promise<string | null | undefined>;
+  label?: string;
+  className?: string;
+}) {
+  const { open } = useLandingPagePicker();
+  if (mediaUrl || resolveUrl) {
+    return (
+      <VideoPageStep
+        mediaUrl={mediaUrl}
+        mediaType={mediaType}
+        title={title}
+        studio={studio}
+        posterUrl={posterUrl}
+        resolveUrl={resolveUrl}
+        label={label}
+        className={className}
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      data-video-page-step
+      onClick={() => open({})}
+      title="Make a Video Page: pick a design and choose your image or video"
+      className={className || DEFAULT_CLASS}
+    >
+      {label}
+    </button>
+  );
+}

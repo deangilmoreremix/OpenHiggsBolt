@@ -5,7 +5,7 @@
 Goal: existing SmartVideo customers open the shared Postmill service from smartvid.app (remix) or go.smartvid.app (OHB) without a second signup, and are never merged across the two apps. Owner's requirement (2026-12-17): "there should not be a different login, the original login should log users in so there is no login page and it takes the original login from Clerk". Carried patch `0006-smartvideo-seamless-login` does that (flag `SMARTVIDEO_SSO=1`); see "Seamless login" below.
 
 ## Flow (as coded)
-1. Browser calls the host's `netlify/functions/postmill-session.js` (POST) with its Clerk session. `withClerkAuth` verifies the JWT server side.
+1. Browser calls the host's `netlify/functions/postmill-session.mjs` (POST) with its Clerk session. `withClerkAuth` verifies the JWT server side.
 2. The function requires the Clerk Billing feature `smartvideo_full_access` in the token's `fea` claim, or `legacy_access` in public metadata; otherwise `403 not_entitled`. It also requires a Clerk-**verified** primary email (`403 email_not_verified`). Nothing new is sold or granted.
 3. It signs an Ed25519 (`EdDSA`) JWT with this app's own private key: `iss` = host app id, `aud` = `postmill`, `sub` = Clerk user id, `ent: ['social']`, `exp = iat + 60`, a random `jti`. It returns a URL on the Postmill origin carrying the token. Not configured -> `503 not_configured`.
 4. Broker `GET /sso/handoff` verifies the signature against the **public key registered for `iss`** (`SSO_HOST_APPS`), checks alg, audience, expiry and that `exp - iat` is within the maximum, then sets an HttpOnly, SameSite=Lax, `Secure` cookie (10 minute life) and redirects to Postmill.

@@ -12,7 +12,7 @@ const envExample = read('.env.example')
 const middleware = read('middleware.js')
 
 const sources = [
-  'netlify/functions/postmill-session.js',
+  'netlify/functions/postmill-session.mjs',
   ...readdirSync(join(root, 'src/lib/postmill')).filter((f) => /\.ts$/.test(f)).map((f) => `src/lib/postmill/${f}`),
   ...readdirSync(join(root, 'app/api/postmill')).map((d) => `app/api/postmill/${d}/route.ts`),
   'src/shared/personalization/postmillBridgeConfig.ts',
@@ -53,7 +53,7 @@ describe('postmill host configuration', () => {
   })
 
   it('has no Postmill route that publishes: they only sign tokens and approvals', () => {
-    for (const f of sources.filter((s) => s.startsWith('app/api/postmill/') || s === 'netlify/functions/postmill-session.js')) {
+    for (const f of sources.filter((s) => s.startsWith('app/api/postmill/') || s === 'netlify/functions/postmill-session.mjs')) {
       const code = read(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')
       expect(code).not.toMatch(/publishOne|publishToYouTube|publishToInstagram|schedulePost|\/publish/)
     }

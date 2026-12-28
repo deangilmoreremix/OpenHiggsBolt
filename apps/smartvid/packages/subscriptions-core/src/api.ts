@@ -19,7 +19,7 @@ import type { TaskCreationMetadata } from '@smartvid/task-queue'
 import { decideAutoDownloads } from './auto-download'
 import { dedupeFeedItems } from './feed-items'
 import type { FeedFetcher } from './feed-parser'
-import { resolveFeedFromInput } from './feed-resolver'
+import { resolveFeedFromInput, upgradeYouTubeHandleFeed } from './feed-resolver'
 import { LeaderElection, type LeaderElectionOptions, type MetaStore } from './leader'
 import { FeedCheckScheduler, type FeedCheckSchedulerOptions } from './scheduler'
 import type { SubscriptionsStore } from './store'
@@ -196,7 +196,8 @@ export class SubscriptionsApi {
     return resolveFeedFromInput(input.rawUrl)
   }
 
-  async add(input: SubscriptionCreateInput): Promise<SubscriptionWithItems> {
+  async add(rawInput: SubscriptionCreateInput): Promise<SubscriptionWithItems> {
+    const input = await upgradeYouTubeHandleFeed(rawInput)
     const dup = await this.store.findDuplicateFeed(input.feedUrl)
     if (dup) {
       const err = new Error(SUBSCRIPTION_DUPLICATE_FEED_ERROR)

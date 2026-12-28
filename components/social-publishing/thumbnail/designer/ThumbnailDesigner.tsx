@@ -6,24 +6,34 @@ import type { CanvasAdjustments } from '../thumbnailPrompt';
 import { THUMBNAIL_MAX_BYTES } from '@/lib/thumbnailUpload';
 import {
   addLayer, createProject, designChecks, duplicateLayer, makeImageLayer, makeShapeLayer, makeTextLayer, moveLayer, platformsForCanvas, removeLayer, sanitizeProject, saveVariant, swapBackgroundImage, updateLayer,
-  type DesignBackground, type DesignProject, type ImageLayer, type ImageRole, type Layer, type MoveDirection, type ShapeType,
+  type DesignBackground, type DesignProject, type ImageLayer, type ImageRole, type Layer, type MoveDirection, type ShapeType, type VideoFrameRef,
 } from './model';
 import { exportProject, type ExportFormat } from './exportImage';
+import { brandFamiliesIn, brandFontReady } from './personalized/brandFont';
 import { renderProject, type RenderAssets } from './render';
 import { MAX_UPLOAD_BYTES, canvasSizeFor, cutOutSubject, fileToDataUrl, loadImage, makeMeasure, naturalSize, plannedBackdrop, plannedLook } from './designerAssets';
-import { chip } from './designerUi';
+import { chip, inputStyle } from './designerUi';
 import DesignerStage from './DesignerStage';
+import { alignMany, distributeMany, removeMany, copyLayer, copiedLayer, pasteLayer, type AlignTo } from './layerOps';
+import { duplicateMany, expandToGroups, groupLayers, groupsIn, renameGroup, reorderMany, setHiddenMany, setLockedMany, ungroup } from './groupOps';
 import LayerPanel from './LayerPanel';
 import Inspector from './Inspector';
 import BackgroundControls from './BackgroundControls';
 import EditRegionPanel from './EditRegionPanel';
 import PersonalizePanel from './PersonalizePanel';
+import MyTemplates from './MyTemplates';
+import TemplateLibrary from './TemplateLibrary';
+import { BulkPanel } from './BulkPanel';
+import type { PictureTool } from './PictureTools';
+import { runAiTool, runFreeTool } from './pictureTools';
 import QualityPanel from './QualityPanel';
 import ExportPanel from './ExportPanel';
+import VisualAssetToolsDisclosure from '../../../../src/components/bizintel/visual/VisualAssetToolsDisclosure';
 import SavedDesignsPanel from './SavedDesignsPanel';
 import VideoFramesPanel from './VideoFramesPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { compileThumbnail, isUniformScale, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
+import { restoreBrandFonts } from './personalized/brandFont';
+import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, keepLocked, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type AnimationKind, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 
 export interface DesignerResult {
@@ -56,10 +66,12 @@ export interface ThumbnailDesignerProps {
   /** Open on the "Edit a region" panel. */
   openEditRegion?: boolean;
   onDone: (result: DesignerResult) => void;
+  /** A host that wants the animated GIF (not just the picture): when set, a made GIF can be handed over with its still. */
+  onGifDone?: (result: { gif: Blob; still: Blob; width: number; height: number; project: DesignProject }) => void;
   onCancel?: () => void;
 }
 
-type Tab = 'layers' | 'personalize' | 'video' | 'background' | 'checks';
+type Tab = 'layers' | 'personalize' | 'bulk' | 'video' | 'background' | 'checks';
 const SHAPES: { shape: ShapeType; label: string }[] = [
   { shape: 'arrow', label: 'Arrow' }, { shape: 'circle', label: 'Circle' }, { shape: 'badge', label: 'Badge' }, { shape: 'rect', label: 'Box' }, { shape: 'divider', label: 'Divider' },
 ];
@@ -102,7 +114,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
   );
 }
 
-export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
+export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, openEditRegion, onDone, onGifDone, onCancel }: ThumbnailDesignerProps) {
   // Read the saved design once: both the opening picture and the opening tab come from this one result.
   const [savedDesign] = useState<DesignProject | null>(() => sanitizeProject(initialProject));
   const [project, setProject] = useState<DesignProject>(() => {
@@ -126,6 +138,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [assets, setAssets] = useState<RenderAssets>({});
   const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
+  const [toolBusy, setToolBusy] = useState<string | null>(null);
+  // An uploaded brand font that is not registered in this page (for example a design reopened without its font file) is drawn in the fallback font: say so.
+  const missingBrandFonts = brandFamiliesIn(project).filter((f) => !brandFontReady(f));
   const [editing, setEditing] = useState(false);
   const [editNote, setEditNote] = useState<string | null>(null);
   const [cutOutBusy, setCutOutBusy] = useState(false);
@@ -142,6 +157,11 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const measure = useMemo(() => makeMeasure(), []);
 
   // The template, contact values and picture sizes of the last applied template: lets a new shape be laid out again properly.
+  /** The contact values of the last applied template, so {{fields}} in text resolve for them. */
+  const lastData = useRef<ThumbData | null>(null);
+  /** The motion saved with a template of the user's own, used for its GIF. */
+  const [bulkCustom, setBulkCustom] = useState<{ name: string; project: DesignProject } | null>(null);
+  const [customAnim, setCustomAnim] = useState<AnimationKind | null>(null);
   const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }>; layers: string } | null>(null);
   // Which template record belongs with each design state, so undo and redo bring the template back too (not only its layers).
   const appliedFor = useRef(new WeakMap<DesignProject, typeof applied.current>());
@@ -240,6 +260,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
 
   // ---- layer operations
   const edit = useCallback((id: string, patch: Partial<Layer>) => commit(updateLayer(projectRef.current, id, patch), `${id}:${Object.keys(patch).join(',')}`), [commit]);
+  const addMany = useCallback((layers: Layer[]) => { if (!layers.length) return; commit(layers.reduce((p, l) => addLayer(p, l), projectRef.current)); setSelectedId(layers[0].id); setTab('layers'); }, [commit]);
   const addNew = useCallback((layer: Layer) => { commit(addLayer(projectRef.current, layer)); setSelectedId(layer.id); setTab('layers'); }, [commit]);
   const onDelete = useCallback((id: string) => { commit(removeLayer(projectRef.current, id)); }, [commit]);
   const onDuplicate = useCallback((id: string) => {
@@ -248,6 +269,32 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     commit(r.project);
     setSelectedId(r.id);
   }, [commit]);
+  const [hasCopy, setHasCopy] = useState(() => !!copiedLayer());
+  const [zoom, setZoom] = useState(1);
+  const onCopy = useCallback((id: string) => { if (copyLayer(projectRef.current, id)) setHasCopy(true); }, []);
+  const onPaste = useCallback(() => {
+    const r = pasteLayer(projectRef.current);
+    if (!r.id) return;
+    commit(r.project);
+    setSelectedId(r.id);
+  }, [commit]);
+  const [groupIds, setGroupIds] = useState<string[]>([]);
+  useEffect(() => { setGroupIds((g) => { const keep = g.filter((id) => project.layers.some((l) => l.id === id)); return keep.length === g.length ? g : keep; }); }, [project]);
+  /** Ticking a layer that is in a group ticks the whole group. */
+  const onGroupToggle = useCallback((id: string) => setGroupIds((g) => {
+    const members = expandToGroups(projectRef.current, [id]);
+    return g.includes(id) ? g.filter((x) => !members.includes(x)) : Array.from(new Set([...g, ...members]));
+  }), []);
+  const [handTool, setHandTool] = useState(false);
+  /** Group actions work on whole groups: a ticked member brings its group with it. */
+  const setIds = expandToGroups(project, groupIds);
+  const setLayers = project.layers.filter((l) => setIds.includes(l.id));
+  const sharedGroup = setLayers.length > 0 && setLayers.every((l) => l.groupId && l.groupId === setLayers[0].groupId) ? setLayers[0].groupId as string : null;
+  const anyGrouped = setLayers.some((l) => !!l.groupId);
+  const allLocked = setLayers.length > 0 && setLayers.every((l) => l.locked);
+  const allHidden = setLayers.length > 0 && setLayers.every((l) => l.hidden);
+  const onDeleteMany = useCallback((ids: string[]) => { commit(removeMany(projectRef.current, ids)); setGroupIds([]); setSelectedId(null); }, [commit]);
+
   const onMove = useCallback((id: string, dir: MoveDirection) => commit(moveLayer(projectRef.current, id, dir)), [commit]);
   const onToggle = useCallback((id: string, key: 'locked' | 'hidden') => {
     const layer = projectRef.current.layers.find((l) => l.id === id);
@@ -302,15 +349,17 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   }, [editBackground, readImageFile]);
 
   const [gifFrames, setGifFrames] = useState<string[]>([]);
-  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture') => {
+  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture', ref: VideoFrameRef) => {
     try {
       const img = await loadImage(dataUrl);
       if (!mounted.current) return;
       setAssets((prev) => ({ ...prev, [dataUrl]: img }));
-      if (as === 'background') editBackground({ mode: 'image', imageSrc: dataUrl });
-      else { const { w, h } = naturalSize(img); addNew(makeImageLayer(projectRef.current, dataUrl, w, h, 'photo')); }
+      // The picture and the note of which video moment it is go in together, so undo takes both and a saved design keeps both.
+      const p = projectRef.current;
+      if (as === 'background') commit({ ...p, background: { ...p.background, mode: 'image', imageSrc: dataUrl }, videoFrame: ref }, 'bg:video');
+      else { const { w, h } = naturalSize(img); const layer = makeImageLayer(p, dataUrl, w, h, 'photo'); commit({ ...addLayer(p, layer), videoFrame: ref }); setSelectedId(layer.id); setTab('layers'); }
     } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
-  }, [addNew, editBackground]);
+  }, [commit]);
   const gifGen = useRef(0);
   const chooseGifFrames = useCallback(async (urls: string[]) => {
     const gen = gifGen.current;
@@ -343,8 +392,39 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     }
   }, [assets, edit, selected]);
 
+  /** Runs a picture tool on the selected picture layer: free ones in the browser, AI ones only when chosen. */
+  const runTool = useCallback(async (tool: PictureTool) => {
+    if (!selected || selected.kind !== 'image') return;
+    const img = assets[selected.src];
+    if (!img) { setMessage('Wait for the picture to finish loading, then try again.'); return; }
+    const id = selected.id;
+    const startSrc = selected.src;
+    const isCutout = (tool.kind === 'free' && tool.id === 'cutout_person') || (tool.kind === 'ai' && (tool.id === 'remove_background' || tool.id === 'transparent_cutout'));
+    setMessage(null);
+    setToolBusy(tool.id);
+    try {
+      const dataUrl = tool.kind === 'free' ? await runFreeTool(tool.id, img) : await runAiTool(tool.id, img, tool.note);
+      const next = await loadImage(dataUrl);
+      if (!mounted.current) return;
+      setAssets((prev) => ({ ...prev, [dataUrl]: next }));
+      const { w, h } = naturalSize(next);
+      if (projectRef.current.layers.some((l) => l.id === id && l.kind === 'image' && l.src === startSrc)) {
+        edit(id, isCutout
+          ? { src: dataUrl, naturalW: w, naturalH: h, role: 'subject', outline: 'white', name: 'Subject', fit: 'contain' } as Partial<ImageLayer>
+          : { src: dataUrl, naturalW: w, naturalH: h } as Partial<ImageLayer>);
+      }
+    } catch (err) {
+      if (mounted.current) setMessage(err instanceof Error ? err.message : 'That tool failed. Try again.');
+    } finally {
+      if (mounted.current) setToolBusy(null);
+    }
+  }, [assets, edit, selected]);
+
   // ---- checks and export
-  const warnings = useMemo(() => designChecks(project, measure, { platforms: platformsForCanvas(project.width, project.height) }), [project, measure, project.width, project.height]);
+  // Text may hold {{fields}}. The saved design keeps them; what is drawn, checked and exported is the contact's values.
+  const fieldData = useMemo(() => applied.current?.data ?? lastData.current ?? toThumbData(null, personalization ?? {}), [project, personalization]);
+  const shown = useMemo(() => resolveProjectFields(project, fieldData), [project, fieldData]);
+  const warnings = useMemo(() => designChecks(shown, measure, { platforms: platformsForCanvas(project.width, project.height) }), [shown, measure, project.width, project.height]);
   // Only pictures the design still uses count: an error for a removed layer or replaced background is stale.
   const neededSources = useMemo(
     () => [project.background.mode === 'image' ? project.background.imageSrc : undefined, ...project.layers.filter((l) => l.kind === 'image' && !l.hidden).map((l) => (l as ImageLayer).src)].filter((x): x is string => !!x),
@@ -365,16 +445,18 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     setExporting(true);
     try {
       try { await document.fonts?.ready; } catch { /* fonts API unavailable */ }
-      const p = projectRef.current;
+      const snapshot = projectRef.current; // what is drawn and what is handed back must be the same design, even if it is edited while encoding
+      const p = resolveProjectFields(snapshot, fieldData);
       const needed = neededSources;
       if (needed.some((src) => loadErrors[src])) { setMessage('A picture in this design failed to load. Replace it or upload it as a photo, then export.'); return; }
       if (needed.some((src) => !assets[src])) { setMessage('Wait for the pictures to finish loading, then export again.'); return; }
       const result = await exportProject(p, assets, { format, maxBytes: THUMBNAIL_MAX_BYTES });
       if (!mounted.current) return; // left the designer mid-export: discard the result
+      if (result.fontFallback.length) setMessage(`The brand font ${result.fontFallback.map((f) => f.replace(/^Brand /, '')).join(', ')} could not be loaded, so the default font was used in this picture.`);
       const file = new File([result.blob], `thumbnail-${Date.now()}.${result.type === 'image/png' ? 'png' : result.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: result.type });
       const mb = (file.size / (1024 * 1024)).toFixed(2);
       if (mounted.current) setExported(`${result.width} × ${result.height}, ${result.type === 'image/png' ? 'PNG' : result.type === 'image/webp' ? 'WebP' : 'JPEG'}${result.fellBackFrom ? ' (this browser cannot make WebP, so a JPEG was made)' : ''}, ${mb} MB${result.scaledDown ? ' (made smaller to fit 2 MB)' : ''}`);
-      onDone({ file, dataUrl: result.dataUrl, type: result.type, width: result.width, height: result.height, scaledDown: result.scaledDown, project: p });
+      onDone({ file, dataUrl: result.dataUrl, type: result.type, width: result.width, height: result.height, scaledDown: result.scaledDown, project: snapshot });
     } catch (err) {
       if (mounted.current) setMessage(err instanceof Error && !/tainted|insecure/i.test(err.message) ? err.message : 'The thumbnail could not be exported. A picture in it may come from a site that blocks editing; upload it as a photo instead.');
     } finally {
@@ -384,6 +466,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'personalize', label: 'Personalize' },
+    { id: 'bulk', label: 'Bulk' },
     { id: 'layers', label: 'Layers' },
     { id: 'video', label: 'Video frames' },
     { id: 'background', label: 'Background' },
@@ -418,6 +501,33 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
         ))}
       </div>
 
+      <details className="rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="annotate">
+        <summary className="cursor-pointer text-[11px] font-medium text-white/70" title="Draw attention to parts of the screenshot: boxes, circles, arrows, numbered markers, a spotlight, callouts and the web address. Each one is a layer you can move, resize, turn and recolour.">Annotate a website screenshot</summary>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="toolbar" aria-label="Annotations">
+          {ANNOTATIONS.map((a) => (
+            <button key={a.kind} type="button" title={a.tip} className={addBtn} style={addStyle} data-annotation={a.kind} onClick={() => addMany(makeAnnotationLayers(projectRef.current, a.kind, { text: a.kind === 'url' ? domainOf(applied.current?.data.website ?? '') : undefined }))}>{a.label}</button>
+          ))}
+        </div>
+        <div className="mt-2 border-t pt-2" style={{ borderColor: 'rgba(255,255,255,0.08)' }} data-testid="device-frames">
+          <p className="text-[11px] font-medium text-white/60" title="Places the website screenshot inside a browser window, laptop, phone or tablet. The frame is a few ordinary layers grouped with the screenshot, so you can move, resize or recolour them, and the screenshot picture itself is never changed. Remove the frame to give the screenshot its full space back.">Put the screenshot in a device</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" role="toolbar" aria-label="Device frames">
+            {DEVICES.map((d) => {
+              const shot = findScreenshot(project, selectedId);
+              const on = !!shot && deviceOf(project, shot.id) === d.kind;
+              return (
+                <button key={d.kind} type="button" title={shot ? d.tip : 'Add a website screenshot first (Personalize, then Images)'} disabled={!shot} aria-pressed={on} className={addBtn} style={{ ...addStyle, ...(on ? { outline: '1px solid #22d3ee' } : {}) }} data-device={d.kind}
+                  onClick={() => { if (shot) { commit(applyDeviceFrame(projectRef.current, shot.id, d.kind, { domain: domainOf(applied.current?.data.website ?? '') })); setSelectedId(shot.id); } }}>{d.label}</button>
+              );
+            })}
+            {(() => { const shot = findScreenshot(project, selectedId); return shot && deviceOf(project, shot.id) ? <button type="button" className={addBtn} style={addStyle} data-device="none" onClick={() => { commit(removeDeviceFrame(projectRef.current, shot.id)); setSelectedId(shot.id); }}>Remove frame</button> : null; })()}
+          </div>
+          {!findScreenshot(project, selectedId) && <p className="mt-1 text-[10px] text-white/40" data-testid="device-empty">Add a website screenshot first (Personalize, then Images), then pick a device.</p>}
+        </div>
+      </details>
+
+      {missingBrandFonts.length > 0 && (
+        <p role="status" data-testid="brand-font-notice" className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] text-amber-200" style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.25)' }}><AlertCircle size={13} className="mt-0.5 shrink-0" />The brand font {missingBrandFonts.map((f) => f.replace(/^Brand /, '')).join(', ')} is not loaded in this browser, so that text is drawn in the default font. Upload the font file again in Personalize to use it.</p>
+      )}
       {message && (
         <p role="alert" className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] text-amber-200" style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.25)' }}><AlertCircle size={13} className="mt-0.5 shrink-0" />{message}</p>
       )}
@@ -441,8 +551,43 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll. */}
         <div className="min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start">
-          <DesignerStage project={project} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={apply} onDelete={onDelete} onUndo={undo} onRedo={redo} />
-          <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Arrow keys nudge, Delete removes. Hold Shift to keep proportions or snap the angle.</p>
+          <DesignerStage project={shown} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={(n) => apply(restoreFields(n, projectRef.current))} onDelete={onDelete} onUndo={undo} onRedo={redo} onCopy={onCopy} onPaste={onPaste} zoom={zoom} onZoomChange={setZoom} multiIds={groupIds} onMulti={setGroupIds} onDeleteMany={onDeleteMany} handTool={handTool} />
+          <div className="flex items-center justify-center gap-1" role="group" aria-label="Zoom" data-testid="designer-zoom">
+            {[1, 1.5, 2].map((z) => (
+              <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: zoom === z ? 'rgba(34,211,238,0.18)' : 'rgba(255,255,255,0.05)' }}>{z === 1 ? 'Fit' : `${z * 100}%`}</button>
+            ))}
+            <button type="button" data-testid="hand-tool" aria-pressed={handTool} onClick={() => setHandTool((v) => !v)} title="Hand tool: drag to move around a zoomed canvas. Holding Space or the middle mouse button does the same." className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: handTool ? 'rgba(34,211,238,0.18)' : 'rgba(255,255,255,0.05)' }}>Hand</button>
+            <button type="button" data-testid="reset-view" disabled={zoom === 1} onClick={() => { setZoom(1); setHandTool(false); }} title="Fit the whole canvas and go back to the start position" className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40" style={{ background: 'rgba(255,255,255,0.05)' }}>Reset view</button>
+          </div>
+          {setIds.length > 0 && (
+            <div className="space-y-1.5 rounded-lg p-2" style={{ background: 'rgba(34,211,238,0.06)', border: '1px solid rgba(34,211,238,0.2)' }} data-testid="group-actions">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <p className="text-[11px] text-white/70">{setIds.length} selected{setIds.length < 2 ? ': drag a box round more layers, or Shift-click, to select several' : ''}</p>
+                {sharedGroup && (
+                  <label className="flex items-center gap-1 text-[10px] text-white/50">Group name
+                    <input data-testid="group-name" value={setLayers[0].groupName ?? ''} maxLength={40} onChange={(e) => commit(renameGroup(projectRef.current, sharedGroup, e.target.value), `group-name-${sharedGroup}`)} className="w-28 rounded-md px-1.5 py-0.5 text-[11px]" style={inputStyle} />
+                  </label>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {([
+                  ['Group', 'group', setIds.length >= 2 && !sharedGroup, () => { const g = groupLayers(projectRef.current, setIds); if (g.groupId) commit(g.project); }],
+                  ['Ungroup', 'ungroup', anyGrouped, () => { let q = projectRef.current; for (const g of groupsIn(q)) if (g.ids.some((id) => setIds.includes(id))) q = ungroup(q, g.id); commit(q); }],
+                  ['Duplicate', 'duplicate', true, () => { const d = duplicateMany(projectRef.current, setIds); if (d.ids.length) { commit(d.project); setGroupIds(d.ids.length >= 2 ? d.ids : []); setSelectedId(d.ids[d.ids.length - 1]); } }],
+                  [allLocked ? 'Unlock' : 'Lock', 'lock', true, () => commit(setLockedMany(projectRef.current, setIds, !allLocked))],
+                  [allHidden ? 'Show' : 'Hide', 'hide', true, () => commit(setHiddenMany(projectRef.current, setIds, !allHidden))],
+                  ['Forward', 'forward', true, () => commit(reorderMany(projectRef.current, setIds, 'forward'))],
+                  ['Backward', 'backward', true, () => commit(reorderMany(projectRef.current, setIds, 'backward'))],
+                  ['To front', 'front', true, () => commit(reorderMany(projectRef.current, setIds, 'front'))],
+                  ['To back', 'back', true, () => commit(reorderMany(projectRef.current, setIds, 'back'))],
+                ] as Array<[string, string, boolean, () => void]>).map(([label, id, on, run]) => (
+                  <button key={id} type="button" data-testid={`group-${id}`} disabled={!on} onClick={run} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: 'rgba(255,255,255,0.05)' }}>{label}</button>
+                ))}
+                <button type="button" onClick={() => { setGroupIds([]); setSelectedId(null); }} className="rounded-lg px-2 py-1 text-[11px] text-white/60 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Clear selection</button>
+              </div>
+            </div>
+          )}
+          <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Drag a box round several layers to select them; Shift-click adds and Ctrl-click toggles. Hold Space to move the view, Ctrl and the wheel zooms. Arrow keys nudge, Delete removes.</p>
         </div>
 
         <div className="min-w-0 space-y-3 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
@@ -453,19 +598,45 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           </div>
 
           <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
-              <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(next) }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
+              <TemplateLibrary project={project} refreshKey={tab} bulkName={bulkCustom?.name ?? null} onUseInBulk={(d) => { setBulkCustom(d ? { name: d.name, project: structuredClone(d.project) } : null); if (d?.fonts) void restoreBrandFonts(d.fonts).catch(() => { /* the default type is used */ }); if (d) setMessage(`Bulk will use your template "${d.name}". Open the Bulk tab to choose the contacts.`); }} onOpen={(p, anim) => { applied.current = null; lastData.current = null; gifGen.current += 1; setGifFrames([]); setCustomAnim((anim as AnimationKind | null) ?? null); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
+              <MyTemplates refreshKey={tab} onOpen={(p) => { applied.current = null; lastData.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
+              <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { lastData.current = info.data; const out = info.keepLocked ? keepLocked(project, next) : next; applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(out) }; commit(out); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
+            </div>
+          <div role="tabpanel" id="designer-panel-bulk" aria-labelledby="designer-tab-bulk" hidden={tab !== 'bulk'}>
+              <BulkPanel custom={bulkCustom} template={applied.current?.template ?? null} baseData={applied.current?.data ?? null} width={project.width} height={project.height} measure={measure} />
             </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
-              <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void chooseGifFrames(u)} />
+              <VideoFramesPanel videoUrl={videoUrl} savedFrame={project.videoFrame ?? null} onUseBackground={(u, r) => void fromVideoFrame(u, 'background', r)} onUsePicture={(u, r) => void fromVideoFrame(u, 'picture', r)} onUseForGif={(u) => void chooseGifFrames(u)} />
             </div>
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
               <PlayButtonPanel project={project} brand={applied.current?.data.brandColor} onChange={(n) => commit(n, 'play-button')} />
-              <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} />
+              <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} onCopy={onCopy} groupIds={groupIds} onGroupToggle={onGroupToggle} />
+              {groupIds.length > 0 && (
+                <div className="space-y-1.5 rounded-lg p-2" style={{ background: 'rgba(34,211,238,0.06)', border: '1px solid rgba(34,211,238,0.2)' }} data-testid="align-actions">
+                  <p className="text-[11px] text-white/70">{groupIds.length} ticked{groupIds.length < 2 ? ': tick another to align or spread them' : ''}</p>
+                  {groupIds.length >= 2 && (
+                    <div className="flex flex-wrap gap-1">
+                      {([['left', 'Left'], ['center', 'Centre'], ['right', 'Right'], ['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']] as const).map(([to, label]) => (
+                        <button key={to} type="button" onClick={() => commit(alignMany(projectRef.current, groupIds, to))} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white" style={{ background: 'rgba(255,255,255,0.05)' }}>{label}</button>
+                      ))}
+                      <button type="button" disabled={groupIds.length < 3} title={groupIds.length < 3 ? 'Needs three layers' : undefined} onClick={() => commit(distributeMany(projectRef.current, groupIds, 'x'))} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: 'rgba(255,255,255,0.05)' }}>Spread across</button>
+                      <button type="button" disabled={groupIds.length < 3} title={groupIds.length < 3 ? 'Needs three layers' : undefined} onClick={() => commit(distributeMany(projectRef.current, groupIds, 'y'))} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: 'rgba(255,255,255,0.05)' }}>Spread down</button>
+                    </div>
+                  )}
+                  <div className="flex gap-1">
+                    <button type="button" onClick={() => { commit(removeMany(projectRef.current, groupIds)); setGroupIds([]); }} className="rounded-lg px-2 py-1 text-[11px] text-red-300 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Delete ticked</button>
+                    <button type="button" onClick={() => setGroupIds([])} className="rounded-lg px-2 py-1 text-[11px] text-white/60 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Clear ticks</button>
+                  </div>
+                </div>
+              )}
+              {hasCopy && (
+                <button type="button" data-testid="paste-layer" onClick={onPaste} className="w-full rounded-lg px-3 py-1.5 text-[11px] font-medium text-white/80 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Paste copied layer</button>
+              )}
               {selected && (
                 <div className="pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
                   {selected.locked && <p className="mb-2 text-[10px] text-white/40">This layer is locked: unlock it to move it on the canvas.</p>}
-                  <Inspector layer={selected} onChange={(patch) => edit(selected.id, patch)} onCutOut={selected.kind === 'image' ? cutOut : undefined} cutOutBusy={cutOutBusy} />
+                  <Inspector layer={selected} onChange={(patch) => edit(selected.id, patch)} onCutOut={selected.kind === 'image' ? cutOut : undefined} cutOutBusy={cutOutBusy} onTool={selected.kind === 'image' ? runTool : undefined} toolBusy={toolBusy} />
                 </div>
               )}
             </div>
@@ -477,7 +648,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           )}
           {tab === 'checks' && (
             <div role="tabpanel" id="designer-panel-checks" aria-labelledby="designer-tab-checks" className="space-y-2" data-testid="designer-checks">
-              <QualityPanel project={project} measure={measure} />
+              <QualityPanel project={shown} measure={measure} />
               {warnings.length === 0 && brokenPictures.length === 0 && (
                 <p className="flex items-center gap-2 text-[11px] text-emerald-300"><CheckCircle2 size={13} />Looks good: text fits, is readable and stays inside the safe area.</p>
               )}
@@ -496,9 +667,10 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
 
       <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setTab(p.layers.length > 0 ? 'layers' : 'personalize'); }} />
-      <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={gifPictureProblem} />
+      <ExportPanel videoFrames={gifFrames} project={shown} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? customAnim} pictureProblem={gifPictureProblem} onGifStart={() => projectRef.current} onUseGif={onGifDone ? (r, from) => onGifDone({ gif: r.gif, still: r.still, width: r.settings.width, height: r.settings.height, project: (from as DesignProject | null) ?? projectRef.current }) : undefined} />
+      <VisualAssetToolsDisclosure accent="#22d3ee" />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
-        <PhonePreview project={project} assets={assets} />
+        <PhonePreview project={shown} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <div role="radiogroup" aria-label="File format" className="flex gap-1">
@@ -516,7 +688,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
       <div className="rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
         <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-white/30">How it will look</p>
-        <ThumbnailPlatformPreview project={project} assets={assets} />
+        <ThumbnailPlatformPreview project={shown} assets={assets} />
       </div>
     </div>
   );

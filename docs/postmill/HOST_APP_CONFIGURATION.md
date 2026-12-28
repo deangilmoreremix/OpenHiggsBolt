@@ -105,7 +105,7 @@ Derived by grepping the host code (`netlify/functions/postmill-*.js`, `_shared/p
 |---|---|
 | Neither `.env.example` mentioned any Postmill variable (only the broker side was templated in `deploy/env.hosts.example`, which has 6 of the ~25 host variables) | Both `.env.example` files now list every host variable by name (no values), with build-time and runtime grouping |
 | The public bridge key, bridge origins and service origin are inlined into the bundle / middleware output; Netlify's secrets scan fails a deploy that finds a configured value in its output (the same failure already documented for `CLERK_ISSUER_URL`) | Added to `SECRETS_SCAN_OMIT_KEYS` in both `netlify.toml` files (public values only) |
-| `POSTMILL_HOST_APP` defaults to `smartvid` in OHB's copy of `postmill-session.js` too | Documented as required on OHB (`go`); not changed in code (a default of `go` would silently change behaviour; the preflight and the table above catch it) |
+| `POSTMILL_HOST_APP` defaults to `smartvid` in OHB's copy of `postmill-session.mjs` too | Documented as required on OHB (`go`); not changed in code (a default of `go` would silently change behaviour; the preflight and the table above catch it) |
 | `deploy/preflight.mjs` `checkHost` accepts an **unset** `POSTMILL_HOST_APP` for OHB although the function then signs as `smartvid` | Documented (OHB must set `go`); the script belongs to the deploy package and was not edited |
 | `deploy/env.hosts.example` omits the approval, spend, agent and paid-generation variables | Documented here; that file belongs to the deploy package and was not edited |
 

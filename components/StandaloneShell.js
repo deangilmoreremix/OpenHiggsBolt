@@ -13,6 +13,11 @@ import { AiAssistantProvider } from '@/components/AiAssistantProvider';
 import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from './studio-tooltips/StudioTooltips';
 import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
+import { createPortal } from 'react-dom';
+import LatestCreationVideoPage from '@/components/LatestCreationVideoPage';
+import ToolbarVideoPage from '@/components/ToolbarVideoPage';
+import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
+import { PERSONALIZE_CHROME_STUDIOS } from '@/shared/personalization/latestCreation';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
 import { saveCompletedToAccount } from '../src/lib/accountGenerations.js';
 import { useAuthConfig } from '@/lib/authConfig';
@@ -26,8 +31,20 @@ import GoViralGate from '@/access/GoViralGate';
 import { getCommonCopy } from '../lib/locales';
 import { muapiAuthMessage, isMuapiKeyAuthMessage } from '../lib/muapiAuthMessage';
 import { shouldPromptForKeys } from '../lib/firstLoginKeyPrompt';
-import { TAB_GROUPS, groupItemIds } from './studioMenuGroups';
+import { Maximize2, Menu } from 'lucide-react';
+import StudioSidebar from './StudioSidebar';
+import { useStudioFocus } from './studioFocus';
 import { openVideoPageFor, normalizeVideo } from '@/src/lib/landingPages/handoff.js';
+import { useNotification } from '@/components/NotificationProvider';
+import { studioCategory } from '@/lib/notifications/studioEvents';
+import NotificationBell from '@/components/notifications/NotificationBell';
+import { installMuapiHooks } from '@/lib/notifications/muapiHooks';
+
+// Install MuAPI generation hooks once (client side only) so every studio's
+// generation job is recorded in the unified notification center.
+if (typeof window !== 'undefined') installMuapiHooks();
+
+const IS_CLERK_ENABLED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 import { LandingPagePickerProvider, LandingPageAction, OPEN_VIDEO_PAGES_EVENT } from '../src/apps/video-pages/LandingPagePicker';
 
 // Lazily load the heavy `studio` package so its many studio modules are not
@@ -55,16 +72,20 @@ const EditStudio = loadStudio('EditStudio');
 const DesignAgentStudio = dynamic(() => import('../src/apps/design-agent/DesignAgent'), { ssr: false });
 const VFXStudio = dynamic(() => import('../src/apps/vfx-studio/VFXStudio'), { ssr: false });
 const SmartWarmupAIStudio = dynamic(() => import('./SmartWarmupAIStudio'), { ssr: false });
+const SmartChatStudio = dynamic(() => import('./SmartChatStudio'), { ssr: false });
 const GoAiStudioPanel = dynamic(() => import('../src/apps/go-ai-studio/GoAiStudioPanel'), { ssr: false });
 const GoAiViralStudio = dynamic(() => import('../src/apps/go-ai-viral/GoAiViralStudio'), { ssr: false });
 const MotionDirectorEntry = dynamic(() => import('../src/apps/motion-director/MotionStudio'), { ssr: false });
-const Storyboard = dynamic(() => import('../src/apps/storyboard/Storyboard'), { ssr: false });
+const Storyboard = dynamic(() => import('../src/apps/storyboard/StoryboardFrame'), { ssr: false });
 const ZackDStudio = dynamic(() => import('../src/apps/zackd/ZackD'), { ssr: false });
+const MicroDramaStudio = dynamic(() => import('../src/apps/microdrama/MicroDramaStudio'), { ssr: false });
 const VideoOutreachStudio = dynamic(() => import('../src/apps/video-outreach/VideoOutreachStudio'), { ssr: false });
 const ThumbnailStudio = dynamic(() => import('../src/apps/thumbnail-studio/ThumbnailStudio'), { ssr: false });
 const LibraryStudio = dynamic(() => import('../src/apps/library/Library'), { ssr: false });
 const SmartDownloaderStudio = dynamic(() => import('../src/apps/smartdownloader/SmartDownloader'), { ssr: false });
 const AgentSDRStudio = dynamic(() => import('../src/apps/agentsdr/AgentSDR'), { ssr: false });
+const SmartReportsStudio = dynamic(() => import('../src/apps/smartreports/SmartReports'), { ssr: false });
+const SmartSalesStudio = dynamic(() => import('../src/apps/smartsales/SmartSales'), { ssr: false });
 
 // ── Shared Personalization Modal trigger ─────────────────────────────────────
 //
@@ -113,24 +134,22 @@ const renderCaptionAction = ({ videoUrl, className, children } = {}) =>
 // The prompt-bar control. It matches the other prompt controls (Draw, Recipes,
 // Library) and, unlike the result-area buttons below, is always rendered.
 // Studios ask for it with `renderPersonalizeAction(options, { placement: 'toolbar' })`.
-const PERSONALIZE_TOOLBAR_CLASS =
-  'h-[38px] px-4 flex items-center gap-2 rounded-md border border-[#22d3ee]/40 bg-[#16161a]/60 hover:bg-[#202026]/80 text-[#22d3ee]/80 hover:text-[#22d3ee] text-xs font-semibold whitespace-nowrap shadow-inner transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[#22d3ee]/30';
-const PERSONALIZE_TOOLBAR_DISABLED_CLASS = 'opacity-50 cursor-not-allowed hover:bg-[#16161a]/60';
-const personalizeToolbar = (options) => (
-  <PersonalizeToolbarAction
-    options={options}
-    className={PERSONALIZE_TOOLBAR_CLASS}
-    disabledClassName={PERSONALIZE_TOOLBAR_DISABLED_CLASS}
-  >
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
-    </svg>
-    Personalize
-  </PersonalizeToolbarAction>
+const personalizeToolbar = (options, context) => (
+  <>
+    <PersonalizeToolbarAction
+      options={options}
+      className={PERSONALIZE_TOOLBAR_CLASS}
+    >
+      <PersonalizeSparkIcon />
+      Personalize
+    </PersonalizeToolbarAction>
+    {/* A studio that draws its own Video page button asks for `videoPage: false`. */}
+    {context?.videoPage !== false && <ToolbarVideoPage options={options} />}
+  </>
 );
 const isToolbarPlacement = (context) => context?.placement === 'toolbar';
 
-const renderPersonalizeAction = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
+const renderPersonalizeAction = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options, context) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS}>
       Personalize
@@ -140,7 +159,7 @@ const renderPersonalizeAction = (options, context) => isToolbarPlacement(context
   </>
 );
 
-const renderPersonalizeActionVideo = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
+const renderPersonalizeActionVideo = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options, context) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS_VIDEO}>
       Personalize
@@ -150,7 +169,7 @@ const renderPersonalizeActionVideo = (options, context) => isToolbarPlacement(co
   </>
 );
 
-const renderPersonalizeActionOverlay = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options) : (
+const renderPersonalizeActionOverlay = (options, context) => isToolbarPlacement(context) ? personalizeToolbar(options, context) : (
   <>
     <PersonalizeVideoAction options={options} className={PERSONALIZE_TRIGGER_CLASS_OVERLAY}>
       Personalize
@@ -172,6 +191,7 @@ const TABS = [
   { id: 'cinema',  label: 'Cinema Studio' },
   { id: 'storyboard', label: 'Storyboard' },
   { id: 'zackd', label: 'Zack D Studio' },
+  { id: 'microdrama', label: 'AI Micro Drama' },
   { id: 'marketing', label: 'Marketing Studio' },
   { id: 'motion-director', label: 'Motion Director' },
   { id: 'recast', label: 'Body Swap' },
@@ -180,8 +200,11 @@ const TABS = [
   { id: 'agents', label: 'Agents' },
   { id: 'design-agent', label: 'Design Agent' },
   { id: 'vfx-studio', label: 'VFX Studio' },
+  { id: 'smartchat', label: 'SmartChat' },
   { id: 'smartwarmupai', label: 'SmartWarmupAI' },
   { id: 'agentsdr', label: 'SmartAgentSDR' },
+  { id: 'smartreports', label: 'SmartReports' },
+  { id: 'smartsales', label: 'SmartSales AI' },
   { id: 'thumbnail-studio', label: 'Thumbnail Studio' },
   { id: 'ai-influencer', label: 'AI Influencer Studio' },
   { id: 'go-ai-viral', label: 'GO-Viral' },
@@ -192,6 +215,11 @@ const TABS = [
 ];
 
 function SignOutButton() {
+  if (!IS_CLERK_ENABLED) return null;
+  return <SignOutButtonAuthed />;
+}
+
+function SignOutButtonAuthed() {
   const { signOut } = useClerk();
   return (
     <button
@@ -212,13 +240,16 @@ function SignOutButton() {
 const SLUG_TO_TAB = {
   image: 'image', 'brand-studio': 'brand-studio', video: 'video', edit: 'edit', audio: 'audio', clipping: 'clipping',
   'vibe-motion': 'motion-control', 'motion-control': 'motion-control', lipsync: 'lipsync', cinema: 'cinema',
-  storyboard: 'storyboard', zackd: 'zackd', marketing: 'marketing', 'motion-studio': 'motion-director', 'motion-director': 'motion-director', recast: 'recast', layers: 'layers',
+  storyboard: 'storyboard', zackd: 'zackd', microdrama: 'microdrama', 'microdrama-studio': 'microdrama', marketing: 'marketing', 'motion-studio': 'motion-director', 'motion-director': 'motion-director', recast: 'recast', layers: 'layers',
   workflows: 'workflows', agents: 'agents', 'design-agent': 'design-agent',
   'vfx-studio': 'vfx-studio',
   smartwarmupai: 'smartwarmupai',
+  smartchat: 'smartchat',
   agentsdr: 'agentsdr',
+  smartreports: 'smartreports',
+  smartsales: 'smartsales',
   'music-studio': 'audio', 'thumbnail-studio': 'thumbnail-studio', 'video-pages': 'image', library: 'library', 'smartdownloader': 'smartdownloader', 'video-outreach': 'video-outreach', 'outreach': 'video-outreach', // Video Pages is a window now (see LandingPagePickerProvider): an old link lands in Image Studio and opens it
-  'muapi-studio': 'muapi-studio',
+  'go-ai-studio': 'muapi-studio', 'muapi-studio': 'muapi-studio',
   'ai-influencer': 'ai-influencer',
   // Publishing is a modal opened from each image/video studio now; old links land in Image Studio.
   'social-publishing': 'image',
@@ -229,13 +260,18 @@ const SLUG_TO_TAB = {
   skills: 'skills',
 };
 
+// Tabs whose address differs from their id. The old address is redirected in next.config.mjs.
+// Keep in step with the matching entry in SLUG_TO_TAB.
+const TAB_SLUG = { 'muapi-studio': 'go-ai-studio' };
+const studioPath = (tabId) => `/studio/${TAB_SLUG[tabId] || tabId}`;
+
 // Upstream-matching studios that stay mounted (hidden) after their first visit,
 // so a generation keeps running and reports back while the user is in another
 // studio — upstream's persistent background generation. Non-matching studios
 // keep their mount-on-active behaviour.
 const PERSISTENT_STUDIO_TABS = [
   'image', 'video', 'clipping', 'motion-control', 'lipsync', 'cinema',
-  'audio', 'marketing', 'recast', 'layers', 'workflows', 'agents', 'ai-influencer', 'zackd', 'edit',
+  'audio', 'marketing', 'recast', 'layers', 'workflows', 'agents', 'ai-influencer', 'zackd', 'microdrama', 'edit',
 ];
 
 const NOTIFICATIONS_STORAGE_KEY = 'open_gen_notifications_v1';
@@ -266,11 +302,48 @@ const persistNotifications = (notifications) => {
   }
 };
 
-export default function StandaloneShell({ embedded = false, initialTab = null, demoMode = false, templateData = null, locale = 'en' } = {}) {
+// Reads a JSON API response without ever surfacing a raw parse error. When the
+// host returns an HTML error page instead (e.g. a 504 timeout), callers get a
+// readable message rather than "Unexpected token '<' ... is not valid JSON".
+async function readJsonResponse(res) {
+  const text = await res.text();
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    const busy = res.status === 502 || res.status === 503 || res.status === 504;
+    return {
+      ok: false,
+      error: busy
+        ? 'The server took too long to respond. Please wait a moment and try again.'
+        : `Unexpected server response (${res.status}). Please try again.`,
+    };
+  }
+}
+
+export default function StandaloneShell(props = {}) {
+  if (!IS_CLERK_ENABLED) {
+    return <StandaloneShellInner {...props} authLoaded={true} isSignedIn={false} />;
+  }
+  return <StandaloneShellClerk {...props} />;
+}
+
+function StandaloneShellClerk(props) {
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  return <StandaloneShellInner {...props} authLoaded={authLoaded} isSignedIn={isSignedIn} />;
+}
+
+function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = false, templateData = null, locale = 'en', authLoaded = true, isSignedIn = false } = {}) {
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
-  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  // Unified notification bus: no-op when rendered outside <NotificationProvider>.
+  let emit, emitNotification;
+  try {
+    ({ emit, emitNotification } = useNotification());
+  } catch {
+    emit = () => {};
+    emitNotification = async () => null;
+  }
   const { openUpgradeModal } = useSmartVideoAccess();
   const auth = useAuthConfig();
   const slug = params?.slug || []; 
@@ -329,21 +402,17 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
   const [settingsKeyInput, setSettingsKeyInput] = useState('');
   const [settingsOpenaiInput, setSettingsOpenaiInput] = useState('');
   const settingsClosedAt = useRef(0);
+  // RequestIds already persisted to the notification center (dedupe guard).
+  const persistedGenerations = useRef(new Set());
   const [authError, setAuthError] = useState(null);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
-  const tabNavRef = useRef(null);
   const [hasMounted, setHasMounted] = useState(false);
-  // Keep the open studio's tab visible in the scrolling tab row (the header
-  // only renders once mounted, so re-run when it appears).
-  useEffect(() => {
-    const nav = tabNavRef.current;
-    const btn = nav?.querySelector(`[data-tab="${activeTab}"]`);
-    if (!nav || !btn) return;
-    const left = btn.offsetLeft - nav.offsetLeft;
-    if (left < nav.scrollLeft || left + btn.offsetWidth > nav.scrollLeft + nav.clientWidth) {
-      nav.scrollLeft = Math.max(0, left - nav.clientWidth / 2 + btn.offsetWidth / 2);
-    }
-  }, [activeTab, hasMounted, isHeaderVisible]);
+  const [personalizeSlot, setPersonalizeSlot] = useState(null);
+  // Side menu and full-screen studio mode. The embedded landing demo never goes full screen.
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const studioFocus = useStudioFocus(activeTab, !embedded && !demoMode);
+  const showChrome = isHeaderVisible && !studioFocus.hidden;
+  useEffect(() => { setMobileMenuOpen(false); }, [activeTab, showChrome]);
   // Drag and Drop State
   const [isDragging, setIsDragging] = useState(false);
   const [droppedFiles, setDroppedFiles] = useState(null);
@@ -369,11 +438,17 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
     const now = Date.now();
     const id = `notif-${now}-${Math.random()}`;
     const entry = { ...notif, id, expiresAt: now + NOTIFICATION_TTL_MS };
-    setNotifications((previous) => [
-      ...previous.filter((notification) => notification.expiresAt > now),
-      entry,
-    ].slice(-MAX_VISIBLE_NOTIFICATIONS));
-  }, []);
+    // Only surface a local toast when the user is away from the page; when the
+    // tab is visible the persistent notification center handles it.
+    if (typeof document === 'undefined' || document.hidden) {
+      setNotifications((previous) => [
+        ...previous.filter((notification) => notification.expiresAt > now),
+        entry,
+      ].slice(-MAX_VISIBLE_NOTIFICATIONS));
+    }
+    // Flow generation toasts through the unified bus.
+    emit('generation:toast', { ...entry, dedupe: id });
+  }, [emit]);
 
   const dismissNotification = useCallback((id) => {
     setNotifications((previous) => previous.filter((notification) => notification.id !== id));
@@ -439,14 +514,14 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
     // Leaving a dedicated route (e.g. /workflow/[id]) needs a real transition:
     // its route params (params.id) would otherwise stay stale after pushState.
     if (!window.location.pathname.startsWith('/studio')) {
-      router.push(`/studio/${tabId}`);
+      router.push(studioPath(tabId));
       return;
     }
     // Same-page navigation (upstream behaviour): router.push to another
     // /studio/<tab> value remounts the whole route segment, which unmounted
     // every studio and dropped in-flight generations. pushState keeps the shell
     // mounted; the popstate listener below handles back/forward.
-    window.history.pushState(null, '', `/studio/${tabId}`);
+    window.history.pushState(null, '', studioPath(tabId));
     setActiveTab(tabId);
   };
 
@@ -548,6 +623,20 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       byTab[tabId] = {
         onGenerationStart: () => {
           setGenerationCounts((previous) => ({ ...previous, [tabId]: (previous[tabId] || 0) + 1 }));
+          try {
+            void emitNotification({
+              type: 'generation_started',
+              category: studioCategory(tabId),
+              title: `${tabLabel(tabId)} generation started`,
+              summary: `Your ${tabId} generation is running`,
+              priority: 'low',
+              actionUrl: `/studio/${tabId}`,
+              resourceType: 'generation',
+              dedupe: `gen-start:${tabId}:${Math.floor(Date.now() / 60000)}`,
+            });
+          } catch {
+            // Notification persistence is optional.
+          }
         },
         onGenerationEnd: () => {
           setGenerationCounts((previous) => {
@@ -564,6 +653,27 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
           // Every studio's finished result also goes to the account (the Library tab lists them).
           void saveCompletedToAccount(tabId, data);
           pushNotification({ type: 'success', tabId, label: tabLabel(tabId), resultUrl: data?.url || null, resultKind: data?.type === 'image' || data?.type === 'video' ? data.type : undefined });
+          // Persist to the notification center. Shared dedupe key with muapiHooks
+          // (gen-job:<requestId>) prevents duplicate rows when both fire.
+          const requestId = data?.requestId ?? data?.id ?? data?.url;
+          if (requestId && !persistedGenerations.current.has(requestId)) {
+            persistedGenerations.current.add(requestId);
+            try {
+              void emitNotification({
+                type: 'generation_complete',
+                category: studioCategory(tabId),
+                title: `${tabLabel(tabId)} generation complete`,
+                summary: `Your ${tabId} result is ready`,
+                priority: 'normal',
+                actionUrl: `/studio/${tabId}`,
+                resourceType: 'generation',
+                resourceId: requestId,
+                dedupe: `gen-job:${requestId}`,
+              });
+            } catch {
+              // Notification persistence is optional; local toast still renders.
+            }
+          }
         },
         onGenerationError: (errorOrMessage) => {
           const message = typeof errorOrMessage === 'string'
@@ -571,11 +681,25 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
             : (errorOrMessage?.message || errorOrMessage?.error || String(errorOrMessage || 'Generation failed'));
           pushNotification({ type: 'error', tabId, label: tabLabel(tabId), message });
           if (apiKeyRef.current) void fetchBalance(apiKeyRef.current);
+          try {
+            void emitNotification({
+              type: 'generation_failed',
+              category: studioCategory(tabId),
+              title: `${tabLabel(tabId)} generation failed`,
+              summary: message,
+              priority: 'high',
+              actionUrl: `/studio/${tabId}`,
+              resourceType: 'generation',
+              dedupe: `gen-fail:${tabId}:${Math.floor(Date.now() / 60000)}`,
+            });
+          } catch {
+            // Notification persistence is optional.
+          }
         },
       };
     }
     return byTab;
-  }, [fetchBalance, pushNotification, tabLabel]);
+  }, [fetchBalance, pushNotification, tabLabel, emitNotification]);
 
   const activeGenerations = TABS
     .filter((tab) => generationCounts[tab.id] > 0)
@@ -690,7 +814,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
           credentials: 'same-origin',
           body: JSON.stringify({ key: trimmed }),
         });
-        const muData = await muRes.json();
+        const muData = await readJsonResponse(muRes);
         if (!muRes.ok || !muData.ok) {
           throw new Error(muData.error || 'Failed to save MuAPI key');
         }
@@ -901,7 +1025,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
 
   return (
     <div 
-      className="h-screen bg-[#030303] flex flex-col overflow-hidden text-white relative"
+      className="h-screen bg-[#030303] flex overflow-hidden text-white relative"
       onDragOver={handleDragOver}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
@@ -924,11 +1048,53 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
         </div>
       )}
 
+      {showChrome && (
+        <StudioSidebar
+          activeTab={activeTab}
+          onSelect={handleTabChange}
+          showLibrary={!demoMode && isSignedIn}
+          academyActive={pathname === '/academy'}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      <div className="flex-1 min-w-0 flex flex-col">
+      {/* Full screen: one slim strip brings the menu back. It takes its own row, so it never covers a studio's controls. */}
+      {isHeaderVisible && studioFocus.hidden && (
+        <div className="flex-shrink-0 h-9 flex items-center gap-1 pr-3" data-testid="studio-focus-bar">
+          <button type="button" onClick={studioFocus.toggle} aria-label="Show menu and top bar" title="Show menu (Shift+F)"
+            className="self-stretch flex items-center gap-1.5 rounded-br-xl border-b border-r border-white/10 bg-[#0f0f12] px-3 text-xs font-semibold text-white/80 hover:text-white">
+            <Menu size={14} aria-hidden="true" />
+            Menu
+          </button>
+          <div className="flex min-w-0 items-center gap-1 [&_button]:!py-1 [&_button]:!text-[11px]">
+            {!demoMode && <NotificationBell />}
+            <PreviewModeBadge />
+            <div ref={setPersonalizeSlot} className="flex items-center" data-testid="studio-personalize-header-slot" />
+          </div>
+        </div>
+      )}
       {/* Header */}
-      {isHeaderVisible && (
+      {showChrome && (
         <header className="flex-shrink-0 h-14 border-b border-white/[0.03] flex items-center justify-between px-3 md:px-6 bg-black/20 backdrop-blur-md z-40 gap-2 md:gap-4">
           {/* Left: Logo */}
           <div className="flex-shrink-0 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open studio menu"
+              className="md:hidden w-9 h-9 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center"
+            >
+              <Menu size={18} aria-hidden="true" />
+            </button>
+            {studioFocus.focusRoute && (
+              <button type="button" onClick={studioFocus.toggle} aria-label="Hide menu and top bar (full screen)" title="Full screen (Shift+F)"
+                className="h-9 px-2 rounded-lg border border-white/10 bg-white/5 text-white/80 hover:text-white flex items-center gap-1.5 text-xs font-semibold">
+                <Maximize2 size={14} aria-hidden="true" />
+                <span className="hidden lg:inline">Full screen</span>
+              </button>
+            )}
             <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
@@ -937,84 +1103,11 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
             <span className="text-sm font-bold tracking-tight hidden sm:block">SmartVideo GO</span>
           </div>
 
-          {/* Center: studio links in the order a user makes a video, with fade edges */}
-          <div className="flex-1 min-w-0 mx-1 sm:mx-6 relative overflow-hidden h-full flex items-center justify-start">
-            <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[#030303] to-transparent pointer-events-none z-10" />
-
-             <nav
-               ref={tabNavRef}
-               aria-label="Studios"
-               onWheel={(e) => {
-                 // A mouse wheel scrolls vertically; turn it into a sideways
-                 // scroll so every studio tab is reachable without a trackpad.
-                 const el = e.currentTarget;
-                 if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
-                   el.scrollLeft += e.deltaY;
-                 }
-               }}
-               className="flex items-center gap-4 overflow-x-auto scrollbar-none w-full h-full pl-8 pr-8"
-             >
-               {TAB_GROUPS.map((group, index) => (
-                 <div key={group.id} role="group" aria-label={group.label} className="flex items-center gap-4 h-full flex-shrink-0">
-                   {index > 0 && <span aria-hidden="true" className="h-4 w-px bg-white/10 flex-shrink-0" />}
-                   <span className="text-[10px] font-bold uppercase tracking-wider text-white/25 flex-shrink-0 select-none">{group.label}</span>
-                   {groupItemIds(group).map((id) => (
-                     <button
-                       key={id}
-                       data-tab={id}
-                       onClick={() => handleTabChange(id)}
-                       className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
-                         activeTab === id
-                           ? 'text-[#22d3ee]'
-                           : 'text-white/50 hover:text-white'
-                       }`}
-                     >
-                       <span className="relative z-10">{tabLabel(id)}</span>
-                       {activeTab === id && (
-                         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
-                       )}
-                     </button>
-                   ))}
-                 </div>
-               ))}
-               <span aria-hidden="true" className="h-4 w-px bg-white/10 flex-shrink-0" />
-               <Link
-                 href="/academy"
-                 className={`relative inline-flex text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 items-center h-full ${
-                   pathname === '/academy'
-                     ? 'text-[#22d3ee]'
-                     : 'text-white/50 hover:text-white'
-                 }`}
-               >
-                 <span className="relative z-10">Academy</span>
-                 {pathname === '/academy' && (
-                   <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
-                 )}
-               </Link>
-               {!demoMode && isSignedIn && (
-                 <button
-                   data-tab="library"
-                   onClick={() => handleTabChange('library')}
-                   title="Library — everything you have generated, saved to your account"
-                   aria-label="Library"
-                   aria-current={activeTab === 'library' ? 'page' : undefined}
-                   className={`relative text-[13px] font-medium transition-all duration-300 whitespace-nowrap px-1 flex-shrink-0 flex items-center h-full ${
-                     activeTab === 'library' ? 'text-[#22d3ee]' : 'text-white/50 hover:text-white'
-                   }`}
-                 >
-                   <span className="relative z-10">Library</span>
-                   {activeTab === 'library' && (
-                     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#22d3ee] to-[#a855f7] rounded-full shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
-                   )}
-                 </button>
-               )}
-             </nav>
-
-            <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#030303] to-transparent pointer-events-none z-10" />
-          </div>
-
           {/* Right: Actions */}
-          <div className="flex-shrink-0 flex items-center gap-2 md:gap-4">
+          <div className="min-w-0 flex items-center justify-end gap-2 md:gap-4">
+            {/* Studios with no prompt bar of their own: one Personalize button here, handing over the latest saved image/video. */}
+            {/* The header sits above DemoPersonalizeProvider, so the button is portaled into this slot from inside it. */}
+            <div ref={setPersonalizeSlot} className="flex min-w-0 items-center overflow-x-auto scrollbar-none" data-testid="studio-personalize-header-slot" />
             <div className="flex items-center gap-2 md:gap-3 bg-white/5 px-2 md:px-3 py-1.5 rounded-full border border-white/5 transition-colors">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
               <div className="flex flex-col">
@@ -1042,6 +1135,8 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
               </button>
             )}
 
+            {!demoMode && <NotificationBell />}
+
             {!demoMode && isSignedIn && <SignOutButton />}
           </div>
         </header>
@@ -1052,12 +1147,20 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       <SocialPublishProvider apiKey={apiKey} onRequestApiKey={() => (apiKey ? setShowSettings(true) : setShowApiKeyPopup(true))}>
       <DemoPersonalizeProvider apiKey={apiKey}>
       <LandingPagePickerProvider>
+      {personalizeSlot && ((PERSONALIZE_CHROME_STUDIOS[activeTab] && activeTab !== 'brand-studio') || (activeTab === 'muapi-studio' && !apiKey)) && createPortal(
+        // GO AI Studio has its own prompt-bar button, but without a MuAPI key it shows only the "Connect your key" panel.
+        <div key={activeTab} className="flex items-center gap-2">
+          <LatestCreationPersonalize studioTab={activeTab} originStudio={activeTab === 'muapi-studio' ? 'go-ai-studio' : undefined} />
+          <LatestCreationVideoPage studioTab={activeTab} originStudio={activeTab === 'muapi-studio' ? 'go-ai-studio' : undefined} />
+        </div>,
+        personalizeSlot,
+      )}
       <div className="flex-1 min-h-0 relative overflow-hidden">
          {persistentStudio('image', (active) => <ImageStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['image']} />)}
          {persistentStudio('video', (active) => <VideoStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeActionVideo} {...generationCallbacks['video']} />)}
          {persistentStudio('clipping', (active) => <ClippingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} renderCaptionAction={renderCaptionAction} {...generationCallbacks['clipping']} />)}
          {persistentStudio('motion-control', (active) => <MotionControlStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['motion-control']} />)}
-         {persistentStudio('lipsync', (active) => <LipSyncStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['lipsync']} />)}
+         {persistentStudio('lipsync', (active) => <LipSyncStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['lipsync']} />)}
          {persistentStudio('cinema', (active) => <CinemaStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['cinema']} />)}
          {persistentStudio('audio', (active) => <AudioStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['audio']} />)}
          {persistentStudio('marketing', (active) => <MarketingStudio apiKey={apiKey} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} renderPersonalizeAction={renderPersonalizeAction} {...generationCallbacks['marketing']} />)}
@@ -1069,12 +1172,16 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
          {persistentStudio('agents', (active) => <AgentStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={active ? templateData : null} locale={locale} />)}
          {activeTab === 'design-agent' && <DesignAgentStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} onRequestApiKey={() => setShowApiKeyPopup(true)} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} templateData={templateData} />}
          {activeTab === 'vfx-studio' && <MemoryRouter initialEntries={['/']}><VFXStudio apiKey={apiKey} onRequestApiKey={() => setShowApiKeyPopup(true)} onDismissApiKey={() => setShowApiKeyPopup(false)} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} /></MemoryRouter>}
+         {activeTab === 'smartchat' && <div className="absolute inset-0"><SmartChatStudio /></div>}
          {activeTab === 'smartwarmupai' && <div className="absolute inset-0"><SmartWarmupAIStudio /></div>}
-         {activeTab === 'storyboard' && <MemoryRouter initialEntries={['/']}><Storyboard apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} templateData={templateData} /></MemoryRouter>}
+         {activeTab === 'storyboard' && <Storyboard apiKey={apiKey} templateData={templateData} onRequestApiKey={() => setShowApiKeyPopup(true)} />}
          {persistentStudio('zackd', (active) => <ZackDStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} droppedFiles={active ? droppedFiles : null} onFilesHandled={handleFilesHandled} templateData={active ? templateData : null} locale={locale} {...generationCallbacks['zackd']} />)}
+         {persistentStudio('microdrama', () => <MicroDramaStudio apiKey={apiKey} renderPersonalizeAction={renderPersonalizeAction} />)}
          {activeTab === 'library' && <LibraryStudio apiKey={apiKey} />}
          {activeTab === 'smartdownloader' && <SmartDownloaderStudio />}
          {activeTab === 'agentsdr' && <div className="absolute inset-0"><AgentSDRStudio /></div>}
+         {activeTab === 'smartreports' && <div className="absolute inset-0"><SmartReportsStudio /></div>}
+         {activeTab === 'smartsales' && <div className="absolute inset-0"><SmartSalesStudio onRequestApiKey={() => setShowApiKeyPopup(true)} /></div>}
          {activeTab === 'video-outreach' && <VideoOutreachStudio />}
          {activeTab === 'thumbnail-studio' && <ThumbnailStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} templateData={templateData} renderPersonalizeAction={renderPersonalizeAction} />}
          {activeTab === 'brand-studio' && (
@@ -1092,6 +1199,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
       </DemoPersonalizeProvider>
       </SocialPublishProvider>
       </AiAssistantProvider>
+      </div>
 
       {/* Hover help for every studio control (cyan/purple scheme of this app). */}
       <StudioTooltips />
@@ -1311,7 +1419,7 @@ export default function StandaloneShell({ embedded = false, initialTab = null, d
                           credentials: 'same-origin',
                           body: JSON.stringify({ key: trimmed }),
                         });
-                        const data = await res.json();
+                        const data = await readJsonResponse(res);
                         if (!res.ok || !data.ok) {
                           throw new Error(data.error || 'Failed to save MuAPI key');
                         }

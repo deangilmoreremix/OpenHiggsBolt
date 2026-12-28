@@ -129,7 +129,7 @@ No dollar figure in these documents is a measurement: the arithmetic in the runb
 | Start without auto-migration | `services/postmill/bin/start.sh` (needs `POSTMILL_SRC` = patched copy of `vendor/postmill`) | built source tree on the host |
 | Patch application | `services/postmill/apply-patches.sh <copy>` | a **copy** of the snapshot; refuses to patch `vendor/postmill` |
 | SSO identity broker | `services/postmill/broker` (zero dependencies, Node >=22, port `SSO_PORT`) | public HTTPS hostname (Postmill's SSRF guard refuses non-HTTPS and loopback OIDC endpoints) |
-| Host handoff function | `netlify/functions/postmill-session.js` in each host app | Netlify env vars below |
+| Host handoff function | `netlify/functions/postmill-session.mjs` in each host app | Netlify env vars below |
 | Openverse proxy | `netlify/functions/openverse.js`, route `/api/openverse/*` in `netlify.toml` | optional `OPENVERSE_API_TOKEN` |
 
 ## Environment variables seen in the code
@@ -138,8 +138,8 @@ No dollar figure in these documents is a measurement: the arithmetic in the runb
 | `DATABASE_URL` (runtime role, `?schema=postmill`), `POSTMILL_ALLOWED_DB_HOST`, `POSTMILL_ALLOWED_DB_NAME`, `POSTMILL_ALLOW_OWNER_ROLE` | `services/postmill/db/cli.mjs`, `guard.mjs`, `start.sh` | guard refuses to run if the target does not match |
 | `MIGRATION_DATABASE_URL`, `POSTMILL_APPROVED_MIGRATION` | `db/apply-baseline.sh` | apply only runs when the approval value equals the SQL file's sha256 prefix |
 | `SSO_HOST_APPS` (JSON of host app id -> Ed25519 public key, label, home), `SSO_SIGNING_SECRET`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, `FRONTEND_URL`, `SSO_PORT`, `SSO_INSECURE_COOKIE` | broker | `SSO_INSECURE_COOKIE=1` is for local testing only |
-| `CLERK_SECRET_KEY`, `POSTMILL_SSO_PRIVATE_KEY` (Ed25519 PKCS8 PEM), `POSTMILL_URL` (https origin), `POSTMILL_HOST_APP` | `postmill-session.js` | host default id: remix `smartvid`, OHB `go` (this is the one host-specific value) |
-| `POSTMILL_WAKE_PROBE` | `postmill-session.js` | optional; `off` skips the health check that wakes a sleeping Postmill (default: on). Not a secret |
+| `CLERK_SECRET_KEY`, `POSTMILL_SSO_PRIVATE_KEY` (Ed25519 PKCS8 PEM), `POSTMILL_URL` (https origin), `POSTMILL_HOST_APP` | `postmill-session.mjs` | host default id: remix `smartvid`, OHB `go` (this is the one host-specific value) |
+| `POSTMILL_WAKE_PROBE` | `postmill-session.mjs` | optional; `off` skips the health check that wakes a sleeping Postmill (default: on). Not a secret |
 | **remix-new-editor:** `CLERK_SECRET_KEY`, `POSTMILL_BRIDGE_PRIVATE_KEY` (Ed25519 PKCS8 PEM, not the SSO key), `POSTMILL_BRIDGE_ORIGINS` (comma-separated exact https Postmill origins; default: the origin of `POSTMILL_URL`) | `postmill-bridge-token.js` | mints the 10-minute `render`-only Bulk Create bridge token; any of the three missing = 503. Host app id is fixed in the file: remix `smartvid`, OHB `go` |
 | **remix-new-editor:** `VITE_POSTMILL_BRIDGE_PUBLIC_KEY` (Ed25519 SPKI PEM, the public half of `POSTMILL_BRIDGE_PRIVATE_KEY`), `VITE_POSTMILL_BRIDGE_ORIGINS` (same origins) | `PostmillBulkBridgeHost.tsx` (build time, public values) | either missing = the bridge is not started on the Social page. Also set `NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS` on Postmill (see `services/postmill/bridge/README.md`) |
 | **OpenHiggsBolt:** `POSTMILL_BRIDGE_PRIVATE_KEY` (Ed25519 PKCS8 PEM, not the SSO key), `POSTMILL_BRIDGE_ORIGINS` (comma-separated exact https Postmill origins; default: the origin of `POSTMILL_URL`) | `app/api/postmill/bridge-token/route.ts` (`src/lib/postmill/bridgeToken.ts`) | mints the 10-minute `render`-only Bulk Create bridge token; key or origins missing = 503. Host app id is fixed in the file: OHB `go`, remix `smartvid`. Also needs the Clerk settings the app already has |

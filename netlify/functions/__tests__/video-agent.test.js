@@ -7,7 +7,7 @@ vi.mock('@anthropic-ai/sdk', () => {
   return { default: Anthropic };
 });
 
-const { validateRequest, toOpenAIInput, toAnthropicMessages, step } = await import('../video-agent.js');
+const { validateRequest, toOpenAIInput, toAnthropicMessages, step } = await import('../video-agent.mjs');
 
 const TOOLS = [{ name: 'get_timeline', description: 'Read', parameters: { type: 'object', properties: {} } }];
 const HISTORY = [

@@ -9,7 +9,8 @@ export type OpenverseKind = 'images' | 'audio'
 
 export type OpenverseItem = {
   id: string
-  source: 'openverse'
+  /** Which service answered: Openverse, or Wikimedia Commons searched directly. */
+  source: 'openverse' | 'wikimedia'
   kind: OpenverseKind
   name: string
   /** Small preview image. */
@@ -146,5 +147,72 @@ export async function searchOpenverse(
   } catch (e) {
     if ((e as Error)?.name === 'AbortError') throw e
     return { ok: false, items: [], hasMore: false, error: 'Could not reach Openverse', rateLimited: false }
+  }
+}
+
+// --- Wikimedia Commons, searched directly through our own /api/wikimedia proxy -------------------------------------------
+// The proxy already keeps only files whose licence allows commercial use and changes; the flags are derived again here so
+// the same guards the picker applies to Openverse items (usableInOutput, creditLine) apply to these items too.
+
+/** One /api/wikimedia result -> the common picker item, or null when it has no https file. */
+export function normalizeWikimedia(raw: Raw): OpenverseItem | null {
+  const id = str(raw.id)
+  const src = str(raw.src)
+  if (!id || !/^https:\/\//i.test(src)) return null
+  const lic = (raw.license ?? {}) as Raw
+  const code = str(lic.code)
+  const flags = licenseFlags(code)
+  const creator = str(raw.user)
+  const name = str(raw.name) || 'Image'
+  return {
+    id,
+    source: 'wikimedia',
+    kind: 'images',
+    name,
+    thumb: str(raw.thumbnail) || src,
+    src,
+    width: num(raw.width),
+    height: num(raw.height),
+    filetype: str(raw.filetype) || undefined,
+    credit: creator || 'Unknown creator',
+    landingUrl: str(raw.pageURL) || undefined,
+    provider: 'wikimedia',
+    license: code,
+    licenseVersion: str(lic.version) || undefined,
+    licenseUrl: str(lic.url) || undefined,
+    attribution: str(raw.attribution) || (creator ? `"${name}" by ${creator}` : `"${name}"`),
+    ...flags,
+  }
+}
+
+export function normalizeWikimediaResults(body: unknown): OpenverseItem[] {
+  const results = (body as { results?: unknown })?.results
+  if (!Array.isArray(results)) return []
+  return results.map((r) => normalizeWikimedia(r as Raw)).filter((x): x is OpenverseItem => x !== null)
+}
+
+/** Search Wikimedia Commons images through our own proxy. Same result shape and error wording as searchOpenverse. */
+export async function searchWikimedia(
+  query: string,
+  opts: { page?: number; signal?: AbortSignal; fetchImpl?: typeof fetch } = {},
+): Promise<OpenverseSearchResult> {
+  const q = query.trim().slice(0, 100)
+  if (!q) return { ok: true, items: [], hasMore: false }
+  const url = new URL('/api/wikimedia/images/search', 'http://local')
+  url.searchParams.set('query', q)
+  url.searchParams.set('page', String(Math.max(1, opts.page ?? 1)))
+  url.searchParams.set('per_page', String(PAGE_SIZE))
+  try {
+    const res = await (opts.fetchImpl ?? fetch)(`${url.pathname}${url.search}`, { signal: opts.signal })
+    if (res.status === 429) {
+      const retryAfterSec = parseRetryAfter(res.headers?.get?.('Retry-After'))
+      return { ok: false, items: [], hasMore: false, error: `Wikimedia Commons is busy right now. Try again in ${retryAfterSec <= 90 ? `${retryAfterSec} seconds` : 'a few minutes'}.`, rateLimited: true, retryAfterSec }
+    }
+    if (!res.ok) return { ok: false, items: [], hasMore: false, error: `Wikimedia Commons search failed (${res.status})`, rateLimited: false }
+    const body = await res.json()
+    return { ok: true, items: normalizeWikimediaResults(body), hasMore: !!(body as { hasMore?: unknown }).hasMore }
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') throw e
+    return { ok: false, items: [], hasMore: false, error: 'Could not reach Wikimedia Commons', rateLimited: false }
   }
 }

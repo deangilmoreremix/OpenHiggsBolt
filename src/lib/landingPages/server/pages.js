@@ -11,13 +11,19 @@ import { sanitizeSavedProfile } from '../enhance/savedProfile.js';
 import { storableVariant, MAX_STORED_FIELDS_BYTES } from '../enhance/variants.js';
 import { HttpError } from './errors.js';
 import { storeLead } from './leadStore.js';
+import { removePageReplies } from './replyStorage.js';
 import { knownContactId } from './knownContact.js';
 import { sanitizeLeadAttribution } from './attribution.js';
-import { assertPublishable, assertPublishSettings } from './publishGate.js';
+import { sanitizeVideoSlot } from '../enhance/embedProviders.js';
+import { withPrivateData } from './privateData.js';
+import { assertPublishable, assertPublishSettings, assertNoNewCritical } from './publishGate.js';
+import { accessFor } from '../enhance/publishing.js';
+import { scheduleColumns, withScheduleColumns } from './scheduleColumns.js';
 import { assertSlugAllowed, isMissingSlugColumn, isSlugConflict, markSlugColumnMissing, markSlugColumnPresent, slugColumnKnownMissing, slugKey, slugOfConfig, SLUG_TAKEN_MESSAGE } from './slugs.js';
 
 export const OWNER_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at';
-export const PUBLIC_COLUMNS = 'id, title, video_url, poster_url, duration, config, updated_at';
+// `published` must stay in this list: accessFor() treats a row without it as unpublished and every non-owner would get a 404.
+export const PUBLIC_COLUMNS = 'id, title, video_url, poster_url, duration, config, published, updated_at';
 
 export { HttpError };
 const bad = (code, message) => new HttpError(400, code, message);
@@ -33,7 +39,7 @@ export function validPageId(id) { return typeof id === 'string' && PAGE_ID_RE.te
 export async function listPages(db, userId) {
   const { data, error } = await db.from('landing_pages').select(OWNER_COLUMNS).eq('clerk_user_id', userId).order('updated_at', { ascending: false }).limit(200);
   dbFail(error, 'Could not load your pages');
-  return data || [];
+  return withPrivateData(db, userId, data || []);
 }
 
 export async function getOwnedPage(db, userId, id) {
@@ -41,17 +47,19 @@ export async function getOwnedPage(db, userId, id) {
   const { data, error } = await db.from('landing_pages').select(OWNER_COLUMNS).eq('id', id).eq('clerk_user_id', userId).maybeSingle();
   dbFail(error);
   if (!data) throw notFound();
-  return data;
+  return withPrivateData(db, userId, data);
 }
 
 export async function createPage(db, userId, input = {}) {
   if (!isHttps(input.videoUrl)) throw bad('BAD_VIDEO_URL', 'The video needs a permanent https link before it can be published');
+  const videoUrl = sanitizeVideoSlot(input.videoUrl);   // a YouTube / Vimeo / Wistia video is kept in its canonical form; another address on those sites is refused
+  if (!videoUrl) throw bad('BAD_VIDEO_URL', 'That address is not a video YouTube, Vimeo or Wistia can show. Paste the video\'s own address.');
   const duration = Number(input.duration);
   const row = {
     id: makeSlug(10),
     clerk_user_id: userId,
     title: String(input.title || 'Untitled page').slice(0, 200),
-    video_url: input.videoUrl,
+    video_url: videoUrl,
     poster_url: safeImageUrl(input.posterUrl) || null,
     duration: Number.isFinite(duration) && duration >= 0 ? duration : null,
     source: input.source && typeof input.source === 'object' && !Array.isArray(input.source) ? input.source : {},
@@ -60,7 +68,7 @@ export async function createPage(db, userId, input = {}) {
   };
   const { data, error } = await db.from('landing_pages').insert(row).select(OWNER_COLUMNS).single();
   dbFail(error, 'Could not create the page');
-  return data;
+  return withPrivateData(db, userId, data);
 }
 
 export async function updatePage(db, userId, id, patch = {}) {
@@ -77,6 +85,7 @@ export async function updatePage(db, userId, id, patch = {}) {
     const explicit = !!patch.config && typeof patch.config === 'object' && 'businessProfile' in patch.config;
     const kept = row.config.businessProfile || (explicit ? null : sanitizeSavedProfile(current.config?.businessProfile));
     if (kept) row.config.businessProfile = sanitizeSavedProfile(kept, { minRevision: Number(current.config?.businessProfile?.revision) || 0 });
+    else if (explicit) row.config.businessProfile = null; // JSON null is how the private-data trigger is told to remove the stored copy
     else delete row.config.businessProfile;
     if (row.config.businessProfile && row.config.businessProfile.revision > (row.config.profileRevision || 0)) row.config.profileRevision = row.config.businessProfile.revision;
   }
@@ -92,8 +101,14 @@ export async function updatePage(db, userId, id, patch = {}) {
     if (live) assertPublishSettings(rawPublish);
     claim = slugOfConfig(row.config);
   }
-  if (row.published === true) assertPublishable({ config: row.config ?? current.config, page: { video_url: current.video_url, title: row.title ?? current.title, poster_url: 'poster_url' in row ? row.poster_url : current.poster_url } });
-  const save = (r) => db.from('landing_pages').update(r).eq('id', id).eq('clerk_user_id', userId).select(OWNER_COLUMNS).single();
+  const gatePage = { video_url: current.video_url, title: row.title ?? current.title, poster_url: 'poster_url' in row ? row.poster_url : current.poster_url };
+  if (row.published === true) assertPublishable({ config: row.config ?? current.config, page: gatePage });
+  // A page that is ALREADY live may not be saved into a state with a critical problem it did not have before (an API caller sending only
+  // `config` must not bypass the gate). Problems the page already had never block the save, and unpublishing / drafts are untouched.
+  else if (live && current.published && 'config' in patch) assertNoNewCritical({ before: current.config, after: row.config, page: gatePage });
+  const plainSave = (r) => db.from('landing_pages').update(r).eq('id', id).eq('clerk_user_id', userId).select(OWNER_COLUMNS).single();
+  // A config save also mirrors the go-live / expiry window into its database columns (see scheduleColumns.js).
+  const save = 'config' in patch ? withScheduleColumns(plainSave, scheduleColumns(row.config?.publish)) : plainSave;
   let res;
   if (claim !== undefined && !slugColumnKnownMissing()) {
     // The claim and the save are ONE statement, so a taken name saves nothing and the unique index decides races.
@@ -103,13 +118,17 @@ export async function updatePage(db, userId, id, patch = {}) {
     else if (!res.error) markSlugColumnPresent();
   } else res = await save(row);
   dbFail(res.error, 'Could not save the page');
-  return res.data;
+  return withPrivateData(db, userId, res.data);
 }
 
 export async function deletePage(db, userId, id) {
   await getOwnedPage(db, userId, id);
+  // Stored video replies live outside the database, so deleting the row would orphan them: remove them first. A failure here is
+  // logged and reported in the result (`warning`) but never blocks the delete.
+  const replies = await removePageReplies(db, id);
   const { error } = await db.from('landing_pages').delete().eq('id', id).eq('clerk_user_id', userId);
   dbFail(error, 'Could not delete the page');
+  return replies.warning ? { warning: replies.warning } : {};
 }
 
 // ------------------------------------------------------------------ public
@@ -159,9 +178,17 @@ export async function getContactTokens(db, pageId, contactId) {
   return out;
 }
 
+/** Is the page public to an ordinary visitor right now (published, inside its schedule, not private)? Used by every public write so a closed page collects nothing. */
+export async function pageAcceptsVisitors(db, pageId, now = Date.now()) {
+  let page;
+  try { page = await getPublishedPage(db, pageId); } catch { return true; }   // a lookup failure is the recording call's to report, not a reason to drop the event here
+  return !!page && accessFor(page, { isOwner: false, now }).allowed;
+}
+
 export async function recordEvent(db, pageId, kind, contactId) {
   if (!validPageId(pageId)) throw bad('BAD_PAGE', 'Bad page id');
   if (!PAGE_EVENT_KINDS.includes(kind)) throw bad('BAD_KIND', 'Unknown event');
+  if (!(await pageAcceptsVisitors(db, pageId))) return;          // private, not yet live or ended: nothing is counted
   const contact = await knownContactId(db, pageId, contactId);   // only a contact of this page (a made-up ?c= id is not recorded)
   const { error } = await db.rpc('landing_page_record_event', { p_page_id: pageId, p_kind: kind, p_contact_id: contact });
   dbFail(error, 'Could not record the event');
@@ -188,7 +215,7 @@ export async function submitLead(db, pageId, contactId, data, kind = 'lead-form'
   const badMail = Object.entries(clean).find(([k, v]) => /MAIL/i.test(k) && !/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(v));
   if (badMail) throw bad('BAD_EMAIL', 'Enter a valid email');
   const page = await getPublishedPage(db, pageId);
-  if (!page) throw notFound();
+  if (!page || !accessFor(page, { isOwner: false }).allowed) throw notFound();   // private, scheduled or ended pages take no leads
   pageId = page.id; // the key may have been a custom link name; rows are always stored under the page id
   const contact = await knownContactId(db, pageId, contactId);
   const leadKind = safeLeadKind(kind);

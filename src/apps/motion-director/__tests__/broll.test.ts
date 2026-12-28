@@ -65,8 +65,8 @@ describe('stock B-roll placement', () => {
   });
 
   it('is a listed brand scene the director may choose, drawn by the video card', () => {
-    expect(BRAND_SCENES[BROLL_ID].cardId).toBe('video-clip');
-    expect(CARDS['video-clip']).toBeTruthy();
+    expect(BRAND_SCENES[BROLL_ID].cardId).toBe('clip-card');
+    expect(CARDS['clip-card']).toBeTruthy();
     expect(buildCatalogBrief()).toContain('brand/broll | Stock B-roll | Brand scenes | 2-3s');
   });
 });
@@ -120,12 +120,14 @@ describe('finding, swapping and removing clips', () => {
 });
 
 describe('building the film', () => {
-  it('a B-roll scene becomes a muted, full-frame video clip with its caption, cut in and out', () => {
+  it('a B-roll scene becomes a muted clip card in the spotlight camera, with its caption, cut in and out', () => {
     const p: DirectorPlan = { title: 't', summary: '', palette, scenes: [scene('brand/url-scan'), { ...scene(BROLL_ID, 2.5), caption: 'Help when you need it', transition: 'flash', broll: clip('customer support headset') }, scene('brand/hub'), scene('brand/logo-reveal')] };
     const project = planToProject(p, { aspectRatio: '16:9', capture: { screens: ['https://img/page.jpg'], crops: [], title: 'Acme' } });
     const clips = project.tracks.flatMap((t) => t.clips);
-    const b = clips.find((c) => c.cardId === 'video-clip');
-    expect(b?.props).toMatchObject({ file: 'https://storage.test/customer-support-headset-0.mp4', fit: 'cover', muted: true, caption: 'Help when you need it' });
+    const b = clips.find((c) => c.cardId === 'clip-card');
+    expect(b?.props).toMatchObject({ file: 'https://storage.test/customer-support-headset-0.mp4', camera: 'spotlight', muted: true, caption: 'Help when you need it' });
+    expect(b?.props.loopDurationInFrames).toBeGreaterThan(0);
+    expect(clips.some((c) => c.cardId === 'video-clip')).toBe(false);
     expect(b?.duration).toBe(75);
     // No seam overlay (shot-transition card) touches the clip.
     const seams = clips.filter((c) => /seam|transition/.test(c.cardId) && c.start < b!.start + b!.duration && c.start + c.duration > b!.start);
@@ -136,7 +138,7 @@ describe('building the film', () => {
     const p: DirectorPlan = { title: 't', summary: '', palette, scenes: [scene('brand/url-scan'), { ...scene(BROLL_ID, 2.5), caption: 'Team' }, scene('brand/logo-reveal')] };
     const project = planToProject(p, { aspectRatio: '16:9', capture: { screens: ['https://img/page.jpg'], crops: [], title: 'Acme' } });
     const clips = project.tracks.flatMap((t) => t.clips);
-    expect(clips.some((c) => c.cardId === 'video-clip')).toBe(false);
+    expect(clips.some((c) => c.cardId === 'clip-card' || c.cardId === 'video-clip')).toBe(false);
     expect(clips.some((c) => c.cardId === 'inkpress-title-card')).toBe(true);
   });
 });

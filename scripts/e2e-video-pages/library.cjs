@@ -64,6 +64,20 @@ const state = async () => (await fetch('http://127.0.0.1:54399/__state')).json()
     check(`${tag}: choosing it hands the template to the picker`, !!(await p.evaluate(() => window.__chosen)));
     await p.click('button[aria-label="Delete template Spring offer"]'); await p.click('button[aria-label="Delete My pricing band"]');
     check(`${tag}: both can be deleted`, (await p.locator('li:has-text("Spring offer")').count()) === 0 && (await p.locator('li:has-text("My pricing band")').count()) === 0);
+    // ---------- reusable brand kit (VP-031): saved by one page, applied on another, private to the owner ----------
+    await p.fill('input[aria-label="Brand kit name"]', 'Joe brand'); await p.click('button:has-text("Save brand kit")');
+    check(`${tag}: a brand kit can be saved`, (await p.locator('text=Saved brand kit “Joe brand”').count()) > 0);
+    await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('[data-library-panel]');
+    check(`${tag}: the kit is still there on a fresh page load`, (await p.locator('li:has-text("Joe brand")').count()) === 1);
+    await p.click('button[aria-label="Use Joe brand on this page"]');
+    check(`${tag}: using it sets the page accent colour and hands the kit to the page`, (await p.locator('[data-accent]').innerText()) === '#b91c1c' && (await p.evaluate(() => window.__kit && window.__kit.name === 'Joe brand' && window.__kit.sourceProfileRevision === 0)));
+    const kitRaw = await p.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k.startsWith('vp-brand-kits:'))));
+    check(`${tag}: the kit is stored under the owner key only`, Object.keys(kitRaw).join() === 'vp-brand-kits:owner_a', Object.keys(kitRaw).join(','));
+    await p.goto(`${BASE}/harness-e2e-library?owner=owner_b`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('[data-library-panel]');
+    check(`${tag}: another owner does not see the kit`, (await p.locator('li:has-text("Joe brand")').count()) === 0);
+    await p.goto(`${BASE}/harness-e2e-library?owner=owner_a`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('[data-library-panel]');
+    await p.click('button[aria-label="Delete brand kit Joe brand"]');
+    check(`${tag}: the kit can be deleted`, (await p.locator('li:has-text("Joe brand")').count()) === 0);
     const ov = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`${tag}: no horizontal overflow`, ov <= 0, String(ov)); check(`${tag}: no page errors`, errs.length === 0, errs.join(' | '));
     await ctx.close();

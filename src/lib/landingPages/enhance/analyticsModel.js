@@ -7,6 +7,8 @@
  * fingerprint, never joined to a person); `contactId` only exists for a personal link the owner created.
  */
 
+import { sanitizeCues } from './interactive.js';
+
 export const EVENT_KINDS = Object.freeze([
   // existing, stored by landing_page_record_event
   'view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like',
@@ -36,9 +38,18 @@ export function sanitizeEvent(raw) {
     experimentId: /^[A-Za-z0-9_-]{1,60}$/.test(String(e.experimentId || '')) ? e.experimentId : '',
     value: Number.isFinite(value) ? Math.max(0, Math.min(86400, Math.round(value * 10) / 10)) : null,
     device: ['mobile', 'tablet', 'desktop'].includes(e.device) ? e.device : '',
+    provider: ['youtube', 'vimeo', 'wistia'].includes(e.provider) ? e.provider : '',   // an embedded video's provider (play / watch / seek)
     source: clip(e.source, 80),
   };
 }
+
+/**
+ * Form box touches are `form_start` rows whose componentId is `ff-<form number>-<box name>`: the NAME of the box (lowercase letters,
+ * digits, underscore), never anything typed. No new database column or event kind is needed.
+ */
+export const FIELD_COMPONENT_RE = /^ff-(\d{1,2})-([a-z][a-z0-9_]{0,31})$/;
+export const fieldComponent = (formNo, name) => { const n = String(name ?? '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32); const f = Math.floor(Number(formNo)); return f >= 1 && f <= 99 && /^[a-z]/.test(n) ? `ff-${f}-${n}` : ''; };
+export const parseFieldComponent = (id) => { const m = FIELD_COMPONENT_RE.exec(String(id || '')); return m ? { form: `form-${Number(m[1])}`, field: m[2] } : null; };
 
 /** Same eventId twice (a retry, a keepalive resend) counts once. */
 export function dedupeEvents(rows) {
@@ -161,6 +172,37 @@ export function ctaPerformance(rowsIn) {
   }).sort((a, b) => b.clicks - a.clicks || b.shownSessions - a.shownSessions);
 }
 
+/** A click on a hosted-checkout link. Stored as a `cta_click` whose component id starts with `purchase-` (the stored kinds are a fixed list), and reported on its own: it is never counted as a button click or a sale. */
+export const PURCHASE_PREFIX = 'purchase-';
+export const isPurchaseClick = (r) => r?.kind === 'cta_click' && String(r.componentId || '').startsWith(PURCHASE_PREFIX);
+
+/**
+ * The owner's headline numbers, counted from the stored events only (VP-091). A "unique visitor" is one visit session: the random id a
+ * browser keeps for one visit (no cookie, no fingerprint, never tied to a person), so the same person coming back in a new session counts again.
+ * Only sessions that recorded a view count, so an event with no page behind it never inflates a rate.
+ *  - completion rate = visits that finished the video / visits that pressed play
+ *  - lead conversion rate = visits with a server-stored lead / visits
+ * Booking and purchase CLICKS are interest, counted apart from button clicks; bookings and purchases themselves are counted only from
+ * integration-confirmed events (`booking_confirmed`, `purchase_confirmed`) and are never added to the conversions.
+ */
+export function performanceSummary(rowsIn) {
+  const rows = dedupeEvents(rowsIn);
+  const eligible = [...bySession(rows).values()].filter((l) => l.some((r) => r.kind === 'view'));
+  const n = (pred) => eligible.filter((l) => l.some(pred)).length;
+  const clicks = (pred) => eligible.reduce((t, l) => t + l.filter(pred).length, 0);
+  const kind = (k) => (r) => r.kind === k;
+  const visitors = eligible.length;
+  const plays = n(kind('play')); const completes = n(kind('complete')); const leads = n(kind('lead'));
+  const milestones = [['progress_25', 25], ['progress_50', 50], ['progress_75', 75], ['complete', 100]].map(([k, percent]) => { const sessions = n(kind(k)); return { percent, sessions, rateOfPlays: rate(sessions, plays) }; });
+  return {
+    pageViews: eligible.reduce((t, l) => t + l.filter(kind('view')).length, 0), uniqueVisitors: visitors,
+    videoPlays: plays, completes, milestones,
+    ctaClicks: clicks((r) => r.kind === 'cta_click' && !isPurchaseClick(r)), bookingClicks: clicks(kind('booking_click')), purchaseClicks: clicks(isPurchaseClick),
+    leads, bookingsConfirmed: clicks(kind('booking_confirmed')), purchasesConfirmed: clicks(kind('purchase_confirmed')),
+    playRate: rate(plays, visitors), completionRate: rate(completes, plays), leadConversionRate: rate(leads, visitors),
+  };
+}
+
 /** Starts, server-accepted submissions and abandonment. Counts only; never any answer text. */
 export function formReport(rowsIn) {
   const sessions = bySession(dedupeEvents(rowsIn));
@@ -203,6 +245,85 @@ export function formFieldReport(rowsIn) {
       return { componentId, started: list.length, sent: list.filter((x) => x.sent).length, stopped: list.filter((x) => !x.sent).length, fields };
     }),
   };
+}
+
+/**
+ * Field-level abandonment (names and counts only). For every form: the visits that touched at least one box, how many sent the
+ * form, and for the ones that did not, WHICH BOX WAS TOUCHED LAST before they left. `touched` is the number of visits that touched
+ * the box at all. Rows without box-touch events give `{ forms: [] }`: nothing is guessed from the box-number report.
+ * @returns {{ forms: { componentId: string, visits: number, sent: number, left: number, fields: { field: string, touched: number, leftHere: number, leftHereRate: number|null }[] }[] }}
+ */
+export function formFieldAbandonment(rowsIn) {
+  const sessions = bySession(dedupeEvents(rowsIn));
+  const forms = new Map();   // form -> [{ touched:Set, last, first, sent }]
+  sessions.forEach((l) => {
+    const sent = l.find((r) => r.kind === 'lead');
+    const per = new Map();
+    l.filter((r) => r.kind === 'form_start').forEach((r) => {
+      const p = parseFieldComponent(r.componentId); if (!p) return;
+      const cur = per.get(p.form) || { touched: new Set(), last: '', first: r.ts };
+      cur.touched.add(p.field); cur.last = p.field; cur.first = Math.min(cur.first, r.ts); per.set(p.form, cur);
+    });
+    per.forEach((p, form) => { if (!forms.has(form)) forms.set(form, []); forms.get(form).push({ touched: p.touched, last: p.last, sent: !!sent && sent.ts + SKEW_MS >= p.first }); });
+  });
+  return {
+    forms: [...forms.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([componentId, list]) => {
+      const names = [...new Set(list.flatMap((x) => [...x.touched]))];
+      const left = list.filter((x) => !x.sent);
+      const fields = names.map((field) => {
+        const leftHere = left.filter((x) => x.last === field).length;
+        return { field, touched: list.filter((x) => x.touched.has(field)).length, leftHere, leftHereRate: rate(leftHere, left.length) };
+      }).sort((a, b) => b.leftHere - a.leftHere || b.touched - a.touched || a.field.localeCompare(b.field));
+      return { componentId, visits: list.length, sent: list.length - left.length, left: left.length, fields };
+    }),
+  };
+}
+
+/**
+ * Timed button / hotspot / form / question cues of the interactive video: per cue, the visits it was SHOWN to, how many of those
+ * clicked (or answered) it, and the click rate. The rate is null while nothing was recorded as shown, never a guess. A click
+ * from a visit with no recorded "shown" is counted in `clicks` but not in the rate. `cues` (optional, from the page config:
+ * [{ id, type, label }]) adds the cue's type and label; ids unknown to it are still reported by id.
+ * @param {any[]} rowsIn
+ * @param {{ cues?: { id: string, type?: string, label?: string }[] }} [o]
+ * @returns {{ id: string, componentId: string, type: string, label: string, shown: number, clickedWhenShown: number, clicks: number, clickRate: number|null, auto: boolean }[]}
+ */
+export function cueReport(rowsIn, { cues = [] } = {}) {
+  const rows = dedupeEvents(rowsIn);
+  const meta = new Map((cues || []).filter((c) => c && c.id).map((c) => [`cue-${c.id}`, c]));
+  const map = new Map();
+  const entry = (id) => { if (!map.has(id)) map.set(id, { shown: new Set(), clicked: new Set(), clicks: 0 }); return map.get(id); };
+  rows.forEach((r) => {
+    const id = r.componentId || '';
+    if (r.kind === 'cue_shown' && /^(cue-|video-button)/.test(id)) entry(id).shown.add(r.session);
+    else if (r.kind === 'cue_click' && /^(cue-|answer-)/.test(id)) { const key = id.startsWith('answer-') ? `cue-${id.slice(7)}` : id; const e = entry(key); e.clicks += 1; e.clicked.add(r.session); }
+    else if (r.kind === 'cta_click' && id === 'video-button') { const e = entry(id); e.clicks += 1; e.clicked.add(r.session); }
+  });
+  // `video-button` clicks also come from cue buttons (they count there under their own id), so it is listed only when it was shown
+  return [...map.entries()].filter(([id, e]) => id !== 'video-button' || e.shown.size > 0).map(([componentId, e]) => {
+    const m = meta.get(componentId);
+    const clickedWhenShown = [...e.clicked].filter((s) => e.shown.has(s)).length;
+    const type = m?.type || (componentId === 'video-button' ? 'cta' : '');
+    return { id: componentId.replace(/^cue-/, ''), componentId, type, label: m?.label || '', shown: e.shown.size, clickedWhenShown, clicks: e.clicks, clickRate: rate(clickedWhenShown, e.shown.size), auto: type === 'form' };
+  }).sort((a, b) => b.shown - a.shown || b.clicks - a.clicks || a.componentId.localeCompare(b.componentId));
+}
+
+/** The video cues saved in a page's design ({ id, type, label } only), so the cue report can name them. Never throws. */
+export function cuesInPuck(puck) {
+  /** @type {{ id: string, type: string, label: string }[]} */
+  const out = []; const seen = new Set();
+  const walk = (node, depth) => {
+    if (!node || typeof node !== 'object' || depth > 12 || out.length >= 60) return;
+    if (Array.isArray(node)) { node.forEach((n) => walk(n, depth + 1)); return; }
+    Object.entries(node).forEach(([k, v]) => {
+      if (k === 'viewerCues' || k === 'cues') {
+        let list = v; if (typeof v === 'string') { try { list = JSON.parse(v); } catch { list = []; } }
+        sanitizeCues(list).forEach((c) => { if (!seen.has(c.id)) { seen.add(c.id); out.push({ id: c.id, type: c.type, label: c.label }); } });
+      } else walk(v, depth + 1);
+    });
+  };
+  try { walk(puck, 0); } catch { /* no cues */ }
+  return out;
 }
 
 export function scrollDepth(rowsIn) {

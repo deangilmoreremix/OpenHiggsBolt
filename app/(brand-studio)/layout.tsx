@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Palette, Camera, Film, Plus, ArrowLeft, ChevronRight, Globe } from 'lucide-react';
 import { semantic, appWrapper } from '@/shared/styles/designTokens';
 import { DemoPersonalizeProvider } from '@/shared/personalization';
+import { LandingPagePickerProvider } from '@/src/apps/video-pages/LandingPagePicker';
 import HelpAgent from '@/components/help/HelpAgent';
 import StudioTooltips from '@/components/studio-tooltips/StudioTooltips';
 
@@ -44,17 +45,28 @@ export default function BrandStudioLayout({ children }: { children: React.ReactN
   const [assetCampaignId, setAssetCampaignId] = useState<string | null>(null);
   const [activeBrandId, setActiveBrandId] = useState<string | null>(null);
 
-  // Load the app's data once: brands (menu) + campaigns (brand resolution).
+  // Campaigns (brand resolution) load once.
   useEffect(() => {
-    fetch('/api/brands')
-      .then((r) => r.json())
-      .then((json) => setBrands(json.data || []))
-      .catch(() => {});
     fetch('/api/campaigns')
       .then((r) => r.json())
       .then((json) => setCampaigns(Array.isArray(json) ? json : []))
       .catch(() => {});
   }, []);
+
+  // Brands (menu) reload on every route change: the layout stays mounted when the
+  // create flow pushes to /brand/<id>, so a mount-only fetch left the menu stale.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/brands')
+      .then((r) => r.json())
+      .then((json) => {
+        if (!cancelled) setBrands(json.data || []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   // On /asset/[id]/edit, resolve the asset's campaign so the menu can
   // highlight the owning brand.
@@ -270,7 +282,7 @@ export default function BrandStudioLayout({ children }: { children: React.ReactN
               <Camera size={12} /> Photo Studio
             </Link>
           </div>
-          <DemoPersonalizeProvider>{children}</DemoPersonalizeProvider>
+          <DemoPersonalizeProvider><LandingPagePickerProvider>{children}</LandingPagePickerProvider></DemoPersonalizeProvider>
         </main>
       </div>
       {/* Hover help for every control (cyan/purple scheme of this app); the studio shell mounts the same layer. */}

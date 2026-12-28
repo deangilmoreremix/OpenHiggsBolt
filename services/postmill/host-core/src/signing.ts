@@ -43,7 +43,8 @@ export function loadApprovalSigner(env: Record<string, string | undefined> = pro
     throw new ApprovalConfigError('POSTMILL_APPROVAL_SIGNING_KEY is not a valid PKCS8 PEM private key.')
   }
   return {
-    publicKey: createPublicKey(priv),
+    // Node derives the public half when given the private KeyObject; newer @types/node narrow the parameter to PEM/JWK input only.
+    publicKey: createPublicKey(priv as unknown as Parameters<typeof createPublicKey>[0]),
     sign: (kind, doc) => sign(null, signingMessage(kind, doc), priv).toString('base64url'),
   }
 }

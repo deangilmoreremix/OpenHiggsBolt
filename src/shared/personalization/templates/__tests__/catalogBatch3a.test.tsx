@@ -8,6 +8,7 @@
  * demo copy, carry the credit line) and the upstream copies themselves
  * (verbatim, provenance header, no URLs outside comments).
  */
+import { forceWebExportCompat } from '../designs/webExportCompat/compat'
 import React from 'react'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -417,6 +418,8 @@ describe('batch 3a adapters', () => {
   })
 
   it('applies every scoped font-size override to a real upstream element', () => {
+    // The scoped selectors target the live-preview structure; this test environment reports itself as rendering, so pin the preview structure.
+    forceWebExportCompat(false)
     clock.width = 1080
     clock.height = 1920
     clock.frame = 140
@@ -435,6 +438,7 @@ describe('batch 3a adapters', () => {
       }
       unmount()
     }
+    forceWebExportCompat(null)
     expect(checked).toBeGreaterThanOrEqual(6)
   })
 
@@ -513,7 +517,8 @@ describe('batch 3a upstream copies', () => {
       expect(source).toContain(`// template id : ${id}`)
       expect(source).toContain('f648980e528defb7594e24c6447055f0540f340b')
       expect(source).toContain(`// upstream src: src/components/${id}/${file}`)
-      expect(source).toContain('Upstream code is reproduced verbatim apart from this header comment.')
+      // edited copies (slice designs2) say so in the header; they only add export-only code marked `ADDED (export only)`
+      expect(source).toMatch(/Upstream code is reproduced verbatim apart from this header comment( and the export-only additions marked `ADDED \(export only\)`[^.\n]*)?\./)
       expect(source).toContain('MIT')
       const code = source
         .replace(/\/\*[\s\S]*?\*\//g, '')

@@ -76,10 +76,63 @@ Then create the Beam secrets `CALL_WORKER_SECRET` (and `GEMINI_API_KEY` for the 
 Feature-by-feature status: `docs/SMARTAGENTSDR_FEATURES.md`.
 
 ## Database
-On every start the pod runs `db:setup --if-empty` (creates the schema in an empty database) and then `beam/post-setup.sql` (idempotent fixes for upstream's lagging schema snapshot, and the operator organization). A `pg_dump` goes to `/data/backups` on the durable disk at start and every 2 hours while awake (newest 36 kept; the durable disk is Beam's only copy, so copy them off it if the data matters). Restore: `gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"`.
+On every start the pod runs `db:setup --if-empty` (creates the schema in an empty database) and then any migration in `beam/migrations.txt` this database has not had (a `pg_dump` is written to `/data/backups/pre-migrate-*.sql.gz` first; a failure stops the pod), then `beam/post-setup.sql` (idempotent fixes for upstream's lagging schema snapshot, and the operator organization). A `pg_dump` goes to `/data/backups` on the durable disk at start and every 2 hours while awake (newest 36 kept; the durable disk is Beam's only copy, so copy them off it if the data matters). Encrypted copies are now also uploaded off-disk (§6). Restore: `gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"`.
+
+## 6. Encrypted off-disk backups
+
+Encrypted database backups are uploaded off-disk in addition to the on-disk copies (§Database). Backups run at pod start, then every 2 hours while awake, and only when the newest backup is older than 2 hours — no new recurring timer.
+
+**Backup architecture.** `pg_dump | gzip →` encrypted with OpenSSL AES-256-CBC + PBKDF2 `→` SHA-256 checksum `→` uploaded to Supabase Storage private bucket `smartagentsdr-go-db-backups` via Edge Function `smartagentsdr-backup-upload`. A local encrypted copy is retained on disk too.
+
+**New Beam secrets**
+- `BACKUP_ENCRYPTION_KEY`: generate with `openssl rand -hex 32`, keep in a password manager — losing it makes backups undecryptable.
+- `SUPABASE_BACKUP_UPLOAD_TOKEN`: narrow-scoped upload token for the Edge Function.
+
+**New Beam env var**
+- `SUPABASE_BACKUP_UPLOAD_URL`: Edge Function endpoint, set in `app.py`.
+
+**New Supabase resources** (created by migration `supabase/migrations/20261227000000_smartagentsdr_db_backups_bucket.sql`)
+- Private storage bucket `smartagentsdr-go-db-backups` (100MB limit, `application/gzip` + `application/octet-stream`)
+- Edge Function `smartagentsdr-backup-upload` (`validate_jwt=false`, auth via Bearer token)
+- Defense-in-depth: no public or authenticated read policy for this bucket
+
+**Retention policy**
+- On-disk: newest 36 encrypted dumps + checksums (~3 days at 2-hour cadence)
+- Off-disk: 30 days (documented; cleanup via Edge Function or Supabase Cron, not yet automated)
+- Never delete the newest verified backup; don't delete until replacement verified
+
+**Integrity verification**
+- SHA-256 checksum of each encrypted file recorded in `$DATA/backups/backup.log`
+- `gzip -t` for gzip integrity on the plaintext dump before encryption
+- `openssl enc -d` to decrypt and verify
+- Isolated test restoration: `gunzip -c <decrypted-file> | psql "$TEST_DATABASE_URL"` (never over production)
+
+**Recovery procedure**
+1. Download encrypted backup from Supabase Storage (signed URL, server-side only)
+2. Verify SHA-256 checksum against `backup.log`
+3. Decrypt: `openssl enc -d -aes-256-cbc -pbkdf2 -in <file>.enc -out <file>.gz -pass file:<keyfile>`
+4. Decompress: `gunzip -c <file>.gz | psql "$TEST_DATABASE_URL"` (isolated test database)
+5. Verify schema: `SELECT count(*) FROM smartvideo_migrations`, spot-check key tables
+6. Recover credentials: `INTEGRATION_CREDENTIALS_KEY` (original Beam secret, not the backup) decrypts customer integration keys in the restored database
+7. Prevent real outreach: restored test data must not send emails — disable outgoing mail in test environment
+
+**Storage costs.** Supabase Storage free tier includes 1 GB. Compressed+encrypted SQL dumps are typically a few MB each. 30 days of daily backups ≈ well under 1 GB. No additional cost expected.
+
+**Production activation requirements** (not yet complete)
+- Create the Supabase bucket (run the migration)
+- Deploy the Edge Function to Supabase
+- Create the two Beam secrets
+- Redeploy the Beam pod
+- Upload and verify one production backup before declaring backups operational
+
+**What is NOT done yet** (honest status)
+- Production backups have NOT been uploaded and verified
+- The Edge Function and bucket migration need to be deployed to Supabase
+- The two new Beam secrets need to be created
+- The Beam pod needs to be redeployed with the new code
 
 ## Status
-**Deployed and verified on Beam** (2026-12-02, by running the deployment): the build succeeded on the first attempt; `/sign-in` shows the SmartVideo notice and has no password field; `POST /api/setup` is `409`; email sign-in and sign-up are refused (`EMAIL_PASSWORD_DISABLED`, `EMAIL_PASSWORD_SIGN_UP_DISABLED`); Google is `404`; a bad sign-in token redirects to `/sign-in?sso=denied`; the CSP names only the SmartVideo origins; the database has 107 tables, the seeded operator organization and 0 users; the first backup was written; and the pod scaled to zero and woke in about 8 seconds with its data intact (Postgres reports an unclean shutdown on each sleep and recovers in under a second, so backups are taken while awake). Password reset and email verification are switched off in the image from this version on (they answered `200` before).
+**Deployed and verified on Beam** (2026-12-02, by running the deployment): the build succeeded on the first attempt; `/sign-in` shows the SmartVideo notice and has no password field; `POST /api/setup` is `409`; email sign-in and sign-up are refused (`EMAIL_PASSWORD_DISABLED`, `EMAIL_PASSWORD_SIGN_UP_DISABLED`); Google is `404`; a bad sign-in token redirects to `/sign-in?sso=denied`; the CSP names only the SmartVideo origins; the database has 107 tables, the seeded operator organization and 0 users; the first backup was written; and the pod scaled to zero and woke in about 8 seconds with its data intact (Postgres reports an unclean shutdown on each sleep and recovers in under a second, so backups are taken while awake). Off-disk encrypted backups are implemented in code (§6) but not yet activated in production. Password reset and email verification are switched off in the image from this version on (they answered `200` before).
 
 **Not yet tested:** a real sign-in from SmartVideo (it would create a user in the live database), the proxy in front of the pod, sending real email, LinkedIn through Unipile, and the call worker.
 

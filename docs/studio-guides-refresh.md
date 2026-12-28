@@ -606,6 +606,7 @@ New entries added: `edit`, `motion-control`, `zackd`, `apps`. Hard-coded model c
   - Behaviour of the Improve/Tone drop-down: the two share one open/closed state in AiWritingToolbar.tsx, so opening one may open both; steps do not depend on it.
 
 ### storyboard.changes (`storyboard.changes`)
+> _Superseded 2026-12-16: this entry describes the old React planner (`StoryboardPlanner.tsx`, `ShotEditor.tsx`, `SceneAnalysis.tsx`), replaced by the remix Storyboard Studio. The current guide is `src/data/askKb/storyboard.json`; see `docs/features/studio/storyboard-studio-remix.md`._
 - Removed 'episodes' (episode title/summary): StoryboardPlanner.tsx has no episode UI; sections are '1. Project & Creative Brief', Characters, '2. Scenes', '3. Generate Storyboard Video'.
 - Characters now only have Name, Traits and a reference image (upload or URL); old 'outfit' field is gone (CharacterLibrary.tsx:78-130).
 - Added PROJECT switcher with New/Delete (ProjectBar.tsx:6-55).
@@ -627,6 +628,7 @@ New entries added: `edit`, `motion-control`, `zackd`, `apps`. Hard-coded model c
   - The Post to social hover button on scene frames: present in ShotEditor.tsx via PublishStep but its on-screen label inside the small round button was not checked.
 
 ### Storyboard (`storyboard`)
+> _Superseded 2026-12-16: this entry describes the old React planner (`StoryboardPlanner.tsx`, `ShotEditor.tsx`, `SceneAnalysis.tsx`), replaced by the remix Storyboard Studio. The current guide is `src/data/askKb/storyboard.json`; see `docs/features/studio/storyboard-studio-remix.md`._
 - Removed 'episodes' (episode title/summary): StoryboardPlanner.tsx has no episode UI; sections are '1. Project & Creative Brief', Characters, '2. Scenes', '3. Generate Storyboard Video'.
 - Characters now only have Name, Traits and a reference image (upload or URL); old 'outfit' field is gone (CharacterLibrary.tsx:78-130).
 - Added PROJECT switcher with New/Delete (ProjectBar.tsx:6-55).

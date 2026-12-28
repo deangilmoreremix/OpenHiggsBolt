@@ -67,3 +67,353 @@ All of this is on one branch and is additive. To remove it: revert the merge com
 - **Brand card background (V06):** `lib/outreach/brandCardImage.js` draws it in the browser, the studio uploads it with its own uploader, and `applyBrandCard` sets it. It never replaces a screenshot you uploaded.
 - **Background note (V04, V14):** `backgroundNote()` in `lib/outreach/draft.js` says what each prospect will get, including a failed capture.
 - **Tests:** `tests/outreach/research/finish.vitest.test.ts` (26) and `branddeep.vitest.test.ts` (9). Not run against a live worker, and the brand card has not been looked at in a real browser by eye.
+
+
+## VO-06: recording, audio, editing and export
+
+**Status: merged.** OpenHiggsBolt pull request 499 was merged into `main` as `a91ec48ff2cb32119e327feb554fda59ec161bbf` (head `c40f4b002`). remix-new-editor pull request 639 was merged into `develop` as `6e65b4096c86369826727e5ce89d760ecb3dbbbf`. Nothing in VO-06 is production-verified.
+
+### VO-06 carried forward
+
+**To VO-11 (Firefox, Safari, mobile)**
+- The live A/V sync fix needs insertable streams, which only Chromium has. Other browsers keep the old, slightly late, live monitor.
+- Web Locks are missing in old Safari, so two tabs can record at once there.
+- The File System Access save path exists only in Chromium; other browsers download.
+- WebCodecs / `VideoEncoder` support varies, so the export format and size options differ by browser.
+- `MediaRecorder` codecs differ (WebM VP8/VP9 and Opus in Chromium and Firefox, MP4 in Safari).
+
+**To VO-12 (final production verification and repository parity)**
+- Nothing in VO-06 has been run on go.smartvid.app or smartvid.app.
+- Real camera, microphone and screen runs: every recording so far used Chromium's fake devices and a canvas stand-in for the screen.
+- The live-sync offset on real devices: only a synthetic Chromium fixture was measured (about 7 ms after the fix).
+- Screen + Camera recovery and the File System Access write path in a real browser.
+- remix-new-editor: re-run the full build on the final commit and review the 8 stubbed imports. The 27 changed source files of pull request 639 were checked: 452 imports, 0 unresolved.
+- Lint and type errors that predate the branch: 36 `no-explicit-any` lint errors and 2 `tsc` errors.
+
+### Recorder, recovery, teleprompter and presenter
+
+Evidence and details: [evidence/vo-06-recorder.md](evidence/vo-06-recorder.md). Levels: implemented / build-verified / browser-verified (synthetic: fake camera and microphone, canvas stand-in for the screen, stand-in host page) / production-verified (none yet).
+
+| Item | Level |
+|---|---|
+| Four recording modes, pause / resume, devices, resolution, frame rate, meter, countdown, retake, import into the editor | browser-verified (synthetic): each take decoded with ffmpeg |
+| Recovery after reload, interruption and recover / delete, no duplicates, cleanup | browser-verified (synthetic): a reload mid-take, not a real crash |
+| 5 s checkpoints, flush on hide / close / error | implemented, unit-tested; the reload case browser-verified (synthetic) |
+| Storage quota warning, journal write failure handling | implemented, unit-tested, warning browser-verified with a stand-in estimate |
+| One recording at a time (Web Locks), recovery claim lock | browser-verified (synthetic, two pages of one browser) |
+| Teleprompter variables, position, pause / restart, not in the recording | browser-verified (synthetic): no script pixels in recorded frames |
+| Presenter shapes, zoom, brightness, remembered look, preview matches final | browser-verified (synthetic) for shapes and brightness; zoom unit-tested only |
+| Background blur / removal / image and video backgrounds, before / after | existing; not re-verified on a real face |
+| Save through the File System Access API | implemented, unit-tested only |
+| OffscreenCanvas, WebGPU as separate integrations | evaluated, not built |
+| Studio build | build-verified |
+| Production (go.smartvid.app, smartvid.app) | not verified |
+
+
+### Audio, editor and metadata
+
+| Item | Status | Evidence level |
+|---|---|---|
+| Live noise removal, strength, fallback, disable | already present (PR #468), reused unchanged except the delay fix below | unit + Chromium, SYNTHETIC speech, fake mic, BUILT |
+| Strength blend misaligned by 20 ms (comb filter, -3 dB speech below 100%) | fixed (`WASM_LAG_SAMPLES_48K`); stage delay 1439 samples = 29.98 ms now reported correctly | 4 unit tests on the real worklet; Chromium |
+| Noise measured: pause floor -34 -> -92 dBFS live (100%), speech -1.2 dB, SI-SDR 9.1 -> 10.6 dB | measured | SYNTHETIC, fake mic; not real voices or hardware |
+| Original vs enhanced A/B in the recorder mic test | added (`micChain.js`, `RecorderModal.testMic`) | Chromium, BUILT, fake mic |
+| Mic input gain -12..+12 dB with clip guard | added (`gainStream.js`) | unit + Chromium |
+| Post-recording noise removal + bass/treble/speed/split/reorder/freeze/mute | reused; finishing-only edits skipped FFmpeg: fixed (`editPath.js`; same defect fixed independently on `feat/vo-06-export`) | exported file measured with ffmpeg, SYNTHETIC |
+| Processed sound is in the exported video | verified on the exported file (pause floor -34.2 -> -65.0 dBFS) | Chromium, BUILT, STAND-IN storage |
+| Undo / redo | added (`editHistory.js`) | unit + Chromium |
+| Voiceover insertion (file, or text through the local voice) | added (`audioInserts.js`); 330 Hz clip found exactly over its slot in the export | Chromium, BUILT; the local voice was not run |
+| Background audio insertion | reused; 880 Hz music present in the export | Chromium |
+| Trim, split, reorder, delete, join, freeze, speed, frame step, volume, mute | reused; frame step, split, reorder, freeze, speed, mute, volume driven in Chromium; delete/join unit only | Chromium + unit |
+| MediaInfo details panel and bug fixes (argument order, duration, bitrate, codecs) | fixed + added; matches ffprobe on an mp4 in the built page and on mp4/webm/wav in tests | Chromium BUILT + 4 tests; a recorder-made file was not run through it |
+| MediaInfo wasm in the production build | emitted as `assets/MediaInfoModule-*.wasm`, loaded in the built page | Chromium, BUILT |
+| WASM SIMD, WebCodecs, AudioWorklet fallback | evaluated, not added (no demonstrated benefit) | not run |
+| Chain audio late vs picture: 30 ms (noise only) to about 97 ms (gain + noise + leveler) | fixed: one AudioContext chain (`liveChain.js`) plus picture delay (`delayVideo.js`); now within about 7 ms | browser-verified (SYNTHETIC fixture, Chromium only, no real hardware); see `evidence/vo-06-review-fixes.md` |
+
+Details, measurements and limits: `docs/video-outreach/evidence/vo-06-audio-editor.md`. Tests: 14 files, 130 passed in `tests/video-outreach` (38 new).
+
+### Overlays, export, performance and persistence
+
+| Item | Status | Evidence level |
+|---|---|---|
+| Preview/export agreement for overlays, captions, intro/outro, transitions | done: 23 vitest tests build one project and compare preview vs 4 export sizes | unit (pure model) |
+| Approved-only business info in overlays | done: 5 tests (unapproved/expired never drawn) | unit |
+| Export format, resolution, fps, estimate, warnings, download | done: `exportPlan.js`, Export tab UI, 22 tests | unit + Chromium, STAND-IN studio |
+| Real exports (24-file matrix, full composite, campaign video) | verified: exact size/fps/codec/duration, A/V delta 0, overlay boxes | headless Chromium, SYNTHETIC, software encoders |
+| Cancel and retry (render, FFmpeg, studio Stop then Apply) | verified; 3 FFmpeg defects fixed | headless Chromium, SYNTHETIC |
+| Duplicate-job guard, runner idle release (about 694 MB freed after 2 exports) | done | Chromium |
+| Lazy loading of FFmpeg/RNNoise/segmentation | verified none requested at open or on any editor tab | Chromium, STAND-IN |
+| Finishing-only edits skipped FFmpeg (RNNoise never ran) | fixed | Chromium |
+| Intro/outro clips lost on reload | fixed (uploaded, saved) | unit; upload path not exercised in browser |
+| Project persistence | draft/IDB/library round trip tested; unpublished drafts are device-local, no Supabase copy (needs a new table, out of scope) | unit |
+| WebCodecs, StorageManager, File System Access | used with fallbacks | Chromium |
+| OffscreenCanvas, WebGPU, PiP, WASM SIMD | evaluated, not added (no demonstrated benefit) | not run |
+
+### Final repairs (PR #499 review round)
+
+Evidence: [evidence/vo-06-review-fixes.md](evidence/vo-06-review-fixes.md). Fixed with regression tests: intro/outro lost on early save, undo/redo branching and limit, stale export after switching campaign/source, cancel not releasing the guard, partial downloads and masked write errors, MediaInfo on failed HTTP, micChain amount precedence, bounded e2e request log. Also: live A/V offset, voiceover continuity, combined Screen + Camera recovery, abort/idle release tests. Draft persistence: device-local only (localStorage, IndexedDB backup, Videos library); no table or migration added. Production-verified: none.
+
+Details, file facts and limits: `docs/video-outreach/evidence/vo-06-export.md`.
+
+### Whole workflow on the merged build (recorder + audio/editor + export)
+
+Evidence: [evidence/vo-06-workflow.md](evidence/vo-06-workflow.md). One headless Chromium session through the BUILT studio UI, 66 checks, 66 passed. SYNTHETIC = fake camera / microphone / canvas screen / clap fixture; STAND-IN = host page, user, saved profile, Supabase storage, Video Pages window, CDN files served from disk. Nothing is production-verified.
+
+| Item | Level |
+|---|---|
+| Approved profile -> local script writer (real SmolLM2-360M, wasm) -> teleprompter -> record camera + screen -> presenter blur / zoom -> RNNoise mic -> trim / split / reorder / freeze -> approved overlays -> real Kokoro voiceover -> preview -> export -> save -> reopen -> Video Pages hand-off | browser-verified (synthetic, stand-in host) |
+| Exported MP4 (H.264/AAC, 960x720, 30 fps, 9.200 s = 8.2 s + 1 s freeze): decodes, overlay boxes, unapproved text absent, RNNoise floor kept (-140 dBFS pauses vs -84 / -31 in the takes), voiceover head at its placed time | browser-verified (synthetic), measured with ffprobe / ffmpeg |
+| A/V sync of every export path (trim, render, freeze, reorder, reorder + freeze; MP4 and WebM sources) | browser-verified (synthetic clap fixture): delta under 0.5 ms; the 23.7 ms offset did not reproduce (the live-recording offset is a separate, now fixed, defect) |
+| Export Stop then retry; interrupted take -> reload -> Recover -> import into the editor | browser-verified (synthetic, reload not a real crash) |
+| MediaInfo panel vs ffprobe on the built page (take and export) | browser-verified: all values equal |
+| Studio open downloads no FFmpeg / RNNoise / segmentation / Kokoro / model file | browser-verified (request log, 29 requests) |
+| Recorder: last piece of a take could be dropped when `stop()` raced a timed piece (`startRecorder.js` `stopAndWaitUntilDone`) | fixed, 3 unit tests (fail on old code); not captured live in a browser log |
+| Voiceover crossing a part boundary is cut up by reorder / freeze | fixed: voiceover mixed after the finishing pass; offsets 0 / -500 / -500 ms before, +5 / +5 / +5 ms after | browser-verified (synthetic), 9 unit tests |
+| Local writer grounding check misses some unsupported claims in a model draft | existing, noted |
+| Studio build | build-verified |
+| Tests | `npx vitest run apps/video-outreach tests/video-outreach tests/outreach`: 106 files passed, 1 skipped; 1128 tests passed |
+| Production (go.smartvid.app, smartvid.app) | not verified |
+
+
+## VO-07: free sound effects, background music and audio library
+
+Evidence: [evidence/vo-07-audio.md](evidence/vo-07-audio.md). Levels: unit / build / browser (synthetic: stand-in providers, host page, storage) / live-provider (**none**) / production (**none**).
+
+### Audit before the work
+
+| Area | State before | Where |
+|---|---|---|
+| Stock media picker | partial: Pixabay / Pexels video and image picker; no audio | `src/lib/editor/addons/stockBrowser.js` |
+| Openverse | partial: proxy returned audio records; studio never used them. A React audio picker existed for the personalization modal only | `netlify/functions/openverse.mjs`, `src/shared/personalization/OpenverseAudioPicker.tsx` |
+| Wikimedia Commons | partial: images only | `netlify/functions/wikimedia.mjs` |
+| Freesound | blocked: API terms need a commercial agreement; a page scraper exists for another studio and is not used here | `src/server/freesound.ts` |
+| Audio upload | existing: one background file | `EditorTools.js` |
+| Music controls | partial: file, volume | `editTools.js` |
+| Sound effects | missing | none |
+| Audio timeline tracks | existing: music and voiceovers as timeline clips | `editTools.js` `editProject` |
+| Mixing, fades, trim, loop, rate | existing in the composition (`trimBefore`, fades, volume keyframes) but not exposed | `TimelineComposition.jsx` |
+| Ducking | partial: only for generated templates | `lib/editor/agent/audioGen.js` |
+| FFmpeg audio processing | existing: finishing pass, loudness, voiceover remix | `mediaTools.js` |
+| Procedural sound | missing | none |
+| Licence / attribution | partial: `mediaLicense.js` for images; nothing stored per audio asset | `netlify/functions/_shared/mediaLicense.js` |
+| Caching | partial: none for audio search | none |
+
+### What was added (all inside the existing studio, no new service, no table)
+
+- `lib/outreach/audio/audioSearch.js`: Openverse and Wikimedia search through `/api/openverse` and `/api/wikimedia`, shared in-flight requests, 5 minute cache, 429 hold until Retry-After, length filter. `audioImport.js`: https only, no credentials, audio content type, 25 MB cap, retry on network or server errors, abort. `audioLicense.js`: allow-list (CC0, public domain, CC BY; BY-SA only if ticked; NC, ND, unknown never), per-asset licence record and the credits text. `audioMix.js`: music, effects and ducking as data, turned into timeline clips. `soundGen.js`: seeded procedural effects and musical pieces.
+- `components/outreach/AudioLibraryPane.js` (lazy chunk, with the generator) and `AudioControls.js`, wired into the existing Audio tab. Tabs: Background music, Sound effects, Ambient, Generated, Uploaded; debounced search, category chips, length and licence filters, one shared preview player, Add, Cancel, Show more.
+- `wikimedia.mjs` `/audio/search`; `openverse.mjs` forwards `excluded_source`.
+- `editTools.js`: `audio.sfx`, `audio.duck`, music `trimIn / fadeIn / fadeOut / loop / muted / at / license`; `deferredMix` hands effects to the FFmpeg pass with the voiceovers when that pass rearranges the video. `OutreachStudio.js`: speech ranges for ducking (captions, otherwise one silence scan per recording, cached).
+- The recipe is `draft.edit`, so audio choices, ducking and licence data are saved with the draft and with campaign templates and apply to each prospect's personalised version. No campaign engine was added.
+
+### Provider and licence matrix
+
+| Provider | API key for customers | Asset licences offered | Provider terms | Status |
+|---|---|---|---|---|
+| Openverse | none (anonymous, server proxy) | CC0, public domain, CC BY (BY-SA opt-in); `license_type=commercial,modification`; Freesound-sourced results excluded | anonymous rate limits apply | built; **not verified live** (429 from the sandbox) |
+| Wikimedia Commons | none | same allow-list, from the file's own licence metadata | request etiquette, rate limits | built; **not verified live** (429, upload host blocked); the `duration` field is unconfirmed |
+| Freesound | would need its own commercial API agreement | n/a | API terms are separate from asset licences and need authorisation | **disabled** (`PROVIDERS.freesound.enabled = false`); no request is made |
+| Generated here | none | original, no credit needed | none | built, tested |
+| Uploads | none | recorded as "your own file" | none | built |
+
+Provider API terms and asset licences are different things: a permissive asset licence does not authorise an API use that the provider's terms restrict, which is why Freesound stays off.
+
+### Free API and library table
+
+| Name | Purpose | Key | Licence | Decision |
+|---|---|---|---|---|
+| Openverse API | discovery of music and effects | no | API free, anonymous limits | used |
+| Wikimedia Commons API | public domain and CC audio | no | free API | used |
+| Freesound API | effects | would need one | commercial terms need an agreement | not enabled |
+| Web Audio API / OfflineAudioContext | preview, decode | no | browser | used (existing) |
+| FFmpeg.wasm | finishing pass, loudness, remix | no | existing dependency | used (existing) |
+| ZzFX | tiny procedural effects | no | MIT | **not added**: the studio's own seeded generator covers the effects and the musical pieces and is deterministic for tests |
+| Tone.js | sequencing and synths | no | MIT | **not added**: a real-time framework, not needed for short offline renders; size not measured here |
+
+### Attribution
+
+Each added asset stores title, creator, source URL, licence name and URL, the credit line and a modification note ("faded, looped, lowered under speech, mixed with other audio"). The Audio tab shows "Audio credits" with a Copy button. Generated sounds and your own uploads need no credit.
+
+### Evidence summary
+
+| Item | Level |
+|---|---|
+| Generator (every preset audible, seeded, loops join), licence rules, mix data, search, import, picker UI | unit: 47 new tests in `tests/video-outreach/audio`, 7 in `AudioLibrary.vitest.test.js`; scoped run `apps/video-outreach tests/video-outreach tests/outreach` plus the two proxy test files: 119 files passed, 1 skipped; 1265 tests passed, 1 skipped |
+| Studio build | build (exit 0); lazy chunks `soundGen` and `AudioLibraryPane` |
+| Picker, preview, add, licence record, credits, sound effects, ducking, loop, reload | browser (synthetic): 40 of 40 checks |
+| MP4 and WebM exports analysed with ffprobe / ffmpeg: ducking -9.1 dB, effects at 5.000 s and 7.300 s, loop repeats exactly, loudness -15.4 LUFS | browser (synthetic) |
+| Openverse and Wikimedia Commons answering real requests | live-provider: **not verified** |
+| Production | **none** |
+
+### Known limits
+
+- Neither live provider was reached from the sandbox (429, proxy block). Wikimedia `duration` is unconfirmed.
+- Music is rearranged with the video when the finishing pass reorders it; very long tracks are capped at 25 MB.
+- Ogg decoding on Safari and Firefox, and mobile behaviour: VO-11.
+- Share-alike results are opt-in and add a credit and licence obligation to the finished video.
+- Freesound stays disabled until its API terms are authorised.
+
+### VO-07 review fixes
+
+Follow-up to the review of pull request 505 (branch `fix/vo-07-review-findings`, after the merge `44c80310`). Every inline comment was checked against the code; a regression test was written first and seen to fail on the merged code where the defect was in code (browser check below for ducking). Levels: unit / build / browser (synthetic) / live-provider (**none**) / production (**none**).
+
+| Finding | Verdict | Fix |
+|---|---|---|
+| Speech that runs through a trimmed clip mapped to nothing, so ducking turned off | fixed | `editTools.js` `remapSpeech` cuts each spoken stretch to the kept parts before moving it |
+| Ducking not aligned with voiceovers mixed after the finishing pass | fixed | `finishFilters.js` `finishedRangesToSource` maps the voiceover ranges through speed, order and freeze before the music curve is built |
+| A failed silence scan was cached as "no speech" | fixed | `audioMix.js` `createSpeechResolver`: failures are not kept (the next call retries), shared scans are shared, `OutreachStudio.js` says "Ducking could not analyse the speech" after Apply and in the preview |
+| `deferredMix` dropped sound-effect trim and fades, and effects after the end | fixed | carries trim, fades and `playSeconds`; `voiceoverMixGraph` applies `atrim` / `afade`; effects after the finished length are left out. The Audio tab does not expose trim or fades for effects; they can come from a saved recipe |
+| Same search sent again joined an aborted request | fixed | `audioSearch.js` removes an aborted entry at once |
+| `hidden` mixed licence and length, and was replaced on "Show more" | fixed | `hidden` (licence) and `lengthHidden` are separate, both add up over pages; Commons files the proxy dropped for their licence are counted |
+| Openverse audio route forwarded `license`, `source`, `excluded_source` unchecked | fixed | `openverse.mjs`: licence codes allow-listed (`cc0,pdm,by`; `by-sa` only with `allow_share_alike=true`), Freesound always excluded and never a requested `source`, `license_type` always includes `commercial` (all routes). A call with no `license` codes is unchanged (the personalization audio picker narrows by `license_type` only) |
+| Wikimedia `AUDIO_MIME` omitted `audio/mp4`, `aac`, `x-m4a`; format drops counted as licence | fixed | added (the studio decodes AAC / M4A through the browser and FFmpeg, and already accepts any `audio/*` from Openverse); `hiddenByFormat` is counted apart |
+| Effect of unknown length ran to the video end; `trimIn` past the file | fixed | unknown length plays at most 10 s; trim clamped to the file; an exhausted file is left out |
+| Solo ("Listen") kept playing when its controls were removed | fixed | one player kept across redraws, stopped when its track is removed or replaced, when the Audio tab is left, and by `closeAudioLibrary` (now also called when the studio is closed) |
+| Download buffered the body before the cap (no stream) | fixed | without a stream a declared size within the cap is required first |
+| Tabs: no `tabpanel`, no arrow keys | fixed | `role=tabpanel`, `aria-controls` / `aria-labelledby`, roving tabindex, Left / Right / Home / End |
+| Selected tab reset on redraw; Search button never submitted; preview URLs leaked on two quick Plays; upload ignored the 24-effect limit; stale uploads overwrote a later pick (Major); effect time read after the upload | fixed | `AudioLibraryPane.js`: mode applied once per opening, `type=submit`, a play token, capacity checked before commit and on the file input, per-operation claims (the later music pick wins; closing the project cancels), the playhead is read when Add is pressed |
+| Credits de-duplicated by title, creator and licence only | fixed | the key includes the source URL |
+| Music stopped after 200 repeats | fixed | 2000 repeats (a loop shorter than 0.5 s plays once) |
+| Fades measured inside one repeat | fixed | a fade longer than its repeat is written as a volume curve across the repeats it touches |
+| Ducking rose to full level at every loop join | fixed | the join keeps the ducked level when speech continues across it |
+| Provider `Retry-After` lost in the proxy | fixed | `stockProxy.js` hands a 429's `Retry-After` on |
+| Feature registry page missing (Codex P1) | fixed | `docs/features/studio/video-outreach-audio-library.md` and the generated index. `FEATURE_MATRIX.md` and `COMPLETE_FEATURE_INVENTORY.md` list the research enhancement items only, so no VO-07 row belongs there |
+| Test counts in the tracker | declined | the counts were right: 47 `it` cases in `tests/video-outreach/audio` and 7 in `AudioLibrary.vitest.test.js` at the merge (per-file counts 6, 6, 17, 12, 6 and 7); the review's 72 and 22 do not match the files |
+| Weak `soundGen` tests | fixed | pinned length and sample values, a real step-at-the-join measure (and a test that it can fail), WAV size from the written header |
+| e2e script items | fixed | the "prospect" check is renamed to what it checks (a file name after reload; no prospect is rendered); `make-assets.sh` lists `.` |
+
+Evidence for the fixes:
+
+| Item | Level |
+|---|---|
+| 44 new tests (`reviewFixes.vitest.test.js` 23, `AudioReviewFixes.vitest.test.js` 12, `audio-proxy-policy.test.js` 9) plus 2 more in `soundGen`; scoped run `apps/video-outreach tests/video-outreach tests/outreach netlify/functions`: 170 files passed, 1 skipped; 1886 tests passed, 1 skipped (was 167 files, 1840 tests) | unit |
+| Studio build `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| `audio.cjs` re-run on the fixed build: 40 of 40 checks | browser (synthetic) |
+| `ducking-trim.cjs` (new): continuous speech, kept 3 to 9 s, real MP4 exports with ducking on and off: music **-9.1 dB** under speech across the whole kept part (6 of 6 checks). The same spec on the merged code: **0 dB** (the defect; 5 of 6) | browser (synthetic) |
+| Live Openverse / Wikimedia, production | **none** |
+
+Limits left: a failed silence scan is retried on every preview refresh (not remembered), so a recording that cannot be decoded repeats the attempt; the ducking curve for a reordered or frozen finishing pass follows the music as rendered before that pass; Freesound is now excluded for every caller of the Openverse audio route, including the personalization audio picker.
+
+
+
+## VO-08: experimental small gaze adjustment in the recorder (OpenHiggsBolt part)
+
+Evidence: [evidence/vo-08-eye-correction.md](evidence/vo-08-eye-correction.md). Porting guide for remix-new-editor: [vo-08-port-note.md](vo-08-port-note.md). Levels: unit / build / browser (synthetic: a still, fake camera, software rendering, no GPU) / **real face (none)** / production (**none**).
+
+Wording used everywhere: "experimental small gaze adjustment", "eye contact correction (experimental, small adjustments only)". Never "AI eye contact fix". Detection (the coaching measure) is never labelled as correction.
+
+### Audit before the work
+
+| Area | State before | Where |
+|---|---|---|
+| Face tracking engine | existing: MediaPipe Face Landmarker, 478 landmarks, used by the talking photo (IMAGE mode, CPU) | `features/personalization/.../localAI/face/FaceTrackingEngine.ts` |
+| Frame pipeline on the recorded camera | existing: a canvas whose `captureStream(30)` replaces the camera track, with segmentation, blur, backgrounds, touch-up, face framing | `lib/recorder/effects.js` |
+| Face framing | existing, from the person mask only (no landmarks) | `lib/recorder/faceFrame.js` |
+| Gaze measure | missing in this repo (exists in remix-new-editor `faceFrame.js`) | none |
+| Camera effects panel (modal and studio recorder) | existing | `components/modals/RecorderModal.jsx`, `features/recorder/app/CameraEffects.tsx` |
+| Shared GL context | none (the effects canvas is 2D; MediaPipe makes its own) | so the warp uses Canvas 2D |
+| Eye correction, calibration, coaching UI and reports | missing. Coaching, reports and calibration are another task's work and are **not** built here | none |
+
+### What was added (this repository)
+
+| File | What it does |
+|---|---|
+| `src/lib/recorder/gaze.js` | `gazeVector`, `gazeOf`, `eyeContactSummary`: a faithful copy of the remix-new-editor functions (same names, signatures, indices, thresholds; a test compares the sources). The coaching work reuses this file |
+| `src/lib/recorder/eyeCorrect.js` | Pure geometry and state: per-eye shift, clamps, blink gate, bypass rules, smoothing, fade, status text. No browser APIs |
+| `src/lib/recorder/eyeCorrectRender.js` | Canvas 2D renderer: feathered eyelid mask, displacement field `mask x shift`, bilinear warp of the eye patch, pure `warpPatch` for tests, scratch canvas freed on dispose |
+| `src/lib/recorder/eyeLandmarker.js` | The shared Face Landmarker in VIDEO mode (CPU delegate), loaded only when the feature is on, reference counted, closed with its last user |
+| `src/lib/recorder/effects.js` | Wired into the existing frame loop: `eyeCorrect` and `eyeStrength` settings, landmarks about 6 to 12 times a second with the last result reused, the adjusted frame replaces the camera frame for every later step, `onEyeStatus`, `eyeStatus()`, `eyeStats()`, release on stop or disable; `getEyeSession` / `setEyeSession` for the studio recorder; saved settings never keep it on |
+| `RecorderModal.jsx` | Effects panel: the control, opt-in dialog, strength slider, hold-to-compare, live status line, persistent badge (page DOM only) |
+| `CameraEffects.tsx`, `Stream.tsx` | The same control in the studio recorder; hold-to-compare shows the raw camera in a separate element, never touching the recorded track |
+
+### The algorithm and its limits
+
+- **Target**: slide each iris toward the middle of its eyelid opening. Deviation is the average of the two eyes (landmark noise differs eye to eye; per-eye correction would look cross-eyed), vertical weighted 0.5.
+- **Proportional, never a fixed stare**: the shift is the deviation minus a dead band (4 % of the eye width) times the strength (UI default 0.3), so it is zero at the lens and grows smoothly.
+- **Clamp**: at most 15 % of the centre-to-corner distance (half the eye width) by default, hard ceiling 25 %. The iris edge keeps at least 35 % of its radius clear of the eyelid (binary search shrinks the shift).
+- **Large look-aways are left alone**: the gain falls from 1 at 16 % of the eye width to 0 at 30 %.
+- **Bypass is gradual** (fade up 450 ms, down 180 ms) and names a reason: no face, eyes not clear, tracking paused (no landmarks for 0.6 to 1.2 s), face cut by the edge, face too small (under 12 px per eye, full from 28 px), head turned (0.10 to 0.18, the coaching "looking" limit is 0.12), head tilted (0.30 to 0.50 rad), tracking jumping, blink, look-away too large.
+- **Blink**: gate closes with the eyelid opening (closed below 12 % of the eye width, open from 20 %) and with the blendshape blink score; ramps in and out.
+- **Smoothing**: exponential (110 ms) with a 0.12 px dead band.
+- **Renderer**: mask feather about a quarter of the eyelid opening (1.5 to 6 px), alpha exactly 0 outside the opening so every pixel outside the mask is copied unchanged.
+- **Cannot be detected** (stated in the UI notes and the evidence): glasses, glare, reflections, hair or a hand over an eye, and naturalness.
+
+### Rules the code enforces (each has a test)
+
+- Off by default; never stored as on; the opt-in dialog is asked on every enable; the model and engine are not fetched until then.
+- The adjustment is baked into the captured track at record time, so the **recording and the export use what the preview showed** (same code, same settings). The page's badge, status line and hold-to-compare are not in the recording (checked on the pixels of two takes).
+- If the model cannot load, the take is recorded as the camera shows it and the status says so.
+- No new dependency, model, server call, table, key or credit use.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| 47 new tests; scoped run 174 files passed, 1 skipped; 1933 tests passed, 1 skipped (was 170 / 1886) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0; the Face Landmarker loader is its own lazy chunk | build |
+| `scripts/e2e-outreach/recorder-vo08.cjs`: 28 of 28 checks (flow, takes, badge, bypass) | browser (synthetic) |
+| `scripts/e2e-outreach/vo08/perf.cjs`: inference 27 to 52 ms, geometry 0.02 ms, render 0.8 to 1.9 ms, output 1 to 10 fps slower on a software-rendered 4 core machine (full table in the evidence file) | browser (synthetic), no GPU |
+| Real faces, real look-aways, glasses, GPU, phone | **none** |
+| Production | **none** |
+
+### Recommendation and limits
+
+Keep it **experimental and off by default** (it is). Ship the control only as a labelled experiment until people have reviewed real recordings made with it, on real webcams, with and without glasses. The model's gaze number reacts to only a fraction of a pixel shift, tracking runs on the main thread (30 to 50 ms a look on this CPU-only machine; a worker or the GPU delegate was not tried), and the correction is small by design. Calibration and coaching reports are not part of this slice.
+
+
+### Review fixes (three defects found in review)
+
+1. **Consent.** The eye adjustment's session flag (`eyeSession` in `lib/recorder/effects.js`) is module state, so closing the recorder and reopening it without a page reload used to bring the correction back with no new opt-in. `mountRecorderStudio` (`features/recorder/mount.tsx`) now clears it when the studio opens and again when it closes, and the camera stream (`Stream.tsx`) stops a camera that finished starting after the studio closed, so the face model and pipeline are released. The quick recorder panel keeps its setting only on its own instance and `saveEffects` stores it as off, so a new panel starts off. Test: `tests/video-outreach/recorder/recorderEyeConsent.vitest.test.tsx`.
+2. **Run length.** A look-away run no longer stays open across a closed-eye (or no-face) interval, so closed time is never counted as looking away. Test: `gazeCoach` "review fixes".
+3. **Share penalty.** `notLookingShare` is the time inside runs of at least 1 second over rated time, so glances under 1 second no longer lower the score; the percentages still count every second. Test: `gazeCoach` "review fixes".
+
+`gazeCoach.js` stays identical in both repositories except its header comment and the `gazeVector` import line.
+
+Browser check of fix 1 on the built studio: `scripts/e2e-outreach/recorder-vo08-reopen.cjs` (enable, Close, reopen the full-screen recorder without a reload: badge and switch off, no new face model request, a fresh opt-in is asked for; 11 of 11 checks, Chromium fake camera with no face). The full-screen recorder needs `jsx: 'automatic'` in a scratch Vite config to render in this repository's studio build (its `tsconfig` has `jsx: preserve` and the studio config sets no esbuild JSX mode); the tests set it in `vitest.config.ts`, which now also dedupes `react` and `react-dom`.
+
+## VO-08 coaching: eye-contact tracking, live coach, calibration, teleprompter guidance and report (OpenHiggsBolt port)
+
+Evidence: [evidence/vo-08-eye-coaching.md](evidence/vo-08-eye-coaching.md). Parity notes: [vo-08-port-note.md](vo-08-port-note.md) section 6. Feature page: `docs/features/studio/video-outreach-eye-coaching.md`. Levels: unit / build / browser (synthetic: an AI-generated still and a warped copy, fake camera, no GPU) / **real face (none)** / production (**none**).
+
+Wording: it **measures and coaches**; it does not correct eye contact. The pixel correction above is a separate experimental option. Every figure is labelled "estimated".
+
+### Ported from remix-new-editor (same behaviour and exports)
+
+| Here | From remix-new-editor | Note |
+|---|---|---|
+| `src/lib/recorder/gazeCoach.js` | `src/lib/outreach/gazeCoach.js` | copy, importing `gazeVector` from `gaze.js` instead of `faceFrame.js`. Consistency score `100 - 40*min(1,notLooking/0.5) - 35*min(1,longestRun/8 s) - 25*min(1,runsPerMinute/6)` over runs of at least 1 second (a run ends at looking, no face or closed eyes; `notLooking` is the time inside those runs, glances under 1 second are not penalised), sensitivity presets, 400 ms blink filter, hysteresis and dwell, reading detection, calibration, timeline, report, teleprompter advice, throttled warnings. Storage keys `outreach-gaze-coach`, `outreach-gaze-sensitivity`, `outreach-gaze-calibration` |
+| `tests/video-outreach/recorder/gazeCoach.vitest.test.js` | its 34 unit tests | ported unchanged |
+| `src/lib/recorder/teleprompter.js` | `width` setting | `full` / `medium` / `narrow` (margin 0 / 15 / 28 %), old saved settings load as full |
+| `src/components/outreach/EyeContactReport.js` | same file | scan 6 frames a second, at most 400; clickable ranges seek the preview; sensitivity menu re-reads saved frames; "Not sure" below 40% coverage |
+
+### Added for this repository (it had no shared live loop, scanner or consent helper)
+
+| File | What it does |
+|---|---|
+| `src/lib/recorder/gazeLive.js` | `startGazeLoop` (about 8 readings a second of the camera, over the shared Face Landmarker in `eyeLandmarker.js`; reuses a reading the eye adjustment made in the last 125 ms), `scanFaces` (hidden video seeked frame by frame, then released), `scanTimes`, `faceFromReading`, the face-model consent flag (same key as remix-new-editor, `outreach-vision-consent:face`) |
+| `src/lib/recorder/eyeLandmarker.js` | one added method, `latest(maxAgeMs)`: the newest reading any user made, so two features on one camera run the model once. Nothing else changed |
+| `RecorderModal.jsx` | the quick recorder (the one the Video Outreach Record step opens): settings switch, consent panel, sensitivity, calibrate and reset, live strip (chip, lens marker, warning, advice buttons), teleprompter Width select, `syncGaze` after every redraw, `stopGaze` on disable and close |
+| `features/recorder/app/Teleprompter.tsx` | the full Recorder studio's teleprompter menu gets the Width setting (no live coach there) |
+| `OutreachStudio.js` | the report card in the existing Checks tab, `editActions.seekMs` |
+
+### Rules the code enforces (each has a test)
+- Off by default; remembered once switched on, but only when the face-model download was agreed to in this browser. The model and engine load only when the coach is on and the camera is in use (the first loop tick), never before.
+- One face engine: the same `face_landmarker.task` and instance as the eye adjustment; reference counted; the loop releases it on switch off, closing the recorder or an error.
+- The live strip is a DOM layer over the preview (like the teleprompter), `pointer-events:none` except its advice buttons; the recording is made from the camera and screen streams, so it is never in the video (compared on the pixels of two takes).
+- Warnings only while recording and not paused, after the state has lasted 2.5 to 5 s by sensitivity, then a cool-down of 8 to 20 s, and never during a blink.
+- Calibration only before recording; refused with a plain message when the face is not clear.
+- No server, key, credit, dependency, model, table or Beam call.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| 63 new tests; scoped run 179 files passed, 1 skipped; 1996 tests passed, 1 skipped (was 174 / 1933) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| `scripts/e2e-outreach/recorder-vo08-gaze.cjs`: 36 of 36 checks | browser (synthetic) |
+| Real faces, blinks, reading, calibration on a person, glasses, GPU, phone | **none** |
+| Production | **none** |
+
+### Limits left
+Real-face thresholds and calibration quality are unverified. The Remotion Recorder studio has the teleprompter Width setting but no live coach. The coach reads the camera on the main thread with the CPU delegate. The consent in the recorder is an inline panel and in the Checks card a browser confirm box (remix-new-editor uses its own dialog for both). Calibration and the report do not know about glasses or glare.
+

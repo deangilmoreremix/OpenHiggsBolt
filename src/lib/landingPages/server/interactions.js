@@ -7,9 +7,9 @@
  * Soft degrade: when the migration (20261210120000_landing_page_interactions.sql) has not been applied, writes are
  * dropped silently and the read returns `{ available: false, rows: [] }`, so the Insights panel keeps its totals-only view.
  */
-import { SERVER_ONLY_KINDS, EVENT_KINDS, sanitizeEvent } from '../enhance/analyticsModel.js';
+import { SERVER_ONLY_KINDS, EVENT_KINDS, FIELD_COMPONENT_RE, sanitizeEvent } from '../enhance/analyticsModel.js';
 import { CONTACT_ID_RE } from '../ids.js';
-import { validPageId, getOwnedPage } from './pages.js';
+import { validPageId, getOwnedPage, pageAcceptsVisitors } from './pages.js';
 import { HttpError } from './errors.js';
 import { knownContactId } from './knownContact.js';
 
@@ -30,6 +30,9 @@ export function cleanBrowserEvent(raw) {
   // sanitizeEvent only knows the detail kinds; the coarse ones reuse its field rules under a placeholder kind.
   const base = sanitizeEvent({ ...e, kind: 'watch' });
   if (!base) return null;
+  // A form-box touch carries only the box NAME inside its component id (`ff-<form>-<name>`, lowercase a-z 0-9 _). Anything else
+  // that claims to be one (spaces, an address, a long value) is dropped whole rather than stored.
+  if (e.kind === 'form_start' && typeof e.componentId === 'string' && e.componentId.startsWith('ff-') && !FIELD_COMPONENT_RE.test(e.componentId)) return null;
   // The traffic source is a short label or a host: no scheme, no address-like text.
   const source = base.source.replace(/^https?:\/\//i, '');
   const out = { ...base, source: /@/.test(source) ? '' : source, kind: e.kind, ago: Math.min(3_600_000, Math.max(0, Math.round(Number(e.ago) || 0))) };
@@ -53,7 +56,8 @@ export function cleanBatch(body) {
 const missingRelation = (error) => !!error && (/^(42P01|42883|PGRST202|PGRST205)$/.test(String(error.code || '')) || /does not exist|could not find the (table|function)|schema cache/i.test(String(error.message || '')));
 
 const RPC_KEYS = ['kind', 'eventId', 'ago', 'device', 'source', 'variant', 'componentId', 'clipId', 'experimentId', 'revision', 'value', 'from', 'to'];
-const toRpcEvent = (e) => Object.fromEntries(RPC_KEYS.filter((k) => e[k] !== undefined && e[k] !== '' && e[k] !== null).map((k) => [k, e[k]]));
+// The stored detail has no provider column, so an embedded video's provider is kept as its component id ("embed-youtube").
+const toRpcEvent = (e) => { const x = e.provider && !e.componentId ? { ...e, componentId: `embed-${e.provider}` } : e; return Object.fromEntries(RPC_KEYS.filter((k) => x[k] !== undefined && x[k] !== '' && x[k] !== null).map((k) => [k, x[k]])); };
 
 /**
  * Store a browser batch for a PUBLISHED page. Returns { accepted } (events the page recorded; duplicates by eventId are
@@ -64,6 +68,7 @@ export async function recordInteractions(db, pageId, body, contactId = null) {
   if (!validPageId(pageId)) throw new HttpError(400, 'BAD_PAGE', 'Bad page id');
   const batch = cleanBatch(body);
   if (!batch) throw new HttpError(400, 'BAD_EVENTS', 'Send a session id and up to 20 events');
+  if (!(await pageAcceptsVisitors(db, pageId))) return { accepted: 0, stored: false };   // private, scheduled or ended: nothing is stored
   const contact = await knownContactId(db, pageId, contactId);   // a made-up ?c= id is not stored
   const { data, error } = await db.rpc('record_page_interaction', { p_page_id: pageId, p_session: batch.session, p_events: batch.events.map(toRpcEvent), p_contact_id: contact });
   if (error) {

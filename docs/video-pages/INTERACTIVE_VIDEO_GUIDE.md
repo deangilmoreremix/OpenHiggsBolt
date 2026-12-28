@@ -1,7 +1,7 @@
 # Interactive video
 
 In the video slot's fields:
-- `viewerCues`: a list of timed items — buttons, hotspots, a question, a form, chapters, an end screen. The old single timed button keeps working unchanged.
+- `viewerCues`: a list of timed items — buttons, hotspots, a question, a form, chapters, an end screen. The old single timed button keeps working unchanged. In the editor this is a visual timeline (preview, draggable bars, add/duplicate/delete); the same JSON is under "Advanced (JSON)".
 - `viewerBranching`: choice buttons that jump to another clip (up to 12 clips, 4 choices; loops are ignored).
 - `viewerPlaylist`: several clips with next/previous.
 - `viewerExtras`: playback speed menu and picture-in-picture (only where the browser supports it).

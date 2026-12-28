@@ -297,7 +297,7 @@ const PRINT_STYLES = `
   hr { border: 0; border-top: 1px solid #d4d4d4; margin: 1.4em 0; }
 `.replaceAll(/\s+/g, ' ')
 
-export const SMARTVID_EXPORT_URL = 'https://vidbee.org'
+export const SMARTVID_EXPORT_URL = 'https://go.smartvid.app'
 export const SMARTVID_EXPORT_NAME = 'Smartvid Downloader'
 
 /** Append the original video's public URL below the exported document. */

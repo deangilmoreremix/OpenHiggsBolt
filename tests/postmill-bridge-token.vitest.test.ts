@@ -10,7 +10,7 @@ import { createInMemoryAgentStores } from '../services/postmill/host-core/src/ag
 import { createAgentReservationSweeper } from '../services/postmill/host-core/src/agentReservations'
 // The existing Postmill sign-in: the entitlement here must be exactly its entitlement.
 // @ts-ignore plain JS module
-import { hasPostmillAccess as signInAccess } from '../netlify/functions/postmill-session.js'
+import { hasPostmillAccess as signInAccess } from '../netlify/functions/postmill-session.mjs'
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519')
 const other = generateKeyPairSync('ed25519')

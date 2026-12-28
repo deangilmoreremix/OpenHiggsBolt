@@ -86,7 +86,7 @@ describe('Netlify function entitlement guards', () => {
       const fetchSpy = spyOnProviderCalls();
       try {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
-        const { handler } = require(fn.modulePath);
+        const { v1Handler: handler } = require(fn.modulePath);
         const res = await handler(fn.event);
         // The pre-existing Clerk session gate answers first for a tokenless
         // request; the observable contract is a fail-closed 401 before any
@@ -104,7 +104,7 @@ describe('Netlify function entitlement guards', () => {
       const fetchSpy = spyOnProviderCalls();
       try {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
-        const { handler } = require(fn.modulePath);
+        const { v1Handler: handler } = require(fn.modulePath);
         const res = await handler({
           ...fn.event,
           headers: { authorization: 'Bearer not-a-real-clerk-token' },

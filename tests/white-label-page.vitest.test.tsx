@@ -75,7 +75,7 @@ describe('White Label studios and extra proof', () => {
   it('renders the studio, made-in, niche, money and comparison sections without loading any video', () => {
     const { container } = render(<WhiteLabelPage />);
     const studios = screen.getByRole('heading', { level: 2, name: /Every studio you get/ }).closest('section')!;
-    for (const g of WHITE_LABEL_STUDIO_GROUPS) expect(within(studios).getByRole('heading', { level: 3, name: new RegExp(g.label) })).toBeTruthy();
+    for (const g of WHITE_LABEL_STUDIO_GROUPS) expect(within(studios).getByRole('heading', { level: 3, name: new RegExp(`^${g.label}\\s*${g.hint}$`) })).toBeTruthy();
     for (const v of WHITE_LABEL_REEL) expect(screen.getByRole('button', { name: `Play the ${v.name} video` }), v.id).toBeTruthy();
     for (const v of WHITE_LABEL_NICHES) expect(screen.getByRole('button', { name: `Play the ${v.name} video` }), v.id).toBeTruthy();
     for (const m of WHITE_LABEL_MONEY_STEPS) expect(screen.getByText(m.title)).toBeTruthy();
@@ -94,6 +94,14 @@ describe('White Label page', () => {
     for (const item of WHITE_LABEL_INCLUDES) expect(within(included).getByText(item.title)).toBeTruthy();
     expect(screen.getByText(WHITE_LABEL_EARNINGS_NOTE)).toBeTruthy();
     expect(screen.getAllByText(/AI usage and third-party costs are billed separately/).length).toBeGreaterThan(0);
+  });
+
+  it('says everything is included: no upgrade, add-on or priced-separately studio claims', () => {
+    const { container } = render(<WhiteLabelPage />);
+    const text = container.textContent ?? '';
+    expect(text).not.toMatch(/priced separately/i);
+    expect(text).not.toMatch(/\b(Upgrade|Add-on)\b/);
+    expect(text).toMatch(/GO-Viral, Video Outreach, SmartWarmupAI and SmartAgentSDR/);
   });
 
   it('links every buy button to the Stripe payment link', () => {

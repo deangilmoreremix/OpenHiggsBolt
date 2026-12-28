@@ -56,7 +56,7 @@ const MermaidDiagram = ({ code }: { code: string }) => {
 };
 
 const safeHref = (href: string | undefined): string | undefined =>
-	href && /^(https?:|mailto:)/i.test(href) ? href : undefined;
+	href && /^(https?:|mailto:|\/smartviddownloader-help\/)/i.test(href) ? href : undefined;
 
 const buildComponents = (streaming: boolean): Components => ({
 	h1: ({ children }) => <h2 className="mt-1 font-semibold text-base">{children}</h2>,

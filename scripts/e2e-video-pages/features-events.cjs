@@ -158,6 +158,9 @@ async function scenarioCues(b, size) {
   const shown = rows.filter((r) => r.kind === 'cue_shown').map((r) => r.detail.componentId).sort();
   check('cue_shown is sent for the timed button and the hotspot when they appear, by id (cue-b1, cue-h1)', J(shown) === J(['cue-b1', 'cue-h1']), J(shown), tag, ['VP-094']);
   check('using the timed button sends cue_click with the same id', rows.some((r) => r.kind === 'cue_click' && r.detail.componentId === 'cue-b1') && !rows.some((r) => r.kind === 'cue_click' && r.detail.componentId === 'cue-h1'), J(rows.filter((r) => r.kind === 'cue_click').map((r) => r.detail)), tag, ['VP-094']);
+  const { cueReport } = await import('../../src/lib/landingPages/enhance/analyticsModel.js');
+  const cr = cueReport(rows.map((r) => ({ eventId: r.event_id, session: r.session_id, kind: r.kind, ts: Date.parse(r.ts), componentId: (r.detail || {}).componentId || '' })));
+  check('the cue report from the stored rows: button shown 1, clicked 1 (100%); hotspot shown 1, clicked 0 (0%)', J(cr.map((c) => [c.componentId, c.shown, c.clickedWhenShown, c.clickRate]).sort()) === J([['cue-b1', 1, 1, 100], ['cue-h1', 1, 0, 0]]), J(cr), tag, ['VP-094']);
   // the visit goes on: a reload plays the same cues again, but they were already counted for this visit
   await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('video', { timeout: 60000 }); await wait(1200);
   await play(); await p.waitForSelector('.pk-cuebox-cta', { timeout: 15000 }); await p.evaluate(() => document.querySelector('video').pause()); await wait(400);
@@ -182,12 +185,20 @@ async function scenarioFields(b, size) {
   const stopped1 = await visit(1, 1, false); const stopped2 = await visit(2, 2, false); const stopped3 = await visit(3, 2, false); const sent = await visit(4, 3, true);
   await wait(1500);
   const all = (await forPage(id)).interactions;
-  const furthest = (sid) => Math.max(0, ...all.filter((r) => r.session_id === sid && r.kind === 'form_start').map((r) => Number(r.detail.value) || 0));
+  const furthest = (sid) => Math.max(0, ...all.filter((r) => r.session_id === sid && r.kind === 'form_start' && /^form-\d+$/.test(r.detail.componentId || '')).map((r) => Number(r.detail.value) || 0));
   check('field progress is recorded as the box number reached: stopped at box 1, 2, 2 and finished at 3', J([stopped1, stopped2, stopped3, sent].map(furthest)) === J([1, 2, 2, 3]), J([stopped1, stopped2, stopped3, sent].map(furthest)), tag, ['VP-096']);
-  check('each box number is recorded once per visit, in order', [stopped1, stopped2, stopped3, sent].every((sid) => { const v = all.filter((r) => r.session_id === sid && r.kind === 'form_start').map((r) => Number(r.detail.value)); return J(v) === J([...v].sort((a, b) => a - b)) && new Set(v).size === v.length; }), '', tag, ['VP-096']);
+  check('each box number is recorded once per visit, in order', [stopped1, stopped2, stopped3, sent].every((sid) => { const v = all.filter((r) => r.session_id === sid && r.kind === 'form_start' && /^form-\d+$/.test(r.detail.componentId || '')).map((r) => Number(r.detail.value)); return J(v) === J([...v].sort((a, b) => a - b)) && new Set(v).size === v.length; }), '', tag, ['VP-096']);
   check('the finished visit has its server-side lead row; the others have none', all.some((r) => r.kind === 'lead' && r.session_id === sent) && ![stopped1, stopped2, stopped3].some((sid) => all.some((r) => r.kind === 'lead' && r.session_id === sid)), '', tag, ['VP-096']);
   const wire = J(all.filter((r) => [stopped1, stopped2, stopped3, sent].includes(r.session_id)).map((r) => r.raw));
   check('no typed value reaches the backend with the field progress', !/Typed words|fields\.|@example/.test(wire), wire.slice(0, 200), tag, ['VP-096']);
+  // box NAMES (not values): the last box touched before leaving, as stored rows (form_start with componentId ff-<form>-<name>)
+  const names = (sid) => all.filter((r) => r.session_id === sid && r.kind === 'form_start' && /^ff-/.test((r.detail || {}).componentId || '')).map((r) => r.detail.componentId);
+  check('each box the visitor moved to is recorded by NAME (ff-1-name, ff-1-email, ff-1-company), in order, never a value', J([stopped1, stopped2, stopped3, sent].map(names)) === J([['ff-1-name'], ['ff-1-name', 'ff-1-email'], ['ff-1-name', 'ff-1-email'], ['ff-1-name', 'ff-1-email', 'ff-1-company']]), J([stopped1, stopped2, stopped3, sent].map(names)), tag, ['VP-096']);
+  check('the typed values and the address never reach the backend with the box names', !/Typed words|fields\.|@example/.test(J(all.filter((r) => /^ff-/.test((r.detail || {}).componentId || '')).map((r) => r.raw))), '', tag, ['VP-096']);
+  const { formFieldAbandonment } = await import('../../src/lib/landingPages/enhance/analyticsModel.js');
+  const rowsFF = all.filter((r) => [stopped1, stopped2, stopped3, sent].includes(r.session_id)).map((r) => ({ eventId: r.event_id, session: r.session_id, kind: r.kind, ts: Date.parse(r.ts), componentId: (r.detail || {}).componentId || '' }));
+  const ab = formFieldAbandonment(rowsFF).forms[0];
+  check('last box touched before leaving (from stored rows): 1 left at name, 2 left at email, 1 sent', !!ab && ab.visits === 4 && ab.sent === 1 && ab.left === 3 && J(ab.fields.map((f) => [f.field, f.touched, f.leftHere])) === J([['email', 3, 2], ['name', 4, 1], ['company', 1, 0]]), J(ab), tag, ['VP-096']);
   // the model reads the stored rows exactly as the Insights panel does: where visitors stopped
   const { formFieldReport } = await import('../../src/lib/landingPages/enhance/analyticsModel.js');
   const rowsFor = all.filter((r) => [stopped1, stopped2, stopped3, sent].includes(r.session_id)).map((r) => ({ eventId: r.event_id, session: r.session_id, kind: r.kind, ts: Date.parse(r.ts), componentId: (r.detail || {}).componentId || '', value: (r.detail || {}).value ?? null }));

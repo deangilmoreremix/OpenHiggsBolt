@@ -104,6 +104,7 @@ export function EditToolGallery({ onOpen }) {
           </h1>
           <p className="mt-1 text-sm text-white/50">Pick a tool to open its playground.</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
         <div data-help="category filter" className="flex flex-wrap gap-2" role="tablist" aria-label="Filter tools">
           {EDIT_TOOL_CATEGORIES.map((name) => (
             <button
@@ -121,6 +122,7 @@ export function EditToolGallery({ onOpen }) {
               {name}
             </button>
           ))}
+        </div>
         </div>
       </header>
       <section aria-labelledby="edit-gallery-heading" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

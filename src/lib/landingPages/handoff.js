@@ -2,6 +2,8 @@
  * "Create landing page" from anywhere: queue the video, then open the Video Pages studio, which starts
  * its new-page flow with that video selected. Uses sessionStorage so the studio picks it up once.
  */
+import { parseEmbed, isProviderHost, withEmbedMeta, readEmbedMeta, EMBED_LABEL } from './enhance/embedProviders.js';
+
 const KEY = 'video_pages_queued_video';
 export const VIDEO_PAGES_PATH = '/studio/video-pages';
 const VIDEO_EXT = /\.(mp4|mov|webm|m4v)(\?|#|$)/i;
@@ -16,6 +18,16 @@ export function normalizeVideo(item, { allowImage = false } = {}) {
   if (!isImage && (kind ? kind !== 'video' : !VIDEO_EXT.test(item.url))) return null;
   const title = String(item.name || item.prompt || '').replace(/\s+/g, ' ').trim().slice(0, 120);
   const poster = typeof item.thumbnail_url === 'string' && /^https:\/\//i.test(item.thumbnail_url) && item.thumbnail_url !== item.url ? item.thumbnail_url : null;
+  if (!isImage && isProviderHost(item.url)) {
+    // A YouTube / Vimeo / Wistia video is kept as its canonical address (title, source page and picture ride along); another address on those sites is not a video.
+    const embed = parseEmbed(item.url);
+    if (!embed || !embed.https) return null;
+    const meta = readEmbedMeta(item.url);
+    const sourcePage = /^https:\/\/[^\s"'<>()\\]{1,500}$/i.test(String(item.sourcePage || '')) ? String(item.sourcePage) : meta.sourcePage;
+    const thumb = poster || meta.thumbnail || '';
+    const name = title || meta.title;
+    return { url: withEmbedMeta(item.url, { title: name, sourcePage, thumbnail: thumb }), posterUrl: thumb || null, title: name || `${EMBED_LABEL[embed.provider]} video`, source: { studio: String(item.studio || '').slice(0, 40), kind: 'video', provider: embed.provider, ...(sourcePage ? { sourcePage } : {}) } };
+  }
   return { url: item.url, posterUrl: isImage ? null : poster, title: title || (isImage ? 'My picture' : 'My video'), source: { studio: String(item.studio || '').slice(0, 40), kind: isImage ? 'image' : 'video' } };
 }
 

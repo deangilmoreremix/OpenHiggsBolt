@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
-import { handle, handler, normalizeEvent, deviceClass, countryFromHeaders, MAX_BODY, EVENT_TYPES } from '../video-events.js';
+import { handle, v1Handler as handler, normalizeEvent, deviceClass, countryFromHeaders, MAX_BODY, EVENT_TYPES } from '../video-events.mjs';
 
 const env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service-secret' };
 const base = { video: 'abcdefgh12', session: 'sess_0123456789abcdef', events: [{ type: 'page_open', seq: 0 }] };

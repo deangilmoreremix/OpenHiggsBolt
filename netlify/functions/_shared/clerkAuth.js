@@ -47,7 +47,10 @@ function hostFromClerkKey(key) {
 
 /** A usable Clerk frontend-API host: dotted hostname, no spaces or odd characters. */
 function isPlausibleHost(host) {
-  return typeof host === 'string' && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(host);
+  if (typeof host !== 'string') return false;
+  // Loopback is accepted so a local JWKS server (the test harness, local development) works; a real deployment uses a dotted public host.
+  if (host === 'localhost' || /^127(?:\.\d{1,3}){3}$/.test(host)) return true;
+  return /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(host);
 }
 
 /** The value as an absolute https URL string, or null when it cannot be one (a bare host gets https://). */
