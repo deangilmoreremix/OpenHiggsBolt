@@ -9,10 +9,11 @@ import {
   saveTeleprompter,
   scriptLines,
   teleprompterSettings,
+  PROMPTER_WIDTHS,
   // @ts-expect-error JS module without types
 } from "../../../lib/recorder/teleprompter.js";
 
-type Settings = { on: boolean; script: string; wpm: number; fontSize: number; follow: boolean };
+type Settings = { on: boolean; script: string; wpm: number; fontSize: number; follow: boolean; width?: string };
 
 export const TeleprompterButton: React.FC<{ settings: Settings; onChange: (s: Settings) => void; disabled: boolean }> = ({ settings, onChange, disabled }) => {
   const [open, setOpen] = useState(false);
@@ -54,6 +55,19 @@ export const TeleprompterButton: React.FC<{ settings: Settings; onChange: (s: Se
             <span className="w-16">Font size</span>
             <input type="range" min={14} max={48} value={settings.fontSize} onChange={(e) => set({ fontSize: Number(e.target.value) })} className="flex-1" />
             <span className="w-14 text-right">{settings.fontSize}px</span>
+          </label>
+          <label className="flex items-center gap-2 text-xs text-white/70">
+            <span className="w-16">Width</span>
+            <select
+              value={settings.width || "full"}
+              onChange={(e) => set({ width: e.target.value })}
+              aria-label="How wide the script is"
+              className="flex-1 rounded border border-white/10 bg-white/[0.04] p-1 text-xs text-white"
+            >
+              {(PROMPTER_WIDTHS as Array<{ id: string; label: string }>).map((o) => (
+                <option key={o.id} value={o.id}>{o.label}</option>
+              ))}
+            </select>
           </label>
           <label className="flex items-center gap-2 text-xs text-white/80">
             <input type="checkbox" checked={settings.follow} onChange={(e) => set({ follow: e.target.checked })} />
@@ -111,10 +125,12 @@ export const TeleprompterOverlay: React.FC<{ settings: Settings; recording: bool
   // Measured, so a line that wraps onto two rows still scrolls right.
   const cur = box.current?.children[Math.min(index, lines.length - 1)] as HTMLElement | undefined;
   const offset = cur ? cur.offsetTop + (index < lines.length ? progress : 1) * cur.offsetHeight : 0;
+  // A narrower column keeps the eyes nearer the lens (the same width setting as the quick recorder).
+  const margin = (PROMPTER_WIDTHS as Array<{ id: string; margin: number }>).find((w) => w.id === (settings.width || "full"))?.margin ?? 0;
   return (
     <div
       data-recorder="teleprompter-overlay"
-      style={{ position: "absolute", left: 0, right: 0, top: 0, height: "40%", overflow: "hidden", pointerEvents: "none", zIndex: 5, background: "linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.5))" }}
+      style={{ position: "absolute", left: `${margin}%`, right: `${margin}%`, top: 0, height: "40%", overflow: "hidden", pointerEvents: "none", zIndex: 5, background: "linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.5))" }}
     >
       <div
         ref={box}

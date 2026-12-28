@@ -25,6 +25,8 @@ const NODE_CANVAS_TESTS = [
 export default defineConfig({
   esbuild: { jsx: 'automatic' },
   resolve: {
+    // One copy of React for the tests, even when apps/video-outreach has its own node_modules copy (a mismatched react/react-dom pair breaks hooks).
+    dedupe: ['react', 'react-dom'],
     extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'],
     alias: [
       // The studio sub-app's sources (apps/video-outreach), shared with the personalization modal's Animation library.

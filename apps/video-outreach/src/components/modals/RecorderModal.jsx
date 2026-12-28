@@ -4,11 +4,13 @@ import { BaseModal } from './BaseModal.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
 import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../../lib/recorder/permissions.js';
 import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annotate.js';
-import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings, PROMPTER_POSITIONS, prompterBoxStyle, personalizeScript, scriptVariables } from '../../lib/recorder/teleprompter.js';
+import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings, PROMPTER_POSITIONS, PROMPTER_WIDTHS, prompterBoxStyle, personalizeScript, scriptVariables } from '../../lib/recorder/teleprompter.js';
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
 import { createLevelMeter, denoiseSupport, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
 import { clampGain, gainLabel } from '../../lib/recorder/gainStream.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
+import { GAZE_PRESETS, STATE_LABEL, createLiveGazeCoach, loadGazeSettings, saveGazeOn, saveGazeSensitivity, saveCalibration, stampCalibration, prompterAdvice } from '../../lib/recorder/gazeCoach.js';
+import { hasFaceConsent, rememberFaceConsent } from '../../lib/recorder/gazeLive.js';
 
 // Camera quality. Screen recordings use the screen's own size; audio takes have none.
 const QUALITY_OPTIONS = [
@@ -74,6 +76,7 @@ const RECORDER_STYLES = `
   .preview-toggle:disabled { opacity: .5; cursor: default; }
   .rec-main { flex: 1; display: flex; gap: 16px; min-height: 0; }
   .rec-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .eye-badge { position: absolute; left: 10px; top: 10px; z-index: 6; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,.62); border: 1px solid rgba(255,255,255,.25); color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; }
   .preview-viewport { container-type: inline-size; position: relative; padding: 0; width: min(100%, calc((100vh - 270px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--border); }
   .preview-viewport > div { position: absolute; inset: 0; }
   .preview-viewport .webcam-feed, .preview-viewport .screen-choice { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -188,6 +191,12 @@ export class RecorderModal extends BaseModal {
     // Research notes about the prospect (Video Outreach research card): shown beside the script in the setup panel only, never over the preview and never recorded.
     this.researchNotes = Array.isArray(options.notes) ? options.notes.map((n) => String(n ?? '').slice(0, 160)).filter(Boolean).slice(0, 8) : [];
     this.showPrompterPanel = false;
+    // Eye-contact coaching (VO-08, src/lib/recorder/gazeCoach.js): OFF until switched on, then remembered. It measures and coaches; it does not change the video.
+    // It also stays off if the face-model download was never agreed to in this browser.
+    const gz = loadGazeSettings();
+    this.gaze = { ...gz, on: gz.on && hasFaceConsent() };
+    this.gazeCoach = null; this.gazeLoop = null; this.gazeVideo = null;
+    this.gazeView = null; this.gazeSig = ''; this.gazeNote = ''; this.gazeOptIn = false;
     this.prompterClock = createTeleprompterClock();
     this.prompterClock.onFrame((ms) => this.paintPrompter(ms));
     // Drawing on screen (src/lib/recorder/annotate.js) and camera spotlight (Both), while recording.
@@ -198,6 +207,9 @@ export class RecorderModal extends BaseModal {
     this.activeMs = 0;      // recorded time, without pauses
     this.activeSince = null;
     this.previewFx = null;
+    this.eyeOptIn = false; // the opt-in question is showing
+    this.eyeStatusText = '';
+    this.eyeHolding = false;
     this.isRecording = false;
     this.isPaused = false;
     this.recordingTime = 0;
@@ -349,6 +361,8 @@ export class RecorderModal extends BaseModal {
           </div>
         `}
 
+        ${this.effects.eyeCorrect && this.usesCamera() ? '<div class="eye-badge" data-eye-badge role="status">Eye adjustment: experimental</div>' : ''}
+        ${this.renderLiveStrip()}
         ${(live) && this.annotator ? this.renderDrawLayer() : ''}
         ${this.prompter.on && this.prompter.script.trim() && this.recordingType !== 'audio' ? this.renderPrompterOverlay() : ''}
         ${this.isRecording ? `
@@ -440,7 +454,156 @@ export class RecorderModal extends BaseModal {
         <div style="display:flex;gap:6px;">
           ${[0, 3, 5].map((n) => `<button type="button" class="preview-toggle ${this.countdownSeconds === n ? 'active' : ''}" data-countdown-set="${n}">${n ? `${n} seconds` : 'Off'}</button>`).join('')}
         </div>
+        ${this.usesCamera() ? this.renderGazePanel() : ''}
       </div>`;
+  }
+
+  // ---- Eye-contact coaching (VO-08): measures and coaches; never changes the video ----
+
+  renderGazePanel() {
+    if (this.gazeOptIn) {
+      return `
+        <h4>Eye contact (estimated)</h4>
+        <div data-gaze-consent role="alertdialog" aria-labelledby="gaze-consent-title" style="display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;">
+          <b id="gaze-consent-title" style="font-size:12px;">Download the face model?</b>
+          <span style="font-size:12px;">Eye-contact coaching reads your camera on this computer, so nothing is uploaded. The first time, your browser downloads a face model of about 4 MB once and then keeps it.</span>
+          <div style="display:flex;gap:6px;"><button type="button" class="preview-toggle active" data-gaze-consent-yes>Download and turn on</button><button type="button" class="preview-toggle" data-gaze-consent-no>Not now</button></div>
+        </div>`;
+    }
+    return `
+      <h4>Eye contact (estimated)</h4>
+      <label class="rec-switch"><input type="checkbox" data-assist="gaze" ${this.gaze.on ? 'checked' : ''}><span>Coach my eye contact (estimated)</span><small>Shows whether you are looking at the camera, away, down or reading, and warns after a few seconds. It measures and coaches; it does not change your video and the indicator is never recorded. Blinks are ignored. Runs on this computer and nothing is stored or sent. The first time downloads the face model of about 4 MB, which your browser keeps.</small></label>
+      ${this.gaze.on ? `<div data-gaze-controls style="display:flex;flex-direction:column;gap:6px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><span style="width:130px;">Sensitivity</span><select class="rec-select" data-gaze-sensitivity aria-label="Eye-contact sensitivity" style="max-width:none;flex:1;">${Object.values(GAZE_PRESETS).map((x) => `<option value="${x.id}" ${this.gaze.sensitivity === x.id ? 'selected' : ''}>${x.label}</option>`).join('')}</select></label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="preview-toggle" data-gaze-calibrate>Calibrate: look at the lens for 3 s</button>${this.gaze.calibration ? '<button type="button" class="preview-toggle" data-gaze-reset>Reset calibration</button>' : ''}</div>
+        <span class="rec-hint" data-gaze-cal-status>${this.gaze.calibration ? 'Calibrated for you on this browser.' : 'Not calibrated: standard limits are used. Calibrating fits them to how you look at the lens.'}</span>
+      </div>` : ''}
+      ${this.gazeNote ? `<span class="rec-hint" data-gaze-note role="status">${escAttr(this.gazeNote)}</span>` : ''}`;
+  }
+
+  // The live indicator, lens marker, warning and one-click teleprompter advice. A DOM layer over the preview, like the teleprompter:
+  // the recording is made from the camera and screen streams, so none of this is ever in the video.
+  renderLiveStrip() {
+    if (!this.usesCamera() || !this.gaze.on || this.phase === 'review') return '';
+    return `<div data-live-strip role="status" aria-live="polite" style="position:absolute;top:44px;left:10px;right:10px;bottom:auto;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;">${this.renderGazeChip()}</div>`;
+  }
+
+  renderGazeChip() {
+    const v = this.gazeView;
+    const cal = v?.calibration;
+    const tone = { looking: '#34d399', away: '#fb923c', down: '#fb923c', reading: '#fbbf24', closed: '#a1a1aa', none: '#a1a1aa', calibrating: '#60a5fa' };
+    const state = cal?.state === 'collecting' ? 'calibrating' : (v?.state || 'none');
+    const label = cal?.state === 'collecting' ? `Look at the camera lens… ${Math.round((cal.progress || 0) * 3)}/3 s` : (STATE_LABEL[state] || 'No face');
+    const m = v?.marker;
+    const dot = m ? `<span style="position:absolute;left:${50 + m.x * 45}%;top:${50 + m.y * 45}%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:${tone[state] || '#a1a1aa'};"></span>` : '';
+    const pad = `<span data-gaze-lens aria-hidden="true" title="The centre is the camera lens; the dot is where your eyes point (estimated)" style="position:relative;display:inline-block;width:34px;height:22px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:rgba(255,255,255,.06);flex:none;"><span style="position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:1px solid rgba(255,255,255,.7);border-radius:50%;"></span>${dot}</span>`;
+    const warn = v?.warning ? `<div data-gaze-warning style="background:rgba(20,20,24,.9);color:#fed7aa;border:1px solid rgba(251,146,60,.5);border-radius:8px;padding:4px 10px;font-size:12px;max-width:360px;">${escAttr(v.warning.text)}</div>` : '';
+    const advice = this.gazeAdvice();
+    const adv = advice.length ? `<div data-gaze-advice style="display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto;">${advice.map((a) => `<button type="button" class="preview-toggle" data-gaze-apply="${a.id}" style="font-size:11px;">${escAttr(a.label)}</button>`).join('')}</div>` : '';
+    return `<div data-gaze-chip data-gaze-state="${state}" style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;"><div style="display:flex;align-items:center;gap:8px;background:rgba(20,20,24,.82);color:#fff;border:1px solid ${tone[state] || 'rgba(255,255,255,.2)'};border-radius:8px;padding:4px 10px;font-size:12px;">${pad}<span>${escAttr(label)} <small style="opacity:.6;">(estimated)</small></span></div>${warn}${adv}</div>`;
+  }
+
+  /** One-click teleprompter changes, offered while reading or looking down (or when the script sits away from the lens). */
+  gazeAdvice() {
+    if (!this.gaze.on || !this.prompter.on || !this.prompter.script.trim()) return [];
+    const st = this.gazeView?.state;
+    return prompterAdvice(this.prompter, { reading: st === 'reading', down: st === 'down' });
+  }
+
+  paintLiveStrip() {
+    const strip = this.overlay?.querySelector('[data-live-strip]');
+    if (strip) strip.innerHTML = this.renderGazeChip();
+  }
+
+  /** About 8 times a second with the face the model found. Redraws the indicator only when something visible changed. */
+  onGazeReading(face, now) {
+    if (!this.gazeCoach || this.destroyed) return;
+    const view = this.gazeCoach.feed({ t: now, face, recording: this.phase === 'recording' && !this.isPaused });
+    this.gazeView = view;
+    if (view.calibration?.state === 'done') { this.finishCalibration(view.calibration.result); return; }
+    const sig = `${view.state}|${view.calibration?.state === 'collecting' ? Math.floor((view.calibration.progress || 0) * 6) : ''}|${view.marker ? `${Math.round(view.marker.x * 8)},${Math.round(view.marker.y * 8)}` : ''}|${view.warning?.text || ''}|${this.gazeAdvice().map((a) => a.id).join()}`;
+    if (sig !== this.gazeSig) { this.gazeSig = sig; this.paintLiveStrip(); }
+  }
+
+  finishCalibration(result) {
+    if (result?.ok) {
+      const stamped = stampCalibration(result);
+      saveCalibration(stamped); this.gaze = { ...this.gaze, calibration: stamped };
+      this.gazeCoach?.setCalibration(stamped);
+      this.gazeNote = 'Calibrated to your own "looking at the lens". Estimates now measure from there.';
+    } else this.gazeNote = result?.message || 'Calibration did not work. Try again.';
+    this.rerender();
+  }
+
+  startGazeCalibration() {
+    if (!this.gaze.on || !this.gazeCoach) { this.gazeNote = 'Switch on eye-contact coaching first.'; this.rerender(); return; }
+    if (this.phase !== 'setup') { this.gazeNote = 'Calibrate before you start recording.'; this.rerender(); return; }
+    this.gazeCoach.startCalibration();
+    this.gazeNote = 'Look straight at the camera lens for 3 seconds.';
+    this.rerender();
+  }
+
+  resetGazeCalibration() {
+    saveCalibration(null); this.gaze = { ...this.gaze, calibration: null };
+    this.gazeCoach?.setCalibration(null);
+    this.gazeNote = 'Calibration cleared.';
+    this.rerender();
+  }
+
+  setGazeSensitivity(id) {
+    if (!GAZE_PRESETS[id]) return;
+    saveGazeSensitivity(id); this.gaze = { ...this.gaze, sensitivity: id };
+    this.gazeCoach?.setSensitivity(id);
+  }
+
+  applyGazeAdvice(id) {
+    const a = this.gazeAdvice().find((x) => x.id === id);
+    if (a) this.setPrompter(a.patch, { rerender: true });
+  }
+
+  // The switch: turning it on asks first (the face model is downloaded the first time); turning it off frees the model at once.
+  setGazeOn(on) {
+    if (on && !hasFaceConsent()) { this.gazeOptIn = true; this.rerender(); return; }
+    this.gaze = { ...this.gaze, on: !!on }; saveGazeOn(!!on);
+    this.gazeNote = '';
+    this.rerender();
+  }
+
+  /** (Re)start or stop the live reading to match the switch, the mode and the phase. Called after every redraw; safe to repeat. */
+  syncGaze() {
+    const want = !!(this.gaze.on && this.usesCamera() && !this.destroyed && this.phase !== 'review');
+    if (!want) { this.stopGaze(); return; }
+    if (!this.gazeCoach) this.gazeCoach = createLiveGazeCoach({ sensitivity: this.gaze.sensitivity, calibration: this.gaze.calibration });
+    if (this.gazeLoop) return;
+    // Models load here, the first time the switch is on and the camera is in use, never before.
+    import('../../lib/recorder/gazeLive.js').then(({ startGazeLoop }) => {
+      if (this.destroyed || this.gazeLoop || !this.gaze.on) return;
+      this.gazeLoop = startGazeLoop({
+        video: () => this.gazeSource(),
+        onReading: (face, now) => this.onGazeReading(face, now),
+        onError: (err) => { this.gazeNote = `Eye-contact coaching is not available here: ${err?.message || err}`; this.gazeView = null; this.stopGaze(); this.gaze = { ...this.gaze, on: false }; if (!this.destroyed) this.rerender(); },
+      });
+    }).catch((err) => { this.gazeNote = `Could not load the face model: ${err?.message || err}`; if (!this.destroyed) this.rerender(); });
+  }
+
+  // The camera as it comes in (not the effects preview), through a hidden video that is never shown or recorded.
+  gazeSource() {
+    const stream = (this.isRecording || this.counting) ? this.liveCam : this.webcamStream;
+    if (!stream) return null;
+    if (!this.gazeVideo) {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('data-gaze-source', '');
+      this.gazeVideo = v;
+    }
+    if (this.gazeVideo.srcObject !== stream) { this.gazeVideo.srcObject = stream; this.gazeVideo.play?.().catch(() => {}); }
+    return this.gazeVideo;
+  }
+
+  stopGaze() {
+    this.gazeLoop?.stop(); this.gazeLoop = null; // also lets go of the shared face model
+    if (this.gazeVideo) { this.gazeVideo.srcObject = null; this.gazeVideo = null; }
+    this.gazeCoach?.resetTake?.();
+    if (!this.gaze.on) { this.gazeCoach = null; this.gazeView = null; this.gazeSig = ''; }
   }
 
   renderBar(phase) {
@@ -546,8 +709,60 @@ export class RecorderModal extends BaseModal {
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Mirror</span><input type="checkbox" ${fx.mirror ? 'checked' : ''} data-fx-mirror></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;" title="Crops in on your head and follows it smoothly. Uses the same on-device model as background blur."><span style="opacity:.7;width:84px;">Face framing</span><input type="checkbox" ${fx.frame ? 'checked' : ''} data-fx-frame><span style="opacity:.55;">Keep my face centred</span></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Compare</span><input type="checkbox" ${fx.compare ? 'checked' : ''} data-fx-compare><span style="opacity:.55;">Original on the left, result on the right (preview and recording).</span></label>
+        ${this.renderEyePanel()}
         <span style="font-size:11px;opacity:.5;">Effects run on your device, use no credits, and are recorded into the video.</span>
       </div>`;
+  }
+
+  // Experimental small gaze adjustment (src/lib/recorder/eyeCorrect.js). Off by default; turning it on asks first, every time.
+  renderEyePanel() {
+    const fx = this.effects;
+    const box = 'display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;';
+    if (this.eyeOptIn) {
+      return `
+        <div data-eye-optin role="alertdialog" aria-labelledby="eye-optin-title" style="${box}border-color:#f5b942;">
+          <b id="eye-optin-title" style="font-size:12px;">Eye contact correction (experimental)</b>
+          <span style="font-size:12px;">This alters how your eyes look in the recording. Experimental. Not available as automatic correction for large look-aways. Viewers may not be told unless you tell them.</span>
+          <span style="font-size:11px;opacity:.6;">Small adjustments only. It runs on your device with a face model (about 4 MB, downloaded once when you turn it on) and the change is recorded into the video. Glasses and glare are not detected, so check the result before you send.</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="preview-toggle active" data-eye-optin-yes>I understand, turn it on</button>
+            <button type="button" class="preview-toggle" data-eye-optin-no>Cancel</button>
+          </div>
+        </div>`;
+    }
+    return `
+      <div data-eye-panel style="${box}">
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Eye contact</span><input type="checkbox" ${fx.eyeCorrect ? 'checked' : ''} data-fx-eye><span>Eye contact correction (experimental, small adjustments only)</span></label>
+        ${fx.eyeCorrect ? `
+          <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Strength</span><input type="range" min="0" max="1" step="0.05" value="${fx.eyeStrength}" data-fx-eyestrength style="flex:1;"></label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="preview-toggle" data-eye-compare ${this.phase === 'setup' && this.webcamStream ? '' : 'disabled'} title="Hold to see the camera as it is, without the adjustment">Hold to see original</button>
+            <span style="font-size:11px;opacity:.6;">Preview only: the recording never has this overlay.</span>
+          </div>
+          <span style="font-size:12px;" data-eye-status aria-live="polite">${this.eyeStatusText || 'Starting…'}</span>` : ''}
+        <span style="font-size:11px;opacity:.5;">Experimental, small adjustments only. It never works on large look-aways, and it is baked into the take when you record. Turned off every time you open the recorder.</span>
+      </div>`;
+  }
+
+  // Live status from the pipeline (preview or take): updates the status line and the badge without redrawing the page.
+  onEyeStatus(st) {
+    this.eyeStatusText = st ? st.text : '';
+    this.paintEyeStatus();
+  }
+
+  paintEyeStatus() {
+    const line = this.overlay?.querySelector('[data-eye-status]');
+    if (line && this.eyeStatusText) line.textContent = this.eyeStatusText;
+    const badge = this.overlay?.querySelector('[data-eye-badge]');
+    if (badge) badge.textContent = this.eyeHolding ? 'Showing the original (not recorded)' : `Eye adjustment: experimental${this.eyeStatusText && /^Bypassed/.test(this.eyeStatusText) ? ' (bypassed)' : ''}`;
+  }
+
+  // Hold-to-compare: the preview shows the raw camera while held. Only the preview element changes; the recording is untouched.
+  holdEyeCompare(on) {
+    this.eyeHolding = on;
+    const el = this.overlay?.querySelector('.webcam-feed');
+    if (el && this.webcamStream && this.previewFx) el.srcObject = on ? this.webcamStream : this.previewFx.stream;
+    this.paintEyeStatus();
   }
 
   renderDrawLayer() {
@@ -671,7 +886,7 @@ export class RecorderModal extends BaseModal {
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const lines = scriptLines(this.promptText());
     return `
-      <div class="tp-overlay" data-teleprompter data-tp-at="${this.prompter.position}" style="${floating ? 'inset:0;' : prompterBoxStyle(this.prompter.position)}overflow:hidden;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.55));pointer-events:none;z-index:3;">
+      <div class="tp-overlay" data-teleprompter data-tp-at="${this.prompter.position}" style="${floating ? 'inset:0;' : prompterBoxStyle(this.prompter.position, this.prompter.width)}overflow:hidden;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.55));pointer-events:none;z-index:3;">
         <div class="tp-lines" style="position:absolute;left:6%;right:6%;top:${floating ? '38%' : '30%'};transition:transform .25s linear;font-size:${this.prompter.fontSize}px;line-height:1.35;font-weight:700;text-align:center;">
           ${lines.map((l, i) => `<div class="tp-line" data-tp-line="${i}" style="color:rgba(255,255,255,.45);">${esc(l)}</div>`).join('')}
         </div>
@@ -686,6 +901,7 @@ export class RecorderModal extends BaseModal {
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Speed</span><input type="range" min="60" max="260" step="10" value="${p.wpm}" data-tp-wpm style="flex:1;"><span data-tp-wpm-label style="width:70px;text-align:right;opacity:.7;">${p.wpm} wpm</span></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Font size</span><input type="range" min="14" max="48" step="1" value="${p.fontSize}" data-tp-size style="flex:1;"><span style="width:70px;text-align:right;opacity:.7;">${p.fontSize}px</span></label>
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Position</span><select class="rec-select" data-tp-position style="flex:1;max-width:none;" aria-label="Where the script sits">${PROMPTER_POSITIONS.map((o) => `<option value="${o.id}" ${p.position === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}</select></label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><span style="opacity:.7;width:84px;">Width</span><select class="rec-select" data-tp-width style="flex:1;max-width:none;" aria-label="How wide the script is">${PROMPTER_WIDTHS.map((o) => `<option value="${o.id}" ${p.width === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}</select></label>
         ${this.renderProspectPicker()}
         <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input type="checkbox" data-tp-follow ${p.follow ? 'checked' : ''}> Follow my voice: scroll as I speak (speech is recognised on this device; the model downloads once, about 50 MB)</label>
         <span data-tp-follow-status style="font-size:11px;opacity:.6;">${this.followStatus || ''}</span>
@@ -828,6 +1044,7 @@ export class RecorderModal extends BaseModal {
       const l = this.overlay.querySelector('[data-tp-wpm-label]'); if (l) l.textContent = `${this.prompter.wpm} wpm`;
     });
     on('[data-tp-position]', 'change', (e) => this.setPrompter({ position: e.target.value }, { rerender: true }));
+    on('[data-tp-width]', 'change', (e) => this.setPrompter({ width: e.target.value }, { rerender: true }));
     on('[data-tp-prospect]', 'change', (e) => { this.prospectIndex = Number(e.target.value) || 0; this.followWords = null; this.followAt = 0; this.rerender(); });
     on('[data-tp-follow]', 'change', (e) => {
       this.setPrompter({ follow: e.target.checked }, { rerender: true });
@@ -881,6 +1098,29 @@ export class RecorderModal extends BaseModal {
     on('[data-fx-touchup]', 'input', (e) => this.setEffects({ touchUp: Number(e.target.value) }, { rerender: false }));
     on('[data-fx-mirror]', 'change', (e) => this.setEffects({ mirror: e.target.checked }));
     on('[data-fx-frame]', 'change', (e) => this.setEffects({ frame: e.target.checked }));
+    // Eye adjustment: switching it on asks first, every time; switching it off is immediate.
+    on('[data-fx-eye]', 'change', (e) => {
+      if (e.target.checked) { e.target.checked = false; this.eyeOptIn = true; this.rerender(); } else { this.eyeStatusText = ''; this.setEffects({ eyeCorrect: false }); }
+    });
+    on('[data-eye-optin-yes]', 'click', () => { this.eyeOptIn = false; this.eyeStatusText = ''; this.setEffects({ eyeCorrect: true }); });
+    on('[data-eye-optin-no]', 'click', () => { this.eyeOptIn = false; this.rerender(); });
+    onAll('[data-assist="gaze"]', 'change', (el) => this.setGazeOn(el.checked));
+    on('[data-gaze-consent-yes]', 'click', () => { rememberFaceConsent(); this.gazeOptIn = false; this.gaze = { ...this.gaze, on: true }; saveGazeOn(true); this.rerender(); });
+    on('[data-gaze-consent-no]', 'click', () => { this.gazeOptIn = false; this.gazeNote = 'Not switched on: the face model was not downloaded.'; this.rerender(); });
+    onAll('[data-gaze-sensitivity]', 'change', (el) => this.setGazeSensitivity(el.value));
+    on('[data-gaze-calibrate]', 'click', () => this.startGazeCalibration());
+    on('[data-gaze-reset]', 'click', () => this.resetGazeCalibration());
+    // The one-click teleprompter buttons live in the live strip, which is redrawn often: one listener on the overlay, set once.
+    if (this.overlay && !this.overlay.dataset.gazeDelegated) { this.overlay.dataset.gazeDelegated = '1'; this.overlay.addEventListener('click', (e) => { const b = e.target?.closest?.('[data-gaze-apply]'); if (b) this.applyGazeAdvice(b.dataset.gazeApply); }); }
+    on('[data-fx-eyestrength]', 'input', (e) => this.setEffects({ eyeStrength: Number(e.target.value) }, { rerender: false }));
+    const cmp = this.overlay.querySelector('[data-eye-compare]');
+    if (cmp) {
+      const hold = (v) => () => this.holdEyeCompare(v);
+      cmp.addEventListener('pointerdown', hold(true));
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((ev) => cmp.addEventListener(ev, hold(false)));
+      cmp.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.holdEyeCompare(true); } });
+      cmp.addEventListener('keyup', () => this.holdEyeCompare(false));
+    }
 
     on('[data-action="toggle-settings"]', 'click', () => {
       this.showSettings = !this.showSettings;
@@ -1005,6 +1245,8 @@ export class RecorderModal extends BaseModal {
     this.attachChosenDisplay();
     this.paintPrompter(this.prompterClock.elapsed());
     this.attachDrawing();
+    this.paintEyeStatus();
+    this.syncGaze();
   }
 
   getPreviewUrl() {
@@ -1050,7 +1292,7 @@ export class RecorderModal extends BaseModal {
     if (this.previewFx) await this.previewFx.update(this.effects);
     if (!this.previewFx) {
       try {
-        this.previewFx = await applyCameraEffects(this.webcamStream, this.effects, { keepSource: true });
+        this.previewFx = await applyCameraEffects(this.webcamStream, this.effects, { keepSource: true, onEyeStatus: (st) => this.onEyeStatus(st) });
       } catch (err) {
         console.error('Camera effects failed:', err);
         this.notice = 'Camera effects are not available in this browser, so the camera is shown as it is.';
@@ -1412,7 +1654,7 @@ export class RecorderModal extends BaseModal {
     }
     // The recorded camera goes through the chosen effects (the original stream passes through when none).
     const withEffects = async (cam) => {
-      try { return (await applyCameraEffects(cam, this.effects)).stream; } catch (err) {
+      try { return (await applyCameraEffects(cam, this.effects, { onEyeStatus: (st) => this.onEyeStatus(st) })).stream; } catch (err) {
         console.error('Camera effects failed:', err);
         this.notice = 'Camera effects could not start, so this take is recorded without them.';
         return cam;
@@ -1749,6 +1991,7 @@ export class RecorderModal extends BaseModal {
   destroy() {
     if (this.fxVideoUrl) { try { URL.revokeObjectURL(this.fxVideoUrl); } catch { /* already gone */ } this.fxVideoUrl = null; }
     this.destroyed = true;
+    this.stopGaze(); this.gazeCoach = null; this.gazeView = null;
     this.endCapture();
     this.runCleanups({ closing: true });
     this.closeMonitorWindow();

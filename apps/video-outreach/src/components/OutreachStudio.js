@@ -39,6 +39,7 @@ import { normalizeOutput, isDefaultOutput, detectExportSupport, pickFormat, esti
 import { serializeEdit } from '../lib/outreach/savedEdit.js';
 import { analyzeAudio, soundCheckFor } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
+import { createEyeCheck } from './outreach/EyeContactReport.js';
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
@@ -863,6 +864,13 @@ export function OutreachStudio() {
 
   const SILENCE = { light: { thresholdDb: -45, minSec: 1.5 }, normal: { thresholdDb: -40, minSec: 0.7 }, tight: { thresholdDb: -36, minSec: 0.4 } };
   const editActions = {
+    // The preview plays the edited video, so a moment in the recording is mapped onto it; a moment that was cut cannot be played.
+    seekMs: (ms) => {
+      const hit = outLines([{ startMs: ms, endMs: ms + 1, text: '.' }])[0];
+      const v = container.querySelector('[data-editor-video] video');
+      if (hit && v) { v.currentTime = hit.startMs / 1000; v.play?.().catch(() => {}); }
+      return !!(hit && v);
+    },
     upload: uploadPicked,
     mediaDuration: (file) => videoDuration(URL.createObjectURL(file)).catch(() => 0),
     picture: async (file, opts = {}) => {
@@ -1428,6 +1436,19 @@ export function OutreachStudio() {
     return box;
   }
 
+  // Eye contact in the recording you have: read a few times a second in this browser with the app's one face model (nothing is uploaded),
+  // then an ESTIMATED report with a timeline, ranges that jump the preview, and teleprompter advice. See outreach/EyeContactReport.js.
+  const eyeCheck = createEyeCheck({
+    el, button,
+    getUrl: () => source()?.url,
+    getDuration: () => source()?.duration,
+    scan: async (url, o) => (await import('../lib/recorder/gazeLive.js')).scanFaces(url, o),
+    ask: async (q) => globalThis.confirm?.(`${q.title}\n\n${q.message}`) ?? false,
+    rerender: () => render(),
+    seek: (t) => editActions.seekMs(t * 1000),
+  });
+  const renderEyeCheck = () => eyeCheck.render();
+
   // A sound check of the recording you have (measured in the browser; nothing is uploaded or sent).
   let soundCheck = null; // { state:'idle'|'working'|'done'|'error', result?, message? }
   function renderSoundCheck() {
@@ -1483,7 +1504,7 @@ export function OutreachStudio() {
     const sum = summarizeCapabilities(items);
     const box = el('div', 'flex flex-col gap-3 rounded-xl border border-white/10 p-4');
     box.setAttribute('data-editor-checks', '');
-    box.append(renderPreflight(), renderSoundCheck());
+    box.append(renderPreflight(), renderSoundCheck(), renderEyeCheck());
     box.appendChild(el('div', 'text-sm font-bold', 'What this browser can do'));
     for (const w of compatWarnings(items)) box.appendChild(el('p', `rounded-lg border px-3 py-2 text-xs ${w.severity === 'blocker' ? 'border-red-400/30 text-red-100' : w.severity === 'warning' ? 'border-amber-300/30 text-amber-100' : 'border-white/10 text-white/60'}`, `${w.title}. ${w.message}`));
     box.appendChild(el('p', 'text-xs text-white/55', `${sum.supported} ready, ${sum.permission} need your OK first, ${sum.unavailable} not available here. Nothing is requested by this check.`));
