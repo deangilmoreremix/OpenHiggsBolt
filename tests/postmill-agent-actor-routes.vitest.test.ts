@@ -99,6 +99,37 @@ describe('allow-list', () => {
   ])('%s %s is not allowed', (m, p) => { expect(actorMayUseRoute(m, p)).toBe(false) })
 })
 
+describe('stock search routes (Openverse, Pexels, Pixabay) are public, so they are NOT on the actor allow-list', () => {
+  const STOCK: Array<[string, string]> = [
+    ['openverse', 'images/search'], ['openverse', 'audio/search'], ['pexels', 'photos/search'], ['pexels', 'videos/search'], ['pixabay', 'images/search'], ['pixabay', 'videos/search'],
+  ]
+  it('the allow-list has no stock route', () => {
+    expect(ACTOR_READ_ROUTES.filter((r) => /openverse|pexels|pixabay|stock/.test(r))).toEqual([])
+    expect(ACTOR_READ_ROUTES).toHaveLength(7)
+  })
+  it.each(STOCK.flatMap(([n, p]) => [['GET', `/api/${n}/${p}`], ['POST', `/api/${n}/${p}`]]))('%s %s is refused for an actor token (the route needs none)', (m, p) => {
+    expect(actorMayUseRoute(m, p)).toBe(false)
+  })
+  it('the agent tools paths are served by the function routes, and the functions ignore the actor bearer (server key only)', async () => {
+    const fetchSpy = vi.fn(async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({ results: [], photos: [], videos: [], hits: [], page_count: 0, result_count: 0 }) }))
+    const realFetch = globalThis.fetch
+    globalThis.fetch = fetchSpy as unknown as typeof fetch
+    process.env.PEXELS_API_KEY = 'server-pexels-key'; process.env.PIXABAY_API_KEY = 'server-pixabay-key'
+    try {
+      const token = await mint('user_paid')
+      for (const [name, sub] of STOCK) {
+        const mod: any = await import(`../netlify/functions/${name}.mjs`)
+        const res = await mod.v1Handler({ httpMethod: 'GET', path: `/api/${name}/${sub}`, queryStringParameters: { query: 'rain', q: 'rain' }, headers: { authorization: `Bearer ${token}` } })
+        expect(res.statusCode, `${name}/${sub}`).toBe(200)
+        expect(JSON.stringify(fetchSpy.mock.calls.at(-1))).not.toContain(token)
+      }
+      expect(fetchSpy).toHaveBeenCalledTimes(STOCK.length)
+      const bad = await (await import('../netlify/functions/pexels.mjs') as any).v1Handler({ httpMethod: 'POST', path: '/api/pexels/photos/search', queryStringParameters: { query: 'x' }, headers: {} })
+      expect(bad.statusCode).toBe(405)
+    } finally { globalThis.fetch = realFetch }
+  })
+})
+
 describe('replay guard unit', () => {
   it('refuses a repeat, forgets after expiry, refuses new ones at capacity and bad jtis', () => {
     const g = createReplayGuard({ max: 2 })
