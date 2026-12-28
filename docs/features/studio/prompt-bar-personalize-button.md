@@ -4,12 +4,14 @@ area: studio
 status: live
 added: 2026-12-13
 pr: deangilmoreremix/OpenHiggsBolt#385
-route: Studio > (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach, AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
+route: Studio > (AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, AI Micro Drama, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
 code:
   - src/shared/personalization/studioEntry.ts
   - components/PersonalizeVideoAction.js
   - components/StandaloneShell.js
   - components/LatestCreationPersonalize.jsx
+  - components/ToolbarVideoPage.jsx
+  - components/__tests__/ToolbarVideoPage.test.tsx
   - src/shared/personalization/latestCreation.ts
   - src/shared/personalization/hostedMedia.ts
   - src/apps/video-pages/libraryMedia.ts
@@ -36,39 +38,39 @@ code:
 ## What it does
 Puts a Personalize button next to the other prompt-bar controls (Draw, Recipes, Library, Generate) in every studio, so the
 Personalization window can be opened from the input itself. Before, the only trigger sat in the reference-image row and
-appeared only after you uploaded a source, so it was missing after a plain text-to-image run. The button is always visible.
-With nothing to personalize yet it is greyed out and its tooltip says to upload or generate something first.
+appeared only after you uploaded a source, so it was missing after a plain text-to-image run. The button is always visible and clickable.
+With nothing to personalize yet it asks for an image or video from your device, then opens the window with it.
+
+A **Video page** button sits next to it in every prompt bar (`components/ToolbarVideoPage.jsx`). It takes the same media as
+Personalize, uploads a browser-only (`blob:`/`data:`) reference first and opens the Video Pages picker. With no media it opens
+the picker with nothing attached, so media can be chosen there. A studio that draws its own button (Edit's tool pages) passes `videoPage: false`. Storyboard's prompt bar is
+inside its own frame and keeps its "Add to Video Page" on frames.
 
 ## Where in the app
 The prompt bar of each studio. Image and Video Studio hand over the uploaded reference first, otherwise the newest result.
 
-Studios with no prompt bar (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach,
-AI Apps) show ONE Personalize button in the app header, left of the balance pill, with the same cyan-outlined look
-(`LatestCreationPersonalize`, rendered by `StandaloneShell`). The Brand Studio landing ("New Brand") page shows it under the form,
-and Edit Studio's tool gallery (before a tool is open) shows it next to the category filters, via
-`renderPersonalizeAction(options, { placement: 'toolbar', latest: true })`.
+AI Apps shows
+Personalize and "Video page" in the app header (`LatestCreationPersonalize`, `LatestCreationVideoPage`, rendered by
+`StandaloneShell`). The Brand Studio landing ("New Brand") page shows both under the form.
 
-What it hands over: the newest saved image or video (account library via `listAccountGenerations()` plus this browser's
-`liveStudioHistory()`), mapped by `latestCreationToPersonalizeOptions` with `originStudio` = the studio and
-`studioProjectId` = `latest-creation:<id>`. Audio items are skipped. With nothing saved it stays visible but disabled, and the
-tooltip says to create something in an image or video studio first. Not done: handing over a studio's own media (GO-Viral video,
-Video Outreach output, SmartDownloader download). Workflows' full-screen editor hides the app header, so the button is not shown there.
+No header buttons, on purpose: Library, Audio, Agents, Workflows, SmartChat, SmartWarmupAI, SmartReports, SmartSales,
+Video Outreach, SmartAgentSDR, GO-Viral, SmartDownloader and Edit's tool gallery.
+Lip Sync Studio has neither button. AI Micro Drama has both in its prompt bar (newest finished drama, if any).
+SmartDownloader has them on each completed video, with "Watch" opening the Library's video viewer (see
+`media-downloader-opengrab.md`).
 
-The same header slot and Edit's gallery also show a "Video page" button next to Personalize (`LatestCreationVideoPage`): it hands the
-newest saved image or video to the Video Pages picker, and is disabled with a hint until something is saved. SmartChat, SmartReports,
-SmartSales and Library now get both (they were missing). Brand Studio's layout now mounts `LandingPagePickerProvider`; without it every
-Video page button inside Brand Studio (`/brand/[id]`, `/photo-studio`) silently did nothing. Storyboard frames have "Add to Video Page"
-beside Animate and Publish (`window.__ovOpenVideoPage`, bound in `StoryboardFrame.tsx`).
+What the header hands over: the newest saved image or video (account library via `listAccountGenerations()` plus this
+browser's `liveStudioHistory()`), mapped by `latestCreationToPersonalizeOptions`. Audio items are skipped. With nothing saved,
+Personalize asks for a file and Video page opens the empty picker.
 
-The header and gallery buttons reload themselves when the account Library changes (a save or removal in the Library tab, or a
+The header buttons reload themselves when the account Library changes (a save or removal in the Library tab, or a
 finished studio result): `src/lib/accountGenerations.js` fires an `account-library-changed` window event after its writes, and
 `useLatestCreationOptions` (in `LatestCreationPersonalize.jsx`) listens, with a request counter so a slower older reload never
 overwrites a newer one. Personalize on a browser-only (`blob:`/`data:`) result uploads it first (`hostedMedia.ts`, reused for
 the same source), and the Video Pages picker lists both the asset library and the account Library (`libraryMedia.ts`).
 
-Every Edit Studio tool and app page (opened from a gallery thumbnail) also shows Personalize and a "Video page" button beside
-Generate. Both are always visible and disabled until the tool has an uploaded or generated image or video; "Video page" opens the
-Video Pages picker with that media (`VideoPageStep`). Same compact cyan outline as the prompt-bar button.
+Every Edit Studio tool and app page shows Personalize and "Video page" beside Generate, and again on each image or video
+result. Both are always clickable.
 
 The toolbar button is deliberately compact (icon + label, `px-2`) and Image/Video Studio use their `compact` pill variants for
 the neighbouring controls, so it stays on the same row as the other controls at desktop width instead of wrapping.
