@@ -1423,9 +1423,9 @@
       "title": "Adaptive Page Layouts",
       "area": "Performance",
       "status": "existing",
-      "source": "existing responsive designs",
-      "tests": "existing tests",
-      "verification": "existing+browser",
+      "source": "existing responsive designs; layout floors in src/styles/landing-pages/puck-pages.css (36px tap targets) and per-design fixes in puck/01-leadiq.css, 03-reach.css, 08-local.css",
+      "tests": "tapTargets.test.js, features-designs-layout.cjs",
+      "verification": "Verified in a real browser: all 77 designs at 390 and 1280 px against a stand-in backend (features-designs-layout.cjs, docs/video-pages/browser-results/designs-layout.json): no sideways scroll, no clipped or covered control, no tap target under 36 px, video fits. Not production.+browser",
       "limitation": "",
       "advertisable": true
     },

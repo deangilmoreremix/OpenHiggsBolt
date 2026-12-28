@@ -295,3 +295,31 @@ Branch `claude/sleepy-carson-v83qg0` (not pushed by this pass). Stand-ins are no
 - **Owner chooses which card details appear (VP-017/018/050/051).** `ProfileCards` gets `showImage`, `showPrice`, `showDescription`, `showLink` (stored only when `false`; absent = shown). Honoured by every renderer of the section: editor preview, `/p/`, and prospect variant cards (variants keep the section's props and only replace its items; no price is invented).
 - **Workflows A-E.** `scripts/e2e-video-pages/features-t0506-workflows.cjs` (added to `run.sh` and the README).
 - **Files to port to remix-new-editor:** `src/lib/landingPages/puck/profileBlocks.jsx` (`ProfileCards` props + render), `puck/config.jsx` (`SHOW_FIELD`, four fields, defaultProps), `enhance/profileBlocks.js` (`CARD_SHOW_KEYS`, sanitizer), `puck/components.jsx` (thank-you button `safeUrl` guard), test `__tests__/t0506GapClosure.test.jsx`, spec `features-t0506-workflows.cjs`. In remix the cards live under `src/lib/landingPages/editor/`; apply the same changes there.
+
+## Design layout audit
+Spec `scripts/e2e-video-pages/features-designs-layout.cjs` (`SPECS=designs-layout bash scripts/e2e-video-pages/run.sh`); results `docs/video-pages/browser-results/designs-layout.json` (after) and `designs-layout.before.json` (before the CSS below). Every design (77) as a published page at 390 and 1280 px in Chromium, seeded with a video, two hero buttons, the lead form with Send, Products and Services cards and a booking button bar. Checks: (a) sideways scroll, (b) clipped controls, (c) a control covered (`elementFromPoint` at its centre and edges, click-through decorative layers made hit-testable) or sitting on text / another control, (d) buttons and inputs under 36 px, (e) video player fit. Stand-ins (in-memory Supabase, signed-out Clerk, generated clip); not production.
+
+**Result:** before 32 of 77 designs pass (45 fail tap targets, 3 fail covering; 0 overflow, 0 clipped, 0 video); after 77 of 77 pass. Nothing left unfixable. Not covered by the audit: real phone hardware (390 px is Chromium with touch emulation) and the editor UI.
+
+### Exact CSS changes (OpenHiggsBolt paths; in remix-new-editor apply to the matching design css, shown per design)
+1. **Every design, tap-target floor** (45 designs failed: 30 `pc-*` designs had the plain-link second hero button at 23-29 px because of `min-height: 0`; the rest had 28-35 px text boxes and buttons). Append to the shared page stylesheet (`puck-pages.css`, before the reduced-motion block), `!important` is needed to beat the per-design compact heights:
+   ```css
+   .pk-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea, .pk-btn) { min-height: 36px !important; }
+   .pk-ctabar-social { align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }
+   ```
+   Affected designs (before): all `puck-pc-*` second hero buttons (plumbing, pest, landscape, cleaning, vet, vision, insurance, preschool, moving, solar, roofing, hvac, detailing, realestate, gym, septic-long/short, radon-long/short, crawl-long/short, tub-long/short, pool-long/short, drone-short, grooming-short, crawl-beforeafter, septic-elite, bees-short), `puck-neon` (secondary 35 px), and the lead-form boxes of leadiq, reach, persona, mono, local, enterprise, spark and others; `puck-pa-local` social icons were 22 px.
+2. **`01-leadiq.css` (Neon lead-gen, 1280 px): hero buttons covered the Send button.** The form card only reserves 80 px under the form for ONE hero button. Inside the existing `@media (min-width: 1100px)` block that ends with `.pk-d-leadiq .pk-actions { grid-row: 4; ... }` add:
+   ```css
+   .pk-d-leadiq .pk-hero:has(.pk-actions .pk-btn:nth-child(2)) .pk-hero-form .pk-form { padding-bottom: 144px; }
+   .pk-d-leadiq .pk-hero:has(.pk-actions .pk-btn:nth-child(3)) .pk-hero-form .pk-form { padding-bottom: 196px; }
+   ```
+   (This is the same defect remix fixed in its own `01-leadiq.css`; keep whichever fix remix already has and just confirm Send is not covered with two buttons.)
+3. **`03-reach.css` (Reach):**
+   - the lead-magnet card's email box shrank to 26 px behind its button at 1280 px: replace `.pk-d-reach .pk-card--magnet .pk-mini { flex-wrap: nowrap; }` with `flex-wrap: wrap;` and add `.pk-d-reach .pk-card--magnet .pk-mini-field { flex: 1 1 130px; min-width: 130px; }`;
+   - testimonial arrows `.rc-q-arrow` 22 px to `width: 36px; height: 36px;` and `.rc-q-arrow svg` 10 px to 12 px;
+   - with two or more hero buttons the curved white edge cut the last button's border: append `@media (min-width: 1100px) { .pk-d-reach .pk-hero:has(.pk-actions .pk-btn:nth-child(2)) { padding-bottom: 40px; } }`.
+4. **`08-local.css` (Local, 1100-1499 px):** the one-line sign-up title ran under the name box. Remove `.pk-d-local .lc-news-text b { white-space: nowrap; }` from the `@media (min-width: 1100px)` block and add `@media (min-width: 1500px) { .pk-d-local .lc-news-text b { white-space: nowrap; } }`.
+
+Seeding note: `persona` and `realtor` have their own hero components with one button (`PersonaHero.buttonLabel`, `RealtorHero`), so only one hero button was seeded there (recorded as `seedMissing`, not a failure).
+
+Tests: `src/lib/landingPages/__tests__/tapTargets.test.js` gains a guard for the floor rule. Files to port: the CSS above, `scripts/e2e-video-pages/features-designs-layout.cjs` (reads `PUCK_TEMPLATES` and `defaultConfig`, so it works in any repo with the same design registry).
