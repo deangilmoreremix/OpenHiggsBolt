@@ -258,6 +258,7 @@ export function createPersistentHostBridge(o: HostBridgeOptions, deps: Persisten
     onEvent: o.onEvent,
     discoverChannels: o.discoverChannels, // AG-01: answers `channels.request`
     requestNativePublish: o.requestNativePublish, // PUB-02: answers `publish.request`
+    requestNativeAction: o.requestNativeAction, // PORT-FIX-02 phase 2c: answers `action.request` (approved remote delete)
     generate: o.generate, // Hybrid / Full: the ledger-backed hook (bulkGeneration.ts); without it the paid modes are not offered
   }
   return createRenderBridgeHost(runtime)
