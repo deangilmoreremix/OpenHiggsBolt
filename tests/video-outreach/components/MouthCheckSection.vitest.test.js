@@ -275,6 +275,56 @@ describe('mouth-check stamp follows who hears what (VO-09 review regression)', (
   });
 });
 
+describe('the mouth check reads the video the campaign publishes (VO-09 review regression)', () => {
+  const consented = { 'outreach-vision-consent:face': '1' };
+  function wire({ withEdit }) {
+    const draft = { sourceVideo: { url: 'orig.webm', duration: 30 }, video: withEdit ? { url: 'edited.mp4', duration: 20 } : { url: 'orig.webm', duration: 30 } };
+    const scanImpl = vi.fn(async () => ({ frames: follow, failed: 0 }));
+    const seconds = vi.fn(() => draft.video.duration);
+    const store = { getItem: (k) => consented[k] ?? null, setItem() {} };
+    const ec = createEyeCheck({ el, button, getUrl: () => draft.sourceVideo.url, getDuration: () => draft.sourceVideo.duration, scan: vi.fn(), ask: vi.fn(async () => true), rerender: () => document.body.replaceChildren(ec.render()), seek: () => true, storage: store,
+      mouth: { getUrl: () => draft.video.url, getGreeting: () => ({ url: 'g.wav', seconds: 3 }), getVideoSeconds: seconds, stamp: () => `${draft.video.url}|${draft.video.duration}`, scan: scanImpl, loadGreeting: async () => audio } });
+    document.body.replaceChildren(ec.render());
+    return { draft, scanImpl, seconds, ec };
+  }
+  it('an applied edit: the check scans the edited url and measures the window from the edited duration', async () => {
+    const m = wire({ withEdit: true });
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(m.ec.mouth.state()?.state).toBe('done'));
+    expect(m.scanImpl.mock.calls[0][0]).toBe('edited.mp4');
+    expect(m.seconds).toHaveBeenCalled();
+    expect(m.ec.mouth.state().url).toBe('edited.mp4');
+  });
+  it('no edit: unchanged behaviour (the original recording)', async () => {
+    const m = wire({ withEdit: false });
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(m.ec.mouth.state()?.state).toBe('done'));
+    expect(m.scanImpl.mock.calls[0][0]).toBe('orig.webm');
+  });
+  it('applying an edit (or changing its length) after a completed check drops the result', async () => {
+    const m = wire({ withEdit: false });
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(m.ec.mouth.state()?.state).toBe('done'));
+    m.draft.video = { url: 'edited.mp4', duration: 20 };
+    document.body.replaceChildren(m.ec.render());
+    expect(m.ec.mouth.state()).toBeNull();
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(m.ec.mouth.state()?.state).toBe('done'));
+    m.draft.video = { ...m.draft.video, duration: 18 }; // same url, other length: the stamp changes
+    document.body.replaceChildren(m.ec.render());
+    expect(m.ec.mouth.state()).toBeNull();
+  });
+  it('the studio wires the mouth check to draft.video, not the original source', async () => {
+    const fs = await import('node:fs'); const path = await import('node:path');
+    const src = fs.readFileSync(path.resolve(process.cwd(), 'apps/video-outreach/src/components/OutreachStudio.js'), 'utf8');
+    const block = src.slice(src.indexOf('mouth: {'), src.indexOf('options: buildAdviceOptions'));
+    expect(block).toMatch(/getUrl: \(\) => draft\.video\?\.url/);
+    expect(block).toMatch(/getVideoSeconds: \(\) => draft\.video\?\.duration/);
+    expect(block).toMatch(/draft\.video\?\.url\}\|\$\{draft\.video\?\.duration/);
+    expect(block).not.toMatch(/source\(\)/);
+  });
+});
+
 describe('mouthScan (browser side, with stand-ins)', () => {
   it('reads only the window, one frame at a time, and releases the model and the video', async () => {
     const release = vi.fn(); const close = vi.fn(); const seen = [];
