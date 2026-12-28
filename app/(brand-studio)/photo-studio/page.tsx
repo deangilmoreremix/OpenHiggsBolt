@@ -166,7 +166,7 @@ export default function PhotoStudioPage() {
             Generate photoshoot
           </button>
           {/* Always visible; disabled with a hint until there is a photo to personalize. */}
-          <PersonalizeToolbarAction options={studioPersonalizeOptions} className="px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-[10px] font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors" disabledClassName="opacity-50 cursor-not-allowed">
+          <PersonalizeToolbarAction options={studioPersonalizeOptions} className="px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-[10px] font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors">
             Personalize
           </PersonalizeToolbarAction>
           <VideoPageButton mediaUrl={sourceMediaUrl} title={sourceLabel} studio="photo-studio" className="px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-[10px] font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors" />

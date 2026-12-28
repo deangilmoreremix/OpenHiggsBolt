@@ -1,0 +1,93 @@
+{
+ "ranAt": "2026-12-27T17:17:38.987Z",
+ "note": "Real Chromium against the built studio; host page, Supabase storage and media are STAND-INS; the export render is real.",
+ "passed": 17,
+ "failed": 0,
+ "results": [
+  {
+   "name": "1. opening saved campaign A before the editor loaded keeps its uploaded INTRO clip (draft)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1. ... and its OUTRO clip (draft)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1. ... and the saved library copy of A still has both clips",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1. after the editor can load again the clips are still there, and the editor shows them",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2. no download button before anything is rendered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2. campaign A rendered (\"Edits applied\")",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2. A shows \"Download edited video\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2. A's download is a playable video of about A's length (intro 6 s + 5 s + outro 6 s = 17 s)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2. after opening campaign B there is NO \"Download edited video\" (A's file is not offered in B)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2. campaign B rendered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2. B's download is B's video (4 s trim), not A's",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2. switching back to A does not offer B's file either",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3. Stop cancels the export and says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3. Apply edits is available again straight away (guard released)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3. the retry runs and finishes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "requests are redacted (no query strings kept) and bounded",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

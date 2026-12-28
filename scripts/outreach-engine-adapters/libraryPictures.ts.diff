@@ -1,0 +1,18 @@
+--- a
++++ b
+@@ -30,8 +30,13 @@
+   const [items, setItems] = useState<LibraryItem[]>([]);
+   useEffect(() => {
+     let live = true;
+-    void import('@/apps/video-pages/libraryMedia')
+-      .then((m) => m.listLibraryMedia({ kinds: ['image'], limit: MAX_LIBRARY }))
++    // The bundle reads its own asset library (the same list its Assets panel shows), as the signed-in caller.
++    // @ts-ignore plain JS modules
++    void Promise.all([import('../../../../../../lib/authContext.js'), import('../../../../../../lib/assetLibrary.js')])
++      .then(async ([auth, lib]) => {
++        const rows = await lib.listAssets(await auth.getAuthContext(), { type: 'image' });
++        return (rows as Array<{ url?: string; name?: string }>).slice(0, MAX_LIBRARY).map((r) => ({ url: String(r.url || ''), kind: 'image', name: String(r.name || '') }));
++      })
+       .then((rows) => { if (live) setItems(libraryItems(rows)); })
+       .catch(() => { /* not signed in, or the library is unavailable */ });
+     return () => { live = false; };

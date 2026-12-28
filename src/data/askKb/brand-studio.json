@@ -396,9 +396,9 @@
   ],
   "troubleshooting": [
     "If generation is blocked or you see 'Add your MuAPI key in Settings to generate.', save your MuAPI key in Settings.",
-    "'Analyze' button greyed out: enter a website address.",
-    "'Generate 4 Concepts' greyed out: choose a goal card.",
-    "Generate button greyed out on the campaign page: tick at least one platform, make sure your MuAPI key is saved and wait for the brand to load.",
+    "'Analyze' button grayed out: enter a website address.",
+    "'Generate 4 Concepts' grayed out: choose a goal card.",
+    "Generate button grayed out on the campaign page: tick at least one platform, make sure your MuAPI key is saved and wait for the brand to load.",
     "A 'Failed:' line next to a platform shows the reason for that platform."
   ],
   "troubleshootingSteps": [

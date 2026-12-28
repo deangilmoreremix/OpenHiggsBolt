@@ -1671,10 +1671,20 @@
     },
     "smartsales": {
       "files": [
-        "src/apps/smartsales/SmartSales.tsx"
+        "src/apps/smartsales/SmartSales.tsx",
+        "src/components/SmartSales"
       ],
       "labels": [
-        "Unlock SmartSales AI"
+        "Free Practice",
+        "Local AI",
+        "Advanced AI",
+        "Start Advanced AI",
+        "Show hint",
+        "End call",
+        "Academy",
+        "Library",
+        "Progress",
+        "Sales scenarios"
       ]
     },
     "smartchat": {
@@ -1683,8 +1693,51 @@
       ],
       "labels": [
         "SmartChat is not available yet",
-        "Opening SmartChat",
+        "Opening SmartChat…",
         "Try again"
+      ]
+    },
+    "microdrama": {
+      "files": [
+        "src/apps/microdrama/MicroDramaStudio.jsx"
+      ],
+      "labels": [
+        "Idea to Video",
+        "Script to Video",
+        "Visual style",
+        "Video shape",
+        "Clip length",
+        "Video model",
+        "Advanced",
+        "Extra requirements",
+        "Ideas",
+        "Pipeline log",
+        "Your dramas",
+        "Generate",
+        "Download",
+        "Seedance 2",
+        "Kling 2.1 Master"
+      ]
+    },
+    "smartreports": {
+      "files": [
+        "src/apps/smartreports/SmartReports.jsx",
+        "apps/smartreports-brand/free-audit/src/ui/app.js"
+      ],
+      "labels": [
+        "Unlock SmartReports",
+        "Unlock",
+        "Try again",
+        "In plain English",
+        "Fix these first",
+        "Changed since your last audit",
+        "Marketing package",
+        "Preview the package",
+        "Use this audit",
+        "Create video page",
+        "Practice sales pitch",
+        "Recent audits",
+        "Delete"
       ]
     }
   }

@@ -27,8 +27,7 @@
     "A personal link, thumbnail and email for every prospect. Tools include Copy email, Gmail, Outlook, Download mail-merge .csv, Download .csv of links and Download share pack (.zip).",
     "Engagement tracking: opened, how far they watched, which buttons were clicked, and a Who to follow up first ranking.",
     "Optional Let prospects call me live with a Talk live button on the prospect page.",
-    "Lead Finder map, saturation estimate, public-record profile and prospect site audit for choosing and researching prospects",
-    "Email kit (nine branded email templates, domain health, contact data quality) and Free AI (on this device) above the studio"
+    "Lead Finder map, saturation estimate, public-record profile and prospect site audit for choosing and researching prospects"
   ],
   "featureExplanations": [
     {
@@ -217,7 +216,7 @@
     },
     {
       "feature": "Thumbnail designer",
-      "explanation": "Thumbnail type is Still image, Animated GIF or An image. Suggest best moments, play button style and colours, Show Timestamp badge, logo options, caption tags, a Layouts tab, Download this picture, Make thumbnails and Download all thumbnails (.zip).",
+      "explanation": "Thumbnail type is Still image, Animated GIF or An image. Suggest best moments, play button style and colors, Show Timestamp badge, logo options, caption tags, a Layouts tab, Download this picture, Make thumbnails and Download all thumbnails (.zip).",
       "whyToUse": "Create the email image.",
       "inputRequired": "A recording.",
       "restrictions": "The GIF plays 3 seconds; Outlook on Windows shows only the first frame.",
@@ -241,7 +240,7 @@
     },
     {
       "feature": "Dynamic Videos library",
-      "explanation": "A library titled Dynamic Videos with Create Dynamic Video, Search your videos, Sort (Newest first, Name A to Z, Most watched), Clear filters, an In progress card with Continue, and cards with Open and New prospects, same video.",
+      "explanation": "A library titled Dynamic Videos has Create Dynamic Video, Search your videos, Sort (Newest first, Name A to Z, Most watched) and Clear filters. It also has an In progress card with Continue. Other cards offer Open and New prospects, same video.",
       "whyToUse": "Find and reuse videos.",
       "inputRequired": "Videos.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
@@ -273,11 +272,11 @@
     },
     {
       "feature": "Lead Finder map and market stats",
-      "explanation": "After a Lead Finder search with more than one result, Show competitor map and market stats opens a map of the results with your search radius and an assumed service radius (1, 3, 5 or 10 km). It shows competitors in the radius, density, mean nearest-neighbour distance, coverage and a saturation score from 0 to 100 with its formula. Each figure is tagged Found (read from a listing) or Estimate (worked out from OpenStreetMap data, which is incomplete).",
+      "explanation": "After a Lead Finder search with more than one result, Show competitor map and market stats opens a map of the results with your search radius and an assumed service radius (1, 3, 5 or 10 km). It shows competitors in the radius, density, mean nearest-neighbor distance, coverage and a saturation score from 0 to 100 with its formula. Each figure is tagged Found (read from a listing) or Estimate (worked out from OpenStreetMap data, which is incomplete).",
       "whyToUse": "Judge how crowded a local market is before you pitch.",
       "inputRequired": "A Lead Finder search whose results include map positions",
-      "restrictions": "Estimates rest on OpenStreetMap only and can miss businesses. The panel does not appear when there are no map positions. The map centre is the middle of the results when the search centre is not known.",
-      "details": "After a Lead Finder search with more than one result, Show competitor map and market stats opens a map of the results with your search radius and an assumed service radius (1, 3, 5 or 10 km). It shows competitors in the radius, density, mean nearest-neighbour distance, coverage and a saturation score from 0 to 100 with its formula. Each figure is tagged Found (read from a listing) or Estimate (worked out from OpenStreetMap data, which is incomplete).\n\nJudge how crowded a local market is before you pitch. Estimates rest on OpenStreetMap only and can miss businesses. The panel does not appear when there are no map positions. The map centre is the middle of the results when the search centre is not known."
+      "restrictions": "Estimates rest on OpenStreetMap only and can miss businesses. The panel does not appear when there are no map positions. The map center is the middle of the results when the search center is not known.",
+      "details": "After a Lead Finder search with more than one result, Show competitor map and market stats opens a map of the results with your search radius and an assumed service radius (1, 3, 5 or 10 km). It shows competitors in the radius, density, mean nearest-neighbor distance, coverage and a saturation score from 0 to 100 with its formula. Each figure is tagged Found (read from a listing) or Estimate (worked out from OpenStreetMap data, which is incomplete).\n\nJudge how crowded a local market is before you pitch. Estimates rest on OpenStreetMap only and can miss businesses. The panel does not appear when there are no map positions. The map center is the middle of the results when the search center is not known."
     },
     {
       "feature": "Business profile from public records",
@@ -292,8 +291,8 @@
       "explanation": "Audit a prospect's site reads a few public pages of a website (robots.txt respected) and gives a report with tabs for Checklist, Links, Speed plan, Keywords & topics, Accessibility, Conversion ideas and Screenshots. You can set the number of Pages (up to 12), tick Include screenshots for desktop and mobile pictures with marked-up problems, and export the report as Markdown, CSV or Print / PDF.",
       "whyToUse": "Find specific, fixable problems on a prospect's site to open a conversation.",
       "inputRequired": "A website address, and being signed in",
-      "restrictions": "The speed plan is a checklist of likely fixes and is labelled as not measured. Keyword and topic suggestions are not Google search volumes. Conversion ideas are recommendations, not proven causes of lost revenue. Accessibility checks catch only part of the issues, so a person still has to test. Audits are rate limited; with screenshots fewer runs are allowed in ten minutes. A partial result is flagged if time runs out.",
-      "details": "Audit a prospect's site reads a few public pages of a website (robots.txt respected) and gives a report with tabs for Checklist, Links, Speed plan, Keywords & topics, Accessibility, Conversion ideas and Screenshots. You can set the number of Pages (up to 12), tick Include screenshots for desktop and mobile pictures with marked-up problems, and export the report as Markdown, CSV or Print / PDF.\n\nFind specific, fixable problems on a prospect's site to open a conversation. The speed plan is a checklist of likely fixes and is labelled as not measured. Keyword and topic suggestions are not Google search volumes. Conversion ideas are recommendations, not proven causes of lost revenue. Accessibility checks catch only part of the issues, so a person still has to test. Audits are rate limited; with screenshots fewer runs are allowed in ten minutes. A partial result is flagged if time runs out."
+      "restrictions": "The speed plan is a checklist of likely fixes and is labeled as not measured. Keyword and topic suggestions are not Google search volumes. Conversion ideas are recommendations, not proven causes of lost revenue. Accessibility checks catch only part of the issues, so a person still has to test. Audits are rate limited; with screenshots fewer runs are allowed in ten minutes. A partial result is flagged if time runs out.",
+      "details": "Audit a prospect's site reads a few public pages of a website (robots.txt respected) and gives a report with tabs for Checklist, Links, Speed plan, Keywords & topics, Accessibility, Conversion ideas and Screenshots. You can set the number of Pages (up to 12), tick Include screenshots for desktop and mobile pictures with marked-up problems, and export the report as Markdown, CSV or Print / PDF.\n\nFind specific, fixable problems on a prospect's site to open a conversation. The speed plan is a checklist of likely fixes and is labeled as not measured. Keyword and topic suggestions are not Google search volumes. Conversion ideas are recommendations, not proven causes of lost revenue. Accessibility checks catch only part of the issues, so a person still has to test. Audits are rate limited; with screenshots fewer runs are allowed in ten minutes. A partial result is flagged if time runs out."
     },
     {
       "feature": "Business overview: customer reputation",
@@ -302,22 +301,6 @@
       "inputRequired": "Reviews on the business site, pasted text or a .csv",
       "restrictions": "Scores are indicative: the sentiment method reads English best and flags sarcasm or other languages for a check by hand. Nothing is fetched from Google, Yelp or Trustpilot, and pasted or imported reviews stay in your browser. A review can be used in a testimonial only after you tick I have permission to quote this, which needs a named author.",
       "details": "In the Business overview, a Customer reputation and sentiment section reads the reviews the business publishes on its own site plus reviews you paste or load from a .csv file. It counts positive, neutral, mixed and negative reviews and shows an indicative score with evidence quotes. Nine outputs are offered: reputation report, satisfaction assessment, complaint summary, improvement plan, retention recommendations, reputation proposal, review response templates, testimonial video script and testimonial graphic text.\n\nTurn a business's own reviews into a clear picture and ready drafts. Scores are indicative: the sentiment method reads English best and flags sarcasm or other languages for a check by hand. Nothing is fetched from Google, Yelp or Trustpilot, and pasted or imported reviews stay in your browser. A review can be used in a testimonial only after you tick I have permission to quote this, which needs a named author."
-    },
-    {
-      "feature": "Email kit",
-      "explanation": "Email kit is a closed section with three tabs: Email templates, Domain health and Contact data quality. Email templates has nine branded templates (Personalized business intro, Sales outreach, Follow-up sequence of 4 steps, Video outreach email, Promotional newsletter, Customer reactivation, Lead nurturing sequence of 5 steps, Appointment booking and Marketing proposal follow-up). You set a business name, logo link, main colour, background and footer, preview the email with sample values and copy the HTML or download an .html file.",
-      "whyToUse": "Write on-brand emails and check your sending setup before you send from your own mailbox.",
-      "inputRequired": "A business name and, for the preview, sample first name, company and link",
-      "restrictions": "Nothing is sent from our servers; you paste the finished email or the mail-merge file into your own email tool. Domain health reports readiness from public settings, not where your mail will land. Logo and thumbnail links must be https.",
-      "details": "Email kit is a closed section with three tabs: Email templates, Domain health and Contact data quality. Email templates has nine branded templates (Personalized business intro, Sales outreach, Follow-up sequence of 4 steps, Video outreach email, Promotional newsletter, Customer reactivation, Lead nurturing sequence of 5 steps, Appointment booking and Marketing proposal follow-up). You set a business name, logo link, main colour, background and footer, preview the email with sample values and copy the HTML or download an .html file.\n\nWrite on-brand emails and check your sending setup before you send from your own mailbox. Nothing is sent from our servers; you paste the finished email or the mail-merge file into your own email tool. Domain health reports readiness from public settings, not where your mail will land. Logo and thumbnail links must be https."
-    },
-    {
-      "feature": "Free AI (on this device)",
-      "explanation": "Free AI (on this device) is a closed section that offers Summarise, Classify, Sentiment, Marketing copy, Proposal, Business report, Voiceover and Captions. It runs in your browser. A small model is downloaded only after you agree, and you can cancel the download. If no model is available it falls back to simple rules and says so.",
-      "whyToUse": "Draft text without using credits or sending your text to an outside service.",
-      "inputRequired": "Text to work on (or an audio file for Captions)",
-      "restrictions": "Drafts come from a small model and are labelled 'Draft from a small on-device model: review before use.' Always read and edit them. The first use of each model downloads it, which can be large, and it needs a recent browser on a reasonably capable computer.",
-      "details": "Free AI (on this device) is a closed section that offers Summarise, Classify, Sentiment, Marketing copy, Proposal, Business report, Voiceover and Captions. It runs in your browser. A small model is downloaded only after you agree, and you can cancel the download. If no model is available it falls back to simple rules and says so.\n\nDraft text without using credits or sending your text to an outside service. Drafts come from a small model and are labelled 'Draft from a small on-device model: review before use.' Always read and edit them. The first use of each model downloads it, which can be large, and it needs a recent browser on a reasonably capable computer."
     }
   ],
   "howToUse": "Open Video Outreach at /studio/video-outreach. With the purchase, work through the six steps: Record your video, set the AI intro (voice and greeting), choose and edit your Page, add Prospects, then Generate & share. Send each prospect's email from your own mailbox, and open Videos to find the campaign again and see who watched. Without the purchase you see a read-only sample and the Unlock Video Outreach prompt.",
@@ -665,16 +648,8 @@
       "answer": "The guidelines suggest 10 seconds to 2 minutes."
     },
     {
-      "question": "Does the Email kit send my emails?",
-      "answer": "No. It makes the email and the mail-merge file. You send from your own mailbox or email tool. Domain health only reports readiness (SPF, DKIM, DMARC, MX, certificate, registration), not whether mail reaches the inbox."
-    },
-    {
       "question": "Are the saturation score and keyword suggestions exact?",
       "answer": "No. Saturation is an estimate from OpenStreetMap, and keyword suggestions are not Google search volumes. Figures are tagged Found or Estimate so you can tell them apart."
-    },
-    {
-      "question": "Can I use Free AI without credits?",
-      "answer": "Yes, Free AI (on this device) runs in your browser after you agree to a model download. Its drafts must be reviewed, and it uses simple rules when no model is available."
     }
   ],
   "glossary": {
@@ -745,7 +720,6 @@
     "src/components/bizintel/discovery/DiscoveryIntelPanel.tsx",
     "src/components/bizintel/audit/SiteAuditPanel.tsx",
     "src/components/bizintel/reputation/ReputationPanel.tsx",
-    "src/apps/video-outreach/OutreachToolsBar.tsx",
     "src/components/emailMarketing/EmailKitPanel.tsx",
     "src/components/freeAI/FreeAiPanel.tsx",
     "docs/features/studio/business-intelligence.md"
@@ -850,7 +824,7 @@
         "On the AI intro step, find the background card and choose \"Website\", \"Profile card\", \"Maps\", \"Image\" or \"None\".",
         "For \"Same audio\" there is no AI intro step, so the background card is on the Page step instead.",
         "For \"Website\", type a \"Fallback URL\" for prospects who have no website or whose site cannot be captured.",
-        "For \"Image\" or \"Maps\", add the picture in the field labelled \"Background image (and fallback)\" or \"Fallback image\".",
+        "For \"Image\" or \"Maps\", add the picture in the field labeled \"Background image (and fallback)\" or \"Fallback image\".",
         "On the Prospects step, click \"Capture with my browser\" with the number of sites, then \"Start capturing\" with the same number, to capture websites you can see signed in.",
         "For a prospect whose page cannot be captured, click \"Upload screenshot\" on their row and choose your own picture."
       ],
@@ -1204,34 +1178,6 @@
       ],
       "tip": "Ask the customer for permission before using their words in a video or graphic.",
       "notConfirmed": []
-    },
-    {
-      "feature": "Email kit",
-      "steps": [
-        "Open the studio and click Email kit to open the section.",
-        "On Email templates pick a Template, then fill in Business name, Logo URL, Main colour, Background colour and Footer text.",
-        "Use the Step buttons to look at each email in a sequence and change the sample first name, company, link and your name.",
-        "Click Copy HTML or Download .html and paste it into your own email tool.",
-        "On Domain health type your sending domain (for example yourcompany.com) and run the check to see SPF, DKIM, DMARC, MX, the website certificate and the registration (RDAP).",
-        "On Contact data quality paste email addresses or load a .csv to find duplicates, bad formats and role addresses before you send."
-      ],
-      "tip": "Fix any red item in Domain health first: it is a readiness check, so a pass still does not promise inbox placement.",
-      "notConfirmed": [
-        "The exact wording of the Contact data quality results was read from code only."
-      ]
-    },
-    {
-      "feature": "Free AI (on this device)",
-      "steps": [
-        "Click Free AI (on this device) to open the section.",
-        "Choose a task, such as Marketing copy, and paste or type your text.",
-        "If a download is needed, read the size shown and confirm, or cancel to use the rule-based fallback.",
-        "Run the task, review the draft and copy or download it."
-      ],
-      "tip": "Treat the output as a first draft; the label on it reminds you to check names, prices and claims.",
-      "notConfirmed": [
-        "Model download sizes and speed were not measured."
-      ]
     }
   ],
   "advancedFeatureExplanations": [

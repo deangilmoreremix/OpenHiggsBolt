@@ -65,7 +65,7 @@ function load(apiKey) {
   try { return JSON.parse(localStorage.getItem(scopedPersistKey(STORE_KEY, apiKey)) || '[]'); } catch { return []; }
 }
 
-export default function MicroDramaStudio({ apiKey }) {
+export default function MicroDramaStudio({ apiKey, renderPersonalizeAction }) {
   const [jobs, setJobs] = useState([]);
   const [text, setText] = useState('');
   const [notes, setNotes] = useState('');
@@ -80,6 +80,14 @@ export default function MicroDramaStudio({ apiKey }) {
   const [starting, setStarting] = useState(false);
   const [brokenUrls, setBrokenUrls] = useState([]);
   const running = jobs.find((j) => j.status === 'running');
+  // Personalize and Video page use the newest finished drama; with none yet they ask for a file or open the picker.
+  const latest = jobs.find((j) => j.status === 'completed' && j.video_url && !brokenUrls.includes(j.video_url));
+  const personalizeOptions = {
+    originStudio: 'microdrama',
+    studioProjectId: latest?.id || 'new',
+    title: 'Micro drama',
+    media: { mediaType: 'video', url: latest?.video_url || null },
+  };
 
   useEffect(() => {
     setJobs(load(apiKey));
@@ -266,6 +274,7 @@ export default function MicroDramaStudio({ apiKey }) {
               <button type="button" id="md-advanced-btn" {...tip('advanced')} aria-expanded={advanced} onClick={() => setAdvanced(!advanced)} className={promptControlClassName({ active: advanced })}>
                 <span className={PROMPT_CONTROL_LABEL_CLASS}>Advanced</span><PromptChevronIcon />
               </button>
+              {renderPersonalizeAction?.(personalizeOptions, { placement: 'toolbar' })}
             </PromptControls>
             <PromptAction onClick={generate} disabled={starting || !!running || !text.trim()} data-help-text="Starts the whole drama. It uses credits from your MuAPI key; no cost estimate is shown.">
               {starting || running ? 'Working' : <span>Generate</span>}
