@@ -51,6 +51,7 @@ import { planAddContacts } from '../lib/outreach/campaignReview.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
+import { createGreetingCoverPanel } from './outreach/GreetingCoverPanel.js'; // VO-09
 import { renderEngagementCard, renderBulkCard } from './outreach/CampaignInsights.js';
 import { createInsightsGlue } from './outreach/BulkAndPages.js';
 import { hostOpenVideoPages, hostOpenMyPages, hostOpenPersonalization } from '../lib/outreach/hostBridge.js';
@@ -306,6 +307,7 @@ export function OutreachStudio() {
     userId, getDb: () => ownerClient(),
   });
   // Free local voice (Voice step): Kokoro in the browser, with respellings, a batch that can be stopped and retried, and segment replacement.
+  const greetingCoverPanel = createGreetingCoverPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { el, toggle: (...a) => toggle(...a) } }); // VO-09
   let openingPause; // seconds of silence at the start of the recording, measured once for the placement note
   const localVoicePanel = createLocalVoicePanel({
     getDraft: () => draft, persist, rerender: () => render(), ui: { el, button },
@@ -2139,6 +2141,7 @@ export function OutreachStudio() {
     lipRow.append(el('span', 'flex-1', 'Lip sync'), lipSw);
     voice.appendChild(lipRow);
     if (draft.voice.lipsync) voice.appendChild(el('p', 'text-[11px] text-white/45', 'Your mouth says each prospect\u2019s name: one paid MuAPI lip-sync request per different greeting (about $0.05). Leave a pause at the start of your recording.'));
+    voice.appendChild(greetingCoverPanel.render()); // VO-09: name card and greeting cover (no lip-sync)
     const langRow = el('div', 'flex flex-wrap items-center gap-2 text-[15px]');
     langRow.appendChild(el('span', 'flex-1', 'Language'));
     const lang = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-sm text-white');
@@ -3135,6 +3138,12 @@ export function OutreachStudio() {
       // The transcript and chapters as they fall in the edited video (they are kept on the original's timeline).
       if (draft.video?.url && !draft.video.width) { const m = await videoMeta(draft.video.url); if (m.width) draft.video = { ...draft.video, width: m.width, height: m.height }; }
       const aspect = draft.video?.width ? t.resolveAspect('auto', draft.video) : '';
+      // VO-09: the still of the presenter and where their first words start, for the name card and the greeting cover (nothing changes without a choice).
+      if (draft.greetingCover) {
+        const { prepareGreetingCover } = await import('../lib/outreach/greetingCoverRun.js');
+        draft.greetingCover = await prepareGreetingCover({ draft, upload: (f) => uploadToStorage(f, { signal: abort.signal, kind: 'image' }), signal: abort.signal, ask: async (q) => globalThis.confirm?.(`${q.title}\n\n${q.message}`) ?? false });
+        persist();
+      }
       const built = buildCampaignProject({ ...draft, captions: outputCaptions(), chapters: outputChapters() }, { variants, lipsync, extraTracks, aspect });
       const project = preparePublishProject(built, { title: built.title });
       const id = draft.campaign?.id || makeSlug();
