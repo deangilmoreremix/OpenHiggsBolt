@@ -8,6 +8,13 @@ route: Studio > Finish > Edit > SmartChat (/studio/smartchat), /smartchat-demo (
 code:
   - components/SmartChatStudio.jsx
   - components/SmartChatStudio.test.jsx
+  - components/SmartCutSignOut.jsx
+  - app/api/smartcut/session/route.ts
+  - app/layout.js
+  - src/lib/smartcutSession.js
+  - apps/openchatcut/hosted/gate.mjs
+  - tests/smartcut-session-route.vitest.test.ts
+  - tests/smartcut-studio.vitest.test.tsx
   - components/StandaloneShell.js
   - components/studioMenuGroups.js
   - middleware.js
@@ -37,15 +44,25 @@ cyan text and a 2px cyan left edge on the primary action, a neutral border that 
 focus ring (`src/smartchat-buttons.css`). Every edit to the vendored app is listed in `apps/openchatcut/SMARTVIDEO-CHANGES.md` and must be
 re-applied when upstream is updated. The tab's own buttons (`components/SmartChatStudio.jsx`) follow the same design.
 
-## Status: not hosted yet
-The editor is a Vite app with a Node server (project store, agent, export) and root-relative URLs for its models and fonts, so it cannot be
-served under a path of this app. It needs its own origin, like SmartAgentSDR and SmartSales AI. Until `NEXT_PUBLIC_SMARTCHAT_URL` is set, the
-tab says "SmartChat is not available yet" and loads nothing. Hosting on Beam is prepared but not deployed: `apps/openchatcut/BEAM_DEPLOY.md` has the exact commands and
-`apps/openchatcut/beam.yaml` records the settings. Not decided yet: whether SmartChat is gated by an entitlement, and how a signed-in customer reaches their own workspace there.
+## Sign-in, privacy and pause
+The editor is a Vite app with a Node server and root-relative URLs, so it cannot be served under a path of this app. It runs on its own
+origin, behind a sign-in gate (`apps/openchatcut/hosted/`) that starts one editor per user, so each customer sees only their own projects,
+media, keys and jobs.
+
+- The tab asks `POST /api/smartcut/session` for a one-use address, only when it is opened. Allowed: SmartVideo GO access (every signed-in
+  user today) or the super user. 401 asks the viewer to sign in, 403 shows the upgrade window, 503 says it is not available yet.
+- The editor is taken out of the page after 5 minutes hidden or 15 minutes without input (not while an export or upload runs), and the tab
+  shows `SmartCut is paused` with `Resume`. This lets the Beam server scale to zero.
+- Signing out, or changing account, ends the editor's session even when SmartChat is closed (`components/SmartCutSignOut.jsx`).
+
+Hosting: `apps/openchatcut/BEAM_DEPLOY.md` has the exact commands and `apps/openchatcut/beam.yaml` records the settings. The gate has not
+been deployed yet.
 
 ## Depends on
-- `NEXT_PUBLIC_SMARTCHAT_URL`: https origin of the hosted editor (http only for localhost). `middleware.js` adds it to the CSP `frame-src`.
-- The editor's own server for projects and the agent (Beam, later). The agent needs the customer's own model key inside the editor.
+- `SMARTCUT_URL`: https address of the hosted editor, server only. `middleware.js` adds it to the CSP `frame-src`.
+- `SMARTCUT_SSO_SECRET`: at least 32 characters, server only, the same value as the Beam secret.
+- `NEXT_PUBLIC_SMARTCHAT_URL`: local development only (the editor framed directly, without sign-in; default `http://localhost:5199`).
+- The agent needs the customer's own model key, saved inside the editor.
 - Node 24 to build `apps/openchatcut` (`package.json` engines); checks so far ran on Node 22. `npm install --replace-registry-host=always`
   where `registry.npmmirror.com` (28 lockfile URLs) is not reachable.
 
@@ -56,8 +73,9 @@ tab says "SmartChat is not available yet" and loads nothing. Hosting on Beam is 
 
 ## How to test
 1. `cd apps/openchatcut && npm install --ignore-scripts --replace-registry-host=always && npx tsc -b && npx tsx src/skins.verify.ts && npx vite build -c config/vite.config.ts`
-2. `npx vitest run components/SmartChatStudio.test.jsx tests/studio-menu-groups.vitest.test.ts`
-3. With no `NEXT_PUBLIC_SMARTCHAT_URL`, open Studio > Finish > Edit > SmartChat: the "not available yet" message shows.
+2. `npx vitest run components/SmartChatStudio.test.jsx tests/smartcut-studio.vitest.test.tsx tests/smartcut-session-route.vitest.test.ts tests/studio-menu-groups.vitest.test.ts`
+3. With no `SMARTCUT_URL`, open Studio > Finish > Edit > SmartChat signed in: the "not available yet" message shows.
+4. `cd apps/openchatcut && node --test "hosted/*.nodetest.mjs"`
 
 ## Upstream sync (December 2026)
 

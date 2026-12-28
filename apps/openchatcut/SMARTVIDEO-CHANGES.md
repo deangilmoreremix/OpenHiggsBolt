@@ -97,8 +97,9 @@ server routes the test's own requests through the system proxy; passes with the 
 | `config/vite.config.ts` | `server.allowedHosts` is read from `OPENCHATCUT_ALLOWED_HOSTS` (comma-separated; a leading dot allows subdomains). Unset, Vite's default applies. |
 | `server/project-store-http-auth.ts` | The write gate also trusts the host of `OPENCHATCUT_EDITOR_URL` (the socket must still be loopback, the Origin must match, and the request must be same-origin). Unset, only loopback hosts are trusted. |
 | `server/project-store-http-auth.verify.ts` | Cases for the hosted host: accepted when configured, rejected when unset, wrong Origin, cross-site, non-loopback socket, and a neighbouring host. |
-| `Dockerfile.beam` (new) | The upstream `Dockerfile` with the container starting as root and `docker/beam-entrypoint.sh` as its entrypoint. |
-| `docker/beam-entrypoint.sh` (new) | Hands the mounted data directory to the `node` user, then starts the upstream entrypoint as `node`. A Beam disk is mounted owned by root, which earlier made SQLite fail at boot. |
+| `Dockerfile.beam` (new) | The hosted, multi-user image: builds the page, stays root, and runs the gate through `docker/beam-entrypoint.sh`. |
+| `docker/beam-entrypoint.sh` (new) | Starts `hosted/main.mjs` as root. |
+| `hosted/` (new) | Sign-in gate, one editor process per user under its own Linux ID, limits, and their tests. Identical to `remix-new-editor/apps/video-agent-studio/hosted/`. No file under `src/`, `server/` or `desktop/` was edited for it. |
 | `.beamignore` (new) | Same intent as `.dockerignore`, for the Beam upload. |
 | `BEAM_DEPLOY.md` (new) | Exact `beam deploy` commands, the two-step URL handshake, host-app variables, and a check list. |
 

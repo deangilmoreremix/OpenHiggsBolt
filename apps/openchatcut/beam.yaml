@@ -13,23 +13,18 @@ name: smartchat-go
 
 build:
   context: .
-  # Upstream Dockerfile plus a root-start entrypoint that fixes disk ownership.
+  # The hosted, multi-user build: a sign-in gate (hosted/) that starts one editor per user.
   dockerfile: Dockerfile.beam
 
 service:
   port: 5199
 
 env:
-  # Lets Vite accept Beam's hostname.
-  OPENCHATCUT_ALLOWED_HOSTS: ".app.beam.cloud"
-  # Set to the service's own public URL after the first deploy (see BEAM_DEPLOY.md).
-  # Without it the editor refuses writes that arrive under a public hostname.
-  # OPENCHATCUT_EDITOR_URL: "https://<id>-5199.app.beam.cloud"
+  # The gate's own stable address, and the site that may open it (see BEAM_DEPLOY.md).
+  SMARTCUT_PUBLIC_ORIGIN: "https://smartchat-go-d7607cf-latest-5199.app.beam.cloud"
+  SMARTCUT_SITE_ORIGINS: "https://go.smartvid.app"
 
-# All editor state (projects, uploads, settings, saved provider keys, MCP token,
-# custom skills) lives here. docker/beam-entrypoint.sh gives the mount to the
-# `node` user at boot, which fixes the earlier "SQLITE_ERROR: unable to open
-# database file".
+# Durable disk: one folder per user (projects, media, settings and their own keys), owned by that user's Linux ID.
 disk:
   name: smartchat-go-data
   mount_path: /home/node/.openchatcut
@@ -38,12 +33,12 @@ disk:
 scaling:
   min_replicas: 0         # scale to zero when idle
   max_replicas: 1         # one instance: SQLite and in-process editor state cannot be shared
-  keep_warm_seconds: 600
+  keep_warm_seconds: 300
   cpu: 2
   memory: 4Gi
   cpu_tier: shared
   rollout: replace        # a writable disk needs the old version stopped first
 
-# Provider keys: save them in the editor's Settings screen (kept on the disk) or
-# create Beam secrets and list them here. Never put keys in `env`.
-secrets: []
+# The sign-in secret, the same value as SMARTCUT_SSO_SECRET on Netlify. Model keys are per user, saved in the editor.
+secrets:
+  - SMARTCUT_SSO_SECRET

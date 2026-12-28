@@ -1693,8 +1693,10 @@
       ],
       "labels": [
         "SmartChat is not available yet",
-        "Opening SmartChat…",
-        "Try again"
+        "Loading SmartChat…",
+        "Retry",
+        "Resume",
+        "SmartCut is paused"
       ]
     },
     "microdrama": {

@@ -1,24 +1,7 @@
 #!/bin/sh
-# [smartvideo] Beam production entrypoint: fixes durable-disk ownership as root,
-# then runs Vite directly on the Beam-exposed public port.
-#
-# Why the chown: a Beam durable disk mounts owned by root, so the editor (uid 1000)
-# could not create its SQLite database ("SQLITE_ERROR: unable to open database file").
-# Bind Vite to PUBLIC_PORT (5199) directly: Beam routes to this port, so no socat
-# bridge is needed. Beam reverse-proxies over loopback, so the editor sees a
-# loopback socket address and its auth model (loopback + trusted editor Host) is
-# preserved. Set OPENCHATCUT_EDITOR_URL to the public editor URL and
-# OPENCHATCUT_ALLOWED_HOSTS so Vite accepts Beam's hostname.
+# [smartvideo] Beam entrypoint, run as root under tini. The gate stays root so that it can start each user's editor under
+# that user's own Linux ID. It owns the data disk: it lets user IDs pass through the top folders but not list them (0711),
+# and gives each user's folder to that user alone. Nothing here may hand the disk to another account.
 set -eu
 
-PUBLIC_PORT="${OPENCHATCUT_PORT:-5199}"
-
-DATA_DIR="${OPENCHATCUT_DATA_DIR:-/home/node/.openchatcut}"
-mkdir -p "$DATA_DIR"
-chown node:node "$DATA_DIR"
-find "$DATA_DIR" ! -user node -exec chown node:node {} + 2>/dev/null || true
-
-echo "[OpenChatCut] data: $DATA_DIR · listening on :${PUBLIC_PORT}"
-exec setpriv --reuid=node --regid=node --init-groups \
-  env HOME=/home/node \
-  node node_modules/vite/bin/vite.js --config config/vite.config.ts --host 0.0.0.0 --port "$PUBLIC_PORT" --strictPort
+exec node /app/hosted/main.mjs

@@ -69,9 +69,10 @@ const SMARTSALES_FRAME = (() => {
 })();
 
 // SmartChat (apps/openchatcut, docs/features/apps/smartchat.md) runs on its own origin and is framed by the SmartChat tab. Only a plain https origin is allowed.
+// SMARTCUT_URL is the address the tab signs customers into (app/api/smartcut/session); NEXT_PUBLIC_SMARTCHAT_URL is the older name, used in development.
 const SMARTCHAT_FRAME = (() => {
   try {
-    const u = new URL(process.env.NEXT_PUBLIC_SMARTCHAT_URL || '');
+    const u = new URL(process.env.SMARTCUT_URL || process.env.NEXT_PUBLIC_SMARTCHAT_URL || '');
     return u.protocol === 'https:' ? ` ${u.origin}` : '';
   } catch {
     return '';

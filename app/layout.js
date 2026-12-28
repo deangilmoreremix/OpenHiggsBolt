@@ -4,6 +4,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { headers } from 'next/headers';
 import { getLocaleConfig } from '@/lib/locales';
 import GlobalModalDropBridge from '@/components/GlobalModalDropBridge';
+import SmartCutSignOut from '@/components/SmartCutSignOut';
 import { NotificationProvider } from '@/components/NotificationProvider';
 import { SmartVideoAccessProvider, NoClerkSmartVideoAccessProvider } from '@/access/SmartVideoAccessProvider';
 
@@ -92,6 +93,7 @@ export default async function RootLayout({ children }) {
       <AccessProvider>
         <NotificationProvider>{tree}</NotificationProvider>
       </AccessProvider>
+      <SmartCutSignOut />
     </ClerkProvider>
   ) : (
     <AccessProvider>

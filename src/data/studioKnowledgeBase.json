@@ -14533,11 +14533,11 @@
         "A chat-driven video editor: describe the finished video, or pick a starter such as Clean talking-head edit, Motion package, Long-form highlights, Product story, AI visual or Knowledge video",
         "A timeline you can also edit by hand, with a media panel (My Media, Sequences, Library, Transcript, Captions, Skills), a preview and tracks",
         "Opens in its own frame inside this app. While the editor is not hosted for the site, the tab shows SmartChat is not available yet and loads nothing",
-        "If the editor is slow to open, a Try again button reloads it after about 20 seconds",
+        "Signs you in to your own editor, and pauses it when nobody is using it: after 5 minutes hidden or 15 minutes without input. Resume reopens it",
         "Buttons use the outline-only SmartVideo GO design: a transparent surface, a thin border, and cyan text on the primary action"
       ],
       "shortDescription": "Describe the video edit you want in chat, let the agent work on a timeline, then fine-tune it by hand: cut, trim, caption and export. SmartChat opens inside this app once it is hosted for your site; until then the tab says it is not available yet.",
-      "fullDescription": "SmartChat is a video editor you talk to. You describe what you want, the agent edits on a timeline, and you can take over at any point with the normal editing tools. It is the OpenChatCut editor, shown here with SmartVideo GO's colours and buttons. The editor needs its own server for projects and the agent, so it runs on its own address and this tab frames it. When that address is not set up for the site, the tab shows the message SmartChat is not available yet and loads nothing. When it is set up, the tab shows Opening SmartChat… until the editor loads; if that takes longer than about 20 seconds, a Try again button appears. This guide covers the tab and how it behaves today. The editor's own screens and what its agent can do are described only in general terms because they live in the hosted editor, not in this app.",
+      "fullDescription": "SmartChat is a video editor you talk to. You describe what you want, the agent edits on a timeline, and you can take over at any point with the normal editing tools. It is the OpenChatCut editor, shown here with SmartVideo GO's colours and buttons. The editor needs its own server for projects and the agent, so it runs on its own address and this tab frames it. When that address is not set up for the site, the tab shows the message SmartChat is not available yet and loads nothing. When it is set up, the tab signs you in and shows Loading SmartChat… until the editor loads; if it does not load, a Retry button appears. A tab hidden for 5 minutes, or unused for 15, shows SmartCut is paused with a Resume button. This guide covers the tab and how it behaves today. The editor's own screens and what its agent can do are described only in general terms because they live in the hosted editor, not in this app.",
       "whenToUse": [
         "You want to edit a video by describing the result instead of working every control yourself",
         "You want an agent to do a first cut, captions or a motion package, and then adjust it on a timeline",
@@ -14558,19 +14558,19 @@
           "restrictions": "The editor must be hosted for the site; until then nothing loads."
         },
         {
-          "feature": "Loading and Try again",
-          "explanation": "While the editor loads the tab shows Opening SmartChat…. After about 20 seconds without a load, a Try again button appears and reloads the frame.",
+          "feature": "Loading, pause and Retry",
+          "explanation": "While the editor loads the tab shows Loading SmartChat…. If it has not loaded after about 30 seconds, SmartChat did not load appears with a Retry button.",
           "whyToUse": "Recover when the editor is still starting up.",
           "inputRequired": "none",
-          "restrictions": "Try again reloads the same address; it cannot fix an editor that is down."
+          "restrictions": "Retry signs you in again; it cannot fix an editor that is down."
         }
       ],
-      "howToUse": "Open SmartChat from Finish > Edit in the studio menu. If you see SmartChat is not available yet, the editor is not hosted for this site and there is nothing to do yet. If you see Opening SmartChat…, wait for the editor to load; if a Try again button appears, click it.",
+      "howToUse": "Open SmartChat from Finish > Edit in the studio menu. If you see SmartChat is not available yet, the editor is not hosted for this site and there is nothing to do yet. If you see Loading SmartChat…, wait for the editor to load; if a Retry button appears, click it. If you see SmartCut is paused, click Resume.",
       "howToSteps": [
         "Open the studio menu and go to Finish, then Edit, then SmartChat (or go to /studio/smartchat).",
         "If the tab says SmartChat is not available yet, the editor is not set up for this site. Check back later.",
-        "Otherwise wait for Opening SmartChat… to finish and the editor to appear.",
-        "If a Try again button shows, click it to reload the editor.",
+        "Otherwise wait for Loading SmartChat… to finish and the editor to appear.",
+        "If a Retry button shows, click it to open the editor again.",
         "In the editor, describe the video you want in the chat box, or pick a starter, then adjust the result on the timeline."
       ],
       "gettingStarted": [
@@ -14660,7 +14660,7 @@
       "troubleshooting": [
         "The tab says SmartChat is not available yet",
         "The editor does not load",
-        "A Try again button appears"
+        "A Retry button appears"
       ],
       "troubleshootingSteps": [
         {
@@ -14674,8 +14674,8 @@
         {
           "issue": "The editor does not load",
           "steps": [
-            "Wait for Opening SmartChat… to finish; it can take a moment to start.",
-            "If a Try again button appears, click it.",
+            "Wait for Loading SmartChat… to finish; it can take a moment to start.",
+            "If a Retry button appears, click it.",
             "If it still does not load, reload the page and open SmartChat again."
           ]
         }
@@ -14687,9 +14687,9 @@
           "howToFix": "Nothing to do on your side. Use Edit Studio meanwhile."
         },
         {
-          "problem": "Opening SmartChat… stays on screen",
+          "problem": "Loading SmartChat… stays on screen",
           "whyItHappens": "The editor is slow to start or is down.",
-          "howToFix": "Click Try again when it appears, or reload the page."
+          "howToFix": "Click Retry when it appears, or reload the page."
         }
       ],
       "exampleWorkflows": [
@@ -14779,7 +14779,7 @@
       ],
       "verification": {
         "status": "code-review",
-        "evidence": "Read SmartChatStudio.jsx (the not-available state, the loading state, the 20 second Try again, the frame address from NEXT_PUBLIC_SMARTCHAT_URL), StandaloneShell.js and studioMenuGroups.js (tab id smartchat, Finish > Edit), apps/openchatcut/SMARTVIDEO-CHANGES.md and the editor's starter list. The hosted editor itself was not run against a backend.",
+        "evidence": "Read SmartChatStudio.jsx (the not-available, sign-in, loading, paused and Retry states, the frame address from /api/smartcut/session), StandaloneShell.js and studioMenuGroups.js (tab id smartchat, Finish > Edit), apps/openchatcut/SMARTVIDEO-CHANGES.md and the editor's starter list. The hosted editor itself was not run against a backend.",
         "verifiedAt": "2026-12-17",
         "verifiedBy": "Code review (LLM-assisted)"
       },
@@ -14797,19 +14797,19 @@
           "steps": [
             "Open the studio menu and choose Finish, then Edit, then \"SmartChat\".",
             "If the tab says \"SmartChat is not available yet\", the editor is not hosted for this site yet.",
-            "Otherwise wait for \"Opening SmartChat…\" to finish. If a \"Try again\" button appears, click it."
+            "Otherwise wait for \"Loading SmartChat…\" to finish. If a \"Retry\" button appears, click it."
           ],
           "tip": "While SmartChat is not available, Edit Studio covers single editing jobs."
         },
         {
-          "feature": "Loading and Try again",
+          "feature": "Loading, pause and Retry",
           "steps": [
-            "Open SmartChat. While the editor loads the tab shows \"Opening SmartChat…\".",
+            "Open SmartChat. While the editor loads the tab shows \"Loading SmartChat…\".",
             "Wait for the editor to appear.",
-            "If it takes longer than about 20 seconds, the message \"This is taking longer than usual\" and a \"Try again\" button appear.",
-            "Click \"Try again\" to reload the editor."
+            "If it has not loaded after about 30 seconds, \"SmartChat did not load\" and a \"Retry\" button appear.",
+            "Click \"Retry\" to open the editor again."
           ],
-          "tip": "If it still does not load after Try again, reload the page and open SmartChat again."
+          "tip": "If it still does not load after Retry, reload the page and open SmartChat again."
         }
       ],
       "advancedFeatureExplanations": [

@@ -1,22 +1,30 @@
 # Deploying SmartChat to Beam (SmartVideo GO cyan build)
 
-SmartChat is the OpenChatCut editor in the SmartVideo look. It is a Node server
-plus a web UI in one container. Beam hosts it as a service; the SmartVideo host
-page loads that URL in an iframe.
+SmartChat is the OpenChatCut editor in the SmartVideo look. On Beam it runs behind a
+sign-in gate (`hosted/`): the SmartVideo site signs a paid user in, and the gate starts
+an editor for that user alone, under its own Linux user ID. The server runs only while
+someone uses it.
 
 This copy lives in `OpenHiggsBolt` and is cyan. The `remix-new-editor` copy (`apps/video-agent-studio`) is lime and needs its own Beam app (`smartchat-remix`), because the skin is built into the bundle.
 
-**Status: not deployed yet.** Everything below is ready; the deploy itself has to
-run on a machine that can reach Beam over gRPC (see "Where to run this").
+**Status: the gate is not deployed yet.**
 
-## What the container needs
+## How it behaves
 
-| Need | How it is met |
+| What | Value |
 | --- | --- |
-| Node 24.22+, ffmpeg tooling, headless Chrome for server-side Remotion | `Dockerfile.beam` (the upstream Dockerfile: Node 24 plus the Chrome libraries) |
-| A writable data directory that survives restarts | Beam durable disk at `/home/node/.openchatcut`. `docker/beam-entrypoint.sh` hands it to the `node` user at boot; a root-owned disk previously failed with `SQLITE_ERROR: unable to open database file` |
-| The editor accepts requests that arrive under Beam's hostname | `OPENCHATCUT_EDITOR_URL` (the service's own public URL) and `OPENCHATCUT_ALLOWED_HOSTS` |
-| Exactly one instance | SQLite and in-process editor state cannot be shared, so `--max-replicas 1` |
+| Editors at once | 2. A third user is told "The editor is busy, try again in a few minutes" |
+| An editor stops after | 5 minutes without a request from its user |
+| The server stops after | 5 more minutes without any request (`--keep-warm-seconds 300`), then costs nothing |
+| Storage per user | 1 GB |
+| Exports | One at a time on the whole server |
+| Data | Durable disk (10 GB) at `/home/node/.openchatcut`: `users/<id>/` for each user, `registry.json`, and `unassigned/` |
+
+An open editor tab asks the server for work every 30 seconds, so it keeps the server
+awake. The SmartVideo GO page pauses a hidden or idle tab for this reason.
+
+Model and provider keys are per user: each saves their own in the editor's Settings.
+Keys given to the server (`--env` or `--secrets`) do not reach any editor.
 
 ## Where to run this
 
@@ -30,84 +38,117 @@ beam login
 beam whoami
 ```
 
-## Deploy (two steps, because the URL is only known after the first deploy)
+## Before the first start of the gate
+
+Only the SmartVideo GO site can sign users in. Its sign-in changes, `SMARTCUT_SSO_SECRET`
+(step 2) and `SMARTCUT_URL` must be live on Netlify before the gate is deployed, or go
+live at the same time. Otherwise nobody can open SmartChat.
+
+The first start moves everything the old single shared editor saved (projects, media,
+settings and keys) into `unassigned/`, which no user can read. Nothing is deleted, but
+take a copy first.
+
+1. Stop the running version and confirm there is a snapshot of the disk:
+
+   ```bash
+   beam deployment list
+   beam deployment stop <deployment id>
+   beam disk snapshots smartchat-go-data
+   ```
+
+   Go on only when the list shows a completed snapshot made after the stop. The Beam CLI
+   (0.2.246) can list snapshots but has no command to make one, and it has not been
+   checked here that stopping makes one. If there is none, ask Beam how to take one
+   before you deploy.
+
+2. Create the sign-in secret, at least 32 characters. The SmartVideo GO site (Netlify) needs
+   the same value as `SMARTCUT_SSO_SECRET`:
+
+   ```bash
+   SECRET="$(openssl rand -hex 32)"
+   beam secret create SMARTCUT_SSO_SECRET "$SECRET"
+   echo "$SECRET"   # copy into Netlify, then close this terminal
+   ```
+
+## Deploy
 
 From `apps/openchatcut`:
 
 ```bash
-# 1. First deploy. Prints a per-version URL (https://<id>-5199.app.beam.cloud).
-#    That one goes inactive on the next redeploy. Use the stable address instead:
-#    https://smartchat-go-<hash>-latest-5199.app.beam.cloud (shown by `beam deployment list`).
 beam deploy --dockerfile Dockerfile.beam --name smartchat-go --port 5199 \
   --cpu 2 --memory 4Gi --cpu-tier shared \
-  --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
+  --min-replicas 0 --max-replicas 1 --keep-warm-seconds 300 \
   --disk smartchat-go-data:/home/node/.openchatcut:10Gi \
-  --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
-  --rollout replace
-```
-
-Copy the stable `-latest-` address (not the per-version one), then redeploy with it
-set so the editor trusts its own public address:
-
-```bash
-# 2. Same command plus the stable URL from step 1
-beam deploy --dockerfile Dockerfile.beam --name smartchat-go --port 5199 \
-  --cpu 2 --memory 4Gi --cpu-tier shared \
-  --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
-  --disk smartchat-go-data:/home/node/.openchatcut:10Gi \
-  --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
-  --env OPENCHATCUT_EDITOR_URL=https://smartchat-go-<hash>-latest-5199.app.beam.cloud \
+  --secrets SMARTCUT_SSO_SECRET \
+  --env SMARTCUT_PUBLIC_ORIGIN=https://smartchat-go-d7607cf-latest-5199.app.beam.cloud \
+  --env SMARTCUT_SITE_ORIGINS=https://go.smartvid.app \
   --rollout replace
 beam deployment list
 beam logs smartchat-go
 ```
 
-`--rollout replace` is required because Beam only attaches a writable disk when the
-old version is stopped first; expect a short outage on each redeploy.
+- `SMARTCUT_PUBLIC_ORIGIN` is the server's own stable address (the one with `-latest-` in
+  it, not the per-version address a deploy prints). The gate answers no other host name.
+- `SMARTCUT_SITE_ORIGINS` lists the sites that may open the editor, separated by commas.
+- Keep `--max-replicas 1`: the editors' databases and the export limit cannot be shared.
+- `--rollout replace` is required because Beam only attaches a writable disk when the
+  old version is stopped first; expect a short outage on each redeploy.
 
-### Optional environment
-
-- `OPENCHATCUT_MCP_TOKEN`: pin the external-agent token instead of generating one on the disk.
-- Model and provider keys: save them in the editor's Settings screen (stored on the
-  disk) or pass them as Beam secrets (`beam secret create NAME`, then `--secrets NAME`).
-  Do not put keys in `--env`.
+The server refuses to start, and says why in `beam logs`, if the secret or one of the two
+addresses is missing.
 
 ## Connect the host app
 
-Set this where the host app is built or configured, using the stable `-latest-` URL,
-then rebuild the host (a `NEXT_PUBLIC_` value is read at build time).
-go.smartvid.app (Netlify project `marvelous-strudel-a6dc23`) has it set for production:
+Set these on go.smartvid.app (Netlify project `marvelous-strudel-a6dc23`), server side only, then redeploy the site:
 
 ```bash
-NEXT_PUBLIC_SMARTCHAT_URL=https://smartchat-go-d7607cf-latest-5199.app.beam.cloud   # OpenHiggsBolt env
+SMARTCUT_URL=https://smartchat-go-d7607cf-latest-5199.app.beam.cloud   # the stable -latest- address
+SMARTCUT_SSO_SECRET=...                                                # the value from step 2
 ```
 
-The Content-Security-Policy in `middleware.js` allows this URL in `frame-src` once the
-variable is set.
-
-Until it is set, the SmartChat tab shows "SmartChat is not available yet".
+Use the stable address shown by `beam deployment list` if it differs from the one above, here and in
+`SMARTCUT_PUBLIC_ORIGIN`. `middleware.js` allows `SMARTCUT_URL` in the CSP `frame-src`. The tab signs the customer in
+through `POST /api/smartcut/session`; `NEXT_PUBLIC_SMARTCHAT_URL` is now read in local development only.
 
 ## Check it works
 
-1. Open the URL directly. The SmartChat dashboard loads in the cyan (#22d3ee) look.
-2. Import a clip, add it to the timeline, and export MP4 (browser-side Remotion).
-3. Restart the deployment (`beam deployment stop`, then `beam deployment start`) and
-   confirm the project is still there. If it is gone, the disk is not attached.
-4. Open the SmartChat tab in the host app and repeat step 2 inside the iframe.
+1. `<address>/health` answers `ok`. `<address>/` on its own says "Reopen SmartCut to keep
+   editing": nobody gets in without the site.
+2. Sign in to go.smartvid.app, open SmartChat, create a project, upload a clip, add it
+   to the timeline and export MP4.
+3. With a second account, confirm that none of the first account's projects or media show.
+4. Close every SmartChat tab, wait 10 minutes, then confirm it scaled to zero:
 
-## Decide before this is public
+   ```bash
+   beam deployment list
+   beam container list
+   ```
 
-Upstream OpenChatCut is a single-user, local-device tool. It has no accounts: any
-visitor to the URL gets a full editor, shares the same projects and saved provider
-keys, and can read the external-agent token from `/api/external-agent/bootstrap`.
-Beam services are public by default. Put access control in front before real users
-reach it, for example by restricting who can learn the URL or by adding a gateway in
-front of it. Beam's `authorized=True` option requires a Beam token that a browser
-iframe cannot send, so it does not fit the iframe model.
+   No container of `smartchat-go` should be running. Open SmartChat again and confirm
+   the project is still there. If it is gone, the disk is not attached.
 
 ## Rolling back
 
+The previous version has no sign-in: anyone with the address gets one shared editor, and it
+takes ownership of every file on any disk it is given. So redeploy it **without the disk**,
+to replace the gate, then stop it at once.
+
 ```bash
+# In a checkout of the last commit before "run behind the gate on Beam":
+beam deploy --dockerfile Dockerfile.beam --name smartchat-go --port 5199 \
+  --cpu 2 --memory 4Gi --cpu-tier shared \
+  --min-replicas 0 --max-replicas 1 --keep-warm-seconds 300 \
+  --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
+  --env OPENCHATCUT_EDITOR_URL=https://smartchat-go-d7607cf-latest-5199.app.beam.cloud \
+  --rollout replace
 beam deployment list
 beam deployment stop <deployment id>
 ```
+
+The disk and everything on it stay as the gate left them. Do not add `--disk` to this
+command: a single open tab would start the old version before you stop it.
+
+If the old version has nonetheless run with the disk, the users' folders no longer belong
+to their user IDs. Restoring the disk snapshot is the supported way back; the Beam CLI
+(0.2.246) has no command for that, so ask Beam. Repairing the ownership by hand is
+unverified: it needs a root shell on the disk, and none has been tried here.
