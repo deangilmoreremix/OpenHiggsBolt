@@ -189,3 +189,16 @@ See the final report of this task for the hashes: engine and public route (`db26
 
 ## T4.7 Deployment dependencies
 None for this code (no migration, key or service). Behaviour on production still depends on the live Clerk session, the real Supabase RLS on `landing_page_contacts`, hosted pictures, and Netlify honouring the `/p/*` no-store headers.
+
+## Task 06 leads/booking/CTA
+
+Reused as-is: `server/leadStore.js` (idempotent submission id, quick-resend dedupe), `server/attribution.js`, `knownContactId` (prospect attribution), owner-only `pageLeads`/`getOwnedPage`, per-IP rate limit on the lead route, `sanitizeAfterSubmit`, `isCalendarUrl`.
+
+Repaired / added:
+- `templates.js`: new `safeBookingUrl` (https only, localhost http allowed, no credentials/control chars/spaces), `cleanEmail`, `CTA_PRESETS` (the eight standard buttons), `email` added to `CTA_KINDS`, `ctaHref` now rejects URL credentials/control characters, builds `mailto:` only from a bare address (no `?cc=` injection) and `tel:` only from a clean number; `isCalendarUrl` rejects control characters.
+- `server/pages.js` `submitLead`: server-side required-field check from the page's form config (`MISSING_FIELD`), honeypot (`extra.honeypot` -> status `ignored`, nothing stored or alerted), declined consent refused (`extra.consent === false`).
+- `app/api/landing-pages/[id]/lead/route.ts`: passes `website` (honeypot) and `consent` from the body.
+- Tests: `src/lib/landingPages/__tests__/t06Leads.test.js`.
+
+Files to port to remix-new-editor: the four source files above plus the test.
+Deployment dependencies: the public form client must render a hidden `website` input and send `consent` for the server checks to engage (server is backward compatible). No migration needed; `submission_id`/`attribution` columns from migration 20261210120000 still enable idempotency (soft-degrades without it).

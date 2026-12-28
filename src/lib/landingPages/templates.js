@@ -232,7 +232,7 @@ export function sanitizeConfig(input) {
   };
 }
 
-export const CTA_KINDS = Object.freeze(['link', 'calendar', 'phone', 'sms', 'download', 'form']);
+export const CTA_KINDS = Object.freeze(['link', 'calendar', 'phone', 'sms', 'email', 'download', 'form']);
 
 /** Booking sites whose pages may be embedded under the player (https only, exact host or subdomain). */
 const CALENDAR_HOSTS = ['calendly.com', 'cal.com', 'tidycal.com', 'youcanbook.me', 'savvycal.com', 'calendar.google.com', 'calendar.app.google', 'zcal.co', 'chilipiper.com', 'acuityscheduling.com', 'outlook.office365.com', 'outlook.office.com'];
@@ -240,6 +240,7 @@ const HUBSPOT_MEETINGS = /^meetings(-[a-z0-9]+)?\.hubspot\.com$/;
 
 export function isCalendarUrl(value) {
   let u;
+  if (/[\u0000-\u0020\u007f]/.test(String(value || '').trim())) return false;
   try { u = new URL(String(value || '').trim()); } catch { return false; }
   if (u.protocol !== 'https:' || u.username || u.password) return false;
   const host = u.hostname.toLowerCase();
@@ -254,16 +255,58 @@ export function cleanPhone(value) {
   return digits.length >= 5 && digits.length <= 15 ? `${s.startsWith('+') ? '+' : ''}${digits}` : '';
 }
 
+/** True when the text holds a control character (newline, NUL, ...) or a space inside a URL. */
+const hasControl = (v) => /[\u0000-\u001f\u007f\s]/.test(v);
+
+/**
+ * Booking destination (Calendly, Cal.com, Google Calendar appointment page or any other https booking page), through the URL API.
+ * https only (plain http only for localhost), no credentials, no control characters or spaces, no javascript:/data:. '' when unsafe.
+ */
+export function safeBookingUrl(value) {
+  const v = String(value ?? '').trim();
+  if (!v || v.length > 2048 || hasControl(v)) return '';
+  let u;
+  try { u = new URL(v); } catch { return ''; }
+  if (u.username || u.password) return '';
+  const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname === '[::1]';
+  if (u.protocol === 'https:' || (u.protocol === 'http:' && local)) return u.href;
+  return '';
+}
+
+/** A plain e-mail address owned by the page owner, for mailto: links. '' when it does not look like one. */
+export function cleanEmail(value) {
+  const s = String(value ?? '').trim();
+  return s.length <= 254 && /^[^\s@<>",;:?&=%]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(s) ? s : '';
+}
+
 /** Safe href for an action button, or '' when the value is missing or unsafe. */
 export function ctaHref(kind, value) {
   const v = String(value ?? '').trim();
   if (kind === 'phone') { const n = cleanPhone(v); return n ? `tel:${n}` : ''; }
   if (kind === 'sms') { const n = cleanPhone(v); return n ? `sms:${n}` : ''; }
+  if (kind === 'email') { const e = cleanEmail(v.replace(/^mailto:/i, '')); return e ? `mailto:${e}` : ''; }
   if (kind === 'download') return safeImageUrl(v); // https only
-  if (kind === 'calendar') return /^https:\/\//i.test(v) && v.length <= 2048 ? v : '';
+  if (kind === 'calendar') return safeBookingUrl(v).startsWith('https:') ? safeBookingUrl(v) : '';
   if (kind === 'form') return ''; // scrolls to the lead form on the page; no link
-  return safeUrl(v);
+  const href = safeUrl(v);
+  if (!href) return '';
+  if (/^mailto:/i.test(href)) { const e = cleanEmail(href.slice(7)); return e ? `mailto:${e}` : ''; }
+  if (/^tel:/i.test(href)) { const n = cleanPhone(href.slice(4)); return n ? `tel:${n}` : ''; }
+  if (hasControl(href)) return '';
+  try { const u = new URL(href); return u.username || u.password ? '' : href; } catch { return ''; }
 }
+
+/** The eight standard call-to-action buttons as small presets (label + kind); the owner supplies the destination. */
+export const CTA_PRESETS = Object.freeze([
+  { id: 'book', label: 'Book a call', kind: 'calendar' },
+  { id: 'consult', label: 'Request a consultation', kind: 'form' },
+  { id: 'quote', label: 'Get a quote', kind: 'form' },
+  { id: 'contact', label: 'Contact us', kind: 'form' },
+  { id: 'website', label: 'Visit website', kind: 'link' },
+  { id: 'offer', label: 'View offer', kind: 'link' },
+  { id: 'call', label: 'Call business', kind: 'phone' },
+  { id: 'email', label: 'Send email', kind: 'email' },
+]);
 
 /** "0:00 Hello" / "1:05 Next point" lines -> [{ t, text }]. Lines without a time continue from the previous one. */
 export function parseTranscript(text) {
