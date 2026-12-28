@@ -86,6 +86,8 @@ export const routes = [
     q: requireQuery(q.q || q.query, 'audio'),
     length: str(q.length), // shortest | short | medium | long
     genres: str(q.genres),
+    // Catalogues the studio leaves out of audio results (Freesound, whose own API terms need an agreement for commercial use).
+    excluded_source: str(q.excluded_source),
     ...common(q),
   }, ctx)],
   [/^audio\/([^/]+)$/, (_q, m, ctx) => get(`/audio/${id(m, 'audio')}/`, {}, ctx)],
