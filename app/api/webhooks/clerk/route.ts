@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyWebhook } from '@clerk/nextjs/webhooks';
 import { syncUserFromClerk } from '../../../../src/lib/tenantSync';
 import { getSupabaseAdmin } from '../../../../src/lib/supabaseServer';
-import { grantEntitlement } from '@/access/resolveAccess';
-import { ENTITLEMENTS } from '@/access/entitlements';
+import { readAccountRows } from '@/access/resolveAccess';
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +44,8 @@ export async function POST(req: NextRequest) {
   if (type === 'user.deleted' && data.id) {
     const supabase = getSupabaseAdmin();
     await supabase.from('app_users').delete().eq('clerk_user_id', data.id);
-    await supabase.from('user_entitlements').delete().eq('clerk_user_id', data.id);
+    const rows = await readAccountRows(data.id);
+    await supabase.from('user_entitlements').delete().in('id', rows.map((row) => row.id));
   }
 
   return NextResponse.json({ ok: true });

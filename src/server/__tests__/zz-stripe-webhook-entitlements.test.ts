@@ -63,6 +63,7 @@ type Row = Record<string, any>;
 
 interface DbState {
   user_entitlements: Row[];
+  user_purchases: Row[];
   stripe_webhook_events: Row[];
   failures: { table: string; op: string }[];
   upserts: Row[];
@@ -71,6 +72,7 @@ interface DbState {
 
 const db: DbState = {
   user_entitlements: [],
+  user_purchases: [],
   stripe_webhook_events: [],
   failures: [],
   upserts: [],
@@ -88,9 +90,9 @@ function withId(row: Row): Row {
   return row.id ? row : { id: `ent_generated_${idCounter}`, ...row };
 }
 
-function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean }[]): boolean {
+function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean; isLike?: boolean }[]): boolean {
   return filters.every((filter) =>
-    filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
+    filter.isLike ? String(row[filter.column]).startsWith(filter.value.slice(0, -1)) : filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
   );
 }
 
@@ -184,6 +186,10 @@ const fakeSupabase = {
     };
     builder.eq = (column: string, value: any) => {
       op.filters.push({ column, value });
+      return builder;
+    };
+    builder.like = (column: string, value: string) => {
+      op.filters.push({ column, value, isLike: true });
       return builder;
     };
     builder.in = (column: string, value: any[]) => {
@@ -317,6 +323,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
 
   beforeEach(async () => {
     db.user_entitlements = [];
+    db.user_purchases = [];
     db.stripe_webhook_events = [];
     db.failures = [];
     db.upserts = [];
@@ -474,7 +481,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       expect(db.stripe_webhook_events).toHaveLength(1);
     });
 
-    it('attaches the grant to the row already matched by email when no clerk id is present', async () => {
+    it('does not touch a row that merely carries the email when no clerk id is present: the purchase waits', async () => {
       db.user_entitlements.push({
         id: 'ent_existing_1',
         clerk_user_id: 'user_existing_purchaser',
@@ -492,10 +499,9 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
 
       expect(res.status).toBe(200);
       const rows = db.user_entitlements.filter((r) => r.email === 'new.buyer@example.com');
-      expect(rows).toHaveLength(1);
-      expect(rows[0].clerk_user_id).toBe('user_existing_purchaser');
-      expect(rows[0].status).toBe('active');
-      expect(rows[0].entitlements).toEqual({ founders: true, smartvideo_go: true });
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({ clerk_user_id: 'user_existing_purchaser', status: 'inactive', entitlements: { founders: true } });
+      expect(rows[1]).toMatchObject({ clerk_user_id: 'email:new.buyer@example.com', status: 'active', entitlements: { smartvideo_go: true } });
     });
 
     it('releases the idempotency claim when the grant fails so Stripe can retry', async () => {
@@ -797,11 +803,11 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       expect(rows[0].entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
     });
 
-    it('a buyer matched by email gets every entitlement on their existing row', async () => {
+    it('a buyer whose email is on another row leaves that row alone and keeps every entitlement waiting', async () => {
       db.user_entitlements.push({ id: 'ent_by_email', clerk_user_id: 'user_by_email', email: 'new.buyer@example.com', entitlements: { smartvideo_go: true }, status: 'active', source: 'manual' });
       await route.POST(makeRequest(bundleEvent('evt_bundle_4', { metadata: {} })));
-      expect(rowFor('user_by_email')?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
-      expect(db.user_entitlements).toHaveLength(1);
+      expect(rowFor('user_by_email')?.entitlements).toEqual({ smartvideo_go: true });
+      expect(rowFor('email:new.buyer@example.com')?.entitlements).toEqual({ go_viral_ai: true, video_outreach: true });
     });
 
     it('a refund revokes the whole bundle, including Video Outreach', async () => {

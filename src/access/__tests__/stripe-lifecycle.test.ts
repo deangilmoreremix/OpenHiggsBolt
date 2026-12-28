@@ -158,6 +158,10 @@ function createFakeSupabase(seed: { user_entitlements?: Row[]; user_purchases?: 
         state.filters.push({ col, compare: (v: any) => v !== value });
         return builder;
       },
+      like: (col: string, pattern: string) => {
+        state.filters.push({ col, compare: (v: any) => String(v).startsWith(pattern.slice(0, -1)) });
+        return builder;
+      },
       in: (col: string, values: any[]) => {
         state.filters.push({ col, compare: (v: any) => values.includes(v) });
         return builder;
@@ -308,7 +312,7 @@ describe('stripe webhook lifecycle', () => {
     expect(h.supabase.current.tables.user_purchases[0].purchase_status).toBe('paid');
   });
 
-  it('(b) without clerk id but an existing email row grants to that row only', async () => {
+  it('(b) without clerk id, a row that merely carries the email gets nothing; the purchase waits', async () => {
     h.supabase.current = createFakeSupabase({
       user_entitlements: [
         {
@@ -328,10 +332,10 @@ describe('stripe webhook lifecycle', () => {
     expect(res.status).toBe(200);
 
     const entitlements = h.supabase.current.tables.user_entitlements;
-    expect(entitlements).toHaveLength(1);
-    expect(entitlements[0]).toMatchObject({
-      clerk_user_id: 'user_existing',
-      email: 'buyer@example.com',
+    expect(entitlements).toHaveLength(2);
+    expect(entitlements[0]).toMatchObject({ clerk_user_id: 'user_existing', status: 'pending', entitlements: {} });
+    expect(entitlements[1]).toMatchObject({
+      clerk_user_id: 'email:buyer@example.com',
       status: 'active',
       entitlements: { smartvideo_go: true },
     });
@@ -629,7 +633,7 @@ describe('stripe webhook lifecycle', () => {
     expect(access!.hasSmartVideoGo).toBe(true);
   });
 
-  it('(f2) restore grants when the adopted row has no entitlement yet', async () => {
+  it('(f2) restore leaves a purchase that is still pending where it is', async () => {
     h.supabase.current = createFakeSupabase({
       user_entitlements: [
         {
@@ -645,15 +649,10 @@ describe('stripe webhook lifecycle', () => {
 
     const { restoreAccessByEmail } = await import('@/access/resolveAccess');
     const result = await restoreAccessByEmail('user_buyer', 'buyer@example.com');
-    expect(result.status).toBe('restored');
-
-    const entitlements = h.supabase.current.tables.user_entitlements;
-    expect(entitlements).toHaveLength(1);
-    expect(entitlements[0]).toMatchObject({
-      clerk_user_id: 'user_buyer',
-      entitlements: { smartvideo_go: true },
-      status: 'active',
-    });
+    expect(result.status).toBe('not_found');
+    expect(h.supabase.current.tables.user_entitlements).toEqual([
+      expect.objectContaining({ clerk_user_id: 'email:buyer@example.com', entitlements: {}, status: 'pending' }),
+    ]);
   });
 
   it('(f3) restore keeps the caller-owned row and returns already_active', async () => {

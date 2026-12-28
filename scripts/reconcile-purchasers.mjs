@@ -1,12 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
-import { grantEntitlement } from '../src/access/resolveAccess';
-import { ENTITLEMENTS } from '../src/access/entitlements';
+import { claimVerifiedPurchases, emailOnlyClerkId, getAccountRow, recordEmailOnlyPurchase } from '../src/access/resolveAccess';
+import { ENTITLEMENTS, isQualifyingStatus } from '../src/access/entitlements';
+import { findClerkUserIdByEmail } from '../src/lib/buyerOnboarding';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-  console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !process.env.CLERK_SECRET_KEY) {
+  console.error('Missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY or CLERK_SECRET_KEY');
   process.exit(1);
 }
 
@@ -35,101 +36,45 @@ async function reconcilePurchasers(purchasers) {
     const entitlementKey = purchaser.entitlement || ENTITLEMENTS.SMARTVIDEO_GO;
 
     try {
-      const { data: existingEntitlement, error: entitlementError } = await supabase
-        .from('user_entitlements')
-        .select('clerk_user_id, entitlements')
-        .eq('email', normalizedEmail)
-        .maybeSingle();
-
-      if (entitlementError) {
-        result.failed += 1;
-        result.details.push({
-          email: normalizedEmail,
-          status: 'failed',
-          error: entitlementError.message,
-        });
-        continue;
-      }
-
-      if (existingEntitlement?.clerk_user_id) {
-        const entitlements = (existingEntitlement.entitlements || {});
-        if (entitlements[entitlementKey]) {
-          result.alreadyEntitled += 1;
-          result.matched += 1;
-          result.details.push({
-            email: normalizedEmail,
-            status: 'already_entitled',
-            clerkUserId: existingEntitlement.clerk_user_id,
-          });
-        } else {
-          await grantEntitlement(
-            existingEntitlement.clerk_user_id,
-            normalizedEmail,
-            entitlementKey,
-            'stripe',
-            {
-              stripe_customer_id: purchaser.stripe_customer_id,
-              stripe_subscription_id: purchaser.stripe_subscription_id,
-            }
-          );
-          result.granted += 1;
-          result.matched += 1;
-          result.details.push({
-            email: normalizedEmail,
-            status: 'granted',
-            clerkUserId: existingEntitlement.clerk_user_id,
-          });
-        }
-        continue;
-      }
-
-      const { data: appUser, error: userError } = await supabase
-        .from('app_users')
-        .select('clerk_user_id')
-        .eq('email', normalizedEmail)
-        .maybeSingle();
-
-      if (userError) {
-        result.failed += 1;
-        result.details.push({
-          email: normalizedEmail,
-          status: 'failed',
-          error: userError.message,
-        });
-        continue;
-      }
-
-      if (appUser?.clerk_user_id) {
-        await grantEntitlement(
-          appUser.clerk_user_id,
-          normalizedEmail,
-          entitlementKey,
-          'stripe',
-          {
-            stripe_customer_id: purchaser.stripe_customer_id,
-            stripe_subscription_id: purchaser.stripe_subscription_id,
-          }
-        );
-        result.granted += 1;
-        result.matched += 1;
-        result.details.push({
-          email: normalizedEmail,
-          status: 'granted',
-          clerkUserId: appUser.clerk_user_id,
-        });
+      // Only an account that VERIFIED the address may receive the purchase. The `email` column of user_entitlements and app_users
+      // is not proof: it can hold an address that was merely typed or listed.
+      const owner = await findClerkUserIdByEmail(normalizedEmail);
+      let row;
+      if (owner) {
+        row = await getAccountRow(owner);
       } else {
-        result.noClerkAccount += 1;
-        result.details.push({
-          email: normalizedEmail,
-          status: 'no_clerk_account',
-        });
+        const { data, error } = await supabase
+          .from('user_entitlements')
+          .select('*')
+          .eq('clerk_user_id', emailOnlyClerkId(normalizedEmail))
+          .maybeSingle();
+        if (error) throw error;
+        row = data;
       }
+
+      if (owner) result.matched += 1;
+      else result.noClerkAccount += 1;
+
+      if (row && isQualifyingStatus(row.status) && row.entitlements?.[entitlementKey]) {
+        result.alreadyEntitled += 1;
+        result.details.push({ email: normalizedEmail, status: owner ? 'already_entitled' : 'no_clerk_account', clerkUserId: owner });
+        continue;
+      }
+
+      // Without an owner the purchase waits here until an account verifies the address.
+      await recordEmailOnlyPurchase(normalizedEmail, entitlementKey, {
+        stripe_customer_id: purchaser.stripe_customer_id,
+        stripe_subscription_id: purchaser.stripe_subscription_id,
+      });
+      if (owner) await claimVerifiedPurchases(owner, [normalizedEmail], { throwOnReadError: true });
+      result.granted += 1;
+      result.details.push({ email: normalizedEmail, status: owner ? 'granted' : 'no_clerk_account', clerkUserId: owner });
     } catch (err) {
       result.failed += 1;
       result.details.push({
         email: normalizedEmail,
         status: 'failed',
-        error: err instanceof Error ? err.message : 'Unknown error',
+        error: err?.message || 'Unknown error',
       });
     }
   }
@@ -177,7 +122,7 @@ async function main() {
   }
 
   if (result.noClerkAccount > 0) {
-    console.log('\nNo Clerk account (retain for later auto-association):');
+    console.log('\nNo account has verified the address (recorded; it is handed over once one does):');
     result.details
       .filter((d) => d.status === 'no_clerk_account')
       .forEach((d) => {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
+import { checkoutEmailParam } from '@/lib/checkoutEmail';
 import {
   getResellerMissingConfig,
   getResellerPackage,
@@ -87,6 +88,7 @@ export async function POST(req: NextRequest) {
       success_url: successUrl,
       cancel_url: cancelUrl,
       allow_promotion_codes: true,
+      ...(await checkoutEmailParam(clerkUserId)),
       metadata: {
         ...(clerkUserId ? { clerk_user_id: clerkUserId } : {}),
         package_id: pkg.id,

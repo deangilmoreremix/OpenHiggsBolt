@@ -1,0 +1,33 @@
+import { claimVerifiedPurchases, grantEntitlement } from '@/access/resolveAccess';
+import { findClerkUserIdByEmail, inviteBuyer } from '@/lib/buyerOnboarding';
+
+/**
+ * A purchase made without signing in. It is first saved on an email placeholder row (`rowKey`, from newGuestRowKey), so it cannot be lost, then moved to the account
+ * that verified the email. Without such an account it waits there, and the buyer is invited to create one.
+ * Returns the account that received it, or null while it waits.
+ */
+export async function grantGuestPurchase(
+  rowKey: string,
+  email: string,
+  entitlementKeys: string[],
+  stripeIds: { stripe_customer_id?: string; stripe_subscription_id?: string } = {}
+): Promise<string | null> {
+  for (const key of entitlementKeys) {
+    await grantEntitlement(rowKey, email, key, 'stripe', stripeIds);
+  }
+
+  let owner: string | null = null;
+  try {
+    owner = await findClerkUserIdByEmail(email);
+  } catch (err) {
+    // The purchase waits; the owner receives it the next time their access is checked.
+    console.warn('[guestPurchase] Clerk user lookup failed:', err instanceof Error ? err.message : err);
+  }
+  if (owner) {
+    await claimVerifiedPurchases(owner, [email]);
+    return owner;
+  }
+
+  await inviteBuyer(email, entitlementKeys);
+  return null;
+}

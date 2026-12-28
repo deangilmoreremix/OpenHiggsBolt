@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-const { store, grantEntitlementMock } = vi.hoisted(() => {
+const { store, grantEntitlementMock, grantGuestPurchaseMock } = vi.hoisted(() => {
   type FakeUser = {
     clerk_user_id: string;
     email: string;
@@ -29,12 +29,17 @@ const { store, grantEntitlementMock } = vi.hoisted(() => {
     }
   );
 
-  return { store, grantEntitlementMock };
+  return { store, grantEntitlementMock, grantGuestPurchaseMock: vi.fn(async (): Promise<string | null> => null) };
 });
 
 vi.mock('@/access/resolveAccess', () => ({
   grantEntitlement: grantEntitlementMock,
+  getAccountRow: async (id: string) => store.users.get(id) ?? null,
+  isEmailOnlyClerkId: (key: string) => key.startsWith('email:'),
+  accountIdOfRowKey: (key: string) => key.split('#')[0],
 }));
+
+vi.mock('@/lib/guestPurchase', () => ({ grantGuestPurchase: grantGuestPurchaseMock }));
 
 vi.mock('@/lib/supabaseServer', () => ({
   getSupabaseAdmin: () => ({
@@ -46,10 +51,6 @@ vi.mock('@/lib/supabaseServer', () => ({
               maybeSingle: async () => {
                 if (column === 'clerk_user_id') {
                   return { data: store.users.get(value) || null, error: null };
-                }
-                if (column === 'email') {
-                  const found = [...store.users.values()].find((u) => u.email === value);
-                  return { data: found || null, error: null };
                 }
                 return { data: null, error: null };
               },
@@ -217,7 +218,7 @@ describe('reseller entitlement helpers', () => {
   describe('applyResellerPurchase', () => {
     it('grants apps_studio_diy and records the DIY purchase', async () => {
       const result = await applyResellerPurchase({
-        clerkUserId: 'user_1',
+        rowKey: 'user_1',
         email: 'Buyer@Example.com',
         packageId: 'diy',
         stripeSessionId: 'cs_test_1',
@@ -249,7 +250,7 @@ describe('reseller entitlement helpers', () => {
 
     it('is idempotent when the same Stripe session is processed twice', async () => {
       const input = {
-        clerkUserId: 'user_1',
+        rowKey: 'user_1',
         email: 'buyer@example.com',
         packageId: 'diy' as const,
         stripeSessionId: 'cs_test_dup',
@@ -270,7 +271,7 @@ describe('reseller entitlement helpers', () => {
 
     it('prevents a duplicate entitlement when the same package is bought twice', async () => {
       await applyResellerPurchase({
-        clerkUserId: 'user_1',
+        rowKey: 'user_1',
         email: 'buyer@example.com',
         packageId: 'training',
         stripeSessionId: 'cs_test_training_1',
@@ -282,7 +283,7 @@ describe('reseller entitlement helpers', () => {
       });
 
       const second = await applyResellerPurchase({
-        clerkUserId: 'user_1',
+        rowKey: 'user_1',
         email: 'buyer@example.com',
         packageId: 'training',
         stripeSessionId: 'cs_test_training_2',
@@ -307,7 +308,7 @@ describe('reseller entitlement helpers', () => {
       });
 
       const result = await applyResellerPurchase({
-        clerkUserId: 'user_1',
+        rowKey: 'user_1',
         email: 'buyer@example.com',
         packageId: 'upgrade',
         stripeSessionId: 'cs_test_upgrade_1',
@@ -321,48 +322,35 @@ describe('reseller entitlement helpers', () => {
       });
     });
 
-    it('falls back to an email lookup when the session has no clerk user id', async () => {
-      store.users.set('user_by_email', {
-        clerk_user_id: 'user_by_email',
-        email: 'buyer@example.com',
-        entitlements: {},
-        status: 'active',
-      });
-
+    it.each([null, 'user_owner'])('hands a guest purchase over to the guest path and records it (owner: %s)', async (owner) => {
+      grantGuestPurchaseMock.mockResolvedValueOnce(owner);
       const result = await applyResellerPurchase({
+        rowKey: 'email:buyer@example.com',
         email: 'Buyer@Example.com',
         packageId: 'diy',
         stripeSessionId: 'cs_test_email_1',
       });
 
-      expect(result.clerkUserId).toBe('user_by_email');
-      expect(result.granted).toEqual(['apps_studio_diy']);
-      expect(result.purchaseRecorded).toBe(true);
-    });
-
-    it('does not grant or record anything when no user can be resolved', async () => {
-      const result = await applyResellerPurchase({
-        email: 'stranger@example.com',
-        packageId: 'diy',
-        stripeSessionId: 'cs_test_stranger_1',
-      });
-
-      expect(result.reason).toBe('NO_USER');
-      expect(result.granted).toEqual([]);
-      expect(result.purchaseRecorded).toBe(false);
+      expect(grantGuestPurchaseMock).toHaveBeenLastCalledWith(
+        'email:buyer@example.com',
+        'buyer@example.com',
+        ['apps_studio_diy'],
+        expect.anything()
+      );
       expect(grantEntitlementMock).not.toHaveBeenCalled();
-      expect(store.purchases).toHaveLength(0);
+      expect(result).toMatchObject({ clerkUserId: owner, granted: ['apps_studio_diy'], purchaseRecorded: true });
+      expect(store.purchases).toEqual([expect.objectContaining({ clerk_user_id: owner, email: 'buyer@example.com' })]);
     });
 
     it('keeps purchases isolated between users', async () => {
       await applyResellerPurchase({
-        clerkUserId: 'user_a',
+        rowKey: 'user_a',
         email: 'a@example.com',
         packageId: 'diy',
         stripeSessionId: 'cs_test_a',
       });
       await applyResellerPurchase({
-        clerkUserId: 'user_b',
+        rowKey: 'user_b',
         email: 'b@example.com',
         packageId: 'diy',
         stripeSessionId: 'cs_test_b',

@@ -40,6 +40,7 @@ type Row = Record<string, any>;
 
 interface DbState {
   user_entitlements: Row[];
+  user_purchases: Row[];
   stripe_webhook_events: Row[];
   failures: { table: string; op: string }[];
   upserts: Row[];
@@ -47,6 +48,7 @@ interface DbState {
 
 const db: DbState = {
   user_entitlements: [],
+  user_purchases: [],
   stripe_webhook_events: [],
   failures: [],
   upserts: [],
@@ -62,9 +64,9 @@ function withId(row: Row): Row {
   return row.id ? row : { id: `ent_generated_${idCounter}`, ...row };
 }
 
-function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean }[]): boolean {
+function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean; isLike?: boolean }[]): boolean {
   return filters.every((filter) =>
-    filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
+    filter.isLike ? String(row[filter.column]).startsWith(filter.value.slice(0, -1)) : filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
   );
 }
 
@@ -157,6 +159,10 @@ const fakeSupabase = {
     };
     builder.eq = (column: string, value: any) => {
       op.filters.push({ column, value });
+      return builder;
+    };
+    builder.like = (column: string, value: string) => {
+      op.filters.push({ column, value, isLike: true });
       return builder;
     };
     builder.in = (column: string, value: any[]) => {
@@ -286,6 +292,7 @@ describe('stripe webhook payment gates', () => {
 
   beforeEach(async () => {
     db.user_entitlements = [];
+    db.user_purchases = [];
     db.stripe_webhook_events = [];
     db.failures = [];
     db.upserts = [];
@@ -369,7 +376,7 @@ describe('stripe webhook payment gates', () => {
       expect(db.user_entitlements[0].status).toBe('active');
     });
 
-    it('falls back to the email-matched row when metadata has no clerk_user_id', async () => {
+    it('leaves an email-matched row alone and keeps the purchase waiting when metadata has no clerk_user_id', async () => {
       seedEntitlementRow({ clerk_user_id: 'user_existing', entitlements: {}, status: 'inactive' });
       process.env.NEXT_PUBLIC_STRIPE_PRODUCT_MAP = JSON.stringify({
         [PRICE_LIFETIME]: 'smartvideo_go',
@@ -380,10 +387,13 @@ describe('stripe webhook payment gates', () => {
       );
 
       expect(res.status).toBe(200);
-      expect(db.user_entitlements).toHaveLength(1);
-      expect(db.user_entitlements[0].clerk_user_id).toBe('user_existing');
-      expect(db.user_entitlements[0].status).toBe('active');
-      expect(db.user_entitlements[0].entitlements.smartvideo_go).toBe(true);
+      expect(db.user_entitlements).toHaveLength(2);
+      expect(db.user_entitlements[0]).toMatchObject({ clerk_user_id: 'user_existing', status: 'inactive', entitlements: {} });
+      expect(db.user_entitlements[1]).toMatchObject({
+        clerk_user_id: 'email:buyer@example.com',
+        status: 'active',
+        entitlements: { smartvideo_go: true },
+      });
     });
 
     it('uses metadata.entitlement when the price map has no entry', async () => {
