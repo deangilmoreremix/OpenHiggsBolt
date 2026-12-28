@@ -123,7 +123,14 @@ Replacing the personalised video and swapping pictures inside the Puck canvas we
 5. Tests: goals test, publish-gate test, `profilePatch.test.js`; adapt `features-site2page.cjs` to Remix's browser spec harness.
 
 ## T3.6 Commits (OpenHiggsBolt, not pushed)
-See the commit list at the end of this section.
+| Commit | Content |
+|---|---|
+| `4bbf07f1`, `a7027372` | Goals table and ranking (G1) |
+| `6c10a987` | First sample-content gate, Create from > Saved business owner (G2) |
+| `e182cb2b` | Owner wording never ticked (G4), `features-site2page.cjs` |
+| `b9eeb979` | Gate scoped to `publish.samplesOk: false` (G3), specs, manifest, feature page, this record |
+
+`next build` finished with exit 0. remix-new-editor: not modified.
 
 ## T3.7 Remaining deployment dependencies
 Live Beam/Scrapling worker (saved-business reuse needs none; a first read does), real Clerk sign-in, Supabase RLS, hosted pictures and videos. No migration is required by Task 03 (`publish.samplesOk` lives in the existing page config JSON).
