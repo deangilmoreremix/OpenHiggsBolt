@@ -23,7 +23,7 @@ Naming: the built-in studio is "AI Micro Drama" in OpenHiggsBolt and "SmartDrama
 ## Remaining steps
 
 1. Install on a Beam VM: follow `deploy/BEAM_VM.md`.
-2. Domains: `studio.smartvid.app` and `studio.go.smartvid.app` (Cloudflare Tunnel or your own proxy, see BEAM_VM.md).
+2. Domains: `smartdrama.smartvid.app` and `microdrama.go.smartvid.app` (Cloudflare Tunnel or your own proxy, see BEAM_VM.md).
 3. Clerk: set `AID_CLERK_INSTANCES` with both apps' instances and origins.
 4. Test with a real MuAPI key, starting with one cheap item per feature. This spends credits.
 5. smartvid.app `/signin` ignores `redirect_url`, so users are not sent back to the studio after signing in. Fix in remix-new-editor.

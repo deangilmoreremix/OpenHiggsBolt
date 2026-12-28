@@ -1,7 +1,7 @@
 """SmartDrama as the Beam Pod `smartvideo-microdrama`. Deploying this REPLACES the server behind that name.
 Read README.md first. From the repository root:
 
-    AID_PUBLIC_URL=https://studio.smartvid.app beam deploy apps/smartdrama/deploy/beam-pod/beam_app.py:pod
+    AID_PUBLIC_URL=https://smartdrama.smartvid.app beam deploy apps/smartdrama/deploy/beam-pod/beam_app.py:pod
 """
 import os
 

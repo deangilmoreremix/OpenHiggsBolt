@@ -12,7 +12,7 @@ One container with MySQL 5.7, Redis, the Java backend, the web app, the admin co
   which this app never mounts, but users cannot see them while SmartDrama is the live version.
 - **A custom domain is required.** Clerk production sessions only reach the Clerk instance's own domain and
   subdomains, so users cannot sign in on the `*.app.beam.cloud` address ([CLERK_SIGN_IN.md](../CLERK_SIGN_IN.md)).
-  Put `studio.smartvid.app` / `studio.go.smartvid.app` in front with your own reverse proxy (option B in
+  Put `smartdrama.smartvid.app` / `microdrama.go.smartvid.app` in front with your own reverse proxy (option B in
   [BEAM_VM.md](../BEAM_VM.md); Beam's Pod docs describe no custom domains). The proxy must send Beam's host name as
   `Host` and `X-Forwarded-Proto: https`, and pass WebSockets. Point it at the `-latest-` URL.
 - One writable disk means one container, and each new deployment has a short outage.
@@ -31,7 +31,7 @@ Keep a copy off Beam. Changing the key-encryption secret makes users re-enter th
 
 ## Deploy (from the repository root)
 
-    AID_PUBLIC_URL=https://studio.smartvid.app \
+    AID_PUBLIC_URL=https://smartdrama.smartvid.app \
       beam deploy apps/smartdrama/deploy/beam-pod/beam_app.py:pod --rollout replace
 
 Read on the deploying computer, all optional except one of the first two:
@@ -52,8 +52,8 @@ Check: `https://<beam address>/health` returns 200 with JSON once the backend is
 
 Set these build-time variables to the custom-domain https address, then rebuild each site:
 
-- OpenHiggsBolt: `NEXT_PUBLIC_SMARTDRAMA_URL=https://studio.go.smartvid.app/`
-- remix-new-editor (smartvid.app): `VITE_SMARTDRAMA_URL=https://studio.smartvid.app/`
+- OpenHiggsBolt: `NEXT_PUBLIC_SMARTDRAMA_URL=https://microdrama.go.smartvid.app/`
+- remix-new-editor (smartvid.app): `VITE_SMARTDRAMA_URL=https://smartdrama.smartvid.app/`
 
 Then remove `MICRODRAMA_GATEWAY_URL` from both sites (the old studio's proxy then answers "not set up"
 instead of calling SmartDrama).
