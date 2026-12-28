@@ -167,7 +167,7 @@ export function ScpPropListView({ ctx }: { ctx: ScpCtx }) {
                             /* 如果有图片，显示图片列表 */
                             <div className="scene-card-list prop-form-images-list">
                               {propFormImages[`${prop.index}-${formIndex}`].map(
-                                (img: any, imgIdx: number) => (
+                                (img, imgIdx) => (
                                   <div
                                     key={`prop-form-${prop.index}-${formIndex}-img-${imgIdx}`}
                                     className="scene-card scene-card-auto"
