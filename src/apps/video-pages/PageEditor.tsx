@@ -33,7 +33,7 @@ import { useAutosave } from './useAutosave'
 import { useVersions } from './useVersions'
 import { remoteDrafts, remoteVersions } from './draftSync'
 import Disclosure from './Disclosure'
-import { senderCta } from '@/src/lib/landingPages/enhance/personalize.js'
+import { senderCta, heroWords } from '@/src/lib/landingPages/enhance/personalize.js'
 import { ui } from './ui'
 import VpTip from './VpTip'
 import type { PageRow } from './VideoPagesStudio'
@@ -256,7 +256,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             <button type="button" className={`${ui.danger} self-start mt-4`} onClick={() => void remove()}>Delete this page</button>
           </div>
         ) : tab === 'contacts' ? (
-          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} profileRevision={Number(page.config?.profileRevision) || 0} senderName={senderLabel} cta={senderCta(data.current)} />
+          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} profileRevision={Number(page.config?.profileRevision) || 0} senderName={senderLabel} cta={senderCta(data.current)} pageWords={heroWords(data.current)} />
         ) : tab === 'leads' ? (
           <LeadsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} onConfigChange={(next: any) => { setExtras((e: any) => ({ ...e, qualification: next.qualification })); setDirty(true) }} />
         ) : (

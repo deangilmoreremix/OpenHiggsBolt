@@ -27,12 +27,14 @@ const storageOrNull = (): Storage | null => { try { return typeof window !== 'un
  * Bulk campaign preparation inside the Personal links tab: add the owner's customers as contacts in small durable
  * chunks, check how complete each contact's page is, attach videos by business, and export approved links.
  */
-export default function CampaignPanel({ pageId, ownerId = 'local', contacts, origin = '', videos = [], profileRevision = 0, senderName = '', cta = null, onContactsChanged }: {
+export default function CampaignPanel({ pageId, ownerId = 'local', contacts, origin = '', videos = [], profileRevision = 0, senderName = '', cta = null, pageWords = null, onContactsChanged }: {
   pageId: string; ownerId?: string; contacts: Contact[]; origin?: string; videos?: Video[]
   /** The sender's own business name (this page's business profile), used for {{sender}}. */
   senderName?: string
   /** The page's own button as the sender set it: only its words are personalised, its link never is. */
   cta?: { label: string; url: string } | null
+  /** The page's own hero words (as written or generated): offered as the starting point for each prospect's words. */
+  pageWords?: { headline: string; subhead: string } | null
   /** The saved business-profile revision of this page (config.profileRevision): a personal page approved against an older one is out of date. */
   profileRevision?: number
   onContactsChanged?: () => void | Promise<void>
@@ -308,13 +310,16 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
             <input className={ui.input} value={words[k]} maxLength={k === 'ctaLabel' ? 60 : k === 'headline' ? 160 : 300} onChange={(e) => setWords((w) => ({ ...w, [k]: e.target.value }))} data-personal-field={k} />
           </label>
         ))}
-        <button type="button" className={`${ui.ghost} self-start`} onClick={() => setWords({ ...PERSONAL_DEFAULTS })}>Use the suggested words</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={ui.ghost} onClick={() => setWords({ ...PERSONAL_DEFAULTS })}>Use the suggested words</button>
+          {pageWords?.headline ? <button type="button" className={ui.ghost} data-personal-from-page onClick={() => setWords((w) => ({ ...w, headline: pageWords.headline, subhead: pageWords.subhead || w.subhead }))}>Start from my page's headline and description</button> : null}
+        </div>
         </>) : null}
         {wordsOn && previewItem ? (
           <div className="rounded-lg border border-white/10 p-3 text-xs text-white/80 flex flex-col gap-1" data-personal-preview aria-live="polite">
             <label className="flex items-center gap-2">Preview as
               <select className={ui.input} value={previewItem.contactId} onChange={(e) => setPreviewId(e.target.value)} aria-label="Preview as prospect" data-personal-preview-as>
-                {items.map((i: any) => <option key={i.contactId} value={i.contactId}>{i.label}{i.company ? ` (${i.company})` : ''}</option>)}
+                {items.map((i: any) => <option key={i.contactId} value={i.contactId}>{i.label}{i.company && i.company !== i.label ? ` (${i.company})` : ''}</option>)}
               </select>
             </label>
             <div className="text-sm font-bold text-white" data-pp-headline>{previewItem.variant.headline}</div>

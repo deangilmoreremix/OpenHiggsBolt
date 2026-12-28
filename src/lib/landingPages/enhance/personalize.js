@@ -101,3 +101,10 @@ export function senderCta(puckData) {
   const btn = Array.isArray(hero?.props?.buttons) ? hero.props.buttons.find((b) => b && b.url) : null;
   return btn ? { label: clip(btn.label, 60), url: clip(btn.url, 2048) } : { label: '', url: '' };
 }
+
+/** The hero's own headline and sub-headline as the sender wrote or generated them (accent marks removed): a starting point the owner can personalise. */
+export function heroWords(puckData) {
+  const hero = componentsOf(puckData).find((c) => c.type === 'Hero');
+  const clean = (v, n) => clip(String(v ?? '').replace(/\[\[|\]\]/g, ''), n);
+  return { headline: clean(hero?.props?.headline, PERSONAL_LIMITS.headline), subhead: clean(hero?.props?.subhead, PERSONAL_LIMITS.subhead) };
+}
