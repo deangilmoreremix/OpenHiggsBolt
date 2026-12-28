@@ -179,11 +179,15 @@ export default function WebsitePictures({ website, slots, onUse, scope = '', pre
     } finally { setBusySlot(null); }
   };
 
+  const scopeNow = useRef(scope);
+  scopeNow.current = scope;
   const startCrop = async () => {
     if (!activeSelected || !prepare || cropBusy) return;
+    const startedFor = scope;
     setCropBusy(true); setError(null); setDone(null);
     try {
       const r = await prepare(activeSelected);
+      if (scopeNow.current !== startedFor) return; // the business changed while the picture was loading: it belongs to the old one
       setCropping({ url: activeSelected, image: r.image, w: r.w, h: r.h });
     } catch (e) { setError(e instanceof Error ? e.message : 'That picture could not be opened for cropping. Upload it instead.'); }
     finally { setCropBusy(false); }

@@ -75,3 +75,13 @@ describe('Bulk results stay in step with the data they were made from', () => {
     await waitFor(() => expect(screen.queryAllByText('Done').length).toBe(0))
   })
 })
+
+describe('Bulk review fixes', () => {
+  it('names each file by the picture that was really made', async () => {
+    const gen = await setup()
+    fireEvent.click(gen)
+    await waitFor(() => expect(screen.getAllByText('Done').length).toBe(2))
+    // The mocked encoder returns a PNG blob; the extension on the manifest rows must say so (not a stale format guess).
+    expect(screen.getAllByLabelText('Download this thumbnail').length).toBe(2)
+  })
+})

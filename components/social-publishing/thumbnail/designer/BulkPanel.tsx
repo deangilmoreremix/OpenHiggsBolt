@@ -7,6 +7,7 @@ import { chip, Hint, inputStyle } from './designerUi';
 import { loadImage, naturalSize } from './designerAssets';
 import type { ExportFormat } from './exportImage';
 import { exportProjectPreferWorker } from './personalized/workerRender';
+import { makeQrDataUrl } from './personalized/qr';
 import type { DesignProject, ImageLayer } from './model';
 import type { RenderAssets } from './render';
 import {
@@ -113,8 +114,10 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
   const headers = table[0] ?? [];
 
   // Keep the batch in this browser as it changes, so a reload can pick it up where it stopped.
+  // Campaign data (a presenter picture, sender logo, wording) too big to store: the batch is not kept at all, since resuming without it would mix two designs.
+  const baseTooBig = useMemo(() => { if (baseData == null) return false; try { return JSON.stringify(baseData).length > 300_000; } catch { return true; } }, [baseData]);
   useEffect(() => {
-    if (!template || useCustom || table.length < 2) return;
+    if (!template || useCustom || table.length < 2 || baseTooBig) return;
     const t = setTimeout(() => {
       const rows: BulkJob['rows'] = {};
       for (const [k, r] of Object.entries(results)) {
@@ -126,7 +129,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
       void saveJob({ v: 1, id: jobId.current, templateId: template.id, width, height, base, text, mapping, wording, overrides, removed: [...removed], format, rows, createdAt: Date.now(), updatedAt: Date.now() });
     }, 700);
     return () => clearTimeout(t);
-  }, [template, useCustom, table, text, mapping, wording, overrides, removed, format, results, baseData, width, height]);
+  }, [template, useCustom, table, text, mapping, wording, overrides, removed, format, results, baseData, baseTooBig, width, height]);
 
   const resume = useCallback((j: BulkJob) => {
     const tpl = getTemplate(j.templateId);
@@ -187,7 +190,9 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
       return { blob: out.blob, width: out.width, height: out.height, bytes: out.blob.size, note };
     }
     if (!template) throw new Error('Pick a layout first.');
-    let compiled = compileThumbnail(template, b.data, { width, height, measure, headline: b.data.headline || undefined, subtitle: b.data.subtitle || undefined });
+    // The QR code is made from this contact's own landing page link (as in the Personalize tab), so "QR code video card" cards can be scanned.
+    const data = b.data.landingUrl && !b.data.qrUrl ? { ...b.data, qrUrl: (await makeQrDataUrl(b.data.landingUrl)) ?? '' } : b.data;
+    let compiled = compileThumbnail(template, data, { width, height, measure, headline: b.data.headline || undefined, subtitle: b.data.subtitle || undefined });
     const wanted = (p: typeof compiled.project) => {
       const list = p.layers.filter((l): l is ImageLayer => l.kind === 'image').map((l) => l.src);
       if (p.background.imageSrc) list.push(p.background.imageSrc);
@@ -199,7 +204,6 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
       try { const img = await image(src); assets[src] = img; sizes[src] = naturalSize(img); }
       catch { throw new Error('A picture could not be loaded. Check the link, or replace it with an uploaded picture.'); }
     }
-    const data = b.data;
     compiled = compileThumbnail(template, data, { width, height, measure, assetSizes: sizes, headline: data.headline || undefined, subtitle: data.subtitle || undefined });
     for (const src of wanted(compiled.project)) if (!assets[src]) assets[src] = await image(src);
     const out = await exportProjectPreferWorker(compiled.project, assets, { format, maxBytes: MAX_BYTES });
@@ -246,15 +250,17 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
 
   const done = valid.filter((c) => results[c.key]?.status === 'done' && results[c.key]?.result);
   const failedCount = valid.filter((c) => results[c.key]?.status === 'failed').length;
-  const nameFor = (c: BulkContact, i: number) => `${String(i + 1).padStart(3, '0')}-${safeFileName(built.get(c.key)?.data.businessName || built.get(c.key)?.data.fullName || `contact-${c.line}`)}.${EXT[format]}`;
+  // The extension follows the picture that was really made: a PNG over the size limit comes back as a JPEG, and a browser without WebP falls back too.
+  const extOf = (blob?: Blob | null) => (blob?.type === 'image/png' ? 'png' : blob?.type === 'image/jpeg' ? 'jpg' : blob?.type === 'image/webp' ? 'webp' : EXT[format]);
+  const nameFor = (c: BulkContact, i: number, blob?: Blob | null) => `${String(i + 1).padStart(3, '0')}-${safeFileName(built.get(c.key)?.data.businessName || built.get(c.key)?.data.fullName || `contact-${c.line}`)}.${extOf(blob)}`;
   const manifest = (): ManifestRow[] => contacts.map((c, i) => {
     const r = results[c.key]; const b = built.get(c.key);
     const ok = r?.status === 'done' && r.result;
     const err = b?.errors[0] ?? (r?.status === 'failed' ? r.error : '');
-    return { line: c.line, name: b?.data.fullName ?? '', business: b?.data.businessName ?? '', file: ok ? nameFor(c, i) : '', status: ok ? 'done' : r?.status ?? 'not run', note: err || (ok ? r.result?.note ?? '' : ''), width: ok ? r.result?.width : undefined, height: ok ? r.result?.height : undefined, bytes: ok ? r.result?.bytes : undefined, landing: b?.data.landingUrl };
+    return { line: c.line, name: b?.data.fullName ?? '', business: b?.data.businessName ?? '', file: ok ? nameFor(c, i, r?.result?.blob) : '', status: ok ? 'done' : r?.status ?? 'not run', note: err || (ok ? r.result?.note ?? '' : ''), width: ok ? r.result?.width : undefined, height: ok ? r.result?.height : undefined, bytes: ok ? r.result?.bytes : undefined, landing: b?.data.landingUrl };
   });
   const downloadZip = async () => {
-    const files = contacts.flatMap((c, i) => { const r = results[c.key]; return r?.status === 'done' && r.result ? [{ name: nameFor(c, i), blob: r.result.blob }] : []; });
+    const files = contacts.flatMap((c, i) => { const r = results[c.key]; return r?.status === 'done' && r.result ? [{ name: nameFor(c, i, r.result.blob), blob: r.result.blob }] : []; });
     const data = await Promise.all(files.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) })));
     data.push({ name: 'manifest.csv', data: new TextEncoder().encode(manifestCsv(manifest())) });
     save(new Blob([createZip(data)], { type: 'application/zip' }), 'personalized-thumbnails.zip');
@@ -333,6 +339,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
           </div>
           {running && <div role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done} aria-label="Bulk progress" className="space-y-1"><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-primary transition-all" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></div><p className="flex items-center gap-1.5 text-[10px] text-white/50"><Loader2 size={11} className="animate-spin" />{progress.done} of {progress.total} done</p></div>}
           {notice && <p role="status" data-testid="bulk-notice" className="text-[11px] text-emerald-300">{notice}</p>}
+          {baseTooBig && table.length >= 2 && <p role="status" data-testid="bulk-nosave" className="text-[11px] text-amber-200">The pictures and wording in this campaign are too large to keep for recovery, so a reload will not bring this batch back. Download your results before leaving.</p>}
 
           <ul className="space-y-1.5" data-testid="bulk-rows">
             {contacts.slice(0, SHOWN).map((c, i) => {
@@ -346,7 +353,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
                     <span data-testid="bulk-status" className="shrink-0 text-[10px]">{b?.errors.length ? <span className="text-red-300">Needs a name</span> : r?.status === 'done' ? <span className="flex items-center gap-1 text-emerald-300"><CheckCircle2 size={11} />Done</span> : r?.status === 'failed' ? <span className="text-red-300">Failed</span> : r?.status === 'cancelled' ? <span className="text-amber-200">Stopped</span> : r?.status === 'running' ? <span className="text-white/50">Making…</span> : <span className="text-white/35">Waiting</span>}</span>
                     <button type="button" onClick={() => setEditing(editing === c.key ? null : c.key)} className="shrink-0 text-[10px] underline text-white/50">Edit</button>
                     {r?.status === 'done' && !running && <>
-                      <button type="button" aria-label="Download this thumbnail" onClick={() => r.result && save(r.result.blob, nameFor(c, i))} className="shrink-0 text-white/60"><Download size={13} /></button>
+                      <button type="button" aria-label="Download this thumbnail" onClick={() => r.result && save(r.result.blob, nameFor(c, i, r.result.blob))} className="shrink-0 text-white/60"><Download size={13} /></button>
                       <button type="button" aria-label="Make this one again" onClick={() => redo(c)} className="shrink-0 text-white/60"><RefreshCw size={12} /></button></>}
                     <button type="button" aria-label="Leave this contact out" onClick={() => setRemoved((s) => new Set(s).add(c.key))} className="shrink-0 text-white/40"><X size={12} /></button>
                   </div>

@@ -94,7 +94,8 @@ export function templateForContact(project: DesignProject, data: ThumbData, meas
   const shrunk: string[] = []
   const swap: Partial<Record<ImageRole, string>> = { logo: data.logoUrl, screenshot: data.screenshotUrl }
   const layers = project.layers.map((l): Layer => {
-    if (l.kind === 'image' && (l.role === 'logo' || l.role === 'screenshot')) {
+    // The sender's own logo (a "Both brands" design) is not the contact's: it stays as the template has it.
+    if (l.kind === 'image' && (l.role === 'logo' || l.role === 'screenshot') && l.name !== 'Sender logo') {
       const src = swap[l.role] || ''
       if (!src) { if (!left.includes(l.role)) left.push(l.role); return { ...l, hidden: true } }
       return { ...l, src }

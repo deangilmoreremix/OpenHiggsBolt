@@ -32,6 +32,7 @@ import VisualAssetToolsDisclosure from '../../../../src/components/bizintel/visu
 import SavedDesignsPanel from './SavedDesignsPanel';
 import VideoFramesPanel from './VideoFramesPanel';
 import PlayButtonPanel from './PlayButtonPanel';
+import { restoreBrandFonts } from './personalized/brandFont';
 import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, makeAnnotationLayers, applyDeviceFrame, removeDeviceFrame, findScreenshot, deviceOf, DEVICES, keepLocked, resolveProjectFields, restoreFields, scaleProject, toThumbData, useTemplateFonts, type AnimationKind, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 
@@ -444,7 +445,8 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     setExporting(true);
     try {
       try { await document.fonts?.ready; } catch { /* fonts API unavailable */ }
-      const p = resolveProjectFields(projectRef.current, fieldData);
+      const snapshot = projectRef.current; // what is drawn and what is handed back must be the same design, even if it is edited while encoding
+      const p = resolveProjectFields(snapshot, fieldData);
       const needed = neededSources;
       if (needed.some((src) => loadErrors[src])) { setMessage('A picture in this design failed to load. Replace it or upload it as a photo, then export.'); return; }
       if (needed.some((src) => !assets[src])) { setMessage('Wait for the pictures to finish loading, then export again.'); return; }
@@ -454,7 +456,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       const file = new File([result.blob], `thumbnail-${Date.now()}.${result.type === 'image/png' ? 'png' : result.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: result.type });
       const mb = (file.size / (1024 * 1024)).toFixed(2);
       if (mounted.current) setExported(`${result.width} × ${result.height}, ${result.type === 'image/png' ? 'PNG' : result.type === 'image/webp' ? 'WebP' : 'JPEG'}${result.fellBackFrom ? ' (this browser cannot make WebP, so a JPEG was made)' : ''}, ${mb} MB${result.scaledDown ? ' (made smaller to fit 2 MB)' : ''}`);
-      onDone({ file, dataUrl: result.dataUrl, type: result.type, width: result.width, height: result.height, scaledDown: result.scaledDown, project: projectRef.current });
+      onDone({ file, dataUrl: result.dataUrl, type: result.type, width: result.width, height: result.height, scaledDown: result.scaledDown, project: snapshot });
     } catch (err) {
       if (mounted.current) setMessage(err instanceof Error && !/tainted|insecure/i.test(err.message) ? err.message : 'The thumbnail could not be exported. A picture in it may come from a site that blocks editing; upload it as a photo instead.');
     } finally {
@@ -596,7 +598,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           </div>
 
           <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
-              <TemplateLibrary project={project} refreshKey={tab} bulkName={bulkCustom?.name ?? null} onUseInBulk={(d) => { setBulkCustom(d ? { name: d.name, project: structuredClone(d.project) } : null); if (d) setMessage(`Bulk will use your template "${d.name}". Open the Bulk tab to choose the contacts.`); }} onOpen={(p, anim) => { applied.current = null; lastData.current = null; gifGen.current += 1; setGifFrames([]); setCustomAnim((anim as AnimationKind | null) ?? null); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
+              <TemplateLibrary project={project} refreshKey={tab} bulkName={bulkCustom?.name ?? null} onUseInBulk={(d) => { setBulkCustom(d ? { name: d.name, project: structuredClone(d.project) } : null); if (d?.fonts) void restoreBrandFonts(d.fonts).catch(() => { /* the default type is used */ }); if (d) setMessage(`Bulk will use your template "${d.name}". Open the Bulk tab to choose the contacts.`); }} onOpen={(p, anim) => { applied.current = null; lastData.current = null; gifGen.current += 1; setGifFrames([]); setCustomAnim((anim as AnimationKind | null) ?? null); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
               <MyTemplates refreshKey={tab} onOpen={(p) => { applied.current = null; lastData.current = null; gifGen.current += 1; setGifFrames([]); commit(p); setSelectedId(null); setTab('layers'); setMessage('Your template is open: fields fill in from the chosen contact.'); }} />
               <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { lastData.current = info.data; const out = info.keepLocked ? keepLocked(project, next) : next; applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(out) }; commit(out); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
             </div>

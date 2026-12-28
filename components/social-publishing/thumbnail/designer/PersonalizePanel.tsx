@@ -110,6 +110,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   // Wording and colours taken from a website belong to that business. Each is remembered with its owner and dropped if the design moves to another business; anything typed by hand is the person's own and stays.
   const factOwner = useRef<Partial<Record<FactField, string>>>({});
   useEffect(() => {
+    // A fact waiting for "Replace mine" came from a business too: drop it if the design has moved on, even when nothing was committed yet.
+    setPendingFact((p) => (p && !sameBusiness(p.owner, scope) ? null : p));
     const stale = (Object.entries(factOwner.current) as Array<[FactField, string]>).filter(([, owner]) => !sameBusiness(owner, scope));
     if (!stale.length) return;
     const from = scopeLabel(stale[0][1]);
