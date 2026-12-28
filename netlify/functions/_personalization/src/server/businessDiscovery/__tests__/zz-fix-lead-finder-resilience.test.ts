@@ -181,10 +181,10 @@ describe('discoverBusinesses — per-mirror timeout is bounded', () => {
   }, 45_000)
 })
 
-// ── 1b. The mirrors are raced CONCURRENTLY, and the budget cancels them ───
+// ── 1b. Endpoints are asked ONE AT A TIME (public-instance usage policy) ──
 
-describe('discoverBusinesses — the mirrors race concurrently', () => {
-  it('has every mirror in flight at the same time, so one slow mirror cannot delay the others', async () => {
+describe('discoverBusinesses — endpoints are tried sequentially, never in parallel', () => {
+  it('never has two requests in flight, and falls back to the next endpoint only after a failure', async () => {
     const endpoints = [
       'https://m1.overpass.test/api/interpreter',
       'https://m2.overpass.test/api/interpreter',
@@ -193,34 +193,26 @@ describe('discoverBusinesses — the mirrors race concurrently', () => {
 
     let inFlight = 0
     let maxInFlight = 0
-    const responders: Array<() => void> = []
+    const order: string[] = []
 
-    vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : (input as Request).url
+      order.push(url)
       inFlight += 1
       maxInFlight = Math.max(maxInFlight, inFlight)
-      return new Promise<Response>((resolve) => {
-        responders.push(() => {
-          inFlight -= 1
-          resolve({
-            ok: true,
-            status: 200,
-            json: async () => ({
-              elements: [
-                {
-                  type: 'node' as const,
-                  id: 1,
-                  lat: 26.1,
-                  lon: -80.1,
-                  tags: { amenity: 'restaurant', name: 'Concurrent Eats' },
-                },
-              ],
-            }),
-          } as any)
-        })
-      })
+      await new Promise((resolve) => setTimeout(resolve, 5))
+      inFlight -= 1
+      if (url !== endpoints[1]) throw new Error('mirror down')
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          elements: [{ type: 'node' as const, id: 1, lat: 26.1, lon: -80.1, tags: { amenity: 'restaurant', name: 'Sequential Eats' } }],
+        }),
+      } as any
     })
 
-    const pending = discoverBusinesses({
+    const records = await discoverBusinesses({
       niche: 'restaurants-food',
       latitude: 26.1,
       longitude: -80.1,
@@ -228,21 +220,11 @@ describe('discoverBusinesses — the mirrors race concurrently', () => {
       __endpoints: endpoints,
     })
 
-    // Let the provider issue its requests.
-    await new Promise((resolve) => setTimeout(resolve, 0))
-
-    // All three mirrors are queried at the same time: the stage costs the
-    // SLOWEST mirror, never the sum of all of them.
-    expect(maxInFlight).toBe(3)
-
-    // One mirror answers with real elements → the stage resolves and the
-    // losers are cancelled.
-    responders[0]()
-
-    const records = await pending
-    expect(records).toHaveLength(1)
-    expect(records[0].name).toBe('Concurrent Eats')
-  })
+    expect(maxInFlight).toBe(1)
+    // m1 failed, m2 answered, m3 was never contacted.
+    expect(order).toEqual([endpoints[0], endpoints[1]])
+    expect(records.map((r) => r.name)).toEqual(['Sequential Eats'])
+  }, 15_000)
 
   it('cancels the in-flight mirror request when the caller\'s budget is spent', async () => {
     const endpoint = 'https://slow.overpass.test/api/interpreter'
@@ -368,7 +350,7 @@ describe('discoverBusinesses — per-mirror circuit breaker', () => {
       } as any
     })
 
-    // First call: bad mirror only (all retries fail).
+    // First call: bad mirror only (one attempt per endpoint, no retry loop).
     await expect(
       discoverBusinesses({
         niche: 'restaurants-food',
@@ -380,7 +362,7 @@ describe('discoverBusinesses — per-mirror circuit breaker', () => {
     ).rejects.toBeInstanceOf(AllOverpassProvidersFailed)
 
     const badState = __overpassCircuitStateForTests()[badEndpoint]
-    expect(badState.consecutiveFailures).toBeGreaterThanOrEqual(2)
+    expect(badState.consecutiveFailures).toBeGreaterThanOrEqual(1)
 
     // Now hit ONLY the good mirror and verify the result comes back.
     const ok = await discoverBusinesses({
@@ -448,5 +430,32 @@ describe('POST /api/personalization/find-businesses — all Overpass mirrors fai
     // The result MUST NOT include any fabricated businesses.
     expect(json.businesses).toBeUndefined()
     expect(json.ok).not.toBe(true)
+  })
+
+  it('says the free OpenStreetMap services are rate-limited, with how long to wait, and keeps the location so the user can retry', async () => {
+    ;(geocodeLocation as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(SAMPLE_GEOCODE)
+    ;(discoverBusinessesMock as unknown as ReturnType<typeof vi.fn>).mockRejectedValue(
+      Object.assign(new MockedAllOverpassProvidersFailed('All Overpass providers failed: rate limited'), { retryAfterMs: 42_000 }),
+    )
+
+    const res = await post({ niche: 'restaurants-food', location: 'Austin, TX' })
+    expect(res.status).toBe(502)
+    const json = await res.json()
+    expect(json.code).toBe('OSM_RATE_LIMITED')
+    expect(json.retryAfterSeconds).toBe(42)
+    expect(json.error).toMatch(/rate-limited/i)
+    expect(json.error).toMatch(/42 seconds/)
+    expect(json.error).not.toMatch(/overpass|nominatim|429/i)
+    expect(json.partial.geocode.latitude).toBe(SAMPLE_GEOCODE.latitude)
+    expect(json.businesses).toBeUndefined()
+  })
+
+  it('a rate-limited geocoder is reported the same way', async () => {
+    ;(geocodeLocation as unknown as ReturnType<typeof vi.fn>).mockRejectedValue(Object.assign(new Error('Nominatim rate limited (HTTP 429); retry in 30s'), { retryAfterMs: 30_000 }))
+    const res = await post({ niche: 'restaurants-food', location: 'Austin, TX' })
+    expect(res.status).toBe(502)
+    const json = await res.json()
+    expect(json.code).toBe('OSM_RATE_LIMITED')
+    expect(json.retryAfterSeconds).toBe(30)
   })
 })
