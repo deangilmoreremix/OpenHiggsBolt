@@ -733,3 +733,13 @@ Scope: the Generate step of `OutreachStudio.js` for larger campaigns. New pure m
 | Built studio in real headless Chromium (`scripts/e2e-outreach-vo10/batch.cjs`, scenarios `five`, `pause`, `reload`, `stop`, `approved`, `big`), stand-in host, Supabase, speech service and test-pattern video; contacts are made-up `*.example` addresses; **nothing real, nothing sent** | see the PR | browser, stand-in |
 
 Not covered by the browser run: lip-sync (needs the WebCodecs cut and a paid request; covered by unit tests of `lipsyncContacts` only), the real speech service, real Supabase, a very large campaign (500). A retry or regenerate that makes a greeting longer than every other greeting changes the lip-sync window; the other prospects' lip-sync clips are then not remade (they are not paid for in a single-prospect run), which is a known edge.
+
+## VO-10 slice B: approved business variables and the approval history
+
+Nine business details (price, headline, call-to-action text, booking link, purchase link, phone, email, address, brand colour) are used in scripts, messages and personal page variants only after a person approves or types them; each keeps its page and read time. Pure logic in `apps/video-outreach/src/lib/outreach/research/approvedVars.js` (stored in `rec.approved.vars`, so a new scan keeps it); page side in `prospectPage.js` / `personalPage.js` and the server allow-list `src/lib/landingPages/enhance/variants.js` (`price`, `contact`; headline / subhead / button text now HTML-stripped). The Review card shows a per-prospect "Approval history" (`review/trail.js`; `stamp()` keeps a capped `history`). The Research card has a "Details for pages and messages" block (`ApprovedVarsCard.js`, mounted in `ResearchPanel.js`). No new dependency, table, migration, deployment or entitlement change; `OutreachStudio.js` is not touched.
+
+| Check | Result | Kind |
+|---|---|---|
+| New tests: `tests/outreach/research/approvedVars.vitest.test.ts`, `approvedVarsPanel.vitest.test.ts`, `tests/outreach/review/trail.vitest.test.ts`, `src/lib/landingPages/__tests__/approvedVariantFields.test.js`, `approvedVariantRender.test.jsx` | pass | unit / jsdom / server-render |
+| Headless Chromium (`scripts/e2e-outreach-vo10b/render.cjs`) loads the server-rendered page of a prospect with approved fields and of one with none: approved ones visible, rejected / unapproved ones absent, only https / tel: / mailto: links | pass | browser (rendered markup, not a deployed page) |
+| Not verified: a real worker scan feeding the candidates (the fixture is the VO-05 contract fixture), a deployed page, the booking / purchase link swap on a real calendar or checkout button | not verified | n/a |

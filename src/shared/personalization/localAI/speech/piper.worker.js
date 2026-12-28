@@ -8,6 +8,10 @@
  * out: { id, type: 'progress', progress } | { id, type: 'done', result } | { id, type: 'error', message }
  */
 import * as tts from './vendor/piper/vits-web.js';
+import { withStallTimeout } from './stallWatchdog.js';
+
+// a synthesis or voice download that shows no progress for this long fails with a message instead of hanging; progress resets the clock
+const STALL_MS = 180_000;
 
 // the app's own onnxruntime-web files (the vendored runtime would otherwise fetch another version from a CDN)
 const ortMjs = new URL('../../../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs', import.meta.url);
@@ -26,9 +30,10 @@ self.addEventListener('message', async ({ data }) => {
     if (task === 'stored') { self.postMessage({ id, type: 'done', result: await tts.stored() }); return; }
     if (task === 'remove') { await tts.remove(input.voice); self.postMessage({ id, type: 'done', result: true }); return; }
     if (task !== 'speak') throw new Error(`Unknown task: ${task}`);
-    const wav = await tts.predict({ text: String(input.text || ''), voiceId: input.voice, speed: Number(input.speed) || 1 }, (p) => {
+    const wav = await withStallTimeout((touch) => tts.predict({ text: String(input.text || ''), voiceId: input.voice, speed: Number(input.speed) || 1 }, (p) => {
+      touch();
       if (p?.total) self.postMessage({ id, type: 'progress', stage: 'download', model: input.voice, progress: Math.min(1, p.loaded / p.total) });
-    });
+    }), { ms: STALL_MS, message: 'Piper stopped responding (no progress for 3 minutes). Check your connection and try again; a downloaded voice is kept.' });
     self.postMessage({ id, type: 'done', result: { wav } });
   } catch (err) {
     self.postMessage({ id, type: 'error', message: err?.message || 'Piper failed' });
