@@ -1100,8 +1100,8 @@ function StandaloneShellInner({ embedded = false, initialTab = null, demoMode = 
             {/* Studios with no prompt bar of their own: one Personalize button here, handing over the latest saved image/video. */}
             {/* The header sits above DemoPersonalizeProvider, so the button is portaled into this slot from inside it. */}
             <div ref={setPersonalizeSlot} className="flex min-w-0 items-center overflow-x-auto scrollbar-none" data-testid="studio-personalize-header-slot" />
-            <div className="flex items-center gap-2 md:gap-3 bg-white/5 px-2 md:px-3 py-1.5 rounded-full border border-white/5 transition-colors">
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <div data-testid="studio-balance" className="flex shrink-0 items-center gap-2 md:gap-3 whitespace-nowrap bg-white/5 px-2 md:px-3 py-1.5 rounded-full border border-white/5 transition-colors">
+              <div className="hidden sm:block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-white/90">
                   ${balance !== null ? `${balance}` : '---'}

@@ -3,7 +3,7 @@ name: Studio side menu and full-screen studio mode
 area: studio
 status: live
 added: 2026-12-28
-pr: deangilmoreremix/openhiggsbolt#0
+pr: deangilmoreremix/openhiggsbolt#503
 route: /studio (left side menu)
 code:
   - components/StudioSidebar.jsx
