@@ -158,7 +158,7 @@ async function main() {
     let p = await openCampaign(ctx, PAGE5); const cp = () => p.locator('section[aria-label="Campaign preparation"]');
     await check(['VP-115'], 'A1 the six saved records are screened: the duplicate website is left out with its reason, five remain, each Ready or Needs information with what is missing', async () => {
       assert(await cp().locator('button', { hasText: 'Add 5 as contacts' }).count() === 1, 'button: ' + (await cp().innerText()).slice(0, 300));
-      const removed = await cp().locator('[data-removed-prospects]').innerText(); assert(/Luna Downtown: Same website as/.test(removed) || /Luna Trattoria: Same website as/.test(removed), removed);
+      const removed = await cp().locator('[data-removed-prospects]').textContent(); assert(/Luna Downtown: Same website as/.test(removed) || /Luna Trattoria: Same website as/.test(removed), removed);
       await cp().locator('summary', { hasText: 'Choose which businesses' }).click();
       eq(await cp().locator('[data-prospect-state]').count(), 5, 'state badges');
       const t = await cp().locator('details', { hasText: 'Choose which businesses' }).innerText(); assert(/Ready|Needs:/.test(t), t);
