@@ -9,7 +9,7 @@
  *   embedHtml / allowedFrameAncestors     responsive embed code and the origin allow-list behind it
  *   qrTargetFor                           the only URL a QR code may carry: the approved, published https page URL
  */
-import { safeImageUrl } from '../templates.js';
+import { safeImageUrl, fillTokens } from '../templates.js';
 
 // Every top-level route of the app (app/ folders, groups flattened), every top-level folder of public/, and the file routes
 // the app serves. A link name can never shadow any of them (src/lib/landingPages/__tests__/serverPublish.test.js checks this
@@ -131,7 +131,7 @@ export function accessFor(page, { isOwner = false, now = Date.now() } = {}) {
 const PII = [/[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[^\s@<>"']{2,}/g, /\+?\d[\d\s().-]{7,}\d/g];
 /** Remove anything that looks like an email address or phone number, and any {{token}}; public metadata must not carry them. */
 export function stripPii(text) {
-  let s = String(text ?? '').replace(/\{\{[^}]*\}\}/g, '');
+  let s = fillTokens(String(text ?? ''), {});   // every placeholder spelling: safe wording, never a raw marker or a name
   PII.forEach((re) => { s = s.replace(re, ''); });
   return s.replace(/\s{2,}/g, ' ').trim();
 }

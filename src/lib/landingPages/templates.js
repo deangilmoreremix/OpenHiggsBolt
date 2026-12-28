@@ -331,11 +331,42 @@ export function formatDuration(seconds) {
  * fallback collapse to '' so a viewer never sees raw braces.
  */
 export function fillTokens(text, tokens = {}) {
-  return String(text ?? '').replace(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
+  const src = String(text ?? '');
+  if (!/[{[%<*]/.test(src)) return src;
+  const out = src.replace(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
     const v = tokens[key];
     if (v != null && String(v).trim() !== '') return String(v).trim();
-    return fallback != null ? fallback.trim() : '';
+    return fallback != null && fallback.trim() !== '' ? fallback.trim() : (TOKEN_DEFAULTS[canonicalToken(key)] ?? '');
   });
+  return fillOtherSyntaxes(out, tokens);
+}
+
+// Other placeholder spellings an author may paste ({first_name}, [name], %NAME%, <<name>>, *|FNAME|*, ${name}). They are
+// never public text: a known one is filled from the same tokens, anything unresolved gets a safe default or nothing.
+const TOKEN_ALIASES = Object.freeze({
+  firstname: 'firstname', first_name: 'firstname', fname: 'firstname', name: 'firstname', first: 'firstname', contact_name: 'firstname', recipient: 'firstname', recipient_name: 'firstname', prospect: 'firstname', prospect_name: 'firstname',
+  lastname: 'lastname', last_name: 'lastname', lname: 'lastname', surname: 'lastname',
+  company: 'company', company_name: 'company', business: 'company', business_name: 'company', organization: 'company', organisation: 'company', org: 'company', prospect_business: 'company',
+  industry: 'industry', niche: 'industry', product: 'product', service: 'product', offer: 'product',
+  role: 'role', title: 'role', job_title: 'role', city: 'city', sender: 'sender', sender_name: 'sender', brand: 'brand',
+});
+const TOKEN_DEFAULTS = Object.freeze({ firstname: 'there', company: 'your business', industry: 'your industry', product: 'what we offer', sender: 'our team', brand: '' });
+const canonicalToken = (k) => TOKEN_ALIASES[String(k).toLowerCase().replace(/[\s.-]+/g, '_')] || String(k).toLowerCase();
+const tokenValue = (key, tokens) => {
+  const c = canonicalToken(key);
+  const v = tokens?.[c] ?? tokens?.[key];
+  return v != null && String(v).trim() !== '' ? String(v).trim() : (TOKEN_DEFAULTS[c] ?? '');
+};
+function fillOtherSyntaxes(s, tokens) {
+  const known = (k) => Object.prototype.hasOwnProperty.call(TOKEN_ALIASES, String(k).toLowerCase().replace(/[\s.-]+/g, '_'));
+  let n = 0;
+  const sub = (re, onlyKnown) => { s = s.replace(re, (m, k) => { if (onlyKnown && !known(k)) return m; n += 1; return tokenValue(k, tokens); }); };
+  sub(/\*\|\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*\|\*/g, false);
+  sub(/<<\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*>>/g, false);
+  sub(/\$?(?<!\{)\{\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\}(?!\})/g, false);
+  sub(/(?<!\[)\[\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\](?!\])/g, true);
+  sub(/%\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*%/g, true);
+  return n ? s.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.!?;:])/g, '$1').trim() : s;
 }
 
 /** Token names used in a config, for the studio's "tokens in this page" hint. */
