@@ -43,14 +43,20 @@ export async function POST(request: Request) {
     if (!owned.data) return apiError('not_found', 'This video is not in your library', 404);
 
     let thumbnailUrl: string | null = null;
+    let uploaded = '';
     if (bytes) {
       const path = `go/${userId}/thumb-${randomUUID()}.jpg`;
       const { error } = await admin.storage.from(BUCKET).upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
       if (error) return apiError('storage_error', 'Could not save the thumbnail', 500);
+      uploaded = path;
       thumbnailUrl = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
     const { error } = await admin.from(TABLE).update({ thumbnail_url: thumbnailUrl }).eq('clerk_user_id', userId).eq('url', url);
-    if (error) return apiError('db_error', 'Could not save the thumbnail', 500);
+    if (error) {
+      // Nothing points at the new picture, so it is not kept.
+      if (uploaded) await admin.storage.from(BUCKET).remove([uploaded]).catch(() => {});
+      return apiError('db_error', 'Could not save the thumbnail', 500);
+    }
     return NextResponse.json({ thumbnail_url: thumbnailUrl });
   } catch {
     return apiError('unavailable', 'Your library is not available right now', 503);

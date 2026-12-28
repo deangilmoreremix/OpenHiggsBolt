@@ -55,6 +55,19 @@ describe('LibraryViewer', () => {
     await screen.findByText('Thumbnail removed');
     expect(onThumbnail).toHaveBeenLastCalledWith(null);
   });
+  it('does not report one video\'s save on another', async () => {
+    let finish;
+    const onThumbnail = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
+    const props = { others: [], onSelect: vi.fn(), onClose: vi.fn(), onThumbnail };
+    const view = render(<LibraryViewer item={{ ...item, thumbnail_url: 'https://cdn.example.com/t.jpg' }} {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Change thumbnail' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove thumbnail' }));
+    await screen.findByText('Saving…');
+    view.rerender(<LibraryViewer item={other} {...props} />);
+    expect(screen.queryByText('Saving…')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Use this frame' }).disabled).toBe(false);
+    finish();
+  });
   it('offers no thumbnail for a video that is not saved to the account', () => {
     open();
     expect(screen.queryByRole('button', { name: /thumbnail/i })).toBeNull();

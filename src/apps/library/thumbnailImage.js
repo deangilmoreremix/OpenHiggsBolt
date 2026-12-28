@@ -5,8 +5,8 @@ function toJpeg(source, width, height) {
   if (!width || !height) throw new Error('That picture could not be read.');
   const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
   canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL('image/jpeg', 0.85);
 }
@@ -27,11 +27,16 @@ export function frameFromVideo(url, time = 0, timeoutMs = 20000) {
     video.muted = true;
     video.preload = 'auto';
     video.onerror = fail;
-    // A hair past the start, so the first frame is painted rather than black.
-    video.onloadedmetadata = () => { video.currentTime = Math.min(Math.max(time, 0.1), video.duration || 0.1); };
-    video.onseeked = () => {
+    const grab = () => {
       try { done(resolve, toJpeg(video, video.videoWidth, video.videoHeight)); } catch { fail(); }
     };
+    const at = Math.max(time || 0, 0);
+    // Seeking to where the video already is fires nothing, so the first frame is taken once it has loaded.
+    if (at === 0) video.onloadeddata = grab;
+    else {
+      video.onloadedmetadata = () => { video.currentTime = Math.min(at, video.duration || at); };
+      video.onseeked = grab;
+    }
     video.src = url;
   });
 }

@@ -29,8 +29,9 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
   const [copied, setCopied] = useState('');
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
-  const [thumbStatus, setThumbStatus] = useState('');
-  const [thumbBusy, setThumbBusy] = useState(false);
+  // Kept per video, so a save that is still running is never reported on another one.
+  const [thumbSaves, setThumbSaves] = useState({});
+  const { text: thumbStatus = '', busy: thumbBusy = false } = thumbSaves[item.url] || {};
 
   // Focus moves into the viewer and goes back to the tile it came from.
   useEffect(() => {
@@ -60,24 +61,23 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  useEffect(() => { setCopied(''); setThumbStatus(''); }, [item.url]);
+  useEffect(() => setCopied(''), [item.url]);
 
   // `getImage` returns a JPEG data URL, or null to remove the thumbnail.
   const saveThumbnail = async (getImage, done) => {
-    setThumbBusy(true);
-    setThumbStatus('Saving…');
+    const url = item.url;
+    const report = (text, busy = false) => setThumbSaves((all) => ({ ...all, [url]: { text, busy } }));
+    report('Saving…', true);
     try {
       const image = await getImage();
       try { await onThumbnail(image); } catch { throw new Error('The thumbnail could not be saved. Try again.'); }
-      setThumbStatus(done);
+      report(done);
     } catch (err) {
-      setThumbStatus(err.message);
-    } finally {
-      setThumbBusy(false);
+      report(err.message);
     }
   };
   // The player is the first video in the viewer; the strip of other videos comes after it.
-  const useFrame = () => saveThumbnail(() => frameFromVideo(item.url, dialog.current?.querySelector('video')?.currentTime || 0), 'Thumbnail added');
+  const grabFrame = () => saveThumbnail(() => frameFromVideo(item.url, dialog.current?.querySelector('video')?.currentTime || 0), 'Thumbnail added');
 
   // Video Studio reads this hand-off and fills in the prompt. Nothing is generated until the person presses Generate.
   const regenerate = () => {
@@ -116,7 +116,7 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 h-9 w-9 rounded-full border border-white/10 bg-black/70 text-white/80 hover:text-white">✕</button>
 
         <div className="min-w-0 p-3 pt-14 md:pt-3 md:overflow-y-auto md:self-center">
-          <MediaViewerEmbed key={`${item.url} ${item.thumbnail_url || ''}`} src={item.url} type="video" autoplay loop maxHeight="62vh" poster={item.thumbnail_url || undefined} ariaLabel={title} />
+          <MediaViewerEmbed key={item.url} src={item.url} type="video" autoplay loop maxHeight="62vh" poster={item.thumbnail_url || undefined} ariaLabel={title} />
         </div>
 
         <aside className="min-w-0 border-t border-white/10 p-4 md:max-h-[88vh] md:overflow-y-auto md:border-l md:border-t-0">
@@ -145,7 +145,7 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
             <div className="mt-2 rounded-lg bg-white/5 p-3">
               <p className="mb-2 text-xs text-white/50">Pause on the picture you want, then use that frame, or upload your own.</p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={thumbBusy} onClick={useFrame} className={ACTION}>Use this frame</button>
+                <button type="button" disabled={thumbBusy} onClick={grabFrame} className={ACTION}>Use this frame</button>
                 <label className={`${ACTION} cursor-pointer focus-within:ring-2 focus-within:ring-white/60`}>
                   Upload a picture
                   <input type="file" accept="image/*" disabled={thumbBusy} className="sr-only" onChange={(e) => { const [file] = e.target.files; e.target.value = ''; if (file) saveThumbnail(() => imageFromFile(file), 'Thumbnail added'); }} />
