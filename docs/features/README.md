@@ -114,6 +114,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Clip fullscreen preview and Layers view toggle | studio | live | AI Clipping Studio > Extracted Video Clips; Layers Studio > layer carousel | 2026-12-26 | [page](studio/clipping-fullscreen-and-layers-view-toggle.md) |
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |
 | GO AI Studio | studio | live | Studio menu > Automate > GO AI Studio (/studio/go-ai-studio) | 2026-12-09 | [page](studio/go-ai-studio.md) |
+| GO-Viral image and video viewers | studio | beta | GO-Viral > Feed or Video Prompts > a card | 2026-12-28 | [page](studio/go-viral-viewers.md) |
 | Grouped studio menu | studio | live | Landing page header > All studios; Studio side menu > studios in workflow order (GO AI Studio first, Plan, Images, Video, Voice & Audio, Ready-Made Formats, Edit, Sell & Outreach, Automate) | 2026-12-03 | [page](studio/studio-menu.md) |
 | Library video viewer and Edit video | studio | beta | Library > click a video | 2026-12-27 | [page](studio/library-video-viewer.md) |
 | Media downloader (OpenGrab) | studio | beta | Studio > SmartDownloader, when MEDIA_DOWNLOADER=opengrab | 2026-11-29 | [page](studio/media-downloader-opengrab.md) |
