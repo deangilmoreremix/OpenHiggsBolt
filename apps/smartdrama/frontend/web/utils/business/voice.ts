@@ -135,6 +135,19 @@ export async function userVoicePreview(body: VoicePreviewRequest): Promise<Voice
   return unwrap(res)
 }
 
+/**
+ * A voice's stored preview. The first request for a voice makes it with the user's own MuAPI key; later
+ * requests, by anyone, reuse it. POST /api/user/voice/preview/sample
+ */
+export async function userVoiceSample(voiceLibraryId: number): Promise<string> {
+  const res = await request.post<ApiEnvelope<{ audioUrl: string }>>(
+    '/api/user/voice/preview/sample',
+    { voiceLibraryId },
+    { timeout: 90_000 }
+  )
+  return unwrap(res).audioUrl
+}
+
 /** C 端一次性拉取音色筛选字典：POST /api/user/voice-library/tags（并发合并 + 短时缓存） */
 const voiceLibraryTagsInflight = new Map<string, Promise<VoiceTagBundleData>>()
 const voiceLibraryTagsBurst: ListBurstSlot<VoiceTagBundleData> = { current: null }

@@ -1440,3 +1440,6 @@ MuAPI 未确认该请求。任务可能仍在执行并已计费，因此未重�
 不支持的登录方式	This sign-in method is not supported
 服务器未配置 MuAPI 密钥存储	MuAPI key storage is not configured on this server
 MuAPI 未返回请求编号	MuAPI returned no request id
+该音色暂无试听	This voice has no preview
+试听正在生成，请稍后再试	The preview is still being made, try again in a moment
+参数错误	Invalid parameter

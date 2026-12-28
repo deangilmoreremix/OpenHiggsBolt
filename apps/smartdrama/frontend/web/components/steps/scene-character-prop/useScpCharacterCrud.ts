@@ -1,5 +1,6 @@
 'use client'
 
+import { userVoiceSample } from '~/utils/business/voice'
 import { message, Modal } from 'antd'
 import {
   userAssetRpsCreate,
@@ -397,7 +398,17 @@ export function useScpCharacterCrud(ctx: ScpCtx): ScpCharacterCrudApi {
   const toggleVoicePreview = async (characterIndex: number, formIndex: number) => {
     const form = ctx.characterForms.get()[characterIndex]?.[formIndex]
     if (!form?.voiceover) return
-    const previewUrl = String(form.voiceoverPreviewUrl || '').trim()
+    let previewUrl = String(form.voiceoverPreviewUrl || '').trim()
+    const voiceId = Number(form.voiceoverId)
+    if (!previewUrl && Number.isFinite(voiceId) && voiceId > 0) {
+      try {
+        previewUrl = await userVoiceSample(voiceId)
+      } catch (error: unknown) {
+        message.error((error as { msg?: string; message?: string })?.msg || (error as Error)?.message || 'Preview failed')
+        return
+      }
+      form.voiceoverPreviewUrl = previewUrl
+    }
     if (!previewUrl) {
       message.warning('This voice has no preview audio')
       return

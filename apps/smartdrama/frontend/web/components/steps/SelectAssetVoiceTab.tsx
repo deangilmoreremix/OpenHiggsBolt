@@ -1,12 +1,13 @@
 'use client'
 
-import { Spin } from 'antd'
+import { message, Spin } from 'antd'
 import { useEffect,useState } from 'react'
 import iconStartRaw from '~/assets/img/icon/icon_start.svg'
 import { ShimmerImage } from '~/components/common/ShimmerImage'
 import { useReferenceAudioPreview } from '~/composables/useReferenceAudioPreview'
 import { assetUrl } from '~/utils/assetUrl'
 import { userVoiceLibraryList } from '~/utils/businessApi'
+import { userVoiceSample } from '~/utils/business/voice'
 import './SelectAssetVoiceTab.css'
 const iconStartUrl = assetUrl(iconStartRaw)
 
@@ -65,8 +66,18 @@ export function SelectAssetVoiceTab({ open, selectedIds, onSelect }: SelectAsset
     }
   }
 
-  function onAvatarClick(v: OfficialVoicePick) {
-    void play(v.previewUrl, v.id)
+  async function onAvatarClick(v: OfficialVoicePick) {
+    let url = v.previewUrl
+    if (!url && v.voiceLibraryId) {
+      try {
+        url = await userVoiceSample(v.voiceLibraryId)
+      } catch (error: unknown) {
+        message.error((error as { msg?: string; message?: string })?.msg || (error as Error)?.message || 'Preview failed')
+        return
+      }
+      setVoices((list) => list.map((item) => (item.id === v.id ? { ...item, previewUrl: url } : item)))
+    }
+    void play(url, v.id)
   }
 
   function handleSelect(v: OfficialVoicePick) {

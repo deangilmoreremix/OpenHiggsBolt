@@ -10,6 +10,7 @@ import iconStartRaw from '~/assets/img/icon/icon_start.svg'
 import { assetUrl } from '~/utils/assetUrl'
 import { ShimmerImage } from '~/components/common/ShimmerImage'
 import { userVoiceLibraryList } from '~/utils/businessApi'
+import { userVoiceSample } from '~/utils/business/voice'
 import './VoiceTimbrePickerModal.css'
 
 const iconStartUrl = assetUrl(iconStartRaw)
@@ -185,7 +186,7 @@ export function VoiceTimbrePickerModal({
     onOpenChange(false)
   }
 
-  function onAvatarClick(v: VoiceTimbreItem) {
+  async function onAvatarClick(v: VoiceTimbreItem) {
     const a = audioRef.current
     if (!a) return
     if (playingIdRef.current === v.id) {
@@ -195,6 +196,20 @@ export function VoiceTimbrePickerModal({
     }
     stopAudio()
     setPlayingId(v.id)
+    if (!v.previewUrl && v.voiceLibraryId) {
+      try {
+        const url = await userVoiceSample(v.voiceLibraryId)
+        setAllVoices((list) => list.map((item) => (item.id === v.id ? { ...item, previewUrl: url } : item)))
+        v = { ...v, previewUrl: url }
+      } catch (error: unknown) {
+        // The request layer has already shown the server's reason.
+        message.error((error as { msg?: string; message?: string })?.msg || (error as Error)?.message || 'Preview failed')
+        setPlayingId(null)
+        return
+      }
+      // Another voice was chosen or the picker closed while this one was being made.
+      if (playingIdRef.current !== v.id) return
+    }
     a.src = v.previewUrl
     a.play().catch(() => {
       message.warning('Preview failed to load; check the network or use a valid preview URL')

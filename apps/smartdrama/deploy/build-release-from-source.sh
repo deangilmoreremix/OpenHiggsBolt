@@ -2790,12 +2790,13 @@ assemble_package() {
       tools/maintenance/skill_identities.json \
       sql/aid-init.sql \
       sql/zz-english.sql \
-      sql/zz-muapi.sql; do
+      sql/zz-muapi.sql \
+      sql/zz-voice.sql; do
       copy_installer_file "$file"
     done
     # This public seed is mounted read-only and loaded by a non-root MySQL user.
     chmod 0755 -- "$STAGING_DIR/installer/sql" || die 'MySQL 初始化 SQL 目录权限设置失败'
-    chmod 0644 -- "$STAGING_DIR/installer/sql/aid-init.sql" "$STAGING_DIR/installer/sql/zz-english.sql" "$STAGING_DIR/installer/sql/zz-muapi.sql" || die 'MySQL 初始化 SQL 权限设置失败'
+    chmod 0644 -- "$STAGING_DIR/installer/sql/aid-init.sql" "$STAGING_DIR/installer/sql/zz-english.sql" "$STAGING_DIR/installer/sql/zz-muapi.sql" "$STAGING_DIR/installer/sql/zz-voice.sql" || die 'MySQL 初始化 SQL 权限设置失败'
     manager_source="$SERVER_DIR/deploy/aid.sh"
     if [ ! -f "$SERVER_DIR/deploy/build-release-from-source.sh" ] && [ -n "${AID_MANAGER_SCRIPT:-}" ]; then
       manager_source="$AID_MANAGER_SCRIPT"

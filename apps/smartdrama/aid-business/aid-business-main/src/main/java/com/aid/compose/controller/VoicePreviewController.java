@@ -31,6 +31,17 @@ public class VoicePreviewController extends BaseController {
     @Resource
     private VoicePreviewService voicePreviewService;
 
+    @Resource
+    private com.aid.muapi.MuapiVoiceSampleService voiceSampleService;
+
+    /** A voice's stored preview, generated once with the caller's own MuAPI key when there is none yet. */
+    @PostMapping("/sample")
+    public AjaxResult sample(@RequestBody java.util.Map<String, Long> request) {
+        String audioUrl = voiceSampleService.sample(request.get("voiceLibraryId"),
+                com.aid.common.utils.SecurityUtils.getUserId());
+        return success(java.util.Map.of("audioUrl", audioUrl));
+    }
+
     /**
      * 同步试听。
      * URL：POST /api/user/voice/preview

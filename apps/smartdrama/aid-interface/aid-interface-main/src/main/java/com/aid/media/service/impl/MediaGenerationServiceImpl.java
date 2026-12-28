@@ -694,6 +694,7 @@ public class MediaGenerationServiceImpl implements IMediaGenerationService, Medi
             throw MediaPreparationErrorCode.MEDIA_INPUTS_INVALID.reject("配音文本不能为空");
         }
         AiModelConfigVo modelConfig = invocationResolver.select(resolveModel(request.getModelName(), MediaType.AUDIO, request.getUserId()), request.getCapabilityCode());
+        com.aid.muapi.MuapiSpeechParameters.lift(modelConfig, request);
         invocationResolver.normalize(modelConfig, request);
         com.aid.media.provider.AudioProviderClient audioClient = resolveAudioClient(request.getModelName(), modelConfig);
         boolean structuredAudio = audioClient.usesStructuredInput()
