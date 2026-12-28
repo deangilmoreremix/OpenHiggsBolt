@@ -105,7 +105,7 @@ const def: DemoStudio = {
     { do: 'click', target: { role: 'button', name: /^View Prompt$/ }, pause: 1500 },
     { do: 'click', target: { role: 'button', name: /copy prompt/i }, pause: 1500 },
     { do: 'shot', name: '05-copied' },
-    { do: 'click', target: { role: 'button', name: /open in studio/i }, pause: 1500 },
+    { do: 'click', target: { selector: '[role="dialog"][aria-label="Image viewer"] button:has-text("Create This Style")' }, pause: 1500 },
     { do: 'shot', name: '06-picker' },
   ],
   done: null,
