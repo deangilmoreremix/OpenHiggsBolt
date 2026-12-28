@@ -1,0 +1,213 @@
+{
+ "ranAt": "2026-12-27T16:35:27.088Z",
+ "fixture": "SYNTHETIC canvas flash + 1 kHz tone burst, stand-in getUserMedia; real RecorderModal + MediaRecorder; Chromium 1243 headless",
+ "rows": [
+  {
+   "config": "off",
+   "settings": {},
+   "file": "/tmp/claude-0/vo06-ls-after2/livesync-off.webm",
+   "notice": "",
+   "events": {
+    "video": 10,
+    "audio": 10,
+    "paired": 10,
+    "n": 10
+   },
+   "vStart": 0,
+   "aStart": 0.038,
+   "deltasMs": [
+    32,
+    34,
+    34,
+    35,
+    36,
+    36,
+    37,
+    38,
+    42,
+    45
+   ],
+   "meanMs": 36.9,
+   "medianMs": 36,
+   "duration": 12.964,
+   "vCodec": "vp8",
+   "aCodec": "opus",
+   "fps": "1000/1"
+  },
+  {
+   "config": "gain",
+   "settings": {
+    "micGain": 2
+   },
+   "file": "/tmp/claude-0/vo06-ls-after2/livesync-gain.webm",
+   "notice": "",
+   "events": {
+    "video": 10,
+    "audio": 10,
+    "paired": 10,
+    "n": 10
+   },
+   "vStart": 0,
+   "aStart": 0.026,
+   "deltasMs": [
+    30,
+    30,
+    30,
+    35,
+    36,
+    39,
+    42,
+    44,
+    46,
+    47
+   ],
+   "meanMs": 37.9,
+   "medianMs": 39,
+   "duration": 12.967,
+   "vCodec": "vp8",
+   "aCodec": "opus",
+   "fps": "1000/1"
+  },
+  {
+   "config": "noise",
+   "settings": {
+    "reduceNoise": true
+   },
+   "file": "/tmp/claude-0/vo06-ls-after2/livesync-noise.webm",
+   "notice": "",
+   "events": {
+    "video": 10,
+    "audio": 10,
+    "paired": 10,
+    "n": 10
+   },
+   "vStart": 0,
+   "aStart": 0.015,
+   "deltasMs": [
+    24,
+    25,
+    27,
+    27,
+    29,
+    29,
+    32,
+    35,
+    37,
+    37
+   ],
+   "meanMs": 30.2,
+   "medianMs": 29,
+   "duration": 12.651,
+   "vCodec": "vp8",
+   "aCodec": "opus",
+   "fps": "1000/1"
+  },
+  {
+   "config": "leveler",
+   "settings": {
+    "voiceLeveler": true
+   },
+   "file": "/tmp/claude-0/vo06-ls-after2/livesync-leveler.webm",
+   "notice": "",
+   "events": {
+    "video": 10,
+    "audio": 10,
+    "paired": 10,
+    "n": 10
+   },
+   "vStart": 0,
+   "aStart": 0.036,
+   "deltasMs": [
+    22,
+    25,
+    28,
+    29,
+    31,
+    33,
+    34,
+    36,
+    38,
+    42
+   ],
+   "meanMs": 31.8,
+   "medianMs": 33,
+   "duration": 13.019,
+   "vCodec": "vp8",
+   "aCodec": "opus",
+   "fps": "1000/1"
+  },
+  {
+   "config": "all",
+   "settings": {
+    "micGain": 2,
+    "reduceNoise": true,
+    "voiceLeveler": true
+   },
+   "file": "/tmp/claude-0/vo06-ls-after2/livesync-all.webm",
+   "notice": "",
+   "events": {
+    "video": 10,
+    "audio": 10,
+    "paired": 10,
+    "n": 10
+   },
+   "vStart": 0,
+   "aStart": 0.024,
+   "deltasMs": [
+    31,
+    33,
+    37,
+    38,
+    38,
+    39,
+    40,
+    41,
+    45,
+    49
+   ],
+   "meanMs": 39.1,
+   "medianMs": 39,
+   "duration": 12.566,
+   "vCodec": "vp8",
+   "aCodec": "opus",
+   "fps": "1000/1"
+  }
+ ],
+ "table": [
+  {
+   "config": "off",
+   "audioLateMsRaw": 36.9,
+   "audioLateMsVsBaseline": 0,
+   "paired": 10,
+   "notice": ""
+  },
+  {
+   "config": "gain",
+   "audioLateMsRaw": 37.9,
+   "audioLateMsVsBaseline": 1,
+   "paired": 10,
+   "notice": ""
+  },
+  {
+   "config": "noise",
+   "audioLateMsRaw": 30.2,
+   "audioLateMsVsBaseline": -6.7,
+   "paired": 10,
+   "notice": ""
+  },
+  {
+   "config": "leveler",
+   "audioLateMsRaw": 31.8,
+   "audioLateMsVsBaseline": -5.1,
+   "paired": 10,
+   "notice": ""
+  },
+  {
+   "config": "all",
+   "audioLateMsRaw": 39.1,
+   "audioLateMsVsBaseline": 2.2,
+   "paired": 10,
+   "notice": ""
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+const cp = require('child_process');
+const sh = (c) => cp.execSync(c, { maxBuffer: 1 << 29 });
+exports.probe = (f) => { const j = JSON.parse(sh(`ffprobe -v error -show_streams -show_format -of json ${f}`)); const v = j.streams.find((s) => s.codec_type === 'video'); const a = j.streams.find((s) => s.codec_type === 'audio');
+  const fr = v ? v.r_frame_rate.split('/').reduce((x, y) => x / y) : 0;
+  return { container: j.format.format_name, size: +j.format.size, dur: +j.format.duration, v: v && { codec: v.codec_name, w: v.width, h: v.height, fps: Math.round(fr * 100) / 100, dur: +v.duration || null, nb: +v.nb_frames || null }, a: a && { codec: a.codec_name, rate: +a.sample_rate, ch: a.channels, dur: +a.duration || null } }; };
+// Time (s) the audio first exceeds `thr` (the 1 kHz burst at 2.000 s in the synthetic source).
+exports.clapAudio = (f, thr = 0.2) => { const b = sh(`ffmpeg -v error -i ${f} -vn -ac 1 -ar 16000 -f f32le -`); const x = new Float32Array(b.buffer, b.byteOffset, b.length >> 2); for (let i = 0; i < x.length; i++) if (Math.abs(x[i]) > thr) return i / 16000; return null; };
+// Time (s) of the first frame whose mean luma exceeds `thr` (the white flash at 2.000 s).
+exports.flashVideo = (f, fps, thr = 150) => { const W = 32, H = 18; const b = sh(`ffmpeg -v error -i ${f} -an -vf "fps=${fps},scale=${W}:${H},format=gray" -f rawvideo -`); const n = Math.floor(b.length / (W * H)); for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < W * H; k++) s += b[i * W * H + k]; if (s / (W * H) > thr) return i / fps; } return null; };
+exports.frame = (f, t, w, h) => { const b = sh(`ffmpeg -v error -ss ${t} -i ${f} -frames:v 1 -vf scale=${w}:${h} -f rawvideo -pix_fmt rgb24 -`); return b; };
+// Bounding box (in % of frame) of pixels matching pred(r,g,b).
+exports.bbox = (rgb, w, h, pred) => { let x0 = w, y0 = h, x1 = -1, y1 = -1, n = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 3; if (pred(rgb[i], rgb[i + 1], rgb[i + 2], 100 * x / w, 100 * y / h)) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } return n ? { left: 100 * x0 / w, top: 100 * y0 / h, right: 100 * (x1 + 1) / w, bottom: 100 * (y1 + 1) / h, px: n } : null; };
+// Goertzel power of frequency f in samples x (mono float, rate sr), normalised to amplitude.
+exports.tone = (x, sr, f) => { const w = 2 * Math.PI * f / sr, c = 2 * Math.cos(w); let s1 = 0, s2 = 0; for (let i = 0; i < x.length; i++) { const s = x[i] + c * s1 - s2; s2 = s1; s1 = s; } return 2 * Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2)) / x.length; };
+exports.pcm = (f, ss, t, sr = 16000) => { const b = sh(`ffmpeg -v error -ss ${ss} -t ${t} -i ${f} -vn -ac 1 -ar ${sr} -f f32le -`); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+exports.volume = (f) => { try { const o = cp.execSync(`ffmpeg -hide_banner -i ${f} -af volumedetect -vn -f null - 2>&1`).toString(); return { mean: +/mean_volume: (-?[\d.]+)/.exec(o)[1], max: +/max_volume: (-?[\d.]+)/.exec(o)[1] }; } catch (e) { return null; } };
+exports.lufs = (f) => { const o = cp.execSync(`ffmpeg -hide_banner -nostats -i ${f} -af ebur128 -vn -f null - 2>&1`).toString(); const m = [...o.matchAll(/I:\s+(-?[\d.]+) LUFS/g)]; return m.length ? +m[m.length - 1][1] : null; };
+exports.meanColor = (f, t) => { const b = sh(`ffmpeg -v error -ss ${t} -i ${f} -frames:v 1 -vf scale=8:8 -f rawvideo -pix_fmt rgb24 -`); let r = 0, g = 0, bl = 0; for (let i = 0; i < 64; i++) { r += b[i * 3]; g += b[i * 3 + 1]; bl += b[i * 3 + 2]; } return [r / 64, g / 64, bl / 64].map(Math.round); };

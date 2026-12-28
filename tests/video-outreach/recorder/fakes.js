@@ -23,7 +23,8 @@ export class FakeRecorder extends globalThis.EventTarget {
   pause() { this.state = 'paused'; }
   resume() { this.state = 'recording'; }
   flush(text = 'x') { this.dispatchEvent(dataEvent(new Blob([text]))); }
-  stop() { this.state = 'inactive'; globalThis.queueMicrotask(() => this.dispatchEvent(dataEvent(new Blob(['end'])))); }
+  // Like a real MediaRecorder: the last piece, then a `stop` event.
+  stop() { this.state = 'inactive'; globalThis.queueMicrotask(() => { this.dispatchEvent(dataEvent(new Blob(['end']))); this.dispatchEvent(new Event('stop')); }); }
 }
 FakeRecorder.all = [];
 

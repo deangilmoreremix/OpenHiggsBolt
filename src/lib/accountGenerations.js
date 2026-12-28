@@ -204,6 +204,20 @@ export async function listAccountGenerations() {
   return Array.isArray(items) ? items : [];
 }
 
+/** Sets (a JPEG data URL) or removes (null) the thumbnail on a saved result. Returns the new thumbnail address. */
+export async function setAccountThumbnail(url, image) {
+  const res = await fetch('/api/generations/thumbnail', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url, image }),
+  });
+  if (!res.ok) throw new Error(`thumbnail failed (${res.status})`);
+  const { thumbnail_url: thumbnailUrl } = await res.json();
+  announceLibraryChanged();
+  return thumbnailUrl;
+}
+
 export async function deleteAccountGeneration(url) {
   const res = await fetch(`/api/generations?url=${encodeURIComponent(url)}`, { method: 'DELETE', credentials: 'same-origin' });
   if (!res.ok) throw new Error(`delete failed (${res.status})`);
