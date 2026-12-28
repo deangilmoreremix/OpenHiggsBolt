@@ -23,11 +23,20 @@ beam secret list
 ```
 Beam secrets are shared by the whole workspace, which is why the name is specific to this app. Do not reuse a generic name.
 
+### Optional keys (only if you want them)
+The core audit and reports need no extra keys. If you do want them, create each as a Beam secret, then add its name to `SECRETS` in `apps/smartreports-brand/beam/app.py` before deploying (step 2) so the pod receives it:
+
+```bash
+beam secret create YOUTUBE_API_KEY "<value>"   # repeat for any of: CENSUS_API_KEY, GEONAMES_USERNAME, FRED_API_KEY, BLS_API_KEY, REMOTION_LICENSE_KEY
+```
+
+Non-secret config (`SEC_EDGAR_CONTACT` as `Name <email>`, `OLLAMA_URL`, `OLLAMA_MODEL`, `OPENAI_MODEL`) goes in `env={...}` in `app.py` instead (or as a secret if you prefer). `OLLAMA_MODEL` defaults to `llama3.2` and `OPENAI_MODEL` to `gpt-4o-mini`, so wire them only to override. Redeploy after any `app.py` change.
+
 ## 2. Deploy
 ```bash
 beam deploy apps/smartreports-brand/beam/app.py:pod
 ```
-Run from the repository root. The build context is `apps/` and `apps/.dockerignore` lets only `smartreports` and `smartreports-brand` through. The pod: 1 CPU on the **shared** tier, 2 GiB, a 5 GiB durable disk at `/data`, port 3000, `keep_warm_seconds=600`. **Exactly one instance** (the data is one SQLite file): to change anything, stop the old deployment before deploying the new one (`beam deployment list`, then `beam deployment stop <id>`).
+Run from the repository root. The build context is `apps/` and `apps/.dockerignore` lets only `smartreports` and `smartreports-brand` through. The pod: 1 CPU on the **shared** tier, 4 GiB, a 5 GiB durable disk at `/data`, port 3000, `keep_warm_seconds=600`. **Exactly one instance** (the data is one SQLite file): to change anything, stop the old deployment before deploying the new one (`beam deployment list`, then `beam deployment stop <id>`). To expose optional keys, see "Optional keys" above.
 
 An audit keeps running **inside the server** after the request that started it returns. Closing the tab does not stop it, but the pod must stay up: if it scales to zero mid-audit, that report stays "processing" (upstream does not recover it). The 10-minute warm window covers normal audits; raise `keep_warm_seconds` if yours run longer.
 
