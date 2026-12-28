@@ -53,17 +53,19 @@ const fileOf = (blob, name) => new File([blob], name, { type: blob.type || 'imag
  *   signal, onProgress(0..1), onStatus(text)
  * @returns {{ links:object[], distinct:number, problems:{ contactId:string, name:string, issues:object[] }[], notice:string }}
  */
-export async function makeComposedThumbnails({ links, contactOf, assetsOf, settings, text, fallbacks, videoUrl, duration, upload, T, signal, onProgress = () => {}, onStatus = () => {}, renderer = renderBulk }) {
+export async function makeComposedThumbnails({ links, contactOf, assetsOf, settings, text, fallbacks, videoUrl, duration, upload, T, signal, onProgress = () => {}, onStatus = () => {}, renderer = renderBulk, hold = async () => {} }) {
   const contacts = links.map(contactOf);
   const plan = planCampaign({ contacts, assetsOf, settings, text, fallbacks, seconds: duration });
   const { jobs, indexOf } = dedupeJobs(plan);
   const [frame] = await T.grabFrames(videoUrl, [Math.min(settings.start, Math.max(0, (duration || Infinity) - 0.05))], { width: T.THUMB_W, height: T.THUMB_H, signal });
   onStatus(`Drawing ${jobs.length} picture${jobs.length === 1 ? '' : 's'}…`);
+  await hold(); // Pause holds here, before the pictures are drawn
   const rendered = await renderer(jobs, { frame, signal, onProgress: (d, n) => onProgress(0.1 + 0.5 * (d / n)) });
   // Upload each distinct picture once.
   const urls = [];
   for (let i = 0; i < rendered.length; i += 1) {
     if (signal?.aborted) throw Object.assign(new Error('stopped'), { name: 'AbortError' });
+    await hold(); // ...and between pictures, so a pause never waits for the whole list
     onStatus(`Uploading picture ${i + 1} of ${rendered.length}…`);
     onProgress(0.6 + 0.3 * (i / Math.max(1, rendered.length)));
     urls.push(rendered[i].blob ? await upload(fileOf(rendered[i].blob, `thumb-${Date.now().toString(36)}-${i}.jpg`)) : '');
