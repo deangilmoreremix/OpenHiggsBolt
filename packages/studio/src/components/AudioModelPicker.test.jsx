@@ -13,12 +13,21 @@ const open = (props = {}) => {
   render(<AudioModelPicker models={audioModels} selectedId="suno-create-music" onSelect={onSelect} copy={en} {...props} />);
   return onSelect;
 };
-const rows = () => screen.queryAllByRole('option').map((el) => el.getAttribute('data-model-id'));
+const rows = () => [...document.querySelectorAll('[data-model-id]')].map((el) => el.getAttribute('data-model-id'));
 
 describe('AudioModelPicker', () => {
-  it('gives every audio model exactly one type', () => {
-    const missing = audioModels.filter((m) => !AUDIO_TYPES.includes(audioModelType(m.id))).map((m) => m.id);
-    expect(missing).toEqual([]);
+  it('files each non-speech model under its type, and the rest under speech', () => {
+    const byType = {};
+    for (const { id } of audioModels) (byType[audioModelType(id)] ||= []).push(id);
+    expect(Object.keys(byType).sort()).toEqual([...AUDIO_TYPES].sort());
+    expect(byType.music.sort()).toEqual(['lyria-2', 'lyria-3', 'lyria-3-pro', 'minimax-music-3.0', 'suno-create-music']);
+    expect(byType.sfx.sort()).toEqual(['mmaudio-v2-text-to-audio', 'suno-generate-sounds']);
+    expect(byType.clone.sort()).toEqual(['minimax-voice-clone', 'suno-voice-clone']);
+    expect(byType.edit.sort()).toEqual([
+      'suno-add-instrumental', 'suno-add-vocals', 'suno-convert-to-wav',
+      'suno-extend-music', 'suno-generate-mashup', 'suno-remix-music',
+    ]);
+    expect(byType.speech).toHaveLength(11);
   });
 
   it('lists every model, and narrows by type tab', () => {
@@ -44,7 +53,7 @@ describe('AudioModelPicker', () => {
 
   it('marks the current model and reports a pick', () => {
     const onSelect = open();
-    expect(screen.getByRole('option', { selected: true }).getAttribute('data-model-id')).toBe('suno-create-music');
+    expect(document.querySelector('[data-model-id][aria-pressed="true"]').getAttribute('data-model-id')).toBe('suno-create-music');
     fireEvent.click(document.querySelector('[data-model-id="lyria-3"]'));
     expect(onSelect).toHaveBeenCalledWith('lyria-3');
   });

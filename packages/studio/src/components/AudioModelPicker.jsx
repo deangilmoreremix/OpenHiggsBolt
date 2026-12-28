@@ -66,7 +66,7 @@ export default function AudioModelPicker({ models, selectedId, onSelect, copy })
     }`;
 
   return (
-    <div className="flex gap-3 h-[60vh] min-h-[320px] max-h-[460px]">
+    <div className="flex gap-3 h-[50vh] min-h-[240px] max-h-[460px]">
       <div className="flex flex-col gap-2 items-center pr-2 border-r border-white/5 overflow-y-auto custom-scrollbar w-10 shrink-0">
         <button type="button" title={copy.picker.allProviders} aria-label={copy.picker.allProviders} aria-pressed={providerId === "all"} onClick={() => setProviderId("all")} className={circle(providerId === "all")}>
           ★
@@ -108,7 +108,7 @@ export default function AudioModelPicker({ models, selectedId, onSelect, copy })
           aria-label={copy.picker.searchPlaceholder}
           className="w-full bg-white/5 rounded-xl px-3 py-2 text-xs text-white border border-white/5 outline-none focus:border-primary/50"
         />
-        <div role="listbox" aria-label={copy.sidebar.modelLabel} className="flex flex-col gap-1.5 overflow-y-auto custom-scrollbar flex-1 pr-1">
+        <div role="group" aria-label={copy.sidebar.modelLabel} className="flex flex-col gap-1.5 overflow-y-auto custom-scrollbar flex-1 pr-1">
           {shown.length === 0 && <div className="text-xs text-white/40 text-center py-6">{copy.picker.noModels}</div>}
           {shown.map((model) => {
             const selected = model.id === selectedId;
@@ -116,8 +116,7 @@ export default function AudioModelPicker({ models, selectedId, onSelect, copy })
               <button
                 key={model.id}
                 type="button"
-                role="option"
-                aria-selected={selected}
+                aria-pressed={selected}
                 data-model-id={model.id}
                 ref={selected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
                 onClick={() => onSelect(model.id)}
