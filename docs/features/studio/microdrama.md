@@ -18,7 +18,7 @@ Turns a story idea, or your own scene script, into a short drama on the user's M
 
 ## Where in the app
 
-Studio menu, Video & Audio, Ready-made formats: `/studio/microdrama`. Projects and earlier one-click dramas are listed on the same page.
+Studio menu, Video & Audio, Ready-made formats: `/studio/microdrama`. Projects and earlier one-click dramas are listed on the same page. When `NEXT_PUBLIC_SMARTDRAMA_URL` holds an https address, the menu entry and that route open the standalone SmartDrama app instead (`lib/smartdramaUrl.js`).
 
 ## Depends on
 
