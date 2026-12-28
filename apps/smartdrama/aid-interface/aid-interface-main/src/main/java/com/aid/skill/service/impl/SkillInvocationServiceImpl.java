@@ -1006,6 +1006,10 @@ public class SkillInvocationServiceImpl implements ISkillInvocationService {
     @Override
     public SkillInvocationVO.HistoryPage listHistory(SkillInvocationRequests.HistoryRequest request, Long userId) {
         requireUser(userId);
+        // A retired skill (the old "screenplay" entry) may not exist on this install: no history, not an error.
+        if (!skillMapper.exists(Wrappers.<AidSkill>lambdaQuery().eq(AidSkill::getSkillCode, request.getSkillCode()))) {
+            return SkillInvocationVO.HistoryPage.builder().data(List.of()).hasMore(false).build();
+        }
         AidSkill skill = requireSkill(request.getSkillCode());
         int pageSize = Math.min(50, Math.max(1, Objects.requireNonNullElse(request.getPageSize(), 30)));
         var query = Wrappers.<AidSkillRun>lambdaQuery()

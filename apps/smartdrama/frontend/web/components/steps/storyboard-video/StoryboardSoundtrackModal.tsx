@@ -157,7 +157,7 @@ export function StoryboardSoundtrackModal({ source, onClose }: { source: Storybo
       </Form.Item>
       <Form.Item label="Capability">
         <Select aria-label="Capability" value={mode || undefined}
-          options={capabilities.map(cap => ({ value: cap.code, label: cap.label || cap.code }))}
+          options={capabilities.map(cap => ({ value: cap.code, label: cap.code === 'video_to_music' ? 'Video dubbing' : cap.label || cap.code }))}
           onChange={code => choose(modelCode, code)} />
       </Form.Item>
       {contract?.promptPath && <Form.Item label="Dubbing description" validateStatus={errors[contract.promptPath] ? 'error' : undefined}

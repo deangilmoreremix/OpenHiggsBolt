@@ -67,7 +67,8 @@ export function DialogueDrawPanel({
   const wanted = sourceImages.length ? ['image_to_image', 'image_edit'] : ['text_to_image']
   const usable = modelOptions.filter((option) =>
     !option.capabilityCodes?.length || option.capabilityCodes.some((code) => wanted.includes(code)))
-  const replacement = usable.some((option) => option.id === modelValue.id) ? undefined : usable[0]
+  const replacement = usable.some((option) => option.id === modelValue.id) ? undefined
+    : usable.find((option) => option.id === modelValue.id.replace(/-edit$/, '')) ?? usable[0]
   useEffect(() => {
     if (replacement && modelValue.id) onSelectModel(replacement)
   }, [replacement?.id, modelValue.id])
