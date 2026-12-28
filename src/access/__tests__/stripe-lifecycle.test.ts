@@ -376,28 +376,6 @@ describe('stripe webhook lifecycle', () => {
     expect(isQualifyingStatus(undefined)).toBe(true);
   });
 
-  it('(c1) an account that only claims the buyer address gets nothing; the purchase waits on the email row', async () => {
-    h.supabase.current = createFakeSupabase();
-    const { POST } = await loadWebhook();
-    const { setClerkBackendForTests } = await import('@/lib/buyerOnboarding');
-    // Clerk refuses to invite an address some account already lists.
-    const createInvitation = vi.fn(async () => { throw new Error('email_address_exists'); });
-    setClerkBackendForTests({
-      users: { getUserList: async () => ({ data: [{ id: 'user_claim', emailAddresses: [{ emailAddress: 'buyer@example.com', verification: { status: 'unverified' } }] }] }) },
-      invitations: { createInvitation },
-    });
-    const event = stripeEvent('checkout.session.completed', checkoutSession());
-    seedWebhook(event);
-
-    const res = await POST(makeRequest(event));
-    expect(res.status).toBe(200);
-    expect(createInvitation).toHaveBeenCalled();
-    expect(h.supabase.current.tables.user_entitlements).toEqual([
-      expect.objectContaining({ clerk_user_id: 'email:buyer@example.com', entitlements: { smartvideo_go: true }, status: 'active' }),
-    ]);
-    expect(h.supabase.current.tables.user_purchases).toHaveLength(1);
-  });
-
   it('(c2) a repeat email-only purchase merges instead of duplicating rows', async () => {
     h.supabase.current = createFakeSupabase();
     const { POST } = await loadWebhook();

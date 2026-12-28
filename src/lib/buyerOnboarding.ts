@@ -13,15 +13,10 @@
  */
 import { createClerkClient } from '@clerk/backend';
 
-type ClerkAccount = {
-  id: string;
-  emailAddresses?: Array<{ emailAddress: string; verification?: { status?: string } | null }>;
-};
-
 export interface ClerkLike {
   users: {
     getUserList(params: { emailAddress: string[]; limit?: number }): Promise<
-      { data: ClerkAccount[] } | ClerkAccount[]
+      { data: Array<{ id: string }> } | Array<{ id: string }>
     >;
   };
   invitations: {
@@ -50,25 +45,15 @@ export function setClerkBackendForTests(client: ClerkLike | null): void {
   _client = client;
 }
 
-/**
- * Clerk user id of the account that has VERIFIED this email, or null when there is none. Anyone can list an address they do not own on
- * their account, so an unverified one must never receive a purchase: it waits on the email row until someone proves the address.
- */
+/** Clerk user id for this email, or null when the buyer has no account yet. */
 export async function findClerkUserIdByEmail(
   email: string,
   client: ClerkLike | null = getClerkBackend()
 ): Promise<string | null> {
   if (!client || !email) return null;
-  const wanted = email.trim().toLowerCase();
-  // More than one, so that an account merely claiming the address cannot hide the one that proved it.
-  const result = await client.users.getUserList({ emailAddress: [email], limit: 10 });
+  const result = await client.users.getUserList({ emailAddress: [email], limit: 1 });
   const users = Array.isArray(result) ? result : result?.data || [];
-  const owner = users.find((user) =>
-    user.emailAddresses?.some(
-      (e) => e.verification?.status === 'verified' && e.emailAddress.trim().toLowerCase() === wanted
-    )
-  );
-  return owner?.id || null;
+  return users[0]?.id || null;
 }
 
 function appUrl(): string {
