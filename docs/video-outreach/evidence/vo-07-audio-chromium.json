@@ -1,0 +1,525 @@
+{
+ "results": [
+  {
+   "n": "studio opens with no page errors",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Audio tab shows music, sound effect and ducking controls and no library yet",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "nothing was searched and no library / generator chunk was requested before opening it",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the library opens and lists only commercially usable results",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "CC BY and CC0 are shown; NC, Freesound-hosted and share-alike are not",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "creator, licence name, source and licence link are shown",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the page said how many were left out because of their licence",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the Openverse request asks for commercial + modification licences, CC0/PDM/BY only, and leaves Freesound out",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "ticking share-alike adds only the BY-SA result (still no NC / Freesound)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Wikimedia Commons results appear with their credit",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Freesound is not offered as a source",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Play streams the file (a media request) and changes to Pause",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Pause stops it",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Add copies the file to storage and the music appears with its licence",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "exactly one file was uploaded and its bytes are the provider file",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the saved project keeps creator, title, source URL, licence name and link, credit text and a modification note",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "a copyable credits summary is shown",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Generated tab lists original presets",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "a generated preview holds one audio object URL while playing and none after it is stopped",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "a preview that plays to its end releases its object URL too",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the generated rhythmic bed replaces the provider track; no credit is needed",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the generated bed loops (9.6 s in a 12 s video) and is stored as an original",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "two sound effects sit at 5.0 s and 7.3 s with their licence",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "ducking is on by default for new music (35 % under speech)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "E1 is a playable MP4: H.264 + AAC, 12 s, decodes completely",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "ducking switched off in the project",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "E4 is a playable WebM with an audio track",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "E5 (loudness through the FFmpeg finishing pass) is a playable MP4 with audio",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "after reload the music, effects, ducking and licence are all still there",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the exported video is the campaign video and carries the audio for every prospect",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "E1: the effects are at 5.0 s and 7.3 s (within 80 ms); correlation above 0.5 (notification) and 0.3 (impact, which sits under speech and music)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "E4: the effects are at 5.0 s and 7.3 s (within 80 ms); correlation above 0.5 (notification) and 0.3 (impact, which sits under speech and music)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "E5: the effects are at 5.0 s and 7.3 s (within 80 ms); correlation above 0.5 (notification) and 0.3 (impact, which sits under speech and music)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "E1: the recorded speech is still there at its original time",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "ducking: about -9 dB under speech, about 0 dB in the gap",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "music is audible, keeps playing after the loop joins at 9.6 s, and fades out by the end",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the second tile repeats the start of the track exactly 9.6 s later (correlation above 0.95, unrelated stretch far lower)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "E5 loudness is near -16 LUFS after the finishing pass",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "no page errors during the whole run",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "nothing was requested from freesound.org or any paid audio API",
+   "ok": true,
+   "d": ""
+  }
+ ],
+ "facts": {
+  "Openverse results shown": [
+   "Calm piano (stand-in)",
+   "0:08",
+   "Play",
+   "Add",
+   "by Ann Example · CC BY 4.0 · Openverse / jamendo",
+   "licence",
+   "source",
+   "Soft bell (stand-in)",
+   "0:08",
+   "Play",
+   "Add",
+   "CC0 1.0 · Openverse / jamendo"
+  ],
+  "proxy request": "/api/openverse/audio/search?q=instrumental&category=music&license_type=commercial%2Cmodification&license=cc0%2Cpdm%2Cby&excluded_source=freesound&page=1&page_size=20",
+  "status after Add": "Added “Calm piano (stand-in)”.",
+  "console errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "blocked": [],
+  "uploads": [
+   {
+    "key": "uploads/smartvideo/user_standin/1798435601907_gzdh15zi.mp3",
+    "bytes": 129193,
+    "type": "audio/mpeg"
+   },
+   {
+    "key": "uploads/smartvideo/user_standin/1798435610172_i1wz9iqx.wav",
+    "bytes": 846764,
+    "type": "audio/wav"
+   },
+   {
+    "key": "uploads/smartvideo/user_standin/1798435610476_ak4dgm5q.wav",
+    "bytes": 79424,
+    "type": "audio/wav"
+   },
+   {
+    "key": "uploads/smartvideo/user_standin/1798435610677_wsxx13y2.wav",
+    "bytes": 123524,
+    "type": "audio/wav"
+   },
+   {
+    "key": "uploads/smartvideo/anonymous/1798435620063_shh32hhw_edited.mp4",
+    "bytes": 2527933,
+    "type": "video/mp4"
+   },
+   {
+    "key": "uploads/smartvideo/anonymous/1798435628511_56md7w1t_edited.mp4",
+    "bytes": 2505614,
+    "type": "video/mp4"
+   },
+   {
+    "key": "uploads/smartvideo/anonymous/1798435636876_ppmrwoc7_edited.mp4",
+    "bytes": 2516712,
+    "type": "video/mp4"
+   },
+   {
+    "key": "uploads/smartvideo/anonymous/1798435645206_bnxmew9j_edited.webm",
+    "bytes": 1489873,
+    "type": "video/webm"
+   },
+   {
+    "key": "uploads/smartvideo/anonymous/1798435656306_mimpwgvb_edited.mp4",
+    "bytes": 2513785,
+    "type": "video/mp4"
+   }
+  ],
+  "net": [],
+  "notice": "",
+  "stored music record": {
+   "name": "Calm piano (stand-in)",
+   "volume": 0.35,
+   "fadeIn": 1,
+   "fadeOut": 1.5,
+   "loop": true,
+   "license": {
+    "kind": "cc",
+    "code": "by",
+    "version": "4.0",
+    "label": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "provider": "Openverse (jamendo)",
+    "title": "Calm piano (stand-in)",
+    "creator": "Ann Example",
+    "creatorUrl": "https://example.org/ann",
+    "sourceUrl": "https://example.org/track",
+    "attributionRequired": true,
+    "shareAlike": false,
+    "attribution": "Calm piano (stand-in) by Ann Example, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Openverse (jamendo)",
+    "modification": "Faded, looped, mixed with other audio"
+   }
+  },
+  "credits summary": "Audio credits\n- Music: Calm piano (stand-in) by Ann Example, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Openverse (jamendo). Faded, looped, lowered under speech, mixed with other audio. (https://example.org/track)",
+  "generated music record": {
+   "name": "Rhythmic bed (loops)",
+   "duration": 9.6,
+   "loop": true,
+   "license": "generated"
+  },
+  "sound effects in the project": [
+   {
+    "name": "Notification chime",
+    "at": 5,
+    "volume": 0.8,
+    "license": "generated"
+   },
+   {
+    "name": "Impact",
+    "at": 7.3,
+    "volume": 0.8,
+    "license": "generated"
+   }
+  ],
+  "music settings": {
+   "src": "https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798435610172_i1wz9iqx.wav",
+   "name": "Rhythmic bed (loops)",
+   "volume": 0.5,
+   "duration": 9.6,
+   "at": 0,
+   "trimIn": 0,
+   "fadeIn": 0,
+   "fadeOut": 1.5,
+   "loop": true,
+   "muted": false,
+   "license": {
+    "kind": "generated",
+    "code": "generated",
+    "version": "",
+    "label": "Generated in your browser (original)",
+    "url": "",
+    "provider": "SmartVideo generator",
+    "title": "Rhythmic bed (loops)",
+    "creator": "SmartVideo",
+    "creatorUrl": "",
+    "sourceUrl": "",
+    "attributionRequired": false,
+    "shareAlike": false,
+    "attribution": "",
+    "modification": "Faded, looped, mixed with other audio"
+   }
+  },
+  "ducking settings": {
+   "on": true,
+   "amount": 0.35
+  },
+  "E1-mp4-voice-music-sfx: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (5 s)",
+  "E1 ffprobe": {
+   "size": 2527933,
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": 12.010667,
+   "bitrate": 1683791,
+   "v": {
+    "codec": "h264",
+    "w": 1280,
+    "h": 720,
+    "fps": 30,
+    "start": 0,
+    "dur": 12,
+    "pix": "yuvj420p"
+   },
+   "a": {
+    "codec": "aac",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0,
+    "dur": 12.010667
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "E2-mp4-music-duck-on-voice-muted: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (5 s)",
+  "E3-mp4-music-duck-off-voice-muted: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (5 s)",
+  "E4-webm-voice-music-sfx: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (5 s)",
+  "E4 ffprobe": {
+   "size": 1489873,
+   "container": "matroska,webm",
+   "duration": 12.02,
+   "bitrate": 991596,
+   "v": {
+    "codec": "vp9",
+    "w": 1280,
+    "h": 720,
+    "fps": 30,
+    "start": 0,
+    "dur": null,
+    "pix": "yuv420p"
+   },
+   "a": {
+    "codec": "opus",
+    "rate": 48000,
+    "ch": 2,
+    "start": -0.007,
+    "dur": null
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "E5-mp4-louder-finishing-pass: apply message": "Edits applied. Check the voice step: the voice sample comes from the new video. (7 s)",
+  "E5 ffprobe": {
+   "size": 2513785,
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": 12.011,
+   "bitrate": 1674321,
+   "v": {
+    "codec": "h264",
+    "w": 1280,
+    "h": 720,
+    "fps": 30,
+    "start": 0,
+    "dur": 12,
+    "pix": "yuvj420p"
+   },
+   "a": {
+    "codec": "aac",
+    "rate": 96000,
+    "ch": 2,
+    "start": 0,
+    "dur": 12.011
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "FFmpeg core was fetched for the finishing pass": true,
+  "edit.audio after reload": {
+   "music": "Rhythmic bed (loops)",
+   "sfx": 2,
+   "duck": {
+    "on": true,
+    "amount": 0.35
+   },
+   "louder": true
+  },
+  "sound effect positions found by cross-correlation (expected 5.0 and 7.3 s)": {
+   "E1": {
+    "notification": {
+     "at": 5,
+     "corr": 0.955
+    },
+    "impact": {
+     "at": 7.3,
+     "corr": 0.427
+    }
+   },
+   "E4": {
+    "notification": {
+     "at": 5,
+     "corr": 0.955
+    },
+    "impact": {
+     "at": 7.3,
+     "corr": 0.429
+    }
+   },
+   "E5": {
+    "notification": {
+     "at": 5,
+     "corr": 0.95
+    },
+    "impact": {
+     "at": 7.3,
+     "corr": 0.447
+    }
+   }
+  },
+  "speech found in E1": {
+   "at": 0.5,
+   "corr": 0.9965701720863807
+  },
+  "ducking depth: music under speech vs the same music without ducking, dB (expected about -9.1 dB for 35 %)": {
+   "speech 1 (0.9-3.1 s)": -9.11,
+   "gap (3.9-4.9 s)": 0.01,
+   "speech 2 (8.8-9.5 s)": -8.78
+  },
+  "music level in E3 (dBFS RMS): start, middle, after the loop joins, last 0.3 s": {
+   "first 0.5-1.5": -21.4,
+   "middle 4-5": -21,
+   "after seam 9.8-10.5": -23.4,
+   "last 11.7-12": -45.1
+  },
+  "loop repeat: correlation of the start of the track with the same stretch one loop (9.6 s) later, and with an unrelated stretch": {
+   "repeat": 1,
+   "control": 0.003
+  },
+  "E5 integrated loudness (LUFS)": -15.4,
+  "stream durations": {
+   "E1": {
+    "video": 12,
+    "audio": 12.010667
+   },
+   "E2": {
+    "video": 12,
+    "audio": 12.010667
+   },
+   "E3": {
+    "video": 12,
+    "audio": 12.010667
+   },
+   "E4": {
+    "video": null,
+    "audio": null
+   },
+   "E5": {
+    "video": 12,
+    "audio": 12.011
+   }
+  },
+  "E1 level (floor/voice dB)": {
+   "floorDb": -37.33302102969563,
+   "voiceDb": -12.026243864307713,
+   "windows": 230
+  },
+  "requests blocked by the stand-in network": [
+   "api /api/track/register-usage-point"
+  ]
+ }
+}

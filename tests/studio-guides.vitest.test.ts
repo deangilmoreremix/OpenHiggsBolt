@@ -96,7 +96,7 @@ describe('studio guides (public /studios pages)', () => {
 
   // SmartAgentSDR has no recorded walkthrough or screenshot yet (it is an add-on shown as a locked preview), so its guide has no video.
   // Remove it from this list once a tour is recorded.
-  const NO_TOUR_YET = new Set<string>(['smartsales', 'microdrama']); // every other studio has a how-to video
+  const NO_TOUR_YET = new Set<string>(['smartsales', 'microdrama', 'smartchat', 'smartreports']); // these have a demo but no narrated how-to yet
 
   it("plays the studio's own how-to video on every guide, with a real image, all existing in public/", () => {
     for (const g of guides) {
@@ -128,7 +128,7 @@ describe('studio guides (public /studios pages)', () => {
   it("adds the studio's short promo wherever one was made", () => {
     const promoFiles = fs.readdirSync(path.join(process.cwd(), 'public/demos')).filter((f) => f.endsWith('.mp4')).map((f) => f.replace('.mp4', ''));
     for (const id of promoFiles.filter((p) => p !== 'tour' && p !== 'personalization')) {
-      const g = guides.find((x) => x.studioId === id || (id === 'skills' && x.studioId === 'recipes') || (id === 'caption-studio' && x.studioId === 'clipping'));
+      const g = guides.find((x) => x.studioId === id || (id === 'skills' && x.studioId === 'recipes') || (id === 'agentsdr-promo' && x.studioId === 'agentsdr') || (id === 'caption-studio' && x.studioId === 'clipping'));
       expect(g, `no guide for promo ${id}`).toBeTruthy();
       const onGuide = id === 'caption-studio' ? g.videos.length : g.promo ? 1 : 0;
       expect(onGuide, `${id} promo not on its guide`).toBeGreaterThan(0);

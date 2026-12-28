@@ -16,6 +16,7 @@
 import { ICON_KEYS } from '../siteIcons.js';
 import { rankAssetsForRole } from './assetIntel.js';
 import { cleanPhone, contrastRatio } from '../templates.js';
+import { planBrandColours } from './brand.js';
 import { assetKey, ratingLabel } from './businessProfile.js';
 import { videoPlayerSource, videoKindLabel, offerStatus, offerIsLive, offerStatusLabel, validatePhone, countryHint, contactDisplay, PROVIDER_LABEL } from './factUtils.js';
 import { plainText, httpsLink } from './profileBlocks.js';
@@ -155,11 +156,11 @@ export function buildProposals(profile, puckData, opts = {}) {
     add({ path: `${lp.id}#logo`, label: lp.slot === 'header' ? 'Menu bar: logo' : `${LOGO_SLOT_LABEL[lp.slot]}: logo`, group: 'brand', next: lp.props.logo, source: provenanceOf(a?.provenance), itemIds: [lp.assetId], also,
       warnings: hand ? ['This replaces a logo address you put in this design.'] : [], notes: lp.warnings, logo: { slot: lp.slot, assetId: lp.assetId, by: lp.by, reason: lp.reason, backing: lp.props.logoBacking || '' } });
   });
-  const accent = (profile?.brand?.colors || []).find((c) => HEX6.test(c));
-  if (accent && puckData?.root?.props) {
-    const bg = HEX6.test(puckData.root.props.background || '') ? puckData.root.props.background : '#ffffff';
-    const low = contrastRatio(accent, bg) < 3;
-    add({ path: 'root#accent', label: 'Page accent colour', group: 'brand', next: accent.toLowerCase(), source: provenanceOf({ ...biz.name, method: 'css', kind: 'observed' }), warnings: low ? [`Low contrast with the page background (${contrastRatio(accent, bg).toFixed(1)}:1). Buttons may be hard to read.`] : [] });
+  const offColours = (profile?.brand?.rejectedColors || []).map((x) => String(x).toLowerCase());
+  const colourPlan = planBrandColours((profile?.brand?.colors || []).filter((c) => !offColours.includes(String(c).toLowerCase())), puckData?.root?.props || {});
+  if (colourPlan.accent && puckData?.root?.props) {
+    // VP-025: a site colour that already reads is used as is; otherwise the primary colour is darkened (or lightened on a dark page) just enough to reach 3:1.
+    add({ path: 'root#accent', label: 'Page accent colour', group: 'brand', next: colourPlan.accent.toLowerCase(), source: provenanceOf({ ...biz.name, method: 'css', kind: 'observed' }), warnings: colourPlan.adjusted ? [`Your site colour ${colourPlan.from} was too hard to read on this page, so it was adjusted to ${colourPlan.accent} (${colourPlan.contrast}:1).`] : [] });
   }
 
   // ---- headline and description (observed text first, clearly labelled suggestion otherwise)

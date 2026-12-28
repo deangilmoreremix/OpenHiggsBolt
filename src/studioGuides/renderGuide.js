@@ -215,6 +215,7 @@ export function topBar() {
   return `<header class="sg-top"><div class="sg-wrap">
   <a class="sg-logo" href="/">SmartVideo <span>GO</span></a>
   <nav aria-label="Main">
+    <a href="/outcomes/" class="hide-sm">Outcomes</a>
     <a href="/studios/" class="hide-sm">All studio guides</a>
     <a href="/studio" class="hide-sm">Open the app</a>
     <a href="/sign-up" class="sg-btn primary">Get started</a>

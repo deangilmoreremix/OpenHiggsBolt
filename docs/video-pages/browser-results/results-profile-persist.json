@@ -1,0 +1,194 @@
+{
+  "checks": [
+    {
+      "vp": [
+        "VP-027",
+        "VP-031"
+      ],
+      "name": "the page is stored with config.businessProfile (the reviewed profile), and config.imports stays a plain list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006",
+        "VP-027"
+      ],
+      "name": "stored: picture rights and approval decisions (owned + approved, third party not usable, unreviewed untouched)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-011",
+        "VP-027"
+      ],
+      "name": "stored: the quote the owner confirmed is granted + approved; the other quote is neither",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003",
+        "VP-027"
+      ],
+      "name": "stored: approved facts (name, tagline, phone) and the unapproved email are all kept for review, with where they came from",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-031"
+      ],
+      "name": "stored: revision and profileRevision are numbers the server keeps",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-031"
+      ],
+      "name": "stored size stays under the 60 KB cap",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "no page errors while creating",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-031",
+        "VP-027"
+      ],
+      "name": "after a reload the saved profile is back: business name, the website and the version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-011",
+        "VP-027"
+      ],
+      "name": "after a reload the quote permission and the \"use\" choice are back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-011"
+      ],
+      "name": "the quote nobody agreed to show is still not usable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-015",
+        "VP-027"
+      ],
+      "name": "approved business facts still drive the proposals (the Changes list is built from the restored approvals)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-032"
+      ],
+      "name": "Refresh from website after a reload reads the SAVED address and compares with the saved profile",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-032",
+        "VP-031"
+      ],
+      "name": "saved after the refresh: the version went up, new items wait for approval, approvals and quote permission survive, the owner's phone is the new one",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-032"
+      ],
+      "name": "a refresh never writes into the page itself",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-001"
+      ],
+      "name": "no page errors on reload and refresh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-031"
+      ],
+      "name": "a second reload shows the refreshed version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-011",
+        "VP-031"
+      ],
+      "name": "withdrawing permission is saved: not granted, not approved; the version went up",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-011",
+        "VP-031"
+      ],
+      "name": "and after another reload the permission is still withdrawn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-006",
+        "VP-011"
+      ],
+      "name": "the server publish gate reads the saved profile: step 3 withdrew the permission for the quote that is on the page, so publishing is refused for that reason (not for a picture)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-031"
+      ],
+      "name": "the stored profile does contain the private research (so the next check means something)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-003",
+        "VP-011",
+        "VP-006",
+        "VP-031"
+      ],
+      "name": "the public page (HTML and its data) has none of the saved profile: no private facts, unapproved or withdrawn quotes, unreviewed or third-party pictures, no profile keys",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-013"
+      ],
+      "name": "positive control: the page is real (shows the approved business name)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

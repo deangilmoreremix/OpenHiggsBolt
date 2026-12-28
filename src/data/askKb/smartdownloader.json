@@ -128,7 +128,8 @@
       "explanation": "In the embedded SmartDownloader app, Home > Add URL > Fetch shows the title, thumbnail, channel, length and every format with its size, in Video and Audio tabs. Download adds the file to a queue with live progress. A finished download gets a transcript (Whisper Tiny on the server) with a speakers bar, a search box, and export to TXT, MD, SRT or VTT. The AI summary, Chat and Translate tabs need your own OpenAI key, which is kept in your browser only.",
       "whyToUse": "Get the soundtrack or video from a link and read or search what was said.",
       "inputRequired": "A link to a public video you have the right to use.",
-      "restrictions": "Music and sound effects can come out as noise in the transcript. Some links, such as archive.org pages and bare .mp4 file links, fail to Fetch."
+      "restrictions": "Music and sound effects can come out as noise in the transcript. Some links, such as archive.org pages and bare .mp4 file links, fail to Fetch.",
+      "details": "In the embedded SmartDownloader app, go to Home, choose Add URL and click Fetch. It shows the title, thumbnail, channel and length, and every format with its size, in Video and Audio tabs. Click Download to add the file to a queue with live progress. A finished download gets a transcript (Whisper Tiny on the server) with a speakers bar, a search box, and export to TXT, MD, SRT or VTT. The AI summary, Chat and Translate tabs need your own OpenAI key, which is kept in your browser only.\n\nUse it to get the soundtrack or video from a link and read or search what was said. It needs a link to a public video you have the right to use. Music and sound effects can come out as noise in the transcript. Some links, such as archive.org pages and bare .mp4 file links, fail to Fetch."
     }
   ],
   "howToUse": "Open SmartDownloader at /studio/smartdownloader. Paste a link you have the right to use into the Media link box and click Analyze. Then choose Quick Download for the whole file (Type and Quality) or Clip for a section (Start and End).\n\nTick I have permission to download and reuse this content, then click Download or Download clip. Watch the progress in History. When it shows Completed, click Add to Library or Save to device.",
@@ -736,6 +737,15 @@
       "notConfirmed": [
         "Which settings apply to your plan."
       ]
+    },
+    {
+      "feature": "Embedded app: Fetch, download queue and transcripts",
+      "steps": [
+        "In the embedded app, go to Home, choose Add URL, paste the link and press Fetch.",
+        "Pick a format from the Video or Audio tab and press Download.",
+        "When the download finishes, open its transcript, search it and export it as TXT, MD, SRT or VTT."
+      ],
+      "tip": "Only download videos you have the right to use."
     }
   ],
   "advancedFeatureExplanations": [

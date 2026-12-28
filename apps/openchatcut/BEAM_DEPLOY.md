@@ -35,7 +35,9 @@ beam whoami
 From `apps/openchatcut`:
 
 ```bash
-# 1. First deploy. Prints the service URL, e.g. https://<id>-5199.app.beam.cloud
+# 1. First deploy. Prints a per-version URL (https://<id>-5199.app.beam.cloud).
+#    That one goes inactive on the next redeploy. Use the stable address instead:
+#    https://smartchat-go-<hash>-latest-5199.app.beam.cloud (shown by `beam deployment list`).
 beam deploy --dockerfile Dockerfile.beam --name smartchat-go --port 5199 \
   --cpu 2 --memory 4Gi --cpu-tier shared \
   --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
@@ -44,17 +46,17 @@ beam deploy --dockerfile Dockerfile.beam --name smartchat-go --port 5199 \
   --rollout replace
 ```
 
-Copy the printed URL, then redeploy with it set so the editor trusts its own
-public address:
+Copy the stable `-latest-` address (not the per-version one), then redeploy with it
+set so the editor trusts its own public address:
 
 ```bash
-# 2. Same command plus the URL from step 1
+# 2. Same command plus the stable URL from step 1
 beam deploy --dockerfile Dockerfile.beam --name smartchat-go --port 5199 \
   --cpu 2 --memory 4Gi --cpu-tier shared \
   --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600 \
   --disk smartchat-go-data:/home/node/.openchatcut:10Gi \
   --env OPENCHATCUT_ALLOWED_HOSTS=.app.beam.cloud \
-  --env OPENCHATCUT_EDITOR_URL=https://<id>-5199.app.beam.cloud \
+  --env OPENCHATCUT_EDITOR_URL=https://smartchat-go-<hash>-latest-5199.app.beam.cloud \
   --rollout replace
 beam deployment list
 beam logs smartchat-go
@@ -72,11 +74,12 @@ old version is stopped first; expect a short outage on each redeploy.
 
 ## Connect the host app
 
-Set this where the host app is built or configured, using the URL from step 1, then
-redeploy the host:
+Set this where the host app is built or configured, using the stable `-latest-` URL,
+then rebuild the host (a `NEXT_PUBLIC_` value is read at build time).
+go.smartvid.app (Netlify project `marvelous-strudel-a6dc23`) has it set for production:
 
 ```bash
-NEXT_PUBLIC_SMARTCHAT_URL=https://<id>-5199.app.beam.cloud   # OpenHiggsBolt env
+NEXT_PUBLIC_SMARTCHAT_URL=https://smartchat-go-d7607cf-latest-5199.app.beam.cloud   # OpenHiggsBolt env
 ```
 
 The Content-Security-Policy in `middleware.js` allows this URL in `frame-src` once the

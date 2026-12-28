@@ -18,6 +18,8 @@ export type LibraryMedia = {
   thumbnail_url?: string | null
   studio?: string
   created_at: string
+  /** The provider link an account copy was made from (the asset library keeps that one). */
+  sourceUrl?: string
 }
 
 type Kind = 'video' | 'image'
@@ -47,19 +49,29 @@ export async function listLibraryMedia({ kinds = ['video', 'image'], limit = 60 
         .filter((a) => (a?.type === 'video' || a?.type === 'image') && kinds.includes(a.type))
         .map((a): LibraryMedia => ({
           id: String(a.id ?? a.url ?? ''), url: String(a.url ?? ''), kind: a.type, name: String(a.prompt || '').slice(0, 80),
-          thumbnail_url: a.thumbnail_url ?? null, studio: a.studio, created_at: String(a.timestamp ?? ''),
+          thumbnail_url: a.thumbnail_url ?? null, studio: a.studio, created_at: String(a.created_at ?? a.timestamp ?? ''),
+          // Only a copy the server confirmed it made (`stored`) may stand in for the provider link it names.
+          sourceUrl: a.parameters?.stored === true && typeof a.parameters?.source_url === 'string' ? a.parameters.source_url : undefined,
         }))
     })
     .catch(() => [] as LibraryMedia[])
 
   const [assets, account] = await Promise.all([fromAssets, fromAccount])
+  // An account copy is stored under a durable address and remembers the provider link it came from (the asset library
+  // keeps the provider link, which can expire). Keep the durable address and the asset's file name for such a pair.
+  const durableFor = new Map<string, LibraryMedia>()
+  for (const item of account) if (item.sourceUrl) durableFor.set(`${item.kind}:${item.sourceUrl}`, item)
   const seen = new Set<string>()
   const merged: LibraryMedia[] = []
-  // Assets first so an upload keeps its file name when the account list has the same link.
-  for (const item of [...assets, ...account]) {
-    if (!item.url || seen.has(item.url)) continue
+  const add = (item: LibraryMedia) => {
+    if (!item.url || seen.has(item.url)) return
     seen.add(item.url)
     merged.push(item)
   }
+  for (const item of assets) {
+    const durable = durableFor.get(`${item.kind}:${item.url}`)
+    add(durable ? { ...durable, name: item.name || durable.name, created_at: item.created_at || durable.created_at } : item)
+  }
+  for (const item of account) if (!(item.sourceUrl && seen.has(item.sourceUrl))) add(item)
   return merged.sort((a, b) => when(b) - when(a)).slice(0, limit * kinds.length)
 }

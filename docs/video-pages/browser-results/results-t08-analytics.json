@@ -1,0 +1,230 @@
+{
+  "generatedAt": "2026-12-23T16:18:32.390Z",
+  "standIn": [
+    "Supabase REST (stand-in server, in memory)",
+    "shared lead-capture function (stand-in: records the request, delivers nothing)",
+    "Clerk signed out (dummy keys)",
+    "owner API routes answered in the browser from the rows the real public routes stored (the real owner-only check is in the vitest suite)"
+  ],
+  "total": 22,
+  "failed": 0,
+  "checks": [
+    {
+      "vp": [
+        "VP-091"
+      ],
+      "name": "every visitor loaded the page with no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092"
+      ],
+      "name": "page views: 6 views stored (5 visitors, one of them reloaded); Do Not Track visitor stored nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092"
+      ],
+      "name": "unique visitors: 5 visit sessions recorded a view (the reload did not add a visitor)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094"
+      ],
+      "name": "video plays: 3 plays stored (v1, v2, v6); the DNT visitor played with nothing stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094"
+      ],
+      "name": "video completion: exactly 1 visitor (v1) finished the video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094"
+      ],
+      "name": "milestones: 25% reached by v1 and v2 at least, 100% by v1 only; 75% implies the earlier ones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094"
+      ],
+      "name": "button clicks: 1 (v1 \"Learn more\"); booking and purchase links are NOT button clicks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094"
+      ],
+      "name": "booking clicks: 1 stored on its own kind; purchase clicks: 2 stored as purchase-N, none of them also a plain button click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092"
+      ],
+      "name": "leads: 2 successful form submissions stored, 2 server-written lead events (one per stored lead)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091"
+      ],
+      "name": "both leads got the thank-you",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094",
+        "VP-095"
+      ],
+      "name": "card Views = stored page views (6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094",
+        "VP-095"
+      ],
+      "name": "card Unique visitors = distinct stored visit sessions with a view (5)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094",
+        "VP-095"
+      ],
+      "name": "cards Plays 3, Completed 1, Button clicks 1, Leads 2 equal the stored events",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094",
+        "VP-095"
+      ],
+      "name": "card Completion rate = 1 of 3 plays (33.3%); Lead conversion rate = 2 leads of 6 views (33.3%)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094",
+        "VP-095"
+      ],
+      "name": "card People (personal links) = 1 (the ?c= visitor)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094",
+        "VP-095"
+      ],
+      "name": "Clicks table: button 1, booking 1, purchase 2 (booking and purchase kept apart)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094",
+        "VP-095"
+      ],
+      "name": "Milestones table: finished (100%) = 1 visit; each milestone equals the stored sessions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094",
+        "VP-095"
+      ],
+      "name": "the dashboard says clicks are not bookings or sales, and shows no confirmed numbers (no integration)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-092",
+        "VP-094",
+        "VP-095"
+      ],
+      "name": "the dashboard shows no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091",
+        "VP-095"
+      ],
+      "name": "a forged \"lead\", booking or purchase confirmation sent by a browser is refused and stores nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091"
+      ],
+      "name": "the same events sent twice (a retry or a beacon resend) are stored once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "vp": [
+        "VP-091"
+      ],
+      "name": "the owner routes (stats, interactions) refuse a visitor who is not signed in",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

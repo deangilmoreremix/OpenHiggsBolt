@@ -62,6 +62,12 @@ function Preview({ tpl, data, width, height, measure, sizes, assets }: { tpl: Th
   return <canvas ref={ref} width={pxW} height={pxH} aria-label={`${tpl.name} preview`} className="block rounded-md" style={{ width: cssW, maxWidth: '100%', height: 'auto', aspectRatio: `${width} / ${height}`, background: '#000' }} />;
 }
 
+/** The two ThumbData values the form has no field for, kept as handed in (a finished audit's place and second brand colour) and cleaned: place trimmed, colour only if it is a hex. */
+export function handedFields(d?: Partial<ThumbData>): { location: string; accentColor: string } {
+  const c = d?.accentColor ?? '';
+  return { location: (d?.location ?? '').trim(), accentColor: /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c) ? c : '' };
+}
+
 export default function PersonalizePanel({ width, height, measure, initialData, onApply, editStamp }: PersonalizePanelProps) {
   const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', secondaryColor: initialData?.secondaryColor ?? '', accentColor: initialData?.accentColor ?? '', landingUrl: '' });
   const [brandNote, setBrandNote] = useState<string | null>(null);
@@ -188,8 +194,10 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       industry: f.industry.trim(), offer: f.offer.trim(), cta: f.cta.trim(), brandColor: hex, secondaryColor: isHex(f.secondaryColor) ? f.secondaryColor : '', accentColor: isHex(f.accentColor) ? f.accentColor : '', brandFont: fontFamily,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
       photoUrls: pics.photo ? [pics.photo.src] : [], qrUrl: qr,
+      // The form has no fields for these two, so values handed in (a finished audit's place and second brand colour) are kept as given instead of being blanked.
+      ...handedFields(initialData),
     }, m, sb);
-  }, [form, pics, qr, fontFamily, mode, senderColor, senderSecond, senderAccent, coPos]);
+  }, [form, pics, qr, fontFamily, mode, senderColor, senderSecond, senderAccent, coPos, initialData]);
   const blank: ThumbData = useMemo(() => ({ ...SAMPLE_DATA, isSample: false, firstName: '', lastName: '', fullName: '', businessName: '', website: '', domain: '', offer: '', cta: '', durationSeconds: null, location: '' }), []);
   const hasAny = Object.values(form).some(Boolean) || Object.keys(pics).length > 0;
   /** What is applied: only the contact's own values. */

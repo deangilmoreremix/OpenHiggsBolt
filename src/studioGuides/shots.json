@@ -236,6 +236,22 @@
    "Personalize for": {
     "src": "/studio-guides/shots/video-pages/06-personalize-for.jpg",
     "caption": "The \"Choose a landing page\" window with its library, upload and link boxes and the \"Personalize for\" box, which says no customer is found yet."
+   },
+   "Featured item and video": {
+    "src": "/studio-guides/shots/video-pages/07-featured-item-standin.jpg",
+    "caption": "The Featured item and Video pickers in the page editor, showing approved products and services. Stand-in sample data (Bella Bistro), not a live business."
+   },
+   "Bulk personalized pages": {
+    "src": "/studio-guides/shots/video-pages/08-bulk-pages-standin.jpg",
+    "caption": "Prepare a campaign: each personal page is reviewed and approved before it is saved. Stand-in sample businesses."
+   },
+   "Share card and QR download": {
+    "src": "/studio-guides/shots/video-pages/09-share-card-qr-standin.jpg",
+    "caption": "Branded sharing pictures: the social card and QR downloads, as PNG or SVG. Stand-in sample page."
+   },
+   "Booking and purchase clicks": {
+    "src": "/studio-guides/shots/video-pages/10-analytics-standin.jpg",
+    "caption": "The Analytics tab headline numbers and visit funnel. Stand-in sample numbers, not real traffic."
    }
   }
  }
