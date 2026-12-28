@@ -1,5 +1,5 @@
 /**
- * POST /api/smartcut/session: only a paying customer (or the super user) gets a one-use URL on the hosted SmartChat editor.
+ * POST /api/smartcut/session: only a paying customer (or the super user) gets a one-use token for the hosted SmartChat editor.
  * Tokens are checked with the editor gate's own verifier (apps/openchatcut/hosted/token.mjs), so the two sides cannot drift apart.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -94,13 +94,12 @@ describe('POST /api/smartcut/session', () => {
     }
   })
 
-  it('gives the customer an exchange URL the gate accepts', async () => {
+  it('gives the customer the sign-in address and a token the gate accepts', async () => {
     const res = await POST()
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
-    const { url } = await res.json()
-    expect(url.startsWith(`${ORIGIN}/_gate/exchange?token=`)).toBe(true)
-    const token = new URL(url).searchParams.get('token')
+    const { url, token } = await res.json()
+    expect(url).toBe(`${ORIGIN}/_gate/exchange`)
     expect(verifyToken(token, SECRET, ORIGIN)?.sub).toBe('user_123')
     expect(verifyToken(token, SECRET, 'https://other-editor.example.test')).toBeNull()
   })

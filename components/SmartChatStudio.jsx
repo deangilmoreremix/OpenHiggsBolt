@@ -5,8 +5,9 @@
 //
 // OpenChatCut is a Vite app with a Node server (project store, agent, export) and root-relative URLs for its models and fonts, so it cannot
 // be served under a path of this app. It runs on its own origin (Beam, behind the sign-in gate in apps/openchatcut/hosted) and is framed
-// here. On a deployed site the frame address comes from POST /api/smartcut/session and is loaded only when this tab is opened; the editor
-// is taken out of the page when nobody is using it, because its server sleeps only when no page asks it for anything.
+// here. On a deployed site the frame address and a one-use sign-in token come from POST /api/smartcut/session, only when this tab is
+// opened; the token goes to the gate's sign-in page by postMessage, never in the address. The editor is taken out of the page when
+// nobody is using it, because its server sleeps only when no page asks it for anything.
 // middleware.js adds the editor's origin to the CSP frame-src. Local development frames NEXT_PUBLIC_SMARTCHAT_URL (or localhost) directly.
 // This tab reads nothing of the editor's projects or media: it only listens for "I am in use" and "I am busy".
 //
@@ -86,7 +87,7 @@ function Editor({ projectId, devUrl, isLoaded, userId, sessionId, openSignIn, op
   const latest = useRef({});
   latest.current = { userId, sessionId, projectId, devUrl, openUpgradeModal };
   // What the timers and listeners read: none of it is drawn.
-  const state = useRef({ ticket: 0, origin: '', busy: false, lastInput: 0, hiddenSince: null, timers: [], openedFor: undefined, refused: null, revealed: false });
+  const state = useRef({ ticket: 0, origin: '', busy: false, lastInput: 0, hiddenSince: null, timers: [], openedFor: undefined, refused: null, revealed: false, token: '', signingIn: false });
 
   const identity = () => (latest.current.userId ? `${latest.current.userId}|${latest.current.sessionId ?? ''}` : '');
 
@@ -99,6 +100,7 @@ function Editor({ projectId, devUrl, isLoaded, userId, sessionId, openSignIn, op
     s.origin = '';
     s.busy = false;
     s.revealed = false;
+    s.token = '';
     setRevealed(false);
     return s.ticket;
   }, []);
@@ -110,13 +112,16 @@ function Editor({ projectId, devUrl, isLoaded, userId, sessionId, openSignIn, op
     show('signin');
   }, [show]);
 
-  const frame = useCallback((url) => {
+  /** `oneUse` is the sign-in token. It never goes into an address: whoever could choose one would sign anybody in as themselves. */
+  const frame = useCallback((url, oneUse = '') => {
     const s = state.current;
     const { projectId: project } = latest.current;
     s.origin = editorOriginOf(url);
+    s.token = oneUse; // for the editor's sign-in page, which is in the frame first and asks for it
+    s.signingIn = oneUse !== ''; // until that page has said that the editor comes next
     s.lastInput = Date.now();
     s.hiddenSince = document.visibilityState === 'hidden' ? s.lastInput : null;
-    // The editor routes by URL hash (#/editor/<id>), which survives the gate's redirect after the sign-in exchange.
+    // The editor routes by URL hash (#/editor/<id>), which the gate's sign-in page keeps.
     setView({ kind: 'frame', key: s.ticket, src: project ? `${url}#/editor/${encodeURIComponent(project)}` : url });
     s.timers = [
       // The editor may answer health.pong; nothing waits for it.
@@ -126,7 +131,7 @@ function Editor({ projectId, devUrl, isLoaded, userId, sessionId, openSignIn, op
     ];
   }, [show]);
 
-  /** Gets the editor's address and loads it. Every Retry and Resume signs in again: the address works once. */
+  /** Gets the editor's address and loads it. Every Retry and Resume signs in again: the token works once. */
   const open = useCallback(async function open() {
     const s = state.current;
     const mine = unframe();
@@ -151,9 +156,9 @@ function Editor({ projectId, devUrl, isLoaded, userId, sessionId, openSignIn, op
     if (mine !== s.ticket) return;
     // Someone else signed in while we were asking: never show them this editor.
     if (latest.current.userId !== user) { open(); return; }
-    if (status === 200 && editorOriginOf(answer.url)) {
+    if (status === 200 && editorOriginOf(answer.url) && typeof answer.token === 'string' && answer.token) {
       rememberSmartcutSession(editorOriginOf(answer.url), user);
-      frame(answer.url);
+      frame(answer.url, answer.token);
     } else if (status === 401) {
       askSignIn();
     } else if (status === 403) {
@@ -187,7 +192,7 @@ function Editor({ projectId, devUrl, isLoaded, userId, sessionId, openSignIn, op
 
   const reveal = useCallback(() => {
     const s = state.current;
-    if (!s.origin) return;
+    if (!s.origin || s.signingIn) return;
     s.revealed = true;
     setRevealed(true);
   }, []);
@@ -209,6 +214,13 @@ function Editor({ projectId, devUrl, isLoaded, userId, sessionId, openSignIn, op
       if (!s.origin || event.origin !== s.origin || event.source !== iframeRef.current?.contentWindow) return;
       const data = event.data;
       if (!data || typeof data !== 'object') return;
+      if (data.type === 'smartcut.exchange' && s.token) {
+        const token = s.token;
+        s.token = '';
+        event.source.postMessage({ type: 'smartcut.token', token }, s.origin);
+      }
+      if (data.type === 'smartcut.signed-in') s.signingIn = false;
+      if (data.type === 'smartcut.refused') { show('failed'); return; }
       if (data.type === 'studio.ready' || data.type === 'health.pong') reveal();
       if (data.type === 'smartcut.active') onInput();
       if (data.type === 'smartcut.busy') {

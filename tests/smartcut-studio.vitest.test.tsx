@@ -17,7 +17,7 @@ import SmartCutSignOut from '../components/SmartCutSignOut'
 import { rememberSmartcutSession, smartcutUserChanged } from '../src/lib/smartcutSession'
 
 const EDITOR = 'https://editor.example.test'
-const SESSION = `${EDITOR}/_gate/exchange?token=abc`
+const SESSION = `${EDITOR}/_gate/exchange`
 const LOGOUT = [`${EDITOR}/_gate/logout`, { method: 'POST', credentials: 'include', mode: 'no-cors', keepalive: true }]
 const MIN = 60_000
 
@@ -49,6 +49,13 @@ const logouts = () => fetchImpl.mock.calls.filter(([url]) => String(url).endsWit
 async function say(data: unknown, { origin = EDITOR, source = frame()!.contentWindow as Window } = {}) {
   await act(async () => { window.dispatchEvent(new window.MessageEvent('message', { data, origin, source })) })
 }
+/** What the gate's page and then the editor do in the frame. */
+async function signIn() {
+  await say({ type: 'smartcut.exchange' })
+  await say({ type: 'smartcut.signed-in' })
+  fireEvent.load(frame()!)
+  await wait(200)
+}
 async function setHidden(hidden: boolean) {
   Object.defineProperty(document, 'visibilityState', { configurable: true, value: hidden ? 'hidden' : 'visible' })
   await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
@@ -64,7 +71,7 @@ beforeEach(() => {
   answers = []
   fetchImpl = vi.fn(async (url: string) => {
     if (url !== '/api/smartcut/session') return new Response(null)
-    const [status, body] = answers.shift() ?? [200, { url: SESSION }]
+    const [status, body] = answers.shift() ?? [200, { url: SESSION, token: `token-${sessionRequests().length}` }]
     return new Response(JSON.stringify(body), { status })
   })
   vi.stubGlobal('fetch', fetchImpl)
@@ -175,7 +182,7 @@ describe('SmartChat: opening', () => {
   })
 
   it('refuses to frame an address that is not https', async () => {
-    answers = [[200, { url: 'javascript:alert(1)' }]]
+    answers = [[200, { url: 'javascript:alert(1)', token: 'x' }]]
     await mount()
     expect(frame()).toBeNull()
     expect(text()).toContain('SmartChat did not load')
@@ -190,12 +197,45 @@ describe('SmartChat: opening', () => {
 
   it('reveals the frame once it loads and then leaves it alone', async () => {
     await mount()
-    expect(text()).toContain('Loading SmartChat')
-    fireEvent.load(frame()!)
+    fireEvent.load(frame()!) // the gate's sign-in page
     await wait(200)
+    expect(text()).toContain('Loading SmartChat')
+    await signIn()
     expect(text()).not.toContain('Loading SmartChat')
     await wait(60_000)
     expect(src()).toBe(SESSION)
+  })
+
+  it('gives the token to the gate\'s page only when it asks, once, and never in an address', async () => {
+    await mount()
+    expect(src()).not.toContain('token')
+    const posted = vi.spyOn(frame()!.contentWindow as Window, 'postMessage')
+    await say({ type: 'smartcut.exchange' }, { origin: 'https://evil.example.test' })
+    await say({ type: 'smartcut.exchange' }, { source: window })
+    expect(posted).not.toHaveBeenCalled()
+    await say({ type: 'smartcut.exchange' })
+    await say({ type: 'smartcut.exchange' })
+    expect(posted.mock.calls).toEqual([[{ type: 'smartcut.token', token: 'token-1' }, EDITOR]])
+  })
+
+  it('shows the error with Retry when the token is refused; Retry brings a new token', async () => {
+    await mount()
+    await say({ type: 'smartcut.exchange' })
+    await say({ type: 'smartcut.refused' })
+    expect(frame()).toBeNull()
+    expect(text()).toContain('SmartChat did not load')
+    await click('Retry')
+    const posted = vi.spyOn(frame()!.contentWindow as Window, 'postMessage')
+    await signIn()
+    expect(posted.mock.calls[0]).toEqual([{ type: 'smartcut.token', token: 'token-2' }, EDITOR])
+    expect(text()).not.toContain('Loading SmartChat')
+  })
+
+  it('does not frame an address that came without a token', async () => {
+    answers = [[200, { url: SESSION }]]
+    await mount()
+    expect(frame()).toBeNull()
+    expect(text()).toContain('SmartChat did not load')
   })
 
   it('closes the editor and ends its session on sign-out, and opens a new one for another account', async () => {
@@ -219,8 +259,7 @@ describe('SmartChat: opening', () => {
 describe('SmartChat: pause', () => {
   async function open() {
     await mount()
-    fireEvent.load(frame()!) // a frame that never loads is given up on after 30 seconds
-    await wait(200)
+    await signIn() // a frame that never loads is given up on after 30 seconds
   }
 
   it('pauses after 5 minutes hidden, and Resume signs in again', async () => {

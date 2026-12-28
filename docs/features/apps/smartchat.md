@@ -49,7 +49,9 @@ The editor is a Vite app with a Node server and root-relative URLs, so it cannot
 origin, behind a sign-in gate (`apps/openchatcut/hosted/`) that starts one editor per user, so each customer sees only their own projects,
 media, keys and jobs.
 
-- The tab asks `POST /api/smartcut/session` for a one-use address, only when it is opened. Paid users only: the super user, or a purchase row
+- The tab asks `POST /api/smartcut/session` for the sign-in address and a one-use token, only when it is opened. It frames the address
+  (`/_gate/exchange`) and gives the token to that page by postMessage. The token is never in an address, because whoever can choose the
+  address of a frame on the site could then sign their own editor in there. Published pages (`/p/...`) may not frame the editor at all. Paid users only: the super user, or a purchase row
   whose status is `active` or `lifetime` with at least one entitlement. Base SmartVideo GO access (every free account) is not enough.
   401 asks the viewer to sign in, 403 shows the upgrade window (it sells SmartVideo GO), 503 says it is not available yet.
 - The editor is taken out of the page after 5 minutes hidden or 15 minutes without input (not while an export or upload runs), and the tab
