@@ -438,6 +438,21 @@ customTools.push(
   { name: 'photo_studio_history', risk: 'read', description: 'Your Photo Studio results.', input: { brand_id: z.string().max(80).optional(), page: z.number().int().min(1).optional(), page_size: z.number().int().min(1).max(100).optional() }, run: (a, client) => ps(client, 'GET', { query: { brand_id: a.brand_id, page: a.page, pageSize: a.page_size } }) },
 );
 
+// ── VFX Studio (the app's own routes, with your saved generation key) and option lists the studios show ───────────
+const vfxCall = (client, route, method, extra) => studio(client, 'vfx', { route, method, ...extra });
+customTools.push(
+  { name: 'vfx_effects_list', risk: 'read', description: 'The VFX Studio effect presets by category (AI Effects, Motion Controls, VFX). Pass one of these names as `effect` to vfx_generate. Free.', input: {}, run: (a, client) => studio(client, 'builders', { action: 'vfx_effects' }) },
+  {
+    name: 'vfx_generate',
+    description: 'Apply a VFX Studio effect to an image (starts a job; check it with vfx_status). Uses your own generation key.',
+    input: { image_url: z.string().url().describe('The picture to apply the effect to'), effect: z.string().min(1).max(100).describe('An effect name from vfx_effects_list'), prompt: z.string().max(1000).optional(), aspect_ratio: z.string().max(10).optional(), resolution: z.string().max(10).optional(), quality: z.string().max(10).optional(), duration: z.number().optional() },
+    run: (a, client) => vfxCall(client, 'generate', 'POST', { body: { image_url: a.image_url, effect: a.effect, prompt: a.prompt, aspect_ratio: a.aspect_ratio, resolution: a.resolution, quality: a.quality, duration: a.duration } }),
+  },
+  { name: 'vfx_status', risk: 'read', description: 'Check a VFX job started with vfx_generate.', input: { request_id: ID }, run: (a, client) => vfxCall(client, 'status', 'GET', { query: { id: a.request_id } }) },
+  { name: 'vfx_cancel', description: 'Stop waiting for a VFX job (best effort; the provider may still finish it).', input: { request_id: ID }, run: (a, client) => vfxCall(client, 'cancel', 'POST', { body: { request_id: a.request_id } }) },
+  { name: 'photo_studio_styles', risk: 'read', description: 'The Photo Studio categories and the styles each offers. Pass a category and style to photo_studio_generate. Free.', input: {}, run: (a, client) => studio(client, 'builders', { action: 'photo_styles' }) },
+);
+
 customTools.push({
   name: 'usage_info', risk: 'read',
   description: 'Your SmartVideo GO account at a glance: generation credit balance.',

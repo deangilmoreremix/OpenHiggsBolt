@@ -5,7 +5,7 @@ The Live column comes from the smoke run against a deployed gateway with a real 
 
 No live run recorded yet.
 
-24 supported, 1 not exposed.
+24 supported, 0 controlled through tools, 1 not exposed.
 
 | Studio | Status | Tools / reason | Live |
 |---|---|---|---|
@@ -42,6 +42,7 @@ No live run recorded yet.
 | `image` | Text to image | `image_generate` |
 | `image` | Image to image / edit | `image_edit` |
 | `image` | Model search, cost estimate, balance | `search_models`, `get_model`, `estimate_cost`, `account_balance`, `usage_info` |
+| `image` | Quick-start prompts and enhancer tags | `prompt_starters` |
 | `video` | Text to video | `video_generate` |
 | `video` | Image to video | `video_from_image` |
 | `video` | Video to video | `video_to_video` |
@@ -58,6 +59,7 @@ No live run recorded yet.
 | `motion-control` | Motion control | `motion_control` |
 | `lipsync` | Lip sync | `lipsync` |
 | `cinema` | Cinematic stills and clips | `image_generate`, `video_generate`, `video_from_image` |
+| `cinema` | Camera, lens, focal length and aperture prompt builder | `cinema_options`, `cinema_prompt` |
 | `marketing` | Marketing ad | `marketing_ad` |
 | `recast` | Body swap / recast | `recast` |
 | `layers` | Image edits that make layers | `image_edit` |
@@ -72,6 +74,7 @@ No live run recorded yet.
 | `agents` | List agents and chat | `agents_list`, `agent_chat` |
 | `agents` | Create a persona agent | `agent_create` |
 | `vfx-studio` | VFX from an image | `video_from_image` |
+| `vfx-studio` | Effect presets (AI Effects, Motion Controls, VFX) and the effect job: list, generate, status, cancel | `vfx_effects_list`, `vfx_generate`, `vfx_status`, `vfx_cancel` |
 | `storyboard` | Generate shots | `image_generate`, `video_generate` |
 | `storyboard` | Edit the open storyboard: brief, name, aspect, duration, model, shots, characters, projects, export as data | `storyboard_get_state` (open tab), `storyboard_export_json` (open tab), `storyboard_set_brief` (open tab), `storyboard_set_project_name` (open tab), `storyboard_set_aspect_ratio` (open tab), `storyboard_set_episode_duration` (open tab), `storyboard_set_model` (open tab), `storyboard_add_shot` (open tab), `storyboard_update_shot` (open tab), `storyboard_move_shot` (open tab), `storyboard_remove_shot` (open tab), `storyboard_add_character` (open tab), `storyboard_update_character` (open tab), `storyboard_remove_character` (open tab), `storyboard_create_project` (open tab), `storyboard_switch_project` (open tab), `storyboard_delete_project` (open tab) |
 | `storyboard` | PDF and GIF downloads | not exposed: They need the browser file dialog. |
@@ -80,6 +83,7 @@ No live run recorded yet.
 | `design-agent` | Sessions, chat, jobs, assets, approve/reject, skills | `design_agent_session`, `design_agent_sessions`, `design_agent_chat`, `design_agent_job`, `design_agent_assets`, `design_agent_decide`, `design_agent_run_skill` |
 | `brand-studio` | Analyze a site, save brands (kept in the database, per owner), campaigns | `brand_analyze`, `brands_list`, `brand_save`, `campaign_generate`, `campaigns_list` |
 | `brand-studio` | Photo Studio | `photo_studio_generate`, `photo_studio_status`, `photo_studio_history` |
+| `brand-studio` | Photo Studio categories and styles | `photo_studio_styles` |
 | `zackd` | Trends, script, media steps | `zackd_trends`, `zackd_script`, `zackd_submit` |
 | `video-pages` | List, read, create, edit, publish, unpublish and delete pages; stats; recipients | `video_pages_list`, `video_pages_get`, `video_pages_create`, `video_pages_update`, `video_pages_publish`, `video_pages_unpublish`, `video_pages_delete`, `video_pages_stats`, `video_pages_contacts`, `video_pages_add_contacts`, `video_pages_remove_contact` |
 | `video-pages` | The visual page editor | not exposed: Dragging blocks in the page editor has no programmatic surface; pages are edited by their settings (title, poster, config). |

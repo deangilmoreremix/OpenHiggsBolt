@@ -6,12 +6,11 @@ import { panels, buttons, semantic, optionStyle } from '@/shared/styles/designTo
 import { useSmartVideoAccess, ENTITLEMENTS } from '@/access/SmartVideoAccessProvider';
 import PersonalizeVideoAction from '@/components/PersonalizeVideoAction';
 import type { StudioPersonalizeOptions } from '@/shared/personalization/studioEntry';
+import { PHOTO_STUDIO_CATEGORIES, stylesForCategory } from '@/src/lib/photoStudioStyles';
 
 export const dynamic = "force-dynamic";
 
-const CATEGORIES = [
-  'E-commerce', 'Lifestyle', 'Food & Beverage', 'Tech & Electronics', 'Beauty & Fashion', 'Health & Wellness'
-];
+const CATEGORIES: readonly string[] = PHOTO_STUDIO_CATEGORIES;
 
 export default function PhotoStudioPage() {
   const { requireEntitlement } = useSmartVideoAccess();
@@ -78,23 +77,7 @@ export default function PhotoStudioPage() {
     );
   };
 
-  const styles = [
-    'Studio White', 'Marble Clean', 'Dark Moody', 'Gradient Pop', 'Flat Lay',
-    'Urban Street', 'Golden Hour', 'Cozy Interior', 'Scandi Living', 'Café Scene',
-    'Restaurant Plated', 'Rustic Table', 'Bright & Fresh', 'Dark Kitchen', 'Flat Lay Food',
-    'Dark Techy', 'Clean Desk', 'Neon Glow', 'Blueprint', 'Holographic',
-    'Beauty Flat Lay', 'Skin Texture', 'Fashion Editorial', 'Pastel Minimal', 'Gold Luxury',
-    'Nature Organic', 'Spa Minimal', 'Active Sports', 'Clean Science', 'Sunrise Glow',
-  ];
-
-  const currentStyles = styles.filter((s) => {
-    if (category === 'E-commerce') return ['Studio White', 'Marble Clean', 'Dark Moody', 'Gradient Pop', 'Flat Lay'].includes(s);
-    if (category === 'Lifestyle') return ['Urban Street', 'Golden Hour', 'Cozy Interior', 'Scandi Living', 'Café Scene'].includes(s);
-    if (category === 'Food & Beverage') return ['Restaurant Plated', 'Rustic Table', 'Bright & Fresh', 'Dark Kitchen', 'Flat Lay Food'].includes(s);
-    if (category === 'Tech & Electronics') return ['Dark Techy', 'Clean Desk', 'Neon Glow', 'Blueprint', 'Holographic'].includes(s);
-    if (category === 'Beauty & Fashion') return ['Beauty Flat Lay', 'Skin Texture', 'Fashion Editorial', 'Pastel Minimal', 'Gold Luxury'].includes(s);
-    return ['Nature Organic', 'Spa Minimal', 'Active Sports', 'Clean Science', 'Sunrise Glow'].includes(s);
-  });
+  const currentStyles = stylesForCategory(category);
 
   // ── Shared Personalization hand-off ──────────────────────────────────────
   // The provider is mounted ONCE in app/(brand-studio)/layout.tsx, so this

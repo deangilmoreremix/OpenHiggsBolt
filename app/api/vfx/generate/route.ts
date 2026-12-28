@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@clerk/nextjs/server'
+import { authOrPrincipal } from '../../../../lib/principal'
 import { getServerVFXClient, MUAPI_KEY_MISSING_ERROR } from '@/api/vfx'
 import { validateGenerationInput } from '../_validation'
 import { validateMuAPIKey, isMuapiKeyMissingError } from '../_helpers'
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
 
     // Rate limit by authenticated identity, never by client-supplied key
     // material (a caller could otherwise rotate keys to evade the limit).
-    const { userId } = await auth()
+    const { userId } = await authOrPrincipal()
     const clientIp =
       req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
       req.headers.get('x-real-ip') ||

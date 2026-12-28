@@ -19,6 +19,11 @@ import * as campaignsRoute from '../app/api/campaigns/route';
 import * as assetsLibrary from '../app/api/assets/library/route';
 import { buildNanoBananaPrompt, CAMERA_MAP, LENS_MAP, FOCAL_PERSPECTIVE, APERTURE_EFFECT, ENHANCE_TAGS, QUICK_PROMPTS } from '../src/lib/promptUtils.js';
 import * as photoStudio from '../app/api/photo-studio/route';
+import * as vfxGenerate from '../app/api/vfx/generate/route';
+import * as vfxStatus from '../app/api/vfx/status/route';
+import * as vfxCancel from '../app/api/vfx/cancel/route';
+import { ALL_EFFECTS, VFX_CATEGORIES } from '../src/apps/vfx-studio/effectCatalog';
+import { PHOTO_STUDIO_CATEGORIES, PHOTO_STUDIO_STYLES } from '../src/lib/photoStudioStyles';
 import * as pagesData from '../src/lib/landingPages/server/pages.js';
 import { PLATFORM_SPECS, buildPublishPayload, type PlatformId } from '../src/shared/api/socialPayloads';
 
@@ -91,6 +96,13 @@ const assets = table({ library: { path: '/api/assets/library', mod: assetsLibrar
 
 // Photo Studio: the app's own route; it asks for the user's generation key in a header, which is the key owner's stored key.
 const photo = table({ studio: { path: '/api/photo-studio', mod: photoStudio as never } }, (who): Record<string, string> => (who.keys?.muapi ? { 'x-api-key': who.keys.muapi } : {}));
+
+// VFX Studio: the app's own generate, status and cancel routes, with the key owner's stored generation key in the header the routes read.
+const vfx = table({
+  generate: { path: '/api/vfx/generate', mod: vfxGenerate as never },
+  status: { path: '/api/vfx/status', mod: vfxStatus as never },
+  cancel: { path: '/api/vfx/cancel', mod: vfxCancel as never },
+}, (who): Record<string, string> => (who.keys?.muapi ? { 'x-api-key': who.keys.muapi } : {}));
 
 // Video Pages: the app's own owner-scoped data layer (every function takes the owner id and filters on it).
 type PageDeps = { db?: () => Promise<any>; api?: typeof pagesData };
@@ -184,7 +196,7 @@ export function campaigns() {
  * src/lib/promptUtils.js, so the MCP cannot drift from the studios.
  */
 const pickFrom = (v: unknown, list: string[]) => (typeof v === 'string' && list.includes(v) ? v : null);
-export const BUILDER_ACTIONS: Record<string, 'read'> = { cinema_options: 'read', cinema_prompt: 'read', enhancers: 'read' };
+export const BUILDER_ACTIONS: Record<string, 'read'> = { cinema_options: 'read', cinema_prompt: 'read', enhancers: 'read', vfx_effects: 'read', photo_styles: 'read' };
 export async function builders(call: Call): Promise<Out> {
   const c = (call || {}) as Record<string, unknown>;
   const action = String(c.action || '');
@@ -198,7 +210,14 @@ export async function builders(call: Call): Promise<Out> {
     const camera = pickFrom(c.camera, Object.keys(CAMERA_MAP)); const lens = pickFrom(c.lens, Object.keys(LENS_MAP));
     const focal = pickFrom(String(c.focal_length ?? ''), Object.keys(FOCAL_PERSPECTIVE)); const aperture = pickFrom(c.aperture, Object.keys(APERTURE_EFFECT));
     if (!camera || !lens || !focal || !aperture) return reply(400, { error: { message: 'Pick a camera, lens, focal length and aperture from cinema_options.' } });
-    return reply(200, { prompt: buildNanoBananaPrompt(prompt, camera, lens, focal, aperture) });
+    return reply(200, { prompt: buildNanoBananaPrompt(prompt, camera, lens, Number(focal), aperture) });
+  }
+  if (action === 'vfx_effects') {
+    const categories = VFX_CATEGORIES.map((cat) => ({ id: cat.id, label: cat.label, effects: ALL_EFFECTS.filter((e) => e.category === cat.id).map((e) => e.name) }));
+    return reply(200, { categories, count: ALL_EFFECTS.length });
+  }
+  if (action === 'photo_styles') {
+    return reply(200, { categories: PHOTO_STUDIO_CATEGORIES.map((name) => ({ category: name, styles: PHOTO_STUDIO_STYLES[name] })) });
   }
   return reply(200, { enhance_tags: ENHANCE_TAGS, image_starters: QUICK_PROMPTS });
 }
@@ -212,6 +231,7 @@ export const studios: Record<string, (call: Call, who: Who) => Promise<Out>> = {
   social: social(),
   assets,
   'photo-studio': photo,
+  vfx,
   builders,
   thumbnail: async (call, who) => invoke(thumbnailGenerate.POST as Handler, who, 'POST', '/api/proxy/thumbnail-generate', undefined, call?.body),
 };

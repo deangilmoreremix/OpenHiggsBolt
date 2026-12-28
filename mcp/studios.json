@@ -485,6 +485,15 @@
     "tools": [
      "video_from_image"
     ]
+   },
+   {
+    "name": "Effect presets (AI Effects, Motion Controls, VFX) and the effect job: list, generate, status, cancel",
+    "tools": [
+     "vfx_effects_list",
+     "vfx_generate",
+     "vfx_status",
+     "vfx_cancel"
+    ]
    }
   ],
   "storyboard": [
@@ -571,6 +580,12 @@
      "photo_studio_generate",
      "photo_studio_status",
      "photo_studio_history"
+    ]
+   },
+   {
+    "name": "Photo Studio categories and styles",
+    "tools": [
+     "photo_studio_styles"
     ]
    }
   ],

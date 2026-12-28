@@ -13,6 +13,8 @@ export default defineConfig({
       { find: /^@\/api\/(.*)$/, replacement: '/src/shared/api/$1' },
       { find: /^@\/components\/(.*)$/, replacement: '/components/$1' },
       { find: /^@\/shared\/(.*)$/, replacement: '/src/shared/$1' },
+      // rateLimit lives in the root lib/ (tsconfig falls back to ./*); keep the test resolver in step so routes that import it load under vitest.
+      { find: /^@\/lib\/rateLimit$/, replacement: `${repoRoot}lib/rateLimit` },
       { find: /^@\/lib\/(.*)$/, replacement: '/src/lib/$1' },
       { find: /^@\/types\/(.*)$/, replacement: '/src/types/$1' },
       { find: /^@\/stores\/(.*)$/, replacement: '/src/stores/$1' },
