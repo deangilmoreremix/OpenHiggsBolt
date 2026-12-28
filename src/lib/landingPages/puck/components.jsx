@@ -23,6 +23,7 @@ import { leadErrorText, HONEYPOT_STYLE } from './leadGuards.js';
 import { ctaDestination, buttonHref } from './ctaPresets.js';
 import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION_PRESETS, withQualification } from '../enhance/formRules.js';
 import { thankYouText } from '../enhance/sales.js';
+import { BookingEmbed, ButtonBookingEmbeds } from './bookingEmbed.jsx';
 
 const MARKS = [{ at: 0.25, kind: 'progress_25' }, { at: 0.5, kind: 'progress_50' }, { at: 0.75, kind: 'progress_75' }];
 
@@ -445,6 +446,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
       <div className="pk-form pk-form--done">
         <p className="pk-thanks">{t(thanks) || 'Thanks!'}</p>
         {plan.action === 'button' && safeUrl(plan.url) ? <a className="pk-btn pk-btn--primary" href={safeUrl(plan.url)} target="_blank" rel="noopener noreferrer" data-booking-fallback>{plan.text}</a> : null}
+        {plan.action === 'button' && plan.embed ? <BookingEmbed url={plan.url} title={plan.text || 'Book a time'} /> : null}
       </div>
     );
   }
@@ -734,6 +736,7 @@ export function Hero({ variant = 'copy-video-form', logo, logoAlt, logoW, logoH,
         {subhead ? <p className="pk-subhead">{t(subhead)}</p> : null}
         {asList(bullets).length ? <ul className="pk-bullets">{asList(bullets).map((b, i) => <li key={i}>{t(b.text)}</li>)}</ul> : null}
         {asList(buttons).length ? <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={buttonHref(b)}>{t(b.label)}</SafeLink>)}</div> : null}
+        <ButtonBookingEmbeds buttons={buttons} />
       </div>
       <div className="pk-hero-video" id="video">
         <VideoPlayer poster={photo} slotImage={slotImage} slotVideo={slotVideo} bakedPlay={bakedPlay} />
@@ -971,6 +974,7 @@ export function ButtonCard({ columns, eyebrow, title, text, buttons }) {
       <h3 className="pk-card-title">{t(title)}</h3>
       {text ? <p className="pk-card-text">{t(text)}</p> : null}
       <div className="pk-actions">{asList(buttons).map((b, i) => <SafeLink key={i} className={`pk-btn pk-btn--${b.style === 'primary' ? 'primary' : 'secondary'}`} href={buttonHref(b)}>{t(b.label)}</SafeLink>)}</div>
+      <ButtonBookingEmbeds buttons={buttons} />
     </CardShell>
   );
 }

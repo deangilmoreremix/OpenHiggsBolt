@@ -295,3 +295,17 @@ Branch `claude/sleepy-carson-v83qg0` (not pushed by this pass). Stand-ins are no
 - **Owner chooses which card details appear (VP-017/018/050/051).** `ProfileCards` gets `showImage`, `showPrice`, `showDescription`, `showLink` (stored only when `false`; absent = shown). Honoured by every renderer of the section: editor preview, `/p/`, and prospect variant cards (variants keep the section's props and only replace its items; no price is invented).
 - **Workflows A-E.** `scripts/e2e-video-pages/features-t0506-workflows.cjs` (added to `run.sh` and the README).
 - **Files to port to remix-new-editor:** `src/lib/landingPages/puck/profileBlocks.jsx` (`ProfileCards` props + render), `puck/config.jsx` (`SHOW_FIELD`, four fields, defaultProps), `enhance/profileBlocks.js` (`CARD_SHOW_KEYS`, sanitizer), `puck/components.jsx` (thank-you button `safeUrl` guard), test `__tests__/t0506GapClosure.test.jsx`, spec `features-t0506-workflows.cjs`. In remix the cards live under `src/lib/landingPages/editor/`; apply the same changes there.
+
+## Booking embed
+Branch `claude/sleepy-carson-v83qg0` (not pushed by this pass). Stand-ins are not production. Closes the "Booking fallback link" note above: OpenHiggsBolt now has an optional inline booking embed like remix's `OutreachActions`.
+
+- **Behaviour.** Opt-in per booking button (`buttons[].embed = 'yes'`, Hero and Text-and-buttons card) and for the thank-you state (`formOptions.afterEmbed`, only with the "thank-you button" action). Default stays the plain button. Calendly, Cal.com and Google Calendar appointment https URLs only (`enhance/bookingEmbed.js`, exact host list on top of `safeBookingUrl`). Sandboxed iframe (`allow-scripts allow-same-origin allow-forms allow-popups`), lazy via IntersectionObserver, 12 s load timeout with a visible message, and an "Open the booking page" link (new tab, `noopener noreferrer`, same URL) always under it. The sender's booking URL is never replaced by a prospect's contact.
+- **CSP (deployment dependency).** `lib/pageCsp.js`, `withEmbedProviders` (applied by `middleware.js` on `/p/...` and `/studio/video-pages` only), `frame-src` gains exactly `https://calendly.com https://www.calendly.com https://cal.com https://www.cal.com https://app.cal.com https://calendar.google.com`:
+  ```diff
+  +const BOOKING_FRAME = 'https://calendly.com https://www.calendly.com https://cal.com https://www.cal.com https://app.cal.com https://calendar.google.com';
+  -... d.startsWith('frame-src ') ? `${d} ${EMBED_FRAME}` : d
+  +... d.startsWith('frame-src ') ? `${d} ${EMBED_FRAME} ${BOOKING_FRAME}` : d
+  ```
+  `netlify.toml` has no `frame-src` (its `/*` policy is overridden by the middleware policy for app routes), so nothing changes there. Any host that serves these pages (remix, a custom domain, a CDN or proxy that sets its own CSP) must allow the same six hosts in `frame-src`, or the frame is blocked and visitors see the message and the plain link.
+- **Files to port to remix-new-editor** (remix already has its own embed in `OutreachActions`; port the shared rules): `src/lib/landingPages/enhance/bookingEmbed.js` (allow-list), `puck/bookingEmbed.jsx`, button `embed` field, `formOptions` `afterEmbed`, tests `bookingEmbed.test.jsx`, spec `features-booking-embed.cjs`, and the CSP change.
+- **Not exercised.** Real Calendly / Cal.com / Google frames (stubbed hosts), real framing refusals by a provider (a browser shows its own error page inside the frame without an error event; the plain link covers it).
