@@ -262,3 +262,28 @@ None for this code (no migration, key, service or paid call). Needs on productio
 
 ## T5.6 Commits (OpenHiggsBolt, not pushed)
 `28af1fef` variants/campaign/offers/video kinds; `6f383ff3` player error state and reset; `9122fe47` editor Preview as the prospect; `6c18c46a` Videos step and Thumbnails step; the spec, manifest, feature page and this section are in the final commit of the branch.
+
+## Task 06 browser pass
+
+Everything below was run in real Chromium against the real Next routes (`/p/<id>`, `/api/landing-pages/<id>/lead`) and the real Puck editor, with a stand-in database (in-memory Supabase REST, not Postgres, no RLS), Clerk signed out, booking and redirect destinations stubbed. Not production.
+
+### Defects found and fixed
+| # | Defect | Fix |
+|---|---|---|
+| 1 | The List Builder form (`ListBuilderForm`), its gate and `EmailSignup` (the e-mail sign-up band) sent no honeypot, no consent and no stable `submissionId` although the server enforces them | New `puck/leadGuards.js` (honeypot, consent box, visitor error words, shared with `LeadFormBody`); `optinForm.jsx` and `EmailSignup` use it; `rawAnswers` drops the guard keys |
+| 2 | The inline List Builder form's click-demo pointer is a full-size dimmed layer that was never hidden (no tap handler, no timer): it covered the boxes, consent box and send button for ever | Tap or the "Show for" seconds hides it (`optinForm.jsx`) |
+| 3 | A phone number typed key by key into a Hero button link (Call business) was rewritten on every key press and saved as a broken `tel:+1555987 6543` | `CtaButtonRow` keeps what is typed and cleans it to `tel:` / `mailto:` when the box is left; `ctaHref` accepts an already stored `tel:` / `sms:` value; saved buttons render through `buttonHref` |
+| 4 | Bottom button bar: a phone/e-mail typed for Call business / Send email was drawn as a link to `#lead` | `CtaBar` uses the button type (`ctaDestination`) to build `tel:` / `mailto:` |
+| 5 | Picking a button type on the bottom bar did not fill the text: its starting text "Book a Free Consultation" counted as the owner's own words | `PLACEHOLDER_LABELS` in `ctaPresets.js` (only placeholders are replaced; text the owner wrote is kept) |
+
+### Browser results (`features-t06-leads.cjs`, 63 of 63, fresh run on a stand-in database)
+Honeypot off-screen, `aria-hidden`, skipped by Tab and Shift+Tab, sent as `website`, a filled one stores no lead; consent box only with a notice, blocks until ticked, sends `consent`; required and bad-e-mail messages; double click and a lost-connection retry store one lead with the same `submissionId`; MISSING_FIELD (real), CONSENT (answer mocked, the client blocks it first), real 429 after 12 sends; booking button and approved https redirect; 390 px (no sideways scroll, boxes, consent row and send button >= 36 px); Band and List Builder with the same guards; REAL `pageLeads`: personal-link leads matched to Maya and Omar, direct lead unmatched, other owner gets 404 and the other page's lead is absent; Leads tab text for owner A and B; all eight presets in the real Puck sidebar (lazy `usePuck`), invalid link inline errors, save, reopen, published `tel:` / `mailto:` / Calendly / Cal.com / Google booking / Visit website / View offer links, no `javascript:` link.
+
+### Other specs re-run on fresh databases (same dev server, stand-ins)
+`features-t05-content` 30/30, `features-personalise` 23/23, `features-site2page` 52/52, `features-task05` 70/0, `features-task06` 71/0, `features-brand` 46/0, `studio.cjs` 24/0. (An earlier pass of `task06` and `task05` showed failures only because the dev server was killed for memory mid-run; the reruns above are complete.) vitest `src/lib/landingPages` + `src/apps/video-pages`: 3791 passed.
+
+### Files to port to remix-new-editor
+`src/lib/landingPages/puck/leadGuards.js` (new), `puck/components.jsx` (`EmailSignup`, `CtaBar`, button hrefs, imports), `puck/optinForm.jsx`, `puck/ctaPresets.js` (`PLACEHOLDER_LABELS`, `buttonHref`), `puck/CtaPresetFields.jsx` (blur cleaning), `templates.js` (`ctaHref` tel:/sms: prefix), tests `t06ClientWiring.test.jsx`, `optinForm.test.jsx`, `scripts/e2e-video-pages/features-t06-leads.cjs`, `fake-supabase.cjs` (`resetLeads`), `scenarios-lib.cjs` (`E2E_IP_OCTET`, contactRow owner); golden fixtures re-blessed after the port.
+
+### Not exercised
+Real Clerk sign-in and the real owner routes, Supabase RLS, real e-mail/webhook/CRM delivery, real booking providers, a real phone (390 px was Chromium with touch emulation). Note: the form's default click-demo pointer still swallows the first tap on the inline List Builder form by design (it hides itself after a few seconds).
