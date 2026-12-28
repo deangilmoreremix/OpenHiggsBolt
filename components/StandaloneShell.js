@@ -15,6 +15,7 @@ import StudioTooltips from './studio-tooltips/StudioTooltips';
 import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/PersonalizeVideoAction';
 import { createPortal } from 'react-dom';
 import LatestCreationVideoPage from '@/components/LatestCreationVideoPage';
+import ToolbarVideoPage from '@/components/ToolbarVideoPage';
 import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PERSONALIZE_TOOLBAR_DISABLED_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
 import { PERSONALIZE_CHROME_STUDIOS } from '@/shared/personalization/latestCreation';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
@@ -140,14 +141,18 @@ const personalizeToolbar = (options, context) => context?.latest && !options?.me
     <LatestCreationVideoPage studioTab={options?.originStudio} originStudio={options?.originStudio} />
   </>
 ) : (
-  <PersonalizeToolbarAction
-    options={options}
-    className={PERSONALIZE_TOOLBAR_CLASS}
-    disabledClassName={PERSONALIZE_TOOLBAR_DISABLED_CLASS}
-  >
-    <PersonalizeSparkIcon />
-    Personalize
-  </PersonalizeToolbarAction>
+  <>
+    <PersonalizeToolbarAction
+      options={options}
+      className={PERSONALIZE_TOOLBAR_CLASS}
+      disabledClassName={PERSONALIZE_TOOLBAR_DISABLED_CLASS}
+    >
+      <PersonalizeSparkIcon />
+      Personalize
+    </PersonalizeToolbarAction>
+    {/* A studio that draws its own Video page button asks for `videoPage: false`. */}
+    {context?.videoPage !== false && <ToolbarVideoPage options={options} />}
+  </>
 );
 const isToolbarPlacement = (context) => context?.placement === 'toolbar';
 

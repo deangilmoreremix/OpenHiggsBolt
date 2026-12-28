@@ -555,7 +555,7 @@ export default function EditToolPlayground({
 
           <div className="flex items-stretch gap-2">
             {/* Always-visible Personalize control (disabled until there is media). */}
-            {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar" })}
+            {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar", videoPage: false })}
             {/* Always-visible Video Page control too: disabled until there is an image or video. */}
             {personalizeSource.url ? (
               <VideoPageStep

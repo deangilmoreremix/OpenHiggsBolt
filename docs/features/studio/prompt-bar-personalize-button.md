@@ -10,6 +10,8 @@ code:
   - components/PersonalizeVideoAction.js
   - components/StandaloneShell.js
   - components/LatestCreationPersonalize.jsx
+  - components/ToolbarVideoPage.jsx
+  - components/__tests__/ToolbarVideoPage.test.tsx
   - src/shared/personalization/latestCreation.ts
   - src/shared/personalization/hostedMedia.ts
   - src/apps/video-pages/libraryMedia.ts
@@ -38,6 +40,11 @@ Puts a Personalize button next to the other prompt-bar controls (Draw, Recipes, 
 Personalization window can be opened from the input itself. Before, the only trigger sat in the reference-image row and
 appeared only after you uploaded a source, so it was missing after a plain text-to-image run. The button is always visible.
 With nothing to personalize yet it is greyed out and its tooltip says to upload or generate something first.
+
+A **Video page** button sits next to it in every prompt bar (`components/ToolbarVideoPage.jsx`). It takes the same media as
+Personalize, uploads a browser-only (`blob:`/`data:`) reference first, opens the Video Pages picker, and is greyed out until
+there is media. A studio that draws its own button (Edit's tool pages) passes `videoPage: false`. Storyboard's prompt bar is
+inside its own frame and keeps its "Add to Video Page" on frames.
 
 ## Where in the app
 The prompt bar of each studio. Image and Video Studio hand over the uploaded reference first, otherwise the newest result.
