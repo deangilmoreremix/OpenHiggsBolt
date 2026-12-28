@@ -5727,6 +5727,11 @@ REDIS_USERNAME=
 REDIS_PASSWORD=
 REDIS_DATABASE=0
 TOKEN_SECRET=
+# Encrypts each user's MuAPI key. Generated when empty; keep it backed up and do not change it.
+SMARTDRAMA_KEY_ENCRYPTION_SECRET=
+# Creators sign in only through Clerk (CLERK_SIGN_IN.md). Without AID_CLERK_INSTANCES nobody can sign in.
+AID_CLERK_ENABLED=true
+AID_CLERK_INSTANCES=
 BACKEND_PORT=8080
 #JAVA_OPTS=-Xms2g -Xmx4g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/home/aid/logs
 #MYSQL_BUFFER_POOL=2G
@@ -5770,6 +5775,11 @@ REDIS_USERNAME=
 REDIS_PASSWORD=
 REDIS_DATABASE=0
 TOKEN_SECRET=
+# Encrypts each user's MuAPI key. Generated when empty; keep it backed up and do not change it.
+SMARTDRAMA_KEY_ENCRYPTION_SECRET=
+# Creators sign in only through Clerk (CLERK_SIGN_IN.md). Without AID_CLERK_INSTANCES nobody can sign in.
+AID_CLERK_ENABLED=true
+AID_CLERK_INSTANCES=
 JAVA_OPTS=-Xms1g -Xmx2g
 ROCKETMQ_ENABLED=false
 ROCKETMQ_NAMESERVER=127.0.0.1:9876
@@ -5963,6 +5973,11 @@ REDIS_DATABASE=0
 # ---------------- 后端安全与运行参数 ----------------
 # 留空时由脚本自动生成；生成后请妥善备份，禁止随意更换。
 TOKEN_SECRET=
+# Encrypts each user's MuAPI key. Generated when empty; keep it backed up and do not change it.
+SMARTDRAMA_KEY_ENCRYPTION_SECRET=
+# Creators sign in only through Clerk (CLERK_SIGN_IN.md). Without AID_CLERK_INSTANCES nobody can sign in.
+AID_CLERK_ENABLED=true
+AID_CLERK_INSTANCES=
 JAVA_OPTS=-Xms1g -Xmx2g
 
 # ---------------- RocketMQ（可选） ----------------
@@ -6067,6 +6082,9 @@ EOF
     conf_set TOKEN_SECRET "$(gen_secret)"
     ok "TOKEN_SECRET 留空，已自动生成强随机值写入配置"
   fi
+  if [[ -z "$(conf_get SMARTDRAMA_KEY_ENCRYPTION_SECRET '')" ]]; then
+    conf_set SMARTDRAMA_KEY_ENCRYPTION_SECRET "$(gen_secret)"
+  fi
   write_deployment_descriptor systemd "${CONF}"
   return 0
 }
@@ -6148,6 +6166,11 @@ REDIS_DATABASE=0
 # ---------------- 后端安全与端口 ----------------
 # 留空时由脚本自动生成；生成后请妥善备份，禁止随意更换。
 TOKEN_SECRET=
+# Encrypts each user's MuAPI key. Generated when empty; keep it backed up and do not change it.
+SMARTDRAMA_KEY_ENCRYPTION_SECRET=
+# Creators sign in only through Clerk (CLERK_SIGN_IN.md). Without AID_CLERK_INSTANCES nobody can sign in.
+AID_CLERK_ENABLED=true
+AID_CLERK_INSTANCES=
 BACKEND_PORT=8080
 
 # ---------------- 内置组件开关 ----------------
@@ -6182,7 +6205,7 @@ EOF
   fi
   # 关键密钥留空自动生成（字母数字强随机，写回 .env 持久化）
   local key
-  for key in TOKEN_SECRET; do
+  for key in TOKEN_SECRET SMARTDRAMA_KEY_ENCRYPTION_SECRET; do
     if [[ -z "$(env_get "${key}" '')" ]]; then
       env_set "${key}" "$(gen_secret)"
       ok "${key} 留空，已自动生成强随机值写入 .env"

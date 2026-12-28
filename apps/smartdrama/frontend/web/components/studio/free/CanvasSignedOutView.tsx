@@ -4,7 +4,7 @@ import { Dropdown } from 'antd'
 import { DownOutlined, HomeOutlined, UserOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
 import AidHoverLogo from '@/components/atoms/AidHoverLogo'
-import { openLoginModal } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { StudioFreeThemeProvider } from '@/components/studio/theme/StudioFreeThemeProvider'
 import './canvas-signed-out.css'
 
@@ -28,7 +28,7 @@ export function CanvasSignedOutView() {
           <span className="canvas-signed-out__title">Free canvas</span>
         </div>
         <div className="studio-topbar__right">
-          <button type="button" className="canvas-signed-out__login" aria-label="Sign in" onClick={() => openLoginModal({ tab: 'password', redirect: null })}>
+          <button type="button" className="canvas-signed-out__login" aria-label="Sign in" onClick={() => requestSignIn()}>
             <UserOutlined aria-hidden /> <span>Sign in</span>
           </button>
         </div>

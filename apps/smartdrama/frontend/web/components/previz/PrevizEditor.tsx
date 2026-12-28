@@ -62,7 +62,7 @@ import { PrevizAgentDock } from "./PrevizAgentDock";
 import { PrevizBuildFiles } from "./PrevizBuildFiles";
 import { PrevizBuildResult } from "./PrevizBuildResult";
 import { usePrevizAssistantIdentity } from "./usePrevizAssistantIdentity";
-import { openLoginModal } from "@/stores/loginModal";
+import { requestSignIn } from '~/utils/signIn';
 import { mainAssistantTransport } from "@/utils/business/assistant";
 import { previzAssistantTransport } from "@/utils/previz/assistantTransport";
 import { createPrevizWorkspaceApi, type PrevizBuildArtifact, type PrevizEditorSnapshot, type PrevizTextModelOptions, type PrevizSceneEditReceipt } from "@/utils/previz/remoteWorkspace";
@@ -1221,10 +1221,7 @@ function PrevizGuidanceSession({ open, saveFeedback, localProjectId, projectTitl
                 className="pv-primary"
                 type="button"
                 onClick={() =>
-                  openLoginModal({
-                    tab: "password",
-                    redirect: null,
-                  })
+                  requestSignIn()
                 }
               >
                 Sign in to 3D previz

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { message } from 'antd'
-import { openLoginModal } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import RechargeModal from '@/components/common/RechargeModal'
 import './studio-recharge.css'
 import { useUserStore } from '@/stores/user'
@@ -30,7 +30,7 @@ export function StudioRechargeHost() {
 
   const openRecharge = useCallback(() => {
     if (!isLoggedIn) {
-      openLoginModal()
+      requestSignIn()
       return
     }
     setOpen(true)

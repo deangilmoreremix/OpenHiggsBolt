@@ -24,7 +24,7 @@ public class ClerkSettings {
     private final List<ClerkInstance> instances;
     private final int sessionMaxMinutes;
 
-    public ClerkSettings(@Value("${aid.clerk.enabled:false}") boolean enabled,
+    public ClerkSettings(@Value("${aid.clerk.enabled:${AID_CLERK_ENABLED:true}}") boolean enabled,
                          @Value("${aid.clerk.instances:}") String instancesJson,
                          @Value("${aid.clerk.session-max-minutes:60}") int sessionMaxMinutes) {
         this.enabled = enabled;

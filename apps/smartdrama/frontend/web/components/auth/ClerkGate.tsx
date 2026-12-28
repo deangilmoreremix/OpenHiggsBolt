@@ -30,12 +30,14 @@ const MESSAGES: Record<number, string> = {
   503: 'Could not check your purchase just now. Try again in a moment.'
 }
 
+const NOT_CONFIGURED = 'Sign-in is not set up for this address. Please contact the site administrator.'
+
 const message = (error: unknown) =>
   MESSAGES[(error as { code?: number })?.code ?? 0] ?? (error instanceof Error && error.message ? error.message : 'Sign-in failed')
 
 /**
- * With Clerk sign-in on, nothing renders until the visitor has an AID session;
- * signed-out visitors are sent to the main app's sign-in page. Otherwise it is transparent.
+ * Nothing renders until the visitor has an AID session from Clerk; signed-out visitors are sent to the main
+ * app's sign-in page. If Clerk is not configured it stays closed: there is no other way to sign in.
  */
 export function ClerkGate({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State>({ kind: 'loading' })
@@ -48,9 +50,9 @@ export function ClerkGate({ children }: { children: React.ReactNode }) {
 
     async function start() {
       const config = await fetchClerkConfig()
-      if (!config?.enabled) return show({ kind: 'ready' })
+      if (!config?.enabled) return show({ kind: 'error', message: NOT_CONFIGURED })
       const instance: ClerkInstanceConfig | undefined = selectInstance(config.instances, window.location.origin)
-      if (!instance) return show({ kind: 'error', message: 'Sign-in is not set up for this address.' })
+      if (!instance) return show({ kind: 'error', message: NOT_CONFIGURED })
       setClerkInstance(instance, config.sessionMaxMinutes)
       useUserStore.getState().hydrateFromStorage()
       const clerk = await loadClerk(instance.publishableKey)

@@ -2,7 +2,7 @@
 
 import WorksLibraryPanel from '~/components/home/WorksLibraryPanel'
 import { useHomeShellCreateModal } from '~/composables/useHomeShellCreateModal'
-import { openLoginModal } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { useUserStore } from '~/stores/user'
 
 /** 原 pages/works.vue：layout=home-new，由 app/(home)/layout.tsx 承担壳层。 */
@@ -13,7 +13,7 @@ export default function WorksPage() {
   const homeCreateModal = useHomeShellCreateModal()
 
   function goLogin() {
-    openLoginModal({ redirect: '/works' })
+    requestSignIn({ redirect: '/works' })
   }
 
   function onOpenCreate(tab: 'film' | 'series') {

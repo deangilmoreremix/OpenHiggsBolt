@@ -11,7 +11,7 @@ import { useHomeGuestAccess } from '~/hooks/useHomeGuestAccess'
 import { useOnboardingModalPause } from '~/hooks/useOnboardingModalPause'
 import { useStudioNotifications } from '~/hooks/studio/useStudioNotifications'
 import { openAccountSettings } from '~/stores/accountSettings'
-import { openLoginModal } from '~/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { useUserStore } from '~/stores/user'
 import { retainFloatingPosition } from '~/utils/reactUpdateGuards'
 import { toLayoutPx } from '~/utils/viewportZoom'
@@ -53,7 +53,7 @@ export function AppSidebar({ flow = false, navigate }: {
   useEffect(() => {
     function openRecharge() {
       if (useUserStore.getState().token) setRecharge(true)
-      else if (flow) openLoginModal()
+      else if (flow) requestSignIn()
       else goToLogin()
     }
     window.addEventListener('open-recharge-modal', openRecharge)
@@ -100,7 +100,7 @@ export function AppSidebar({ flow = false, navigate }: {
   function go(href: string, requiresLogin = false) {
     setMenu(null)
     if (requiresLogin && !token) {
-      if (flow) openLoginModal({ redirect: href })
+      if (flow) requestSignIn({ redirect: href })
       else goToLogin()
       return
     }
@@ -121,7 +121,7 @@ export function AppSidebar({ flow = false, navigate }: {
   function openRecharge() {
     setMenu(null)
     if (token) setRecharge(true)
-    else if (flow) openLoginModal()
+    else if (flow) requestSignIn()
     else goToLogin()
   }
 
@@ -156,7 +156,7 @@ export function AppSidebar({ flow = false, navigate }: {
         onAssets={() => go('/assets', true)}
         onInvite={() => go('/invite', true)}
         onRecharge={openRecharge}
-        onLogin={flow ? () => openLoginModal() : goToLogin}
+        onLogin={flow ? () => requestSignIn() : goToLogin}
         onToggleUserMenu={toggleMenu}
       />
       {rechargeReady ? <RechargeModal open={recharge} onOpenChange={setRecharge} onPaid={() => {

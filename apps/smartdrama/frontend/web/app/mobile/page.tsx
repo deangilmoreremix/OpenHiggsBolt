@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { HtmlShellClass } from '@/components/app/HtmlShellClass'
 import { HomeRecordFooter } from '@/components/home/HomeRecordFooter'
-import { openLoginModal, useLoginModalStore } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { signOutUser } from '~/utils/clerkAuth'
 import { useUserStore } from '@/stores/user'
 import { MOBILE_CASE_PLAZA_PAGE_SIZE, useCasePlazaFeed, type CasePlazaFeedItem, type CasePlazaFilter } from '@/hooks/useCasePlazaFeed'
@@ -77,7 +77,6 @@ export default function MobileHomePage() {
   const router = useRouter()
   const token = useUserStore((state) => state.token)
   const user = useUserStore((state) => state.user)
-  const loginOpen = useLoginModalStore((state) => state.open)
   const [prompt, setPrompt] = useState('')
   const [accountOpen, setAccountOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<CasePlazaFilter>('discovery')
@@ -99,7 +98,7 @@ export default function MobileHomePage() {
     let frame = 0
     const update = () => {
       frame = 0
-      if (selected || loginOpen || document.hidden || reducedMotion.matches) {
+      if (selected || document.hidden || reducedMotion.matches) {
         setActiveVideoKey(null)
         return
       }
@@ -132,7 +131,7 @@ export default function MobileHomePage() {
       document.removeEventListener('visibilitychange', schedule)
       reducedMotion.removeEventListener('change', schedule)
     }
-  }, [feed.items, selected, loginOpen])
+  }, [feed.items, selected])
 
   useEffect(() => {
     if (!selected) return
@@ -180,7 +179,7 @@ export default function MobileHomePage() {
 
   function startCreation() {
     if (!token) {
-      openLoginModal({ tab: 'password', redirect: null })
+      requestSignIn()
       return
     }
     router.push(MOBILE_DESKTOP_PATH)
@@ -220,7 +219,7 @@ export default function MobileHomePage() {
               ) : null}
             </div>
           ) : (
-            <button type="button" className={styles.loginButton} onClick={() => openLoginModal({ tab: 'password', redirect: null })}>Sign in</button>
+            <button type="button" className={styles.loginButton} onClick={() => requestSignIn()}>Sign in</button>
           )}
         </header>
 
@@ -247,7 +246,7 @@ export default function MobileHomePage() {
           {feed.status === 'ready' && feed.items.length === 0 ? <div className={styles.feedback}>No works yet</div> : null}
           <div className={styles.cards}>
             {feed.items.map((item) => (
-              <MobileFeedCard key={`${item.sourceKind}-${item.id}`} item={item} active={!selected && !loginOpen && activeVideoKey === `${item.sourceKind}-${item.id}`} onOpen={() => setSelected(item)} registerVideoCover={registerVideoCover} />
+              <MobileFeedCard key={`${item.sourceKind}-${item.id}`} item={item} active={!selected && activeVideoKey === `${item.sourceKind}-${item.id}`} onOpen={() => setSelected(item)} registerVideoCover={registerVideoCover} />
             ))}
           </div>
           {feed.status === 'loadingMore' ? <p className={styles.moreStatus} role="status">Loading more…</p> : null}

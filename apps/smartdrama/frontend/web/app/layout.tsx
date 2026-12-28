@@ -5,7 +5,6 @@ import { StudioNotificationProvider } from '@/hooks/studio/useStudioNotification
 import { ClerkGate } from '@/components/auth/ClerkGate'
 import { AppBootstrap } from '@/components/app/AppBootstrap'
 import { AppShellOverlay } from '@/components/app/AppShellOverlay'
-import { LoginModalHost } from '@/components/login/LoginModalHost'
 import { RouteGuard } from '@/components/app/RouteGuard'
 import { ViewportScaleEffect } from '@/components/app/ViewportScaleEffect'
 import OnboardingProvider from '@/components/onboarding/OnboardingProvider'
@@ -27,7 +26,6 @@ import '@/assets/css/home-new-compact-viewport.css'
 import '@/assets/css/create-flow-compact-viewport.css'
 import '@/assets/css/compact-viewport-btn-radius.css'
 import '@/assets/css/create-steps-ant-overrides.css'
-import '@/assets/css/login-modal.css'
 import '@/assets/css/auth-dark-field.css'
 import '@/assets/css/app-confirm-modal.css'
 import '@/assets/css/viewport-compact-scale-overrides.css'
@@ -102,7 +100,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <StudioNotificationProvider>
               <RouteGuard>{children}</RouteGuard>
             </StudioNotificationProvider>
-            <LoginModalHost />
             <AccountSettingsHost />
             <CreditConsumeHost />
             {/* 应用根壳遮罩（原 app.vue）：全局 loading + 跨壳层路由遮罩，仅覆盖不卸载页面子树 */}

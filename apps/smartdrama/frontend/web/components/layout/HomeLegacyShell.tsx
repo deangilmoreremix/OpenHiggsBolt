@@ -18,7 +18,7 @@ import CreateFirstStepModal from '~/components/steps/CreateFirstStepModal'
 import { useAuthPublicConfig } from '~/composables/useAuthPublicConfig'
 import { useHomeShellCreateModal } from '~/composables/useHomeShellCreateModal'
 import { useOnboardingModalPause } from '~/composables/useOnboardingModalPause'
-import { openLoginModal } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { useUserStore } from '~/stores/user'
 import { assetUrl } from '~/utils/assetUrl'
 import homeNorIconMod from '~/assets/img/icon/home-nor.svg'
@@ -112,7 +112,7 @@ export function HomeLegacyShell({ children }: { children: ReactNode }) {
   })()
 
   function goLogin() {
-    openLoginModal()
+    requestSignIn()
   }
 
   function goWorks() {

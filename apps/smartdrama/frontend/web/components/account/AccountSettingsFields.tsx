@@ -2,8 +2,6 @@
 
 import { AuthDarkField } from '~/components/auth/AuthDarkField'
 import { unlockAuthInputAutofill } from '~/utils/authUnlockAutofill'
-import type { AccountCodeChannel } from '~/types/business-api'
-import type { AccountVerificationCodeController } from './useAccountVerificationCode'
 
 export function SectionIntro({ title, description }: { title: string; description: string }) {
   return (
@@ -46,76 +44,5 @@ export function Field({
         onUnlockAutofill={unlockAuthInputAutofill}
       />
     </label>
-  )
-}
-
-export function CodeField({
-  label = 'Code',
-  value,
-  onChange,
-  buttonKey,
-  codes,
-  onSend
-}: {
-  label?: string
-  value: string
-  onChange: (value: string) => void
-  buttonKey: string
-  codes: AccountVerificationCodeController
-  onSend: () => void
-}) {
-  const seconds = codes.countdown(buttonKey)
-  const sending = codes.isSending(buttonKey)
-  return (
-    <label className="account-settings__field">
-      <span>{label}</span>
-      <AuthDarkField
-        value={value}
-        placeholder="Enter the verification code"
-        maxLength={8}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        surface="solid"
-        onChange={(next) => onChange(next.replace(/\D/g, ''))}
-        onUnlockAutofill={unlockAuthInputAutofill}
-        suffix={
-          <button
-            type="button"
-            disabled={sending || seconds > 0}
-            className="account-settings__code-btn"
-            onClick={onSend}
-          >
-            {seconds > 0 ? `${seconds}s` : sending ? 'Sending' : 'Send code'}
-          </button>
-        }
-      />
-    </label>
-  )
-}
-
-export function ChannelTabs({
-  channels,
-  value,
-  onChange
-}: {
-  channels: AccountCodeChannel[]
-  value: AccountCodeChannel
-  onChange: (value: AccountCodeChannel) => void
-}) {
-  return (
-    <div className="account-settings__channel-tabs" role="tablist" aria-label="Verification method">
-      {channels.map((channel) => (
-        <button
-          key={channel}
-          type="button"
-          className={value === channel ? 'is-active' : ''}
-          role="tab"
-          aria-selected={value === channel}
-          onClick={() => onChange(channel)}
-        >
-          {channel === 'sms' ? 'Phone' : 'Email'}
-        </button>
-      ))}
-    </div>
   )
 }

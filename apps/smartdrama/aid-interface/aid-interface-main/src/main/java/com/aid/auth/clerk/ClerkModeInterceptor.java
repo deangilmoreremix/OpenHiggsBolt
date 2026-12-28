@@ -12,17 +12,12 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * With Clerk sign-in on, closes AID's own creator sign-in, registration, code and credential endpoints.
- * Matches the handler mapping, not the raw URL. The admin console's /login is not listed.
+ * Clerk is the only creator sign-in, so AID's own sign-in, registration, code and credential endpoints are
+ * always closed, even if Clerk is switched off or misconfigured. Matches the handler mapping, not the raw
+ * URL. The admin console's /login is not listed.
  */
 @Component
 public class ClerkModeInterceptor implements HandlerInterceptor, WebMvcConfigurer {
-
-    private final ClerkSettings settings;
-
-    public ClerkModeInterceptor(ClerkSettings settings) {
-        this.settings = settings;
-    }
 
     static boolean isClosed(String pattern) {
         return switch (pattern) {
@@ -35,9 +30,7 @@ public class ClerkModeInterceptor implements HandlerInterceptor, WebMvcConfigure
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        if (settings.isEnabled()) {
-            registry.addInterceptor(this).addPathPatterns("/**").order(Integer.MIN_VALUE);
-        }
+        registry.addInterceptor(this).addPathPatterns("/**").order(Integer.MIN_VALUE);
     }
 
     @Override

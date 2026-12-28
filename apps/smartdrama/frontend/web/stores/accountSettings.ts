@@ -1,13 +1,6 @@
 import { create } from 'zustand'
 
-export type AccountSettingsSection =
-  | 'password'
-  | 'contact'
-  | 'wechat'
-  | 'muapi'
-  | 'sessions'
-  | 'history'
-  | 'cancel'
+export type AccountSettingsSection = 'muapi' | 'sessions' | 'history'
 
 interface AccountSettingsStore {
   open: boolean
@@ -19,13 +12,13 @@ interface AccountSettingsStore {
 
 export const useAccountSettingsStore = create<AccountSettingsStore>((set) => ({
   open: false,
-  section: 'password',
-  openPanel: (section = 'password') => set({ open: true, section }),
+  section: 'muapi',
+  openPanel: (section = 'muapi') => set({ open: true, section }),
   closePanel: () => set({ open: false }),
   setSection: (section) => set({ section })
 }))
 
-export function openAccountSettings(section: AccountSettingsSection = 'password') {
+export function openAccountSettings(section: AccountSettingsSection = 'muapi') {
   useAccountSettingsStore.getState().openPanel(section)
 }
 

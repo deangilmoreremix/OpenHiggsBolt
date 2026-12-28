@@ -77,6 +77,11 @@ REDIS_DATABASE=0
 # ---------------- 后端 ----------------
 # JWT 令牌密钥（留空=部署脚本自动生成强随机值；泄露等于全部账号失守）
 TOKEN_SECRET=
+# Encrypts each user's MuAPI key (32+ characters). Generated when empty.
+SMARTDRAMA_KEY_ENCRYPTION_SECRET=
+# Creators sign in only through Clerk (CLERK_SIGN_IN.md).
+AID_CLERK_ENABLED=true
+AID_CLERK_INSTANCES=
 # 后端 JVM 参数（8G 内存服务器建议 -Xms2g -Xmx4g）
 JAVA_OPTS=-Xms1g -Xmx2g
 

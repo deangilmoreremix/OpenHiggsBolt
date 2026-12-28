@@ -13,7 +13,7 @@ import {
   userProjectSnapshotCopy
 } from '~/utils/businessApi'
 import { buildCopiedProjectPreviewHref } from '~/utils/publicProjectPreviewNavigation'
-import { openLoginModal } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { useUserStore } from '~/stores/user'
 import type { PublicProjectDetailRow, PublicProjectEpisodeItem } from '~/types/business-api'
 import { resolvePublicProjectAccess } from '~/utils/publicProjectAccess'
@@ -116,7 +116,7 @@ function CaseDetailContent() {
       const redirect = typeof window !== 'undefined'
         ? `${window.location.pathname}${window.location.search}`
         : `/case/${projectId}`
-      openLoginModal({ redirect })
+      requestSignIn({ redirect })
       return
     }
 

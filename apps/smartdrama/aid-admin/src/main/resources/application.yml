@@ -1,6 +1,12 @@
 # 项目相关配置
 aid:
 
+  # Clerk is the only creator sign-in (deploy/CLERK_SIGN_IN.md). The admin console login is separate.
+  clerk:
+    enabled: ${AID_CLERK_ENABLED:true}
+    instances: ${AID_CLERK_INSTANCES:}
+    session-max-minutes: ${AID_CLERK_SESSION_MAX_MINUTES:60}
+
   previz:
     enabled: ${AID_PREVIZ_ENABLED:true}
     source-root: ${AID_PREVIZ_SOURCE_ROOT:${user.dir}/.aid-data/previz}

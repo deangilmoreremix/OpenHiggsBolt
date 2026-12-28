@@ -1,8 +1,10 @@
 # Sign-in through your apps' Clerk
 
-With this on, the studio has no login page of its own. A visitor who is already signed in to one of your
-apps arrives signed in; anyone else is sent to that app's sign-in page with a `redirect_url` back.
-The admin console login (`/login` on the admin port) is separate and unchanged.
+The studio has no login page of its own: Clerk is the only way a user signs in, and every user account is tied
+to a Clerk login. A visitor who is already signed in to one of your apps arrives signed in; anyone else is
+sent to that app's sign-in page with a `redirect_url` back. Until `AID_CLERK_INSTANCES` is set, the studio
+shows "Sign-in is not set up" and nobody can sign in. There is no password fallback.
+The admin console login (`/login` on the admin port) is separate.
 
 ## Domain requirement
 
@@ -28,7 +30,7 @@ Set these on the server (Docker: `deploy/docker/.env`, then restart).
 
 | Variable | Meaning |
 | --- | --- |
-| `AID_CLERK_ENABLED` | `true` to turn this on. Default `false`. |
+| `AID_CLERK_ENABLED` | Default `true`. `false` closes user sign-in altogether; it does not bring back passwords. |
 | `AID_CLERK_INSTANCES` | JSON array, one object per Clerk instance (below). |
 | `AID_CLERK_SESSION_MAX_MINUTES` | Longest studio session before Clerk and paid access are checked again. Default 60, minimum 5. |
 
@@ -47,7 +49,7 @@ AID_CLERK_INSTANCES='[{"issuer":"https://clerk.smartvid.app","publishableKey":"p
 | `secretKey` | no | Needed to honour `legacy_access` buyers. Kept on the server. |
 | `upgradeUrl` | no | Link shown to users without access. |
 
-If the JSON is invalid, nobody can sign in (the server log says why) and the old login endpoints stay closed.
+If the JSON is missing or invalid, nobody can sign in (the server log says why) and the old login endpoints stay closed.
 
 ### Paid access
 
@@ -71,9 +73,12 @@ Add a normal link in each app to its studio address, for example `https://studio
 - Accounts are created on first sign-in, keyed by issuer and Clerk user id. Nothing is matched by email or phone:
   accounts that existed before are not linked, and the same person in two Clerk instances has two studio accounts.
   Sign-up bonus credits and invite codes are not applied.
-- Closed while enabled: `/auth/login`, `/auth/sendCode`, `/auth/resetPassword`, `/auth/bind`, `/auth/unbind`,
+- Always closed: `/auth/login`, `/auth/sendCode`, `/auth/resetPassword`, `/auth/bind`, `/auth/unbind`,
   `/auth/cancel`, `/auth/wechat/**`, `/register`, and the password set/change and rebind endpoints.
+- `/login`, `/register` and `/forgot-password` in the web app only redirect. Password, phone/email, WeChat and
+  delete-account settings are gone; those belong to Clerk. Invite links no longer apply an invite code.
+- A user's MuAPI key can only be saved on an account that signed in through Clerk.
 - Signing out in the studio also signs out of Clerk, and so of the apps on that instance. Signing out in an app
   signs the studio out while it is open; a session already issued ends within the maximum session time.
-- The admin console's `/login` still accepts any account that has a password, including creator accounts made
-  before this was turned on. Disable those accounts if that matters. Clerk-created accounts have no usable password.
+- The admin console's `/login` accepts only administrators: the super admin or an account with a role other
+  than the default creator role. Creator accounts are refused even with a valid password.

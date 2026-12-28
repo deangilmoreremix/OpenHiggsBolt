@@ -9,7 +9,7 @@ import { CaseDetailLayout } from '@/components/case/CaseDetailLayout'
 import { CaseDetailMedia } from '@/components/case/CaseDetailMedia'
 import { useCanvasPublicationCopy } from '@/hooks/useCanvasPublicationCopy'
 import { useUserStore } from '@/stores/user'
-import { openLoginModal } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { apiErrorMessage } from '@/utils/apiError'
 import { canvasPublicationDetail, canvasPublicationVersionDetail } from '@/utils/canvas/canvasPublicationApi'
 import { canvasPublicationFileUrl, createCanvasResourceAccess } from '@/utils/canvas/canvasPublicationFiles'
@@ -56,7 +56,7 @@ function CopyPanel({
             job?.status === 'COPYING'
           }
           onClick={() => {
-            if (!token) openLoginModal()
+            if (!token) requestSignIn()
             else void copy.start()
           }}
         >

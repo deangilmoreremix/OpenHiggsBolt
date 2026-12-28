@@ -19,7 +19,7 @@ import popularSelIconMod from '~/assets/img/home/popular-sel.svg'
 import userBlueMod from '~/assets/img/home/user_blue.svg'
 import starWhiteMod from '~/assets/img/icon/star_white.svg'
 import { useHomeShellCreateModal } from '~/composables/useHomeShellCreateModal'
-import { openLoginModal } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { useUserStore } from '~/stores/user'
 import type { PublicProjectVideoRow } from '~/types/business-api'
 import { assetUrl } from '~/utils/assetUrl'
@@ -109,7 +109,7 @@ export default function IndexLegacyPage() {
   })()
 
   function goLogin() {
-    openLoginModal()
+    requestSignIn()
   }
 
   function goCaseDetail(projectId: number) {

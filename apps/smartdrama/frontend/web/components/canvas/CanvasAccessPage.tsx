@@ -5,7 +5,7 @@ import { Button, Input, Result, Spin, message } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useUserStore } from '@/stores/user'
-import { openLoginModal } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { canvasApplicationApply, canvasShareDetail } from '@/utils/business/canvas'
 import type { CanvasApplication, CanvasShareDetail } from '@/types/canvas-api'
 import { StudioFreeThemeProvider } from '@/components/studio/theme/StudioFreeThemeProvider'
@@ -52,7 +52,7 @@ function CanvasInviteAccessContent() {
 
   async function apply() {
     if (!token) {
-      openLoginModal()
+      requestSignIn()
       return
     }
     if (!inviteToken || submitting) return
@@ -136,7 +136,7 @@ function CanvasShareAccessContent() {
 
   const content = useMemo(() => {
     if (!shareToken) return <Result status="warning" title="Share link unavailable" subTitle="The link lacks a share token, or the browser cleared it." />
-    if (!token) return <div className="canvas-access-card"><span className="canvas-access-card__icon"><LockOutlined /></span><h1>Sign in to view canvas</h1><p>This link is a read-only snapshot and grants no editing rights.</p><Button type="primary" size="large" block onClick={() => openLoginModal()}>Sign in and view</Button></div>
+    if (!token) return <div className="canvas-access-card"><span className="canvas-access-card__icon"><LockOutlined /></span><h1>Sign in to view canvas</h1><p>This link is a read-only snapshot and grants no editing rights.</p><Button type="primary" size="large" block onClick={() => requestSignIn()}>Sign in and view</Button></div>
     if (loading) return <div className="canvas-access-loading"><Spin size="large" /><span>Loading canvas snapshot…</span></div>
     if (error) return <Result status="warning" title="Share link unavailable" subTitle={error} extra={<Button onClick={() => setRetryRevision((value) => value + 1)}>Reload</Button>} />
     if (detail) return <CanvasReadonlySnapshot detail={detail} />

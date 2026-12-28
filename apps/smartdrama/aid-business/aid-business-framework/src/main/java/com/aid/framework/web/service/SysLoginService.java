@@ -11,6 +11,7 @@ import com.aid.common.exception.ServiceException;
 import com.aid.common.exception.user.*;
 import com.aid.common.utils.DateUtils;
 import com.aid.common.utils.MessageUtils;
+import com.aid.common.utils.SecurityUtils;
 import com.aid.common.utils.StringUtils;
 import com.aid.common.utils.ip.IpUtils;
 import com.aid.framework.manager.AsyncManager;
@@ -108,6 +109,14 @@ public class SysLoginService
         finally
         {
             AuthenticationContextHolder.clearContext();
+        }
+        // Admin console only: creator accounts (no role beyond the default) may not sign in here,
+        // even with a valid password. The answer does not reveal which check failed.
+        LoginUser principal = (LoginUser) authentication.getPrincipal();
+        if (!SecurityUtils.isBackendAccount(principal.getUser()))
+        {
+            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_FAIL, "Not an admin account"));
+            throw new UserPasswordNotMatchException();
         }
         // 登录成功清除计数
         clearLoginFailure(username);

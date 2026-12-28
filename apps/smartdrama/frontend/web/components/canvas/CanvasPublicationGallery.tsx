@@ -7,7 +7,7 @@ import CasePlazaMasonry from '@/components/home/CasePlazaMasonry'
 import { useCanvasPublicationChannel } from '@/hooks/useCanvasPublicationChannel'
 import { useCanvasPublicationFeed } from '@/hooks/useCanvasPublicationFeed'
 import { useCreateDefaultCanvasProject } from '@/hooks/useCreateDefaultCanvasProject'
-import { openLoginModal } from '@/stores/loginModal'
+import { requestSignIn } from '~/utils/signIn'
 import { useUserStore } from '@/stores/user'
 import './canvas-publications.css'
 
@@ -21,7 +21,7 @@ export function CanvasPublicationGallery() {
       <Link href="/works/?tab=canvas">My canvases</Link>
       <Button type="primary" loading={creating} onClick={() => {
         if (signedIn) void createAndEnter()
-        else openLoginModal({ redirect: '/canvas/' })
+        else requestSignIn({ redirect: '/canvas/' })
       }}>New canvas</Button>
     </Space>
   } />
