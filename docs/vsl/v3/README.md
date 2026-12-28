@@ -71,3 +71,8 @@ Pre-deploy checks (chapter data, faststart, loudness -17.7 LUFS, poster) pass; p
 - Checked on the new file: social publishing now starts at about 12.93 s ("posts"), the audio studio at about 132.2 s ("voices") and social publishing at about 135.0 s ("publishing"). The three re-voiced lines ("over 140 templates", "over 20 purpose tools", "nearly 40 ready made apps") re-transcribe correctly.
 - Length 764.6 s, 22,938 frames, audio 764.632 s, one silence of 1.0 s or longer. The act joins at 177.57 s and about 647.8 s are inside silence (-64 dB and -91 dB).
 - Chapter chip 12:13 moved from 647 s to 648 s so it sits in the pause before "So let's recap." (647.55 to 648.16 s). The other chips are unchanged.
+
+## Update 2026-12-28 (MuAPI price b-roll)
+
+- "Generation runs on your own MuAPI key, so you pay MuAPI for what you make" (about 683 to 689 s) now shows a real in-app Academy lesson table: `muapi /sync-lipsync` at about $0.50 per clip against HeyGen/Synthesia at $30-$200 a month, and "pay per call, no subscription lock-in". It replaces the key dialog. It is lesson copy, not a live price quote: the studios hide estimates until a MuAPI key is saved. Only the recap section changed; the first 640 s of picture are identical to the previous build. Length, audio and seams are unchanged (764.6 s, 22,938 frames, seams in silence at -64 dB and -91 dB).
+- Still weak, left as is because no real footage shows them: "three clients, five, ten" (97 to 106 s; the only populated list is a sandbox CRM with unrelated deal values) and "more tabs, more late nights" (107 to 114 s; the only queue is outreach campaigns, not a render queue, so the studio hopping stays).
