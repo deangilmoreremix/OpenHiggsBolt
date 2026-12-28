@@ -3,18 +3,18 @@
 // (Firefox, Safari) it is an ordinary download. Nothing is uploaded.
 
 /**
- * Write `blob` to a File System Access file handle. On success the file is closed (committed). When the write fails the stream is
+ * Write `blob` to a File System Access file handle. On success the file is closed (committed). When the write or the close fails the stream is
  * ABORTED, so no partial file is left behind, and the ORIGINAL write error is rethrown (an abort() failure never masks it).
  */
 export async function writeBlobToHandle(handle, blob) {
   const writable = await handle.createWritable();
   try {
     await writable.write(blob);
+    await writable.close(); // a failed commit (quota, disk error, revoked permission) is a failed write too: the stream is aborted below
   } catch (err) {
     try { await writable.abort?.(err); } catch { /* the write error below is the one that matters */ }
     throw Object.assign(err instanceof Error ? err : new Error(String(err)), { writeFailed: true });
   }
-  await writable.close();
 }
 
 /** Save `blob` as `name`. Resolves to 'picker' | 'download' | 'cancelled'. */

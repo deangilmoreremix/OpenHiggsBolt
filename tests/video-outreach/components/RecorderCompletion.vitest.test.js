@@ -178,6 +178,16 @@ describe('recover or delete a cut-off take', () => {
       expect(m.notice).toMatch(/Screen and Camera recording/);
       m.destroy();
     });
+    test('the modal is repainted after a combined take is recovered, so it does not stay on "Combining screen and camera"', async () => {
+      journal.unfinished = pair();
+      const m = open('both');
+      await vi.waitFor(() => expect(m.overlay.querySelector('[data-recover-take]')).not.toBeNull());
+      const repaint = vi.spyOn(m, 'rerender');
+      await m.recoverUnfinished(0);
+      expect(m.recordedBlob).toBeTruthy(); expect(m.combining).toBeFalsy();
+      expect(repaint).toHaveBeenCalled();
+      m.destroy();
+    });
     test('if the two files cannot be combined the camera take (with the voice) is used and the screen file is kept', async () => {
       const { composeBoth } = await import('@vo/lib/recorder/composeBoth.jsx');
       composeBoth.mockRejectedValueOnce(new Error('This browser cannot combine them.'));

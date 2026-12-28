@@ -17,6 +17,12 @@ describe('writeBlobToHandle', () => {
     await expect(writeBlobToHandle(handleWith(w), new Blob(['x']))).rejects.toBe(original);
     expect(w.abort).toHaveBeenCalledTimes(1); expect(w.close).not.toHaveBeenCalled();
   });
+  it('a close() that fails (quota, disk error, revoked permission) aborts the file and rethrows the original close error', async () => {
+    const original = new Error('commit failed');
+    const w = { write: vi.fn(async () => {}), close: vi.fn(async () => { throw original; }), abort: vi.fn(async () => {}) };
+    await expect(writeBlobToHandle(handleWith(w), new Blob(['x']))).rejects.toMatchObject({ message: 'commit failed', writeFailed: true });
+    expect(w.abort).toHaveBeenCalledTimes(1);
+  });
   it('an abort() that also fails does not replace the original error', async () => {
     const original = new Error('quota');
     const w = { write: async () => { throw original; }, abort: async () => { throw new Error('abort failed'); } };

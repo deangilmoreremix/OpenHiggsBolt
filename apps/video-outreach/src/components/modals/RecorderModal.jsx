@@ -1245,10 +1245,12 @@ export class RecorderModal extends BaseModal {
     let release = null;
     try {
       const journal = await import('../../lib/recorder/recoveryJournal.js');
-      if (m.prefix === 'both') { await this.recoverBoth(m, journal); return; }
+      if (m.prefix === 'both') {
+        await this.recoverBoth(m, journal); // the repaint at the end of this method still has to run, so no early return
+      } else {
       // Another tab (or a second click) may already be recovering this take.
       release = await journal.claimRecovery(m.id);
-      if (!release) { this.notice = 'That recording is being recovered in another window.'; return; }
+      if (!release) { this.notice = 'That recording is being recovered in another window.'; } else {
       const { blob, seconds, meta } = await journal.recoverTake(m.id);
       const { withWebmDuration } = await import('../../lib/recorder/webmDuration.js');
       this.recordingType = meta.prefix === 'audio' ? 'audio' : meta.prefix === 'display' ? 'screen' : 'camera';
@@ -1262,6 +1264,8 @@ export class RecorderModal extends BaseModal {
       this.cleanups.push({ keepOnClose: true, run: () => journal.discardTake(m.id) });
       this.recoverable = this.recoverable.filter((x) => x.id !== m.id);
       this.notice = 'Recovered. Its length is about right. Use it or download it: it stays on this device until you do, or until you delete it.';
+      }
+      }
     } catch (err) {
       this.notice = `That recording could not be recovered: ${err?.message || err}`;
     } finally {
