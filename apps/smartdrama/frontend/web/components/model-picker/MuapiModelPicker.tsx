@@ -23,10 +23,12 @@ interface Entry {
 
 const kinds = catalog.kinds as Record<string, string>
 
-/** Which studio picker a pool needs, or null when it holds no MuAPI image or video model (keep the plain list). */
+/** Which studio picker a pool needs, or null when it holds no MuAPI model (keep the plain list). Text and music
+ * models are not in the studio catalogue; they list in the image picker without its image-only tabs. */
 export function muapiPickerKind(codes: string[]): 'image' | 'video' | null {
   const found = codes.map((code) => kinds[code]).find(Boolean)
-  return found === 'image' || found === 'video' ? found : null
+  if (found === 'image' || found === 'video') return found
+  return codes.some((code) => code.startsWith('muapi-')) ? 'image' : null
 }
 
 export function muapiPickerEntries(kind: 'image' | 'video', options: PickerOption[]) {
@@ -53,11 +55,13 @@ export function muapiPickerEntries(kind: 'image' | 'video', options: PickerOptio
       defaultVariant: { model: { id: option.code } },
       codes: [option.code],
     })
+    covered.add(option.code)
   }
   return entries
 }
 
-export function MuapiModelPicker({ kind, options, value, onSelect, onClose }: {
+export function MuapiModelPicker({ kind, options, value, onSelect, onClose, className = 'w-[min(480px,calc(100vw-2rem))]' }: {
+  className?: string
   kind: 'image' | 'video'
   options: PickerOption[]
   value?: string
@@ -75,7 +79,7 @@ export function MuapiModelPicker({ kind, options, value, onSelect, onClose }: {
     onSelect(code)
   }
   return (
-    <div className="muapi-model-picker w-[min(480px,calc(100vw-2rem))] rounded-xl border border-white/[0.08] bg-[#111113] p-3.5 text-white shadow-[0_10px_40px_rgba(0,0,0,0.8)]">
+    <div className={`muapi-model-picker ${className} rounded-xl border border-white/[0.08] bg-[#0c0c0f] p-3.5 text-white shadow-[0_10px_40px_rgba(0,0,0,0.8)]`}>
       <Dropdown selectedModel={value ?? ''} entries={entries} entryByVariantId={byCode} onSelect={choose} onClose={onClose} />
     </div>
   )

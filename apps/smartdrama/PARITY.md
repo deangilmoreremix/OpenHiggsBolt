@@ -24,7 +24,7 @@ Evidence: *E2E* = clicked in the browser for this document; *prior* = the named 
 | --- | --- | --- |
 | Home, My works, Canvas list, About, Invite page | works (page loads) | E2E load only, no actions |
 | Asset library | broken | loads, but category names are Chinese (database content) and sample style images are 404 until the sample media is installed |
-| Model picker (the studios' own) with the MuAPI catalogue | works | E2E on the canvas image and video nodes. The storyboard and asset panels use the same component but were not run. Other model lists (assistant model choice, upscale popover, canvas image tools, generation settings) are unchanged |
+| Model picker (the studios' own) with the MuAPI catalogue | works | E2E: assistant, canvas image node and element-edit menu (pool injected in the test), generation settings, asset image and upscale, storyboard video. Used wherever a pool holds a MuAPI model. Story-assistant, run console, plan and skill/previz model menus use it too but were not clicked |
 | Billing / model price list | broken | loads, mostly Chinese (database content) |
 | FAQ | unverified | loads; seeded test entries |
 | Showcase and discovery (submit, review, detail) | unverified | empty showcase loads; `/case` and `/discovery` need an ID |
@@ -44,7 +44,7 @@ Evidence: *E2E* = clicked in the browser for this document; *prior* = the named 
 | Dubbing (TTS) and lip sync | works | prior `08552dbbc`, `16ba74402` |
 | Image upscale, video upscale | works | prior `08552dbbc` |
 | Voice list and previews | works | prior `16ba74402`; Chinese-recorded voices are off |
-| Soundtrack and audio generation | unverified | speech prior `16ba74402`; web entry is the storyboard soundtrack window and canvas audio node (upstream has no separate audio page either). Music models need a platform key |
+| Soundtrack and audio generation | unverified | speech prior `16ba74402`; web entry is the storyboard soundtrack window and canvas audio node (upstream has no separate audio page either). Video dubbing needs a platform key |
 | Preview and export (server compose, segment ZIP) | unverified | |
 
 ## Text agents
@@ -70,7 +70,8 @@ DeepSeek has no platform key. Existing installations run it by hand. It removes 
 | Sharing, invites, members, publishing | unverified | |
 | Director desk, virtual camera | unverified | virtual camera needs a paired phone link |
 | 3D previz / scene editor, recording | unverified | |
-| Music generation | broken | no allowed MuAPI music model is wired; needs a platform key |
+| Music generation | works | E2E: canvas audio node "MuAPI music", generated on the user's key, placed in the node, kept after reload. Also in the storyboard soundtrack window |
+| Canvas erase, redraw, expand, element edit, layer split, lighting, multi-angle, emotion, HD | broken | their pools hold only platform-key models, so no MuAPI model can be offered |
 | Depth, subtitle erase, voice separation and other vendor tools | broken | need platform keys |
 
 ## Admin console

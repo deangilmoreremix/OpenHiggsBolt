@@ -29,6 +29,7 @@ import { StudioComposerChip } from './StudioComposerChip'
 import { StudioCreatorPanel } from './StudioCreatorPanel'
 import './studio-runtime-workspace.css'
 import { useStudioSkillWorkspace } from '@/components/studio/skills/StudioSkillWorkspaceProvider'
+import { MuapiModelPicker, muapiPickerKind } from '@/components/model-picker/MuapiModelPicker'
 
 const FINAL = new Set(['SUCCEEDED', 'FAILED', 'CANCELED'])
 
@@ -276,6 +277,11 @@ export function StudioRuntimePanel({ node, runtime }: { node: StudioCanvasNode; 
               <strong>{member?.name || 'Run console'}</strong>
               {groupModelCount !== null ? <span>This group {groupModelCount}  models; only allowed ones are shown</span> : <span>Results are written to this node's history</span>}
             </header>
+            {muapiPickerKind((member?.models || []).map((item) => item.modelCode)) ? (
+              <MuapiModelPicker className="w-full" key={memberCode} kind={muapiPickerKind(member!.models.map((item) => item.modelCode))!} value={modelCode}
+                options={member!.models.map((item) => ({ code: item.modelCode, name: item.modelName || item.modelCode }))}
+                onSelect={(code) => setModelSelection({ memberCode, modelCode: code })} onClose={() => {}} />
+            ) : (
             <div className="studio-runtime-workspace__models" role="list" aria-label="Model">
               {(member?.models || []).map((item) => (
                 <button
@@ -288,6 +294,7 @@ export function StudioRuntimePanel({ node, runtime }: { node: StudioCanvasNode; 
               ))}
               {!member?.models.length ? <p className="studio-runtime-workspace__empty">Choose a capability first</p> : null}
             </div>
+            )}
             <label className="studio-runtime-workspace__prompt">
               Type here
               <textarea

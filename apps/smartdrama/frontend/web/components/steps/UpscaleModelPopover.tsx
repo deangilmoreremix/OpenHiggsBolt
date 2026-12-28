@@ -14,6 +14,7 @@ import { BillingQuoteHint } from '~/components/common/BillingQuoteHint'
 import { ModelBillingRules } from '~/components/common/ModelBillingRules'
 import { ModelFreeBadge } from '~/components/common/ModelFreeBadge'
 import { useBillingQuote } from '~/hooks/useBillingQuote'
+import { MuapiModelPicker, muapiPickerKind } from '~/components/model-picker/MuapiModelPicker'
 import './UpscaleModelPopover.css'
 
 export interface UpscaleModelOption {
@@ -143,6 +144,10 @@ export function UpscaleModelPopover({
   const renderedRef = useRef(false)
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  const pickerKind = muapiPickerKind(modelOptions.map((option) => option.id))
+  // The studio picker is taller than the plain list; place it where it fits.
+  const panelMin = pickerKind ? 470 : ESTIMATED_PANEL_MIN
+
   const panelStyle: CSSProperties = { ...panelFixedStyle, ...editorPortalStyle }
 
   function setOpenBoth(value: boolean) {
@@ -222,9 +227,9 @@ export function UpscaleModelPopover({
     const spaceAbove = rect.top - gap
 
     let upward = false
-    if (spaceBelow >= ESTIMATED_PANEL_MIN * scale) {
+    if (spaceBelow >= panelMin * scale) {
       upward = false
-    } else if (spaceAbove >= ESTIMATED_PANEL_MIN * scale) {
+    } else if (spaceAbove >= panelMin * scale) {
       upward = true
     } else {
       upward = spaceAbove > spaceBelow
@@ -321,6 +326,11 @@ export function UpscaleModelPopover({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
+  useEffect(() => {
+    if (openRef.current) updatePlacement()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickerKind])
+
   // 原 watch(() => props.imageIndex)：展开时索引变化需重算定位
   useEffect(() => {
     if (openRef.current) updatePlacement()
@@ -409,7 +419,12 @@ export function UpscaleModelPopover({
 
       {rendered && typeof document !== 'undefined'
         ? createPortal(
-            <div
+            pickerKind ? <div ref={panelRef} style={{ ...panelStyle, width: 'auto', maxHeight: 'none', left: panelFixedStyle.left && `min(${panelFixedStyle.left}, max(8px, calc(100vw - 496px)))` }}>
+              <MuapiModelPicker kind={pickerKind} value=""
+                options={modelOptions.map((opt) => ({ code: opt.id, name: opt.name }))}
+                onSelect={(code) => { const picked = modelOptions.find((opt) => opt.id === code); if (picked) pick(picked) }}
+                onClose={() => setOpenBoth(false)} />
+            </div> : <div
               ref={panelRef}
               className={panelClass}
               style={panelStyle}

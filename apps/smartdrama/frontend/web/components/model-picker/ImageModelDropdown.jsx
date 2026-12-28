@@ -54,7 +54,7 @@ export default function ImageModelDropdown({ selectedModel, onSelect, onClose, e
       label: t.categoryI2I,
       entries: entries.filter((entry) => entry.variantsByMode.i2i),
     },
-  ];
+  ].filter((category) => category.id === "all" || category.entries.length);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedProvider, setSelectedProvider] = useState("all");
   const activeCategory = modelCategories.find((category) => category.id === selectedCategory) || modelCategories[0];
@@ -182,7 +182,7 @@ export default function ImageModelDropdown({ selectedModel, onSelect, onClose, e
       {/* Right Pane: Search input + Models list */}
       <div className="flex-1 flex flex-col gap-2 min-w-0">
         <div className="border-b border-white/5 shrink-0 pb-2 space-y-2">
-          <div className="flex gap-1.5 overflow-x-auto custom-scrollbar pb-0.5">
+          <div className={`${modelCategories.length > 1 ? "flex" : "hidden"} gap-1.5 overflow-x-auto custom-scrollbar pb-0.5`}>
             {modelCategories.map((category) => (
               <button
                 key={category.id}

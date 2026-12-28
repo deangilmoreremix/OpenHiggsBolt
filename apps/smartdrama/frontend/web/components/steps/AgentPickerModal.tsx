@@ -13,6 +13,7 @@ import { userModelList,userModelListByFunc } from '~/utils/businessApi'
 import { shouldShowModelFreeBadge } from '~/utils/modelFreeStatus'
 import { mapUserModelListItemToPickerOption } from '~/utils/userModelOption'
 import './AgentPickerModal.css'
+import { MuapiModelPicker, muapiPickerKind } from '~/components/model-picker/MuapiModelPicker'
  interface ModelPickerOption {
   modelCode: string
   name: string
@@ -201,6 +202,8 @@ export function AgentPickerModal({
     [modelOptions, selectedModelCode]
   )
 
+  const pickerKind = muapiPickerKind(modelOptions.map((m) => m.modelCode))
+
   const canConfirm = Boolean(selected) || Boolean(selectedModelCode.trim())
 
   const handleConfirm = () => {
@@ -292,6 +295,10 @@ export function AgentPickerModal({
               <h3 className="picker-section-label picker-section-label--models">Available models</h3>
               {modelsLoading ? (
                 <div className="picker-models-loading">Loading models…</div>
+              ) : pickerKind ? (
+                <MuapiModelPicker className="w-full" kind={pickerKind} value={selectedModelCode}
+                  options={modelOptions.map((m) => ({ code: m.modelCode, name: m.name }))}
+                  onSelect={setSelectedModelCode} onClose={() => {}} />
               ) : filteredModels.length === 0 ? (
                 <div className="picker-models-empty">No models available; the agent's default model will be used</div>
               ) : (

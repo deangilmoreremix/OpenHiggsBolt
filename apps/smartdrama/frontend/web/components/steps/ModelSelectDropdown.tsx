@@ -283,7 +283,7 @@ export function ModelSelectDropdown({ value: suppliedValue, options, expanded, o
       {/* 下拉列表：挂到 body + fixed，避免在 overflow 容器内撑高滚动区、把底部按钮顶下去 */}
       {rendered && typeof document !== 'undefined'
         ? createPortal(
-            pickerKind ? <div ref={optionsListRef} style={{ ...optionsListStyle, width: 'auto', maxHeight: 'none' }}>
+            pickerKind ? <div ref={optionsListRef} style={{ ...optionsListStyle, width: 'auto', maxHeight: 'none', left: panelFixedStyle.left && `min(${panelFixedStyle.left}, max(8px, calc(100vw - 496px)))` }}>
               <MuapiModelPicker kind={pickerKind} value={value.id}
                 options={options.map((option) => ({ code: option.id, name: option.name }))}
                 onSelect={(code) => { const picked = options.find((option) => option.id === code); if (picked) onSelect?.(picked) }}

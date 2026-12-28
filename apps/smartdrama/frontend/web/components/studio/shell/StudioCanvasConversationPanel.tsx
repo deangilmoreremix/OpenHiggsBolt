@@ -50,6 +50,7 @@ import {
   type CanvasConversationTurn
 } from '@/utils/business/canvasConversation'
 import './studio-canvas-conversation.css'
+import { muapiPickerKind } from '@/components/model-picker/MuapiModelPicker'
 
 type Starter = {
   id: string
@@ -498,7 +499,11 @@ export function StudioCanvasConversationPanel({
       <strong>Creative plan · version {turn.planVersion}  </strong>
       {turn.references?.length ? <div className="canvas-agent-plan__meta">Source node: {turn.references.map((ref) => ref.objectId).join('、')}</div> : <div className="canvas-agent-plan__meta">Source: this text description</div>}
       <label>Task input<textarea value={turn.id === latest?.id ? planPrompt : turn.planPrompt || ''} disabled={turn.status !== 'PLAN_READY' || busy} onChange={(event) => setPlanDraft({ key: planKey, prompt: event.target.value, model: planModel })} /></label>
-      <label>Model<select value={turn.id === latest?.id ? planModel : turn.planModel || ''} disabled={turn.status !== 'PLAN_READY' || busy} onChange={(event) => setPlanDraft({ key: planKey, prompt: planPrompt, model: event.target.value })}>{models.map((model) => <option key={model.modelCode} value={model.modelCode}>{model.modelName}</option>)}</select></label>
+      {muapiPickerKind(models.map((model) => model.modelCode)) ? <div>Model <StudioCanvasDropdownPopover ariaLabel="Plan model" activeKey={turn.id === latest?.id ? planModel : turn.planModel || ''}
+        items={turn.status !== 'PLAN_READY' || busy ? [] : models.map((model) => ({ key: model.modelCode, label: model.modelName }))}
+        onSelect={(model) => setPlanDraft({ key: planKey, prompt: planPrompt, model })}
+        trigger={<Button size="small" disabled={turn.status !== 'PLAN_READY' || busy}>{models.find((model) => model.modelCode === (turn.id === latest?.id ? planModel : turn.planModel))?.modelName || 'Choose model'}</Button>} /></div>
+      : <label>Model<select value={turn.id === latest?.id ? planModel : turn.planModel || ''} disabled={turn.status !== 'PLAN_READY' || busy} onChange={(event) => setPlanDraft({ key: planKey, prompt: planPrompt, model: event.target.value })}>{models.map((model) => <option key={model.modelCode} value={model.modelCode}>{model.modelName}</option>)}</select></label>}
       <div className="canvas-agent-plan__meta">Text storyboard node · single task</div>
       {turn.errorMessage ? <div role="alert" className="canvas-agent-turn__error">{turn.errorMessage}</div> : null}
       {turn.status === 'PLAN_READY' && turn.id === latest?.id ? <div className="canvas-agent-plan__actions"><Button size="small" onClick={() => void savePlan()} disabled={busy || !planPrompt.trim()}>Save changes</Button><Button size="small" type="primary" onClick={() => void confirmPlan()}>Confirm plan</Button></div> : null}

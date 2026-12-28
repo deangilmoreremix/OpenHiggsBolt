@@ -4,6 +4,7 @@ import { CheckOutlined, DownOutlined, RobotOutlined } from '@ant-design/icons'
 import { Popover, Tooltip } from 'antd'
 import { useEffect, useState } from 'react'
 import type { UserSkillModelDefinition } from '~/types/user-skill'
+import { MuapiModelPicker, muapiPickerKind } from '~/components/model-picker/MuapiModelPicker'
 
 interface StoryScriptAgentModelPickerProps {
   models: UserSkillModelDefinition[]
@@ -34,6 +35,8 @@ export function StoryScriptAgentModelPicker({
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
   }, [open])
+
+  const pickerKind = muapiPickerKind(availableModels.map((model) => model.modelCode))
 
   const trigger = (
     <button
@@ -66,7 +69,10 @@ export function StoryScriptAgentModelPicker({
         container: { padding: 0, background: 'transparent' },
         content: { padding: 0 }
       }}
-      content={
+      content={pickerKind ? (
+        <MuapiModelPicker kind={pickerKind} value={selectedModelCode} onSelect={onSelect} onClose={() => setOpen(false)}
+          options={availableModels.map((model) => ({ code: model.modelCode, name: model.modelName || model.modelCode, providerName: model.providerName || undefined }))} />
+      ) : (
         <div className="story-agent-model-picker__panel" role="listbox" aria-label="Choose model">
           <header>Model</header>
           <div className="story-agent-model-picker__list">
@@ -100,7 +106,7 @@ export function StoryScriptAgentModelPicker({
             })}
           </div>
         </div>
-      }
+      )}
     >
       <Tooltip title={open ? undefined : `Model: ${selectedLabel}`} placement="top">
         {trigger}

@@ -2,7 +2,7 @@
 
 // Music on the user's own MuAPI account: pick a model, see MuAPI's estimate, generate once, use the track.
 import { useEffect, useRef, useState } from 'react'
-import { Button, Checkbox, Input } from 'antd'
+import { Button, Checkbox, ConfigProvider, Input, theme } from 'antd'
 import type { ApiEnvelope } from '~/types/business-api'
 import { request } from '~/utils/api'
 import catalog from './catalog.json'
@@ -88,7 +88,9 @@ export function MuapiMusicPanel({ onUse }: { onUse: (track: { name: string; url:
 
   const url = task?.status === 'SUCCEEDED' ? task.ossUrl || task.originUrl : undefined
   return (
-    <div className="muapi-music flex flex-col gap-2 rounded-xl border border-white/10 bg-[#111113] p-3 text-white">
+    // OpenHiggsBolt's tokens for the antd controls, scoped to this panel.
+    <ConfigProvider theme={{ algorithm: theme.darkAlgorithm, token: { colorPrimary: '#22d3ee', colorTextLightSolid: '#050505', colorBgContainer: '#0c0c0f', colorBorder: 'rgba(255,255,255,0.08)' } }}>
+    <div className="muapi-music flex max-h-[70vh] flex-col gap-2 overflow-y-auto rounded-xl border border-white/[0.08] bg-[#0c0c0f] p-3.5 text-white">
       <span className="text-xs font-bold uppercase tracking-wider text-secondary">Generate music with your MuAPI key</span>
       {/* Model list markup copied from packages/studio/src/components/AudioStudio.jsx */}
       <div className="relative">
@@ -146,7 +148,7 @@ export function MuapiMusicPanel({ onUse }: { onUse: (track: { name: string; url:
         <span className="text-white/60">Estimated cost</span>
         {formatCost(cost) ? <span className="text-[#22d3ee] font-mono">{formatCost(cost)}</span> : <span className="text-white/30">—</span>}
       </div>
-      <Button type="primary" loading={busy || active} disabled={!ready || busy || active} onClick={() => void generate()}>
+      <Button type="primary" className="enabled:!border-primary enabled:!bg-primary enabled:!text-black" loading={busy || active} disabled={!ready || busy || active} onClick={() => void generate()}>
         {active ? 'Generating…' : 'Generate'}
       </Button>
       {error && <span className="text-xs text-red-400">{error}</span>}
@@ -160,5 +162,6 @@ export function MuapiMusicPanel({ onUse }: { onUse: (track: { name: string; url:
         </>
       )}
     </div>
+    </ConfigProvider>
   )
 }

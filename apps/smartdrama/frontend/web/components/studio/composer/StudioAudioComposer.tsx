@@ -14,6 +14,8 @@ import { audioFieldContract, audioInitialParameters, audioParameterErrors, audio
 import { StudioComposerFrame } from './StudioComposerFrame'
 import { StudioComposerChip } from './StudioComposerChip'
 import { StudioModelPicker } from './StudioModelPicker'
+import { StudioCanvasPopover } from '@/components/studio/canvas/StudioCanvasPopover'
+import { MuapiMusicPanel } from '@/components/model-picker/MuapiMusicPanel'
 import { StudioAudioParamsPopover } from './StudioAudioParamsPopover'
 import { StudioAudioAttachmentButton } from './StudioAudioAttachmentButton'
 import { studioAudioUploadTargets, validateStudioAudioAttachment } from '@/utils/studio/studioAudioInput'
@@ -143,6 +145,26 @@ export function StudioAudioComposer({ node: original }: { node: StudioCanvasNode
       setUploading(false)
     }
   }
+  // Music is made on the user's MuAPI key; the chosen track is stored as this node's audio.
+  const placeMusic = async ({ name, url }: { name: string; url: string }) => {
+    setUploadError('')
+    try {
+      if (!runtime?.canMutate || runtime.isNodeBusy(node.id)) throw new Error('This audio node is not editable')
+      const response = await fetch(url)
+      if (!response.ok) throw new Error('Could not download the track')
+      const blob = await response.blob()
+      const type = blob.type || 'audio/mpeg'
+      const resource = await runtime.uploadResource(new File([blob], `${name}.${type.includes('wav') ? 'wav' : 'mp3'}`, { type }), 'AUDIO')
+      const id = String(resource.resourceId)
+      const latest = useStudioUiStore.getState().nodes.find(item => item.id === node.id)
+      if (!latest) return
+      useStudioUiStore.getState().updateNodeData(node.id, { mediaUrl: resource.resourceUrl ?? undefined, status: 'success', canvasTransient: false,
+        canvasResourceIds: [...new Set([...(latest.data.canvasResourceIds ?? []), id])], canvasPrimaryResourceId: id })
+      await runtime.saveNow()
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not use the track')
+    }
+  }
   const controlsReason = !runtime?.canMutate ? 'This audio node is not editable' : runtime.isNodeBusy(node.id) ? 'This node is generating' : ''
   const attachmentReason = !runtime ? 'Open a saved canvas project'
     : runtime.attachmentUploadDisabledReason || (runtime.isNodeBusy(node.id) ? 'This node is generating' : '')
@@ -181,6 +203,10 @@ export function StudioAudioComposer({ node: original }: { node: StudioCanvasNode
         label="Stem separation" onClick={() => commit({ model: undefined, modelName: undefined,
           generationOptions: { ...options, audioFunction: 'canvas.audio.separation', audioCapability: undefined,
             audioParameters: undefined, audioFiles: undefined, audioResourceIds: undefined } })} />}
+      {funcCode === 'canvas.audio.generate' && runtime?.canMutate && <StudioCanvasPopover trigger="click" placement="topLeft" arrow={false}
+        autoAdjustOverflow content={<div className="w-[min(420px,calc(100vw-2rem))]"><MuapiMusicPanel onUse={track => void placeMusic(track)} /></div>}>
+        <span><StudioComposerChip arrow={false} label="MuAPI music" /></span>
+      </StudioCanvasPopover>}
       <StudioModelPicker value={node.data.model} mediaKind="audio" options={models.data} optionsLoading={models.loading}
         optionsError={models.error} syncDefaults={false} preserveInvalidSelection
         selectedModelMeta={{ modelName: node.data.modelName, isFree: node.data.modelIsFree, costCredits: node.data.modelCostCredits }}

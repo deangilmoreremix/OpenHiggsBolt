@@ -7,6 +7,7 @@ import type { PopoverProps } from 'antd'
 import { CheckOutlined } from '@ant-design/icons'
 import type { TooltipPlacement } from 'antd/es/tooltip'
 import { StudioCanvasTooltip } from './StudioCanvasTooltip'
+import { MuapiModelPicker, muapiPickerKind } from '@/components/model-picker/MuapiModelPicker'
 import '@/components/studio/composer/studio-canvas-dropdown.css'
 
 export interface StudioCanvasDropdownItem {
@@ -39,6 +40,16 @@ export function StudioCanvasDropdownMenu({
   ariaLabel?: string
 }) {
   const closePopover = useContext(StudioCanvasPopoverCloseContext)
+  // A menu of MuAPI model codes is a model choice: use the studio picker.
+  const enabled = items.filter(item => !item.disabled)
+  const pickerKind = muapiPickerKind(enabled.map(item => item.key))
+  if (pickerKind) return (
+    <MuapiModelPicker kind={pickerKind} value={activeKey} onSelect={onSelect} onClose={() => closePopover?.()}
+      options={enabled.map(item => {
+        const [name, providerName] = (typeof item.label === 'string' ? item.label : item.key).split(' · ')
+        return { code: item.key, name, providerName }
+      })} />
+  )
   return (
     <div className="studio-canvas-dropdown-menu studio-canvas-popover-scroll" role="menu" aria-label={ariaLabel}>
       {items.map((item) => {
