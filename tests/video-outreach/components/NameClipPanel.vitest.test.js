@@ -13,7 +13,7 @@ let draft; let panel; let opened; let uploads;
 const take = (over = {}) => ({ blob: new Blob(['x'], { type: 'video/webm' }), duration: 2.4, hasAudio: true, type: 'camera', ...over });
 const redraw = () => { document.body.replaceChildren(panel.render()); };
 
-function setup({ upload, measure } = {}) {
+function setup({ upload, measure, probe } = {}) {
   draft = defaultDraft();
   draft.video = { url: 'https://files.test/main.mp4', duration: 30 };
   draft.contacts = [{ id: 'c1', firstName: 'Jane', email: 'j@a.test' }, { id: 'c2', firstName: 'Omar', email: 'o@b.test' }, { id: 'c3', firstName: '', email: 'x@c.test' }];
@@ -23,7 +23,7 @@ function setup({ upload, measure } = {}) {
     getDraft: () => draft, persist: () => {}, rerender: redraw, ui: { el, button },
     openRecorder: async (o) => { opened.push(o); },
     upload: upload || (async (file) => { uploads.push(file); return `https://files.test/${file.name}`; }),
-    measure: measure || (async () => ({ peakDb: -3, loudnessDb: -18 })),
+    measure: measure || (async () => ({ peakDb: -3, loudnessDb: -18 })), probe: probe || (async () => null),
     publish: vi.fn(async () => true), advanceDelayMs: 0, now: () => '2026-01-01T00:00:00.000Z',
   });
   redraw();
@@ -76,7 +76,7 @@ describe('Record the name yourself: the queue', () => {
     expect(await opened[0].onComplete(take({ type: 'audio' }))).toBe(false);
     expect($('[data-name-clip-message]').textContent).toMatch(/needs your camera/);
     expect(uploads).toHaveLength(0);
-    const quiet = createNameClipPanel({ getDraft: () => draft, persist() {}, rerender: redraw, ui: { el, button }, openRecorder() {}, upload: async () => 'https://x/y', measure: async () => ({ peakDb: -80, loudnessDb: -80 }) });
+    const quiet = createNameClipPanel({ getDraft: () => draft, persist() {}, rerender: redraw, ui: { el, button }, openRecorder() {}, upload: async () => 'https://x/y', probe: async () => null, measure: async () => ({ peakDb: -80, loudnessDb: -80 }) });
     expect(await quiet.handleTake(draft.contacts[0], take())).toBe(false);
     expect(draft.nameClips.c1).toBeUndefined();
   });
@@ -110,7 +110,7 @@ describe('Record the name yourself: the queue', () => {
     await panel.handleTake(draft.contacts[1], take()); await tick();
     const omarBefore = { ...draft.nameClips.c2 };
     const upload2 = vi.fn(async () => 'https://files.test/jane-new.webm');
-    const again = createNameClipPanel({ getDraft: () => draft, persist() {}, rerender: redraw, ui: { el, button }, openRecorder() {}, upload: upload2, measure: async () => ({ peakDb: -3, loudnessDb: -18 }) });
+    const again = createNameClipPanel({ getDraft: () => draft, persist() {}, rerender: redraw, ui: { el, button }, openRecorder() {}, upload: upload2, probe: async () => null, measure: async () => ({ peakDb: -3, loudnessDb: -18 }) });
     await again.handleTake(draft.contacts[0], take({ duration: 1.9 }));
     expect(draft.nameClips.c1.url).toBe('https://files.test/jane-new.webm');
     expect(draft.nameClips.c1.duration).toBe(1.9);
@@ -165,7 +165,7 @@ describe('Record the name yourself: the queue', () => {
 
   it('warns when the recording\'s opening pause is shorter than the clips', async () => {
     setup();
-    const p2 = createNameClipPanel({ getDraft: () => draft, persist() {}, rerender: redraw, ui: { el, button }, openRecorder() {}, upload: async () => 'https://x/y', measure: async () => ({ peakDb: -3, loudnessDb: -18 }), openingPause: () => 0.5 });
+    const p2 = createNameClipPanel({ getDraft: () => draft, persist() {}, rerender: redraw, ui: { el, button }, openRecorder() {}, upload: async () => 'https://x/y', probe: async () => null, measure: async () => ({ peakDb: -3, loudnessDb: -18 }), openingPause: () => 0.5 });
     await p2.handleTake(draft.contacts[0], take({ duration: 3 }));
     document.body.replaceChildren(p2.render());
     expect($('[data-name-clip-slot-warning]').textContent).toMatch(/starts speaking at 0\.5 s/);
@@ -176,5 +176,15 @@ describe('Record the name yourself: the queue', () => {
     $('[data-name-clip-record="c1"]').focus();
     $('[data-name-clip-record="c1"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     expect(document.activeElement).toBe($('[data-name-clip-record="c2"]'));
+  });
+
+  it('uses the real length of the file, not the recorder\'s whole seconds, so a clip is never cut short (and the 8 s limit counts the real length)', async () => {
+    setup({ probe: async () => 3.07 });
+    await panel.handleTake(draft.contacts[0], take({ duration: 3 }));
+    expect(draft.nameClips.c1.duration).toBe(3.1);
+    setup({ measure: async () => ({ peakDb: -3, loudnessDb: -18, seconds: 8.3 }) });
+    expect(await panel.handleTake(draft.contacts[0], take({ duration: 8 }))).toBe(false);
+    expect(draft.nameClips.c1).toBeUndefined();
+    expect($('[data-name-clip-message]').textContent).toMatch(/8\.3 s/);
   });
 });

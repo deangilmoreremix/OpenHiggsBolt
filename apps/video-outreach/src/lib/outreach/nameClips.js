@@ -274,14 +274,14 @@ export function silentWav(seconds = 0.1, sampleRate = 8000) {
 
 /**
  * The loudness of a take, measured on the decoded sound (the same measurement as the recording's sound check). null when this browser cannot decode it.
- * @returns {Promise<{ peakDb:number, loudnessDb:number }|null>}
+ * @returns {Promise<{ peakDb:number, loudnessDb:number, seconds:number }|null>}  seconds = the length of the decoded sound
  */
 export async function measureTake(blob, { decode, analyze } = {}) {
   try {
     const samples = decode ? await decode(blob) : await decodeMono(blob);
     if (!samples?.samples?.length) return null;
     const a = (analyze || (await import('./audioQuality.js')).analyzeAudio)(samples.samples, samples.sampleRate);
-    return a ? { peakDb: a.peakDb, loudnessDb: a.loudnessDb } : null;
+    return a ? { peakDb: a.peakDb, loudnessDb: a.loudnessDb, seconds: samples.samples.length / samples.sampleRate } : null;
   } catch { return null; }
 }
 
@@ -292,4 +292,27 @@ async function decodeMono(blob) {
   const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
   const { mixToMono } = await import('./voiceSample.js');
   return { samples: mixToMono(audio), sampleRate: audio.sampleRate };
+}
+
+/**
+ * The real length of a take. The recorder reports whole seconds of recording time, but the file can be longer (up to a second), and a clip that is
+ * played for less than its real length would be cut off. Reads the file's own length (a recorded WebM has none until the end is sought). null if unknown.
+ */
+export function probeVideoSeconds(blob, { doc = globalThis.document, urls = globalThis.URL, timeoutMs = 8000 } = {}) {
+  return new Promise((resolve) => {
+    let url = '';
+    let done = false;
+    let v = null;
+    const end = (n) => { if (done) return; done = true; clearTimeout(timer); try { v?.removeAttribute('src'); v?.load(); if (url) urls.revokeObjectURL(url); } catch { /* gone */ } resolve(Number.isFinite(n) && n > 0 ? n : null); };
+    const timer = setTimeout(() => end(null), timeoutMs);
+    try {
+      v = doc.createElement('video');
+      v.preload = 'metadata'; v.muted = true;
+      url = urls.createObjectURL(blob);
+      v.onloadedmetadata = () => { if (Number.isFinite(v.duration)) end(v.duration); else v.currentTime = 1e9; };
+      v.ondurationchange = () => { if (Number.isFinite(v.duration) && v.currentTime > 0) end(v.duration); };
+      v.onerror = () => end(null);
+      v.src = url;
+    } catch { end(null); }
+  });
 }

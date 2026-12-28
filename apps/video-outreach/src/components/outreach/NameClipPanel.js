@@ -5,7 +5,7 @@
 // take is checked (length, sound), uploaded like the recording is, and saved with the prospect and the spelling of the name it was recorded for.
 // Nothing is synthesised and nothing is lip-synced: the clip is the presenter's own footage, played at the greeting position (nameClips.js).
 import {
-  NAME_CLIP_MAX_SECONDS, queueRows, queueSummary, nextToRecord, judgeTake, measureTake, withClip, withFailure, withNote, withoutClip,
+  NAME_CLIP_MAX_SECONDS, queueRows, queueSummary, nextToRecord, judgeTake, measureTake, probeVideoSeconds, withClip, withFailure, withNote, withoutClip,
   usableClips, slotSeconds, slotWarning, clipState,
 } from '../../lib/outreach/nameClips.js';
 
@@ -13,11 +13,12 @@ import {
  * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, ui:{el:Function,button:Function},
  *   openRecorder:(o:{contact:object,line:string,note:string,onComplete:(r:object)=>void})=>Promise<void>|void,
  *   upload:(file:File)=>Promise<string>, publish?:()=>Promise<unknown>, openingPause?:()=>number|undefined,
- *   measure?:typeof measureTake, now?:()=>string, advanceDelayMs?:number }} o
+ *   measure?:typeof measureTake, probe?:typeof probeVideoSeconds, now?:()=>string, advanceDelayMs?:number }} o
  */
 export function createNameClipPanel(o) {
   const { el, button } = o.ui;
   const measure = o.measure || measureTake;
+  const probe = o.probe || probeVideoSeconds;
   const state = { busy: new Set(), pending: new Map(), message: '', auto: true, open: null, playing: null };
 
   const contactOf = (id) => (o.getDraft().contacts || []).find((c) => String(c.id) === String(id));
@@ -52,11 +53,13 @@ export function createNameClipPanel(o) {
     if (!result?.blob) return false;
     if (result.type === 'audio' || result.type === 'screen' || /^audio\//.test(result.blob.type || '')) { say(`${contact.firstName}: a name clip needs your camera. Choose Camera in the recorder and record it again.`); return false; }
     state.busy.add(id); state.message = `Checking the clip for ${contact.firstName}…`; o.rerender();
-    let heard = null;
-    try { heard = await measure(result.blob); } finally { state.busy.delete(id); }
-    const verdict = judgeTake({ duration: result.duration, hasAudio: result.hasAudio !== false, peakDb: heard?.peakDb ?? null, loudnessDb: heard?.loudnessDb ?? null });
+    let heard = null; let probed = null;
+    try { [heard, probed] = await Promise.all([measure(result.blob), probe(result.blob)]); } finally { state.busy.delete(id); }
+    // The recorder counts whole seconds; the file itself can be a little longer. The clip is played for its real length, so use the longest figure.
+    const seconds = Math.max(Number(result.duration) || 0, Number(heard?.seconds) || 0, Number(probed) || 0);
+    const verdict = judgeTake({ duration: seconds, hasAudio: result.hasAudio !== false, peakDb: heard?.peakDb ?? null, loudnessDb: heard?.loudnessDb ?? null });
     if (!verdict.ok) { say(`${contact.firstName}: ${verdict.blocker}`); return false; }
-    const ok = await save(contact, result.blob, { duration: result.duration, hasAudio: result.hasAudio !== false, loudnessDb: heard?.loudnessDb, warnings: verdict.warnings });
+    const ok = await save(contact, result.blob, { duration: seconds, hasAudio: result.hasAudio !== false, loudnessDb: heard?.loudnessDb, warnings: verdict.warnings });
     if (ok && state.auto) {
       const next = nextToRecord(queueRows(o.getDraft()), id);
       if (next) setTimeout(() => record(contactOf(next.contactId)), o.advanceDelayMs ?? 400);

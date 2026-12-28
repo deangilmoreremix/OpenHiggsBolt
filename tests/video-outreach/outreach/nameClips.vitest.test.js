@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   approvedFirstName, nameLine, nameKeyFor, normalizeNameClips, clipState, queueRows, queueSummary, nextToRecord, judgeTake, withClip, withFailure, withNote,
-  withoutClip, usableClips, hasUsableClip, slotSeconds, slotWarning, spliceNameClips, silentWav, measureTake, NAME_CLIP_MAX_SECONDS,
+  withoutClip, usableClips, hasUsableClip, slotSeconds, slotWarning, spliceNameClips, silentWav, measureTake, probeVideoSeconds, NAME_CLIP_MAX_SECONDS,
 } from '../../../apps/video-outreach/src/lib/outreach/nameClips.js';
 import { defaultDraft, loadDraft, saveDraft, buildCampaignProject } from '../../../apps/video-outreach/src/lib/outreach/draft.js';
 import { timelineToComposition } from '../../../apps/video-outreach/src/lib/editor/remotion/timelineToComposition.js';
@@ -135,6 +135,7 @@ describe('checking a take', () => {
     expect(m.peakDb).toBeGreaterThan(-12);
     expect(await measureTake(new Blob(['x']), { decode: async () => { throw new Error('no'); } })).toBeNull();
     expect(await measureTake(new Blob(['x']), { decode: async () => null })).toBeNull();
+    expect(m.seconds).toBeCloseTo(1, 5);
   });
   it('makes a valid silent WAV', async () => {
     const b = silentWav(0.1, 8000);
@@ -273,5 +274,25 @@ describe('durations', () => {
     expect(d.nameClips.c1.duration).toBe(3.1);
     expect(slotSeconds(usableClips(d), 30)).toBe(3.1);
     expect(keep(draftWith([jane]), jane, 0.7).nameClips.c1.duration).toBe(0.7);
+  });
+});
+
+describe('probeVideoSeconds', () => {
+  const fakeDoc = (make) => ({ createElement: () => make() });
+  const urls = { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} };
+  it('reads a length the file has, and seeks to the end for a recording that has none yet', async () => {
+    const known = { removeAttribute() {}, load() {}, set src(_) { setTimeout(() => { this.duration = 3.07; this.onloadedmetadata(); }); } };
+    expect(await probeVideoSeconds(new Blob(['x']), { doc: fakeDoc(() => known), urls })).toBe(3.07);
+    const open = { removeAttribute() {}, load() {}, duration: Infinity, currentTime: 0, set src(_) { setTimeout(() => this.onloadedmetadata()); },
+      set seek(_) {} };
+    Object.defineProperty(open, 'currentTime', { get() { return this._t || 0; }, set(v) { this._t = v; setTimeout(() => { this.duration = 2.64; this.ondurationchange(); }); } });
+    expect(await probeVideoSeconds(new Blob(['x']), { doc: fakeDoc(() => open), urls })).toBe(2.64);
+  });
+  it('gives null (not an error) when the file cannot be read or takes too long', async () => {
+    const bad = { removeAttribute() {}, load() {}, set src(_) { setTimeout(() => this.onerror()); } };
+    expect(await probeVideoSeconds(new Blob(['x']), { doc: fakeDoc(() => bad), urls })).toBeNull();
+    expect(await probeVideoSeconds(new Blob(['x']), { doc: fakeDoc(() => { throw new Error('no dom'); }), urls })).toBeNull();
+    const slow = { removeAttribute() {}, load() {}, set src(_) {} };
+    expect(await probeVideoSeconds(new Blob(['x']), { doc: fakeDoc(() => slow), urls, timeoutMs: 20 })).toBeNull();
   });
 });

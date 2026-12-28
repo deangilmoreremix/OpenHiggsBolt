@@ -46,7 +46,7 @@ import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createReviewPanel } from './outreach/ReviewPanel.js';
 import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
 import { createNameClipPanel } from './outreach/NameClipPanel.js';
-import { hasUsableClip, usableClips, silentWav } from '../lib/outreach/nameClips.js';
+import { hasUsableClip, usableClips, silentWav, nameLine } from '../lib/outreach/nameClips.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
 import { planAddContacts } from '../lib/outreach/campaignReview.js';
@@ -332,7 +332,7 @@ export function OutreachStudio() {
     openRecorder: async ({ contact, line, note, onComplete }) => {
       if (!(await gate('Video Outreach'))) return;
       const { RecorderModal } = await import('./modals/RecorderModal.jsx');
-      const modal = new RecorderModal({ title: `Record the name: ${contact.firstName}`, script: line, notes: note ? [note] : [], onComplete });
+      const modal = new RecorderModal({ script: line, prospects: [contact], notes: note ? [note] : [], onComplete });
       modal.recordingType = 'camera';
       modal.open();
     },
@@ -3311,7 +3311,7 @@ export function OutreachStudio() {
       const list = card('Generated videos', 'Each prospect\u2019s own video, thumbnail and page. Share or send it from their row; you\u2019ll see who watched and how much.', 2);
       list.setAttribute('data-outreach-prospects', '');
       const contactOfLink = (l) => draft.contacts.find((c) => c.id === l.contactId) || {};
-      const links = draft.campaign.links.map((l) => ({ ...l, heard: l.voiced ? fillTemplate(draft.greeting, contactValues(contactOfLink(l)), draft.fallbacks).trim() : '' }));
+      const links = draft.campaign.links.map((l) => ({ ...l, heard: draft.nameClipsPublished?.[l.contactId] ? `${nameLine(contactOfLink(l))} (your own recorded clip)` : l.voiced ? fillTemplate(draft.greeting, contactValues(contactOfLink(l)), draft.fallbacks).trim() : '' }));
       list.appendChild(renderProspectTable({
         links, contacts: draft.contacts, total: draft.contacts.length,
         stats: linkStats.byContact, filter: prospectFilter,
