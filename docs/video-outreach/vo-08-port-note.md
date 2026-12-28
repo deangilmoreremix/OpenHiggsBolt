@@ -53,3 +53,16 @@ remix-new-editor **has an equivalent frame pipeline**: `src/lib/recorder/effects
 ## 5. What not to do
 
 No lip-sync, no learned gaze-redirection model, no calibration in this slice, no server work. Real-face quality is **unverified**: keep the control experimental.
+
+## 6. Parity with the coaching work (remix-new-editor `claude/vo-08-eye-contact`), added by the OpenHiggsBolt coaching port
+
+Same behaviour and exports: `gazeCoach.js` (a copy, imports `gaze.js`), the 34 unit tests, the report definition (percentages over rated time, score formula, "Not sure" below 40% coverage), storage keys, `data-*` hooks (`data-assist="gaze"`, `data-gaze-*`, `data-tp-width`, `data-outreach-eye-check`, `data-eye-*`), the teleprompter `width`, the advice ids (`position-top`, `width-narrow`, `font-smaller`) and the wording ("(estimated)", "measures and coaches").
+
+Differences to keep in mind (neither side needs to change for the other to work):
+- OpenHiggsBolt has no `presenterAssist`, `liveCoach` or vision loader. Its live loop is `src/lib/recorder/gazeLive.js` over the shared `eyeLandmarker.js` (8 a second, CPU delegate), reading the raw camera through a hidden video, and reusing the eye adjustment's reading when both are on. The countdown still shows the chip (no warnings); remix-new-editor skips the countdown.
+- Consent: an inline panel in the recorder and a browser confirm in the Checks card (remix-new-editor: its dialog). Same storage key, so one agreement covers both. The coach stays off if the key is missing.
+- The scan is `scanFaces` (a hidden video seeked per frame, detecting on the video element, no canvas copy), still 6 frames a second capped at 400.
+- Two recorders: the quick recorder (`RecorderModal.jsx`, opened by the Record step) has the full live coach; the Remotion Recorder studio (`features/recorder/app`) has only the teleprompter Width setting.
+- The coach settings sit at the end of the recorder Settings panel; the strip sits under the experimental-adjustment badge.
+- Remaining checks for both: real-face thresholds, calibration on people, blink handling, glasses. See `evidence/vo-08-eye-coaching.md`.
+

@@ -359,3 +359,51 @@ Wording used everywhere: "experimental small gaze adjustment", "eye contact corr
 ### Recommendation and limits
 
 Keep it **experimental and off by default** (it is). Ship the control only as a labelled experiment until people have reviewed real recordings made with it, on real webcams, with and without glasses. The model's gaze number reacts to only a fraction of a pixel shift, tracking runs on the main thread (30 to 50 ms a look on this CPU-only machine; a worker or the GPU delegate was not tried), and the correction is small by design. Calibration and coaching reports are not part of this slice.
+
+
+## VO-08 coaching: eye-contact tracking, live coach, calibration, teleprompter guidance and report (OpenHiggsBolt port)
+
+Evidence: [evidence/vo-08-eye-coaching.md](evidence/vo-08-eye-coaching.md). Parity notes: [vo-08-port-note.md](vo-08-port-note.md) section 6. Feature page: `docs/features/studio/video-outreach-eye-coaching.md`. Levels: unit / build / browser (synthetic: an AI-generated still and a warped copy, fake camera, no GPU) / **real face (none)** / production (**none**).
+
+Wording: it **measures and coaches**; it does not correct eye contact. The pixel correction above is a separate experimental option. Every figure is labelled "estimated".
+
+### Ported from remix-new-editor (same behaviour and exports)
+
+| Here | From remix-new-editor | Note |
+|---|---|---|
+| `src/lib/recorder/gazeCoach.js` | `src/lib/outreach/gazeCoach.js` | copy, importing `gazeVector` from `gaze.js` instead of `faceFrame.js`. Consistency score `100 - 40*min(1,notLooking/0.5) - 35*min(1,longestRun/8 s) - 25*min(1,runsPerMinute/6)`, sensitivity presets, 400 ms blink filter, hysteresis and dwell, reading detection, calibration, timeline, report, teleprompter advice, throttled warnings. Storage keys `outreach-gaze-coach`, `outreach-gaze-sensitivity`, `outreach-gaze-calibration` |
+| `tests/video-outreach/recorder/gazeCoach.vitest.test.js` | its 34 unit tests | ported unchanged |
+| `src/lib/recorder/teleprompter.js` | `width` setting | `full` / `medium` / `narrow` (margin 0 / 15 / 28 %), old saved settings load as full |
+| `src/components/outreach/EyeContactReport.js` | same file | scan 6 frames a second, at most 400; clickable ranges seek the preview; sensitivity menu re-reads saved frames; "Not sure" below 40% coverage |
+
+### Added for this repository (it had no shared live loop, scanner or consent helper)
+
+| File | What it does |
+|---|---|
+| `src/lib/recorder/gazeLive.js` | `startGazeLoop` (about 8 readings a second of the camera, over the shared Face Landmarker in `eyeLandmarker.js`; reuses a reading the eye adjustment made in the last 125 ms), `scanFaces` (hidden video seeked frame by frame, then released), `scanTimes`, `faceFromReading`, the face-model consent flag (same key as remix-new-editor, `outreach-vision-consent:face`) |
+| `src/lib/recorder/eyeLandmarker.js` | one added method, `latest(maxAgeMs)`: the newest reading any user made, so two features on one camera run the model once. Nothing else changed |
+| `RecorderModal.jsx` | the quick recorder (the one the Video Outreach Record step opens): settings switch, consent panel, sensitivity, calibrate and reset, live strip (chip, lens marker, warning, advice buttons), teleprompter Width select, `syncGaze` after every redraw, `stopGaze` on disable and close |
+| `features/recorder/app/Teleprompter.tsx` | the full Recorder studio's teleprompter menu gets the Width setting (no live coach there) |
+| `OutreachStudio.js` | the report card in the existing Checks tab, `editActions.seekMs` |
+
+### Rules the code enforces (each has a test)
+- Off by default; remembered once switched on, but only when the face-model download was agreed to in this browser. The model and engine load only when the coach is on and the camera is in use (the first loop tick), never before.
+- One face engine: the same `face_landmarker.task` and instance as the eye adjustment; reference counted; the loop releases it on switch off, closing the recorder or an error.
+- The live strip is a DOM layer over the preview (like the teleprompter), `pointer-events:none` except its advice buttons; the recording is made from the camera and screen streams, so it is never in the video (compared on the pixels of two takes).
+- Warnings only while recording and not paused, after the state has lasted 2.5 to 5 s by sensitivity, then a cool-down of 8 to 20 s, and never during a blink.
+- Calibration only before recording; refused with a plain message when the face is not clear.
+- No server, key, credit, dependency, model, table or Beam call.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| 63 new tests; scoped run 179 files passed, 1 skipped; 1996 tests passed, 1 skipped (was 174 / 1933) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| `scripts/e2e-outreach/recorder-vo08-gaze.cjs`: 36 of 36 checks | browser (synthetic) |
+| Real faces, blinks, reading, calibration on a person, glasses, GPU, phone | **none** |
+| Production | **none** |
+
+### Limits left
+Real-face thresholds and calibration quality are unverified. The Remotion Recorder studio has the teleprompter Width setting but no live coach. The coach reads the camera on the main thread with the CPU delegate. The consent in the recorder is an inline panel and in the Checks card a browser confirm box (remix-new-editor uses its own dialog for both). Calibration and the report do not know about glasses or glare.
+
