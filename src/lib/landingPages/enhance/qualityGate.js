@@ -84,8 +84,8 @@ const titleOf = (c) => String(c.props?.title || c.props?.headline || c.props?.he
  */
 export function checkPage({ puck, page = {}, templateId = '', imports = [], profile = null } = {}) {
   const issues = [];
-  // A page made from a business profile must not reach the public with the design's made-up names/quotes or placeholder words, unless the owner says so (publish.samplesOk).
-  const needsOwn = !!profile && !(page?.allowSamples === true || page?.config?.publish?.samplesOk === true);
+  // A page made from a website (config.publish.samplesOk === false) must not reach the public with the design's made-up names/quotes or placeholder words until the owner says so (samplesOk true).
+  const needsOwn = page?.samplesStrict === true || page?.config?.publish?.samplesOk === false;
   const sampleSeverity = needsOwn ? SEVERITY.critical : SEVERITY.warning;
   const comps = componentsOf(puck);
   if (!puck || !Array.isArray(puck.content) || !comps.length) {

@@ -151,6 +151,7 @@ async function toPicker(p) { await p.waitForFunction(() => window.__t5ready === 
   const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
   const run = async (vps, name, fn) => { if (ONLY.length && !ONLY.includes(name.split(' ')[0])) return; try { await fn(); } catch (e) { check(vps, `${name}: scenario completed`, false, String(e && e.stack || e).split('\n').slice(0, 5).join(' | ')); } };
   const made = {};
+  const before = new Set(); for (const u of [USER_A, USER_B]) (await srv.listPages(db, u)).forEach((r) => before.add(r.id));   // pages this run adds are removed at the end so later specs that list the owner's pages are not disturbed
   const seedFor = async (p, owner, host, mark, extraIds = []) => {
     const raw = answerFor(host, mark).businessProfile; const bp = { business_profile: { name: raw.name, tagline: raw.brand.slogan, industry: raw.category, description: raw.about_text, services: raw.services.slice(0, 2).map((s) => ({ name: s.name })), products: raw.products.slice(0, 1).map((x) => ({ name: x.name, price: x.price })), offers: [{ title: `Lunch deal ${mark}`, text: `Lunch deal ${mark}: 15% off`, valid_until: '2099-12-31' }, { title: `EXPIREDOFFER ${mark}`, text: `EXPIREDOFFER ${mark}`, valid_until: '2020-01-01' }] }, discoveredAssets: [] };
     return p.evaluate(([who, rawP, site, ids]) => window.__t5.seed(who, rawP, site, ids), [owner, bp, `https://${host}`, ['business.name', 'business.tagline', 'business.description', 'business.industry', ...extraIds]]);
@@ -237,17 +238,17 @@ async function toPicker(p) { await p.waitForFunction(() => window.__t5ready === 
 
   // ================================================================ S2 the publish gate is server-enforced (any caller): sample content on a page made from a profile is refused by default
   await run(['VP-013'], 'S2 gate', async () => {
-    const cfgOf = async (tpl) => { const { TEMPLATES } = await import(path.join(__dirname, '../../src/lib/landingPages/templates.js')); const t = TEMPLATES.find((x) => x.id === tpl); return { template: t.id, puck: t.puckData, businessProfile: { business: { name: { value: 'Gate Co', approved: true } }, assets: [] } }; };
+    const cfgOf = async (tpl) => { const { TEMPLATES } = await import(path.join(__dirname, '../../src/lib/landingPages/templates.js')); const t = TEMPLATES.find((x) => x.id === tpl); return { template: t.id, puck: t.puckData, businessProfile: { business: { name: { value: 'Gate Co', approved: true } }, assets: [] }, publish: { samplesOk: false } }; };
     const cfg = await cfgOf('puck-pd-restaurant');
     const row = await srv.createPage(db, USER_A, { title: 'Gate test', videoUrl: 'https://cdn.test/a.mp4', config: cfg });
     const blocked = await srv.updatePage(db, USER_A, row.id, { published: true }).then(() => null, (e) => e);
-    check('VP-013', 'publishing a page made from a profile that still has the design\'s sample content is refused (422 PUBLISH_BLOCKED)', blocked && blocked.status === 422 && blocked.code === 'PUBLISH_BLOCKED' && /sample content/.test(blocked.message), blocked && blocked.message);
+    check('VP-013', 'publishing a page made from a website that still has the design\'s sample content is refused (422 PUBLISH_BLOCKED)', blocked && blocked.status === 422 && blocked.code === 'PUBLISH_BLOCKED' && /sample content/.test(blocked.message), blocked && blocked.message);
     check('VP-013', 'the page stays a draft after the refusal', (await srv.getOwnedPage(db, USER_A, row.id)).published === false);
     const ok = await srv.updatePage(db, USER_A, row.id, { published: true, config: { ...cfg, publish: { samplesOk: true } } }).then((r) => r, (e) => ({ err: e.message }));
     check('VP-013', 'the owner can still choose to publish it (explicit samplesOk), and then it goes live', ok.published === true, JSON.stringify(ok.err));
-    const plain = await srv.createPage(db, USER_A, { title: 'No profile', videoUrl: 'https://cdn.test/a.mp4', config: { template: cfg.template, puck: cfg.puck } });
+    const plain = await srv.createPage(db, USER_A, { title: 'No profile', videoUrl: 'https://cdn.test/a.mp4', config: { template: cfg.template, puck: cfg.puck, businessProfile: cfg.businessProfile } });
     const free = await srv.updatePage(db, USER_A, plain.id, { published: true }).then((r) => r.published, () => 'refused');
-    check('VP-013', 'a page that is NOT made from a profile keeps the old behaviour (a warning, not a block)', free === true, String(free));
+    check('VP-013', 'a page that is not made from a website (no samplesOk setting) keeps the old behaviour (a warning, not a block)', free === true, String(free));
   });
 
   // ================================================================ S3 fresh website: read -> approve -> refuse an ended offer and unrights picture; a business with little info
@@ -378,6 +379,7 @@ async function toPicker(p) { await p.waitForFunction(() => window.__t5ready === 
   });
 
   await browser.close();
+  for (const u of [USER_A, USER_B]) for (const r of await srv.listPages(db, u)) if (!before.has(r.id)) await db.from('landing_pages').delete().eq('id', r.id);
   fs.writeFileSync(path.join(OUT, 'results-site2page.json'), JSON.stringify({ checks }, null, 1));
   const failed = checks.filter((c) => !c.ok); console.log(`\n${checks.length - failed.length}/${checks.length} checks passed`); process.exit(failed.length ? 1 : 0);
 })().catch((e) => { console.error('SPEC ERROR', e); process.exit(2); });

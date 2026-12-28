@@ -82,7 +82,7 @@ export function sanitizePublish(raw) {
   return {
     slug: slug.ok ? slug.slug : '',
     ...(Object.keys(autoText).length ? { autoText } : {}),
-    ...(r.samplesOk === true ? { samplesOk: true } : {}),   // the owner chose to publish a website-made page that still holds sample content
+    ...(typeof r.samplesOk === 'boolean' ? { samplesOk: r.samplesOk } : {}),   // false: made from a website, sample content is blocked; true: the owner chose to publish it anyway
     seoTitle: clip(r.seoTitle, 70),
     metaDescription: clip(r.metaDescription, 160),
     ogTitle: clip(r.ogTitle, 70),

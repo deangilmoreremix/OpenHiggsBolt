@@ -148,9 +148,9 @@
       "area": "Website to page",
       "status": "implemented",
       "source": "LandingPagePickerModal.tsx (site, review, pick, summary, create), WebsiteFlowPanels.tsx, enhance/creationSummary.js, src/lib/landingPages/enhance/profilePatch.js, src/apps/video-pages/BusinessProfilePanel.tsx",
-      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, templateRecommend.test.js, pageHeadlines.test.js, creationSummary.test.js, websiteFlow.test.tsx, features-task05.cjs",
+      "tests": "enhanceProfile.test.js, businessProfile.test.tsx, templateRecommend.test.js, pageHeadlines.test.js, creationSummary.test.js, websiteFlow.test.tsx, features-task05.cjs, features-site2page.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Browser-verified in Chromium against a stand-in worker and the real page-creation, publish gate and /p/ route over a fake database: the whole path from website to published page works, with a pre-creation summary of what is filled and what stays placeholder, back and cancel without losing edits, the saved-profile skip-crawl path, and owner isolation. Not run against a live worker or production. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
+      "limitation": "Browser-verified in Chromium against a stand-in worker and the real page-creation, publish gate and /p/ route over a fake database: the whole path from website (or a saved business, with zero discovery requests) to published page works, a page made from a profile is not published with the design's sample content unless the owner confirms (server-enforced), with a pre-creation summary of what is filled and what stays placeholder, back and cancel without losing edits, the saved-profile skip-crawl path, and owner isolation. Not run against a live worker or production. Verified live on production (deep read through the shared Beam worker, python.org and example.com): pictures found and shown for review. Not yet seen live: business text fields (name, hours, offers), a real small-business site, and the complete-profile scope. Sites that block automated access return an error by design.",
       "advertisable": true
     },
     {
@@ -159,9 +159,9 @@
       "area": "Website to page",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (recommendTheme, rankTemplates), enhance/templateRecommend.js (recommendDesigns), WebsiteFlowPanels.tsx",
-      "tests": "enhanceProfile.test.js, templateRecommend.test.js, pageHeadlines.test.js, creationSummary.test.js, websiteFlow.test.tsx, features-task05.cjs",
+      "tests": "enhanceProfile.test.js, templateRecommend.test.js, pageHeadlines.test.js, creationSummary.test.js, websiteFlow.test.tsx, features-task05.cjs, features-site2page.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Deterministic, no AI: ranks the 77 designs by industry, products, services, live offers, quotes, locations, video, picture count, goal and brand colour fit; every recommendation lists its reasons and the data it lacks; the top three show live previews and any design can be chosen instead.",
+      "limitation": "Deterministic, no AI: ranks the 77 designs by industry, products, services, live offers, quotes, locations, video, picture count, brand colour fit and one of nine goals (objectives.js: leads, personalized video outreach, agency presentation, website audit, product demo, service promotion, appointment booking, business introduction, sell products); every recommendation lists its reasons and the data it lacks; the top three show live previews and any design can be chosen instead.",
       "advertisable": true
     },
     {
@@ -335,9 +335,9 @@
       "area": "Brand",
       "status": "implemented",
       "source": "src/lib/landingPages/enhance/brand.js, src/apps/video-pages/BusinessProfilePanel.tsx (recommendTheme)",
-      "tests": "enhanceProfile.test.js",
+      "tests": "enhanceProfile.test.js, features-site2page.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "",
+      "limitation": "Theme from approved colours, logo and pictures (Task 02 code); the generated public page has no colour-contrast violation at 390 and 1280 px in the stand-in run.",
       "advertisable": true
     },
     {
@@ -357,9 +357,9 @@
       "area": "Brand",
       "status": "implemented",
       "source": "BusinessProfilePanel.tsx (refresh, diffProfiles, mergeRefresh)",
-      "tests": "businessProfile.test.tsx, enhanceProfile.test.js",
+      "tests": "businessProfile.test.tsx, enhanceProfile.test.js, profilePatch.test.js, features-site2page.cjs",
       "verification": "unit+dom+browser",
-      "limitation": "Refresh needs the discovery service for live data.",
+      "limitation": "Explicit only (no timers or background requests, asserted in a browser), diff before anything changes, new facts wait for approval, wording the owner changed is not ticked by default. Refresh needs the discovery service for live data.",
       "advertisable": true
     },
     {

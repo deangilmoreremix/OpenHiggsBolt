@@ -89,3 +89,42 @@ Not ported (not applicable): the OpenHiggsBolt "Use a different saved business" 
 - Fonts are served from this app's bundle; the check that the files are delivered by the production CDN with the right cache headers needs a deployed build.
 - The in-editor business switch has only a component test; a signed-in browser run is needed.
 - remix-new-editor: nothing from Task 02 is applied there yet (section 6).
+
+---
+
+# Task 03: automatic website-to-Video-Page creation (VP-013, VP-014, VP-030, VP-032)
+
+**Honesty rule.** Every browser result below ran in real Chromium against STAND-INS (a fake discovery worker answered from the spec, a fake Supabase REST server in front of the real data layer and publish gate, dummy Clerk keys with a fixed owner id). Nothing here is production verification. No live Beam worker, live website, Clerk sign-in, Supabase RLS or paid AI was used.
+
+## T3.1 Already implemented (proved again, unchanged)
+Create from website with review and approval, summary of what is filled, three recommended designs with reasons and live previews, any of the 77 designs by choice, page opens in Puck, save/reopen/publish through `/p/<id>`, saved-profile reuse by typed website, stale-response protection in `useBusinessDiscovery` (AbortController plus request tokens), explicit Refresh with diff (`diffProfiles`, `mergeRefresh`), axe colour-contrast at 390 and 1280 px (Task 02 code). `features-task05.cjs` 70 of 70, `features-task04.cjs` 60 of 60, `features-profile-persist.cjs` 22 of 22 on this branch.
+
+## T3.2 Missing, and repaired
+| # | Gap found | Repair |
+|---|---|---|
+| G1 | Only four goals existed (leads, bookings, awareness, sales). Personalized video outreach, agency presentation, website audit, product demonstration, service promotion and business introduction could not be chosen, so the ranking could not respond to them | New `enhance/objectives.js` (one table: label, goal phrase, sections wanted, capability weights, button words). `templateMatch.js`, `templateRecommend.js` (goal bonus from what the design can show, a video goal only counts a video-first design when a video exists), `pageHeadlines.js`, `brand.js` and the picker read it. `bookings` and `awareness` stay readable (aliases of `booking` and `intro`); `createFrom.js` suggests `promo`, `booking`, `intro` |
+| G2 | Create from > Saved business could not be used in the picker with the owner the picker already resolved (`CreateFromPanel` read Clerk only), so it was never browser-testable and showed "Sign in" when the picker had an owner | `CreateFromPanel` takes `ownerId` like `SavedProfileOffer` does |
+| G3 | A page made from a website could be published with the design's made-up names, numbers and quotes (a client-only confirmation, no server check) and `placeholder-text` was only a warning | Pages made by the picker carry `config.publish.samplesOk: false`; with that setting `sample-content` and `placeholder-text` are critical in `qualityGate.checkPage`, and `server/publishGate.js` refuses the publish for every caller (422 PUBLISH_BLOCKED). The owner can still confirm ("Publish anyway?" in the picker and in the editor), which saves `samplesOk: true`. Pages with no setting keep the old warning. `sanitizePublish` keeps the boolean |
+| G4 | After a Refresh, "Apply selected" ticked a change to the hero headline by default even when the owner had typed their own words (the browser run showed "Our own words" replaced by the tagline) | `profilePatch.buildProposals` accepts `original` (the design's own data); a copy proposal on text the owner changed from the design gets a warning and is not ticked by default. `BusinessProfilePanel` gets `templateId` from `PageEditor` |
+
+## T3.3 Verification (stand-ins; not production)
+`features-site2page.cjs`: 52 of 52. Saved business reused with zero discovery requests (no POST, status poll or cancel), nine goals selectable with three designs each and at least three different top-three lists, 77 designs to choose from, ended offer and unapproved/unlicensed picture absent from the saved page and public HTML, page in Puck, edit headline, save, decline then accept the sample-content question, shareable link shown and copied, server gate refuses (422) then allows with `samplesOk`, public page 200 with no unapproved text and no discovery fields, axe colour-contrast clean at 390 and 1280 px, no sideways scroll, late answer of a cancelled read does not change the selected business, an almost-empty read still gives a review and general-purpose designs with the design's own text kept as editable placeholders, Refresh: no request when the editor opens, diff before applying, new service waits for approval, the owner's headline kept after Apply, no new timer and no extra request in 7 s idle.
+Unit: `npx vitest run src/lib/landingPages` 99 files, 3405 tests pass (new: goals in `templateRecommend.test.js`, publish gate in `enhanceQuality.test.js`, `profilePatch.test.js`).
+Other specs re-run after the changes: task05 70/70, task04 60/60, profile-persist 22/22, brand 46/46, task08 69/69, task06 71/71, task07 66/66. Specs that publish a picker-made page through the data layer now confirm `samplesOk` (brand, featured, task06, task07, task08) because the gate now refuses sample content by default. `features-discovery.cjs`: 126 of 129, the three failures are old accent expectations (`#c0392b`) that the Task 02 4.5:1 rule changed; not touched by Task 03 and not re-baselined here.
+
+## T3.4 Not newly verified
+Replacing the personalised video and swapping pictures inside the Puck canvas were not re-driven in this spec (covered by `studio.cjs`, `features-editor.cjs`, `features-task05.cjs`); the video was chosen before creation and the headline edited through the headline panel. Real Beam worker output, Clerk, RLS and hosted pictures are untested.
+
+## T3.5 To port to remix-new-editor (adapt; Remix has its own `src/lib/landingPages`, `LandingPagesStudio.js`, Netlify functions)
+1. `enhance/objectives.js` (new) and its use in `templateMatch.js`, `templateRecommend.js`, `pageHeadlines.js`, `brand.js` (`OBJECTIVE_KEYS`), `createFrom.js` (suggested goals), plus the picker's goal list and labels.
+2. `CreateFromPanel` owner prop (if Remix has the Create from list).
+3. `qualityGate.js` (`sampleSeverity` from `publish.samplesOk === false`), `publishing.js` (`samplesOk` boolean), Remix's server publish gate (the same `samplesStrict` argument), the picker's create config (`publish.samplesOk: false`) and its publish confirmation (`samplesOk: true`), `PageEditor` publish confirmation.
+4. `profilePatch.js` (`original`), `BusinessProfilePanel` `templateId`.
+5. Tests: goals test, publish-gate test, `profilePatch.test.js`; adapt `features-site2page.cjs` to Remix's browser spec harness.
+
+## T3.6 Commits (OpenHiggsBolt, not pushed)
+See the commit list at the end of this section.
+
+## T3.7 Remaining deployment dependencies
+Live Beam/Scrapling worker (saved-business reuse needs none; a first read does), real Clerk sign-in, Supabase RLS, hosted pictures and videos. No migration is required by Task 03 (`publish.samplesOk` lives in the existing page config JSON).
+

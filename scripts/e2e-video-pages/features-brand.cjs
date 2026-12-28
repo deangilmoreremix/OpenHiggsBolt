@@ -134,6 +134,7 @@ const strip = (cfg) => JSON.stringify({ ...cfg, businessProfile: undefined });
   const { createClient } = require('@supabase/supabase-js');
   const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const db = createClient(FAKE, 'fake', { auth: { persistSession: false } });
+  const publishOk = async (user, id) => { const row = await srv.getOwnedPage(db, user, id); return { published: true, config: { ...row.config, publish: { ...(row.config.publish || {}), samplesOk: true } } }; };
   const warm = await request.newContext({ timeout: 280000 });
   for (const route of ['/harness-e2e', '/harness-e2e-cue?page=none']) await warm.get(`${BASE}${route}`).catch(() => null);
   const browser = await chromium.launch({ args: ['--no-proxy-server'] });
@@ -226,7 +227,7 @@ const strip = (cfg) => JSON.stringify({ ...cfg, businessProfile: undefined });
   // ================================================================ 3. publish, then the PUBLIC page: same colours, same fonts, approved pictures only, readable
   await run(T2, '3 public', async () => {
     if (!made.A?.id) throw new Error('no page from scenario 1');
-    const pub = await srv.updatePage(db, USER_A, made.A.id, { published: true }).catch((e) => ({ err: e }));
+    const pub = await srv.updatePage(db, USER_A, made.A.id, await publishOk(USER_A, made.A.id)).catch((e) => ({ err: e }));   // a page made from a website is refused while it holds the design's sample sections unless the owner confirms (samplesOk)
     check(T2, 'the page publishes through the real gate', pub && pub.published === true, JSON.stringify(pub?.err?.issues || pub?.err?.message));
     const row = await srv.getOwnedPage(db, USER_A, made.A.id); const root = rootOf(row.config);
     const api = await request.newContext({ timeout: 240000 }); await api.get(`${BASE}/p/SparkPage01`);
@@ -278,7 +279,7 @@ const strip = (cfg) => JSON.stringify({ ...cfg, businessProfile: undefined });
     check('VP-025', 'business B gets its own palette (teal accent) and fonts (Montserrat), none of A\u2019s', /^#[0-9a-f]{6}$/i.test(root.accent) && cr(root.accent, root.background) >= 4.5 && root.accent.toLowerCase() !== rootOf(made.A.body.config).accent.toLowerCase() && root.headingFont === 'montserrat' && root.bodyFont === 'inter' && !/f1c40f|1a5276|27ae60|playfair|luna-trattoria|Luna Trattoria/i.test(s), JSON.stringify(root));
     check('VP-023', 'with no approved logo the header shows the business name as text (no logo picture at all)', !comps(cfg.puck).find((c) => c.type === 'NavBar')?.props?.logo && new RegExp(`Harbor Dental ${B}`).test(JSON.stringify(comps(cfg.puck).find((c) => c.type === 'NavBar')?.props)) && !/harbor-dental-logo\.svg/.test(s), JSON.stringify(comps(cfg.puck).find((c) => c.type === 'NavBar')?.props).slice(0, 300));
     check('VP-006', 'B\u2019s page holds B\u2019s approved pictures only (none of A\u2019s, none rejected)', /harbor-dental-hero/.test(s) && !/luna-trattoria/.test(s) && !BAD.test(s));
-    const idB = await idOf(USER_B, B); await srv.updatePage(db, USER_B, idB, { published: true }).catch(() => {});
+    const idB = await idOf(USER_B, B); await srv.updatePage(db, USER_B, idB, await publishOk(USER_B, idB)).catch(() => {});
     const api = await request.newContext({ timeout: 240000 }); const html = await (await api.get(`${BASE}/p/${idB}`)).text();
     check(T2, 'B\u2019s public page carries B\u2019s colours and nothing of A (words, pictures, colours, fonts)', html.toLowerCase().includes(root.accent.toLowerCase()) && !new RegExp(`${A}|luna-trattoria|f1c40f|1a5276|Playfair`, 'i').test(html) && !BAD.test(html), (html.match(new RegExp(`${A}|luna-trattoria|f1c40f|1a5276|Playfair`, 'i')) || [''])[0]);
     const aHtml = await (await api.get(`${BASE}/p/${made.A.id}`)).text();
