@@ -302,6 +302,11 @@
 .pk-hero-logo, .pk-footer-logo { margin: 0 0 12px; display: flex; }
 
 
+/* Tap-target floor (design layout audit, Task 06 item 7): no button, link-button, text box or drop-down of any design is shorter than 36px, at any width.
+   Designs that set a smaller compact height (28-35px) or "min-height: 0" on the plain-link second hero button are lifted to 36px; taller ones are untouched. */
+.pk-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea, .pk-btn) { min-height: 36px !important; }
+.pk-ctabar-social { align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }
+
 /* Reduced motion (VP-133), every design: visitors who ask their device for less motion get no running animation, no slide/fade transitions and no smooth scrolling,
    including the older design animations. Content still shows in its final state (one near-instant iteration), so nothing stays hidden waiting for an entrance. */
 @media (prefers-reduced-motion: reduce) {
