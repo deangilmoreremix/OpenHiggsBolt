@@ -24,6 +24,7 @@ import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; // VO-09: name card + greeting cover
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { normalizeLayout, siteMultiCam } from './siteLayouts.js';
+import { normalizeNameClips, spliceNameClips } from './nameClips.js';
 import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
@@ -111,6 +112,9 @@ export function defaultDraft() {
     // Lip-synced greetings already made (src/lib/outreach/lipsync.js): { [key]: our stored URL }, so Generate
     // doesn't pay again for the same recording and greeting.
     lipsyncCache: {},
+    // VO-09 "record the name yourself" (src/lib/outreach/nameClips.js): { [contact id]: clip } with the prospect and name each clip was recorded for;
+    // nameClipsPublished: the clip url each prospect had when the campaign was last published; nameSilence: the saved silent greeting entry.
+    nameClips: {}, nameClipsPublished: {}, nameSilence: '', nameJoin: 'cut',
     // The editor's recipe (src/lib/outreach/editTools.js normalizeEdit) and chapters made from the captions.
     edit: null,
     chapters: [],
@@ -146,6 +150,9 @@ export function loadDraft(storage = globalThis.localStorage) {
       profileShots: saved.profileShots && typeof saved.profileShots === 'object' ? saved.profileShots : {},
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
+      nameClips: normalizeNameClips(saved.nameClips),
+      nameClipsPublished: saved.nameClipsPublished && typeof saved.nameClipsPublished === 'object' ? saved.nameClipsPublished : {},
+      nameJoin: saved.nameJoin === 'fade' ? 'fade' : 'cut',
       research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
       scenes: normalizeScenes(saved.scenes), pageSettings: normalizePage(saved.pageSettings),
       pageProfiles: Array.isArray(saved.pageProfiles) ? saved.pageProfiles.filter((p) => p && typeof p.name === 'string').slice(0, 30) : [],
@@ -719,7 +726,7 @@ const clipsTimeline = (draft, variants = {}, lipsync = null) => {
  * from perContact.voiceForContacts. Track and clip shapes are the ones the public player reads
  * (same as the editor's publish: tracks with items, start/end seconds or left/width percent).
  */
-export function buildCampaignProject(draft, { variants = {}, lipsync = null, extraTracks = null, aspect = '', now = Date.now() } = {}) {
+export function buildCampaignProject(draft, { variants = {}, lipsync = null, extraTracks = null, aspect = '', nameSilenceUrl = '', now = Date.now() } = {}) {
   for (const step of [1, 2, 3, 4]) {
     const errors = stepErrors(draft, step);
     if (errors.length) throw new Error(errors[0]);
@@ -779,6 +786,9 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
       { id: `track-video-${id}`, type: 'video', name: 'Main Video', muted: false, solo: false, items: cameraItems },
       voiceTrack,
     ].filter(Boolean);
+
+  // VO-09: each prospect's own recorded "Hi name," clip plays in place of the recording's opening seconds (nameClips.js). Not combined with lip-sync.
+  tracks.splice(0, tracks.length, ...spliceNameClips(tracks, draft, { id, videoSeconds, T, silenceUrl: nameSilenceUrl, skip: !!synced || !!draft.voice?.lipsync, join: draft.nameJoin }).tracks);
 
   // Personal additions from the editor (src/lib/outreach/editTools.js personalTracks): text with {{tokens}} and the
   // prospect's website as B-roll, on top of everything, filled in for each prospect.
