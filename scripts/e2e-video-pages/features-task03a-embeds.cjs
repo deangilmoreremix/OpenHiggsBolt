@@ -117,7 +117,7 @@ const evKinds = async (id) => (await state()).events.filter((e) => e.p_page_id =
 const inter = async (id) => (await state()).interactions.filter((r) => r.page_id === id);
 
 (async () => {
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--disable-features=IsolateSandboxedIframes'] })   // Wistia sits in a sandboxed frame; in its own process Playwright could not answer for the stand-in;
 
   // ================================================================ 0. one attempt at the REAL providers through the proxy
   {

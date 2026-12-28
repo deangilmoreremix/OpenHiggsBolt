@@ -73,6 +73,11 @@ Supabase tables and RPCs behind `src/lib/landingPages/api.js` (pages, contacts, 
 - **Private and bounded.** Kept per signed-in owner in this browser (50 sections, 30 templates). Credential-like settings, tracking ids and addresses that carry a secret are removed on save and again on read. A template leaves out the link name and publish settings, website details, A/B tests, the video, contacts and leads. Words you typed are kept, so read them first.
 - **Proposal acceptance** is a section (Sections → "Proposal acceptance"). The visitor types a name and ticks the box; the lead holds `ACKNOWLEDGED BY`, `ACKNOWLEDGED AT`, `PROPOSAL VERSION`, `PROPOSAL TEXT ID` and a notice that it is not a legally binding signature. Raise the version when you change the text. Nothing is sent from the editor preview.
 
+## Tracking on a page's forms
+- A form's options take a **Google Analytics 4** (`G-…`), **Facebook Pixel** and **TikTok Pixel** id. They load on the published page only, never in the editor or its preview.
+- **No Google Tag Manager.** A container runs any script its owner writes, and a page shares this site's origin with every signed-in visitor. An id saved on an older page is ignored.
+- Google Analytics runs in a hidden sandboxed frame (`puck/isolatedAnalytics.js`), because Google can attach a container to a `G-` id. It counts page views and visitors with the page's real address; automatic scroll, link and form measurement is not available there.
+
 ## Enhancements VP-001..VP-134
 
 Full status (implemented / existing / partial / depends / not_built) is in `docs/video-pages/FEATURE_MATRIX.md`, generated from `scripts/video-pages-features.mjs`; check with `npm run check:video-pages-manifest`. New logic is in `src/lib/landingPages/enhance/`, new panels are mounted inside the existing Design, Personal links, Leads and Analytics tabs. Server wiring (publish rules at the public link, server drafts, interaction events, lead de-duplication storage, per-contact variants) is deferred; see `docs/video-pages/IMPLEMENTATION_GUIDE.md`.

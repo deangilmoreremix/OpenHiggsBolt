@@ -190,7 +190,6 @@ export function defaultOptin(kind = 'list-builder') {
     fbPixelId: '',
     gaMeasurementId: '',
     tiktokPixelId: '',
-    gtmId: '',
     espProvider: '',
     espListId: '',
     transition: 'popcorn-none',
@@ -329,7 +328,6 @@ export function listBuilderFields(config) {
       { key: 'fbPixelId', label: 'Facebook Pixel ID', type: 'text', tab: 'Integrations' },
       { key: 'gaMeasurementId', label: 'Google Analytics 4 Measurement ID (G-XXXXXXXXXX)', type: 'text', tab: 'Integrations' },
       { key: 'tiktokPixelId', label: 'TikTok Pixel ID', type: 'text', tab: 'Integrations' },
-      { key: 'gtmId', label: 'Google Tag Manager ID (GTM-XXXXXXX)', type: 'text', tab: 'Integrations' },
       { key: 'espProvider', label: 'Add leads to an email list (published videos)', type: 'select', options: ESP_PROVIDERS, tab: 'Integrations' },
       { key: 'espListId', label: espListLabel(config?.espProvider), type: 'text', tab: 'Integrations', showIf: (o) => !!o.espProvider },
       { key: '_espConnect', label: `Connect ${espName(config?.espProvider) || 'account'}`, type: 'action', action: 'connectEsp', tab: 'Integrations', showIf: (o) => !!o.espProvider },
@@ -382,7 +380,6 @@ const CLIP_KEYS = {
   fbPixelId: 'fbPixelId',
   gaMeasurementId: 'gaMeasurementId',
   tiktokPixelId: 'tiktokPixelId',
-  gtmId: 'gtmId',
   espProvider: 'espProvider',
   espListId: 'espListId',
 };
