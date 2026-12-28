@@ -29,6 +29,10 @@ export function isEmailOnlyClerkId(clerkUserId: string | null | undefined): bool
   return typeof clerkUserId === 'string' && clerkUserId.startsWith(EMAIL_ONLY_CLERK_ID_PREFIX);
 }
 
+/**
+ * The addresses Clerk has VERIFIED for the signed-in user. These decide the super user and who owns a purchase made by email, and
+ * anyone can add an address they do not own to their account, where it stays unverified.
+ */
 async function getVerifiedEmailsForUser(userId: string): Promise<string[]> {
   try {
     const clerkUser = await currentUser();
@@ -36,11 +40,19 @@ async function getVerifiedEmailsForUser(userId: string): Promise<string[]> {
       return [];
     }
     return (clerkUser.emailAddresses || [])
-      .map((entry) => entry?.emailAddress)
+      .filter((entry) => entry?.verification?.status === 'verified')
+      .map((entry) => entry.emailAddress)
       .filter((email): email is string => Boolean(email && email.trim()));
   } catch {
     return [];
   }
+}
+
+/** By default a failed read counts as "no row". A caller that must not mistake an outage for "not bought" asks to be told. */
+type ReadOptions = { throwOnReadError?: boolean };
+
+function checkRead(error: { message: string } | null, { throwOnReadError }: ReadOptions): void {
+  if (error && throwOnReadError) throw new Error(`user_entitlements read failed: ${error.message}`);
 }
 
 /**
@@ -54,17 +66,18 @@ async function getVerifiedEmailsForUser(userId: string): Promise<string[]> {
  * It is safe to call repeatedly — subsequent calls find no placeholder and
  * return null.
  */
-async function adoptEmailOnlyPlaceholder(userId: string): Promise<{ clerk_user_id: string; email: string; entitlements: any; status: string; source: string } | null> {
+async function adoptEmailOnlyPlaceholder(userId: string, options: ReadOptions = {}): Promise<{ clerk_user_id: string; email: string; entitlements: any; status: string; source: string } | null> {
   const verifiedEmails = await getVerifiedEmailsForUser(userId);
   const supabase = getSupabaseAdmin();
 
   for (const email of verifiedEmails) {
     const normalizedEmail = email.toLowerCase().trim();
-    const { data: emailRow } = await supabase
+    const { data: emailRow, error: readError } = await supabase
       .from('user_entitlements')
       .select('*')
       .eq('email', normalizedEmail)
       .maybeSingle();
+    checkRead(readError, options);
 
     if (!emailRow || !isEmailOnlyClerkId(emailRow.clerk_user_id)) {
       continue;
@@ -168,13 +181,17 @@ export async function resolveSmartVideoAccess(): Promise<AccessResult> {
   };
 }
 
-export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promise<AccessState | null> {
+export async function resolveSmartVideoAccessForUser(
+  clerkUserId: string,
+  options: ReadOptions = {}
+): Promise<AccessState | null> {
   const supabase = getSupabaseAdmin();
-  let { data } = await supabase
+  let { data, error } = await supabase
     .from('user_entitlements')
     .select('*')
     .eq('clerk_user_id', clerkUserId)
     .maybeSingle();
+  checkRead(error, options);
 
   // Super user bypass via Clerk-verified email.
   const verifiedEmails = await getVerifiedEmailsForUser(clerkUserId);
@@ -183,7 +200,7 @@ export async function resolveSmartVideoAccessForUser(clerkUserId: string): Promi
   // Auto-adopt an email-only placeholder row if one exists for this user's
   // verified email.
   if (!data) {
-    const adopted = await adoptEmailOnlyPlaceholder(clerkUserId);
+    const adopted = await adoptEmailOnlyPlaceholder(clerkUserId, options);
     if (adopted) {
       data = adopted as any;
     }
