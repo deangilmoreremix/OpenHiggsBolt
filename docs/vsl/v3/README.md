@@ -92,3 +92,9 @@ Pre-deploy checks (chapter data, faststart, loudness -17.7 LUFS, poster) pass; p
 - A review found that two very short opening-act shots ("video pages", 0.36 s at 12.52 s, and "images", 0.42 s at 130.8 s) got a tool label that outlasted the shot: "VIDEO PAGES" overlapped "SOCIAL PUBLISHING" in the same position for 0.14 s, and "IMAGES" overlapped the next label for 0.08 s. Five more labels ran 0.01 to 0.13 s past their shot.
 - `write_act` now clamps every label to its own shot and leaves it out when the shot is under 0.45 s, so those two labels are gone and the rest end with their shot. Act A was re-rendered and the file re-assembled.
 - Checked on the new file: audio byte-identical to the previous build; picture identical outside the opening act and within encoder noise inside it (52 to 61 dB PSNR); 764.6 s, 22,938 frames, one silence of 1.0 s or longer.
+
+## Update 2026-12-28 (better "more tabs" shot)
+
+- The 109.05 to 111.30 s shot for "more tabs" was the weakest generated clip (a laptop with only a few windows). It was regenerated once (run 39, MuAPI `seedance-pro-t2v-fast`, 720p, 5 s, $0.15, approved by the owner) as a monitor buried under dozens of overlapping browser windows with a crowded tab bar. `docs/vsl/v3/extra-broll/gen_c.mp4` is the new clip. The generated screen text is not readable.
+- Spend: $0.75 for five generated clips in total (balance $19.21 to $18.46); `docs/vsl/v2/spend.md` now totals $11.15.
+- Checked on the new file: audio byte-identical to the previous build; picture unchanged outside the opening act and within encoder noise inside it (about 61 dB PSNR); 764.6 s, 22,938 frames, one silence of 1.0 s or longer. Frames at 108.8 to 111.6 s show the phone, then the new monitor shot from 109.3 to 111.3 s, then the 2 a.m. desk.
