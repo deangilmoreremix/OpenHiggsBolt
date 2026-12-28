@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Copy, ExternalLink, Save } from 'lucide-react'
 import { useUser } from '@clerk/nextjs'
-import { Puck } from '@puckeditor/core'
+import { Puck, Render } from '@puckeditor/core'
 import '@puckeditor/core/no-external.css'
 import '@/src/lib/landingPages/puck/designCss.js'
 import '@/src/styles/landing-pages/studio-puck-theme.css'
@@ -19,6 +19,7 @@ import { claimedSlug, shareKey, publishErrorFor } from '@/src/lib/landingPages/e
 import { ensureBrandFonts, brandFontKeys } from '@/src/lib/landingPages/enhance/brandFonts.js'
 import { withNextRevision } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { savedProfileOf } from '@/src/lib/landingPages/enhance/savedProfile.js'
+import { applyVariantToPuck, posterForVariant, previewVariantFor } from '@/src/lib/landingPages/enhance/variants.js'
 import AnalyticsTab from './AnalyticsTab'
 import ContactsTab from './ContactsTab'
 import LeadsTab from './LeadsTab'
@@ -112,6 +113,13 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   // The prospect chosen in "Preview as" (the first one until a choice is made); each prospect's own words only, never a mix.
   const chosenContact = contactRows.find((r) => r.id === previewContact) || contactRows[0] || null
   const contactTokens: Record<string, string> | null = chosenContact ? Object.fromEntries(['firstname', 'lastname', 'company', 'companylogo', 'role', 'city'].filter((k) => chosenContact.fields[k]).map((k) => [k, String(chosenContact.fields[k])])) : null
+  // What this prospect's own link shows (their video, logo, picture, cards and offer), built by the same code the public page uses. Read-only; the saved page is never changed by it.
+  const [asProspect, setAsProspect] = useState(false)
+  const prospectVariant = useMemo(() => previewVariantFor(chosenContact?.fields, { ...page.config, ...(profile ? { businessProfile: profile } : {}) }), [chosenContact, page.config, profile])
+  const prospectData = useMemo(() => {
+    if (!asProspect || !prospectVariant) return null
+    try { return sanitizePuck(applyVariantToPuck(data.current, prospectVariant).data) } catch { return null }
+  }, [asProspect, prospectVariant, rev, dirty])   // eslint-disable-line react-hooks/exhaustive-deps
   const senderLabel = String(profile?.business?.name?.value || page.config?.brand?.name || page.config?.sender?.name || '').slice(0, 80)
   const tpl = getTemplate(page.config?.template)
   const countSamples = useCallback((d: any) => sampleSections(d, tpl.puckData, tpl.sampleTypes || []).length, [tpl])
@@ -237,7 +245,22 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
                 <span className="text-white/40">Names and business show as this prospect sees them. Your words and button links are not changed.</span>
               </label>
             ) : null}
-            <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
+            {contactRows.length ? (
+              <label className="flex flex-wrap items-center gap-2 text-xs text-white/70" data-prospect-view-toggle>
+                <input type="checkbox" checked={asProspect && !!prospectVariant} disabled={!prospectVariant} onChange={(e) => setAsProspect(e.target.checked)} />
+                Show this prospect&apos;s own page (their video, logo, picture, products and offer)
+                <span className="text-white/40">{prospectVariant ? 'Read-only: exactly what their personal link shows. Switch it off to edit.' : 'This prospect has no approved personal page yet (prepare and save it in Personal links), so the standard page is shown.'}</span>
+              </label>
+            ) : null}
+            {prospectData ? (
+              <div className="hb-puck rounded-2xl border border-white/10 overflow-auto bg-white" style={{ height: '76vh' }} data-prospect-preview data-prospect-contact={chosenContact?.id}>
+                <PageContext.Provider key={chosenContact?.id} value={{ page: { ...page, poster_url: posterForVariant(page.poster_url, prospectVariant) }, tokens: { ...(contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS), ...(senderLabel ? { sender: senderLabel } : {}) }, handlers: {}, preview: true }}>
+                  <Render key={chosenContact?.id} config={puckConfig as any} data={prospectData} />
+                </PageContext.Provider>
+              </div>
+            ) : null}
+            {/* the editor stays mounted (hidden) while the prospect's page is shown, so nothing unsaved is lost */}
+            <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh', ...(prospectData ? { display: 'none' } : {}) }}>
               <ProfileImagesContext.Provider value={profileImages}>
               <ProfileVideosContext.Provider value={profileVideos}>
               <PageContext.Provider value={{ page, tokens: { ...(contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS), ...(senderLabel ? { sender: senderLabel } : {}) }, handlers: {}, preview: true }}>
