@@ -31,13 +31,13 @@ Each prospect's own thumbnail now goes to their own video page. It is the pictur
 ## Controls (card "Draft pages: review and share")
 - **Make draft pages for everyone**: runs the existing bulk step (approved facts only, drafts only). Prospects with no approved facts are listed as failed by the bulk card with the reason.
 - **Review table** (`data-page-review-row`): prospect, thumbnail (and whether it is on their page yet), the approved facts the page uses and what was left out, status, and their personal link. A tick (`data-page-review-approve`) means a person looked at it. A new thumbnail or new facts need an update and a new tick; an update with nothing new keeps the tick and the same link.
-- **Publish (N)** (`data-page-review-publish`): confirms, then publishes the campaign's master page once (every personal link on it opens). The server's own checks apply; a page that cannot be published stays a draft and the reasons are shown.
+- **Publish (N)** (`data-page-review-publish`): confirms (how many links go live, how many stay off), switches off the links of unticked pages, then publishes the campaign's master page once (every personal link on it opens). The server's own checks apply; a page that cannot be published stays a draft and the reasons are shown.
 - **Share the approved pages**: Download links (CSV: prospect, company, personal link, thumbnail URL, status), Copy all links, Copy all email texts, and per prospect Copy link, Copy email (subject and body with their link), QR (PNG), Preview what they see.
 
 ## Limits
 - The social preview picture and title come from the page the link opens: only the picture is personal (a validated https still; an animated GIF is never used). The title and description stay the page's own, so a name or company never appears in a link preview.
-- Publishing the master page opens every personal link on it, including links of pages that are still drafts. Draft pages are not offered for sharing from here, and the links are unguessable, but they are not blocked.
-- "Preview what they see" opens the real personal link, so it counts as a visit from that prospect in the page statistics.
+- Publish switches off every personal link whose page you did not tick (it shows the generic page) before the campaign page goes live, and switches a ticked one back on; if a link cannot be switched off, nothing is published. The confirm says how many links go live and how many stay off.
+- "Preview what they see" opens the link with `?preview=1`. It is not counted as a visit only while you are signed in as the page's owner; signed out, or for anyone else, the flag changes nothing and the visit is recorded.
 
 ## Where in the app
 Video Outreach > Generate & share. Needs the Video Pages tools of the host app (the table says so when they are missing).

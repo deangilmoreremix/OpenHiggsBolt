@@ -19,7 +19,7 @@ import { installPublishHook } from '@/src/lib/outreach/personalPagePublish'
 import { installOutreachModalHooks, createModalGate, cleanPickedPage, cleanPersonalizationOutput, type OpenVideoPagesRequest, type PickedVideoPage, type OpenPersonalizationRequest, type PersonalizationOutput } from '@/src/lib/outreach/hostModals'
 import { useLandingPagePicker } from '@/src/apps/video-pages/LandingPagePicker'
 import { useStudioPersonalize } from '@/src/shared/personalization/studioEntry'
-import { getPage, createPage, updatePage, addContacts, setContactVariant, removeContact, fetchPageInteractionsResult } from '@/src/lib/landingPages/api.js'
+import { getPage, createPage, updatePage, revokeContactLink, restoreContactLink, addContacts, setContactVariant, removeContact, fetchPageInteractionsResult } from '@/src/lib/landingPages/api.js'
 
 // Loaded only when "Edit page" is used (the Puck editor is large).
 const PageEditor = dynamic(() => import('@/src/apps/video-pages/PageEditor'), { ssr: false })
@@ -47,7 +47,7 @@ export function VideoOutreachFrame({ userId }: { userId: string }) {
   // Video Pages client. Pages are created unpublished; nothing here publishes or sends.
   useEffect(() => installPersonalPageHooks(window, { getPage, createPage, addContacts, setContactVariant, removeContact }, fetchPageInteractionsResult), [])
   // The review table's Publish button (a person ticks the pages and confirms): the one place the studio can ask for a page to go live.
-  useEffect(() => installPublishHook(window, { updatePage }), [])
+  useEffect(() => installPublishHook(window, { updatePage, revokeContactLink, restoreContactLink }), [])
 
   // The completed host windows the studio must not copy: Video Pages (Puck picker and editor), the Personalization Modal and My pages.
   // They are the same providers every other studio uses (components/StandaloneShell.js), so there is no second modal, entitlement path or login.

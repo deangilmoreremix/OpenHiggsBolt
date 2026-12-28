@@ -23,7 +23,8 @@ const store = () => { const m = new Map<string, string>(); return { getItem: (k:
 function setup(over: any = {}) {
   const draft = draftOf(); const host = vi.fn(async (i: any) => { const id = i.contact.company.startsWith('Acme') ? 'a' : 'b'; return { pageId: 'abcdefgh12', masterPageId: 'abcdefgh12', contactId: `ct_${id}_123456`, url: `https://x.example/p/abcdefgh12?c=ct_${id}_123456`, published: false } })
   const live = vi.fn(async () => ({ published: true, blocked: [] as string[] }))
-  const win: any = { __ovCreatePersonalPage: host, ...(over.noPublish ? {} : { __ovPublishPersonalPages: live }) }; win.parent = win
+  const hold = vi.fn(async (_id: string, i: any) => ({ done: [...(i.revoke || []).map((contactId: string) => ({ contactId, held: true })), ...(i.restore || []).map((contactId: string) => ({ contactId, held: false }))], failed: [] }))
+  const win: any = { __ovCreatePersonalPage: host, __ovHoldPersonalLinks: hold, ...(over.noPublish ? {} : { __ovPublishPersonalPages: live }) }; win.parent = win
   const root = document.createElement('div'); document.body.appendChild(root)
   const rerender = vi.fn(() => { root.replaceChildren(glue.pageReviewCard({ downloadText })) })
   const downloadText = vi.fn()
@@ -60,14 +61,14 @@ describe('approval, Publish and sharing', () => {
   }
   it('Publish does nothing until a page is approved and the person confirms; then it publishes the campaign page once and only approved pages are marked live', async () => {
     const s = await made(); const confirm = vi.fn(() => false)
-    let el = renderPageReviewCard({ draft: s.draft, available: true, publishAvailable: true, approve: () => {}, makeDrafts: () => {}, publish: () => {}, downloadText: s.downloadText, confirm })
+    let el = renderPageReviewCard({ draft: s.draft, available: true, publishAvailable: true, approve: () => {}, makeDrafts: () => {}, publish: () => {}, downloadText: s.downloadText, confirm, masterId: 'abcdefgh12' })
     expect((q(el, '[data-page-review-publish]') as HTMLButtonElement).disabled).toBe(true)
     // tick Ann
     const gl = createPageReviewGlue({ getDraft: () => s.draft, persist: vi.fn(), rerender: vi.fn(), driver: s.glue.driver, setPagesOption: () => {}, pagesReason: () => '', win: s.win })
     gl.approve(['a'], true)
-    el = renderPageReviewCard({ draft: s.draft, available: true, publishAvailable: true, approve: gl.approve, makeDrafts: () => {}, publish: gl.publish, downloadText: s.downloadText, confirm })
+    el = renderPageReviewCard({ draft: s.draft, available: true, publishAvailable: true, approve: gl.approve, makeDrafts: () => {}, publish: gl.publish, downloadText: s.downloadText, confirm, masterId: 'abcdefgh12' })
     expect(s.draft.contacts[0].page.status).toBe('approved'); expect(q(el, '[data-page-review-publish]').textContent).toBe('Publish (1)')
-    q(el, '[data-page-review-publish]').click(); expect(confirm).toHaveBeenCalledOnce(); expect(confirm.mock.calls[0][0]).toMatch(/Every personal link on it will open/); await Promise.resolve()
+    q(el, '[data-page-review-publish]').click(); expect(confirm).toHaveBeenCalledOnce(); expect(confirm.mock.calls[0][0]).toMatch(/1 personal link \(the pages you ticked\) will go live.*1 other personal link with a draft page stays switched off/); await Promise.resolve()
     expect(s.live).not.toHaveBeenCalled()                       // confirm said no
     confirm.mockReturnValue(true)
     q(el, '[data-page-review-publish]').click(); await vi.waitFor(() => expect(s.live).toHaveBeenCalledOnce()); expect(s.live).toHaveBeenCalledWith('abcdefgh12')
@@ -97,7 +98,7 @@ describe('approval, Publish and sharing', () => {
     expect(copied[0]).toBe('https://x.example/p/abcdefgh12?c=ct_a_123456'); expect(copied[1]).toBe('Ann: https://x.example/p/abcdefgh12?c=ct_a_123456')
     expect(copied[2]).toMatch(/^Subject: For Acme Plumbing\n\nHi Ann\n\nhttps:\/\/x\.example\/p\/abcdefgh12\?c=ct_a_123456/); expect(copied.join('\n')).not.toMatch(/Bob|ct_b_/)
     q(el, '[data-page-share-qr]').click(); await vi.waitFor(() => expect(saved).toHaveLength(1)); expect(saved[0][0]).toBe(png); expect(saved[0][1]).toBe('Ann-qr.png')
-    const prev = q(el, '[data-page-share-preview="a"]') as HTMLAnchorElement; expect(prev.href).toBe('https://x.example/p/abcdefgh12?c=ct_a_123456'); expect(prev.rel).toContain('noopener')
+    const prev = q(el, '[data-page-share-preview="a"]') as HTMLAnchorElement; expect(prev.href).toBe('https://x.example/p/abcdefgh12?c=ct_a_123456&preview=1'); expect(prev.rel).toContain('noopener')
   })
   it('writes the card for the browser check when E2E_OUT is set', async () => {
     if (!process.env.E2E_OUT) return
@@ -131,6 +132,6 @@ describe('guard: the review code sends, mails and publishes nothing on its own',
   it('the host side: the hook is named and installed apart from the page-making hooks, and uses the server\u2019s own publish gate', () => {
     const host = readFileSync(resolve(__dirname, '../../../src/lib/outreach/personalPagePublish.ts'), 'utf8'); expect(host).toMatch(/updatePage\(pageId, \{ published: true \}\)/)
     expect(readFileSync(resolve(__dirname, '../../../src/lib/outreach/personalPageHost.ts'), 'utf8')).not.toMatch(/updatePage|published\s*:\s*true/)
-    expect(readFileSync(resolve(__dirname, '../../../src/apps/video-outreach/VideoOutreachStudio.tsx'), 'utf8')).toMatch(/installPublishHook\(window, \{ updatePage \}\)/)
+    expect(readFileSync(resolve(__dirname, '../../../src/apps/video-outreach/VideoOutreachStudio.tsx'), 'utf8')).toMatch(/installPublishHook\(window, \{ updatePage, revokeContactLink, restoreContactLink \}\)/)
   })
 })

@@ -3,7 +3,7 @@
 // the allow-list (sanitizeVariant) and the per-contact read (resolvePublicContact) are the real ones.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const state: { page: any; contacts: Record<string, any>; published: boolean } = { page: null, contacts: {}, published: true }
+const state: { page: any; contacts: Record<string, any>; published: boolean; viewer: string | null; owner: string } = { page: null, contacts: {}, published: true, viewer: null, owner: 'user_owner' }
 const db = {
   from: (table: string) => {
     const f: [string, any][] = []
@@ -21,8 +21,8 @@ const db = {
 vi.mock('@/lib/supabase', () => ({ createServerClient: () => db }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ host: 'go.example', 'x-forwarded-proto': 'https' }) }))
 vi.mock('next/navigation', () => ({ notFound: () => { throw new Error('NOT_FOUND') }, redirect: () => { throw new Error('REDIRECT') } }))
-vi.mock('@/src/lib/landingPages/server/http', () => ({ signedInUser: async () => null }))
-vi.mock('@/src/lib/landingPages/server/publicAccess.js', () => ({ loadPublicPage: async () => ({ page: state.published ? state.page : null, decision: { allowed: !!state.published } }) }))
+vi.mock('@/src/lib/landingPages/server/http', () => ({ signedInUser: async () => state.viewer }))
+vi.mock('@/src/lib/landingPages/server/publicAccess.js', () => ({ loadPublicPage: async () => ({ page: state.published ? state.page : null, decision: { allowed: !!state.published } }), isPageOwner: async (_db: any, _id: string, user: string | null) => !!user && user === state.owner }))
 vi.mock('../../../../app/p/[slug]/PublicPage', () => ({ default: () => null }))
 
 const PAGE_ID = 'pgabcdefgh1'
@@ -31,7 +31,7 @@ const A_THUMB = 'https://cdn.example/thumbs/ann.jpg'; const B_THUMB = 'https://c
 const puck = () => ({ root: { props: {} }, content: [{ type: 'Hero', props: { id: 'hero', headline: 'GENERIC', subhead: '', buttons: [], formFields: [], showForm: 'no' } }] })
 
 beforeEach(() => {
-  state.published = true
+  state.published = true; state.viewer = null
   state.page = { id: PAGE_ID, title: 'Campaign video', video_url: 'https://cdn.example/v.mp4', poster_url: 'https://cdn.example/generic-poster.jpg', published: true, config: { puck: puck(), publish: { visibility: 'unlisted' } } }
   state.contacts = {
     [A]: { id: A, page_id: PAGE_ID, fields: { firstname: 'Ann', variant: { headline: 'For Acme', thumbnail: A_THUMB } } },
@@ -41,7 +41,7 @@ beforeEach(() => {
 })
 
 const meta = async (c?: string) => (await import('../../../../app/p/[slug]/page')).generateMetadata({ params: Promise.resolve({ slug: PAGE_ID }), searchParams: Promise.resolve(c ? { c } : {}) } as any) as any
-const view = async (c?: string) => { const el: any = await (await import('../../../../app/p/[slug]/page')).default({ params: Promise.resolve({ slug: PAGE_ID }), searchParams: Promise.resolve(c ? { c } : {}) } as any); return el.props }
+const view = async (c?: string, preview?: string) => { const el: any = await (await import('../../../../app/p/[slug]/page')).default({ params: Promise.resolve({ slug: PAGE_ID }), searchParams: Promise.resolve({ ...(c ? { c } : {}), ...(preview ? { preview } : {}) }) } as any); return el.props }
 
 describe('the social preview of a personal link', () => {
   it('A\u2019s link previews A\u2019s thumbnail and B\u2019s previews B\u2019s; nobody gets the other\u2019s', async () => {
@@ -82,5 +82,26 @@ describe('the page a personal link opens', () => {
       const v = await view(c)
       expect(v.page.poster_url).toBe('https://cdn.example/generic-poster.jpg'); expect(JSON.stringify(v)).not.toMatch(/thumbs\//); expect(JSON.stringify(v.data)).toContain('GENERIC')
     }
+  })
+})
+
+describe('?preview=1 on a personal link', () => {
+  it('is honoured only for the signed-in owner of the page', async () => {
+    state.viewer = 'user_owner'
+    expect((await view(A, '1')).previewing).toBe(true)
+    expect((await view(A)).previewing).toBeFalsy()                     // no flag: recorded as usual
+    expect((await view(undefined, '1')).previewing).toBeFalsy()         // the generic page has no prospect to protect from a false visit
+  })
+  it('a signed-out visitor or another account who adds it is NOT previewing: still recorded, and sees exactly the same page', async () => {
+    const plain = await view(A)
+    for (const viewer of [null, 'user_someone_else']) {
+      state.viewer = viewer
+      const v = await view(A, '1'); expect(v.previewing).toBeFalsy()
+      expect(JSON.stringify(v.data)).toBe(JSON.stringify(plain.data)); expect(v.page).toEqual(plain.page); expect(v.tokens).toEqual(plain.tokens)
+    }
+  })
+  it('the owner sees the same page as the prospect (the flag changes only recording)', async () => {
+    const plain = await view(A); state.viewer = 'user_owner'; const v = await view(A, '1')
+    expect(JSON.stringify(v.data)).toBe(JSON.stringify(plain.data)); expect(v.page).toEqual(plain.page)
   })
 })

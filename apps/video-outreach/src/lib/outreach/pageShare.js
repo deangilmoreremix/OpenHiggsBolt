@@ -45,7 +45,7 @@ export function pageReviewRows(draft) {
     const pageStatus = page ? page.status : 'none';
     const status = !page ? 'No page yet' : needsUpdate ? (rev ? 'Update needed (new thumbnail)' : 'Update needed (review it)') : approved ? (pageStatus === 'published' ? 'Approved, published' : 'Approved, not published') : 'Draft, needs your review';
     return {
-      id, name: nameOf(c), company: clip(c.company, 80), pageUrl: page?.url || '', pageStatus, status,
+      id, contactId: page?.contactId || '', pageId: page?.pageId || '', name: nameOf(c), company: clip(c.company, 80), pageUrl: page?.url || '', pageStatus, status,
       thumbnailUrl, thumbnailPresent: !!thumbnailUrl, thumbnailOnPage: !!page && !!thumbnailUrl && rev?.thumbnailUrl === thumbnailUrl,
       needsUpdate, reviewed: !!rev, facts: list(rev?.included), omitted: list(rev?.omitted), approved, shareable: approved, madeAt: rev?.at || page?.updatedAt || '',
     };
@@ -111,11 +111,37 @@ export function allEmailsText(draft, rows) {
   return list(rows).map((r) => { const m = emailDraftFor(draft, r); return `To: ${m.to}\nSubject: ${m.subject}\n\n${m.text}\n`; }).join('\n----------------------------------------\n\n');
 }
 
-/** The recipient's own page address and what opening it does (it is a real visit on their link, so the page counts it). */
-export const previewLinkFor = (row) => ({ href: row?.pageUrl || '', note: 'Opens exactly what this prospect sees. It counts as a visit from them in your page statistics.' });
+/**
+ * The recipient's own page, opened for the page's owner: `?preview=1` makes the page server NOT record the visit (only when the owner is signed in to the app in the same
+ * browser; anyone else who adds it is recorded as usual). The link that is shared never carries it.
+ */
+export function previewLinkFor(row) {
+  const u = String(row?.pageUrl || '');
+  return { href: u ? `${u}${u.includes('?') ? '&' : '?'}preview=1` : '', note: 'Opens exactly what this prospect sees. While you are signed in it is not counted as a visit from them; if you are signed out it is.' };
+}
 
 /** The summary line above the table. */
 export function reviewSummary(rows) {
   const l = list(rows); const n = (f) => l.filter(f).length;
   return { total: l.length, withPage: n((r) => r.pageUrl), approved: n((r) => r.approved), published: n((r) => r.approved && r.pageStatus === 'published'), needsUpdate: n((r) => r.needsUpdate), withThumbnail: n((r) => r.thumbnailPresent) };
 }
+
+/**
+ * Which personal links must be switched off (revoked) and which switched on again before the campaign page is published. A link is live only when a person ticked
+ * its page: every other link that has a page on this campaign page is held (it shows the generic page), a ticked one that was held is restored.
+ * `draft.linksHeld[contactId]` remembers what was already done, so a repeat makes no needless calls.
+ * @returns {{ revoke:{id:string,contactId:string}[], restore:{id:string,contactId:string}[], live:number, held:number }}
+ */
+export function linkPlan(draft, masterPageId) {
+  const held = draft?.linksHeld || {};
+  const mine = pageReviewRows(draft).filter((r) => r.contactId && r.pageId === masterPageId);
+  const live = mine.filter((r) => r.approved); const off = mine.filter((r) => !r.approved);
+  return {
+    revoke: off.filter((r) => !held[r.contactId]).map((r) => ({ id: r.id, contactId: r.contactId })),
+    restore: live.filter((r) => held[r.contactId]).map((r) => ({ id: r.id, contactId: r.contactId })),
+    live: live.length, held: off.length,
+  };
+}
+
+/** The exact words of the Publish confirm: how many personal links go live and how many stay switched off. */
+export const publishConfirmText = (plan) => `Publish the campaign page now? ${plan.live} personal link${plan.live === 1 ? '' : 's'} (the pages you ticked) will go live for anyone who has them. ${plan.held} other personal link${plan.held === 1 ? ' with a draft page stays' : 's with a draft page stay'} switched off and show${plan.held === 1 ? 's' : ''} the generic page. Nothing is sent.`;

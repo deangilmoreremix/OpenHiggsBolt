@@ -3,7 +3,7 @@
 // "Draft pages: review and share" (VO-10 slice C). One row per prospect: their thumbnail, the approved facts on their page, their personal link and where the
 // page stands. A person ticks the pages they have looked at, presses Publish once (after a confirm), and only the ticked pages are offered for sharing:
 // copy a link, copy all links, a QR code (PNG), the email text (subject and body with the link), a CSV. The studio never sends, mails or opens anything itself.
-import { pageReviewRows, shareRows, reviewSummary, shareCsv, copyAllText, emailDraftFor, allEmailsText, previewLinkFor } from '../../lib/outreach/pageShare.js';
+import { linkPlan, publishConfirmText, pageReviewRows, shareRows, reviewSummary, shareCsv, copyAllText, emailDraftFor, allEmailsText, previewLinkFor } from '../../lib/outreach/pageShare.js';
 import { qrPngBlob, downloadBlob } from '../../lib/outreach/qrPack.js';
 import { safeFileName } from '../../lib/outreach/zipStore.js';
 
@@ -29,7 +29,7 @@ export function renderPageReviewCard(o) {
   const copyText = o.copyText || ((t) => navigator.clipboard.writeText(t));
   const card = el('section', 'flex flex-col gap-4 rounded-3xl border border-white/10 bg-panel-bg p-6 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)]');
   card.setAttribute('data-outreach-page-review', '');
-  card.append(el('h3', 'text-lg font-semibold text-white', 'Draft pages: review and share'), el('p', 'rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white/60 -mt-2', 'Each prospect gets their own page, made from the facts you approved and their own thumbnail. Pages stay drafts until you tick them and press Publish. Nothing is sent from here: you copy the links, QR codes or email text and send them yourself.'));
+  card.append(el('h3', 'text-lg font-semibold text-white', 'Draft pages: review and share'), el('p', 'rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white/60 -mt-2', 'Each prospect gets their own page, made from the facts you approved and their own thumbnail. Pages stay drafts until you tick them and press Publish; only the links of ticked pages go live, every other link stays switched off. Nothing is sent from here: you copy the links, QR codes or email text and send them yourself.'));
   const rows = pageReviewRows(o.draft);
   if (!rows.length) { card.appendChild(el('p', 'text-sm text-white/55', 'Add prospects first.')); return card; }
   const sum = reviewSummary(rows);
@@ -48,7 +48,7 @@ export function renderPageReviewCard(o) {
   const none = btn('Clear approvals', () => o.approve(rows.filter((r) => r.approved).map((r) => r.id), false), 'data-page-review-clear'); none.disabled = !sum.approved;
   const pub = btn(`Publish (${sum.approved})`, () => {
     if (!sum.approved) return;
-    const note = `Publish the campaign page now? Every personal link on it will open for anyone who has it, ${sum.approved} approved page${sum.approved === 1 ? '' : 's'} included. Pages you have not approved are not offered for sharing from here. Nothing is sent.`;
+    const note = publishConfirmText(linkPlan(o.draft, o.masterId || ''));
     if ((o.confirm || ((t) => window.confirm(t)))(note)) o.publish();
   }, 'data-page-review-publish');
   pub.disabled = !sum.approved || !o.publishAvailable || !!o.busy;
@@ -78,7 +78,7 @@ export function renderPageReviewCard(o) {
     const where = el('div', 'w-48 shrink-0'); where.setAttribute('data-page-review-link', r.id);
     where.appendChild(el('div', r.approved ? 'font-semibold text-emerald-200' : r.needsUpdate ? 'font-semibold text-amber-200' : 'font-semibold text-white/70', r.status));
     if (r.pageUrl) {
-      const a = el('a', 'block truncate text-primary underline', r.pageUrl); a.href = r.pageUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = previewLinkFor(r).note; a.setAttribute('data-page-review-open', r.id);
+      const a = el('a', 'block truncate text-primary underline', r.pageUrl); a.href = previewLinkFor(r).href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = previewLinkFor(r).note; a.setAttribute('data-page-review-open', r.id);
       where.appendChild(a);
     }
     row.append(tick, who, thumb, facts, where);

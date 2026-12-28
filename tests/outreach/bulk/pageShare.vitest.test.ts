@@ -123,7 +123,7 @@ describe('share outputs', () => {
     const m = emailDraftFor(d, rows[0])
     expect(m.subject).toBe('A video for Acme Plumbing'); expect(m.text).toContain('https://x.example/p/abcdefgh12?c=ct_a_123456'); expect(m.text).toContain('Hi Ann,'); expect(m.html).toContain(A_THUMB)
     expect(allEmailsText(d, rows)).toContain('To: bob@bobs-bakery.example'); expect(allEmailsText(d, rows)).not.toContain('ct_a_123456\n\nThanks\n\n----------------------------------------\n\nTo: ann')
-    expect(previewLinkFor(rows[0])).toMatchObject({ href: rows[0].pageUrl }); expect(previewLinkFor(rows[0]).note).toMatch(/counts as a visit/)
+    expect(previewLinkFor(rows[0]).href).toBe(`${rows[0].pageUrl}&preview=1`); expect(rows[0].pageUrl).not.toContain('preview'); expect(previewLinkFor(rows[0]).note).toMatch(/not counted as a visit/)
   })
   it('never mixes prospects: every output line for A holds only A\u2019s link and thumbnail', async () => {
     const d = await approved(); const rows = shareRows(d)

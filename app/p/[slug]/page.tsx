@@ -6,7 +6,7 @@ import PublicPage from './PublicPage'
 import { resolvePublicContact } from '@/src/lib/landingPages/server/contactVariant.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
 import { publicExperiment, runningExperiment } from '@/src/lib/landingPages/enhance/experiments.js'
-import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
+import { loadPublicPage, isPageOwner } from '@/src/lib/landingPages/server/publicAccess.js'
 import { signedInUser } from '@/src/lib/landingPages/server/http'
 import { buildMetadata, scheduleState, sanitizePublish } from '@/src/lib/landingPages/enhance/publishing.js'
 import { sanitizeConfig, sanitizePuck, tokensFromQuery } from '@/src/lib/landingPages/templates.js'
@@ -85,7 +85,7 @@ export default async function Page({ params, searchParams }: Props) {
   } catch {
     notFound()
   }
-  const { page, decision } = loaded
+  const { db, page, decision } = loaded
   if (!page) notFound()
   if (!decision.allowed) {
     // Scheduled, ended, or private for this viewer. An ended page may send visitors to the owner's own https link;
@@ -130,5 +130,8 @@ export default async function Page({ params, searchParams }: Props) {
   const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: poster, duration: page.duration ?? null, ...(qualification ? { qualification } : {}) }
   // The business's own contact details (VP-022): schema.org LocalBusiness for exactly what the section shows, worked out here before a protected email is taken out of the data.
   const contactLd = contactJsonLd(data)
-  return <PublicPage page={pub} data={protectContactEmails(data)} contactLd={contactLd} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} />
+  // `?preview=1` is honoured ONLY for the page's signed-in owner looking at a personal link: that visit is not recorded. Anyone else (signed out, another account) gets the
+  // normal page and is recorded as usual; the flag changes nothing else, and no extra data is read or sent.
+  const previewing = !!contactId && sp.preview === '1' && await isPageOwner(db, page.id, await viewerId())
+  return <PublicPage page={pub} data={protectContactEmails(data)} contactLd={contactLd} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} {...(previewing ? { previewing: true } : {})} />
 }
