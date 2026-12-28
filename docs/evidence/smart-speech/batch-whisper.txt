@@ -1,0 +1,3 @@
+ada  (Hi Ada, I made this video for Analytical Engines.)  similarity 0.97  heard: "Hi Aida, I made this video for analytical engines."
+grace (Hi Grace, I made this video for Compiler Works.)  similarity 1.00  heard: "Hi Grace, I made this video for Compiler Works."
+Whisper agreement shows the speech is intelligible; it is not proof of correct pronunciation.
