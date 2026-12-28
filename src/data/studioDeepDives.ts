@@ -78,6 +78,7 @@ export const DEMO_TO_DEEP_DIVE: Readonly<Record<string, string>> = {
   'video-pages': 'videopages',
   'video-outreach': 'outreach',
   'social-publishing': 'social',
+  'smartdownloader': 'media',
 };
 
 /**
@@ -86,7 +87,6 @@ export const DEMO_TO_DEEP_DIVE: Readonly<Record<string, string>> = {
  */
 export const STUDIO_TO_DEEP_DIVE: Readonly<Record<string, string>> = {
   ...DEMO_TO_DEEP_DIVE,
-  'smartdownloader': 'media',
   'video-outreach': 'outreach',
 };
 
