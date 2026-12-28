@@ -410,7 +410,14 @@ def anchor():
     if not reuse:
         for old in list(tmp.glob("p*.mp4")) + list(tmp.glob("p*.key")):
             old.unlink()
-    master_id = f"{MASTER}:{os.path.getsize(MASTER)}:{int(os.path.getmtime(MASTER))}"
+    # master identity: path, size, mtime and a hash of its first and last 1 MB (cheap, but catches a same-size, same-mtime replacement in practice)
+    with open(MASTER, "rb") as mf:
+        head = mf.read(1 << 20)
+        mf.seek(max(0, os.path.getsize(MASTER) - (1 << 20)))
+        tail = mf.read()
+    master_id = f"{MASTER}:{os.path.getsize(MASTER)}:{int(os.path.getmtime(MASTER))}:{hashlib.sha256(head + tail).hexdigest()}"
+    enc = ["-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p"]  # encoder settings, part of every part's key
+    toolchain = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout.splitlines()[0]
     files, nzoom, reused = [], 0, 0
     for i, (aa, ab, pa, pb) in enumerate(segs):  # video-only parts (small ffmpeg runs keep memory low)
         f = tmp / f"p{i:03d}.mp4"
@@ -430,7 +437,7 @@ def anchor():
             z = f"1+{ZOOM}*on/{n}" if nzoom % 2 else f"1+{ZOOM}*(1-on/{n})"
             vf += f",scale=2560:1440,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1280x720:fps={FPS}"
         vf += ",format=yuv420p"
-        key = hashlib.sha256(json.dumps([round(aa, 4), round(ab, 4), round(pa, 4), round(pb, 4), n, vf, FPS, master_id]).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps([round(aa, 4), round(ab, 4), round(pa, 4), round(pb, 4), n, vf, FPS, master_id, enc, toolchain]).encode()).hexdigest()
         keyf = f.with_suffix(".key")
         if reuse and f.exists() and keyf.exists() and keyf.read_text() == key:
             files.append(f)
@@ -438,8 +445,7 @@ def anchor():
             continue
         keyf.unlink(missing_ok=True)
         part = f.with_name(f.stem + ".tmp.mp4")
-        sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", pa, "-i", MASTER, "-frames:v", n, "-an", "-vf", vf,
-            "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p", part])
+        sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", pa, "-i", MASTER, "-frames:v", n, "-an", "-vf", vf, *enc, part])
         part.replace(f)
         keyf.write_text(key)
         files.append(f)
