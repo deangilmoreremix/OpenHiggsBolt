@@ -9,7 +9,10 @@ import { mouthFromFace, windowTimes, WINDOW_FPS, speechEnvelope } from '../outre
 
 const abortError = () => Object.assign(new Error('Stopped'), { name: 'AbortError' });
 
-/** @returns {Promise<{ frames:{t:number, mouth:object|null}[], failed:number }>} */
+/** Give the page a turn between frames: scheduler.yield() where the browser has it (keeps priority), else a macrotask. */
+export const yieldToMain = () => (typeof globalThis.scheduler?.yield === 'function' ? globalThis.scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
+
+/** Runs on the MAIN thread (the app's face model is shared with the live check): the page is given a turn after every frame, and `signal` stops it at the next frame; the model and the hidden video are released in `finally`. @returns {Promise<{ frames:{t:number, mouth:object|null}[], failed:number }>} */
 export async function scanMouthWindow(url, { seconds, fps = WINDOW_FPS, onProgress, signal, acquire = acquireFaceLandmarker, seeker = videoSeeker } = {}) {
   const times = windowTimes(seconds, fps);
   if (!times.length) throw new Error('There is no opening to check.');
@@ -27,15 +30,17 @@ export async function scanMouthWindow(url, { seconds, fps = WINDOW_FPS, onProgre
       } catch (err) { if (err?.name === 'AbortError') throw err; failed += 1; }
       frames.push({ t: times[i], mouth });
       onProgress?.({ done: i + 1, total: times.length, message: `Checking the opening… ${i + 1} of ${times.length} frames` });
-      if (i % 5 === 4) await new Promise((r) => setTimeout(r, 0));
+      await yieldToMain(); // one face read can block the main thread for tens of ms: never two in a row without letting the page paint and handle clicks
+      if (signal?.aborted) throw abortError();
     }
     return { frames, failed };
   } finally { handle?.release(); s.close(); }
 }
 
 /** Decode a greeting's audio on this device → its loudness envelope and length. `decode` is injectable for tests. */
-export async function greetingEnvelope(url, { fetchImpl = globalThis.fetch, decode } = {}) {
-  const res = await fetchImpl(url);
+export async function greetingEnvelope(url, { fetchImpl = globalThis.fetch, decode, signal } = {}) {
+  if (signal?.aborted) throw abortError();
+  const res = await fetchImpl(url, signal ? { signal } : undefined);
   if (!res.ok) throw new Error(`Could not load the greeting (HTTP ${res.status}).`);
   const buf = await res.arrayBuffer();
   let audio;

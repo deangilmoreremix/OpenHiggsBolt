@@ -38,6 +38,8 @@ export const MIN_PAIRS = 8;
 export const MAX_LAG_FRAMES = 2;
 export const WINDOW_FPS = 10;
 export const MAX_WINDOW_SECONDS = 10;
+export const MAX_DISTINCT_GREETINGS = 12; // most different greetings decoded and compared in one check (the mouth is scanned once)
+export const MAX_LISTED_PROSPECTS = 5;
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -174,10 +176,85 @@ export function windowTimes(seconds, fps = WINDOW_FPS) {
   return Array.from({ length: n }, (_, i) => r3((s * i) / n + 0.5 / fps));
 }
 
+/** The frames inside the window a given (shorter) greeting plays in. The scan is made once over the longest window. */
+export const framesWithin = (frames, seconds) => frames.filter((f) => f.t <= seconds);
+
+/**
+ * The distinct greetings to check, from the prospects' own greetings (as the Voice step and the campaign make them).
+ * Pure: `lineFor(contact)` gives the words as spoken (or null), `lookup(spoken, contact)` the greeting already voiced for them
+ * ({ url, duration } or null, never a request). A prospect with no voiced greeting hears the `fallback` (url, seconds) in the campaign, so it is
+ * counted under that; with no fallback either it is `unchecked`. Identical audio (same url) is ONE greeting. At most `cap` distinct greetings
+ * (the first ones, in prospect order) are returned; `distinct` says how many exist.
+ * @returns {{ groups:{url:string, seconds:number, ids:string[], names:string[]}[], distinct:number, total:number, unchecked:number, notChecked:number, capped:boolean }}
+ */
+export function collectGreetings({ contacts = [], lineFor, lookup, fallback = null, cap = MAX_DISTINCT_GREETINGS } = {}) {
+  const byUrl = new Map(); let unchecked = 0;
+  const fb = fallback?.url && Number(fallback.seconds) > 0 ? { url: fallback.url, seconds: Number(fallback.seconds) } : null;
+  for (const c of contacts) {
+    let hit = null;
+    try { const line = lineFor?.(c); hit = line ? lookup?.(line, c) : null; } catch { hit = null; }
+    const g = hit?.url && Number(hit.duration) > 0 ? { url: hit.url, seconds: Number(hit.duration) } : fb;
+    if (!g) { unchecked += 1; continue; }
+    if (!byUrl.has(g.url)) byUrl.set(g.url, { ...g, ids: [], names: [] });
+    const grp = byUrl.get(g.url); grp.ids.push(String(c.id)); grp.names.push(String(c.name || c.id));
+  }
+  if (!contacts.length && fb) byUrl.set(fb.url, { ...fb, ids: [], names: [] });
+  const all = [...byUrl.values()]; const groups = all.slice(0, Math.max(1, cap));
+  return { groups, distinct: all.length, total: contacts.length, unchecked, notChecked: all.slice(groups.length).reduce((n, g) => n + g.ids.length, 0), capped: all.length > groups.length };
+}
+
+const RANK = { ok: 0, unknown: 1, risky: 2 };
+/**
+ * One summary from the per-greeting results: the verdict is the WORST greeting's (risky, then unknown, then ok), with the counts and the first affected prospects.
+ * @param {{url:string, seconds:number, ids:string[], names:string[], result:object}[]} items
+ */
+export function summarizeGreetingChecks(items = [], { listMax = MAX_LISTED_PROSPECTS } = {}) {
+  if (!items.length) return null;
+  let worst = items[0];
+  for (const it of items) if (RANK[it.result.verdict] > RANK[worst.result.verdict]) worst = it;
+  const count = (v) => items.filter((i) => i.result.verdict === v);
+  const people = (list) => list.reduce((n, i) => n + i.ids.length, 0);
+  const risky = count('risky');
+  const names = risky.flatMap((i) => i.names); const ids = risky.flatMap((i) => i.ids);
+  return {
+    verdict: worst.result.verdict, reason: worst.result.reason, result: worst.result, worst,
+    greetings: { total: items.length, risky: risky.length, unknown: count('unknown').length, ok: count('ok').length },
+    prospects: { total: people(items), risky: people(risky), unknown: people(count('unknown')), ok: people(count('ok')) },
+    affectedIds: ids, affectedNames: names.slice(0, listMax), affectedMore: Math.max(0, names.length - listMax),
+  };
+}
+
 /** The safe options to offer, as ids the integrator wires to the name card, cover, name re-record and the paid lip-sync (information only). */
 export function mouthAdvice(verdict) {
   const v = typeof verdict === 'string' ? verdict : verdict?.verdict;
   return v === 'risky' ? ['name-card', 'cover', 'rerecord-name', 'paid-lipsync'] : [];
+}
+
+/**
+ * ADVICE CONTRACT (wired by the integrator, in ONE place: the `options` the studio passes in `mouth: { options }`).
+ *   Advice ids come from mouthAdvice(): 'name-card', 'cover', 'rerecord-name' (each can have a button) and 'paid-lipsync'
+ *   (INFORMATION ONLY: it never gets a button here, is never switched on and never blocked by this check, even if a handler is passed).
+ *   A handler is `(ctx) => void` where ctx = { affectedIds: string[] } (ids of the prospects whose greeting looks risky; [] when
+ *   only the single Voice-step greeting was checked). A handler may open a panel or start a flow; it must not change the video by itself.
+ *   An id with no handler is shown as text only. A handler that throws is caught (the check's result stays on screen).
+ */
+export const ACTION_ADVICE_IDS = Object.freeze(['name-card', 'cover', 'rerecord-name']);
+export const INFO_ONLY_ADVICE_IDS = Object.freeze(['paid-lipsync', 'paid-lip-sync']);
+
+/** Only the actionable handlers (functions, on the three action ids) from a map; anything else, including the paid lip-sync, is dropped. */
+export function buildAdviceOptions(handlers = {}) {
+  const out = {};
+  for (const id of ACTION_ADVICE_IDS) if (typeof handlers?.[id] === 'function') out[id] = handlers[id];
+  return out;
+}
+
+/** What to render for a verdict: [{ id, text, action: ((ctx) => void)|null, informationOnly }]. `action` runs its handler safely. */
+export function adviceItems(verdict, options = {}, ctx = {}) {
+  const safe = buildAdviceOptions(options);
+  return mouthAdvice(verdict).map((id) => ({
+    id, text: ADVICE_TEXT[id] || '', informationOnly: INFO_ONLY_ADVICE_IDS.includes(id),
+    action: safe[id] ? () => { try { safe[id]({ affectedIds: [...(ctx.affectedIds || [])] }); } catch { /* the handler's own problem; the result stays */ } } : null,
+  }));
 }
 
 export const ADVICE_TEXT = Object.freeze({

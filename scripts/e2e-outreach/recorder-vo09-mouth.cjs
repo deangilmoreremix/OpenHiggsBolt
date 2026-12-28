@@ -58,6 +58,33 @@ const until = async (s, fn, ms = 90000) => { const t = Date.now(); while (Date.n
   check('declining the model download checks nothing and fetches nothing', /face model was not downloaded/.test(t2) && modelRequests(s2) === 0 && !(await s2.frame.evaluate(() => localStorage.getItem('outreach-vision-consent:face'))), t2);
   await b2.close();
 
+  // D. each prospect's OWN greeting (voiced greetings found in draft.voiceCache, same lookup as the campaign): the mouth is scanned ONCE over the longest one.
+  //    OV_ASSETS must also hold g1.mp3 and g2.mp3 (copies of fallback.mp3 under other names = different URLs = different greetings, 2 s and 1.5 s).
+  const spoken = (t) => JSON.stringify({ provider: 'minimax', text: t, voice: 'Wise_Woman', speed: 1 });
+  const b4 = await newBrowser();
+  const s4 = await L.openStudio(b4, { view: 'desktop', draft: L.baseDraft({ voiceCache: { [spoken('Hi Ann!')]: { url: 'https://cdn.standin.test/g1.mp3', duration: 2 }, [spoken('Hi Bob!')]: { url: 'https://cdn.standin.test/g2.mp3', duration: 1.5 }, [spoken('Hi Cara!')]: { url: 'https://cdn.standin.test/g1.mp3', duration: 2 } } }) });
+  await s4.ctx.route(MODEL_URL, (route) => route.fulfill({ status: 200, contentType: 'application/octet-stream', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(MODEL) }));
+  await L.gotoStep(s4, 'Record'); await s4.page.waitForTimeout(600); await s4.frame.locator('[data-editor-tool="checks"]').click(); await s4.page.waitForTimeout(500);
+  s4.page.removeAllListeners('dialog'); s4.page.on('dialog', (d) => d.accept());
+  await s4.frame.locator('[data-mouth-check-run]').click();
+  await until(s4, async () => (await s4.frame.locator('[data-mouth-timeline]').count()) > 0);
+  const t4 = await s4.frame.locator('[data-outreach-mouth-check]').innerText();
+  check('per-prospect greetings: 3 different greetings (Ann+Cara share one; Bob, and Dev+Eli on the fallback) are compared against ONE scan of the mouth', /Looks fine for all 3 checked greetings \(5 prospects\)/.test(t4) && modelRequests(s4) === 1, `${t4} | model requests ${modelRequests(s4)}`);
+  check('the scan window is the longest greeting (2 s = 20 frames), not each greeting', (await s4.frame.locator('[data-mouth-row] > div').count()) === 20);
+  // E. Cancel: stop mid-scan; the model is released (a following run asks for the model again) and nothing is scored
+  await s4.frame.locator('[data-mouth-check-run]').click();
+  await s4.frame.locator('[data-mouth-cancel]').waitFor({ timeout: 15000 });
+  const progress = await s4.frame.locator('[data-mouth-progress]').innerText();
+  await s4.frame.locator('[data-mouth-cancel]').click();
+  await until(s4, async () => /Stopped/.test(await s4.frame.locator('[data-outreach-mouth-check]').innerText()), 20000);
+  const t5 = await s4.frame.locator('[data-outreach-mouth-check]').innerText();
+  check('Cancel shows progress while it runs, stops the scan, scores nothing and re-enables the button', progress.length > 0 && /Stopped\. Nothing was checked/.test(t5) && (await s4.frame.locator('[data-mouth-timeline]').count()) === 0 && !(await s4.frame.locator('[data-mouth-check-run]').isDisabled()), `${progress} | ${t5}`);
+  const before = modelRequests(s4);
+  await s4.frame.locator('[data-mouth-check-run]').click();
+  await until(s4, async () => (await s4.frame.locator('[data-mouth-timeline]').count()) > 0);
+  check('after Cancel the face model had been released (the next run builds it again) and the page works', modelRequests(s4) === before + 1, `${before} -> ${modelRequests(s4)}`);
+  await b4.close();
+
   // C. no greeting yet: the button is off and says why
   const b3 = await newBrowser(); const s3 = await L.openStudio(b3, { view: 'desktop', draft: L.baseDraft({ voice: { mode: 'stock', stockVoice: 'Wise_Woman', fallbackUrl: '', fallbackDuration: 0 } }) });
   await L.gotoStep(s3, 'Record'); await s3.page.waitForTimeout(600); await s3.frame.locator('[data-editor-tool="checks"]').click(); await s3.page.waitForTimeout(500);
