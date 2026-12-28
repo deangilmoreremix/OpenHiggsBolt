@@ -47,6 +47,9 @@ hosts such as youtube.com.evil.com and other sites' iframe addresses, is refused
 and the video id on youtube-nocookie.com, player.vimeo.com or fast.wistia.net; saving and the public page both drop any other value,
 and the page's content-security policy allows only those hosts.
 
+Wistia's player script runs in a sandboxed frame (`wistiaFrameHtml` in `puck/embedAdapters.js`), not in the page: a Wistia video can carry
+scripts its owner added, and the page shares this site's origin with every signed-in visitor.
+
 ## Limits
 Speed, quality, picture-in-picture and captions use the provider's own controls (the page says so). The cue editor's preview cannot
 play an embed, so moments are timed by hand; on the page they follow the provider's own time. Provider playback was verified with

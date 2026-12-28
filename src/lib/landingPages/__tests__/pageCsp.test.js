@@ -7,7 +7,8 @@ describe('tracking hosts in the content-security policy', () => {
   it('are allowed on public landing pages only', () => {
     const page = withPageTracking(CSP, '/p/my-page');
     expect(page).toContain('https://www.googletagmanager.com'); expect(page).toContain('https://connect.facebook.net'); expect(page).toContain('https://analytics.tiktok.com');
-    expect(page.split('; ').find((d) => d.startsWith('script-src '))).toContain('googletagmanager.com');
+    expect(page.split('; ').find((d) => d.startsWith('script-src '))).toContain('googletagmanager.com/gtag/');
+    expect(page.split('; ').find((d) => d.startsWith('script-src ')).split(' ')).not.toContain('https://www.googletagmanager.com'); // that would allow a Tag Manager container (gtm.js)
     expect(page.split('; ').find((d) => d.startsWith('connect-src '))).toContain('google-analytics.com');
     expect(page.split('; ').find((d) => d.startsWith('img-src '))).toBe("img-src 'self' https:");
     for (const path of ['/', '/studio', '/studio/video-pages', '/api/landing-pages', '/pricing', '']) expect(withPageTracking(CSP, path)).toBe(CSP);
