@@ -14,7 +14,7 @@ Stages:  prep -> plan -> render_a -> render_c -> anchor -> assemble -> web
 Run from anywhere:  python3 build_v3.py <stage> [<stage> ...]
 Environment: OM (OpenMontage checkout), PROJ (its project dir).
 """
-import json, shutil, os, re, subprocess, sys
+import hashlib, json, shutil, os, re, subprocess, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -403,11 +403,14 @@ def anchor():
     base, segs = anchor_segments()
     tmp = PROJ / "assets/video/anchor_parts"
     tmp.mkdir(parents=True, exist_ok=True)
-    reuse = os.environ.get("REUSE_PARTS") == "1"  # reuse parts whose spec is unchanged since the last build (artifacts/anchor_segments.json)
-    old_segs = json.load(open(PROJ / "artifacts/anchor_segments.json")) if reuse else []
+    # REUSE_PARTS=1 reuses a part only when its sidecar .key matches a hash of everything that shaped it (segment times, the full ffmpeg filter,
+    # zoom settings, and the master's size and mtime). A part is written under a temporary name and the .key only after the encode finished, so a
+    # build that stopped half way, or one made from different inputs, is re-encoded instead of being trusted.
+    reuse = os.environ.get("REUSE_PARTS") == "1"
     if not reuse:
-        for old in tmp.glob("p*.mp4"):
+        for old in list(tmp.glob("p*.mp4")) + list(tmp.glob("p*.key")):
             old.unlink()
+    master_id = f"{MASTER}:{os.path.getsize(MASTER)}:{int(os.path.getmtime(MASTER))}"
     files, nzoom, reused = [], 0, 0
     for i, (aa, ab, pa, pb) in enumerate(segs):  # video-only parts (small ffmpeg runs keep memory low)
         f = tmp / f"p{i:03d}.mp4"
@@ -423,16 +426,22 @@ def anchor():
             vf += f",trim=end_frame=1,tpad=stop_mode=clone:stop_duration={d:.4f},fps={FPS}"
         if static:
             nzoom += 1
-        if reuse and i < len(old_segs) and f.exists() and [round(x, 4) for x in old_segs[i]] == [round(x, 4) for x in (aa, ab, pa, pb)]:
-            files.append(f)
-            reused += 1
-            continue
         if static:  # static screen: slow push-in (alternating in/out) so it never sits dead
             z = f"1+{ZOOM}*on/{n}" if nzoom % 2 else f"1+{ZOOM}*(1-on/{n})"
             vf += f",scale=2560:1440,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1280x720:fps={FPS}"
         vf += ",format=yuv420p"
+        key = hashlib.sha256(json.dumps([round(aa, 4), round(ab, 4), round(pa, 4), round(pb, 4), n, vf, FPS, master_id]).encode()).hexdigest()
+        keyf = f.with_suffix(".key")
+        if reuse and f.exists() and keyf.exists() and keyf.read_text() == key:
+            files.append(f)
+            reused += 1
+            continue
+        keyf.unlink(missing_ok=True)
+        part = f.with_name(f.stem + ".tmp.mp4")
         sh(["ffmpeg", "-y", "-loglevel", "error", "-ss", pa, "-i", MASTER, "-frames:v", n, "-an", "-vf", vf,
-            "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p", f])
+            "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p", part])
+        part.replace(f)
+        keyf.write_text(key)
         files.append(f)
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{f}'\n" for f in files))
