@@ -17,6 +17,7 @@ import { saveBriefing } from '@/src/lib/smartsales/briefing';
 import { openSmartSalesHref } from '@/src/lib/smartsalesNav';
 import { openBusinessPractice } from '@/src/lib/smartsalesLinks.js';
 import { OPEN_VIDEO_PAGES_EVENT } from '@/src/apps/video-pages/LandingPagePicker';
+import { auditPageSeed } from '@/src/lib/smartreports/auditPage';
 import { useDemoPersonalize } from '@/src/shared/personalization/DemoPersonalizeProvider';
 import { HANDOFF_ACTIONS, addProspectToDraftLocked, briefingFromHandoff, clientFromHandoff, hostMessage, isHello, parseHandoff, personalizeSourceFromHandoff, saveHandoffSlot, withAuditParams } from '@/src/lib/smartreports/handoff';
 
@@ -84,8 +85,11 @@ export function runHandoff({ action, payload }, { requireEntitlement, openPerson
     return '';
   }
   if (action === 'video-page') {
-    if (!payload.business.website) return 'This audit has no https website for Video Pages to read.';
-    window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { website: payload.business.website } }));
+    // Opens Video Pages with the audit's copy ready (text only: findings with where and when they were seen, recommendations, services, and package prices only if the person set them).
+    // The person still picks a design and adds their own video or picture, and nothing is saved or published until they press Save (which makes a draft).
+    const seed = auditPageSeed(payload);
+    if (!seed) return 'This audit has no business name for Video Pages to use.';
+    window.dispatchEvent(new CustomEvent(OPEN_VIDEO_PAGES_EVENT, { detail: { auditSeed: seed } }));
     return '';
   }
   if (action === 'personalize') {
