@@ -6,8 +6,8 @@ import { addContacts, clearContactVariant, setContactVariant } from '@/src/lib/l
 import { personalUrl } from '@/src/lib/landingPages/ids.js'
 import { toContactFields } from '@/src/lib/landingPages/customerProfile.js'
 import {
-  MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
-  markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch,
+  MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, bulkCounts, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
+  markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch, screenProspects,
 } from '@/src/lib/landingPages/enhance/campaign.js'
 import { PERSONAL_DEFAULTS, PERSONAL_TOKENS, checkCtaLink, fallbackWords } from '@/src/lib/landingPages/enhance/personalize.js'
 import { useCustomers } from './useCustomers'
@@ -84,16 +84,21 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   }, [ownerId, vKey])
 
   // Every customer with usable contact fields, flagged when it is already a contact (matched by email or name + company).
-  const resolved = useMemo(() => {
+  const resolvedAll = useMemo(() => {
     const have = new Set(contacts.flatMap((c) => [c.fields.email ? `e:${c.fields.email.toLowerCase()}` : '', `n:${(c.fields.firstname || '').toLowerCase()}|${businessKey(c)}`]).filter(Boolean))
     return (customers || []).map((c: any) => {
       const fields = toContactFields(c) as Record<string, string> | null
-      if (!fields) return null
+      if (!fields) return { id: String(c.id), label: c.label || 'Customer', fields: null, dupe: false, customer: c }
       const dupe = !!((c.email && have.has(`e:${String(c.email).toLowerCase()}`)) || have.has(`n:${(fields.firstname || '').toLowerCase()}|${businessKey({ fields })}`))
-      return { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields, dupe }
-    }).filter(Boolean) as { id: string; label: string; fields: Record<string, string>; dupe: boolean }[]
+      return { id: String(c.id), label: c.label || fields.company || fields.firstname || 'Customer', fields, dupe, customer: c }
+    }) as { id: string; label: string; fields: Record<string, string> | null; dupe: boolean; customer: any }[]
   }, [customers, contacts])
-  const candidates = useMemo(() => resolved.filter((r) => !r.dupe), [resolved])
+  // Each saved business is screened before anything is added: duplicates and unusable records are taken out, the rest are Ready or Need information.
+  const screened = useMemo(() => screenProspects(resolvedAll) as { id: string; label: string; state: string; missing: string[]; blocking?: string[]; reason: string }[], [resolvedAll])
+  const screenOf = useMemo(() => new Map(screened.map((x) => [x.id, x])), [screened])
+  const resolved = useMemo(() => resolvedAll.filter((r) => r.fields) as { id: string; label: string; fields: Record<string, string>; dupe: boolean }[], [resolvedAll])
+  const candidates = useMemo(() => resolved.filter((r) => ['ready', 'needs-info'].includes(screenOf.get(r.id)?.state || '')), [resolved, screenOf])
+  const removedRows = useMemo(() => screened.filter((x) => x.state === 'invalid' || (x.state === 'duplicate' && x.reason !== 'Already a contact on this page')), [screened])
   const resolvedRef = useRef(resolved)
   resolvedRef.current = resolved
 
@@ -251,6 +256,8 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   const exhausted = batch ? batch.items.filter((i) => i.status === 'failed' && i.attempts >= MAX_ATTEMPTS).length : 0
   const interrupted = !!batch && !running && (batch.state === 'cancelled' || (batch.state === 'running' && (c?.queued || c?.running)))
   const labelOf = (id: string) => resolved.find((x) => x.id === id)?.label || (customers || []).find((x: any) => String(x.id) === id)?.label || id
+  const approvedCount = useMemo(() => contacts.filter((ct) => stateOf(ct.id) === 'approved').length, [contacts, stateOf])
+  const bulk = bulkCounts({ selected: batch ? batch.items.length : vBatch && !vBatch.items.every((i) => i.status === 'done') ? vBatch.items.length : chosen.length, items, saved: vc, added: c, approvedCount })
 
   const exportApproved = () => {
     const ready = items.filter((i: { status: string }) => i.status === 'ready')
@@ -311,6 +318,9 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         <p className="text-xs text-white/40 mt-1">Add your customers as contacts, see what each personal page is missing, and export the links that are ready. Nothing is sent or published from here. Batches hold up to {MAX_BATCH} contacts.</p>
       </div>
       {note ? <p className="text-xs text-white/60" role="status">{note}</p> : null}
+      <p className="text-xs text-white/80" role="status" data-bulk-counts aria-label="Bulk progress">
+        {bulk.selected} selected · {bulk.ready} ready · {bulk.completed} completed · {bulk.needsAttention} need attention · {bulk.failed} failed
+      </p>
 
       <div className="flex flex-col gap-2" data-personal-words>
         <div className={ui.label}>Personalise the words</div>
@@ -365,9 +375,15 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
                 </div>
                 <ul className="mt-1 grid gap-1 sm:grid-cols-2">
                   {candidates.map((x) => (
-                    <li key={x.id}><label className="flex items-center gap-2"><input type="checkbox" checked={!skipped.has(x.id)} onChange={(e) => toggleChosen(x.id, e.target.checked)} aria-label={`Include ${x.label}`} />{x.label}</label></li>
+                    <li key={x.id}><label className="flex items-center gap-2"><input type="checkbox" checked={!skipped.has(x.id)} onChange={(e) => toggleChosen(x.id, e.target.checked)} aria-label={`Include ${x.label}`} />{x.label}{(() => { const sc = screenOf.get(x.id); return sc ? (sc.state === 'ready' ? <span className="text-emerald-300" data-prospect-state="ready">Ready{sc.missing.length ? <span className="text-white/40"> (also missing: {sc.missing.join(', ')})</span> : null}</span> : <span className="text-amber-300" data-prospect-state="needs-info">Needs: {sc.missing.join(', ')}</span>) : null })()}</label></li>
                   ))}
                 </ul>
+              </details>
+            ) : null}
+            {removedRows.length ? (
+              <details className="text-[11px] text-white/60" data-removed-prospects>
+                <summary className="cursor-pointer min-h-[44px] flex items-center">{removedRows.length} left out (duplicates or no usable name)</summary>
+                <ul className="list-disc pl-4">{removedRows.map((x) => <li key={x.id}>{x.label}: {x.reason}</li>)}</ul>
               </details>
             ) : null}
             {sharedNames.length ? <p className="text-[11px] text-amber-300" role="note">More than one saved business is called {sharedNames.map((n) => `\u201c${n}\u201d`).join(', ')}. Their pages are not filled from either until they have different names. <VpTip id="bulkSameName" /></p> : null}
