@@ -48,7 +48,40 @@ describe('applyVariantToPuck (VP-045..053, VP-055)', () => {
     const r = applyVariantToPuck(tpl, { offer: { name: 'Summer sale', endsAt: '2026-06-01T00:00:00Z' } }, { now: NOW });
     expect(r.fallbacks).toContain('offer (ended)'); expect(r.applied).not.toContain('offer');
     const ok = applyVariantToPuck(tpl, { offer: { name: 'Holiday sale', terms: '20% off', endsAt: '2027-01-01T00:00:00Z' } }, { now: NOW });
-    expect(componentsOf(ok.data).find((c) => c.type === 'CtaBar').props.text).toBe('Holiday sale — 20% off');
+    // the prospect business's offer is its own labelled section; the sender's button bar text is never replaced by it
+    const bar = componentsOf(tpl).find((c) => c.type === 'CtaBar');
+    expect(componentsOf(ok.data).find((c) => c.type === 'CtaBar').props.text).toBe(bar.props.text);
+    const sec = componentsOf(ok.data).find((c) => c.type === 'ProfileCards' && c.props.id === 'variant-offer');
+    expect(sec.props.items[0]).toMatchObject({ title: 'Holiday sale', text: '20% off', validUntil: '2027-01-01T00:00:00.000Z' });
+    expect(sec.props.title).toBe('Offer');
+  });
+  it('a date-only end means the end of that day, not its start', () => {
+    expect(sanitizeVariant({ offer: { name: 'X', endsAt: '2027-03-05' } }).offer.endsAt).toBe('2027-03-05T23:59:59.999Z');
+    expect(applyVariantToPuck(tpl, { offer: { name: 'X', endsAt: '2026-07-01' } }, { now: Date.parse('2026-07-01T12:00:00Z') }).applied).toContain('offer');
+    expect(applyVariantToPuck(tpl, { offer: { name: 'X', endsAt: '2026-07-01' } }, { now: Date.parse('2026-07-02T00:00:01Z') }).fallbacks).toContain('offer (ended)');
+  });
+  it('labels a prospect offer with the business and keeps only the published details', () => {
+    const r = applyVariantToPuck(tpl, { offer: { name: 'Spring tune-up', by: 'Joes Garage', price: '$49', description: 'Full check', url: 'https://joes.test/offer', discount: '10% off' } }, { now: NOW });
+    const sec = componentsOf(r.data).find((c) => c.props.id === 'variant-offer');
+    expect(sec.props.title).toBe('Offer from Joes Garage');
+    expect(sec.props.items[0]).toMatchObject({ meta: '$49 · 10% off', text: 'Full check', url: 'https://joes.test/offer' });
+    expect(sec.props.items[0]).not.toHaveProperty('validUntil');   // no end date was published: none is invented
+  });
+  it('accepts a YouTube, Vimeo or Wistia video and a direct https video; drops other pages and plain http', () => {
+    expect(sanitizeVariant({ video: 'https://youtu.be/dQw4w9WgXcQ' }).video).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    expect(sanitizeVariant({ video: 'https://vimeo.com/76979871' }).video).toMatch(/^https:\/\/vimeo\.com\/76979871/);
+    expect(sanitizeVariant({ video: 'https://fast.wistia.net/embed/iframe/abcdefghij' }).video).toMatch(/wistia/);
+    expect(sanitizeVariant({ video: 'https://cdn.test/a/b.mp4?x=1' }).video).toBe('https://cdn.test/a/b.mp4?x=1');
+    expect(sanitizeVariant({ video: 'https://www.youtube.com/channel/abc' })).not.toHaveProperty('video');
+    expect(sanitizeVariant({ video: 'https://example.com/watch-page' })).not.toHaveProperty('video');
+    expect(sanitizeVariant({ video: 'http://youtu.be/dQw4w9WgXcQ' })).not.toHaveProperty('video');
+  });
+  it('uses the prospect thumbnail before the approved picture, and picture cards carry only published price and link', () => {
+    const t = { root: { props: {} }, content: [{ type: 'Hero', props: { id: 'h', headline: 'x' } }, { type: 'ProfileCards', props: { id: 'pc', role: 'products', items: [{ title: 'GENERIC' }] } }] };
+    const r = applyVariantToPuck(t, { poster: 'https://img.test/thumb.png', heroImage: 'https://img.test/pic.png', products: [{ name: 'Widget', price: '$5', image: 'https://img.test/w.png', url: 'https://joes.test/w' }, { name: 'Plain' }] }, { now: NOW });
+    expect(r.data.content[0].props.slotImage).toBe('https://img.test/thumb.png');
+    expect(r.data.content[1].props.items[0]).toMatchObject({ title: 'Widget', meta: '$5', image: 'https://img.test/w.png', url: 'https://joes.test/w' });
+    expect(r.data.content[1].props.items[1]).toEqual({ title: 'Plain', text: '' });
   });
   it('refuses an accent that is unreadable, empty collections fall back', () => {
     const light = { ...tpl, root: { props: { ...tpl.root.props, background: '#ffffff' } } };
