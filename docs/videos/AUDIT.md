@@ -10,23 +10,21 @@ Built by `node scripts/build-video-metadata.mjs`. Full records (title, descripti
 | White Label page | 8 | 22.0 | 0 | 1 | 7 | 8 |
 | Landing page | 4 | 3.0 | 0 | 4 | 4 | 4 |
 | Brand | 1 | 0.2 | 0 | 0 | 1 | 1 |
-| Timeline Editor designs | 97 | 42.2 | 0 | 0 | 97 | 97 |
-| Timeline Editor library | 219 | 22.3 | 2 | 0 | 219 | 219 |
 | Internal demo recordings | 11 | 25.4 | 0 | 11 | 11 | 11 |
-| **Total** | 413 | 567.5 | 2 | 16 | 340 | 413 |
+| **Total** | 97 | 503.0 | 0 | 16 | 24 | 97 |
 
-Tracked video files: 945. In scope: 413.
+Tracked video files: 945. In scope: 97.
 
 ## Left out
 
+- Made in the remix-new-editor repo and copied here: `public/landing/design-clips/`, `public/landing/library-clips/`.
 - Imported demos: `public/media/`, `public/academy/`, `public/zackd/`, `public/motion-studio/`, `apps/`, `vendor/`, `docs/assets/`.
 - Personalization output: `public/landing/personalized*/`, `public/landing/before-after-personalize.mp4`, `public/landing/style-clips/`, `public/landing/caption-looks/`, `public/landing/design-looks/`.
 - Test fixtures and evidence clips: `docs/remotion-upgrade/`, `docs/motion-*/`, `scripts/`, `src/`, `.claude/`, `video/`.
 
 ## No written description
 
-- `public/landing/library-clips/mg-34151422-9674-4a31-a2a7-ade3932e0aef.mp4`
-- `public/landing/library-clips/mg-82cf935e-d02a-496b-bad3-12a3876328a9.mp4`
+None.
 
 ## No poster image
 

@@ -23,9 +23,6 @@ const words = (id) => id.replace(/^\d+$/, '').split('-').filter(Boolean).map((w)
 const stem = (f) => path.basename(f).replace(/\.\w+$/, '');
 
 // ── Titles and descriptions the app already has ──────────────────────────────
-const byId = (file) => new Map(json(file).map((x) => [x.video ? stem(x.video) : x.id, x]));
-const designClips = byId('src/data/designClips.json');
-const library = byId('src/data/libraryDesigns.json');
 
 /** id -> fields, from the one-object-per-studio literals in the TS data files. */
 function tsEntries(file) {
@@ -106,8 +103,6 @@ const GROUPS = [
   { dir: 'public/white-label/studio-reel', key: 'studio-reel', feature: 'White Label page', tool: 'GO AI Studio generation', route: '/white-label', meta: (f) => fromData(reels, f) },
   { dir: 'public/landing', key: 'landing', feature: 'Landing page', tool: 'Not recorded in repo', route: '/', skip: ['before-after-personalize'] },
   { dir: 'public/brand', key: 'brand', feature: 'Brand', tool: 'Not recorded in repo' },
-  { dir: 'public/landing/design-clips', key: 'design-clip', feature: 'Timeline Editor designs', tool: 'Rendered in remix-new-editor', route: '/', meta: (f) => fromData(designClips, f) },
-  { dir: 'public/landing/library-clips', key: 'library-clip', feature: 'Timeline Editor library', tool: 'Remotion (rendered in remix-new-editor)', route: '/', meta: (f) => fromData(library, f) },
   { dir: 'docs/marketing/demos', key: 'internal-recording', feature: 'Internal demo recordings', tool: 'Playwright', internal: true, meta: sidecar },
   { dir: 'docs/outreach/recordings', key: 'internal-recording', feature: 'Internal demo recordings', tool: 'Playwright', internal: true },
 ];
@@ -214,6 +209,7 @@ Tracked video files: ${tracked.length}. In scope: ${videos.length}.
 
 ## Left out
 
+- Made in the remix-new-editor repo and copied here: \`public/landing/design-clips/\`, \`public/landing/library-clips/\`.
 - Imported demos: \`public/media/\`, \`public/academy/\`, \`public/zackd/\`, \`public/motion-studio/\`, \`apps/\`, \`vendor/\`, \`docs/assets/\`.
 - Personalization output: \`public/landing/personalized*/\`, \`public/landing/before-after-personalize.mp4\`, \`public/landing/style-clips/\`, \`public/landing/caption-looks/\`, \`public/landing/design-looks/\`.
 - Test fixtures and evidence clips: \`docs/remotion-upgrade/\`, \`docs/motion-*/\`, \`scripts/\`, \`src/\`, \`.claude/\`, \`video/\`.
