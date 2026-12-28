@@ -437,10 +437,13 @@ def anchor():
         static = hold or (pa == aa and is_static(aa, ab))
         if hold:
             vf += f",trim=end_frame=1,tpad=stop_mode=clone:stop_duration={d:.4f},fps={FPS}"
-        if static:
+        # the two later-added hold patches (the Personalize wizard at 205 s and Publish to social at 703 s) do not take part in the in/out alternation, so every
+        # other push-in keeps the direction it had before they were added; they always push in.
+        extra_hold = hold and round(pa) in (205, 703)
+        if static and not extra_hold:
             nzoom += 1
         if static:  # static screen: slow push-in (alternating in/out) so it never sits dead
-            z = f"1+{ZOOM}*on/{n}" if nzoom % 2 else f"1+{ZOOM}*(1-on/{n})"
+            z = f"1+{ZOOM}*on/{n}" if (nzoom % 2 or extra_hold) else f"1+{ZOOM}*(1-on/{n})"
             vf += f",scale=2560:1440,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1280x720:fps={FPS}"
         vf += ",format=yuv420p"
         key = hashlib.sha256(json.dumps([round(aa, 4), round(ab, 4), round(pa, 4), round(pb, 4), n, vf, FPS, master_id, enc, toolchain]).encode()).hexdigest()
