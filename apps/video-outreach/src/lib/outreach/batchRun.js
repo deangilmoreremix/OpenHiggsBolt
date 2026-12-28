@@ -204,3 +204,46 @@ export async function voiceEach({ text, contacts, generate, voiceFor, signal, be
   }
   return { variants, skipped, failed };
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// 5. a subset run never changes the prospects outside it
+
+/**
+ * The greetings a subset run publishes. The run's own prospects take what was just voiced; every other prospect keeps the greeting that was
+ * published for them before (`previous`), whatever the current script or voice settings would now look up in the cache, so republishing one
+ * prospect never takes another prospect's greeting out of the campaign. A prospect with a fresh greeting (cache hit) uses it.
+ * @returns {object} variants by contact id
+ */
+export function carryVariants({ contacts = [], onlyIds = null, variants = {}, previous = {} }) {
+  if (!onlyIds) return variants;
+  const out = { ...variants };
+  for (const c of contacts) {
+    const id = String(c.id);
+    if (onlyIds.has(id) || out[id]?.url) continue;
+    const p = previous?.[id];
+    if (p && typeof p.url === 'string' && p.url && !p.url.startsWith('blob:')) out[id] = p;
+  }
+  return out;
+}
+
+/** What to remember about the published greetings (urls, lengths and the spoken line: no audio). */
+export const publishedVariantsOf = (variants) => Object.fromEntries(Object.entries(variants || {}).filter(([, v]) => v?.url && !String(v.url).startsWith('blob:')).map(([id, v]) => [id, { url: v.url, duration: v.duration, text: v.text || '', name: v.name || '' }]));
+
+/**
+ * Does running generateCampaign for this prospect make a paid speech request? True when their greeting would be voiced (not the free local
+ * voice, not covered by their own recorded clip) and is not already saved. Independent of what failed before.
+ */
+export function needsSpeechRequest({ draft, contact, line, cached, clipFree = true }) {
+  if (!contact || draft?.kind === 'same' || !clipFree || draft?.voice?.mode === 'local') return false;
+  return !cached(draft, line);
+}
+
+/**
+ * Records a prospect as finished only after the work it stands for is saved: ids are queued with add(), flush() saves first (persist) and then
+ * records them, so a reload never finds a prospect "done" whose result was lost. flush runs by itself every `every` prospects.
+ */
+export function createDoneFlusher({ persist, record, every = 10 }) {
+  let queue = [];
+  const flush = () => { if (!queue.length) return; persist(); const q = queue; queue = []; q.forEach(record); };
+  return { add(item) { queue.push(item); if (queue.length >= every) flush(); }, flush, pending: () => queue.length };
+}

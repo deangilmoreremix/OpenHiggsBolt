@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   generationScope, newBatch, restartItems, setStep, setState, rowState, rowText, batchCounts, pendingIds, scopeIds, isResumable, interrupted,
-  saveBatch, loadBatch, clearBatch, batchKey, voiceEach, summarizeReasons,
+  saveBatch, loadBatch, clearBatch, batchKey, voiceEach, summarizeReasons, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher,
 } from '@vo/lib/outreach/batchRun.js';
 import { failedProspects, retryPlan, regeneratePlan, retryCostMessage, mergeRetriedLinks } from '@vo/lib/outreach/prospectRetry.js';
 import { lipsyncContacts, isLipsyncCached, clipKey, introKey, introSeconds } from '@vo/lib/outreach/lipsync.js';
@@ -251,5 +251,42 @@ describe('lipsyncContacts: no duplicate paid calls, only the asked prospects, Pa
     let n = 0; const ls = async () => { n += 1; if (n === 2) throw new Error('lip-sync failed'); return { url: 'https://muapi.test/ok.mp4' }; };
     const r = await lipsyncContacts({ draft, variants, upload, lipSync: ls, cache: {}, deps, concurrency: 1 });
     expect(r.failed).toEqual(['b']); expect(r.errors.b).toBe('lip-sync failed'); expect(Object.keys(r.clips).sort()).toEqual(['a', 'c', 'd']);
+  });
+});
+
+describe('review fixes: a subset run never changes the others', () => {
+  const contacts = people(3);
+  it('regenerating one prospect after the script changed keeps every other prospect\'s published greeting (cache misses or not)', () => {
+    const previous = publishedVariantsOf({ c0: { url: 'https://s/a.mp3', duration: 1, text: 'Hi P0' }, c1: { url: 'https://s/b.mp3', duration: 2, text: 'Hi P1' }, c2: { url: 'blob:x' } });
+    expect(previous.c2).toBeUndefined();
+    const fresh = { c1: { url: 'https://s/new.mp3', duration: 1 } };            // only the target was voiced with the new settings
+    const out = carryVariants({ contacts, onlyIds: new Set(['c1']), variants: fresh, previous });
+    expect(out.c0).toBe(previous.c0); expect(out.c1).toBe(fresh.c1); expect(out.c2).toBeUndefined();
+    expect(JSON.stringify(out.c0)).toBe(JSON.stringify(previous.c0));
+  });
+  it('a full run takes only what it voiced', () => {
+    expect(carryVariants({ contacts, onlyIds: null, variants: { c0: { url: 'u' } }, previous: { c1: { url: 'old' } } })).toEqual({ c0: { url: 'u' } });
+  });
+  it('a website-only retry with an uncached greeting needs a speech request (so it must ask); a cached or local one does not', () => {
+    const draft = { kind: 'greeting', voice: { mode: 'stock' } };
+    const c = contacts[0];
+    expect(needsSpeechRequest({ draft, contact: c, line: 'Hi P0', cached: () => null })).toBe(true);
+    expect(needsSpeechRequest({ draft, contact: c, line: 'Hi P0', cached: () => ({ url: 'u' }) })).toBe(false);
+    expect(needsSpeechRequest({ draft: { ...draft, voice: { mode: 'local' } }, contact: c, line: 'x', cached: () => null })).toBe(false);
+    expect(needsSpeechRequest({ draft, contact: c, line: 'x', cached: () => null, clipFree: false })).toBe(false);
+    expect(needsSpeechRequest({ draft: { kind: 'same' }, contact: c, line: 'x', cached: () => null })).toBe(false);
+    expect(retryCostMessage({ name: 'P0', lipsync: false }, { voiceCached: false })).toMatch(/paid speech request/);
+  });
+  it('a thumbnail is recorded done only after its urls are saved: a reload mid-loop never finds done without them', () => {
+    const disk = { links: [], batch: [] }; const live = [];
+    const f = createDoneFlusher({ persist: () => { disk.links = [...live]; }, record: (id) => disk.batch.push(id), every: 10 });
+    live.push('url-p0'); f.add('p0');                                   // one thumbnail finished, loop still running
+    expect(disk.batch).toEqual([]);                                     // not 'done' yet
+    const reloaded = { ...disk };                                       // reload now: nothing is done, nothing half-saved
+    expect(reloaded.batch.every((id) => reloaded.links.includes(`url-${id}`))).toBe(true);
+    f.flush(); expect(disk.batch).toEqual(['p0']); expect(disk.links).toContain('url-p0'); // saved first, then recorded
+    for (let i = 1; i <= 10; i += 1) { live.push(`url-p${i}`); f.add(`p${i}`); }
+    expect(disk.batch.every((id) => disk.links.includes(`url-${id}`))).toBe(true);
+    expect(disk.batch).toHaveLength(11);
   });
 });

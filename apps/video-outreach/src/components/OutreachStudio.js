@@ -55,7 +55,7 @@ import { planAddContacts, buildReview } from '../lib/outreach/campaignReview.js'
 import { failedProspects, retryPlan, regeneratePlan, mergeRetriedLinks, retryCostMessage } from '../lib/outreach/prospectRetry.js';
 import {
   generationScope, summarizeReasons, newBatch, restartItems, setStep as batchSetStep, setState as batchSetState, rowState, rowText, batchCounts, pendingIds, scopeIds, isResumable, interrupted,
-  saveBatch, loadBatch, clearBatch, voiceEach,
+  saveBatch, loadBatch, clearBatch, voiceEach, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher,
 } from '../lib/outreach/batchRun.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
@@ -1379,9 +1379,12 @@ export function OutreachStudio() {
   async function singleRunCost(plan, verb) {
     const c = draft.contacts.find((x) => String(x.id) === plan.contactId);
     let voiceCached = true; let lipsyncCached = false;
-    if (c && plan.voice && draft.kind !== 'same' && tokensIn(draft.greeting).length > 0) {
+    // Any speech request this run could make for the prospect, whatever failed before (a website-only retry with an unsaved greeting still voices it).
+    if (c && draft.kind !== 'same' && tokensIn(draft.greeting).length > 0) {
       const { resolveLineFor } = await import('../lib/editor/personalize/perContact.js');
-      voiceCached = !!cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c)));
+      const line = resolveLineFor(draft.greeting, contactProfile(c));
+      const clipFree = voicedContactsOf(draft).some((o) => String(o.id) === plan.contactId);
+      voiceCached = !needsSpeechRequest({ draft, contact: c, line, cached: cachedVoice, clipFree }) || draft.voice.mode === 'local';
       if (plan.lipsync && voiceCached) {
         const { isLipsyncCached } = await import('../lib/outreach/lipsync.js');
         const variants = {};
@@ -3314,6 +3317,8 @@ export function OutreachStudio() {
           return false;
         }
       }
+      // A subset run keeps every other prospect's published greeting, whatever the current settings would find in the cache.
+      if (personal) variants = carryVariants({ contacts: draft.contacts, onlyIds, variants, previous: draft.publishedVariants });
       if (wantSync && Object.keys(variants).length) {
         const [{ lipsyncContacts, LIPSYNC_MODEL, introSeconds, speechStart, pauseWarning, paidJobCount }, { muapi }] = await Promise.all([
           import('../lib/outreach/lipsync.js'),
@@ -3402,6 +3407,7 @@ export function OutreachStudio() {
       // Which clip each prospect had when this went out (the queue says "not published yet" for a newer one).
       // Only now, after the publication succeeded: until then the previous snapshot stays (a removed or replaced clip is a pending change; a failed publish keeps the old one).
       draft.nameClipsPublished = publishedSnapshot(draft);
+      if (personal) draft.publishedVariants = publishedVariantsOf(variants);
       draft.campaign = {
         id, url, publishedAt: new Date().toISOString(), ...(page ? { page } : {}),
         // "followed up" marks survive a retry. A subset run (one prospect again, or the approved ones) leaves every other prospect's link exactly as it was.
@@ -4083,6 +4089,8 @@ export function OutreachStudio() {
     abort = new AbortController();
     const signal = abort.signal;
     failedThumbs = only ? failedThumbs.filter((id) => !only.includes(id)) : [];
+    // A prospect is recorded 'done' in the run record only after their thumbnail address is saved with the draft (persist), so a reload never finds one without the other.
+    const doneFlush = createDoneFlusher({ persist, record: (contactId) => onItem?.({ contactId, status: 'done' }) });
     try {
       // Logos come from capturing each contact's website (the same capture as website backgrounds).
       // (Trying one prospect again: only their site, so no other prospect's website is tried again.)
@@ -4106,8 +4114,8 @@ export function OutreachStudio() {
           const made = new Map(res.links.map((l) => [String(l.contactId), l]));
           draft.campaign.links.splice(0, draft.campaign.links.length, ...draft.campaign.links.map((l) => made.get(String(l.contactId)) || l));
         } else draft.campaign.links.splice(0, draft.campaign.links.length, ...res.links);
-        res.links.forEach((l) => onItem?.({ contactId: String(l.contactId), status: l.thumbnailUrl ? 'done' : 'failed' }));
         persist();
+        res.links.forEach((l) => onItem?.({ contactId: String(l.contactId), status: l.thumbnailUrl ? 'done' : 'failed' }));
         busy = ''; abort = null; notice = `${res.notice || ""}${fontNotice}`; render();
         return;
       }
@@ -4148,7 +4156,7 @@ export function OutreachStudio() {
           made.set(key, { mainUrl, stillUrl });
         }
         links[i] = { ...links[i], thumbnailUrl: made.get(key).mainUrl, stillUrl: made.get(key).stillUrl, thumbVariant: variantId, thumbLook: look || '' };
-        onItem?.({ contactId: String(links[i].contactId), status: 'done' });
+        doneFlush.add(String(links[i].contactId));
         } catch (err) {
           // One prospect's picture failing must not lose the others: carry on and offer a retry for just these.
           if (err?.name === 'AbortError' || signal.aborted) throw err;
@@ -4157,12 +4165,13 @@ export function OutreachStudio() {
         }
       }
       persist();
+      doneFlush.flush();
       busy = ''; abort = null;
       notice = `Thumbnails ready: ${made.size} ${still ? 'image' : 'GIF'}${made.size === 1 ? '' : 's'} for ${links.length - failedThumbs.length} of ${links.length} contact${links.length === 1 ? '' : 's'}.${failedThumbs.length ? ` ${failedThumbs.length} could not be made: use Retry failed.` : ''}${fontNotice}`;
       render();
     } catch (err) {
       abort = null;
-      if (err?.name === 'AbortError') { busy = ''; persist(); notice = 'Stopped. Contacts done so far keep their thumbnails.'; render(); return; }
+      if (err?.name === 'AbortError') { busy = ''; persist(); doneFlush.flush(); notice = 'Stopped. Contacts done so far keep their thumbnails.'; render(); return; }
       fail(/tainted|SecurityError/i.test(String(err?.message || err?.name)) ? new Error('The browser could not read your video to make thumbnails. Upload the video again and retry.') : err);
     }
   }
