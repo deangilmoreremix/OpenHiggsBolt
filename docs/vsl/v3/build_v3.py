@@ -268,6 +268,10 @@ EXTRA = [
     ("hf_a", 111.30, 114.30, "gen_d.mp4", 1.7),   # "more late nights, more Sunday night rendering": 2 a.m. desk, progress bar, clock, face in hands
     ("hf_c", 35.5, 41.7, "muapi_price.mp4", 1.5),         # "Generation runs on your own MUAPI key": Academy lesson table (muapi /sync-lipsync at about $0.50 per clip); source offset 1.5 s skips the page top
     ("hf_c", 114.13, 117.41, "cta_button.mp4", 7.7),     # "Click the button on this page": landing page, hovering the Personalize a Business button
+    # Remaining weak lines, fixed with footage already in the project ($0): the empty Image Studio canvas (master 50.2 s, slow push-in) is a literal "blank box";
+    # the generated tab-chaos shot (gen_c) sits under "the dozen tools, the dozen bills and the tab chaos".
+    ("hf_c", 81.60, 85.20, "blank_canvas.mp4", 0.0),     # "...that starts from a blank box, one tool at a time."
+    ("hf_c", 90.20, 93.80, "gen_c.mp4", 0.8),            # "Keep the dozen tools, the dozen bills and the tab chaos."
 ]
 
 
@@ -342,7 +346,9 @@ PATCHES = [(177.10, 178.30, 178.5), (476.96, 478.28, 479.0),  # the 438.76 and 4
            (390.30, 395.60, -396.80),   # "Need a voice over? Pick a speech model..." -> Minimax Speech form (was the music player)
            (416.55, 418.70, -416.30),   # "Marketing studio..." -> Marketing Studio card (was a Nano Banana start screen)
            (438.30, 442.90, -443.20),   # "Lip sync..." -> Lip Sync Studio (was a white flash + Nano Banana start screen)
-           (495.10, 499.90, -501.10)]   # "VFX studio..." -> AI VFX Studio (was AI Influencer result, flashes, Nano Banana start screen)
+           (495.10, 499.90, -501.10),   # "VFX studio..." -> AI VFX Studio (was AI Influencer result, flashes, Nano Banana start screen)
+           (491.75, 493.30, -205.00),   # "...then personalize it for a business" -> the Personalize wizard with a business found (was the AI Influencer result)
+           (493.50, 494.00, -703.00)]   # "...or post it to social" -> the Publish to social destinations screen
 # Shorter dark flashes (page reloads in the recording): hold the stable screen from just before the flash instead.
 # start of the replacement = (flash_start - 0.10) - (flash_len + 0.22) - 0.05
 PATCHES += [(bs, be, round(bs - 0.15 - (be - bs + 0.22), 2)) for bs, be in
