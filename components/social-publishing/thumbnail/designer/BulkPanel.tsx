@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, Download, Loader2, RefreshCw, Upload, X } from 'lucide-react';
 import { createZip, safeFileName } from '@vo/lib/outreach/zipStore.js';
 import { chip, Hint, inputStyle } from './designerUi';
-import { loadDraft } from '@vo/lib/outreach/draft.js';
 import { loadImage, naturalSize } from './designerAssets';
 import type { ExportFormat } from './exportImage';
 import { exportProjectPreferWorker } from './personalized/workerRender';
@@ -31,6 +30,17 @@ const save = (blob: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 };
 
+/**
+ * The contacts saved in the Video Outreach draft (the same browser storage it uses). Read here directly instead of importing
+ * its draft module, which would pull the whole outreach video editor into every page that opens the designer.
+ */
+function savedOutreachContacts(): unknown[] {
+  try {
+    const saved = JSON.parse(globalThis.localStorage?.getItem('outreach-draft-v1') || 'null');
+    return Array.isArray(saved?.contacts) ? saved.contacts : [];
+  } catch { return []; }
+}
+
 export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp, width: wProp, height: hProp, measure }: { custom?: { name: string; project: DesignProject } | null; template: ThumbTemplate | null; baseData: ThumbData | null; width: number; height: number; measure: Measure }) {
   // A batch brought back after a reload keeps the layout, size and campaign details it was made with, whatever the designer has open now.
   const [resumed, setResumed] = useState<{ template: ThumbTemplate; base: ThumbData | null; width: number; height: number } | null>(null);
@@ -53,7 +63,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const savedTable = useMemo(() => savedContactsTable((loadDraft().contacts ?? []) as never[]), [text]);
+  const savedTable = useMemo(() => savedContactsTable(savedOutreachContacts() as never[]), [text]);
   const savedCount = savedTable ? savedTable.split('\n').length - 1 : 0;
   const [kept, setKept] = useState<BulkJob | null>(null);
   const jobId = useRef(typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `job-${Date.now()}`);
