@@ -294,3 +294,126 @@ Evidence for the fixes:
 
 Limits left: a failed silence scan is retried on every preview refresh (not remembered), so a recording that cannot be decoded repeats the attempt; the ducking curve for a reordered or frozen finishing pass follows the music as rendered before that pass; Freesound is now excluded for every caller of the Openverse audio route, including the personalization audio picker.
 
+
+
+## VO-08: experimental small gaze adjustment in the recorder (OpenHiggsBolt part)
+
+Evidence: [evidence/vo-08-eye-correction.md](evidence/vo-08-eye-correction.md). Porting guide for remix-new-editor: [vo-08-port-note.md](vo-08-port-note.md). Levels: unit / build / browser (synthetic: a still, fake camera, software rendering, no GPU) / **real face (none)** / production (**none**).
+
+Wording used everywhere: "experimental small gaze adjustment", "eye contact correction (experimental, small adjustments only)". Never "AI eye contact fix". Detection (the coaching measure) is never labelled as correction.
+
+### Audit before the work
+
+| Area | State before | Where |
+|---|---|---|
+| Face tracking engine | existing: MediaPipe Face Landmarker, 478 landmarks, used by the talking photo (IMAGE mode, CPU) | `features/personalization/.../localAI/face/FaceTrackingEngine.ts` |
+| Frame pipeline on the recorded camera | existing: a canvas whose `captureStream(30)` replaces the camera track, with segmentation, blur, backgrounds, touch-up, face framing | `lib/recorder/effects.js` |
+| Face framing | existing, from the person mask only (no landmarks) | `lib/recorder/faceFrame.js` |
+| Gaze measure | missing in this repo (exists in remix-new-editor `faceFrame.js`) | none |
+| Camera effects panel (modal and studio recorder) | existing | `components/modals/RecorderModal.jsx`, `features/recorder/app/CameraEffects.tsx` |
+| Shared GL context | none (the effects canvas is 2D; MediaPipe makes its own) | so the warp uses Canvas 2D |
+| Eye correction, calibration, coaching UI and reports | missing. Coaching, reports and calibration are another task's work and are **not** built here | none |
+
+### What was added (this repository)
+
+| File | What it does |
+|---|---|
+| `src/lib/recorder/gaze.js` | `gazeVector`, `gazeOf`, `eyeContactSummary`: a faithful copy of the remix-new-editor functions (same names, signatures, indices, thresholds; a test compares the sources). The coaching work reuses this file |
+| `src/lib/recorder/eyeCorrect.js` | Pure geometry and state: per-eye shift, clamps, blink gate, bypass rules, smoothing, fade, status text. No browser APIs |
+| `src/lib/recorder/eyeCorrectRender.js` | Canvas 2D renderer: feathered eyelid mask, displacement field `mask x shift`, bilinear warp of the eye patch, pure `warpPatch` for tests, scratch canvas freed on dispose |
+| `src/lib/recorder/eyeLandmarker.js` | The shared Face Landmarker in VIDEO mode (CPU delegate), loaded only when the feature is on, reference counted, closed with its last user |
+| `src/lib/recorder/effects.js` | Wired into the existing frame loop: `eyeCorrect` and `eyeStrength` settings, landmarks about 6 to 12 times a second with the last result reused, the adjusted frame replaces the camera frame for every later step, `onEyeStatus`, `eyeStatus()`, `eyeStats()`, release on stop or disable; `getEyeSession` / `setEyeSession` for the studio recorder; saved settings never keep it on |
+| `RecorderModal.jsx` | Effects panel: the control, opt-in dialog, strength slider, hold-to-compare, live status line, persistent badge (page DOM only) |
+| `CameraEffects.tsx`, `Stream.tsx` | The same control in the studio recorder; hold-to-compare shows the raw camera in a separate element, never touching the recorded track |
+
+### The algorithm and its limits
+
+- **Target**: slide each iris toward the middle of its eyelid opening. Deviation is the average of the two eyes (landmark noise differs eye to eye; per-eye correction would look cross-eyed), vertical weighted 0.5.
+- **Proportional, never a fixed stare**: the shift is the deviation minus a dead band (4 % of the eye width) times the strength (UI default 0.3), so it is zero at the lens and grows smoothly.
+- **Clamp**: at most 15 % of the centre-to-corner distance (half the eye width) by default, hard ceiling 25 %. The iris edge keeps at least 35 % of its radius clear of the eyelid (binary search shrinks the shift).
+- **Large look-aways are left alone**: the gain falls from 1 at 16 % of the eye width to 0 at 30 %.
+- **Bypass is gradual** (fade up 450 ms, down 180 ms) and names a reason: no face, eyes not clear, tracking paused (no landmarks for 0.6 to 1.2 s), face cut by the edge, face too small (under 12 px per eye, full from 28 px), head turned (0.10 to 0.18, the coaching "looking" limit is 0.12), head tilted (0.30 to 0.50 rad), tracking jumping, blink, look-away too large.
+- **Blink**: gate closes with the eyelid opening (closed below 12 % of the eye width, open from 20 %) and with the blendshape blink score; ramps in and out.
+- **Smoothing**: exponential (110 ms) with a 0.12 px dead band.
+- **Renderer**: mask feather about a quarter of the eyelid opening (1.5 to 6 px), alpha exactly 0 outside the opening so every pixel outside the mask is copied unchanged.
+- **Cannot be detected** (stated in the UI notes and the evidence): glasses, glare, reflections, hair or a hand over an eye, and naturalness.
+
+### Rules the code enforces (each has a test)
+
+- Off by default; never stored as on; the opt-in dialog is asked on every enable; the model and engine are not fetched until then.
+- The adjustment is baked into the captured track at record time, so the **recording and the export use what the preview showed** (same code, same settings). The page's badge, status line and hold-to-compare are not in the recording (checked on the pixels of two takes).
+- If the model cannot load, the take is recorded as the camera shows it and the status says so.
+- No new dependency, model, server call, table, key or credit use.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| 47 new tests; scoped run 174 files passed, 1 skipped; 1933 tests passed, 1 skipped (was 170 / 1886) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0; the Face Landmarker loader is its own lazy chunk | build |
+| `scripts/e2e-outreach/recorder-vo08.cjs`: 28 of 28 checks (flow, takes, badge, bypass) | browser (synthetic) |
+| `scripts/e2e-outreach/vo08/perf.cjs`: inference 27 to 52 ms, geometry 0.02 ms, render 0.8 to 1.9 ms, output 1 to 10 fps slower on a software-rendered 4 core machine (full table in the evidence file) | browser (synthetic), no GPU |
+| Real faces, real look-aways, glasses, GPU, phone | **none** |
+| Production | **none** |
+
+### Recommendation and limits
+
+Keep it **experimental and off by default** (it is). Ship the control only as a labelled experiment until people have reviewed real recordings made with it, on real webcams, with and without glasses. The model's gaze number reacts to only a fraction of a pixel shift, tracking runs on the main thread (30 to 50 ms a look on this CPU-only machine; a worker or the GPU delegate was not tried), and the correction is small by design. Calibration and coaching reports are not part of this slice.
+
+
+### Review fixes (three defects found in review)
+
+1. **Consent.** The eye adjustment's session flag (`eyeSession` in `lib/recorder/effects.js`) is module state, so closing the recorder and reopening it without a page reload used to bring the correction back with no new opt-in. `mountRecorderStudio` (`features/recorder/mount.tsx`) now clears it when the studio opens and again when it closes, and the camera stream (`Stream.tsx`) stops a camera that finished starting after the studio closed, so the face model and pipeline are released. The quick recorder panel keeps its setting only on its own instance and `saveEffects` stores it as off, so a new panel starts off. Test: `tests/video-outreach/recorder/recorderEyeConsent.vitest.test.tsx`.
+2. **Run length.** A look-away run no longer stays open across a closed-eye (or no-face) interval, so closed time is never counted as looking away. Test: `gazeCoach` "review fixes".
+3. **Share penalty.** `notLookingShare` is the time inside runs of at least 1 second over rated time, so glances under 1 second no longer lower the score; the percentages still count every second. Test: `gazeCoach` "review fixes".
+
+`gazeCoach.js` stays identical in both repositories except its header comment and the `gazeVector` import line.
+
+Browser check of fix 1 on the built studio: `scripts/e2e-outreach/recorder-vo08-reopen.cjs` (enable, Close, reopen the full-screen recorder without a reload: badge and switch off, no new face model request, a fresh opt-in is asked for; 11 of 11 checks, Chromium fake camera with no face). The full-screen recorder needs `jsx: 'automatic'` in a scratch Vite config to render in this repository's studio build (its `tsconfig` has `jsx: preserve` and the studio config sets no esbuild JSX mode); the tests set it in `vitest.config.ts`, which now also dedupes `react` and `react-dom`.
+
+## VO-08 coaching: eye-contact tracking, live coach, calibration, teleprompter guidance and report (OpenHiggsBolt port)
+
+Evidence: [evidence/vo-08-eye-coaching.md](evidence/vo-08-eye-coaching.md). Parity notes: [vo-08-port-note.md](vo-08-port-note.md) section 6. Feature page: `docs/features/studio/video-outreach-eye-coaching.md`. Levels: unit / build / browser (synthetic: an AI-generated still and a warped copy, fake camera, no GPU) / **real face (none)** / production (**none**).
+
+Wording: it **measures and coaches**; it does not correct eye contact. The pixel correction above is a separate experimental option. Every figure is labelled "estimated".
+
+### Ported from remix-new-editor (same behaviour and exports)
+
+| Here | From remix-new-editor | Note |
+|---|---|---|
+| `src/lib/recorder/gazeCoach.js` | `src/lib/outreach/gazeCoach.js` | copy, importing `gazeVector` from `gaze.js` instead of `faceFrame.js`. Consistency score `100 - 40*min(1,notLooking/0.5) - 35*min(1,longestRun/8 s) - 25*min(1,runsPerMinute/6)` over runs of at least 1 second (a run ends at looking, no face or closed eyes; `notLooking` is the time inside those runs, glances under 1 second are not penalised), sensitivity presets, 400 ms blink filter, hysteresis and dwell, reading detection, calibration, timeline, report, teleprompter advice, throttled warnings. Storage keys `outreach-gaze-coach`, `outreach-gaze-sensitivity`, `outreach-gaze-calibration` |
+| `tests/video-outreach/recorder/gazeCoach.vitest.test.js` | its 34 unit tests | ported unchanged |
+| `src/lib/recorder/teleprompter.js` | `width` setting | `full` / `medium` / `narrow` (margin 0 / 15 / 28 %), old saved settings load as full |
+| `src/components/outreach/EyeContactReport.js` | same file | scan 6 frames a second, at most 400; clickable ranges seek the preview; sensitivity menu re-reads saved frames; "Not sure" below 40% coverage |
+
+### Added for this repository (it had no shared live loop, scanner or consent helper)
+
+| File | What it does |
+|---|---|
+| `src/lib/recorder/gazeLive.js` | `startGazeLoop` (about 8 readings a second of the camera, over the shared Face Landmarker in `eyeLandmarker.js`; reuses a reading the eye adjustment made in the last 125 ms), `scanFaces` (hidden video seeked frame by frame, then released), `scanTimes`, `faceFromReading`, the face-model consent flag (same key as remix-new-editor, `outreach-vision-consent:face`) |
+| `src/lib/recorder/eyeLandmarker.js` | one added method, `latest(maxAgeMs)`: the newest reading any user made, so two features on one camera run the model once. Nothing else changed |
+| `RecorderModal.jsx` | the quick recorder (the one the Video Outreach Record step opens): settings switch, consent panel, sensitivity, calibrate and reset, live strip (chip, lens marker, warning, advice buttons), teleprompter Width select, `syncGaze` after every redraw, `stopGaze` on disable and close |
+| `features/recorder/app/Teleprompter.tsx` | the full Recorder studio's teleprompter menu gets the Width setting (no live coach there) |
+| `OutreachStudio.js` | the report card in the existing Checks tab, `editActions.seekMs` |
+
+### Rules the code enforces (each has a test)
+- Off by default; remembered once switched on, but only when the face-model download was agreed to in this browser. The model and engine load only when the coach is on and the camera is in use (the first loop tick), never before.
+- One face engine: the same `face_landmarker.task` and instance as the eye adjustment; reference counted; the loop releases it on switch off, closing the recorder or an error.
+- The live strip is a DOM layer over the preview (like the teleprompter), `pointer-events:none` except its advice buttons; the recording is made from the camera and screen streams, so it is never in the video (compared on the pixels of two takes).
+- Warnings only while recording and not paused, after the state has lasted 2.5 to 5 s by sensitivity, then a cool-down of 8 to 20 s, and never during a blink.
+- Calibration only before recording; refused with a plain message when the face is not clear.
+- No server, key, credit, dependency, model, table or Beam call.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| 63 new tests; scoped run 179 files passed, 1 skipped; 1996 tests passed, 1 skipped (was 174 / 1933) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| `scripts/e2e-outreach/recorder-vo08-gaze.cjs`: 36 of 36 checks | browser (synthetic) |
+| Real faces, blinks, reading, calibration on a person, glasses, GPU, phone | **none** |
+| Production | **none** |
+
+### Limits left
+Real-face thresholds and calibration quality are unverified. The Remotion Recorder studio has the teleprompter Width setting but no live coach. The coach reads the camera on the main thread with the CPU delegate. The consent in the recorder is an inline panel and in the Checks card a browser confirm box (remix-new-editor uses its own dialog for both). Calibration and the report do not know about glasses or glare.
+

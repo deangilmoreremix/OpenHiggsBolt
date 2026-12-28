@@ -197,7 +197,7 @@
     },
     {
       "feature": "Locked screen and Unlock GO-Viral button",
-      "explanation": "If your account has not unlocked GO-Viral, the studio shows a locked screen titled 'GO-Viral is sold separately' with the text that you need to purchase it to browse the viral prompt feed and send prompts to your studios. A button reads 'Unlock GO-Viral'.",
+      "explanation": "If your account has not unlocked GO-Viral, the studio shows a locked screen titled 'GO-Viral is sold separately'. The text says you need to purchase it to browse the viral prompt feed and send prompts to your studios. A button reads 'Unlock GO-Viral'.",
       "whyToUse": "Understand why the feed is not showing and how to get access.",
       "inputRequired": "Being signed in.",
       "restrictions": "Only buyers and the super user see the studio. Every other studio stays open. While access is being checked you briefly see 'Loading GO-Viral…'.",

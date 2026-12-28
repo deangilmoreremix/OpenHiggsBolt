@@ -271,7 +271,7 @@
     },
     {
       "feature": "Starting choices from the director",
-      "explanation": "When you send a request without naming templates, the director asks how to build it and shows buttons: \"Use Ink Press\", \"Create without AI\", \"Let the director pick shots (with AI)\", \"Work it out together\" and \"Choose shot cards…\".",
+      "explanation": "When you send a request without naming templates, the director asks how to build it and shows buttons. They are \"Use Ink Press\", \"Create without AI\", \"Let the director pick shots (with AI)\", \"Work it out together\" and \"Choose shot cards…\".",
       "whyToUse": "To pick between a quick tested template, a build without AI, an AI-planned film or a step-by-step plan.",
       "inputRequired": "A request in the message box.",
       "restrictions": "\"Create without AI\" needs no AI key. The AI options need your key saved in settings; if it is missing, the director says so and uses the Ink Press template instead. \"Choose shot cards…\" opens the Templates window.",

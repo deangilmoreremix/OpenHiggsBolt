@@ -68,6 +68,36 @@ Both the free designer (Personalize > Brand font) and Video Outreach (thumbnail 
 - **Movement choices:** the Movement box lists only effects that change the design (play button, presenter, website, greeting fade, headline pop, text drifting, bouncing badge). Code: `personalized/motionRegistry.ts`, `personalized/compile.ts`.
 - **Branding and annotations:** co-branded thumbnails (`personalized/branding.ts`, `coLogoUrl`) and screenshot annotations (`personalized/annotations.ts`) are in the data layer and tests; their panels are not wired into this repository's Personalize panel yet.
 
-Not ported (this repository has no equivalent libraries): the Bulk tab (needs the outreach draft and zip store), the cloud saved-designs client, found-pictures from website discovery, and the picture tools. See the remix-new-editor tracker for those.
+## Bulk, found pictures, asset library and website facts (wired in the designer)
+
+- **Bulk tab** (`BulkPanel.tsx`): paste or upload a contact list (or load the Video Outreach draft contacts), match columns, make one picture per contact in the browser, retry failures, download a zip with `manifest.csv`, and pick an unfinished batch back up after a reload (IndexedDB). A finished picture is kept only while the data it was made from is unchanged: changing a column mapping, the wording, layout, size, format or a contact's values drops the affected pictures (and their saved copies) so the next Generate redraws exactly those and keeps the rest.
+- **Found pictures** (`WebsitePictures.tsx`, Personalize > Contact details): Quick or Deep search of the business website with the existing discovery client, approve or hide each picture, crop it, and place it as logo, screenshot, presenter, contact or business photo. Approvals are kept per business; a picture placed for one business is held back from another (`personalized/assetScope.ts`), and a picture still loading when the business changes is discarded instead of being given to the new business.
+- **Asset library picker**: the customer's own library (the asset library plus the account's finished pictures, read through the same `listLibraryMedia` the Video Pages picker uses; `libraryPictures.ts`) is listed under "From your asset library". It does not record which business a picture is for, so it is only ever offered, never applied on its own, and the person chooses the slot. No new service or table.
+- **Website facts to fields**: the deep read's headline, offer, city and brand colour (and a review, only after the person ticks that they may use it) go into the Headline, Offer, City and brand colour fields. A field the person typed is not replaced until they press "Replace mine"; facts are cleared if the design moves to another business; nothing is invented. The Personalization Modal's brand block (name, headline, offer, button text, website, brand colour, place, logo, pictures) seeds the same fields.
+- **GIF cover**: "Use as animated cover" hands back the design the GIF was made from, not a later edit.
+
+Verification: all of the above is covered by unit tests under `components/social-publishing/thumbnail/designer/__tests__` (jsdom, network and discovery stubbed). Browser: see the notes at the end of this page for what was run in a real Chromium; the live Scrapling deep-read worker and the signed-in library were not reachable, so the deep read and the library list are **unverified live** (tested against fixtures only). The cloud saved-designs client is not part of this repository's port.
 
 Checked in a real Chromium against this repository's designer mounted on its own (not inside the full Next.js app): marquee select, group, move by exactly the drag, Ctrl+wheel zoom, compare and restore, and an H.264 MP4 (600x338, 3 s, 36 frames) read back with ffprobe.
+
+## Video Outreach bundle parity (`npm run check:outreach-engine`)
+
+The Video Outreach bundle (`apps/video-outreach/src/features/personalization/components/social-publishing/thumbnail/designer/`) carries its own copy of the designer engine and panels. `scripts/outreach-engine-parity.mjs` classifies every `.ts`/`.tsx` file in both the host `designer/` and `designer/personalized/` folders (tests aside) and fails on any unclassified file:
+
+- **Shared** (76 files, including `model.ts`, `render.ts`, `exportImage.ts`, `designerAssets.ts`, `pictureTools.ts`, the panels the bundle mounts and all of `personalized/`): byte-identical to the host after mechanical rewrites only (import aliases to `@ohb/...`, plain-JS import paths, and the lime/cyan colour swap, because the bundle source is lime and `vite.config.mjs` recolours it). `--sync` rewrites them from the host.
+- **Adapters** (`ThumbnailDesigner.tsx`, `EditRegionPanel.tsx`, `personalized/emailHtml.ts`, `exportMedia.ts`, `qr.ts`): the bundle file must equal the host file plus a reviewed patch in `scripts/outreach-engine-adapters/`, so a host change near an adapter hunk fails the check instead of drifting. The reasons are in the script.
+- **Bundle-only** (`personalized/cloudClient.ts`) and **host-only** (`safeUrl.ts`, a test) files are listed with their reason. `src/shared/.../loadImageBlob.ts` is vendored byte-identically into the bundle.
+- The 30 template ids must be unique and identical in order, and match `remix-new-editor` when `REMIX_NEW_EDITOR` is set.
+
+Verified: the parity check passes, `npm run build:video-outreach` completes, the 449 host designer tests pass, and the bundle's own `ThumbnailDesigner` (built by Vite from the bundle files, outside the full studio page) in Chromium applied a template for a contact, exported a 1280x720 PNG and a 600x338 animated GIF. Not verified: the designer opened from inside the running Video Outreach studio page (it needs a signed-in session and a saved video).
+
+## Verification status (what is and is not proven)
+
+| Level | What it covers | State |
+|---|---|---|
+| Implemented | Designer, 30 layouts, branding modes, My Templates, pictures from the website search and the asset library, Deep-read facts to fields, Bulk with reload recovery, GIF and still export, Video Pages animated cover, Video Outreach bundle copy | Done |
+| Browser verified | Real Chromium against the real designer in a harness (network stubbed): exports (PNG, JPEG, WebP, 600x338 GIF decoded), Bulk (cancel, retry, resume after reload), custom template in Bulk, library and deep-read pictures, business scoping, the Video Pages dialog with stand-in storage; the Video Outreach bundle's own designer from the built bundle code | Done |
+| Unit tested only | The Bulk stale-result invalidation, the GIF snapshot hand-back and the pending-picture business-scope race | Done |
+| Signed-in verified | Customer library contents, live Deep read, the Personalization Modal and Video Outreach screens in the running app | Not verified |
+| Production verified | go.smartvid.app | Not verified |
+| Externally blocked | `next build` compiles everything except `/app/agents/*`, which needs the `ai-agent` package from the `Open-Poe-AI` git submodule (a different repository this environment cannot fetch; the deploy clones it). Live Scrapling, Firefox and Safari downloads | Blocked |

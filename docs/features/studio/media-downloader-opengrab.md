@@ -31,3 +31,10 @@ The SmartDownloader tab. It replaces the embedded downloader only when the serve
 
 ## How to test
 `npm run test:media-download` (adapter, route with Clerk mocked, and the panel). Manually: set the three env vars, open the tab signed in, paste a video link you may use, Analyze, tick the permission box, Download, then Add to Library. Limits at the time of writing: 48 MB per file (Supabase upload limit), 60 minutes, 1080p, 2 downloads per user. Not built yet: playlists, batch, subtitles, thumbnails, live progress stream (progress is polled).
+
+## Watch, Personalize and Video page on completed videos
+Each finished video has three buttons. The file is first copied to the Library (100 MB limit), then **Watch** opens the
+Library video viewer, **Personalize** the Personalization window and **Video page** the page picker
+(`src/apps/smartdownloader/useDownloadActions.jsx`). This works in the OpenGrab panel and in the default embedded downloader,
+whose buttons (`apps/smartvid/apps/web/src/components/download/download-item.tsx`) post a `smartvid:download-action` message to
+the page. The embedded buttons appear only after the Smartvid Downloader service is redeployed.

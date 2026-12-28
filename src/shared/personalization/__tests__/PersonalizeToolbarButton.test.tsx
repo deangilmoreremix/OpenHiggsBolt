@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
  * The prompt-bar Personalize control must ALWAYS be on screen (so the modal is
- * discoverable from the input), open the modal when there is media, and be
- * disabled — saying why — when there is none.
+ * discoverable from the input), open the modal when there is media, and ask
+ * for a file when there is none.
  */
 import { createElement, act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -37,7 +37,7 @@ function mount(opts: StudioPersonalizeOptions) {
   const container = document.createElement('div')
   document.body.appendChild(container)
   const root = createRoot(container)
-  act(() => root.render(createElement(PersonalizeToolbarButton, { options: opts, className: 'c', disabledClassName: 'd' })))
+  act(() => root.render(createElement(PersonalizeToolbarButton, { options: opts, className: 'c' })))
   cleanup = () => {
     act(() => root.unmount())
     container.remove()
@@ -48,19 +48,24 @@ function mount(opts: StudioPersonalizeOptions) {
 describe('PersonalizeToolbarButton', () => {
   it('renders and opens the modal when there is media', () => {
     const button = mount(options('https://cdn.example.test/dog.png'))
-    expect(button.getAttribute('aria-disabled')).toBe('false')
+    expect(button.getAttribute('aria-disabled')).toBeNull()
     act(() => button.click())
     expect(openPersonalize).toHaveBeenCalledTimes(1)
     expect(openPersonalize.mock.calls[0][0].source.sourceMedia).toBe('https://cdn.example.test/dog.png')
   })
 
-  it('still renders with no media, disabled with a reason, and opens nothing', () => {
+  it('with no media it stays clickable: asks for a file, then opens the modal with it', () => {
+    URL.createObjectURL = vi.fn(() => 'blob:picked')
     const button = mount(options(null))
-    expect(button).not.toBeNull()
-    expect(button.getAttribute('aria-disabled')).toBe('true')
-    expect(button.className).toContain('d')
-    expect(button.title).toMatch(/upload or generate/i)
+    expect(button.getAttribute('aria-disabled')).toBeNull()
+    expect(button.disabled).toBe(false)
+    const input = button.parentElement!.querySelector('input[type="file"]') as HTMLInputElement
+    const ask = vi.spyOn(input, 'click').mockImplementation(() => {})
     act(() => button.click())
-    expect(openPersonalize).not.toHaveBeenCalled()
+    expect(ask).toHaveBeenCalledTimes(1)
+    const file = new File(['x'], 'clip.mp4', { type: 'video/mp4' })
+    Object.defineProperty(input, 'files', { value: [file], configurable: true })
+    act(() => { input.dispatchEvent(new Event('change', { bubbles: true })) })
+    expect(URL.createObjectURL).toHaveBeenCalledWith(file)
   })
 })
