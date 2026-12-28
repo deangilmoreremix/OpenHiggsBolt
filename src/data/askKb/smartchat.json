@@ -19,7 +19,7 @@
     "Titles and motion graphics: Label speakers, name products and open videos."
   ],
   "shortDescription": "Describe the video edit you want in chat, let the agent work on a timeline, then fine-tune it by hand: cut, trim, caption and export. SmartChat opens inside this app once it is hosted for your site; until then the tab says it is not available yet.",
-  "fullDescription": "SmartChat is a video editor you talk to. You describe what you want, the agent edits on a timeline, and you can take over at any point with the normal editing tools. It is the OpenChatCut editor, shown here with SmartVideo GO's colors and buttons. The editor needs its own server for projects and the agent, so it runs on its own address and this tab frames it. When that address is not set up for the site, the tab shows the message SmartChat is not available yet and loads nothing. When it is set up, the tab shows Opening SmartChat… until the editor loads; if that takes longer than about 20 seconds, a Try again button appears. This guide covers the tab and how it behaves today. The editor's own screens and what its agent can do are described only in general terms because they live in the hosted editor, not in this app.",
+  "fullDescription": "SmartChat is a video editor you talk to. You describe what you want, the agent edits on a timeline, and you can take over at any point with the normal editing tools.\n\nIt is the OpenChatCut editor, shown here with SmartVideo GO's colors and buttons. The editor needs its own server for projects and the agent, so it runs on its own address and this tab frames it. When that address is not set up for the site, the tab shows the message SmartChat is not available yet and loads nothing.\n\nWhen it is set up, the tab shows Opening SmartChat… until the editor loads. If that takes longer than about 20 seconds, a Try again button appears.\n\nThis guide covers the tab and how it behaves today. The editor's own screens and what its agent can do are described only in general terms because they live in the hosted editor, not in this app.",
   "whenToUse": [
     "You want to edit a video by describing the result instead of working every control yourself",
     "You want an agent to do a first cut, captions or a motion package, and then adjust it on a timeline",
@@ -114,11 +114,11 @@
     },
     {
       "feature": "Change the shape of the video",
-      "explanation": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centred. In a test it set 9:16 at 1080 by 1920.",
+      "explanation": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centered. In a test it set 9:16 at 1080 by 1920.",
       "whyToUse": "Reuse one edit for Reels, Shorts and TikTok.",
       "inputRequired": "None.",
       "restrictions": "Picture that does not fit the new shape is fitted inside it. Check the framing.",
-      "details": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centred. In a test it set 9:16 at 1080 by 1920.\n\nSay what you want in your own words, then play the result back. You can undo the change, or adjust it by hand on the timeline, before you export."
+      "details": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centered. In a test it set 9:16 at 1080 by 1920.\n\nSay what you want in your own words, then play the result back. You can undo the change, or adjust it by hand on the timeline, before you export."
     },
     {
       "feature": "Export",

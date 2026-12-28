@@ -353,7 +353,7 @@
     },
     {
       "feature": "Find a design",
-      "explanation": "In the Choose a landing page window, a Search designs box, a Page type dropdown and category chips (All, SaaS & outreach, Local business, Property & travel, Home services, Health, beauty & kids, Other, My templates) narrow the list of designs.",
+      "explanation": "In the Choose a landing page window, you get a Search designs box and a Page type dropdown. Category chips (All, SaaS & outreach, Local business, Property & travel, Home services, Health, beauty & kids, Other, My templates) narrow the list of designs too.",
       "whyToUse": "Reach a fitting design quickly.",
       "inputRequired": "Nothing.",
       "restrictions": "If nothing matches you see No designs match. The Page type dropdown shows counts and is disabled on My templates.",

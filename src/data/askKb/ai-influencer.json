@@ -217,7 +217,7 @@
     },
     {
       "feature": "Hair, Accessories and Rendering Style tiles",
-      "explanation": "The Style tab has Hair / Head Growth (Bald, Short Hair, Long Hair, Afro, Punk, Fur / Mane, Tentacles, Spines), Accessories & Markings (Tattoos, Piercings, Scarification, Symbols / Markings, Cyber Markings) and Rendering Style (Hyper-Realistic, Anime, Cartoon, 2D Illustration).",
+      "explanation": "The Style tab has Hair / Head Growth (Bald, Short Hair, Long Hair, Afro, Punk, Fur / Mane, Tentacles, Spines). It also has Accessories & Markings (Tattoos, Piercings, Scarification, Symbols / Markings, Cyber Markings). The last group is Rendering Style (Hyper-Realistic, Anime, Cartoon, 2D Illustration).",
       "whyToUse": "Finish the look and decide whether the picture is photo-like or drawn.",
       "inputRequired": "Nothing to prepare.",
       "restrictions": "Accessories & Markings has no 'none' tile, so Tattoos is selected by default. Rendering Style starts on Hyper-Realistic.",

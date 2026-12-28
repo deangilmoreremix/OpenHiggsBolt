@@ -241,7 +241,7 @@
     },
     {
       "feature": "Dynamic Videos library",
-      "explanation": "A library titled Dynamic Videos with Create Dynamic Video, Search your videos, Sort (Newest first, Name A to Z, Most watched), Clear filters, an In progress card with Continue, and cards with Open and New prospects, same video.",
+      "explanation": "A library titled Dynamic Videos has Create Dynamic Video, Search your videos, Sort (Newest first, Name A to Z, Most watched) and Clear filters. It also has an In progress card with Continue. Other cards offer Open and New prospects, same video.",
       "whyToUse": "Find and reuse videos.",
       "inputRequired": "Videos.",
       "restrictions": "No separate limit found in the code beyond what the studio already checks.",
@@ -273,11 +273,11 @@
     },
     {
       "feature": "Lead Finder map and market stats",
-      "explanation": "After a Lead Finder search with more than one result, Show competitor map and market stats opens a map of the results with your search radius and an assumed service radius (1, 3, 5 or 10 km). It shows competitors in the radius, density, mean nearest-neighbour distance, coverage and a saturation score from 0 to 100 with its formula. Each figure is tagged Found (read from a listing) or Estimate (worked out from OpenStreetMap data, which is incomplete).",
+      "explanation": "After a Lead Finder search with more than one result, Show competitor map and market stats opens a map of the results with your search radius and an assumed service radius (1, 3, 5 or 10 km). It shows competitors in the radius, density, mean nearest-neighbor distance, coverage and a saturation score from 0 to 100 with its formula. Each figure is tagged Found (read from a listing) or Estimate (worked out from OpenStreetMap data, which is incomplete).",
       "whyToUse": "Judge how crowded a local market is before you pitch.",
       "inputRequired": "A Lead Finder search whose results include map positions",
-      "restrictions": "Estimates rest on OpenStreetMap only and can miss businesses. The panel does not appear when there are no map positions. The map centre is the middle of the results when the search centre is not known.",
-      "details": "After a Lead Finder search with more than one result, Show competitor map and market stats opens a map of the results with your search radius and an assumed service radius (1, 3, 5 or 10 km). It shows competitors in the radius, density, mean nearest-neighbour distance, coverage and a saturation score from 0 to 100 with its formula. Each figure is tagged Found (read from a listing) or Estimate (worked out from OpenStreetMap data, which is incomplete).\n\nJudge how crowded a local market is before you pitch. Estimates rest on OpenStreetMap only and can miss businesses. The panel does not appear when there are no map positions. The map centre is the middle of the results when the search centre is not known."
+      "restrictions": "Estimates rest on OpenStreetMap only and can miss businesses. The panel does not appear when there are no map positions. The map center is the middle of the results when the search center is not known.",
+      "details": "After a Lead Finder search with more than one result, Show competitor map and market stats opens a map of the results with your search radius and an assumed service radius (1, 3, 5 or 10 km). It shows competitors in the radius, density, mean nearest-neighbor distance, coverage and a saturation score from 0 to 100 with its formula. Each figure is tagged Found (read from a listing) or Estimate (worked out from OpenStreetMap data, which is incomplete).\n\nJudge how crowded a local market is before you pitch. Estimates rest on OpenStreetMap only and can miss businesses. The panel does not appear when there are no map positions. The map center is the middle of the results when the search center is not known."
     },
     {
       "feature": "Business profile from public records",
