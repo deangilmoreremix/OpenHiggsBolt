@@ -1,0 +1,1405 @@
+提交失败，请重试	Submission failed, please retry
+任务不存在	Task not found
+项目ID不能为空	Project ID is required
+任务处理中	Task is processing
+模型不存在	Model not found
+数据不存在	Data not found
+类型不支持	Unsupported type
+图片生成失败	Image generation failed
+系统繁忙	System busy
+任务状态异常	Invalid task status
+模型不可用	Model unavailable
+参数有误	Invalid parameter
+任务数据异常	Task data error
+操作失败	Operation failed
+参数缺失	Missing parameter
+批量过多	Batch too large
+分镜不存在	Storyboard shot not found
+分镜不能为空	Storyboard shot is required
+计费规则缺失	Billing rule missing
+状态不支持	Status not supported
+模型未配置	Model not configured
+形态不存在	Form not found
+无权访问	Access denied
+剧集ID不能为空	Episode ID is required
+模型格式异常	Invalid model format
+参数不能为空	Parameters are required
+上传失败	Upload failed
+资产不存在	Asset not found
+分镜ID不能为空	Shot ID is required
+模型无效	Invalid model
+原生工具绑定无效	Invalid native tool binding
+请先登录	Please log in first
+记录不存在	Record not found
+模型不支持	Model not supported
+保存成功	Saved
+解析失败	Parsing failed
+拆分格式异常	Invalid split format
+计费状态异常	Invalid billing status
+保存失败，请重试	Save failed, please retry
+名称过长	Name too long
+名称不能为空	Name is required
+无权操作	You are not allowed to do this
+模型不能空	Model is required
+张数不合法	Invalid image count
+图片无效	Invalid image
+用户不存在	User not found
+验证码不能为空	Verification code is required
+模型配置错误	Model configuration error
+格式不支持	Format not supported
+报价参数无效	Invalid quote parameters
+任务不可用	Task unavailable
+剧本内容不能为空	Script content is required
+模型不符	Model mismatch
+提交失败	Submission failed
+情感强度无效	Invalid emotion intensity
+语速无效	Invalid speech rate
+音量无效	Invalid volume
+音调无效	Invalid pitch
+该模型不支持图片	This model does not support images
+项目不能空	Project is required
+状态已变化	Status has changed
+音色不可用	Voice unavailable
+图片尺寸无效	Invalid image size
+任务提交失败	Task submission failed
+图片不可用	Image unavailable
+请选择参考图	Please select a reference image
+查询成功	Query successful
+删除成功	Deleted
+智能体编码不能为空	Agent code is required
+剧集不存在	Episode not found
+报价类型不支持	Unsupported quote type
+任务繁忙，请稍后	Too busy, please try later
+参考图片数量超限	Too many reference images
+提示词不存在	Prompt not found
+模板异常	Template error
+图片不存在	Image not found
+结算未完成	Settlement not finished
+参数异常	Parameter error
+生成失败	Generation failed
+页大小错误	Invalid page size
+页大小过大	Page size too large
+Skill资源路径无效	Invalid Skill resource path
+保存失败	Save failed
+认证服务异常，请稍后重试	Authentication service error, please retry later
+主键不能为空	Primary key is required
+类型错误	Type error
+密码长度5至20位	Password must be 5 to 20 characters
+绑定失败	Binding failed
+模型不能为空	Model is required
+预算状态异常	Invalid budget status
+内容审核中	Content under review
+页码错误	Invalid page number
+媒体上传失败	Media upload failed
+工具结果存档无效	Invalid tool result archive
+上游提交失败	Upstream submission failed
+产物地址无效	Invalid output URL
+智能体不可用	Agent unavailable
+任务不能为空	Task is required
+图片生成被中断	Image generation was interrupted
+图片生成超时	Image generation timed out
+存储失败	Storage failed
+暂无剧情可拆	No story available to split
+批次数据异常	Invalid batch data
+标签格式有误	Invalid tag format
+草稿已变化	Draft has changed
+请至少创建一条分镜	Please create at least one shot
+隐藏风格格式错误	Invalid hidden style format
+上游服务暂不可用	Upstream service unavailable
+密钥未配置	Key not configured
+微信支付服务未启用	WeChat Pay is not enabled
+目录访问范围无效	Invalid directory access scope
+请填写原因	Please enter a reason
+封面图地址无效	Invalid cover image URL
+您未绑定手机号	No phone number linked
+您未绑定邮箱	No email linked
+参考图数量超限	Too many reference images
+业务分组不存在	Business group not found
+Skill不存在	Skill not found
+音色已下架	Voice has been retired
+计算节点不存在	Compute node not found
+场景不可用	Scene unavailable
+音频响应过大	Audio response too large
+生成图片数量超限	Too many generated images
+图片处理失败	Image processing failed
+画面比例不支持	Aspect ratio not supported
+供应商不存在	Provider not found
+订单不存在	Order not found
+请选择风格	Please select a style
+连续上下文异常	Invalid continuity context
+任务ID不能为空	Task ID is required
+参考图缺失	Reference image missing
+AI生成失败	AI generation failed
+任务已过期，请重新发起	Task expired, please start again
+角色保存失败	Failed to save character
+形态保存失败	Failed to save form
+名称已存在	Name already exists
+批次保存失败	Failed to save batch
+计费处理中	Billing in progress
+运行步骤已变化	Run step has changed
+配音失败	Dubbing failed
+余额响应异常	Invalid balance response
+充值响应异常	Invalid recharge response
+图片响应无效	Invalid image response
+编码已存在	Code already exists
+上游鉴权配置无效	Invalid upstream auth configuration
+智能体不存在	Agent not found
+请求标识已用于不同内容	Request ID already used for different content
+标题不能为空	Title is required
+请求参数不能为空	Request parameters are required
+图片来源错误	Invalid image source
+存储不匹配	Storage mismatch
+网关连接失败	Gateway connection failed
+文件读取失败	File read failed
+手机号不能为空	Phone number is required
+显示顺序不能为空	Display order is required
+邮箱格式不正确	Invalid email format
+图像检测未配置	Image detection not configured
+图片下载失败	Image download failed
+智能体停用	Agent disabled
+类型不匹配	Type mismatch
+数量超限	Limit exceeded
+名称不能空	Name is required
+资产ID不能为空	Asset ID is required
+备注过长	Remark too long
+目录查询参数无效	Invalid directory query parameter
+请填写项目描述	Please enter a project description
+请上传封面图	Please upload a cover image
+目标地址不能为空	Target address is required
+账号已停用	Account disabled
+模型不支持图片	Model does not support images
+工作区已失效	Workspace expired
+operationId 已被不同内容使用	operationId already used for different content
+3D预演场景待恢复，无法复制	3D previz scene pending recovery; cannot copy
+分辨率无效	Invalid resolution
+模型异常	Model error
+模型类型错误	Wrong model type
+批次不存在	Batch not found
+情感不支持	Emotion not supported
+内容ID不能为空	Content ID is required
+内容ID必须大于0	Content ID must be greater than 0
+封面地址过长	Cover URL too long
+ID不能为空	ID is required
+提示词过长	Prompt too long
+图片编辑操作错误	Invalid image edit operation
+视频比例不支持	Video ratio not supported
+存储已变更	Storage has changed
+参考图下载失败	Reference image download failed
+参考视频数量超限	Too many reference videos
+配置缺失	Configuration missing
+查询路径无效	Invalid query path
+视频轨为空	Video track is empty
+视频轨时长无效	Invalid video track duration
+参考视频不可用	Reference video unavailable
+素材文件过大	Media file too large
+管理员身份无效	Invalid administrator identity
+资源地址无效	Invalid resource URL
+样本解析失败	Sample parsing failed
+通知编号无效	Invalid notification ID
+工程标识无效	Invalid project identifier
+类型不能为空	Type is required
+分镜已变更	Storyboard has changed
+图片ID不能为空	Image ID is required
+提示词为空	Prompt is empty
+比例不能空	Ratio is required
+清晰度为空	Definition is empty
+形态ID不能为空	Form ID is required
+角色结果异常	Invalid character result
+请填写人群	Please enter the audience
+槽位格式错	Invalid slot format
+原生Skill输入Schema无效	Invalid native Skill input schema
+原生固定路由元数据无效	Invalid native fixed route metadata
+Agent 不存在	Agent not found
+运行步骤终态已变化	Run step final state has changed
+动作描述不能为空	Action description is required
+ID必填	ID is required
+Skill ID必填	Skill ID is required
+Skill ID错误	Invalid Skill ID
+基础版本错误	Invalid base version
+草稿摘要错误	Invalid draft digest
+Skill不可用	Skill unavailable
+Skill版本不可用	Skill version unavailable
+请先生成视频	Please generate the video first
+模型已停用	Model disabled
+重试次数超限	Retry limit exceeded
+时长有误	Invalid duration
+参考图编号无效	Invalid reference image number
+视频估算资源无效	Invalid video estimate resources
+视频清晰度配置无效	Invalid video definition configuration
+视频估算规则无效	Invalid video estimate rule
+凭证保存失败	Failed to save credentials
+产物下载失败	Output download failed
+样本地址不可用	Sample URL unavailable
+余额查询失败	Balance query failed
+文件过大	File too large
+修改成功	Updated
+方案版本已变化	Plan version has changed
+操作成功	Success
+搜索词过长	Search term too long
+Agent 草稿不存在	Agent draft not found
+内容不能为空	Content is required
+参数无效	Invalid parameter
+金额有误	Invalid amount
+非法	Illegal value
+图片地址不可用	Image URL unavailable
+方式错误	Invalid method
+地址错误	Invalid address
+配置不能为空	Configuration is required
+请填写完整密钥	Please enter the full key
+部门不存在	Department not found
+宫格选区无效	Invalid grid selection
+文件写入失败	File write failed
+文件为空	File is empty
+文件类型错误	Invalid file type
+模型路径模板无效	Invalid model path template
+接口路径不安全	Unsafe endpoint path
+请选择文件	Please choose a file
+音频不存在	Audio not found
+剧集不能空	Episode is required
+分类不支持	Unsupported category
+图片格式有误	Invalid image format
+新密码不能为空	New password is required
+确认密码不能为空	Password confirmation is required
+该手机号已被其他账号绑定	This phone number is linked to another account
+该邮箱已被其他账号绑定	This email is linked to another account
+注册失败	Registration failed
+邮箱格式错误	Invalid email format
+手机号格式错误	Invalid phone number format
+视频计费配置无效	Invalid video billing configuration
+预算上下文无效	Invalid budget context
+账号已不可用	Account no longer available
+实时协作当前未启用	Real-time collaboration is not enabled
+节点占用已变化	Node lock has changed
+源节点版本已变化	Source node version has changed
+源节点内容无效	Invalid source node content
+切图失败，请重试	Image slicing failed, please retry
+申请状态已变化	Application status has changed
+运行节点版本已变化	Run node version has changed
+导入文字超过节点正文限制	Imported text exceeds the node body limit
+媒体处理未配置	Media processing not configured
+视频时长缺失	Video duration missing
+分镜归属不一致	Storyboard ownership mismatch
+导出状态失效	Export state expired
+视频时长有误	Invalid video duration
+试听失败	Preview failed
+会话不可用	Session unavailable
+页码必须大于0	Page number must be greater than 0
+每页条数必须大于0	Page size must be greater than 0
+每页最多查询100条	At most 100 items per page
+媒体类型不正确	Invalid media type
+描述不能为空	Description is required
+模型编码过长	Model code too long
+项目ID错误	Invalid project ID
+剧集ID错误	Invalid episode ID
+请求标识过长	Request ID too long
+请求标识格式错误	Invalid request ID format
+素材数量过多	Too many media items
+节点引用过多	Too many node references
+资源ID错误	Invalid resource ID
+分页数量错误	Invalid paging size
+工作区与项目不一致	Workspace and project do not match
+剧集不存在或不属于该项目	Episode not found or not in this project
+会话不存在或已关闭	Session not found or closed
+扩图目标尺寸与输出尺寸冲突	Outpaint target size conflicts with output size
+模型能力无效	Invalid model capability
+素材地址无效	Invalid media URL
+媒体文件过大	Media file too large
+图片编码失败	Image encoding failed
+图片地址无效	Invalid image URL
+工具上下文过长	Tool context too long
+提交待确认	Submission pending confirmation
+模型能力配置无效	Invalid model capability configuration
+请填提示词	Please enter a prompt
+即梦路径无效	Invalid Jimeng path
+缺少模型	Model missing
+音频轨素材无效	Invalid audio track media
+素材裁剪时间无效	Invalid media trim time
+音乐参数格式无效	Invalid music parameter format
+合成失败	Composition failed
+上游暂不可用	Upstream temporarily unavailable
+字幕响应异常	Invalid subtitle response
+媒体来源为空或超过暂存大小上限	Media source is empty or exceeds the staging limit
+模型配置不能为空	Model configuration is required
+存储目录未配置	Storage directory not configured
+素材类型不匹配	Media type mismatch
+任务参数错误	Task parameter error
+产物地址不可信	Untrusted output URL
+音频容器不完整	Incomplete audio container
+多参模型池不能绑定首尾帧能力，请使用首尾帧模型池	Multi-reference pools cannot bind first/last-frame abilities; use a first/last-frame pool
+页码不能小于1	Page number must be at least 1
+页码不能为空	Page number is required
+每页数量不能小于1	Page size must be at least 1
+每页数量不能超过100	Page size must not exceed 100
+每页数量不能为空	Page size is required
+通知编号不能为空	Notification ID is required
+请选择模型	Please select a model
+订单号不能为空	Order number is required
+幻灯片文本超限	Slide text exceeds the limit
+单文件超过10MiB限制	A file exceeds the 10MiB limit
+请先设置画面比例	Please set the aspect ratio first
+请先设置剧本类型	Please set the script type first
+项目ID必须大于0	Project ID must be greater than 0
+项目不能为空	Project is required
+提示词ID不能为空	Prompt ID is required
+分类错误	Invalid category
+文件名错误	Invalid file name
+记录ID不能为空	Record ID is required
+资产类型不能为空	Asset type is required
+提示词不能为空	Prompt is required
+AI提取失败	AI extraction failed
+系统配置异常	System configuration error
+分镜编号失败	Storyboard numbering failed
+任务范围无效	Invalid task scope
+剧集不能为空	Episode is required
+场景结果异常	Invalid scene result
+道具结果异常	Invalid prop result
+素材归属不一致	Media ownership mismatch
+形态数据异常	Invalid form data
+请填写描述	Please enter a description
+源图过大	Source image too large
+镜头列表为空	Shot list is empty
+角色不能空	Character is required
+解绑失败	Unbinding failed
+角色不存在	Character not found
+原生问题参数无效	Invalid native question parameters
+原生工具绑定已变化	Native tool binding has changed
+Agent 草稿已变化	Agent draft has changed
+成员类型错误	Invalid member type
+运行不存在	Run not found
+媒体任务终态已变化	Media task final state has changed
+运行步骤提交结果待权威恢复	Run step submission awaiting authoritative recovery
+运行步骤权威任务已变化	Run step authoritative task has changed
+草稿已变更，请刷新后重试	Draft changed, please refresh and retry
+Runtime Agent不存在	Runtime Agent not found
+集数ID不能为空	Episode number ID is required
+Skill编码必填	Skill code is required
+Run ID必填	Run ID is required
+页码必填	Page number is required
+页大小必填	Page size is required
+草稿ID错误	Invalid draft ID
+创建草稿回执无效	Invalid draft creation receipt
+创建草稿来源无效	Invalid draft creation source
+Skill封面无法解码	Skill cover cannot be decoded
+inputSchemaJson 必须为 JSON 对象	inputSchemaJson must be a JSON object
+Skill镜像路径不安全	Unsafe Skill mirror path
+Skill版本包摘要不匹配	Skill version package digest mismatch
+Skill包清单无效	Invalid Skill package manifest
+请先上传Skill封面	Please upload a Skill cover first
+用户公开Skill已关闭	Public user Skills are disabled
+澄清请求已回答	Clarification already answered
+草稿不存在	Draft not found
+音频格式无效	Invalid audio format
+采样率无效	Invalid sample rate
+请先绑定音色	Please bind a voice first
+未登录	Not logged in
+任务数据变化	Task data changed
+对口型进行中	Lip sync in progress
+仅宫格模式可用	Available only in grid mode
+不支持尾帧	Last frame not supported
+复制分镜失败	Failed to copy the shot
+模型不支持多图	Model does not support multiple images
+配置已更新请刷新	Configuration updated, please refresh
+凭证版本无效	Invalid credential version
+音频响应无效	Invalid audio response
+工具参数无效	Invalid tool parameters
+图片响应过大	Image response too large
+上游返回未请求工具	Upstream returned an unrequested tool
+消息角色不支持	Unsupported message role
+工具类型不支持	Unsupported tool type
+音频产物过大	Audio output too large
+授权流程无效	Invalid authorization flow
+已有任务处理中	A task is already processing
+请先升级升级器	Please upgrade the updater first
+升级器不可用	Updater unavailable
+更新源不可用	Update source unavailable
+参数不完整	Incomplete parameters
+注销记录失败	Failed to record account deletion
+%1$s已分配,不能删除	%1$s is already assigned and cannot be deleted
+缺少密钥	Missing key
+上传失败，请重试	Upload failed, please retry
+恢复参数无效	Invalid recovery parameters
+绑定成功	Linked successfully
+实名认证功能未启用	Real-name verification is not enabled
+微信公众号登录未启用	WeChat Official Account login is not enabled
+对话报价已变化，请重新授权	The chat quote changed, please authorize again
+当前计划状态已变化，请刷新	The current plan status changed, please refresh
+任务报价已变化，请重新确认	The task quote changed, please confirm again
+提交审核成功	Submitted for review
+提交成功	Submitted
+任务来源无效	Invalid task source
+审核成功	Review completed
+结束时间需晚于开始时间	End time must be later than start time
+模型编码无效	Invalid model code
+地址不完整	Incomplete address
+分辨率错误	Wrong resolution
+ 不能大于最大值	 cannot exceed the maximum
+ 必须是非负数字	 must be a non-negative number
+未配置	Not configured
+图像检测未启用	Image detection not enabled
+图片未登记	Image not registered
+地域格式错误	Invalid region format
+地域不一致	Region mismatch
+回调地址错误	Invalid callback URL
+处理方式不匹配	Processing method mismatch
+测试请求较多，请稍后再试	Too many test requests, please try later
+模型调用地址或密钥未配置	Model endpoint or key not configured
+未配置网关地址	Gateway URL not configured
+资源访问地址格式错误，请填写协议和域名	Invalid resource URL; include protocol and domain
+访问域名格式错误	Invalid access domain format
+公钥未配全	Public key not fully configured
+Agent协议不匹配	Agent protocol mismatch
+模型选择无效	Invalid model selection
+新密码不能与旧密码相同	New password must differ from the old one
+AES需要传入秘钥信息	AES requires key information
+AES秘钥长度要求为16位、24位、32位	AES key length must be 16, 24 or 32
+SM4需要传入秘钥信息	SM4 requires key information
+SM4秘钥长度要求为16位	SM4 key length must be 16
+PNG 编码器不可用	PNG encoder unavailable
+图层图片格式无效	Invalid layer image format
+宫格参数无效	Invalid grid parameters
+原图格式无效	Invalid original image format
+原图尺寸无效	Invalid original image size
+路径非法	Illegal path
+目录非法	Illegal directory
+OSS未配置	OSS not configured
+COS未配置	COS not configured
+签名失败	Signing failed
+认证失败	Authentication failed
+模板ID不能为空	Template ID is required
+短信发送失败	Failed to send SMS
+配置刷新成功	Configuration refreshed
+邮箱长度不能超过50个字符	Email cannot exceed 50 characters
+字典类型不能为空	Dictionary type is required
+排序参数有误	Invalid sort parameter
+原图读取失败	Failed to read original image
+识别响应异常	Invalid recognition response
+图片内容为空	Image content is empty
+图片过大	Image too large
+图片格式异常	Invalid image format
+审查响应为空	Empty moderation response
+审查响应解析失败	Failed to parse moderation response
+审查响应异常	Invalid moderation response
+不能使用系统目录保存业务文件	System directories cannot store business files
+迁移状态文件无效	Invalid migration state file
+任务编号不能为空	Task number is required
+基础网关无效	Invalid base gateway
+智能体ID不能为空	Agent ID is required
+标题过长	Title too long
+主键不能空	Primary key is required
+录音读取失败，请重新上传	Failed to read the recording, please upload again
+音频不可用	Audio unavailable
+时长超限	Duration exceeds the limit
+请上传图片	Please upload an image
+分类仅限风格	Category is limited to style
+图片地址过长	Image URL too long
+删除失败，请重试	Deletion failed, please retry
+思考记录暂时无法读取，请稍后重试	Thinking records are temporarily unreadable, please retry later
+续授权确认不可用	Renewed authorization confirmation unavailable
+会话不存在	Session not found
+已有调用待核实	A call is already pending verification
+引用内容不可用于助手	Referenced content cannot be used by the assistant
+对象ID不能为空	Object ID is required
+原因不能超过500字	Reason cannot exceed 500 characters
+非审核状态	Not in review status
+成片未就绪	Final video not ready
+暂无过审剧集	No approved episodes
+请填写剧集描述	Please enter an episode description
+验证方式不能为空	Verification method is required
+新地址不能为空	New address is required
+验证码类型错误	Wrong captcha type
+账号已设置密码，请使用修改密码功能	A password is already set; use Change Password
+新地址不能与当前绑定地址相同	New address must differ from the current one
+发送过于频繁，请	Sending too often, please
+今日发送次数已达上限	Daily send limit reached
+手机号格式不正确	Invalid phone number format
+二维码已失效，请刷新重试	QR code expired, please refresh and retry
+请使用微信扫码	Please scan with WeChat
+登录失败	Login failed
+该微信已被绑定	This WeChat account is already linked
+生成数量无效	Invalid generation count
+生成数量过大	Generation count too large
+授权版本冲突	Authorization version conflict
+续授权版本冲突	Renewed authorization version conflict
+授权预算不足	Authorized budget insufficient
+授权不存在	Authorization not found
+授权信息不匹配	Authorization information mismatch
+预算任务冲突	Budget task conflict
+结算金额异常	Invalid settlement amount
+计费快照无效	Invalid billing snapshot
+授权参数错误	Invalid authorization parameters
+素材尚未完成核验	Media not yet verified
+计费身份无效	Invalid billing identity
+超出允许范围	Out of allowed range
+GLB分块不完整	Incomplete GLB chunk
+GLB分块长度无效	Invalid GLB chunk length
+请上传已解压的GLB几何数据	Please upload uncompressed GLB geometry data
+模型场景为空	Model scene is empty
+模型当前场景没有可渲染顶点	The current model scene has no renderable vertices
+分类不存在	Category not found
+自由画布项目数量已达当前权益上限	Free canvas project limit of your plan reached
+复制画布节点数超过当前权益上限	Copied canvas node count exceeds your plan limit
+operationId 已用于其他模型包	operationId already used for another model package
+模型未登记完整依赖	Model dependencies not fully registered
+引用不存在：	Reference not found：
+录制编号无效	Invalid recording number
+模型包总量超过256MiB	Model package exceeds 256MiB
+FBX根模型缺少顶点或多边形	FBX root model lacks vertices or polygons
+节点「	Node "
+operationId 已用于其他复制内容	operationId already used for another copy
+进行中的复制数量已达上限	Maximum concurrent copies reached
+发布资源不可用	Published resource unavailable
+作者已关闭复制	The author has disabled copying
+发布版本不存在	Published version not found
+引用内容超过助手上下文限制	Referenced content exceeds the assistant context limit
+文本素材读取失败	Failed to read text media
+数量权益值必须为非负整数	Quantity entitlement must be a non-negative integer
+节点占用已变化，请重新提交	Node lock changed, please resubmit
+项目已失效	Project is no longer valid
+视频生成只接受已登记的图片、视频和参考音频	Video generation accepts only registered images, videos and reference audio
+生成目标节点不存在	Target generation node not found
+节点内容已变化，请确认最新输入后重试	Node content changed; confirm the latest input and retry
+当前结果保存失败	Failed to save the current result
+运行结果正文缺失	Run result body missing
+视频工具与模型能力不匹配	Video tool does not match model capability
+图层合并等待已中断	Layer merge wait interrupted
+图层合并登记失败	Failed to register layer merge
+切图等待已中断	Slicing wait interrupted
+切图登记失败	Failed to register slicing
+裁切区域参数无效	Invalid crop parameters
+项目设置版本冲突	Project settings version conflict
+项目名称不能为空	Project name is required
+个人视角版本冲突	Personal view version conflict
+草稿版本冲突	Draft version conflict
+草稿保存失败	Failed to save draft
+不支持的素材来源类型	Unsupported media source type
+素材不存在或不属于当前工作区	Media not found or not in this workspace
+文档批次大小超过限制	Document batch exceeds the size limit
+PDF 文件内容无效	Invalid PDF content
+导入文件超过大小限制	Imported file exceeds the size limit
+DOCX 页数超过限制	DOCX exceeds the page limit
+DOCX 文件内容无效	Invalid DOCX content
+请选择测试视频	Please select a test video
+合成素材、引擎或计价已变化，请重新报价	Media, engine or pricing changed, please get a new quote
+素材不在OSS	Media is not in OSS
+暂无成片	No final video yet
+导出中请稍候	Exporting, please wait
+剪辑记录创建失败，请重试	Failed to create the editing record, please retry
+分镜ID无效	Invalid shot ID
+分镜ID重复	Duplicate shot ID
+字幕过长	Subtitle too long
+分镜匹配失败	Shot matching failed
+识别凭证未配置	Recognition credentials not configured
+请先选择视频	Please select a video first
+视频归属异常	Invalid video ownership
+工程报文过大	Project payload too large
+素材过多	Too many media items
+配音时长有误	Invalid dubbing duration
+时间轴格式错误	Invalid timeline format
+节点服务地址无效	Invalid node service URL
+计算节点身份或协议不匹配	Compute node identity or protocol mismatch
+节点资源字段无效：	Invalid node resource field：
+诊断数据库尚未升级	Diagnostics database not yet upgraded
+发送队列已满，请稍后再试	Send queue is full, please try later
+连接数量已达上限	Connection limit reached
+配对凭证已失效	Pairing credential expired
+搜索名称最多100个字符	Search name can be at most 100 characters
+媒体类型不能为空	Media type is required
+名称最多100个字符	Name can be at most 100 characters
+描述最多1000个字符	Description can be at most 1000 characters
+视频地址过长	Video URL too long
+预览视频地址过长	Preview video URL too long
+媒体宽度不能为空	Media width is required
+媒体宽度必须大于0	Media width must be greater than 0
+媒体高度不能为空	Media height is required
+媒体高度必须大于0	Media height must be greater than 0
+单集标题不能超过100个字符	Episode title cannot exceed 100 characters
+单集描述不能超过500个字符	Episode description cannot exceed 500 characters
+生成模式参数错误	Invalid generation mode parameter
+创作模式参数错误	Invalid creation mode parameter
+分镜已生成，不可改创作模式	Shot already generated; creation mode cannot change
+已通过审核	Already approved
+请先合成视频	Please compose the video first
+视频合成中	Video is composing
+请求标识必填	Request ID is required
+蒙版资源错误	Mask resource error
+蒙版语义错误	Mask semantics error
+区域编辑要求过长	Region edit instruction too long
+表情描述过长	Expression description too long
+会话ID错误	Invalid session ID
+引用别名格式错误	Invalid reference alias format
+分页数量过大	Page size too large
+引用素材时工作区必填	Workspace is required when referencing media
+引用素材不可用	Referenced media unavailable
+素材元数据无效	Invalid media metadata
+会话单轮消息内容过多	Too much content in one conversation turn
+会话工作区不一致	Conversation workspace mismatch
+会话项目不一致	Conversation project mismatch
+会话剧集不一致	Conversation episode mismatch
+图层分离预估输出数量必须为 17	Layer separation estimated output must be 17
+当前操作包含不适用的编辑参数	This operation includes unsupported edit parameters
+扩图目标尺寸与画幅比例冲突	Outpaint target size conflicts with aspect ratio
+关联任务不存在	Linked task not found
+会话正在处理上一条消息	The conversation is still processing the previous message
+文本事件超限	Text event limit exceeded
+文本响应超限	Text response limit exceeded
+文生视频不支持素材	Text-to-video does not support media input
+参考素材不能混用帧	Reference media cannot be mixed with frames
+参考音频无效	Invalid reference audio
+媒体处理失败	Media processing failed
+模型配置缺失	Model configuration missing
+扩图区域无效	Invalid outpaint region
+尺寸过大	Size too large
+思考预算无效	Invalid thinking budget
+请配置官方账户查询路径	Please configure the official account query path
+音频产物保存失败	Failed to save audio output
+音频产物地址无效	Invalid audio output URL
+参考素材体积不符合要求	Reference media size does not meet requirements
+附件登记失败	Attachment registration failed
+上游模型参数与所选模型不一致	Upstream model parameter does not match the selected model
+内嵌音频不得超过25MB	Inline audio cannot exceed 25MB
+参考音色未在当前模型开放	Reference voice not available for this model
+音频参考资源不可用或不属于当前用户	Audio reference unavailable or not owned by you
+此音色未在当前模型开放	This voice is not available for this model
+时长过短	Duration too short
+计划缺失	Plan missing
+参考图文件过大	Reference image file too large
+模型不支持参考视频	Model does not support reference video
+模型不支持参考音频	Model does not support reference audio
+请输入补全前缀	Please enter the completion prefix
+请求内容大小超限	Request content exceeds the size limit
+结构化输出Schema无效	Invalid structured output schema
+Cloud 视频读取暂不可用	Cloud video reading temporarily unavailable
+文本请求不能为空	Text request is required
+即梦未配置 AK/SK	Jimeng AK/SK not configured
+模型路径无效	Invalid model path
+视频轨素材无效	Invalid video track media
+视频轨素材缺失	Video track media missing
+素材路径错误	Invalid media path
+视频时长读取失败	Failed to read video duration
+视频尺寸读取失败	Failed to read video dimensions
+MiniMax地址无效	Invalid MiniMax URL
+音乐产物保存失败	Failed to save music output
+参考音频地址无效	Invalid reference audio URL
+模型配置无效	Invalid model configuration
+后台任务请使用异步文本提交入口	Use the async text submission entry for background tasks
+OpenAI Batch 受理状态待确认	OpenAI Batch acceptance status pending confirmation
+字幕生成失败	Subtitle generation failed
+上游查询响应为空	Empty upstream query response
+人声分离只允许一个视频或音频来源	Voice separation allows only one video or audio source
+人声分离输出编码不支持	Unsupported voice separation output codec
+腾讯云数据万象产物转存失败	Failed to store Tencent Cloud CI output
+处理时长必须与源视频一致	Processing duration must match the source video
+腾讯云查询暂不可用	Tencent Cloud query temporarily unavailable
+请提供一条有权访问的源视频记录	Please provide a source video record you can access
+源视频记录与请求素材不一致	Source video record does not match the requested media
+Topaz 目标分辨率不支持	Unsupported Topaz target resolution
+视频时长不符	Video duration mismatch
+画布视频来源不可用	Canvas video source unavailable
+画布背景图片不可用	Canvas background image unavailable
+素材元数据不可用	Media metadata unavailable
+素材地址不可用	Media URL unavailable
+素材跳转无效	Invalid media redirect
+素材文件不可用	Media file unavailable
+素材解析中断	Media parsing interrupted
+素材解析失败	Media parsing failed
+素材格式未识别	Unrecognized media format
+上一次后台任务编号无效	Invalid previous background task ID
+并发已满请稍后重试	Concurrency full, please retry later
+当前入口不支持工具	This entry does not support tools
+任务已结束	Task has ended
+图片结果地址缺失	Image result URL missing
+产物重定向循环	Output redirect loop
+产物重定向过多	Too many output redirects
+产物重定向无地址	Output redirect without a location
+产物重定向无效	Invalid output redirect
+媒体类型不支持	Unsupported media type
+图层图片无法解码	Layer image cannot be decoded
+媒体结果存储不可用	Media result storage unavailable
+视频文件解析失败	Video file parsing failed
+音频格式不一致	Inconsistent audio formats
+业务模型类型不符	Business model type mismatch
+接口路径无效	Invalid endpoint path
+模型能力不可用	Model capability unavailable
+固定参数规则冲突	Fixed parameter rule conflict
+参数别名冲突：	Parameter alias conflict：
+任务模型不可用	Task model unavailable
+缺少探测路径	Missing probe path
+账户授权未开启	Account authorization not enabled
+关键词不能超过50字	Keyword cannot exceed 50 characters
+版本号无效	Invalid version number
+请求编号不能为空	Request number is required
+请求编号不能超过64字	Request number cannot exceed 64 characters
+模板未配置	Template not configured
+客户端时间有误	Incorrect client time
+模型池配置不存在	Model pool configuration not found
+模型ID不能为空	Model ID is required
+仍有绑定，无法删除	Still bound; cannot delete
+分页参数无效	Invalid paging parameters
+下单失败，请重试	Order failed, please retry
+无权操作该订单	Not allowed to operate on this order
+订单状态异常	Invalid order status
+订单已支付，无需处理	Order already paid; nothing to do
+订单正在处理中，请稍后重试	Order is processing, please retry later
+系统繁忙，请稍后重试	System busy, please retry later
+订单已退款，请勿重复操作	Order already refunded; do not repeat
+渠道查单失败，暂不可退款，请稍后重试	Channel order query failed; cannot refund now, please retry later
+订单在渠道侧已退款，已同步本地状态	Order was refunded at the channel; local status synced
+渠道未确认该订单已支付，不可退款	Channel has not confirmed payment; refund not allowed
+渠道未返回支付金额，暂不可退款，请稍后重试	Channel returned no paid amount; cannot refund now, please retry later
+订单金额与渠道实际支付金额不一致，已拦截，请人工核对	Order amount differs from channel payment; blocked, please verify manually
+同步成功，用户已充值	Synced; the user has been credited
+订单已超时，已自动关闭	Order timed out and was closed automatically
+订单已超时且官方已关闭，已自动关闭	Order timed out and closed by the channel; closed automatically
+订单已超时且不存在，已自动关闭	Order timed out and does not exist; closed automatically
+订单金额不一致	Order amount mismatch
+Skill固定版本不可用	Skill pinned version unavailable
+构建结果与工程不一致	Build result does not match the project
+构建结果尚未确认或无权读取	Build result not confirmed or not readable
+计算路由文件无效	Invalid compute routing file
+历史分页无效	Invalid history paging
+三维参考图引用无效	Invalid 3D reference image
+构建标识无效	Invalid build identifier
+缺少排队释放身份	Missing queue release identity
+项目分页无效	Invalid project paging
+只有项目所有者可管理成员	Only the project owner can manage members
+预览回执无效	Invalid preview receipt
+操作标识已用于不同请求	Operation ID already used for another request
+资源读取运行身份无效	Invalid resource read run identity
+资源图片回执无效	Invalid resource image receipt
+模型资产不存在	Model asset not found
+缺少复制映射	Missing copy mapping
+目标必须是源码相对路径	Target must be a source-relative path
+幻灯片超过解析上限	Slides exceed the parsing limit
+文档文本超限	Document text exceeds the limit
+编辑后文件超过限额	File exceeds the limit after editing
+路径模式括号无效	Invalid path pattern brackets
+需要目录路径，不能传入文件	A directory path is required, not a file
+目录不存在	Directory not found
+搜索参数无效	Invalid search parameters
+搜索include不支持花括号展开	Search include does not support brace expansion
+SOURCE_CORRUPT: 已有源码版本校验失败	SOURCE_CORRUPT: existing source version failed verification
+工作区文件路径无效	Invalid workspace file path
+项目名称不能超过100个字符	Project name cannot exceed 100 characters
+项目描述不能超过500个字符	Project description cannot exceed 500 characters
+风格名称过长	Style name too long
+风格来源过长	Style source too long
+风格不可用	Style unavailable
+请先允许预览	Please allow preview first
+仅支持电影复制	Only movie copying is supported
+请先通过审核	Please pass review first
+快照保存失败	Failed to save snapshot
+项目已下架	Project has been taken down
+暂无发布版本	No published version
+发布版本无效	Invalid published version
+发布版本不兼容	Incompatible published version
+智能体不匹配	Agent mismatch
+暂不可用	Temporarily unavailable
+清晰度不支持	Resolution not supported
+画面比例不符	Aspect ratio mismatch
+用户信息异常	Invalid user information
+邀请绑定失败	Referral binding failed
+邀请码无效	Invalid invitation code
+提示词分类不能为空	Prompt category is required
+提示词名称不能超过100个字符	Prompt name cannot exceed 100 characters
+词条不存在	Entry not found
+未找到对应的提示词数据	No matching prompt data found
+存储目录错误	Invalid storage directory
+官方余额明细格式异常	Invalid official balance detail format
+用户ID不能为空	User ID is required
+中转 Key 无效或接口未授权	Invalid relay key or endpoint not authorized
+只能选择已匹配的官转模型	Only matched relay models can be selected
+请输入可访问的公网 HTTPS 地址	Please enter a publicly reachable HTTPS URL
+Relay官方中转供应商不存在	Official relay provider not found
+前镜提示词缺失	Previous shot prompt missing
+提取类型不能为空	Extraction type is required
+提取类型过多	Too many extraction types
+张数不能空	Image count is required
+机位缺失	Camera position missing
+形态名称不能超过100个字符	Form name cannot exceed 100 characters
+形象变更原因不能超过200个字符	Change reason cannot exceed 200 characters
+图片名称不能超过120个字符	Image name cannot exceed 120 characters
+分镜ID非法	Illegal shot ID
+提示词不规范	Prompt is not well formed
+场景资产已变化	Scene assets have changed
+剧本内容缺失	Script content missing
+拆分内容缺失	Split content missing
+任务创建失败	Task creation failed
+提取类型不支持	Unsupported extraction type
+业务模型不可用	Business model unavailable
+结果保存失败	Failed to save result
+道具保存失败	Failed to save prop
+任务提交失败，请重试	Task submission failed, please retry
+请先生成初始形象	Please generate the initial image first
+类型不一致	Type mismatch
+数据异常	Data error
+项目类型异常	Invalid project type
+来源类型错误	Wrong source type
+更新失败	Update failed
+更新内容不存在	Content to update not found
+档案格式错	Invalid profile format
+请填写概要	Please enter a summary
+图片无内容	Image has no content
+档位不支持	Tier not supported
+内容已拆分	Content already split
+源图无内容	Source image is empty
+源图路径无效	Invalid source image path
+源图读取失败	Failed to read source image
+分镜图脚本已生成	Storyboard image script already generated
+视觉资产库为空，请先生成	Visual asset library is empty; generate it first
+模型返回为空	Model returned an empty result
+模型返回异常	Model returned an abnormal result
+写入失败	Write failed
+项目处理中	Project is processing
+镜头存在不可用项	Some shots are unavailable
+已存在分镜脚本，请确认覆盖	A storyboard script exists; please confirm overwrite
+计费数据异常	Billing data error
+剧本切片已变化	Script slices have changed
+场景数据为空	Scene data is empty
+批次执行权已变更	Batch execution right has changed
+请先生成分镜	Please generate the storyboard first
+分镜数量过多	Too many shots
+场次保存失败	Failed to save scenes
+分镜保存失败	Failed to save storyboard
+剧情数据缺失	Story data missing
+批次状态已变化	Batch status has changed
+视频提示词已生成	Video prompt already generated
+任务已过期	Task expired
+音色不存在	Voice not found
+执行器不可用	Executor unavailable
+运行状态已变化	Run status has changed
+原生选项动作无效	Invalid native option action
+选项动作无效	Invalid option action
+原生暂停选项无效	Invalid native pause options
+暂停选项必须是单选或排他选项	Pause options must be single or exclusive choice
+原生暂停选项缺失	Native pause options missing
+原生上下文无效	Invalid native context
+原生决策纠正观察无效	Invalid native decision correction observation
+原生目录引用无效	Invalid native directory reference
+原生业务选项动作无效	Invalid native business option action
+原生计划执行器无效	Invalid native plan executor
+原生Skill绑定无效	Invalid native Skill binding
+所选Skill固定版本无效	Selected Skill pinned version is invalid
+请求标识无效	Invalid request ID
+操作审批范围已变化	Operation approval scope has changed
+请输入 Agent 版本号	Please enter the Agent version number
+Agent 基础版本归属错误	Invalid Agent base version ownership
+Agent 草稿校验失败	Agent draft validation failed
+Agent 版本不可用	Agent version unavailable
+Agent 不可用	Agent unavailable
+Agent 模型不可用或不在可选范围	Agent model unavailable or out of allowed range
+剧本参考内容超过 20 项	Script reference exceeds 20 items
+草稿试运行授权不匹配	Draft trial authorization mismatch
+Skill 不存在	Skill not found
+Agent 依赖的 Skill 不可用	Skill required by the Agent is unavailable
+请求标识已用于其他运行	Request ID already used by another run
+内置Agent身份已变更，请刷新后重试	Built-in Agent identity changed, please refresh and retry
+运行时不可用：	Runtime unavailable：
+模块绑定已更新	Module binding updated
+Agent草稿不存在或已发布	Agent draft not found or already published
+Agent草稿已更新，请刷新后重试	Agent draft updated, please refresh and retry
+内置Agent资源不匹配	Built-in Agent resource mismatch
+内置Agent资源无效	Invalid built-in Agent resource
+内置Agent参考资源无效	Invalid built-in Agent reference resource
+Agent版本已更新	Agent version updated
+空间预演方案助手工具范围无效	Invalid tool scope for spatial previz assistant
+Tool模型参数目录无效	Invalid tool model parameter directory
+Agent交接目标无效	Invalid Agent handoff target
+Skill版本已变化	Skill version has changed
+Skill固定版本运行证明无效	Invalid pinned Skill version run proof
+Skill编制来源引用无效	Invalid Skill authoring source reference
+Skill参考资源无效	Invalid Skill reference resource
+Skill模型配置无效	Invalid Skill model configuration
+内容非文本	Content is not text
+剧本不存在	Script not found
+，合法值: asset / gen_record	, allowed values: asset / gen_record
+画面描述不能为空	Scene description is required
+请等待底图生成完成	Please wait for the base image to finish
+可见性错误	Visibility error
+调用范围错误	Invalid call scope
+ID错误	Invalid ID
+状态必填	Status is required
+Skill编码过长	Skill code too long
+项目ID必填	Project ID is required
+父Skill ID必填	Parent Skill ID is required
+父Skill ID错误	Invalid parent Skill ID
+子版本必填	Child version is required
+子版本错误	Invalid child version
+版本ID必填	Version ID is required
+版本ID错误	Invalid version ID
+草稿ID必填	Draft ID is required
+草稿摘要必填	Draft digest is required
+Skill创建失败	Failed to create Skill
+Skill编码已存在	Skill code already exists
+不支持的方法输出契约版本	Unsupported method output contract version
+Skill版本模型配置无效	Invalid Skill version model configuration
+所选模型不属于当前Skill版本	Selected model does not belong to this Skill version
+Skill镜像路径无效	Invalid Skill mirror path
+Skill镜像根目录不安全	Unsafe Skill mirror root directory
+无权访问Skill	No access to this Skill
+Skill归属无效	Invalid Skill ownership
+Skill资源路径重复	Duplicate Skill resource path
+Skill资源地址无效	Invalid Skill resource URL
+Skill资源内容缺失	Skill resource content missing
+Skill资源摘要不匹配	Skill resource digest mismatch
+风格解析任务不存在	Style analysis task not found
+Skill不存在或无权编辑	Skill not found or not editable by you
+公开配置保存失败	Failed to save public settings
+澄清请求已失效	Clarification request expired
+批注字符位置无效	Invalid annotation character position
+参考资源不可用	Reference resource unavailable
+多选答案无效	Invalid multiple-choice answer
+子Skill不可用	Child Skill unavailable
+草稿已存在	Draft already exists
+版本号已存在	Version number already exists
+当前版本已变化	Current version has changed
+当前版本不存在	Current version not found
+请选择集数	Please select an episode
+该步骤已推进	This step has already advanced
+无效的步骤编号：	Invalid step number：
+请先编写或上传剧本	Please write or upload a script first
+请至少创建一个角色	Please create at least one character
+请至少创建一个场景	Please create at least one scene
+机位必须1或9个	Camera positions must be 1 or 9
+机位不能空	Camera position is required
+提交中请稍候	Submitting, please wait
+音色参数不全	Incomplete voice parameters
+素材异常	Media error
+参考图缺失，请补齐	Reference image missing, please add it
+查询失败	Query failed
+请先选定视频	Please select a video first
+请先生成提示词	Please generate the prompt first
+底图不可用	Base image unavailable
+参考音频不可用	Reference audio unavailable
+排序失败，请重试	Sorting failed, please retry
+底图数据不存在	Base image data not found
+分镜参考图格式无效	Invalid storyboard reference image format
+模型能力配置错误	Model capability configuration error
+视频任务快照无效	Invalid video task snapshot
+模型不在目录	Model not in directory
+能力资源无效	Invalid capability resource
+目录模型重复	Duplicate model in directory
+官方来源协议能力无效	Invalid official source protocol capability
+证据地址无效	Invalid evidence URL
+目录文件过大	Directory file too large
+内置目录无效	Invalid built-in directory
+视频尺寸配置无效	Invalid video size configuration
+已有价格不能覆盖	Existing price cannot be overwritten
+支付地址无效	Invalid payment URL
+上游服务不可用	Upstream service unavailable
+上游响应异常	Invalid upstream response
+任务路由快照无效	Invalid task routing snapshot
+请创建试听任务	Please create a preview task
+音色情感未核验	Voice emotion not verified
+采样率不支持	Sample rate not supported
+静音时长无效	Invalid silence duration
+音频响应未完成	Audio response incomplete
+协议请求头不支持	Unsupported protocol request header
+用量请求头无效	Invalid usage request header
+模型配置不完整	Incomplete model configuration
+该协议不支持负向词	This protocol does not support negative prompts
+请输入图片描述	Please enter an image description
+图片事件无效	Invalid image event
+文本响应未完成	Text response incomplete
+请输入文本内容	Please enter text
+文本参数错误	Invalid text parameter
+输入类型暂不支持	Input type not yet supported
+消息内容不能为空	Message content is required
+工具定义无效	Invalid tool definition
+缺少工具定义	Missing tool definition
+工具结果尚未补齐	Tool results not yet complete
+工具结果角色无效	Invalid tool result role
+思考消息协议不符	Thinking message protocol mismatch
+工具选择无效	Invalid tool choice
+工具调用结果无效	Invalid tool call result
+响应内容无效	Invalid response content
+视频请求不能为空	Video request is required
+产物下载为空	Downloaded output is empty
+请求编号已占用	Request number already used
+授权正在处理	Authorization in progress
+回调地址无效	Invalid callback URL
+任务路径错误	Invalid task path
+回退版本不可用	Rollback version unavailable
+网关地址不能为空	Gateway URL is required
+状态不能为空	Status is required
+编码不能为空	Code is required
+编码过长	Code too long
+样本读取失败	Failed to read sample
+音色操作未接通	Voice operation not connected
+数量超出限制	Quantity exceeds the limit
+名称格式有误	Invalid name format
+编码格式有误	Invalid code format
+资产不可恢复	Asset cannot be restored
+资产已删除	Asset deleted
+模型池配置异常，请修复	Model pool configuration error, please fix
+请求路径中缺少必需的路径变量'{}',发生系统异常.	Missing required path variable '{}' in request path; system error.
+请求参数类型不匹配'{}',参数[{}]要求类型为'{}',输入值为'{}',发生系统异常.	Request parameter type mismatch '{}': parameter [{}] requires type '{}' but got '{}'; system error.
+请求地址'{}',发生未知异常.	Unknown error at request URL '{}'.
+请求地址'{}',发生系统异常.	System error at request URL '{}'.
+请求参数校验失败: object={}, field={}	Request validation failed: object={}, field={}
+请求地址'{}', 接口加解密异常: {}	Request URL '{}': API encryption/decryption error: {}
+数据已存在	Data already exists
+数据非法	Invalid data
+新增任务'{}'失败，Cron表达式不正确	Failed to add job '{}': invalid Cron expression
+新增任务'{}'失败，目标字符串不允许'rmi'调用	Failed to add job '{}': 'rmi' calls are not allowed
+新增任务'{}'失败，目标字符串不允许'ldap(s)'调用	Failed to add job '{}': 'ldap(s)' calls are not allowed
+新增任务'{}'失败，目标字符串不允许'http(s)'调用	Failed to add job '{}': 'http(s)' calls are not allowed
+新增任务'{}'失败，目标字符串存在违规	Failed to add job '{}': the target contains forbidden content
+新增任务'{}'失败，目标字符串不在白名单内	Failed to add job '{}': the target is not on the allowlist
+新增角色'{}'失败，角色名称已存在	Failed to add role '{}': role name already exists
+新增角色'{}'失败，角色权限已存在	Failed to add role '{}': role permission already exists
+新增角色'{}'失败，请联系管理员	Failed to add role '{}': please contact the administrator
+新增参数'{}'失败，参数键名已存在	Failed to add parameter '{}': parameter key already exists
+新增字典'{}'失败，字典类型已存在	Failed to add dictionary '{}': dictionary type already exists
+新增岗位'{}'失败，岗位名称已存在	Failed to add position '{}': position name already exists
+新增岗位'{}'失败，岗位编码已存在	Failed to add position '{}': position code already exists
+新增用户'{}'失败，登录账号已存在	Failed to add user '{}': login account already exists
+新增用户'{}'失败，手机号码已存在	Failed to add user '{}': phone number already exists
+新增用户'{}'失败，邮箱账号已存在	Failed to add user '{}': email already exists
+新增菜单'{}'失败，菜单名称已存在	Failed to add menu '{}': menu name already exists
+新增菜单'{}'失败，地址必须以http(s)://开头	Failed to add menu '{}': address must start with http(s)://
+新增菜单'{}'失败，路由名称或地址已存在	Failed to add menu '{}': route name or path already exists
+新增部门'{}'失败，部门名称已存在	Failed to add department '{}': department name already exists
+修改任务'{}'失败，Cron表达式不正确	Failed to update job '{}': invalid Cron expression
+修改任务'{}'失败，目标字符串不允许'rmi'调用	Failed to update job '{}': 'rmi' calls are not allowed
+修改任务'{}'失败，目标字符串不允许'ldap(s)'调用	Failed to update job '{}': 'ldap(s)' calls are not allowed
+修改任务'{}'失败，目标字符串不允许'http(s)'调用	Failed to update job '{}': 'http(s)' calls are not allowed
+修改任务'{}'失败，目标字符串存在违规	Failed to update job '{}': the target contains forbidden content
+修改任务'{}'失败，目标字符串不在白名单内	Failed to update job '{}': the target is not on the allowlist
+修改角色'{}'失败，角色名称已存在	Failed to update role '{}': role name already exists
+修改角色'{}'失败，角色权限已存在	Failed to update role '{}': role permission already exists
+修改角色'{}'失败，请联系管理员	Failed to update role '{}': please contact the administrator
+修改参数'{}'失败，参数键名已存在	Failed to update parameter '{}': parameter key already exists
+修改字典'{}'失败，字典类型已存在	Failed to update dictionary '{}': dictionary type already exists
+修改岗位'{}'失败，岗位名称已存在	Failed to update position '{}': position name already exists
+修改岗位'{}'失败，岗位编码已存在	Failed to update position '{}': position code already exists
+修改用户'{}'失败，登录账号已存在	Failed to update user '{}': login account already exists
+修改用户'{}'失败，手机号码已存在	Failed to update user '{}': phone number already exists
+修改用户'{}'失败，邮箱账号已存在	Failed to update user '{}': email already exists
+修改菜单'{}'失败，菜单名称已存在	Failed to update menu '{}': menu name already exists
+修改菜单'{}'失败，地址必须以http(s)://开头	Failed to update menu '{}': address must start with http(s)://
+修改菜单'{}'失败，路由名称或地址已存在	Failed to update menu '{}': route name or path already exists
+修改部门'{}'失败，部门名称已存在	Failed to update department '{}': department name already exists
+请{}秒后重试	Please retry in {} seconds
+发送过于频繁，请{}秒后重试	Sending too often, please retry in {} seconds
+请先完成第{}步	Please complete step {} first
+无效的步骤编号：{}	Invalid step number：{}
+任务执行中，请先停止	A task is running. Stop it first
+任务已停止	Task stopped
+续生失败，请重试	Retry generation failed, please try again
+工作区不存在或已失效	Workspace not found or no longer valid
+无可续生项	Nothing to resume
+用户取消	Cancelled by user
+请求不能为空	Request must not be empty
+任务状态不支持续生	This task status cannot be resumed
+任务类型不支持续生	This task type cannot be resumed
+项目不存在或无权限操作	Project not found or you don't have permission
+所选模型不可用	The selected model is unavailable
+无可续生镜头	No shots to resume
+音频协议不可用	Audio protocol unavailable
+关键帧图片数量超限	Too many keyframe images
+参考图无效	Invalid reference image
+报价请求无效	Invalid quote request
+模型资源登记未启用	Model resource registration is not enabled
+部分模型不存在	Some models do not exist
+mediaType 类型不支持	Unsupported mediaType
+requestKey已被其他音频参数使用	requestKey was already used with different audio parameters
+上传文件不能为空	Upload file must not be empty
+上游视频文件过大	The upstream video file is too large
+保存配置失败	Failed to save configuration
+分辨率不支持	Unsupported resolution
+剧集不存在或无权限操作	Episode not found or you don't have permission
+取消失败	Cancel failed
+取消请求失败	Cancel request failed
+图片数量超限	Too many images
+媒体信息正在准备，请稍后重试	Preparing media information, please retry shortly
+对话文字需要1至10000字符	Dialogue text must be 1 to 10000 characters
+无可续生批次	No batch to resume
+模型上下文能力配置无效	Invalid model context capability configuration
+模型场景配置无效	Invalid model scene configuration
+用户停止	Stopped by user
+素材地址错误	Invalid asset URL
+翻唱素材不可用	Cover source material unavailable
+至少提供2张关键帧图片	Provide at least 2 keyframe images
+视觉AID官方中转编码由系统保留	The official Visual AID relay code is reserved by the system
+请先补齐参考视频元数据	Complete the reference video metadata first
+请提供首尾帧图片	Please provide first and last frame images
+请提供首帧图片	Please provide a first frame image
+配置已变请重报价	Configuration changed, request a new quote
+配置异常	Configuration error
+配音文本不能为空	Dubbing text must not be empty
+音乐请求无效	Invalid music request
+音频格式不支持	Unsupported audio format
+项目工作区不存在	Project workspace not found
+ADD 仅支持数量型权益	ADD only supports quantity entitlements
+ADD/OVERRIDE 必须提供 value	ADD/OVERRIDE require a value
+AES 密钥必须是 32 字节的标准 Base64 编码	The AES key must be standard Base64 encoding of 32 bytes
+AES加密失败	AES encryption failed
+AES没有获得秘钥信息	No AES key provided
+AES解密失败	AES decryption failed
+AI 工作副本的修订无效	Invalid revision of the AI working copy
+AI生成失败: 上游响应为空	AI generation failed: empty upstream response
+AI生成失败: 任务ID缺失	AI generation failed: missing task ID
+AI生成失败: 轮询返回空	AI generation failed: polling returned nothing
+AI生成被中断	AI generation was interrupted
+AI生成超时	AI generation timed out
+API Key 无效	Invalid API key
+Agent ID 无效	Invalid Agent ID
+Agent 不存在或无权编辑	Agent not found or no permission to edit
+Agent 依赖的 Skill 已变化	A Skill the Agent depends on has changed
+Agent 发布参数已变化	Agent publish parameters have changed
+Agent 可执行版本不可用	No executable Agent version available
+Agent 固定 Skill 依赖缺失	A pinned Skill dependency of the Agent is missing
+Agent 固定 Skill 版本缺失	A pinned Skill version of the Agent is missing
+Agent 定义损坏	Agent definition is corrupted
+Agent 当前版本已变化	The current Agent version has changed
+Agent 无权委托此 Skill	The Agent may not delegate this Skill
+Agent 模型已变化	The Agent model has changed
+Agent 模型已变化，请重新校验	The Agent model has changed, please validate again
+Agent 模板不可访问	Agent template is not accessible
+Agent 版本 ID 无效	Invalid Agent version ID
+Agent 版本不存在	Agent version not found
+Agent 版本号已存在	Agent version number already exists
+Agent 版本号或摘要已存在	Agent version number or digest already exists
+Agent 版本定义损坏	Agent version definition is corrupted
+Agent 版本归属错误	Agent version ownership mismatch
+Agent不存在	Agent not found
+Agent交接上下文无效	Invalid Agent handoff context
+Agent交接会话不存在	Agent handoff session not found
+Agent交接会话已变化	Agent handoff session has changed
+Agent交接幂等身份冲突	Agent handoff idempotency identity conflict
+Agent交接来源无效	Invalid Agent handoff source
+Agent交接调用身份无效	Invalid Agent handoff caller identity
+Agent仍有已受理或状态未知的任务，不能删除	The Agent still has accepted or unknown-status tasks and cannot be deleted
+Agent仍有未收口运行，不能删除	The Agent still has unfinished runs and cannot be deleted
+Agent仍被助手模块启用，不能删除	The Agent is still enabled in an assistant module and cannot be deleted
+Agent包数据无效	Invalid Agent package data
+Agent原生绑定策略无效	Invalid native binding policy of the Agent
+Agent固定Skill依赖摘要不一致	Pinned Skill dependency digest of the Agent does not match
+Agent固定版本不适用于当前业务	The pinned Agent version does not apply to this business
+Agent基础版本不存在或不属于当前Agent	The base Agent version does not exist or does not belong to this Agent
+Agent基础版本配置不可读取	The base Agent version configuration cannot be read
+Agent导入冲突	Agent import conflict
+Agent已绑定其他模块	The Agent is already bound to another module
+Agent当前版本已变化，请刷新后重试	The current Agent version has changed, please refresh and retry
+Agent模型能力验证已变化	Agent model capability validation has changed
+Agent版本不可用	Agent version unavailable
+Agent版本不存在	Agent version not found
+Agent版本号或包摘要已存在	Agent version number or package digest already exists
+Agent版本定义不可读取	Agent version definition cannot be read
+Agent版本归属不一致	Agent version ownership is inconsistent
+Agent版本未冻结或已停用	Agent version is not frozen or has been disabled
+Agent草稿定义不可读取	Agent draft definition cannot be read
+Agent草稿已存在，请刷新后重试	An Agent draft already exists, please refresh and retry
+Agent草稿身份无效	Invalid Agent draft identity
+Batch 区域处理仅支持美国和欧洲	Batch regional processing supports only the US and Europe
+Batch 单条输入超过站内上传限制	A single Batch input exceeds the site upload limit
+Batch 完成窗口须为 24h	Batch completion window must be 24h
+Batch 开关须为布尔值	The Batch switch must be a boolean
+Batch 当前仅接受受支持型号的非流式独立 Responses 请求	Batch currently accepts only non-streaming standalone Responses requests for supported models
+C2PA仅支持mp3输出	C2PA supports mp3 output only
+CA证书内容无效	Invalid CA certificate content
+CA证书尚未生效，请检查证书有效期和系统时间	The CA certificate is not yet valid, check its validity period and the system time
+CA证书已过期，请更换有效证书	The CA certificate has expired, use a valid certificate
+CA证书文件不能超过64 KiB	The CA certificate file must not exceed 64 KiB
+CA证书无法解析，请检查文件内容	Cannot parse the CA certificate, check the file content
+CHAT结果缺少回复	The CHAT result has no reply
+COS 地域格式错误	Invalid COS region format
+COS 对象读取校验失败	COS object read verification failed
+COS 桶格式错误	Invalid COS bucket format
+COS 读写失败，请检查地域、桶、密钥和权限	COS read/write failed, check the region, bucket, keys and permissions
+CPU、内存、临时空间额度必须大于零，磁盘保留量不能为负数	CPU, memory and temp space quotas must be greater than zero; reserved disk cannot be negative
+Cloud 地址交付需配置输出 GCS 路径	Cloud address delivery requires an output GCS path
+Cloud 资源读取需配置 Google Bearer 凭证	Reading Cloud resources requires a Google Bearer credential
+Cron执行表达式不能为空	The cron expression must not be empty
+Cron执行表达式不能超过255个字符	The cron expression must not exceed 255 characters
+DMC 不支持显式生成音频开关	DMC does not support an explicit generate-audio switch
+DMC 仅支持静态图片	DMC supports static images only
+DNS 解析到私有地址	DNS resolved to a private address
+DOCX XML 内容无效	Invalid DOCX XML content
+DOCX XML 内容无效或超过限制	DOCX XML content is invalid or exceeds the limit
+DOCX 内容结构超过限制	DOCX content structure exceeds the limit
+DOCX 压缩条目过多	Too many DOCX archive entries
+DOCX 正文结构超过限制	DOCX body structure exceeds the limit
+DOCX 缺少正文	The DOCX has no body
+DOCX 解压内容超过限制	DOCX decompressed content exceeds the limit
+DOCX 页数元数据无效	Invalid DOCX page count metadata
+FBX字符串越界	FBX string out of bounds
+FBX层级或节点数超限	FBX hierarchy or node count exceeds the limit
+FBX属性不完整	Incomplete FBX property
+FBX属性无效	Invalid FBX property
+FBX属性类型不支持	Unsupported FBX property type
+FBX属性越界	FBX property out of bounds
+FBX属性长度不一致	FBX property length mismatch
+FBX数组无效	Invalid FBX array
+FBX数组超限	FBX array exceeds the limit
+FBX文件头无效	Invalid FBX file header
+FBX文本块不完整	Incomplete FBX text block
+FBX节点不完整	Incomplete FBX node
+FBX节点长度无效	Invalid FBX node length
+FBX解析未前进	FBX parsing did not advance
+FFmpeg不可用	FFmpeg unavailable
+FFmpeg未配置	FFmpeg is not configured
+FFmpeg校验被中断	FFmpeg verification was interrupted
+FFmpeg校验超时	FFmpeg verification timed out
+GLB JSON分块无效	Invalid GLB JSON chunk
+GLB JSON分块重复	Duplicate GLB JSON chunk
+GLB 内部对象不能循环或重复挂载	GLB internal objects cannot be cyclic or mounted twice
+GLB 内部对象目录存在循环	The GLB internal object tree has a cycle
+GLB 内部对象索引无效	Invalid GLB internal object index
+GLB 内部对象超过预演编辑限制	GLB internal objects exceed the previz editing limit
+GLB 动画片段不属于当前模型	The GLB animation clip does not belong to the current model
+GLB 子对象不属于当前模型，请核对模型版本	The GLB sub-object does not belong to the current model, check the model version
+GLB 子对象超出当前采用范围	The GLB sub-object is outside the current adoption scope
+GLB 子树为空	Empty GLB subtree
+GLB 子树重复	Duplicate GLB subtree
+GLB 局部对象标识无效	Invalid GLB local object identifier
+GLB 局部编辑超出上限	GLB local edits exceed the limit
+GLB 机位不属于当前模型	The GLB camera does not belong to the current model
+GLB 机位标识编码无效	Invalid GLB camera identifier encoding
+GLB 枢轴不在选择范围	The GLB pivot is outside the selection
+GLB二进制分块重复	Duplicate GLB binary chunk
+GLB包含不支持的分块	The GLB contains an unsupported chunk
+GLB包含未知分块	The GLB contains an unknown chunk
+GLB头或长度无效	Invalid GLB header or length
+GLB头无效	Invalid GLB header
+GLB版本或长度无效	Invalid GLB version or length
+GLB缺少JSON分块	The GLB is missing its JSON chunk
+GZIP压缩失败	GZIP compression failed
+GZIP解压失败	GZIP decompression failed
+HTTPS域名不能相同	The HTTPS domains must differ
+HTTP流式响应类型无效	Invalid HTTP streaming response type
+HTTP错误响应类型无效	Invalid HTTP error response type
+HmacSHA256 计算失败	HmacSHA256 calculation failed
+IMS未配置	IMS is not configured
+JSON 输出必须声明明确的业务契约	JSON output must declare an explicit business contract
+Key名称无效	Invalid key name
+MIME类型过长	MIME type is too long
+MTL贴图引用为空	Empty MTL texture reference
+MTL贴图选项无法确认完整依赖	Cannot confirm all dependencies of the MTL texture options
+MiniMax H3 Image 提示词须为 1 至 32000 个字符	MiniMax H3 Image prompt must be 1 to 32000 characters
+MiniMax H3 Image 支持 JPEG、PNG 和 WebP	MiniMax H3 Image supports JPEG, PNG and WebP
+MiniMax H3 Image 流式响应仅支持 URL	MiniMax H3 Image streaming responses support URL only
+MiniMax 图片响应过大	The MiniMax image response is too large
+MiniMax 图片流未返回可信终态	The MiniMax image stream returned no trustworthy final state
+MiniMax 密钥未配置	MiniMax key is not configured
+MiniMax 提示词增强模型无效	Invalid MiniMax prompt enhancement model
+MiniMax 视频再生成仅支持标准 H3	MiniMax video regeneration supports standard H3 only
+MiniMax 视频再生成模式无效	Invalid MiniMax video regeneration mode
+MiniMax地址未配置	MiniMax address is not configured
+Mureka参考音频格式不支持	Unsupported Mureka reference audio format
+Mureka配乐素材体积超过限制	Mureka scoring source material exceeds the size limit
+Music 3.0不支持翻唱参考参数	Music 3.0 does not support cover reference parameters
+O2不支持此音频操作	O2 does not support this audio operation
+O2不支持音色或旋律ID	O2 does not support voice or melody IDs
+OBJ根模型缺少可渲染面	The OBJ root model has no renderable faces
+OBJ缺少顶点数据	The OBJ has no vertex data
+Ogg Opus 输出的采样率必须为 48000 Hz	Ogg Opus output requires a 48000 Hz sample rate
+Omni 不支持独立参考音频	Omni does not support standalone reference audio
+Omni 能力配置不完整	Incomplete Omni capability configuration
+OpenID不能为空	OpenID must not be empty
+PATCH 操作必须提供 JSON 对象 payload	A PATCH operation must provide a JSON object payload
+PDF 解析精度须为 auto、low 或 high	PDF parsing precision must be auto, low or high
+PDF 页数超过限制	PDF page count exceeds the limit
+PNG 不支持输出压缩参数	PNG does not support output compression parameters
+PPTX内容标识缺失	PPTX content identifier missing
+PRICING_COVERAGE_REQUIRED: 托管工具计费未覆盖	PRICING_COVERAGE_REQUIRED: hosted tool billing is not covered
+RE2模式无效或使用了不支持的语法	Invalid RE2 pattern or unsupported syntax
+RSA公私钥均需要提供，公钥加密，私钥解密。	RSA requires both keys: public key encrypts, private key decrypts.
+RSA加密失败	RSA encryption failed
+RSA解密失败	RSA decryption failed
+RSA需要传入公钥进行加密	RSA encryption requires a public key
+RSA需要传入私钥进行解密	RSA decryption requires a private key
+Redis消息队列暂未实现，请选择 RocketMQ	The Redis message queue is not implemented yet, choose RocketMQ
+Relay API 地址无法访问	Cannot reach the Relay API address
+Relay 地址已更新，请刷新后重试	The Relay address was updated, please refresh and retry
+Relay 未返回当前 Key 的剩余额度	The Relay did not return the remaining quota of the current key
+Runtime Agent未删除	The Runtime Agent has not been deleted
+Runtime Agent身份已并发变更	The Runtime Agent identity was changed concurrently
+Run不存在或无权访问	Run not found or access denied
+SEO 密钥初始化失败	Failed to initialize the SEO key
+SEO 密钥加密要求配置至少 16 位的 AID_SEO_SECRET_KEY 或 TOKEN_SECRET	SEO key encryption requires AID_SEO_SECRET_KEY or TOKEN_SECRET of at least 16 characters
+SEO 提交任务已中断	The SEO submission task was interrupted
+SEO 提交任务正在执行，请稍后重试	The SEO submission task is running, please retry shortly
+SEO 配置不能为空	SEO configuration must not be empty
+SEO 页面不存在	SEO page not found
+SEO 页面提供器不能占用系统来源类型	An SEO page provider cannot use a system source type
+SEO 页面提供器缺少来源类型	The SEO page provider is missing a source type
+SEO 页面摘要生成失败	Failed to generate the SEO page digest
+SHA-256 不可用	SHA-256 unavailable
+SKU编码无效	Invalid SKU code
+SM2公私钥均需要提供，公钥加密，私钥解密。	SM2 requires both keys: public key encrypts, private key decrypts.
+SM2需要传入公钥进行加密	SM2 encryption requires a public key
+SM2需要传入私钥进行解密	SM2 decryption requires a private key
+SM4没有获得秘钥信息	No SM4 key provided
+SOURCE_CORRUPT: 源码版本校验失败	SOURCE_CORRUPT: source version verification failed
+SRT 字幕为空	The SRT subtitles are empty
+SRT 字幕序号或内容无效	Invalid SRT cue number or content
+SRT 字幕必须使用 UTF-8 编码	SRT subtitles must be UTF-8 encoded
+SRT 字幕时间轴格式无效	Invalid SRT timeline format
+SRT 字幕时间轴重叠、超出视频或分句超过 15 秒	SRT timelines overlap, exceed the video, or a cue is longer than 15 seconds
+Seedream 5.5 不支持此画面比例	Seedream 5.5 does not support this aspect ratio
+Seedream 5.5 图层拆分最大输出张数须在 2 到 100 之间	Seedream 5.5 layer separation max outputs must be between 2 and 100
+Seedream 5.5 尺寸需为 1K、1.5K、2K 或符合像素和比例范围的宽x高	Seedream 5.5 size must be 1K, 1.5K, 2K or a width x height within the pixel and ratio limits
+Seedream 5.5 普通生图仅支持单张输出	Seedream 5.5 standard image generation supports a single output only
+Seedream 5.5 背景类型无效	Invalid Seedream 5.5 background type
+Seedream 5.5 输出格式仅支持 PNG 或 JPEG	Seedream 5.5 output format supports PNG or JPEG only
+Skill 不可用	Skill unavailable
+Skill 不存在或无权编辑	Skill not found or no permission to edit
+Skill 参考资源超过上下文上限	Skill reference resources exceed the context limit
+Skill 可执行版本不可用	No executable Skill version available
+Skill 固定版本缺失	Pinned Skill version missing
+Skill 模型已变化，请重新校验	The Skill model has changed, please validate again
+Skill 模型已变化，请重新选择版本	The Skill model has changed, please select a version again
+Skill 状态无效	Invalid Skill status
+Skill 草稿不存在	Skill draft not found
+Skill 草稿已变化	The Skill draft has changed
+Skill 草稿校验失败	Skill draft validation failed
+Skill 输入未通过契约校验	Skill input failed contract validation
+Skill 输出不是合法 JSON	Skill output is not valid JSON
+Skill 输出不符合已发布的 outputSchemaJson	Skill output does not match the published outputSchemaJson
+Skill 输出为空	Skill output is empty
+Skill 输出类型不可用	Skill output type unavailable
+Skill 输出超过可保存长度，未截断或标记成功	Skill output exceeds the storable length; it was not truncated or marked successful
+Skill 默认模型已停用，请刷新目录并明确选择其他模型	The default Skill model is disabled, refresh the catalog and choose another model
+Skill不属于当前场景的已发布依赖	The Skill is not a published dependency of this scene
+Skill主文件重复	Duplicate Skill main file
+Skill入口不可用	Skill entry point unavailable
+Skill包资源不完整	Incomplete Skill package resources
+Skill包身份不匹配	Skill package identity mismatch
+Skill原草稿回执绑定无效	Invalid Skill original draft receipt binding
+Skill参考资源重复或路径无效	Duplicate or invalid Skill reference resource path
+Skill可见性无效	Invalid Skill visibility
+Skill可见性错误	Wrong Skill visibility
+Skill固定版本无效	Invalid pinned Skill version
+Skill固定版本未被当前批准计划接纳	The pinned Skill version is not accepted by the currently approved plan
+Skill封面上传失败	Skill cover upload failed
+Skill封面尺寸或内容无效	Invalid Skill cover size or content
+Skill封面文件无效	Invalid Skill cover file
+Skill封面格式与内容不一致	Skill cover format does not match its content
+Skill封面格式无效	Invalid Skill cover format
+Skill封面读取失败	Failed to read the Skill cover
+Skill尚未发布	The Skill is not published yet
+Skill工具数据无效	Invalid Skill tool data
+Skill工具调用身份无效	Invalid Skill tool caller identity
+Skill归档包摘要重复	Duplicate Skill archive package digest
+Skill归档目录不可用	Skill archive directory unavailable
+Skill归档缓存身份冲突	Skill archive cache identity conflict
+Skill归档路径无效	Invalid Skill archive path
+Skill旧版本缺少SKILL.md，请重新发布版本	The old Skill version has no SKILL.md, please publish the version again
+Skill模型查询目标无效	Invalid Skill model query target
+Skill模型配置不可用	Skill model configuration unavailable
+Skill版本不可访问	Skill version not accessible
+Skill版本包摘要算法无效	Invalid Skill version package digest algorithm
+Skill版本包身份不匹配	Skill version package identity mismatch
+Skill版本摘要无效	Invalid Skill version digest
+Skill版本无效	Invalid Skill version
+Skill版本缺少SKILL.md	The Skill version has no SKILL.md
+账号由主站登录统一管理	Accounts are managed by the main sign-in.
+需要完整访问权限	This needs full access.
+暂时无法核验购买记录，请稍后重试	Could not check your purchase just now. Try again in a moment.
+登录状态验证失败	Your sign-in could not be verified.
+该账号已停用	This account is disabled.
+账号创建失败	Account could not be created.
+操作失败，请稍后重试	Something went wrong. Please try again.
+任务执行异常	The task failed to run.
+提示词时间戳须为整数秒	Prompt timestamps must be whole seconds.
