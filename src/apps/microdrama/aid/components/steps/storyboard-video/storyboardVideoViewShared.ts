@@ -10,7 +10,7 @@ export function getPanelStoryboardVideo(
 ): StoryboardVideoPanelVideoItem | null {
   if (!panel) return null
   const list = Array.isArray(panel.videos) ? panel.videos : []
-  const fromVideos = list.find((v: any) => v.isStoryboardVideo) || null
+  const fromVideos = list.find((v) => v.isStoryboardVideo) || null
   if (fromVideos) return fromVideos
   const finalUrl = String(panel.finalVideoUrl ?? '').trim()
   if (!finalUrl) return null
