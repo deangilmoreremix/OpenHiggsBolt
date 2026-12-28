@@ -12,17 +12,15 @@ Built by `node scripts/build-video-metadata.mjs`. Full records (title, descripti
 | Brand | 1 | 0.2 | 0 | 0 | 1 | 1 |
 | Timeline Editor designs | 97 | 42.2 | 0 | 0 | 97 | 97 |
 | Timeline Editor library | 219 | 22.3 | 2 | 0 | 219 | 219 |
-| Scenes and transitions | 49 | 16.6 | 0 | 0 | 49 | 49 |
-| Caption styles | 32 | 16.0 | 0 | 0 | 32 | 32 |
 | Internal demo recordings | 11 | 25.4 | 0 | 11 | 11 | 11 |
-| **Total** | 494 | 600.2 | 2 | 16 | 421 | 494 |
+| **Total** | 413 | 567.5 | 2 | 16 | 340 | 413 |
 
-Tracked video files: 945. In scope: 494.
+Tracked video files: 945. In scope: 413.
 
 ## Left out
 
 - Imported demos: `public/media/`, `public/academy/`, `public/zackd/`, `public/motion-studio/`, `apps/`, `vendor/`, `docs/assets/`.
-- Personalization output: `public/landing/personalized*/`, `public/landing/before-after-personalize.mp4`, `public/landing/style-clips/`.
+- Personalization output: `public/landing/personalized*/`, `public/landing/before-after-personalize.mp4`, `public/landing/style-clips/`, `public/landing/caption-looks/`, `public/landing/design-looks/`.
 - Test fixtures and evidence clips: `docs/remotion-upgrade/`, `docs/motion-*/`, `scripts/`, `src/`, `.claude/`, `video/`.
 
 ## No written description
