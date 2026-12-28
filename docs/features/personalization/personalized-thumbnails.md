@@ -71,3 +71,14 @@ Both the free designer (Personalize > Brand font) and Video Outreach (thumbnail 
 Not ported (this repository has no equivalent libraries): the Bulk tab (needs the outreach draft and zip store), the cloud saved-designs client, found-pictures from website discovery, and the picture tools. See the remix-new-editor tracker for those.
 
 Checked in a real Chromium against this repository's designer mounted on its own (not inside the full Next.js app): marquee select, group, move by exactly the drag, Ctrl+wheel zoom, compare and restore, and an H.264 MP4 (600x338, 3 s, 36 frames) read back with ffprobe.
+
+## Video Outreach bundle parity (`npm run check:outreach-engine`)
+
+The Video Outreach bundle (`apps/video-outreach/src/features/personalization/components/social-publishing/thumbnail/designer/`) carries its own copy of the designer engine and panels. `scripts/outreach-engine-parity.mjs` classifies every `.ts`/`.tsx` file in both the host `designer/` and `designer/personalized/` folders (tests aside) and fails on any unclassified file:
+
+- **Shared** (76 files, including `model.ts`, `render.ts`, `exportImage.ts`, `designerAssets.ts`, `pictureTools.ts`, the panels the bundle mounts and all of `personalized/`): byte-identical to the host after mechanical rewrites only (import aliases to `@ohb/...`, plain-JS import paths, and the lime/cyan colour swap, because the bundle source is lime and `vite.config.mjs` recolours it). `--sync` rewrites them from the host.
+- **Adapters** (`ThumbnailDesigner.tsx`, `EditRegionPanel.tsx`, `personalized/emailHtml.ts`, `exportMedia.ts`, `qr.ts`): the bundle file must equal the host file plus a reviewed patch in `scripts/outreach-engine-adapters/`, so a host change near an adapter hunk fails the check instead of drifting. The reasons are in the script.
+- **Bundle-only** (`personalized/cloudClient.ts`) and **host-only** (`safeUrl.ts`, a test) files are listed with their reason. `src/shared/.../loadImageBlob.ts` is vendored byte-identically into the bundle.
+- The 30 template ids must be unique and identical in order, and match `remix-new-editor` when `REMIX_NEW_EDITOR` is set.
+
+Verified: the parity check passes, `npm run build:video-outreach` completes, the 449 host designer tests pass, and the bundle's own `ThumbnailDesigner` (built by Vite from the bundle files, outside the full studio page) in Chromium applied a template for a contact, exported a 1280x720 PNG and a 600x338 animated GIF. Not verified: the designer opened from inside the running Video Outreach studio page (it needs a signed-in session and a saved video).
