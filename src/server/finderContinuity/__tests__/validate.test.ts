@@ -99,6 +99,14 @@ describe('validateBusinessProfile', () => {
     expect(r.ok).toBe(true)
     if (r.ok) expect((r.value.savedProfile!.profile as { offers: unknown[] }).offers).toHaveLength(1)
   })
+  it('keeps the Video Pages origin marker (VP-012) but never an owner id or any other origin sent by the browser', () => {
+    const saved = { schemaVersion: 1, savedAt: stamp, depth: 'deep', host: 'acme.example', profile: { name: 'Acme' } }
+    const vp = validateBusinessProfile({ ...base, savedProfile: { ...saved, origin: 'video-pages', ownerId: 'user_someone' } })
+    expect(vp.ok && vp.value.savedProfile!.origin).toBe('video-pages')
+    expect(vp.ok && 'ownerId' in vp.value.savedProfile!).toBe(false)
+    const other = validateBusinessProfile({ ...base, savedProfile: { ...saved, origin: 'something-else' } })
+    expect(other.ok && 'origin' in other.value.savedProfile!).toBe(false)
+  })
   it('keeps only safe photo references with a saved profile, and an empty list when that is what was sent', () => {
     const good = { id: 'a', category: 'logo', url: 'https://acme.example/l.svg', sourcePage: 'https://acme.example/' }
     const saved = { schemaVersion: 1, savedAt: stamp, depth: 'deep', host: 'acme.example', profile: { name: 'Acme' }, assets: [good, { ...good, id: 'b', url: 'http://acme.example/x.png' }, { ...good, id: 'c', category: 'nope' }] }

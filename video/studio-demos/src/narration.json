@@ -1,5 +1,6 @@
 {
   "studios": {
+    "agentsdr": "SmartAgentSDR. Your AI sales rep, in one workspace. Keep your leads and companies together, run outreach by email, LinkedIn and WhatsApp, and follow every deal on the pipeline. The AI drafts the replies. You approve each one, unless auto send is on.",
     "image": "Image Studio. Describe a scene, choose a model and a ratio, and get images back in seconds. Add reference images when you want a specific look. Then download or reuse the result.",
     "cinema": "Cinema Studio. Describe the scene the way a cinematographer would, then set the camera, the lens and the look. Perfect for key art, mood boards and storyboard frames.",
     "ai-influencer": "AI Influencer Studio. Build a consistent virtual character by picking attributes instead of writing prompts. Shuffle for ideas, add your own detail, and generate the character you'll reuse everywhere.",
@@ -29,7 +30,10 @@
     "social-publishing": "Social Publishing. Post a finished video to your connected channels without leaving the studio. Write the title and description, choose the destination, and review before it goes out.",
     "go-ai-viral": "GO Viral. A searchable library of prompts behind videos that already work. Filter by category and model, copy any prompt, or open it in the studio that can run it.",
     "apps": "SmartVideo GO A I Apps. A collection of finished A I apps you can preview, organized by category. Search the catalog to find the one that fits your business.",
-    "smartwarmupai": "Smart Warm-up A I. Keep your email deliverability healthy by warming up your mailboxes automatically. See analytics, deliverability and every campaign from one dashboard."
+    "smartwarmupai": "Smart Warm-up A I. Keep your email deliverability healthy by warming up your mailboxes automatically. See analytics, deliverability and every campaign from one dashboard.",
+    "microdrama": "A I Micro Drama. Type one story idea, pick a style and a shape, and press generate. It writes the story, makes the frames and clips, and joins them into one short drama, on your own Moo A P I key. This is a sample run.",
+    "smartchat": "Smart Chat. Say what you want in plain words, and the agent edits the timeline for you. Then fine tune it by hand. It is not hosted for this site yet, and the replies here are scripted samples.",
+    "smartreports": "Smart Reports. Open a local business audit to see the grade, the key numbers, the strengths, the gaps and the next steps. Export it as P D F, Word, PowerPoint or Excel. The business shown is made up."
   },
   "tour": {
     "intro": "Every studio, in under three minutes.",

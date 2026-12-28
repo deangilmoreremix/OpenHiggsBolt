@@ -109,8 +109,8 @@ test.describe('SmartSales AI: a new customer starts with no demo content', () =>
 
     // Library: the Industries view is a catalogue to pick from, not someone's data; the scenarios view likewise. Neither shows past calls.
     await page.getByRole('tab', { name: 'Library' }).click();
-    await page.getByRole('tab', { name: 'Sales scenarios (40)' }).click();
-    await expect(page.locator('[data-scenario-card]')).toHaveCount(40);
+    await page.getByRole('tab', { name: 'Sales scenarios (56)' }).click();
+    await expect(page.locator('[data-scenario-card]')).toHaveCount(56);
     await expect(page.getByText(/Simulated training material|simulated/i).first()).toBeVisible();
     await page.context().close();
   });

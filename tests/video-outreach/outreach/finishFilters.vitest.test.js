@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { FINISH, normalizeFinish, finishFilters, finishWanted, audioWanted, pictureWanted, arrangement, arrangementGraph, finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '@vo/lib/outreach/finishFilters.js';
-import { finishArgs, needsFinish } from '@vo/lib/outreach/mediaTools.js';
+import { finishArgs, needsFinish, finishVideo } from '@vo/lib/outreach/mediaTools.js';
 import { blankEdit, normalizeEdit, hasRenderableEdits, toOutputTime } from '@vo/lib/outreach/editTools.js';
 
 describe('finishFilters', () => {
@@ -194,5 +194,73 @@ describe('split, reorder and freeze frame', () => {
     expect(stepTime(5.99, 1, { fps: 30, duration: 6 })).toBe(5.967);
     expect(frameReadout(1.04, 25)).toBe('frame 26 \u00b7 1.04 s');
     expect(frameReadout(1, undefined)).toBe('frame 30 \u00b7 1.00 s');
+  });
+});
+
+// VO-06: a voiceover that spans a part boundary must stay whole after a reorder or a freeze frame, so it is mixed AFTER the arrangement.
+import { voiceoverMixGraph } from '@vo/lib/outreach/mediaTools.js';
+import { voiceoversAfterFinish, editProject, normalizeEdit, blankEdit } from '@vo/lib/outreach/editTools.js';
+
+describe('voiceovers are mixed after the finishing pass', () => {
+  const vos = [{ at: 1, volume: 1 }, { at: 3.5, volume: 0.5 }];
+  const graphOf = (a) => a[a.indexOf('-filter_complex') + 1];
+  it('without voiceovers the arguments are exactly what they were', () => {
+    expect(finishArgs({ louder: true, duration: 6, finish: { segments: [[3, 6], [0, 3]] } })).toEqual(finishArgs({ louder: true, duration: 6, finish: { segments: [[3, 6], [0, 3]] }, voiceovers: [] }));
+  });
+  it('arranged parts: the mix comes after the concat, each voiceover is delayed to its time on the FINISHED timeline and padded', () => {
+    const a = finishArgs({ duration: 6, finish: { segments: [[3, 6], [0, 3]], freeze: { at: 3, hold: 1 } }, voiceovers: vos });
+    const g = graphOf(a);
+    expect(g.indexOf('concat=')).toBeLessThan(g.indexOf('amix='));
+    expect(g).toContain('[1:a]'); expect(g).toContain('adelay=1000|1000'); expect(g).toContain('adelay=3500|3500'); expect(g).toContain('volume=0.5');
+    expect((g.match(/apad\[vo/g) || []).length).toBe(2);
+    expect(g).toMatch(/amix=inputs=3:duration=first:dropout_transition=0,volume=3/);
+    expect(a.filter((x) => x === '-i')).toHaveLength(3); expect(a).toContain('vo0.bin'); expect(a).toContain('vo1.bin');
+    expect(a).toContain('[aout]'); expect(a).not.toContain('-shortest');
+  });
+  it('loudness is applied to the mix, after it', () => {
+    const g = graphOf(finishArgs({ louder: true, duration: 6, finish: { segments: [[3, 6], [0, 3]] }, voiceovers: vos }));
+    expect(g.indexOf('amix=')).toBeLessThan(g.indexOf('loudnorm='));
+  });
+  it('a video without sound gets the voiceovers alone, cut at the picture length', () => {
+    const a = finishArgs({ duration: 6, hasAudio: false, finish: { segments: [[3, 6], [0, 3]] }, voiceovers: [vos[0]] });
+    expect(graphOf(a)).toMatch(/amix=inputs=1:duration=longest/); expect(a).toContain('-shortest'); expect(a).toContain('[aout]');
+  });
+  it('a speed change alone (no parts) also mixes after the pass, and the picture is not re-encoded when it is not touched', () => {
+    const a = finishArgs({ duration: 6, finish: { speed: 2 }, voiceovers: [vos[0]] });
+    expect(graphOf(a)).toContain('atempo=2'); expect(graphOf(a).indexOf('atempo')).toBeLessThan(graphOf(a).indexOf('amix'));
+    const plain = finishArgs({ louder: true, voiceovers: [vos[0]] });
+    expect(plain).toEqual(expect.arrayContaining(['-map', '0:v', '-c:v', 'copy']));
+  });
+  it('voiceoverMixGraph ends in [aout]', () => { expect(voiceoverMixGraph(vos, { base: '[a1]' }).at(-1)).toMatch(/\[aout\]$/); });
+  it('the editor only defers them when the pass changes the timeline, and then leaves them out of the render project', () => {
+    const base = { audio: { voiceovers: [{ id: 'v', src: 'https://x/vo.wav', at: 1, duration: 3, volume: 1 }] } };
+    expect(voiceoversAfterFinish(base)).toBe(false);
+    expect(voiceoversAfterFinish({ ...base, finish: { segments: [[0, 2], [4, 6]] } })).toBe(true);
+    expect(voiceoversAfterFinish({ ...base, finish: { freeze: { at: 2, hold: 1 } } })).toBe(true);
+    expect(voiceoversAfterFinish({ ...base, finish: { speed: 1.5 } })).toBe(true);
+    expect(voiceoversAfterFinish({ finish: { speed: 1.5 } })).toBe(false); // no voiceovers
+    const edit = { ...normalizeEdit(blankEdit()), ...base, finish: { segments: [[0, 2], [4, 6]] } };
+    const main = { src: 'm.mp4', duration: 20, width: 1280, height: 720 };
+    const names = (p) => p.project.tracks.map((t) => t.name);
+    expect(names(editProject({ main, edit }))).toContain('Voiceover');
+    expect(names(editProject({ main, edit, deferVoiceovers: true }))).not.toContain('Voiceover');
+  });
+});
+
+describe('finishVideo with voiceovers (fake FFmpeg)', () => {
+  const fakeFf = () => { const files = {}; const calls = []; return { files, calls, on() {}, terminate() {}, writeFile: async (n, d) => { files[n] = d; }, readFile: async () => new Uint8Array([1, 2, 3]), exec: async (a) => { calls.push(a); return 0; } }; };
+  const vo = (src, at = 1) => ({ src, at, volume: 1, name: 'v' });
+  it('fetches each voiceover into FFmpeg and passes them to the mix', async () => {
+    const ff = fakeFf(); const fetch = async () => ({ ok: true, arrayBuffer: async () => new Uint8Array([9, 9]).buffer });
+    await finishVideo(new Blob(['x'], { type: 'video/mp4' }), { finish: { segments: [[1, 2], [0, 1]] }, duration: 3, voiceovers: [vo('https://x/a.wav')], deps: { ffmpeg: ff, fetch } });
+    expect(ff.files['vo0.bin']).toBeTruthy();
+    expect(ff.calls.at(-1)).toContain('vo0.bin'); expect(ff.calls.at(-1).join(' ')).toContain('amix=');
+  });
+  it('a voiceover that cannot be fetched is left out with a notice; the rest of the edit still finishes', async () => {
+    const ff = fakeFf(); const notes = [];
+    const fetch = async (u) => (u.includes('bad') ? { ok: false, status: 404 } : { ok: true, arrayBuffer: async () => new Uint8Array([1]).buffer });
+    await finishVideo(new Blob(['x'], { type: 'video/mp4' }), { finish: { segments: [[1, 2], [0, 1]] }, duration: 3, voiceovers: [vo('https://x/bad.wav'), vo('https://x/ok.wav', 2)], onNotice: (m) => notes.push(m), deps: { ffmpeg: ff, fetch } });
+    expect(notes.join(' ')).toMatch(/could not be read/);
+    const args = ff.calls.at(-1); expect(args).toContain('vo1.bin'); expect(args).not.toContain('vo0.bin'); expect(args.join(' ')).toContain('amix=inputs=2');
   });
 });

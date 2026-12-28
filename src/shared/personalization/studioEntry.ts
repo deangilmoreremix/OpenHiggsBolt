@@ -22,6 +22,7 @@ import {
   createElement,
   useCallback,
   useContext,
+  useRef,
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
@@ -275,6 +276,7 @@ export function useStudioPersonalize(): {
   result: GenerationResult | null
 } {
   const { openPersonalize, isOpen, result } = useDemoPersonalize()
+  const latestOpen = useRef(0)
 
   // `useSmartVideoAccess()` already degrades to a permissive no-op when its
   // provider is missing, but the context is read directly here so the
@@ -294,6 +296,7 @@ export function useStudioPersonalize(): {
       }
 
       const hosted = isBrowserOnlyUrl(options.media.url)
+      const ticket = ++latestOpen.current
 
       const run = async (opts: StudioPersonalizeOptions) => {
         const source = buildStudioPersonalizeSource(opts)
@@ -317,6 +320,8 @@ export function useStudioPersonalize(): {
           toast.error('Could not upload this for personalizing. Save or upload it first, then try again.')
           return undefined
         }
+        // A newer Personalize click happened while this one uploaded: do not replace what the user opened since.
+        if (ticket !== latestOpen.current) return undefined
         const poster = isHostedHttps(options.media.poster) ? options.media.poster : null
         return run({ ...options, media: { ...options.media, url, poster } })
       }

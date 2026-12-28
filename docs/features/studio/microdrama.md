@@ -17,7 +17,7 @@ Turns a story idea, or your own scene script, into a short drama. It writes the 
 
 ## Where it lives
 
-Studio menu, Video & Audio, Ready-made formats: `/studio/microdrama`. Needs sign-in, a saved MuAPI key and the deployed gateway.
+Studio menu, Ready-Made Formats: `/studio/microdrama`. Needs sign-in, a saved MuAPI key and the deployed gateway.
 
 ## Key code paths
 

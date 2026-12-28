@@ -297,7 +297,9 @@ describe('LandingPagePickerModal: Use saved profile (no new read)', () => {
     expect(q('[data-reused-profile]')?.textContent).toMatch(/approve/i)
     expect(Array.from(document.body.querySelectorAll('input')).some((i) => i.value === 'Acme Plumbing')).toBe(true)
     expect(Array.from(document.body.querySelectorAll('button')).some((b) => b.textContent === 'Approve and see designs')).toBe(true)
-    expect(fetchSpy).not.toHaveBeenCalled()
+    // Only the owner's own account copies (saved clients, saved library) may be touched; no website is read.
+    const urls = fetchSpy.mock.calls.map((c: any[]) => String(c[0]))
+    expect(urls.every((u: string) => u.includes('/api/personalization/business-profiles') || u.includes('/api/landing-pages/library'))).toBe(true)
     vi.unstubAllGlobals()
   })
   it("never offers another user's profile or another site's", async () => {

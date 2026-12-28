@@ -10,11 +10,13 @@ afterEach(() => cleanup());
 const tab = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));
 
 describe('SmartChat demo page', () => {
-  it('the route file mounts the demo with this app\u2019s own links and cyan accent, and the component matches remix-new-editor\u2019s copy', () => {
+  it('the route file mounts the demo with this app\u2019s own links, cyan accent and header image, and the component matches remix-new-editor\u2019s copy', () => {
     const page = fs.readFileSync(path.join(process.cwd(), 'app/smartchat-demo/page.tsx'), 'utf8');
     expect(page).toContain('openUrl="/studio/smartchat"');
     expect(page).toContain('aboutUrl="/studios/smartchat/"');
     expect(page).toContain('accent="#22d3ee"');
+    expect(page).toContain('headerSrc="/smartchat/header.webp"');
+    expect(fs.existsSync(path.join(process.cwd(), 'public/smartchat/header.webp'))).toBe(true);
     const sibling = path.join(process.cwd(), '..', 'remix-new-editor', 'src/components/smartchat-demo/SmartChatDemo.tsx');
     if (fs.existsSync(sibling)) expect(fs.readFileSync(path.join(process.cwd(), 'src/smartchat/SmartChatDemo.tsx'), 'utf8')).toBe(fs.readFileSync(sibling, 'utf8'));
   });
@@ -25,6 +27,16 @@ describe('SmartChat demo page', () => {
     expect(screen.getByTestId('demo-banner').textContent).toMatch(/Nothing is uploaded, edited, generated or exported/i);
     expect(screen.getAllByRole('link', { name: 'Open SmartChat' })[0].getAttribute('href')).toBe('/x-open');
     expect(screen.getByRole('link', { name: 'About SmartChat' }).getAttribute('href')).toBe('/x-about/');
+  });
+
+  it('shows the AI header image with the title over it, and a plain title without one', () => {
+    const { unmount } = render(<SmartChatDemo headerSrc="/h.webp" />);
+    expect(screen.getByTestId('demo-header').getAttribute('style')).toContain('/h.webp');
+    expect(screen.getAllByRole('heading', { level: 1 }).length).toBe(1);
+    unmount();
+    render(<SmartChatDemo />);
+    expect(screen.queryByTestId('demo-header')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Try SmartChat');
   });
 
   it('chat: each message adds a reply and moves the sample timeline; the finished edit matches the real run', () => {

@@ -12,7 +12,8 @@
  *
  * Nothing here reads another contact, fetches anything or evaluates strings as code.
  */
-import { contrastRatio, safeImageUrl } from '../templates.js';
+import { contrastRatio, isCalendarUrl, safeImageUrl } from '../templates.js';
+import { checkoutHref } from './sales.js';
 import { componentsOf, getAt } from './profilePatch.js';
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -35,6 +36,7 @@ export function sanitizeVariant(raw) {
   const out = {
     headline: clip(r.headline, 160), subhead: clip(r.subhead, 300), ctaLabel: clip(r.ctaLabel, 60),
     logo: safeImageUrl(r.logo), accent: HEX6.test(r.accent || '') ? String(r.accent).toLowerCase() : '',
+    bookingUrl: isCalendarUrl(r.bookingUrl) ? clip(r.bookingUrl, 2048) : '', purchaseUrl: checkoutHref(clip(r.purchaseUrl, 2048)),
     heroImage: safeImageUrl(r.heroImage), video: VIDEO_EXT.test(https(r.video)) ? https(r.video) : '',
     offer: offer && offer.name ? offer : null,
     products: (Array.isArray(r.products) ? r.products : []).map(card).filter((c) => c && c.approved).map(({ approved, ...c }) => c).slice(0, VARIANT_LIMITS.products),
@@ -105,6 +107,24 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
     if (expired(v.offer.endsAt, now)) fallbacks.push('offer (ended)');
     else if (bar) { bar.props.text = v.offer.terms ? `${v.offer.name} — ${v.offer.terms}` : v.offer.name; applied.push('offer'); } else fallbacks.push('offer');
   }
+  // The business's own booking / checkout link replaces ONLY a link on the page that already is a calendar / hosted-checkout link
+  // (never a plain button, a form or an anchor), so a stored variant cannot send a visitor anywhere new.
+  const swapLinks = (value, test, to) => {
+    let n = 0;
+    const walk = (node) => {
+      if (Array.isArray(node)) { node.forEach(walk); return; }
+      if (!node || typeof node !== 'object') return;
+      Object.keys(node).forEach((k) => {
+        const val = node[k];
+        if (typeof val === 'string' && /^(url|href|link|ctaUrl|buttonUrl|viewerCtaUrl|bookingUrl|checkoutUrl)$/i.test(k) && test(val.trim()) && val.trim() !== to) { node[k] = to; n += 1; }
+        else if (val && typeof val === 'object') walk(val);
+      });
+    };
+    walk(value);
+    return n;
+  };
+  if (v.bookingUrl) { if (swapLinks([data.content, data.zones], isCalendarUrl, v.bookingUrl)) applied.push('booking link'); else fallbacks.push('booking link (this page has no calendar button)'); }
+  if (v.purchaseUrl) { if (swapLinks([data.content, data.zones], (u) => !!checkoutHref(u), v.purchaseUrl)) applied.push('purchase link'); else fallbacks.push('purchase link (this page has no checkout button)'); }
   const cards = comps.filter((c) => c.type === 'FeaturesCard');
   let ci = 0;
   const fill = (list, label) => {
@@ -194,5 +214,32 @@ export const deviceFor = (width) => { const w = Number(width) || 0; return w > 0
 
 /** Whether a contact variant still matches the profile revision it was approved against (VP-056 revocation/refresh). */
 export const variantStale = (variant, profileRevision) => !!variant?.approvedProfileRevision && Number(profileRevision) > variant.approvedProfileRevision;
+
+/**
+ * URLs of pictures the page's own saved business profile lists but the owner has NOT approved and rights-cleared
+ * (not approved, rejected, broken, or rights other than owned/licensed). Read from config.businessProfile (or the older
+ * config.imports.profile). A variant must never carry one of these into public output.
+ */
+export function unapprovedAssetUrls(config) {
+  const profile = config?.businessProfile || config?.imports?.profile;
+  const assets = Array.isArray(profile?.assets) ? profile.assets : [];
+  const bad = new Set();
+  for (const a of assets) {
+    if (!a || typeof a !== 'object') continue;
+    const ok = a.approved === true && !a.rejected && !a.broken && ['owned', 'licensed'].includes(a.rights);
+    if (!ok) for (const u of [a.url, a.previewUrl, a.key]) if (typeof u === 'string' && u) bad.add(u);
+  }
+  return bad;
+}
+
+/** Drop logo, hero, video and card pictures whose URL is in `blocked`. Returns a new sanitized variant. */
+export function stripUnapprovedAssets(variantRaw, blocked) {
+  const v = sanitizeVariant(variantRaw);
+  if (!blocked || !blocked.size) return v;
+  const out = { ...v };
+  for (const k of ['logo', 'heroImage', 'video']) if (out[k] && blocked.has(out[k])) delete out[k];
+  for (const k of ['products', 'services']) if (out[k]) { out[k] = out[k].map((c) => (c.image && blocked.has(c.image) ? { ...c, image: '' } : c)).map((c) => Object.fromEntries(Object.entries(c).filter(([, x]) => x))); }
+  return out;
+}
 
 export { getAt };

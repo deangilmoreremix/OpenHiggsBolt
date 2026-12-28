@@ -8,10 +8,12 @@ const studio = read('apps/video-outreach/src/components/OutreachStudio.js')
 const recorder = read('apps/video-outreach/src/components/modals/RecorderModal.jsx')
 
 describe('recorder noise removal: one switch, one live engine', () => {
-  it('has exactly one noise switch plus its strength slider, wired to the existing denoise stream', () => {
+  it('has exactly one noise switch plus its strength slider, wired to the existing denoise worklet through the one-context live chain', () => {
     expect((recorder.match(/sw\('reduceNoise'/g) || []).length).toBe(1)
     expect((recorder.match(/data-audio-amount="reduceNoiseAmount"/g) || []).length).toBe(1)
-    expect(recorder).toMatch(/denoiseSources\(sources, \{ amount: this\.audio\.reduceNoiseAmount/)
+    // the take's gain, noise removal and leveler run in one AudioContext (liveChain.js), whose noise stage is the existing RNNoise worklet from denoiseStream.js
+    expect(recorder).toMatch(/buildLiveChains\(sources, this\.audio/)
+    expect(read('apps/video-outreach/src/lib/recorder/liveChain.js')).toMatch(/attachDenoise.*amount: settings\.reduceNoiseAmount/s)
     expect(recorder).not.toMatch(/sw\('rnnoise'|rnnoiseSources|rnnoiseStops/)
   })
   it('does not carry a second live noise engine', () => {

@@ -9,6 +9,7 @@
     "highlightsTimeline": "Highlights Timeline",
     "matches": "{count} Matches",
     "extractedVideoClips": "Extracted Video Clips",
+    "closePreview": "Close preview",
     "aspectRatioLabel": "Aspect Ratio: {ratio}",
     "originalVideoPlayer": "Original Video Player"
   },
