@@ -317,3 +317,11 @@ Branch `claude/sleepy-carson-v83qg0` (not pushed by this pass). Stand-ins are no
 - **Submission id readiness.** `src/lib/landingPages/__tests__/submissionIdMigration.test.js` wraps the in-memory database so `submission_id` / `attribution` answer as missing columns (42703 / 42P10) and checks the old-shape insert, the resend check, the Leads list read and the migrated behaviour. No code change was needed: `leadStore.js` and `leadsHeat.js` already degrade.
 - **Files to port to remix-new-editor:** `src/apps/video-pages/LeadsTab.tsx` (button label only), the two tests above, `scripts/e2e-video-pages/features-offer-clock.cjs`, and the `offer-clock` entry in `scripts/e2e-video-pages/run.sh`. The offer logic itself is the same file in both repos if the earlier parity ports were done.
 
+
+## Task 07 bulk
+Branch `claude/sleepy-carson-v83qg0` (not pushed by this pass). Stand-ins are not production; no migration; analytics code untouched.
+
+- **Reused (already working):** campaign batches with Cancel / Resume / Retry and concurrency of 5 (VP-122), saved-profile to variant mapping, per-prospect approval, manual-edit preservation, sender CTA/booking untouched, Turn link off/on (revoke), CSV importer into the panel, Copy link and Preview.
+- **Implemented:** `screenProspects` (duplicates by website/name/existing contact, invalid rows, Ready vs Needs information with what is missing, "left out" list), `bulkCounts` line (selected / ready / completed / need attention / failed), Copy all links, Export links CSV as name, business, link, status (no e-mail; replaces the old e-mail-bearing export on the Contacts tab), New link (regenerate: `regenerateContactLink` + `/regenerate` route + `api.js`).
+- **Files to port to remix-new-editor:** `src/lib/landingPages/enhance/campaign.js` (the new functions at the end), `src/apps/video-pages/CampaignPanel.tsx` and `ContactsTab.tsx` (screened candidates, counts line, copy all, status CSV, New link), `src/lib/landingPages/server/contactVariantAdmin.js` (`regenerateContactLink`), `app/api/landing-pages/[id]/contacts/[contactId]/regenerate/route.ts`, `api.js` (`regenerateContactLink`), tests `enhanceBulkSelection.test.js` and the regenerate case in `serverContactVariant.test.js`, spec `features-t07-bulk.cjs` (+ `run.sh`, README).
+- **Required migrations:** none. **Deployment dependency:** none new.
