@@ -417,3 +417,42 @@ Wording: it **measures and coaches**; it does not correct eye contact. The pixel
 ### Limits left
 Real-face thresholds and calibration quality are unverified. The Remotion Recorder studio has the teleprompter Width setting but no live coach. The coach reads the camera on the main thread with the CPU delegate. The consent in the recorder is an inline panel and in the Checks card a browser confirm box (remix-new-editor uses its own dialog for both). Calibration and the report do not know about glasses or glare.
 
+
+
+## VO-09 gap C: greeting vs mouth check (OpenHiggsBolt)
+
+Feature page: `docs/features/studio/video-outreach-greeting-mouth-check.md`. Levels: unit / build / browser (synthetic: a still portrait, a tone-burst greeting, no GPU) / **real talking face (none)** / production (**none**).
+
+Wording: it **checks whether the greeting would play over a moving mouth**; it measures and advises. It does not lip-sync, does not change a pixel, and does not touch the optional paid MuAPI lip-sync (shown as information only, never blocked or switched on). Every figure is "estimated".
+
+### Added (new modules; two small edits to shared files)
+
+| File | What it does |
+|---|---|
+| `src/lib/outreach/mouthCheck.js` | Pure. Mouth activity series, light smoothing, per-take normalisation, "visibly talking" decision, RMS speech envelope (20 ms hop), correlation, verdict, `mouthAdvice(verdict)` returning option ids `['name-card','cover','rerecord-name','paid-lipsync']` for the integrator to wire (empty unless risky) |
+| `src/lib/recorder/mouthScan.js` | Reads only the greeting window (10 frames a second, at most 10 s) with the shared Face Landmarker in `eyeLandmarker.js` (reuses `videoSeeker` and `faceFromReading` from `gazeLive.js`); decodes the greeting audio on the device; releases the model and the hidden video |
+| `src/components/outreach/MouthCheckSection.js` | The "Greeting vs mouth" section: button, same consent key and question as the gaze scan, verdict, timeline, safe options as text |
+| `EyeContactReport.js` (shared) | one import, one optional `mouth` option, one `appendChild` of the section before `return box` |
+| `OutreachStudio.js` (shared) | one `mouth: { getGreeting, getVideoSeconds, scan, loadGreeting }` option in the existing `createEyeCheck({...})` call (about line 1441) |
+
+### Formula and thresholds (constants exported from `mouthCheck.js`)
+- `raw = jawOpen*(1 - 0.5*mouthClose) + 0.4*max(mouthFunnel, mouthPucker)`; gaps of one frame are filled, then smoothed with weights 0.15/0.7/0.15 (light: at 10 fps a 4 Hz syllable rhythm is only 2.5 frames a cycle).
+- `lo`/`hi` = 10th/95th percentile of the scanned window; `range = hi - lo`; normalised `n = clamp((raw - lo) / max(range, 0.03), 0, 1)`. The 0.03 floor is the only absolute value: a still mouth is not stretched into fake movement.
+- Visibly talking = `range >= 0.03` and at least 20% of frames with `n >= 0.4` and `flux >= 0.15` (share of steps with `|dn| >= 0.12`).
+- Greeting envelope: RMS, 20 ms hop, 40 ms window, averaged over each frame slot, divided by its 95th percentile.
+- Agreement = best Pearson correlation of mouth and envelope over lags of -200..+200 ms, floored at 0, from at least 8 paired frames.
+- Verdict: **unknown** under 40% face coverage (never scored), no frames or too few; **ok** when not visibly talking, or agreement >= 0.6; **risky** when visibly talking and agreement < 0.6.
+- Limits of the score: a lag search lets some chance correlation in; a 10 fps sample cannot see fast closures; it says nothing about what was said.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| `mouthCheck.vitest.test.js` (17) and `MouthCheckSection.vitest.test.js` (9): talking correlated, talking uncorrelated, closed mouth, a slow open, no face, 36.7% vs 40% coverage, normalisation across takes and across voice loudness, lag tolerance, consent, advice ids, release | unit (synthetic series) |
+| Studio build `VITE_SUPABASE_URL=https://sb.test npx vite build` | build |
+| `scripts/e2e-outreach/recorder-vo09-mouth.cjs`: button, consent (accepted and declined), 20-frame window, "ok" verdict on a still portrait, model released (a second run requests the model again), nothing uploaded | browser (synthetic) |
+| jawOpen on real talking faces, "risky" on a real mouth, beards, glasses, side-on poses, threshold usability | **none** |
+| Production | **none** |
+
+### Limits left
+The "risky" display and the advice list were exercised only on synthetic series; the fake camera shows no person who talks. The check uses the one greeting on the Voice step, not each prospect's own. The option buttons (name card, cover, re-record the name) are not wired here: they render only if the studio passes a handler per option id (`options`), which the integrator does when those features exist.
