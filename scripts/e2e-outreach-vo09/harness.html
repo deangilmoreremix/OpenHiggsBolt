@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><body><script>
+window.run = (model) => new Promise((resolve, reject) => {
+  const iframe = document.createElement('iframe'); iframe.setAttribute('sandbox', 'allow-scripts'); iframe.src = '/video-outreach-app/export-runner.html'; document.body.appendChild(iframe);
+  const id = 'job-' + Math.random();
+  window.addEventListener('message', async (e) => {
+    if (e.source !== iframe.contentWindow) return;
+    const m = e.data;
+    if (m.type === 'runner-ready') iframe.contentWindow.postMessage({ type: 'render', id, model, options: { container: 'mp4', quality: '720p' } }, '*');
+    else if (m.id === id && m.type === 'done') { const b = new Uint8Array(await m.blob.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); resolve({ b64: btoa(s), mime: m.mimeType, hf: m.hfErrors || null }); }
+    else if (m.id === id && m.type === 'error') reject(new Error(m.message));
+  });
+});
+</script>

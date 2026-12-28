@@ -417,3 +417,60 @@ Wording: it **measures and coaches**; it does not correct eye contact. The pixel
 ### Limits left
 Real-face thresholds and calibration quality are unverified. The Remotion Recorder studio has the teleprompter Width setting but no live coach. The coach reads the camera on the main thread with the CPU delegate. The consent in the recorder is an inline panel and in the Checks card a browser confirm box (remix-new-editor uses its own dialog for both). Calibration and the report do not know about glasses or glare.
 
+
+
+## VO-09 (gap A): name card and greeting cover, no lip-sync
+
+Wording used everywhere: "Covers the mouth while the personalised greeting plays, so no lip-sync is needed. The greeting is a synthetic voice." Nothing in this task lip-syncs, alters the mouth or face, or claims to. The optional paid MuAPI lip-sync (`lib/outreach/lipsync.js`) is unchanged, opt-in and never switched on here; when it is on, the cover steps aside (the mouth is already matched) and only the name card stays.
+
+Why: a spoken name that is swapped in per prospect is played over a presenter whose mouth did not say it. Rather than fake the mouth, hide it for the few seconds the greeting plays, and show the name in writing.
+
+### Audit before the work
+
+| Area | State before | Where |
+|---|---|---|
+| Name strap | existing editor overlay (`overlay-lower-third`, 8 templates), personal when its text has `{{tokens}}`; no campaign setting, no link to the greeting length | `addons/lowerThirds.js`, `editTools.js` |
+| Pictures per prospect | existing: scenes (`{{logoUrl}}`, product / service / location pictures chosen on the research card); a prospect without the picture just does not get the clip | `lib/outreach/scenes.js` |
+| Greeting length | existing: the voiceover track runs to the longest per-prospect voiceover (`clipsTimeline` in `draft.js`) | `draft.js` |
+| Freeze frame | existing only as the finishing pass (inserts time, one for the whole recording, mixes audio after); not usable as a per-prospect cover | `finishFilters.js` |
+| Skip when a value is missing | missing for text: an unresolved `{{firstname}}` stays as written in the composition | `tokenSchema.js` |
+
+### What was added
+
+| File | What it does |
+|---|---|
+| `lib/outreach/greetingCover.js` (new) | Settings (`draft.greetingCover`, default: nothing), `coverWindow`, `coverProblem`, `greetingCoverTracks`, `greetingCoverTokens`. Builds ordinary timeline clips with the editor's own `newOverlay` / `overlayClip` (lower third, text), so preview, export and the Video Page read one model |
+| `lib/outreach/greetingCoverRun.js` (new) | Studio side, at Generate: one JPEG frame of the recording (reused until the recording changes), and where the presenter's own first words start (same silence scan the lip-sync warning uses) |
+| `components/outreach/GreetingCoverPanel.js` (new) | Settings under "Lip sync" in the Voice step, with the explanation and the optional "AI-personalized greeting" caption |
+| `lib/editor/addons/requiredValues.js` (new) | `missingRequired(clip, profile)`: a clip with `requires: ['firstname']` is left out for a contact without that value (never a raw token, never an invented name) |
+| Shared files (small edits) | `draft.js`: import, one `tracks.push(...greetingCoverTracks(...))` before `extraTracks`, one token in `campaignLinks`. `OutreachStudio.js`: import, panel created next to `localVoicePanel`, `voice.appendChild(greetingCoverPanel.render())` before the language row, one `prepareGreetingCover` call before `buildCampaignProject`. `timelineToComposition.js` and `overlayRender.js`: one `missingRequired` line each |
+
+### How it behaves
+
+- **Name card**: the editor's lower third, `{{firstname}}` (and `{{d company ""}}` if chosen), style and position from the existing lower-third templates, shown for the greeting window only. A prospect with no first name gets no card.
+- **Window**: the longest voiceover's real duration (the same number the voiceover track uses), cut to the recording and to the start of the presenter's first words when known (`introEnd`), so the cover never hides what they say. The window is shared by the campaign: a shorter name is covered for the same length as the longest.
+- **Hold a still**: a frame of the recording (0.1 s in) is held over the camera for the window, fading in (0.15 s) and out (0.25 s). Optional very slow push-in (to 103 %) so it does not read as a freeze-up. Not offered with a background layout (the recording is a bubble there).
+- **Their picture**: a dark plate plus the prospect's own approved picture (`{{logoUrl}}` and the product / service / location tokens, the same rule as scenes). A prospect without the picture sees the plate and the card.
+- **Caption**: "AI-personalized greeting", off by default, the editor's plain text overlay, for the same window.
+- **Non-destructive**: the recording, its audio and the voiceover track are untouched; everything is extra clips on the published campaign, so export and the Video Page hand-off get it through `preparePublishProject` unchanged.
+- **Default**: no `greetingCover` in the draft (or "none", nothing on) builds exactly the project built before (test).
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| `tests/video-outreach/outreach/greetingCover.vitest.test.js` (22) and `components/GreetingCoverPanel.vitest.test.js` (3): defaults, normalisation, window from the real duration, card timing, skip without a name (in the composition), cutaway plate, freeze, lip-sync on, no-choice equals before, Video Page hand-off keeps the clips, studio preparation | unit |
+| Scoped run `npx vitest run apps/video-outreach tests/video-outreach tests/outreach netlify/functions`: 182 files passed, 1 skipped; 2030 tests passed, 1 skipped (was 180 / 2005) | unit |
+| Studio `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| Real export (Chromium, the studio's export runner, WebCodecs) of four 8 s MP4s from a synthetic presenter (moving test pattern), a 1 kHz tone as the greeting and an orange square as the logo, measured with ffprobe / ffmpeg (`scripts/e2e-outreach-vo09/`): duration 8.000 s = plan, H.264 1280x720 30 fps + AAC. Hold a still: frame-to-frame difference 0.001 (YAVG) from 0.5 s to 2.1 s, against 2.4 to 3.2 on the same pattern without the cover; the frame at 1.2 s shows the 0.1 s timestamp. Card: visible 0.07 s to 2.37 s inside the 2.4 s window, gone after. Greeting tone 0.00 to 2.40 s, same start as the card. Cutaway: plate, logo and card on screen at 1.2 s. A prospect without a first name: no card, cover still held | browser (synthetic) |
+| A real person, a real Kokoro greeting, a real prospect list, phone, how it looks to a viewer | **none** |
+| Production | **none** |
+
+### Limits left
+
+- The window is the longest greeting of the campaign, not each prospect's own length.
+- The cover starts at 0 s: the greeting plays at the start of the recording (the Record step already asks for a pause there). A greeting that is placed later is not supported.
+- Hold a still needs the recording to fill the frame (no background layout); use the picture cutaway there. A still of a person who is moving at 0.1 s may be a blink or a half-open mouth: the first 0.1 s of a recording is not checked.
+- The skip rule reads the contact's first name as it is in the list; a wrong or misspelt name is shown as written. Nothing is looked up.
+- The caption wording is a plain disclosure the customer may show; whether it is required is the customer's decision, not legal advice.
+- The studio preview of one prospect is not re-checked in a real browser UI: the settings panel is tested in jsdom, the clips in the real export.
