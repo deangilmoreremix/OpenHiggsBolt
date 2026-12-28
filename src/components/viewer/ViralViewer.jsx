@@ -4,7 +4,7 @@
 // viewer, laid out like the Library's. Details and actions sit on the right (stacked on phones).
 //
 // Stacking: z-[45], like the Library viewer, under the studio picker, publish, Video Pages, Personalize and the AI editor.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MediaViewerEmbed } from '../modals/MediaViewerEmbed';
 import { useSocialPublish } from '@/components/SocialPublishProvider';
@@ -39,6 +39,19 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
   const { openPersonalize } = useDemoPersonalize();
 
   const image = item.type === 'image';
+  // video.twimg.com refuses (403) a request that names another site. While such a video is open, send no address.
+  const hideAddress = !image && /^https:\/\/video\.twimg\.com\//.test(item.url);
+  useLayoutEffect(() => {
+    if (!hideAddress) return undefined;
+    let meta = document.head.querySelector('meta[name="referrer"][data-video-hold]');
+    if (!meta) {
+      meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'referrer' }));
+      meta.dataset.videoHold = '';
+    }
+    meta.content = 'no-referrer';
+    // Removing the tag would not undo it, so the browser default is written back.
+    return () => { meta.content = 'strict-origin-when-cross-origin'; };
+  }, [hideAddress, item.url]);
   const index = items.findIndex((i) => i.id === item.id);
   const edited = url !== item.url && url.startsWith('data:');
   const step = (by) => {
