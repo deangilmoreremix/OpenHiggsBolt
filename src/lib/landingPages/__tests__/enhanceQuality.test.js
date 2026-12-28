@@ -80,3 +80,28 @@ describe('auditDocument (VP-042, VP-043)', () => {
     expect(m.issues).toHaveLength(1);
   });
 });
+
+describe('Task 03: sample content on a page made from a business profile', async () => {
+  const { checkPage } = await import('../enhance/qualityGate.js');
+  const { TEMPLATES } = await import('../templates.js');
+  const { assertPublishable } = await import('../server/publishGate.js');
+  const { sanitizePublish } = await import('../enhance/publishing.js');
+  const tpl = TEMPLATES.find((t) => (t.sampleTypes || []).length || /Quote|Testimonial/.test(JSON.stringify(t.puckData))) || TEMPLATES[0];
+  const cfg = { template: tpl.id, puck: tpl.puckData, businessProfile: { business: {}, assets: [] } };
+  const rules = (r) => r.critical.map((i) => i.rule);
+  it('is a warning without a profile and critical with one, and the owner can allow it', () => {
+    const plain = checkPage({ puck: tpl.puckData, templateId: tpl.id });
+    const site = checkPage({ puck: tpl.puckData, templateId: tpl.id, profile: cfg.businessProfile });
+    const allowed = checkPage({ puck: tpl.puckData, templateId: tpl.id, profile: cfg.businessProfile, page: { allowSamples: true } });
+    expect(rules(plain)).not.toContain('sample-content');
+    expect(rules(site)).toContain('sample-content'); expect(rules(allowed)).not.toContain('sample-content');
+  });
+  it('the server gate refuses it unless publish.samplesOk is saved, and sanitizePublish keeps only a true flag', () => {
+    const blocked = (() => { try { assertPublishable({ config: cfg }); return false; } catch (e) { return e.code === 'PUBLISH_BLOCKED'; } })();
+    const okAfter = (() => { try { assertPublishable({ config: { ...cfg, publish: { samplesOk: true } } }); return true; } catch { return false; } })();
+    const hasSamples = checkPage({ puck: tpl.puckData, templateId: tpl.id, profile: cfg.businessProfile }).issues.some((i) => i.rule === 'sample-content');
+    expect(hasSamples).toBe(true); expect(blocked).toBe(true); expect(okAfter).toBe(true);
+    expect(sanitizePublish({ samplesOk: 'yes' }).samplesOk).toBeUndefined();
+    expect(sanitizePublish({ samplesOk: true }).samplesOk).toBe(true);
+  });
+});

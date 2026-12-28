@@ -114,11 +114,11 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const countSamples = useCallback((d: any) => sampleSections(d, tpl.puckData, tpl.sampleTypes || []).length, [tpl])
   useEffect(() => { setSampleCount(countSamples(data.current)) }, [countSamples])
 
-  const save = async (patch: Partial<{ published: boolean }> = {}) => {
+  const save = async (patch: Partial<{ published: boolean }> = {}, publishOverride?: any) => {
     setBusy(true); setNote(null)
     try {
       const puck = sanitizePuck(data.current)
-      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { businessProfile: profile, profileRevision: Math.max(Number(profile.revision) || 0, Number(page.config?.profileRevision) || 0) } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
+      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish: publishOverride || publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { businessProfile: profile, profileRevision: Math.max(Number(profile.revision) || 0, Number(page.config?.profileRevision) || 0) } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
       setClaimed(claimedSlug(saved)); setServerErrors({}); setServerIssues([])
       autosave.markSaved()
@@ -143,6 +143,11 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     if (!published) {
       const report = runQuality({ data: data.current, page, templateId: page.config?.template || '', imports: profile?.assets || [], profile, doc: previewDocument() })
       const gate = qualitySummary(report)
+      const onlySamples = gate.blocking && gate.critical.every((i: any) => i.rule === 'sample-content' || i.rule === 'placeholder-text')
+      if (onlySamples) {   // a page made from a business profile: the design's made-up words are blocked unless the owner says so, and the choice is saved with the page
+        if (!window.confirm(`${gate.critical.length} section${gate.critical.length === 1 ? ' still uses' : 's still use'} sample content or placeholder words (made-up names, numbers or quotes). Visitors would see them. Publish anyway?`)) { setQualityOpen(true); return }
+        const next = { ...publish, samplesOk: true }; setPublish(next); await save({ published: true }, next); return
+      }
       if (gate.blocking) { setQualityOpen(true); setNote({ kind: 'error', text: `Fix before publishing: ${gate.text}. The Quality check is open below.` }); return }
       const samples = sampleSections(data.current, tpl.puckData, tpl.sampleTypes || [])
       if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return

@@ -261,7 +261,8 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return
     setBusy('Publishing…'); setError(''); setBlocked([])
     try {
-      const page = await updatePage(saved.id, { published: true })
+      const ack = samples.length > 0   // the owner confirmed above: the choice is saved with the page, otherwise the publish gate refuses sample content on a page made from a profile
+      const page = await updatePage(saved.id, ack ? { published: true, config: { ...saved.page.config, publish: { ...(saved.page.config?.publish || {}), samplesOk: true } } } : { published: true })
       const next = { ...saved, published: !!page.published, page }
       setSaved(next); onPick?.(next)
       try { await navigator.clipboard.writeText(next.url); setNote('Link copied') } catch { setNote('Published') }
@@ -343,7 +344,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               <div role="group" aria-label="Create from" data-create-from-choices className="flex flex-wrap gap-2">
                 {(SOURCES as readonly { id: string; label: string }[]).map((s) => <button key={s.id} type="button" aria-pressed={fromSource === s.id} className={ui.pill(fromSource === s.id).replace('flex-1 ', 'px-3 ')} onClick={() => { setError(''); setFromSource(s.id) }}>{s.label}</button>)}
               </div>
-              {fromSource !== 'website' ? <CreateFromPanel source={fromSource} onReady={(p, note, goal) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setObjective(resolveObjective(goal)); setSiteStep('review') }} /> : null}
+              {fromSource !== 'website' ? <CreateFromPanel source={fromSource} ownerId={ownerId} onReady={(p, note, goal) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setObjective(resolveObjective(goal)); setSiteStep('review') }} /> : null}
               <form className="grid gap-3 max-w-xl" hidden={fromSource !== 'website'} onSubmit={(e) => { e.preventDefault(); startSite() }}>
                 <p className="text-xs text-white/50">Enter your business website. We read the public pages, show you what we found, and add only what you approve.</p>
                 <label className="grid gap-1"><span className={ui.label}>Website</span>
