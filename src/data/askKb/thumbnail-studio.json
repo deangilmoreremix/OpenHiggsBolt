@@ -46,7 +46,7 @@
     "Start with a template chip, then edit the pre-filled text to match your video; it is faster than writing from scratch.",
     "Use VARIATIONS (under 'Advanced options') to get up to 4 versions in one click and compare them side by side.",
     "Draft, Standard and Best show a speed hint on the cards. Check your results before relying on them to change the image quality, because the code does not send the quality level to these four models.",
-    "Pick the 16:9 HD or 16:9 size card for YouTube; 9:16 is labelled 'Shorts / TikTok' and 1:1 is labelled 'Instagram / square'. 16:9 HD, 16:9 and 2K all send the same 16:9 ratio.",
+    "Pick the 16:9 HD or 16:9 size card for YouTube; 9:16 is labeled 'Shorts / TikTok' and 1:1 is labeled 'Instagram / square'. 16:9 HD, 16:9 and 2K all send the same 16:9 ratio.",
     "Use the wand button 'AI enhance prompt' when your description is short; check the 'Enhanced:' text before generating.",
     "Open the community tab for ideas and click 'Reuse settings' on any image to load its prompt and size back into the generate tab.",
     "Turn off 'Share to community' before generating if you do not want the images to appear in the public gallery.",
@@ -56,7 +56,7 @@
     "Describe one clear subject, an emotion and a background; the studio already adds contrast and focal-point cues for you.",
     "Keep wording short and concrete; leave room in your description for the title text you will add later.",
     "Generate several variations and compare them at small size before choosing one.",
-    "Download your favourites right away: the mine tab is stored only in this browser (up to 100 images) and is not a cloud backup.",
+    "Download your favorites right away: the mine tab is stored only in this browser (up to 100 images) and is not a cloud backup.",
     "Use 'Refine last result' for small changes to the newest image of this visit instead of rewriting the whole prompt; the panel is not shown after a reload."
   ],
   "inputs": [
@@ -196,7 +196,7 @@
       "description": "Uses the newest generated image of this visit as the starting point and applies the change you type with the studio's default image model. It creates one image per click."
     }
   ],
-  "modelCapabilities": "The MODEL / API dropdown offers GPT Image 2 (default, labelled 'Latest, best quality'), GPT Image 1, DALL·E 3 and DALL·E 2. The chosen model name is sent to MuAPI with your prompt, the aspect ratio and, in Edit image mode with an uploaded picture, the picture. Quality, output format and compression are not sent to these models.",
+  "modelCapabilities": "The MODEL / API dropdown offers GPT Image 2 (default, labeled 'Latest, best quality'), GPT Image 1, DALL·E 3 and DALL·E 2. The chosen model name is sent to MuAPI with your prompt, the aspect ratio and, in Edit image mode with an uploaded picture, the picture. Quality, output format and compression are not sent to these models.",
   "modelExplanations": "Pick the model under MODEL / API. GPT Image 2 is selected by default and is marked FEATURED. The other three entries are GPT Image 1 ('Balanced quality & speed'), DALL·E 3 ('Classic, prompt-following') and DALL·E 2 ('Fast, lower cost'). 'Refine last result' always uses the studio's built-in default image model rather than the model you picked.",
   "advancedFeatures": [
     "CTR prompt engine (automatic)",
@@ -482,7 +482,7 @@
   ],
   "troubleshooting": [
     "If generation is blocked, open the API keys settings and check your MuAPI key.",
-    "Generate button greyed out: type a description first.",
+    "Generate button grayed out: type a description first.",
     "Nothing happens and an upgrade window opens: your account needs SmartVideo GO access.",
     "Community tab shows example thumbnails only: no public images could be loaded."
   ],
@@ -617,7 +617,7 @@
       "title": "Thumbnails for Shorts or Reels",
       "description": "Vertical covers for short-form videos.",
       "steps": [
-        "Choose the 9:16 size card (labelled 'Shorts / TikTok').",
+        "Choose the 9:16 size card (labeled 'Shorts / TikTok').",
         "Describe the cover.",
         "Generate and download."
       ]
@@ -793,7 +793,7 @@
     {
       "feature": "Template chips",
       "steps": [
-        "Look under the box labelled \"DESCRIBE YOUR THUMBNAIL\".",
+        "Look under the box labeled \"DESCRIBE YOUR THUMBNAIL\".",
         "Click a chip: Gaming, Tutorial, Finance, Fitness, Food, Tech, Reaction, Vlog, Music or Education.",
         "Edit the text that fills the box so it describes your video.",
         "Click \"Generate Thumbnail\" at the bottom of the page."
@@ -1068,7 +1068,7 @@
         "Download the thumbnails you want to keep",
         "Click the sharing notice to hide it"
       ],
-      "tip": "Download your favourite thumbnails regularly, because the gallery lives in your browser.",
+      "tip": "Download your favorite thumbnails regularly, because the gallery lives in your browser.",
       "notConfirmed": []
     }
   ],
@@ -1111,7 +1111,7 @@
     {
       "feature": "Share to community",
       "steps": [
-        "Turn on the switch labelled 'Share to community' (its note says 'Show in public gallery') before you generate.",
+        "Turn on the switch labeled 'Share to community' (its note says 'Show in public gallery') before you generate.",
         "Generate your thumbnails. They appear in the 'mine' tab.",
         "On an image in the 'mine' tab, click the icon titled 'Make private' or 'Make public' to change it.",
         "Open the 'community' tab to see public thumbnails from everyone."

@@ -1,7 +1,7 @@
 """Gateway in front of the unmodified upstream pipeline.
 
 Only the SmartVideo server calls /jobs (shared bearer token); it has already checked the user's sign-in.
-The browser only ever gets a signed, expiring link to the finished video.
+The browser only ever gets signed, expiring links to finished files. Step-by-step projects are in projects.py.
 """
 import hashlib
 import hmac
@@ -17,9 +17,11 @@ import uuid
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+
+import projects
 
 ROOT = Path(os.environ.get("MICRODRAMA_DATA_DIR") or Path(tempfile.gettempdir()) / "microdrama")
 RUNNER = Path(__file__).with_name("runner.py")
@@ -27,6 +29,7 @@ LINK_SECONDS = 6 * 3600
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 processes: dict[str, subprocess.Popen] = {}
 start_lock = threading.Lock()  # one check-and-start at a time, so two requests cannot both spend credits
+app.include_router(projects.router)
 
 
 class JobRequest(BaseModel):
@@ -85,7 +88,7 @@ def health():
 
 
 @app.post("/jobs", dependencies=[Depends(server_only)])
-def create(req: JobRequest):
+def create(req: JobRequest, request: Request):
     if not (req.script if req.mode == "script2video" else req.idea).strip():
         raise HTTPException(422, "Enter an idea or a script")
     with start_lock:
@@ -103,6 +106,7 @@ def create(req: JobRequest):
         env["SKIP_SEEDANCE"] = "true" if req.video_model == "kling" else ""  # upstream's own switch
         proc = subprocess.Popen([sys.executable, str(RUNNER)], cwd=path, env=env, stdin=subprocess.PIPE, text=True)
         processes[job_id] = proc
+        projects.stay_warm(proc, request)
     proc.stdin.write(req.model_dump_json(exclude={"owner", "muapi_key", "aspect_ratio", "clip_seconds", "video_model"}))
     proc.stdin.close()
     return {"job_id": job_id}

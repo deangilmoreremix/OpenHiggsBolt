@@ -29,7 +29,7 @@ function Item({ id, onPick }: { id: string; onPick: () => void }) {
       <span className="flex items-center gap-2 text-[13px] font-medium text-white/90">
         {(TAB_LABELS as Record<string, string>)[id] ?? id}
         {badge && (
-          <span className="flex-shrink-0 whitespace-nowrap rounded-full border border-purple-400/50 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-purple-300">
+          <span className={`flex-shrink-0 whitespace-nowrap rounded-full border px-1.5 py-px text-[10px] font-bold uppercase tracking-wide ${badge === 'Bonus' ? 'border-amber-400 bg-amber-400 text-black' : 'border-purple-400/50 text-purple-300'}`}>
             {badge}
           </span>
         )}
@@ -95,7 +95,7 @@ function GroupBody({ group, onPick }: { group: Group; onPick: () => void }) {
 
 /**
  * Landing header menu: every studio, grouped the way a user makes a video
- * (Plan, Images, Video & Audio, Finish, Automate). Each link jumps to that
+ * (GO AI Studio first, then Plan through Automate). Each link jumps to that
  * studio's deep-dive video further down the page, so no sign-in is needed.
  * Desktop: one "All studios" button opens a panel of columns. Mobile: a full-screen sheet.
  */
@@ -153,17 +153,17 @@ export default function LandingStudioMenu({ variant }: { variant: 'desktop' | 'm
             style={{ marginLeft: shift }}
             role="region"
             aria-label="All studios, in the order you make a video"
-            className="absolute left-1/2 top-full z-50 mt-3 w-[min(66rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl"
+            className="absolute left-1/2 top-full z-50 mt-3 w-[min(66rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#070707] p-4 shadow-2xl max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain"
           >
             <div className="px-1 pb-3">
               <WhiteLabelLink onPick={close} />
             </div>
             <p className="px-2.5 pb-3 text-xs text-white/40">
-              The order you make a video: plan it, make the images, make the video and its sound, then finish and publish.
+              Check model prices in GO AI Studio, then follow the order you make a video: plan, images, video, sound, edit, sell.
             </p>
-            <div className="grid grid-cols-4 gap-x-3 gap-y-4 lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-x-3 gap-y-4 lg:grid-cols-5">
               {TAB_GROUPS.map((group) => (
-                <div key={group.id} className={group.id === 'video' ? 'lg:col-span-2' : ''}>
+                <div key={group.id}>
                   <div className="px-2.5 pb-1 text-[12px] font-bold text-cyan-300">{group.label}</div>
                   <GroupBody group={group} onPick={close} />
                 </div>

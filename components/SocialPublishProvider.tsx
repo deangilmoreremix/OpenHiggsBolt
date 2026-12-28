@@ -229,6 +229,7 @@ export function PublishStep({
   caption,
   className,
   style,
+  label = 'Post to social',
 }: {
   mediaUrl?: string | null;
   mediaType?: 'image' | 'video';
@@ -236,6 +237,7 @@ export function PublishStep({
   caption?: string;
   className?: string;
   style?: React.CSSProperties;
+  label?: string;
 }) {
   const { openPublish } = useSocialPublish();
   if (!mediaUrl) return null;
@@ -254,7 +256,7 @@ export function PublishStep({
       style={style}
     >
       <Share2 size={14} className="text-[#22d3ee]" />
-      <span>Post to social</span>
+      <span>{label}</span>
       <span className="flex items-center gap-1 ml-1 opacity-70">
         {platforms.map((p) => {
           const Icon = PLATFORM_ICONS[p];

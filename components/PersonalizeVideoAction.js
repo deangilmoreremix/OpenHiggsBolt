@@ -43,11 +43,11 @@ export default function PersonalizeVideoAction({ options, className, children })
 /**
  * The always-visible Personalize control for a studio's prompt bar.
  * Same hand-off as {@link PersonalizeVideoAction}, but it stays on screen
- * (disabled, with a hint) when the studio has no source media yet.
+ * and asks for a file when the studio has no source media yet.
  */
-export function PersonalizeToolbarAction({ options, className, disabledClassName, emptyHint = undefined, children }) {
+export function PersonalizeToolbarAction({ options, className, emptyHint = undefined, children }) {
   return (
-    <PersonalizeToolbarButton options={options} className={className} disabledClassName={disabledClassName} emptyHint={emptyHint}>
+    <PersonalizeToolbarButton options={options} className={className} emptyHint={emptyHint}>
       {children ?? 'Personalize'}
     </PersonalizeToolbarButton>
   );

@@ -282,3 +282,31 @@ describe('Preview and approve hand-off from the practice studio', () => {
     expect(fn.mock.calls[1]).toEqual([state, null]);
   });
 });
+
+describe('clicks inside the stage never reach the card behind it', () => {
+  // React listens at the document and finds the target's owner when the event gets there. Closing the stage moves the form
+  // back into the card mid-click, so without the guard the card's own click (open its detail page) would run.
+  const clickThrough = async (label, opts) => {
+    document.body.innerHTML = CARD();
+    const reachedCard = vi.fn();
+    document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('article')) reachedCard(); });
+    startPersonalizeRails({ store, onPreviewApprove: vi.fn(async () => true), onPractice: vi.fn(async () => {}), ...opts });
+    await tick();
+    document.querySelector('[data-pz-rail] button').click();
+    await tick();
+    expect(document.querySelector('[data-pz-stage-root]')).not.toBeNull();
+    const btn = [...document.querySelectorAll('[data-pz-stage-root] button')].find((b) => b.textContent.startsWith(label));
+    expect(btn).toBeTruthy();
+    btn.click();
+    await tick();
+    return reachedCard;
+  };
+
+  it('"See the real video" opens the studio without opening the card\'s detail page', async () => {
+    expect((await clickThrough('See the real video')).mock.calls.length).toBe(0);
+  });
+
+  it('"Preview and approve" opens the editor without opening the card\'s detail page', async () => {
+    expect((await clickThrough('Preview and approve')).mock.calls.length).toBe(0);
+  });
+});

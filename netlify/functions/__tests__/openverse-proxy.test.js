@@ -31,6 +31,11 @@ describe('Openverse proxy', () => {
     expect(body.results[0]).toMatchObject({ creator: 'Ann', license: 'by', license_url: expect.stringContaining('creativecommons.org') });
   });
 
+  it('audio search can leave out a catalogue (Freesound) and narrow to licence codes, and still never opens up non-commercial', async () => {
+    await openverse(ev('/api/openverse/audio/search', { query: 'whoosh', excluded_source: 'freesound', license: 'cc0,pdm,by', license_type: 'commercial,modification', category: 'sound_effect' }));
+    expect(Object.fromEntries(new URL(fetchMock.mock.calls[0][0]).searchParams)).toMatchObject({ excluded_source: 'freesound', license: 'cc0,pdm,by', license_type: 'commercial,modification', category: 'sound_effect', mature: 'false' });
+  });
+
   it('user token header wins over the server token, sent only as a Bearer to Openverse', async () => {
     process.env.OPENVERSE_API_TOKEN = 'server';
     await openverse(ev('/api/openverse/images/search', { q: 'x' }, { 'x-openverse-api-key': 'mine' }));

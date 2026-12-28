@@ -18,6 +18,7 @@ import { STYLE_KINDS, EMPTY_STYLE, REEL_RECIPES, designChoices, styleFromRecipe,
 import { maxOutputSeconds } from '../preview/videoTiming'
 import { readClipMetadata } from '../preview/fitSettingsToClip'
 import { trapFocus } from './focusTrap.js'
+import { blobUrlsNotIn, normalizeSeededPreviewSettings } from '../preview/seedSettings'
 
 /** The demo clip a frame is playing, read off the frame (LazyVideo renders a plain <video>). */
 async function assetForFrame(frame) {
@@ -315,11 +316,19 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor: launchFullEditor 
     launching.current = true
     setHandoffBusy(true)
     setHandoffNote('')
+    // A photo download or background removal still running would swap the photo that is captured for the seed, so it stops now.
+    jobRef.current?.abort()
+    setPhoto({ busy: '', note: '', ask: false, message: '' })
     try {
       const opened = await launchFullEditor({ previewSettings: inputProps.settings })
       if (!live.current) return
       if (opened !== true) setHandoffNote('The full editor is not available for this video.')
-      else { handedOff.current = true; onClose() }
+      else {
+        // Files the editor adopted stay alive; any other file this studio made (for example a photo no scene style used) is released now.
+        for (const u of blobUrlsNotIn(Object.values(owned.current), normalizeSeededPreviewSettings(inputProps.settings))) URL.revokeObjectURL(u)
+        handedOff.current = true
+        onClose()
+      }
     } catch {
       if (live.current) setHandoffNote('Could not open the full editor. Try again.')
     } finally {

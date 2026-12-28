@@ -13,13 +13,13 @@
     "Place and assemble clips: Assemble a rough cut from several uploads with one sentence.",
     "Remove silences: Tighten talking-head and tutorial footage without scrubbing for pauses.",
     "Transitions: Smooth the join between clips.",
-    "Colour grade: Give a project one consistent look.",
+    "Color grade: Give a project one consistent look.",
     "Speed changes: Make b-roll snappier or stretch a slow moment.",
     "Sound effects: Add whooshes, clicks and impacts without leaving the editor.",
     "Titles and motion graphics: Label speakers, name products and open videos."
   ],
   "shortDescription": "Describe the video edit you want in chat, let the agent work on a timeline, then fine-tune it by hand: cut, trim, caption and export. SmartChat opens inside this app once it is hosted for your site; until then the tab says it is not available yet.",
-  "fullDescription": "SmartChat is a video editor you talk to. You describe what you want, the agent edits on a timeline, and you can take over at any point with the normal editing tools. It is the OpenChatCut editor, shown here with SmartVideo GO's colours and buttons. The editor needs its own server for projects and the agent, so it runs on its own address and this tab frames it. When that address is not set up for the site, the tab shows the message SmartChat is not available yet and loads nothing. When it is set up, the tab shows Opening SmartChat… until the editor loads; if that takes longer than about 20 seconds, a Try again button appears. This guide covers the tab and how it behaves today. The editor's own screens and what its agent can do are described only in general terms because they live in the hosted editor, not in this app.",
+  "fullDescription": "SmartChat is a video editor you talk to. You describe what you want, the agent edits on a timeline, and you can take over at any point with the normal editing tools.\n\nIt is the OpenChatCut editor, shown here with SmartVideo GO's colors and buttons. The editor needs its own server for projects and the agent, so it runs on its own address and this tab frames it. When that address is not set up for the site, the tab shows the message SmartChat is not available yet and loads nothing.\n\nWhen it is set up, the tab shows Opening SmartChat… until the editor loads. If that takes longer than about 20 seconds, a Try again button appears.\n\nThis guide covers the tab and how it behaves today. The editor's own screens and what its agent can do are described only in general terms because they live in the hosted editor, not in this app.",
   "whenToUse": [
     "You want to edit a video by describing the result instead of working every control yourself",
     "You want an agent to do a first cut, captions or a motion package, and then adjust it on a timeline",
@@ -81,12 +81,12 @@
       "details": "Ask for a cross dissolve or another transition between two clips. The agent finds it in the Library and places it on the join.\n\nSay what you want in your own words, then play the result back. You can undo the change, or adjust it by hand on the timeline, before you export."
     },
     {
-      "feature": "Colour grade",
-      "explanation": "Ask for a look such as warm and cinematic. The agent picks colour looks and effects from the Library, such as a LUT, vignette and film grain, applies them to your clips and checks sample frames.",
+      "feature": "Color grade",
+      "explanation": "Ask for a look such as warm and cinematic. The agent picks color looks and effects from the Library, such as a LUT, vignette and film grain, applies them to your clips and checks sample frames.",
       "whyToUse": "Give a project one consistent look.",
       "inputRequired": "Clips on the timeline.",
       "restrictions": "The agent chooses from the built-in Library. A look can be softened or removed in the Video tab of Properties.",
-      "details": "Ask for a look such as warm and cinematic. The agent picks colour looks and effects from the Library, such as a LUT, vignette and film grain, applies them to your clips and checks sample frames.\n\nSay what you want in your own words, then play the result back. You can undo the change, or adjust it by hand on the timeline, before you export."
+      "details": "Ask for a look such as warm and cinematic. The agent picks color looks and effects from the Library, such as a LUT, vignette and film grain, applies them to your clips and checks sample frames.\n\nSay what you want in your own words, then play the result back. You can undo the change, or adjust it by hand on the timeline, before you export."
     },
     {
       "feature": "Speed changes",
@@ -109,16 +109,16 @@
       "explanation": "Ask for a title, lower third or chart. The agent adds a title track, types the text, and sets its size, position and duration. You can restyle it in Properties.",
       "whyToUse": "Label speakers, name products and open videos.",
       "inputRequired": "Text for the title.",
-      "restrictions": "The agent edits text and timing for you, but you can change the font, colour and animation by hand.",
+      "restrictions": "The agent edits text and timing for you, but you can change the font, color and animation by hand.",
       "details": "Ask for a title, lower third or chart. The agent adds a title track, types the text, and sets its size, position and duration. You can restyle it in Properties.\n\nSay what you want in your own words, then play the result back. You can undo the change, or adjust it by hand on the timeline, before you export."
     },
     {
       "feature": "Change the shape of the video",
-      "explanation": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centred. In a test it set 9:16 at 1080 by 1920.",
+      "explanation": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centered. In a test it set 9:16 at 1080 by 1920.",
       "whyToUse": "Reuse one edit for Reels, Shorts and TikTok.",
       "inputRequired": "None.",
       "restrictions": "Picture that does not fit the new shape is fitted inside it. Check the framing.",
-      "details": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centred. In a test it set 9:16 at 1080 by 1920.\n\nSay what you want in your own words, then play the result back. You can undo the change, or adjust it by hand on the timeline, before you export."
+      "details": "Ask for a vertical, square or widescreen video. The agent changes the project to the new size and keeps the picture centered. In a test it set 9:16 at 1080 by 1920.\n\nSay what you want in your own words, then play the result back. You can undo the change, or adjust it by hand on the timeline, before you export."
     },
     {
       "feature": "Export",
@@ -378,7 +378,7 @@
         "Add the main clip and the b-roll to My Media.",
         "Ask: Put the main clip on the timeline, then the b-roll after it.",
         "Ask: Speed the b-roll up to 2x and add a cross dissolve between the clips.",
-        "Ask: Give it a warm cinematic colour grade.",
+        "Ask: Give it a warm cinematic color grade.",
         "Ask: Change the project to vertical 9:16.",
         "Ask: Export an MP4."
       ]
@@ -477,7 +477,7 @@
     },
     {
       "question": "What can I ask the agent to do?",
-      "answer": "Place and trim clips, remove silences, add transitions, titles and motion graphics, grade colour, change speed, add sound effects, change the video shape and export. It also reviews timelines with specialist agents."
+      "answer": "Place and trim clips, remove silences, add transitions, titles and motion graphics, grade color, change speed, add sound effects, change the video shape and export. It also reviews timelines with specialist agents."
     },
     {
       "question": "Does it work with OpenAI?",
@@ -514,7 +514,7 @@
     "Starter": "A ready-made workflow you can pick instead of writing a description.",
     "My Media": "The pool of files you have added to the project.",
     "VAD": "Voice activity detection: finds where someone is speaking so silences can be cut safely.",
-    "LUT": "A colour look that restyles footage in one step.",
+    "LUT": "A color look that restyles footage in one step.",
     "Ripple": "Closing a gap so later clips move up after a cut.",
     "Planar tracking": "Following a flat surface, such as a screen, through a shot.",
     "Review team": "Several specialist agents that each propose edits to your timeline.",
@@ -605,14 +605,185 @@
         "Click \"Try again\" to reload the editor."
       ],
       "tip": "If it still does not load after Try again, reload the page and open SmartChat again."
+    },
+    {
+      "feature": "Chat-directed editing",
+      "steps": [
+        "Add a model key in Settings and your clips in My Media.",
+        "Type what you want in the chat box, for example \"put my clips on the timeline\".",
+        "Read the reply and the tools it used, then undo anything you do not want."
+      ],
+      "tip": "Ask for one change at a time."
+    },
+    {
+      "feature": "Place and assemble clips",
+      "steps": [
+        "Add your clips to My Media.",
+        "Type what you want in the chat box, for example \"place intro.mp4 then demo.mp4\".",
+        "Check the order on track V1."
+      ],
+      "tip": "Use the file names shown in My Media."
+    },
+    {
+      "feature": "Remove silences",
+      "steps": [
+        "In Settings, Local models, Local transcription, turn on Remove silence (local VAD).",
+        "Put a clip with speech on the timeline.",
+        "Type what you want in the chat box, for example \"remove the long pauses\"."
+      ],
+      "tip": "Very short pauses are kept."
+    },
+    {
+      "feature": "Transitions",
+      "steps": [
+        "Put two clips touching each other on the same track.",
+        "Type what you want in the chat box, for example \"add a cross dissolve between them\".",
+        "Play the join to check it."
+      ],
+      "tip": "Clips must meet for a transition to fit."
+    },
+    {
+      "feature": "Color grade",
+      "steps": [
+        "Put clips on the timeline.",
+        "Type what you want in the chat box, for example \"make it warm and cinematic\".",
+        "Soften or remove the look in the Video tab of Properties."
+      ],
+      "tip": "Check a few frames before exporting."
+    },
+    {
+      "feature": "Speed changes",
+      "steps": [
+        "Put a clip on the timeline.",
+        "Type what you want in the chat box, for example \"play this clip at 2x\".",
+        "Check the clips after it moved as expected."
+      ],
+      "tip": "Audio follows the new speed."
+    },
+    {
+      "feature": "Sound effects",
+      "steps": [
+        "Note the time on the timeline where you want the sound.",
+        "Type what you want in the chat box, for example \"add a whoosh at 3 seconds\".",
+        "Play it back on the SFX track."
+      ],
+      "tip": "Only sounds in the built-in library are available."
+    },
+    {
+      "feature": "Titles and motion graphics",
+      "steps": [
+        "Type what you want in the chat box, for example \"add a lower third with my name\".",
+        "Check the text and timing on the title track.",
+        "Restyle font, color and animation in Properties."
+      ],
+      "tip": "Give the exact words you want shown."
+    },
+    {
+      "feature": "Change the shape of the video",
+      "steps": [
+        "Type what you want in the chat box, for example \"make it vertical\".",
+        "Play the video and check the framing."
+      ],
+      "tip": "Do this before placing titles so they sit correctly."
+    },
+    {
+      "feature": "Export",
+      "steps": [
+        "Finish the timeline.",
+        "Ask the agent to export, or press Export at the top.",
+        "Wait for the MP4 and note its file name."
+      ],
+      "tip": "Long videos take time to export in the browser."
+    },
+    {
+      "feature": "Review team",
+      "steps": [
+        "Put clips on the timeline.",
+        "Ask the agent to review the timeline.",
+        "Tick the suggestions you want and press Apply checked."
+      ],
+      "tip": "Ask for a fresh review if you edited in the meantime."
+    },
+    {
+      "feature": "Change review",
+      "steps": [
+        "Let the agent change the timeline.",
+        "Click the history icon and open Change review.",
+        "Step through each change and compare Before with After."
+      ],
+      "tip": "Review before you leave: only this session is listed."
+    },
+    {
+      "feature": "Product library",
+      "steps": [
+        "Open the product library and add a product with a name and pictures.",
+        "Add its selling points.",
+        "Pick the product in chat and ask for a product video."
+      ],
+      "tip": "Export the product files to keep a copy."
+    },
+    {
+      "feature": "Network and cloud import",
+      "steps": [
+        "Open the menu next to the media search box.",
+        "Choose a share, a mounted drive or a direct HTTPS link.",
+        "Pick the file and wait for it to appear in My Media."
+      ],
+      "tip": "A link must point at the media file itself."
+    },
+    {
+      "feature": "Screen replacement and tracking",
+      "steps": [
+        "Add a clip with a flat screen and your replacement picture or video.",
+        "Mark the four corners of the screen.",
+        "Track it through the shot, then drop the replacement onto it."
+      ],
+      "tip": "Slow, steady shots track best."
+    },
+    {
+      "feature": "Captions and transcripts",
+      "steps": [
+        "Download a local Whisper model in Settings, or add your own provider key.",
+        "Transcribe the clip.",
+        "Style the captions, or edit by editing the text."
+      ],
+      "tip": "Read the transcript through for wrong words."
+    },
+    {
+      "feature": "Help cards",
+      "steps": [
+        "Hover or keyboard-focus any control.",
+        "Read what it does and how to use it.",
+        "Press Escape to close the card."
+      ],
+      "tip": "Cards are in English only."
     }
   ],
-  "advancedFeatureExplanations": [],
+  "advancedFeatureExplanations": [
+    {
+      "feature": "Manual timeline editing",
+      "explanation": "Besides chatting, you can cut, trim, caption and export on the timeline yourself.",
+      "whyToUse": "Fine-tune what the agent did, or edit without it.",
+      "inputRequired": "Clips on the timeline.",
+      "restrictions": "Needs the hosted editor to be set up for the site.",
+      "useCase": "Fine-tune what the agent did, or edit without it."
+    }
+  ],
   "academyGuidance": [
     {
       "resource": "SmartVideo GO Academy",
       "whatYouLearn": "Lessons on fitting an edit into a repeatable production pipeline and assembling clips, titles and sound into a finished piece."
     }
   ],
-  "advancedFeatureDirections": []
+  "advancedFeatureDirections": [
+    {
+      "feature": "Manual timeline editing",
+      "steps": [
+        "Put clips on the timeline.",
+        "Cut, trim or caption them by hand.",
+        "Press Export when you are done."
+      ],
+      "tip": "Make small fixes by hand and ask the agent for larger ones."
+    }
+  ]
 }

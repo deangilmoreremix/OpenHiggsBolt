@@ -1,0 +1,105 @@
+/*
+ * The studio wears the colors and button shapes of the product whose address served it (config/brand.ts sets
+ * html[data-brand] before first paint). scripts/postcss-brand.cjs points the inherited accents at these.
+ * go: OpenHiggsBolt tailwind.config.js, app/globals.css, components/prompt/PromptComposer.jsx.
+ * smartvid: remix-new-editor src/styles/variables.css, tailwind.config.js, src/styles/gtm-prompt-modal.css.
+ * "deep" is the only derived value (primary at 45% over black), for accent text on light surfaces.
+ */
+:root {
+  --brand-primary: #22d3ee; --brand-primary-rgb: 34 211 238;
+  --brand-hover: #06b6d4;
+  --brand-on: #000000;
+  --brand-deep: #0f5f6b; --brand-deep-rgb: 15 95 107;
+  --brand-bg: #030303; --brand-bg-rgb: 3 3 3;
+  --brand-panel: #0a0a0a; --brand-panel-rgb: 10 10 10;
+  --brand-card: #111111; --brand-card-rgb: 17 17 17;
+  --brand-border: rgba(255, 255, 255, 0.08);
+  --brand-glow: 0 10px 15px -3px rgba(34, 211, 238, 0.2);
+  --brand-glow-hover: 0 10px 15px -3px rgba(34, 211, 238, 0.35);
+  --brand-radius: 9999px;
+  --brand-hover-scale: 1.02;
+  --brand-secondary-bg: rgba(22, 22, 26, 0.6);
+  --brand-secondary-bg-hover: rgba(32, 32, 38, 0.8);
+  --brand-secondary-border: rgba(255, 255, 255, 0.06);
+  --brand-secondary-border-hover: rgba(255, 255, 255, 0.06);
+  --brand-secondary-radius: 6px;
+  --brand-secondary-text: #ffffff;
+}
+
+html[data-brand='smartvid'] {
+  --brand-primary: #d9ff00; --brand-primary-rgb: 217 255 0;
+  --brand-hover: #c4e600;
+  --brand-deep: #627300; --brand-deep-rgb: 98 115 0;
+  --brand-bg: #050505; --brand-bg-rgb: 5 5 5;
+  --brand-card: #141414; --brand-card-rgb: 20 20 20;
+  --brand-border: #27272a;
+  --brand-glow: none;
+  --brand-glow-hover: 0 0 20px rgba(217, 255, 0, 0.4);
+  --brand-radius: 8px;
+  --brand-hover-scale: 1;
+  --brand-secondary-bg: transparent;
+  --brand-secondary-bg-hover: transparent;
+  --brand-secondary-border: rgba(255, 255, 255, 0.1);
+  --brand-secondary-border-hover: rgba(255, 255, 255, 0.25);
+  --brand-secondary-radius: 8px;
+  --brand-secondary-text: rgba(255, 255, 255, 0.75);
+}
+
+/* Accent used as text or line: the brand itself on dark, its deep step on light surfaces. */
+html, html .account-settings-drawer { --brand-fg: var(--brand-primary); --brand-fg-rgb: var(--brand-primary-rgb); }
+html[data-v10-theme='paper'], html[data-studio-free-theme='opal'], html .account-settings-drawer--paper {
+  --brand-fg: var(--brand-deep); --brand-fg-rgb: var(--brand-deep-rgb);
+}
+
+/* The v10 pages and the free canvas name their own primary and accent: point those at the brand. */
+html:root, html:root .account-settings-drawer {
+  --v10-primary: var(--brand-primary); --v10-on-primary: var(--brand-on);
+  --v10-brand: var(--brand-fg); --v10-flow-accent: var(--brand-fg);
+  --v10-active-step-icon-bg: var(--brand-on); --v10-active-step-icon-text: var(--brand-primary);
+}
+html:root:not([data-v10-theme='paper']) {
+  --v10-bg: var(--brand-bg); --v10-s1: var(--brand-panel); --v10-s2: var(--brand-card);
+}
+html:root[data-studio-free-theme] {
+  --studio-matte-primary: var(--brand-primary) !important; --studio-matte-primary-ink: var(--brand-on) !important;
+  --studio-matte-mark: var(--brand-fg) !important;
+}
+
+/* Primary buttons. */
+html body :is(.ant-btn-primary:not(.ant-btn-dangerous, .ant-btn-background-ghost, :disabled), [role='status'] > button) {
+  background: var(--brand-primary) !important;
+  border-color: transparent !important;
+  color: var(--brand-on) !important;
+  font-weight: 700;
+  box-shadow: var(--brand-glow) !important;
+}
+html body .ant-btn-primary:not(.ant-btn-dangerous, :disabled):hover { box-shadow: var(--brand-glow-hover) !important; opacity: 0.95; }
+html body .ant-btn-primary:not(.ant-btn-dangerous, :disabled):active { transform: scale(0.98); }
+html body .ant-btn-primary img { filter: brightness(0); }
+html body :is(.ant-btn-primary, [role='status'] > button):not(.ant-btn-circle, .ant-btn-icon-only) { border-radius: var(--brand-radius) !important; }
+html[data-brand='go'] body .ant-btn-primary:not(:disabled):hover { scale: var(--brand-hover-scale); }
+
+/* Secondary buttons (dark surfaces only: the light themes keep their own neutral fill). */
+html:not([data-v10-theme='paper'], [data-studio-free-theme='opal']) body .ant-btn-default:not(.ant-btn-dangerous, :disabled) {
+  background: var(--brand-secondary-bg);
+  border: 1px solid var(--brand-secondary-border);
+  color: var(--brand-secondary-text);
+}
+html:not([data-v10-theme='paper'], [data-studio-free-theme='opal']) body .ant-btn-default:not(.ant-btn-dangerous, :disabled):hover {
+  background: var(--brand-secondary-bg-hover);
+  border-color: var(--brand-secondary-border-hover);
+  color: #ffffff;
+}
+html body .ant-btn-default:not(.ant-btn-circle, .ant-btn-icon-only) { border-radius: var(--brand-secondary-radius); }
+
+/* Accent artwork ships as SVG files with the old blue baked in; turn it to the lime hue on SmartVideo. */
+html[data-brand='smartvid'] img:is([src*='-sel.'], [src*='-sel.'], [src*='Group-avtor'], [src*='Subtract'], [src*='icon_start'], [src*='icon-star'], [src*='user_blue'], [src*='Rectangle'], [src*='pic_yq'], [src*='banner'], [src*='about-card'], [src*='about-xb'], [src*='Union-'], [src*='yfb-icon'], [src*='information.'], [src*='/tv.'], [src*='/star.']) {
+  filter: hue-rotate(-125deg) saturate(1.4) brightness(1.15);
+}
+
+/* The home page's "inverse" pair is its primary action (components/home/theme/home-theme.css). */
+html:root [data-home-theme], html.layout-home-new:root:root {
+  --home-inverse: var(--brand-primary) !important;
+  --home-on-inverse: var(--brand-on) !important;
+  --home-brand: var(--brand-fg) !important;
+}

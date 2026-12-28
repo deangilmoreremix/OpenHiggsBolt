@@ -426,6 +426,24 @@ export function DownloadItem({
 		link.click();
 	};
 
+	/** Inside SmartVideo GO the page around this one plays, personalizes and publishes a finished video. */
+	const sendToHost = async (action: "view" | "personalize" | "video-page") => {
+		const filePath = await findExistingFilePath();
+		if (!filePath) {
+			toast.error(t("notifications.openFileFailed"));
+			return;
+		}
+		window.parent.postMessage(
+			{
+				type: "smartvid:download-action",
+				action,
+				url: new URL(fileDownloadUrl(filePath), window.location.href).href,
+				name: filePath.split(/[\\/]/).pop(),
+			},
+			window.location.origin,
+		);
+	};
+
 	const handleCopyServerPath = async () => {
 		const currentPath = resolvedFilePath ?? (await findExistingFilePath());
 		if (!currentPath) {
@@ -926,6 +944,31 @@ export function DownloadItem({
 										))}
 									</div>
 								</div>
+								{isCompletedStatus &&
+									window.parent !== window &&
+									!/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(`.${resolvedExtension}`) && (
+										<div className="relative z-20 flex shrink-0 flex-wrap items-center gap-1">
+											{(
+												[
+													["view", "Watch"],
+													["personalize", "Personalize"],
+													["video-page", "Video page"],
+												] as const
+											).map(([action, label]) => (
+												<Button
+													key={action}
+													onClick={(event) => {
+														event.stopPropagation();
+														void sendToHost(action);
+													}}
+													size="sm"
+													variant="outline"
+												>
+													{label}
+												</Button>
+											))}
+										</div>
+									)}
 								<div
 									className={`relative z-20 flex shrink-0 items-center justify-end gap-0.5 text-muted-foreground transition-opacity ${
 										canRetry || isInProgressStatus

@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+/* Utility text (including assistant document readers) shares the UI family. */
+@theme inline {
+  --font-sans: var(--aid-font-sans);
+  /* OpenHiggsBolt's tailwind.config.js colours, which the studio model picker is written with. */
+  --color-primary: var(--brand-primary);
+  --color-secondary: #a1a1aa;
+  --color-muted: #52525b;
+}
+
+/* The app's unlayered `* { margin: 0; padding: 0 }` reset beats Tailwind's layered utilities; give the studio picker its spacing back. */
+.muapi-model-picker, .muapi-model-picker *, .muapi-music, .muapi-music * {
+  margin: revert-layer;
+  padding: revert-layer;
+}
+
+/* The studio picker brings OpenHiggsBolt's own surface, so the popover around it draws none. */
+html body .ant-popover.ant-popover .ant-popover-container:has(.muapi-model-picker, .muapi-music),
+html body .ant-popover.ant-popover .ant-popover-inner:has(.muapi-model-picker, .muapi-music) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+/* OpenHiggsBolt app/globals.css scrollbar. */
+.muapi-model-picker .custom-scrollbar::-webkit-scrollbar, .muapi-music::-webkit-scrollbar { width: 4px; height: 4px; }
+.muapi-model-picker .custom-scrollbar::-webkit-scrollbar-thumb, .muapi-music::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }

@@ -165,7 +165,7 @@
  },
  "vfx-studio": {
   "features": {
-   "Effect catalogue": {
+   "Effect catalog": {
     "src": "/studio-guides/shots/vfx-studio/03--motion-controls-47.jpg",
     "caption": "Motion Controls tab selected, showing its effect cards with the three tab counts and the Search effects box."
    }
@@ -195,7 +195,7 @@
    },
    "Keyframes": {
     "src": "/studio-guides/shots/zackd/07-keyframes.jpg",
-    "caption": "The Shots row of the finished demo project: five keyframe cards, each labelled with its beat and camera move such as \"push in\" or \"pull out\"."
+    "caption": "The Shots row of the finished demo project: five keyframe cards, each labeled with its beat and camera move such as \"push in\" or \"pull out\"."
    }
   }
  },

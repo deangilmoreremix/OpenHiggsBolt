@@ -1,0 +1,424 @@
+# ============================================================================
+# AID 一键部署编排（Docker Compose，生产级默认参数）
+#
+# 设计要点（与在线升级兼容）：
+#   - 全部数据（应用产物/上传文件/日志/中间件数据）统一放宿主机 ${DATA_ROOT}
+#     （默认 /data/aid）目录级挂载——升级器替换宿主机 app/ 下产物后
+#     docker restart 即完成升级，无需重建镜像；备份迁移整个目录即可
+#   - MySQL/Redis/RocketMQ/HTTPS 均由 Profile 控制；默认 mysql,redis，需要 MQ 时追加 mq
+#   - 全部资源参数（各组件内存/连接数/JVM）通过 .env 调节，默认值按 4核8G 服务器标定
+#   - 所有容器统一日志轮转，防止 docker 日志无限增长打满磁盘
+#
+# 推荐通过 deploy/aid.sh 菜单安装（自动生成 .env 并校验硬件）；
+# 手工启动：cp .env.example .env 修改必改项后 docker compose up -d
+# ============================================================================
+
+# 统一日志轮转策略（所有服务复用）
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
+services:
+  mysql:
+    # 生产部署固定使用 MySQL 5.7，不自动切换数据库大版本
+    image: mysql:5.7
+    container_name: aid-mysql
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"
+    profiles: ["mysql"]
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-}
+      MYSQL_DATABASE: ${DB_NAME:-aid}
+      MYSQL_USER: ${DB_USERNAME:-aid}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-time-zone=+08:00
+      # 生产调优（.env 可调）：缓冲池按物理内存 50% 左右设定
+      - --innodb-buffer-pool-size=${MYSQL_BUFFER_POOL:-1G}
+      - --max-connections=${MYSQL_MAX_CONNECTIONS:-500}
+      - --innodb-log-file-size=256M
+      - --slow-query-log=1
+      - --slow-query-log-file=/var/lib/mysql/slow.log
+      - --long-query-time=1
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      # 只绑定本机：升级器执行增量 SQL 与运维排查用，不对公网暴露
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      # 全部数据统一落在 ${DATA_ROOT} 下，便于备份与迁移
+      - ${DATA_ROOT:-/data/aid}/mysql-data:/var/lib/mysql
+      # First start only: aid-init.sql is the complete current baseline (v*.sql are upgrades for
+      # existing databases and fail on top of it), then the English display text.
+      - ../../sql/aid-init.sql:/docker-entrypoint-initdb.d/01-aid-init.sql:ro
+      - ../../sql/zz-english.sql:/docker-entrypoint-initdb.d/02-english.sql:ro
+      - ../../sql/zz-muapi.sql:/docker-entrypoint-initdb.d/03-muapi.sql:ro
+      - ../../sql/zz-video-muapi.sql:/docker-entrypoint-initdb.d/05-video-muapi.sql:ro
+      - ../../sql/zz-voice.sql:/docker-entrypoint-initdb.d/06-voice.sql:ro
+      - ../../sql/zz-agents-muapi.sql:/docker-entrypoint-initdb.d/07-agents-muapi.sql:ro
+      - ../../sql/zz-muapi-catalog.sql:/docker-entrypoint-initdb.d/08-muapi-catalog.sql:ro
+    healthcheck:
+      # 凭证迁移与部署管理查询统一经 socket 访问 root@localhost，避免 TCP 的
+      # root@127.0.0.1 账户匹配差异将健康实例误判为未初始化。
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping --protocol=socket -uroot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # InnoDB 停机刷盘需要时间，给足宽限避免强杀损坏数据页
+    stop_grace_period: 1m
+
+  # 内置 Redis（默认启用；使用外部 Redis 时 COMPOSE_PROFILES 去掉 redis 即不启动本容器）
+  redis:
+    image: redis:7-alpine
+    container_name: aid-redis
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"
+    restart: unless-stopped
+    logging: *default-logging
+    profiles: ["redis"]
+    # REDIS_PASSWORD 非空时启用密码认证；
+    # maxmemory-policy 默认 noeviction：本系统 Redis 同时承载缓存与分布式锁，
+    # 内存写满时宁可报错可见，也不允许静默淘汰锁键（纯缓存场景才可改 allkeys-lru）
+    command: >
+      sh -c 'redis-server --appendonly yes
+      --maxmemory ${REDIS_MAXMEMORY:-512mb}
+      --maxmemory-policy ${REDIS_MAXMEMORY_POLICY:-noeviction}
+      ${REDIS_PASSWORD:+--requirepass "$$REDIS_PASSWORD"}'
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    volumes:
+      - ${DATA_ROOT:-/data/aid}/redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ${REDIS_PASSWORD:+-a \"$$REDIS_PASSWORD\"} ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  aid-server:
+    # 由 aid.sh 使用已校验的 Oracle JDK 17.0.8 压缩包在本机生成，禁止浮动版本。
+    image: aid/openjdk:17.0.8-ffmpeg8.1.2-font2.004
+    pull_policy: never
+    container_name: aid-server
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"
+    restart: unless-stopped
+    logging: *default-logging
+    working_dir: /app
+    command: sh -c "java $${JAVA_OPTS} -jar /app/aid-admin.jar"
+    environment:
+      TZ: Asia/Shanghai
+      # Java 17 会从容器 locale 推导文件系统编码；必须固定 UTF-8，
+      # 否则官方资源包中的中文对象键会在解压时触发 InvalidPathException。
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_OPTS: ${JAVA_OPTS:--Xms1g -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/home/aid/logs}
+      # 默认连接内置 MySQL；使用外部 MySQL 时从 Profile 移除 mysql 并覆盖地址
+      DB_HOST: ${DB_HOST:-mysql}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-aid}
+      DB_USERNAME: ${DB_USERNAME:-aid}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # 默认连内置 redis 容器；使用外部 Redis 时在 .env 覆盖为外部地址
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_USERNAME: ${REDIS_USERNAME:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_DATABASE: ${REDIS_DATABASE:-0}
+      TOKEN_SECRET: ${TOKEN_SECRET:?请在 .env 中设置 TOKEN_SECRET}
+      # Encrypts each user's own MuAPI key at rest. 32+ characters; changing it means users re-enter keys.
+      SMARTDRAMA_KEY_ENCRYPTION_SECRET: ${SMARTDRAMA_KEY_ENCRYPTION_SECRET:-}
+      # Sign-in through the main apps' Clerk (deploy/CLERK_SIGN_IN.md); off by default
+      # Fills the admin's "Resource access URL" on first start; aid.sh derives it from the domain or public IP
+      AID_PUBLIC_URL: ${AID_PUBLIC_URL:-}
+      AID_CLERK_ENABLED: ${AID_CLERK_ENABLED:-true}
+      AID_CLERK_INSTANCES: ${AID_CLERK_INSTANCES:-}
+      AID_CLERK_SESSION_MAX_MINUTES: ${AID_CLERK_SESSION_MAX_MINUTES:-60}
+      AID_PROFILE: /data/uploadPath
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SERVER_TOMCAT_REMOTEIP_PORT_HEADER: X-Forwarded-Port
+      CANVAS_PUBLICATION_STORAGE_ROOT: /data/uploadPath-private/canvas-publication
+      LOG_PATH: /home/aid/logs
+      # 与手动部署使用完全相同的 AID 受管固定路径；后台自定义绝对路径时仍以后台配置为准。
+      AID_FFMPEG_PATH: /opt/aid-ffmpeg/current/ffmpeg
+      AID_FFPROBE_PATH: /opt/aid-ffmpeg/current/ffprobe
+      ROCKETMQ_ENABLED: ${ROCKETMQ_ENABLED:-false}
+      # 默认连内置 MQ 容器；使用外部 MQ 时在 .env 覆盖为外部 NameServer 地址
+      ROCKETMQ_NAMESERVER: ${ROCKETMQ_NAMESERVER:-rocketmq-nameserver:9876}
+      # RocketMQ ACL；两项同时留空表示不启用 ACL，内置与外部 MQ 均适用
+      ROCKETMQ_ACCESS_KEY: ${ROCKETMQ_ACCESS_KEY:-}
+      ROCKETMQ_SECRET_KEY: ${ROCKETMQ_SECRET_KEY:-}
+    extra_hosts:
+      # 外部 MySQL/Redis/MQ 位于 Docker 宿主机时可使用该标准别名
+      - "host.docker.internal:host-gateway"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      # 只绑定本机：升级器健康检查与运维排查用，公网流量一律走 Nginx
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    volumes:
+      # 目录级挂载（禁止改为单文件挂载）：文件级 bind mount 在宿主机替换文件后
+      # 容器内仍指向旧 inode，升级会失效；目录级挂载下替换文件容器内立即可见
+      - ${DATA_ROOT:-/data/aid}/app:/app
+      - ${DATA_ROOT:-/data/aid}/uploadPath:/data/uploadPath
+      # 媒体任务归档等私有文件写在 uploadPath 同级的 -private 目录，同样需要持久化
+      - ${DATA_ROOT:-/data/aid}/uploadPath-private:/data/uploadPath-private
+      - ${DATA_ROOT:-/data/aid}/logs:/home/aid/logs
+      # 后端继续从默认容器路径读写，宿主机目录由部署配置指定。
+      - type: bind
+        source: "${AID_UPDATER_DATA_DIR:-/var/lib/aid-updater}"
+        target: /var/lib/aid-updater
+    healthcheck:
+      # 固定 JDK 运行镜像无 curl，用 bash 内建 /dev/tcp 探测端口
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080' 2>/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+    # 配合应用的优雅停机（server.shutdown=graceful，25s 等待处理中请求）
+    stop_grace_period: 35s
+    depends_on:
+      mysql:
+        condition: service_healthy
+        required: false
+      # required:false —— 使用外部 Redis（COMPOSE_PROFILES 无 redis）时自动忽略此依赖
+      redis:
+        condition: service_healthy
+        required: false
+      # 内置 MQ Profile 启用时等待 NameServer/Broker；使用外部 MQ 时 required:false 自动忽略。
+      rocketmq-nameserver:
+        condition: service_healthy
+        required: false
+      rocketmq-broker:
+        condition: service_started
+        required: false
+
+  # 用户端（Nuxt generate 静态产物；保留 aid-web 服务名兼容在线升级器）
+  aid-web:
+    image: nginx:1.25-alpine
+    container_name: aid-web
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"
+    restart: unless-stopped
+    logging: *default-logging
+    volumes:
+      - ./nginx/web-static.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${DATA_ROOT:-/data/aid}/app/web-dist:/usr/share/nginx/html:ro
+    healthcheck:
+      # 同时验证 Nginx 存活与静态入口文件可访问。
+      test: ["CMD-SHELL", "test -f /usr/share/nginx/html/index.html && test -f /usr/share/nginx/html/200.html && wget -q -T 3 -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      aid-server:
+        condition: service_healthy
+
+  # 在线升级器：消费后台页面投递的升级/回退任务（下载→校验→备份→换包→SQL→重启容器）。
+  # 部署脚本放好二进制后自动运行，无需手工安装；二进制未就位时保活等待。
+  aid-updater:
+    image: docker:27-cli
+    container_name: aid-updater
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"
+    # 自升级完成后进程主动退出，由 docker 拉起新版本
+    restart: always
+    logging: *default-logging
+    command:
+      - sh
+      - -c
+      - >-
+        BIN=${DATA_ROOT:-/data/aid}/app/updater/aid-updater;
+        if [ -x "$$BIN" ] && [ -f /etc/aid-updater/config.json ]; then
+          if [ -x "$$BIN-supervisor" ]; then
+            exec "$$BIN-supervisor" -supervise "$$BIN" -config /etc/aid-updater/config.json;
+          fi;
+          exec "$$BIN" -config /etc/aid-updater/config.json;
+        else
+          echo '升级器未就绪，执行 aid setup-updater 修复';
+          exec sleep infinity;
+        fi
+    environment:
+      TZ: Asia/Shanghai
+      AID_UPDATER_DATA_DIR: "${AID_UPDATER_DATA_DIR:-/var/lib/aid-updater}"
+    extra_hosts:
+      # 诊断外部 MySQL/Redis/MQ 时与 aid-server 使用同一宿主机标准别名。
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # 控制同编排的业务容器（stop/start aid-server 等）
+      - /var/run/docker.sock:/var/run/docker.sock
+      # 同路径挂载数据目录：配置内的产物路径容器内外一致，免路径翻译
+      - ${DATA_ROOT:-/data/aid}:${DATA_ROOT:-/data/aid}
+      # 共享任务、心跳和日志。升级器的构建容器也需要使用同一宿主机路径。
+      - type: bind
+        source: "${AID_UPDATER_DATA_DIR:-/var/lib/aid-updater}"
+        target: "${AID_UPDATER_DATA_DIR:-/var/lib/aid-updater}"
+      - /etc/aid-updater:/etc/aid-updater:ro
+    healthcheck:
+      # 按健康文件心跳新鲜度探活（升级器每5秒写心跳）：二进制未部署或进程卡死时如实显示 unhealthy
+      test: ["CMD-SHELL", 'test $$(( $$(date +%s) - $$(stat -c %Y "$$AID_UPDATER_DATA_DIR/health.json" 2>/dev/null || echo 0) )) -lt 60']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: aid-nginx
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"
+    restart: unless-stopped
+    environment:
+      NGINX_BACKEND_ORIGIN: ${NGINX_BACKEND_ORIGIN:-http://aid-server:8080}
+      NGINX_MAX_BODY_MB: ${NGINX_MAX_BODY_MB:-1024}
+      NGINX_READ_TIMEOUT_SECONDS: ${NGINX_READ_TIMEOUT_SECONDS:-300}
+      NGINX_CONNECT_TIMEOUT_SECONDS: ${NGINX_CONNECT_TIMEOUT_SECONDS:-10}
+      NGINX_EXTRA_DIRECTIVES: ${NGINX_EXTRA_DIRECTIVES:-}
+    logging: *default-logging
+    ports:
+      # 80 = C端用户端；宿主机默认 8089 映射到容器内 8090 后台管理端
+      - "${HTTP_PORT:-80}:80"
+      - "${ADMIN_PORT:-8089}:8090"
+    volumes:
+      # 模板只读挂载；独立受管目录允许升级器原子替换文件后被容器立即读取。
+      - ./nginx:/etc/nginx/aid-sites:ro
+      - ../nginx:/opt/aid-nginx:ro
+      - ${DATA_ROOT:-/data/aid}/config/nginx-managed:/etc/nginx/aid-managed
+      - ../nginx/docker-start.sh:/docker-entrypoint.d/15-aid-managed.sh:ro
+      - ${DATA_ROOT:-/data/aid}/app/admin-dist:/usr/share/nginx/aid/admin-dist:ro
+    healthcheck:
+      # /healthz 由站点配置提供，仅反映 Nginx 自身存活（后端/用户端状态看各自容器）
+      test: ["CMD-SHELL", "wget -q -T 3 -O /dev/null http://127.0.0.1:80/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      - aid-server
+      - aid-web
+
+  # ------------------------- 可选 HTTPS 入口 -------------------------
+  # 启用方式：COMPOSE_PROFILES 加入 https。用户端和管理端使用两个域名，
+  # 共用一张覆盖两个域名的 SAN/通配符证书，并监听宿主机 HTTPS_PORT（默认443）。
+  nginx-https:
+    image: nginx:1.25-alpine
+    container_name: aid-nginx-https
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"
+    profiles: ["https"]
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      HTTPS_PUBLIC_DOMAIN: ${HTTPS_PUBLIC_DOMAIN:-www.example.com}
+      HTTPS_ADMIN_DOMAIN: ${HTTPS_ADMIN_DOMAIN:-admin.example.com}
+      NGINX_BACKEND_ORIGIN: ${NGINX_BACKEND_ORIGIN:-http://aid-server:8080}
+      NGINX_MAX_BODY_MB: ${NGINX_MAX_BODY_MB:-1024}
+      NGINX_READ_TIMEOUT_SECONDS: ${NGINX_READ_TIMEOUT_SECONDS:-300}
+      NGINX_CONNECT_TIMEOUT_SECONDS: ${NGINX_CONNECT_TIMEOUT_SECONDS:-10}
+      NGINX_EXTRA_DIRECTIVES: ${NGINX_EXTRA_DIRECTIVES:-}
+      NGINX_HTTPS_ENTRY: 'true'
+    ports:
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      # HTTPS模板同样由 Compose 显式挂载，宿主机位于 installer/deploy/docker/nginx。
+      - ./nginx:/etc/nginx/aid-sites:ro
+      - ../nginx:/opt/aid-nginx:ro
+      - ${DATA_ROOT:-/data/aid}/config/nginx-managed:/etc/nginx/aid-managed
+      - ../nginx/docker-start.sh:/docker-entrypoint.d/15-aid-managed.sh:ro
+      - ${HTTPS_CERT_PATH:-/data/aid/config/ssl/fullchain.pem}:/etc/nginx/ssl/fullchain.pem:ro
+      - ${HTTPS_KEY_PATH:-/data/aid/config/ssl/privkey.pem}:/etc/nginx/ssl/privkey.pem:ro
+      - ${DATA_ROOT:-/data/aid}/app/admin-dist:/usr/share/nginx/aid/admin-dist:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-check-certificate -q -T 3 -O /dev/null https://127.0.0.1/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      - aid-server
+      - aid-web
+
+  # ------------------------- 可选组件：RocketMQ -------------------------
+  # 启用方式：.env 的 COMPOSE_PROFILES 加入 mq 且 ROCKETMQ_ENABLED=true，
+  # 再到后台「消息队列配置」开启 MQ 派发模式。不启用时系统走本地任务模式。
+  rocketmq-nameserver:
+    image: apache/rocketmq:5.3.1
+    container_name: aid-rocketmq-nameserver
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"
+    restart: unless-stopped
+    logging: *default-logging
+    profiles: ["mq"]
+    command: sh mqnamesrv
+    environment:
+      TZ: Asia/Shanghai
+      # 覆盖镜像默认的大堆参数（NameServer 很轻，256m 足够；.env 可调）
+      JAVA_OPT_EXT: ${MQ_NAMESRV_JAVA_OPTS:--Xms256m -Xmx256m -Xmn128m}
+    volumes:
+      - ${DATA_ROOT:-/data/aid}/rocketmq/namesrv-logs:/home/rocketmq/logs
+    healthcheck:
+      # /dev/tcp 为 bash 内建能力（镜像基于 Ubuntu，自带 bash）
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9876' 2>/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  rocketmq-broker:
+    image: apache/rocketmq:5.3.1
+    container_name: aid-rocketmq-broker
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"
+    restart: unless-stopped
+    logging: *default-logging
+    profiles: ["mq"]
+    command: ["sh", "/home/rocketmq/aid-broker-entrypoint.sh"]
+    environment:
+      TZ: Asia/Shanghai
+      # 覆盖镜像默认 -Xms8g -Xmx8g（小服务器直接起不来）；按业务量在 .env 调节
+      JAVA_OPT_EXT: ${MQ_BROKER_JAVA_OPTS:--Xms1g -Xmx1g -Xmn512m}
+      # 非空时入口脚本同步为内置 Broker 开启 ACL；留空时 Broker 不启用 ACL
+      ROCKETMQ_ACCESS_KEY: ${ROCKETMQ_ACCESS_KEY:-}
+      ROCKETMQ_SECRET_KEY: ${ROCKETMQ_SECRET_KEY:-}
+      # ASYNC_FLUSH性能优先；SYNC_FLUSH持久性优先，由入口脚本写入运行时配置。
+      ROCKETMQ_FLUSH_DISK_TYPE: ${ROCKETMQ_FLUSH_DISK_TYPE:-ASYNC_FLUSH}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - ./rocketmq/broker.conf:/home/rocketmq/conf/broker.conf:ro
+      - ./rocketmq/broker-entrypoint.sh:/home/rocketmq/aid-broker-entrypoint.sh:ro
+      - ${DATA_ROOT:-/data/aid}/rocketmq/broker-data:/home/rocketmq/store
+      - ${DATA_ROOT:-/data/aid}/rocketmq/broker-logs:/home/rocketmq/logs
+    depends_on:
+      rocketmq-nameserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/10911' 2>/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+
+networks:
+  default:
+    labels:
+      com.aid.managed: "true"
+      com.aid.data_root: "${DATA_ROOT:-/data/aid}"

@@ -725,7 +725,7 @@
         "After the character sheets are done, the bottom button reads \"Generate N keyframes\" (or \"Generate 1 keyframe\"). Click it.",
         "When the box \"Generate N keyframe image(s)?\" appears, click OK.",
         "Watch the progress at the bottom of the screen, which counts up as \"Keyframes: 2/5\" and so on.",
-        "Scroll to the section titled \"Shots\". Each card is a tall picture for one shot, labelled with its shot number and camera move.",
+        "Scroll to the section titled \"Shots\". Each card is a tall picture for one shot, labeled with its shot number and camera move.",
         "To make one keyframe again, hover over the shot card and click the round button titled \"Redo\". If the shot already has a clip, a button titled \"Redo keyframe\" appears; after you confirm, the clip is removed and must be made again."
       ],
       "tip": "Check each keyframe before you animate it, because each one becomes a clip.",
@@ -746,7 +746,7 @@
       "tip": "Changing any narration text in the script removes the generated narration, so generate it again afterwards.",
       "notConfirmed": [
         "The price of narration and music is paid but not stated in the code, so it was not confirmed.",
-        "The voice \"male doc fast\" is labelled \"Upstream default (not verified on MuAPI)\" in the code, so its results were not confirmed.",
+        "The voice \"male doc fast\" is labeled \"Upstream default (not verified on MuAPI)\" in the code, so its results were not confirmed.",
         "The length of the music is set by the code to the video length plus 5 seconds; the final result was not checked on a live account."
       ]
     },

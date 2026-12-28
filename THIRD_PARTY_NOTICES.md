@@ -63,6 +63,10 @@ user's device; no audio is uploaded.
   of RNNoise, by the Jitsi project; used unmodified (`dist/rnnoise-sync.js`, bundled into the recorder's AudioWorklet). A copy of the licence is
   in the package (`apps/video-outreach/node_modules/@jitsi/rnnoise-wasm/LICENSE`) and at <http://www.apache.org/licenses/LICENSE-2.0>.
 
+- **mediainfo.js** 0.3.x — BSD 2-Clause License (<https://github.com/buzz/mediainfo.js>), a WebAssembly build of MediaInfoLib by MediaArea.net
+  (BSD 2-Clause). Used unmodified in the browser to read a video's duration, size, codecs, frame rate, bitrate, container and audio sample rate
+  (`apps/video-outreach/src/lib/editor/metadataExtractor.js`); the `.wasm` is emitted by the studio build and loaded from this site. Nothing is uploaded.
+
 ## Warmbly dashboard
 
 `apps/warmbly-web/` contains the dashboard from <https://github.com/warmbly/warmbly>, licensed under the Apache License 2.0 (copy in `apps/warmbly-web/LICENSE`). See `apps/warmbly-web/UPSTREAM.md` for the source commit and local changes.
@@ -128,3 +132,32 @@ the RNNoise noise-suppression network (xiph/rnnoise, BSD-3-Clause, Copyright Jea
 Mark Borgerding) built to WebAssembly by shiguredo/rnnoise-wasm 2022.2.0 (Apache-2.0, Shiguredo Inc.) and taken from the npm package
 `@sapphi-red/web-noise-suppressor` 0.4.2 (MIT, Copyright (c) 2022 green). Only the `.wasm` file is used; none of the package's JavaScript
 is. It is downloaded by the browser only after the user agrees. The three licence texts are in `public/media/rnnoise/LICENSES.txt`.
+
+## aid-studio (AI Micro Drama storyboard, assets, video and voice screens, and step bar)
+
+`src/apps/microdrama/aid/` holds view components, stylesheets, icons and small helpers copied from
+[aid-studio](https://github.com/shijue-aid/aid-studio) (commit bef4539), with the text translated to English and some controls removed.
+`src/apps/microdrama/aid.scoped.css` is generated from those stylesheets by `scripts/build-microdrama-aid-css.mjs`. The files in
+`src/apps/microdrama/shim/` stand in for modules those views import. No logos are included.
+
+MIT License
+
+Copyright (c) 2026 光子讯息(杭州)科技有限公司
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
