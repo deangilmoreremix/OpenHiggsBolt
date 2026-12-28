@@ -138,7 +138,7 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
     if (!edited) return item;
     const web = await shownUrl();
     if (!web) return null;
-    return { ...item, url: web, record: { ...item.record, media: [{ type: 'image', role: 'result', previewUrl: web, sourceUrl: web }] } };
+    return { ...item, url: web, record: { ...item.record, mediaType: 'image', media: [{ type: 'image', role: 'result', previewUrl: web, sourceUrl: web }] } };
   };
   const run = (work) => async () => {
     setStatus('');
