@@ -27,7 +27,9 @@ Run `npm --prefix packages/studio-mcp-core install --workspaces=false` once to i
 ## Tools
 `smartvideo_list_studios`, `_search_models`, `_get_model`, `_estimate_cost`, `_image_generate`, `_image_edit`, `_video_generate`, `_video_from_image`, `_video_to_video`, `_lipsync`, `_audio_generate`, `_motion_control`, `_recast`, `_clip_video`, `_motion_graphics`, `_marketing_ad`, `_get_result`, `_upload_file`, `_account_balance`.
 
-Flow: `search_models` → `get_model` (see the exact fields) → a generation tool with `{ model, inputs }`. Media inputs are public https URLs; `upload_file` re-hosts a URL. Long jobs return a `request_id` for `get_result`.
+Flow: `search_models` → `get_model` (see the exact fields) → a generation tool with `{ model, inputs }`. Media inputs are public https URLs; `upload_file` re-hosts a URL, or raw bytes as base64 (up to 4 MB, with a filename). Long jobs return a `request_id` for `get_result`.
+
+Data APIs (read-only lookups on your own credits): `data_api_search` (free, from a bundled list of SEO, lead enrichment, scraping, market data and web research APIs), `data_api_estimate` (free quote) and `data_api_call`, which needs `max_cost_usd` and is refused, with nothing spent, if the fresh quote is higher.
 
 Studios: `_viral_prompts_search`, `_viral_seedance_search`; `_thumbnail_generate`, `_thumbnail_refine` (need your OpenAI key saved in Settings); Design Agent `_design_agent_session`, `_design_agent_sessions`, `_design_agent_chat`, `_design_agent_job`, `_design_agent_assets`, `_design_agent_decide`, `_design_agent_run_skill`; Brand Studio `_brand_analyze`, `_brands_list`, `_brand_save`, `_campaign_generate`, `_campaigns_list`; Zack D `_zackd_trends`, `_zackd_script`, `_zackd_submit`.
 

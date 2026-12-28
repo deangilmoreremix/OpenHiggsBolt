@@ -14,6 +14,7 @@ const publicSlug = (slug) => String(slug).replace(/^muapi-/i, '');
 const skills = Object.fromEntries(skillList.map((s) => [publicSlug(s.slug), s]));
 const BRAND = 'SmartVideo GO';
 import catalogEntries from './catalog.json' with { type: 'json' };
+import { DATA_API_DOMAINS, findDataApi, searchDataApis } from './dataApis.js';
 const catalog = createCatalog(catalogEntries, { endpointFixes });
 
 const SKIP_TYPES = new Set(['approval', 'script']); // the app pauses or only shows a note for these
@@ -436,6 +437,48 @@ customTools.push(
   { name: 'photo_studio_generate', description: 'Make a product photo in a style (starts a job; check it with photo_studio_status).', input: { style: z.string().min(1).max(200), brand_id: z.string().max(80).optional(), product_url: z.string().url().optional(), category: z.string().max(120).optional() }, run: (a, client) => ps(client, 'POST', { body: { style: a.style, brand_id: a.brand_id, product_url: a.product_url, category: a.category } }) },
   { name: 'photo_studio_status', risk: 'read', description: 'Check a Photo Studio job.', input: { request_id: ID }, run: (a, client) => ps(client, 'GET', { query: { requestId: a.request_id } }) },
   { name: 'photo_studio_history', risk: 'read', description: 'Your Photo Studio results.', input: { brand_id: z.string().max(80).optional(), page: z.number().int().min(1).optional(), page_size: z.number().int().min(1).max(100).optional() }, run: (a, client) => ps(client, 'GET', { query: { brand_id: a.brand_id, page: a.page, pageSize: a.page_size } }) },
+);
+
+// ── Data APIs: read-only lookups (SEO, lead enrichment, scraping/social-read, market data, web research) on your own key ──────
+const DATA_API_NAME = z.string().min(2).max(80).describe('api_name from data_api_search');
+const badInput = (message) => Object.assign(new Error(message), { code: 'BAD_INPUT' });
+const dataApi = (name, input) => {
+  const api = findDataApi(name);
+  if (!api) throw badInput('Unknown data API. Use data_api_search to find the names.');
+  const missing = (api.required_fields || []).filter((f) => input == null || input[f] === undefined || input[f] === '');
+  if (missing.length) throw badInput(`Missing required input: ${missing.join(', ')}. Fields: ${(api.input_fields || []).join(', ')}.`);
+  return api;
+};
+customTools.push(
+  {
+    name: 'data_api_search', risk: 'read',
+    description: 'Search the read-only data APIs: SEO (backlinks, rankings), lead enrichment (companies, people, emails), scraping and social reads, market data and web research. Returns each one\'s name, inputs and listed price. Free; nothing is called.',
+    input: { query: z.string().max(200).optional().describe('e.g. "backlinks", "company enrichment", "public posts"'), domain: z.enum(DATA_API_DOMAINS).optional(), limit: z.number().int().min(1).max(50).optional() },
+    run: async (a) => searchDataApis(a),
+  },
+  {
+    name: 'data_api_estimate', risk: 'read',
+    description: 'Get the current price quote for one data API and input before calling it. Free.',
+    input: { api_name: DATA_API_NAME, input: z.record(z.string(), z.any()).describe('The JSON input for that API (see its input_fields)') },
+    run: async (a, client) => { const api = dataApi(a.api_name, a.input); return { api_name: api.api_name, quote: await client.estimate(api.api_name, a.input) }; },
+  },
+  {
+    name: 'data_api_call', timeoutMs: 300_000,
+    description: 'Run one data API lookup on your own credits. max_cost_usd is required: a fresh quote is fetched first and the call is refused, with nothing spent, if the quote is higher. Waits for the result unless wait is false.',
+    input: { api_name: DATA_API_NAME, input: z.record(z.string(), z.any()).describe('The JSON input for that API'), max_cost_usd: z.number().min(0).max(1000).describe('The most you accept to spend on this call, in USD'), wait: z.boolean().optional() },
+    run: async (a, client) => {
+      const api = dataApi(a.api_name, a.input);
+      const quote = await client.estimate(api.api_name, a.input);
+      const cost = Number(quote?.cost);
+      if (!Number.isFinite(cost)) throw badInput('Could not get a price quote for this call, so nothing was run.');
+      if (cost > a.max_cost_usd) return { status: 'refused', reason: 'quote_above_limit', quoted_cost_usd: cost, max_cost_usd: a.max_cost_usd, message: 'The current quote is higher than max_cost_usd. Nothing was run or charged.' };
+      const submitted = await client.submit(api.api_name, a.input);
+      const id = submitted.request_id || submitted.id;
+      if (!id) return { status: 'completed', quoted_cost_usd: cost, outputs: submitted.outputs || [], result: submitted };
+      if (a.wait === false) return { status: 'processing', request_id: id, quoted_cost_usd: cost };
+      return { quoted_cost_usd: cost, ...(await client.wait(id, { timeoutMs: 300_000 })) };
+    },
+  },
 );
 
 // ── VFX Studio (the app's own routes, with your saved generation key) and option lists the studios show ───────────

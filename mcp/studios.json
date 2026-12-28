@@ -691,6 +691,14 @@
     "tools": [
      "model_train"
     ]
+   },
+   {
+    "name": "Search, quote and run SEO, lead enrichment, scraping, market data and web research lookups",
+    "tools": [
+     "data_api_search",
+     "data_api_estimate",
+     "data_api_call"
+    ]
    }
   ]
  }

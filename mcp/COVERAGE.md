@@ -97,5 +97,6 @@ No live run recorded yet.
 | `shared` | Opening a tab tool from the MCP when no tab is open | not exposed: Tab tools work only while the tab is open, signed in and switched on with "Let MCP control this tab". |
 | `shared` | Listing campaign assets (GET /api/assets) | not exposed: The app routes GET /api/assets and GET /api/campaigns now refuse signed-out callers and return only the caller's own rows. The MCP lists campaigns through the app route (campaigns_list); it has no tool for campaign assets, because generating them is an app flow. Rows saved before owners were recorded have no owner and are no longer listed by the app. |
 | `shared` | Model training | `model_train` |
+| `shared` | Search, quote and run SEO, lead enrichment, scraping, market data and web research lookups | `data_api_search`, `data_api_estimate`, `data_api_call` |
 
 "(open tab)" tools only work while that studio is open in a signed-in tab with "Let MCP control this tab" switched on. They are listed in `mcp/bridge-tools.json` (37 tools). Live: not run.
