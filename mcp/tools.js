@@ -444,3 +444,11 @@ customTools.push({
   input: {},
   run: async (a, client) => ({ balance: await client.balance() }),
 });
+
+// ── Cinema and Image studio prompt helpers (the app's own prompt code; free, nothing is generated) ─────────────────
+const builder = (action) => (a, client) => client.studio('builders', { action, ...a });
+customTools.push(
+  { name: 'cinema_options', risk: 'read', description: 'Cinema Studio\'s camera bodies, lenses, focal lengths (mm) and apertures.', input: {}, run: builder('cinema_options') },
+  { name: 'cinema_prompt', risk: 'read', description: 'Cinema Studio\'s camera and lens prompt: turns a scene description plus a camera, lens, focal length and aperture (from cinema_options) into the prompt the studio sends. Free; use the result with image_generate or video_generate.', input: { prompt: z.string().min(1).max(4000), camera: z.string().max(60), lens: z.string().max(60), focal_length: z.union([z.string(), z.number()]).transform(String), aperture: z.string().max(10) }, run: builder('cinema_prompt') },
+  { name: 'prompt_starters', risk: 'read', description: 'The Image studio\'s quick-start prompts and the enhancer tags (quality, lighting, mood, style) you can add to a prompt.', input: {}, run: builder('enhancers') },
+);

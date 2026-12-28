@@ -251,6 +251,12 @@
      "account_balance",
      "usage_info"
     ]
+   },
+   {
+    "name": "Quick-start prompts and enhancer tags",
+    "tools": [
+     "prompt_starters"
+    ]
    }
   ],
   "video": [
@@ -364,6 +370,13 @@
      "image_generate",
      "video_generate",
      "video_from_image"
+    ]
+   },
+   {
+    "name": "Camera, lens, focal length and aperture prompt builder",
+    "tools": [
+     "cinema_options",
+     "cinema_prompt"
     ]
    }
   ],

@@ -17,6 +17,7 @@ import * as brandAnalyze from '../app/api/brand/analyze/route';
 import * as brandsRoute from '../app/api/brands/route';
 import * as campaignsRoute from '../app/api/campaigns/route';
 import * as assetsLibrary from '../app/api/assets/library/route';
+import { buildNanoBananaPrompt, CAMERA_MAP, LENS_MAP, FOCAL_PERSPECTIVE, APERTURE_EFFECT, ENHANCE_TAGS, QUICK_PROMPTS } from '../src/lib/promptUtils.js';
 import * as photoStudio from '../app/api/photo-studio/route';
 import * as pagesData from '../src/lib/landingPages/server/pages.js';
 import { PLATFORM_SPECS, buildPublishPayload, type PlatformId } from '../src/shared/api/socialPayloads';
@@ -178,6 +179,30 @@ export function campaigns() {
   };
 }
 
+/**
+ * Cinema Studio's camera/lens prompt and the Image studio's quick starters. Pure and free: they use the app's own
+ * src/lib/promptUtils.js, so the MCP cannot drift from the studios.
+ */
+const pickFrom = (v: unknown, list: string[]) => (typeof v === 'string' && list.includes(v) ? v : null);
+export const BUILDER_ACTIONS: Record<string, 'read'> = { cinema_options: 'read', cinema_prompt: 'read', enhancers: 'read' };
+export async function builders(call: Call): Promise<Out> {
+  const c = (call || {}) as Record<string, unknown>;
+  const action = String(c.action || '');
+  if (!Object.prototype.hasOwnProperty.call(BUILDER_ACTIONS, action)) return reply(400, { error: { message: 'Unknown action.' } });
+  if (action === 'cinema_options') {
+    return reply(200, { cameras: Object.keys(CAMERA_MAP), lenses: Object.keys(LENS_MAP), focal_lengths_mm: Object.keys(FOCAL_PERSPECTIVE), apertures: Object.keys(APERTURE_EFFECT) });
+  }
+  if (action === 'cinema_prompt') {
+    const prompt = typeof c.prompt === 'string' ? c.prompt.trim().slice(0, 4000) : '';
+    if (!prompt) return reply(400, { error: { message: 'Give the scene to describe.' } });
+    const camera = pickFrom(c.camera, Object.keys(CAMERA_MAP)); const lens = pickFrom(c.lens, Object.keys(LENS_MAP));
+    const focal = pickFrom(String(c.focal_length ?? ''), Object.keys(FOCAL_PERSPECTIVE)); const aperture = pickFrom(c.aperture, Object.keys(APERTURE_EFFECT));
+    if (!camera || !lens || !focal || !aperture) return reply(400, { error: { message: 'Pick a camera, lens, focal length and aperture from cinema_options.' } });
+    return reply(200, { prompt: buildNanoBananaPrompt(prompt, camera, lens, focal, aperture) });
+  }
+  return reply(200, { enhance_tags: ENHANCE_TAGS, image_starters: QUICK_PROMPTS });
+}
+
 export const studios: Record<string, (call: Call, who: Who) => Promise<Out>> = {
   'design-agent': designAgent,
   'go-ai-viral': goAiViral,
@@ -187,6 +212,7 @@ export const studios: Record<string, (call: Call, who: Who) => Promise<Out>> = {
   social: social(),
   assets,
   'photo-studio': photo,
+  builders,
   thumbnail: async (call, who) => invoke(thumbnailGenerate.POST as Handler, who, 'POST', '/api/proxy/thumbnail-generate', undefined, call?.body),
 };
 
