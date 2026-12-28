@@ -86,7 +86,7 @@ export default function ImageModelDropdown({ selectedModel, onSelect, onClose, e
       case "kling":
         return { text: "KL", bg: "bg-rose-500/10 text-rose-400 border-rose-500/25" };
       case "vidu":
-        return { text: "VD", bg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/25" };
+        return { text: "VD", bg: "bg-primary/10 text-primary border-primary/25" };
       case "minimax":
         return { text: "MX", bg: "bg-pink-500/10 text-pink-400 border-pink-500/25" };
       case "ideogram":
@@ -301,7 +301,7 @@ export default function ImageModelDropdown({ selectedModel, onSelect, onClose, e
                     height="14"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#22d3ee"
+                    stroke="var(--brand-primary)"
                     strokeWidth="4"
                   >
                     <polyline points="20 6 9 17 4 12" />

@@ -17,7 +17,7 @@ export function AsyncModalLoading() {
         aria-live="polite"
         aria-busy="true"
       >
-        <LoadingOutlined spin className="async-modal-loading__icon text-[#00abd8] text-[20px] flow-generation-spinner" />
+        <LoadingOutlined spin className="async-modal-loading__icon text-[var(--brand-fg)] text-[20px] flow-generation-spinner" />
         <span>Opening editor...</span>
       </div>
     </div>

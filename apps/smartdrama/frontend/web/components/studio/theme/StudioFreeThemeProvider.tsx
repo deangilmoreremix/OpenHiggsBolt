@@ -5,6 +5,8 @@ import './studio-free-control-tokens.css'
 import './studio-matte-palette.css'
 
 import { ConfigProvider, theme as antdTheme, type ThemeConfig } from 'antd'
+import { brandAlgorithm } from '@/config/antdTheme'
+import { brand } from '@/config/brand'
 import { registerAntdPageTheme } from '@/utils/antdPageTheme'
 import { getV10Theme, setV10Theme, subscribeV10Theme } from '@/utils/v10ThemePreference'
 import { canvasThemeFromSite, siteThemeFromCanvas } from '@/utils/studio/studioSiteTheme'
@@ -148,7 +150,7 @@ function componentThemeFrom(element: Element, theme: StudioFreeTheme, motion = t
   const color = (name: string) => styles.getPropertyValue(name).trim()
   return {
     inherit: false,
-    algorithm: theme === 'opal' ? antdTheme.defaultAlgorithm : antdTheme.darkAlgorithm,
+    algorithm: theme === 'opal' ? antdTheme.defaultAlgorithm : brandAlgorithm(antdTheme.darkAlgorithm),
     token: {
       motion,
       fontFamily: 'inherit',
@@ -173,6 +175,7 @@ function componentThemeFrom(element: Element, theme: StudioFreeTheme, motion = t
       borderRadiusLG: parseFloat(color('--studio-theme-radius'))
     },
     components: {
+      ...(theme === 'soft-mist' ? { Checkbox: { colorTextLightSolid: brand.on } } : {}),
       Tooltip: { colorTextLightSolid: color('--studio-text'), ...(theme === 'soft-mist' ? { colorBgSpotlight: color('--studio-theme-popover') } : {}) },
       ...(theme === 'soft-mist' ? {
         Modal: { contentBg: color('--studio-theme-modal'), headerBg: 'transparent', footerBg: 'transparent' },

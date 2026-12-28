@@ -24,6 +24,13 @@ instance from the address. An address listed in no instance cannot sign in. The 
 Development instances (`*.clerk.accounts.dev`) do not share sessions with another domain the same way, so test
 the menu link on production domains.
 
+## Colors
+
+The studio wears each app's colors and button shapes, picked by its address before first paint:
+`studio.smartvid.app` is SmartVideo, every other address is OpenHiggsBolt. Add more SmartVideo hostnames with
+`NEXT_PUBLIC_SMARTVID_HOSTS` (comma separated, read when the web app is built). The values are in
+`frontend/web/config/brand.ts` and `frontend/web/assets/css/brand.css`.
+
 ## Settings
 
 Set these on the server (Docker: `deploy/docker/.env`, then restart).

@@ -1,6 +1,10 @@
+import { fileURLToPath } from 'node:url'
+
 const config = {
   plugins: {
     '@tailwindcss/postcss': {},
+    /** Brand theming: inherited accent literals become assets/css/brand.css variables. */
+    [fileURLToPath(new URL('./scripts/postcss-brand.cjs', import.meta.url))]: {},
     /** 与原 Nuxt 项目一致的 px→rem 方案：根字号档位见 assets/css/root-font-size.css */
     'postcss-pxtorem': {
       rootValue: 16,

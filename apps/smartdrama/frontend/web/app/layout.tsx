@@ -9,6 +9,7 @@ import { RouteGuard } from '@/components/app/RouteGuard'
 import { ViewportScaleEffect } from '@/components/app/ViewportScaleEffect'
 import OnboardingProvider from '@/components/onboarding/OnboardingProvider'
 import { STUDIO_FREE_THEME_BOOTSTRAP_SCRIPT } from '@/utils/studio/studioFreeTheme'
+import { BRAND_BOOTSTRAP_SCRIPT } from '@/config/brand'
 import { AccountSettingsHost } from '@/components/account/AccountSettingsHost'
 import { V10_THEME_BOOTSTRAP_SCRIPT } from '@/utils/v10Surface'
 import { CreditConsumeHost } from '@/components/common/recharge/CreditConsumeHost'
@@ -40,6 +41,7 @@ import '@/assets/css/empty-image-icon.css'
 import '@/assets/css/aid-portal-root.css'
 import '@/assets/font/font.css'
 import '@/assets/css/v10-ui.css'
+import '@/assets/css/brand.css'
 
 const baiduSiteVerification = process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION?.trim()
 
@@ -86,6 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-US" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: BRAND_BOOTSTRAP_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: STUDIO_FREE_THEME_BOOTSTRAP_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: V10_THEME_BOOTSTRAP_SCRIPT }} />
       </head>

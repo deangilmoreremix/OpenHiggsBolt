@@ -4,7 +4,7 @@
 @theme inline {
   --font-sans: var(--aid-font-sans);
   /* OpenHiggsBolt's tailwind.config.js colours, which the studio model picker is written with. */
-  --color-primary: #22d3ee;
+  --color-primary: var(--brand-primary);
   --color-secondary: #a1a1aa;
   --color-muted: #52525b;
 }

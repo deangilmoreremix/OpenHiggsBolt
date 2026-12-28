@@ -1,4 +1,10 @@
 import { theme, type ThemeConfig } from 'antd'
+import { brand, brandAlpha } from '@/config/brand'
+
+/** The dark algorithm dims the seed color; keep the product's exact primary. */
+export function brandAlgorithm(base: typeof theme.darkAlgorithm): typeof theme.darkAlgorithm {
+  return (seed, map) => ({ ...base(seed, map), colorPrimary: brand.primary, colorPrimaryHover: brand.hover, colorPrimaryActive: brand.hover })
+}
 
 const GLOBAL_FEEDBACK_Z_INDEX = 20000
 
@@ -10,41 +16,44 @@ const GLOBAL_FEEDBACK_Z_INDEX = 20000
  * the same dark algorithm instead of patching generated selectors one by one.
  */
 export const AID_ANTD_THEME: ThemeConfig = {
-  algorithm: theme.darkAlgorithm,
+  algorithm: brandAlgorithm(theme.darkAlgorithm),
   token: {
     fontFamily: 'inherit',
-    colorPrimary: '#00abd8',
-    colorInfo: '#00abd8',
-    colorLink: '#4ae7fd',
-    colorBgBase: '#060a12',
-    colorBgLayout: '#060a12',
-    colorBgContainer: '#191a1d',
-    colorBgElevated: '#191a1d',
-    colorBgSpotlight: 'rgba(38, 50, 72, 0.96)',
+    colorPrimary: brand.primary,
+    colorInfo: brand.primary,
+    colorLink: brand.primary,
+    colorBgBase: brand.bg,
+    colorBgLayout: brand.bg,
+    colorBgContainer: brand.card,
+    colorBgElevated: brand.card,
+    colorBgSpotlight: '#303137',
     colorText: '#e6edf3',
     colorTextSecondary: '#8e97a5',
     colorTextTertiary: 'rgba(142, 151, 165, 0.72)',
-    colorBorder: 'rgba(74, 231, 253, 0.28)',
-    colorBorderSecondary: 'rgba(74, 231, 253, 0.16)',
-    colorFillSecondary: 'rgba(74, 231, 253, 0.1)',
-    colorFillTertiary: 'rgba(74, 231, 253, 0.06)',
-    colorFillQuaternary: 'rgba(74, 231, 253, 0.04)',
-    controlItemBgHover: 'rgba(14, 89, 250, 0.12)',
-    controlItemBgActive: 'rgba(14, 89, 250, 0.22)',
-    controlOutline: 'rgba(14, 89, 250, 0.2)',
+    colorBorder: brandAlpha(0.28),
+    colorBorderSecondary: brandAlpha(0.16),
+    colorFillSecondary: brandAlpha(0.1),
+    colorFillTertiary: brandAlpha(0.06),
+    colorFillQuaternary: brandAlpha(0.04),
+    controlItemBgHover: brandAlpha(0.12),
+    controlItemBgActive: brandAlpha(0.22),
+    controlOutline: brandAlpha(0.2),
     borderRadius: 8,
     borderRadiusLG: 12,
+    colorTextLightSolid: brand.on,
     wireframe: false
   },
   components: {
+    Tooltip: { colorTextLightSolid: '#ffffff', colorBgSpotlight: '#303137' },
+    Button: { primaryColor: brand.on },
     Modal: {
-      contentBg: '#191a1d',
-      headerBg: '#191a1d',
-      footerBg: '#191a1d',
+      contentBg: brand.card,
+      headerBg: brand.card,
+      footerBg: brand.card,
       titleColor: '#e6edf3'
     },
     Message: {
-      contentBg: '#191a1d',
+      contentBg: brand.card,
       // 全局反馈高于业务 Portal、视频预览及编辑器；静态 API 和 hooks 共用。
       zIndexPopup: GLOBAL_FEEDBACK_Z_INDEX
     },
@@ -52,52 +61,49 @@ export const AID_ANTD_THEME: ThemeConfig = {
       zIndexPopup: GLOBAL_FEEDBACK_Z_INDEX
     },
     Drawer: {
-      colorBgElevated: '#191a1d',
-      colorBgContainer: '#191a1d'
+      colorBgElevated: brand.card,
+      colorBgContainer: brand.card
     },
     Select: {
-      selectorBg: 'rgba(28, 38, 54, 0.92)',
-      clearBg: '#191a1d',
-      optionActiveBg: 'rgba(14, 89, 250, 0.12)',
-      optionSelectedBg: 'rgba(14, 89, 250, 0.22)',
-      optionSelectedColor: '#4ae7fd',
-      multipleItemBg: 'rgba(14, 89, 250, 0.22)',
-      hoverBorderColor: '#4ae7fd',
-      activeBorderColor: '#00abd8',
-      activeOutlineColor: 'rgba(14, 89, 250, 0.2)'
+      selectorBg: brand.panel,
+      clearBg: brand.card,
+      optionActiveBg: brandAlpha(0.12),
+      optionSelectedBg: brandAlpha(0.22),
+      optionSelectedColor: brand.primary,
+      multipleItemBg: brandAlpha(0.22),
+      hoverBorderColor: brand.primary,
+      activeBorderColor: brand.primary,
+      activeOutlineColor: brandAlpha(0.2)
     },
     Input: {
-      addonBg: 'rgba(28, 38, 54, 0.92)',
-      hoverBg: 'rgba(28, 38, 54, 0.96)',
-      activeBg: 'rgba(28, 38, 54, 0.96)',
-      hoverBorderColor: '#4ae7fd',
-      activeBorderColor: '#00abd8',
-      activeShadow: '0 0 0 2px rgba(14, 89, 250, 0.2)'
+      addonBg: brand.panel,
+      hoverBg: brand.panel,
+      activeBg: brand.panel,
+      hoverBorderColor: brand.primary,
+      activeBorderColor: brand.primary,
+      activeShadow: `0 0 0 2px ${brandAlpha(0.2)}`
     },
     InputNumber: {
-      hoverBg: 'rgba(28, 38, 54, 0.96)',
-      activeBg: 'rgba(28, 38, 54, 0.96)',
-      hoverBorderColor: '#4ae7fd',
-      activeBorderColor: '#00abd8',
-      activeShadow: '0 0 0 2px rgba(14, 89, 250, 0.2)'
+      hoverBg: brand.panel,
+      activeBg: brand.panel,
+      hoverBorderColor: brand.primary,
+      activeBorderColor: brand.primary,
+      activeShadow: `0 0 0 2px ${brandAlpha(0.2)}`
     },
     DatePicker: {
-      hoverBg: 'rgba(28, 38, 54, 0.96)',
-      activeBg: 'rgba(28, 38, 54, 0.96)',
-      hoverBorderColor: '#4ae7fd',
-      activeBorderColor: '#00abd8',
-      activeShadow: '0 0 0 2px rgba(14, 89, 250, 0.2)',
-      cellHoverBg: 'rgba(14, 89, 250, 0.12)',
-      cellActiveWithRangeBg: 'rgba(14, 89, 250, 0.22)'
+      hoverBg: brand.panel,
+      activeBg: brand.panel,
+      hoverBorderColor: brand.primary,
+      activeBorderColor: brand.primary,
+      activeShadow: `0 0 0 2px ${brandAlpha(0.2)}`,
+      cellHoverBg: brandAlpha(0.12),
+      cellActiveWithRangeBg: brandAlpha(0.22)
     },
     Dropdown: {
-      colorBgElevated: '#191a1d'
+      colorBgElevated: brand.card
     },
     Popover: {
-      colorBgElevated: '#191a1d'
+      colorBgElevated: brand.card
     },
-    Tooltip: {
-      colorBgSpotlight: 'rgba(38, 50, 72, 0.96)'
-    }
   }
 }

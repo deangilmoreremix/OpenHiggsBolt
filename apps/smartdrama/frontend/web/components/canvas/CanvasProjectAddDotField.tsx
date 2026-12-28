@@ -25,7 +25,7 @@ export function CanvasProjectAddDotField() {
     let frame = 0
     let cycleStart = performance.now()
     const style = getComputedStyle(host)
-    const accent = style.getPropertyValue('--canvas-card-accent').trim() || '#4ae7fd'
+    const accent = style.getPropertyValue('--canvas-card-accent').trim() || style.getPropertyValue('--brand-primary').trim()
     const rest = style.getPropertyValue('--canvas-card-dot').trim() || '#b4bfcb'
 
     const resize = () => {
