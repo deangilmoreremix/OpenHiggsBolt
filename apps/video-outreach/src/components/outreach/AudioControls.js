@@ -6,10 +6,25 @@ import { creditsFor, attributionSummary } from '../../lib/outreach/audio/audioLi
 
 const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 let pickerMode = ''; // '' closed | 'music' | 'sfx' | 'replace' — kept across the tool's redraws (every change redraws it)
+let projectSeq = 0; // bumped when a project is closed: an insertion still on its way from the old project is dropped
+let openSeq = 0; // counts openings of the picker, so the pane applies the mode it was opened with once and not on every redraw
 let paneHandle = null;
 
-/** Close the browser (used when a project is closed, and by tests). */
-export function closeAudioLibrary() { pickerMode = ''; paneHandle?.destroy(); paneHandle = null; }
+// The one "Listen" player. It lives here, not in a button's closure: the tool redraws on every change and replaces its buttons, so a sound
+// that is playing is kept going across a redraw and the new button takes it over. It stops when its sound is no longer offered (the track was
+// removed or replaced), when the Audio tab is left (no button is on the page any more) and when the project is closed.
+let solo = null; // { src, audio, button }
+let soloWatch = null;
+function stopSolo() {
+  if (soloWatch) { clearInterval(soloWatch); soloWatch = null; }
+  const s = solo; solo = null;
+  if (!s) return;
+  s.audio.pause(); s.audio.removeAttribute('src'); s.audio.load?.();
+  if (s.button) s.button.textContent = 'Listen';
+}
+
+/** Close the browser (used when a project is closed, and by tests). Also stops a sound that is playing on its own. */
+export function closeAudioLibrary() { pickerMode = ''; openSeq += 1; projectSeq += 1; paneHandle?.destroy(); paneHandle = null; stopSolo(); }
 
 const pct = (v) => `${Math.round(v * 100)}%`;
 const sec = (v) => `${v.toFixed(1)} s`;
@@ -22,14 +37,19 @@ function licenceLine(a, ui) {
 }
 
 /** Plays one inserted sound on its own, to check it (the main preview plays everything together with the video). */
-function soloPreview(src, ui) {
+function soloPreview(src, ui, seen) {
   const b = ui.btn('Listen', { attr: 'data-audio-solo' });
-  let a = null;
+  if (solo && solo.src === src) { solo.button = b; b.textContent = 'Stop'; seen.add(src); } // a redraw: this button takes over the sound that is playing
   b.addEventListener('click', () => {
-    if (a) { a.pause(); a = null; b.textContent = 'Listen'; return; }
-    a = new Audio(src); b.textContent = 'Stop';
-    a.addEventListener('ended', () => { a = null; b.textContent = 'Listen'; });
-    a.play().catch(() => { a = null; b.textContent = 'Listen'; });
+    if (solo && solo.src === src) { stopSolo(); return; }
+    stopSolo();
+    const audio = new Audio(src);
+    const mine = { src, audio, button: b }; solo = mine;
+    b.textContent = 'Stop';
+    const done = () => { if (solo === mine) stopSolo(); };
+    audio.addEventListener('ended', done);
+    audio.play().catch(done);
+    soloWatch = setInterval(() => { if (solo && !(solo.button && solo.button.isConnected)) stopSolo(); }, 500);
   });
   return b;
 }
@@ -37,7 +57,8 @@ function soloPreview(src, ui) {
 export function audioLibraryControls(body, o, ui) {
   const { el, btn, slider, check, note, heading } = ui;
   const a = o.edit.audio;
-  const open = (mode) => { pickerMode = pickerMode === mode ? '' : mode; o.setTab('audio'); }; // redraws the tool
+  const seen = new Set(); // the sounds that have a Listen button in this drawing
+  const open = (mode) => { pickerMode = pickerMode === mode ? '' : mode; if (pickerMode) openSeq += 1; o.setTab('audio'); }; // redraws the tool
 
   body.append(heading('Background music'));
   if (a.music) {
@@ -45,7 +66,7 @@ export function audioLibraryControls(body, o, ui) {
     const row = el('div', 'flex flex-wrap items-center gap-2 text-xs'); row.setAttribute('data-music-row', '');
     const rm = btn('Remove', { attr: 'data-music-remove' }); rm.addEventListener('click', () => o.update((e) => { e.audio.music = null; }));
     const replace = btn('Replace', { attr: 'data-music-replace' }); replace.addEventListener('click', () => open('replace'));
-    row.append(el('span', 'text-white/80', `♪ ${m.name}`), soloPreview(m.src, ui), replace, rm);
+    row.append(el('span', 'text-white/80', `♪ ${m.name}`), soloPreview(m.src, ui, seen), replace, rm);
     body.append(row);
     const ll = licenceLine(m, ui); if (ll) body.append(ll);
     body.append(
@@ -76,7 +97,7 @@ export function audioLibraryControls(body, o, ui) {
     const at = el('input', 'w-20 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-white');
     Object.assign(at, { type: 'number', step: '0.1', min: '0', value: String(s.at) }); at.setAttribute('data-sfx-at', ''); at.setAttribute('aria-label', 'Plays at (seconds)');
     at.addEventListener('change', () => o.update((e) => { e.audio.sfx[i].at = Math.max(0, Number(at.value) || 0); }));
-    row.append(el('span', 'text-white/80', `🔔 ${s.name} at ${fmt(s.at)}`), at, soloPreview(s.src, ui), here, mute, rm);
+    row.append(el('span', 'text-white/80', `🔔 ${s.name} at ${fmt(s.at)}`), at, soloPreview(s.src, ui, seen), here, mute, rm);
     body.append(row);
     const ll = licenceLine(s, ui); if (ll) body.append(ll);
     body.append(slider('Effect volume', s.volume, { min: 0, max: 1, show: pct, attr: 'data-sfx-volume' }, (v, soft) => o.update((e) => { e.audio.sfx[i].volume = v; }, { soft })));
@@ -89,8 +110,10 @@ export function audioLibraryControls(body, o, ui) {
   paneHandle?.destroy(); paneHandle = null;
   if (pickerMode) {
     const mode = pickerMode;
-    import('./AudioLibraryPane.js').then((m) => { if (paneBox.isConnected) paneHandle = m.mountAudioLibrary(paneBox, { o, ui, mode }); });
+    const openId = openSeq;
+    import('./AudioLibraryPane.js').then((m) => { if (paneBox.isConnected) paneHandle = m.mountAudioLibrary(paneBox, { o, ui, mode, openId, project: () => projectSeq }); });
   }
+  if (solo && !seen.has(solo.src)) stopSolo(); // the track that was playing is gone (removed or replaced)
 
   const credits = creditsFor(o.edit);
   if (credits.length) {

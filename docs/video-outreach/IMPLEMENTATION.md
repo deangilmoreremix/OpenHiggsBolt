@@ -253,3 +253,44 @@ Each added asset stores title, creator, source URL, licence name and URL, the cr
 - Share-alike results are opt-in and add a credit and licence obligation to the finished video.
 - Freesound stays disabled until its API terms are authorised.
 
+### VO-07 review fixes
+
+Follow-up to the review of pull request 505 (branch `fix/vo-07-review-findings`, after the merge `44c80310`). Every inline comment was checked against the code; a regression test was written first and seen to fail on the merged code where the defect was in code (browser check below for ducking). Levels: unit / build / browser (synthetic) / live-provider (**none**) / production (**none**).
+
+| Finding | Verdict | Fix |
+|---|---|---|
+| Speech that runs through a trimmed clip mapped to nothing, so ducking turned off | fixed | `editTools.js` `remapSpeech` cuts each spoken stretch to the kept parts before moving it |
+| Ducking not aligned with voiceovers mixed after the finishing pass | fixed | `finishFilters.js` `finishedRangesToSource` maps the voiceover ranges through speed, order and freeze before the music curve is built |
+| A failed silence scan was cached as "no speech" | fixed | `audioMix.js` `createSpeechResolver`: failures are not kept (the next call retries), shared scans are shared, `OutreachStudio.js` says "Ducking could not analyse the speech" after Apply and in the preview |
+| `deferredMix` dropped sound-effect trim and fades, and effects after the end | fixed | carries trim, fades and `playSeconds`; `voiceoverMixGraph` applies `atrim` / `afade`; effects after the finished length are left out. The Audio tab does not expose trim or fades for effects; they can come from a saved recipe |
+| Same search sent again joined an aborted request | fixed | `audioSearch.js` removes an aborted entry at once |
+| `hidden` mixed licence and length, and was replaced on "Show more" | fixed | `hidden` (licence) and `lengthHidden` are separate, both add up over pages; Commons files the proxy dropped for their licence are counted |
+| Openverse audio route forwarded `license`, `source`, `excluded_source` unchecked | fixed | `openverse.mjs`: licence codes allow-listed (`cc0,pdm,by`; `by-sa` only with `allow_share_alike=true`), Freesound always excluded and never a requested `source`, `license_type` always includes `commercial` (all routes). A call with no `license` codes is unchanged (the personalization audio picker narrows by `license_type` only) |
+| Wikimedia `AUDIO_MIME` omitted `audio/mp4`, `aac`, `x-m4a`; format drops counted as licence | fixed | added (the studio decodes AAC / M4A through the browser and FFmpeg, and already accepts any `audio/*` from Openverse); `hiddenByFormat` is counted apart |
+| Effect of unknown length ran to the video end; `trimIn` past the file | fixed | unknown length plays at most 10 s; trim clamped to the file; an exhausted file is left out |
+| Solo ("Listen") kept playing when its controls were removed | fixed | one player kept across redraws, stopped when its track is removed or replaced, when the Audio tab is left, and by `closeAudioLibrary` (now also called when the studio is closed) |
+| Download buffered the body before the cap (no stream) | fixed | without a stream a declared size within the cap is required first |
+| Tabs: no `tabpanel`, no arrow keys | fixed | `role=tabpanel`, `aria-controls` / `aria-labelledby`, roving tabindex, Left / Right / Home / End |
+| Selected tab reset on redraw; Search button never submitted; preview URLs leaked on two quick Plays; upload ignored the 24-effect limit; stale uploads overwrote a later pick (Major); effect time read after the upload | fixed | `AudioLibraryPane.js`: mode applied once per opening, `type=submit`, a play token, capacity checked before commit and on the file input, per-operation claims (the later music pick wins; closing the project cancels), the playhead is read when Add is pressed |
+| Credits de-duplicated by title, creator and licence only | fixed | the key includes the source URL |
+| Music stopped after 200 repeats | fixed | 2000 repeats (a loop shorter than 0.5 s plays once) |
+| Fades measured inside one repeat | fixed | a fade longer than its repeat is written as a volume curve across the repeats it touches |
+| Ducking rose to full level at every loop join | fixed | the join keeps the ducked level when speech continues across it |
+| Provider `Retry-After` lost in the proxy | fixed | `stockProxy.js` hands a 429's `Retry-After` on |
+| Feature registry page missing (Codex P1) | fixed | `docs/features/studio/video-outreach-audio-library.md` and the generated index. `FEATURE_MATRIX.md` and `COMPLETE_FEATURE_INVENTORY.md` list the research enhancement items only, so no VO-07 row belongs there |
+| Test counts in the tracker | declined | the counts were right: 47 `it` cases in `tests/video-outreach/audio` and 7 in `AudioLibrary.vitest.test.js` at the merge (per-file counts 6, 6, 17, 12, 6 and 7); the review's 72 and 22 do not match the files |
+| Weak `soundGen` tests | fixed | pinned length and sample values, a real step-at-the-join measure (and a test that it can fail), WAV size from the written header |
+| e2e script items | fixed | the "prospect" check is renamed to what it checks (a file name after reload; no prospect is rendered); `make-assets.sh` lists `.` |
+
+Evidence for the fixes:
+
+| Item | Level |
+|---|---|
+| 44 new tests (`reviewFixes.vitest.test.js` 23, `AudioReviewFixes.vitest.test.js` 12, `audio-proxy-policy.test.js` 9) plus 2 more in `soundGen`; scoped run `apps/video-outreach tests/video-outreach tests/outreach netlify/functions`: 170 files passed, 1 skipped; 1886 tests passed, 1 skipped (was 167 files, 1840 tests) | unit |
+| Studio build `VITE_SUPABASE_URL=https://sb.test npx vite build`: exit 0 | build |
+| `audio.cjs` re-run on the fixed build: 40 of 40 checks | browser (synthetic) |
+| `ducking-trim.cjs` (new): continuous speech, kept 3 to 9 s, real MP4 exports with ducking on and off: music **-9.1 dB** under speech across the whole kept part (6 of 6 checks). The same spec on the merged code: **0 dB** (the defect; 5 of 6) | browser (synthetic) |
+| Live Openverse / Wikimedia, production | **none** |
+
+Limits left: a failed silence scan is retried on every preview refresh (not remembered), so a recording that cannot be decoded repeats the attempt; the ducking curve for a reordered or frozen finishing pass follows the music as rendered before that pass; Freesound is now excluded for every caller of the Openverse audio route, including the personalization audio picker.
+
