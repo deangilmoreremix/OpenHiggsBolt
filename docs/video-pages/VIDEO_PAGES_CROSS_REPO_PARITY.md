@@ -317,3 +317,17 @@ Branch `claude/sleepy-carson-v83qg0` (not pushed by this pass). Stand-ins are no
 - **Submission id readiness.** `src/lib/landingPages/__tests__/submissionIdMigration.test.js` wraps the in-memory database so `submission_id` / `attribution` answer as missing columns (42703 / 42P10) and checks the old-shape insert, the resend check, the Leads list read and the migrated behaviour. No code change was needed: `leadStore.js` and `leadsHeat.js` already degrade.
 - **Files to port to remix-new-editor:** `src/apps/video-pages/LeadsTab.tsx` (button label only), the two tests above, `scripts/e2e-video-pages/features-offer-clock.cjs`, and the `offer-clock` entry in `scripts/e2e-video-pages/run.sh`. The offer logic itself is the same file in both repos if the earlier parity ports were done.
 
+
+## Task 07 security and schema
+
+Full detail: `docs/video-pages/SCHEMA_CONTRACT.md`.
+
+- **Fixed (OHB):** public heat samples (`server/leadsHeat.js recordHeat`) now accept only pages open to visitors (published, inside the schedule, not private) and drop a contact id that is not that page's. Test: `leadsHeatServer.test.js`, `securityIsolation.test.ts`.
+- **Proved (OHB, stand-ins labelled):** owner B cannot read or change anything of owner A through any landing-page route; signed-out callers get 401; unpublished, unknown, revoked, guessed and other-page links expose nothing; ingestion refuses malformed, oversized, forged and closed-page input and is rate limited. `securityIsolation.test.ts`, `businessProfilesIsolation.test.ts`, `scripts/e2e-video-pages/features-t07-security.cjs`.
+- **Schema:** production already has everything the OHB code needs; no migration is required to run it. Open deployment items (forged `lead` events through the anon `record_page_event`, per-instance rate limits, retention job, anon grants) are listed in SCHEMA_CONTRACT section 3.
+- **Port notes for remix-new-editor:**
+  1. Copy `docs/video-pages/remix-port/20261228000000_landing_page_interactions.sql` into `supabase/migrations/` (no-op on production, creates the table on a fresh database).
+  2. Apply the same public-writer rule to any heat endpoint remix adds: live page only, contact id must belong to the page (remix's `recordInteractions` already does both).
+  3. Events are compatible (same RPC, kinds and payload). Leads are not: remix writes `video_leads`, OHB writes `landing_page_leads` plus a server `lead` interaction row. A shared dashboard needs remix's `lead-capture` to also store a `lead` interaction (server side, after the lead is stored) before lead conversion can be compared across the two.
+  4. `listInteractions` order differs (remix descending, OHB ascending): sort by `ts` in consumers.
+  5. Use the production `rate_limit_check` function in OHB's event, heat and lead routes (remix already does).
