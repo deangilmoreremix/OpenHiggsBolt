@@ -326,39 +326,62 @@ export function formatDuration(seconds) {
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 }
 
+/** Words shown when a personal detail is not known and the text gave no fallback of its own (Task 04). */
+export const TOKEN_FALLBACKS = Object.freeze({ firstname: 'there', company: 'your business', industry: 'your industry', product: 'what you offer', sender: 'our team' });
+const TOKEN_ALIASES = Object.freeze({ name: 'firstname', first: 'firstname', business: 'company', businessname: 'company', companyname: 'company', service: 'product', productservice: 'product', sendername: 'sender', senderbusiness: 'sender', senderbusinessname: 'sender' });
+const tokenKey = (raw) => { const k = String(raw ?? '').toLowerCase().replace(/[^a-z0-9]/g, ''); return TOKEN_ALIASES[k] || k; };
+
 /**
- * Fill {{token}} / {{token|fallback}} from a token map. Unknown tokens without a
- * fallback collapse to '' so a viewer never sees raw braces.
+ * Remove anything that still looks like a personalisation variable: `{{ ... }}` of any shape (also with spaces, dots,
+ * capitals, or a missing closing brace) so a viewer never sees raw braces. Plain text is returned unchanged.
+ */
+export function stripUnresolved(text) {
+  return String(text ?? '')
+    .replace(/\{\{[^{}]*\}\}/g, '').replace(/\{\{[^{}]*$/g, '').replace(/\{\{|\}\}/g, '')
+    .replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:!?])/g, '$1').trim();
+}
+
+/**
+ * Fill {{token}} / {{token|fallback}} from a token map. Keys are matched without regard to case, spaces or punctuation
+ * ({{First Name}} is firstname); a missing value uses the text's own fallback, else the built-in one for firstname,
+ * company, industry, product and sender, else nothing. Nothing that looks like a variable survives.
  */
 export function fillTokens(text, tokens = {}) {
   const src = String(text ?? '');
   if (!/[{[%<*]/.test(src)) return src;
-  const out = src.replace(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
-    const v = tokens[key];
-    if (v != null && String(v).trim() !== '') return String(v).trim();
-    return fallback != null && fallback.trim() !== '' ? fallback.trim() : (TOKEN_DEFAULTS[canonicalToken(key)] ?? '');
+  const byKey = {};
+  Object.keys(tokens || {}).forEach((k) => { const v = tokens[k]; if (v != null && String(v).trim() !== '') byKey[tokenKey(k)] = String(v).trim(); });
+  let blank = false;
+  const filled = src.replace(/\{\{\s*([^{}|]{1,60}?)\s*(?:\|([^{}]{0,80}))?\}\}/g, (_, key, fallback) => {
+    const k = tokenKey(key);
+    if (byKey[k]) return byKey[k];
+    if (fallback != null && fallback.trim() !== '') return fallback.trim();
+    const out = fallback != null ? '' : (TOKEN_FALLBACKS[k] || '');
+    if (!out) blank = true;
+    return out;
   });
-  return fillOtherSyntaxes(out, tokens);
+  const cleaned = /\{\{|\}\}/.test(filled) ? stripUnresolved(filled) : (blank ? filled.replace(/ +([,.;:!?])/g, '$1') : filled);
+  return fillOtherSyntaxes(cleaned, tokens);
 }
 
 // Other placeholder spellings an author may paste ({first_name}, [name], %NAME%, <<name>>, *|FNAME|*, ${name}). They are
 // never public text: a known one is filled from the same tokens, anything unresolved gets a safe default or nothing.
-const TOKEN_ALIASES = Object.freeze({
+const OTHER_ALIASES = Object.freeze({
   firstname: 'firstname', first_name: 'firstname', fname: 'firstname', name: 'firstname', first: 'firstname', contact_name: 'firstname', recipient: 'firstname', recipient_name: 'firstname', prospect: 'firstname', prospect_name: 'firstname',
   lastname: 'lastname', last_name: 'lastname', lname: 'lastname', surname: 'lastname',
   company: 'company', company_name: 'company', business: 'company', business_name: 'company', organization: 'company', organisation: 'company', org: 'company', prospect_business: 'company',
   industry: 'industry', niche: 'industry', product: 'product', service: 'product', offer: 'product',
   role: 'role', title: 'role', job_title: 'role', city: 'city', sender: 'sender', sender_name: 'sender', brand: 'brand',
 });
-const TOKEN_DEFAULTS = Object.freeze({ firstname: 'there', company: 'your business', industry: 'your industry', product: 'what we offer', sender: 'our team', brand: '' });
-const canonicalToken = (k) => TOKEN_ALIASES[String(k).toLowerCase().replace(/[\s.-]+/g, '_')] || String(k).toLowerCase();
+const TOKEN_DEFAULTS = Object.freeze({ ...TOKEN_FALLBACKS, brand: '' });
+const canonicalToken = (k) => OTHER_ALIASES[String(k).toLowerCase().replace(/[\s.-]+/g, '_')] || String(k).toLowerCase();
 const tokenValue = (key, tokens) => {
   const c = canonicalToken(key);
   const v = tokens?.[c] ?? tokens?.[key];
   return v != null && String(v).trim() !== '' ? String(v).trim() : (TOKEN_DEFAULTS[c] ?? '');
 };
 function fillOtherSyntaxes(s, tokens) {
-  const known = (k) => Object.prototype.hasOwnProperty.call(TOKEN_ALIASES, String(k).toLowerCase().replace(/[\s.-]+/g, '_'));
+  const known = (k) => Object.prototype.hasOwnProperty.call(OTHER_ALIASES, String(k).toLowerCase().replace(/[\s.-]+/g, '_'));
   let n = 0;
   const sub = (re, onlyKnown) => { s = s.replace(re, (m, k) => { if (onlyKnown && !known(k)) return m; n += 1; return tokenValue(k, tokens); }); };
   sub(/\*\|\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*\|\*/g, false);
@@ -366,8 +389,7 @@ function fillOtherSyntaxes(s, tokens) {
   sub(/\$?(?<!\{)\{\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\}(?!\})/g, false);
   sub(/(?<!\[)\[\s*([A-Za-z][A-Za-z0-9_ .-]{0,30}?)\s*\](?!\])/g, true);
   sub(/%\s*([A-Za-z][A-Za-z0-9_]{0,30})\s*%/g, true);
-  return n ? s.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.!?;:])/g, '$1').trim() : s;
-}
+  return n ? s.replace(/[ \t]{2,}/g, ' ').replace(/ +([,.!?;:])/g, '$1').trim() : s;}
 
 /** Token names used in a config, for the studio's "tokens in this page" hint. */
 export function tokensUsed(config) {

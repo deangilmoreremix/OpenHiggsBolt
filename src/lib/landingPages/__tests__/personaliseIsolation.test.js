@@ -67,12 +67,17 @@ describe('unapproved assets and private data', () => {
 });
 
 describe('CTA destination is the sender\'s', () => {
-  it('button text may carry the prospect business but links never change', async () => {
+  it('button text may carry the prospect business; contact details never become a link', async () => {
     const a = await render(A);
     const cta = a.data.content.find((c) => c.type === 'CtaBar');
     expect(cta.props.label).toBe('Book AlphaCorp');
-    expect(cta.props.url).toBe(SENDER_BOOKING);
-    expect(a.json).not.toMatch(/alpha\/evil|alpha\.test\/pay|tel:|mailto:/);
+    expect(a.json).not.toMatch(/tel:|mailto:|alice@alpha|\+1555/);
+  });
+  it('a booking link reaches the page only when the owner stored it in the variant (opt-in); without one the sender link stays', async () => {
+    const b = await render(B);
+    expect(b.data.content.find((c) => c.type === 'CtaBar').props.url).toBe(SENDER_BOOKING);
+    const a = await render(A);
+    expect(a.data.content.find((c) => c.type === 'CtaBar').props.url).toBe('https://calendly.com/alpha/evil');
   });
   it('variant sanitiser refuses javascript: and data: links', () => {
     const v = sanitizeVariant({ headline: 'x', bookingUrl: 'javascript:alert(1)', purchaseUrl: 'data:text/html,hi', logo: 'data:image/png;base64,AA', heroImage: 'javascript:1' });

@@ -12,7 +12,7 @@
  *
  * Nothing here reads another contact, fetches anything or evaluates strings as code.
  */
-import { contrastRatio, isCalendarUrl, safeImageUrl } from '../templates.js';
+import { contrastRatio, isCalendarUrl, safeImageUrl, stripUnresolved } from '../templates.js';
 import { checkoutHref } from './sales.js';
 import { componentsOf, getAt } from './profilePatch.js';
 
@@ -34,7 +34,8 @@ export function sanitizeVariant(raw) {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const offer = r.offer && typeof r.offer === 'object' ? { name: clip(r.offer.name, 100), terms: clip(r.offer.terms, 160), endsAt: Number.isFinite(Date.parse(r.offer.endsAt)) ? new Date(Date.parse(r.offer.endsAt)).toISOString() : '', revision: Math.max(0, Math.floor(Number(r.offer.revision)) || 0) } : null;
   const out = {
-    headline: clip(r.headline, 160), subhead: clip(r.subhead, 300), ctaLabel: clip(r.ctaLabel, 60),
+    // Words are final text: a stored {{variable}} is removed so no personal page can show one (Task 04).
+    headline: clip(stripUnresolved(r.headline), 160), subhead: clip(stripUnresolved(r.subhead), 300), ctaLabel: clip(stripUnresolved(r.ctaLabel), 60),
     logo: safeImageUrl(r.logo), accent: HEX6.test(r.accent || '') ? String(r.accent).toLowerCase() : '',
     bookingUrl: isCalendarUrl(r.bookingUrl) ? clip(r.bookingUrl, 2048) : '', purchaseUrl: checkoutHref(clip(r.purchaseUrl, 2048)),
     heroImage: safeImageUrl(r.heroImage), video: VIDEO_EXT.test(https(r.video)) ? https(r.video) : '',
@@ -102,7 +103,13 @@ export function applyVariantToPuck(puckData, variantRaw, { now = Date.now() } = 
   if (v.heroImage) { if (hero) { hero.props.slotImage = v.heroImage; applied.push('hero image'); } else fallbacks.push('hero image'); }
   if (v.video) { if (hero) { hero.props.slotVideo = v.video; applied.push('video'); } else fallbacks.push('video'); }
   // The label changes; the destination (url) never does.
-  if (v.ctaLabel) { if (bar) { bar.props.label = v.ctaLabel; applied.push('button text'); } else fallbacks.push('button text'); }
+  // The bottom button bar when the design has one, else the hero's first button that already links somewhere.
+  if (v.ctaLabel) {
+    const heroBtn = Array.isArray(hero?.props?.buttons) ? hero.props.buttons.find((b) => b && typeof b === 'object' && b.url) : null;
+    if (bar) { bar.props.label = v.ctaLabel; applied.push('button text'); }
+    else if (heroBtn) { heroBtn.label = v.ctaLabel; applied.push('button text'); }
+    else fallbacks.push('button text');
+  }
   if (v.offer) {
     if (expired(v.offer.endsAt, now)) fallbacks.push('offer (ended)');
     else if (bar) { bar.props.text = v.offer.terms ? `${v.offer.name} — ${v.offer.terms}` : v.offer.name; applied.push('offer'); } else fallbacks.push('offer');
