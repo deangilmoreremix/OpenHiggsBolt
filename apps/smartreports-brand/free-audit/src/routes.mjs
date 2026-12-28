@@ -9,7 +9,7 @@
 //   GET    /_gate/free-audit/api/jobs/<id>/profile       the normalised business profile (each field: value, source, collection time, availability)
 //   GET    /_gate/free-audit/api/agency/logo        your agency logo as saved (404 if none; ?info=1 answers { has } instead); PUT (raw PNG, JPEG or WebP, 300 KB at most) checks and re-encodes it; DELETE removes it
 //   GET    /_gate/free-audit/api/jobs/<id>/reports       the six reports of one of your audits (titles and formats)
-//   GET    /_gate/free-audit/api/jobs/<id>/reports/<audit|competitors|website|opportunities|plan|proposal|all>.<html|docx|pptx|xlsx>[?agency=&contact=&tagline=&accent=&view=1]
+//   GET    /_gate/free-audit/api/jobs/<id>/reports/<audit|competitors|website|opportunities|plan|proposal|all>.<html|docx|pptx|xlsx|pdf>[?agency=&contact=&tagline=&accent=&view=1]
 //   GET    /_gate/free-audit/api/jobs/<id>/brand-kit.<html|json>   the brand kit of one of your audits (logo, colours, fonts, words, pictures as the site shows them)
 //   GET    /_gate/free-audit/api/jobs/<id>/handoff       the small text-only record another SmartVideo studio may start from (built on the pod, owner only)
 //   GET    /_gate/free-audit/api/jobs/<id>/package       the marketing package of one of your audits as JSON (plans, SWOT, posts, emails, scripts, proposal)
@@ -45,7 +45,7 @@ import { videoScript } from './video-script.mjs';
 import { brandKitHtml, buildBrandKit } from './brandkit.mjs';
 import { buildPackage, COUNTS } from './package/content.mjs';
 import { packageZip } from './package/render.mjs';
-import { buildReports, FORMATS as REPORT_FORMATS, HTML_CSP, renderReports, REPORT_IDS, REPORTS } from './reports/index.mjs';
+import { buildReports, FORMATS as REPORT_FORMATS, HTML_CSP, PdfUnavailable, renderReports, REPORT_IDS, REPORTS } from './reports/index.mjs';
 import { INDUSTRIES } from './public/sources.mjs';
 import { prospectsCsv } from './market/scan.mjs';
 import { StoreError, createMarketStore } from './market/store.mjs';
@@ -336,7 +336,15 @@ export function createJobStore({
         const images = {};
         for (const n of FOLD_IMAGES) { const a = readAsset(id, n); if (a) images[n] = a.buf; }
         const model = buildReports(j.report, { agency, logo: this.logoGet(sub), images, proposal: j.proposal || null, market: this.marketOf(sub, j) });
-        return model ? await renderReports(model, which, format, images) : null;
+        if (!model) return null;
+        // A PDF is printed by the pod's own browser. No browser, or a browser that fails, is said plainly and leaves the other formats alone.
+        const browser = auditOptions.browser;
+        const print = format === 'pdf' && browser && typeof browser.pdf === 'function' ? (html) => browser.pdf(html) : undefined;
+        try { return await renderReports(model, which, format, images, { print }); } catch (e) {
+          if (e instanceof PdfUnavailable) throw new Refusal(503, 'PDF_UNAVAILABLE', e.message);
+          if (format === 'pdf') throw new Refusal(503, 'PDF_FAILED', 'The PDF could not be made right now. Try again, or open the web page and use Print / save as PDF.');
+          throw e;
+        }
       } finally { exporting--; }
     },
     /** The proposal for one finished audit: what the person saved (or the audit's own suggestions), what it adds up to, the return illustration and the sales words. */
@@ -383,7 +391,7 @@ export function createJobStore({
       if (!j || j.status !== 'done' || !j.report) return null;
       const model = buildReports(j.report, { market: this.marketOf(sub, j) });
       if (!model) return null;
-      return { business: model.meta.business, score: model.meta.score, grade: model.meta.grade, formats: Object.keys(REPORT_FORMATS), reports: REPORTS.map((r) => ({ id: r.id, number: r.number, title: r.title, about: r.about })) };
+      return { business: model.meta.business, score: model.meta.score, grade: model.meta.grade, formats: Object.keys(REPORT_FORMATS).filter((f) => f !== 'pdf' || Boolean(auditOptions.browser && typeof auditOptions.browser.pdf === 'function')), pdf: Boolean(auditOptions.browser && typeof auditOptions.browser.pdf === 'function'), reports: REPORTS.map((r) => ({ id: r.id, number: r.number, title: r.title, about: r.about })) };
     },
     async packageFile(sub, id, kind, inputs) {
       const j = this.get(sub, id);
@@ -557,7 +565,7 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, m
         const out = jobs.reportList(session.sub, rest.split('/')[3]);
         return out ? json(res, 200, out) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       }
-      const rp = /^\/api\/jobs\/([a-f0-9]{32})\/reports\/([a-z]+)\.(html|docx|pptx|xlsx)$/.exec(rest);
+      const rp = /^\/api\/jobs\/([a-f0-9]{32})\/reports\/([a-z]+)\.(html|docx|pptx|xlsx|pdf)$/.exec(rest);
       if (rp && req.method === 'GET') {
         const q = new URL(req.url, 'http://gateway').searchParams;
         const f = await jobs.reportFile(session.sub, rp[1], rp[2], rp[3], { name: q.get('agency'), contact: q.get('contact'), tagline: q.get('tagline'), accent: q.get('accent') });

@@ -535,21 +535,24 @@
       if (view) q.push('view=1');
       return q.length ? '?' + q.join('&') : '';
     }
+    var pdfLinks = [];
     function link(which, fmt, label, view) {
-      var a = h('a', { class: view ? 'btn primary' : 'btn ghost', href: '#', target: view ? '_blank' : null, rel: view ? 'noopener' : null, download: view ? null : '' }, label);
+      var a = h('a', { class: view || fmt === 'pdf' ? 'btn primary' : 'btn ghost', href: '#', target: view ? '_blank' : null, rel: view ? 'noopener' : null, download: view ? null : '' }, label);
+      // A real PDF is printed by the service's own browser. The button appears only when the service says it has one; otherwise the web page's Print button is the way.
+      if (fmt === 'pdf') { a.setAttribute('hidden', 'hidden'); pdfLinks.push(a); }
       links.push(function () { a.setAttribute('href', API + '/' + id + '/reports/' + which + '.' + fmt + qs(view)); });
       return a;
     }
     function row(which, title, about) {
       return h('div', { class: 'rep-row' }, h('div', null, h('strong', null, title), h('div', { class: 'muted small' }, about)),
-        h('div', { class: 'actions' }, link(which, 'html', 'View / PDF', true), link(which, 'docx', 'Word'), link(which, 'pptx', 'PowerPoint'), link(which, 'xlsx', 'Excel')));
+        h('div', { class: 'actions' }, link(which, 'html', 'View', true), link(which, 'pdf', 'PDF'), link(which, 'docx', 'Word'), link(which, 'pptx', 'PowerPoint'), link(which, 'xlsx', 'Excel')));
     }
     function refresh() {
       try { window.localStorage.setItem(KEY, JSON.stringify({ agency: fields.agency.value, contact: fields.contact.value, tagline: fields.tagline.value, accent: fields.accent.value })); } catch (e) { /* private mode: it is just not remembered */ }
       links.forEach(function (f) { f(); });
     }
     var card = h('div', { class: 'card noprint', id: 'reports' }, h('h3', null, 'Reports and downloads'),
-      h('p', { class: 'muted' }, 'Six reports from this one audit, each as a web page, Word, PowerPoint and Excel file, or all together as one package. Open the web page and press Print / save as PDF for a PDF. Every statement is marked Verified (seen on the site, with its source and date), Recommendation (a suggestion) or Hypothetical (an illustration from numbers a person typed).'),
+      h('p', { class: 'muted' }, 'Six reports from this one audit, each as a web page, PDF, Word, PowerPoint and Excel file, or all together as one package. If there is no PDF button, open the web page and press Print / save as PDF. Every statement is marked Verified (seen on the site, with its source and date), Recommendation (a suggestion) or Hypothetical (an illustration from numbers a person typed).'),
       h('div', { class: 'brand-grid' },
         h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Agency name on the cover'), fields.agency), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Contact line'), fields.contact),
         h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Tagline'), fields.tagline), h('label', { class: 'roi-f' }, h('span', { class: 'muted' }, 'Accent colour'), fields.accent)),
@@ -557,12 +560,14 @@
       logoNote,
       h('p', { class: 'muted small' }, 'Your name, contact line, tagline and colour stay in this browser and go into the files you download. Your logo (PNG, JPEG or WebP, 300 KB at most) is kept on this service for your account only, as a re-encoded copy, until you remove it. The business’s own colours are used on the reports when you leave the accent as it is.'),
       h('div', { class: 'rep-row all' }, h('div', null, h('strong', null, 'Complete package'), h('div', { class: 'muted small' }, 'All six reports in one file')),
-        h('div', { class: 'actions' }, link('all', 'html', 'View / PDF', true), link('all', 'docx', 'Word'), link('all', 'pptx', 'PowerPoint'), link('all', 'xlsx', 'Excel'))),
+        h('div', { class: 'actions' }, link('all', 'html', 'View', true), link('all', 'pdf', 'PDF'), link('all', 'docx', 'Word'), link('all', 'pptx', 'PowerPoint'), link('all', 'xlsx', 'Excel'))),
       REPORTS.map(function (x) { return row(x[0], x[1], x[2]); }),
       h('div', { class: 'rep-row' }, h('div', null, h('strong', null, 'Brand kit (detected from the site)'), h('div', { class: 'muted small' }, 'The business’s logo, colours, fonts, description and pictures as the website shows them. Not a brand guideline the business published.')),
         h('div', { class: 'actions' }, h('a', { class: 'btn ghost', href: API + '/' + id + '/brand-kit.html', download: '' }, 'Web page'), h('a', { class: 'btn ghost', href: API + '/' + id + '/brand-kit.json', download: '' }, 'JSON'))));
     Object.keys(fields).forEach(function (k) { fields[k].addEventListener('input', refresh); });
     refresh();
+    fetch(API + '/' + id + '/reports', { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (b) { if (b && b.pdf) pdfLinks.forEach(function (a) { a.removeAttribute('hidden'); }); }).catch(function () { /* no PDF button: the web page still prints */ });
     return card;
   }
   // The sales proposal: services, packages, timeline and the return illustration, all editable and saved with the audit, and the sales words made from the findings.
