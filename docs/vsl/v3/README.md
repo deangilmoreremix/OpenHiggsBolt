@@ -76,3 +76,13 @@ Pre-deploy checks (chapter data, faststart, loudness -17.7 LUFS, poster) pass; p
 
 - "Generation runs on your own MuAPI key, so you pay MuAPI for what you make" (about 683 to 689 s) now shows a real in-app Academy lesson table: `muapi /sync-lipsync` at about $0.50 per clip against HeyGen/Synthesia at $30-$200 a month, and "pay per call, no subscription lock-in". It replaces the key dialog. It is lesson copy, not a live price quote: the studios hide estimates until a MuAPI key is saved. Only the recap section changed; the first 640 s of picture are identical to the previous build. Length, audio and seams are unchanged (764.6 s, 22,938 frames, seams in silence at -64 dB and -91 dB).
 - Still weak, left as is because no real footage shows them: "three clients, five, ten" (97 to 106 s; the only populated list is a sandbox CRM with unrelated deal values) and "more tabs, more late nights" (107 to 114 s; the only queue is outreach campaigns, not a render queue, so the studio hopping stays).
+
+## Update 2026-12-28 (generated b-roll for 97 to 114 s)
+
+- The two lines with no matching app footage now show four generated clips (MuAPI `seedance-pro-t2v-fast`, 720p, 5 s each, no on-screen text requested; files `docs/vsl/v3/extra-broll/gen_a.mp4` to `gen_d.mp4`):
+  - 98.7 to 103.9 s, "you become easy to replace": an exhausted editor at a desk, phone buzzing with client notifications.
+  - 103.9 to 109.1 s, "three clients, five, ten ... more clients should mean more money": a phone with message notifications stacking up.
+  - 109.1 to 111.3 s, "more tabs": a laptop crammed with browser windows (the weakest shot, kept short; it shows a few windows, not dozens).
+  - 111.3 to 114.3 s, "more late nights, more Sunday night rendering": a 2 a.m. desk with a progress bar, a clock and the editor rubbing his face.
+- These are illustrative generated scenes, not app footage. Cost: 4 x $0.15 = $0.60 (quoted by MuAPI before running; balance $19.21 to $18.61), logged as runs 35 to 38 in `docs/vsl/v2/spend.md`, which now totals $11.00 against the original $5 cap.
+- Only the picture between 98.7 and 114.3 s changed. Outside it the opening act matches the previous build at 43 to 48 dB PSNR (re-render encoder noise), the rest is identical, and the audio is byte-identical. Length 764.6 s, 22,938 frames, one silence of 1.0 s or longer, seams in silence at -64 dB and -91 dB.
