@@ -7094,7 +7094,8 @@ ensure_mysql_ready() {
       if [[ -L "${initSqlDir}" || -L "${initSqlDir}/aid-init.sql" || ! -f "${initSqlDir}/aid-init.sql" ]] ||
          ! chmod 0755 -- "${initSqlDir}" ||
          ! chmod 0644 -- "${initSqlDir}/aid-init.sql" ||
-         { [[ -f "${initSqlDir}/zz-english.sql" ]] && ! chmod 0644 -- "${initSqlDir}/zz-english.sql"; }; then
+         { [[ -f "${initSqlDir}/zz-english.sql" ]] && ! chmod 0644 -- "${initSqlDir}/zz-english.sql"; } ||
+         { [[ -f "${initSqlDir}/zz-muapi.sql" ]] && ! chmod 0644 -- "${initSqlDir}/zz-muapi.sql"; }; then
         err "无法准备内置 MySQL 的公开初始化 SQL: ${initSqlDir}/aid-init.sql"
         return 1
       fi
@@ -7218,6 +7219,7 @@ initialize_docker_managed_mysql_schema() {
   log "AID 数据库为空，导入基线 aid-init.sql..."
   local seedFiles=("${initSql}")
   [[ -f "${REPO_DIR}/sql/zz-english.sql" ]] && seedFiles+=("${REPO_DIR}/sql/zz-english.sql")
+  [[ -f "${REPO_DIR}/sql/zz-muapi.sql" ]] && seedFiles+=("${REPO_DIR}/sql/zz-muapi.sql")
   docker_managed_mysql_root_exec "${rootPwd}" --default-character-set=utf8mb4 "${dbName}" < <(cat -- "${seedFiles[@]}") \
     || { err "AID 数据库基线导入失败"; return 1; }
   mark_sql_baseline_from_dir "${REPO_DIR}/sql" \
@@ -7329,7 +7331,7 @@ initialize_external_mysql() {
   fi
   log "外部数据库为空，按文件名顺序导入初始化 SQL..."
   # aid-init.sql is the complete baseline; v*.sql only upgrade existing databases.
-  for sqlFile in "${REPO_DIR}/sql/aid-init.sql" "${REPO_DIR}/sql/zz-english.sql"; do
+  for sqlFile in "${REPO_DIR}/sql/aid-init.sql" "${REPO_DIR}/sql/zz-english.sql" "${REPO_DIR}/sql/zz-muapi.sql"; do
     [[ -f "${sqlFile}" ]] || continue
     log "导入 $(basename "${sqlFile}")"
     docker_mysql_tool mysql --default-character-set=utf8mb4 "${dbName}" < "${sqlFile}" \
@@ -8508,6 +8510,10 @@ do_install_manual() (
     if [[ -f "${REPO_DIR}/sql/zz-english.sql" ]]; then
       MYSQL_PWD="${dbPwd}" mysql --protocol=TCP --host "${dbHost}" --port "${dbPort}" --user "${dbUser}" \
         --default-character-set=utf8mb4 "${dbName}" < "${REPO_DIR}/sql/zz-english.sql" || die "English display text import failed"
+    fi
+    if [[ -f "${REPO_DIR}/sql/zz-muapi.sql" ]]; then
+      MYSQL_PWD="${dbPwd}" mysql --protocol=TCP --host "${dbHost}" --port "${dbPort}" --user "${dbUser}" \
+        --default-character-set=utf8mb4 "${dbName}" < "${REPO_DIR}/sql/zz-muapi.sql" || die "MuAPI model import failed"
     fi
     mark_sql_baseline_from_dir "${REPO_DIR}/sql" || die "初始化数据库迁移基线失败"
     ok "数据库初始化完成"

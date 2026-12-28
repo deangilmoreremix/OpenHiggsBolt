@@ -752,6 +752,11 @@ public class MediaGenerationServiceImpl implements IMediaGenerationService, Medi
             throw notEntered(request.getBillingBudgetContext(), "MEDIA_IMAGE_PRETASK_REJECTED", rejected);
         }
         AiModelConfigVo modelConfig = preparedBilling.modelConfig();
+        try {
+            com.aid.muapi.Muapi.requireKey(modelConfig);
+        } catch (RuntimeException rejected) {
+            throw notEntered(request.getBillingBudgetContext(), "MEDIA_MUAPI_KEY_MISSING", rejected);
+        }
         // 文件内容只能通过对象存储 URL 传递，抢占并发与扣费前先阻止 Base64/data URI 落库。
         String requestJson = MediaTaskPayloadSanitizer.serializeRequest(request);
         String requestHash = buildRequestHash(MediaType.IMAGE.name(), request, effectiveUserId);
@@ -893,6 +898,11 @@ public class MediaGenerationServiceImpl implements IMediaGenerationService, Medi
             throw notEntered(request.getBillingBudgetContext(), "MEDIA_VIDEO_PRETASK_REJECTED", rejected);
         }
         AiModelConfigVo modelConfig = preparedBilling.modelConfig();
+        try {
+            com.aid.muapi.Muapi.requireKey(modelConfig);
+        } catch (RuntimeException rejected) {
+            throw notEntered(request.getBillingBudgetContext(), "MEDIA_MUAPI_KEY_MISSING", rejected);
+        }
         // 文件内容只能通过对象存储 URL 传递，抢占并发与扣费前先阻止 Base64/data URI 落库。
         String requestJson = MediaTaskPayloadSanitizer.serializeRequest(request);
         String requestHash = buildRequestHash(MediaType.VIDEO.name(), request, effectiveUserId);
@@ -1034,6 +1044,11 @@ public class MediaGenerationServiceImpl implements IMediaGenerationService, Medi
 
         Long effectiveUserId = request.getUserId() != null ? request.getUserId() : getCurrentUserIdSafe();
         AiModelConfigVo modelConfig = preparedBilling.modelConfig();
+        try {
+            com.aid.muapi.Muapi.requireKey(modelConfig);
+        } catch (RuntimeException rejected) {
+            throw notEntered(request.getBillingBudgetContext(), "MEDIA_MUAPI_KEY_MISSING", rejected);
+        }
         boolean deferredAudio = com.aid.media.provider.audio.OfficialAudioContractRegistry.hasExplicitOperation(modelConfig);
         // 保持既有请求哈希语义，随后将权威身份写入快照，供无登录上下文的排队恢复使用。
         String requestHash = buildRequestHash(MediaType.AUDIO.name(), request, effectiveUserId);

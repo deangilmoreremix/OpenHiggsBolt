@@ -62,6 +62,7 @@ services:
       # existing databases and fail on top of it), then the English display text.
       - ../../sql/aid-init.sql:/docker-entrypoint-initdb.d/01-aid-init.sql:ro
       - ../../sql/zz-english.sql:/docker-entrypoint-initdb.d/02-english.sql:ro
+      - ../../sql/zz-muapi.sql:/docker-entrypoint-initdb.d/03-muapi.sql:ro
     healthcheck:
       # 凭证迁移与部署管理查询统一经 socket 访问 root@localhost，避免 TCP 的
       # root@127.0.0.1 账户匹配差异将健康实例误判为未初始化。
@@ -132,6 +133,8 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       REDIS_DATABASE: ${REDIS_DATABASE:-0}
       TOKEN_SECRET: ${TOKEN_SECRET:?请在 .env 中设置 TOKEN_SECRET}
+      # Encrypts each user's own MuAPI key at rest. 32+ characters; changing it means users re-enter keys.
+      SMARTDRAMA_KEY_ENCRYPTION_SECRET: ${SMARTDRAMA_KEY_ENCRYPTION_SECRET:-}
       # Sign-in through the main apps' Clerk (deploy/CLERK_SIGN_IN.md); off by default
       AID_CLERK_ENABLED: ${AID_CLERK_ENABLED:-false}
       AID_CLERK_INSTANCES: ${AID_CLERK_INSTANCES:-}

@@ -25,7 +25,7 @@ public class DiagnosticCaptureAspect {
     public Object handledException(ProceedingJoinPoint point) throws Throwable {
         if(!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes))return point.proceed();
         HttpServletRequest request=attributes.getRequest();
-        if(!request.getRequestURI().startsWith("/api/") || request.getRequestURI().contains("/diagnostics/"))return point.proceed();
+        if(!request.getRequestURI().startsWith("/api/") || request.getRequestURI().contains("/diagnostics/") || request.getRequestURI().contains("/muapi-key"))return point.proceed();
         String id=requestId(request);
         if(attributes.getResponse()!=null)attributes.getResponse().setHeader("X-AID-Request-ID",id);
         Throwable original=null;for(Object arg:point.getArgs())if(arg instanceof Throwable error){original=error;break;}
@@ -42,7 +42,7 @@ public class DiagnosticCaptureAspect {
         if(!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)) return point.proceed();
         HttpServletRequest request=attributes.getRequest();
         String path=request.getRequestURI();
-        if(!path.startsWith("/api/") || path.contains("/diagnostics/")) return point.proceed();
+        if(!path.startsWith("/api/") || path.contains("/diagnostics/") || path.contains("/muapi-key")) return point.proceed();
         String requestId=requestId(request);
         HttpServletResponse response=attributes.getResponse();
         if(response!=null)response.setHeader("X-AID-Request-ID",requestId);

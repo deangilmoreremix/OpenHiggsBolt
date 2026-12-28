@@ -46,6 +46,9 @@ public class AiModelConfigServiceImpl implements IAiModelConfigService {
     private com.aid.model.definition.ModelInvocationResolver invocationResolver;
 
     @org.springframework.beans.factory.annotation.Autowired
+    private com.aid.muapi.MuapiKeyService muapiKeys;
+
+    @org.springframework.beans.factory.annotation.Autowired
     private com.aid.model.definition.ModelBusinessBindingService modelBusinessBindings;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -280,9 +283,11 @@ public class AiModelConfigServiceImpl implements IAiModelConfigService {
 
         if (existingTask) {
             applyDirectConnection(vo, model, provider, userId, dedicatedRevision, adminTest);
+            com.aid.muapi.Muapi.makeFree(vo);
             return vo;
         }
-        var relay = officialRelay == null ? null : officialRelay.selectedConnection(model, provider);
+        var relay = officialRelay == null || com.aid.muapi.Muapi.isMuapi(provider.getProviderCode())
+                ? null : officialRelay.selectedConnection(model, provider);
         if (relay == null) {
             applyCurrentDirectConnection(vo, model, provider, userId, dedicatedRevision, adminTest);
         } else {
@@ -313,6 +318,11 @@ public class AiModelConfigServiceImpl implements IAiModelConfigService {
 
     private void applyDirectConnection(AiModelConfigVo vo, AidAiModel model, AidAiProvider provider,
                                        Long userId, Long dedicatedRevision, boolean adminTest) {
+        // Bring-your-own-key: never the provider row's address or key, gateway or relay.
+        if (com.aid.muapi.Muapi.isMuapi(provider.getProviderCode())) {
+            muapiKeys.applyConnection(vo, userId, adminTest);
+            return;
+        }
         String effectiveBaseUrl = provider.getBaseUrl();
         String effectiveApiKey = provider.getApiKey();
         String effectiveApiSecret = provider.getApiSecret();

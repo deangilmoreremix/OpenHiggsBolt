@@ -60,7 +60,9 @@ public class MediaProviderRouteHealth {
 
     public Attempt admit(AiModelConfigVo config) {
         if (!enabled || config.getProviderId() == null || blank(config.getModelCode())
-                || blank(config.getBaseUrl())) return Attempt.NONE;
+                || blank(config.getBaseUrl())
+                // One user's bad key or empty balance must not open the breaker for everyone.
+                || com.aid.muapi.Muapi.isMuapi(config.getProviderCode())) return Attempt.NONE;
         String modelKey = modelKey(config.getModelCode());
         String route = modelKey + ":route:" + fingerprint(config);
         String admission;

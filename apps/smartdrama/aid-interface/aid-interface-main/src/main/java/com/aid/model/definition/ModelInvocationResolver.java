@@ -88,6 +88,8 @@ public class ModelInvocationResolver {
         if (route.getCostCredits() != null) config.setCostCredits(route.getCostCredits());
         applyResolvedPresentation(config, definition, route);
         if (config.getInvocationConnection() != null) config.getInvocationConnection().accept(config, route);
+        // The user pays MuAPI directly; no route price may charge SmartDrama credits.
+        com.aid.muapi.Muapi.makeFree(config);
         return config;
     }
 

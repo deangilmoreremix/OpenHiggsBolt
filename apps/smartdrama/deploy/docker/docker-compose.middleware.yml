@@ -20,6 +20,7 @@ services:
       # 首次启动自动导入基线与增量脚本
       - ../../sql/aid-init.sql:/docker-entrypoint-initdb.d/01-aid-init.sql:ro
       - ../../sql/zz-english.sql:/docker-entrypoint-initdb.d/02-english.sql:ro
+      - ../../sql/zz-muapi.sql:/docker-entrypoint-initdb.d/03-muapi.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -uroot -e 'SELECT 1' >/dev/null"]
       interval: 10s
