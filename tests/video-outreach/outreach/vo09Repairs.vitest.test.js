@@ -224,3 +224,39 @@ describe('name card lasts exactly each prospect\'s own greeting or clip (review 
     expect(l.durationInFrames / 30).toBeCloseTo(1.5, 1);
   });
 });
+
+describe('camera stays below the cutaway whatever is added after it (review fix)', () => {
+  const site = (scenes, cover = { nameCard: { on: true }, mode: 'cutaway', cutaway: { asset: 'logo' } }) => {
+    const d = mixed(20, { nameClips: {} }); d.greetingCover = cover;
+    d.background = { ...d.background, mode: 'image', image: 'https://store/bg.jpg' };
+    d.scenes = { ...d.scenes, ...scenes };
+    return timelineToComposition(build(d), { profile: { id: 'c2', variables: { firstName: 'Omar', logoUrl: 'https://store/logo.png', firstFrameUrl: 'https://store/f.png', lastFrameUrl: 'https://store/l.png', productImageUrl: 'https://store/p.png', serviceImageUrl: 'https://store/s.png', locationImageUrl: 'https://store/loc.png' } } }).layers;
+  };
+  const at = (L, id) => L.findIndex((l) => l.id === id);
+  const cam = (L) => L.findIndex((l) => l.camera === 'second');
+  it('website background + cutaway + a closing scene: the camera is below the cutaway, the scene stays below the camera', () => {
+    const L = site({ closing: { on: true, seconds: 3 } });
+    const closing = L.findIndex((l) => /closing/.test(l.id));
+    expect(closing).toBeGreaterThanOrEqual(0);
+    expect(cam(L)).toBeGreaterThan(closing);
+    expect(at(L, 'greeting-cutaway-plate')).toBeGreaterThan(cam(L));
+    expect(at(L, 'greeting-cutaway')).toBeGreaterThan(at(L, 'greeting-cutaway-plate'));
+  });
+  it('several scenes before and after the cover: same result', () => {
+    const L = site({ opening: { on: true, seconds: 2 }, closing: { on: true, seconds: 3 }, product: { on: true, start: 4, seconds: 3, mode: 'full' }, service: { on: true, start: 8, seconds: 3, mode: 'pip' } });
+    const media = L.filter((l) => (l.kind === 'video' || l.kind === 'image') && !l.coversCamera);
+    expect(media.filter((l) => /^scene-/.test(l.id))).toHaveLength(4);
+    expect(cam(L)).toBeGreaterThan(Math.max(...media.filter((l) => !l.camera).map((l) => L.indexOf(l)))); // camera above every non-covering media layer, as before
+    expect(L.filter((l) => l.coversCamera).every((l) => L.indexOf(l) > cam(L))).toBe(true);
+  });
+  it('the name card is still above the cutaway and the camera', () => {
+    const L = site({ closing: { on: true, seconds: 3 } });
+    expect(at(L, 'greeting-name-card')).toBeGreaterThan(at(L, 'greeting-cutaway'));
+  });
+  it('no cover present: the order is exactly as before (camera above every media layer)', () => {
+    const L = site({ closing: { on: true, seconds: 3 } }, { nameCard: { on: true }, mode: 'none' });
+    const media = L.filter((l) => l.kind === 'video' || l.kind === 'image');
+    expect(media[media.length - 1].camera).toBe('second');
+    expect(L.some((l) => l.coversCamera)).toBe(false);
+  });
+});
