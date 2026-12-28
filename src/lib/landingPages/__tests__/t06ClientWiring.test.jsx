@@ -123,3 +123,48 @@ describe('Task 06 CTA presets', () => {
     expect(resolveCtaBar({ props: same }, { changed: {} }).props).toBe(same);
   });
 });
+
+describe('Task 06 browser pass: EmailSignup and List Builder form share the guards', () => {
+  it('EmailSignup: honeypot, consent, one submission id across a retry', async () => {
+    const { EmailSignup } = await import('../puck/components.jsx');
+    const onLead = vi.fn().mockResolvedValueOnce({ error: 'x', code: 'NETWORK' }).mockResolvedValue({});
+    const root = mount(ctx({ page: { id: 'p', consent: { notice: 'OK to email me' } }, handlers: { onLead } }), <EmailSignup source="t" />);
+    expect(root.querySelector('input[name=website]').tabIndex).toBe(-1);
+    setVal(root.querySelector('input[name=email]'), 'a@b.co');
+    await submit(root);
+    expect(onLead).not.toHaveBeenCalled(); expect(root.querySelector('[role=status]').textContent).toMatch(/consent/i);
+    await act(async () => { root.querySelector('input[name=pk-consent]').click(); });
+    await submit(root);
+    expect(root.querySelector('[role=status]').textContent).toMatch(/Could not reach/);
+    await submit(root);
+    const [[, m1], [, m2]] = onLead.mock.calls;
+    expect(m1.consent).toBe(true); expect(m1.submissionId).toBeTruthy(); expect(m2.submissionId).toBe(m1.submissionId);
+  });
+  it('EmailSignup sends a filled honeypot as meta.honeypot, not as data', async () => {
+    const { EmailSignup } = await import('../puck/components.jsx');
+    const onLead = vi.fn(async () => ({}));
+    const root = mount(ctx({ handlers: { onLead } }), <EmailSignup source="t" />);
+    setVal(root.querySelector('input[name=email]'), 'a@b.co'); setVal(root.querySelector('input[name=website]'), 'spam');
+    await submit(root);
+    expect(onLead.mock.calls[0][1].honeypot).toBe('spam'); expect(Object.keys(onLead.mock.calls[0][0])).not.toContain('website');
+  });
+  it('rawAnswers drops the guard keys', async () => {
+    const { rawAnswers } = await import('../puck/optinForm.jsx');
+    expect(rawAnswers({ 'FIRST NAME': 'A', website: 'x', 'pk-consent': 'on' })).toEqual({ 'FIRST NAME': 'A' });
+  });
+  it('List Builder form: honeypot + consent box, blocked until ticked, meta carries them', async () => {
+    const { ListBuilderForm } = await import('../puck/optinForm.jsx');
+    const { defaultListBuilder } = await import('../optin/listBuilder.js');
+    const onLead = vi.fn(async () => ({}));
+    const root = mount(ctx({ page: { id: 'p', consent: { notice: 'I agree' } }, handlers: { onLead } }), <ListBuilderForm config={defaultListBuilder('list-builder')} />);
+    const form = root.querySelector('form');
+    expect(form.querySelector('input[name=website]').tabIndex).toBe(-1);
+    form.querySelectorAll('input:not([type=checkbox]):not([name=website])').forEach((i) => { i.value = i.type === 'email' ? 'a@b.co' : 'Ann'; });
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(onLead).not.toHaveBeenCalled(); expect(root.querySelector('.addon-optin__status').textContent).toMatch(/consent/i);
+    await act(async () => { form.querySelector('input[name=pk-consent]').click(); });
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    const [data, meta] = onLead.mock.calls[0];
+    expect(meta.consent).toBe(true); expect(meta.submissionId).toBeTruthy(); expect(Object.keys(data).join()).not.toMatch(/website|consent/);
+  });
+});

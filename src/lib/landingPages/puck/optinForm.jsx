@@ -20,6 +20,8 @@ import { buildOptinForm, buildArrowHint, startPointer, showOptinOverlay, showTha
 import { renderAddonEditor } from '../optin/addonEditor.js';
 import { usePage } from './context.js';
 import { leadKindFor } from '../leadPipeline.js';
+import { makeSubmissionId } from './leadMeta.js';
+import { addLeadGuards, leadErrorText, GUARD_KEYS } from './leadGuards.js';
 
 /** Keys that must never be published with a page: delivery targets and any private/internal value. */
 const PRIVATE_KEY = /^(webhook|email|esp|_)/i;
@@ -42,7 +44,7 @@ export const answerKey = (token) => String(token || 'field').toLowerCase().repla
 /** The answers exactly as the timeline saves them: keyed by the box tokens ("FIRST NAME"), empty ones dropped. */
 export function rawAnswers(data) {
   const out = {};
-  for (const [k, v] of Object.entries(data || {})) { const val = String(v ?? '').trim().slice(0, 2000); if (val && k) out[String(k).slice(0, 64)] = val; }
+  for (const [k, v] of Object.entries(data || {})) { if (GUARD_KEYS.has(k)) continue; const val = String(v ?? '').trim().slice(0, 2000); if (val && k) out[String(k).slice(0, 64)] = val; }
   return out;
 }
 
@@ -84,15 +86,21 @@ function useFormConfig(config) {
 /** One submit handler for both the inline form and the gate: validate, save the lead, then run the after-submit step. */
 function wireSubmit(form, { cfg, page, handlers, layer, onDone, preview }) {
   const status = form.querySelector('.addon-optin__status');
+  const guards = addLeadGuards(form, { notice: page?.consent?.notice ?? page?.config?.consent?.notice });
+  let submissionId = '';   // one id per form, so a double click or a retry stores one lead
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const blank = Array.from(form.elements).find((el) => el.required && !String(el.value || '').trim());
     if (blank) { if (status) status.textContent = 'Please complete all fields.'; blank.focus?.({ preventScroll: true }); return; }
     if (preview) { if (status) status.textContent = 'Preview only: nothing is sent.'; return; }
+    const stop = guards.check();
+    if (stop) { if (status) status.textContent = stop; return; }
     const data = Object.fromEntries(new FormData(form).entries());
     const btn = form.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
-    const res = await (handlers?.onLead?.(rawAnswers(data), { kind: leadKindFor(cfg.kind) }) ?? { error: 'Form is not available' });
-    if (res?.error) { if (btn) btn.disabled = false; if (status) status.textContent = 'Could not send. Please try again.'; return; }
+    if (!submissionId) submissionId = makeSubmissionId();
+    const trap = guards.honeypot(); const consent = guards.consent();
+    const res = await (handlers?.onLead?.(rawAnswers(data), { kind: leadKindFor(cfg.kind), submissionId, ...(trap ? { honeypot: trap } : {}), ...(consent !== undefined ? { consent } : {}) }) ?? { error: 'Form is not available' });
+    if (res?.error) { if (btn) btn.disabled = false; if (status) status.textContent = leadErrorText(res); return; }
     if (status) status.textContent = '';
     if (cfg.kind === 'personalizer') {
       try {
@@ -170,12 +178,16 @@ export function OptinGate({ config }) {
     const untrack = trackLayerSize(layer);
     ensureFormFont?.(cfg.fontFamily);
     let wrap = null;
+    let guards = null; let submissionId = '';
     const finish = () => { if (!cfg.askEveryVisit) remember(page.id); };
     wrap = showOptinOverlay(layer, cfg, {
       prefill: {}, allowRedirect: true, name: 'list-builder',
       onSubmit: async (data) => {
-        const res = await (handlers?.onLead?.(rawAnswers(data), { kind: leadKindFor(cfg.kind) }) ?? { error: 'Form is not available' });
-        if (res?.error) throw new Error('Could not send. Please try again.');
+        const stop = guards?.check(); if (stop) throw new Error(stop);
+        if (!submissionId) submissionId = makeSubmissionId();
+        const trap = guards?.honeypot() || ''; const consent = guards?.consent();
+        const res = await (handlers?.onLead?.(rawAnswers(data), { kind: leadKindFor(cfg.kind), submissionId, ...(trap ? { honeypot: trap } : {}), ...(consent !== undefined ? { consent } : {}) }) ?? { error: 'Form is not available' });
+        if (res?.error) throw new Error(leadErrorText(res));
         finish();
         if (cfg.kind === 'personalizer') {
           const u = new URL(globalThis.location.href);
@@ -187,6 +199,8 @@ export function OptinGate({ config }) {
       },
       onSkip: () => { finish(); layer.remove(); },
     });
+    const gateForm = wrap?.querySelector?.('form');
+    if (gateForm) guards = addLeadGuards(gateForm, { notice: page?.consent?.notice ?? page?.config?.consent?.notice });
     return () => { untrack(); wrap?.remove(); layer.remove(); };
   }, [key, preview, page?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;

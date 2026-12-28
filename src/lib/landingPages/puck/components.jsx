@@ -19,6 +19,7 @@ import { ICON_PATHS } from '../siteIcons.js';
 import { cuesFor, buildAnswerLead, activeCues, chaptersOf, currentChapter, seekTarget, hrefOf, anchorOf, sanitizeCues, pipAvailable, togglePip, prefersReducedMotion, parseVtt, activeTranscriptIndex, qualityOptions } from '../enhance/interactive.js';
 import { parseJson, useClips, useNarrow, CueLayer, CueBox, EndScreen, PlayerBar, Transcript } from './interactiveLayer.jsx';
 import { makeSubmissionId, leadMeta } from './leadMeta.js';
+import { leadErrorText, HONEYPOT_STYLE } from './leadGuards.js';
 import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION_PRESETS, withQualification } from '../enhance/formRules.js';
 import { thankYouText } from '../enhance/sales.js';
 
@@ -408,17 +409,7 @@ export function advancedFields(fields, o = {}) {
   return normalizeFields(base);
 }
 
-/** Visitor-facing text for a failed lead send. Never echoes server internals; MISSING_FIELD carries the owner's own field label. */
-export function leadErrorText(res) {
-  if (res?.code === 'MISSING_FIELD') return res.error || 'Please fill in the required boxes.';
-  if (res?.code === 'CONSENT') return 'Please accept the consent notice to continue.';
-  if (res?.status === 429 || res?.code === 'RATE_LIMITED') return 'Too many attempts. Please wait a few minutes and try again.';
-  if (res?.code === 'BAD_EMAIL') return 'Enter a valid email.';
-  if (res?.code === 'NETWORK') return 'Could not reach the server. Check your connection and try again; nothing was sent twice.';
-  return 'Could not send. Please try again.';
-}
-// Off-screen (not display:none, so bots still fill it); hidden from people and screen readers.
-const HONEYPOT_STYLE = { position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' };
+export { leadErrorText };
 
 function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 'Thanks!', privacy, fields: ownFields = DEFAULT_FIELDS, o, onDone }) {
   const { handlers, preview, tokens, page } = usePage();
@@ -641,22 +632,38 @@ const split = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Bool
 
 /** An email box that records a lead through the page's normal lead handler. */
 export function EmailSignup({ placeholder = 'Enter your email', label = 'Subscribe', source = '', className = '' }) {
-  const { handlers, preview } = usePage();
+  const { handlers, preview, page } = usePage();
   const t = useTokens();
   const thanks = useThanks();
   const [state, setState] = useState({ status: 'idle', error: '' });
+  const [consent, setConsent] = useState(false);
+  const submissionId = useRef('');   // one id per box, so a double click or a retry after a lost answer stores one lead
+  const consentNotice = String(page?.consent?.notice ?? page?.config?.consent?.notice ?? '').trim();
   if (state.status === 'done') return <p className="pk-thanks">{t(thanks) || 'Thanks!'}</p>;
   const onSubmit = async (e) => {
     e.preventDefault();
     if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
-    const email = new FormData(e.currentTarget).get('email');
+    if (state.status === 'sending') return;
+    if (consentNotice && !consent) { setState({ status: 'idle', error: leadErrorText({ code: 'CONSENT' }) }); return; }
+    const form = new FormData(e.currentTarget);
+    const email = form.get('email');
+    const trap = String(form.get('website') || '');
     setState({ status: 'sending', error: '' });
-    const res = await (handlers.onLead?.({ email: String(email || ''), message: `Signed up: ${source}` }) ?? { error: 'Form is not available' });
-    setState(res?.error ? { status: 'idle', error: 'Could not send. Please try again.' } : { status: 'done', error: '' });
+    if (!submissionId.current) submissionId.current = makeSubmissionId();
+    const meta = { kind: 'lead-form', submissionId: submissionId.current, ...(trap ? { honeypot: trap } : {}), ...(consentNotice ? { consent } : {}) };
+    const res = await (handlers.onLead?.({ email: String(email || ''), message: `Signed up: ${source}` }, meta) ?? { error: 'Form is not available' });
+    setState(res?.error ? { status: 'idle', error: leadErrorText(res) } : { status: 'done', error: '' });
   };
   return (
     <form className={`pk-mini ${className}`} onSubmit={onSubmit}>
       <label className="pk-mini-field"><span className="pk-sr">Email</span><input name="email" type="email" required maxLength={200} placeholder={t(placeholder)} /></label>
+      <div aria-hidden="true" style={HONEYPOT_STYLE}><input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
+      {consentNotice ? (
+        <label className="pk-field pk-field--check" style={{ display: 'flex', gap: 8, alignItems: 'center', flexBasis: '100%' }}>
+          <input type="checkbox" name="pk-consent" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <span>{consentNotice}</span>
+        </label>
+      ) : null}
       <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'}>{t(label)}</button>
       <span className="pk-status" role="status">{state.error}</span>
     </form>
