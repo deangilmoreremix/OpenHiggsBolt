@@ -95,7 +95,7 @@ function GroupBody({ group, onPick }: { group: Group; onPick: () => void }) {
 
 /**
  * Landing header menu: every studio, grouped the way a user makes a video
- * (Plan, Images, Video & Audio, Finish, Automate). Each link jumps to that
+ * (GO AI Studio first, then Plan through Automate). Each link jumps to that
  * studio's deep-dive video further down the page, so no sign-in is needed.
  * Desktop: one "All studios" button opens a panel of columns. Mobile: a full-screen sheet.
  */
@@ -159,11 +159,11 @@ export default function LandingStudioMenu({ variant }: { variant: 'desktop' | 'm
               <WhiteLabelLink onPick={close} />
             </div>
             <p className="px-2.5 pb-3 text-xs text-white/40">
-              The order you make a video: plan it, make the images, make the video and its sound, then finish and publish.
+              Check model prices in GO AI Studio, then follow the order you make a video: plan, images, video, sound, edit, sell.
             </p>
-            <div className="grid grid-cols-4 gap-x-3 gap-y-4 lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-x-3 gap-y-4 lg:grid-cols-5">
               {TAB_GROUPS.map((group) => (
-                <div key={group.id} className={group.id === 'video' ? 'lg:col-span-2' : ''}>
+                <div key={group.id}>
                   <div className="px-2.5 pb-1 text-[12px] font-bold text-cyan-300">{group.label}</div>
                   <GroupBody group={group} onPick={close} />
                 </div>

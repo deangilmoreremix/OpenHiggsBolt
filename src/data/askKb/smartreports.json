@@ -60,7 +60,7 @@
   ],
   "limitations": [
     "Needs SmartVideo full access",
-    "What a report covers depends on which data sources are available; unavailable ones are labelled",
+    "What a report covers depends on which data sources are available; unavailable ones are labeled",
     "Results are a snapshot from the time of the audit",
     "The written AI summary needs your own OpenAI key"
   ],
@@ -173,11 +173,11 @@
     },
     {
       "feature": "Reports and downloads",
-      "explanation": "Six reports from one audit, each as a web page, Word, PowerPoint and Excel file, or together as a package, with your agency name and colour on the cover.",
+      "explanation": "Six reports from one audit, each as a web page, Word, PowerPoint and Excel file, or together as a package, with your agency name and color on the cover.",
       "whyToUse": "Give a client a finished document.",
       "inputRequired": "A finished free site audit; your agency details are optional.",
       "restrictions": "For a PDF, open the web page and print it. Branding is kept in this browser only.",
-      "details": "The reports are a business audit, competitor report, website and conversion audit, marketing opportunity report, 90-day action plan and sales proposal.\n\nAdd your agency name, contact, tagline, colour and logo to brand the cover. Each one comes as a file you can send."
+      "details": "The reports are a business audit, competitor report, website and conversion audit, marketing opportunity report, 90-day action plan and sales proposal.\n\nAdd your agency name, contact, tagline, color and logo to brand the cover. Each one comes as a file you can send."
     },
     {
       "feature": "Marketing package",
@@ -199,7 +199,7 @@
       "feature": "Delete a saved free audit",
       "explanation": "Recent audits lists your free site audits with a Delete button for each finished one.",
       "whyToUse": "Remove audits you no longer need.",
-      "inputRequired": "A finished, failed or cancelled audit.",
+      "inputRequired": "A finished, failed or canceled audit.",
       "restrictions": "Audits are kept for 60 days. A deleted audit cannot be restored here.",
       "details": "Recent audits lists the free site audits you ran, with their score and date. Delete removes that audit and its screenshots.\n\nOnly your own audits are listed. Download any report first if you might want it later."
     }

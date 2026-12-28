@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { deflateSync } from 'node:zlib';
 import { BASE_URL, answerInkPressOffer, approveFilmAndOpenWorkbench, assertNoOnboardingModal, captureEvidence, installStudioSession, setEntryDuration } from './helpers/motion-studio';
+import { openStudio } from './helpers/studioMenu';
 
 /**
  * Prompt → site capture → AI director storyboard → Approve → a real film in the
@@ -435,7 +436,7 @@ test.describe('Motion Studio director', () => {
     // The "Continue editing" tile (the current project) reopens the film.
     await page.getByRole('button', { name: /^Open project / }).first().click();
     await expect(page.locator('.topbar')).toBeVisible({ timeout: 60_000 });
-    await page.locator('header nav').first().getByRole('button', { name: 'Motion Director', exact: true }).click();
+    await openStudio(page, 'motion-director');
     await expect(page.locator('.topbar')).toHaveCount(0, { timeout: 30_000 });
     await expect(page.getByPlaceholder(/Describe your motion video|Describe another film/)).toBeVisible();
     // Browser Back returns to the workbench URL, and the editor with it.
