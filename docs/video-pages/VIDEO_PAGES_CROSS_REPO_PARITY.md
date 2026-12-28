@@ -1,0 +1,204 @@
+# Video Pages cross-repo parity: Task 02, automatic business branding
+
+Repositories: OpenHiggsBolt (this one, SmartVideo AI / `smartvid.app` code line) and remix-new-editor (SmartVideo GO AI). This page records what Task 02 found, repaired, added and what is still to be ported to remix-new-editor. It is updated by each task; Task 02 is the first section.
+
+**Honesty rule.** Every browser result below ran in real Chromium against STAND-INS: a fake discovery worker answered from the spec file, a fake Supabase REST server in front of the real data layer (`src/lib/landingPages/server/pages.js`), dummy Clerk keys (signed out, a fixed owner id) and picture hosts answered by the browser. None of it is production verification. Nothing was pushed, merged, migrated or deployed. No paid AI, no new service or key.
+
+## Task 02 scope
+
+Manifest rows VP-006, VP-023, VP-024, VP-025, VP-026, VP-027 (all `implemented` before this task), plus the applicable VP-012 production-QA fixes that exist in remix-new-editor (branch `claude/sleepy-carson-v83qg0`, commits `c0ad33e60..fa515060b`). Nothing was rebuilt: the existing `enhance/` modules, the Business profile panel, the logo panel, the review screen and the Puck components were used and repaired.
+
+## 1. Already complete before this task (proved again, unchanged)
+
+| Requirement | Evidence (this task, stand-ins) |
+|---|---|
+| Logos: discover, rank, light/dark preview, approved logo only, transparency and shape kept, manual replacement, Keep a copy / upload, saved and reopened, name as text when none | `features-task08.cjs`: 69 of 69 checks (header/hero/footer logos, tab icon, 4:1 shape not stretched, light/dark/brand preview with contrast, unapproved and third-party logos absent from the page and public HTML, hand-typed logo kept, publish, public page at desktop and phone, axe) |
+| Saved profile supplies branding; approvals, picture rights and the profile survive save and reopen; unapproved facts never reach the public page | `features-task05.cjs`: 70 of 70; `features-task04.cjs`: 60 of 60 (two businesses, two owners, no leakage) |
+
+## 2. Defects found and repaired in OpenHiggsBolt
+
+| # | Defect found by the new browser spec | Fix |
+|---|---|---|
+| D1 | "Apply brand colours and fonts" overwrote an accent colour or font the owner had changed by hand, with no question asked | `planBrandRoot` (brand.js): the page records what the brand last wrote (`config.brandKit.applied`, sanitized to hex colours and font keys in `configExtras.js`); a value that differs from it is the owner's and is kept. The panel asks before replacing it; declining keeps it. Creation records `applied` too |
+| D2 | "Apply brand" read the raw profile, so fonts and a logo the owner never approved could be applied | The panel now builds the kit from `approvedView(profile)` |
+| D3 | Only one colour was used; there was no secondary colour and a page text colour that did not read was left as it was | Second site colour becomes `root.secondary` (`--pk-secondary`: label tint, tick marks, footer rule); a text colour below 4.5:1 on the page background is replaced by the best of black or white (not when the owner set it) |
+| D4 | The accent was accepted at 3:1 but is used as text (links, big numbers, highlighted words): axe reported insufficient contrast on the public page | The primary brand colour is kept and darkened (or lightened on a dark page) just enough to reach 4.5:1 (`ACCENT_MIN`); a later colour is used only if the primary cannot be made to read |
+| D5 | Labels on accent-coloured bands and call-outs were hard-coded white | `puck-pages.css` uses `--pk-on-accent` (already computed per accent) in the band, icon box, step number, calendar and window highlights |
+| D6 | The Hero and the About (text + picture) section never received a business picture; a picture the site marks as its main one was not ranked for the hero (`hero` was missing from the role's categories) | `profilePatch.js` proposes the best approved, rights-cleared picture for the Hero (`background` for the photo-story arrangement, else `photo`) and a different one for the first Showcase; hero-category pictures rank first (`assetIntel.js`). Only pictures already reduced to approved and rights-cleared are used |
+| D7 | With no approved logo, the design's stock sample logo (`/landing-art/...`) stayed in the header instead of the business name | `profilePatch.js` clears a stock sample logo in the menu bar, hero and footer when there is a business name and no approved logo; a typed logo and a `{{companylogo}}` token are never touched |
+| D8 | A video poster from an unreachable host (a blocked external resource) showed a broken-picture icon on the page | `embedPlayer.jsx` drops the poster when it fails to load; the play button stays |
+
+## 3. Missing functionality implemented in OpenHiggsBolt
+
+- Secondary brand colour and text-colour repair (D3).
+- Hero and About picture fill, "main picture" ranking (D6).
+- VP-012 production-QA fixes, checked one by one against what OpenHiggsBolt already had:
+
+| Remix fix | OpenHiggsBolt before | Now |
+|---|---|---|
+| D2 typed tagline / phone persist through "Save to my clients" | Only on create; an update replaced the snapshot and left the client's own phone/tagline unchanged. `ClientProfile` had no tagline | Update and create fill name, industry, address, phone, description and tagline without blanking any (`savedProfileStore.ts`, `types.ts`, `clientProfile.ts`, server allow-list `finderContinuity/validate.ts`). Component test |
+| D4 empty-profile guard | The creation summary already says "Nothing was approved ..." but the button created at once | Pressing "Create the page" with nothing approved asks first (`WebsiteFlowPanels.tsx`). The page title in this app is the chosen video's title, so the Remix title rule does not apply |
+| D5 visible reason when Publish is blocked | A message already showed the reason; the Quality check stayed closed | The message is kept and the Quality check now opens (`PageEditor.tsx`) |
+| D7 in-editor business switch | Only "same site" refresh from the saved copy | "Use a different saved business" in the Business profile panel: search the owner's saved businesses (other owners and the current site excluded), preview, "Review this business" (no website read) then the usual review and approval, then the existing Apply step, which keeps text typed by hand (`SavedProfileBridge.tsx`, `BusinessProfilePanel.tsx`). Component test; NOT browser-verified (the harness is signed out, so there is no owner id to list saved businesses) |
+| D3 Personalizer hub lists Video Pages clients | OpenHiggsBolt already mirrors clients (`profileSync`, `profileServerSync`); not changed | Not part of this task |
+
+## 4. Verification results (Chromium, stand-ins)
+
+`scripts/e2e-video-pages/features-brand.cjs` (new): **46 of 46** checks passed on a fresh stand-in database.
+
+| Requirement | Result |
+|---|---|
+| 1 Saved profile supplies branding | PASS: review lists colours with contrast and maps fonts (Playfair Display, Lato; the unknown one listed as unmatched); page created with accent, secondary, heading and body fonts, brand record, hero and about pictures, logo |
+| 2 Logos | PASS (task08, 69 of 69) plus: no approved logo, the header shows the business name and no logo picture (FIXED, D7) |
+| 3 Colours | PASS/FIXED: accent 4.5:1, secondary, readable text; primary button, call-to-action bar and band labels read at 4.5:1; axe colour-contrast finds nothing on the public page at 1280 and 390 px (FIXED, D4, D5); the owner's purple accent survives Apply brand (declined), Refresh from the approved profile and a save; "agree" brings the brand colour back and records it again (FIXED, D1) |
+| 4 Imagery | PASS/FIXED: hero, about, gallery, product and service pictures from approved pictures; the rejected, third-party-rights and dead-link pictures are in neither the page nor the public HTML; the dead link is flagged broken in the review; no broken picture on the public page (FIXED, D8); no second media library (the existing chooser and brand kit are used) |
+| 5 Typography | PASS: heading Playfair Display and body DM Sans on the published page equal the editor preview, files load from this app (`document.fonts.load`), fallback stacks end in a system font. Unknown font not loaded from the site |
+| 6 Customer content, contacts, booking, videos | PASS: after Apply brand and Refresh the typed headline, button links, form destinations, video and contact fields are unchanged (compared before and after) |
+| 7 Save, reopen, publish, isolation | PASS: published page carries the same colours and fonts as the editor; business B (own palette, no logo) shares nothing with A (words, pictures, colours, fonts) in its page or public HTML and A's public page is unchanged; owner B cannot open A's page |
+
+Other runs: unit tests `src/lib/landingPages`, `src/apps/video-pages`, `src/shared/profileBridge`, `src/server/finderContinuity`, `src/shared/personalization` all pass after the fixes (two older expectations were updated on purpose: the brand accent now follows the 4.5:1 rule, and the hero picture takes one of the pictures). `features-task08` 69/69, `features-task05` 70/70, `features-task04` 60/60 after the change. `next build`: see the final report.
+
+## 5. Commits (OpenHiggsBolt, branch of this work, not pushed)
+
+| Commit | Content |
+|---|---|
+| `57c17caa` | Branding repairs D1 to D8, the new browser spec and unit tests, VP-012 ports (tagline/phone, Publish reason, in-editor switch) |
+| `bf1d889d` | Primary colour rule, switch and empty-profile guard tests, manifest and feature page |
+| `30549aff` | Spec honesty fixes; task05 expectation |
+| (this page) | Parity record |
+
+remix-new-editor: **not modified** (read-only in this task). Commit hashes for that repository: none.
+
+## 6. To port to remix-new-editor (adapt, do not copy directories)
+
+Remix has its own Video Pages architecture (`src/lib/landingPages`, `src/components/LandingPagesStudio.js`, Netlify functions), and already has the VP-012 fixes D2 to D7. Port, in this order, checking each file exists first:
+
+1. `enhance/brand.js` (`planBrandRoot`, `ACCENT_MIN`, `planBrandColours` rule), `enhance/applySiteProfile.js`, `enhance/configExtras.js` (`brandKit.applied`).
+2. `puck/config.jsx` (root `secondary`) and `styles/landing-pages/puck-pages.css` (`--pk-secondary`, `--pk-on-accent` on bands and call-outs).
+3. `enhance/profilePatch.js` (hero and about picture proposals, stock sample logo cleared) and `enhance/assetIntel.js` (`hero` category and ranking bonus).
+4. `puck/embedPlayer.jsx` (poster fallback).
+5. The "Apply brand" button wiring (approved view only, ask before replacing, record `applied`) in Remix's Business profile control.
+6. Tests: `brandApply.test.js`; adapt `features-brand.cjs` to Remix's browser spec harness (`tp*.spec.js`) and stand-ins.
+
+Not ported (not applicable): the OpenHiggsBolt "Use a different saved business" component (Remix already has its own in-editor switch from the VP-012 follow-up).
+
+## 7. Remaining blockers that depend on a deployment
+
+- Live Beam/Scrapling worker output (real palettes, `typography` strings, picture categories and sizes, logo candidates) has not been seen; the worker logo-candidate extraction from Task 08 is still not deployed.
+- Real Clerk sign-in, real Supabase RLS, the real media library upload and real picture hosts (CORS, hotlinking, slow or blocked hosts) are not exercised.
+- Fonts are served from this app's bundle; the check that the files are delivered by the production CDN with the right cache headers needs a deployed build.
+- The in-editor business switch has only a component test; a signed-in browser run is needed.
+- remix-new-editor: nothing from Task 02 is applied there yet (section 6).
+
+---
+
+# Task 03: automatic website-to-Video-Page creation (VP-013, VP-014, VP-030, VP-032)
+
+**Honesty rule.** Every browser result below ran in real Chromium against STAND-INS (a fake discovery worker answered from the spec, a fake Supabase REST server in front of the real data layer and publish gate, dummy Clerk keys with a fixed owner id). Nothing here is production verification. No live Beam worker, live website, Clerk sign-in, Supabase RLS or paid AI was used.
+
+## T3.1 Already implemented (proved again, unchanged)
+Create from website with review and approval, summary of what is filled, three recommended designs with reasons and live previews, any of the 77 designs by choice, page opens in Puck, save/reopen/publish through `/p/<id>`, saved-profile reuse by typed website, stale-response protection in `useBusinessDiscovery` (AbortController plus request tokens), explicit Refresh with diff (`diffProfiles`, `mergeRefresh`), axe colour-contrast at 390 and 1280 px (Task 02 code). `features-task05.cjs` 70 of 70, `features-task04.cjs` 60 of 60, `features-profile-persist.cjs` 22 of 22 on this branch.
+
+## T3.2 Missing, and repaired
+| # | Gap found | Repair |
+|---|---|---|
+| G1 | Only four goals existed (leads, bookings, awareness, sales). Personalized video outreach, agency presentation, website audit, product demonstration, service promotion and business introduction could not be chosen, so the ranking could not respond to them | New `enhance/objectives.js` (one table: label, goal phrase, sections wanted, capability weights, button words). `templateMatch.js`, `templateRecommend.js` (goal bonus from what the design can show, a video goal only counts a video-first design when a video exists), `pageHeadlines.js`, `brand.js` and the picker read it. `bookings` and `awareness` stay readable (aliases of `booking` and `intro`); `createFrom.js` suggests `promo`, `booking`, `intro` |
+| G2 | Create from > Saved business could not be used in the picker with the owner the picker already resolved (`CreateFromPanel` read Clerk only), so it was never browser-testable and showed "Sign in" when the picker had an owner | `CreateFromPanel` takes `ownerId` like `SavedProfileOffer` does |
+| G3 | A page made from a website could be published with the design's made-up names, numbers and quotes (a client-only confirmation, no server check) and `placeholder-text` was only a warning | Pages made by the picker carry `config.publish.samplesOk: false`; with that setting `sample-content` and `placeholder-text` are critical in `qualityGate.checkPage`, and `server/publishGate.js` refuses the publish for every caller (422 PUBLISH_BLOCKED). The owner can still confirm ("Publish anyway?" in the picker and in the editor), which saves `samplesOk: true`. Pages with no setting keep the old warning. `sanitizePublish` keeps the boolean |
+| G4 | After a Refresh, "Apply selected" ticked a change to the hero headline by default even when the owner had typed their own words (the browser run showed "Our own words" replaced by the tagline) | `profilePatch.buildProposals` accepts `original` (the design's own data); a copy proposal on text the owner changed from the design gets a warning and is not ticked by default. `BusinessProfilePanel` gets `templateId` from `PageEditor` |
+
+## T3.3 Verification (stand-ins; not production)
+`features-site2page.cjs`: 52 of 52. Saved business reused with zero discovery requests (no POST, status poll or cancel), nine goals selectable with three designs each and at least three different top-three lists, 77 designs to choose from, ended offer and unapproved/unlicensed picture absent from the saved page and public HTML, page in Puck, edit headline, save, decline then accept the sample-content question, shareable link shown and copied, server gate refuses (422) then allows with `samplesOk`, public page 200 with no unapproved text and no discovery fields, axe colour-contrast clean at 390 and 1280 px, no sideways scroll, late answer of a cancelled read does not change the selected business, an almost-empty read still gives a review and general-purpose designs with the design's own text kept as editable placeholders, Refresh: no request when the editor opens, diff before applying, new service waits for approval, the owner's headline kept after Apply, no new timer and no extra request in 7 s idle.
+Unit: `npx vitest run src/lib/landingPages` 99 files, 3405 tests pass (new: goals in `templateRecommend.test.js`, publish gate in `enhanceQuality.test.js`, `profilePatch.test.js`).
+Other specs re-run after the changes: task05 70/70, task04 60/60, profile-persist 22/22, brand 46/46, task08 69/69, task06 71/71, task07 66/66. Specs that publish a picker-made page through the data layer now confirm `samplesOk` (brand, featured, task06, task07, task08) because the gate now refuses sample content by default. `features-discovery.cjs` and `studio.cjs`: see T3.5b (baselined and resolved).
+
+## T3.4 Not newly verified
+Replacing the personalised video and swapping pictures inside the Puck canvas were not re-driven in this spec (covered by `studio.cjs`, `features-editor.cjs`, `features-task05.cjs`); the video was chosen before creation and the headline edited through the headline panel. Real Beam worker output, Clerk, RLS and hosted pictures are untested.
+
+## T3.5 To port to remix-new-editor (adapt; Remix has its own `src/lib/landingPages`, `LandingPagesStudio.js`, Netlify functions)
+1. `enhance/objectives.js` (new) and its use in `templateMatch.js`, `templateRecommend.js`, `pageHeadlines.js`, `brand.js` (`OBJECTIVE_KEYS`), `createFrom.js` (suggested goals), plus the picker's goal list and labels.
+2. `CreateFromPanel` owner prop (if Remix has the Create from list).
+3. `qualityGate.js` (`sampleSeverity` from `publish.samplesOk === false`), `publishing.js` (`samplesOk` boolean), Remix's server publish gate (the same `samplesStrict` argument), the picker's create config (`publish.samplesOk: false`) and its publish confirmation (`samplesOk: true`), `PageEditor` publish confirmation.
+4. `profilePatch.js` (`original`), `BusinessProfilePanel` `templateId`.
+5. Tests: goals test, publish-gate test, `profilePatch.test.js`; adapt `features-site2page.cjs` to Remix's browser spec harness.
+
+## T3.5b Baselined failures (resolved; stale specs, no code defect)
+Each spec was run on a fresh stand-in database (webpack dev server; Turbopack cannot follow the shared `node_modules` link in the throwaway checkouts, a harness note only) on `23bbf308` (before Task 03) and on this branch.
+| Spec / check | Baseline `23bbf308` | Cause | Fix | Final |
+|---|---|---|---|---|
+| `features-discovery.cjs`, 3 VP-025 accent checks (wizard save, proposal label, Apply brand colours and fonts) | The same 3 fail there too (accent `#938780`/`#897c74`, not `#c0392b`): not from Task 03 | Task 02 keeps the brand primary `#3a2418` and adjusts it to 4.5:1 (`planBrandColours`), so `#c0392b` is no longer the expected value | Expected accent is now derived from the real `planBrandColours` / `contrastRatio` (primary kept, adjusted, raw `#3a2418` never written or proposed as the new value, contrast >= 4.5 on the saved background). The proposal check reads the "old to new" value, because the amber note may name the adjusted site colour | 129/129 |
+| `features-discovery.cjs`, "Apply brand colours and fonts" heading font (found while fixing the above) | Failed on `23bbf308` too (no heading font written) | Fonts only reach the page once the owner ticks "Use fonts" (approved content only); the editor-flow scenario never ticked it | The scenario ticks "Use fonts" like the wizard scenario. No code change | 129/129 |
+| `studio.cjs` "analytics shows the numbers" | Fails on `23bbf308` too (23/24) | Task 08 (`af8870b4`) made the Play rate one decimal (7 plays / 12 views = 58.3%); the spec still looked for `58%`. Analytics code is correct and was untouched by Tasks 02/03 | Spec reads the Views, Plays and Play rate cards and expects `58.3%` computed from the stand-in numbers | 24/24 |
+Scenarios A and B of discovery timed out once when two dev servers shared memory (cold compile); a single run on an idle machine passed them.
+
+## T3.6 Commits (OpenHiggsBolt, not pushed)
+| Commit | Content |
+|---|---|
+| `4bbf07f1`, `a7027372` | Goals table and ranking (G1) |
+| `6c10a987` | First sample-content gate, Create from > Saved business owner (G2) |
+| `e182cb2b` | Owner wording never ticked (G4), `features-site2page.cjs` |
+| `b9eeb979` | Gate scoped to `publish.samplesOk: false` (G3), specs, manifest, feature page, this record |
+
+`next build` finished with exit 0. remix-new-editor: not modified.
+
+## T3.7 Remaining deployment dependencies
+Live Beam/Scrapling worker (saved-business reuse needs none; a first read does), real Clerk sign-in, Supabase RLS, hosted pictures and videos. No migration is required by Task 03 (`publish.samplesOk` lives in the existing page config JSON).
+
+
+## Task 04: server isolation (personalised pages)
+The public route `/p/[slug]` resolves one prospect's variant on the server only, for that prospect's opaque `?c=` link. It sends no-store headers (`next.config.mjs`), builds metadata from the generic page (never the variant), and now (a) keeps a booking or checkout link out of the page unless the owner stored it in the variant by ticking "Use each business's own booking and checkout link" (default off; `renderableVariant` passes the variant through and tests pin both cases; the prospect's own email, phone and website never become a link), and (b) never lets an unresolved placeholder through: `fillTokens` handles `{{x}}`, `{x}`, `${x}`, `[x]`, `%X%`, `<<x>>`, `*|X|*` with safe fallbacks ("there", "your business", "your industry"), and `stripPii` (metadata) uses it. Files to port to remix: `src/lib/landingPages/templates.js` (fillTokens), `src/lib/landingPages/enhance/publishing.js` (stripPii import/line), `src/lib/landingPages/server/contactVariant.js` (renderableVariant), `app/p/[slug]/page.tsx` (use renderableVariant), `src/lib/landingPages/__tests__/personaliseIsolation.test.js`.
+
+---
+
+# Task 04: personalised page messaging for a prospect (VP-015, 016, 045, 046, 047, 048, 053)
+
+Scope: reuse the existing generators, the Task 02 branding path and the server-side contact resolver; repair what did not work; no new AI, crawl, service, key, table or migration. OpenHiggsBolt only so far; remix-new-editor is NOT changed yet (T4.6).
+
+## T4.1 Already complete (proved again in Chromium, unchanged)
+Per-contact variant storage and the public resolver (`server/contactVariant.js`, `app/p/[slug]/page.tsx`): own logo, accent colour and hero picture reach only that contact's page; the page-level `no-store` headers on `/p/*` (next.config.mjs); the sender's button link is never rewritten by a variant (only a calendar or checkout link when the owner ticks "Use each business's own booking and checkout link", off by default, a Task 09 option). Headline and description generators (`pageHeadlines.js`, `pageDescriptions.js`) strip `{{tokens}}` from their output and were not touched.
+
+## T4.2 Defects found and repaired
+| # | Defect | Evidence | Repair |
+|---|---|---|---|
+| 1 | A variable with spaces, capitals or dots, or an unclosed one (`{{ First Name }}`, `{{ company.name }}`, `{{x`) was not matched by `fillTokens` and showed as raw braces on the published page | spec check "NO {{variable}} anywhere" (the seeded page holds five such shapes) | `fillTokens` matches loose keys, removes every unknown or broken variable (`stripUnresolved`) |
+| 2 | `{{sender}}` and `{{brand}}` resolved to nothing (the page argument of `useTokens` was ignored) | footer "Sent by {{sender}}" rendered empty | the server and the editor preview supply the page's own business name (`senderTokens`) |
+| 3 | A missing first name, business, industry or product left holes ("Hey , we created ...") | panel and public checks for the prospect with almost no details | plain built-in fallbacks (`TOKEN_FALLBACKS`: there, your business, your industry, what you offer, our team) unless the text gives its own `{{x\|fallback}}` |
+| 4 | The page title, the search/social title and description and the data sent to the browser (RSC payload) carried raw variables | meta, og and RSC checks | `app/p/[slug]/page.tsx` fills page words and title for the request's own contact (`resolvePuckText`); `buildMetadata` fills the sharing card from the sender's business name only (a link preview never carries a prospect's details, as before) |
+| 5 | A stored variant could hold a variable | unit test | `sanitizeVariant` strips them |
+| 6 | The editor preview showed only the first prospect | editor check | "Preview as" selector (any saved prospect; nothing is saved by choosing) |
+| 7 | A variant's button text only reached a bottom button bar; designs whose button is in the hero got nothing | unit test | falls back to the hero's first linked button (label only; link unchanged) |
+
+## T4.3 Missing functionality implemented
+`enhance/personalize.js` (deterministic substitution, approved product/service pick, validated button destination via the URL API, hero words, page-wide variable resolution); an opt-in **Personalise the words** block in Personal links > Campaign preparation (headline, description, button text; suggested example "Hey Sarah, we created this video specifically for Sunshine Dental."; "Start from my page's headline and description" reuses the generator output; a per-prospect **Preview as** card listing the details that were not known and where the button goes); `prepareVariants` fills the three lines per contact from that contact's own details and approved profile (industry, first approved product else service, sender business name); Preview as in the page editor. Default is off, so existing personal pages and the older specs behave exactly as before.
+
+## T4.4 Verification (stand-ins; not production)
+`features-personalise.cjs` 23 of 23 in Chromium (dev server, in-memory Supabase stand-in, Clerk signed out, owner calls answered by the real server functions, SVG pictures): example sentence, fallbacks, mistyped variables, CTA text with the business and the sender's link unchanged, preview for two and then three prospects, approve and save, reopen, real `/p/<id>?c=` for each prospect (own words, logo, colour, picture), the sender's booking link on every page and no prospect's own link, no `{{` in text, HTML, RSC payload (alternating requests with and without the RSC header, seven rounds), title, meta and og tags, picture descriptions; no prospect data in another prospect's HTML or payload (all ordered pairs); `no-store` and no ETag/Age on every response; a later hand edit kept; the editor's Preview as; zero discovery requests. Vitest: `personalize.test.js` (8), `CampaignPanel.test.tsx` (+2). Not exercised: real Clerk, Supabase RLS, a CDN in front of the route (the `no-store` and `CDN-Cache-Control` headers are asserted on the dev server, not behind Netlify).
+
+## T4.5 Commits (OpenHiggsBolt, not pushed)
+See the final report of this task for the hashes: engine and public route (`db26e6d2`), words from the page's own headline (`57fe6050`), spec, manifest and feature page (`52823557`).
+
+## T4.6 To port to remix-new-editor (adapt to its own `src/lib/landingPages`, Netlify functions and public renderer; do not copy directories)
+1. `templates.js`: `fillTokens` (loose keys, `TOKEN_FALLBACKS`, `stripUnresolved`).
+2. `enhance/personalize.js` (new, pure).
+3. `enhance/variants.js`: `sanitizeVariant` strips variables; `applyVariantToPuck` button text falls back to the hero's first linked button.
+4. `enhance/campaign.js`: `prepareVariants` options `templates` and `sender`, `personalFallbacks`, `profileFromCustomer` `industry`.
+5. `enhance/publishing.js`: `buildMetadata` `tokens` option.
+6. Remix's public page route (its equivalent of `app/p/[slug]/page.tsx`): resolve page words and title with `resolvePuckText` after the contact's variant and visibility are applied; pass `senderTokens` to the metadata builder. Keep Remix's contact resolver as the only source of contact data.
+7. UI: `CampaignPanel` (Personalise the words block), `ContactsTab` and `PageEditor` props (`senderName`, `cta`, `pageWords`) and Preview as.
+8. Tests: `personalize.test.js`, the two `CampaignPanel` tests; adapt `features-personalise.cjs` to Remix's browser harness.
+
+## T4.7 Deployment dependencies
+None for this code (no migration, key or service). Behaviour on production still depends on the live Clerk session, the real Supabase RLS on `landing_page_contacts`, hosted pictures, and Netlify honouring the `/p/*` no-store headers.
+
+## Task 06 leads/booking/CTA
+
+Reused as-is: `server/leadStore.js` (idempotent submission id, quick-resend dedupe), `server/attribution.js`, `knownContactId` (prospect attribution), owner-only `pageLeads`/`getOwnedPage`, per-IP rate limit on the lead route, `sanitizeAfterSubmit`, `isCalendarUrl`.
+
+Repaired / added:
+- `templates.js`: new `safeBookingUrl` (https only, localhost http allowed, no credentials/control chars/spaces), `cleanEmail`, `CTA_PRESETS` (the eight standard buttons), `email` added to `CTA_KINDS`, `ctaHref` now rejects URL credentials/control characters, builds `mailto:` only from a bare address (no `?cc=` injection) and `tel:` only from a clean number; `isCalendarUrl` rejects control characters.
+- `server/pages.js` `submitLead`: server-side required-field check from the page's form config (`MISSING_FIELD`), honeypot (`extra.honeypot` -> status `ignored`, nothing stored or alerted), declined consent refused (`extra.consent === false`).
+- `app/api/landing-pages/[id]/lead/route.ts`: passes `website` (honeypot) and `consent` from the body.
+- Tests: `src/lib/landingPages/__tests__/t06Leads.test.js`.
+
+Files to port to remix-new-editor: the four source files above plus the test.
+Deployment dependencies: the public form client must render a hidden `website` input and send `consent` for the server checks to engage (server is backward compatible). No migration needed; `submission_id`/`attribution` columns from migration 20261210120000 still enable idempotency (soft-degrades without it).

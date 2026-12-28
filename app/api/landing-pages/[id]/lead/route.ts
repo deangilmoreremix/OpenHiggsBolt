@@ -19,6 +19,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const saved = await submitLead(db, id, typeof body.contactId === 'string' ? body.contactId : null, body.data, typeof body.kind === 'string' ? body.kind : 'lead-form', {
       submissionId: typeof body.submissionId === 'string' ? body.submissionId : '',
       attribution: body.attribution,
+      honeypot: typeof body.website === 'string' ? body.website : '',
+      consent: typeof body.consent === 'boolean' ? body.consent : undefined,
     })
     // A repeat of a stored submission (double click, retry) or a quick re-submit by the same e-mail changes nothing else:
     // the visitor still sees success, but no second alert, webhook or funnel step is created.
