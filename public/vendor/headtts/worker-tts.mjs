@@ -130,9 +130,11 @@ async function connect() {
     // Set log level to ERROR
     env.logLevel = LogLevel.ERROR;
 
-    // Local change for this app: load the ONNX Runtime loader straight from the pinned CDN address instead of re-wrapping it in a blob: URL,
-    // which the app's script-src policy does not allow.
+    // Local change for this app: the ONNX Runtime loader and wasm are read straight from this app's own copy, next to the transformers module
+    // (never a CDN, never re-wrapped in a blob: URL, which the app's script-src policy does not allow). Plain CPU build: HeadTTS runs on wasm only.
     env.useWasmCache = false;
+    const ortBase = new URL('.', settings.transformersModule).href;
+    env.backends.onnx.wasm.wasmPaths = { mjs: ortBase + 'ort-wasm-simd-threaded.mjs', wasm: ortBase + 'ort-wasm-simd-threaded.wasm' };
 
   } catch(error) {
     console.error("HeadTTS Worker: Importing modules failed, error=", error);

@@ -1,10 +1,11 @@
 /**
  * HeadTTS in the browser: the Kokoro voice with timing made by the model itself (per-word times, phonemes and visemes). English voices only; the
  * model is a quantised 92 MB download after the person agrees. The runtime is vendored under public/vendor/headtts (loaded from this app's own
- * origin); only the model and voice files (huggingface.co) and the pinned transformers module (cdn.jsdelivr.net) come from outside.
+ * origin, together with the pinned transformers 4.3.1 module and its ONNX Runtime files, see headRuntimeFiles.ts); only the model and voice files
+ * (huggingface.co) come from outside, after consent. Nothing is loaded from a CDN.
  * Cancelling stops its worker. Used only through headSpeech.ts, which keeps this out of the main bundle until it is needed.
  */
-const TRANSFORMERS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js' // pinned
+import { HEAD_RUNTIME_DIR, HEAD_TRANSFORMERS_FILE, verifyHeadRuntime } from './headRuntimeFiles'
 const VENDOR = '/vendor/headtts/'
 
 interface HeadInstance {
@@ -32,11 +33,13 @@ function connect(onProgress?: (p: { loaded: number; total: number }) => void): P
   if (connecting) return connecting
   const origin = globalThis.location?.origin || ''
   connecting = (async () => {
+    // The pinned runtime from this origin, checked before the worker needs it. A failure here is a clear, retryable error, never another engine.
+    await verifyHeadRuntime(`${origin}${HEAD_RUNTIME_DIR}`)
     const { HeadTTS } = await importUrl(`${origin}${VENDOR}headtts.mjs`)
     const h = new HeadTTS({
       endpoints: ['wasm'], dtypeWasm: 'q8', // 92 MB; the default q4 is 305 MB
       workerModule: `${origin}${VENDOR}worker-tts.mjs`,
-      transformersModule: TRANSFORMERS,
+      transformersModule: `${origin}${HEAD_RUNTIME_DIR}${HEAD_TRANSFORMERS_FILE}`,
       dictionaryURL: `${origin}${VENDOR}`,
     })
     try {

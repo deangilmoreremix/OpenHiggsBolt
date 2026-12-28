@@ -3,6 +3,9 @@
 // message "NetworkError". They are now fetched once per worker with a bounded retry, kept in memory (and in OPFS when the browser has it), and an
 // error names the file, the host and what to do. fetch, sleep and the store are injected so the logic is unit tested without a network.
 
+/** Who is asking, for the error text. Piper is the default; HeadTTS passes its own (headRuntime.ts). */
+export const PIPER_SUBJECT = { engine: 'Piper', what: 'pronunciation file', note: 'The voice model itself is not affected.', code: 'PIPER_ASSET_UNREACHABLE' };
+
 export const PHONEMIZER_ATTEMPTS = 4;
 export const PHONEMIZER_BACKOFF_MS = [600, 2000, 5000]; // about 7.6 s in all, so a short network drop or a proxy reset has passed
 
@@ -10,10 +13,10 @@ const nameOf = (url) => String(url).split('/').at(-1);
 const hostOf = (url) => { try { return new URL(url).host; } catch { return String(url); } };
 
 /** The error a person can act on: which file, which host, how many tries, and what to check. */
-export function assetError(url, attempts, cause) {
+export function assetError(url, attempts, cause, subject = PIPER_SUBJECT) {
   const why = cause && cause.message ? cause.message : String(cause || 'unknown error');
-  const e = new Error(`Piper could not download its pronunciation file ${nameOf(url)} from ${hostOf(url)} after ${attempts} tries (${why}). Check that this device is online and that ${hostOf(url)} is reachable (a proxy, firewall or ad blocker can block it), then try the voice again. The voice model itself is not affected.`);
-  e.code = 'PIPER_ASSET_UNREACHABLE';
+  const e = new Error(`${subject.engine} could not download its ${subject.what} ${nameOf(url)} from ${hostOf(url)} after ${attempts} tries (${why}). Check that this device is online and that ${hostOf(url)} is reachable (a proxy, firewall or ad blocker can block it), then try the voice again. ${subject.note}`);
+  e.code = subject.code;
   e.url = url;
   e.attempts = attempts;
   return e;
@@ -23,7 +26,7 @@ export function assetError(url, attempts, cause) {
  * GET `url` as bytes. A network failure or a 5xx/429 is tried again (bounded, with a growing pause); a 4xx other than 429 is final because
  * trying again cannot help; a body that ended early (shorter than Content-Length) is refused and tried again.
  */
-export async function fetchBytesWithRetry(url, { fetchFn = globalThis.fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), attempts = PHONEMIZER_ATTEMPTS, backoff = PHONEMIZER_BACKOFF_MS, onRetry } = {}) {
+export async function fetchBytesWithRetry(url, { fetchFn = globalThis.fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), attempts = PHONEMIZER_ATTEMPTS, backoff = PHONEMIZER_BACKOFF_MS, onRetry, subject = PIPER_SUBJECT } = {}) {
   let last;
   for (let i = 1; i <= attempts; i++) {
     try {
@@ -40,11 +43,11 @@ export async function fetchBytesWithRetry(url, { fetchFn = globalThis.fetch, sle
       return buf;
     } catch (e) {
       last = e;
-      if (e && e.final) throw assetError(url, i, e);
+      if (e && e.final) throw assetError(url, i, e, subject);
       if (i < attempts) { onRetry?.({ url, attempt: i, error: e }); await sleep(backoff[Math.min(i - 1, backoff.length - 1)] ?? 1000); }
     }
   }
-  throw assetError(url, attempts, last);
+  throw assetError(url, attempts, last, subject);
 }
 
 /** A file that is really the runtime: a .wasm starts with the wasm magic, and no runtime file is an HTML page (a host with a catch-all route answers a missing file with 200 and its index page). */
@@ -64,7 +67,7 @@ export async function phonemizerAsset(url, opts = {}) {
     const cached = store ? await store.get(url).catch(() => undefined) : undefined;
     if (cached && cached.byteLength && looksLikeRuntime(url, cached)) return cached;
     const bytes = await fetchBytesWithRetry(url, opts);
-    if (!looksLikeRuntime(url, bytes)) { const e = new Error(`${nameOf(url)} from ${hostOf(url)} is not the Piper runtime file (a web page came back instead)`); e.code = 'PIPER_ASSET_UNREACHABLE'; throw e; }
+    if (!looksLikeRuntime(url, bytes)) { const sub = opts.subject || PIPER_SUBJECT; const e = new Error(`${nameOf(url)} from ${hostOf(url)} is not the ${sub.engine} runtime file (a web page came back instead)`); e.code = sub.code; throw e; }
     if (store) await store.put(url, bytes).catch(() => undefined);
     return bytes;
   })();

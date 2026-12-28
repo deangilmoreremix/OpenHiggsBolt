@@ -1,0 +1,70 @@
+{
+  "base": "http://127.0.0.1:3262",
+  "summary": "Finished · 2 of 2 done",
+  "jobs": [
+    "Analytical Engines Done“Hi Ada, Analytical Engines gets the lantern discount.” · 4.1sSave audio",
+    "Compiler Works Done“Hi Grace, Compiler Works gets the walnut discount.” · 3.7sSave audio"
+  ],
+  "dialogs": [],
+  "runtime": [
+    {
+      "url": "http://127.0.0.1:3262/vendor/headtts/transformers-4.3.1/transformers.min.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3262/vendor/headtts/transformers-4.3.1/ort-wasm-simd-threaded.mjs",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3262/vendor/headtts/transformers-4.3.1/ort-wasm-simd-threaded.wasm",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3262/vendor/headtts/transformers-4.3.1/transformers.min.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3262/vendor/headtts/transformers-4.3.1/ort-wasm-simd-threaded.mjs",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:3262/vendor/headtts/transformers-4.3.1/ort-wasm-simd-threaded.wasm",
+      "status": 200
+    }
+  ],
+  "jsdelivr": [],
+  "failed": [],
+  "wavs": {
+    "ada": {
+      "file": "headtts-ada__en.wav",
+      "maxVolumeDb": 0,
+      "durationSec": 4.1
+    },
+    "grace": {
+      "file": "headtts-grace__en.wav",
+      "maxVolumeDb": -1.5,
+      "durationSec": 3.7
+    }
+  },
+  "requestCheck": {
+    "captured": 81,
+    "hosts": [
+      "127.0.0.1:3262",
+      "clerk.example.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co",
+      "us.aws.cdn.hf.co"
+    ],
+    "paid": [],
+    "unknownHosts": []
+  },
+  "hosts": [
+    "127.0.0.1:3262",
+    "clerk.example.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+  ]
+}

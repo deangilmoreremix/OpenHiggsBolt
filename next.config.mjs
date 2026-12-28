@@ -186,7 +186,9 @@ const nextConfig = {
       { key: 'Cache-Control', value: 'private, no-cache, no-store, max-age=0, must-revalidate' },
       { key: 'CDN-Cache-Control', value: 'no-store' },
       { key: 'Netlify-CDN-Cache-Control', value: 'no-store' },
-    ] }]
+    ] },
+    // The pinned HeadTTS runtime (transformers 4.3.1 + ONNX Runtime wasm): the folder name carries the version, so the files never change under it.
+    { source: '/vendor/headtts/transformers-4.3.1/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }]
   },
   async redirects() {
     return [
