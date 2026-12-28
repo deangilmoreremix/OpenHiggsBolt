@@ -444,7 +444,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     return (
       <div className="pk-form pk-form--done">
         <p className="pk-thanks">{t(thanks) || 'Thanks!'}</p>
-        {plan.action === 'button' ? <a className="pk-btn pk-btn--primary" href={plan.url} target="_blank" rel="noopener noreferrer">{plan.text}</a> : null}
+        {plan.action === 'button' && safeUrl(plan.url) ? <a className="pk-btn pk-btn--primary" href={safeUrl(plan.url)} target="_blank" rel="noopener noreferrer" data-booking-fallback>{plan.text}</a> : null}
       </div>
     );
   }

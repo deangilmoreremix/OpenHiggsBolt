@@ -16,6 +16,8 @@ import { ICON_KEYS } from '../siteIcons.js';
 export const PROFILE_BLOCK_TYPES = Object.freeze(['ProfileCards', 'ImageGallery', 'FaqSection', 'ContactDetails']);
 export const PROFILE_CARD_ROLES = Object.freeze(['products', 'services', 'team', 'events', 'ratings', 'offers', 'locations']);
 export const PROFILE_BLOCK_LIMITS = Object.freeze({ cards: 12, images: 24, faqs: 20, contact: 20 });
+/** Which card details the owner may switch off (all shown by default). */
+export const CARD_SHOW_KEYS = Object.freeze(['showImage', 'showPrice', 'showDescription', 'showLink']);
 export const GALLERY_LAYOUTS = Object.freeze(['grid', 'carousel', 'masonry']);
 export const AUTO_KINDS = Object.freeze(['products', 'services', 'gallery', 'faqs', 'offers', 'contact']);   // sections the automatic fill may mark
 export const AUTO_FILLED_KEY = 'autoFilled';          // props.autoFilled   = { kind, mode, ids, pin, limit, sig }   a products / services section filled from the approved profile (catalogItems.js)
@@ -129,6 +131,7 @@ export function sanitizeProfileBlockProps(type, props) {
       title: plainText(p.title, 120), text: plainText(p.text, 300),
       items: list(p.items).slice(0, PROFILE_BLOCK_LIMITS.cards).map(card).filter((c) => c.title || c.text || c.image),
       ...(count(p.total) ? { total: count(p.total) } : {}),
+      ...Object.fromEntries(CARD_SHOW_KEYS.filter((k) => p[k] === false).map((k) => [k, false])),   // owner switched this detail off; on (absent) is the default
       ...(sanitizeAutoFilled(p.autoFilled) ? { autoFilled: sanitizeAutoFilled(p.autoFilled) } : {}),
       ...(sanitizeAutoText(p.autoFilledText) ? { autoFilledText: sanitizeAutoText(p.autoFilledText) } : {}),
     };
