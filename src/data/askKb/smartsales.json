@@ -250,7 +250,7 @@
     {
       "feature": "Practice from other studios",
       "explanation": "Start a practice call from a business you have already found.",
-      "details": "From Lead Finder, Asset Finder or the personalization modal you can practise the sales call, practise selling a video, generate a sales pitch, practise handling objections, or send the script to the teleprompter. Real business details are labelled as discovered, and anything the AI suggests is labelled as an assumption. Nothing is sent to the business.",
+      "details": "From Lead Finder, Asset Finder or the personalization modal you can practise the sales call, practise selling a video, generate a sales pitch, practise handling objections, or send the script to the teleprompter. Real business details are labeled as discovered, and anything the AI suggests is labeled as an assumption. Nothing is sent to the business.",
       "whyToUse": "Rehearse the exact call you are about to make.",
       "inputRequired": "A business or video already in SmartVideo.",
       "restrictions": "Does not contact anyone."

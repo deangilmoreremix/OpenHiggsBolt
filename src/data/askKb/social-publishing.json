@@ -125,7 +125,7 @@
       "explanation": "Paste a known account_id under Add account manually (account ID) and click Add to add it as a destination.",
       "useCase": "An account that is already connected elsewhere.",
       "restrictions": "The ID must be valid for the platform you selected.",
-      "inputRequired": "The account ID of an account already connected elsewhere, for the platform tile you have open. The Add button stays greyed out until the box has text. Publishing also needs your MuAPI key."
+      "inputRequired": "The account ID of an account already connected elsewhere, for the platform tile you have open. The Add button stays grayed out until the box has text. Publishing also needs your MuAPI key."
     },
     {
       "feature": "Per-account settings",
@@ -272,7 +272,7 @@
     },
     {
       "feature": "Selected destinations, Publish Now and publish status",
-      "explanation": "A 'Selected destinations (n)' box lists the accounts you ticked, with a status label and an x to remove each. The 'Publish Now (n)' button posts to all of them. A 'Publish status' list then shows each account with a coloured status, a link to the post, any note or error, and 'Copy' for the link.",
+      "explanation": "A 'Selected destinations (n)' box lists the accounts you ticked, with a status label and an x to remove each. The 'Publish Now (n)' button posts to all of them. A 'Publish status' list then shows each account with a colored status, a link to the post, any note or error, and 'Copy' for the link.",
       "whyToUse": "Send the post and follow each destination on its own.",
       "inputRequired": "At least one ticked account, your MuAPI key and a media link.",
       "restrictions": "'Publish Now' is disabled while publishing or without a key. If the media is only on your device, the step says it will be uploaded to MuAPI automatically. Destinations that already published are skipped, so a second click cannot post twice. If the platform account is disconnected, a 'Reconnect' button appears.",
@@ -627,7 +627,7 @@
     "Which options Facebook, LinkedIn, Pinterest, Threads and X accept beyond the basics (the code sends only a few fields)",
     "How long a post takes to go live (the code polls MuAPI for up to about 4 minutes, but platform delays vary)",
     "Which studios show a Post to social button and exactly where (the button comes from the provider; each studio places it)",
-    "Behaviour of the AI writing service behind your OpenAI key (not in this checkout)",
+    "Behavior of the AI writing service behind your OpenAI key (not in this checkout)",
     "Whether the studio is limited to a paid plan (no entitlement check found in the publish components)"
   ],
   "featureDirections": [
@@ -750,7 +750,7 @@
         "Click the card you like",
         "Edit the text in the 'Social copy' box if needed"
       ],
-      "tip": "Try each version and then merge your favourite lines by hand.",
+      "tip": "Try each version and then merge your favorite lines by hand.",
       "notConfirmed": []
     },
     {
@@ -789,7 +789,7 @@
       ],
       "tip": "Fill the Headline in the Text Overlay section, or use 'Auto-fill from Write step', to get space for text in the picture.",
       "notConfirmed": [
-        "How well the font, size, colour and alignment choices in Text Overlay are followed (only the headline, subheadline and position are put into the prompt)."
+        "How well the font, size, color and alignment choices in Text Overlay are followed (only the headline, subheadline and position are put into the prompt)."
       ]
     },
     {
@@ -828,7 +828,7 @@
         "Come back and click 'Refresh'",
         "Tick the account card to use it"
       ],
-      "tip": "A small coloured dot on a tile means you already picked an account on that platform.",
+      "tip": "A small colored dot on a tile means you already picked an account on that platform.",
       "notConfirmed": [
         "Which accounts each platform allows (for example Instagram Business accounts only is stated in the Instagram settings, but platform rules were not checked)."
       ]
@@ -908,7 +908,7 @@
         "The account is removed from the list.",
         "To use it again, connect it again with the Connect button for that platform."
       ],
-      "tip": "The Disconnect button is greyed out for an account that has no account ID.",
+      "tip": "The Disconnect button is grayed out for an account that has no account ID.",
       "notConfirmed": [
         "The Connect button is named in the publish results text ('click Connect for that platform'), but it was not found on the Destinations step in code, and there is no confirmation prompt before Disconnect."
       ]

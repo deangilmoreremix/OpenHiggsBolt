@@ -573,7 +573,7 @@
     },
     {
       "question": "What happens if I leave while rendering?",
-      "answer": "The render is cancelled; the studio asks you to confirm first."
+      "answer": "The render is canceled; the studio asks you to confirm first."
     },
     {
       "question": "Where is Continue editing?",

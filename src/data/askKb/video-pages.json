@@ -22,11 +22,11 @@
     "MailerLite sync: send contacts with their personal link to your MailerLite account.",
     "Website to page: read a website, review what was found (name, products, services, pictures, offers, contacts), approve only what is right, and the page is built from the approved items.",
     "Featured item and video: pick which approved product or service the page promotes, and which approved video plays. Nothing is picked for you.",
-    "Automatic branding: an approved, rights-cleared logo and the brand colours are applied to the page. With no approved logo the business name shows as text.",
+    "Automatic branding: an approved, rights-cleared logo and the brand colors are applied to the page. With no approved logo the business name shows as text.",
     "Bulk personalized pages: from saved business profiles, prepare one personal page per business, review each, save only the ones you approve, with Cancel, Resume and Retry failed.",
     "Lead form after-submit rules: choose what happens after a form is sent (message, booking link, download, scroll or https redirect), plus up to five rules based on the answers.",
     "Analytics headline numbers, with booking-link clicks and purchase-link clicks counted apart from button clicks.",
-    "Branded share card (1200 x 630) and QR code downloads, made from the page's own colours, title and link."
+    "Branded share card (1200 x 630) and QR code downloads, made from the page's own colors, title and link."
   ],
   "howToUse": "Click the Landing page button next to a finished video, or open My Video Pages and click New page. Choose a video or picture and a design, then edit the page. Click Save as my page, then Publish to get your link.",
   "howToSteps": [
@@ -115,7 +115,7 @@
     },
     {
       "question": "What does a bulk personalized page change?",
-      "answer": "Only the name, logo, picture, colour, subheading, offer, products, services and video taken from that business's own saved profile, on that contact's own link. Button destinations stay as you set them unless you tick the option to use each business's booking and checkout links."
+      "answer": "Only the name, logo, picture, color, subheading, offer, products, services and video taken from that business's own saved profile, on that contact's own link. Button destinations stay as you set them unless you tick the option to use each business's booking and checkout links."
     },
     {
       "question": "What do booking clicks and purchase clicks mean?",
@@ -177,7 +177,7 @@
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read the picker provider and modal, My pages window, media chooser, page editor, Analytics, Heat, Personal links, Leads, MailerLite and AI rewrite panels, link builders, the public page and the landing-pages API routes. Corrected the design count (77, counted from the template list), the flow (a window with Save as my page, not a Create page button), the route behaviour, and added picture support, heat maps, personalisation and rate limits.",
+    "evidence": "Read the picker provider and modal, My pages window, media chooser, page editor, Analytics, Heat, Personal links, Leads, MailerLite and AI rewrite panels, link builders, the public page and the landing-pages API routes. Corrected the design count (77, counted from the template list), the flow (a window with Save as my page, not a Create page button), the route behavior, and added picture support, heat maps, personalization and rate limits.",
     "verifiedAt": "2026-12-08",
     "verifiedBy": "Code review (LLM-assisted)"
   },
@@ -377,11 +377,11 @@
     },
     {
       "feature": "Business profile panel",
-      "explanation": "A panel where you enter your website, click Read website, review what was found, then Save these details to this page. Later you can Refresh from website, Apply selected, Undo last apply and Apply brand colours and fonts from your Brand kit.",
-      "whyToUse": "Keep the page text, colours and tone in line with your business.",
+      "explanation": "A panel where you enter your website, click Read website, review what was found, then Save these details to this page. Later you can Refresh from website, Apply selected, Undo last apply and Apply brand colors and fonts from your Brand kit.",
+      "whyToUse": "Keep the page text, colors and tone in line with your business.",
       "inputRequired": "A website address.",
       "restrictions": "Offer buttons and links are never changed automatically. You choose what to apply, and Undo last apply reverses the last change.",
-      "details": "The Business profile panel keeps the page in line with your business. You enter your website, click Read website and review what was found. Then you click Save these details to this page. Later you can use Refresh from website, Apply selected, Undo last apply and Apply brand colours and fonts from your Brand kit.\n\nIt helps keep text, colours and tone consistent. You need a website address. Offer buttons and links are never changed automatically. You choose what to apply, so check the list before you confirm. If a change is not what you wanted, Undo last apply reverses the last change."
+      "details": "The Business profile panel keeps the page in line with your business. You enter your website, click Read website and review what was found. Then you click Save these details to this page. Later you can use Refresh from website, Apply selected, Undo last apply and Apply brand colors and fonts from your Brand kit.\n\nIt helps keep text, colors and tone consistent. You need a website address. Offer buttons and links are never changed automatically. You choose what to apply, so check the list before you confirm. If a change is not what you wanted, Undo last apply reverses the last change."
     },
     {
       "feature": "Quality check",
@@ -497,11 +497,11 @@
     },
     {
       "feature": "Automatic branding",
-      "explanation": "An approved, rights-cleared logo and the brand colours are applied to the header, hero, footer, tab icon and share image.",
+      "explanation": "An approved, rights-cleared logo and the brand colors are applied to the header, hero, footer, tab icon and share image.",
       "whyToUse": "Make the page look like the business without manual work.",
-      "inputRequired": "A logo and colours from a website read, approved by you.",
+      "inputRequired": "A logo and colors from a website read, approved by you.",
       "restrictions": "Only an approved logo is used, always as an image. With none the business name shows as text. A hotlinked logo shows a warning; Keep a copy and Upload are explicit actions.",
-      "details": "The logo and colours come from the website read and are applied only after you approve them. They fill the header, hero and footer logo slots, the tab icon and the share image.\n\nImages the browser cannot read are reported as unreadable and you are pointed to Upload. This was checked against stand-ins, not live sites."
+      "details": "The logo and colors come from the website read and are applied only after you approve them. They fill the header, hero and footer logo slots, the tab icon and the share image.\n\nImages the browser cannot read are reported as unreadable and you are pointed to Upload. This was checked against stand-ins, not live sites."
     },
     {
       "feature": "Bulk personalized pages",
@@ -529,11 +529,11 @@
     },
     {
       "feature": "Share card and QR download",
-      "explanation": "Download a 1200 x 630 social card (title, business name, link, colours and QR) as PNG or SVG, and a QR code in the page's accent colour as SVG or PNG.",
+      "explanation": "Download a 1200 x 630 social card (title, business name, link, colors and QR) as PNG or SVG, and a QR code in the page's accent color as SVG or PNG.",
       "whyToUse": "Share the page in posts and in print.",
       "inputRequired": "A published page.",
       "restrictions": "These are downloads; nothing is hosted. Upload the card yourself and paste its https link into Social card picture. The card has no photo or logo. The QR opens the general page link.",
-      "details": "The card and QR are made from the page's colours, title and link, and the QR is checked against an independent QR for the page link. When the accent colour is hard to scan, near-black is used instead."
+      "details": "The card and QR are made from the page's colors, title and link, and the QR is checked against an independent QR for the page link. When the accent color is hard to scan, near-black is used instead."
     },
     {
       "feature": "Save conflict handling",
@@ -1057,7 +1057,7 @@
     {
       "feature": "Automatic branding",
       "steps": [
-        "Read your website and review the logo and colours found.",
+        "Read your website and review the logo and colors found.",
         "Approve the ones you have the right to use.",
         "Open the design and check the header, footer and share image."
       ],
@@ -1168,7 +1168,7 @@
       "feature": "MailerLite sync",
       "steps": [
         "Open the page and click the Personal links tab.",
-        "In the MailerLite section, paste your token into the field labelled MailerLite API token.",
+        "In the MailerLite section, paste your token into the field labeled MailerLite API token.",
         "Choose a group from the MailerLite group dropdown, or keep No group.",
         "Click Send followed by the number of contacts, for example Send 5 contacts.",
         "In your MailerLite email, use the custom field called video page url."
