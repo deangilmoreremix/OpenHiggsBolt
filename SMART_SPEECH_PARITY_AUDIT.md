@@ -140,3 +140,68 @@ This repository has no Timeline Editor, caption layer or project clip model, so 
 | Timing saved with a project or contact | Not applicable: the batch panel keeps no timing (it saves WAVs) | |
 
 Paid-request check repaired: `e2e/helpers/paidRequestCheck.ts` (empty capture fails; paid speech hosts and routes fail; hosts outside the free allow-list fail). `e2e/smart-speech-batch-live.spec.ts` now runs it inside each generation on the requests that page made, plus a negative-control test that fulfils a request to `api.elevenlabs.io` and requires the checker to flag it. Unit test with injected paid endpoints: `tests/smartSpeechPaidRequestCheck.test.ts`.
+
+## Final release integration (Step 8 and the OpenHiggsBolt half of Step 9)
+
+Reference: remix-new-editor `claude/adoring-hopper-4w4d8y` at `6b77b578e` (`SMART_SPEECH_SYNC_AUDIT.md`). This branch first merged `origin/main` (677 commits) by implementation intent: four conflicts, listed in the merge commit (`docs/features/README.md` both rows kept; `package-lock.json` taken from main, our only difference was one stray line; `FoundContentTabs.tsx` and `SpokenPersonalizationPanel.tsx` kept main's edit/identity/dub features and our colours, site-video and four-engine wording).
+
+### Ported
+
+| Remix fix | OpenHiggsBolt change | Why it applies |
+|---|---|---|
+| Piper runtime reliability: pinned `piper_phonemize.wasm`/`.data` served by the app, CDN last resort, never keep an HTML page, bounded retry, OPFS cache | `localAI/speech/vendor/piper/assetFetch.js` (copy of remix `assetFetch.js`), `runtime/piper_phonemize.{wasm,data}` (unmodified `@diffusionstudio/piper-wasm` 1.0.0, same SHA-256 as remix, checked by a test), `piper.worker.js` (`new URL(..., import.meta.url)`, so webpack emits hashed files under `_next/static/media`), `vendor/piper/vits-web.js` (own copy first, CDN second, `wasmBinary` from the cached bytes) | OHB had the same dependency: `vits-web.js` loaded `cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.{wasm,data}` on every synthesis with no retry, no cache, in a cross-origin worker. Runtime version unchanged (1.0.0). Model-download consent is untouched (the consent dialog and the 63 MB voice download are as before). Licence text is not copied: one factual entry in the existing `THIRD_PARTY_NOTICES.md` (package, version, declared licence, hashes). |
+| `assetFetch.js` unit tests | `speech/__tests__/piper-asset-fetch.test.js` (retry, 4xx final, early-ended body, store reuse, own copy first, 403 challenge never used, HTML page refused and not stored, bad cached copy ignored, pinned hashes, worker and vits-web wiring) | same code |
+| Paid-request check that fails on an empty capture, negative control | Already present from `11c5a01e0` (`e2e/helpers/paidRequestCheck.ts`, `tests/smartSpeechPaidRequestCheck.test.ts`, in-test capture, negative control). Re-checked on the live runs below. One real defect found and fixed: the route pattern `\/api\/[^?]*tts` flagged the model host's own file `huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/.../onnx%2Ftts.json` as a paid route (a false positive, so the Supertonic run failed). The route pattern is no longer applied to `huggingface.co`/`hf.co`; the same path on this app or on any other host is still flagged (new unit test). | consumer exists |
+| Model caching and cancellation | Already present and verified (`speechRegistry`, batch panel, `e2e/smart-speech-batch-live.spec.ts`: Retry after Cancel, stored consent after reload, cache reuse). The batch spec now also asserts that Piper asks for no runtime file on the second run and never asks `piper-wasm` on any run. | consumer exists |
+| Recipient isolation, batch generation, quality checks | Already present (`BatchSpeechPanel`, `speechBatch.ts`, `spokenLineQa.ts`, leak assertions in the batch spec). Nothing in remix since `11c5a01e0` changes them for OHB. | |
+
+### Narration length (remix `planVideoEndOverrun`): the OHB equivalent already exists
+
+OHB has no scene or clip model to lengthen, so "measured audio decides the length" cannot extend a scene here. What it has: the Spoken personalization panel measures the generated audio (`result.durationSec`, no second generation) against the source video (`fitSpeech`), shows a visible alert with the overrun in seconds ("so the end would be cut off"), offers the exact speed that fits or a shorter wording (`shortenLine.ts`), asks before adding a speech that is longer than the video, and `spokenLineQa` reports "Speech fits the video" as a failed check. The audio itself is stored whole, never trimmed. `fitSpeech` uses a 0.05 s tolerance, so the 0.3 s overrun seen in the remix two-recipient test is flagged; a regression test with that exact length was added (`speechScripts.test.ts`: 10.3 s speech in a 10 s video is not fitting, over by 0.3 s, fix 1.05x). The batch panel saves standalone WAVs and has no video to fit, so it has no overrun to warn about.
+
+### Intentionally not ported
+
+| Remix item | Reason |
+|---|---|
+| `planVideoEndOverrun` extending the video end, freeze/loop fitting, caption/overlay/ripple sync, timeline clip moves, exported-duration agreement | No Timeline Editor, caption layer or project clip model in OHB; building one is out of scope. |
+| One music-ducking control (`audioDuck`) | Audio-mix consolidation in remix's Smart Speech audio panel; OHB's audio mix is main's own and unrelated to the four engines. |
+| Browser specs `wave9-*`, timeline specs | Exercise the Timeline Editor. |
+| HeadTTS still loads `@huggingface/transformers` 4.3.1 from `cdn.jsdelivr.net` (`headRuntime.ts`) | A different file and package from Piper's runtime; not the reported failure, not changed (no pinned self-hosted copy in remix to port either). Listed as an open risk: the same CDN challenge could in principle affect HeadTTS. |
+| Kokoro Japanese and Mandarin | Task rule. |
+
+### Test baseline (Vitest, `src/shared/personalization` plus `tests/smartSpeechPaidRequestCheck.test.ts`)
+
+The earlier "49 failures in 10 files" were environmental: that checkout's `node_modules` lacked packages that `origin/main` had added (`@remotion/rounded-text-box`, `libphonenumber-js`, `compromise`, ...). With those 17 declared packages installed outside the repo and linked in (`/tmp/ss-nm-overlay`), clean `origin/main` (`a91ec48ff`) and this branch each show 0 failing tests:
+
+| | files | tests | passed | failed | skipped |
+|---|---|---|---|---|---|
+| clean `origin/main` | 462 | 4984 | 4981 | 0 | 3 |
+| this branch after the merge and the changes above | 479 | 5106 | 5103 | 0 | 3 |
+
+Without those packages both trees fail the same 192 suites at import time (identical lists), which is environmental, not a Smart Speech regression. The 49 individual failures were not reproduced at the old tip in this run (not re-run).
+
+### Gates
+
+`npx tsc --noEmit`: the same 4 errors on `origin/main` and here (`mediaPersistence.test.ts`, `seedSettings.test.ts`, `studioSeedHandoff.test.tsx`), none new. `next lint`: main 2845 error lines, here 2844, no new message (the one difference is a `useLine` hook error on main that this branch's panel no longer has). `node scripts/build-feature-index.mjs --check`: one problem (`apps/agentsdr-beam-secrets-status.md` missing front matter), identical on main. `node scripts/completion-tracker.mjs check`: ok. `next build` (dummy Supabase and Clerk variables): succeeds; the two runtime files are emitted as `_next/static/media/piper_phonemize.<hash>.wasm` and `.data`.
+
+### Browser runs (production build, `next start`, headless Chrome, one at a time)
+
+| Run | Result | First attempt |
+|---|---|---|
+| Piper, 5 fresh contexts (`e2e/smart-speech-piper-runtime.spec.ts`), both recipients each | 5 of 5: `2 of 2 done`; runtime files requested from the app's own origin; 0 requests to jsdelivr; 0 failed runtime requests; no paid request; no leakage between recipients | 5 of 5 passed on the first attempt |
+| Piper, own wasm answers HTTP 503 once | retried (2 requests), batch done, 0 jsdelivr requests | passed first attempt |
+| Kokoro: asks for the model, then cached run downloads nothing | pass | **failed once** (Hugging Face answered HTTP 429 for `tokenizer_config.json`, environmental, the page showed the error); passed on retry with a fresh profile |
+| Piper batch: asks once; cached run asks for no model and no runtime file | pass | first attempt in the retried invocation |
+| HeadTTS: cancel during download leaves no downloaded flag, Retry completes, next run cached | pass | first attempt in the retried invocation |
+| Supertonic English and French F2: cached model, no model file fetched again | pass | **failed once** on the paid-request check false positive described above (a defect in the check, fixed); the 398 MB model was downloaded once into a scratch profile (the earlier profile did not hold it) and not again |
+| Paid-request check non-empty in every generation; negative control flags `api.elevenlabs.io` | pass in both invocations | |
+
+Evidence: `docs/evidence/smart-speech/piper-runtime/results.json`, `docs/evidence/smart-speech/ohb-release/` (WAVs, per-run request summaries, the Kokoro 429 page context).
+
+### Not verified
+
+- The 49 earlier failures were not re-run at the old tip.
+- Piper's last-resort CDN path and the HTML-page refusal are unit tested only; a live Cloudflare challenge cannot be provoked on demand.
+- Chromium only; no Firefox/Safari run of the worker change.
+- The cold Kokoro, Piper and HeadTTS invocation ran with the pre-fix paid-route pattern (it does not match any of those engines' URLs); the helper change only narrows the pattern for the model host and has its own unit test.
+- Whisper agreement on the new WAVs was not re-run (unchanged generation code).

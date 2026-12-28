@@ -1,0 +1,415 @@
+{
+  "hosts": {
+    "127.0.0.1:3261": 435,
+    "clerk.example.com": 56,
+    "fonts.googleapis.com": 7,
+    "fonts.gstatic.com": 7,
+    "huggingface.co": 28,
+    "us.aws.cdn.hf.co": 7,
+    "cdn.jsdelivr.net": 10
+  },
+  "apiCalls": [
+    "/api/personalization/business-profiles",
+    "/api/personalization/project"
+  ],
+  "kokoro": {
+    "label": "kokoro",
+    "engine": "kokoro",
+    "language": "en",
+    "voice": "am_michael",
+    "card": "Kokoro voices (free, in your browser): Kokoro 82M, Apache-2.0. Needs a one-time 93 MB download, asked before it starts. Free: nothing is sent to a paid service.",
+    "downloadButtonShown": true,
+    "jobs": [
+      "Compiler Works Done“Hi Grace, Compiler Works gets the walnut discount.” · 4.54sSave audio",
+      "Analytical Engines Done“Hi Ada, Analytical Engines gets the lantern discount.” · 4.77sSave audio"
+    ],
+    "dialogs": [],
+    "requestedTexts": [],
+    "workerCalls": [],
+    "modelRequests": 10,
+    "onnxRequests": 1,
+    "huggingFaceRequests": [
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/config.json",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer.json",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer_config.json",
+      "huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/config.json",
+      "huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer.json",
+      "huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer_config.json",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx",
+      "us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/72db5d760d8920a2fbd09b5a5b109b29c71c5e525956e6166025d1146c851e15",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/am_michael.bin",
+      "us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/c3cb357f5b6721e8510a736083912120e5fd4ab3d7a6fccb37453beff9e7d51e"
+    ],
+    "piperRuntimeRequests": [],
+    "hostsThisPage": [
+      "clerk.example.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co",
+      "us.aws.cdn.hf.co",
+      "cdn.jsdelivr.net"
+    ],
+    "requestCheck": {
+      "captured": 83,
+      "hosts": [
+        "127.0.0.1:3261",
+        "cdn.jsdelivr.net",
+        "clerk.example.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "huggingface.co",
+        "us.aws.cdn.hf.co"
+      ],
+      "paid": [],
+      "unknownHosts": []
+    },
+    "wavs": {
+      "grace": {
+        "file": "kokoro-grace__en.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "24000",
+        "channels": 1,
+        "durationSec": 4.54,
+        "mean": -24.7,
+        "max": -4.1
+      },
+      "ada": {
+        "file": "kokoro-ada__en.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "24000",
+        "channels": 1,
+        "durationSec": 4.77,
+        "mean": -24.9,
+        "max": -3.4
+      }
+    }
+  },
+  "kokoro-reuse": {
+    "label": "kokoro",
+    "engine": "kokoro",
+    "language": "en",
+    "voice": "am_michael",
+    "card": "Kokoro voices (free, in your browser): Kokoro 82M, Apache-2.0. Downloaded to this browser. Free: nothing is sent to a paid service.",
+    "downloadButtonShown": false,
+    "jobs": [
+      "Compiler Works Done“Hi Grace, Compiler Works gets the walnut discount.” · 4.54sSave audio",
+      "Analytical Engines Done“Hi Ada, Analytical Engines gets the lantern discount.” · 4.77sSave audio"
+    ],
+    "dialogs": [],
+    "requestedTexts": [],
+    "workerCalls": [],
+    "modelRequests": 0,
+    "onnxRequests": 0,
+    "huggingFaceRequests": [],
+    "piperRuntimeRequests": [],
+    "hostsThisPage": [
+      "clerk.example.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "cdn.jsdelivr.net"
+    ],
+    "requestCheck": {
+      "captured": 72,
+      "hosts": [
+        "127.0.0.1:3261",
+        "cdn.jsdelivr.net",
+        "clerk.example.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com"
+      ],
+      "paid": [],
+      "unknownHosts": []
+    }
+  },
+  "piper": {
+    "label": "piper",
+    "engine": "piper",
+    "language": "en",
+    "voice": "en_US-ryan-medium",
+    "card": "Piper voices (free, in your browser): Piper voice (one download per voice), MIT runtime; each voice has its own licence. Needs a one-time 63 MB download, asked before it starts. Free: nothing is sent to a paid service.",
+    "downloadButtonShown": false,
+    "jobs": [
+      "Compiler Works Done“Hi Grace, Compiler Works gets the walnut discount.” · 2.82sSave audio",
+      "Analytical Engines Done“Hi Ada, Analytical Engines gets the lantern discount.” · 2.94sSave audio"
+    ],
+    "dialogs": [
+      "The Piper voice en_US-ryan-medium needs a one-time 63 MB download to this browser. The text stays on your device. Download now?"
+    ],
+    "requestedTexts": [
+      "Hi Grace, Compiler Works gets the walnut discount.",
+      "Hi Ada, Analytical Engines gets the lantern discount."
+    ],
+    "workerCalls": [
+      {
+        "task": "speak",
+        "voice": "en_US-ryan-medium"
+      },
+      {
+        "task": "speak",
+        "voice": "en_US-ryan-medium"
+      }
+    ],
+    "modelRequests": 4,
+    "onnxRequests": 1,
+    "huggingFaceRequests": [
+      "huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json",
+      "huggingface.co/api/resolve-cache/models/diffusionstudio/piper-voices/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en%2Fen_US%2Fryan%2Fmedium%2Fen_US-ryan-medium.onnx.json",
+      "huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx",
+      "us.aws.cdn.hf.co/xet-bridge-us/6687a6528ddbdb7b45f5f1be/41e89f7e83639327a27e53230cc68218db7a03a2c91cb1469b9979cd45a9fe86"
+    ],
+    "piperRuntimeRequests": [
+      "piper_phonemize.06eda409.wasm",
+      "piper_phonemize.6ef46c37.data"
+    ],
+    "hostsThisPage": [
+      "clerk.example.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "huggingface.co",
+      "us.aws.cdn.hf.co"
+    ],
+    "requestCheck": {
+      "captured": 79,
+      "hosts": [
+        "127.0.0.1:3261",
+        "clerk.example.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "huggingface.co",
+        "us.aws.cdn.hf.co"
+      ],
+      "paid": [],
+      "unknownHosts": []
+    },
+    "wavs": {
+      "grace": {
+        "file": "piper-grace__en.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "44100",
+        "channels": 1,
+        "durationSec": 2.82,
+        "mean": -19.4,
+        "max": -4.3
+      },
+      "ada": {
+        "file": "piper-ada__en.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "44100",
+        "channels": 1,
+        "durationSec": 2.94,
+        "mean": -19.2,
+        "max": -4.6
+      }
+    }
+  },
+  "piper-reuse": {
+    "label": "piper",
+    "engine": "piper",
+    "language": "en",
+    "voice": "en_US-ryan-medium",
+    "card": "Piper voices (free, in your browser): Piper voice (one download per voice), MIT runtime; each voice has its own licence. Downloaded to this browser. Free: nothing is sent to a paid service.",
+    "downloadButtonShown": false,
+    "jobs": [
+      "Compiler Works Done“Hi Grace, Compiler Works gets the walnut discount.” · 2.81sSave audio",
+      "Analytical Engines Done“Hi Ada, Analytical Engines gets the lantern discount.” · 3.03sSave audio"
+    ],
+    "dialogs": [],
+    "requestedTexts": [
+      "Hi Grace, Compiler Works gets the walnut discount.",
+      "Hi Ada, Analytical Engines gets the lantern discount."
+    ],
+    "workerCalls": [
+      {
+        "task": "speak",
+        "voice": "en_US-ryan-medium"
+      },
+      {
+        "task": "speak",
+        "voice": "en_US-ryan-medium"
+      }
+    ],
+    "modelRequests": 0,
+    "onnxRequests": 0,
+    "huggingFaceRequests": [],
+    "piperRuntimeRequests": [],
+    "hostsThisPage": [
+      "clerk.example.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com"
+    ],
+    "requestCheck": {
+      "captured": 73,
+      "hosts": [
+        "127.0.0.1:3261",
+        "clerk.example.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com"
+      ],
+      "paid": [],
+      "unknownHosts": []
+    }
+  },
+  "headtts": {
+    "label": "headtts",
+    "engine": "headtts",
+    "language": "en",
+    "voice": "am_adam",
+    "card": "HeadTTS timed voices (free, in your browser): HeadTTS (Kokoro with word timing, English). Needs a one-time 92 MB download, asked before it starts. Free: nothing is sent to a paid service.",
+    "downloadButtonShown": false,
+    "cancelled": {
+      "summary": "Cancelled · 0 of 2 done",
+      "saveButtons": 0,
+      "statuses": [
+        "running",
+        "cancelled"
+      ],
+      "downloadedFlag": null
+    },
+    "jobs": [
+      "Compiler Works Done“Hi Grace, Compiler Works gets the walnut discount.” · 3.7sSave audio",
+      "Analytical Engines Done“Hi Ada, Analytical Engines gets the lantern discount.” · 4.1sSave audio"
+    ],
+    "dialogs": [
+      "The HeadTTS voices need a one-time 92 MB download to this browser. The text stays on your device. Download now?"
+    ],
+    "requestedTexts": [
+      "Hi Grace, Compiler Works gets the walnut discount.",
+      "Hi Ada, Analytical Engines gets the lantern discount."
+    ],
+    "workerCalls": [
+      {
+        "voice": "am_adam",
+        "language": "en-us"
+      },
+      {
+        "voice": "am_adam",
+        "language": "en-us"
+      }
+    ],
+    "modelRequests": 16,
+    "onnxRequests": 2,
+    "huggingFaceRequests": [
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/config.json",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer_config.json",
+      "huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/config.json",
+      "huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tokenizer_config.json",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer.json",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer_config.json",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model_quantized.onnx",
+      "huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tokenizer_config.json",
+      "huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tokenizer.json",
+      "us.aws.cdn.hf.co/xet-bridge-us/67b8d8c0357c2729ac5d9c49/e79f467839fe98c3cf1583a8c910b0b653336770b242fca537850b9a8f2e22e6",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer.json",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model_quantized.onnx",
+      "huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tokenizer.json",
+      "us.aws.cdn.hf.co/xet-bridge-us/67b8d8c0357c2729ac5d9c49/e79f467839fe98c3cf1583a8c910b0b653336770b242fca537850b9a8f2e22e6",
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/am_adam.bin",
+      "us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/cd342ec9d00ca109a0dfc3952706a98f523e0f28a1663fb282fa40a3023c14bc"
+    ],
+    "piperRuntimeRequests": [],
+    "hostsThisPage": [
+      "clerk.example.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "cdn.jsdelivr.net",
+      "huggingface.co",
+      "us.aws.cdn.hf.co"
+    ],
+    "requestCheck": {
+      "captured": 92,
+      "hosts": [
+        "127.0.0.1:3261",
+        "cdn.jsdelivr.net",
+        "clerk.example.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "huggingface.co",
+        "us.aws.cdn.hf.co"
+      ],
+      "paid": [],
+      "unknownHosts": []
+    },
+    "wavs": {
+      "grace": {
+        "file": "headtts-grace__en.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "44100",
+        "channels": 1,
+        "durationSec": 3.7,
+        "mean": -19.2,
+        "max": -1.5
+      },
+      "ada": {
+        "file": "headtts-ada__en.wav",
+        "codec": "pcm_s16le",
+        "sampleRate": "44100",
+        "channels": 1,
+        "durationSec": 4.1,
+        "mean": -19.5,
+        "max": 0
+      }
+    }
+  },
+  "headtts-reuse": {
+    "label": "headtts",
+    "engine": "headtts",
+    "language": "en",
+    "voice": "am_adam",
+    "card": "HeadTTS timed voices (free, in your browser): HeadTTS (Kokoro with word timing, English). Downloaded to this browser. Free: nothing is sent to a paid service.",
+    "downloadButtonShown": false,
+    "jobs": [
+      "Compiler Works Done“Hi Grace, Compiler Works gets the walnut discount.” · 3.7sSave audio",
+      "Analytical Engines Done“Hi Ada, Analytical Engines gets the lantern discount.” · 4.1sSave audio"
+    ],
+    "dialogs": [],
+    "requestedTexts": [
+      "Hi Grace, Compiler Works gets the walnut discount.",
+      "Hi Ada, Analytical Engines gets the lantern discount."
+    ],
+    "workerCalls": [
+      {
+        "voice": "am_adam",
+        "language": "en-us"
+      },
+      {
+        "voice": "am_adam",
+        "language": "en-us"
+      }
+    ],
+    "modelRequests": 2,
+    "onnxRequests": 0,
+    "huggingFaceRequests": [
+      "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/am_adam.bin",
+      "us.aws.cdn.hf.co/xet-bridge-us/67a5e958d363dcc0e458b910/cd342ec9d00ca109a0dfc3952706a98f523e0f28a1663fb282fa40a3023c14bc"
+    ],
+    "piperRuntimeRequests": [],
+    "hostsThisPage": [
+      "clerk.example.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "cdn.jsdelivr.net",
+      "huggingface.co",
+      "us.aws.cdn.hf.co"
+    ],
+    "requestCheck": {
+      "captured": 78,
+      "hosts": [
+        "127.0.0.1:3261",
+        "cdn.jsdelivr.net",
+        "clerk.example.com",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "huggingface.co",
+        "us.aws.cdn.hf.co"
+      ],
+      "paid": [],
+      "unknownHosts": []
+    }
+  },
+  "negativeControl": {
+    "captured": 43,
+    "flagged": [
+      "api.elevenlabs.io/v1/text-to-speech/test"
+    ]
+  }
+}

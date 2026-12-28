@@ -17,6 +17,14 @@ describe('paid speech request check (used by e2e/smart-speech-batch-live.spec.ts
       expect(() => assertNoPaidRequests([...free, bad]), bad).toThrow()
     }
   })
+  it('a model file whose path contains "tts" on the free model host is not read as a paid route', () => {
+    const hf = 'https://huggingface.co/api/resolve-cache/models/Supertone/supertonic-3/3cadd1ee/onnx%2Ftts.json'
+    expect(checkRequests([...free, hf]).paid).toEqual([])
+    expect(() => assertNoPaidRequests([...free, hf])).not.toThrow()
+    // the same path on this app or any other host still is a paid route
+    expect(checkRequests([...free, 'http://127.0.0.1:3261/api/tts/speak']).ok).toBe(false)
+    expect(checkRequests([...free, 'https://example.net/api/resolve-cache/onnx%2Ftts.json']).ok).toBe(false)
+  })
   it('an unknown host is reported', () => {
     expect(() => assertNoPaidRequests([...free, 'https://tracker.example.net/a'])).toThrow(/outside the free allow-list/)
   })

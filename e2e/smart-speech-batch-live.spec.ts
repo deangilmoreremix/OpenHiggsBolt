@@ -14,6 +14,8 @@ const LIVE = !!process.env.SMART_SPEECH_LIVE
 const OUT = process.env.SS_OUT || path.resolve('docs/evidence/smart-speech/batch-live')
 const BASE = process.env.SS_BASE || 'http://127.0.0.1:3261'
 const PROFILE = process.env.SS_PROFILE || '/tmp/ss-profile'
+// SS_WARM=1: the profile already holds the Supertonic model (398 MB, not downloaded again for a re-run), so even its first run must ask for nothing
+const WARM = !!process.env.SS_WARM
 
 const ADA = { id: 'c1', audience: 'business', name: 'Ada Lovelace', businessName: 'Analytical Engines', offer: 'lantern discount' }
 const GRACE = { id: 'c2', audience: 'business', name: 'Grace Hopper', businessName: 'Compiler Works', offer: 'walnut discount' }
@@ -41,7 +43,7 @@ const vol = (file: string) => {
 async function openBatch(): Promise<{ page: Page; dialogs: string[]; posts: { task?: string; voice?: string; language?: string; text?: string }[]; reqs: string[]; allUrls: string[] }> {
   const page = await ctx.newPage(); page.setDefaultTimeout(240000)
   const dialogs: string[] = []; const reqs: string[] = []; const allUrls: string[] = []; const posts: { task?: string; voice?: string; language?: string; text?: string }[] = []
-  page.on('dialog', async (d) => { dialogs.push(d.message().slice(0, 200)); await d.accept() })
+  page.on('dialog', async (d) => { dialogs.push(d.message().slice(0, 200)); if (WARM && /398 MB/.test(d.message())) await d.dismiss(); else await d.accept() }) // WARM: never start the 398 MB download again
   page.on('request', (r) => {
     const u = r.url(); if (u.startsWith('data:') || u.startsWith('blob:')) return
     allUrls.push(u)
@@ -141,6 +143,7 @@ async function batch(r: Run, opts: { cancelDuringDownload?: boolean; save?: bool
   result.workerCalls = posts.filter((p) => p.voice).map((p) => ({ task: p.task, voice: p.voice, language: p.language }))
   const hf = reqs.filter((u) => /^(huggingface\.co|[^/]*\.hf\.co)\//.test(u)); result.modelRequests = hf.length; result.onnxRequests = hf.filter((u) => /^huggingface\.co\/.*\.onnx(\?|$)/.test(u)).length; // a model file is always asked for at huggingface.co first, then redirected to the CDN
   result.huggingFaceRequests = hf
+  result.piperRuntimeRequests = allUrls.filter((u) => /piper_phonemize|piper-wasm/.test(u)).map((u) => u.split('/').at(-1))
   result.hostsThisPage = [...new Set(reqs.map((u) => u.split('/')[0]))]
   // The paid-request check runs HERE, on the requests this page made while it generated the speech (same test, same page): it fails on an
   // empty capture, on any paid speech endpoint, and on any host outside the free allow-list.
@@ -182,7 +185,8 @@ test('Kokoro: first run asks for the model (button), second run does not and dow
 })
 
 test('Supertonic English: the 398 MB download is asked once', async () => {
-  const a = await batch(SUPER); expect((a.dialogs as string[]).length).toBe(1); expect((a.dialogs as string[])[0]).toMatch(/398 MB/)
+  const a = await batch(SUPER)
+  if (WARM) { expect(a.dialogs).toEqual([]); expect(a.onnxRequests).toBe(0) } else { expect((a.dialogs as string[]).length).toBe(1); expect((a.dialogs as string[])[0]).toMatch(/398 MB/) }
 })
 
 test('Supertonic French, F2: same cached model, no question, no model file fetched again (only the small F2 voice style)', async () => {
@@ -193,6 +197,9 @@ test('Supertonic French, F2: same cached model, no question, no model file fetch
 test('Piper: one run asks once, the next run is cached', async () => {
   const a = await batch(PIPER); expect((a.dialogs as string[]).length).toBe(1)
   const b = await batch(PIPER, { save: false }); expect(b.dialogs).toEqual([]); expect(b.modelRequests).toBe(0)
+  // the phonemiser runtime is the app's own copy: never a jsdelivr request, and once it is kept (browser cache / OPFS) the next run asks for nothing
+  for (const r of [a, b]) expect((r.piperRuntimeRequests as string[]).filter((u) => /piper-wasm/.test(u))).toEqual([])
+  expect(b.piperRuntimeRequests).toEqual([])
 })
 
 test('HeadTTS: cancel during the download leaves no downloaded flag, Retry completes, the next run is cached', async () => {

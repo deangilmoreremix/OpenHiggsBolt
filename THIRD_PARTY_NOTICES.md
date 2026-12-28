@@ -132,3 +132,7 @@ the RNNoise noise-suppression network (xiph/rnnoise, BSD-3-Clause, Copyright Jea
 Mark Borgerding) built to WebAssembly by shiguredo/rnnoise-wasm 2022.2.0 (Apache-2.0, Shiguredo Inc.) and taken from the npm package
 `@sapphi-red/web-noise-suppressor` 0.4.2 (MIT, Copyright (c) 2022 green). Only the `.wasm` file is used; none of the package's JavaScript
 is. It is downloaded by the browser only after the user agrees. The three licence texts are in `public/media/rnnoise/LICENSES.txt`.
+
+## Piper phonemiser runtime (Smart Speech, `src/shared/personalization/localAI/speech/vendor/piper/runtime/`)
+
+- `@diffusionstudio/piper-wasm` 1.0.0 `build/piper_phonemize.wasm` and `.data` (npm, unmodified; the package declares MIT; the binary compiles eSpeak NG, GPL-3.0-or-later, like the `phonemizer` entry above). Served from the app's own assets instead of `cdn.jsdelivr.net`, only when a Piper voice is generated. SHA-256: wasm `b777cd10…7a9d6`, data `29f1025e…78f8c` (a unit test checks the full hashes).

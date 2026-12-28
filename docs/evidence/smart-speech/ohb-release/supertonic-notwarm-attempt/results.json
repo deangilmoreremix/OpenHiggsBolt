@@ -1,0 +1,12 @@
+{
+  "hosts": {
+    "127.0.0.1:3261": 108,
+    "clerk.example.com": 16,
+    "fonts.googleapis.com": 2,
+    "fonts.gstatic.com": 2
+  },
+  "apiCalls": [
+    "/api/personalization/business-profiles",
+    "/api/personalization/project"
+  ]
+}
