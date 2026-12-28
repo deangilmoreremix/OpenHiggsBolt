@@ -28,7 +28,6 @@ const designClips = byId('src/data/designClips.json');
 const library = byId('src/data/libraryDesigns.json');
 const designLooks = byId('src/data/designLooks.json');
 const captionLooks = byId('src/data/captionLooks.json');
-const styleClips = byId('src/data/styleClips.json');
 
 /** id -> fields, from the one-object-per-studio literals in the TS data files. */
 function tsEntries(file) {
@@ -47,11 +46,6 @@ const reels = new Map(
   [...read('src/data/whiteLabel.ts').matchAll(/reel\((\d+), '([^']+)', '([^']+)'\)/g)]
     .map(([, n, name, description]) => [`reel-${n}`, { name, description }]),
 );
-
-const STYLE_TEXT = {
-  look: (n) => `The ${n} colour look applied to a sample clip.`,
-  shape: (n) => `A sample clip framed in the ${n} video shape.`,
-};
 
 /** A written-up recording: the heading and "What it shows" text of the .md beside it. */
 function sidecar(file) {
@@ -118,10 +112,6 @@ const GROUPS = [
   { dir: 'public/landing/library-clips', key: 'library-clip', feature: 'Timeline Editor library', tool: 'Remotion (rendered in remix-new-editor)', route: '/', meta: (f) => fromData(library, f) },
   { dir: 'public/landing/design-looks', key: 'design-look', feature: 'Scenes and transitions', tool: 'Remotion', route: '/', meta: (f) => fromData(designLooks, f) },
   { dir: 'public/landing/caption-looks', key: 'caption-look', feature: 'Caption styles', tool: 'Remotion', route: '/', meta: (f) => fromData(captionLooks, f) },
-  { dir: 'public/landing/style-clips', key: 'style-clip', feature: 'Colour looks, photo styles and layouts', tool: 'Not recorded in repo', route: '/', meta: (f) => {
-    const m = fromData(styleClips, f);
-    return { ...m, description: m.description || STYLE_TEXT[stem(f).split('-')[0]]?.(m.name ?? words(stem(f))) };
-  } },
   { dir: 'docs/marketing/demos', key: 'internal-recording', feature: 'Internal demo recordings', tool: 'Playwright', internal: true, meta: sidecar },
   { dir: 'docs/outreach/recordings', key: 'internal-recording', feature: 'Internal demo recordings', tool: 'Playwright', internal: true },
 ];
@@ -229,7 +219,7 @@ Tracked video files: ${tracked.length}. In scope: ${videos.length}.
 ## Left out
 
 - Imported demos: \`public/media/\`, \`public/academy/\`, \`public/zackd/\`, \`public/motion-studio/\`, \`apps/\`, \`vendor/\`, \`docs/assets/\`.
-- Personalization output: \`public/landing/personalized*/\`, \`public/landing/before-after-personalize.mp4\`.
+- Personalization output: \`public/landing/personalized*/\`, \`public/landing/before-after-personalize.mp4\`, \`public/landing/style-clips/\`.
 - Test fixtures and evidence clips: \`docs/remotion-upgrade/\`, \`docs/motion-*/\`, \`scripts/\`, \`src/\`, \`.claude/\`, \`video/\`.
 
 ${gaps('No written description', (v) => v.descriptionSource === 'generated')}
