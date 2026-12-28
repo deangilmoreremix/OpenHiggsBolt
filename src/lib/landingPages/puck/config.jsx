@@ -30,6 +30,7 @@ import { slotFields, SLOT_DEFAULTS } from './slotFields.js';
 import { VideoReplyComponent } from './videoReply.jsx';
 import { ThanksContext, FormSettingsContext } from './context.js';
 import { choicesField } from './choicesField.jsx';
+import { ctaButtonsField, ctaBarPresetField, resolveCtaBar } from './CtaPresetFields.jsx';
 import { formOptionsField } from './formOptions.jsx';
 import { ListBuilderForm, OptinGate, PixelLoader, optinConfigField, defaultListBuilder, publicOptinConfig } from './optinForm.jsx';
 
@@ -117,7 +118,7 @@ export const puckConfig = {
         headline: A('Headline (wrap words in [[double brackets]] to highlight)'),
         subhead: A('Sub-headline'),
         bullets: { type: 'array', label: 'Tick list', arrayFields: { text: T('Text') }, getItemSummary: (i) => i.text || 'Item', defaultItemProps: { text: 'New point' } },
-        buttons: buttonArray,
+        buttons: ctaButtonsField(),
         chip: T("Label on the video (your own words over the picture; text inside a photo can't be edited, so swap the picture)"),
         photo: T('Placeholder image before the video plays (https link)'),
         ...slotFields(),
@@ -179,7 +180,7 @@ export const puckConfig = {
       defaultProps: { config: publicOptinConfig(defaultListBuilder('lead-generator')) },
       render: (p) => <><ListBuilderForm {...p} kind="lead-generator" /><OptinGate config={p.config} /><PixelLoader config={p.config} /></>,
     },
-    CtaBar: { label: 'Bottom button bar', fields: { text: T('Text beside the button (empty = button only)'), label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), icon: iconField, offerFrom: tipped(T('Offer text shows from (date, empty = already started)'), 'offerWindow'), offerUntil: tipped(T('Offer text shows until (date, empty = no end date published)'), 'offerWindow'), icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
+    CtaBar: { label: 'Bottom button bar', resolveData: resolveCtaBar, fields: { text: T('Text beside the button (empty = button only)'), ctaPreset: ctaBarPresetField, label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), icon: iconField, offerFrom: tipped(T('Offer text shows from (date, empty = already started)'), 'offerWindow'), offerUntil: tipped(T('Offer text shows until (date, empty = no end date published)'), 'offerWindow'), icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
     Footer: { label: 'Footer', fields: { text: T('Footer text'), logo: tipped(T('Logo image (https link)'), 'brandLogo'), logoAlt: T('Logo description (the business name)'), logoW: T('Logo width in pixels (optional)'), logoH: T('Logo height in pixels (optional)'), logoMax: T('Tallest the logo may be, in pixels'), logoMaxW: T('Widest the logo may be, in pixels'), logoBacking: { type: 'select', label: 'Chip behind the logo', options: [{ label: 'None', value: '' }, { label: 'Light chip', value: 'light' }, { label: 'Dark chip', value: 'dark' }] }, links: linkArray('Footer links') }, defaultProps: { text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [] }, render: (p) => <C.Footer {...p} /> },
     Showcase: {
       label: 'Text + picture (or photo banner)',
