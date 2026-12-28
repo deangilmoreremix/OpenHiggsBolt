@@ -172,6 +172,43 @@ class MuapiTest {
     }
 
     @Test
+    void lipSyncAndUpscalesSendOnlyTheirSources() {
+        MediaVideoGenerateRequest lipSync = new MediaVideoGenerateRequest();
+        lipSync.setOptions(Map.of("video_url", "https://v.example/a.mp4", "audio_url", "https://v.example/a.wav"));
+        new MuapiVideoProviderClient(api).submit(config("sync-lipsync"), lipSync);
+        assertEquals(Map.of("video_url", "https://v.example/a.mp4", "audio_url", "https://v.example/a.wav"),
+                bodies.get(0));
+
+        MediaVideoGenerateRequest upscale = new MediaVideoGenerateRequest();
+        upscale.setOptions(Map.of("referenceVideos", List.of("https://v.example/a.mp4"), "targetResolution", "1080p"));
+        new MuapiVideoProviderClient(api).submit(config("ai-video-upscaler"), upscale);
+        assertEquals(Map.of("video_url", "https://v.example/a.mp4"), bodies.get(1));
+
+        MediaImageGenerateRequest image = new MediaImageGenerateRequest();
+        image.setOptions(Map.of("referenceImages", List.of("https://v.example/a.png"), "resolution", "4K"));
+        new MuapiImageProviderClient(api).submit(config("seedvr2-image-upscale"), image);
+        assertEquals(Map.of("image_url", "https://v.example/a.png", "resolution", "4k"), bodies.get(2));
+
+        lipSync.setOptions(Map.of("video_url", "/profile/a.mp4", "audio_url", "https://v.example/a.wav"));
+        assertThrows(RuntimeException.class,
+                () -> new MuapiVideoProviderClient(api).submit(config("sync-lipsync"), lipSync));
+        assertEquals(3, requests.size(), "an invalid request must not be sent");
+    }
+
+    @Test
+    void multiReferenceSendsEveryImageWithRewrittenPlaceholders() {
+        MediaVideoGenerateRequest request = new MediaVideoGenerateRequest();
+        request.setPrompt("@图片1 waves at @图片2");
+        request.setImageUrl("https://v.example/b.png");
+        request.setDurationSeconds(5);
+        request.setOptions(Map.of("referenceImages", List.of("https://v.example/a.png")));
+        new MuapiVideoProviderClient(api).submit(config("seedance-2-vip-omni-reference"), request);
+        assertEquals("@image1 waves at @image2", bodies.get(0).getString("prompt"));
+        assertEquals(List.of("https://v.example/a.png", "https://v.example/b.png"),
+                bodies.get(0).getJSONArray("images_list"));
+    }
+
+    @Test
     void speechSubmitsAndReportsFailure() {
         MuapiAudioProviderClient client = new MuapiAudioProviderClient(api);
         MediaAudioGenerateRequest request = new MediaAudioGenerateRequest();

@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** nano-banana-2, nano-banana-2-edit and bytedance-seedream-v4.5 on the user's MuAPI account. */
+/** nano-banana-2, nano-banana-2-edit, bytedance-seedream-v4.5 and seedvr2-image-upscale on the user's MuAPI account. */
 @Component
 @RequiredArgsConstructor
 public class MuapiImageProviderClient implements ImageProviderClient {
@@ -40,7 +40,9 @@ public class MuapiImageProviderClient implements ImageProviderClient {
     @Override
     public void validateRequest(AiModelConfigVo config, MediaImageGenerateRequest request) {
         List<String> references = references(request);
-        if (editing(config)) {
+        if (upscaling(config)) {
+            if (references.size() != 1) throw new ServiceException("图片高清需要一张原图");
+        } else if (editing(config)) {
             if (references.isEmpty()) throw new ServiceException("该模型至少需要一张参考图");
             if (references.size() > MAX_REFERENCES) throw new ServiceException("参考图数量过多");
         } else if (!references.isEmpty()) {
@@ -62,6 +64,14 @@ public class MuapiImageProviderClient implements ImageProviderClient {
     private Map<String, Object> payload(AiModelConfigVo config, MediaImageGenerateRequest request) {
         validateRequest(config, request);
         Map<String, Object> payload = new LinkedHashMap<>();
+        if (upscaling(config)) {
+            // The upscaler takes only the source picture and a target resolution.
+            payload.put("image_url", references(request).get(0));
+            Object wanted = option(request, "resolution");
+            payload.put("resolution", wanted != null && wanted.toString().trim().matches("(?i)[248]k")
+                    ? wanted.toString().trim().toLowerCase() : resolution(config, request));
+            return payload;
+        }
         payload.put("prompt", request.getPrompt());
         payload.put("aspect_ratio", aspectRatio(config, request));
         if (String.valueOf(config.getRealModelCode()).startsWith("bytedance-seedream")) {
@@ -76,6 +86,10 @@ public class MuapiImageProviderClient implements ImageProviderClient {
     @Override
     public ProviderTaskResult query(AiModelConfigVo config, String providerTaskId) {
         return MuapiTasks.query(api, config, providerTaskId);
+    }
+
+    private static boolean upscaling(AiModelConfigVo config) {
+        return "seedvr2-image-upscale".equals(config.getRealModelCode());
     }
 
     private static boolean editing(AiModelConfigVo config) {

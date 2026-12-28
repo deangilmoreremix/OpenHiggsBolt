@@ -4,6 +4,11 @@ const SCRIPT_PREFIX = 'Storyboard script'
 const VIDEO_PREFIX = 'Shot video'
 const DUBBING_PREFIX = 'Shot voice-over'
 
+// Titles carry the current prefixes; older saved ones carry the Chinese prefixes.
+const PREFIXES = `(?:${SCRIPT_PREFIX}|${VIDEO_PREFIX}|${DUBBING_PREFIX}|分镜脚本|分镜视频|分镜配音)`
+const WITH_SUFFIX = new RegExp(`^${PREFIXES}\\d*[：:]\\s*(.+)$`)
+const PURE_NUMBER = new RegExp(`^${PREFIXES}\\d+$`)
+
 /** 列表展示序号，与接口「分镜脚本01」格式一致 */
 export function storyboardIndexLabel(index: number): string {
   return String(Math.max(0, index) + 1).padStart(2, '0')
@@ -13,10 +18,9 @@ export function storyboardIndexLabel(index: number): string {
 export function extractStoryboardTitleSuffix(title?: string | null): string {
   if (!title || !title.trim()) return ''
   const t = title.trim()
-  const withSuffix = t.match(/^(?:分镜脚本|分镜视频|分镜配音)\d*[：:]\s*(.+)$/)
+  const withSuffix = t.match(WITH_SUFFIX)
   if (withSuffix?.[1]) return withSuffix[1].trim()
-  const pureNum = t.match(/^(?:分镜脚本|分镜视频|分镜配音)\d+$/)
-  if (pureNum) return ''
+  if (PURE_NUMBER.test(t)) return ''
   return t
 }
 

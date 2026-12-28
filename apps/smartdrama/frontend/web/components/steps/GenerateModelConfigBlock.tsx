@@ -248,17 +248,18 @@ export function GenerateModelConfigBlock({
                   options={videoCountSelectOptions}
                 />
               </div>
-              <div className="setting-item">
-                {showFieldLabels ? <label>Quality</label> : null}
-                <Select
-                  value={quality}
-                  onChange={(v) => onQualityChange?.(v)}
-                  className={selectClass}
-                  {...selectPopupProps}
-                  disabled={!videoQualitySelectOptions.length}
-                  options={videoQualitySelectOptions}
-                />
-              </div>
+              {videoQualitySelectOptions.length ? (
+                <div className="setting-item">
+                  {showFieldLabels ? <label>Quality</label> : null}
+                  <Select
+                    value={quality}
+                    onChange={(v) => onQualityChange?.(v)}
+                    className={selectClass}
+                    {...selectPopupProps}
+                      options={videoQualitySelectOptions}
+                  />
+                </div>
+              ) : null}
               {showAudio ? (
                 <div className="setting-item">
                   {showFieldLabels ? <label>Audio</label> : null}

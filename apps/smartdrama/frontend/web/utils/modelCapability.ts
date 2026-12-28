@@ -6,6 +6,8 @@ export interface ModelCapabilitySnapshot {
   aspectRatioFromPixelSize?: boolean
   fixedImageSizeRatios?: string[]
   sizeOptions: string[]
+  /** false: the model takes no resolution, so video requests must not send one */
+  supportsSizePreset?: boolean
   maxOutputCount: number
   defaultAspectRatio: string
   defaultSize: string
@@ -380,7 +382,8 @@ export function parseModelCapability(item?: UserModelListItem | null, parameters
     durationOptions,
     defaultDurationSeconds,
     supportsDuration,
-    supportsAudio
+    supportsAudio,
+    ...(item?.supportsSizePreset === false ? { supportsSizePreset: false } : {})
   }
   const constraints = modelParameterConstraints(item, parameters)
   const ratioConstraint = constraints.get('aspectRatio') ?? constraints.get('options.aspectRatio')
@@ -543,6 +546,7 @@ export function buildQualitySelectOptions(
 export function buildVideoQualitySelectOptions(
   snapshot: ModelCapabilitySnapshot
 ): SelectOption<string>[] {
+  if (snapshot.supportsSizePreset === false) return []
   const sizes = snapshot.sizeOptions
     .map((s) => String(s || '').trim())
     .filter(Boolean)
@@ -624,7 +628,9 @@ export function coerceVideoGenerationSettings(
   }
 
   let quality = normalizeSizeCode(current.quality)
-  if (!qualities.some((o) => o.value === quality)) {
+  if (snapshot.supportsSizePreset === false) {
+    quality = ''
+  } else if (!qualities.some((o) => o.value === quality)) {
     const def = normalizeSizeCode(snapshot.defaultSize)
     quality = qualities.some((o) => o.value === def) ? def : qualities[0]?.value ?? '1080p'
   }
