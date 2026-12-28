@@ -664,3 +664,22 @@ What the exports show (frame colour of the presenter is blue, a recorded clip is
 ## Recorder JSX runtime in the studio build
 
 The full-screen recorder (`src/features/recorder`, `.tsx`) is written for the automatic JSX runtime, and several files use JSX with no React value import (`RescanDevices.tsx` imports nothing from React as a value; `RecordingView.tsx` has only `import type React`). The studio is built by `apps/video-outreach/vite.config.mjs` (root script `build:video-outreach`), which has no React plugin, and the folder has no `tsconfig.json`, so esbuild emitted bare `React.createElement` and the recorder threw `ReferenceError: React is not defined` as soon as it opened. `vite.config.mjs` now sets `esbuild: { jsx: 'automatic' }`; files that import React are unaffected. `tests/video-outreach/recorder/jsxRuntime.vitest.test.js` transforms every recorder `.tsx` with that config and fails on any unbound `React.*`. Checked in Chromium against the built studio: before, "React is not defined" and no recorder; after, the recorder opens and `recorder-vo08-reopen.cjs` passes 11 of 11 (Chromium fake camera, stand-in host; not production).
+
+## VO-10 slice A: batch reliability
+
+Scope: the Generate step of `OutreachStudio.js` for larger campaigns. New pure module `lib/outreach/batchRun.js`; `prospectRetry.js` and `lipsync.js` extended (ported from the RNE design: `retryPlan`, `retryCostMessage`, `mergeRetriedLinks`, `generateCampaign({ only, payLipsync })`, `lipsyncContacts({ only })`).
+
+- **Approved-only rule** (`generationScope`): with no `only`, a campaign that has approved prospects generates only those, each skipped prospect shown with its reason and left with the link it had; with none approved, or no campaign yet, it generates everyone and says so. Never zero. "Generate everyone instead" overrides it. Approvals go stale when a thumbnail is remade (the review fingerprint includes it): the prospect shows "changed since approved" and is approved again by a person.
+- **Progress rows**: the run record (ids and step states: site, voice, lip-sync, thumbnail) drives one row per prospect; saved in this browser per owner and campaign like `bulkCampaign.saveRun`.
+- **Retry / Regenerate one**: `generateCampaign({ only })` voices, lip-syncs and republishes through the same caches; every other prospect's link is kept (`mergeRetriedLinks`), only the target's thumbnail is remade. A failed greeting voice is now isolated per prospect (`voiceEach`) and listed (`draft.voiceErrors`); a run in which nothing could be voiced still fails as before. Regenerate reuses saved greetings, lip-sync clips and website pictures (it does not force a fresh take), republishes the campaign project and remakes that thumbnail; it re-asks before any paid request (`retryCostMessage`).
+- **Pause / Resume**: Pause holds before the next prospect (site capture, voicing, lip-sync job start, thumbnail), so running jobs finish; Resume continues in the same run, or after a reload from the saved record (confirm again, then cached work is skipped, a published campaign is not republished). Stop is unchanged.
+- **Not changed**: no new dependency, paid API, Beam deployment, table, migration or entitlement; no lip-sync or eye-contact claim; VO-09 name card, clip, cutaway and mouth check untouched; nothing is sent.
+
+### Evidence (honest labels)
+
+| Check | Result | Kind |
+|---|---|---|
+| `tests/video-outreach/outreach/batchRun.vitest.test.js` (28): scope rule, run record, pause/resume persistence, failed voice isolation and listing, retry merge, cost messages, `lipsyncContacts` with `only`, no duplicate paid calls, Pause between jobs | pass (they fail on `origin/main`: the module and options do not exist) | unit |
+| Built studio in real headless Chromium (`scripts/e2e-outreach-vo10/batch.cjs`, scenarios `five`, `pause`, `reload`, `stop`, `approved`, `big`), stand-in host, Supabase, speech service and test-pattern video; contacts are made-up `*.example` addresses; **nothing real, nothing sent** | see the PR | browser, stand-in |
+
+Not covered by the browser run: lip-sync (needs the WebCodecs cut and a paid request; covered by unit tests of `lipsyncContacts` only), the real speech service, real Supabase, a very large campaign (500). A retry or regenerate that makes a greeting longer than every other greeting changes the lip-sync window; the other prospects' lip-sync clips are then not remade (they are not paid for in a single-prospect run), which is a known edge.
