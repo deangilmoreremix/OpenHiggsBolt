@@ -93,15 +93,15 @@
   "modeExplanations": [
     {
       "mode": "Image cards",
-      "description": "Cards labelled Image: AI Image Generator, Image Upscale, Background Remover, Product Shot, AI Image Editor, Anime Generator, Remove Object, Extend Image, Reframe, Change Dress, Enhance Skin, Colorize, Add Watermark, and the image apps."
+      "description": "Cards labeled Image: AI Image Generator, Image Upscale, Background Remover, Product Shot, AI Image Editor, Anime Generator, Remove Object, Extend Image, Reframe, Change Dress, Enhance Skin, Colorize, Add Watermark, and the image apps."
     },
     {
       "mode": "Video cards",
-      "description": "Cards labelled Video: AI Video Generator, Image to Video, Watermark Remover, Face Swap, Lip Sync, AI Video Editor, Motion Controls, and the video apps."
+      "description": "Cards labeled Video: AI Video Generator, Image to Video, Watermark Remover, Face Swap, Lip Sync, AI Video Editor, Motion Controls, and the video apps."
     },
     {
       "mode": "Audio cards",
-      "description": "One card labelled Audio: AI Audio & Music."
+      "description": "One card labeled Audio: AI Audio & Music."
     },
     {
       "mode": "Apps",
@@ -251,7 +251,7 @@
       "whyToUse": "Soundtracks and voice",
       "inputRequired": "Prompt (some models also take source files)",
       "restrictions": "Output is audio, shown with an audio player.",
-      "details": "Open the 'AI Audio & Music' card and pick a model. If a 'Prompt' box appears, describe the music, voice or sound effect you want. If the model asks for source files, add them to the boxes shown, such as 'Source audio'. Click 'Generate', play the result in the audio player, and click 'Download'.\n\nUse it to create soundtracks, speech and sound effects from text. The Prompt is the main input. Some models also take source files. Read the grey hint in the Prompt box, because it comes from the chosen model and tells you what to write. The output is audio only. It is shown in an audio player, and audio results do not get the 'Add to Video Page' button."
+      "details": "Open the 'AI Audio & Music' card and pick a model. If a 'Prompt' box appears, describe the music, voice or sound effect you want. If the model asks for source files, add them to the boxes shown, such as 'Source audio'. Click 'Generate', play the result in the audio player, and click 'Download'.\n\nUse it to create soundtracks, speech and sound effects from text. The Prompt is the main input. Some models also take source files. Read the gray hint in the Prompt box, because it comes from the chosen model and tells you what to write. The output is audio only. It is shown in an audio player, and audio results do not get the 'Add to Video Page' button."
     },
     {
       "feature": "Anime Generator",
@@ -267,7 +267,7 @@
       "whyToUse": "Clean up a picture",
       "inputRequired": "Image (plus any extra box the model shows)",
       "restrictions": "Single model",
-      "details": "Open the 'Remove Object' card. Under 'Source image', click 'Upload image' and choose the photo. Under 'Mask image', add a picture that marks the area to remove. Click 'Generate' and wait for the picture to appear under 'Result'. Then click 'Download' to save the cleaned picture.\n\nUse it to erase unwanted objects from a photo and let the AI fill the gap. The 'Mask image' is required, and Generate will not run without it. This screen has no painting tool, so make the mask in another image editor first. This tool has a single model. Which colour or shape in the mask marks the area to erase is not defined, and the result quality depends on the remote AI service."
+      "details": "Open the 'Remove Object' card. Under 'Source image', click 'Upload image' and choose the photo. Under 'Mask image', add a picture that marks the area to remove. Click 'Generate' and wait for the picture to appear under 'Result'. Then click 'Download' to save the cleaned picture.\n\nUse it to erase unwanted objects from a photo and let the AI fill the gap. The 'Mask image' is required, and Generate will not run without it. This screen has no painting tool, so make the mask in another image editor first. This tool has a single model. Which color or shape in the mask marks the area to erase is not defined, and the result quality depends on the remote AI service."
     },
     {
       "feature": "Extend Image",
@@ -307,7 +307,7 @@
       "whyToUse": "Restore old photos",
       "inputRequired": "Image",
       "restrictions": "Single model",
-      "details": "Open the 'Colorize' card. Under 'Reference image', click 'Upload image' and choose your black-and-white photo. Click 'Generate' and wait for the result under 'Result'. Then click 'Download' to save the coloured photo.\n\nUse it to add full color to black-and-white photos, which helps when you restore old pictures. The image is the only required input. This screen has no color controls, so you cannot choose specific colors. The tool has a single model. The colors chosen, and the output quality, are decided by the remote AI service."
+      "details": "Open the 'Colorize' card. Under 'Reference image', click 'Upload image' and choose your black-and-white photo. Click 'Generate' and wait for the result under 'Result'. Then click 'Download' to save the colored photo.\n\nUse it to add full color to black-and-white photos, which helps when you restore old pictures. The image is the only required input. This screen has no color controls, so you cannot choose specific colors. The tool has a single model. The colors chosen, and the output quality, are decided by the remote AI service."
     },
     {
       "feature": "Add Watermark",
@@ -338,7 +338,7 @@
       "explanation": "Each gallery card shows a picture, a kind badge, the tool name, a one-line hint and a footer such as 3 models, 1 model, N styles or App. Hovering reveals Open playground, and clicking the card opens that tool.",
       "whyToUse": "Judge a tool at a glance before you open it.",
       "inputRequired": "Nothing.",
-      "restrictions": "If a card picture does not load, the card keeps its coloured icon and still works. Apps show N styles (or App) in the footer instead of a model count.",
+      "restrictions": "If a card picture does not load, the card keeps its colored icon and still works. Apps show N styles (or App) in the footer instead of a model count.",
       "details": "Each gallery card shows a picture, a kind badge, the tool name, a one-line hint and a footer such as '3 models', '1 model', 'N styles' or 'App'. Hover over a card to see 'Open playground'. Click the card to open that tool.\n\nUse the cards to judge a tool at a glance before you open it. A higher model count means a Model dropdown with more choices inside the tool. Apps show 'N styles' or 'App' in the footer instead of a model count. If a card picture does not load, the card keeps its colored icon and still works. No input is needed."
     },
     {
@@ -475,7 +475,7 @@
       ]
     },
     {
-      "issue": "Generate button is greyed out.",
+      "issue": "Generate button is grayed out.",
       "steps": [
         "An upload is still in progress ('Uploading… N%'). Wait for it to finish."
       ]
@@ -727,7 +727,7 @@
   "troubleshooting": [
     "Nothing happens when I click Generate / error message appears: Read the message in the corner or in the Result panel. It names what is missing, for example 'Please enter a prompt.' or 'Please add: source video.'",
     "Upload fails or is rejected: Make sure the file type matches the box (image, video or audio) and is within the size limit (images 10 MB, videos 50 MB, audio 10 MB).",
-    "Generate button is greyed out: An upload is still in progress ('Uploading… N%'). Wait for it to finish.",
+    "Generate button is grayed out: An upload is still in progress ('Uploading… N%'). Wait for it to finish.",
     "Thumbnail on a card is missing: Cards show a gradient with an icon when the thumbnail cannot load. The tool still works; click the card."
   ],
   "verification": {
@@ -931,7 +931,7 @@
         "If the model asks for source files, add them to the boxes shown, such as \"Source audio\".",
         "Click \"Generate\", play the result in the audio player, and click \"Download\" to save it."
       ],
-      "tip": "Read the grey hint in the Prompt box: it comes from the chosen model and tells you what to write. Upload boxes show only for models that take source files.",
+      "tip": "Read the gray hint in the Prompt box: it comes from the chosen model and tells you what to write. Upload boxes show only for models that take source files.",
       "notConfirmed": [
         "Whether a \"Prompt\" box appears depends on the model."
       ]
@@ -962,7 +962,7 @@
       ],
       "tip": "This screen has no painting tool, so make the mask in another image editor first; Generate will not run without it.",
       "notConfirmed": [
-        "Which colour or shape in the mask marks the area to erase is not defined in this code.",
+        "Which color or shape in the mask marks the area to erase is not defined in this code.",
         "Result quality depends on the remote AI service."
       ]
     },
@@ -1030,11 +1030,11 @@
         "Click the \"Colorize\" card.",
         "Under \"Reference image\", click \"Upload image\" and choose your black-and-white photo.",
         "Click \"Generate\" and wait for the result under \"Result\".",
-        "Click \"Download\" to save the coloured photo."
+        "Click \"Download\" to save the colored photo."
       ],
-      "tip": "Use it on black-and-white photos; this screen has no colour controls, so you cannot choose specific colours.",
+      "tip": "Use it on black-and-white photos; this screen has no color controls, so you cannot choose specific colors.",
       "notConfirmed": [
-        "The colours chosen and output quality are decided by the remote AI service."
+        "The colors chosen and output quality are decided by the remote AI service."
       ]
     },
     {
@@ -1065,7 +1065,7 @@
       "tip": "Each app uses one fixed model and its own boxes, so read the boxes before you upload; many apps have no Style row.",
       "notConfirmed": [
         "The boxes and options of each of the 72 apps were not checked one by one; only the shared screen logic was verified.",
-        "Output quality and generation behaviour depend on the remote AI service."
+        "Output quality and generation behavior depend on the remote AI service."
       ]
     },
     {

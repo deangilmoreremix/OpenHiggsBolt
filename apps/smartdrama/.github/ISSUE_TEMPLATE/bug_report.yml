@@ -1,0 +1,72 @@
+name: 🐛 缺陷反馈 / Bug report
+description: 描述遇到的问题，帮助我们定位 / Report a reproducible issue
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请先搜索现有 Issue，中文或 English 均可。
+        公开内容请勿包含密钥、私人链接或个人信息；安全漏洞请通过仓库 Security 页私密报告。
+
+        Thanks for reporting. Please search existing issues first. Do not post credentials, private links or personal data. Report security vulnerabilities privately through the Security tab.
+  - type: input
+    id: version
+    attributes:
+      label: 版本或提交 / Version or commit
+      description: 升级问题请同时注明升级器版本。 / For upgrade issues, include the updater version.
+      placeholder: 例如版本号或提交 SHA / e.g. a version or commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: 问题位置 / Affected area
+      options:
+        - 创作流程 / Creator workflow
+        - 模型与生成 / Models and generation
+        - 管理后台 / Admin interface
+        - 安装升级 / Installation or upgrade
+        - 文档 / Documentation
+        - 其他 / Other
+    validations:
+      required: true
+  - type: dropdown
+    id: report_submitted
+    attributes:
+      label: 是否已在平台后台提交报告？ / Submitted a report in the platform admin?
+      options:
+        - 已提交 / Yes
+        - 未提交 / No
+    validations:
+      required: true
+  - type: input
+    id: report_code
+    attributes:
+      label: 报告编码（已提交时填写） / Report code (if submitted)
+      description: 选“已提交”请填写后台生成的准确编码；选“未提交”可直接留空。已提交但编码缺失或错误的 Issue 将直接关闭，不予处理。 / If you selected Yes, enter the exact code. Leave blank if No. Issues marked Yes with a missing or incorrect code will be closed without investigation.
+      placeholder: 后台生成的报告编码 / Code shown in the platform admin
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境（选填） / Environment (optional)
+      description: 系统、部署方式或浏览器，知道多少填多少。 / OS, deployment mode or browser, if relevant.
+      placeholder: 例如 Windows 11、Docker、Chrome / e.g. Windows 11, Docker, Chrome
+  - type: textarea
+    id: details
+    attributes:
+      label: 详细描述 / Details
+      description: 说明问题出现时做了什么、在哪一步出错；如有简短报错文字，也可脱敏后放在这里。 / Describe what you did and where it failed. You may include a short redacted error message.
+      placeholder: |
+        1. 我做了什么？ / What did you do?
+        2. 问题在哪一步出现？ / Where did it fail?
+        3. 出现了什么情况？ / What happened?
+    validations:
+      required: true
+  - type: upload
+    id: screenshot
+    attributes:
+      label: 错误截图（选填） / Error screenshot (optional)
+      description: 直接上传截图即可，请先遮盖敏感信息。 / Upload a screenshot after hiding sensitive information.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp"

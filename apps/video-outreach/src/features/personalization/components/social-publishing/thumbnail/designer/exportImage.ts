@@ -5,6 +5,8 @@
 import { renderProject, type RenderAssets } from './render'
 import type { DesignProject } from './model'
 import { ensureTemplateFonts } from './personalized/templateFonts'
+import { waitForBrandFonts } from './personalized/brandFont'
+import { makeCanvas, get2d, canvasToBlob } from './canvasSurface'
 
 export type ExportFormat = 'image/png' | 'image/jpeg' | 'image/webp'
 export type Encoder = (type: ExportFormat, quality?: number) => Promise<Blob | null>
@@ -54,6 +56,8 @@ export interface ExportResult extends Encoded {
   dataUrl: string
   /** True when the picture had to be made smaller to fit the size target. */
   scaledDown: boolean
+  /** Brand fonts the design names that could not be loaded: those words were drawn in the default font. */
+  fontFallback: string[]
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -68,21 +72,20 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 /** Render the project at the requested width and encode it; shrinks by 15% steps (down to 40%) if the size target is missed. */
 export async function exportProject(p: DesignProject, assets: RenderAssets, opts: ExportOptions): Promise<ExportResult> {
   await ensureTemplateFonts(); // the still is drawn with the same display fonts the preview used
+  const fontFallback = await waitForBrandFonts(p) // ... and the same uploaded brand font
   const targetW = Math.max(16, Math.round(opts.width ?? p.width))
   let scale = targetW / p.width
   let scaledDown = false
   for (let attempt = 0; attempt < 8; attempt++) {
     const w = Math.max(16, Math.round(p.width * scale))
     const h = Math.max(16, Math.round(p.height * scale))
-    const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Drawing is not supported in this browser.')
+    // A page canvas, or an OffscreenCanvas when this runs inside the render worker: the drawing code is the same.
+    const canvas = makeCanvas(w, h)
+    const ctx = get2d(canvas)
     ctx.scale(w / p.width, h / p.height)
     renderProject(ctx, p, assets)
-    const encoded = await encodeWithinBytes((type, q) => new Promise((res) => canvas.toBlob(res, type, q)), opts.format, opts.maxBytes)
-    if (encoded) return { ...encoded, width: w, height: h, dataUrl: await blobToDataUrl(encoded.blob), scaledDown }
+    const encoded = await encodeWithinBytes((type, q) => canvasToBlob(canvas, type, q), opts.format, opts.maxBytes)
+    if (encoded) return { ...encoded, width: w, height: h, dataUrl: await blobToDataUrl(encoded.blob), scaledDown, fontFallback }
     scale *= 0.85
     scaledDown = true
     if (scale < targetW / p.width * 0.4) break

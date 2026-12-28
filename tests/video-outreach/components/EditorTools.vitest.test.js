@@ -107,4 +107,52 @@ describe('Video Outreach editor tools', () => {
     await Promise.resolve(); await Promise.resolve();
     expect(actions.denoisePreview).toHaveBeenCalledWith(0.6);
   });
+
+  describe('undo / redo, voiceovers and video details', () => {
+    it('shows Undo and Redo and calls the history', () => {
+      const history = { canUndo: () => true, canRedo: () => false, undo: vi.fn(), redo: vi.fn() };
+      mount('cut', { history });
+      expect($('[data-edit-undo]').disabled).toBe(false); expect($('[data-edit-redo]').disabled).toBe(true);
+      $('[data-edit-undo]').click(); expect(history.undo).toHaveBeenCalled();
+    });
+
+    it('audio: adds a voiceover from a file at the playhead, sets its volume and removes it', async () => {
+      const { o, actions, edit } = mount('audio', { now: () => 4.5 });
+      actions.upload.mockResolvedValue('https://cdn.x/vo.wav'); actions.mediaDuration.mockResolvedValue(6);
+      const input = $('[data-voiceover-file]');
+      Object.defineProperty(input, 'files', { value: [new File(['x'], 'Intro line.wav', { type: 'audio/wav' })] });
+      input.dispatchEvent(new Event('change'));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(edit().audio.voiceovers).toHaveLength(1);
+      expect(edit().audio.voiceovers[0]).toMatchObject({ src: 'https://cdn.x/vo.wav', name: 'Intro line', at: 4.5, duration: 6, volume: 1 });
+      redraw(o);
+      expect(document.querySelectorAll('[data-voiceover-row]')).toHaveLength(1);
+      const v = $('[data-voiceover-volume]'); v.value = '0.7'; v.dispatchEvent(new Event('change'));
+      expect(edit().audio.voiceovers[0].volume).toBe(0.7);
+      redraw(o); $('[data-voiceover-remove]').click();
+      expect(edit().audio.voiceovers).toEqual([]);
+    });
+
+    it('audio: speaks typed text with the local voice and inserts it', async () => {
+      const { actions, edit } = mount('audio', { now: () => 1 });
+      actions.speakVoiceover = vi.fn(async () => ({ src: 'https://cdn.x/spoken.wav', duration: 2.2 }));
+      document.body.replaceChildren(renderEditorTools({ ...{ tab: 'audio', setTab() {}, get edit() { return edit(); }, update: (fn) => fn(edit()), now: () => 1, seconds: 20, lines: [], chapters: [], setChapters() {}, cutPanel: document.createElement('div') }, actions }));
+      $('[data-voiceover-text]').value = 'Hello Sam';
+      $('[data-voiceover-speak]').click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(actions.speakVoiceover).toHaveBeenCalledWith('Hello Sam');
+      expect(edit().audio.voiceovers[0]).toMatchObject({ src: 'https://cdn.x/spoken.wav', at: 1, duration: 2.2 });
+    });
+
+    it('cut: shows the MediaInfo details when asked', async () => {
+      const { actions } = mount('cut', { sourceUrl: 'blob:a' });
+      expect($('[data-video-details]')).toBeNull(); // only when the studio supplies the action
+      actions.mediaDetails = vi.fn(async () => ({ src: 'blob:a', rows: [['Resolution', '1280 x 720'], ['Audio codec', 'Opus']] }));
+      document.body.replaceChildren(renderEditorTools({ tab: 'cut', setTab() {}, edit: normalizeEdit(blankEdit()), update() {}, now: () => 0, seconds: 5, lines: [], chapters: [], setChapters() {}, actions, cutPanel: document.createElement('div'), sourceUrl: 'blob:a' }));
+      $('[data-video-details-read]').click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect($('[data-detail="Resolution"]').textContent).toBe('1280 x 720');
+      expect($('[data-detail="Audio codec"]').textContent).toBe('Opus');
+    });
+  });
 });

@@ -1,0 +1,190 @@
+{
+  "spec": "vo-08-gaze-coaching",
+  "ranAt": "2026-12-28T10:19:09.683Z",
+  "note": "Real Chromium (Playwright) against the built studio. Host page, user, saved profiles, research service, Supabase rpc and media are STAND-INS; nothing left the machine.",
+  "passed": 36,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the eye-contact switch is in the recorder settings and is OFF by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no live indicator and no face model request while it is off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the wording says it measures and coaches, does not change the video, and everything is estimated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switching it on asks before downloading the model (nothing on, nothing fetched)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "\"Not now\" leaves it off and fetches nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after agreeing, the model loads once and the live chip reads \"looking\" for the straight-on picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the chip says \"(estimated)\" and has the lens marker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the setting is remembered on, and the sensitivity and calibration controls appear",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the live strip is a DOM layer inside the preview viewport that catches no clicks and holds no video or canvas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "calibration runs for 3 s and ends with a plain message (a still picture only proves the flow, not a real calibration)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Reset calibration clears the saved calibration",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "with the script at the bottom the live strip offers \"Move the script to the top\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clicking it moves the teleprompter to the top (saved setting and overlay)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the teleprompter Width setting narrows the overlay to a centred column and is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the chip keeps reading during the take",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the take is saved as a playable video",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the studio report asks before downloading the model when it was not agreed (here after clearing the consent)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the report finishes on the recorded take",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "it shows % toward the camera (estimated), the consistency score, a timeline and every figure labelled estimated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a straight-on picture reads as mostly toward the camera",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the sensitivity menu is there and says whether a calibration is used",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "changing sensitivity re-reads the saved frames (no second scan, no second model request)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing left the machine except the stand-in model URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "with the switch off again the recorder has no chip (the saved choice is respected)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the recorded video does not contain the indicator: the coach-on take matches the coach-off take, including the chip corner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live: the same picture with a faked head turn reads \"looking away\", and the warning waits for the cool-down rules (none while only setting up)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the report finishes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "it finds both: some time toward the camera and some away",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "it lists the look-away as a clickable range",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clicking a range seeks the preview to about half a second before it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors (away report)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "with no face in view the chip says \"No face\" and shows no marker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "calibration with no face is refused with a plain message and nothing is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switching it off removes the live chip at once and remembers \"off\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors (no face)",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "evidence": "SYNTHETIC: AI-generated still portrait and a warped copy with a faked head turn, through a fake camera; not a real person"
+}

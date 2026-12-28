@@ -109,12 +109,14 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | AI Micro Drama | studio | beta | Studio > AI Micro Drama | 2026-12-22 | [page](studio/microdrama.md) |
 | Ask GO AI (help assistant) with studio how-to videos | studio | beta | every studio (floating "Ask GO AI" button, bottom right), Brand Studio, Photo Studio and the Academy | 2026-12-03 | [page](studio/ask-go-ai.md) |
 | Brand Studio menu refresh and GO-Viral Academy tab | studio | live | Brand Studio > left menu > Brands; GO-Viral > header tabs > Academy | 2026-12-26 | [page](studio/brand-menu-and-viral-academy-fixes.md) |
-| Business intelligence tools | studio | beta | Lead Finder / Personalizer, Business overview, Campaign wizard, Video Outreach, SmartAgentSDR | 2026-12-17 | [page](studio/business-intelligence.md) |
+| Business intelligence tools | studio | beta | Lead Finder / Personalizer, Business overview, Campaign wizard | 2026-12-17 | [page](studio/business-intelligence.md) |
 | Caption Studio | studio | live | Clipping Studio > clip > Captions; Personalization > Captions > Studio | 2026-11-20 | [page](studio/caption-studio.md) |
 | Clip fullscreen preview and Layers view toggle | studio | live | AI Clipping Studio > Extracted Video Clips; Layers Studio > layer carousel | 2026-12-26 | [page](studio/clipping-fullscreen-and-layers-view-toggle.md) |
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |
 | GO AI Studio | studio | live | Studio menu > Automate > GO AI Studio (/studio/go-ai-studio) | 2026-12-09 | [page](studio/go-ai-studio.md) |
-| Grouped studio menu | studio | live | Landing page header > All studios; Studio header > links in workflow order (Plan, Images, Video & Audio, Finish, Automate) | 2026-12-03 | [page](studio/studio-menu.md) |
+| GO-Viral image and video viewers | studio | beta | GO-Viral > Feed or Video Prompts > a card | 2026-12-28 | [page](studio/go-viral-viewers.md) |
+| Grouped studio menu | studio | live | Landing page header > All studios; Studio side menu > studios in workflow order (GO AI Studio first, Plan, Images, Video, Voice & Audio, Ready-Made Formats, Edit, Sell & Outreach, Automate) | 2026-12-03 | [page](studio/studio-menu.md) |
+| Library video viewer and Edit video | studio | beta | Library > click a video | 2026-12-27 | [page](studio/library-video-viewer.md) |
 | Media downloader (OpenGrab) | studio | beta | Studio > SmartDownloader, when MEDIA_DOWNLOADER=opengrab | 2026-11-29 | [page](studio/media-downloader-opengrab.md) |
 | Motion Director "Download Remotion project" | studio | live | Studio > Motion Director (the finished film's card) | 2026-12-11 | [page](studio/motion-director-remotion-project.md) |
 | Motion Director 4x hero crop | studio | live | Studio > Motion Director (site capture for any film made from a URL) | 2026-12-11 | [page](studio/motion-director-hero-crop.md) |
@@ -128,10 +130,11 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Motion Director sound inside the shots | studio | live | Studio > Motion Director (every film with recipe shots) | 2026-12-11 | [page](studio/motion-director-shot-sounds.md) |
 | Motion Director stock B-roll | studio | live | go.smartvid.app > Motion Director > storyboard (Stock B-roll panel, B-roll rows) | 2026-12-13 | [page](studio/motion-director-broll.md) |
 | Motion Director storyboard styleframes | studio | live | Studio > Motion Director > storyboard (before "Make the film") | 2026-12-11 | [page](studio/motion-director-storyboard-styleframes.md) |
-| Motion Studio and Vibe Motion removed | studio | live | /studio (tab row) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
+| Motion Studio and Vibe Motion removed | studio | live | /studio (side menu) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
 | Outcomes page (/outcomes) | studio | beta | /outcomes; public, no sign-in | 2026-12-27 | [page](studio/outcomes-page.md) |
-| Personalize button in every studio | studio | live | Studio > (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach, AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
+| Personalize button in every studio | studio | live | Studio > (AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, AI Micro Drama, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
 | Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
+| Reload after a failed script download | studio | live | Any page (shows only when a page script fails to download) | 2026-12-27 | [page](studio/reload-after-failed-script-download.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |
 | SmartReports | studio | beta | Studio menu > Finish > Marketing & Outreach > SmartReports (/studio/smartreports) | 2026-12-16 | [page](studio/smart-reports.md) |
@@ -139,7 +142,14 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Social Publishing | studio | live | Studio result > Publish | TBD | [page](studio/social-publishing.md) |
 | Storyboard Studio (remix-new-editor studio) | studio | beta | Studio > Storyboard (/studio/storyboard) | 2026-12-13 | [page](studio/storyboard-studio-remix.md) |
 | Studio demo videos | studio | beta | Internal tooling (no in-app route). Output lands in video/studio-demos/out/ | 2026-11-29 | [page](studio/studio-demo-videos.md) |
+| Studio side menu and full-screen studio mode | studio | live | /studio (left side menu) | 2026-12-28 | [page](studio/side-menu.md) |
 | Video Outreach | studio | live | Studio tab bar > Video Outreach (/studio/video-outreach) | 2026-12-02 | [page](studio/video-outreach.md) |
+| Video Outreach - experimental small gaze adjustment (recorder) | studio | beta | Video Outreach > Record step > Camera > Effects > Eye contact correction (experimental) | 2026-12-28 | [page](studio/video-outreach-eye-correction.md) |
+| Video Outreach - eye-contact coaching and report (recorder and Checks) | studio | beta | Video Outreach > Record step > Camera > Settings > Coach my eye contact (estimated); Record step > Checks > Eye contact in your recording | 2026-12-28 | [page](studio/video-outreach-eye-coaching.md) |
+| Video Outreach - free music, sound effects and ducking (audio library) | studio | beta | Video Outreach > Record step > Edit video > Audio (Find free music, Find a sound effect, Level under speech, Audio credits) | 2026-12-28 | [page](studio/video-outreach-audio-library.md) |
+| Video Outreach - greeting vs mouth check (Checks) | studio | beta | Video Outreach > Record step > Checks > Eye contact in your recording > Greeting vs mouth | 2026-12-28 | [page](studio/video-outreach-greeting-mouth-check.md) |
+| Video Outreach - name card and greeting cover (no lip-sync) | studio | beta | Video Outreach > Voice step > Name card and greeting cover | 2026-12-28 | [page](studio/video-outreach-greeting-cover.md) |
+| Video Outreach - record the name yourself (per-prospect name clip) | studio | beta | Video Outreach > Voice step > Record the name yourself | 2026-12-28 | [page](studio/video-outreach-record-the-name.md) |
 | Video Outreach - Reduce background noise (recorder) | studio | beta | Video Outreach > Record > camera / screen / audio recorder > Settings > Reduce background noise | 2026-12-16 | [page](studio/video-outreach-reduce-background-noise.md) |
 | Video Outreach - saved profiles, duplicates, approvals and website insights | studio | beta | Video Outreach > Prospects step (saved-profile chips, duplicate notice, Review card, Research > Website insights) | 2026-12-11 | [page](studio/video-outreach-prospect-review.md) |
 | Video Outreach - scripts, messages, personal pages, bulk campaigns and engagement | studio | beta | Video Outreach > Script and message steps; Generate and share > bulk card, Personal pages, Engagement | 2026-12-11 | [page](studio/video-outreach-scripts-pages-and-bulk.md) |

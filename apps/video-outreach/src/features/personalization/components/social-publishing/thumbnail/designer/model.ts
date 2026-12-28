@@ -8,7 +8,7 @@
 
 export type LayerKind = 'image' | 'text' | 'shape'
 export type ImageRole = 'subject' | 'logo' | 'photo' | 'screenshot'
-export type ShapeType = 'arrow' | 'circle' | 'rect' | 'badge' | 'divider' | 'burst'
+export type ShapeType = 'arrow' | 'curve' | 'scribble' | 'circle' | 'rect' | 'badge' | 'divider' | 'burst' | 'spotlight'
 export type TextAlign = 'left' | 'center' | 'right'
 
 interface LayerBase {
@@ -23,6 +23,9 @@ interface LayerBase {
   opacity: number
   locked: boolean
   hidden: boolean
+  /** Layers that share a groupId move, scale, turn, lock and hide together (one level; no nesting). */
+  groupId?: string
+  groupName?: string
 }
 
 export interface ImageLayer extends LayerBase {
@@ -43,6 +46,13 @@ export interface ImageLayer extends LayerBase {
   border?: { color: string; width: number } | null
   /** Which part of a cropped (cover) picture stays in view: 0 = left/top edge, 0.5 = centre (default), 1 = right/bottom. A face-friendly crop keeps y near 0.25. */
   focus?: { x: number; y: number } | null
+  /** Set while a device frame is round this screenshot: the box it filled before (`box`) and the frame group's bounds when it was framed (`at`), so switching device or removing the frame can give the screenshot its space back even after the group was moved or resized. */
+  frame?: { box: { x: number; y: number; w: number; h: number }; at: { x: number; y: number; w: number; h: number } }
+  /** How far a cropped (cover) picture is magnified inside its frame: 1 = fills the frame (default), 4 = a quarter of it. Used with `focus` to zoom into a part of a website screenshot. */
+  zoom?: number
+  /** Mirror the picture left-right and/or top-bottom (drawn mirrored; a shadow offset is mirrored with it). */
+  flipX?: boolean
+  flipY?: boolean
   /** Optional picture adjustments (100 = unchanged; blur in pixels). */
   adjust?: { brightness: number; contrast: number; saturation: number; blur: number } | null
 }
@@ -87,6 +97,8 @@ export interface ShapeLayer extends LayerBase {
   shadow?: TextShadow | null
   /** Corner roundness of a box, as a fraction of its shorter side (0 to 0.5). Default 0.12. */
   radius?: number
+  /** How far a curved arrow bows away from a straight line, from -1 (the other way) to 1 (default 0.45). */
+  bend?: number
   /** Colour of a badge's label text (default white). */
   labelColor?: string
 }
@@ -109,6 +121,32 @@ export interface DesignBackground {
   saturation: number
 }
 
+/** Which moment of which video the design's chosen video frame came from, kept with the design so it can be found again. The picture itself is in the layer or background. */
+export interface VideoFrameRef {
+  /** The video's file name or a short label. Never a path on the person's computer. */
+  name: string
+  /** Where the video can be opened again. Only a web address is kept: a blob or data address ends with the page, so it is left out. */
+  url?: string
+  /** Seconds into the video. */
+  time: number
+  /** Length of the video in seconds, used to tell that a re-chosen file is the same video. */
+  duration: number
+  width?: number
+  height?: number
+  as: 'background' | 'picture'
+}
+
+/** Cleans a saved reference: a wrong shape is dropped, a blob or data link is removed, nothing is invented. */
+export function sanitizeVideoFrame(v: unknown): VideoFrameRef | null {
+  const r = v as Partial<VideoFrameRef> | null
+  if (!r || typeof r !== 'object' || typeof r.name !== 'string' || !r.name.trim()) return null
+  if (!Number.isFinite(r.time) || (r.time as number) < 0 || !Number.isFinite(r.duration) || (r.duration as number) <= 0) return null
+  if (r.as !== 'background' && r.as !== 'picture') return null
+  const url = typeof r.url === 'string' && /^https:\/\//i.test(r.url) && r.url.length <= 2000 ? r.url : undefined
+  const dim = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 && n < 20000 ? Math.round(n) : undefined)
+  return { name: r.name.trim().slice(0, 200), ...(url ? { url } : {}), time: Math.round((r.time as number) * 100) / 100, duration: Math.round((r.duration as number) * 100) / 100, ...(dim(r.width) ? { width: dim(r.width) } : {}), ...(dim(r.height) ? { height: dim(r.height) } : {}), as: r.as }
+}
+
 export interface DesignProject {
   version: 1
   width: number
@@ -117,6 +155,33 @@ export interface DesignProject {
   layers: Layer[]
   /** Saved background pictures (edited versions of the background) to switch between. */
   variants?: string[]
+  /** The video moment the design's video frame came from (see VideoFrameRef). */
+  videoFrame?: VideoFrameRef
+  /** Present when the design was saved as a reusable template of the user's own. */
+  template?: TemplateMeta
+}
+
+/** What makes a saved design a template: a category and tags to find it by, a small preview, and the motion it uses. */
+export interface TemplateMeta {
+  category: string
+  tags: string[]
+  /** A small data picture of the design, made when it was saved as a template. */
+  preview?: string
+  /** The built-in motion to play when a GIF is made from it ('' = none). */
+  animation?: string
+}
+
+export const MAX_TEMPLATE_TAGS = 8
+const cleanLabel = (s: unknown, max: number): string => (typeof s === 'string' ? s.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max) : '')
+
+export function sanitizeTemplateMeta(v: unknown): TemplateMeta | null {
+  const m = v as Partial<TemplateMeta> | null
+  if (!m || typeof m !== 'object') return null
+  const category = cleanLabel(m.category, 30) || 'My templates'
+  const tags = Array.isArray(m.tags) ? Array.from(new Set(m.tags.map((t) => cleanLabel(t, 24).toLowerCase()).filter(Boolean))).slice(0, MAX_TEMPLATE_TAGS) : []
+  const preview = typeof m.preview === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.preview) && m.preview.length < 120_000 ? m.preview : undefined
+  const animation = typeof m.animation === 'string' && /^[\w-]{1,40}$/.test(m.animation) ? m.animation : undefined
+  return { category, tags, ...(preview ? { preview } : {}), ...(animation ? { animation } : {}) }
 }
 
 export const MAX_VARIANTS = 12
@@ -137,7 +202,10 @@ export function createProject(width: number, height: number, background?: Partia
   return { version: 1, width, height, background: { ...defaultBackground(), ...background }, layers: [] }
 }
 
-const SHAPES: string[] = ['arrow', 'circle', 'rect', 'badge', 'divider', 'burst']
+/** The shapes that are one drawn line with an arrow head: no fill, only a coloured stroke. */
+export const isLineShape = (shape: string): boolean => shape === 'arrow' || shape === 'curve' || shape === 'scribble'
+
+const SHAPES: string[] = ['arrow', 'curve', 'scribble', 'circle', 'rect', 'badge', 'divider', 'burst', 'spotlight']
 const isNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n)
 const isStr = (s: unknown) => typeof s === 'string'
 
@@ -165,7 +233,9 @@ export function sanitizeProject(value: unknown): DesignProject | null {
   const variants = Array.isArray(v.variants)
     ? Array.from(new Set(v.variants.filter((u): u is string => typeof u === 'string' && /^(data:image\/|https?:\/\/)/.test(u)))).slice(0, MAX_VARIANTS)
     : []
-  return { version: 1, width: v.width as number, height: v.height as number, background: { ...defaultBackground(), ...v.background }, layers, ...(variants.length ? { variants } : {}) }
+  const videoFrame = sanitizeVideoFrame(v.videoFrame)
+  const template = v.template == null ? null : sanitizeTemplateMeta(v.template)
+  return { version: 1, width: v.width as number, height: v.height as number, background: { ...defaultBackground(), ...v.background }, layers, ...(variants.length ? { variants } : {}), ...(videoFrame ? { videoFrame } : {}), ...(template ? { template } : {}) }
 }
 
 /** Remember the current background picture as a variant (no duplicates, newest last, capped). */
@@ -222,11 +292,11 @@ export function makeImageLayer(project: DesignProject, src: string, naturalW: nu
 
 export function makeShapeLayer(project: DesignProject, shape: ShapeType): ShapeLayer {
   const s = Math.round(project.height * 0.2)
-  const dims: Record<ShapeType, [number, number]> = { burst: [s * 1.2, s * 1.2], arrow: [s * 1.4, s], circle: [s, s], rect: [s * 1.6, s], badge: [s * 1.6, s * 0.6], divider: [project.width * 0.4, Math.max(4, Math.round(project.height * 0.01))] }
+  const dims: Record<ShapeType, [number, number]> = { burst: [s * 1.2, s * 1.2], arrow: [s * 1.4, s], curve: [s * 1.5, s * 1.1], scribble: [s * 1.5, s * 0.9], circle: [s, s], rect: [s * 1.6, s], badge: [s * 1.6, s * 0.6], spotlight: [s * 2.2, s * 1.4], divider: [project.width * 0.4, Math.max(4, Math.round(project.height * 0.01))] }
   const [w, h] = dims[shape].map(Math.round) as [number, number]
   return {
     ...base('shape', shape[0].toUpperCase() + shape.slice(1), Math.round((project.width - w) / 2), Math.round((project.height - h) / 2), w, h),
-    kind: 'shape', shape, fill: shape === 'circle' || shape === 'arrow' ? 'rgba(0,0,0,0)' : '#ef4444', stroke: shape === 'circle' || shape === 'arrow' ? '#ef4444' : 'rgba(0,0,0,0)', strokeWidth: Math.max(4, Math.round(project.height * 0.012)), label: shape === 'badge' ? 'NEW' : '',
+    kind: 'shape', shape, fill: shape === 'circle' || isLineShape(shape) ? 'rgba(0,0,0,0)' : shape === 'spotlight' ? 'rgba(0,0,0,0.62)' : '#ef4444', stroke: shape === 'circle' || isLineShape(shape) ? '#ef4444' : shape === 'spotlight' ? '#ffffff' : 'rgba(0,0,0,0)', strokeWidth: Math.max(4, Math.round(project.height * 0.012)), label: shape === 'badge' ? 'NEW' : '',
   }
 }
 

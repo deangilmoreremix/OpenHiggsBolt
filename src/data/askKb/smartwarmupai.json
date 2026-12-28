@@ -196,8 +196,8 @@
       "explanation": "Templates stores reusable email subjects and bodies for cold opens, follow-ups and replies. New template opens a form with a name, subject and body, and merge fields such as the contact's first name can be inserted.",
       "whyToUse": "Reuse good emails instead of rewriting them.",
       "inputRequired": "A name, subject and body.",
-      "restrictions": "The page has a search box labelled 'Search by name or subject...'. This studio runs on recorded demo data, so nothing is really sent or saved.",
-      "details": "Templates stores reusable email subjects and bodies. You can keep cold opens, follow-ups and replies. Click 'New template' to open a form with a name, subject and body. You can insert merge fields, such as the contact's first name. A search box labelled 'Search by name or subject...' helps you find one.\n\nUse templates so you reuse good emails instead of rewriting them. You need a name, a subject and a body. This studio runs on recorded demo data, so nothing is really sent or saved. Treat any template you create as a sample."
+      "restrictions": "The page has a search box labeled 'Search by name or subject...'. This studio runs on recorded demo data, so nothing is really sent or saved.",
+      "details": "Templates stores reusable email subjects and bodies. You can keep cold opens, follow-ups and replies. Click 'New template' to open a form with a name, subject and body. You can insert merge fields, such as the contact's first name. A search box labeled 'Search by name or subject...' helps you find one.\n\nUse templates so you reuse good emails instead of rewriting them. You need a name, a subject and a body. This studio runs on recorded demo data, so nothing is really sent or saved. Treat any template you create as a sample."
     },
     {
       "feature": "Analytics and Reports",
@@ -266,7 +266,7 @@
     {
       "feature": "Settings",
       "explanation": "Settings has Account (Profile, Notifications, Security), Workspace (Members, Teams, Roles & access, Workspace, Sending, Website tracking, Branding, Inbox tagging, AI skills, Limits), Developers and Advanced sections.",
-      "whyToUse": "Manage your profile, team, sending behaviour and notifications.",
+      "whyToUse": "Manage your profile, team, sending behavior and notifications.",
       "inputRequired": "Permissions vary by page; some pages are owner-only.",
       "restrictions": "Billing pages are removed from this product. Several pages need the Manage settings permission. This studio runs on recorded demo data, so nothing is really sent or saved.",
       "details": "Settings is split into sections. Account has Profile, Notifications and Security. Workspace has Members, Teams, Roles & access, Workspace, Sending, Website tracking, Branding, Inbox tagging, AI skills and Limits. There are also Developers and Advanced sections.\n\nUse it to manage your profile, your team, sending behavior and notifications. Permissions vary by page, and some pages are owner-only. Several pages need the Manage settings permission. Billing pages are removed from this product, so you will not find them. This studio runs on recorded demo data, so nothing is really sent or saved."

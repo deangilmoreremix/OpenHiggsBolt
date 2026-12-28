@@ -2,6 +2,7 @@
  * Browser-side helpers for the designer: loading pictures (kept export-safe), text measuring, the project size for an
  * aspect ratio, the planned background values from the concept panel and the "cut out subject" call.
  */
+import { loadImageBlob } from '@/shared/personalization/backgroundRemoval/loadImageBlob';
 import type { CanvasAdjustments } from '../thumbnailPrompt';
 import { fontString, type DesignBackground, type Measure, type TextLayer } from './model';
 import type { DrawableImage } from './render';
@@ -47,7 +48,7 @@ function decode(src: string, crossOrigin: boolean): Promise<HTMLImageElement> {
 
 /**
  * Loads a picture that is safe to export. data:/blob: URLs load directly; other URLs are loaded with CORS, then through
- * fetch as a fallback. A picture that only loads without CORS would taint the canvas, so it is refused.
+ * bytes as a fallback (a direct fetch, then the app's same-origin download route, so a prospect's logo or website picture from a site with no CORS headers still loads). A picture that cannot be read as bytes would taint the canvas, so it is refused.
  */
 export async function loadImage(src: string): Promise<HTMLImageElement> {
   if (src.startsWith('data:') || src.startsWith('blob:')) return decode(src, false);
@@ -55,7 +56,7 @@ export async function loadImage(src: string): Promise<HTMLImageElement> {
     return await decode(src, true);
   } catch {
     try {
-      const blob = await (await fetch(src)).blob();
+      const blob = await loadImageBlob(src);
       if (!blob.type.startsWith('image/')) throw new Error('not an image');
       return await decode(URL.createObjectURL(blob), false);
     } catch {

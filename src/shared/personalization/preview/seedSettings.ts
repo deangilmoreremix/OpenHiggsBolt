@@ -10,7 +10,7 @@
 import { normalizePreviewSettings } from './presets'
 import type { PersonalizationPreviewSettings } from '../types'
 
-const PLACEHOLDER = 'https://seed.invalid/'
+const PLACEHOLDER_BASE = 'https://seed.invalid/'
 
 function swap(value: unknown, map: (s: string) => string | null): unknown {
   if (typeof value === 'string') return map(value) ?? value
@@ -23,6 +23,10 @@ function swap(value: unknown, map: (s: string) => string | null): unknown {
 
 export function normalizeSeededPreviewSettings(raw: unknown): PersonalizationPreviewSettings {
   const blobs: string[] = []
+  // A fresh prefix that appears nowhere in the seed, so typed text such as "https://seed.invalid/0" can never be mistaken for a placeholder.
+  const seen = JSON.stringify(raw) ?? ''
+  let PLACEHOLDER: string
+  do { PLACEHOLDER = `${PLACEHOLDER_BASE}${Math.random().toString(36).slice(2)}/` } while (seen.includes(PLACEHOLDER))
   const hidden = swap(raw, (s) => {
     if (!s.startsWith('blob:')) return null
     blobs.push(s)
@@ -32,7 +36,8 @@ export function normalizeSeededPreviewSettings(raw: unknown): PersonalizationPre
   if (!blobs.length) return normalized
   return swap(normalized, (s) => {
     if (!s.startsWith(PLACEHOLDER)) return null
-    return blobs[Number(s.slice(PLACEHOLDER.length))] ?? null
+    const index = Number(s.slice(PLACEHOLDER.length))
+    return Number.isInteger(index) && index >= 0 && index < blobs.length ? blobs[index] : null
   }) as PersonalizationPreviewSettings
 }
 
@@ -42,4 +47,10 @@ export function collectBlobUrls(value: unknown, into: string[] = []): string[] {
   else if (Array.isArray(value)) value.forEach((v) => collectBlobUrls(v, into))
   else if (value && typeof value === 'object') Object.values(value as Record<string, unknown>).forEach((v) => collectBlobUrls(v, into))
   return into
+}
+
+/** The blob URLs in `urls` that are not used anywhere in `settings`: files a studio made that the editor did not adopt, safe to release. */
+export function blobUrlsNotIn(urls: ReadonlyArray<string | null | undefined>, settings: unknown): string[] {
+  const adopted = new Set(collectBlobUrls(settings))
+  return urls.filter((u): u is string => typeof u === 'string' && u.startsWith('blob:') && !adopted.has(u))
 }

@@ -9,6 +9,14 @@ export const DENOISE_PROCESSOR = 'rnnoise-denoise';
 export const clampAmount = (v, fallback = 1) => { const n = Number(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : fallback; };
 const PCM_SCALE = 32768; // RNNoise works on 16-bit-range floats
 
+// The jitsi build answers 959 samples (two frames less one) after the sound went in, on top of the engine's own one-frame queue. Measured in
+// tests/video-outreach/recorder/denoiseLatency.vitest.test.js (the xiph build used after recording answers 479). The strength blend delays the
+// ORIGINAL sound by the stage's whole delay; before this was counted it was delayed by the queue alone (10 ms of 30), so any strength
+// below 100% mixed the voice with a copy of itself 20 ms apart: a hollow, phasey sound and about 3 dB less speech.
+export const WASM_LAG_SAMPLES_48K = 959;
+/** The whole delay of the stage in samples of a context running at `sampleRate`, given the engine's own queue delay. */
+export const stageLatency = (engineLatencySamples, sampleRate = 48000) => engineLatencySamples + Math.round((WASM_LAG_SAMPLES_48K * sampleRate) / 48000);
+
 /** A FrameDenoiser (rnnoiseFraming.js) over one RNNoise state in wasm memory. */
 export function createRnnoiseDenoiser(createModule = createRNNWasmModuleSync) {
   const mod = createModule();
@@ -45,8 +53,9 @@ if (Base && register) {
       try {
         this.denoiser = createRnnoiseDenoiser();
         this.engine = new DenoiseEngine({ sampleRate: globalThis.sampleRate || 48000, denoiser: this.denoiser });
-        this.dryRing = new Float32Array(Math.max(1, this.engine.latencySamples));
-        this.port.postMessage({ type: 'ready', sampleRate: globalThis.sampleRate, latencySamples: this.engine.latencySamples });
+        this.latencySamples = stageLatency(this.engine.latencySamples, globalThis.sampleRate || 48000);
+        this.dryRing = new Float32Array(Math.max(1, this.latencySamples));
+        this.port.postMessage({ type: 'ready', sampleRate: globalThis.sampleRate, latencySamples: this.latencySamples });
       } catch (err) {
         this.alive = false;
         this.port.postMessage({ type: 'error', message: String(err?.message || err) });

@@ -3,7 +3,7 @@ name: Motion Studio and Vibe Motion removed
 area: studio
 status: live
 added: 2026-12-03
-route: /studio (tab row)
+route: /studio (side menu)
 code:
   - components/StandaloneShell.js
   - packages/studio/src/index.js
@@ -14,7 +14,7 @@ code:
 ---
 
 ## What it does
-The "Motion Studio" tab (the ShotCraft-based editor in `src/apps/motion-studio/`) and the "Vibe Motion" tab (a duplicate of Motion Control) are gone. The tab row now has Motion Control and Motion Director.
+The "Motion Studio" tab (the ShotCraft-based editor in `src/apps/motion-studio/`) and the "Vibe Motion" tab (a duplicate of Motion Control) are gone. The studio menu now has Motion Control and Motion Director.
 
 ## What changed
 - Old links keep working: `/studio/motion-studio` opens Motion Director and `/studio/vibe-motion` opens Motion Control (`SLUG_TO_TAB` in `StandaloneShell.js`).

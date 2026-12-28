@@ -1,0 +1,996 @@
+{
+ "ranAt": "2026-12-27T15:46:40.867Z",
+ "pass": 66,
+ "fail": 0,
+ "results": [
+  {
+   "n": "studio opens with no page errors",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "studio open requested none of FFmpeg / RNNoise / segmentation / Kokoro / models (request log)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Cara's saved (host) profile is offered as a saved profile",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "typed values are saved as approved values for Cara only",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Cara's items are approved in the Review card and saved",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the writer offers only Cara's approved facts (name, company, typed product/city) and says what is not used",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "a script was drafted (model) and it names Cara's business",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Use this draft puts it in the recording script (teleprompter text)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "plain take decodes and has video + audio",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "microphone level meter moved while recording",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "screen take (synthetic screen) decodes with ffmpeg and has video",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "both take (synthetic screen) decodes with ffmpeg and has video at 1920x1080 (camera composited over screen)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the teleprompter shows the personalised script from the writer",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "segmentation (background blur) was fetched only when Blur was chosen",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the 3 second countdown ran before recording began",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Pause shows PAUSED and Resume continues",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "RNNoise worklet/wasm requested only after the switch was on",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "enhanced take decodes, video + audio, about 9 s of content (4 s + 5 s, pause excluded)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "enhanced take: noise floor at least 10 dB lower than the plain take (ffmpeg measurement of both files)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "enhanced take: voice level within 6 dB of the plain take",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Use recording imported the take into the editor (uploaded to storage, set as the campaign video)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the uploaded file is the recorded take (same size class, decodes, has audio)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Trim: start 0.4 s and end set on the Cut tab",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "overlays added: approved text, a logo, and a text with the unapproved {{service}} value",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "a voiceover row appeared (local Kokoro voice spoke the text)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the voiceover audio file was stored (uploaded) and decodes",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Split: two splits give three parts",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Reorder: the last part was moved before the middle one",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Freeze: a freeze frame is set at the playhead",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Undo then redo restores the freeze",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Preview plays (the playhead moved while playing)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the export finished with \"Edits applied\"",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "FFmpeg core was requested only now (finishing pass for freeze/reorder), not at studio open",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "no page errors during the export (sandboxed export runner)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the edit was uploaded once to storage and the campaign video points at it",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the downloaded file is byte-identical to the file that was uploaded for the campaign",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the export decodes completely with ffmpeg (playable), H.264/AAC MP4",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "resolution matches the 720p choice (estimate line and file agree)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "frame rate is 30 fps",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "duration matches what the studio computed from the edit (segments + freeze hold) within 0.6 s",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "duration matches the hand-computed edit (8.2 s of parts + 1 s freeze = 9.2 s) within 0.15 s",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "audio and video lengths agree (A/V stream duration difference < 60 ms)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the enhanced (RNNoise) sound is in the export: pause floor within 6 dB of the recorded enhanced take and far below the plain take",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "approved text \"Saved Bakery · Tampa\" is drawn inside its box at 1.0 s and gone at 7.0 s (its end time is 5 s)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the unapproved {{service}} text is NOT drawn into the file",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the logo is drawn inside the box it was placed in (the picture is centred in the box, same top, same bottom)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the Kokoro voiceover is in the exported audio: its first 0.7 s correlates (> 0.4) at the time it was placed (within 0.1 s)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "MediaInfo duration equals ffprobe of the take (to 0.01 s)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "MediaInfo resolution equals ffprobe of the take",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "MediaInfo codecs, container and sample rate equal ffprobe of the take (VP8, Opus, WebM, 48000 Hz stereo; a WebM has no stored frame rate, the panel says so)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "MediaInfo file size equals the take on disk",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "MediaInfo overall bitrate equals ffprobe of the take (to 2 kb/s)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "save + reopen: the exported video, edits (trim, parts, freeze), overlays and the voiceover are all still there",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the AI intro greeting was made again with the free local voice after the video changed",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the Video Pages window was opened with the exported video",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "a Stop button is offered while the export runs",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Stop cancels the export, says so, and uploads nothing",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Apply edits is available again (retry)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the retry finished with \"Edits applied\" and uploaded the new file once",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the retried export is a playable 24 fps H.264/AAC MP4 of the same length",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "a take is recording when the page is lost",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the recorder says a recording did not finish and offers Recover / Delete",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "the recovered take plays in the browser and decodes with ffmpeg (exit 0, the unfinished-file warning only) with about the recorded length (>= 8 s of about 14 s) and sound",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "importing the recovered take puts it in the editor as the video (new upload)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "once imported the journal is empty (nothing offered again)",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "no page errors across the whole run",
+   "ok": true,
+   "d": ""
+  }
+ ],
+ "facts": {
+  "requests at studio open": 29,
+  "approved/typed values on Cara": {
+   "businessName": "Saved Bakery",
+   "product": "sourdough loaves",
+   "city": "Tampa",
+   "industry": "Bakery"
+  },
+  "Cara facts item before approval": "Business facts: Needs review",
+  "reviews": 1,
+  "facts offered to the writer": "Facts the draft may use | Prospect first name: Cara | Prospect last name: Diaz | Prospect company: Saved Bakery | Prospect job title: Baker | Website: https://saved-bakery.example/ | Business name: Saved Bakery | Product: sourdough loaves | Industry: Bakery | City: Tampa | Not used (not approved or not available): service, testimonial, location, offer. Approve them in the Research card to let a draft use them.",
+  "model download seconds (from the local disk cache)": 8,
+  "model files requested from huggingface.co": [
+   "tokenizer.json",
+   "tokenizer_config.json",
+   "config.json",
+   "model_q4.onnx",
+   "generation_config.json",
+   "ort-wasm-simd-threaded.jsep.mjs",
+   "ort-wasm-simd-threaded.jsep.wasm"
+  ],
+  "local model write seconds (CPU, WebAssembly, no WebGPU)": 35,
+  "script source": "model",
+  "script draft": "[pause]\nI made this short video for Saved Bakery.\nIt explains how sourdough loaves work.\nIf you like it, pick a time for a 10 minute call.\nThanks for watching.",
+  "grounding note": "Every number, name and claim in this draft matches the facts you supplied.",
+  "MediaRecorder events plain": [
+   [
+    "dataavailable",
+    8420,
+    249786
+   ],
+   [
+    "stop()",
+    10589,
+    "recording"
+   ],
+   [
+    "dataavailable",
+    10624,
+    142156
+   ],
+   [
+    "stop",
+    10625,
+    0
+   ]
+  ],
+  "plain camera take": {
+   "size": 391953,
+   "container": "matroska,webm",
+   "duration": 7.14,
+   "bitrate": 439163,
+   "v": {
+    "codec": "vp8",
+    "w": 640,
+    "h": 480,
+    "fps": 0,
+    "start": 1.322,
+    "dur": null,
+    "pix": "yuv420p"
+   },
+   "a": {
+    "codec": "opus",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0,
+    "dur": null
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": "",
+   "loud": {
+    "floorDb": -31.412912773027678,
+    "voiceDb": -17.314112508413324,
+    "windows": 124
+   }
+  },
+  "MediaRecorder events screen": [
+   [
+    "dataavailable",
+    19210,
+    66022
+   ],
+   [
+    "stop()",
+    19260,
+    "recording"
+   ],
+   [
+    "dataavailable",
+    19286,
+    32224
+   ],
+   [
+    "stop",
+    19287,
+    0
+   ]
+  ],
+  "take screen": {
+   "size": 98257,
+   "container": "matroska,webm",
+   "duration": 5.144,
+   "bitrate": 152810,
+   "v": {
+    "codec": "vp8",
+    "w": 1280,
+    "h": 720,
+    "fps": 0,
+    "start": 0,
+    "dur": null,
+    "pix": "yuv420p"
+   },
+   "a": {
+    "codec": "opus",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0.044,
+    "dur": null
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "MediaRecorder events both": [
+   [
+    "dataavailable",
+    27871,
+    195480
+   ],
+   [
+    "stop()",
+    27993,
+    "recording"
+   ],
+   [
+    "stop()",
+    27993,
+    "recording"
+   ],
+   [
+    "dataavailable",
+    28023,
+    12351
+   ],
+   [
+    "stop",
+    28023,
+    0
+   ],
+   [
+    "dataavailable",
+    28023,
+    752
+   ],
+   [
+    "dataavailable",
+    28023,
+    28325
+   ],
+   [
+    "stop",
+    28024,
+    0
+   ]
+  ],
+  "take both": {
+   "size": 323062,
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": 5.205333,
+   "bitrate": 496509,
+   "v": {
+    "codec": "h264",
+    "w": 1920,
+    "h": 1080,
+    "fps": 30,
+    "start": 0,
+    "dur": 5.2,
+    "pix": "yuvj420p"
+   },
+   "a": {
+    "codec": "aac",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0,
+    "dur": 5.205333
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "teleprompter text": "[pause] I made this short video for Saved Bakery. It explains how sourdough loaves work. If you like it, pick a time for a 10 minute call. Thanks for watching.",
+  "segmentation requests after choosing Blur": [
+   "vision_wasm_internal-1b_JGec8.js",
+   "vision_wasm_internal-B4rY6UGV.wasm",
+   "selfie_segmenter.tflite"
+  ],
+  "remembered presenter look": "{\"mode\":\"blur\",\"background\":\"office\",\"blur\":0.6,\"touchUp\":0,\"mirror\":false,\"bgKind\":\"image\",\"bgScale\":1,\"bgX\":0,\"bgY\":0,\"bgBrightness\":1,\"shadow\":0,\"edge\":0.5,\"smooth\":0.5,\"frame\":false,\"zoom\":1.15,\"brightness\":1.1}",
+  "countdown digit seen 0.8 s after Start": "1",
+  "ms from Start to recording state (countdown)": 4710,
+  "recording timer text": "REC",
+  "MediaRecorder events enhanced": [
+   [
+    "dataavailable",
+    62359,
+    156875
+   ],
+   [
+    "dataavailable",
+    67635,
+    171299
+   ],
+   [
+    "stop()",
+    67790,
+    "recording"
+   ],
+   [
+    "dataavailable",
+    67911,
+    16589
+   ],
+   [
+    "stop",
+    67911,
+    0
+   ]
+  ],
+  "enhanced camera take": {
+   "size": 344774,
+   "container": "matroska,webm",
+   "duration": 10.401,
+   "bitrate": 265185,
+   "v": {
+    "codec": "vp8",
+    "w": 640,
+    "h": 480,
+    "fps": 0,
+    "start": 0,
+    "dur": null,
+    "pix": "yuv420p"
+   },
+   "a": {
+    "codec": "opus",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0.034,
+    "dur": null
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": "",
+   "loud": {
+    "floorDb": -84.40950268593727,
+    "voiceDb": -17.549739215122386,
+    "windows": 187
+   }
+  },
+  "RNNoise files requested": [
+   "denoiseStream-UGXDwRc7.js"
+  ],
+  "draft.video after Use recording": {
+   "url": "https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/anonymous/1798386235263_sxjdilju_outreach.webm",
+   "duration": 10,
+   "hasAudio": true,
+   "type": "camera",
+   "width": 640,
+   "height": 480
+  },
+  "uploaded take": {
+   "key": "uploads/smartvideo/anonymous/1798386235263_sxjdilju_outreach.webm",
+   "type": "video/webm;codecs=vp8,opus",
+   "size": 344774,
+   "container": "matroska,webm",
+   "duration": 10.401,
+   "bitrate": 265185,
+   "v": {
+    "codec": "vp8",
+    "w": 640,
+    "h": 480,
+    "fps": 0,
+    "start": 0,
+    "dur": null,
+    "pix": "yuv420p"
+   },
+   "a": {
+    "codec": "opus",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0.034,
+    "dur": null
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "source take duration": 10.4,
+  "edit trim": {
+   "s": 0.4,
+   "e": 8.6
+  },
+  "overlays": [
+   {
+    "kind": "text",
+    "text": "Saved Bakery · Tampa",
+    "start": 0,
+    "end": 5,
+    "left": 15,
+    "top": 11,
+    "width": 70,
+    "height": 12
+   },
+   {
+    "kind": "logo",
+    "start": 0,
+    "end": 8.2,
+    "left": 83,
+    "top": 64,
+    "width": 14,
+    "height": 14,
+    "src": "https://sb.standin.test/storage/v1/object/public/uploads/sma"
+   },
+   {
+    "kind": "text",
+    "text": "{{service}}",
+    "start": 0,
+    "end": 5,
+    "left": 15,
+    "top": 26,
+    "width": 70,
+    "height": 12
+   }
+  ],
+  "what the editor says about unapproved values": "",
+  "voiceover seconds (model download from cache + synthesis)": 13,
+  "Kokoro-related requests": [
+   "huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/resolve/main/onnx/model_q4.onnx",
+   "127.0.0.1:3222/video-outreach-app/chunks/kokoro-UtQ5J_FP.js",
+   "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/config.json",
+   "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer.json",
+   "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/tokenizer_config.json",
+   "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx",
+   "huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin"
+  ],
+  "voiceover item": {
+   "name": "Hi Cara, this short video was made for S",
+   "at": 1,
+   "duration": 4.12,
+   "src": "https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin"
+  },
+  "voiceover file": {
+   "type": "audio/wav",
+   "size": 197804,
+   "container": "wav",
+   "duration": 4.12,
+   "bitrate": 384085,
+   "a": {
+    "codec": "pcm_s16le",
+    "rate": 24000,
+    "ch": 1,
+    "start": null,
+    "dur": 4.12
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "playhead before stepping": 1,
+  "playhead at first split": 5.2,
+  "playhead at second split": 6.8,
+  "parts after two splits": [
+   "Part 1: 0.00 s to 5.20 s (5.20 s)EarlierLaterDelete part",
+   "Part 2: 5.20 s to 6.83 s (1.63 s)EarlierLaterDelete part",
+   "Part 3: 6.83 s to 8.20 s (1.37 s)EarlierLaterDelete part"
+  ],
+  "parts after reorder": [
+   "Part 1: 0.00 s to 5.20 s (5.20 s)EarlierLaterDelete part",
+   "Part 2: 6.83 s to 8.20 s (1.37 s)EarlierLaterDelete part",
+   "Part 3: 5.20 s to 6.83 s (1.63 s)EarlierLaterDelete part"
+  ],
+  "edit.finish": {
+   "noise": false,
+   "rnnoise": 0,
+   "voice": false,
+   "compress": false,
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "mute": [],
+   "sharpen": 0,
+   "smooth": false,
+   "autoLight": false,
+   "shadows": 0,
+   "highlights": 0,
+   "steady": false,
+   "speed": 1,
+   "bass": 0,
+   "treble": 0,
+   "segments": [
+    [
+     0,
+     5.2
+    ],
+    [
+     6.83,
+     8.2
+    ],
+    [
+     5.2,
+     6.83
+    ]
+   ],
+   "freeze": {
+    "at": 6.83,
+    "hold": 1
+   }
+  },
+  "preview clock": [
+   3.1,
+   5.4
+  ],
+  "export estimate line": "960×720, 0:08.2 long: up to about 2.2 MB. A quiet picture comes out smaller.",
+  "edit.output": {
+   "format": "mp4",
+   "resolution": "720p",
+   "fps": 30
+  },
+  "export progress messages seen": [
+   "Applying edits…",
+   "Rendering your edits… N%",
+   "Finishing with FFmpeg…",
+   "Finishing with FFmpeg… N%",
+   "Edits applied. Check the voice step: the voice sample comes from the new video."
+  ],
+  "export seconds": 14,
+  "export end message": "Edits applied. Check the voice step: the voice sample comes from the new video.",
+  "heavy files requested by the export": [
+   "ffmpeg-core.js",
+   "ffmpeg-core.wasm"
+  ],
+  "page errors during export": [],
+  "draft.video after export": {
+   "url": "https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/anonymous/1798386293628_eki2lss8_edited.mp4",
+   "duration": 9,
+   "hasAudio": true,
+   "type": "camera",
+   "width": 960,
+   "height": 720
+  },
+  "download name": "Stand-in-outreach-720p-30fps.mp4",
+  "exported file (ffprobe)": {
+   "size": 314428,
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": 9.2,
+   "bitrate": 273415,
+   "v": {
+    "codec": "h264",
+    "w": 960,
+    "h": 720,
+    "fps": 30,
+    "start": 0,
+    "dur": 9.2,
+    "pix": "yuv420p"
+   },
+   "a": {
+    "codec": "aac",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0,
+    "dur": 9.2
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "exported audio loudness": {
+   "floorDb": -140,
+   "voiceDb": -17.40412979402165,
+   "windows": 164
+  },
+  "expected frame size from the estimate line": [
+   "960",
+   "720"
+  ],
+  "studio-reported duration vs file": [
+   9,
+   9.2
+  ],
+  "hand-computed duration (trim 0.4-8.6 s = 8.2 s of picture, rearranged in three parts, plus a 1 s freeze hold)": 9.2,
+  "white-pixel share in the approved text box (t=1.0 s / t=7.0 s) and in the {{service}} box (t=1.0 s)": [
+   0.1439347290640394,
+   0,
+   0
+  ],
+  "logo bounding box in the export (% of frame) vs the placed box": {
+   "found": {
+    "left": 84.79166666666667,
+    "top": 64.16666666666667,
+    "right": 95.20833333333333,
+    "bottom": 78.05555555555556,
+    "n": 9577
+   },
+   "placed": {
+    "left": 83,
+    "top": 64,
+    "right": 97,
+    "bottom": 78
+   }
+  },
+  "voiceover head found in the export at (s) / correlation / placed at": [
+   1,
+   0.625,
+   1
+  ],
+  "MediaInfo panel rows": {
+   "Duration": "0:10.40 (10.40 s)",
+   "Resolution": "640 x 480",
+   "Video codec": "VP8",
+   "Audio codec": "Opus",
+   "Frame rate": "not available",
+   "Bitrate": "265 kb/s overall",
+   "File size": "344.8 KB",
+   "Container": "WebM",
+   "Audio sample rate": "48000 Hz, stereo"
+  },
+  "ffprobe of the take the panel describes": {
+   "size": 344774,
+   "container": "matroska,webm",
+   "duration": 10.401,
+   "bitrate": 265185,
+   "v": {
+    "codec": "vp8",
+    "w": 640,
+    "h": 480,
+    "fps": 0,
+    "start": 0,
+    "dur": null,
+    "pix": "yuv420p"
+   },
+   "a": {
+    "codec": "opus",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0.034,
+    "dur": null
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "after Save & Close the studio shows": "▦ Videos | ✓ Record 2 AI intro ✓ Page ✓ Prospects 5 Generate & share S Dynamic Videos Scale yourself: record once, and each prospect gets their own intro, page,",
+  "after reopen: part rows in the editor / overlay rows": [
+   0,
+   0
+  ],
+  "fallback greeting made with the local voice": "https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin",
+  "draft fields behind the step checks": {
+   "kind": "greeting",
+   "voice": {
+    "mode": "local",
+    "cloneVoiceId": "",
+    "stockVoice": "Wise_Woman",
+    "consent": null,
+    "fallbackUrl": "https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/user_standin/1798386319849_umczi6h2.wav",
+    "fallbackDuration": 1.57,
+    "localVoice": "af_heart",
+    "speed": 1,
+    "respell": {}
+   },
+   "greeting": "Hi {{firstname}}!",
+   "fallbacks": {
+    "firstname": "there",
+    "company": "your company"
+   },
+   "language": "English",
+   "video": "https://sb.standin.test/storage/v1/objec"
+  },
+  "after clicking Prospects the studio says": {
+   "footer": "",
+   "pills": [
+    "Videos",
+    "Record",
+    "AI intro",
+    "Page",
+    "Prospects",
+    "Generate & share"
+   ],
+   "text": "▦ Videos | ✓ Record ✓ AI intro ✓ Page 4 Prospects 5 Generate & share 1 Add contacts Upload a CSV, or add people one at a time. Each contact gets their own link. Campaign name Upload a .csv Download template Add from Lead Finder Or add one Add contact 2 Prospec"
+  },
+  "Video Pages picker present (host window offered)": 1,
+  "Page step text": "▦ Videos | ✓ Record ✓ AI intro 3 Page ✓ Prospects 5 Generate & share Your prospect page Each prospect gets their own page with their video. Use {{firstname}} and {{company}}; fallbacks fill in when a value is missing. Landing page No Video Pages page chosen Pick from every landing page design, then edit it in the visual editor with your video in it. Choose landing page All my pages Your page belongs to this video. Choose one of your landing pages, then Edit page to change its words, pictures and sections. Each prospect sees it with their own personal video, and changes reach every link. Header Insert: First name Company Job title Last name Message Insert: First name Company Job title Last na",
+  "Choose-a-page button present": 1,
+  "what the studio handed to the Video Pages window (stand-in host)": "{\"video\":{\"url\":\"https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/anonymous/1798386293628_eki2lss8_edited.mp4\",\"title\":\"Stand-in outreach\",\"thumbnail_url\":\"\",\"studio\":\"outreach\"},\"campaignId\":\"\",\"masterPageId\":\"\",\"edit\":false,\"customers\":[{\"id\":\"cann\",\"firstName\":\"Ann\",\"lastName\":\"Baker\",\"company\":\"Acme Plumbing\",\"email\":\"ann@acme-plumbing.example\",\"website\":\"https://acme-plumbing.example/\",\"jobTitle\":\"Owner\"},{\"id\":\"cbob\",\"firstName\":\"Bob\",\"lastName\":\"Chen\",\"company\":\"Acme Pl",
+  "after Stop": "Stopped. Nothing was changed; press Apply edits to start again.",
+  "retry result": "Edits applied. Check the voice step: the voice sample comes from the new video.",
+  "retried export (ffprobe)": {
+   "size": 310246,
+   "container": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": 9.213,
+   "bitrate": 269398,
+   "v": {
+    "codec": "h264",
+    "w": 960,
+    "h": 720,
+    "fps": 24,
+    "start": 0,
+    "dur": 9.208333,
+    "pix": "yuv420p"
+   },
+   "a": {
+    "codec": "aac",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0,
+    "dur": 9.213
+   },
+   "decodeOk": true,
+   "decodeStatus": 0,
+   "decodeErr": ""
+  },
+  "recovered take (ffprobe)": {
+   "size": 326067,
+   "container": "matroska,webm",
+   "duration": 9.742,
+   "bitrate": 267761,
+   "v": {
+    "codec": "vp8",
+    "w": 640,
+    "h": 480,
+    "fps": 0,
+    "start": 0,
+    "dur": null,
+    "pix": "yuv420p"
+   },
+   "a": {
+    "codec": "opus",
+    "rate": 48000,
+    "ch": 2,
+    "start": 0.045,
+    "dur": null
+   },
+   "decodeOk": false,
+   "decodeStatus": 0,
+   "decodeErr": "[matroska,webm @ 0x55849e38be80] File ended prematurely at pos. 326067 (0x4f9b3)"
+  },
+  "recovered take in the browser player": {
+   "duration": 9.742,
+   "w": 640,
+   "h": 480,
+   "state": 4
+  },
+  "draft.video after importing the recovered take": {
+   "url": "https://sb.standin.test/storage/v1/object/public/uploads/smartvideo/anonymous/1798386390324_ptcdu3f5_outreach.webm",
+   "duration": 10,
+   "hasAudio": true,
+   "type": "camera",
+   "width": 640,
+   "height": 480
+  }
+ }
+}
