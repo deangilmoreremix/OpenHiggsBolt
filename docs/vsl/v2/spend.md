@@ -36,3 +36,7 @@
 | 32 | AI Clipping run to open the real clip in Free AI Captions (Caption Studio); the transcribe step was never reached, so no Caption scene is used; quoted $0.25 (EST); balance $18.9298 to $18.6798 | $0.25 | $9.90 |
 | 33 | AI Clipping re-run for Caption Studio transcription: script clicked the Generate tab instead of the transcribe button, so no caption output; quoted $0.25 (EST); balance $18.6798 to $18.4298 | $0.25 | $10.15 |
 | 34 | AI Clipping run used for Video Pages (design editor with the real clip) and Social Publishing (destinations step, never published); quoted $0.25 (EST); balance $18.4298 to about $18.18 | $0.25 | $10.40 |
+| 35 | VSL v3 b-roll fix, shot A "exhausted editor, phone buzzing with client notifications" (97-106 s): quoted $0.15 at 720p 5 s; balance $19.21 to $19.06 | seedance-pro-t2v-fast | $0.15 | $10.55 |
+| 36 | VSL v3 shot B "phone, message notifications stacking up" (97-106 s); quoted $0.15 | seedance-pro-t2v-fast | $0.15 | $10.70 |
+| 37 | VSL v3 shot C "laptop crammed with browser tabs" (107-114 s); quoted $0.15 | seedance-pro-t2v-fast | $0.15 | $10.85 |
+| 38 | VSL v3 shot D "2 a.m. desk, progress bar, clock, face in hands" (107-114 s); quoted $0.15; balance after all four $18.61 | seedance-pro-t2v-fast | $0.15 | $11.00 |
