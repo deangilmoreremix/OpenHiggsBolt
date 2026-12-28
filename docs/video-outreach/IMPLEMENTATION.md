@@ -91,6 +91,12 @@ Evidence files: `evidence/vo-04-kokoro.md`, `evidence/vo-04-writer.md`, `evidenc
 
 Known limits: browser memory stays high after Kokoro release (about 4.3 GB peak process tree); a q4f16 install whose WebGPU session fails would silently download the 372 MiB WASM file; Hugging Face 429s clear on retry. The eSpeak NG / phonemizer GPL-3.0 notice is kept; the owner has confirmed the licence.
 
+### VO-04 review round (pull request 489)
+
+- **Stop no longer lets a second job overlap (P2, `audio-manager.ts`).** Stop still rejects the caller at once, but the queue slot stays held until the runtime's own generation settles; a late result of a stopped job is dropped, a late failure is swallowed, and `remove()` waits for it before disposing the runtime (`unload()` already refused while busy). Regression tests `tests/outreach/audioManagerQueue.vitest.test.ts` (4; 3 fail on the previous code). Unit-verified with an injected runtime only; not re-run in a browser.
+- **Feature registry (P1).** New page `docs/features/studio/video-outreach-local-writer-and-voice.md` (Write again, voice preview, Free memory, local voice) and the regenerated `docs/features/README.md`.
+- **Merge with main.** Merged `origin/main` (VO-06 to VO-09); conflicts only in `draft.js` imports and this file, both sides kept. The VO-04 changes modify files that already exist on main (`localVoiceover.js`, `localWriter.js`, `localLlm.js`, `audio-manager.ts`, the two panels); no module was duplicated, so nothing was dropped.
+
 
 ## VO-06: recording, audio, editing and export
 
