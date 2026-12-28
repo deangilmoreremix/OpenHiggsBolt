@@ -36,6 +36,10 @@ const recolour = () => ({
 
 export default defineConfig({
   plugins: [recolour(), tailwindcss()],
+  // The recorder (src/features/recorder, .tsx) is written for the automatic JSX runtime and has files with no React import (some have only
+  // `import type React`). This config is not run through @vitejs/plugin-react and apps/video-outreach has no tsconfig, so without this esbuild
+  // emits bare React.createElement and the full-screen recorder throws "React is not defined". Files that import React are unaffected.
+  esbuild: { jsx: 'automatic' },
   css: { postcss: { plugins: [] } }, // do not pick up the host app's Tailwind 3 PostCSS config
   root: here,
   base: '/video-outreach-app/',
