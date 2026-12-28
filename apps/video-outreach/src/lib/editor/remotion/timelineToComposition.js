@@ -21,6 +21,7 @@ import { voiceSrcFor } from '../personalize/perContact.js';
 import { personalizedImageLook } from '../../personalization/imageStyle.js';
 import { clipSrcFor } from '../../personalization/aiContactClips.js';
 import { buildLowerThirdLottie } from '../addons/lowerThirds.js';
+import { missingRequired } from '../addons/requiredValues.js';
 import { mapVideoTransition } from './transitionMap.js';
 import { defaultCaptionStyle } from './captions.js';
 import { buildCtaLottie } from '../addons/ctaLottie.js';
@@ -198,6 +199,7 @@ export function timelineToComposition(state, { fps = 30, quality = '1080p', aspe
         return;
       }
       if (addon) {
+        if (missingRequired(clip, profile)) return; // VO-09: the clip needs a value this contact does not have (e.g. the name card)
         layers.push(overlayLayer(clip, addonOptions(clip), profile, base));
         return;
       }

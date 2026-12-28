@@ -21,6 +21,7 @@
 
 import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
+import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; // VO-09: name card + greeting cover
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { normalizeLayout, siteMultiCam } from './siteLayouts.js';
 import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport } from './localVoiceover.js';
@@ -778,6 +779,8 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
 
   // Personal additions from the editor (src/lib/outreach/editTools.js personalTracks): text with {{tokens}} and the
   // prospect's website as B-roll, on top of everything, filled in for each prospect.
+  // VO-09: the name card and the optional cover (held still / their picture) while the greeting plays; nothing unless the customer chose it.
+  tracks.push(...greetingCoverTracks(draft.greetingCover, T, { greetingSeconds, videoSeconds, personal, synced: !!synced, website }));
   if (typeof extraTracks === 'function') tracks.push(...extraTracks(T));
   // Their pictures (opening / closing frame, scenes, logo overlay): clips whose picture is each prospect's own link value; a prospect without one just does not get that clip.
   tracks.push(...sceneTracks(draft.scenes, T));
@@ -812,7 +815,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
 /** Each contact's link, given the campaign's watch URL and the personalLink helper. */
 export function campaignLinks(draft, watchUrl, personalLink, variants = {}) {
   const website = usesBackground(draft);
-  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.pageSettings),
+  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...greetingCoverTokens(draft.greetingCover), ...pageTokens(draft.pageSettings),
     // Approved research values (product, service, city, ...): a recipient's copy fills {{product}} etc. only from what the link carries.
     ...(draft.contacts || []).flatMap((c) => [...Object.keys(tokenVariables(c)), ...Object.keys(experienceVars(c))])])];
   return (draft.contacts || []).map((c) => ({
