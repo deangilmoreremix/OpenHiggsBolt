@@ -6,19 +6,47 @@ import { candidateTimes, pickFrames, sampleCount, type Box, type PickResult, typ
 
 export interface ExtractOptions { count?: number; signal?: AbortSignal; onProgress?: (done: number, total: number) => void; detectFaces?: boolean }
 export interface ExtractResult extends PickResult { duration: number; width: number; height: number; thumbs: Record<number, string>; note: string | null }
-export type SeekDraw = (time: number, width: number) => Promise<{ ctx: CanvasRenderingContext2D; canvas: HTMLCanvasElement }>
+export type SeekDraw = (time: number, width: number, signal?: AbortSignal) => Promise<{ ctx: CanvasRenderingContext2D; canvas: HTMLCanvasElement }>
 export interface FrameSource { capture(time: number, maxWidth?: number): Promise<string>; dispose(): void; duration: number; width: number; height: number; /** Seeks and draws a small copy for scoring; used by extractBest. */ seekDraw?: SeekDraw }
 
 const abortError = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' })
 
-function seek(v: HTMLVideoElement, t: number): Promise<void> {
+/** Longest wait for a seek, and for the decoded picture after it. Every wait ends: a seek that never completes is an error, not a hang. */
+export const SEEK_TIMEOUT_MS = 12000
+export const FRAME_READY_MS = 500
+
+/**
+ * Moves a video to time `t` and resolves when that picture is ready. After "seeked", a browser that has requestVideoFrameCallback is asked
+ * for the next presented frame, so the picture drawn next is the decoded frame at `t` and not the one before it (waiting at most
+ * FRAME_READY_MS); a browser without it draws straight after "seeked". Ends on error, release, cancel or timeout.
+ */
+export function seek(v: HTMLVideoElement, t: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
-    const off = () => { v.removeEventListener('seeked', done); v.removeEventListener('error', fail); v.removeEventListener('emptied', gone); v.removeEventListener('abort', gone) }
+    if (signal?.aborted) { reject(abortError()); return }
+    let timer: ReturnType<typeof setTimeout> | null = null
+    let ready: ReturnType<typeof setTimeout> | null = null
+    let handle: number | null = null
+    const off = () => {
+      if (timer) clearTimeout(timer)
+      if (ready) clearTimeout(ready)
+      if (handle !== null) { try { (v as HTMLVideoElement & { cancelVideoFrameCallback?: (h: number) => void }).cancelVideoFrameCallback?.(handle) } catch { /* already gone */ } handle = null }
+      v.removeEventListener('seeked', seeked); v.removeEventListener('error', fail); v.removeEventListener('emptied', gone); v.removeEventListener('abort', gone)
+      signal?.removeEventListener('abort', gone)
+    }
     const done = () => { off(); resolve() }
+    const seeked = () => {
+      if (timer) clearTimeout(timer)
+      const rvfc = (v as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }).requestVideoFrameCallback
+      if (typeof rvfc !== 'function') { done(); return }
+      try { handle = rvfc.call(v, () => { handle = null; done() }) } catch { done(); return }
+      ready = setTimeout(done, FRAME_READY_MS)
+    }
     const fail = () => { off(); reject(new Error('The video could not be read at that point.')) }
     // Releasing the video (load() with no source) drops a queued seeked event, so a waiting seek must end here instead of hanging.
-    const gone = () => { off(); reject(Object.assign(new Error('Cancelled'), { name: 'AbortError' })) }
-    v.addEventListener('seeked', done); v.addEventListener('error', fail); v.addEventListener('emptied', gone); v.addEventListener('abort', gone)
+    const gone = () => { off(); reject(abortError()) }
+    v.addEventListener('seeked', seeked); v.addEventListener('error', fail); v.addEventListener('emptied', gone); v.addEventListener('abort', gone)
+    signal?.addEventListener('abort', gone, { once: true })
+    timer = setTimeout(() => { off(); reject(new Error('The video took too long to reach that point.')) }, SEEK_TIMEOUT_MS)
     v.currentTime = Math.min(Math.max(0, t), Math.max(0, (v.duration || t) - 0.05))
   })
 }
@@ -50,14 +78,14 @@ export async function openFrameSource(src: File | Blob | string): Promise<FrameS
     duration: v.duration, width: v.videoWidth, height: v.videoHeight,
     async capture(time, maxWidth = 1280) { await seek(v, time); draw(maxWidth); return canvas.toDataURL('image/jpeg', 0.92) },
     dispose() { try { v.pause() } catch { /* already released */ } release(); canvas.width = 0; canvas.height = 0 },
-    seekDraw: async (t: number, w: number) => { await seek(v, t); const ctx = draw(w); return { ctx, canvas } },
+    seekDraw: async (t: number, w: number, signal?: AbortSignal) => { await seek(v, t, signal); const ctx = draw(w); return { ctx, canvas } },
   } as FrameSource
 }
 
 /** Finds a face detector without sending anything anywhere: the browser's own, else the app's local MediaPipe model (asks before downloading it). */
 async function faceFinder(): Promise<{ detect: (c: HTMLCanvasElement) => Promise<Box[] | null>; close: () => void; note: string | null } | null> {
   try {
-    const { nativeFaceDetectorAvailable, detectFaceBoxes } = await import('@ohb/shared/personalization/intelligence/faceZones')
+    const { nativeFaceDetectorAvailable, detectFaceBoxes } = await import('./faceZones')
     if (nativeFaceDetectorAvailable()) return { detect: (c) => detectFaceBoxes(c, c.width, c.height), close: () => {}, note: null }
   } catch { /* fall through */ }
   try {
@@ -82,7 +110,7 @@ export async function extractBest(src: FrameSource, o: ExtractOptions = {}): Pro
   try {
     for (let i = 0; i < times.length; i++) {
       if (o.signal?.aborted) throw abortError()
-      const { ctx, canvas } = await seekDraw(times[i], 320)
+      const { ctx, canvas } = await seekDraw(times[i], 320, o.signal)
       if (o.signal?.aborted) throw abortError()
       const image = ctx.getImageData(0, 0, canvas.width, canvas.height)
       let faces: Box[] | null = null
