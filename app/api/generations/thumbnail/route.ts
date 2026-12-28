@@ -53,8 +53,12 @@ export async function POST(request: Request) {
     }
     const { error } = await admin.from(TABLE).update({ thumbnail_url: thumbnailUrl }).eq('clerk_user_id', userId).eq('url', url);
     if (error) {
-      // Nothing points at the new picture, so it is not kept.
-      if (uploaded) await admin.storage.from(BUCKET).remove([uploaded]).catch(() => {});
+      // The write can have landed even though the reply was lost, so the new picture is only removed once the row
+      // is read back and does not point at it. If that read fails too, it is kept.
+      if (uploaded) {
+        const row = await admin.from(TABLE).select('thumbnail_url').eq('clerk_user_id', userId).eq('url', url).maybeSingle();
+        if (!row.error && row.data?.thumbnail_url !== thumbnailUrl) await admin.storage.from(BUCKET).remove([uploaded]).catch(() => {});
+      }
       return apiError('db_error', 'Could not save the thumbnail', 500);
     }
     return NextResponse.json({ thumbnail_url: thumbnailUrl });

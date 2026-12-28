@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-vi.mock('../../../components/modals/MediaViewerEmbed', () => ({ MediaViewerEmbed: ({ src }) => <div data-testid="player">{src}</div> }));
+vi.mock('../../../components/modals/MediaViewerEmbed', () => ({ MediaViewerEmbed: ({ src, poster }) => <div data-testid="player" data-poster={poster}>{src}</div> }));
 vi.mock('@/components/SocialPublishProvider', () => ({ PublishStep: () => <button type="button">Post to social</button> }));
 vi.mock('@/components/VideoPageStep', () => ({ VideoPageStep: () => <button type="button">Video Page</button> }));
 vi.mock('@/components/CaptionStudioAction', () => ({ default: () => <button type="button">Free Captions</button> }));
@@ -67,6 +67,14 @@ describe('LibraryViewer', () => {
     expect(screen.queryByText('Saving…')).toBeNull();
     expect(screen.getByRole('button', { name: 'Use this frame' }).disabled).toBe(false);
     finish();
+  });
+  it('leaves the player alone when the thumbnail changes', () => {
+    const props = { others: [], onSelect: vi.fn(), onClose: vi.fn() };
+    const view = render(<LibraryViewer item={item} {...props} />);
+    const player = screen.getByTestId('player');
+    view.rerender(<LibraryViewer item={{ ...item, thumbnail_url: 'https://cdn.example.com/t.jpg' }} {...props} />);
+    expect(screen.getByTestId('player')).toBe(player);
+    expect(player.getAttribute('data-poster')).toBeNull();
   });
   it('offers no thumbnail for a video that is not saved to the account', () => {
     open();

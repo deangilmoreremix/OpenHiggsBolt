@@ -5,7 +5,7 @@
 //
 // Stacking: z-[45] keeps it under the publish modal (z-50), the Video Pages picker (z-[200]), Personalize (z-[250])
 // and Free Captions, which all open on top of it.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MediaViewerEmbed } from '../../components/modals/MediaViewerEmbed';
 import { PublishStep } from '@/components/SocialPublishProvider';
 import { VideoPageStep } from '@/components/VideoPageStep';
@@ -32,6 +32,10 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
   // Kept per video, so a save that is still running is never reported on another one.
   const [thumbSaves, setThumbSaves] = useState({});
   const { text: thumbStatus = '', busy: thumbBusy = false } = thumbSaves[item.url] || {};
+
+  // The player is rebuilt when its poster changes, which would lose the paused frame, so it keeps the one it opened with.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const poster = useMemo(() => item.thumbnail_url || undefined, [item.url]);
 
   // Focus moves into the viewer and goes back to the tile it came from.
   useEffect(() => {
@@ -116,7 +120,7 @@ export default function LibraryViewer({ item, others = [], onSelect, onClose, on
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 h-9 w-9 rounded-full border border-white/10 bg-black/70 text-white/80 hover:text-white">✕</button>
 
         <div className="min-w-0 p-3 pt-14 md:pt-3 md:overflow-y-auto md:self-center">
-          <MediaViewerEmbed key={item.url} src={item.url} type="video" autoplay loop maxHeight="62vh" poster={item.thumbnail_url || undefined} ariaLabel={title} />
+          <MediaViewerEmbed key={item.url} src={item.url} type="video" autoplay loop maxHeight="62vh" poster={poster} ariaLabel={title} />
         </div>
 
         <aside className="min-w-0 border-t border-white/10 p-4 md:max-h-[88vh] md:overflow-y-auto md:border-l md:border-t-0">
