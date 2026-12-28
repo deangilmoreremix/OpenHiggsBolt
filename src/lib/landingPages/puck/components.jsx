@@ -24,8 +24,8 @@ import { ctaDestination, buttonHref } from './ctaPresets.js';
 import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION_PRESETS, withQualification } from '../enhance/formRules.js';
 import { thankYouText } from '../enhance/sales.js';
 import { BookingEmbed, ButtonBookingEmbeds } from './bookingEmbed.jsx';
+import { newProgress, resetProgress, stepProgress, completionCredited } from '../enhance/watchProgress.js';
 
-const MARKS = [{ at: 0.25, kind: 'progress_25' }, { at: 0.5, kind: 'progress_50' }, { at: 0.75, kind: 'progress_75' }];
 
 export function useTokens() {
   const { tokens, page } = usePage();
@@ -122,11 +122,19 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const [reduced, setReduced] = useState(false);
   const formId = useRef('');
   const autoNext = useRef(false);
+  // Each coarse event (play, 25/50/75, complete) is sent once per VISIT, not once per page load: the kinds are kept in sessionStorage next to the visit id,
+  // so a reload, or a second player on the page, does not send them again (the numbers count visits that reached a step).
+  const sessKey = `vp-f-${page?.id || ''}`;
+  const savedKinds = () => { try { const v = JSON.parse(window.sessionStorage.getItem(sessKey) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const hasFired = (kind) => fired.current.has(kind) || savedKinds().includes(kind);
   const once = (kind, fn) => {
-    if (preview || fired.current.has(kind)) return;
+    if (preview || hasFired(kind)) return;
     fired.current.add(kind);
+    try { window.sessionStorage.setItem(sessKey, JSON.stringify([...new Set([...savedKinds(), kind])].slice(0, 12))); } catch { /* private mode: once per page load */ }
     fn?.(kind);
   };
+  const progress = useRef(newProgress());
+  const tabHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
   const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : '';
   // A picture or video link can carry a token ({{custom3}}, {{custom2}}), so every contact's personal link shows their own.
   // The result must still be a playable https video; an empty token or anything else falls back to the page video.
@@ -222,7 +230,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       closeEmbedWatch();
       if (ctaOn) setCtaShown(true);
       if (layer) setEnded(true);
-      if (!clips.active || clips.final) once('complete', () => handlers.onComplete?.(prov));
+      if ((!clips.active || clips.final) && completionCredited(hasFired, embedDur.current > 0)) once('complete', () => handlers.onComplete?.(prov));
     },
     onTime: (cur, duration) => {
       embedTime.current = cur; if (duration) embedDur.current = duration;
@@ -230,8 +238,8 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       if (layer || transcriptOn) setTime(Math.floor(cur * 4) / 4);
       if (ctaOn && cur >= ctaAt) setCtaShown(true);
       const end = duration > 0 ? Math.min(endAt || duration, duration) : endAt;
-      if (end > startAt) { const frac = (cur - startAt) / (end - startAt); MARKS.forEach((m) => { if (frac >= m.at) once(m.kind, (k) => handlers.onProgress?.(k, prov)); }); }
-      if (endAt && cur >= endAt) { embedCtl.current?.pause(); closeEmbedWatch(); once('complete', () => handlers.onComplete?.(prov)); return; }
+      stepProgress(progress.current, cur, startAt, end, { hidden: tabHidden() }).forEach((k) => once(k, () => handlers.onProgress?.(k, prov)));
+      if (endAt && cur >= endAt) { embedCtl.current?.pause(); closeEmbedWatch(); if (completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.(prov)); return; }
       const w = embedWatch.current;
       if (!w) embedWatch.current = { from: cur, last: cur };
       else if (cur < w.last || cur - w.last > 2.5) { closeEmbedWatch(); embedWatch.current = { from: cur, last: cur }; fire('embed_seek', { from: r1(w.last), to: r1(cur), provider: embed.provider }); }
@@ -346,14 +354,16 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
           // Progress (25/50/75%) counts over the part that plays: from the start time to the stop time (or the end).
           const known = !!v.duration && Number.isFinite(v.duration);
           const end = known ? Math.min(endAt || v.duration, v.duration) : endAt;   // a stop time past the video's real end counts to the real end
-          if (end > startAt) { const frac = (v.currentTime - startAt) / (end - startAt); MARKS.forEach((m) => { if (frac >= m.at) once(m.kind, handlers.onProgress); }); }
-          if (endAt && v.currentTime >= endAt) { v.pause(); once('complete', () => handlers.onComplete?.()); return; }
+          stepProgress(progress.current, v.currentTime, startAt, end, { hidden: tabHidden() }).forEach((k) => once(k, handlers.onProgress));
+          if (endAt && v.currentTime >= endAt) { v.pause(); if (completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.()); return; }
         }}
         onEnded={() => {
           if (ctaOn) setCtaShown(true);
           if (layer) setEnded(true);
-          if (!clips.active || clips.final) once('complete', () => handlers.onComplete?.());
+          const len = ref.current?.duration;
+          if ((!clips.active || clips.final) && completionCredited(hasFired, !!len && Number.isFinite(len))) once('complete', () => handlers.onComplete?.());
         }}
+        onSeeking={() => resetProgress(progress.current)}
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
       </video>}

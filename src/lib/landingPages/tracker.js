@@ -167,6 +167,7 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   const onPlaying = safe((e) => { if (isVideo(e.target)) { closeWatch(e.target); const t = e.target.currentTime || 0; watching.set(e.target, { from: t, last: t }); } });
   const onTime = safe((e) => {
     const v = e.target; if (!isVideo(v) || v.paused) return;
+    if (doc.visibilityState === 'hidden') { closeWatch(v); return; }   // a hidden tab is not watching: the stretch ends when the tab is hidden and a new one starts when it shows again
     const t = v.currentTime || 0; const w = watching.get(v);
     if (!w) { watching.set(v, { from: t, last: t }); return; }
     if (t < w.last || t - w.last > 2.5) { closeWatch(v); watching.set(v, { from: t, last: t }); return; }   // a jump, not watching
