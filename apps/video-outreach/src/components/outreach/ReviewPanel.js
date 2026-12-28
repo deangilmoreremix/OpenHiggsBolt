@@ -14,6 +14,7 @@ import { savedFor, hostGetters } from '../../lib/outreach/review/savedBusiness.j
 import { createReviewSync, emptyState, STATUS, statusText } from '../../lib/outreach/review/sync.js';
 import { createSupabaseRemote } from '../../lib/outreach/review/remote.js';
 import { mergeAll } from '../../lib/outreach/review/merge.js';
+import { approvalTrail } from '../../lib/outreach/review/trail.js';
 
 const TONE = { needs_review: 'border-amber-300/40 text-amber-200', approved: 'border-emerald-400/50 text-emerald-300', exception: 'border-red-400/50 text-red-300', overridden: 'border-sky-400/50 text-sky-300' };
 const ROWS = 100;
@@ -144,6 +145,20 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
     else if (status === 'approved' || status === 'overridden') setReviews(revoke(reviews(), row.ck, kind));
     else { const why = window.prompt(`${KIND_LABELS[kind]} is missing for ${labelOf(row.c)}. Go ahead without it? Say why (kept with the approval):`, ''); if (why !== null) { const r = override(reviews(), row.ck, kind, row.ctx[kind], { ...base, reason: why }); if (r.ok) setReviews(r.reviews); else window.alert(`Not saved: ${r.reason}.`); } }
   }
+  /** The compact approval trail of one prospect (what was approved / rejected / taken back, when, which research revision, the note, where a value came from). */
+  function trailBox(row) {
+    const groups = approvalTrail({ record: reviews()[row.ck], rec: recOf(row.c) });
+    if (!groups.length) return null;
+    const box = el('details', 'pb-2 text-[11px] text-white/60'); box.setAttribute('data-outreach-review-trail', String(row.c.id));
+    box.appendChild(el('summary', 'cursor-pointer text-white/70', `Approval history (${groups.reduce((n, g) => n + g.entries.length, 0)})`));
+    for (const g of groups) {
+      const ul = el('ul', 'ml-4 list-disc'); ul.setAttribute('data-outreach-review-trail-field', g.key);
+      ul.appendChild(el('li', 'list-none -ml-4 font-semibold text-white/75', g.label));
+      for (const line of g.lines) ul.appendChild(el('li', '', line));
+      box.appendChild(ul);
+    }
+    return box;
+  }
   function render() {
     ensureLoaded();
     const d = draft(); const root = card('Review and approve', 'Check what each prospect will get before you generate. Click an item to approve it, click again to take it back. Missing items ask you why before you go ahead.');
@@ -172,6 +187,7 @@ export function createReviewPanel({ getDraft, persist, rerender, ui, research, h
       const rec = recOf(r.c); const biz = st.businesses[r.bk];
       if (rec && biz && seedFromBusiness(rec, biz).applied.length) { const u = button('Use approved facts from before', { small: true }); u.title = 'Fill in values you already approved for this business in another campaign. Nothing you typed is replaced.'; u.addEventListener('click', () => { d.research = { ...d.research, [String(r.c.id)]: seedFromBusiness(rec, biz).rec }; setReviews(reviews()); }); line.appendChild(u); }
       list.appendChild(line);
+      const trail = trailBox(r); if (trail) list.appendChild(trail);
     }
     root.appendChild(list);
     if (rows.length > ROWS && !st.showAll) { const more = button(`Show all ${rows.length}`, { small: true }); more.addEventListener('click', () => { st.showAll = true; rerender(); }); root.appendChild(more); }
