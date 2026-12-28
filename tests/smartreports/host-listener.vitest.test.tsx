@@ -91,16 +91,15 @@ describe('SmartReports tab: messages from its frame', () => {
     window.removeEventListener('storyboard:send-to', on);
   });
 
-  it('video page: opens Video Pages with the https website in the box, and says so when there is none', async () => {
+  it('video page: opens Video Pages with the audit\'s text copy ready (a draft seed, nothing saved), and says so when there is no business name', async () => {
     const { send, container } = await mount();
-    const seen: unknown[] = []; const on = (e: Event) => seen.push((e as CustomEvent).detail);
+    const seen: Array<{ auditSeed?: { headline: string; sections: unknown[] }; website?: string }> = []; const on = (e: Event) => seen.push((e as CustomEvent).detail);
     window.addEventListener('video-pages:open', on);
     send(handoff('video-page'));
-    expect(seen).toEqual([{ website: 'https://acme.example/' }]);
-    send(handoff('video-page', body({ business: { name: 'No Site Co', website: '' } })));
     expect(seen).toHaveLength(1);
-    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/no https website/);
-    send(handoff('thumbnail')); expect(container.querySelector('[role="status"]')).toBeNull();   // the notice clears on the next success
+    expect(seen[0].auditSeed?.headline).toMatch(/Acme Plumbing/);
+    expect(seen[0]).not.toHaveProperty('website');   // the website is never read here: the person still picks a design and a video
+    send(handoff('thumbnail')); expect(container.querySelector('[role="status"]')).toBeNull();
     window.removeEventListener('video-pages:open', on);
   });
 

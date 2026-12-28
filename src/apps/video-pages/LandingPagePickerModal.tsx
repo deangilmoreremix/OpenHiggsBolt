@@ -17,6 +17,7 @@ import { useLibrarySync } from './useLibrarySync'
 import { createLibraryStore, templateToDraftConfig } from '@/src/lib/landingPages/enhance/library.js'
 import { sampleSections } from '@/src/lib/landingPages/sampleContent.js'
 import { createPage, updatePage, addContacts } from '@/src/lib/landingPages/api.js'
+import { applyAuditSeedToPuck, type AuditPageSeed } from '@/src/lib/smartreports/auditPage'
 import { publishErrorFor } from '@/src/lib/landingPages/enhance/publishing.js'
 import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
 import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
@@ -66,12 +67,14 @@ const OBJECTIVE_LABEL: Record<string, string> = { leads: 'Get leads', bookings: 
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
-export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect, website: initialWebsite, ownerId: ownerOverride }: {
+export default function LandingPagePickerModal({ video: initialVideo, onPick, onClose, openStudio, customers: given, preselect, website: initialWebsite, auditSeed, ownerId: ownerOverride }: {
   video: Video | null
   customers?: any[]
   preselect?: 'active' | 'all'
   /** Opens on "Create from website" with this address in the box (the person still presses Read my website). */
   website?: string
+  /** Copy from a SmartReports audit (text only). It fills the chosen design's headline and adds text sections; the page is saved only when the person presses Save, as a draft. */
+  auditSeed?: AuditPageSeed | null
   /** The signed-in owner's id. Normally read from Clerk; given only by the e2e harness, whose browser is signed out. */
   ownerId?: string | null
   onPick?: (p: PickedPage) => void
@@ -196,6 +199,13 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     const salesCopy = peekSalesHandoff('page-copy')
     let salesApplied: { copy: PageCopyHandoff; applied: string[] } | null = null
     if (salesCopy && cfg.puck) { const r = applyPageCopyToPuck(cfg.puck, salesCopy); if (r.applied.length) { cfg = { ...cfg, puck: r.data }; salesApplied = { copy: salesCopy, applied: r.applied } } }
+    // A SmartReports audit's copy (text only, labelled found vs recommended). It goes into the same design the person chose; nothing is saved until they press Save.
+    let auditApplied: string[] = []
+    if (auditSeed && !plain && cfg.puck) {
+      const r = applyAuditSeedToPuck(cfg.puck, auditSeed)
+      if (r.applied.length) { cfg = { ...cfg, puck: r.data, ...(auditSeed.accent ? { theme: { ...cfg.theme, accent: auditSeed.accent } } : {}) }; auditApplied = r.applied; applied = [...applied, ...r.applied.map((x) => `audit ${x}`)] }
+    }
+    void auditApplied
     data.current = cfg.puck || t?.puckData
     setSession((prev) => ({ cfg, applied, plain, site, n: (prev?.n || 0) + 1, baseline: cfg.puck, log: [], salesCopy: salesApplied }))
     setResume(null); setTemplateId(id); setError(''); setView('edit')
@@ -299,6 +309,11 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
 
         {view === 'grid' ? (
           <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 md:p-6">
+            {auditSeed ? (
+              <p data-audit-seed className={`${ui.panel} mb-4 text-xs text-white/70`}>
+                Copy from your SmartReports audit is ready: it will fill the headline and add {auditSeed.sections.length} text section{auditSeed.sections.length === 1 ? '' : 's'} to the design you choose. Add your own video or picture below, pick a design, and edit anything. Nothing is saved or published until you press Save, and Save makes a draft.
+              </p>
+            ) : null}
             {video ? (
               <div data-picked-media className={`${ui.panel} flex items-center gap-4 mb-4`}>
                 {/\.(png|jpe?g|webp|gif|avif)$/i.test(video.url.split('?')[0])
