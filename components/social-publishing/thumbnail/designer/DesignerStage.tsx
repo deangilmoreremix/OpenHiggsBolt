@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { clampLayer, hitTest, resizeLayer, rotationFromPointer, updateLayer, type DesignProject, type Handle, type Layer } from './model';
 import { boundsOf, expandToGroups, layersInRect, moveMany, rotateMany, scaleMany, type Box } from './groupOps';
 import { renderProject, type RenderAssets } from './render';
+import { SNAP_SCREEN_PX, snapMove, type Guide } from './snapGuides';
 import { useTemplateFonts } from './personalized/useTemplateFonts';
 
 const HANDLES: { handle: Handle; x: number; y: number; cursor: string }[] = [
@@ -42,6 +43,8 @@ export interface DesignerStageProps {
   onDeleteMany?: (ids: string[]) => void;
   /** The hand tool: a drag moves the view instead of selecting. Holding Space or the middle button does the same. */
   handTool?: boolean;
+  /** Snap a dragged layer to the canvas and to other layers (Alt held while dragging turns it off for that drag). Default on. */
+  snap?: boolean;
   onRedo: () => void;
 }
 
@@ -49,7 +52,7 @@ export interface DesignerStageProps {
 export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 4;
 
-export default function DesignerStage({ project, assets, selectedId, onSelect, onGestureStart, onChange, onDelete, onUndo, onRedo, onCopy, onPaste, zoom = 1, onZoomChange, multiIds = [], onMulti, onDeleteMany, handTool = false }: DesignerStageProps) {
+export default function DesignerStage({ project, assets, selectedId, onSelect, onGestureStart, onChange, onDelete, onUndo, onRedo, onCopy, onPaste, zoom = 1, onZoomChange, multiIds = [], onMulti, onDeleteMany, handTool = false, snap = true }: DesignerStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -63,6 +66,13 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
   // Pointer handlers read the latest project without being re-created on every drag step.
   const projectRef = useRef(project);
   useLayoutEffect(() => { projectRef.current = project; }, [project]);
+  // Alignment guides shown while a drag is pulled onto a line. They are drawn as an overlay (never on the canvas), so no export can contain them.
+  const [guides, setGuides] = useState<Guide[]>([]);
+  const snapThreshold = () => {
+    const r = wrapRef.current?.getBoundingClientRect();
+    const w = projectRef.current.width;
+    return (SNAP_SCREEN_PX * w) / (r?.width || w);
+  };
 
   const fonts = useTemplateFonts();
   useEffect(() => {
@@ -173,7 +183,17 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
       }
       if (mg.mode === 'marquee') { setMarquee({ x: Math.min(mg.start.x, pt.x), y: Math.min(mg.start.y, pt.y), w: Math.abs(dx), h: Math.abs(dy) }); return; }
       if (!mg.ids.length) return;
-      if (mg.mode === 'move') onChange(moveMany(mg.project, mg.ids, dx, dy));
+      if (mg.mode === 'move') {
+        let moved = moveMany(mg.project, mg.ids, dx, dy);
+        const ids = mg.ids;
+        if (snap && !e.altKey) {
+          const b = boundsOf(moved.layers.filter((l) => ids.includes(l.id) && !l.hidden));
+          const sn = b ? snapMove(mg.project, ids, b, snapThreshold()) : null;
+          if (sn && (sn.dx || sn.dy)) moved = moveMany(mg.project, ids, dx + sn.dx, dy + sn.dy);
+          setGuides(sn ? sn.guides : []);
+        } else setGuides([]);
+        onChange(moved);
+      }
       else if (mg.mode === 'rotate' && mg.box) {
         const a = Math.atan2(pt.y - (mg.box.y + mg.box.h / 2), pt.x - (mg.box.x + mg.box.w / 2));
         let deg = ((a - (mg.angle0 ?? 0)) * 180) / Math.PI;
@@ -202,13 +222,20 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
       onGestureStart(); // one undo step per gesture, recorded when it really changes something
     }
     let next: Layer;
-    if (g.mode === 'move') next = clampLayer(p, { ...g.orig, x: g.orig.x + dx, y: g.orig.y + dy } as Layer);
+    if (g.mode === 'move') {
+      next = clampLayer(p, { ...g.orig, x: g.orig.x + dx, y: g.orig.y + dy } as Layer);
+      const b = snap && !e.altKey ? boundsOf([next]) : null;
+      const sn = b ? snapMove(p, [g.orig.id], b, snapThreshold()) : null;
+      if (sn && (sn.dx || sn.dy)) next = clampLayer(p, { ...next, x: next.x + sn.dx, y: next.y + sn.dy } as Layer);
+      setGuides(sn ? sn.guides : []);
+    }
     else if (g.mode === 'resize') next = resizeLayer(g.orig, g.handle, dx, dy, { keepAspect: g.orig.kind === 'image' || e.shiftKey });
     else next = { ...g.orig, rotation: rotationFromPointer(g.orig, pt.x, pt.y, e.shiftKey ? 15 : 0) } as Layer;
     onChange(updateLayer(p, g.orig.id, { x: next.x, y: next.y, w: next.w, h: next.h, rotation: next.rotation }));
   };
 
   const endGesture = (e: React.PointerEvent<HTMLDivElement>) => {
+    setGuides([]);
     const mg = multiGesture.current;
     multiGesture.current = null;
     if (panView.current) { panView.current = null; setPanning(false); }
@@ -331,6 +358,12 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
             ))}
           </div>
         )}
+        {guides.map((g) => (
+          <div key={`${g.axis}-${g.at}`} aria-hidden data-testid="snap-guide" data-axis={g.axis} className="pointer-events-none absolute"
+            style={g.axis === 'x'
+              ? { left: pct(g.at, project.width), top: pct(g.from, project.height), height: pct(g.to - g.from, project.height), width: 0, borderLeft: '1px solid #ff4fd8' }
+              : { top: pct(g.at, project.height), left: pct(g.from, project.width), width: pct(g.to - g.from, project.width), height: 0, borderTop: '1px solid #ff4fd8' }} />
+        ))}
         {marquee && <div aria-hidden data-testid="marquee" className="pointer-events-none absolute" style={{ left: pct(marquee.x, project.width), top: pct(marquee.y, project.height), width: pct(marquee.w, project.width), height: pct(marquee.h, project.height), border: '1px solid #22d3ee', background: 'rgba(34,211,238,0.12)' }} />}
         {selected && editable && !isMulti && (
           <div
