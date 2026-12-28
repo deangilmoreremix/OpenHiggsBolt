@@ -203,7 +203,7 @@ export interface DispatchDeps {
 }
 
 /** Decodes a WAV blob to mono samples with the browser's decoder. */
-export async function decodeWavToMono(wav: Blob, Ctx: typeof AudioContext = globalThis.AudioContext): Promise<SpeechAudio> {
+export async function decodeWavToMono(wav: Blob, Ctx: typeof AudioContext = globalThis.AudioContext || (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext as typeof AudioContext): Promise<SpeechAudio> {
   if (!Ctx) throw new Error('This browser cannot decode audio.')
   const ctx = new Ctx()
   try {
@@ -239,6 +239,10 @@ export async function dispatchSpeech(req: SpeechRequest, deps: DispatchDeps = {}
   const ok = checkChoice(req)
   if (!ok.ok) throw new Error(ok.reason)
   const def = DEFS[req.provider as ProviderId]
+  // Say so before anything is downloaded; a missing capability never switches to another (or a paid) engine.
+  if (req.provider !== 'kokoro') {
+    if (typeof WebAssembly === 'undefined') throw new Error(`${def.label} needs WebAssembly, which this browser does not offer. Nothing was downloaded and no other voice (paid or free) was used. Try a current Chrome, Edge, Firefox or Safari.`)
+  }
   await releaseEnginesExcept(req.provider, deps)
   resident.add(req.provider as ProviderId)
   const speed = Math.min(def.speed[1], Math.max(def.speed[0], req.speed ?? 1))

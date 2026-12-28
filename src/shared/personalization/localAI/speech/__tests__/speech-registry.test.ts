@@ -1,5 +1,5 @@
 // The speech registry is the single source the Spoken personalization panel uses: language list, voices, model state, automatic choice, fallback policy.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import * as R from '../speechRegistry'
 
 const store = (o: Record<string, string> = {}) => ({ getItem: (k: string) => o[k] ?? null, setItem: (k: string, v: string) => { o[k] = v } })
@@ -53,5 +53,20 @@ describe('fallback policy', () => {
   })
   it('the engine card is built from the definition', () => {
     expect(R.providerCard('piper', 'en_US-ryan-medium', store())).toMatchObject({ provider: 'piper', free: true, downloadState: 'not-downloaded', languages: 34 })
+  })
+})
+
+describe('unsupported browser capabilities are reported before anything is downloaded', () => {
+  const req = { provider: 'piper', voice: 'en_US-ryan-medium', language: 'en', text: 'Hi' }
+  it('no WebAssembly: a clear message, no download, no other engine', async () => {
+    const piper = vi.fn()
+    vi.stubGlobal('WebAssembly', undefined)
+    try {
+      await expect(R.dispatchSpeech(req, { piper: { generate: piper } as never })).rejects.toThrow(/needs WebAssembly.*Nothing was downloaded.*no other voice \(paid or free\)/)
+    } finally { vi.unstubAllGlobals() }
+    expect(piper).not.toHaveBeenCalled()
+  })
+  it('no AudioContext: the decoder says so plainly (and uses webkitAudioContext when that is all there is)', async () => {
+    await expect(R.decodeWavToMono(new Blob([new Uint8Array(4)]), undefined as never)).rejects.toThrow(/cannot decode audio/)
   })
 })
