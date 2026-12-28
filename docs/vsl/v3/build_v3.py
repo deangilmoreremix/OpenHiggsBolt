@@ -264,7 +264,7 @@ EXTRA = [
     # Generated b-roll (MuAPI seedance-pro-t2v-fast, 720p, 5 s each, no on-screen text asked for). One line each, placed on the narration words:
     ("hf_a", 98.70, 103.88, "gen_a.mp4", 0.0),    # "they might not say it, but you become easy to replace": exhausted editor, phone buzzing with client notifications
     ("hf_a", 103.88, 109.05, "gen_b.mp4", 0.0),   # "multiply that by three clients, five clients, ten ... more clients should mean more money": notifications stacking up
-    ("hf_a", 109.05, 111.30, "gen_c.mp4", 1.0),   # "more tabs": a screen crammed with browser windows (weakest shot, kept short)
+    ("hf_a", 109.05, 111.30, "gen_c.mp4", 1.0),   # "more tabs": a monitor buried under dozens of overlapping browser windows (regenerated, run 39)
     ("hf_a", 111.30, 114.30, "gen_d.mp4", 1.7),   # "more late nights, more Sunday night rendering": 2 a.m. desk, progress bar, clock, face in hands
     ("hf_c", 35.5, 41.7, "muapi_price.mp4", 1.5),         # "Generation runs on your own MUAPI key": Academy lesson table (muapi /sync-lipsync at about $0.50 per clip); source offset 1.5 s skips the page top
     ("hf_c", 114.13, 117.41, "cta_button.mp4", 7.7),     # "Click the button on this page": landing page, hovering the Personalize a Business button

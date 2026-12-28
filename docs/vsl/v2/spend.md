@@ -40,3 +40,4 @@
 | 36 | VSL v3 shot B "phone, message notifications stacking up" (97-106 s); quoted $0.15 | seedance-pro-t2v-fast | $0.15 | $10.70 |
 | 37 | VSL v3 shot C "laptop crammed with browser tabs" (107-114 s); quoted $0.15 | seedance-pro-t2v-fast | $0.15 | $10.85 |
 | 38 | VSL v3 shot D "2 a.m. desk, progress bar, clock, face in hands" (107-114 s); quoted $0.15; balance after all four $18.61 | seedance-pro-t2v-fast | $0.15 | $11.00 |
+| 39 | VSL v3 shot C replaced: "monitor buried under dozens of overlapping browser windows and a crowded tab bar" (109-111 s), generated after the owner approved the $0.15; quoted $0.15; balance $18.61 to $18.46 | seedance-pro-t2v-fast | $0.15 | $11.15 |
