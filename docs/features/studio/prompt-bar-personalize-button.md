@@ -4,7 +4,7 @@ area: studio
 status: live
 added: 2026-12-13
 pr: deangilmoreremix/OpenHiggsBolt#385
-route: Studio > (Workflows, SmartWarmupAI, SmartChat, SmartReports, SmartSales, Video Outreach, AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, AI Micro Drama, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
+route: Studio > (AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, AI Micro Drama, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
 code:
   - src/shared/personalization/studioEntry.ts
   - components/PersonalizeVideoAction.js
@@ -49,11 +49,12 @@ inside its own frame and keeps its "Add to Video Page" on frames.
 ## Where in the app
 The prompt bar of each studio. Image and Video Studio hand over the uploaded reference first, otherwise the newest result.
 
-Studios with no prompt bar (Workflows, SmartWarmupAI, SmartChat, SmartReports, SmartSales, Video Outreach, AI Apps) show
+AI Apps shows
 Personalize and "Video page" in the app header (`LatestCreationPersonalize`, `LatestCreationVideoPage`, rendered by
 `StandaloneShell`). The Brand Studio landing ("New Brand") page shows both under the form.
 
-No header buttons, on purpose: Library, Audio, Agents, SmartAgentSDR, GO-Viral, SmartDownloader and Edit's tool gallery.
+No header buttons, on purpose: Library, Audio, Agents, Workflows, SmartChat, SmartWarmupAI, SmartReports, SmartSales,
+Video Outreach, SmartAgentSDR, GO-Viral, SmartDownloader and Edit's tool gallery.
 Lip Sync Studio has neither button. AI Micro Drama has both in its prompt bar (newest finished drama, if any).
 SmartDownloader has them on each completed video, with "Watch" opening the Library's video viewer (see
 `media-downloader-opengrab.md`).

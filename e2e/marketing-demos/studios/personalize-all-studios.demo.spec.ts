@@ -7,12 +7,6 @@ import { dismissModals } from '../helpers/demo';
 // with an empty library it asks for a file. Local only (dev auth bypass, mocked MuAPI), no credit spent:
 //   npx playwright test -c playwright.studio-demos.config.ts personalize-all-studios
 const NO_PROMPT_BAR_TABS = [
-  'workflows',
-  'smartwarmupai',
-  'video-outreach',
-  'smartchat',
-  'smartreports',
-  'smartsales',
   'apps',
   'brand-studio',
 ];
@@ -37,7 +31,7 @@ for (const tab of NO_PROMPT_BAR_TABS) {
   });
 }
 
-test('workflows: with a saved video in the library the button opens the Personalization modal', async ({ page, context }) => {
+test('apps: with a saved video in the library the button opens the Personalization modal', async ({ page, context }) => {
   test.setTimeout(300_000);
   await installDemoMocks(context, page, { resultKind: 'image' });
   await page.route('**/api/generations', (route) =>
@@ -52,7 +46,7 @@ test('workflows: with a saved video in the library the button opens the Personal
         })
       : route.continue(),
   );
-  await page.goto(`${DEMO_ORIGIN}/studio/workflows`);
+  await page.goto(`${DEMO_ORIGIN}/studio/apps`);
   await dismissModals(page);
   const button = page.locator('[data-testid="studio-personalize-toolbar-button"]').first();
   await expect(button).toHaveAttribute('title', 'Open the Personalization modal', { timeout: 120_000 });
