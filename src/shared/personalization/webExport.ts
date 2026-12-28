@@ -46,6 +46,7 @@ import {
   type WebExportPlan,
   type WebRenderCodecSupport,
 } from './finalOutput'
+import { withWorkerBlobCleanup } from './workerBlobCleanup'
 
 
 /** Video codecs the export engine can ask the renderer for. */
@@ -91,6 +92,11 @@ export interface WebExportOptions {
   gif?: boolean
   /** Make an animated WebP instead (same frames and limits as the GIF, see `gifExport.ts` / `webpAnim.ts`). */
   webp?: boolean
+  /**
+   * WebM with an alpha channel: the picture behind your layers (footage, backdrop colour, dim) is left transparent, so only text, logos and shapes are in the file.
+   * Forces VP9 (or VP8) in WebM; the footage's own sound is not included (it belongs to the hidden footage). Not available with library animations.
+   */
+  transparent?: boolean
 }
 
 /** The renderer's video quality presets, lowest to highest bitrate. */
@@ -171,6 +177,7 @@ type LoadedWebRenderer = {
     muted: boolean
     scale?: number
     videoBitrate?: WebExportQuality
+    transparent?: boolean
     /** Container metadata tags; the credits for openly licensed media go in `description` (or null for none). */
     metadata?: { description?: string } | null
     licenseKey: string
@@ -476,13 +483,17 @@ async function exportPersonalizedVideoPrepared(
 
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
-  const inputProps = await rasterizeSvgImages(rawInputProps)
+  const rasterized = await rasterizeSvgImages(rawInputProps)
+  const transparent = options.transparent === true
+  const inputProps = transparent ? { ...rasterized, transparent: true } : rasterized
   const settings = inputProps.settings
   // Library animations are drawn by a second pass: the first pass stays full size (the animations are laid out on it), and the
   // customer's size and quality are applied to the FINAL file by that second pass. Without animations they apply to the only pass.
   const withLibrary = hasLibraryAnimations(settings)
   const finalScale = clampExportScale(options.scale)
   const scale = withLibrary ? 1 : finalScale
+  if (transparent && withLibrary) return { ok: false, reason: 'unsupported-codec', error: 'A transparent video cannot include library animations (they are drawn by a second pass that has no alpha). Remove them or turn transparency off.' }
+  if (transparent && options.videoCodec && options.videoCodec !== 'vp8' && options.videoCodec !== 'vp9') return { ok: false, reason: 'unsupported-codec', error: 'Transparent video needs WebM (VP9 or VP8), and MP4 (H.264) has no alpha channel.' }
   const chosenQuality = options.videoBitrate && WEB_EXPORT_QUALITIES.includes(options.videoBitrate) ? options.videoBitrate : null
   // The first pass of a library export is an intermediate that gets encoded again: it keeps the renderer's default quality.
   const quality = withLibrary ? null : chosenQuality
@@ -538,7 +549,7 @@ async function exportPersonalizedVideoPrepared(
   const plan = chooseWebExportProfile({
     video: codecSupport.video,
     audio: codecSupport.audio,
-    requestedVideoCodec: options.videoCodec ?? null,
+    requestedVideoCodec: options.videoCodec ?? (transparent ? 'vp9' : null),
     requestedAudioCodec: options.audioCodec ?? null,
   })
   if (plan.error) {
@@ -555,6 +566,7 @@ async function exportPersonalizedVideoPrepared(
       height: evenDimension(settings?.height ?? 0),
       ...(scale < 1 ? { scale } : {}),
       ...(quality ? { videoBitrate: quality } : {}),
+      ...(transparent ? { transparent: true } : {}),
       muted: plan.muted,
     })
   } catch (error) {
@@ -608,7 +620,7 @@ async function exportPersonalizedVideoPrepared(
   // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
   const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
   try {
-    const result = await withTextShadowAlphaFix(() => renderer.renderMediaOnWeb({
+    const result = await withWorkerBlobCleanup(() => withTextShadowAlphaFix(() => renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
@@ -621,6 +633,7 @@ async function exportPersonalizedVideoPrepared(
       },
       ...(scale < 1 ? { scale } : {}),
       ...(quality ? { videoBitrate: quality } : {}),
+      ...(transparent ? { transparent: true } : {}),
       inputProps,
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
@@ -635,7 +648,7 @@ async function exportPersonalizedVideoPrepared(
         // With library animations a second pass follows, so this pass fills the first 70% of the bar.
         onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
       },
-    }))
+    })))
     const blob = await result.getBlob()
     if (withLibrary) {
       // The animations run in the studio's sandboxed export page: render them over the finished video (and around it, for intros and outros).

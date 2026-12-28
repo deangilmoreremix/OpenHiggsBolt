@@ -76,7 +76,7 @@ import { usesWordEntrance, staggerModeFor } from '../preview/motion'
 import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, patchTypography, textGroupOpacity } from '../preview/textTypography'
 import { TextOpacityGroup } from '../preview/TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, TEXT_SHADOW, textAlignFor } from '../preview/textStyle'
-import { hasMixedDirection, isRtlText } from '../preview/textLayout'
+import { hasMixedDirection, isRtlText, paragraphGapBefore } from '../preview/textLayout'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
 import { getRemotionDesignTemplate } from '../templates'
 import type {
@@ -967,9 +967,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       >
                         <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
                           {layer.typography?.outline && box.lines && box.lines.length > 0 ? (
-                            <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSize} pillStyle={ctaPillStyle({ background: '#000', color: '#000', fontSizePx: box.fontSize, fontFamily: layer.fontFamily, typography: layer.typography })} lines={box.lines} defaultShadow="none" rows={() => box.lines!.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)} />
+                            <StrokedCtaLabel typography={layer.typography} fontSizePx={box.fontSize} pillStyle={ctaPillStyle({ background: '#000', color: '#000', fontSizePx: box.fontSize, fontFamily: layer.fontFamily, typography: layer.typography })} lines={box.lines} paragraphStarts={box.paragraphStarts} paragraphGapPx={box.paragraphGap} defaultShadow="none" rows={() => box.lines!.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) } : {}) }}>{line}</div>)} />
                           ) : box.lines && box.lines.length > 0
-                            ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                            ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, li) } : {}) }}>{line}</div>)
                             : text}
                         </TextOpacityGroup>
                       </span>
@@ -993,6 +993,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           fontSizePx: box.fontSize,
                           color,
                           fontFamily: layer.fontFamily,
+                          fontWeight: layer.typography?.fontWeight,
+                          fontStyle: layer.typography?.italic ? 'italic' : undefined,
                           align: stageAlign,
                           singleLine: isSingleLineBox(box.width, compW * factor),
                           rtl: isRtlText(text),
@@ -1002,7 +1004,18 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       }
                       const rows = (decorative: boolean, stroke?: (t: string) => ReactNode) =>
                         box.lines && !repeatsName && stageAlign !== 'justify'
-                          ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap' }}>{line || '\u00A0'}</div>)
+                          ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap', ...(paragraphGapBefore(box.paragraphStarts, box.paragraphGap, i) ? { marginTop: paragraphGapBefore(box.paragraphStarts, box.paragraphGap, i) } : {}) }}>{line || '\u00A0'}</div>)
+                          : stageAlign === 'justify' && !repeatsName && /[\r\n]/.test(text)
+                            // Justified text: each paragraph is a block of its own (natural wrapping and justification inside it), with the gap above all but the first, as the composition draws it.
+                            ? text.replace(/\r\n?/g, '\n').split('\n').map((para, pi) => (
+                                <div key={pi} style={pi > 0 && box.paragraphGap ? { marginTop: box.paragraphGap } : undefined}>
+                                  {!para.trim() ? '\u00A0' : strokeUnits
+                                    ? para.trim().split(/\s+/).filter(Boolean).map((word, i) => (
+                                        <Fragment key={i}>{i > 0 ? ' ' : null}<span style={hasMixedDirection(text) ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></Fragment>
+                                      ))
+                                    : para}
+                                </div>
+                              ))
                           : strokeUnits
                             ? text.trim().split(/\s+/).filter(Boolean).map((word, i) => (
                                 <Fragment key={i}>{i > 0 ? ' ' : null}<span style={hasMixedDirection(text) ? { position: 'relative' } : { display: 'inline-block', position: 'relative' }}>{stroke ? stroke(word) : null}{word}</span></Fragment>
@@ -1011,7 +1024,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       return (
                         <TextOpacityGroup opacity={repeatsName ? undefined : textGroupOpacity(layer.typography)}>
                           {strokeRows && layer.typography && box.lines ? (
-                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
+                            <OutlineStrokeUnderlay typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} lines={box.lines} paragraphStarts={box.paragraphStarts} paragraphGapPx={box.paragraphGap} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{rows(true)}</OutlineStrokeUnderlay>
                           ) : strokeUnits && layer.typography ? (
                             <OutlineStrokeUnderlay units mixed={hasMixedDirection(text)} typography={layer.typography} fontSizePx={box.fontSize} widthPx={box.width} hostStyle={stageStyle} rtl={isRtlText(text)} defaultShadow={TEXT_SHADOW}>{(stroke) => rows(true, stroke)}</OutlineStrokeUnderlay>
                           ) : !repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (
@@ -1644,6 +1657,22 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             <option value="">Any (fit automatically)</option>
                             {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
                           </select>
+                        </div>
+                        <div>
+                          <label style={labelStyle} htmlFor={controlId('rotation')}>Rotation (degrees)</label>
+                          <input
+                            id={controlId('rotation')}
+                            data-testid="text-rotation"
+                            aria-label="Rotation"
+                            type="number"
+                            min={-180}
+                            max={180}
+                            step={1}
+                            value={Math.round(selected.rotation ?? 0)}
+                            disabled={Boolean(selected.locked)}
+                            onChange={(event) => { const v = Number(event.target.value); if (Number.isFinite(v)) commitRotation(selected, v) }}
+                            style={{ ...inputStyle, minHeight: 34 }}
+                          />
                         </div>
                       </>
                     )}

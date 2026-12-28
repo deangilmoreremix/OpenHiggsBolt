@@ -321,6 +321,11 @@ export interface PreviewInputProps {
    * Lets text scrims scale with how bright the footage is behind the text. Absent = default strength.
    */
   lumaSamples?: import('./placement/types').LumaSample[]
+  /**
+   * Export only (WebM with alpha): leave the picture transparent behind your layers: no footage, no backdrop colour, no dim. Absent = false,
+   * the composition renders exactly as it always has.
+   */
+  transparent?: boolean
 }
 
 export const DEFAULT_PREVIEW_FPS = 30
