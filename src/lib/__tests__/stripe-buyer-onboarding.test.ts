@@ -2,10 +2,11 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { findClerkUserIdByEmail, inviteBuyer, type ClerkLike } from '../buyerOnboarding';
 import { entitlementsForProduct } from '../stripeProductEntitlements';
 
-function fakeClerk(users: string[] = [], failInvite = false) {
+/** `users`: an id whose a@b.com is verified, or the account as Clerk would return it. */
+function fakeClerk(users: (string | ClerkUser)[] = [], failInvite = false) {
   const invites: any[] = [];
   const client: ClerkLike = {
-    users: { getUserList: async () => ({ data: users.map((id) => ({ id })) }) },
+    users: { getUserList: async () => ({ data: users.map((u) => (typeof u === 'string' ? account(u, 'a@b.com', 'verified') : u)) }) },
     invitations: {
       createInvitation: async (p) => {
         if (failInvite) throw new Error('boom');
@@ -16,6 +17,12 @@ function fakeClerk(users: string[] = [], failInvite = false) {
   };
   return { client, invites };
 }
+
+type ClerkUser = { id: string; emailAddresses: { emailAddress: string; verification: { status: string } | null }[] };
+const account = (id: string, emailAddress: string, status?: string): ClerkUser => ({
+  id,
+  emailAddresses: [{ emailAddress, verification: status ? { status } : null }],
+});
 
 describe('Stripe product -> access', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -37,6 +44,24 @@ describe('Stripe buyer -> Clerk', () => {
   it('finds an existing account by email', async () => {
     expect(await findClerkUserIdByEmail('a@b.com', fakeClerk(['user_1']).client)).toBe('user_1');
     expect(await findClerkUserIdByEmail('a@b.com', fakeClerk([]).client)).toBeNull();
+  });
+
+  it.each(['unverified', 'failed', 'expired', 'transferable', undefined])(
+    'ignores an account that only claims the address (status %s)',
+    async (status) => {
+      expect(await findClerkUserIdByEmail('a@b.com', fakeClerk([account('user_claim', 'a@b.com', status)]).client)).toBeNull();
+    },
+  );
+
+  it('needs the verification on the matching address, not on another one', async () => {
+    const user = account('user_claim', 'a@b.com', 'unverified');
+    user.emailAddresses.push({ emailAddress: 'mine@b.com', verification: { status: 'verified' } });
+    expect(await findClerkUserIdByEmail('a@b.com', fakeClerk([user]).client)).toBeNull();
+  });
+
+  it('finds the account that proved the address, after one that did not, ignoring case', async () => {
+    const { client } = fakeClerk([account('user_claim', 'a@b.com', 'unverified'), account('user_real', 'A@B.com', 'verified')]);
+    expect(await findClerkUserIdByEmail('a@b.com', client)).toBe('user_real');
   });
 
   it('emails a Clerk invitation to a new buyer, once', async () => {
