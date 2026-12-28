@@ -24,7 +24,7 @@ export const RESERVED_SLUGS = Object.freeze([
   'notifications', // app/notifications is a top-level route: supabase/migrations/20261217000000_reserve_notifications_slug.sql,
   'smartwarmupai-app', 'smartwarmupai-help', 'smartsocial', 'smartsocial-demo', 'social', 'smartsales-ort', 'social-preview',
   'smartchat-demo', // app/smartchat-demo is a top-level route: supabase/migrations/20261224000000_reserve_smartchat_demo_slug.sql
-  'outcomes', 'smartchat', 'smartviddownloader-help', // top-level app/ and public/ routes: supabase/migrations/20261227000000_reserve_outcomes_slug.sql
+  'outcomes', 'smartchat', 'smartviddownloader-help', 'licenses', 'vendor', // top-level app/ and public/ routes: supabase/migrations/20261227000000_reserve_outcomes_slug.sql
 ]);
 export const VISIBILITY = Object.freeze(['public', 'unlisted', 'private']);
 
