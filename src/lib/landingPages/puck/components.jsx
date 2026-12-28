@@ -393,6 +393,18 @@ export function advancedFields(fields, o = {}) {
   return normalizeFields(base);
 }
 
+/** Visitor-facing text for a failed lead send. Never echoes server internals; MISSING_FIELD carries the owner's own field label. */
+export function leadErrorText(res) {
+  if (res?.code === 'MISSING_FIELD') return res.error || 'Please fill in the required boxes.';
+  if (res?.code === 'CONSENT') return 'Please accept the consent notice to continue.';
+  if (res?.status === 429 || res?.code === 'RATE_LIMITED') return 'Too many attempts. Please wait a few minutes and try again.';
+  if (res?.code === 'BAD_EMAIL') return 'Enter a valid email.';
+  if (res?.code === 'NETWORK') return 'Could not reach the server. Check your connection and try again; nothing was sent twice.';
+  return 'Could not send. Please try again.';
+}
+// Off-screen (not display:none, so bots still fill it); hidden from people and screen readers.
+const HONEYPOT_STYLE = { position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' };
+
 function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 'Thanks!', privacy, fields: ownFields = DEFAULT_FIELDS, o, onDone }) {
   const { handlers, preview, tokens, page } = usePage();
   // Questions chosen in the "Form and scoring" panel are asked after the form's own boxes, unless the form already asks that key. Pages with none render as before.
@@ -410,6 +422,9 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
   const [errors, setErrors] = useState({});
   const submissionId = useRef('');
   const formEl = useRef(null);
+  const honeypot = useRef(null);
+  const [consent, setConsent] = useState(false);
+  const consentNotice = String(page?.consent?.notice ?? page?.config?.consent?.notice ?? '').trim();
   const valueOf = (f) => (typed[f.key] !== undefined ? typed[f.key] : prefillFor(f.key, tokens) || '');
   const answers = Object.fromEntries(defs.map((f) => [f.key, valueOf(f)]));
   // Boxes the personal link already answers (name, company...) are not asked again; their values still go in the submission.
@@ -427,14 +442,15 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     );
   }
   const finish = async (data, sendFields) => {
+    if (state.status === 'sending') return;   // double click while the first send is pending
     setState({ status: 'sending', error: '' });
     // Saved the way the timeline's List Builder / Lead Generator saves: answers keyed by the box tokens, with the form's kind.
     if (!submissionId.current) submissionId.current = makeSubmissionId();
     const kind = leadKindFor(o.kind);
-    const meta = advanced ? leadMeta(kind, submissionId.current) : { kind };
+    const meta = { ...(advanced ? leadMeta(kind, submissionId.current) : { kind, submissionId: submissionId.current }), ...(honeypot.current?.value ? { honeypot: honeypot.current.value } : {}), ...(consentNotice ? { consent } : {}) };
     const answerMap = Object.fromEntries(sendFields.map((f) => [f.key, String(data[f.key] ?? '')]));
     const res = await (handlers.onLead?.(tokenAnswers(sendFields, data), meta) ?? { error: 'Form is not available' });
-    if (res?.error) { setState({ status: 'idle', error: 'Could not send. Please try again.' }); return; }
+    if (res?.error) { setState({ status: 'idle', error: leadErrorText(res) }); return; }
     const chosen = afterSubmitPlan(o, root, answerMap);
     setPicked(chosen);
     setState({ status: 'done', error: '' });
@@ -446,6 +462,8 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
   const onSubmit = async (e) => {
     e.preventDefault();
     if (preview) { setState({ status: 'idle', error: 'Preview only: nothing is sent.' }); return; }
+    if (state.status === 'sending') return;
+    if (consentNotice && !consent) { setState({ status: 'idle', error: leadErrorText({ code: 'CONSENT' }) }); return; }
     if (advanced) {
       if (at < steps.length - 1) { next(); return; }
       const all = validateAnswers(defs, answers);
@@ -460,7 +478,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
       return;
     }
     const data = {};
-    new FormData(e.currentTarget).forEach((v, k) => { data[k] = String(v); });
+    new FormData(e.currentTarget).forEach((v, k) => { if (k !== 'website' && k !== 'pk-consent') data[k] = String(v); });
     known.forEach((k) => { data[k] = prefillFor(k, tokens); });   // boxes the personal link answered are not shown but are still sent
     await finish(data, fields);
   };
@@ -475,7 +493,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
   const shown = advanced ? (steps[at]?.fields || []) : fields.filter((f) => !known.has(f.key));
   const last = !advanced || at >= steps.length - 1;
   return (
-    <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind} ref={formEl} noValidate={advanced || undefined}>
+    <form className="pk-form" onSubmit={onSubmit} data-kind={o.kind} ref={formEl} noValidate={advanced || undefined} onInvalidCapture={(e) => setState({ status: 'idle', error: e.target.validationMessage || 'Please check this box.' })}>
       {title ? <AccentText as="h2" className="pk-form-title" text={title} /> : null}
       {subtitle ? <p className="pk-form-sub">{t(subtitle)}</p> : null}
       {o.pointer && !preview ? <PointerHint text={o.pointerText} seconds={o.pointerSeconds} /> : null}
@@ -522,6 +540,13 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
           </label>
         );
       })}
+      <div aria-hidden="true" style={HONEYPOT_STYLE}><input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
+      {consentNotice && last ? (
+        <label className="pk-field pk-field--check" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <input type="checkbox" name="pk-consent" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <span>{consentNotice}</span>
+        </label>
+      ) : null}
       {!advanced
         ? <button type="submit" className="pk-btn pk-btn--primary" disabled={state.status === 'sending'} style={o.buttonColor ? { background: o.buttonColor, borderColor: o.buttonColor } : undefined}>{t(submitLabel)}</button>
         : (

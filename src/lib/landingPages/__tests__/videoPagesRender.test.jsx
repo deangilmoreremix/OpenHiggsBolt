@@ -390,7 +390,7 @@ describe('multi-step and conditional lead form', () => {
     const { root } = mount(ctx({ handlers: { onLead } }), {}, <LeadForm fields={[{ key: 'name', label: 'Name', type: 'text' }]} />);
     expect(root.querySelector('.pk-steps-progress')).toBeNull();
     await act(async () => { root.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
-    expect(onLead).toHaveBeenCalledWith({}, { kind: 'lead-form' });
+    expect(onLead).toHaveBeenCalledWith({}, { kind: 'lead-form', submissionId: expect.any(String) });
   });
 });
 

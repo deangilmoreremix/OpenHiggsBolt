@@ -202,3 +202,20 @@ Repaired / added:
 
 Files to port to remix-new-editor: the four source files above plus the test.
 Deployment dependencies: the public form client must render a hidden `website` input and send `consent` for the server checks to engage (server is backward compatible). No migration needed; `submission_id`/`attribution` columns from migration 20261210120000 still enable idempotency (soft-degrades without it).
+
+## Task 06 client wiring
+
+Wires the Task 06 server rules (honeypot, consent, required fields, CTA presets) into the browser. Verified with Vitest/jsdom only (`__tests__/t06ClientWiring.test.jsx`); no real browser run yet.
+
+- Lead form (`LeadFormBody`): off-screen `website` honeypot (aria-hidden, tabindex -1, autocomplete off) sent as `website`; consent checkbox when `page.consent.notice` is set, sent as `consent`; constraint validation text shown in the status line; double-submit guard; one `submissionId` per form instance reused on retry; `leadErrorText` maps MISSING_FIELD / CONSENT / 429 / network / other to safe messages.
+- CTA presets: `ctaPresets.js` (pure helpers using `CTA_PRESETS`, `ctaHref`), `CtaPresetFields.jsx` (Hero `buttons` editor, CtaBar type field + `resolveCtaBar`), `CtaBarPicker.jsx` (lazy, editor only). Existing saved buttons are unchanged (no preset = "Custom").
+- Golden render hashes re-blessed because every public form now contains the honeypot (`WRITE_GOLDEN=now` for publicPageGolden).
+
+Files to port to remix-new-editor:
+- `src/lib/landingPages/puck/components.jsx` (LeadFormBody, leadErrorText, HONEYPOT_STYLE)
+- `src/lib/landingPages/puck/ctaPresets.js`, `CtaPresetFields.jsx`, `CtaBarPicker.jsx`, `config.jsx` (Hero `buttons`, CtaBar `ctaPreset` + `resolveData`)
+- `src/lib/landingPages/api.js` (`submitPageLead` sends `website`, `consent`)
+- `app/p/[slug]/PublicPage.tsx`, `app/p/[slug]/page.tsx` (pass `consent.notice`, send honeypot/consent, return `code`/`status` on errors)
+- Tests: `__tests__/t06ClientWiring.test.jsx`, edited `formOptions.test.jsx`, `videoPagesRender.test.jsx`, `publicPageGolden.test.jsx`, fixtures `publicPageRender.json`, `unchangedRender.json`.
+
+Needs a browser check: honeypot not visible/tabbable, consent box layout, CtaBar picker inside the real Puck editor (lazy usePuck), preset fills label on pick.

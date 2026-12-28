@@ -24,7 +24,7 @@ describe('List Builder / Lead Generator options on the design\'s own form', () =
     const { root } = mount(ctx({ handlers: { onLead } }), <LeadForm title="T" submitLabel="Send" fields={FIELDS} />);
     expect(root.querySelectorAll('input[required]').length).toBe(0); expect(document.querySelector('[data-pk-gate]')).toBeNull(); expect(root.querySelector('.pk-pointer')).toBeNull();
     root.querySelector('input[name=name]').value = 'Dana';
-    await submit(root); expect(onLead).toHaveBeenCalledWith({ NAME: 'Dana' }, { kind: 'lead-form' });
+    await submit(root); expect(onLead).toHaveBeenCalledWith({ NAME: 'Dana' }, { kind: 'lead-form', submissionId: expect.any(String) });
   });
   it('saves leads the way the timeline does: answers keyed by box tokens, with the form kind', async () => {
     const calls = [];
@@ -36,7 +36,7 @@ describe('List Builder / Lead Generator options on the design\'s own form', () =
       const { root } = mount(ctx({ handlers: { onLead } }), <LeadForm fields={f} options={{ kind: type }} />);
       fill(root); await submit(root);
       expect(calls.at(-1)[0]).toEqual({ 'FIRST NAME': 'Dana', EMAIL: 'dana@example.com', EMAIL_2: 'd2@example.com' });
-      expect(calls.at(-1)[1]).toEqual({ kind });
+      expect(calls.at(-1)[1]).toMatchObject({ kind });
     }
   });
   it('List Builder makes every box required; Lead Generator keeps each box\'s own setting', () => {

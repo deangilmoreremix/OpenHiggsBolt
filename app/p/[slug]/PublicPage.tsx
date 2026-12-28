@@ -17,7 +17,7 @@ import { sanitizePuck } from '@/src/lib/landingPages/templates.js'
 import { makeSubmissionId, leadMeta } from '@/src/lib/landingPages/puck/leadMeta.js'
 
 type PublicPageProps = {
-  page: { id: string; title: string; video_url: string; poster_url: string | null; duration: number | null; qualification?: { fields: unknown[] } }
+  page: { id: string; title: string; video_url: string; poster_url: string | null; duration: number | null; qualification?: { fields: unknown[] }; consent?: { notice: string } }
   data: any
   /** LocalBusiness structured data for the contact section, worked out by the route from the approved details the page shows ('' when none). */
   contactLd?: string
@@ -173,7 +173,7 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
             return { error: err instanceof Error ? err.message : 'Could not send. Please try again.' }
           }
         },
-        onLead: async (fields: Record<string, string>, meta?: { kind?: string; submissionId?: string; attribution?: Record<string, string> }) => {
+        onLead: async (fields: Record<string, string>, meta?: { kind?: string; submissionId?: string; attribution?: Record<string, string>; honeypot?: string; consent?: boolean }) => {
           try {
             const sig = JSON.stringify([meta?.kind || '', fields])
             const submissionId = meta?.submissionId || submissionIds.current.get(sig) || makeSubmissionId()
@@ -181,10 +181,11 @@ export default function PublicPage({ page, data: serverData, contactLd = '', con
             // First-touch source of this visit (campaign tags, referring host, landing path, variant); none when tracking is off.
             const t = tr()
             const attribution = t?.enabled ? { ...(meta?.attribution || leadMeta(meta?.kind || 'lead-form', submissionId).attribution || {}), ...t.attribution } : undefined
-            await submitPageLead({ pageId: page.id, contactId, data: fields, kind: meta?.kind, submissionId, attribution, session: t?.enabled ? t.session : '' })
+            await submitPageLead({ pageId: page.id, contactId, data: fields, kind: meta?.kind, submissionId, attribution, session: t?.enabled ? t.session : '', website: meta?.honeypot, consent: meta?.consent })
             return { ok: true }
           } catch (err) {
-            return { error: err instanceof Error ? err.message : 'Could not send. Please try again.' }
+            const e = err as { message?: string; status?: number; code?: string }
+            return { error: e?.message || 'Could not send. Please try again.', code: e?.status ? e.code : 'NETWORK', status: e?.status }
           }
         },
       },
