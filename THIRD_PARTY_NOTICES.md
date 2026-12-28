@@ -141,3 +141,32 @@ Full list, licence copies and corresponding-source pointers: `public/licenses/sm
 - **Piper loader**: `vendor/piper/vits-web.js` is vendored from `@diffusionstudio/vits-web` 1.0.3 (MIT, declared in the package; changes listed in the file header). It uses `onnxruntime-web` (MIT, Copyright (c) Microsoft Corporation). Piper voice files are downloaded from huggingface.co (`diffusionstudio/piper-voices`) after the user agrees; each voice carries its own licence on its model card.
 - **HeadTTS** 1.4.0 (`@met4citizen/headtts`, MIT, Copyright (c) 2025 Mika Suominen) in `public/vendor/headtts/` (licence: `public/vendor/headtts/LICENSE`); `worker-tts.mjs` carries two marked local changes. `en-us.txt` is the CMU Pronouncing Dictionary 0.7b (Copyright (C) 1993-2015 Carnegie Mellon University, BSD-style; the full notice is at the top of that file).
 - **HeadTTS runtime served from this app** (`public/vendor/headtts/transformers-4.3.1/`, instead of cdn.jsdelivr.net): `@huggingface/transformers` 4.3.1 `dist/transformers.min.js` (Apache-2.0, `LICENSE-transformers.js.txt`; https://github.com/huggingface/transformers.js) and the `onnxruntime-web` 1.31.0-dev.20260914-8d85527a0 files `ort-wasm-simd-threaded.mjs` and `.wasm` (MIT, Copyright (c) Microsoft Corporation, `LICENSE-onnxruntime.txt`; Microsoft's third-party notices for that commit in `ThirdPartyNotices-onnxruntime.txt`; source https://github.com/microsoft/onnxruntime). All three are unmodified npm files; sizes and SHA-256 are in `headRuntimeFiles.ts` and checked by a unit test and at runtime. The Kokoro model and voices (Apache-2.0 per the model card) are downloaded from huggingface.co after the user agrees.
+
+## aid-studio (AI Micro Drama storyboard, assets, video and voice screens, and step bar)
+
+`src/apps/microdrama/aid/` holds view components, stylesheets, icons and small helpers copied from
+[aid-studio](https://github.com/shijue-aid/aid-studio) (commit bef4539), with the text translated to English and some controls removed.
+`src/apps/microdrama/aid.scoped.css` is generated from those stylesheets by `scripts/build-microdrama-aid-css.mjs`. The files in
+`src/apps/microdrama/shim/` stand in for modules those views import. No logos are included.
+
+MIT License
+
+Copyright (c) 2026 光子讯息(杭州)科技有限公司
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

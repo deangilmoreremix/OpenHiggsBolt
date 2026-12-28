@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { smartdramaUrl } from './lib/smartdramaUrl.js'
 
 /** @type {import('next').NextConfig} */
 
@@ -191,7 +192,12 @@ const nextConfig = {
     { source: '/vendor/headtts/transformers-4.3.1/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }]
   },
   async redirects() {
+    // Direct visits to the built-in AI Micro Drama tab go to the standalone app when it is set.
+    const smartdrama = smartdramaUrl();
     return [
+      ...(smartdrama
+        ? ['microdrama', 'microdrama-studio'].map((slug) => ({ source: `/studio/${slug}`, destination: smartdrama, permanent: false }))
+        : []),
       { source: '/studio/media-hub', destination: '/studio/smartdownloader', permanent: true },
       // GO AI Studio used to live at /studio/muapi-studio.
       { source: '/studio/muapi-studio', destination: '/studio/go-ai-studio', permanent: true },
