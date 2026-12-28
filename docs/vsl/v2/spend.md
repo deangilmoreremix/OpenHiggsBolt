@@ -69,3 +69,9 @@
 | 64 | Edit Studio app Comic Book, full-body man input, 5 s 720p; estimate-cost quoted $1.25; balance went $13.4368 to $12.1868; the recorder died in a worker restart while the run was still generating, the generation completed and its clip is used full-screen | seedance-2-image-to-video | $1.25 | $12.19 |
 - v3.3 round total: $1.793 (balance $13.9798 to $12.1868), which matches rows 59 to 64. ClipCut (quoted $0.60) was planned and not run. About $0.27 of that was wasted on first-pass runs that were re-recorded.
 - v3.5 round: no MuAPI spend. The balance was $0.05 at the start of the round (the earlier drop from $12.19 was a Storyboard production on the account that this work did not start), so ClipCut ($0.70 quoted) and the other Video Editing app runs were not attempted.
+| 65 | Edit Studio app ClipCut (minimax-h3-image-to-video), portrait input, 5 s, 2k; estimate-cost quoted $0.70; billed $0.70 (balance $20.05 to $19.35); the local dev server died right after Generate, so the finished run (request 5e78140c) was recorded from GO AI Studio history | minimax-h3-image-to-video | $0.70 |
+| 66 | Edit Studio app Breakdown (bytedance-seedream-5.0-pro-edit), full-body man input; quoted $0.045; billed $0.045; the server died again, the run (3833ecba) finished and is the clip in the video, recorded from history | bytedance-seedream-5.0-pro-edit | $0.045 |
+| 67 | Video Background Remover (video-background-remover), man-waving clip; quoted $0.05; billed $0.05; recorded live, result in 28 s | video-background-remover | $0.05 |
+| 68 | Edit Studio app Breakdown, second live take for an in-studio recording; quoted $0.045; billed $0.045; the app's own polling gave up ("Generation timed out", request 67b19452, still processing in history), so this one is unused | bytedance-seedream-5.0-pro-edit | $0.045 |
+- v3.6 round total: $0.84 (balance $20.05 to $19.21), which matches rows 65 to 68. The $0.045 for row 68 produced nothing in the video.
+
