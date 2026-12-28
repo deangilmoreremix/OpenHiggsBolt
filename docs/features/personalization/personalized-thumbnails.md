@@ -90,3 +90,14 @@ The Video Outreach bundle (`apps/video-outreach/src/features/personalization/com
 - The 30 template ids must be unique and identical in order, and match `remix-new-editor` when `REMIX_NEW_EDITOR` is set.
 
 Verified: the parity check passes, `npm run build:video-outreach` completes, the 449 host designer tests pass, and the bundle's own `ThumbnailDesigner` (built by Vite from the bundle files, outside the full studio page) in Chromium applied a template for a contact, exported a 1280x720 PNG and a 600x338 animated GIF. Not verified: the designer opened from inside the running Video Outreach studio page (it needs a signed-in session and a saved video).
+
+## Verification status (what is and is not proven)
+
+| Level | What it covers | State |
+|---|---|---|
+| Implemented | Designer, 30 layouts, branding modes, My Templates, pictures from the website search and the asset library, Deep-read facts to fields, Bulk with reload recovery, GIF and still export, Video Pages animated cover, Video Outreach bundle copy | Done |
+| Browser verified | Real Chromium against the real designer in a harness (network stubbed): exports (PNG, JPEG, WebP, 600x338 GIF decoded), Bulk (cancel, retry, resume after reload), custom template in Bulk, library and deep-read pictures, business scoping, the Video Pages dialog with stand-in storage; the Video Outreach bundle's own designer from the built bundle code | Done |
+| Unit tested only | The Bulk stale-result invalidation, the GIF snapshot hand-back and the pending-picture business-scope race | Done |
+| Signed-in verified | Customer library contents, live Deep read, the Personalization Modal and Video Outreach screens in the running app | Not verified |
+| Production verified | go.smartvid.app | Not verified |
+| Externally blocked | `next build` compiles everything except `/app/agents/*`, which needs the `ai-agent` package from the `Open-Poe-AI` git submodule (a different repository this environment cannot fetch; the deploy clones it). Live Scrapling, Firefox and Safari downloads | Blocked |
