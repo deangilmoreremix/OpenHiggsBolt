@@ -26,6 +26,10 @@ try {
 const FETCH_TIMEOUT_MS = 10000;
 const MAX_BYTES = 15 * 1024 * 1024; // 15MB safety cap
 
+// Anyone's upload can sit on these hosts and this route answers from our own origin, so an SVG opened as a page would run its scripts as whoever
+// opened it. Pictures that cannot hold a script only, and only the bare type: "image/png, text/html" is text/html to a browser.
+const SAFE_IMAGE = /^image\/(?!svg)[a-z0-9.-]+$/;
+
 function errJson(message, status) {
   return NextResponse.json({ error: message }, { status });
 }
@@ -64,8 +68,8 @@ export async function GET(request) {
 
     if (!upstream.ok) return errJson(`Upstream ${upstream.status}`, upstream.status);
 
-    const contentType = upstream.headers.get('content-type') || '';
-    if (!contentType.startsWith('image/')) {
+    const contentType = (upstream.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!SAFE_IMAGE.test(contentType)) {
       return errJson('Upstream did not return an image', 502);
     }
 
@@ -76,6 +80,8 @@ export async function GET(request) {
       status: 200,
       headers: {
         'Content-Type': contentType,
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; sandbox",
         // Cache aggressively at the CDN/browser; thumbnails are immutable.
         'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',
         // Netlify's cache key ignores query strings unless told otherwise, so
