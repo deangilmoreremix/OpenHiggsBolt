@@ -29,3 +29,17 @@ export function draftGreetings(draft, { contactProfile = defaultProfile, resolve
   return { ...out, single };
 }
 
+
+/**
+ * A short fingerprint of WHO hears WHAT in the mouth check: for every prospect group, the greeting audio, its length and the prospects (ids and names),
+ * plus how many are skipped (own clip plays) or have no greeting. It changes when a prospect is renamed, a greeting resolves to other audio, the
+ * fallback changes or a clip starts / stops playing, and stays the same for an edit that does not change any of that. Cheap (one pass, a small hash).
+ */
+export function greetingIdentity(draft, deps = {}) {
+  let g;
+  try { g = draftGreetings(draft, deps); } catch { return 'x'; }
+  const text = JSON.stringify([g.groups.map((x) => [x.url, x.seconds, x.ids, x.names]), g.skipped, g.unchecked, g.single?.url || '', g.single?.seconds || 0]);
+  let h = 5381;
+  for (let i = 0; i < text.length; i += 1) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+  return `${h.toString(36)}.${text.length}`;
+}

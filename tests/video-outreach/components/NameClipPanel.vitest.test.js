@@ -272,3 +272,33 @@ describe('Ineligible clips: warning and fallback (VO-09 regression)', () => {
   });
 });
 
+
+describe('opening pause unknown or measured (VO-09 review regression)', () => {
+  it('slotWarning treats null / undefined / NaN as unknown and does not throw', async () => {
+    const { slotWarning } = await import('@vo/lib/outreach/nameClips.js');
+    for (const v of [null, undefined, NaN, Infinity, -1, '1']) expect(slotWarning(2.4, v)).toBeNull();
+    expect(slotWarning(2.4, 0.5)).toMatch(/first 1\.9 s of what you say is replaced/);
+    expect(slotWarning(2.4, 0)).toMatch(/starts speaking at 0\.0 s/);
+    const { pauseWarning } = await import('@vo/lib/outreach/lipsync.js');
+    expect(pauseWarning(2, null)).toBeNull(); expect(pauseWarning(2, undefined)).toBeNull();
+    expect(pauseWarning(2, 0.5)).toMatch(/opening pause is 0\.5s/);
+  });
+  it('renders with an eligible clip while the pause scan is still running (openingPause = null)', async () => {
+    setup(); panel.state.auto = false;
+    $('[data-name-clip-record="c1"]').click(); await tick();
+    await opened.filter((x) => x.contact.id === 'c1').pop().onComplete(take({ duration: 2.4 }));
+    await vi.waitFor(() => expect(draft.nameClips.c1?.url).toBeTruthy());
+    const mk = (pause) => createNameClipPanel({ getDraft: () => draft, persist: () => {}, rerender: () => {}, ui: { el, button }, openRecorder: async () => {}, upload: async () => '', openingPause: () => pause });
+    expect(() => mk(null).render()).not.toThrow();
+    expect(mk(null).render().querySelector('[data-name-clip-slot-warning]')).toBeNull();
+  });
+  it('warns for a stock or cloned voice campaign as soon as the pause is known (the voice source does not matter)', async () => {
+    setup(); panel.state.auto = false;
+    for (const mode of ['stock', 'clone']) {
+      draft.voice = { ...draft.voice, mode };
+      draft.nameClips = { c1: { url: 'https://files.test/name-c1.webm', duration: 3, hasAudio: true, nameKey: 'c1|jane', name: 'Jane', recordedAt: 'x' } };
+      const p = createNameClipPanel({ getDraft: () => draft, persist: () => {}, rerender: () => {}, ui: { el, button }, openRecorder: async () => {}, upload: async () => '', openingPause: () => 1 });
+      expect(p.render().querySelector('[data-name-clip-slot-warning]').textContent).toMatch(/starts speaking at 1\.0 s.*first 2\.0 s/);
+    }
+  });
+});

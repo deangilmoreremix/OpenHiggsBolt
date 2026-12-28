@@ -47,6 +47,7 @@ import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createReviewPanel } from './outreach/ReviewPanel.js';
 import { createLocalVoicePanel } from './outreach/LocalVoicePanel.js';
 import { createNameClipPanel } from './outreach/NameClipPanel.js';
+import { greetingIdentity } from '../lib/outreach/mouthGreetings.js';
 import { voicedContacts as voicedContactsOf, eligibleClips, ineligibleClips, publishedSnapshot, silentWav, nameLine } from '../lib/outreach/nameClips.js';
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
@@ -311,6 +312,7 @@ export function OutreachStudio() {
   });
   // Free local voice (Voice step): Kokoro in the browser, with respellings, a batch that can be stopped and retried, and segment replacement.
   const greetingCoverPanel = createGreetingCoverPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { el, toggle: (...a) => toggle(...a) } }); // VO-09
+  let openingPauseUrl; // the recording openingPause was measured for
   let openingPause; // seconds of silence at the start of the recording, measured once for the placement note
   const localVoicePanel = createLocalVoicePanel({
     getDraft: () => draft, persist, rerender: () => render(), ui: { el, button },
@@ -1480,7 +1482,7 @@ export function OutreachStudio() {
       // Each prospect's own greeting (already voiced: read from draft.voiceCache, no request), deduped, at most 12 different; the single greeting above is the fallback.
       getGreetings: async () => (await import('../lib/outreach/mouthGreetings.js')).draftGreetings(draft),
       hasGreetings: () => Object.keys(draft.voiceCache || {}).length > 0,
-      stamp: () => `${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}|${draft.voice?.lipsync ? 'L' : ''}${Object.keys(eligibleClips(draft)).join(',')}`,
+      stamp: () => `${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}|${draft.voice?.lipsync ? 'L' : ''}${Object.keys(eligibleClips(draft)).join(',')}|${greetingIdentity(draft)}`,
       getVideoSeconds: () => source()?.duration,
       scan: async (url, o) => (await import('../lib/recorder/mouthScan.js')).scanMouthWindow(url, o),
       loadGreeting: async (url, o) => (await import('../lib/recorder/mouthScan.js')).greetingEnvelope(url, o),
@@ -2170,13 +2172,17 @@ export function OutreachStudio() {
       sel.addEventListener('change', () => { draft.voice = { ...draft.voice, stockVoice: sel.value, fallbackUrl: '', fallbackDuration: 0 }; persist(); render(); });
       voice.appendChild(sel);
     }
+    // The opening pause (silence before the first words) is measured for EVERY voice source: the local-voice note and the name-clip slot warning both use it.
+    // It is measured again when the recording changes. null while the scan runs (unknown), undefined when it could not be measured.
+    if (openingPauseUrl !== draft.video?.url) { openingPause = undefined; openingPauseUrl = draft.video?.url; }
+    if (openingPause === undefined && draft.video?.url && !draft.video.url.startsWith('blob:')) {
+      const scanned = draft.video.url;
+      openingPause = null;
+      Promise.all([import('../lib/editor/ml/localAI.js'), import('../lib/outreach/lipsync.js')])
+        .then(async ([{ detectSilences }, { speechStart }]) => { const v = speechStart(await detectSilences(scanned, { toSec: 8, minSec: 0.2 })); if (openingPauseUrl === scanned) { openingPause = v; render(); } })
+        .catch(() => { if (openingPauseUrl === scanned) openingPause = undefined; });
+    }
     if (draft.voice.mode === 'local') {
-      if (openingPause === undefined && draft.video?.url && !draft.video.url.startsWith('blob:')) {
-        openingPause = null;
-        Promise.all([import('../lib/editor/ml/localAI.js'), import('../lib/outreach/lipsync.js')])
-          .then(async ([{ detectSilences }, { speechStart }]) => { openingPause = speechStart(await detectSilences(draft.video.url, { toSec: 8, minSec: 0.2 })); render(); })
-          .catch(() => { openingPause = undefined; });
-      }
       voice.appendChild(localVoicePanel.render());
     }
     const lipRow = el('div', 'flex items-center gap-3 text-[15px]');

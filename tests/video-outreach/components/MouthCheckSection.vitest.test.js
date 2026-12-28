@@ -244,6 +244,37 @@ describe('Greeting vs mouth: outdated runs are cancelled, never stuck (VO-09 reg
   });
 });
 
+describe('mouth-check stamp follows who hears what (VO-09 review regression)', () => {
+  const consented = { 'outreach-vision-consent:face': '1' };
+  it('greetingIdentity: a rename changes it, an unrelated edit does not', async () => {
+    const { greetingIdentity } = await import('@vo/lib/outreach/mouthGreetings.js');
+    const mk = (first, extra = {}) => ({ greeting: 'Hi {{firstname}}', voice: { mode: 'local', fallbackUrl: 'f.wav', fallbackDuration: 1.5 }, voiceCache: {}, contacts: [{ id: 'p1', firstName: first, email: 'a@x.test', ...extra }] });
+    const deps = { contactProfile: (c) => c, resolve: (t, c) => t.replace('{{firstname}}', c.firstName), lookup: () => null };
+    const a = greetingIdentity(mk('Ann'), deps);
+    expect(greetingIdentity(mk('Anna'), deps)).not.toBe(a);
+    expect(greetingIdentity(mk('Ann', { phone: '555', notes: 'x' }), deps)).toBe(a);
+    const cached = { ...deps, lookup: (d, spoken) => (/Anna/.test(spoken) ? { url: 'anna.mp3', duration: 1.2 } : null) };
+    expect(greetingIdentity(mk('Anna'), cached)).not.toBe(greetingIdentity(mk('Anna'), deps)); // another audio is chosen
+  });
+  it('a completed check is dropped when the stamp changes (rename) and kept when it does not (unrelated edit)', async () => {
+    let stampValue = 'a';
+    const scanImpl = vi.fn(async () => ({ frames: follow, failed: 0 }));
+    const state = { url: 'blob:a' };
+    const store = { getItem: (k) => consented[k] ?? null, setItem() {} };
+    const ec = createEyeCheck({ el, button, getUrl: () => state.url, getDuration: () => 30, scan: vi.fn(), ask: vi.fn(async () => true), rerender: () => document.body.replaceChildren(ec.render()), seek: () => true, storage: store,
+      mouth: { getGreeting: () => ({ url: 'g.wav', seconds: 3 }), getVideoSeconds: () => 30, stamp: () => stampValue, scan: scanImpl, loadGreeting: async () => audio } });
+    document.body.replaceChildren(ec.render());
+    $('[data-mouth-check-run]').click();
+    await vi.waitFor(() => expect(ec.mouth.state()?.state).toBe('done'));
+    document.body.replaceChildren(ec.render()); // unrelated edit: same stamp
+    expect(ec.mouth.state()?.state).toBe('done');
+    stampValue = 'b'; // a prospect was renamed
+    document.body.replaceChildren(ec.render());
+    expect(ec.mouth.state()).toBeNull();
+    expect($('[data-mouth-check-run]').textContent).toBe('Check greeting vs mouth');
+  });
+});
+
 describe('mouthScan (browser side, with stand-ins)', () => {
   it('reads only the window, one frame at a time, and releases the model and the video', async () => {
     const release = vi.fn(); const close = vi.fn(); const seen = [];
