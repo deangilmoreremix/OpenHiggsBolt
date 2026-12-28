@@ -109,7 +109,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | AI Micro Drama | studio | beta | Studio > AI Micro Drama | 2026-12-22 | [page](studio/microdrama.md) |
 | Ask GO AI (help assistant) with studio how-to videos | studio | beta | every studio (floating "Ask GO AI" button, bottom right), Brand Studio, Photo Studio and the Academy | 2026-12-03 | [page](studio/ask-go-ai.md) |
 | Brand Studio menu refresh and GO-Viral Academy tab | studio | live | Brand Studio > left menu > Brands; GO-Viral > header tabs > Academy | 2026-12-26 | [page](studio/brand-menu-and-viral-academy-fixes.md) |
-| Business intelligence tools | studio | beta | Lead Finder / Personalizer, Business overview, Campaign wizard, Video Outreach, SmartAgentSDR | 2026-12-17 | [page](studio/business-intelligence.md) |
+| Business intelligence tools | studio | beta | Lead Finder / Personalizer, Business overview, Campaign wizard | 2026-12-17 | [page](studio/business-intelligence.md) |
 | Caption Studio | studio | live | Clipping Studio > clip > Captions; Personalization > Captions > Studio | 2026-11-20 | [page](studio/caption-studio.md) |
 | Clip fullscreen preview and Layers view toggle | studio | live | AI Clipping Studio > Extracted Video Clips; Layers Studio > layer carousel | 2026-12-26 | [page](studio/clipping-fullscreen-and-layers-view-toggle.md) |
 | First-login API key pop-up | studio | live | Any studio, on first visit after sign-up | 2026-11-28 | [page](studio/first-login-key-popup.md) |
@@ -131,7 +131,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Motion Director storyboard styleframes | studio | live | Studio > Motion Director > storyboard (before "Make the film") | 2026-12-11 | [page](studio/motion-director-storyboard-styleframes.md) |
 | Motion Studio and Vibe Motion removed | studio | live | /studio (side menu) | 2026-12-03 | [page](studio/motion-studio-vibe-motion-removed.md) |
 | Outcomes page (/outcomes) | studio | beta | /outcomes; public, no sign-in | 2026-12-27 | [page](studio/outcomes-page.md) |
-| Personalize button in every studio | studio | live | Studio > (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach, AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
+| Personalize button in every studio | studio | live | Studio > (AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, AI Micro Drama, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize | 2026-12-13 | [page](studio/prompt-bar-personalize-button.md) |
 | Public studio guides (/studios) | studio | beta | /studios (hub) and /studios/<studio> (one guide per studio); public, no sign-in | 2026-12-08 | [page](studio/studio-guides.md) |
 | Saved assets library | studio | live | Any image or video studio > Library / Saved button in the prompt bar | 2026-11-07 | [page](studio/saved-assets-library.md) |
 | SmartAgentSDR | studio | live | Studio tab bar > SmartAgentSDR (frames https://agentsdr.smartvid.app) | 2026-12-07 | [page](studio/smartagentsdr.md) |

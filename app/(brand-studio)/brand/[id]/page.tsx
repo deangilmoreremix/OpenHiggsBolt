@@ -184,7 +184,7 @@ export default function BrandPage() {
               <Camera size={14} className="mr-1.5 inline" />
               Photo Studio
             </a>
-            <PersonalizeToolbarAction options={studioPersonalizeOptions} className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors" disabledClassName="opacity-50 cursor-not-allowed">
+            <PersonalizeToolbarAction options={studioPersonalizeOptions} className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors">
               Personalize
             </PersonalizeToolbarAction>
             <VideoPageButton mediaUrl={brand?.screenshot_url} title={`${form.brand_name || 'Untitled Brand'} Brand DNA`} studio="brand-studio" className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-bold text-white/70 hover:text-white hover:border-primary/60 transition-colors" />
