@@ -577,7 +577,7 @@
         "On a prompt card, click \"View Prompt\" (or click the card).",
         "Read the preview, the prompt text, and the author name at the top.",
         "Check the model, author and categories shown under the title.",
-        "Click \"Copy\" next to the prompt text, or \"Copy Prompt\" at the bottom, to copy the prompt.",
+        "Click 'Copy prompt' under the prompt text to copy the prompt.",
         "Close the window with the close button, or press Escape."
       ],
       "tip": "Click 'Source' to open the original post.",
