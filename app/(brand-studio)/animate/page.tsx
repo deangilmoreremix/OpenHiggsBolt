@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Film, Loader2, Upload } from 'lucide-react';
 import { panels, buttons, semantic, optionStyle } from '@/shared/styles/designTokens';
 import { studio, store, waitForVideo, useHasMuapiKey } from '@/src/lib/brandStudio/client';
-import { DURATION_RANGE, RESOLUTIONS, SOURCE_PROMPTS, type SourceType } from '@/src/lib/brandStudio/animate';
+import { DURATIONS, DEFAULT_DURATION, RESOLUTIONS, SOURCE_PROMPTS, type SourceType } from '@/src/lib/brandStudio/animate';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +24,7 @@ export default function AnimatePage() {
   const [selected, setSelected] = useState<{ url: string; brandId?: string; id?: string } | null>(null);
   const [imageUrl, setImageUrl] = useState('');
   const [prompt, setPrompt] = useState<string>(SOURCE_PROMPTS.asset);
-  const [duration, setDuration] = useState<number>(DURATION_RANGE.default);
+  const [duration, setDuration] = useState<number>(DEFAULT_DURATION);
   const [resolution, setResolution] = useState<(typeof RESOLUTIONS)[number]>('480p');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -106,9 +106,10 @@ export default function AnimatePage() {
           <label className="block text-xs font-semibold uppercase tracking-wide" style={{ color: semantic.textLabel }}>Motion prompt</label>
           <textarea data-field="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} className="w-full rounded-lg px-3 py-2 outline-none" style={panels.card} />
           <div className="flex flex-wrap items-center gap-6">
-            <label className="text-xs" style={{ color: semantic.textLabel }}>Duration: {duration}s
-              <input type="range" min={DURATION_RANGE.min} max={DURATION_RANGE.max} value={duration} onChange={(e) => setDuration(Number(e.target.value))} className="ml-3 align-middle accent-primary" />
-            </label>
+            <div className="flex items-center gap-1" data-field="duration">
+              <span className="mr-2 text-xs" style={{ color: semantic.textLabel }}>Duration</span>
+              {DURATIONS.map((d) => <button key={d} data-duration={d} onClick={() => setDuration(d)} className="px-3 py-1.5 rounded text-xs" style={optionStyle(duration === d)}>{d}s</button>)}
+            </div>
             <div className="flex gap-1">
               {RESOLUTIONS.map((r) => <button key={r} onClick={() => setResolution(r)} className="px-3 py-1.5 rounded text-xs" style={optionStyle(resolution === r)}>{r}</button>)}
             </div>
