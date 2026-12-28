@@ -326,16 +326,42 @@ export function formatDuration(seconds) {
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 }
 
+/** Words shown when a personal detail is not known and the text gave no fallback of its own (Task 04). */
+export const TOKEN_FALLBACKS = Object.freeze({ firstname: 'there', company: 'your business', industry: 'your industry', product: 'what you offer', sender: 'our team' });
+const TOKEN_ALIASES = Object.freeze({ name: 'firstname', first: 'firstname', business: 'company', businessname: 'company', companyname: 'company', service: 'product', productservice: 'product', sendername: 'sender', senderbusiness: 'sender', senderbusinessname: 'sender' });
+const tokenKey = (raw) => { const k = String(raw ?? '').toLowerCase().replace(/[^a-z0-9]/g, ''); return TOKEN_ALIASES[k] || k; };
+
 /**
- * Fill {{token}} / {{token|fallback}} from a token map. Unknown tokens without a
- * fallback collapse to '' so a viewer never sees raw braces.
+ * Remove anything that still looks like a personalisation variable: `{{ ... }}` of any shape (also with spaces, dots,
+ * capitals, or a missing closing brace) so a viewer never sees raw braces. Plain text is returned unchanged.
+ */
+export function stripUnresolved(text) {
+  return String(text ?? '')
+    .replace(/\{\{[^{}]*\}\}/g, '').replace(/\{\{[^{}]*$/g, '').replace(/\{\{|\}\}/g, '')
+    .replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:!?])/g, '$1').trim();
+}
+
+/**
+ * Fill {{token}} / {{token|fallback}} from a token map. Keys are matched without regard to case, spaces or punctuation
+ * ({{First Name}} is firstname); a missing value uses the text's own fallback, else the built-in one for firstname,
+ * company, industry, product and sender, else nothing. Nothing that looks like a variable survives.
  */
 export function fillTokens(text, tokens = {}) {
-  return String(text ?? '').replace(/\{\{\s*([a-zA-Z0-9_]{1,40})\s*(?:\|([^}]{0,80}))?\}\}/g, (_, key, fallback) => {
-    const v = tokens[key];
-    if (v != null && String(v).trim() !== '') return String(v).trim();
-    return fallback != null ? fallback.trim() : '';
+  const src = String(text ?? '');
+  if (!src.includes('{{') && !src.includes('}}')) return src;
+  const byKey = {};
+  Object.keys(tokens || {}).forEach((k) => { const v = tokens[k]; if (v != null && String(v).trim() !== '') byKey[tokenKey(k)] = String(v).trim(); });
+  let blank = false;
+  const filled = src.replace(/\{\{\s*([^{}|]{1,60}?)\s*(?:\|([^{}]{0,80}))?\}\}/g, (_, key, fallback) => {
+    const k = tokenKey(key);
+    if (byKey[k]) return byKey[k];
+    if (fallback != null && fallback.trim() !== '') return fallback.trim();
+    const out = fallback != null ? '' : (TOKEN_FALLBACKS[k] || '');
+    if (!out) blank = true;
+    return out;
   });
+  if (/\{\{|\}\}/.test(filled)) return stripUnresolved(filled);
+  return blank ? filled.replace(/ +([,.;:!?])/g, '$1') : filled;
 }
 
 /** Token names used in a config, for the studio's "tokens in this page" hint. */

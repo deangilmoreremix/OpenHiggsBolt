@@ -16,6 +16,8 @@ import { contactJsonLd } from '@/src/lib/landingPages/enhance/extraSections.js'
 import { protectContactEmails } from '@/src/lib/landingPages/enhance/contactSections.js'
 import { CONTACT_ID_RE } from '@/src/lib/landingPages/ids.js'
 import { publicQualification } from '@/src/lib/landingPages/enhance/formRules.js'
+import { resolvePuckText, senderTokens } from '@/src/lib/landingPages/enhance/personalize.js'
+import { fillTokens } from '@/src/lib/landingPages/templates.js'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,7 +57,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     if (!page) return { title: 'Page not found', robots: { index: false } }
     if (!decision.allowed) return NOT_AVAILABLE
     const personal = typeof sp.c === 'string' && CONTACT_ID_RE.test(sp.c)
-    const meta = buildMetadata(page, { personal, origin: await originOf() }) as Metadata
+    // The sharing card is always the generic page: only the sender's own business name is filled in, never a contact's details.
+    const meta = buildMetadata(page, { personal, origin: await originOf(), tokens: senderTokens(sanitizeConfig(page.config)) }) as Metadata
     // The owner can preview a page that is not live (private, scheduled, ended): search engines must never keep it.
     if (scheduleState(sanitizePublish(page.config?.publish)) !== 'live') meta.robots = { index: false, follow: false }
     return meta
@@ -108,13 +111,17 @@ export default async function Page({ params, searchParams }: Props) {
   // The clock is read once per request. An offer that has ended, or has not started yet, is removed here (its words are then not in the HTML), and the page
   // carries the offers' dates so the browser re-checks them (PublicPage). Nothing about the offer window is ever cached: the route is force-dynamic and sends no-store.
   const serverNow = Date.now()
-  const data = applyOfferWindows(filterHiddenSections(puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: serverNow }), serverNow)
+  const visible = applyOfferWindows(filterHiddenSections(puck, { tokens: { ...tokensFromQuery(query.toString()), ...tokens }, personalLink: !!contactId, now: serverNow }), serverNow)
+  // Every {{variable}} left in the page words is filled or removed here, for this request's contact only (plus ?firstname= style
+  // link values, as the browser does), so neither the HTML nor the data sent to the browser can carry one, and the generic page never holds a contact's words.
+  const fillWith = { ...senderTokens(cfg), ...tokensFromQuery(query.toString()), ...tokens }
+  const data = resolvePuckText(visible, fillWith)
   // A running A/B test: the HTML holds only the original page. The browser gets arm ids and weights (never the words), picks its
   // arm and fetches that one arm's changes. Personal links are never part of a test.
   const ab = contactId || scheduleState(sanitizePublish(page.config?.publish)) !== 'live' ? null : publicExperiment(runningExperiment(cfg.experiments))
   // The form questions from "Form and scoring" go to the browser; the scoring rules stay on the server.
   const qualification = publicQualification(cfg.qualification)
-  const pub = { id: page.id, title: page.title, video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null, ...(qualification ? { qualification } : {}) }
+  const pub = { id: page.id, title: fillTokens(String(page.title ?? ''), fillWith), video_url: page.video_url, poster_url: page.poster_url ?? null, duration: page.duration ?? null, ...(qualification ? { qualification } : {}) }
   // The business's own contact details (VP-022): schema.org LocalBusiness for exactly what the section shows, worked out here before a protected email is taken out of the data.
   const contactLd = contactJsonLd(data)
   return <PublicPage page={pub} data={protectContactEmails(data)} contactLd={contactLd} contactId={contactId} tokens={tokens} ab={ab} serverNow={serverNow} />

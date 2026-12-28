@@ -9,6 +9,7 @@ import {
   MAX_ATTEMPTS, MAX_BATCH, assignVideos, businessKey, batchKey, campaignCsv, cancelBatch, contactVariantState, counts, createBatch, loadBatch,
   markDone, markFailed, markRunning, nextChunk, prepareVariants, profilesByBusinessKey, readinessReport, resumeBatch, retryFailed, saveBatch,
 } from '@/src/lib/landingPages/enhance/campaign.js'
+import { PERSONAL_DEFAULTS, PERSONAL_TOKENS, checkCtaLink, fallbackWords } from '@/src/lib/landingPages/enhance/personalize.js'
 import { useCustomers } from './useCustomers'
 import { ui } from './ui'
 import VpTip from './VpTip'
@@ -26,8 +27,12 @@ const storageOrNull = (): Storage | null => { try { return typeof window !== 'un
  * Bulk campaign preparation inside the Personal links tab: add the owner's customers as contacts in small durable
  * chunks, check how complete each contact's page is, attach videos by business, and export approved links.
  */
-export default function CampaignPanel({ pageId, ownerId = 'local', contacts, origin = '', videos = [], profileRevision = 0, onContactsChanged }: {
+export default function CampaignPanel({ pageId, ownerId = 'local', contacts, origin = '', videos = [], profileRevision = 0, senderName = '', cta = null, onContactsChanged }: {
   pageId: string; ownerId?: string; contacts: Contact[]; origin?: string; videos?: Video[]
+  /** The sender's own business name (this page's business profile), used for {{sender}}. */
+  senderName?: string
+  /** The page's own button as the sender set it: only its words are personalised, its link never is. */
+  cta?: { label: string; url: string } | null
   /** The saved business-profile revision of this page (config.profileRevision): a personal page approved against an older one is out of date. */
   profileRevision?: number
   onContactsChanged?: () => void | Promise<void>
@@ -98,8 +103,15 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
   // A video is required only when the owner is using videos for this campaign: one made for a company, or one picked by hand.
   const needsVideo = useMemo(() => videos.some((v) => v.businessKey) || Object.values(overrides).some(Boolean), [videos, overrides])
   const assignment = useMemo(() => (assignVideos as any)(contacts, videos, overrides), [contacts, videos, overrides])
-  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, needsVideo: needsVideo, useBusinessLinks }), [contacts, profilesByKey, assignment, needsVideo, useBusinessLinks])
+  // The owner's words for each prospect's headline, description and button (Task 04). Filled per contact from that contact's own details.
+  const [words, setWords] = useState<{ headline: string; subhead: string; ctaLabel: string }>({ ...PERSONAL_DEFAULTS })
+  const [wordsOn, setWordsOn] = useState(false)   // off keeps the headline and description each personal page already had
+  const [previewId, setPreviewId] = useState('')
+  const items = useMemo(() => prepareVariants(contacts, profilesByKey, { videos: assignment.assigned, needsVideo: needsVideo, useBusinessLinks, templates: wordsOn ? words : null, sender: senderName }), [contacts, profilesByKey, assignment, needsVideo, useBusinessLinks, wordsOn, words, senderName])
   const report = useMemo(() => readinessReport(items), [items])
+  const previewItem: any = useMemo(() => items.find((i: any) => i.contactId === previewId) || items[0] || null, [items, previewId])
+  const ctaCheck = useMemo(() => (cta?.url ? checkCtaLink(cta.url) : null), [cta])
+  const previewFallbacks: string[] = previewItem?.personalFallbacks || []
   const itemsRef = useRef(items)
   itemsRef.current = items
   const contactById = useMemo(() => new Map(contacts.map((ct) => [ct.id, ct])), [contacts])
@@ -255,6 +267,7 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
               <summary className="cursor-pointer text-white/70">Review</summary>
               <div className="mt-1 flex flex-col gap-0.5">
                 <span>Headline: {v.headline || '–'}</span>
+                {v.ctaLabel ? <span>Button text: {v.ctaLabel}</span> : null}
                 {v.heroImage ? <span className="flex items-center gap-2">Picture: <img src={v.heroImage} alt="" referrerPolicy="no-referrer" className="h-8 w-auto rounded" /></span> : null}
                 {v.logo ? <span>Logo: included</span> : null}
                 {v.accent ? <span className="flex items-center gap-2">Colour: <span className="inline-block h-3 w-6 rounded border border-white/30" style={{ background: v.accent }} aria-hidden="true" />{v.accent}</span> : null}
@@ -281,6 +294,39 @@ export default function CampaignPanel({ pageId, ownerId = 'local', contacts, ori
         <p className="text-xs text-white/40 mt-1">Add your customers as contacts, see what each personal page is missing, and export the links that are ready. Nothing is sent or published from here. Batches hold up to {MAX_BATCH} contacts.</p>
       </div>
       {note ? <p className="text-xs text-white/60" role="status">{note}</p> : null}
+
+      <div className="flex flex-col gap-2" data-personal-words>
+        <div className={ui.label}>Personalise the words</div>
+        <label className="flex items-center gap-2 text-xs text-white/80">
+          <input type="checkbox" checked={wordsOn} onChange={(e) => setWordsOn(e.target.checked)} data-personal-on />
+          Write each prospect's headline, description and button text from their details
+        </label>
+        {wordsOn ? (<>
+        <p className="text-xs text-white/40">Use {PERSONAL_TOKENS.map((t) => `{{${t}}}`).join(', ')}. A detail you do not have is replaced with plain words. Your button link never changes, and your own words on the standard page are not touched.</p>
+        {([['headline', 'Headline'], ['subhead', 'Description'], ['ctaLabel', 'Button text']] as const).map(([k, label]) => (
+          <label key={k} className="flex flex-col gap-1 text-xs text-white/70">{label}
+            <input className={ui.input} value={words[k]} maxLength={k === 'ctaLabel' ? 60 : k === 'headline' ? 160 : 300} onChange={(e) => setWords((w) => ({ ...w, [k]: e.target.value }))} data-personal-field={k} />
+          </label>
+        ))}
+        <button type="button" className={`${ui.ghost} self-start`} onClick={() => setWords({ ...PERSONAL_DEFAULTS })}>Use the suggested words</button>
+        </>) : null}
+        {wordsOn && previewItem ? (
+          <div className="rounded-lg border border-white/10 p-3 text-xs text-white/80 flex flex-col gap-1" data-personal-preview aria-live="polite">
+            <label className="flex items-center gap-2">Preview as
+              <select className={ui.input} value={previewItem.contactId} onChange={(e) => setPreviewId(e.target.value)} aria-label="Preview as prospect" data-personal-preview-as>
+                {items.map((i: any) => <option key={i.contactId} value={i.contactId}>{i.label}{i.company ? ` (${i.company})` : ''}</option>)}
+              </select>
+            </label>
+            <div className="text-sm font-bold text-white" data-pp-headline>{previewItem.variant.headline}</div>
+            <div data-pp-subhead>{previewItem.variant.subhead}</div>
+            <div className="flex flex-wrap items-center gap-2"><span className="inline-block rounded bg-white/90 px-3 py-1 font-bold text-black" data-pp-cta>{previewItem.variant.ctaLabel}</span>
+              {previewItem.variant.bookingUrl && ctaCheck?.ok && /^https:/i.test(ctaCheck.href) ? <span className="text-amber-300" data-pp-link-swapped>goes to this business's own booking link, because “Use each business's own booking and checkout link” is on</span>
+                : ctaCheck ? (ctaCheck.ok ? <span className="text-white/60" data-pp-link>goes to {ctaCheck.host} (your link, unchanged)</span> : <span className="text-amber-300" data-pp-link-error>{ctaCheck.reason}</span>) : null}
+            </div>
+            {previewFallbacks.length ? <div className="text-amber-300" data-pp-fallbacks>Not known for this prospect, so plain words are used: {previewFallbacks.map((t) => `${t} (“${fallbackWords(t)}”)`).join(', ')}</div> : null}
+          </div>
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-2">
         <div className={ui.label}>1. Add customers</div>

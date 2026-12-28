@@ -33,6 +33,7 @@ import { useAutosave } from './useAutosave'
 import { useVersions } from './useVersions'
 import { remoteDrafts, remoteVersions } from './draftSync'
 import Disclosure from './Disclosure'
+import { senderCta } from '@/src/lib/landingPages/enhance/personalize.js'
 import { ui } from './ui'
 import VpTip from './VpTip'
 import type { PageRow } from './VideoPagesStudio'
@@ -101,15 +102,17 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const [sampleCount, setSampleCount] = useState(0)
 
   // Preview as the page's first personal-link contact (the customer it was made for); the sample person when it has none.
-  const [contactTokens, setContactTokens] = useState<Record<string, string> | null>(null)
+  const [contactRows, setContactRows] = useState<{ id: string; fields: Record<string, string> }[]>([])
+  const [previewContact, setPreviewContact] = useState('')
   useEffect(() => {
     let live = true
-    listContacts(page.id).then((rows: any[]) => {
-      const f = rows?.[0]?.fields
-      if (live && f) setContactTokens(Object.fromEntries(['firstname', 'lastname', 'company', 'companylogo', 'role', 'city'].filter((k) => f[k]).map((k) => [k, String(f[k])])))
-    }).catch(() => {})
+    listContacts(page.id).then((rows: any[]) => { if (live && Array.isArray(rows)) setContactRows(rows.filter((r) => r?.fields).map((r) => ({ id: String(r.id), fields: r.fields }))) }).catch(() => {})
     return () => { live = false }
   }, [page.id])
+  // The prospect chosen in "Preview as" (the first one until a choice is made); each prospect's own words only, never a mix.
+  const chosenContact = contactRows.find((r) => r.id === previewContact) || contactRows[0] || null
+  const contactTokens: Record<string, string> | null = chosenContact ? Object.fromEntries(['firstname', 'lastname', 'company', 'companylogo', 'role', 'city'].filter((k) => chosenContact.fields[k]).map((k) => [k, String(chosenContact.fields[k])])) : null
+  const senderLabel = String(profile?.business?.name?.value || page.config?.brand?.name || page.config?.sender?.name || '').slice(0, 80)
   const tpl = getTemplate(page.config?.template)
   const countSamples = useCallback((d: any) => sampleSections(d, tpl.puckData, tpl.sampleTypes || []).length, [tpl])
   useEffect(() => { setSampleCount(countSamples(data.current)) }, [countSamples])
@@ -226,10 +229,18 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             </Disclosure>
             </div>
             {fontNote ? <p role="status" data-font-note className="text-xs text-white/50">{fontNote}</p> : null}
+            {contactRows.length ? (
+              <label className="flex flex-wrap items-center gap-2 text-xs text-white/70" data-preview-as>Preview as
+                <select className={ui.input} style={{ width: 'auto' }} value={chosenContact?.id || ''} onChange={(e) => setPreviewContact(e.target.value)} aria-label="Preview the page as a prospect" data-preview-as-select>
+                  {contactRows.map((r) => <option key={r.id} value={r.id}>{[r.fields.firstname, r.fields.company].filter(Boolean).join(' at ') || 'Contact'}</option>)}
+                </select>
+                <span className="text-white/40">Names and business show as this prospect sees them. Your words and button links are not changed.</span>
+              </label>
+            ) : null}
             <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
               <ProfileImagesContext.Provider value={profileImages}>
               <ProfileVideosContext.Provider value={profileVideos}>
-              <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>
+              <PageContext.Provider value={{ page, tokens: { ...(contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS), ...(senderLabel ? { sender: senderLabel } : {}) }, handlers: {}, preview: true }}>
                 <Puck
                   key={rev}
                   config={puckConfig as any}
@@ -245,7 +256,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             <button type="button" className={`${ui.danger} self-start mt-4`} onClick={() => void remove()}>Delete this page</button>
           </div>
         ) : tab === 'contacts' ? (
-          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} profileRevision={Number(page.config?.profileRevision) || 0} />
+          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} profileRevision={Number(page.config?.profileRevision) || 0} senderName={senderLabel} cta={senderCta(data.current)} />
         ) : tab === 'leads' ? (
           <LeadsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} onConfigChange={(next: any) => { setExtras((e: any) => ({ ...e, qualification: next.qualification })); setDirty(true) }} />
         ) : (

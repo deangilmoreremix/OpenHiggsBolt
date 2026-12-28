@@ -9,7 +9,7 @@
  *   embedHtml / allowedFrameAncestors     responsive embed code and the origin allow-list behind it
  *   qrTargetFor                           the only URL a QR code may carry: the approved, published https page URL
  */
-import { safeImageUrl } from '../templates.js';
+import { safeImageUrl, fillTokens } from '../templates.js';
 
 // Every top-level route of the app (app/ folders, groups flattened), every top-level folder of public/, and the file routes
 // the app serves. A link name can never shadow any of them (src/lib/landingPages/__tests__/serverPublish.test.js checks this
@@ -140,13 +140,15 @@ export function stripPii(text) {
  * Metadata for the public route. The social preview is always the GENERIC page: the personal link (?c=) is never
  * indexed and never contributes a name, picture or company.
  */
-export function buildMetadata(page, { personal = false, origin = '' } = {}) {
+export function buildMetadata(page, { personal = false, origin = '', tokens = {} } = {}) {
   const cfg = page?.config || {};
   const pub = sanitizePublish(cfg.publish);
-  const title = clip(stripPii(pub.seoTitle || page?.title || 'Video'), 70) || 'Video';
-  const description = clip(stripPii(pub.metaDescription || cfg.subhead || ''), 160);
-  const ogTitle = clip(stripPii(pub.ogTitle || title), 70) || title;
-  const ogDescription = clip(stripPii(pub.ogDescription || description), 200);
+  // A {{variable}} in the title or sharing text is filled for this link's own contact (or a plain fallback), never shown raw (Task 04).
+  const fill = (t) => fillTokens(String(t ?? ''), tokens);
+  const title = clip(stripPii(fill(pub.seoTitle || page?.title || 'Video')), 70) || 'Video';
+  const description = clip(stripPii(fill(pub.metaDescription || cfg.subhead || '')), 160);
+  const ogTitle = clip(stripPii(fill(pub.ogTitle || title)), 70) || title;
+  const ogDescription = clip(stripPii(fill(pub.ogDescription || description)), 200);
   const image = pub.ogImage || safeImageUrl(page?.poster_url);
   const noindex = personal || pub.visibility !== 'public';
   // `page.slug` is the CLAIMED link name (landing_pages.slug); the saved-but-unclaimed config.publish.slug is never canonical.

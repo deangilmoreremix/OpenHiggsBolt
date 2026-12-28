@@ -18,8 +18,9 @@ type Activity = { contactId: string; views: number; plays: number; maxProgress: 
 const FIELD_LABELS: Record<string, string> = { firstname: 'First name', lastname: 'Last name', company: 'Company', companylogo: 'Company logo (https)', role: 'Role', city: 'City', custom1: 'Custom 1', custom2: 'Custom 2', custom3: 'Custom 3 (or a personal picture link)', email: 'Email' }
 
 /** Personal links: one link per contact (/p/<id>?c=<contact>), CSV import, export and who watched. */
-export default function ContactsTab({ pageId, published, ownerId, videos: videosProp, profileRevision = 0 }: {
+export default function ContactsTab({ pageId, published, ownerId, videos: videosProp, profileRevision = 0, senderName = '', cta = null }: {
   pageId: string; published: boolean
+  senderName?: string; cta?: { label: string; url: string } | null
   /** Signed-in owner id, used to keep campaign batches private per owner (the parent clears them on sign-out). */
   ownerId?: string
   /** Optional approved videos for campaign matching: { id, url (https), businessKey, label }. Left out, the owner's library videos are offered as manual-only choices. */
@@ -150,7 +151,7 @@ export default function ContactsTab({ pageId, published, ownerId, videos: videos
         </div>
       </div>
 
-      <CampaignPanel pageId={pageId} ownerId={ownerId} contacts={contacts || []} origin={origin} videos={videos} profileRevision={profileRevision} onContactsChanged={refresh} />
+      <CampaignPanel pageId={pageId} ownerId={ownerId} contacts={contacts || []} origin={origin} videos={videos} profileRevision={profileRevision} senderName={senderName} cta={cta} onContactsChanged={refresh} />
 
       <SyncPanel pageId={pageId} contactsWithEmail={(contacts || []).filter((c) => c.fields.email).length} />
 

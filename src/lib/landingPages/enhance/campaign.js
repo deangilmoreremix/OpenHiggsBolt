@@ -10,6 +10,7 @@ import { personalUrl } from '../ids.js';
 import { isCalendarUrl } from '../templates.js';
 import { checkoutHref } from './sales.js';
 import { sanitizeVariant, variantReadiness, variantStale } from './variants.js';
+import { personalText, personalValues, relevantOffering } from './personalize.js';
 
 const clip = (v, n = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 export const MAX_BATCH = 200;          // first release: small batches; raise only after benchmarking and owner approval
@@ -23,7 +24,7 @@ export const businessKey = (c) => clip(c?.fields?.company || c?.company || '', 8
  * @param {{id:string, fields:Record<string,string>}[]} contacts
  * @param {Record<string, object>} profilesByKey   approved/public profiles from the profile cache (no discovery here)
  */
-export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVideo = false, useBusinessLinks = false } = {}) {
+export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVideo = false, useBusinessLinks = false, templates = /** @type {{headline?:string, subhead?:string, ctaLabel?:string}|null} */ (null), sender = '' } = {}) {
   return (contacts || []).slice(0, MAX_BATCH).map((c) => {
     const key = businessKey(c); const found = profilesByKey?.[key] || null; const f = c.fields || {};
     // Two saved businesses with the same name cannot be told apart by name, so neither fills the page (never one business's content on another's page).
@@ -31,12 +32,16 @@ export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVid
     const name = profile?.business?.name?.value || f.company || '';
     const pics = (profile?.assets || []).filter((a) => a.approved && ['owned', 'licensed'].includes(a.rights) && !a.isSiteLogo && a.type === 'image');
     const logo = (profile?.assets || []).find((a) => a.id === profile?.brand?.logoId && a.approved && ['owned', 'licensed'].includes(a.rights));
+    // With the owner's personalised words (Task 04) the headline, description and button text are filled for THIS contact only,
+    // from their own saved fields and their own approved profile; a detail that is missing becomes plain wording, never a variable.
+    const words = templates ? personalText(templates, personalValues({ fields: { ...f, company: name || f.company }, industry: profile?.industry, product: relevantOffering(profile), sender })) : null;
     const raw = {
-      headline: name ? `${f.firstname ? `${f.firstname}, a` : 'A'} video for ${name}` : '',
+      headline: words ? words.headline : name ? `${f.firstname ? `${f.firstname}, a` : 'A'} video for ${name}` : '',
+      ...(words ? { ctaLabel: words.ctaLabel } : {}),
       logo: logo?.url, heroImage: pics[0]?.url, video: videos[c.id] || '',
       services: (profile?.services || []).filter((s) => s.approved).map((s) => ({ name: s.name, description: s.description })),
       products: (profile?.products || []).filter((p) => p.approved).map((p) => ({ name: p.name, description: p.description, image: p.image })),
-      accent: profile?.accent || '', subhead: profile?.subhead || '', offer: profile?.offer || null,
+      accent: profile?.accent || '', subhead: words ? words.subhead : (profile?.subhead || ''), offer: profile?.offer || null,
       // the business's own booking / checkout link: only when the owner turned it on, and only if it is a calendar / hosted-checkout link (the variant keeps nothing else)
       ...(useBusinessLinks ? { bookingUrl: profile?.bookingUrl || '', purchaseUrl: profile?.purchaseUrl || '' } : {}),
       approvedProfileRevision: profile?.revision || 0,
@@ -44,7 +49,7 @@ export function prepareVariants(contacts, profilesByKey, { videos = {}, needsVid
     const variant = sanitizeVariant(raw);
     const ready = variantReadiness(variant, { needsVideo });
     const warnings = []; if (ambiguous) warnings.push(`More than one saved business is called \u201c${clip(found.names?.[0] || f.company, 60)}\u201d, so this page is not filled from either; give them different names`); else if (!profile) warnings.push('No business profile found for this company'); else if (!pics.length) warnings.push('No approved pictures');
-    return { contactId: c.id, label: clip(`${f.firstname || ''} ${f.lastname || ''}`.trim() || f.company || 'Contact'), company: clip(f.company, 80), variant, readiness: ready, status: ready.ready ? 'ready' : 'needs-attention', warnings, profileRevision: profile?.revision || 0 };
+    return { contactId: c.id, label: clip(`${f.firstname || ''} ${f.lastname || ''}`.trim() || f.company || 'Contact'), company: clip(f.company, 80), variant, readiness: ready, status: ready.ready ? 'ready' : 'needs-attention', warnings, personalFallbacks: words ? words.fallbacks : [], profileRevision: profile?.revision || 0 };
   });
 }
 
@@ -68,6 +73,7 @@ export function profileFromCustomer(c) {
   const links = (Array.isArray(saved.ctas) ? saved.ctas : []).map((x) => x?.url).filter(Boolean);
   return {
     revision: 1,
+    industry: clip(c?.business?.industry, 60),
     business: { name: { value: c?.business?.name || c?.tokens?.company || '' } },
     brand: { logoId: c?.brand?.logoUrl ? 'logo' : '' },
     assets,
