@@ -35,8 +35,8 @@ const puck = { content: [hero, { type: 'TextBlock', props: { id: 'tb-t07', eyebr
     ['GET', `/api/landing-pages/${P_LIVE}/draft`], ['PUT', `/api/landing-pages/${P_LIVE}/draft`], ['GET', `/api/landing-pages/${P_LIVE}/versions`], ['GET', `/api/landing-pages/${P_LIVE}/contacts`], ['POST', `/api/landing-pages/${P_LIVE}/contacts`],
     ['DELETE', `/api/landing-pages/${P_LIVE}/contacts?contactId=${C_OK}`], ['GET', `/api/landing-pages/${P_LIVE}/contacts/stats`], ['POST', `/api/landing-pages/${P_LIVE}/contacts/${C_OK}/revoke`], ['PUT', `/api/landing-pages/${P_LIVE}/contacts/${C_OK}/variant`],
     ['GET', `/api/landing-pages/${P_LIVE}/leads`], ['PATCH', `/api/landing-pages/${P_LIVE}/leads`], ['GET', `/api/landing-pages/${P_LIVE}/stats`], ['GET', `/api/landing-pages/${P_LIVE}/interactions`], ['GET', `/api/landing-pages/${P_LIVE}/heat`],
-    ['GET', `/api/landing-pages/${P_LIVE}/response?path=${P_LIVE}/x.webm`], ['GET', `/api/landing-pages/${P_LIVE}/form-settings`], ['PUT', `/api/landing-pages/${P_LIVE}/form-settings`], ['GET', '/api/landing-pages/library'], ['PUT', '/api/landing-pages/library'], ['DELETE', '/api/landing-pages/library?kind=section&id=x'],
-    ['GET', '/api/personalization/business-profiles'], ['POST', '/api/personalization/business-profiles'], ['DELETE', '/api/personalization/business-profiles?clientId=c1']];
+    ['GET', `/api/landing-pages/${P_LIVE}/response?path=${P_LIVE}/x.webm`], ['GET', `/api/landing-pages/${P_LIVE}/form-settings`], ['PUT', `/api/landing-pages/${P_LIVE}/form-settings`], ['GET', '/api/landing-pages/library'], ['PUT', '/api/landing-pages/library'], ['DELETE', '/api/landing-pages/library?kind=section&id=x']];   // /api/personalization/business-profiles answers 500 here (personalization env vars are not set in the stand-in); its owner-from-auth rule is proved in businessProfilesIsolation.test.ts
+
   const before = JSON.stringify(await L.state());
   for (const [m, u] of ownerRoutes) {
     const r = await fetch(L.BASE + u, { method: m, headers: { 'content-type': 'application/json', ...ip(1) }, body: ['GET', 'DELETE'].includes(m) ? undefined : '{}' });
