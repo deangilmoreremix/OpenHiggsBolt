@@ -31,3 +31,11 @@ Naming: the built-in studio is "AI Micro Drama" in OpenHiggsBolt and "SmartDrama
 7. Confirm the logo and branding with the owner.
 8. Translate the remaining Chinese (database content such as asset categories and the price list; see `PARITY.md`).
 9. Old gateway: the deployed Beam gateway only has `/jobs`. Redeploy `apps/microdrama/beam_app.py`; "Step by step" then appears by itself. Both apps hide it until `/projects` answers.
+
+## Open review findings (from the pull request bots, not fixed)
+
+- `apps/microdrama/gateway/actions.py`: a MuAPI submit whose response is lost is not recorded, so a retry can pay twice. Fix before redeploying the gateway.
+- remix `MicroDramaStudio/studioAdapter.js`: a failed autosave does not mark the draft dirty.
+- remix `MicroDramaStudio/project.js`: a late response can replace a newer project selection; polling has no retry limit.
+
+The last two need the new gateway, so they are not reachable today. Read the pull requests for any later findings.
