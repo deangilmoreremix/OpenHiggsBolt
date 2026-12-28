@@ -129,7 +129,7 @@ describe('the audio recipe in the edit (unit)', () => {
     expect(voiceoversAfterFinish({ ...edit, finish: {} })).toBe(false);
     const names = tracksOf(edit, { deferVoiceovers: true }).map((t) => t.name);
     expect(names).toContain('Music'); expect(names).not.toContain('Sound effects');
-    expect(deferredMix(edit)).toEqual([{ src, name: 'Sound effect', at: 5, volume: 0.7, duration: 1 }]);
+    expect(deferredMix(edit)).toEqual([{ src, name: 'Sound effect', at: 5, volume: 0.7, duration: 1, trimIn: 0, fadeIn: 0, fadeOut: 0, playSeconds: 1 }]);
   });
   it('is saved with the draft and comes back the same: music, licence, effects and ducking', () => {
     const lic = { kind: 'cc', code: 'by', version: '4.0', label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/', title: 'T', creator: 'C', attributionRequired: true, attribution: 'T by C' };

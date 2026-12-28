@@ -16,9 +16,9 @@
 //     are never burned in; they ride on the published campaign (personalTracks) and are filled in for
 //     each prospect when their link plays.
 import { buildSegments, keptRanges, normalizeCuts } from './videoEdit.jsx';
-import { FINISH, normalizeFinish, finishWanted, arrangeWanted } from './finishFilters.js';
+import { FINISH, normalizeFinish, finishWanted, arrangeWanted, finishedDuration, finishedRangesToSource } from './finishFilters.js';
 import { normalizeVoiceovers, voiceoverTracks } from './audioInserts.js';
-import { normalizeMusic, normalizeSfx, normalizeDuck, audioTracks, DUCK_NEW } from './audio/audioMix.js';
+import { normalizeMusic, normalizeSfx, normalizeDuck, audioTracks, sfxExhausted, DUCK_NEW } from './audio/audioMix.js';
 import { normalizeOutput, isDefaultOutput } from './exportPlan.js';
 // Registers the overlay add-ons (text, image, sticker, lower third, transitions) the timeline renderer looks up.
 import '../editor/addons/index.js';
@@ -150,6 +150,25 @@ export function remapLines(lines = [], segs, mainSrc) {
     out.push({ ...l, startMs: Math.round(start * 1000), endMs: Math.round(end * 1000) });
   }
   return out;
+}
+
+/**
+ * Where there is speech, for ducking: the same as remapLines, but a stretch of speech is CUT TO the parts that are kept before it is moved, so
+ * speech that runs on through a trimmed or cut video (0 to 20 s with only 5 to 15 s kept) is still there for the part that remains.
+ */
+export function remapSpeech(lines = [], segs, mainSrc) {
+  const out = []; let at = 0;
+  for (const s of segs) {
+    const rate = s.rate > 0 ? s.rate : 1;
+    if (s.src === mainSrc) {
+      for (const l of lines) {
+        const a = Math.max(l.startMs / 1000, s.from); const b = Math.min(l.endMs / 1000, s.to);
+        if (b - a > 0.001) out.push({ ...l, startMs: Math.round((at + (a - s.from) / rate) * 1000), endMs: Math.round((at + (b - s.from) / rate) * 1000) });
+      }
+    }
+    at += (s.to - s.from) / rate;
+  }
+  return out.sort((x, y) => x.startMs - y.startMs);
 }
 
 /** Caption lines → word captions (word times spread over the line by length), for burned-in captions. */
@@ -372,10 +391,17 @@ export function voiceoversAfterFinish(edit) {
   return (e.audio.voiceovers.length > 0 || e.audio.sfx.length > 0) && (arrangeWanted(e.finish) || e.finish.speed !== 1);
 }
 
-/** What the finishing pass mixes in after it (voiceovers and sound effects, both placed on the FINISHED timeline): [{ src, name, at, volume, duration }]. */
-export function deferredMix(edit) {
+/**
+ * What the finishing pass mixes in after it (voiceovers and sound effects, both placed on the FINISHED timeline). A sound effect carries what
+ * the preview plays it with: its trim, fades and the length it plays for (`playSeconds`, 0 = the rest of the file). `seconds` = the finished
+ * length: an effect that starts after the video has ended is left out.
+ */
+export function deferredMix(edit, { seconds = 0 } = {}) {
   const e = normalizeEdit(edit);
-  return [...e.audio.voiceovers, ...e.audio.sfx.filter((s) => !s.muted).map((s) => ({ src: s.src, name: s.name, at: s.at, volume: s.volume, duration: s.duration }))];
+  const effects = e.audio.sfx
+    .filter((s) => !s.muted && !(seconds > 0 && s.at >= seconds - 0.05) && !sfxExhausted(s))
+    .map((s) => ({ src: s.src, name: s.name, at: s.at, volume: s.volume, duration: s.duration, trimIn: s.trimIn, fadeIn: s.fadeIn, fadeOut: s.fadeOut, playSeconds: s.duration > 0 ? Math.round((s.duration - s.trimIn) * 1000) / 1000 : 0 }));
+  return [...e.audio.voiceovers, ...effects];
 }
 
 export function editProject({ main, edit, lines = [], speech = null, deferVoiceovers = false }) {
@@ -415,8 +441,16 @@ export function editProject({ main, edit, lines = [], speech = null, deferVoiceo
   }
   // Music, sound effects and ducking (src/lib/outreach/audio/audioMix.js). `speech` = the spoken lines of the recording ({ startMs, endMs } in the
   // recording's time; the caption lines when there are none given), mapped here to the finished timeline so the music dips where you talk.
-  const spoken = remapLines(speech || lines, segs, main.src);
-  const sound = audioTracks(e, { seconds, speech: spoken });
+  const spoken = remapSpeech(speech || lines, segs, main.src);
+  // A voiceover that the finishing pass mixes in afterwards is placed on the FINISHED timeline, but the music is rendered before that pass: its
+  // ducking has to sit where the voiceover will be once the pass has sped up or rearranged the video, so map it back.
+  let heard = null;
+  if (deferVoiceovers && e.audio.voiceovers.length) {
+    const end = finishedDuration(e.finish, seconds) || seconds / e.finish.speed;
+    const placed = e.audio.voiceovers.map((v) => [v.at, v.duration > 0 ? Math.min(end, v.at + v.duration) : end]).filter(([a, b]) => b > a);
+    heard = finishedRangesToSource(placed, e.finish, seconds).map(([a, b]) => ({ at: a, duration: Math.round((b - a) * 1000) / 1000 })).filter((d) => d.duration > 0);
+  }
+  const sound = audioTracks(e, { seconds, speech: spoken, voiceovers: heard });
   tracks.push(...sound.filter((t) => !(deferVoiceovers && t.id === 'track-sfx'))); // deferred effects are mixed in by the finishing pass, like the voiceovers
   if (!deferVoiceovers) tracks.push(...voiceoverTracks(e, seconds)); // deferred ones are mixed in by the finishing pass (mediaTools.voiceoverMixGraph)
   return { project: { title: 'Outreach edit', timelineSeconds: seconds, tracks }, segs, seconds, aspect };
@@ -446,5 +480,5 @@ export function recipeKey(edit, sourceUrl) {
 /** The background pass's cache key (the MediaPipe pass is redone only when these change). */
 export const backgroundKey = (sourceUrl, b) => (b?.mode && b.mode !== 'none' ? JSON.stringify([sourceUrl, b.mode, b.blur, b.image, b.color]) : '');
 
-export { speechForDucking } from './audio/audioMix.js';
+export { speechForDucking, createSpeechResolver } from './audio/audioMix.js';
 export { keptRanges };

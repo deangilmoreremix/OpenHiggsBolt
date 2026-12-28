@@ -175,7 +175,15 @@ export function voiceoverMixGraph(voiceovers, { base = null, loud = '' } = {}) {
   const FMT = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
   voiceovers.forEach((v, i) => {
     const ms = Math.max(0, Math.round(Number(v.at || 0) * 1000));
-    lines.push(`[${i + 1}:a]${FMT},adelay=${ms}|${ms},volume=${Math.max(0, Math.min(1, Number(v.volume ?? 1)))},apad[vo${i}]`);
+    // A sound effect keeps what the preview plays it with: its trim, the length it plays for (`playSeconds`) and its fades. A voiceover has none of these.
+    const trim = Math.max(0, Number(v.trimIn) || 0); const play = Math.max(0, Number(v.playSeconds) || 0);
+    const fi = Math.max(0, Number(v.fadeIn) || 0); const fo = play > 0 ? Math.min(play, Math.max(0, Number(v.fadeOut) || 0)) : 0;
+    const shape = [
+      ...(trim > 0 || play > 0 ? [`atrim=start=${trim}${play > 0 ? `:duration=${play}` : ''}`, 'asetpts=PTS-STARTPTS'] : []),
+      ...(fi > 0 ? [`afade=t=in:st=0:d=${fi}`] : []),
+      ...(fo > 0 ? [`afade=t=out:st=${Math.max(0, play - fo)}:d=${fo}`] : []),
+    ];
+    lines.push(`[${i + 1}:a]${FMT},${shape.length ? `${shape.join(',')},` : ''}adelay=${ms}|${ms},volume=${Math.max(0, Math.min(1, Number(v.volume ?? 1)))},apad[vo${i}]`);
   });
   const ins = `${base ? `[bs]` : ''}${voiceovers.map((_, i) => `[vo${i}]`).join('')}`;
   if (base) lines.push(`${base}${FMT}[bs]`);
