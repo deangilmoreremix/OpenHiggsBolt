@@ -178,7 +178,8 @@ public class StoryboardEditImageServiceImpl implements IStoryboardEditImageServi
         AidStoryboard storyboard = loadAndCheckStoryboard(request.getStoryboardId(), userId);
 
         AidAiModel model = validateModelInPool(request.getModelCode());
-        AiModelConfigVo modelConfig = aiModelConfigService.selectForBusiness(model.getModelCode(), FUNC_CODE_IMAGE_EDIT, null);
+        AiModelConfigVo modelConfig = aiModelConfigService.selectForBusiness(model.getModelCode(), FUNC_CODE_IMAGE_EDIT,
+                request.referenceImagesAsList().isEmpty() ? "text_to_image" : null);
         if (Objects.isNull(modelConfig))
         {
             log.error("分镜编辑图模型配置缺失: modelCode={}", model.getModelCode());
@@ -260,7 +261,8 @@ public class StoryboardEditImageServiceImpl implements IStoryboardEditImageServi
         validateBasicRequest(request, userId, false);
         AidStoryboard storyboard = loadAndCheckStoryboard(request.getStoryboardId(), userId);
         AidAiModel model = validateModelInPool(request.getModelCode());
-        AiModelConfigVo modelConfig = aiModelConfigService.selectForBusiness(model.getModelCode(), FUNC_CODE_IMAGE_EDIT, null);
+        AiModelConfigVo modelConfig = aiModelConfigService.selectForBusiness(model.getModelCode(), FUNC_CODE_IMAGE_EDIT,
+                request.referenceImagesAsList().isEmpty() ? "text_to_image" : null);
         if (modelConfig == null)
         {
             throw new RuntimeException("模型无效");

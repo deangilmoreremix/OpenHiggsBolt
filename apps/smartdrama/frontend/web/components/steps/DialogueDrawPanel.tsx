@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import RichTextEditor from '~/components/common/RichTextEditor'
 import type { ModelOption } from '~/types/modelAgentOptions'
 import type { SelectOption } from '~/utils/modelCapability'
@@ -62,6 +63,15 @@ export function DialogueDrawPanel({
   onCountChange,
   onQualityChange
 }: DialogueDrawPanelProps) {
+  // Without a picture only text-to-image models can run, and with one only models that read it.
+  const wanted = sourceImages.length ? ['image_to_image', 'image_edit'] : ['text_to_image']
+  const usable = modelOptions.filter((option) =>
+    !option.capabilityCodes?.length || option.capabilityCodes.some((code) => wanted.includes(code)))
+  const replacement = usable.some((option) => option.id === modelValue.id) ? undefined : usable[0]
+  useEffect(() => {
+    if (replacement && modelValue.id) onSelectModel(replacement)
+  }, [replacement?.id, modelValue.id])
+
   return (
     <div className="dialogue-draw-panel create-modal-tab-panel" data-source-type={sourceType}>
       <div className="create-modal-tab-chrome dialogue-draw-panel__chrome">
@@ -104,7 +114,7 @@ export function DialogueDrawPanel({
         modelSlot={
           <ModelSelectDropdown
             value={modelValue}
-            options={modelOptions}
+            options={usable}
             expanded={modelExpanded}
             onToggle={() => onModelExpandedChange(!modelExpanded)}
             onClose={() => onModelExpandedChange(false)}

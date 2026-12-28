@@ -23,6 +23,8 @@ export interface ModelOption {
    */
   id: string
   name: string
+  /** Capability codes this pool offers the model for (text to image, image to image ...). */
+  capabilityCodes?: string[]
   icon?: string
   iconBg?: string
   tag?: string

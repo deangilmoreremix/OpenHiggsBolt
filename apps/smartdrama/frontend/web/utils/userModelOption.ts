@@ -28,6 +28,7 @@ export function mapUserModelListItemToModelOption(
     legacyModelCodes: item.legacyModelCodes,
     legacyModelIds: item.legacyModelIds,
     capabilityCode: item.capabilityCode ?? undefined,
+    capabilityCodes: (item as UserModelListItem).availableCapabilities?.map((capability) => capability.code),
     name: item.modelName || code || 'Unnamed model',
     icon: logo || undefined,
     iconBg: config.iconBg ?? DEFAULT_ICON_BG,

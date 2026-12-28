@@ -239,7 +239,11 @@ function pools(item) {
   const codesIn = (...names) => `f.\`func_code\` IN (${names.map(quote).join(',')})`
   if (item.upscale) return [[codesIn('image_upscale'), 'image_to_image']]
   if (editsOf(item) === LAYERS) return []
-  if (item.type === 'image') return [[`${type} AND f.\`generate_mode\`='${item.mode}' AND f.\`func_code\`<>'image_upscale'`, item.mode]]
+  if (item.type === 'image') {
+    const own = [`${type} AND f.\`generate_mode\`='${item.mode}' AND f.\`func_code\`<>'image_upscale'`, item.mode]
+    // Chat drawing in the asset and storyboard editors also runs without a reference picture.
+    return item.mode === 'text_to_image' ? [own, [codesIn('image_edit'), 'text_to_image']] : [own]
+  }
   const canvas = (capability) => [codesIn('canvas.video.generate'), capability]
   if (item.mode === 'text_to_video') return [canvas('text_to_video')]
   if (item.mode === 'image_to_video') {
@@ -285,6 +289,8 @@ for (const item of listed.filter((entry) => !entry.seeded)) {
   for (const [where, capability] of pools(item)) bind(r.code, where, capability, true)
 }
 
+bind('muapi-nano-banana-2', "f.`func_code`='image_edit'", 'text_to_image', true)
+
 // Also run on installations that already hold these rows.
 for (const item of listed.filter((entry) => editsOf(entry).length)) {
   const list = editsOf(item).map(quote).join(',')
@@ -302,11 +308,12 @@ for (const item of listed.filter((entry) => editsOf(entry).length)) {
 // Its own request is built by MuapiDubbingProviderClient; the languages are the studios' list.
 const DUB = 'muapi-heygen-video-translate'
 const language = getVideoToolOptionDefinitions(models.v2vModels.find((model) => model.id === 'heygen-video-translate')).find((option) => option.name === 'language' || option.key === 'language' || option.id === 'language')
-const dubCapability = { muapiDubbing: true, outputModalities: ['VIDEO'], languages: language.enum, defaultLanguage: language.default }
+const dubCapability = { muapiDubbing: true, ttsTextRequired: false, ttsVoiceRequired: false, outputModalities: ['VIDEO'], languages: language.enum, defaultLanguage: language.default }
 sql.push('INSERT INTO `aid_ai_model` (`provider_id`,`model_code`,`real_model_code`,`model_name`,`model_type`,`generate_mode`,`protocol`,`capability_json`,'
   + '`supports_text_input`,`max_output_count`,`default_output_count`,`cost_credits`,`billing_multiplier`,`billing_mode`,`billing_version`,`is_free`,`priority`,`status`,`del_flag`,`capability_inited`,`create_by`,`create_time`)'
   + ` SELECT (SELECT \`id\` FROM \`aid_ai_provider\` WHERE \`provider_code\`='muapi'),${quote(DUB)},'heygen-video-translate','HeyGen Video Translate','audio','video_to_music','muapi-dubbing',${quote(JSON.stringify(dubCapability))},`
   + `0,1,1,0,1,'FIXED',1,1,50,'0','0',1,'installation',NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM \`aid_ai_model\` WHERE \`model_code\`=${quote(DUB)});`)
+sql.push(`UPDATE \`aid_ai_model\` SET \`capability_json\`=${quote(JSON.stringify(dubCapability))} WHERE \`model_code\`=${quote(DUB)};`)
 bind(DUB, "f.`func_code` IN ('canvas.video.soundtrack','storyboard.video.soundtrack')", 'video_to_music', true)
 
 /** The studio's own picker entries, narrowed to the variants SmartDrama lists. */
