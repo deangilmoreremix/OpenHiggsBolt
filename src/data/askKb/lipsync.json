@@ -238,7 +238,7 @@
       "description": "Chosen from the \"Model\" dropdown. The list depends on the mode.",
       "required": true,
       "whenToUse": "Both modes; a default is preselected.",
-      "restrictions": "Each model has its own quality and behaviour."
+      "restrictions": "Each model has its own quality and behavior."
     },
     {
       "name": "Resolution",

@@ -43,24 +43,16 @@ export async function POST(request: Request) {
     if (!owned.data) return apiError('not_found', 'This video is not in your library', 404);
 
     let thumbnailUrl: string | null = null;
-    let uploaded = '';
     if (bytes) {
       const path = `go/${userId}/thumb-${randomUUID()}.jpg`;
       const { error } = await admin.storage.from(BUCKET).upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
       if (error) return apiError('storage_error', 'Could not save the thumbnail', 500);
-      uploaded = path;
       thumbnailUrl = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
+    // A failed reply does not prove the write failed: it can still land later. So the new picture is always kept,
+    // because an unused file is harmless and a row pointing at a deleted one shows a broken thumbnail.
     const { error } = await admin.from(TABLE).update({ thumbnail_url: thumbnailUrl }).eq('clerk_user_id', userId).eq('url', url);
-    if (error) {
-      // The write can have landed even though the reply was lost, so the new picture is only removed once the row
-      // is read back and does not point at it. If that read fails too, it is kept.
-      if (uploaded) {
-        const row = await admin.from(TABLE).select('thumbnail_url').eq('clerk_user_id', userId).eq('url', url).maybeSingle();
-        if (!row.error && row.data?.thumbnail_url !== thumbnailUrl) await admin.storage.from(BUCKET).remove([uploaded]).catch(() => {});
-      }
-      return apiError('db_error', 'Could not save the thumbnail', 500);
-    }
+    if (error) return apiError('db_error', 'Could not save the thumbnail', 500);
     return NextResponse.json({ thumbnail_url: thumbnailUrl });
   } catch {
     return apiError('unavailable', 'Your library is not available right now', 503);

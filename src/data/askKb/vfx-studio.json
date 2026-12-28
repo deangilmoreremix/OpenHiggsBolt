@@ -2,10 +2,10 @@
   "id": "vfx-studio",
   "name": "VFX Studio",
   "route": "/studio/vfx-studio",
-  "shortDescription": "Turn one image into a short video with a chosen AI effect, camera move or VFX preset from a picture catalogue.",
-  "fullDescription": "The studio page is titled AI VFX Studio. You add one source image and pick an effect card from the catalogue. The catalogue has three categories: AI Effects with 64 cards, Motion Controls with 47 and VFX with 9. These counts come from effectCatalog.ts.\n\nYou can also describe the subject in a text box. Then you choose Aspect, Duration, Size and Quality, and click Generate. The result is a short video. You can download it, copy it as a URL, post it to social, add it to a Video Page, enhance it or regenerate it.\n\nThe effect list is a fixed catalogue of named presets. The preset name decides the look, and anything you type is added on top. Generation needs your own MuAPI key. The studio's server routes also check for SmartVideo GO access.",
+  "shortDescription": "Turn one image into a short video with a chosen AI effect, camera move or VFX preset from a picture catalog.",
+  "fullDescription": "The studio page is titled AI VFX Studio. You add one source image and pick an effect card from the catalog. The catalog has three categories: AI Effects with 64 cards, Motion Controls with 47 and VFX with 9. These counts come from effectCatalog.ts.\n\nYou can also describe the subject in a text box. Then you choose Aspect, Duration, Size and Quality, and click Generate. The result is a short video. You can download it, copy it as a URL, post it to social, add it to a Video Page, enhance it or regenerate it.\n\nThe effect list is a fixed catalog of named presets. The preset name decides the look, and anything you type is added on top. Generation needs your own MuAPI key. The studio's server routes also check for SmartVideo GO access.",
   "keyFeatures": [
-    "Effect catalogue with three category tabs showing their counts (AI Effects 64, Motion Controls 47, VFX 9) and a Search effects box that filters the open tab",
+    "Effect catalog with three category tabs showing their counts (AI Effects 64, Motion Controls 47, VFX 9) and a Search effects box that filters the open tab",
     "Effect cards with preview pictures; click a card to select it",
     "One source image: upload, drag and drop, or paste an image URL",
     "Optional prompt to describe the subject",
@@ -58,7 +58,7 @@
     },
     {
       "name": "effect selection",
-      "description": "One effect card chosen in the catalogue.",
+      "description": "One effect card chosen in the catalog.",
       "required": true,
       "whenToUse": "Always; without it the message 'Select an effect first' appears.",
       "restrictions": "Choose from the cards of the three category tabs (120 cards in total)."
@@ -163,7 +163,7 @@
       "explanation": "Button next to the result that opens the Video Pages picker with the finished video attached.",
       "useCase": "Put the clip on a landing page",
       "restrictions": "Needs a hosted https video link",
-      "inputRequired": "A finished video whose link starts with https. If the result is stored only in your browser, the button is greyed out and its hover text says to save or upload it first."
+      "inputRequired": "A finished video whose link starts with https. If the result is stored only in your browser, the button is grayed out and its hover text says to save or upload it first."
     },
     {
       "feature": "Personalize",
@@ -175,12 +175,12 @@
   ],
   "featureExplanations": [
     {
-      "feature": "Effect catalogue",
+      "feature": "Effect catalog",
       "explanation": "Cards grouped in three tabs; each tab label shows its count (64, 47 and 9), and Search effects... filters the open tab by name.",
       "whyToUse": "Find the right look quickly.",
       "inputRequired": "none",
-      "restrictions": "The catalogue is fixed.",
-      "details": "The effect catalogue is a set of named preset cards below the input panel. They are grouped in three tabs: AI Effects, Motion Controls and VFX. Each tab label shows its card count (64, 47 and 9). The search box, Search effects..., filters the open tab by name. If nothing matches, the page says No effects match.\n\nUse it to find the right look quickly. No input is needed. Remember that the catalogue is fixed, so you cannot add your own preset. Search only looks inside the tab you are on, so switch tabs if you cannot find a name. The preset name decides the look of the video."
+      "restrictions": "The catalog is fixed.",
+      "details": "The effect catalog is a set of named preset cards below the input panel. They are grouped in three tabs: AI Effects, Motion Controls and VFX. Each tab label shows its card count (64, 47 and 9). The search box, Search effects..., filters the open tab by name. If nothing matches, the page says No effects match.\n\nUse it to find the right look quickly. No input is needed. Remember that the catalog is fixed, so you cannot add your own preset. Search only looks inside the tab you are on, so switch tabs if you cannot find a name. The preset name decides the look of the video."
     },
     {
       "feature": "Image input",
@@ -204,7 +204,7 @@
       "whyToUse": "Stop a generation you do not need.",
       "inputRequired": "none",
       "restrictions": "Only while running. The code notes MuAPI has no public cancel endpoint, so the stop on the provider side is best effort.",
-      "details": "A Cancel button appears in the input panel while the video is queued or processing. Clicking it stops the studio from waiting and discards the result. Use it to stop a generation you do not need.\n\nNothing needs to be prepared. The button is shown only while a job is running. Be aware that the code notes MuAPI has no public cancel endpoint. So the stop on the provider side is best effort, and a job may still finish there. Cancel early only when you do not need the result. If you want a different take after cancelling, change your settings and click Generate again."
+      "details": "A Cancel button appears in the input panel while the video is queued or processing. Clicking it stops the studio from waiting and discards the result. Use it to stop a generation you do not need.\n\nNothing needs to be prepared. The button is shown only while a job is running. Be aware that the code notes MuAPI has no public cancel endpoint. So the stop on the provider side is best effort, and a job may still finish there. Cancel early only when you do not need the result. If you want a different take after canceling, change your settings and click Generate again."
     },
     {
       "feature": "Choosing an effect card",
@@ -482,7 +482,7 @@
     },
     {
       "question": "How many effects are there?",
-      "answer": "Each category tab shows its own count after the name: AI Effects 64, Motion Controls 47 and VFX 9, counted from the catalogue in the app."
+      "answer": "Each category tab shows its own count after the name: AI Effects 64, Motion Controls 47 and VFX 9, counted from the catalog in the app."
     },
     {
       "question": "Can I stop a generation?",
@@ -625,10 +625,10 @@
     "Generation needs your own MuAPI key and SmartVideo GO access.",
     "The progress percentage is an estimate, not a measured value."
   ],
-  "description": "Turn one image into a short video with a chosen AI effect, camera move or VFX preset from a picture catalogue.",
+  "description": "Turn one image into a short video with a chosen AI effect, camera move or VFX preset from a picture catalog.",
   "verification": {
     "status": "code-review",
-    "evidence": "Read VFXGenerate.tsx, VfxInputBar.tsx, effectCatalog.ts (category counts 64, 47 and 9 recounted), useVideoGeneration.ts, the four /api/vfx routes with their validation and helpers, uploadContract.js and entitlements.ts. Confirmed labels, defaults and limits; corrected the Cancel behaviour, the progress estimate, the Close versus corner button, the SmartVideo GO access check and rate limit, and added Add to Video Page and Personalize.",
+    "evidence": "Read VFXGenerate.tsx, VfxInputBar.tsx, effectCatalog.ts (category counts 64, 47 and 9 recounted), useVideoGeneration.ts, the four /api/vfx routes with their validation and helpers, uploadContract.js and entitlements.ts. Confirmed labels, defaults and limits; corrected the Cancel behavior, the progress estimate, the Close versus corner button, the SmartVideo GO access check and rate limit, and added Add to Video Page and Personalize.",
     "verifiedAt": "2026-12-08",
     "verifiedBy": "Code review (LLM-assisted)"
   },
@@ -636,15 +636,15 @@
     "Real price or credit cost per generated video (not shown in this studio's code)",
     "Which paid plan or purchase grants SmartVideo GO access (only the entitlement key smartvideo_go is checked in the routes)",
     "Typical generation time (the studio waits up to about 15 minutes; actual duration depends on MuAPI)",
-    "Whether a cancelled job is still billed by MuAPI (the code says the stop is best effort and billing happens on completion)",
-    "How each of the 120 effect presets looks (names are fixed in the catalogue; the visual result is decided by MuAPI)",
+    "Whether a canceled job is still billed by MuAPI (the code says the stop is best effort and billing happens on completion)",
+    "How each of the 120 effect presets looks (names are fixed in the catalog; the visual result is decided by MuAPI)",
     "Which model MuAPI uses behind the effect-generation endpoint.",
     "What the Post to social, Enhance and Personalize windows offer (separate components)",
     "The exact wording shown when the rate limit or access check refuses a request."
   ],
   "featureDirections": [
     {
-      "feature": "Effect catalogue",
+      "feature": "Effect catalog",
       "steps": [
         "Click a category tab: \"AI Effects\", \"Motion Controls\" or \"VFX\". Each tab label shows its count.",
         "Type a name in \"Search effects...\" to filter the cards on the current tab.",

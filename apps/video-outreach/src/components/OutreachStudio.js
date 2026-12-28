@@ -696,7 +696,9 @@ export function OutreachStudio() {
           import('../lib/outreach/mediaTools.js'),
         ]);
         const deferVo = tools.voiceoversAfterFinish(edit); // a reorder, freeze frame or speed change: the finishing pass mixes the voiceovers in after it, so they stay whole
-        const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], deferVoiceovers: deferVo });
+        const speech = await speechFor(main, abort.signal);
+        if (speechNote) finishNote = speechNote; // the music was not ducked: say so after Apply
+        const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], speech, deferVoiceovers: deferVo });
         // Ask this browser what it can encode at the chosen size and frame rate; a format it cannot make is replaced by the other one, and said so.
         const support = await detectExportSupport({ width: size.width, height: size.height, fps: out.fps });
         const picked = pickFormat(out, support);
@@ -714,7 +716,7 @@ export function OutreachStudio() {
         }
         if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality, finish: edit.finish })) {
           busyText('Finishing with FFmpeg…');
-          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, voiceovers: deferVo ? tools.normalizeEdit(edit).audio.voiceovers : [], signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
+          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, voiceovers: deferVo ? tools.deferredMix(edit, { seconds: finishedDuration(edit.finish, seconds) || seconds }) : [], signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
         }
         duration = finishedDuration(edit.finish, seconds) || seconds; // parts, a freeze frame and speed make the finished video shorter or longer
       }
@@ -795,13 +797,34 @@ export function OutreachStudio() {
   };
   document.addEventListener('keydown', onStepKey);
   cleanups.push(() => document.removeEventListener('keydown', onStepKey));
+  cleanups.push(() => { if (toolsUi) import('./outreach/AudioControls.js').then((m) => m.closeAudioLibrary()).catch(() => {}); }); // stops a sound being listened to and drops uploads still on their way
   // The sample prospect the preview shows personal text for: your first prospect, else the fallbacks.
   const previewProfile = () => contactProfile(draft.contacts[0] || { id: 'preview', firstName: draft.fallbacks.firstname || 'there', company: draft.fallbacks.company || '' }, draft.siteShots || {});
+
+  // Where the recording is spoken, for ducking the music: the caption lines, else the pauses found once per recording (the same answer for the preview and the export).
+  // A failed scan is not remembered (the next preview or export tries again) and is told to the user, not turned into "no speech".
+  let speechResolver = null;
+  const DUCK_FAILED = 'Ducking could not analyse the speech in this recording, so the music plays at full level under it. Try again, or make captions: ducking follows them.';
+  async function speechFor(main, signal) {
+    const norm = tools.normalizeEdit(edit);
+    const lines = draft.captions?.lines || [];
+    const wantDuck = !!(norm.audio.music && norm.audio.duck.on);
+    // The scan is shared between callers, so it is not cancelled by one caller's signal; that caller just stops waiting for it.
+    const gone = signal ? new Promise((_, reject) => { const stop = () => reject(Object.assign(new Error('Stopped'), { name: 'AbortError' })); if (signal.aborted) stop(); else signal.addEventListener('abort', stop, { once: true }); }) : null;
+    speechResolver ||= tools.createSpeechResolver();
+    const scan = speechResolver({ lines, wantDuck, src: main.src, duration: main.duration, detect: (u) => import('../lib/outreach/mediaTools.js').then((m) => m.detectSilencesIn(u)) });
+    const r = await (gone ? Promise.race([scan, gone]) : scan);
+    if (r.failed) { speechNote = DUCK_FAILED; } else speechNote = '';
+    return r.speech;
+  }
+  let speechNote = ''; // set when the last speech scan failed
 
   async function previewModel() {
     const { timelineToComposition } = await import('../lib/editor/remotion/timelineToComposition.js');
     const main = editBase();
-    const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [] });
+    const speech = await speechFor(main);
+    if (speechNote) notice = speechNote;
+    const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [], speech });
     // Personal additions preview for the first prospect.
     project.tracks.push(...tools.personalTracks(edit, seconds, { fallbackShot: Object.values(draft.siteShots || {})[0] || '' }));
     return timelineToComposition(project, { quality: '720p', aspect, profile: previewProfile() });
