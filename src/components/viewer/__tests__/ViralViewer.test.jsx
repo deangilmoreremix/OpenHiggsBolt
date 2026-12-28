@@ -3,11 +3,11 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-const h = vi.hoisted(() => ({ personalize: vi.fn(), publish: vi.fn(), page: vi.fn(), save: vi.fn(async () => ({ url: 'https://s.test/saved.png' })) }));
+const h = vi.hoisted(() => ({ personalize: vi.fn(), publish: vi.fn(), page: vi.fn(), save: vi.fn(async () => ({ url: 'https://s.test/saved.png' })), resolve: null }));
 vi.mock('@/shared/personalization', () => ({ useDemoPersonalize: () => ({ openPersonalize: h.personalize }) }));
 vi.mock('@/shared/personalization/demoSources', () => ({ buildViralPersonalizeSource: (r) => ({ id: r.id, media: r.media }) }));
 vi.mock('@/components/SocialPublishProvider', () => ({ useSocialPublish: () => ({ openPublish: h.publish }) }));
-vi.mock('@/components/VideoPageStep', () => ({ VideoPageStep: (p) => <button onClick={() => h.page(p.mediaUrl)}>{p.label}</button> }));
+vi.mock('@/components/VideoPageStep', () => ({ VideoPageStep: (p) => (h.resolve = p.resolveUrl) && false || <button onClick={() => h.page(p.mediaUrl)}>{p.label}</button> }));
 vi.mock('@/components/CaptionStudioAction', () => ({ default: ({ children }) => <button>{children}</button> }));
 vi.mock('../../modals/MediaViewerEmbed', () => ({ MediaViewerEmbed: (p) => <video data-testid="player" src={p.src} /> }));
 vi.mock('@/shared/personalization/image-editor/ImageEditorModal', () => ({ default: ({ onApply }) => <button onClick={() => onApply({ dataUrl: 'data:image/png;base64,AAAA' })}>apply edit</button> }));
@@ -114,6 +114,45 @@ describe('an edited picture', () => {
     view.unmount();
     await act(async () => { saved({ url: 'https://s.test/late.png' }); });
     expect(h.publish).not.toHaveBeenCalled();
+  });
+});
+
+describe('GO-Viral viewer minor items', () => {
+  it('does not show a save message on the next picture', async () => {
+    let finish;
+    h.save.mockImplementationOnce(() => new Promise((r) => { finish = r; }));
+    const view = show();
+    fireEvent.click(screen.getByText('Save to Assets'));
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'));
+    view.rerender(<ViralViewer item={items[1]} items={items} onSelect={vi.fn()} onClose={vi.fn()} onCreateStyle={vi.fn()} />);
+    await act(async () => { finish({ url: 'https://s.test/saved.png' }); });
+    expect(screen.queryByText('Saved to your Assets.')).toBeNull();
+  });
+  it('steps from inside full screen', () => {
+    const onSelect = vi.fn();
+    show(items[0], { onSelect });
+    fireEvent.click(document.querySelector('[data-tool="next"]'));
+    expect(onSelect).toHaveBeenCalledWith(items[1]);
+  });
+  it('uses the other address when a More like this thumbnail is broken', () => {
+    const other = pic('2', { fallbacks: ['https://x.test/2.jpg', 'https://x.test/2-source.jpg'] });
+    render(<ViralViewer item={items[0]} items={[items[0], other]} onSelect={vi.fn()} onClose={vi.fn()} onCreateStyle={vi.fn()} />);
+    const thumb = screen.getByLabelText('Open Picture 2').querySelector('img');
+    fireEvent.error(thumb);
+    expect(thumb.getAttribute('src')).toBe('https://x.test/2-source.jpg');
+  });
+  it('does not open Video Pages for an edited picture after the viewer closes', async () => {
+    let finish;
+    h.save.mockImplementationOnce(() => new Promise((r) => { finish = r; }));
+    const view = show();
+    fireEvent.click(document.querySelector('[data-edit="ai"]'));
+    fireEvent.click(await screen.findByText('apply edit'));
+    await vi.waitFor(() => expect(h.resolve).toBeTypeOf('function'));
+    const pending = h.resolve();
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'));
+    view.unmount();
+    finish({ url: 'https://s.test/saved.png' });
+    expect(await pending).toBeNull();
   });
 });
 

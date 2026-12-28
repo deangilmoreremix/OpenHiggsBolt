@@ -12,6 +12,8 @@
 
 import { buildProspectVariant, cleanProspectPage, attachPageLink, sameBusiness } from './prospectPage.js';
 import { researchValues } from './research/personalize.js';
+import { chosenItem } from './research/selectedItem.js';
+import { variantFields } from './research/approvedVars.js';
 
 const PAGE_ID = /^[A-Za-z0-9_-]{8,32}$/;
 const httpsUrl = (v) => (/^https:\/\/[^\s"'<>()\\]+$/i.test(String(v || '')) ? String(v) : '');
@@ -19,7 +21,8 @@ const httpsUrl = (v) => (/^https:\/\/[^\s"'<>()\\]+$/i.test(String(v || '')) ? S
 /**
  * The approved facts of one prospect in the shape buildProspectVariant reads. Only what researchValues returns is used: values the user
  * approved or typed (business name, product, service, an offer that is still in date). Pictures and the logo need usage rights, which Outreach does
- * not track, so none are passed on; brand colours and contact details are never passed on.
+ * not track, so none are passed on. Brand colour, contact details, price, headline, button text and booking / purchase links are passed on ONLY when the user
+ * approved (or typed) that exact value as an approved variable (VO-10, research/approvedVars.js); an unapproved or missing one is absent.
  */
 export function approvedProfileFor(prospect, rec, profile = null, { now = Date.now() } = {}) {
   const v = researchValues(rec, { now }).values;
@@ -30,13 +33,16 @@ export function approvedProfileFor(prospect, rec, profile = null, { now = Date.n
     approvedFields: v.businessname ? ['business.name'] : [],
     business: v.businessname ? { name: { value: v.businessname } } : {},
     brand: {}, assets: [],
-    services: v.service ? [{ name: v.service, approved: true }] : [],
-    products: v.product ? [{ name: v.product, approved: true }] : [],
+    // The product / service the user CHOSE brings the description its own page published (VO-05). Its picture needs usage rights Outreach does not track, so it is not passed on; its price and
+    // buy / booking links stay in scripts, because a page's own buttons belong to the sender.
+    services: v.service ? [{ name: v.service, approved: true, ...(chosenItem(rec, 'service')?.description ? { description: chosenItem(rec, 'service').description } : {}) }] : [],
+    products: v.product ? [{ name: v.product, approved: true, ...(chosenItem(rec, 'product')?.description ? { description: chosenItem(rec, 'product').description } : {}) }] : [],
     offers: v.offer ? [{ name: v.offer, approved: true, ...(ends ? { endsAt: ends } : {}) }] : [],
+    ...(() => { const f = variantFields(rec, { now }); return { approvedVars: f.fields, approvedVarsOmitted: f.omitted }; })(),
   };
 }
 
-const hasApproved = (p) => !!(p.approvedFields.length || p.services.length || p.products.length || p.offers.length);
+const hasApproved = (p) => !!(p.approvedFields.length || p.services.length || p.products.length || p.offers.length || Object.keys(p.approvedVars || {}).length);
 const REVIEWED = ['approved', 'overridden'];
 
 /** What would go on the page, and whether it may be made at all. `factsStatus` is the Review card's state of the prospect's "Business facts". */

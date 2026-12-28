@@ -14,6 +14,8 @@
 //
 // Variant keys follow src/lib/landingPages/enhance/variants.js (sanitizeVariant), which re-checks everything on the server.
 
+import { cleanVariantFields } from './research/approvedVars.js';
+
 const clip = (v, n = 160) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const https = (v) => { const s = clip(v, 2048); return /^https:\/\/[^\s"'<>()\\]+$/i.test(s) && !/[?&#](token|key|secret|sig|signature|password|apikey|access_token)=/i.test(s) ? s : ''; };
 const HEX6 = /^#[0-9a-f]{6}$/i;
@@ -78,6 +80,21 @@ export function buildProspectVariant(prospect, profile, extras = {}) {
   if (products.length) { variant.products = products.slice(0, 8); included.push(`${Math.min(8, products.length)} product(s)`); }
   if (offer) { variant.offer = { name: clip(offer.name, 100), terms: clip(offer.terms, 160), endsAt: offer.endsAt || '' }; included.push('offer'); }
   if (extras.ctaLabel) variant.ctaLabel = clip(extras.ctaLabel, 60);
+
+  // Approved business variables (VO-10): price, the business's own headline, button text, booking / purchase links, brand colour and contact details.
+  // Only what the user approved reaches here (personalPage.approvedProfileFor), and each value is checked again; the server checks a third time.
+  const av = cleanVariantFields(profile.approvedVars);
+  const sender = !!extras.ctaLabel;
+  for (const [k, label] of [['price', 'price'], ['subhead', 'business headline'], ['ctaLabel', 'button text'], ['bookingUrl', 'booking link'], ['purchaseUrl', 'purchase link'], ['accent', 'brand colour']]) {
+    if (!av[k]) continue;
+    if (k === 'ctaLabel' && sender) continue; // the sender's own button wording wins
+    if (k === 'subhead' && variant.subhead) continue; // an approved tagline / description already fills it
+    if (k === 'accent' && variant.accent) { const i = included.indexOf('brand colour'); if (i >= 0) included.splice(i, 1); }
+    variant[k] = av[k]; included.push(label);
+    if (k === 'price') { variant.priceMethod = av.priceMethod; if (av.priceReadAt) variant.priceReadAt = av.priceReadAt; }
+  }
+  for (const o of list(profile.approvedVarsOmitted)) if (o?.what && o?.why) omitted.push({ what: clip(o.what, 40), why: clip(o.why, 160) });
+  if (av.contact) { variant.contact = av.contact; included.push(`contact details (${Object.keys(av.contact).join(', ')})`); }
 
   // Items that exist but were not approved are reported, never transferred.
   const unapproved = ['services', 'products', 'offers'].map((c) => [c, list(profile[c]).filter((i) => i && !i.approved).length]).filter(([, n]) => n);
