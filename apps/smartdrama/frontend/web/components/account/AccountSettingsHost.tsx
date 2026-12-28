@@ -2,6 +2,7 @@
 
 import {
   ApiOutlined,
+  DeleteOutlined,
   HistoryOutlined,
   LaptopOutlined
 } from '@ant-design/icons'
@@ -15,7 +16,7 @@ import { useUserStore } from '~/stores/user'
 import type { AccountSecurityData } from '~/types/business-api'
 import { accountApiErrorMessage } from '~/utils/accountSecurity'
 import { accountSecurity } from '~/utils/businessApi'
-import { AccountLoginHistorySection,AccountSessionsSection } from './AccountSettingsSections'
+import { AccountDeleteSection,AccountLoginHistorySection,AccountSessionsSection } from './AccountSettingsSections'
 import { MuapiKeySection } from './MuapiKeySection'
 import { signOutUser } from '~/utils/clerkAuth'
 import './account-settings.css'
@@ -27,7 +28,8 @@ const NAV_ITEMS: Array<{
 }> = [
   { key: 'muapi', label: 'MuAPI key', icon: ApiOutlined },
   { key: 'sessions', label: 'Devices and sessions', icon: LaptopOutlined },
-  { key: 'history', label: 'Login history', icon: HistoryOutlined }
+  { key: 'history', label: 'Login history', icon: HistoryOutlined },
+  { key: 'delete', label: 'Delete account', icon: DeleteOutlined }
 ]
 
 export function AccountSettingsHost() {
@@ -122,6 +124,7 @@ export function AccountSettingsHost() {
               {section === 'sessions' && <AccountSessionsSection {...sectionProps} />}
               {section === 'muapi' && <MuapiKeySection />}
               {section === 'history' && <AccountLoginHistorySection />}
+              {section === 'delete' && <AccountDeleteSection />}
             </>
           ) : null}
         </main>

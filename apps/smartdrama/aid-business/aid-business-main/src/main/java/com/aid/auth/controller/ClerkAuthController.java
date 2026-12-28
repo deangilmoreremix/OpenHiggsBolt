@@ -57,4 +57,11 @@ public class ClerkAuthController {
             return AjaxResult.success(authService.login(request));
         }
     }
+
+    /** Deletes the signed-in account. The current Clerk session token confirms it is the same person. */
+    @PostMapping("/cancel")
+    public AjaxResult cancel(@RequestHeader("X-Clerk-Token") String clerkToken) {
+        authService.cancelClerkAccount(clerkToken);
+        return AjaxResult.success("账号已注销");
+    }
 }

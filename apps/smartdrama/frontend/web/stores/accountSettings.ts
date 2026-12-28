@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type AccountSettingsSection = 'muapi' | 'sessions' | 'history'
+export type AccountSettingsSection = 'muapi' | 'sessions' | 'history' | 'delete'
 
 interface AccountSettingsStore {
   open: boolean

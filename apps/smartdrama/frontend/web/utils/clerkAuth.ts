@@ -143,6 +143,22 @@ export function clearAidSession() {
   useUserStore.getState().logout()
 }
 
+/** Delete the AID account, confirmed by a fresh Clerk token, then end the Clerk session. */
+export async function deleteClerkAccount(): Promise<void> {
+  const clerk = active?.clerk
+  const clerkToken = await clerk?.session?.getToken({ skipCache: true })
+  if (!active || !clerkToken) throw new Error('No sign-in session')
+  signingOut = true
+  try {
+    await request.post<ApiEnvelope>('/auth/clerk/cancel', {}, { headers: { 'X-Clerk-Token': clerkToken } })
+  } catch (error) {
+    signingOut = false
+    throw error
+  }
+  clearAidSession()
+  await clerk?.signOut({ redirectUrl: active.instance.signInUrl })
+}
+
 /** A sign-out the user asked for. In Clerk mode it also ends the shared Clerk session. */
 export function signOutUser() {
   if (!active) {

@@ -27,6 +27,11 @@ public final class TextNativeToolProtocol
             TokenDanceProtocols.ANTHROPIC_MESSAGES, Shape.ANTHROPIC,
             TokenDanceProtocols.ANTHROPIC_MESSAGES, ParallelControl.TOOL_CHOICE_DISABLE);
 
+    /** MuAPI takes a prompt only; its client describes the functions in the prompt and reads the call back. */
+    private static final ProtocolContract MUAPI_PROMPTED_CHAT = new ProtocolContract(
+            com.aid.muapi.Muapi.PROTOCOL_TEXT, Shape.OPENAI_CHAT,
+            TokenDanceProtocols.OPENAI_CHAT_COMPLETIONS, ParallelControl.OMIT);
+
     private TextNativeToolProtocol() { }
 
     public static Shape resolve(String protocol)
@@ -59,6 +64,7 @@ public final class TextNativeToolProtocol
         if (OpenAiResponsesProtocol.NAME.equalsIgnoreCase(protocol)) return OPENAI_RESPONSES;
         if (TokenDanceProtocols.OPENAI_RESPONSES.equals(protocol)) return TOKENDANCE_OPENAI_RESPONSES;
         if (TokenDanceProtocols.ANTHROPIC_MESSAGES.equals(protocol)) return TOKENDANCE_ANTHROPIC;
+        if (com.aid.muapi.Muapi.PROTOCOL_TEXT.equals(protocol)) return MUAPI_PROMPTED_CHAT;
         return null;
     }
 

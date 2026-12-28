@@ -34,6 +34,8 @@ import com.aid.aid.service.IAdminBrandConfigService;
 import com.aid.aid.service.IAccountCancellationService;
 import com.aid.aid.service.IAidConfigService;
 import com.aid.auth.strategy.LoginStrategy;
+import com.aid.auth.clerk.ClerkTokenVerifier;
+import com.aid.auth.strategy.impl.ClerkLoginStrategy;
 import com.aid.aid.domain.AidUserProfile;
 import com.aid.aid.domain.AidUserSocial;
 import com.aid.aid.mapper.AidUserProfileMapper;
@@ -96,6 +98,11 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class AuthService {
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ClerkTokenVerifier clerkTokenVerifier;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.aid.muapi.MuapiKeyService muapiKeyService;
 
     @Resource
     private List<LoginStrategy> loginStrategies;
@@ -1084,6 +1091,36 @@ public class AuthService {
         } else {
             throw new ServiceException("验证方式错误");
         }
+        AidUserProfile profile = lockEmptyProfile(userId);
+
+        // 使用 cancel 场景独立 cache key。积分检查未通过时不消耗验证码。
+        validateCode(AuthConstants.SCENE_CANCEL, target, verifyType, code);
+
+        erase(user, profile);
+    }
+
+    /**
+     * Deletes the signed-in Clerk account. Clerk accounts have no phone or email code here, so a current Clerk
+     * session token for the same person is the second confirmation. The Clerk login itself is not touched.
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelClerkAccount(String clerkToken) {
+        Long userId = SecurityUtils.getUserId();
+        ClerkTokenVerifier.Identity identity = clerkTokenVerifier.verify(clerkToken);
+        AidUserSocial social = userSocialMapper.selectOne(new LambdaQueryWrapper<AidUserSocial>()
+                .eq(AidUserSocial::getPlatformSource, ClerkLoginStrategy.TYPE)
+                .eq(AidUserSocial::getOpenid, identity.instance().issuer() + "|" + identity.userId()));
+        if (social == null || !Objects.equals(social.getUserId(), userId)) {
+            throw new ServiceException("登录状态验证失败", 401);
+        }
+        SysUser user = userService.selectUserById(userId);
+        if (Objects.isNull(user) || SecurityUtils.isBackendAccount(user)) {
+            throw new ServiceException("用户不存在");
+        }
+        erase(user, lockEmptyProfile(userId));
+    }
+
+    private AidUserProfile lockEmptyProfile(Long userId) {
         // 与积分变更争用同一行锁，防止读取零余额后、逻辑删除前出现新的余额或冻结额。
         AidUserProfile profile = userProfileMapper.selectOne(new LambdaQueryWrapper<AidUserProfile>()
                 .select(AidUserProfile::getId, AidUserProfile::getBalance, AidUserProfile::getFrozenBalance)
@@ -1094,9 +1131,12 @@ public class AuthService {
                 || (profile.getFrozenBalance() != null && profile.getFrozenBalance().signum() != 0))) {
             throw new ServiceException("账号仍有可用积分或冻结积分，请联系官方客服结清后再注销");
         }
+        return profile;
+    }
 
-        // 使用 cancel 场景独立 cache key。积分检查未通过时不消耗验证码。
-        validateCode(AuthConstants.SCENE_CANCEL, target, verifyType, code);
+    private void erase(SysUser user, AidUserProfile profile) {
+        Long userId = user.getUserId();
+        muapiKeyService.remove(userId);
 
         // 注销前记录全部可用于再次注册的身份哈希，第三方绑定随后才允许删除。
         // 查询字段保持最小集合，避免把第三方原始响应带入注销链路。

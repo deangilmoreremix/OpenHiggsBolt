@@ -294,6 +294,33 @@ class MuapiTest {
     }
 
     @Test
+    void toolCallsAreDescribedInThePromptAndReadBack() {
+        resultBody = "{\"status\":\"completed\",\"outputs\":[\"Saving it.\\n```json\\n{\\\"tool_call\\\":{\\\"name\\\":\\\"save\\\",\\\"arguments\\\":{\\\"t\\\":\\\"a}b\\\"}}}\\n```\"]}";
+        MediaTextGenerateRequest request = new MediaTextGenerateRequest();
+        request.setPrompt("save it");
+        request.setOptions(Map.of("tools", List.of(Map.of("type", "function",
+                "function", Map.of("name", "save", "parameters", Map.of("type", "object")))),
+                "tool_choice", "auto"));
+        ProviderSubmitResult result = new MuapiTextProviderClient(api, 1, 1000)
+                .submit(config("claude-sonnet-4-6"), request);
+        assertEquals("Saving it.", result.getDirectText());
+        assertEquals("save", result.getToolMessage().getToolCalls().get(0).getName());
+        assertEquals("{\"t\":\"a}b\"}", result.getToolMessage().getToolCalls().get(0).getArguments());
+        assertTrue(bodies.get(0).getString("system_prompt").contains("\"name\":\"save\""));
+        assertEquals(java.util.Set.of("prompt", "system_prompt"), bodies.get(0).keySet());
+
+        // The next turn carries the call and its result back as text.
+        MediaTextGenerateRequest.TextMessageItem answer = new MediaTextGenerateRequest.TextMessageItem();
+        answer.setRole("tool");
+        answer.setToolCallId(result.getToolMessage().getToolCalls().get(0).getId());
+        answer.setContent("saved");
+        MediaTextGenerateRequest next = new MediaTextGenerateRequest();
+        next.setMessages(List.of(result.getToolMessage(), answer));
+        new MuapiTextProviderClient(api, 1, 1000).submit(config("claude-sonnet-4-6"), next);
+        assertTrue(bodies.get(1).getString("prompt").contains("Function result (save): saved"));
+    }
+
+    @Test
     void theKeyOnlyGoesOverHttps() {
         assertEquals("https://api.muapi.ai/api/v1/x", api.endpoint("https://api.muapi.ai/api/v1/", "x").toString());
         assertThrows(RuntimeException.class, () -> api.endpoint("http://api.muapi.ai/api/v1", "x"));

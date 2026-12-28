@@ -6,6 +6,7 @@ import type { AccountLoginHistoryData } from '~/types/business-api'
 import { SectionIntro } from './AccountSettingsFields'
 import { accountApiErrorMessage } from '~/utils/accountSecurity'
 import { accountLoginHistory, accountLogoutAll, accountLogoutOthers } from '~/utils/businessApi'
+import { deleteClerkAccount } from '~/utils/clerkAuth'
 
 interface SecuritySectionProps {
   onAuthInvalidated: () => void
@@ -23,6 +24,7 @@ export function AccountSessionsSection({ onAuthInvalidated }: SecuritySectionPro
       okText: 'Sign out',
       cancelText: 'Cancel',
       centered: true,
+      zIndex: 20000,
       onOk: async () => {
         setLoading('others')
         try {
@@ -48,6 +50,7 @@ export function AccountSessionsSection({ onAuthInvalidated }: SecuritySectionPro
       okButtonProps: { danger: true },
       cancelText: 'Cancel',
       centered: true,
+      zIndex: 20000,
       onOk: async () => {
         setLoading('all')
         try {
@@ -128,6 +131,42 @@ export function AccountLoginHistorySection() {
         )}
       </Spin>
       {data.total > data.pageSize && <Pagination className="account-settings__pagination" current={data.pageNum} pageSize={data.pageSize} total={data.total} showSizeChanger={false} onChange={(page) => void load(page)} />}
+    </section>
+  )
+}
+
+export function AccountDeleteSection() {
+  const confirm = () => {
+    Modal.confirm({
+      className: 'home-confirm-modal',
+      wrapClassName: 'create-flow-modal home-confirm-wrap',
+      title: 'Delete this account?',
+      content: 'Your SmartDrama account and saved MuAPI key are removed and cannot be restored. Your sign-in for our other apps is not affected.',
+      okText: 'Delete account',
+      okButtonProps: { danger: true },
+      cancelText: 'Cancel',
+      centered: true,
+      zIndex: 20000,
+      onOk: async () => {
+        try {
+          await deleteClerkAccount()
+        } catch (error) {
+          message.error(accountApiErrorMessage(error, 'Failed to delete the account'))
+          throw error
+        }
+      }
+    })
+  }
+
+  return (
+    <section>
+      <SectionIntro title="Delete account" description="Permanently delete your SmartDrama account. Accounts with a credit balance must be settled with support first." />
+      <div className="account-settings__card-list">
+        <article className="account-settings__action-card">
+          <div><strong>Delete my account</strong><span>You are signed out on every device.</span></div>
+          <Button danger onClick={confirm}>Delete account</Button>
+        </article>
+      </div>
     </section>
   )
 }

@@ -23,6 +23,7 @@ services:
       - ../../sql/zz-muapi.sql:/docker-entrypoint-initdb.d/03-muapi.sql:ro
       - ../../sql/zz-video-muapi.sql:/docker-entrypoint-initdb.d/05-video-muapi.sql:ro
       - ../../sql/zz-voice.sql:/docker-entrypoint-initdb.d/06-voice.sql:ro
+      - ../../sql/zz-agents-muapi.sql:/docker-entrypoint-initdb.d/07-agents-muapi.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -uroot -e 'SELECT 1' >/dev/null"]
       interval: 10s
