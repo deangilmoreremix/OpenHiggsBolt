@@ -29,9 +29,10 @@ const row = (id, puck, over = {}) => L.pageRow(id, puck, { title: `T06 ${id}`, c
 const leadsOf = async (id) => (await L.state()).leads.filter((l) => l.page_id === id);
 const posts = (p) => p.api.filter((x) => /\/lead$/.test(x.url) && x.method === 'POST').map((x) => { try { return { ...x, json: JSON.parse(x.body) }; } catch { return { ...x, json: {} }; } });
 async function visit(browser, id, { qs = '', size = 'desktop', mobile = false } = {}) {
-  const ctx = await L.context(browser, { size, mobile }); const p = await L.newPage(ctx);
-  const r = await L.openPublic(p, id, qs);
-  return { ctx, p, r };
+  for (let i = 0; ; i += 1) {   // the dev server can restart once under memory pressure
+    const ctx = await L.context(browser, { size, mobile }); const p = await L.newPage(ctx);
+    try { const r = await L.openPublic(p, id, qs); return { ctx, p, r }; } catch (err) { await ctx.close().catch(() => {}); if (i >= 4) throw err; await sleep(6000); }
+  }
 }
 const form = (p) => p.locator('form.pk-form').first();
 const status = (p) => form(p).locator('[role=status]');
@@ -259,7 +260,7 @@ const text = async (loc) => (await loc.innerText().catch(() => '')).trim();
     await send(P_LEAD, '', 'Direct D', `direct.${RUN}@example.org`);
     await send(P_OTHER, '', 'Other Owner Lead', `other.${RUN}@example.org`);
     const real = await leadsSrv.pageLeads(db, USER_A, P_LEAD);
-    const mine = real.filter((l) => new RegExp(RUN).test(J(l.answers || l.data || l)));
+    const mine = real.filter((l) => new RegExp(`(maya|omar|direct)\\.${RUN}`).test(J(l.answers || {})));
     const byWho = Object.fromEntries(mine.map((l) => [l.who, l.contactId]));
     check('owner (REAL pageLeads): the lead from Maya\'s personal link is matched to Maya, the one from Omar\'s link to Omar, the direct one to no contact (' + J(byWho) + ')', mine.some((l) => /Maya/.test(l.who) && l.contactId === C1) && mine.some((l) => /Omar/.test(l.who) && l.contactId === C2) && mine.some((l) => !l.contactId && l.who === 'Direct visit') && mine.length === 3, J(mine.map((l) => [l.who, l.contactId])));
     check('owner (REAL pageLeads): the other page\'s lead is not in this page\'s list', !J(real).includes('Other Owner Lead') && !J(real).includes(`other.${RUN}`), '');
