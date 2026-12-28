@@ -145,14 +145,21 @@ export function ListBuilderForm({ config, kind }) {
     const wrap = document.createElement('div'); wrap.className = 'addon-overlay addon-overlay--optin pk-optin'; wrap.dataset.kind = cfg.kind || 'list-builder';
     const form = buildOptinForm(cfg, { prefill, compact: (el.clientWidth || 800) < 480 });
     wrap.appendChild(form);
-    let stop = () => {};
+    let stop = () => {}; let hintTimer;
     const hint = buildArrowHint(cfg);
-    if (hint && !preview) { wrap.appendChild(hint); requestAnimationFrame?.(() => { if (wrap.isConnected) stop = startPointer(hint, form, cfg); }); }
+    if (hint && !preview) {
+      wrap.appendChild(hint); requestAnimationFrame?.(() => { if (wrap.isConnected) stop = startPointer(hint, form, cfg); });
+      // The pointer demo is a dimmed layer over the form: a tap on it, or the set time ("Show for" seconds, 0 = until tapped), takes it away. Without this it would cover the boxes for ever.
+      const hideHint = (e) => { e?.stopPropagation?.(); clearTimeout(hintTimer); hint.classList.remove('on'); hint.classList.add('off'); stop(); };
+      hint.addEventListener('click', hideHint, { once: true });
+      const seconds = Number(cfg.hintDuration ?? 5);
+      if (seconds > 0) hintTimer = setTimeout(hideHint, seconds * 1000);
+    }
     layer.appendChild(wrap);
     wireSubmit(form, { cfg, page, handlers, layer, preview, onDone: () => { wrap.style.display = 'none'; } });
     form.querySelector('.skip-button')?.addEventListener('click', () => { wrap.style.display = 'none'; });
     el.appendChild(layer);
-    return () => { stop(); untrack(); el.replaceChildren(); };
+    return () => { clearTimeout(hintTimer); stop(); untrack(); el.replaceChildren(); };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

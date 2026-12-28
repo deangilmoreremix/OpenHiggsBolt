@@ -168,3 +168,24 @@ describe('Task 06 browser pass: EmailSignup and List Builder form share the guar
     expect(meta.consent).toBe(true); expect(meta.submissionId).toBeTruthy(); expect(Object.keys(data).join()).not.toMatch(/website|consent/);
   });
 });
+
+describe('List Builder form click-demo pointer', () => {
+  it('is a layer over the form that goes away on a tap and after its seconds (it used to stay for ever)', async () => {
+    vi.useFakeTimers();
+    try {
+      const { ListBuilderForm } = await import('../puck/optinForm.jsx');
+      const { defaultListBuilder } = await import('../optin/listBuilder.js');
+      const root = mount(ctx(), <ListBuilderForm config={{ ...defaultListBuilder('list-builder'), pointerEnabled: true, hintDuration: 5 }} />);
+      const hint = root.querySelector('.overlay-arrow');
+      expect(hint).not.toBeNull();
+      {
+        expect(hint.classList.contains('on')).toBe(true);
+        act(() => { vi.advanceTimersByTime(5100); });
+        expect(hint.classList.contains('off')).toBe(true);
+      }
+      const again = mount(ctx(), <ListBuilderForm config={{ ...defaultListBuilder('list-builder'), pointerEnabled: true, hintDuration: 0 }} />);
+      const h2 = again.querySelector('.overlay-arrow');
+      if (h2) { act(() => { vi.advanceTimersByTime(60000); }); expect(h2.classList.contains('on')).toBe(true); act(() => { h2.click(); }); expect(h2.classList.contains('off')).toBe(true); }
+    } finally { vi.useRealTimers(); }
+  });
+});

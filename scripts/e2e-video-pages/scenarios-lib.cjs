@@ -45,7 +45,7 @@ let ipCounter = 0;
 /** One browser context, signed out, with the CDN stand-ins (clip, svg pictures) and per-context rate-limit identity. */
 async function context(browser, { size = 'desktop', clip = null, dnt = false, mobile = false, init = null } = {}) {
   const [w, h] = Array.isArray(size) ? size : SIZES[size];
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), extraHTTPHeaders: { 'x-forwarded-for': `10.77.${Math.floor(ipCounter / 250)}.${ipCounter++ % 250}`, ...(dnt ? { DNT: '1' } : {}) } });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}), extraHTTPHeaders: { 'x-forwarded-for': `10.${process.env.E2E_IP_OCTET || 77}.${Math.floor(ipCounter / 250)}.${ipCounter++ % 250}`, ...(dnt ? { DNT: '1' } : {}) } });
   await ctx.addCookies([{ name: '__client_uat', value: '0', url: BASE }, { name: '__clerk_db_jwt', value: 'dev', url: BASE }]);
   if (init) await ctx.addInitScript(init);
   await ctx.route(/clerk\.accounts\.dev|clerk\.go\.smartvid/, (r) => r.abort());
