@@ -176,7 +176,8 @@ const lufs = (f) => { const r = spawnSync('ffmpeg', ['-nostats', '-i', f, '-vn',
   await sel('[data-editor-tool="trim"]').click(); await s.page.waitForTimeout(2500); await tab('audio');
   check('after reload the music, effects, ducking and licence are all still there', (await sel('[data-music-row]').count()) === 1 && (await sel('[data-sfx-row]').count()) === 2 && /Rhythmic bed/.test(await sel('[data-music-row]').innerText()), 'rows missing');
   d = await draftOf(); note('edit.audio after reload', { music: d.edit.audio.music.name, sfx: d.edit.audio.sfx.length, duck: d.edit.audio.duck, louder: d.edit.audio.louder });
-  check('the exported video is the campaign video and carries the audio for every prospect', /edited/.test(d.video.url || ''), d.video.url);
+  // A file-name check only: this harness renders no prospect, so it does not prove the audio reaches a prospect's own video.
+  check('after reload the draft\'s exported video is still the edited file (the one prospect versions are built from; no prospect is rendered here)', /edited/.test(d.video.url || ''), d.video.url);
 
   // ---------------- 8. analysis
   const R = 8000; const X = {};

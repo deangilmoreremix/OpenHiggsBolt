@@ -53,3 +53,7 @@ Measured:
 
 - `apps/video-outreach/node_modules` here had `react` 19.3.1 beside the root `react-dom` 19.3.0, which makes the export runner fail with React error 527 ("Export runner did not start"). The browser run used a scratch build config (outside the repository) that aliases `react` to the root copy. The committed build is unaffected. Not introduced by VO-07.
 - Real encoders are software encoders in a headless Chromium.
+
+## Review fixes re-run (browser, synthetic)
+
+After the review fixes (`fix/vo-07-review-findings`): `audio.cjs` 40 of 40 on the rebuilt studio (the check about prospect propagation is now named for what it checks: the draft's exported file name after reload; no prospect is rendered by this harness). New spec `ducking-trim.cjs` with `cont.mp4` (12 s of continuous speech stand-in, no captions, silence scan), kept 3 s to 9 s, voice volume 0, two real MP4 exports (ducking on / off): music level on minus off -9.12 / -9.13 / -9.12 dB at 0.8 to 2.0 s, 2.5 to 3.5 s and 4.0 to 5.4 s. The same spec on the merged code gave 0 dB in all three windows. Same limits as above: stand-in providers, host page and storage; nothing live, nothing production.
