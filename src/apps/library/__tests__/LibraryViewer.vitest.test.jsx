@@ -45,6 +45,20 @@ describe('LibraryViewer', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     outside.remove();
   });
+  it('saves and removes a thumbnail, and says when it fails', async () => {
+    const onThumbnail = vi.fn().mockRejectedValueOnce(new Error('no')).mockResolvedValue();
+    open({ item: { ...item, thumbnail_url: 'https://cdn.example.com/t.jpg' }, onThumbnail });
+    fireEvent.click(screen.getByRole('button', { name: 'Change thumbnail' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove thumbnail' }));
+    await screen.findByText('The thumbnail could not be saved. Try again.');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove thumbnail' }));
+    await screen.findByText('Thumbnail removed');
+    expect(onThumbnail).toHaveBeenLastCalledWith(null);
+  });
+  it('offers no thumbnail for a video that is not saved to the account', () => {
+    open();
+    expect(screen.queryByRole('button', { name: /thumbnail/i })).toBeNull();
+  });
   it('keeps the editors behind Edit video', () => {
     open();
     expect(screen.queryByRole('button', { name: 'AI Clipping' })).toBeNull();
