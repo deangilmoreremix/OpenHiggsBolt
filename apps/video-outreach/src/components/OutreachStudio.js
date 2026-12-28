@@ -1464,6 +1464,20 @@ export function OutreachStudio() {
     ask: async (q) => globalThis.confirm?.(`${q.title}\n\n${q.message}`) ?? false,
     rerender: () => render(),
     seek: (t) => editActions.seekMs(t * 1000),
+    // VO-09: does the greeting play over a moving mouth? (information only; never touches the paid lip-sync). See lib/outreach/mouthCheck.js.
+    mouth: {
+      getGreeting: () => (draft.voice?.fallbackUrl && Number(draft.voice.fallbackDuration) > 0 ? { url: draft.voice.fallbackUrl, seconds: Number(draft.voice.fallbackDuration) } : null),
+      // Each prospect's own greeting (already voiced: read from draft.voiceCache, no request), deduped, at most 12 different; the single greeting above is the fallback.
+      getGreetings: async () => (await import('../lib/outreach/mouthGreetings.js')).draftGreetings(draft),
+      hasGreetings: () => Object.keys(draft.voiceCache || {}).length > 0,
+      stamp: () => `${draft.greeting}|${draft.voice?.fallbackUrl}|${draft.voice?.fallbackDuration}|${Object.keys(draft.voiceCache || {}).length}|${draft.contacts?.length}`,
+      getVideoSeconds: () => source()?.duration,
+      scan: async (url, o) => (await import('../lib/recorder/mouthScan.js')).scanMouthWindow(url, o),
+      loadGreeting: async (url, o) => (await import('../lib/recorder/mouthScan.js')).greetingEnvelope(url, o),
+      // ADVICE BUTTONS (the integrator wires them HERE, in one place; contract: ADVICE CONTRACT in lib/outreach/mouthCheck.js):
+      //   options: buildAdviceOptions({ 'name-card': (ctx) => ..., cover: (ctx) => ..., 'rerecord-name': (ctx) => ... })  (ctx.affectedIds = risky prospects)
+      //   The paid lip-sync is information only and never gets a button.
+    },
   });
   const renderEyeCheck = () => eyeCheck.render();
 

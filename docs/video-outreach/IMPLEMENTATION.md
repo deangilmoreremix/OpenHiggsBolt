@@ -536,3 +536,58 @@ The presenter records a short "Hi {name}," clip for each prospect, in their own 
 
 ### Limits left
 Everything in the browser run is synthetic: a fake camera and microphone (no real person), seeded tones instead of Kokoro greetings, in-memory stand-ins for Supabase and storage. The clip replaces the opening seconds of the shared recording rather than lengthening the video. A failed take is kept only in memory for the session (a closed tab loses it; the recorder's own journal still recovers an interrupted recording). A new clip needs "Publish again" to reach already-shared links. Name clips and lip-sync are mutually exclusive. Join quality (cut vs fade) on a real recording was not judged.
+
+## VO-09 C (gap C): greeting vs mouth check (OpenHiggsBolt)
+
+Feature page: `docs/features/studio/video-outreach-greeting-mouth-check.md`. Levels: unit / build / browser (synthetic: a still portrait, a tone-burst greeting, no GPU) / **real talking face (none)** / production (**none**).
+
+Wording: it **checks whether the greeting would play over a moving mouth**; it measures and advises. It does not lip-sync, does not change a pixel, and does not touch the optional paid MuAPI lip-sync (shown as information only, never blocked or switched on). Every figure is "estimated".
+
+### Added (new modules; two small edits to shared files)
+
+| File | What it does |
+|---|---|
+| `src/lib/outreach/mouthCheck.js` | Pure. Mouth activity series, light smoothing, per-take normalisation, "visibly talking" decision, RMS speech envelope (20 ms hop), correlation, verdict, `mouthAdvice(verdict)` returning option ids `['name-card','cover','rerecord-name','paid-lipsync']` for the integrator to wire (empty unless risky) |
+| `src/lib/recorder/mouthScan.js` | Reads only the greeting window (10 frames a second, at most 10 s) with the shared Face Landmarker in `eyeLandmarker.js` (reuses `videoSeeker` and `faceFromReading` from `gazeLive.js`); decodes the greeting audio on the device; releases the model and the hidden video |
+| `src/components/outreach/MouthCheckSection.js` | The "Greeting vs mouth" section: button, same consent key and question as the gaze scan, verdict, timeline, safe options as text |
+| `EyeContactReport.js` (shared) | one import, one optional `mouth` option, one `appendChild` of the section before `return box` |
+| `OutreachStudio.js` (shared) | one `mouth: { getGreeting, getVideoSeconds, scan, loadGreeting }` option in the existing `createEyeCheck({...})` call (about line 1441) |
+
+### Formula and thresholds (constants exported from `mouthCheck.js`)
+- `raw = jawOpen*(1 - 0.5*mouthClose) + 0.4*max(mouthFunnel, mouthPucker)`; gaps of one frame are filled, then smoothed with weights 0.15/0.7/0.15 (light: at 10 fps a 4 Hz syllable rhythm is only 2.5 frames a cycle).
+- `lo`/`hi` = 10th/95th percentile of the scanned window; `range = hi - lo`; normalised `n = clamp((raw - lo) / max(range, 0.03), 0, 1)`. The 0.03 floor is the only absolute value: a still mouth is not stretched into fake movement.
+- Visibly talking = `range >= 0.03` and at least 20% of frames with `n >= 0.4` and `flux >= 0.15` (share of steps with `|dn| >= 0.12`).
+- Greeting envelope: RMS, 20 ms hop, 40 ms window, averaged over each frame slot, divided by its 95th percentile.
+- Agreement = best Pearson correlation of mouth and envelope over lags of -200..+200 ms, floored at 0, from at least 8 paired frames.
+- Verdict: **unknown** under 40% face coverage (never scored), no frames or too few; **ok** when not visibly talking, or agreement >= 0.6; **risky** when visibly talking and agreement < 0.6.
+- Limits of the score: a lag search lets some chance correlation in; a 10 fps sample cannot see fast closures; it says nothing about what was said.
+
+### Evidence
+
+| Item | Level |
+|---|---|
+| `mouthCheck.vitest.test.js` (17) and `MouthCheckSection.vitest.test.js` (9): talking correlated, talking uncorrelated, closed mouth, a slow open, no face, 36.7% vs 40% coverage, normalisation across takes and across voice loudness, lag tolerance, consent, advice ids, release | unit (synthetic series) |
+| Studio build `VITE_SUPABASE_URL=https://sb.test npx vite build` | build |
+| `scripts/e2e-outreach/recorder-vo09-mouth.cjs`: button, consent (accepted and declined), 20-frame window, "ok" verdict on a still portrait, model released (a second run requests the model again), nothing uploaded | browser (synthetic) |
+| jawOpen on real talking faces, "risky" on a real mouth, beards, glasses, side-on poses, threshold usability | **none** |
+| Production | **none** |
+
+### Limits left
+The "risky" display and the advice list were exercised only on synthetic series; the fake camera shows no person who talks. The check uses the one greeting on the Voice step, not each prospect's own. The option buttons (name card, cover, re-record the name) are not wired here: they render only if the studio passes a handler per option id (`options`), which the integrator does when those features exist.
+
+### VO-09 gap C follow-up: each prospect's greeting, a responsive and cancellable scan, advice contract, synthetic mouth signal
+
+This supersedes "Limits left" above where they differ. Levels: unit / build / browser (synthetic) / **real talking face (none)** / production (**none**).
+
+1. **Per-prospect greetings.** `lib/outreach/mouthGreetings.js` `draftGreetings(draft)` finds each prospect's own greeting the way the campaign does: the greeting text with that prospect's details filled in (`resolveLineFor(contactProfile(c))`, after the local-voice respellings when the free local voice is on), looked up with `cachedVoice` in `draft.voiceCache` (where the Voice step and the campaign keep voiced greetings). It never makes a voice request. A prospect with no voiced greeting falls back to the single Voice-step greeting (as the campaign plays it); with neither, it is counted as not checked. Identical audio (same URL) is one greeting. At most **12 distinct greetings** (`MAX_DISTINCT_GREETINGS`, the first ones in prospect order) are decoded; the card says how many were left out. The mouth is scanned **once** over the longest greeting (at most 10 s); each greeting is then judged on the frames inside its own length (`framesWithin`). The summary (`summarizeGreetingChecks`) is the **worst** greeting's verdict (risky, then not sure, then ok), the count ("May look out of sync for 4 of 12 checked greetings (9 prospects)"), the first 5 affected prospects, and the timeline of the worst greeting. Unknown/ok semantics and the 40% coverage floor are unchanged. Draft edits that change greetings (`stamp`) invalidate an old result.
+2. **Main-thread scan.** The scan runs on the main thread (the shared Face Landmarker lives there and is reference counted with the live check). It now gives the page a turn after every frame (`scheduler.yield()` when present, else `setTimeout(0)`), shows progress text and a **Cancel** button that aborts at the next frame (and the greeting loads), and releases the model and the hidden video in `finally`. Measured with `scripts/e2e-outreach/vo09/perf.cjs` (`docs/video-outreach/evidence/vo-09-perf.json`), real code, headless Chromium, 4 vCPU sandbox VM, **software rendering, no GPU: an upper bound**; the source is the synthetic portrait video below. Two runs each:
+
+   | Window | Frames | Wall time | of which model load | Longest long task (all) | Longest long task after the model was ready | Longest rAF gap after the model was ready | One face read (median / max) |
+   |---|---|---|---|---|---|---|---|
+   | 2 s | 20 | 1.81 s, 1.82 s | 0.73 s, 0.74 s | 149 ms, 149 ms | 99 ms, 74 ms | 83 ms, 67 ms | 27 / 96 ms, 27 / 75 ms |
+   | 10 s | 100 | 7.76 s, 7.60 s | 0.86 s, 0.77 s | 193 ms, 151 ms | 85 ms, 78 ms | 67 ms, 50 ms | 26 / 85 ms, 26 / 78 ms |
+
+   Reading: about 0.7 to 0.9 s of each scan is building the model (every run builds it again because it is released at the end), a 10 s window costs about 7.7 s of wall time, and between frames the page is free (median rAF gap 16.7 ms). The page is blocked for one face read at a time (median about 27 ms, worst seen about 100 ms) and for about 150 to 190 ms once, while the model is built. On a real device the CPU model runs on different hardware; this is not a device measurement. A Cancel after 5 frames returned in about 1.0 s with the model released (browser spec).
+3. **Advice buttons: the contract.** The section renders the advice ids from `mouthAdvice()` (`name-card`, `cover`, `rerecord-name`, `paid-lipsync`; empty unless risky). The studio passes `mouth: { options }` in the `createEyeCheck({...})` call in `OutreachStudio.js` (the comment there marks the spot): `options = buildAdviceOptions({ 'name-card': (ctx) => ..., cover: (ctx) => ..., 'rerecord-name': (ctx) => ... })`. A handler is `(ctx) => void` with `ctx = { affectedIds: string[] }` (ids of the prospects whose greeting looks risky; `[]` for the single-greeting fallback). `buildAdviceOptions` keeps only those three ids and only functions; `paid-lipsync` (and `paid-lip-sync`) can never be wired: it stays information only, is never switched on or blocked. An id with no handler is shown as text only; a handler that throws is contained. `adviceItems()` is the tested helper the section renders from. The sibling branches (name card, name re-record) are not imported here.
+4. **Synthetic mouth signal (the honest result).** `scripts/e2e-outreach/vo09/perf.cjs` runs the real Face Landmarker over three 10 s clips made locally with ffmpeg from a public-domain NASA portrait (a real photograph, not a talking person): `talk` (a dark ellipse over the mouth whose height follows a 4 Hz envelope), `held` (a constant half-open ellipse) and `none` (no ellipse). **The model's jawOpen did not respond to the drawn mouth**: jawOpen over the 100 frames was 0.007 to 0.013 for `talk` (median 0.011, range 0.006), 0.011 to 0.014 for `held` and 0.007 to 0.012 for `none`; the correlation of jawOpen with the 4 Hz envelope that was drawn was 0.23 for `talk` against 0.09 and 0.07 for the two controls (not a usable response, and nothing on which to tune). The shipped verdict therefore stayed `ok` / `at-rest` for all three against synthetic greeting envelopes (in step, a quarter cycle late, steady). So the "risky" path through the real face model was **not** exercised; it stays unit-tested on synthetic series only, and how jawOpen behaves on real faces that talk (the model's own notes: it peaks near 0.18) remains **unverified**. No threshold was changed.
+5. **Not done / still open.** Real faces, real devices, beards, glasses, side-on poses, production. Per-prospect greetings are only those already voiced (before "Generate", prospects use the fallback greeting or are not checked). The 12-greeting cap means a large campaign is checked on its first 12 different greetings.
