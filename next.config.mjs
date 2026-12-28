@@ -43,9 +43,8 @@ const nextConfig = {
       fs: { browser: './scripts/empty-module.js' },
       path: { browser: './scripts/empty-module.js' },
       crypto: { browser: './scripts/empty-module.js' },
-      '@': ['./src', './'],
-      '@/components': ['./components', './src/components', './src/shared/components'],
-      '@/components/*': ['./components/*', './src/components/*', './src/shared/components/*'],
+      // '@' and '@/components' are deliberately not aliased here: Turbopack resolves them from tsconfig.json paths (an alias with
+      // fallbacks failed with "Can't resolve '@/components/NotificationProvider'"; the file is src/components/NotificationProvider.jsx).
       '@/api': ['./src/shared/api'],
       '@/api/*': ['./src/shared/api/*'],
       '@/types': ['./src/types', './src/shared/types'],
