@@ -21,6 +21,8 @@ const EXT: Record<ExportFormat, string> = { 'image/png': 'png', 'image/jpeg': 'j
 const FORMATS: { value: ExportFormat; label: string }[] = [{ value: 'image/png', label: 'PNG' }, { value: 'image/jpeg', label: 'JPEG' }, { value: 'image/webp', label: 'WebP' }];
 const OVERRIDES: BulkFieldId[] = ['name', 'business', 'headline', 'offer'];
 
+const hashText = (t: string) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return `${t.length}-${h.toString(36)}`; };
+
 interface Made { blob: Blob; width: number; height: number; bytes: number; note: string }
 
 const save = (blob: Blob, name: string) => {
@@ -86,6 +88,28 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
   const dups = useMemo(() => findDuplicates(contacts), [contacts]);
   const built = useMemo(() => new Map(contacts.map((c) => [c.key, contactData(c, baseData, wording)])), [contacts, baseData, wording]);
   const valid = contacts.filter((c) => (built.get(c.key)?.errors.length ?? 0) === 0);
+  /** What each picture depends on: the contact's resolved data plus the layout, size, format and your own template. A change to any of them makes an earlier picture out of date. */
+  const sigs = useMemo(() => {
+    const shared = hashText(JSON.stringify([template?.id ?? null, useCustom ? custom?.project ?? null : null, width, height, format]));
+    return new Map(contacts.map((c) => [c.key, `${shared}:${hashText(JSON.stringify(built.get(c.key)?.data ?? null))}`]));
+  }, [contacts, built, template, useCustom, custom, width, height, format]);
+  /** The signature each finished picture was made with. Pictures brought back after a reload adopt the current one the first time they are seen. */
+  const madeSig = useRef(new Map<string, string>());
+  useEffect(() => {
+    if (running) return;
+    const stale: string[] = [];
+    for (const [k, r] of Object.entries(results)) {
+      if (r.status !== 'done') continue;
+      const cur = sigs.get(k); const was = madeSig.current.get(k);
+      if (cur === undefined) continue;
+      if (was === undefined) madeSig.current.set(k, cur);
+      else if (was !== cur) stale.push(k);
+    }
+    if (!stale.length) return;
+    for (const k of stale) madeSig.current.delete(k);
+    setResults((rs) => { const n = { ...rs }; for (const k of stale) delete n[k]; return n; });
+    setPreviews((old) => { const n = { ...old }; for (const k of stale) if (n[k]) { URL.revokeObjectURL(n[k]); urls.current.delete(n[k]); delete n[k]; } return n; });
+  }, [sigs, results, running]);
   const headers = table[0] ?? [];
 
   // Keep the batch in this browser as it changes, so a reload can pick it up where it stopped.
@@ -108,7 +132,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
     const tpl = getTemplate(j.templateId);
     if (!tpl) return;
     const t = parseTable(j.text);
-    jobId.current = j.id;
+    jobId.current = j.id; madeSig.current.clear();
     setResumed({ template: tpl, base: (j.base as ThumbData | null) ?? null, width: j.width, height: j.height });
     setText(j.text); setTable(t); setMapping(j.mapping as BulkMapping); setWording(j.wording); setOverrides(j.overrides); setRemoved(new Set(j.removed)); setFormat(j.format); setEditing(null);
     const res: Record<string, BatchResult<Made>> = {};
@@ -131,7 +155,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
   const load = useCallback((fileText: string) => {
     const t = parseTable(fileText);
     setText(fileText); setTable(t); setMapping(t[0] ? guessMapping(t[0]) : {}); setResults({}); setRemoved(new Set()); setOverrides({}); setEditing(null);
-    setResumed(null); jobId.current = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `job-${Date.now()}`;
+    setResumed(null); madeSig.current.clear(); jobId.current = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `job-${Date.now()}`;
     setPreviews((old) => { Object.values(old).forEach((u) => { URL.revokeObjectURL(u); urls.current.delete(u); }); return {}; });
     setNotice(t.length < 2 ? 'Add a header row and at least one contact.' : null);
   }, []);
@@ -191,13 +215,15 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
     abort.current = ctl;
     setRunning(true); setNotice(null); setProgress({ done: 0, total: list.length });
     const skip: Record<string, Made> = {};
-    if (!only) for (const c of list) { const r = results[c.key]; if (r?.status === 'done' && r.result) skip[c.key] = r.result; }
+    // Only a picture made from what the contact has now is kept; one made from older data is made again.
+    if (!only) for (const c of list) { const r = results[c.key]; if (r?.status === 'done' && r.result && madeSig.current.get(c.key) === sigs.get(c.key)) skip[c.key] = r.result; }
     const items = list.map((c) => ({ key: c.key, input: c }));
     const res = await runBatch<BulkContact, Made>({
       items, skip, signal: ctl.signal, concurrency: 2, run: (c) => makeOne(c),
-      onProgress: (done, total, last) => { if (!mounted.current) return; setProgress({ done, total }); setResults((r) => ({ ...r, [last.key]: last })); },
+      onProgress: (done, total, last) => { if (!mounted.current) return; if (last.status === 'done') { const sg = sigs.get(last.key); if (sg) madeSig.current.set(last.key, sg); } setProgress({ done, total }); setResults((r) => ({ ...r, [last.key]: last })); },
     });
     if (!mounted.current) return;
+    for (const x of res) if (x.status === 'done') { const sg = sigs.get(x.key); if (sg && !skip[x.key]) madeSig.current.set(x.key, sg); }
     setResults((r) => { const n = { ...r }; for (const x of res) n[x.key] = x; return n; });
     // Pictures for the first rows only: the rest stay as blobs for the zip, so a big batch does not hold hundreds of previews.
     setPreviews((old) => {
@@ -210,7 +236,7 @@ export function BulkPanel({ custom = null, template: tplProp, baseData: baseProp
     setNotice(ctl.signal.aborted ? `Stopped. ${res.filter((x) => x.status === 'done').length} done; run again to finish the rest.` : failed ? `${res.length - failed} done, ${failed} could not be made. Retry them below.` : `All ${res.length} are ready.`);
     if (cancelled && !ctl.signal.aborted) setNotice('Some were cancelled. Run again to finish them.');
     setRunning(false); abort.current = null;
-  }, [ready, running, valid, results, makeOne]);
+  }, [ready, running, valid, results, makeOne, sigs]);
 
   const retry = () => {
     const items = retryable(valid.map((c) => ({ key: c.key, input: c })), Object.values(results));
