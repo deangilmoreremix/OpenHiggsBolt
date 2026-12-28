@@ -23,7 +23,7 @@ remix-new-editor **has an equivalent frame pipeline**: `src/lib/recorder/effects
 2. `effectsSettings`: add `eyeCorrect: e.eyeCorrect === true` and `eyeStrength: clamp(e.eyeStrength, 0, 1, 0.3)`.
 3. `effectsActive`: add `|| !!s.eyeCorrect`. (`needsSegmentation` is unchanged.)
 4. `saveEffects`: after removing `compare`, set `rest.eyeCorrect = false` (never remembered as on).
-5. Add `let eyeSession`, `getEyeSession()`, `setEyeSession(on)` (used by `Stream.tsx`).
+5. Add `let eyeSession`, `getEyeSession()`, `setEyeSession(on)` (used by `Stream.tsx`). `mountRecorderStudio` in `mount.tsx` must call `setEyeSession(false)` before it renders and again when it unmounts, and `Stream.tsx` must stop a camera that arrives after the effect was cleaned up (review fix: consent must not survive closing the recorder).
 6. `compositeFrame(ctx, { frame, original = frame, ... })`: add the `original` argument and draw `original` (not `frame`) in the compare branch.
 7. `applyCameraEffects`: copy the `eye` state object, `releaseEye`, `reportEye` (after `maskCanvas`/`mctx` are created); the eye block in `prepare()`; the eye block at the top of `draw()` (it sets `source`); use `source` instead of `video` in `pctx.drawImage(...)` and as `frame` in `compositeFrame`, and pass `original: video`; call `releaseEye()` in `stop`; add `eyeStatus()` and `eyeStats()` to the returned object. Everything is inert unless `s.eyeCorrect` is true.
 8. `deps`: `onEyeStatus(status)` (called with `{state,reason,confidence,fade,maxShift,text}` or `null`), `acquireLandmarker` (test hook).

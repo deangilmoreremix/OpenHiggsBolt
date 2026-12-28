@@ -361,6 +361,14 @@ Wording used everywhere: "experimental small gaze adjustment", "eye contact corr
 Keep it **experimental and off by default** (it is). Ship the control only as a labelled experiment until people have reviewed real recordings made with it, on real webcams, with and without glasses. The model's gaze number reacts to only a fraction of a pixel shift, tracking runs on the main thread (30 to 50 ms a look on this CPU-only machine; a worker or the GPU delegate was not tried), and the correction is small by design. Calibration and coaching reports are not part of this slice.
 
 
+### Review fixes (three defects found in review)
+
+1. **Consent.** The eye adjustment's session flag (`eyeSession` in `lib/recorder/effects.js`) is module state, so closing the recorder and reopening it without a page reload used to bring the correction back with no new opt-in. `mountRecorderStudio` (`features/recorder/mount.tsx`) now clears it when the studio opens and again when it closes, and the camera stream (`Stream.tsx`) stops a camera that finished starting after the studio closed, so the face model and pipeline are released. The quick recorder panel keeps its setting only on its own instance and `saveEffects` stores it as off, so a new panel starts off. Test: `tests/video-outreach/recorder/recorderEyeConsent.vitest.test.tsx`.
+2. **Run length.** A look-away run no longer stays open across a closed-eye (or no-face) interval, so closed time is never counted as looking away. Test: `gazeCoach` "review fixes".
+3. **Share penalty.** `notLookingShare` is the time inside runs of at least 1 second over rated time, so glances under 1 second no longer lower the score; the percentages still count every second. Test: `gazeCoach` "review fixes".
+
+`gazeCoach.js` stays identical in both repositories except its header comment and the `gazeVector` import line.
+
 ## VO-08 coaching: eye-contact tracking, live coach, calibration, teleprompter guidance and report (OpenHiggsBolt port)
 
 Evidence: [evidence/vo-08-eye-coaching.md](evidence/vo-08-eye-coaching.md). Parity notes: [vo-08-port-note.md](vo-08-port-note.md) section 6. Feature page: `docs/features/studio/video-outreach-eye-coaching.md`. Levels: unit / build / browser (synthetic: an AI-generated still and a warped copy, fake camera, no GPU) / **real face (none)** / production (**none**).
@@ -371,7 +379,7 @@ Wording: it **measures and coaches**; it does not correct eye contact. The pixel
 
 | Here | From remix-new-editor | Note |
 |---|---|---|
-| `src/lib/recorder/gazeCoach.js` | `src/lib/outreach/gazeCoach.js` | copy, importing `gazeVector` from `gaze.js` instead of `faceFrame.js`. Consistency score `100 - 40*min(1,notLooking/0.5) - 35*min(1,longestRun/8 s) - 25*min(1,runsPerMinute/6)`, sensitivity presets, 400 ms blink filter, hysteresis and dwell, reading detection, calibration, timeline, report, teleprompter advice, throttled warnings. Storage keys `outreach-gaze-coach`, `outreach-gaze-sensitivity`, `outreach-gaze-calibration` |
+| `src/lib/recorder/gazeCoach.js` | `src/lib/outreach/gazeCoach.js` | copy, importing `gazeVector` from `gaze.js` instead of `faceFrame.js`. Consistency score `100 - 40*min(1,notLooking/0.5) - 35*min(1,longestRun/8 s) - 25*min(1,runsPerMinute/6)` over runs of at least 1 second (a run ends at looking, no face or closed eyes; `notLooking` is the time inside those runs, glances under 1 second are not penalised), sensitivity presets, 400 ms blink filter, hysteresis and dwell, reading detection, calibration, timeline, report, teleprompter advice, throttled warnings. Storage keys `outreach-gaze-coach`, `outreach-gaze-sensitivity`, `outreach-gaze-calibration` |
 | `tests/video-outreach/recorder/gazeCoach.vitest.test.js` | its 34 unit tests | ported unchanged |
 | `src/lib/recorder/teleprompter.js` | `width` setting | `full` / `medium` / `narrow` (margin 0 / 15 / 28 %), old saved settings load as full |
 | `src/components/outreach/EyeContactReport.js` | same file | scan 6 frames a second, at most 400; clickable ranges seek the preview; sensitivity menu re-reads saved frames; "Not sure" below 40% coverage |
