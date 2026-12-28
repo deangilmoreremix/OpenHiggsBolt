@@ -9,5 +9,5 @@ curl -fL --retry 3 -o "$tmp/a.tar.gz" https://atomgit.com/shijue-aid/aid-studio/
 echo "92467930753bf8c3958908b71a4474b9705f3181d8c36810e0f40e894c3713d8  $tmp/a.tar.gz" | sha256sum -c -
 tar -xzf "$tmp/a.tar.gz" -C "$tmp"
 mkdir -p "$dest/aid"
-cp -a "$tmp"/aid-official-assets_*/files/aid/. "$dest/aid/"
+(cd "$tmp"/aid-official-assets_*/files/aid && find . -type f ! -name "*.mp3" -exec cp --parents -p -t "$dest/aid" {} +)  # Chinese voice clips are left out
 echo "Sample media installed in $dest/aid. Set the admin storage cdnDomain to https://<media host>/profile."
