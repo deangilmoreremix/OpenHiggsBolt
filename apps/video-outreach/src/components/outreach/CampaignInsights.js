@@ -17,7 +17,8 @@ const shell = (title, sub, attr) => {
   card.append(el('h3', 'text-lg font-semibold text-white', title), el('p', 'rounded-2xl bg-white/[0.04] px-4 py-2.5 text-sm text-white/60 -mt-2', sub));
   return card;
 };
-const stat = (label, value) => { const d = el('div', 'rounded-xl border border-white/10 px-3 py-2'); d.append(el('div', 'text-lg font-extrabold tabular-nums', String(value)), el('div', 'text-[11px] text-white/50', label)); return d; };
+// A null value is "not measured" and shows as a dash; a real 0 shows as 0. `sub` carries the denominator ("of 12 prospects").
+const stat = (label, value, sub) => { const d = el('div', 'rounded-xl border border-white/10 px-3 py-2'); d.append(el('div', 'text-lg font-extrabold tabular-nums', value === null || value === undefined ? '—' : String(value)), el('div', 'text-[11px] text-white/50', label)); if (sub) d.appendChild(el('div', 'text-[10px] text-white/40', value === null || value === undefined ? 'not measured' : sub)); return d; };
 const BAND_TONE = { none: 'text-white/40', low: 'text-white/70', medium: 'text-amber-300', high: 'text-emerald-300' };
 
 /**
@@ -36,9 +37,10 @@ export function renderEngagementCard(o) {
   // Product and service clicks cannot be told apart yet (the page's components are not read), so componentKinds stays empty.
   const { records } = buildEngagement({ videoByContact: o.byContact, pageByContact, pageContactToProspect, events: ix?.status === 'ready' ? ix.events : [] });
   const prospects = (o.links || []).map((l) => { const c = contacts.find((x) => String(x.id) === String(l.contactId)) || {}; return { id: String(l.contactId), firstName: c.firstName || '', lastName: c.lastName || '', company: c.company || '', name: l.name || '' }; });
-  const sum = summarizeEngagement(Object.values(records), { total: prospects.length });
+  const sum = summarizeEngagement(Object.values(records), { total: prospects.length, eventsMeasured: ix?.status === 'ready' });
   const grid = el('div', 'grid grid-cols-2 gap-2 sm:grid-cols-4');
-  [['Opened', sum.opened], ['Played', sum.played], ['Finished', sum.completed], ['Clicked', sum.clicked], ['Sent the form', sum.formSubmitted], ['Came back', sum.returned], ['Booked', sum.booked], ...(ix?.status === 'ready' ? [['Scrolled most of the page', sum.scrolled75]] : []), ['Prospects', sum.prospects]].forEach(([l, v]) => grid.appendChild(stat(l, v)));
+  const of = `of ${sum.prospects} prospect${sum.prospects === 1 ? '' : 's'}`;
+  [['Opened', sum.opened, of], ['Played', sum.played, of], ['Finished', sum.completed, of], ['Clicked the button', sum.clicked, of], ['Sent the form', sum.formSubmitted, of], ['Came back', sum.returned, of], ['Clicked to book (not a booking)', sum.bookingClicked, of], ['Booking confirmed', sum.bookingConfirmed, of], ['Scrolled most of the page', sum.scrolled75, of], ['Prospects', sum.prospects]].forEach(([l, v, sub]) => grid.appendChild(stat(l, v, sub)));
   card.appendChild(grid);
   const ranked = rankEngagement(prospects, records);
   const list = el('div', 'flex max-h-80 flex-col divide-y divide-white/5 overflow-y-auto');
@@ -52,7 +54,7 @@ export function renderEngagementCard(o) {
   });
   card.appendChild(list);
   if (ranked.length > 50) card.appendChild(el('p', 'text-xs text-white/45', `Showing 50 of ${ranked.length}. Download the CSV for everyone.`));
-  card.appendChild(el('p', 'text-[11px] text-white/45', sum.note));
+  card.appendChild(el('p', 'text-[11px] text-white/45', `${sum.note} A dash means not measured (for example the page visit events were not read yet); 0 means measured and nothing happened.`));
   const row = el('div', 'flex flex-wrap gap-2');
   row.appendChild(btn('Download engagement (CSV)', () => o.downloadText(`engagement-${new Date().toISOString().slice(0, 10)}.csv`, engagementCsv(ranked))));
   if (pageIds.length && o.loadPageStats && !o.pageRows) {
