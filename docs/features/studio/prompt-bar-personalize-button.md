@@ -4,7 +4,7 @@ area: studio
 status: live
 added: 2026-12-13
 pr: deangilmoreremix/OpenHiggsBolt#385
-route: Studio > (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach, AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, Lip Sync, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
+route: Studio > (Workflows, SmartWarmupAI, SmartChat, SmartReports, SmartSales, Video Outreach, AI Apps, Brand Studio landing + Image, Video, AI Clipping, Motion Control, AI Micro Drama, Cinema, Marketing, Recast, VFX, Thumbnail, AI Influencer, Edit, Layers, Design Agent, Storyboard, Motion Director, GO AI, Zack D, Photo/Brand Studio) > prompt bar > Personalize
 code:
   - src/shared/personalization/studioEntry.ts
   - components/PersonalizeVideoAction.js
@@ -49,32 +49,27 @@ inside its own frame and keeps its "Add to Video Page" on frames.
 ## Where in the app
 The prompt bar of each studio. Image and Video Studio hand over the uploaded reference first, otherwise the newest result.
 
-Studios with no prompt bar (Audio, Workflows, Agents, SmartWarmupAI, SmartAgentSDR, GO-Viral, SmartDownloader, Video Outreach,
-AI Apps) show ONE Personalize button in the app header, left of the balance pill, with the same cyan-outlined look
-(`LatestCreationPersonalize`, rendered by `StandaloneShell`). The Brand Studio landing ("New Brand") page shows it under the form,
-and Edit Studio's tool gallery (before a tool is open) shows it next to the category filters, via
-`renderPersonalizeAction(options, { placement: 'toolbar', latest: true })`.
+Studios with no prompt bar (Workflows, SmartWarmupAI, SmartChat, SmartReports, SmartSales, Video Outreach, AI Apps) show
+Personalize and "Video page" in the app header (`LatestCreationPersonalize`, `LatestCreationVideoPage`, rendered by
+`StandaloneShell`). The Brand Studio landing ("New Brand") page shows both under the form.
 
-What it hands over: the newest saved image or video (account library via `listAccountGenerations()` plus this browser's
-`liveStudioHistory()`), mapped by `latestCreationToPersonalizeOptions` with `originStudio` = the studio and
-`studioProjectId` = `latest-creation:<id>`. Audio items are skipped. With nothing saved it asks for a file from your device. Not done: handing over a studio's own media (GO-Viral video,
-Video Outreach output, SmartDownloader download). Workflows' full-screen editor hides the app header, so the button is not shown there.
+No header buttons, on purpose: Library, Audio, Agents, SmartAgentSDR, GO-Viral, SmartDownloader and Edit's tool gallery.
+Lip Sync Studio has neither button. AI Micro Drama has both in its prompt bar (newest finished drama, if any).
+SmartDownloader has them on each completed video, with "Watch" opening the Library's video viewer (see
+`media-downloader-opengrab.md`).
 
-The same header slot and Edit's gallery also show a "Video page" button next to Personalize (`LatestCreationVideoPage`): it hands the
-newest saved image or video to the Video Pages picker, and opens the empty picker until something is saved. SmartChat, SmartReports,
-SmartSales and Library now get both (they were missing). Brand Studio's layout now mounts `LandingPagePickerProvider`; without it every
-Video page button inside Brand Studio (`/brand/[id]`, `/photo-studio`) silently did nothing. Storyboard frames have "Add to Video Page"
-beside Animate and Publish (`window.__ovOpenVideoPage`, bound in `StoryboardFrame.tsx`).
+What the header hands over: the newest saved image or video (account library via `listAccountGenerations()` plus this
+browser's `liveStudioHistory()`), mapped by `latestCreationToPersonalizeOptions`. Audio items are skipped. With nothing saved,
+Personalize asks for a file and Video page opens the empty picker.
 
-The header and gallery buttons reload themselves when the account Library changes (a save or removal in the Library tab, or a
+The header buttons reload themselves when the account Library changes (a save or removal in the Library tab, or a
 finished studio result): `src/lib/accountGenerations.js` fires an `account-library-changed` window event after its writes, and
 `useLatestCreationOptions` (in `LatestCreationPersonalize.jsx`) listens, with a request counter so a slower older reload never
 overwrites a newer one. Personalize on a browser-only (`blob:`/`data:`) result uploads it first (`hostedMedia.ts`, reused for
 the same source), and the Video Pages picker lists both the asset library and the account Library (`libraryMedia.ts`).
 
-Every Edit Studio tool and app page (opened from a gallery thumbnail) also shows Personalize and a "Video page" button beside
-Generate. Both are always clickable; with an uploaded or generated image or video "Video page" opens the
-Video Pages picker with that media, otherwise with nothing attached (`VideoPageButton`). Same compact cyan outline as the prompt-bar button.
+Every Edit Studio tool and app page shows Personalize and "Video page" beside Generate, and again on each image or video
+result. Both are always clickable.
 
 The toolbar button is deliberately compact (icon + label, `px-2`) and Image/Video Studio use their `compact` pill variants for
 the neighbouring controls, so it stays on the same row as the other controls at desktop width instead of wrapping.

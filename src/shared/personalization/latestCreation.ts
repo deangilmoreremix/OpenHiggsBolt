@@ -29,18 +29,12 @@ export interface LibraryItem {
 
 /** Shell tab id -> the origin studio recorded on the Personalization project. */
 export const PERSONALIZE_CHROME_STUDIOS: Record<string, PersonalizationOriginStudio> = {
-  audio: 'audio',
   workflows: 'workflows',
-  agents: 'agents',
   smartwarmupai: 'smartwarmupai',
-  agentsdr: 'agentsdr',
-  'go-ai-viral': 'go-ai-viral',
-  smartdownloader: 'smartdownloader',
   'video-outreach': 'video-outreach',
   smartchat: 'smartchat',
   smartreports: 'smartreports',
   smartsales: 'smartsales',
-  library: 'library',
   apps: 'apps',
   'brand-studio': 'brand-studio',
 }

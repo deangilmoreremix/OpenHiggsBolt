@@ -87,6 +87,7 @@ export type PersonalizationOriginStudio =
   | 'smartreports'
   | 'smartsales'
   | 'library'
+  | 'microdrama'
   | 'demo-personalization';
 
 /** The media a studio hands to the modal. */

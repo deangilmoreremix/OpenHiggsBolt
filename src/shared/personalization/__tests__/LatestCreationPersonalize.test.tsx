@@ -54,11 +54,11 @@ describe('LatestCreationPersonalize', () => {
       { id: 'b', url: 'https://x.test/b.mp4', type: 'video', timestamp: '2026-12-02T00:00:00Z' },
       { id: 'c', url: 'https://x.test/c.mp3', type: 'audio', timestamp: '2026-12-03T00:00:00Z' },
     ])
-    const button = await mount('go-ai-viral')
+    const button = await mount('workflows')
     expect(button.title).toBe('Open the Personalization modal')
     act(() => button.click())
     const arg = openPersonalize.mock.calls[0][0]
-    expect(arg.originStudio).toBe('go-ai-viral')
+    expect(arg.originStudio).toBe('workflows')
     expect(arg.source.sourceMedia).toBe('https://x.test/b.mp4')
   })
 

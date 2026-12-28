@@ -622,6 +622,11 @@ export default function EditToolPlayground({
                             Use as input
                           </button>
                         )}
+                        {(output.type === "image" || output.type === "video") &&
+                          renderPersonalizeAction?.(
+                            { ...studioPersonalizeOptions, studioProjectId: `${tool.slug}:${output.url.split("/").pop()}`, media: { mediaType: output.type, url: output.url } },
+                            { placement: "toolbar", videoPage: false },
+                          )}
                         {(output.type === "image" || output.type === "video") && (
                           <VideoPageStep
                             mediaUrl={output.url}

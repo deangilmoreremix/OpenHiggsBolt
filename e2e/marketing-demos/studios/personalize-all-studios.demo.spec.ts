@@ -2,18 +2,13 @@ import { test, expect } from '@playwright/test';
 import { installDemoMocks, DEMO_ORIGIN } from '../fixtures/mock-muapi';
 import { dismissModals } from '../helpers/demo';
 
-// Every studio tab has a Personalize button (see docs/features/studio/prompt-bar-personalize-button.md).
+// Which studio tabs have a Personalize button in the header (see docs/features/studio/prompt-bar-personalize-button.md).
 // Studios without a prompt bar get one in the app header that hands over the latest saved image/video;
 // with an empty library it asks for a file. Local only (dev auth bypass, mocked MuAPI), no credit spent:
 //   npx playwright test -c playwright.studio-demos.config.ts personalize-all-studios
 const NO_PROMPT_BAR_TABS = [
-  'audio',
   'workflows',
-  'agents',
   'smartwarmupai',
-  'agentsdr',
-  'go-ai-viral',
-  'smartdownloader',
   'video-outreach',
   'smartchat',
   'smartreports',
@@ -42,7 +37,7 @@ for (const tab of NO_PROMPT_BAR_TABS) {
   });
 }
 
-test('audio: with a saved video in the library the button opens the Personalization modal', async ({ page, context }) => {
+test('workflows: with a saved video in the library the button opens the Personalization modal', async ({ page, context }) => {
   test.setTimeout(300_000);
   await installDemoMocks(context, page, { resultKind: 'image' });
   await page.route('**/api/generations', (route) =>
@@ -57,7 +52,7 @@ test('audio: with a saved video in the library the button opens the Personalizat
         })
       : route.continue(),
   );
-  await page.goto(`${DEMO_ORIGIN}/studio/audio`);
+  await page.goto(`${DEMO_ORIGIN}/studio/workflows`);
   await dismissModals(page);
   const button = page.locator('[data-testid="studio-personalize-toolbar-button"]').first();
   await expect(button).toHaveAttribute('title', 'Open the Personalization modal', { timeout: 120_000 });

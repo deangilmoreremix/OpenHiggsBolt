@@ -34,11 +34,11 @@ describe('latestCreationToPersonalizeOptions', () => {
     expect(latestCreationToPersonalizeOptions([img], 'apps').media).toMatchObject({ mediaType: 'image', poster: img.url })
   })
   it('has no media when the library is empty, so the button asks for a file', () => {
-    const o = latestCreationToPersonalizeOptions([audio], 'agents')
+    const o = latestCreationToPersonalizeOptions([audio], 'workflows')
     expect(o.media.url).toBeNull()
   })
   it('covers every studio without a prompt bar', () => {
     expect(Object.keys(PERSONALIZE_CHROME_STUDIOS).sort()).toEqual(
-      ['agents', 'agentsdr', 'apps', 'audio', 'brand-studio', 'go-ai-viral', 'library', 'smartchat', 'smartdownloader', 'smartreports', 'smartsales', 'smartwarmupai', 'video-outreach', 'workflows'])
+      ['apps', 'brand-studio', 'smartchat', 'smartreports', 'smartsales', 'smartwarmupai', 'video-outreach', 'workflows'])
   })
 })

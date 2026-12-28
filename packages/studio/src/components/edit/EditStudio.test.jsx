@@ -73,6 +73,13 @@ describe('EditStudio tool playgrounds', () => {
       unmount();
     }
   });
+
+  it('keeps the tool gallery free of Personalize and Video page buttons', () => {
+    window.history.replaceState(null, '', '/studio/edit');
+    render(<EditStudio apiKey="" renderPersonalizeAction={() => <span data-testid="personalize" />} />);
+    expect(screen.queryByTestId('personalize')).toBeNull();
+    expect(document.querySelector('[data-video-page-step]')).toBeNull();
+  });
 });
 
 describe('EditStudio thumbnails', () => {
