@@ -348,7 +348,7 @@ PATCHES = [(177.10, 178.30, 178.5), (476.96, 478.28, 479.0),  # the 438.76 and 4
            (438.30, 442.90, -443.20),   # "Lip sync..." -> Lip Sync Studio (was a white flash + Nano Banana start screen)
            (495.10, 499.90, -501.10),   # "VFX studio..." -> AI VFX Studio (was AI Influencer result, flashes, Nano Banana start screen)
            (491.75, 493.30, -205.00),   # "...then personalize it for a business" -> the Personalize wizard with a business found (was the AI Influencer result)
-           (493.50, 494.00, -703.00)]   # "...or post it to social" -> the Publish to social destinations screen
+           (493.56, 494.00, -703.00)]   # "...or post it to social" -> the Publish to social destinations screen
 # Shorter dark flashes (page reloads in the recording): hold the stable screen from just before the flash instead.
 # start of the replacement = (flash_start - 0.10) - (flash_len + 0.22) - 0.05
 PATCHES += [(bs, be, round(bs - 0.15 - (be - bs + 0.22), 2)) for bs, be in
