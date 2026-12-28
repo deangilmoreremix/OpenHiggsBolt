@@ -144,3 +144,45 @@ Scenarios A and B of discovery timed out once when two dev servers shared memory
 ## T3.7 Remaining deployment dependencies
 Live Beam/Scrapling worker (saved-business reuse needs none; a first read does), real Clerk sign-in, Supabase RLS, hosted pictures and videos. No migration is required by Task 03 (`publish.samplesOk` lives in the existing page config JSON).
 
+
+---
+
+# Task 04: personalised page messaging for a prospect (VP-015, 016, 045, 046, 047, 048, 053)
+
+Scope: reuse the existing generators, the Task 02 branding path and the server-side contact resolver; repair what did not work; no new AI, crawl, service, key, table or migration. OpenHiggsBolt only so far; remix-new-editor is NOT changed yet (T4.6).
+
+## T4.1 Already complete (proved again in Chromium, unchanged)
+Per-contact variant storage and the public resolver (`server/contactVariant.js`, `app/p/[slug]/page.tsx`): own logo, accent colour and hero picture reach only that contact's page; the page-level `no-store` headers on `/p/*` (next.config.mjs); the sender's button link is never rewritten by a variant (only a calendar or checkout link when the owner ticks "Use each business's own booking and checkout link", off by default, a Task 09 option). Headline and description generators (`pageHeadlines.js`, `pageDescriptions.js`) strip `{{tokens}}` from their output and were not touched.
+
+## T4.2 Defects found and repaired
+| # | Defect | Evidence | Repair |
+|---|---|---|---|
+| 1 | A variable with spaces, capitals or dots, or an unclosed one (`{{ First Name }}`, `{{ company.name }}`, `{{x`) was not matched by `fillTokens` and showed as raw braces on the published page | spec check "NO {{variable}} anywhere" (the seeded page holds five such shapes) | `fillTokens` matches loose keys, removes every unknown or broken variable (`stripUnresolved`) |
+| 2 | `{{sender}}` and `{{brand}}` resolved to nothing (the page argument of `useTokens` was ignored) | footer "Sent by {{sender}}" rendered empty | the server and the editor preview supply the page's own business name (`senderTokens`) |
+| 3 | A missing first name, business, industry or product left holes ("Hey , we created ...") | panel and public checks for the prospect with almost no details | plain built-in fallbacks (`TOKEN_FALLBACKS`: there, your business, your industry, what you offer, our team) unless the text gives its own `{{x\|fallback}}` |
+| 4 | The page title, the search/social title and description and the data sent to the browser (RSC payload) carried raw variables | meta, og and RSC checks | `app/p/[slug]/page.tsx` fills page words and title for the request's own contact (`resolvePuckText`); `buildMetadata` fills the sharing card from the sender's business name only (a link preview never carries a prospect's details, as before) |
+| 5 | A stored variant could hold a variable | unit test | `sanitizeVariant` strips them |
+| 6 | The editor preview showed only the first prospect | editor check | "Preview as" selector (any saved prospect; nothing is saved by choosing) |
+| 7 | A variant's button text only reached a bottom button bar; designs whose button is in the hero got nothing | unit test | falls back to the hero's first linked button (label only; link unchanged) |
+
+## T4.3 Missing functionality implemented
+`enhance/personalize.js` (deterministic substitution, approved product/service pick, validated button destination via the URL API, hero words, page-wide variable resolution); an opt-in **Personalise the words** block in Personal links > Campaign preparation (headline, description, button text; suggested example "Hey Sarah, we created this video specifically for Sunshine Dental."; "Start from my page's headline and description" reuses the generator output; a per-prospect **Preview as** card listing the details that were not known and where the button goes); `prepareVariants` fills the three lines per contact from that contact's own details and approved profile (industry, first approved product else service, sender business name); Preview as in the page editor. Default is off, so existing personal pages and the older specs behave exactly as before.
+
+## T4.4 Verification (stand-ins; not production)
+`features-personalise.cjs` 23 of 23 in Chromium (dev server, in-memory Supabase stand-in, Clerk signed out, owner calls answered by the real server functions, SVG pictures): example sentence, fallbacks, mistyped variables, CTA text with the business and the sender's link unchanged, preview for two and then three prospects, approve and save, reopen, real `/p/<id>?c=` for each prospect (own words, logo, colour, picture), the sender's booking link on every page and no prospect's own link, no `{{` in text, HTML, RSC payload (alternating requests with and without the RSC header, seven rounds), title, meta and og tags, picture descriptions; no prospect data in another prospect's HTML or payload (all ordered pairs); `no-store` and no ETag/Age on every response; a later hand edit kept; the editor's Preview as; zero discovery requests. Vitest: `personalize.test.js` (8), `CampaignPanel.test.tsx` (+2). Not exercised: real Clerk, Supabase RLS, a CDN in front of the route (the `no-store` and `CDN-Cache-Control` headers are asserted on the dev server, not behind Netlify).
+
+## T4.5 Commits (OpenHiggsBolt, not pushed)
+See the final report of this task for the hashes: engine and public route (`db26e6d2`), words from the page's own headline (`57fe6050`), spec, manifest and feature page (`52823557`).
+
+## T4.6 To port to remix-new-editor (adapt to its own `src/lib/landingPages`, Netlify functions and public renderer; do not copy directories)
+1. `templates.js`: `fillTokens` (loose keys, `TOKEN_FALLBACKS`, `stripUnresolved`).
+2. `enhance/personalize.js` (new, pure).
+3. `enhance/variants.js`: `sanitizeVariant` strips variables; `applyVariantToPuck` button text falls back to the hero's first linked button.
+4. `enhance/campaign.js`: `prepareVariants` options `templates` and `sender`, `personalFallbacks`, `profileFromCustomer` `industry`.
+5. `enhance/publishing.js`: `buildMetadata` `tokens` option.
+6. Remix's public page route (its equivalent of `app/p/[slug]/page.tsx`): resolve page words and title with `resolvePuckText` after the contact's variant and visibility are applied; pass `senderTokens` to the metadata builder. Keep Remix's contact resolver as the only source of contact data.
+7. UI: `CampaignPanel` (Personalise the words block), `ContactsTab` and `PageEditor` props (`senderName`, `cta`, `pageWords`) and Preview as.
+8. Tests: `personalize.test.js`, the two `CampaignPanel` tests; adapt `features-personalise.cjs` to Remix's browser harness.
+
+## T4.7 Deployment dependencies
+None for this code (no migration, key or service). Behaviour on production still depends on the live Clerk session, the real Supabase RLS on `landing_page_contacts`, hosted pictures, and Netlify honouring the `/p/*` no-store headers.
