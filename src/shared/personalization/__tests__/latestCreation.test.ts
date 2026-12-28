@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  LATEST_CREATION_EMPTY_HINT,
   PERSONALIZE_CHROME_STUDIOS,
   latestCreationToPersonalizeOptions,
   latestPersonalizableItem,
@@ -34,10 +33,9 @@ describe('latestCreationToPersonalizeOptions', () => {
   it('maps an image whose poster is itself', () => {
     expect(latestCreationToPersonalizeOptions([img], 'apps').media).toMatchObject({ mediaType: 'image', poster: img.url })
   })
-  it('has no media when the library is empty, so the button stays disabled', () => {
+  it('has no media when the library is empty, so the button asks for a file', () => {
     const o = latestCreationToPersonalizeOptions([audio], 'agents')
     expect(o.media.url).toBeNull()
-    expect(LATEST_CREATION_EMPTY_HINT).toMatch(/image or video studio/)
   })
   it('covers every studio without a prompt bar', () => {
     expect(Object.keys(PERSONALIZE_CHROME_STUDIOS).sort()).toEqual(

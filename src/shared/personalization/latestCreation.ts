@@ -27,10 +27,6 @@ export interface LibraryItem {
   parameters?: Record<string, unknown>
 }
 
-/** Tooltip while there is nothing in the library to hand over. */
-export const LATEST_CREATION_EMPTY_HINT =
-  'Create something in an image or video studio first, then personalize it'
-
 /** Shell tab id -> the origin studio recorded on the Personalization project. */
 export const PERSONALIZE_CHROME_STUDIOS: Record<string, PersonalizationOriginStudio> = {
   audio: 'audio',

@@ -23,7 +23,7 @@ import {
 import { ModelParameterFields } from "../ModelParameterControls.jsx";
 import EditToolIcon from "./EditToolIcon.jsx";
 import AssetLibraryButton from "../AssetLibraryButton.jsx";
-import { VideoPageStep } from "../../../../../components/VideoPageStep";
+import { VideoPageButton, VideoPageStep } from "../../../../../components/VideoPageStep";
 
 // Same compact cyan-outlined look as the Personalize control in the prompt bars.
 const VIDEO_PAGE_TOOLBAR_CLASS =
@@ -554,30 +554,16 @@ export default function EditToolPlayground({
           )}
 
           <div className="flex items-stretch gap-2">
-            {/* Always-visible Personalize control (disabled until there is media). */}
+            {/* Always-visible Personalize control. */}
             {renderPersonalizeAction?.(studioPersonalizeOptions, { placement: "toolbar", videoPage: false })}
-            {/* Always-visible Video Page control too: disabled until there is an image or video. */}
-            {personalizeSource.url ? (
-              <VideoPageStep
-                mediaUrl={personalizeSource.url}
-                mediaType={personalizeSource.mediaType}
-                title={tool.name}
-                studio="edit"
-                label="Video page"
-                className={VIDEO_PAGE_TOOLBAR_CLASS}
-              />
-            ) : (
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                data-video-page-step
-                title="Upload or generate an image or video first, then put it on a Video Page"
-                className={VIDEO_PAGE_TOOLBAR_CLASS}
-              >
-                Video page
-              </button>
-            )}
+            {/* Always-visible Video Page control: with no media it opens the page picker. */}
+            <VideoPageButton
+              mediaUrl={personalizeSource.url}
+              mediaType={personalizeSource.mediaType}
+              title={tool.name}
+              studio="edit"
+              className={VIDEO_PAGE_TOOLBAR_CLASS}
+            />
             <button
               type="button"
               onClick={handleGenerate}

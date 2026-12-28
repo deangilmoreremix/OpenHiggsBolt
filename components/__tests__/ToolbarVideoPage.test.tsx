@@ -22,9 +22,11 @@ afterEach(() => { cleanup(); open.mockClear(); });
 const button = () => screen.getByRole('button', { name: 'Video page' }) as HTMLButtonElement;
 
 describe('prompt-bar Video page button', () => {
-  it('is on screen but disabled before there is any media', () => {
+  it('opens the page picker when there is no media yet, so media can be chosen there', () => {
     render(<ToolbarVideoPage options={{ originStudio: 'image' }} />);
-    expect(button().disabled).toBe(true);
+    expect(button().disabled).toBe(false);
+    fireEvent.click(button());
+    expect(open).toHaveBeenCalledWith({});
   });
 
   it('opens the picker with the studio media', () => {

@@ -16,7 +16,7 @@ import PersonalizeVideoAction, { PersonalizeToolbarAction } from '@/components/P
 import { createPortal } from 'react-dom';
 import LatestCreationVideoPage from '@/components/LatestCreationVideoPage';
 import ToolbarVideoPage from '@/components/ToolbarVideoPage';
-import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PERSONALIZE_TOOLBAR_DISABLED_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
+import LatestCreationPersonalize, { PERSONALIZE_TOOLBAR_CLASS, PersonalizeSparkIcon } from '@/components/LatestCreationPersonalize';
 import { PERSONALIZE_CHROME_STUDIOS } from '@/shared/personalization/latestCreation';
 import CaptionStudioAction from '@/components/CaptionStudioAction';
 import { saveCompletedToAccount } from '../src/lib/accountGenerations.js';
@@ -145,7 +145,6 @@ const personalizeToolbar = (options, context) => context?.latest && !options?.me
     <PersonalizeToolbarAction
       options={options}
       className={PERSONALIZE_TOOLBAR_CLASS}
-      disabledClassName={PERSONALIZE_TOOLBAR_DISABLED_CLASS}
     >
       <PersonalizeSparkIcon />
       Personalize

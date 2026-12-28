@@ -38,12 +38,12 @@ code:
 ## What it does
 Puts a Personalize button next to the other prompt-bar controls (Draw, Recipes, Library, Generate) in every studio, so the
 Personalization window can be opened from the input itself. Before, the only trigger sat in the reference-image row and
-appeared only after you uploaded a source, so it was missing after a plain text-to-image run. The button is always visible.
-With nothing to personalize yet it is greyed out and its tooltip says to upload or generate something first.
+appeared only after you uploaded a source, so it was missing after a plain text-to-image run. The button is always visible and clickable.
+With nothing to personalize yet it asks for an image or video from your device, then opens the window with it.
 
 A **Video page** button sits next to it in every prompt bar (`components/ToolbarVideoPage.jsx`). It takes the same media as
-Personalize, uploads a browser-only (`blob:`/`data:`) reference first, opens the Video Pages picker, and is greyed out until
-there is media. A studio that draws its own button (Edit's tool pages) passes `videoPage: false`. Storyboard's prompt bar is
+Personalize, uploads a browser-only (`blob:`/`data:`) reference first and opens the Video Pages picker. With no media it opens
+the picker with nothing attached, so media can be chosen there. A studio that draws its own button (Edit's tool pages) passes `videoPage: false`. Storyboard's prompt bar is
 inside its own frame and keeps its "Add to Video Page" on frames.
 
 ## Where in the app
@@ -57,12 +57,11 @@ and Edit Studio's tool gallery (before a tool is open) shows it next to the cate
 
 What it hands over: the newest saved image or video (account library via `listAccountGenerations()` plus this browser's
 `liveStudioHistory()`), mapped by `latestCreationToPersonalizeOptions` with `originStudio` = the studio and
-`studioProjectId` = `latest-creation:<id>`. Audio items are skipped. With nothing saved it stays visible but disabled, and the
-tooltip says to create something in an image or video studio first. Not done: handing over a studio's own media (GO-Viral video,
+`studioProjectId` = `latest-creation:<id>`. Audio items are skipped. With nothing saved it asks for a file from your device. Not done: handing over a studio's own media (GO-Viral video,
 Video Outreach output, SmartDownloader download). Workflows' full-screen editor hides the app header, so the button is not shown there.
 
 The same header slot and Edit's gallery also show a "Video page" button next to Personalize (`LatestCreationVideoPage`): it hands the
-newest saved image or video to the Video Pages picker, and is disabled with a hint until something is saved. SmartChat, SmartReports,
+newest saved image or video to the Video Pages picker, and opens the empty picker until something is saved. SmartChat, SmartReports,
 SmartSales and Library now get both (they were missing). Brand Studio's layout now mounts `LandingPagePickerProvider`; without it every
 Video page button inside Brand Studio (`/brand/[id]`, `/photo-studio`) silently did nothing. Storyboard frames have "Add to Video Page"
 beside Animate and Publish (`window.__ovOpenVideoPage`, bound in `StoryboardFrame.tsx`).
@@ -74,8 +73,8 @@ overwrites a newer one. Personalize on a browser-only (`blob:`/`data:`) result u
 the same source), and the Video Pages picker lists both the asset library and the account Library (`libraryMedia.ts`).
 
 Every Edit Studio tool and app page (opened from a gallery thumbnail) also shows Personalize and a "Video page" button beside
-Generate. Both are always visible and disabled until the tool has an uploaded or generated image or video; "Video page" opens the
-Video Pages picker with that media (`VideoPageStep`). Same compact cyan outline as the prompt-bar button.
+Generate. Both are always clickable; with an uploaded or generated image or video "Video page" opens the
+Video Pages picker with that media, otherwise with nothing attached (`VideoPageButton`). Same compact cyan outline as the prompt-bar button.
 
 The toolbar button is deliberately compact (icon + label, `px-2`) and Image/Video Studio use their `compact` pill variants for
 the neighbouring controls, so it stays on the same row as the other controls at desktop width instead of wrapping.
