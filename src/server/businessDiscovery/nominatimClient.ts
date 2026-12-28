@@ -51,8 +51,7 @@ export async function nominatimGetJson(rawUrl: string, options: NominatimGetOpti
   const now = Date.now()
   if (now < blockedUntil) throw new OsmRateLimited('nominatim', blockedUntil - now)
 
-  await reserveNominatimStart(options.signal)
-
+  // The deadline and the caller's cancellation cover the time queued at the gate as well as the request itself.
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? NOMINATIM_DEFAULT_TIMEOUT_MS)
   const onAbort = () => controller.abort()
@@ -61,6 +60,10 @@ export async function nominatimGetJson(rawUrl: string, options: NominatimGetOpti
     else options.signal.addEventListener('abort', onAbort, { once: true })
   }
   try {
+    await reserveNominatimStart(controller.signal)
+    // Another request may have been told to back off while this one waited its turn.
+    const afterGate = Date.now()
+    if (afterGate < blockedUntil) throw new OsmRateLimited('nominatim', blockedUntil - afterGate)
     const res = await (options.fetchImpl ?? fetch)(rawUrl, {
       signal: controller.signal,
       headers: { 'User-Agent': OSM_USER_AGENT, Accept: 'application/json' },

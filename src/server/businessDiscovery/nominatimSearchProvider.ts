@@ -558,10 +558,18 @@ export async function searchBusinessesViaNominatim(
   // would open the circuit after two healthy requests and silently disable
   // the fallback for the cooldown window.
   let firstError: Error | null = null
+  // Longest wait any query was told to observe (HTTP 429/503, or refused locally by the shared backoff).
+  let rateLimitWaitMs: number | undefined
   for (const outcome of outcomes) {
     if (!outcome) continue
     if (outcome.error) {
       if (outcome.error.name === 'AbortError') continue
+      if (outcome.error instanceof OsmRateLimited) {
+        // The shared client asked everyone to wait: the service did not misbehave, and a query refused without
+        // any request must not count toward the failure circuit.
+        rateLimitWaitMs = Math.max(rateLimitWaitMs ?? 0, outcome.error.retryAfterMs)
+        continue
+      }
       recordFailure()
       if (!firstError) firstError = outcome.error
       continue
@@ -614,7 +622,7 @@ export async function searchBusinessesViaNominatim(
     const cause = firstError ?? providerError!
     throw cause instanceof NominatimSearchUnavailable
       ? cause
-      : new NominatimSearchUnavailable(`Nominatim search failed: ${cause.message}`, cause instanceof OsmRateLimited ? cause.retryAfterMs : undefined)
+      : new NominatimSearchUnavailable(`Nominatim search failed: ${cause.message}`, rateLimitWaitMs)
   }
 
   if (records.length === 0 && deadline.expired()) {

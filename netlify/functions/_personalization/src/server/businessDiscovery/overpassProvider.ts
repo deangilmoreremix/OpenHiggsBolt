@@ -75,40 +75,6 @@ export function overpassCacheKey(query: string): string {
   return query.replace(/\s+/g, ' ').trim().replace(/-?\d+\.\d{4,}/g, (n) => Number(n).toFixed(3))
 }
 
-/**
- * Fetches with a bounded timeout.
- *
- * EVERY external signal cancels the request: the stage budget expiring, the
- * caller's request budget expiring, and the race being decided by another
- * mirror. A spent budget must cancel in-flight work instead of letting it
- * linger on a socket.
- */
-async function fetchWithTimeout(
-  url: string,
-  options: RequestInit = {},
-  timeoutMs = PER_REQUEST_TIMEOUT_MS,
-  externalSignals: AbortSignal[] = [],
-): Promise<Response> {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), timeoutMs)
-  const onExternalAbort = () => controller.abort()
-  const listeners: Array<() => void> = []
-  for (const signal of externalSignals) {
-    if (signal.aborted) {
-      controller.abort()
-      continue
-    }
-    signal.addEventListener('abort', onExternalAbort)
-    listeners.push(() => signal.removeEventListener('abort', onExternalAbort))
-  }
-  try {
-    return await fetch(url, { ...options, signal: controller.signal })
-  } finally {
-    clearTimeout(timeout)
-    for (const remove of listeners) remove()
-  }
-}
-
 // ── Circuit breaker (per mirror, module-scoped) ──────────────────────────────
 // State is module-internal so it survives across calls within a single Node
 // process (mirroring the upstream Overpass mirror outages we saw). Tests
@@ -468,6 +434,20 @@ export interface DiscoverBusinessesOptions {
   __endpoints?: string[]
 }
 
+/** Rejects as soon as `signal` aborts, even when `work` (e.g. a body read that stalled) never settles. */
+function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const abortErr = () => { const e = new Error('The operation was aborted'); e.name = 'AbortError'; return e }
+    if (signal.aborted) { reject(abortErr()); return }
+    const onAbort = () => reject(abortErr())
+    signal.addEventListener('abort', onAbort, { once: true })
+    work.then(
+      (v) => { signal.removeEventListener('abort', onAbort); resolve(v) },
+      (e) => { signal.removeEventListener('abort', onAbort); reject(e) },
+    )
+  })
+}
+
 /** One request to one endpoint. Resolves with the payload; rejects with OsmRateLimited on 429/503, else Error. */
 async function requestEndpoint(
   endpoint: string,
@@ -475,22 +455,29 @@ async function requestEndpoint(
   signals: AbortSignal[],
   deadline: StageDeadline,
 ): Promise<OverpassResult> {
-  // Polite spacing between request starts; abortable so a spent budget frees the slot.
-  const gateAbort = new AbortController()
-  const abortGate = () => gateAbort.abort()
-  for (const sg of signals) { if (sg.aborted) gateAbort.abort(); else sg.addEventListener('abort', abortGate, { once: true }) }
-  try {
-    await overpassGate.reserve(gateAbort.signal)
-  } finally {
-    for (const sg of signals) sg.removeEventListener('abort', abortGate)
+  // One controller covers the gate wait, the request AND reading the body: the per-request timeout, the stage
+  // budget and the caller's cancellation all stay active until the payload has been read.
+  const controller = new AbortController()
+  const abortAll = () => controller.abort()
+  const listeners: Array<() => void> = []
+  for (const sg of signals) {
+    if (sg.aborted) controller.abort()
+    else { sg.addEventListener('abort', abortAll, { once: true }); listeners.push(() => sg.removeEventListener('abort', abortAll)) }
   }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    // Polite spacing between request starts; abortable so a spent budget frees the slot.
+    await overpassGate.reserve(controller.signal)
 
-  const budgetLeft = deadline.remaining()
-  if (budgetLeft <= 0) throw new Error('Overpass stage budget spent')
+    // Another search may have been told to back off this endpoint while this one waited its turn.
+    const blockedFor = (backoffUntil.get(endpoint) ?? 0) - Date.now()
+    if (blockedFor > 0) throw new OsmRateLimited('overpass', blockedFor)
 
-  const response = await fetchWithTimeout(
-    endpoint,
-    {
+    const budgetLeft = deadline.remaining()
+    if (budgetLeft <= 0) throw new Error('Overpass stage budget spent')
+    timer = setTimeout(() => controller.abort(), Math.min(PER_REQUEST_TIMEOUT_MS, budgetLeft))
+
+    const response = await abortable(fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
@@ -498,24 +485,28 @@ async function requestEndpoint(
         Accept: 'application/json',
       },
       body: `data=${encodeURIComponent(query)}`,
-    },
-    Math.min(PER_REQUEST_TIMEOUT_MS, budgetLeft),
-    signals,
-  )
+      signal: controller.signal,
+    }), controller.signal)
 
-  if (isBackoffStatus(response.status)) {
-    const wait = parseRetryAfterMs(response.headers?.get?.('retry-after'), DEFAULT_BACKOFF_MS)
-    throw new OsmRateLimited('overpass', wait, response.status)
+    if (isBackoffStatus(response.status)) {
+      const wait = parseRetryAfterMs(response.headers?.get?.('retry-after'), DEFAULT_BACKOFF_MS)
+      throw new OsmRateLimited('overpass', wait, response.status)
+    }
+    if (!response.ok) {
+      throw new Error(`Overpass HTTP ${response.status}`)
+    }
+    const result = (await abortable(Promise.resolve(response.json()), controller.signal)) as OverpassResult & { remark?: string }
+    // Overpass answers 200 with a `remark` when the query ran out of time or memory; what came with it may be partial.
+    if (typeof result?.remark === 'string' && /runtime error|timed out|out of memory/i.test(result.remark)) {
+      throw new Error('Overpass query did not complete')
+    }
+    // A 200 that is not an Overpass answer must not stop the fallback. `{ elements: [] }` is an honest empty answer.
+    if (!Array.isArray(result?.elements)) throw new Error('Overpass answer had no elements')
+    return result
+  } finally {
+    if (timer) clearTimeout(timer)
+    for (const remove of listeners) remove()
   }
-  if (!response.ok) {
-    throw new Error(`Overpass HTTP ${response.status}`)
-  }
-  const result = (await response.json()) as OverpassResult & { remark?: string }
-  // Overpass answers 200 with a `remark` and no elements when the query ran out of time/memory.
-  if ((!result?.elements || result.elements.length === 0) && typeof result?.remark === 'string' && /runtime error|timed out|out of memory/i.test(result.remark)) {
-    throw new Error('Overpass query did not complete')
-  }
-  return result
 }
 
 export async function discoverBusinesses(options: DiscoverBusinessesOptions): Promise<BusinessDiscoveryRecord[]> {
@@ -585,7 +576,8 @@ export async function discoverBusinesses(options: DiscoverBusinessesOptions): Pr
           // Cancelled by the stage budget or the caller: the endpoint did not misbehave.
           if (deadline.expired() || stageController.signal.aborted) break
           if (err instanceof OsmRateLimited) {
-            backoffUntil.set(endpoint, Date.now() + err.retryAfterMs)
+            // Keep the LONGEST deadline: a shorter Retry-After arriving later must not shorten an active backoff.
+            backoffUntil.set(endpoint, Math.max(backoffUntil.get(endpoint) ?? 0, Date.now() + err.retryAfterMs))
             shortestWait = shortestWait === undefined ? err.retryAfterMs : Math.min(shortestWait, err.retryAfterMs)
           } else {
             recordFailure(endpoint)

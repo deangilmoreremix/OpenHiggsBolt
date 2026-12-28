@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from '../../../../shims/next-server'
 import { geocodeLocation, discoverBusinesses, searchBusinessesViaNominatim, deduplicateBusinesses, scoreAndSort, classifyRecords, excludeNationalChains, createCacheKey, businessDiscoveryCache } from '../../../../src/server/businessDiscovery/index'
 import type { BusinessDiscoveryRecord, OwnershipType } from '../../../../src/server/businessDiscovery/index'
-import { OSM_ATTRIBUTION_TEXT, OSM_COPYRIGHT_URL } from '../../../../src/server/businessDiscovery/osmPolicy'
+import { OSM_ATTRIBUTION_TEXT, OSM_COPYRIGHT_URL, OsmRateLimited } from '../../../../src/server/businessDiscovery/osmPolicy'
 import { getNicheMapping, getSupportedNiches } from '../../../../src/server/businessDiscovery/index'
 import { createStageDeadline, withDeadline, DeadlineExceededError, ROUTE_DEADLINE_MS } from '../../../../src/server/businessDiscovery/deadline'
 import { runBackfill, planBackfillStages, mergeDuplicates, BACKFILL_TARGET } from '../../../../src/server/businessDiscovery/backfill'
@@ -480,6 +480,7 @@ export async function POST(req: NextRequest) {
         count: cached.length,
         businesses: cached,
         providerUsed: 'OPENSTREETMAP',
+        attribution: { text: OSM_ATTRIBUTION_TEXT, url: OSM_COPYRIGHT_URL },
         durationMs: 0,
         cached: true,
         ...(mapsSourceEnabled() ? { enhanceAvailable: true } : {}),
@@ -528,7 +529,8 @@ export async function POST(req: NextRequest) {
         })
         return serverErrorResponse(osmRateLimitedMessage(geocodeWait), correlationId, ERROR_CODES.OSM_RATE_LIMITED, { retryAfterSeconds: geocodeWait })
       }
-      if (isUpstreamProviderError(message)) {
+      // A rate limit with no positive wait (Retry-After: 0) is still an upstream failure, not a bad request.
+      if (isUpstreamProviderError(message) || err instanceof OsmRateLimited) {
         logPersonalization({
           route: '/api/personalization/find-businesses',
           stage: 'geocode',

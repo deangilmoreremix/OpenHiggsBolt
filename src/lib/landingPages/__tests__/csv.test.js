@@ -118,3 +118,12 @@ describe('handoff', () => {
     expect(takeQueuedVideo({ storage })).toBeNull();
   });
 });
+
+describe('buildContacts: Lead Finder export footer', () => {
+  it('does not turn the OpenStreetMap credit row of an exported lead CSV into a contact', () => {
+    const { rows } = parseCsv('Name,Phone\r\nAcme,555\r\n\r\n"© OpenStreetMap contributors (ODbL) - https://www.openstreetmap.org/copyright"\r\n');
+    const { contacts, skipped } = buildContacts(rows, ['company', '']);
+    expect(contacts.map((c) => c.fields.company)).toEqual(['Acme']);
+    expect(skipped).toEqual([]);
+  });
+});

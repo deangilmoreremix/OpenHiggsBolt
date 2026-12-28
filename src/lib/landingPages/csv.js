@@ -84,6 +84,8 @@ export function buildContacts(rows, mapping, { existing = new Set(), limit = MAX
   rows.forEach((row, idx) => {
     const line = idx + 2; // +1 header, +1 for 1-based
     if (contacts.length >= limit) { if (!skipped.some((s) => s.reason === 'over limit')) skipped.push({ line, reason: 'over limit' }); return; }
+    // The Lead Finder export ends with an OpenStreetMap credit row (ODbL); it is a note, not a contact.
+    if (row.some((c) => /^\s*©\s*OpenStreetMap contributors/i.test(String(c ?? '')))) return;
     const fields = {};
     columns.forEach(([f, i]) => {
       const v = String(row[i] ?? '').trim().slice(0, 200);

@@ -38,3 +38,6 @@ Nothing new: no dependency, paid API, table or migration. The caches and the rat
 
 ## How to test
 `npx vitest run src/server/businessDiscovery src/server/__tests__ src/shared/personalization/__tests__/osmAttribution.test.tsx src/shared/personalization/__tests__/leadInsights.test.ts`. These are mocked-service tests (fetch is stubbed; the real services are not called). The Netlify copy under `netlify/functions/_personalization` is mirrored and its site-shot / shared-geocoder tests run with a config that includes that folder.
+
+## Review follow-ups
+Cached find-businesses answers carry `attribution` too; a rate limit with no wait (Retry-After 0) is still a 502 upstream failure; a back-off learned while queued at a gate is rechecked before sending (Nominatim and Overpass) and the longest Overpass back-off is kept; the Nominatim lookup deadline includes gate queueing; a search refused locally by the shared back-off does not trip the search circuit and the longest wait of any failed query is reported; Overpass reading the body stays inside the request timeout and stage budget, rejects runtime-error remarks even with partial elements and treats a 200 without `elements` as a failed endpoint; the contact importer (`buildContacts`) skips the OpenStreetMap credit row of an exported lead CSV.

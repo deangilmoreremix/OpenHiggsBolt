@@ -107,7 +107,8 @@ vi.mock('../index', async () => {
 
 import { POST } from '../../../../app/api/personalization/find-businesses/route'
 import { validatePersonalizationEnv } from '../../envValidation'
-import { geocodeLocation, discoverBusinesses as discoverBusinessesMock, AllOverpassProvidersFailed as MockedAllOverpassProvidersFailed } from '../index'
+import { geocodeLocation, discoverBusinesses as discoverBusinessesMock, AllOverpassProvidersFailed as MockedAllOverpassProvidersFailed, createCacheKey as createCacheKeyMock, businessDiscoveryCache as cacheMock } from '../index'
+import { OsmRateLimited } from '../osmPolicy'
 
 const SAMPLE_GEOCODE = {
   latitude: 30.2672,
@@ -448,6 +449,25 @@ describe('POST /api/personalization/find-businesses — all Overpass mirrors fai
     expect(json.error).not.toMatch(/overpass|nominatim|429/i)
     expect(json.partial.geocode.latitude).toBe(SAMPLE_GEOCODE.latitude)
     expect(json.businesses).toBeUndefined()
+  })
+
+  it('a zero-delay rate limit from the geocoder is still an upstream failure (502), not a bad request', async () => {
+    ;(geocodeLocation as unknown as ReturnType<typeof vi.fn>).mockRejectedValue(new OsmRateLimited('nominatim', 0, 429))
+    const res = await post({ niche: 'restaurants-food', location: 'Austin, TX' })
+    expect(res.status).toBe(502)
+    const json = await res.json()
+    expect(json.code).toBe('GEOCODE_UPSTREAM_FAILED')
+    expect(json.retryAfterSeconds).toBeUndefined()
+  })
+
+  it('a cached answer carries the same attribution as a cold one', async () => {
+    ;(geocodeLocation as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(SAMPLE_GEOCODE)
+    ;(createCacheKeyMock as unknown as ReturnType<typeof vi.fn>).mockReturnValue('k')
+    ;(cacheMock.get as unknown as ReturnType<typeof vi.fn>).mockReturnValue([{ id: '1', name: 'Cached Cafe' }])
+    const res = await post({ niche: 'restaurants-food', location: 'Austin, TX' })
+    const json = await res.json()
+    expect(json.cached).toBe(true)
+    expect(json.attribution).toEqual({ text: '© OpenStreetMap contributors (ODbL)', url: 'https://www.openstreetmap.org/copyright' })
   })
 
   it('a rate-limited geocoder is reported the same way', async () => {
