@@ -834,6 +834,35 @@ Bulk draft pages reuse `bulkSteps` / `createPageMaker` (no rebuild): a "Make dra
 
 Limits: an owner who is signed out (or in a browser without the app's session) who opens a preview link is recorded as that prospect; "Preview what they see" cannot be used by someone who is not the owner to skip recording; draft pages made on an already-live campaign page by the per-prospect "Update personal page" button (not the bulk button) stay open until the next Publish, Clear approvals or bulk run switches them off; no new dependency, table, migration, paid request, deployment or entitlement change.
 
+## One approval store (unify-approval-stores)
+
+Two apps on the shared Supabase project (`bzxohkrxcwodllketcpz`) kept the same facts in two pairs of tables. **Survivor: `outreach_research_profiles` + `outreach_research_approvals`** (remix-new-editor's). Video Outreach now reads and writes only those; `outreach_prospect_reviews` and `outreach_business_profiles` are only READ, as a fallback, and are never written or dropped by this change.
+
+| | `outreach_prospect_reviews` + `outreach_business_profiles` (this app) | `outreach_research_approvals` + `outreach_research_profiles` (survivor) |
+|---|---|---|
+| Live in the database | yes, 0 rows | yes, 0 rows (RLS tested live by the earlier change) |
+| Owner / tenant | `clerk_user_id` = JWT `sub` | same |
+| RLS | one `for all` policy per table, anon + authenticated | four per-command policies per table, same owner rule; `grant` limited to select/insert/update/delete |
+| Revision guard | `rev` must grow (trigger, client-chosen jump allowed) | `revision` must advance by exactly one and the owner cannot change (trigger) |
+| Per-prospect record | only the review decisions (`items`) | the whole research record (approved facts, overrides, provenance/sources, review decisions, pictures) plus the prospect's page |
+| Business-level data | approved facts per business (`facts`, `seen_in`) | public business profile with each fact's source (`profile`, `depth`, `fetched_at`) |
+| Approval history | `items.<kind>.history` | inside `record` (a superset, same JSON) |
+| Size / shape checks | jsonb size caps | jsonb size caps, id formats, `created_at` |
+| Client code | `review/remote.js`, `sync.js` (device-first, merge) | `research/cloudSync.js` (ported here unchanged) |
+
+Evidence for the pick: the survivor holds a strict superset of what both apps store per prospect (the research record already carries approvals, overrides and sources, so a second table duplicates it), has the stricter revision trigger and per-command policies, and is the pair the other app already writes. Neither pair has data yet, so migration risk is nil today and the choice costs nothing later.
+
+What changed here (additive, backwards compatible):
+- `review/approvalContract.js` is the shared contract (identical file in remix-new-editor): table names, deterministic row ids (sha-256), and the two keys this app owns inside `record` (`approvalReview`, `businessApproval`). A writer changes only its own key and keeps the other app's keys.
+- `review/unifiedRemote.js` has the same interface as `review/remote.js`; `ReviewPanel.js` uses it. Reads: new store first, rows that exist only in the old tables are added; writes: new store only, revision-checked, a stale write is reported as `stale` so `sync.js` re-reads and merges as before.
+- `research/cloudSync.js` is ported from remix-new-editor unchanged (profiles and per-prospect research records in the survivor tables); it is not wired into this studio's UI yet.
+- `supabase/migrations/20261229090000_unify_outreach_approval_stores.sql` copies existing rows once (insert only, `on conflict do nothing`, owner kept, skips a missing table). NOT APPLIED.
+- Tests: `tests/outreach/review/unified.vitest.test.ts`, `unifyMigration.vitest.test.ts`, `tests/outreach/research/cloudsync.vitest.test.ts`.
+
+Isolation: no policy, grant or trigger changes. The unified path relies on the same owner rule as before (`clerk_user_id = JWT sub`), and every query also filters on the owner. Not claimed: the same prospect shown in both apps. Each app names prospects differently (this app by a person-stable key, remix-new-editor by its draft's local id), so a prospect reviewed in one app is a different row in the other; businesses use their own reserved campaign (`ohb_business`). Not verified: nothing was applied to the live database and no two-app round trip with real sign-ins was run.
+
+Owner actions: (1) apply `20261229090000_unify_outreach_approval_stores.sql` (safe to apply twice); (2) both apps deployed; (3) later, once the old tables are confirmed unused, drop `outreach_prospect_reviews`, `outreach_business_profiles` and `outreach_rev_guard()` (the drop list is in `docs/outreach/ROLLBACK.md` section 3.1), turn the `legacy` fallback off (`createUnifiedRemote(..., { legacy: false })`) and remove the old-table reads. "Confirmed unused" cannot be read from the logs while the fallback is on, because every review pull also queries the old tables as its fallback; use the copy instead: every old row has a copy in `outreach_research_approvals` (the migration's `migratedFrom` marker counts them) and the row counts match. `review/remote.js` still exports `SyncError` and `classifyError`, which `unifiedRemote.js` and `sync.js` import: move those two to a new module and update both imports before deleting `review/remote.js`. A failed (not missing) read of the old tables stops the sync rather than being treated as "no old rows".
+
 ## VO-10 known limitations and not-yet-verified
 
 **Status: merged** (OHB 537, 539, 541, 543, 544; RNE 694). What follows is taken from the slice sections above and the pull request descriptions; it is not done or not verified as of this ledger.
@@ -893,3 +922,10 @@ Six defects from the "known limitations" list above, fixed in code with tests th
 Reading: the 272 s vs 54 s figure in the earlier run was not reproduced; the step costs about 2.4 s per prospect at both 30 and 100. About 0.85 s of that is the script's fixed `sleep()` calls and most of the rest is the browser-automation round trips of the roughly 13 actions per prospect; the studio's own work per action is a full re-render of the Prospects page (linear in the number of prospects, about 58 ms at 100 before and 35 ms after), so the step is quadratic in principle but the quadratic part is small at these sizes. The change cut the studio's render work by about 40 %; it did not change the harness wall time measurably (239.5 s to 233.6 s). Making the page stop re-rendering every row on each field edit would be the next step and is a larger change that was not made.
 
 **Not verified.** Real speech, real lip-sync (the rebuild and the cost texts are unit-tested with stand-ins; the WebCodecs cut and a real MuAPI lip-sync request were not run), a real Supabase database, production, and the Short fade as pixels in a real browser (the model pairing is tested; the Remotion render of the join on a website layout was not looked at). The Regenerate-everyone card and the retry-failed button are tested through their pure parts and source wiring; the studio itself was not driven through a failed run in the browser for this change.
+
+## VO-10 follow-up: price on the personal page, and three stale tests
+
+- **Approved price on the public page.** `applyVariantToPuck` used to put the price only on an empty hero label; the default template's label holds a greeting, so the price was recorded as a fallback and never shown. Now, with a taken label, the price is added as a "Price: ..." line at the end of the hero's existing bullet list (idempotent; the label, the other bullets and the sender's button text are untouched). Still only for a price the owner approved/typed, and a researched price older than `PRICE_TTL_MS` is dropped before this (`dropExpiredPrice`). The text is plain, HTML-stripped by `sanitizeVariant` and escaped by React. No hero: fallback "price (this page has no hero to put it on)". Tests: `personalPriceRoute.test.tsx` (real `app/p/[slug]/page.tsx`: fresh and typed price, per-link isolation, expired, unapproved, generic and unknown link, markup stripped), `approvedVariantFields.test.js`, `approvedVariantRender.test.jsx` (server render). They fail on the previous code.
+- **`serverPublish.test.js`.** Failed on the earlier main because `public/licenses` and `public/vendor` were not reserved link names; main has since reserved them (with a migration), so no change is needed here.
+- **`websiteDiscovery.test.ts`.** The client correctly polls `/api/personalization/discover-assets/status?jobId=` (the route exists); the test expected the old URL and was updated.
+- **Two more stale tests fixed** (`tests/site-request-headers.vitest.test.ts`: the OpenStreetMap agent string now lives in `osmPolicy.ts` since slice D1; `tests/smartsales/cross-studio.vitest.test.tsx`: the teleprompter store now also writes `position`/`width` defaults). Full `npx vitest run` before these fixes: 14 files failed, all identical on a clean `origin/main` worktree (pre-existing): 9 environment (packages not installed here: antd, react-icons, reactflow, MCP SDK; one JSX parse error in `media-download-ui`), the rest stale tests of other areas (CyberWeek price count, microdrama guide labels and demo page, ClippingFullscreen provider) left alone.

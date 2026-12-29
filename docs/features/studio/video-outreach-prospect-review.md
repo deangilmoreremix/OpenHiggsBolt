@@ -15,6 +15,9 @@ code:
   - apps/video-outreach/src/lib/outreach/review/merge.js
   - apps/video-outreach/src/lib/outreach/review/savedBusiness.js
   - apps/video-outreach/src/lib/outreach/review/sync.js
+  - apps/video-outreach/src/lib/outreach/review/unifiedRemote.js
+  - apps/video-outreach/src/lib/outreach/review/approvalContract.js
+  - supabase/migrations/20261229090000_unify_outreach_approval_stores.sql
   - apps/video-outreach/src/lib/outreach/research/siteObservations.js
   - apps/video-outreach/src/lib/outreach/research/siteOpportunities.js
   - src/lib/outreach/profileContext.ts
@@ -30,11 +33,11 @@ Four things on the Prospects step. (1) A prospect whose website matches a busine
 Video Outreach > Prospects step. Needs the `video_outreach` purchase to create anything; others see a read-only sample.
 
 ## Depends on
-The shared discovery service (`/api/personalization/discover-assets`), saved business profiles from the Video Pages host (`profileContext.ts`, read through `__ovSavedBusinesses` in the harness), and, for account sync of approvals, migration `20261211090000_outreach_reviews.sql` (not applied).
+The shared discovery service (`/api/personalization/discover-assets`), saved business profiles from the Video Pages host (`profileContext.ts`, read through `__ovSavedBusinesses` in the harness), and, for account sync of approvals, the one shared approval store (`outreach_research_approvals`, created by `20261211100000_outreach_research_sync.sql`, shared with remix-new-editor). The Review card reads and writes only that store through `review/unifiedRemote.js`; the older pair (`outreach_prospect_reviews`, `outreach_business_profiles` from `20261211090000_outreach_reviews.sql`) is read as a fallback only and is never written. `20261229090000_unify_outreach_approval_stores.sql` copies existing rows across once (not applied).
 
 ## Verification status (from docs/video-outreach/FEATURE_MATRIX.md)
 - VO-P13, VO-P14, VO-P15, VO-P17: `runtime-verified-standin`. Drawn and run in real Chromium by `scripts/e2e-outreach/prospects.cjs` and `insights.cjs` at 1440x900 and 390x844, against a stand-in host page, stand-in Supabase and a fixed research profile. Results in `docs/outreach/browser-results/prospects.json` and `insights.json`. This is not a real business and not production.
-- VO-P16 (approvals synced to the account): `deployment-blocked` until the migration is applied; the Review card says "Not synced yet" until the tables exist.
+- VO-P16 (approvals synced to the account): `deployment-blocked` until the research-sync migration (`20261211100000_outreach_research_sync.sql`) is applied on the account's database; the Review card says "Not synced yet" until the tables exist.
 - VO-P18 (worker business profile mapping, shared with Video Pages): implemented, not runtime-verified (checked against fixtures shaped like the worker's output).
 - Insight rows from the worker's structured facts for real estate, restaurant menu, recruitment, FAQ and credibility opportunities (VO-O06, VO-O07, VO-O11..O13) are `deployment-blocked`: the worker must be redeployed with the structured-fact extractor.
 - Production-verified items: none.
