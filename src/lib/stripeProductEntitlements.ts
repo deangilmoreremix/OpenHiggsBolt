@@ -40,7 +40,7 @@ export const DEFAULT_PRODUCT_ENTITLEMENTS: Record<string, string[]> = {
   prod_VtqBG1KkJHlXht: ['smart_warmup'], // SmartWarmupAI
   prod_VtqBoZcSvF17QI: ['smart_agent_sdr'], // SmartAgentSDR
   prod_VtqB4vs7tZfuL3: ['apps_studio_training'], // AI Apps + Training
-  prod_VtqCLELfgM742U: [...GO_AI, 'go_viral_ai', 'video_outreach', 'smart_warmup', 'smart_agent_sdr'], // White Label
+  prod_VtqCLELfgM742U: [...GO_AI, 'go_viral_ai', 'video_outreach', 'smart_warmup', 'smart_agent_sdr', 'apps_studio_training'], // White Label
 };
 
 const KNOWN_KEYS = new Set([
