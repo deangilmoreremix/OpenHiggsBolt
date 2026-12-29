@@ -32,7 +32,19 @@ beforeEach(() => {
 });
 afterEach(() => { roots.splice(0).forEach((r) => { try { act(() => r.unmount()); } catch { /* gone */ } }); vi.useRealTimers(); });
 
+const tickAndSubmit = (el) => { const box = el.querySelector('input[name="consent"]'); if (box && !box.checked) box.click(); el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); };
+
 describe('VideoReply block', () => {
+  it('sends nothing until the visitor ticks consent, then sends the consent wording and the take length', async () => {
+    const onVideoReply = vi.fn(async () => ({ ok: true }));
+    const el = mount({ handlers: { onVideoReply } });
+    await click(el, 'Record my reply'); await act(async () => { vi.advanceTimersByTime(3000); }); await click(el, 'Stop recording');
+    await act(async () => { el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(onVideoReply).not.toHaveBeenCalled();
+    expect(el.querySelector('[role="alert"]').textContent).toMatch(/consent/);
+    await act(async () => { tickAndSubmit(el); });
+    expect(onVideoReply.mock.calls[0][1]).toMatchObject({ consentText: expect.stringMatching(/agree/), durationS: expect.any(Number) });
+  });
   it('is in the Puck config, in the Sections group', () => {
     expect(puckConfig.components.VideoReply.defaultProps.maxSeconds).toBe(60);
     expect(puckConfig.categories.sections.components).toContain('VideoReply');
@@ -51,7 +63,7 @@ describe('VideoReply block', () => {
     const form = el.querySelector('form');
     form.querySelector('input[name="name"]').value = 'Ann';
     form.querySelector('input[name="email"]').value = 'ann@example.com';
-    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await act(async () => { tickAndSubmit(el); });
     expect(onVideoReply).toHaveBeenCalledTimes(1);
     const [blob, who] = onVideoReply.mock.calls[0];
     expect(blob.type).toBe('video/webm'); expect(blob.size).toBeGreaterThan(0);
@@ -69,10 +81,10 @@ describe('VideoReply block', () => {
     const onVideoReply = vi.fn().mockResolvedValueOnce({ error: 'Could not send.' }).mockResolvedValueOnce({ ok: true });
     const el = mount({ handlers: { onVideoReply } });
     await click(el, 'Record my reply'); await act(async () => { vi.advanceTimersByTime(2000); }); await click(el, 'Stop recording');
-    await act(async () => { el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await act(async () => { tickAndSubmit(el); });
     expect(el.querySelector('[role="alert"]').textContent).toBe('Could not send.');
     expect(el.querySelector('video[aria-label="Your recording"]')).toBeTruthy();    // still there to retry
-    await act(async () => { el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await act(async () => { tickAndSubmit(el); });
     expect(onVideoReply.mock.calls[1][1].submissionId).toBe(onVideoReply.mock.calls[0][1].submissionId);
     expect(el.textContent).toContain('Sent!');
     const again = mount({ handlers: { onVideoReply } });
@@ -113,7 +125,7 @@ describe('VideoReply block', () => {
     await click(el, 'Record my reply');
     expect(recOpts).toMatchObject({ videoBitsPerSecond: 1_500_000, audioBitsPerSecond: 64_000, mimeType: 'video/webm' });
     await act(async () => { vi.advanceTimersByTime(2000); }); await click(el, 'Stop recording');
-    await act(async () => { el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await act(async () => { tickAndSubmit(el); });
     expect(el.querySelector('p[role="status"]')).toBe(live);              // the same node, now holding the message
     expect(live.textContent).toBe('Sent!');
   });
@@ -135,7 +147,7 @@ describe('VideoReply block', () => {
     expect(document.activeElement.textContent).toBe('Stop recording');
     await act(async () => { vi.advanceTimersByTime(2000); }); await click(el, 'Stop recording');
     expect(document.activeElement).toBe(el.querySelector('video[aria-label="Your recording"]'));
-    await act(async () => { el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await act(async () => { tickAndSubmit(el); });
     expect(document.activeElement).toBe(el.querySelector('p[role="status"]'));
     const again = mount({ handlers: {} });
     navigator.mediaDevices.getUserMedia.mockRejectedValueOnce(Object.assign(new Error('x'), { name: 'NotAllowedError' }));
