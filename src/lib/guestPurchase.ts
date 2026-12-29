@@ -12,9 +12,8 @@ export async function grantGuestPurchase(
   entitlementKeys: string[],
   stripeIds: { stripe_customer_id?: string; stripe_subscription_id?: string } = {}
 ): Promise<string | null> {
-  for (const key of entitlementKeys) {
-    await grantEntitlement(rowKey, email, key, 'stripe', stripeIds);
-  }
+  // One write: the row can be claimed as soon as it exists, so it must hold everything paid for from the start.
+  await grantEntitlement(rowKey, email, entitlementKeys, 'stripe', stripeIds);
 
   let owner: string | null = null;
   try {

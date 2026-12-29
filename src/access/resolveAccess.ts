@@ -288,13 +288,13 @@ export async function resolveSmartVideoAccessForUser(
 }
 
 /**
- * Adds an entitlement to one row, named by its key. `email` is only written on a new row: it can be an address typed at Stripe, so it
+ * Adds one or more entitlements to one row, named by its key, in a single write. `email` is only written on a new row: it can be an address typed at Stripe, so it
  * never decides which row is used and never replaces the address of an existing one.
  */
 export async function grantEntitlement(
   clerkUserId: string,
   email: string,
-  entitlementKey: string,
+  entitlementKey: string | string[],
   source: string = 'manual',
   metadata?: Record<string, any>
 ): Promise<void> {
@@ -314,7 +314,7 @@ export async function grantEntitlement(
   }
 
   const currentEntitlements = (existing?.entitlements || {}) as Record<string, boolean>;
-  currentEntitlements[entitlementKey] = true;
+  for (const key of [entitlementKey].flat()) currentEntitlements[key] = true;
 
   const payload: any = {
     clerk_user_id: clerkUserId,

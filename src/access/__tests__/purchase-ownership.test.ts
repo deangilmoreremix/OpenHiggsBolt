@@ -444,6 +444,18 @@ describe.each(['before', 'after'])('a subscription and a one-time purchase, %s t
   })
 })
 
+describe('a guest bundle', () => {
+  // An access check can claim the waiting row between any two database calls, so it must never hold only part of what was paid for.
+  it('can only be claimed with everything it paid for', async () => {
+    const seen: string[][] = []
+    h.fail = () => { for (const r of waiting(VICTIM)) seen.push(Object.keys(r.entitlements).sort()); return false }
+    await buy('price_viral', VICTIM, { session: { line_items: { data: [{ price: { id: 'price_viral' } }, { price: { id: 'price_outreach' } }] } } })
+    h.fail('', '') // and as it was left
+    expect(seen.length).toBeGreaterThan(0)
+    for (const held of seen) expect(held).toEqual(['go_viral_ai', 'video_outreach'])
+  })
+})
+
 describe('refunded and cancelled purchases stay that way', () => {
   it('a refunded waiting purchase is not revived by signing up or by Restore', async () => {
     await refund(await buy('price_viral', VICTIM), VICTIM)
