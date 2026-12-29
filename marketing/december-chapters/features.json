@@ -244,5 +244,55 @@
    "text": "Name the open design and save it as a template.",
    "clip": "thumb-save-use"
   }
+ ],
+ "free": [
+  {
+   "slug": "captions-transcribe",
+   "title": "Captions written on your device",
+   "text": "Upload a video and press Generate captions. A one-time model download comes first.",
+   "clip": "free-captions-transcribe"
+  },
+  {
+   "slug": "captions-restyle",
+   "title": "32 caption looks",
+   "text": "Open Motion & Style and click a look.",
+   "clip": "free-captions-restyle"
+  },
+  {
+   "slug": "captions-render",
+   "title": "Burn in and download",
+   "text": "Press Render video, compare the two versions and download.",
+   "clip": "free-captions-render"
+  },
+  {
+   "slug": "render-formats",
+   "title": "Render MP4 or GIF",
+   "text": "Choose the size and format, then render the branded video.",
+   "clip": "free-render-formats"
+  },
+  {
+   "slug": "business-video",
+   "title": "Business videos from a template",
+   "text": "Pick a template, paste your details and export an MP4 or an email GIF.",
+   "clip": "free-business-video"
+  },
+  {
+   "slug": "brand-colours",
+   "title": "Colours from your logo",
+   "text": "Upload a logo and press Extract colours.",
+   "clip": "free-brand-colours"
+  },
+  {
+   "slug": "image-check",
+   "title": "Shrink heavy images",
+   "text": "Upload a picture and re-encode it smaller.",
+   "clip": "free-image-check"
+  },
+  {
+   "slug": "cut-out",
+   "title": "Free background removal",
+   "text": "Upload a picture and press Cut out a person in the free picture tools.",
+   "clip": "free-cut-out"
+  }
  ]
 }
