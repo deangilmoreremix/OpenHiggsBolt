@@ -6,7 +6,16 @@ document.querySelectorAll('[data-gc]').forEach(function (root) {
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var at = 0, seen = false, paused = false, held = false, step, resume;
 
+  // Videos load and play only while their panel is showing and on screen.
+  function media() {
+    root.querySelectorAll('video').forEach(function (v) {
+      var on = seen && !paused && !still && v.closest('[role=tabpanel]').classList.contains('on');
+      if (!on) return v.pause();
+      v.play().catch(function () {});
+    });
+  }
   function run() {
+    media();
     clearTimeout(step);
     root.classList.remove('playing');
     if (still || paused || held || !seen) return;
@@ -16,6 +25,7 @@ document.querySelectorAll('[data-gc]').forEach(function (root) {
   }
   function show(i) {
     at = i;
+    setTimeout(media);
     tabs.forEach(function (t, n) {
       t.setAttribute('aria-selected', n === i);
       t.tabIndex = n === i ? 0 : -1;
@@ -43,6 +53,7 @@ document.querySelectorAll('[data-gc]').forEach(function (root) {
     pause.setAttribute('aria-pressed', paused);
     run();
   });
+  if (still) root.querySelectorAll('video').forEach(function (v) { v.controls = true; });
   new IntersectionObserver(function (e) { seen = e[0].isIntersecting; run(); }, { threshold: 0.2 })
     .observe(root.querySelector('.gc-win'));
 });

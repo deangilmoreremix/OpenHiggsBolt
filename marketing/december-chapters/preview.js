@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const [, , html, out, site = 'https://smartvideo-go-december.netlify.app'] = process.argv;
-const types = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' };
+const types = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.webm': 'video/webm', '.mp4': 'video/mp4' };
 (async () => {
   const b = await chromium.launch();
   for (const [name, width, height, reducedMotion] of [['desktop', 1440, 900, 'no-preference'], ['phone', 390, 844, 'no-preference'], ['still', 1440, 900, 'reduce']]) {
@@ -17,20 +17,25 @@ const types = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/we
       r.fulfill({ contentType: types[path.extname(f)], body: fs.readFileSync(local) });
     });
     await p.goto(site + '/', { waitUntil: 'domcontentloaded' });
-    const s = p.locator('#personalization-modal');
-    await s.scrollIntoViewIfNeeded();
-    await p.waitForTimeout(1500);
-    const selected = () => s.locator('[aria-selected=true]').getAttribute('id');
-    await s.locator('.gc-win').scrollIntoViewIfNeeded();
-    const before = await selected();
-    await p.waitForTimeout(4600);
-    const after = await selected();
-    await s.locator('#gc-t3').click();
-    const clicked = await selected();
+    for (const id of ['personalization-modal', 'free-on-your-computer', 'personalized-thumbnails', 'video-pages']) {
+      const s = p.locator('#' + id);
+      await s.locator('.gc-win').scrollIntoViewIfNeeded();
+      await p.waitForTimeout(800);
+      const selected = () => s.locator('[aria-selected=true]').getAttribute('id');
+      const before = await selected();
+      const playing = await s.locator('video').evaluateAll((v) => v.map((x) => !x.paused));
+      await p.waitForTimeout(4600);
+      const after = await selected();
+      await s.locator('[role=tab]').first().click();
+      const broken = [];
+      for (const img of await s.locator('img').all()) {
+        if (!(await img.evaluate((i) => { i.loading = 'eager'; return i.decode().then(() => true, () => false); }))) broken.push(await img.getAttribute('src'));
+      }
+      await s.screenshot({ path: path.join(out, `${id}-${name}.png`), style: 'header,.hdr,dialog{visibility:hidden!important}' });
+      console.log(name, id, before, '->', after, 'video playing:', playing.join(), 'broken:', broken.join() || 'none');
+    }
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    for (const img of await s.locator('img').all()) await img.evaluate((i) => i.decode().catch(() => {}));
-    await s.screenshot({ path: path.join(out, `chapter-${name}.png`) });
-    console.log(name, { before, after, clicked, overflow, errors });
+    console.log(name, { overflow, errors });
     await p.close();
   }
   await b.close();

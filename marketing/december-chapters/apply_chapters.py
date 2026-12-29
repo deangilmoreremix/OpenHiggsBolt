@@ -12,7 +12,7 @@ import sys
 
 HERE = pathlib.Path(__file__).parent
 ANCHOR = '<section class="ddsec" id="studios">'
-CHAPTERS = ['chapter-modal.html']
+CHAPTERS = ['chapter-modal.html', 'chapter-free.html', 'chapter-thumbs.html', 'chapter-pages.html']
 MARK = '<!-- feature-chapters -->'
 
 
