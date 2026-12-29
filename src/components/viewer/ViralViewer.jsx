@@ -36,17 +36,22 @@ const asVideo = (item, url) => ({
 const addresses = (item) => [...new Set([item.url, ...(item.fallbacks || [])].filter(Boolean))];
 
 // Tries each address as a video, in turn, and reports the first that is one. Returns the way to give up.
-function probeVideo([address, ...rest], found) {
-  if (!address) return () => {};
-  const video = document.createElement('video');
-  video.muted = true;
-  video.preload = 'metadata';
-  const release = holdReferrer(address);
-  let giveUp = release;
-  video.addEventListener('loadedmetadata', () => { release(); found(address); }, { once: true });
-  video.addEventListener('error', () => { release(); giveUp = probeVideo(rest, found); }, { once: true });
-  video.src = address;
-  return () => giveUp();
+function probeVideo(addressList, found) {
+  let stopped = false;
+  let stopCurrent = () => {};
+  const attempt = ([address, ...rest]) => {
+    if (stopped || !address) return;
+    const video = document.createElement('video');
+    video.muted = true;
+    video.preload = 'metadata';
+    const release = holdReferrer(address);
+    stopCurrent = () => { release(); video.removeAttribute('src'); };
+    video.addEventListener('loadedmetadata', () => { release(); if (!stopped) found(address); }, { once: true });
+    video.addEventListener('error', () => { release(); attempt(rest); }, { once: true });
+    video.src = address;
+  };
+  attempt(addressList);
+  return () => { stopped = true; stopCurrent(); };
 }
 
 export default function ViralViewer(props) {

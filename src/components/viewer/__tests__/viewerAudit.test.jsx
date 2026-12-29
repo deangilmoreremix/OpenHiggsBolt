@@ -91,4 +91,16 @@ describe('GO-Viral viewer audit', () => {
     cleanup();
     expect(document.head.querySelector('meta[name="referrer"]').content).toBe('strict-origin-when-cross-origin');
   });
+  it('stops looking for a video once the viewer is closed', () => {
+    const made = videos();
+    show([{ ...pic('1'), url: 'https://video.twimg.com/v/a.mp4', fallbacks: ['https://video.twimg.com/v/b.mp4'] }]);
+    const img = () => document.querySelector('.ims-img');
+    act(() => { img().dispatchEvent(new Event('error')); });
+    act(() => { img().dispatchEvent(new Event('error')); });
+    const count = made.length;
+    cleanup();
+    act(() => { made.at(-1).dispatchEvent(new Event('error')); });
+    expect(made.length).toBe(count);
+    expect(document.head.querySelector('meta[name="referrer"]').content).toBe('strict-origin-when-cross-origin');
+  });
 });
