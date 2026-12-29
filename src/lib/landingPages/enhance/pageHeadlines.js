@@ -25,6 +25,7 @@
  *    the last candidate applied) is never replaced without `confirmed: true`. Links are never touched.
  */
 import { approvedView } from './approvedView.js';
+import { objectiveOf, objectiveGoal } from './objectives.js';
 import { getAt, findComponent, componentsOf } from './profilePatch.js';
 import { choosePrimary } from './locations.js';
 import { offerIsLive } from './factUtils.js';
@@ -35,13 +36,8 @@ export { hasClaim, tidyName, fitText };
 
 export const SLOT_ORDER = Object.freeze(['headline', 'subheadline', 'cta']);
 export const SLOT_LABEL = Object.freeze({ headline: 'Headline', subheadline: 'Subheadline', cta: 'Button text' });
-const OBJECTIVE_LABEL = Object.freeze({ leads: 'capture leads', bookings: 'get bookings', awareness: 'introduce the business', sales: 'sell products' });
-const GENERIC_CTA = Object.freeze({
-  leads: ['Get in touch', 'Contact us', 'Send a message'],
-  bookings: ['Book now', 'Book a visit', 'Make a booking'],
-  sales: ['Shop now', 'See our products', 'Browse now'],
-  awareness: ['Learn more', 'Watch the video', 'See how it works'],
-});
+const OBJECTIVE_LABEL = new Proxy({}, { get: (_t, k) => objectiveGoal(k) });
+const GENERIC_CTA = new Proxy({}, { get: (_t, k) => objectiveOf(k).cta });
 
 
 /** The text boxes this page already has for each slot, with the limit the design's own text implies. */

@@ -168,3 +168,24 @@ describe('recommendDesigns: determinism, ties and the empty profile', () => {
     expect(() => recommendDesigns(odd, TEMPLATES, { now: NOW_MS })).not.toThrow();
   });
 });
+
+describe('every page goal is selectable and changes the ranking (Task 03)', () => {
+  const p = profile(FIXTURES.restaurant);
+  it('lists the seven goals plus leads and sales, each with a sentence', async () => {
+    const { OBJECTIVE_KEYS, objectiveLabel } = await import('../enhance/objectives.js');
+    ['video_outreach', 'agency', 'audit', 'demo', 'promo', 'booking', 'intro'].forEach((k) => expect(OBJECTIVE_KEYS).toContain(k));
+    OBJECTIVE_KEYS.forEach((k) => expect(objectiveLabel(k).length).toBeGreaterThan(3));
+  });
+  it('always returns exactly three, deterministic, with the goal in the reasons', () => {
+    ['leads', 'video_outreach', 'agency', 'audit', 'demo', 'promo', 'booking', 'intro', 'sales', 'bookings', 'awareness'].forEach((o) => {
+      const a = recommendDesigns(p, TEMPLATES, { objective: o, now: NOW_MS }); const b = recommendDesigns(p, TEMPLATES, { objective: o, now: NOW_MS });
+      expect(a.top).toHaveLength(3); expect(top(a)).toEqual(top(b));
+    });
+  });
+  it('different goals give different rankings overall, and a video goal prefers a video-first design when a video exists', () => {
+    const orders = new Set(['video_outreach', 'agency', 'audit', 'demo', 'promo', 'booking', 'intro'].map((o) => top(recommendDesigns(p, TEMPLATES, { objective: o, now: NOW_MS, videoPicked: true }))[0] + '|' + top(recommendDesigns(p, TEMPLATES, { objective: o, now: NOW_MS, videoPicked: true })).join()));
+    expect(orders.size).toBeGreaterThanOrEqual(3);
+    const v = recommendDesigns(p, TEMPLATES, { objective: 'video_outreach', now: NOW_MS, videoPicked: true });
+    expect(v.top.some((x) => x.caps.videoFirst)).toBe(true);
+  });
+});

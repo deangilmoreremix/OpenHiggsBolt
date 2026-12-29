@@ -217,6 +217,16 @@ export async function submitLead(db, pageId, contactId, data, kind = 'lead-form'
   const page = await getPublishedPage(db, pageId);
   if (!page || !accessFor(page, { isOwner: false }).allowed) throw notFound();   // private, scheduled or ended pages take no leads
   pageId = page.id; // the key may have been a custom link name; rows are always stored under the page id
+  // Honeypot: a bot filled the hidden box. Answer like a success but store and alert nothing.
+  if (typeof extra?.honeypot === 'string' && extra.honeypot.trim()) return { contactId: null, data: {}, kind: safeLeadKind(kind), status: 'ignored' };
+  const form = page.config?.form;
+  const norm = (k) => String(k).toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (form && form.enabled !== false && Array.isArray(form.fields) && kind !== 'personalizer') {
+    const have = new Set(Object.keys(clean).map(norm));
+    const missing = form.fields.find((f) => f && f.required && f.key && !have.has(norm(f.key)));
+    if (missing) throw bad('MISSING_FIELD', `Please fill in ${String(missing.label || missing.key).slice(0, 60)}`);
+  }
+  if (page.config?.consent?.notice && extra?.consent === false) throw bad('CONSENT', 'Please accept the consent notice to continue');
   const contact = await knownContactId(db, pageId, contactId);
   const leadKind = safeLeadKind(kind);
   // Idempotent by submission id, repeats by the same e-mail merged, attribution stored (see leadStore.js).
