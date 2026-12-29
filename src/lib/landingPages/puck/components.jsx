@@ -25,6 +25,7 @@ import { normalizeFields, validateAnswers, stepsOf, profileFields, QUALIFICATION
 import { thankYouText } from '../enhance/sales.js';
 import { BookingEmbed, ButtonBookingEmbeds } from './bookingEmbed.jsx';
 import { newProgress, resetProgress, stepProgress, completionCredited } from '../enhance/watchProgress.js';
+import { createPlayGate } from '../enhance/playGate.js';
 
 
 export function useTokens() {
@@ -134,6 +135,35 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     fn?.(kind);
   };
   const progress = useRef(newProgress());
+  // Loading is not a play: an autoplayed (muted) start records nothing until the visitor interacts (see enhance/playGate.js).
+  const gate = useRef(null); if (!gate.current) gate.current = createPlayGate();
+  const root = useRef(null);
+  const [engaged, setEngaged] = useState(false);
+  const startPlay = (fn) => { const run = gate.current.play(fn); if (run) once('play', run); };
+  const touch = () => {
+    if (preview) return;
+    ref.current?.setAttribute('data-vp-gate', 'open');   // the tracker reads this to start counting watched seconds
+    setEngaged(true);
+    const run = gate.current.touch(); if (run) once('play', run);
+  };
+  const touchRef = useRef(touch); touchRef.current = touch;
+  useEffect(() => { if (!gate.current.touched) ref.current?.setAttribute('data-vp-gate', 'wait'); }, [engaged]);   // set in the browser only: the server-rendered page is unchanged
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const inside = (t) => !!(root.current && t && root.current.contains(t));
+    const onGesture = (e) => { if (inside(e.target)) touchRef.current(); };
+    const onFull = () => { if (inside(document.fullscreenElement || document.webkitFullscreenElement)) touchRef.current(); };
+    // A click inside a cross-origin embed never reaches this page; the window loses focus to the iframe instead.
+    const onBlur = () => setTimeout(() => { const a = document.activeElement; if (a && a.tagName === 'IFRAME' && inside(a)) touchRef.current(); }, 0);
+    ['pointerdown', 'keydown', 'touchstart'].forEach((n) => document.addEventListener(n, onGesture, true));
+    document.addEventListener('fullscreenchange', onFull); document.addEventListener('webkitfullscreenchange', onFull);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      ['pointerdown', 'keydown', 'touchstart'].forEach((n) => document.removeEventListener(n, onGesture, true));
+      document.removeEventListener('fullscreenchange', onFull); document.removeEventListener('webkitfullscreenchange', onFull);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, []);
   const tabHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
   const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : '';
   // A picture or video link can carry a token ({{custom3}}, {{custom2}}), so every contact's personal link shows their own.
@@ -202,7 +232,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     if ((!started && frameAt) || v.currentTime < startAt) v.currentTime = startAt;   // every play stays inside the range, replays and seeks before the start too
     if (endAt && v.currentTime >= endAt - 0.05) v.currentTime = startAt;
   };
-  const play = () => { if (embed) { embedCtl.current?.start?.(); return; } const v = ref.current; if (v && src) { setNear(true); seekToStart(v); void v.play?.(); } };
+  const play = () => { touch(); if (embed) { embedCtl.current?.start?.(); return; } const v = ref.current; if (v && src) { setNear(true); seekToStart(v); void v.play?.(); } };
   const chooseQuality = (i) => { const v = ref.current; if (v) resume.current = { t: v.currentTime, play: !v.paused }; setQuality(i); };
   const fire = (kind, detail) => { if (!preview) handlers.onInteraction?.(kind, detail); };
   const mediaPlay = () => { if (embed) embedCtl.current?.play?.(); else void ref.current?.play?.(); };
@@ -223,17 +253,18 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     return () => { document.removeEventListener('visibilitychange', onHide, true); window.removeEventListener('pagehide', flush, true); flush(); };
   }, [embed?.key]);   // eslint-disable-line react-hooks/exhaustive-deps
   const embedEvents = embed ? {
+    onGesture: () => touch(),
     onPlay: () => {
       setStarted(true); setEnded(false);
-      once('play', () => handlers.onPlay?.(prov));
+      startPlay(() => handlers.onPlay?.(prov));
       embedWatch.current = { from: embedTime.current, last: embedTime.current };
     },
-    onPause: () => closeEmbedWatch(),
+    onPause: () => { gate.current.stop(); closeEmbedWatch(); },
     onEnded: () => {
-      closeEmbedWatch();
+      closeEmbedWatch(); gate.current.stop();
       if (ctaOn) setCtaShown(true);
       if (layer) setEnded(true);
-      if ((!clips.active || clips.final) && completionCredited(hasFired, embedDur.current > 0)) once('complete', () => handlers.onComplete?.(prov));
+      if (gate.current.touched && (!clips.active || clips.final) && completionCredited(hasFired, embedDur.current > 0)) once('complete', () => handlers.onComplete?.(prov));
     },
     onTime: (cur, duration) => {
       embedTime.current = cur; if (duration) embedDur.current = duration;
@@ -241,8 +272,9 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       if (layer || transcriptOn) setTime(Math.floor(cur * 4) / 4);
       if (ctaOn && cur >= ctaAt) setCtaShown(true);
       const end = duration > 0 ? Math.min(endAt || duration, duration) : endAt;
-      stepProgress(progress.current, cur, startAt, end, { hidden: tabHidden() }).forEach((k) => once(k, () => handlers.onProgress?.(k, prov)));
-      if (endAt && cur >= endAt) { embedCtl.current?.pause(); closeEmbedWatch(); if (completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.(prov)); return; }
+      const walked = stepProgress(progress.current, cur, startAt, end, { hidden: tabHidden() });   // the position is always followed; milestones count only after the visitor interacted
+      if (gate.current.touched) walked.forEach((k) => once(k, () => handlers.onProgress?.(k, prov)));
+      if (endAt && cur >= endAt) { embedCtl.current?.pause(); closeEmbedWatch(); if (gate.current.touched && completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.(prov)); return; }
       const w = embedWatch.current;
       if (!w) embedWatch.current = { from: cur, last: cur };
       else if (cur < w.last || cur - w.last > 2.5) { closeEmbedWatch(); embedWatch.current = { from: cur, last: cur }; fire('embed_seek', { from: r1(w.last), to: r1(cur), provider: embed.provider }); }
@@ -262,6 +294,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     mediaPlay();
   }, [src]);
   const seek = (t) => {
+    touch();
     if (embed) {   // the provider's own player seeks; the same range rules apply
       const to = seekTarget(t, { startAt, endAt, duration: embedDur.current });
       closeEmbedWatch(); embedWatch.current = null;
@@ -328,6 +361,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const playNext = () => { const to = clips.goto(clips.next); if (to) { fire('playlist', { to: to.id }); autoNext.current = true; } };
   const pick = (i) => { const to = clips.goto(i); if (to) { fire('playlist', { to: to.id }); autoNext.current = true; setEnded(false); } };
   const replay = () => {
+    touch();
     setEnded(false); setTime(0); setDismissed([]);
     if (clips.active && clips.final && clips.restart()) { autoNext.current = true; return; }   // the end of a path starts again from the first clip
     if (embed) { embedCtl.current?.seek(startAt); embedCtl.current?.play(); return; }
@@ -336,10 +370,12 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   const narrow = useNarrow();
   const cueBox = layer ? <CueBox shown={live} fill={fill} Link={SafeLink} run={run} onCta={onCueCta} onAnswer={answerQuestion} preview={preview} below={narrow} /> : null;
   const video = (
-    <div className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}${embed ? ' pk-video--embed' : ''}`} data-video-kind={embed ? 'embed' : undefined}>
+    <div ref={root} className={`pk-video${mock ? ' pk-video--mock' : ''}${still ? ' pk-video--still' : ''}${embed ? ' pk-video--embed' : ''}`} data-video-kind={embed ? 'embed' : undefined}>
       {embed ? <EmbedFrame key={embed.key} embed={embed} meta={embedMeta || {}} poster={posterUrl} label={embedMeta?.title || page?.title || ''} startAt={startAt} ctlRef={embedCtl} events={embedEvents} /> : <video
         ref={ref}
         controls={!!src}
+        onVolumeChange={(e) => { if (!e.currentTarget.muted && e.currentTarget.volume > 0) touch(); }}
+        onPause={() => gate.current.stop()}
         playsInline
         preload={videoPreload({ index: Math.max(0, videoIndex), nearViewport: near })}
         src={src && !hlsOn ? `${fragment ? src.replace(/#t=[^#]*$/, '') : src}${fragment}` : undefined}
@@ -348,7 +384,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         onError={hlsOn ? () => setHlsError((m) => m || 'This video could not be played.') : () => setMediaError(true)}
         onLoadedData={() => setMediaError(false)}
         onLoadedMetadata={(e) => { const r = resume.current; if (!r) return; resume.current = null; const v = e.currentTarget; v.currentTime = Math.min(r.t, Number.isFinite(v.duration) ? v.duration : r.t); if (r.play) void v.play?.(); }}
-        onPlay={(e) => { setNear(true); seekToStart(e.currentTarget); setStarted(true); setEnded(false); once('play', () => handlers.onPlay?.()); }}
+        onPlay={(e) => { setNear(true); seekToStart(e.currentTarget); setStarted(true); setEnded(false); startPlay(() => handlers.onPlay?.()); }}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           if (!started) return;   // a start-frame seek before play is not watching: no progress, no timed button
@@ -357,14 +393,16 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
           // Progress (25/50/75%) counts over the part that plays: from the start time to the stop time (or the end).
           const known = !!v.duration && Number.isFinite(v.duration);
           const end = known ? Math.min(endAt || v.duration, v.duration) : endAt;   // a stop time past the video's real end counts to the real end
-          stepProgress(progress.current, v.currentTime, startAt, end, { hidden: tabHidden() }).forEach((k) => once(k, handlers.onProgress));
-          if (endAt && v.currentTime >= endAt) { v.pause(); if (completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.()); return; }
+          const walked = stepProgress(progress.current, v.currentTime, startAt, end, { hidden: tabHidden() });   // followed always, credited only after the visitor interacted
+          if (gate.current.touched) walked.forEach((k) => once(k, handlers.onProgress));
+          if (endAt && v.currentTime >= endAt) { v.pause(); if (gate.current.touched && completionCredited(hasFired, end > startAt)) once('complete', () => handlers.onComplete?.()); return; }
         }}
         onEnded={() => {
+          gate.current.stop();
           if (ctaOn) setCtaShown(true);
           if (layer) setEnded(true);
           const len = ref.current?.duration;
-          if ((!clips.active || clips.final) && completionCredited(hasFired, !!len && Number.isFinite(len))) once('complete', () => handlers.onComplete?.());
+          if (gate.current.touched && (!clips.active || clips.final) && completionCredited(hasFired, !!len && Number.isFinite(len))) once('complete', () => handlers.onComplete?.());
         }}
         onSeeking={() => resetProgress(progress.current)}
       >

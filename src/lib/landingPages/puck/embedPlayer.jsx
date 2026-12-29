@@ -8,6 +8,9 @@
  *   failed     refused (video owner, privacy, domain rule), blocked or slow (8 seconds): "This video can't be played here", a link to
  *              the video and where it came from. Never retried in a loop.
  *
+ * Play gate: a cross-origin player cannot tell the page whether a start was user-initiated, so the page counts a play only after a gesture on the
+ * embed container: pressing the facade, or focus moving into the provider's frame (a click or key press inside it).
+ *
  * The owner of the page controls it through `ctlRef`: { start, play, pause, seek, ready }. Calls made before the player is ready are
  * remembered and applied when it is.
  */
@@ -74,7 +77,7 @@ export function EmbedFrame({ embed, meta = {}, poster = '', label = '', startAt 
     }).catch((e) => fail(String(e?.message || 'error')));
   };
 
-  const press = () => { run.current.wantPlay = true; start(); };   // pressing the picture plays: the visitor asked for it
+  const press = () => { cb.current.events?.onGesture?.(); run.current.wantPlay = true; start(); };   // the facade press is the visitor's gesture: it lets the play count (the page's play gate)
 
   useEffect(() => {
     const R = run.current;

@@ -414,3 +414,15 @@ Full detail: `docs/video-pages/SCRAPLING_CONTRACT.md`. Nothing was deployed, run
 ## Task 08 release readiness
 
 `main` is merged into the branch (clean). Merge fallout repaired: the new `licenses` and `vendor` top-level routes are reserved as link names (code + unapplied migration `20261228020000_reserve_licenses_vendor_slugs.sql`, tests updated). The exact merge, migration, redeploy and Beam steps, and the stage-by-stage status, are in `docs/video-pages/RELEASE_CHECKLIST.md`.
+
+## Task 08 gaps
+
+**Autoplayed muted video no longer counts as a play.** Rule: loading is not a play; a `play` (once per visit, sessionStorage dedupe, Do Not Track gate, hidden-tab rule and editor-preview silence all unchanged) is recorded only after the visitor interacted with the player. Milestones (25/50/75) and completion count only after that first interaction, still by the walked-playback rule (the playhead position keeps being followed before it, but nothing is credited). A video without autoplay behaves as before because the visitor's click always precedes its play.
+
+Files and functions to port to remix:
+- `src/lib/landingPages/enhance/playGate.js` (new): `createPlayGate()` with `play(fn)` (hold or release), `touch()`, `stop()`, `touched`.
+- `src/lib/landingPages/puck/components.jsx`, `VideoPlayer`: `gate`, `root`, `engaged`, `startPlay`, `touch` and the document listeners effect (pointerdown, keydown, touchstart inside the player; fullscreenchange; window blur with an IFRAME active inside the player); `touch()` also called from `play`, `seek`, `replay`; `<video>` gets `data-vp-gate` (`wait` until touched, then `open`), `onVolumeChange` (unmuted counts), `onPause`; `onPlay` uses `startPlay`; `onTimeUpdate`, `onEnded` and the embed `onTime`/`onEnded`/`onPause` credit milestones and `complete` only when `gate.current.touched`; `embedEvents.onGesture`.
+- `src/lib/landingPages/puck/embedPlayer.jsx`, `EmbedFrame.press`: calls `events.onGesture` (the facade press is the gesture). Embeds: the provider cannot tell whether a start was user-initiated, so a play counts only after a gesture on the embed container (facade press, or focus moving into the provider frame). No provider volume events are used.
+- `src/lib/landingPages/tracker.js`, `createTracker`: `waiting(v)`; `onPlaying`, `onTime`, `onSeeking` ignore a `<video data-vp-gate="wait">` so no `watch` or `seek` rows are stored for an un-engaged autoplay.
+- Tests: `src/lib/landingPages/__tests__/playGate.test.jsx` (new); `videoSlot.test.jsx` helpers now dispatch a `pointerdown` before the `play` event (the visitor's press); `scripts/e2e-video-pages/features-t07-analytics.cjs` only ADDS two autoplay checks and presses the player with a real mouse click in `start`.
+- Docs: `docs/features/landing/video-pages-analytics.md` (Task 07 rules paragraph).

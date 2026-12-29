@@ -26,7 +26,7 @@ const puck = { content: [{ type: 'Hero', props: { id: 'hero-t1', ...HERO } }, ..
 
 
 // one visitor: real Chromium on the real public page. `mode` steps: play (natural, to `to` seconds or the end), seek (jump to 80% then play on), reload (reload mid-play, play again), click [labels], form, failLead
-async function visitor(b, { qs = '', play = false, to = 0, complete = false, seek = false, reloadMid = false, click = [], form = null, failLead = 0, keepOpen = false }) {
+async function visitor(b, { qs = '', play = false, to = 0, complete = false, seek = false, reloadMid = false, click = [], form = null, failLead = 0, keepOpen = false, auto = '' }) {
   const ctx = await L.context(b, { size: 'desktop', clip: CLIP }); await ctx.route(/^https:\/\/buy\.stripe\.com\b/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>stub</title>' }));
   if (failLead) await ctx.route(/\/api\/landing-pages\/[^/]+\/lead$/, (r) => r.fulfill({ status: failLead, contentType: 'application/json', body: J({ error: 'Could not send. Please try again.', code: 'DB_ERROR' }) }));
   const p = await L.newPage(ctx);
@@ -37,7 +37,14 @@ async function visitor(b, { qs = '', play = false, to = 0, complete = false, see
     await p.waitForTimeout(1000);
   };
   await p.goto(`${L.BASE}/p/${PAGE}${qs}`, { waitUntil: 'domcontentloaded', timeout: 150000 }); await ready();
-  const start = async (t) => { await p.evaluate(() => { const v = document.querySelector('video'); v.muted = true; return v.play(); }); await p.waitForFunction((x) => document.querySelector('video').currentTime > x, t, { timeout: 25000 }); };
+  // the visitor presses play: a real pointer press on the video (a gesture), then the muted play so the clip always runs headless. A play with NO gesture is an autoplay (see `auto`).
+  const start = async (t) => { await p.evaluate(() => document.querySelector('video').scrollIntoView({ block: 'center' })); const bb = await p.locator('video').first().boundingBox(); if (bb) { await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.mouse.up(); } await p.evaluate(() => { const v = document.querySelector('video'); v.muted = true; return v.play(); }); await p.waitForFunction((x) => document.querySelector('video').currentTime > x, t, { timeout: 25000 }); };
+  if (auto) {   // an AUTOPLAYED muted video: started by script with no gesture; 'click' then has the visitor press the player
+    await p.evaluate(() => { const v = document.querySelector('video'); v.muted = true; return v.play(); });
+    await p.waitForFunction(() => document.querySelector('video').currentTime > 3, null, { timeout: 25000 }); await L.wait(1500);
+    if (auto === 'click') { const bb = await p.locator('video').first().boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.mouse.up(); await L.wait(2500); }
+    await p.evaluate(() => document.querySelector('video').pause());
+  }
   if (play || complete || seek || reloadMid) await start(to || 1.2);
   if (reloadMid) { await p.evaluate(() => document.querySelector('video').pause()); await L.wait(1500); await p.reload({ waitUntil: 'domcontentloaded' }); await ready(); await start(1.2); }
   if (seek) { await p.evaluate(() => { const v = document.querySelector('video'); v.currentTime = v.duration * 0.8; }); await L.wait(1500); await p.evaluate(() => document.querySelector('video').pause()); }
@@ -155,6 +162,13 @@ async function ownerRoutes(ctx, from) {
   await p.locator('button', { hasText: 'Personal links' }).first().click(); await p.waitForTimeout(3000);
   const linkText = await p.locator(`[data-link-activity="${CONTACT}"]`).first().innerText().catch(() => '');
   R.check('Personal links: the link shows opened, video played, booking click and no form, worded about the link (no "watched")', /Link opened \(1 visit\)/.test(linkText) && /video played on this link/.test(linkText) && /1 booking link click/.test(linkText) && /no form sent/.test(linkText) && !/watched/i.test(linkText), linkText, 'link');
+  // ---------------------------------------------------------------- ADDED (Task 08 gap): an autoplayed muted video is not a play
+  const fromAuto = await L.state(); const autoOut = {};
+  autoOut.a = await visitor(browser, { auto: 'only' }); autoOut.b = await visitor(browser, { auto: 'click' }); await L.wait(4500);
+  const SA = await L.state(); const rowsA = SA.interactions.slice(fromAuto.interactions.length).filter((r) => r.page_id === PAGE);
+  const ofA = (k, kind) => rowsA.filter((r) => r.session_id === autoOut[k].sid && r.kind === kind).length;
+  R.check('autoplay: a muted video that starts by itself and is never touched records NO play, watch or milestone (the page view is still stored)', ofA('a', 'view') >= 1 && ['play', 'watch', 'seek', 'progress_25', 'progress_50', 'progress_75', 'complete'].every((k) => ofA('a', k) === 0), `sid=${autoOut.a.sid} rows=${J(rowsA.filter((r) => r.session_id === autoOut.a.sid).map((r) => r.kind))} all=${J(rowsA.map((r) => [r.session_id, r.kind]))}`, 'stored');
+  R.check('autoplay: the same video once the visitor clicks the player records the play exactly once', ofA('b', 'play') === 1, J(rowsA.filter((r) => r.session_id === autoOut.b.sid).map((r) => r.kind)), 'stored');
   // ---------------------------------------------------------------- hostile / repeated input
   const post = (body) => fetch(`${L.BASE}/api/landing-pages/${PAGE}/events`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.88.7.1' }, body: J(body) });
   const dupBody = { session: 'dupSession701', events: [{ kind: 'view', eventId: 'dup7Event001' }, { kind: 'play', eventId: 'dup7Event002' }, { kind: 'progress_25', eventId: 'dup7Event003' }] };

@@ -29,7 +29,7 @@ beforeEach(() => {
   vi.spyOn(window.HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
 });
 const tick = (video, t) => { Object.defineProperty(video, 'currentTime', { value: t, writable: true, configurable: true }); act(() => { video.dispatchEvent(new Event('timeupdate')); }); };
-const start = (video) => act(() => { video.dispatchEvent(new Event('play')); });
+const start = (video) => { act(() => { video.dispatchEvent(new Event('pointerdown', { bubbles: true })); }); act(() => { video.dispatchEvent(new Event('play')); }); };   // the visitor presses play (a gesture), then it plays
 const type = (el, value) => { const proto = Object.getPrototypeOf(el); Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value); act(() => { el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }); };
 const click = (el) => act(() => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); });
 

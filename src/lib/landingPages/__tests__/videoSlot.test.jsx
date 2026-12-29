@@ -145,6 +145,7 @@ describe('viewer extras at play time', () => {
     act(() => { createRoot(host).render(<PageContext.Provider value={{ page: { video_url: VIDEO }, tokens: {}, handlers, preview: false }}><ViewerContext.Provider value={viewer}><VideoPlayer /></ViewerContext.Provider></PageContext.Provider>); });
     const v = host.querySelector('video');
     v.pause = vi.fn(); v.play = vi.fn(() => Promise.resolve());
+    act(() => { v.dispatchEvent(new Event('pointerdown', { bubbles: true })); });   // the visitor's gesture on the player
     act(() => { v.dispatchEvent(new Event('play')); });   // the visitor pressed play
     return { host, v };
   };
@@ -204,7 +205,7 @@ describe('watch progress over the trimmed part', () => {
     act(() => { createRoot(host).render(<PageContext.Provider value={{ page: { video_url: VIDEO }, tokens: {}, handlers: { onProgress: (k) => marks.push(k) }, preview: false }}><ViewerContext.Provider value={viewer}><VideoPlayer /></ViewerContext.Provider></PageContext.Provider>); });
     const v = host.querySelector('video'); v.pause = vi.fn(); v.play = vi.fn(() => Promise.resolve());
     Object.defineProperty(v, 'duration', { value: duration, configurable: true });
-    if (!opts.beforePlay) act(() => { v.dispatchEvent(new Event('play')); });
+    if (!opts.beforePlay) { act(() => { v.dispatchEvent(new Event('pointerdown', { bubbles: true })); }); act(() => { v.dispatchEvent(new Event('play')); }); }
     for (const t of times) { Object.defineProperty(v, 'currentTime', { value: t, writable: true, configurable: true }); act(() => { v.dispatchEvent(new Event('timeupdate')); }); }
     return marks;
   };
