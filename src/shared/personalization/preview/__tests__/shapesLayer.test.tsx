@@ -26,7 +26,7 @@ describe('ShapesLayer', () => {
   })
   it('pads the bar-chart SVG by the stroke so the web renderer does not clip the outer outline (round 18 export measurement)', () => {
     const { container } = draw([defaultShape('bar-chart', 'a', { stroke: '#ff0000', strokeWidth: 8, animation: 'none' })], 90)
-    const svg = container.querySelector('[data-testid="shape-bars"]') as SVGElement
+    const svg = container.querySelector('[data-testid="shape-chart"]') as SVGElement
     const [vx, vy, vw, vh] = svg.getAttribute('viewBox')!.split(' ').map(Number)
     expect(vx).toBeLessThan(0)
     expect(vy).toBeLessThan(0)

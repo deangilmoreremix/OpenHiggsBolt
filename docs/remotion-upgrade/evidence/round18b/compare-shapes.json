@@ -1,0 +1,38 @@
+{
+ "shapes-all-11": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 129823,
+  "size": [
+   1080,
+   1080
+  ]
+ },
+ "shapes-all-916": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 128222,
+  "size": [
+   1080,
+   1920
+  ]
+ },
+ "shapes-all-t20": {
+  "hot": 0,
+  "mismatch": 0,
+  "ink": 392651,
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "shapes-all-t60": {
+  "hot": 7,
+  "mismatch": 24,
+  "ink": 391398,
+  "size": [
+   1920,
+   1080
+  ]
+ }
+}

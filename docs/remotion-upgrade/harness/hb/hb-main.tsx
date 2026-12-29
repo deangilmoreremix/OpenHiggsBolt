@@ -23,7 +23,7 @@ import { LOTTIE_SAMPLES } from '../../../../src/shared/personalization/preview/l
 import type { PreviewInputProps } from '../../../../src/shared/personalization/preview/types'
 
 type Case = { id: string; aspect: string; brand?: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; patch?: Record<string, unknown>; frame?: number; reflow?: boolean; images?: boolean; durationInFrames?: number; playerWidth?: number
-  capCues?: Array<{ id: string; start: number; end: number; text: string }>; capStyle?: Record<string, unknown>; language?: string; capStudio?: { text: string; style?: Record<string, unknown> }; shapes?: 'all' | 'path'; lottie?: { sample: string; recolor?: boolean }; videoUrl?: string | null; hideAll?: boolean; bg?: string; isImageSource?: boolean }
+  capCues?: Array<{ id: string; start: number; end: number; text: string }>; capStyle?: Record<string, unknown>; language?: string; capStudio?: { text: string; style?: Record<string, unknown> }; shapes?: 'all' | 'path'; lottie?: { sample: string; recolor?: boolean; maskShape?: 'circle' }; videoUrl?: string | null; hideAll?: boolean; bg?: string; isImageSource?: boolean }
 
 const svg = (w: number, h: number, body: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`
 const flat = (w: number, h: number, c = '#101820') => svg(w, h, `<rect width="${w}" height="${h}" fill="${c}"/>`)
@@ -60,6 +60,7 @@ function build(c: Case): PreviewInputProps {
     const data = sample.build()
     const colors = c.lottie.recolor ? Object.fromEntries(lottieColors(data).map((h, i) => [h, ['#00ff66', '#ff00aa', '#ffee00'][i % 3]])) : undefined
     settings = { ...settings, lotties: [defaultLottieClip('lt1', sample.name, data, { x: 0.5, y: 0.5, width: 0.4, animation: 'none', ...(colors ? { colors } : {}) })] } as never
+    if (c.lottie.maskShape) settings = { ...settings, shapes: [defaultShape('circle', 'mask1', { x: 0.5, y: 0.5, width: 0.12, height: 0.12, animation: 'none', startFrame: 0, maskTarget: 'lt1' })] } as never
   }
   if (c.patch) settings = { ...settings, ...c.patch } as typeof settings
   if (c.reflow) {

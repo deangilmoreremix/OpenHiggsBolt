@@ -34,6 +34,13 @@ export const CaptionsLayer: React.FC<LayerProps> = (props) => {
   )
 }
 
+/**
+ * Captions sit above every overlay layer and its scrim (final52). Text layers stack up to z 6599 (`layerZIndex`) and carry a darkening scrim at their own z, so a
+ * caption at z 900 was darkened by the scrim of a headline above it in the PREVIEW while the export, which paints in document order with the captions after the
+ * layers, drew it white. The end card (z 10000) stays on top.
+ */
+export const CAPTION_Z = 9000
+
 /** A word written as its pieces, with a line break wherever the layout starts a new line inside it. */
 function cutAtBreaks(text: string, offset: number, breaks: ReadonlySet<number>, draw: (piece: string, before: number) => React.ReactNode): React.ReactNode {
   const chars = [...text]
@@ -52,7 +59,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }
   const frame = useCurrentFrame()
   const { fps, width } = useVideoConfig()
   // Captions designed in the Caption Studio carry their own pages and style: drawn by the same layout the Studio uses.
-  if (captions?.enabled && captions.studio) return <StudioCaptionLine studio={captions.studio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
+  if (captions?.enabled && captions.studio) return <StudioCaptionLine studio={captions.studio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={CAPTION_Z} />
   if (!captions?.enabled || captions.cues.length === 0) return null
   const cue = activeCue(captions.cues, frame, fps)
   if (!cue) return null
@@ -88,7 +95,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }
       ? { top: `${(st.positionY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' } // a dragged height: the captions are centred on it
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
-    <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
+    <AbsoluteFill style={{ zIndex: CAPTION_Z, pointerEvents: 'none', opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
       <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place }}>
         <div
           data-testid="caption-line"

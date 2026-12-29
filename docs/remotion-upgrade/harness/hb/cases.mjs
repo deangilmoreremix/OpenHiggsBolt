@@ -40,6 +40,18 @@ export const sets = {
       { id: 'outline-italic', ...H('Same day repairs', { typography: { italic: true, fontWeight: 700, outline: { color: '#ff0000', width: 0.05 } } }) },
       { id: 'italic-bg', ...H(P3, { typography: { italic: true, background: { color: '#0000ff', opacity: 1, padding: 0.4, radius: 0.35 } } }) },
     ] })(),
+  // Round 18b: the remix range 2fdebc7d8..934d40f0a (word-entrance span merging, justified gradient word boxes)
+  r18b: (() => {
+    const HEW = 'שלום abc, (d) abc 1,234.5'
+    const grad = { from: '#ff0000', to: '#0000ff', angle: 90 }
+    return [
+      { id: 'he-word-outline', ...H(HEW, { animation: 'fade', textAlign: 'right', x: 0.8, typography: { outline: { color: '#ff0000', width: 0.05 } } }) },
+      { id: 'he-word-plain', ...H(HEW, { animation: 'slide-up', textAlign: 'right', x: 0.8 }) },
+      { id: 'j-gradient', ...H(LONGP, { textAlign: 'justify', typography: { gradient: grad } }) },
+      { id: 'j-gradient-916', ...H(LONGP, { textAlign: 'justify', typography: { gradient: grad } }, { aspect: '9:16' }) },
+      { id: 'lottie-mask', ...base, aspect: '16:9', hideAll: true, lottie: { sample: 'sample-pulse', recolor: false, maskShape: 'circle' } },
+    ]
+  })(),
   caps: (() => { const cue = (text) => [{ id: 'c1', start: 0, end: 6, text }]
     return [
       { id: 'cap-ar', ...base, aspect: '16:9', language: 'ar', capCues: cue('نقدم خدمات التدفئة والتبريد في نفس اليوم الذي تتصل بنا فيه') },
