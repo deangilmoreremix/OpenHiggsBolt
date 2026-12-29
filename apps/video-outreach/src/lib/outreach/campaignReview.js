@@ -17,7 +17,7 @@ import { readiness } from './research/personalize.js';
 import { prepareDrafts } from './research/messages.js';
 import { BATCH_TARGETS, ENABLED_BATCH, QUICK_BATCH } from './research/state.js';
 import { MAX_PARALLEL } from './research/runner.js';
-import { MAX_ENTRIES } from './research/store.js';
+import { MAX_ENTRIES, MAX_BYTES } from './research/store.js';
 import { csvCell } from './email.js';
 import { failedProspects } from './prospectRetry.js';
 import { CONCURRENCY as LIPSYNC_PARALLEL } from './lipsync.js';
@@ -129,9 +129,9 @@ export function safetyPlan({ count, sites = 0, greetings = 0, personal = true, l
       'QUICK_BATCH / ENABLED_BATCH / MAX_PARALLEL in research/state.js and runner.js');
     add('profiles', 'Business profiles kept on this device', `${Math.min(sites, MAX_ENTRIES)} of ${MAX_ENTRIES}`, sites > MAX_ENTRIES ? 'warn' : 'ok',
       sites > MAX_ENTRIES
-        ? `This browser keeps the newest ${MAX_ENTRIES} business profiles. With ${sites} businesses the oldest are dropped from the browser copy and read again if you refresh them. What you approved stays on each prospect (and in your account when you are signed in).`
-        : 'Every business profile fits in this browser’s store.',
-      'MAX_ENTRIES in research/store.js');
+        ? `This browser keeps up to ${MAX_ENTRIES} business profiles (and no more than ${MAX_BYTES / 1e6} MB). With ${sites} businesses the ones this campaign does not use are dropped first, then the oldest; a prospect whose profile was dropped shows "Needs research again" and is read again when you research it. What you approved stays on each prospect (and in your account when you are signed in).`
+        : `Every business profile fits in this browser’s store (up to ${MAX_ENTRIES} profiles, ${MAX_BYTES / 1e6} MB; a very large profile can use up the space sooner, and then the prospect shows "Needs research again").`,
+      'MAX_ENTRIES and MAX_BYTES in research/store.js');
   }
   if (personal && greetings > 0) {
     add('voice', 'Voiced greetings (paid)', `${greetings}`, 'info', `One paid speech request per different greeting (repeated greetings are voiced once). It asks before spending.`, 'voiceFromCache in draft.js');

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
+import { createHash } from 'node:crypto'
 import { rateLimit, rateLimit429, resolveRateLimitKey } from '@/lib/rateLimit'
 import { HttpError } from './pages.js'
 
@@ -35,7 +36,52 @@ export function limited(key: string, opts: { windowMs: number; max: number }) {
   return r.allowed ? null : rateLimit429(r.retryAfterMs)
 }
 
-export const publicKey = (prefix: string, req: NextRequest) => `${prefix}:${resolveRateLimitKey(null, clientIpOf(req))}`
+/** Short, one-way hash of a rate-limit key: the shared limiter table never stores a raw address. */
+export function hashLimitKey(text: string): string {
+  return createHash('sha256').update(text).digest('hex').slice(0, 32)
+}
+
+const SHARED_LIMIT_TIMEOUT_MS = 1500
+
+/**
+ * One check against the production `rate_limit_check(p_scope, p_key, p_limit, p_window_seconds)` function, which counts across
+ * every server instance. Returns true (allowed), false (over the limit) or null (unavailable: error, timeout, missing function
+ * or an answer without `allowed`). Never throws.
+ */
+async function sharedAllowed(scope: string, key: string, max: number, windowMs: number): Promise<boolean | null> {
+  try {
+    const db = await serviceDb()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), SHARED_LIMIT_TIMEOUT_MS) })
+    const call = Promise.resolve(db.rpc('rate_limit_check', { p_scope: scope, p_key: key, p_limit: max, p_window_seconds: Math.max(1, Math.round(windowMs / 1000)) }))
+    const res = (await Promise.race([call, timeout])) as { data?: { allowed?: unknown } | null; error?: unknown } | null
+    if (timer) clearTimeout(timer)
+    if (!res || res.error) return null
+    const allowed = res.data?.allowed
+    return typeof allowed === 'boolean' ? allowed : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Public-route limit that is shared across serverless instances. `scope` names the limit (stored as `ohb-<scope>`), `identity`
+ * is hashed before it leaves this process (the caller's address, or a page id). The in-memory limiter (same limit) is the
+ * FALLBACK: it decides only when the database function is unavailable, so a failing database never blocks all traffic
+ * (fail open to the per-instance limit) and a working one is the single source of truth.
+ */
+export async function limitedShared(scope: string, identity: string, opts: { windowMs: number; max: number }) {
+  const verdict = await sharedAllowed(`ohb-${scope}`, hashLimitKey(identity), opts.max, opts.windowMs)
+  if (verdict === true) return null
+  if (verdict === false) return rateLimit429(opts.windowMs)
+  return limited(`${scope}:${identity}`, opts)
+}
+
+/** Per-address variant: the identity is the same client address (or shared fallback bucket) `publicKey` uses. */
+export const limitedSharedByAddress = (scope: string, req: NextRequest, opts: { windowMs: number; max: number }) =>
+  limitedShared(scope, resolveRateLimitKey(null, clientIpOf(req)), opts)
+
+export const publicKey =(prefix: string, req: NextRequest) => `${prefix}:${resolveRateLimitKey(null, clientIpOf(req))}`
 
 export async function readJson(req: NextRequest, maxBytes = 300_000): Promise<Record<string, unknown> | null> {
   try {

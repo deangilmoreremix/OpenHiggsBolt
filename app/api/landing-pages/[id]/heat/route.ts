@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { pageHeat, recordHeat } from '@/src/lib/landingPages/server/leadsHeat.js'
-import { errorResponse, limited, publicKey, readJson, serviceDb, signedInUser, unauthenticated } from '@/src/lib/landingPages/server/http'
+import { errorResponse, limitedSharedByAddress, readJson, serviceDb, signedInUser, unauthenticated } from '@/src/lib/landingPages/server/http'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 /** Public: a batch of click / scroll / watch samples from a published page. No sign-in; limited per client IP. */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = limited(publicKey('lp-heat', req), { windowMs: 60_000, max: 40 })
+  const blocked = await limitedSharedByAddress('heat', req, { windowMs: 60_000, max: 40 })
   if (blocked) return blocked
   const body = await readJson(req, 12_000)
   if (!body) return NextResponse.json({ error: 'Send JSON', code: 'BAD_BODY' }, { status: 400 })

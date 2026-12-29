@@ -80,3 +80,30 @@ describe('auditDocument (VP-042, VP-043)', () => {
     expect(m.issues).toHaveLength(1);
   });
 });
+
+describe('Task 03: sample content on a page made from a website', async () => {
+  const { checkPage } = await import('../enhance/qualityGate.js');
+  const { TEMPLATES } = await import('../templates.js');
+  const { assertPublishable } = await import('../server/publishGate.js');
+  const { sanitizePublish } = await import('../enhance/publishing.js');
+  const tpl = TEMPLATES.find((t) => t.id === 'puck-pd-restaurant') || TEMPLATES[0];
+  const cfg = { template: tpl.id, puck: tpl.puckData, businessProfile: { business: {}, assets: [] }, publish: { samplesOk: false } };
+  const rules = (r) => r.critical.map((i) => i.rule);
+  it('is a warning by default and critical for a page made from a website, until the owner allows it', () => {
+    const plain = checkPage({ puck: tpl.puckData, templateId: tpl.id, profile: cfg.businessProfile });
+    const strict = checkPage({ puck: tpl.puckData, templateId: tpl.id, page: { config: { publish: { samplesOk: false } } } });
+    const allowed = checkPage({ puck: tpl.puckData, templateId: tpl.id, page: { config: { publish: { samplesOk: true } } } });
+    expect(rules(plain)).not.toContain('sample-content');
+    expect(rules(strict)).toContain('sample-content');
+    expect(rules(allowed)).not.toContain('sample-content');
+  });
+  it('the server gate refuses it while publish.samplesOk is false and lets it through once the owner saves true; sanitizePublish keeps only booleans', () => {
+    const blocked = (() => { try { assertPublishable({ config: cfg }); return false; } catch (e) { return e.code === 'PUBLISH_BLOCKED' && /sample content/.test(e.message); } })();
+    const okAfter = (() => { try { assertPublishable({ config: { ...cfg, publish: { samplesOk: true } } }); return true; } catch { return false; } })();
+    const legacy = (() => { try { assertPublishable({ config: { template: cfg.template, puck: cfg.puck, businessProfile: cfg.businessProfile } }); return true; } catch { return false; } })();
+    expect(blocked).toBe(true); expect(okAfter).toBe(true); expect(legacy).toBe(true);
+    expect(sanitizePublish({ samplesOk: 'yes' }).samplesOk).toBeUndefined();
+    expect(sanitizePublish({ samplesOk: true }).samplesOk).toBe(true);
+    expect(sanitizePublish({ samplesOk: false }).samplesOk).toBe(false);
+  });
+});

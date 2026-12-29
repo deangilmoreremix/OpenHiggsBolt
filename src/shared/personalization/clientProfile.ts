@@ -74,6 +74,7 @@ export function createClient(partial: Partial<ClientProfile>): ClientProfile {
     phone: partial.phone || '',
     website: partial.website || '',
     brandDescription: partial.brandDescription || '',
+    ...(partial.tagline ? { tagline: partial.tagline } : {}),
     ...(partial.savedProfile ? { savedProfile: partial.savedProfile } : {}),
     createdAt: now,
     updatedAt: now,

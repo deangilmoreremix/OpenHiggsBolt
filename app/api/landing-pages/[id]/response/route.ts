@@ -3,7 +3,7 @@ import { readBodyCapped, saveVideoReply, signVideoReply } from '@/src/lib/landin
 import { recordLeadInteraction, SESSION_RE } from '@/src/lib/landingPages/server/interactions.js'
 import { deliverLead } from '@/src/lib/landingPages/server/leadsHeat.js'
 import { REPLY_MAX_BYTES, parseReplyHeaders } from '@/src/lib/landingPages/videoReply.js'
-import { errorResponse, limited, publicKey, serviceDb, signedInUser, unauthenticated } from '@/src/lib/landingPages/server/http'
+import { errorResponse, limitedSharedByAddress, serviceDb, signedInUser, unauthenticated } from '@/src/lib/landingPages/server/http'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -18,7 +18,7 @@ const json = (error: string, code: string, status: number) => NextResponse.json(
  * header claimed.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = limited(publicKey('lp-reply', req), { windowMs: 10 * 60_000, max: 4 })
+  const blocked = await limitedSharedByAddress('reply', req, { windowMs: 10 * 60_000, max: 4 })
   if (blocked) return blocked
   const header = req.headers.get('content-length')
   if (header === null || header.trim() === '') return json('Send the video with a Content-Length.', 'LENGTH_REQUIRED', 411)

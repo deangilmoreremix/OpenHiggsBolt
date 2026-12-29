@@ -138,6 +138,7 @@ const snap = async (p, name) => { await p.waitForTimeout(300); await p.screensho
   const srv = await import(path.join(__dirname, '../../src/lib/landingPages/server/pages.js'));
   const { createClient } = require('@supabase/supabase-js');
   const db = createClient(FAKE, 'fake', { auth: { persistSession: false } });
+  const publishOk = async (user, id) => { const row = await srv.getOwnedPage(db, user, id); return { published: true, config: { ...row.config, publish: { ...(row.config.publish || {}), samplesOk: true } } }; };   // a page made from a website is refused while it holds the design's sample sections unless the owner confirms (samplesOk)
   const warm = await request.newContext({ timeout: 280000 });
   for (const route of ['/harness-e2e', '/harness-e2e-cue?page=none']) await warm.get(`${BASE}${route}`).catch(() => null);   // the first compile of a route is slow in a dev server
   const browser = await chromium.launch({ args: ['--no-proxy-server'] });
@@ -305,7 +306,7 @@ const snap = async (p, name) => { await p.waitForTimeout(300); await p.screensho
   await run(['VP-016', 'VP-017', 'VP-018'], '3 public', async () => {
     if (!made.A?.id) throw new Error('no page from scenario 1');
     const row = await srv.getOwnedPage(db, USER_A, made.A.id);
-    if (!row.published) { const pub = await srv.updatePage(db, USER_A, made.A.id, { published: true }).catch((e) => ({ err: e })); check('VP-017', 'the page publishes through the real gate', pub && pub.published === true, JSON.stringify(pub?.err?.issues || pub?.err?.message)); }
+    if (!row.published) { const pub = await srv.updatePage(db, USER_A, made.A.id, await publishOk(USER_A, made.A.id)).catch((e) => ({ err: e })); check('VP-017', 'the page publishes through the real gate', pub && pub.published === true, JSON.stringify(pub?.err?.issues || pub?.err?.message)); }
     const api = await request.newContext({ timeout: 240000 });
     await api.get(`${BASE}/p/SparkPage01`);
     const r = await api.get(`${BASE}/p/${made.A.id}`); const html = await r.text();

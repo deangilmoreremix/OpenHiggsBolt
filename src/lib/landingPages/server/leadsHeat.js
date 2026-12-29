@@ -5,7 +5,8 @@
  * signed, retried): leadDelivery/logic.ts.
  */
 import dns from 'node:dns/promises';
-import { getOwnedPage, getPublishedPage, validPageId, HttpError, listContacts } from './pages.js';
+import { getOwnedPage, validPageId, HttpError, listContacts, pageAcceptsVisitors } from './pages.js';
+import { knownContactId } from './knownContact.js';
 import { CONTACT_ID_RE } from '../ids.js';
 import { withRepeatCounts } from './leadStore.js';
 import { reviewOf } from '../videoReply.js';
@@ -211,9 +212,10 @@ export async function recordHeat(db, pageId, body) {
   if (!SESSION_RE.test(session)) throw bad('BAD_SESSION', 'Bad session');
   const events = Array.isArray(body?.events) ? body.events.slice(0, 40) : [];
   if (!events.length) return;
-  const contactId = typeof body?.contactId === 'string' && CONTACT_ID_RE.test(body.contactId) ? body.contactId : null;
-  const page = await getPublishedPage(db, pageId);
-  if (!page) return;
+  const claimed = typeof body?.contactId === 'string' && CONTACT_ID_RE.test(body.contactId) ? body.contactId : null;
+  // Only a page that is open to visitors right now (published, inside its schedule, not private) collects samples, and only a contact of this page is recorded.
+  if (!(await pageAcceptsVisitors(db, pageId))) return;
+  const contactId = await knownContactId(db, pageId, claimed);
   const { error } = await db.rpc('record_page_heat', { p_page_id: pageId, p_session: session, p_events: events, p_contact_id: contactId });
   dbFail(error, 'Could not record');
 }

@@ -131,6 +131,7 @@ const ownedPage = async (srv, db, id) => srv.getOwnedPage(db, USER_A, id);
   const srv = await import(path.join(__dirname, '../../src/lib/landingPages/server/pages.js'));
   const { createClient } = require('@supabase/supabase-js');
   const db = createClient(FAKE, 'fake', { auth: { persistSession: false } });
+  const publishOk = async (user, id) => { const row = await srv.getOwnedPage(db, user, id); return { published: true, config: { ...row.config, publish: { ...(row.config.publish || {}), samplesOk: true } } }; };   // a page made from a website is refused while it holds the design's sample sections unless the owner confirms (samplesOk)
   const warm = await request.newContext({ timeout: 280000 });
   for (const route of ['/harness-e2e', '/harness-e2e-cue?page=none']) await warm.get(`${BASE}${route}`).catch(() => null);
   const browser = await chromium.launch({ args: ['--no-proxy-server'] });
@@ -281,7 +282,7 @@ const ownedPage = async (srv, db, id) => srv.getOwnedPage(db, USER_A, id);
   await run([VP], '3 public', async () => {
     if (!made.id) throw new Error('no page from scenario 1');
     const row = await ownedPage(srv, db, made.id);
-    if (!row.published) { const pub = await srv.updatePage(db, USER_A, made.id, { published: true }).catch((e) => ({ err: e })); check(VP, 'the page publishes through the real gate', pub && pub.published === true, JSON.stringify(pub?.err?.issues || pub?.err?.message)); }
+    if (!row.published) { const pub = await srv.updatePage(db, USER_A, made.id, await publishOk(USER_A, made.id)).catch((e) => ({ err: e })); check(VP, 'the page publishes through the real gate', pub && pub.published === true, JSON.stringify(pub?.err?.issues || pub?.err?.message)); }
     const api = await request.newContext({ timeout: 240000 });
     await api.get(`${BASE}/p/SparkPage01`).catch(() => null);
     const r = await api.get(`${BASE}/p/${made.id}`); const html = await r.text(); const txt = strip(html);
@@ -292,6 +293,7 @@ const ownedPage = async (srv, db, id) => srv.getOwnedPage(db, USER_A, id);
     check(VP, 'unapproved item (name, link, picture) is absent from the public HTML', !/SECRETPRODUCT|buy\/secret|p4\.jpg|99\.99/.test(html), html.match(/SECRETPRODUCT|buy\/secret|p4\.jpg|99\.99/)?.[0]);
     const leak = html.match(/ownConfirmed|dismissed|businessProfile|provenance|sourceUrl|discoveredAssets|reviewFlag/);
     check(VP, 'no discovery-only fields leak into the public HTML', !leak, leak && html.slice(Math.max(0, html.indexOf(leak[0]) - 80), html.indexOf(leak[0]) + 80));
+    row.config.publish = { ...(row.config.publish || {}), samplesOk: true };   // the owner confirmed publishing (see publishOk above); later saves of this snapshot keep that choice
     // the offer ends: stored end date moved into the past (clock stand-in) -> the offer words disappear, the price stays
     const cfg = JSON.parse(JSON.stringify(row.config)); const h = comps(cfg.puck).find((c) => c.type === 'Hero');
     const had = h.props.featuredFilled && h.props.featuredFilled.offerUntil;

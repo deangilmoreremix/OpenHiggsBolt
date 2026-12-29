@@ -12,13 +12,13 @@ const profile = (o = {}) => ({ website: 'https://ex.com', business: { name: { va
 
 describe('VP-025 brand colours', () => {
   it('keeps a readable site colour as is', () => expect(planBrandColours(['#336699'], { background: '#ffffff' })).toMatchObject({ accent: '#336699', adjusted: false }));
-  it('darkens a pale primary colour to 3:1 instead of dropping it', () => {
+  it('darkens a pale primary colour to 4.5:1 instead of dropping it', () => {
     const r = planBrandColours(['#ffee00'], { background: '#ffffff' });
-    expect(r.adjusted).toBe(true); expect(contrastRatio(r.accent, '#ffffff')).toBeGreaterThanOrEqual(3); expect(r.from).toBe('#ffee00');
+    expect(r.adjusted).toBe(true); expect(contrastRatio(r.accent, "#ffffff")).toBeGreaterThanOrEqual(4.5); expect(r.from).toBe('#ffee00');
   });
   it('lightens a dark colour on a dark page', () => {
     const r = planBrandColours(['#101030'], { background: '#0b0f19' });
-    expect(contrastRatio(r.accent, '#0b0f19')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(r.accent, '#0b0f19')).toBeGreaterThanOrEqual(4.5);
   });
   it('applies to the page theme root and ignores non-hex values', () => {
     expect(applyBrandKitToRoot({ background: '#fff' }, { colors: ['red', '#336699'] }).accent).toBe('#336699');

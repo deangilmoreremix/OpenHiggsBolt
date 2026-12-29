@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { loadPublicPage } from '@/src/lib/landingPages/server/publicAccess.js'
 import { armChanges } from '@/src/lib/landingPages/enhance/experiments.js'
 import { sanitizeConfig } from '@/src/lib/landingPages/templates.js'
-import { limited, publicKey, serviceDb } from '@/src/lib/landingPages/server/http'
+import { limitedSharedByAddress, serviceDb } from '@/src/lib/landingPages/server/http'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -15,7 +15,7 @@ const ID = /^[A-Za-z0-9_-]{1,40}$/
  * page, an unknown arm, a test that is not running, or a page that is not live. Never an error the page has to handle.
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = limited(publicKey('lp-arm', req), { windowMs: 60_000, max: 60 })
+  const blocked = await limitedSharedByAddress('arm', req, { windowMs: 60_000, max: 60 })
   if (blocked) return blocked
   const url = new URL(req.url)
   const exp = url.searchParams.get('exp') || ''
