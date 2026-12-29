@@ -90,6 +90,14 @@ describe('writes go to the one store', () => {
     await expect(r.pushReviews('camp1', [review(2, { facts: { decision: 'rejected' } })])).rejects.toMatchObject({ kind: 'stale' })
     expect(db.tables.outreach_research_approvals[0].record.approvalReview.rev).toBe(3)
   })
+  it('pushing back an unchanged business that was copied from the old table is a no-op, not "stale"', async () => {
+    const db = fakeDb(); const r = remoteFor(db, 'user_a')
+    await r.pushBusinesses([biz(1)])
+    db.tables.outreach_research_approvals[0].record.businessApproval.migratedFrom = 'outreach_business_profiles'
+    await expect(r.pushBusinesses([biz(1)])).resolves.toBeUndefined()
+    expect(db.tables.outreach_research_approvals[0].revision).toBe(1)
+    await expect(r.pushBusinesses([biz(1, { businessName: 'Changed' })])).rejects.toMatchObject({ kind: 'stale' })
+  })
   it('approved businesses live under the reserved campaign and round-trip', async () => {
     const db = fakeDb(); const r = remoteFor(db, 'user_a')
     await r.pushBusinesses([biz(1)])
@@ -121,6 +129,20 @@ describe('reads: new store first, old tables as a fallback', () => {
     const db = fakeDb(); await remoteFor(db, 'user_a').pushReviews('camp1', [review(1)])
     expect(Object.keys(await remoteFor(db, 'user_a', ['outreach_prospect_reviews', 'outreach_business_profiles']).pullReviews('camp1'))).toEqual(['e:a@x.com'])
     await expect(remoteFor(db, 'user_a', ['outreach_research_approvals']).pullReviews('camp1')).rejects.toMatchObject({ kind: 'missing-table' })
+  })
+  it('a failed (not missing) read of the old tables stops the read instead of hiding a newer record there', async () => {
+    const db = fakeDb(); await remoteFor(db, 'user_a').pushReviews('camp1', [review(1)])
+    const flaky = (legacyError: any) => createUnifiedRemote(async () => {
+      const c: any = db.client('user_a')
+      return { from: (t: string) => (t.startsWith('outreach_prospect') || t.startsWith('outreach_business')
+        ? { select() { return this }, eq() { return this }, in() { return this }, limit() { return this }, then(res: any, rej: any) { return Promise.reject(legacyError).then(res, rej) } }
+        : c.from(t)) } as never
+    }, () => 'user_a')
+    await expect(flaky(new TypeError('Failed to fetch')).pullReviews('camp1')).rejects.toMatchObject({ kind: 'offline' })
+    await expect(flaky(new TypeError('Failed to fetch')).pullBusinesses(['d:acme.com'])).rejects.toMatchObject({ kind: 'offline' })
+    // a retired table or no access to it is still just "nothing extra"
+    expect(Object.keys(await flaky({ code: '42P01', message: 'relation does not exist' }).pullReviews('camp1'))).toEqual(['e:a@x.com'])
+    expect(Object.keys(await flaky({ code: '42501', message: 'permission denied' }).pullReviews('camp1'))).toEqual(['e:a@x.com'])
   })
 })
 

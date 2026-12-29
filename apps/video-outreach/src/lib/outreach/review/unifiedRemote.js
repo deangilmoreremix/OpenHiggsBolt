@@ -23,8 +23,18 @@ const A = TABLES.approvals;
 export function createUnifiedRemote(getDb, userId, { legacy = true, now = () => new Date().toISOString() } = {}) {
   const uid = () => { const id = userId(); if (!id) throw new SyncError('auth', 'Sign in to sync.'); return id; };
 
-  /** Old-table rows are a read-only fallback: any failure there (missing table, no access) just means "nothing extra". */
-  async function legacyRows(run) { if (!legacy) return []; try { const { data, error } = await run(); return error ? [] : data || []; } catch { return []; } }
+  /**
+   * Old-table rows are a read-only fallback. A table that is gone or not readable by this account (retired / no policy) just means "nothing extra".
+   * A failed read (network, server) is NOT the same: it must stop the sync, or a newer record that lives only in the old table would be hidden
+   * and an older device record could be written over it.
+   */
+  async function legacyRows(run) {
+    if (!legacy) return [];
+    let res;
+    try { res = await run(); } catch (e) { return legacyFailure(e); }
+    return res?.error ? legacyFailure(res.error) : res?.data || [];
+  }
+  const legacyFailure = (err) => { const kind = classifyError(err); if (kind === 'missing-table' || kind === 'auth') return []; return fail(err); };
 
   /** Write one payload into the row (campaign, id): insert when new, else a revision-checked update that keeps the other app's keys. */
   async function put(db, owner, campaign, id, key, payload, existing) {
@@ -34,7 +44,8 @@ export function createUnifiedRemote(getDb, userId, { legacy = true, now = () => 
       return;
     }
     const before = existing.record?.[key];
-    if (before && stable(before) === stable(payload)) return;                       // nothing changed: no new revision
+    const { migratedFrom, ...beforeStable } = before || {};   // the copy marker is not part of what a device edits
+    if (before && stable(beforeStable) === stable(payload)) return;                       // nothing changed: no new revision
     if (before && Number(before.rev) >= Number(payload.rev)) throw new SyncError('stale', `stored ${before.rev} is not older than ${payload.rev}`);
     const res = await db.from(A).update({ record: { ...(existing.record || {}), [key]: payload }, revision: existing.revision + 1 })
       .eq('clerk_user_id', owner).eq('campaign_id', campaign).eq('contact_id', id).eq('revision', existing.revision).select('revision');
