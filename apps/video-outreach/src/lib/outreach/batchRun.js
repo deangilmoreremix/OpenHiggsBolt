@@ -277,3 +277,32 @@ export function droppedClips({ contacts = [], onlyIds = null, links = [], clips 
   const had = new Set((links || []).filter((l) => l?.lipsynced).map((l) => String(l.contactId)));
   return contacts.map((c) => String(c.id)).filter((id) => !onlyIds.has(id) && had.has(id) && !clips?.[id]);
 }
+
+/**
+ * VO-10 gap fix: the plain-words cost of "Regenerate everyone", shown before it is asked (a campaign that cannot be redone one prospect at a time).
+ * Counts are upper bounds: greetings and lip-sync clips already saved are reused for free, repeated names are voiced once.
+ * @param {{ prospects:number, speech?:number, lipsync?:number, localVoice?:boolean }} o  speech / lipsync = paid requests still needed
+ */
+export function everyoneCostText({ prospects = 0, speech = 0, lipsync = 0, localVoice = false } = {}) {
+  const parts = [];
+  if (speech && !localVoice) parts.push(`up to ${speech} paid speech request${speech === 1 ? '' : 's'} on your MuAPI key`);
+  if (lipsync) parts.push(`up to ${lipsync} paid lip-sync video request${lipsync === 1 ? '' : 's'} (about $0.05 each, about a minute each, 3 at a time)`);
+  const cost = parts.length ? `This makes ${parts.join(' and ')}.` : 'Nothing paid is needed: everything is already saved.';
+  return `Regenerate all ${prospects} prospect${prospects === 1 ? '' : 's'}? ${cost} Greetings and clips already saved are reused for free. Continue?`;
+}
+
+/**
+ * A greeting that changes the shared lip-sync window cannot be published for one prospect: every other prospect's published clip was cut for the old
+ * window. When every other prospect's published greeting is on record the clips CAN be remade (one paid lip-sync request per distinct greeting, no new
+ * speech); this says whether that is needed and asks first, in words. Pure.
+ * @param {{ onlyIds:Set<string>|null, publishedSeconds:number, seconds:number, jobs:number, others:number }} o
+ * @returns {{ needed:boolean, text:string }}
+ */
+export function lipsyncRebuildPlan({ onlyIds = null, publishedSeconds = 0, seconds = 0, jobs = 0, others = 0 } = {}) {
+  if (!onlyIds || !windowChanged(publishedSeconds, seconds)) return { needed: false, text: '' };
+  const pay = jobs ? `${jobs} paid lip-sync video request${jobs === 1 ? '' : 's'} (about $0.05 each, about a minute each, 3 at a time)` : 'no new paid request (the clips are already saved)';
+  return {
+    needed: true,
+    text: `This greeting is ${seconds > Number(publishedSeconds) ? 'longer' : 'shorter'} than the others (${Number(publishedSeconds).toFixed(1)} s to ${Number(seconds).toFixed(1)} s), and every prospect shares one lip-sync window, so the ${others} other prospect${others === 1 ? '' : 's'}\u2019 lip-sync clips must be made again too. That is ${pay}. Nobody\u2019s greeting is voiced again. Remake everyone\u2019s lip-sync now?`,
+  };
+}

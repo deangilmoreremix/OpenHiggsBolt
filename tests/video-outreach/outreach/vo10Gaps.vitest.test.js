@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { generationScope, newBatch, restartItems, setStep } from '@vo/lib/outreach/batchRun.js';
+import { generationScope, newBatch, restartItems, setStep, everyoneCostText, lipsyncRebuildPlan, carryVariants, windowChanged, droppedClips } from '@vo/lib/outreach/batchRun.js';
+import { lipsyncContacts, introSeconds, paidJobCount, clipKey } from '@vo/lib/outreach/lipsync.js';
 import { siteKey } from '@vo/lib/outreach/draft.js';
 import { retryAllPlan, retryAllCostMessage, failedProspects } from '@vo/lib/outreach/prospectRetry.js';
 
@@ -48,5 +49,52 @@ describe('gap 2: "Try all the failed ones again" retries only the failed prospec
     expect(m[0]).toMatch(/retryFailedProspects\(\)/);
     expect(m[0]).not.toMatch(/only: null/);
     expect(studio).toMatch(/generateCampaign\(\{ confirmed: true, only: all\.only, payLipsync: all\.lipsync \}\)/);
+  });
+});
+
+describe('gap 4: a changed lip-sync window is detected, explained in words, and can be remade or regenerated for everyone', () => {
+  const draft = { video: { url: 'https://cdn.test/v.mp4', duration: 20 }, voice: { lipsync: true, fallbackDuration: 1 }, contacts: people(4) };
+  const published = { c0: { url: 'a0', duration: 1.5 }, c1: { url: 'a1', duration: 1.6 }, c2: { url: 'a2', duration: 1.6 }, c3: { url: 'a3', duration: 1.4 } };
+  it('a regenerated greeting that is longer than the rest changes the shared window for every other prospect', () => {
+    const only = new Set(['c0']);
+    const variants = carryVariants({ contacts: draft.contacts, onlyIds: only, variants: { c0: { url: 'a0-new', duration: 4 } }, previous: published });
+    const oldSeconds = introSeconds(draft, published); const newSeconds = introSeconds(draft, variants);
+    expect(windowChanged(oldSeconds, newSeconds)).toBe(true);
+    // the other prospects' published clips (cut for the old window) are not in the cache for the new window
+    const cache = Object.fromEntries(Object.entries(published).map(([id, v]) => [clipKey(draft.video.url, oldSeconds, v.url), `clip-${id}`]));
+    const jobs = paidJobCount(draft, variants, cache);
+    expect(jobs).toBe(4);
+    const plan = lipsyncRebuildPlan({ onlyIds: only, publishedSeconds: oldSeconds, seconds: newSeconds, jobs, others: 3 });
+    expect(plan.needed).toBe(true);
+    expect(plan.text).toMatch(/longer than the others/); expect(plan.text).toMatch(/3 other prospects/); expect(plan.text).toMatch(/4 paid lip-sync video requests/); expect(plan.text).toMatch(/Nobody.s greeting is voiced again/);
+  });
+  it('same window, a full run, or an unknown published window needs no rebuild', () => {
+    expect(lipsyncRebuildPlan({ onlyIds: new Set(['c0']), publishedSeconds: 2.0, seconds: 2.0, jobs: 0, others: 3 }).needed).toBe(false);
+    expect(lipsyncRebuildPlan({ onlyIds: null, publishedSeconds: 2.0, seconds: 5, jobs: 3, others: 3 }).needed).toBe(false);
+    expect(lipsyncRebuildPlan({ onlyIds: new Set(['c0']), publishedSeconds: 0, seconds: 5, jobs: 3, others: 3 }).needed).toBe(false);
+  });
+  it('the rebuild really does remake every prospect\u2019s clip at the new window with the existing lipsync.js, one paid request per distinct greeting, and none when saved', async () => {
+    const only = new Set(['c0']);
+    const variants = carryVariants({ contacts: draft.contacts, onlyIds: only, variants: { c0: { url: 'a0-new', duration: 4 } }, previous: published });
+    const asked = []; const cache = {};
+    const run = () => lipsyncContacts({
+      draft, variants, cache, only: null, upload: async (f) => `up/${f.name}`, lipSync: async ({ audio_url }) => { asked.push(audio_url); return { url: `https://m.test/${asked.length}.mp4` }; },
+      deps: { cutIntro: async () => new Blob(['v']), padAudio: async () => new Blob(['a']), copyClip: async (u) => u },
+    });
+    const res = await run();
+    expect(asked).toHaveLength(4); expect(Object.keys(res.clips).sort()).toEqual(['c0', 'c1', 'c2', 'c3']); expect(res.seconds).toBe(introSeconds(draft, variants));
+    expect(droppedClips({ contacts: draft.contacts, onlyIds: only, links: draft.contacts.map((c) => ({ contactId: c.id, lipsynced: true })), clips: res.clips })).toEqual([]);
+    await run(); expect(asked).toHaveLength(4); // saved clips are reused: no second paid request
+  });
+  it('the cost of Regenerate everyone is shown in words, free when all is saved', () => {
+    expect(everyoneCostText({ prospects: 60, speech: 3, lipsync: 40 })).toMatch(/Regenerate all 60 prospects\? This makes up to 3 paid speech requests on your MuAPI key and up to 40 paid lip-sync video requests/);
+    expect(everyoneCostText({ prospects: 1, speech: 0, lipsync: 0 })).toMatch(/Nothing paid is needed/);
+    expect(everyoneCostText({ prospects: 5, speech: 5, lipsync: 0, localVoice: true })).toMatch(/Nothing paid is needed/);
+  });
+  it('the studio no longer ends a single-prospect run on these cases with only a notice: it offers Regenerate everyone and asks before the rebuild', () => {
+    expect(studio).toMatch(/data-outreach-regenerate-everyone/);
+    expect((studio.match(/await offerRegenerateEveryone\(/g) || []).length).toBe(3); // old snapshot, window declined, dropped clips
+    expect(studio).toMatch(/lipsyncRebuildPlan\(/);
+    expect(studio).toMatch(/only: onlyIds && !rebuildAll/);
   });
 });
