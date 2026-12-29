@@ -42,3 +42,5 @@ The sale page's bundle is $99 one time: `main-bundle.py` sets the price and poin
 Every demo video has a real picture and a start time: `scan_videos.py` measures them into `video-starts.json`, and `apply_starts.py` writes them into the built upgrade pages (after `build.ts`) and the sale page (after `main-bundle.py`).
 
 The industry gallery shows 50 logo-free demos per industry: `gallery-candidates.mts` picks them, `gallery_media.py` takes their thumbnails into `gallery.json` (`gallery-skip.json` lists clips removed by eye), and `apply_gallery.py` writes the cards and the three "how to personalize" steps into the pages, after `apply_starts.py`.
+
+`live_patch.py` applies the gallery, steps and video fixes to a copy of the live site, without replacing its other files.

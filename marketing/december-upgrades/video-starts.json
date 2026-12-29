@@ -83,6 +83,10 @@
   "start": 59.5,
   "thumb": ""
  },
+ "/deep-dives/apps.mp4|/upgrades/ai-apps/img/4.jpg|60.5": {
+  "start": 60.5,
+  "thumb": ""
+ },
  "/deep-dives/apps.mp4|/upgrades/ai-apps/img/5.jpg|79.5": {
   "start": 79.5,
   "thumb": ""
@@ -191,9 +195,17 @@
   "start": 0.5,
   "thumb": ""
  },
+ "/deep-dives/outreach.mp4|/upgrades/video-outreach/img/1.jpg|6": {
+  "start": 6,
+  "thumb": ""
+ },
  "/deep-dives/outreach.mp4|/upgrades/video-outreach/img/10.jpg|123.3": {
   "start": 123.5,
   "thumb": "/upgrades/thumbs/2dc95e6d720111.jpg"
+ },
+ "/deep-dives/outreach.mp4|/upgrades/video-outreach/img/10.jpg|127.4": {
+  "start": 127.4,
+  "thumb": ""
  },
  "/deep-dives/outreach.mp4|/upgrades/video-outreach/img/2.jpg|14.5": {
   "start": 14.5,
@@ -669,6 +681,50 @@
  },
  "/tutorial/go-personalize-tutorial.mp4|/tutorial/go-personalize-tutorial.jpg|": {
   "start": 7.0,
+  "thumb": ""
+ },
+ "/upgrades/ai-apps/video/walkthrough.mp4|/thumbs/ai-apps-poster.jpg|": {
+  "start": 20.25,
+  "thumb": ""
+ },
+ "/upgrades/ai-apps/video/walkthrough.mp4|/upgrades/ai-apps/img/4.jpg|0": {
+  "start": 0.0,
+  "thumb": ""
+ },
+ "/upgrades/ai-apps/video/walkthrough.mp4|/upgrades/ai-apps/img/5.jpg|20": {
+  "start": 20.0,
+  "thumb": ""
+ },
+ "/upgrades/white-label/video/walkthrough.mp4|/thumbs/white-label-poster.jpg|": {
+  "start": 11.5,
+  "thumb": ""
+ },
+ "/upgrades/white-label/video/walkthrough.mp4|/upgrades/white-label/img/2.jpg|4.2": {
+  "start": 6.0,
+  "thumb": "/upgrades/thumbs/bfafa29573732f.jpg"
+ },
+ "/upgrades/white-label/video/walkthrough.mp4|/upgrades/white-label/img/3.jpg|13.2": {
+  "start": 13.2,
+  "thumb": ""
+ },
+ "/upgrades/white-label/video/walkthrough.mp4|/upgrades/white-label/img/4.jpg|21.2": {
+  "start": 21.2,
+  "thumb": ""
+ },
+ "/upgrades/white-label/video/walkthrough.mp4|/upgrades/white-label/img/5.jpg|28.4": {
+  "start": 28.4,
+  "thumb": ""
+ },
+ "/upgrades/white-label/video/walkthrough.mp4|/upgrades/white-label/img/6.jpg|191.6": {
+  "start": 191.6,
+  "thumb": ""
+ },
+ "/upgrades/white-label/video/walkthrough.mp4|/upgrades/white-label/img/7.jpg|209.6": {
+  "start": 209.6,
+  "thumb": ""
+ },
+ "/vsl-v3/smartvideo-go-vsl-v36.mp4|/vsl-v3/smartvideo-go-vsl-v36.jpg|": {
+  "start": 0.75,
   "thumb": ""
  },
  "/vsl-v3/smartvideo-go-vsl-v37.mp4|/vsl-v3/smartvideo-go-vsl-v36.jpg|": {
@@ -1183,6 +1239,10 @@
   "start": 8,
   "thumb": "/upgrades/thumbs/list-vo-demo.jpg"
  },
+ "https://go.smartvid.app/white-label/smartvideo-go-white-label.mp4|/upgrades/white-label/img/1.jpg|12": {
+  "start": 12,
+  "thumb": ""
+ },
  "https://go.smartvid.app/white-label/smartvideo-go-white-label.mp4|/upgrades/white-label/img/1.jpg|16": {
   "start": 16.0,
   "thumb": ""
@@ -1213,22 +1273,6 @@
  },
  "https://go.smartvid.app/white-label/smartvideo-go-white-label.mp4|/upgrades/white-label/img/7.jpg|231": {
   "start": 231.0,
-  "thumb": ""
- },
- "/deep-dives/apps.mp4|/upgrades/ai-apps/img/4.jpg|60.5": {
-  "start": 60.5,
-  "thumb": ""
- },
- "/deep-dives/outreach.mp4|/upgrades/video-outreach/img/1.jpg|6": {
-  "start": 6,
-  "thumb": ""
- },
- "/deep-dives/outreach.mp4|/upgrades/video-outreach/img/10.jpg|127.4": {
-  "start": 127.4,
-  "thumb": ""
- },
- "https://go.smartvid.app/white-label/smartvideo-go-white-label.mp4|/upgrades/white-label/img/1.jpg|12": {
-  "start": 12,
   "thumb": ""
  }
 }
