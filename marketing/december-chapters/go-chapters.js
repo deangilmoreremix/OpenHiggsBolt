@@ -8,7 +8,7 @@ document.querySelectorAll('[data-gc]').forEach(function (root) {
 
   // Videos load and play only while their panel is showing and on screen.
   function media() {
-    root.querySelectorAll('video').forEach(function (v) {
+    root.querySelectorAll('[role=tabpanel] video').forEach(function (v) {
       var on = seen && !paused && !still && v.closest('[role=tabpanel]').classList.contains('on');
       if (!on) return v.pause();
       v.play().catch(function () {});
