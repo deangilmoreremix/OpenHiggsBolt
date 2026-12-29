@@ -107,7 +107,7 @@ export const OUTCOME_PATHS = {
     ],
     need: ['A SmartVideo account with SmartVideo GO access', 'Your own MuAPI key and credit', 'A process you already know works by hand', 'A reseller package only if you want to buy the apps or training'],
     get: ['Generated assets', 'Saved workflows and agents', 'Demo, source and deployment links'],
-    limits: ['Nothing here runs unattended on a schedule; you start each run.', 'Run costs depend on the models and are charged to your MuAPI account.', 'Buying an app package does not guarantee customers or revenue.'],
+    limits: ['Plan to start each run yourself: these studios\' guides describe no scheduler.', 'Run costs depend on the models and are charged to your MuAPI account.', 'Buying an app package does not guarantee customers or revenue.'],
   },
 };
 
