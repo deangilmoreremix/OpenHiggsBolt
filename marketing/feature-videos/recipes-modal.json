@@ -1,0 +1,23 @@
+{
+ "modal-business-search": "interaction/type-and-filter",
+ "modal-save-business": "interaction/chip-lift-to-user-pill",
+ "modal-ai-demos": "camera/overhead-camera-moves (tabletop drop)",
+ "modal-upload-video": "camera/space-camera-moves (drone dive landing)",
+ "modal-suggest-wording": "interaction/ai-stream-response",
+ "modal-brand-colors": "interaction/theme-switch-moves (theme sweep)",
+ "modal-layouts": "interaction/picker-carousel-feature-cycle",
+ "modal-captions": "interaction/chip-grid-single-select-blackout",
+ "modal-free-voice": "interaction/voice-waveform-live",
+ "modal-translate-text": "interaction/glass-pill-dictation-typing",
+ "modal-designs-gallery": "camera/cursor-flyover",
+ "modal-animation-library": "camera/graze-face-tour",
+ "modal-lower-third": "camera/crash-zoom-punch",
+ "modal-move-resize": "interaction/collab-cursor-moves (dialogue duet)",
+ "modal-film-look": "interaction/segmented-thumb-hero",
+ "modal-sound-effect": "interaction/input-trigger-moves (keycap smash cut)",
+ "modal-end-card": "camera/depth-layer-moves (dolly zoom)",
+ "modal-export-shapes": "camera/basic-3d-scene",
+ "modal-render-video": "camera/terminal-3d",
+ "modal-gif-export": "camera/tension-camera-moves (bullet-time freeze orbit)",
+ "modal-advanced-editing": "camera/steep-tilt-glide"
+}

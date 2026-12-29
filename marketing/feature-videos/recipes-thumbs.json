@@ -1,0 +1,20 @@
+{
+ "thumb-templates-use": "grid-flash-mosaic",
+ "thumb-contact-use": "assemble-then-type-flyin",
+ "thumb-photos-use": "scanline-assemble-flyin",
+ "thumb-colours-use": "beat-step-list-theme-cycle",
+ "thumb-font-use": "riso-beat-pump (riso-print-hits)",
+ "thumb-finder-use": "reticle-lock-on (fui-hud-moves)",
+ "thumb-qr-use": "scan-bracket-sweep",
+ "thumb-draw-use": "line-carry-transition",
+ "thumb-markup-use": "scanline-annotate-focus",
+ "thumb-devices-use": "radial-ripple-phone-chips",
+ "thumb-background-use": "aurora-bloom-bg-flip",
+ "thumb-cutout-use": "corner-spotlight-reveal (spotlight-sweep-moves)",
+ "thumb-frames-use": "paparazzi-flash (beat-cut-moves)",
+ "thumb-checks-use": "score-slam (slam-entrance-moves)",
+ "thumb-sizes-use": "mosaic-reframe",
+ "thumb-gif-use": "sakuga-timing-shift",
+ "thumb-bulk-use": "domino-cascade (montage-rhythm-moves)",
+ "thumb-save-use": "pop-burst-confirm (icon-performance-moves)"
+}
