@@ -19,6 +19,7 @@ Use `--check` in CI or before committing to catch bad status values and dead cod
 | Animated header logo | landing | beta | Landing page (/) > top bar, left | 2026-11-30 | [page](landing/header-animated-logo.md) |
 | Business profile stays private whether or not the private-data migration is applied | landing | live | (server only) | 2026-12-23 | [page](landing/private-profile-compat.md) |
 | Cyber Week offer (banner, pricing, exit pop-up) | landing | beta | / (banner at the top, #pricing, and a pop-up when the visitor is about to leave) | 2026-12-03 | [page](landing/cyber-week-offer.md) |
+| December sale page feature chapters | landing | planned | smartvideo-go-december.netlify.app > before "Every studio" | 2026-12-29 | [page](landing/december-sale-chapters.md) |
 | December to Remember Sale checkout | landing | beta | smartvideo-go-december.netlify.app > The offer (#offer) and /upgrades/* | 2026-12-29 | [page](landing/december-sale-checkout.md) |
 | Demo card personalize sidebar | landing | beta | / (demo cards) and any page that renders DemoMediaCard | 2026-12-03 | [page](landing/demo-card-personalize-sidebar.md) |
 | Demo detail page | landing | live | /demo/[slug] | 2026-12-13 | [page](landing/demo-detail-page.md) |
