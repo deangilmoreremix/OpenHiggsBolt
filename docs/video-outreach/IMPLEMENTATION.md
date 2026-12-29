@@ -1,5 +1,48 @@
 # Video Outreach research enhancements: implementation
 
+## VO-10 status (checked against the GitHub API on 2026-12-29; where an older section lower in this file says otherwise, this section is current)
+
+Evidence levels: **implemented** (code present), **merged** (GitHub reports `merged: true` on the base branch), **build-verified**, **unit-tested**, **browser-verified**, **production-verified**. Nothing in VO-10 is production-verified. This file covers OpenHiggsBolt (OHB, base `main`); the remix-new-editor tracker is `docs/vo-06-rne-parity.md` in that repository. "Live-checked (synthetic)" below means run against the shared Supabase project with synthetic tokens or a SQL-simulated owner, not with a signed-in Clerk session. For code PRs, the tests and builds are the ones recorded in each PR and in the sections below; this docs update did not re-run them.
+
+| # | VO-10 requirement | Status | Evidence level |
+| --- | --- | --- | --- |
+| 1 | Migration `20261229154350` (`unify_video_replies`, file `supabase/migrations/20261229120000_unify_video_replies.sql`) | Applied once to the shared Supabase project `bzxohkrxcwodllketcpz` | merged (RNE 706); applied live; not production-verified |
+| 2 | Edge function `video-response` | Deployed as version 3; `verify_jwt` false by design (visitors upload without signing in; owner paths authenticate through the database with `owns_landing_page`) | deployed; live-checked (synthetic); not production-verified |
+| 3 | Security verification of the video-reply store | Done with synthetic tokens and a SQL-simulated owner: forged and non-owner tokens refused, bucket private, duplicate submissions idempotent, WebM and MP4 accepted, owner approve and reject worked. **Not done:** a real signed-in owner path, a failed-upload retry | live-checked (synthetic) only |
+| 4 | Pull requests | RNE 702, 703, 704, 706, 707, 708, 709, 710 merged into `develop`; OHB 558 to 563 and 567 merged into `main`; OHB 569 open (see the ledger below) | merged |
+| 5 | Studio defects | Fixed and merged (OHB 563, 561; RNE 707, 708, 709, 710). The approval-speed item is **in progress** (another agent is investigating; no result is claimed here) | merged; unit-tested and build-verified as recorded per PR; not browser-verified in production |
+| 6 | Thumbnail parity (30 layouts) | **Not done.** OHB already has 30 template styles; RNE's layout engine needs `konva`, a new dependency that is not allowed. Undecided; recommendation: skip | not implemented |
+| 7 | Production workflow on `go.smartvid.app` / `smartvid.app` | **Not run.** Blocked: the QA account signs in with an emailed code | not production-verified |
+
+### VO-10 merge ledger after the slices A to D (read from `gh api repos/<owner>/<repo>/pulls/<n>` on 2026-12-29; RNE base `develop`, OHB base `main`)
+
+| Change | RNE PR | RNE merge commit on `develop` | OHB PR | OHB merge commit on `main` |
+| --- | --- | --- | --- | --- |
+| Freesound API terms finding, and Freesound gating | 702 | `dcdab3fed86ebab5b99f34b5929a518ba237457a` | 558 (terms finding and Scrapling worker deploy runbook); 567 (gate every Freesound path behind `FREESOUND_COMMERCIAL_ENABLED`) | `ac2440670cf15f7cf2eb14ef43f9db2aa2a7c037`; `d362d9ad8a6a8d1b6505191966823109bce56b96` |
+| Face-model licence note (owner holds the licence) | 703 | `6791d54bae7ba6da29cdb483caac3278135d7f73` | 559 | `ae69bb640e28a3ee38ba5d43ac73a991b90c1f3a` |
+| One research-approval store | 704 | `c04f329310eff6c0e33d211956ee3340409cf435` | 560 | `269aaa90e2a7214acfa7047c80579cb2dca406f2` |
+| Visitor video replies in one private store | 706 | `31f7cb5dfa47a3ec9e25078cd5e03ca3d9cc7a49` | 562 | `e61aee183f7fd49c6f18af4a07a6662bcb1707dc` |
+| Personal pages, approval and preview (slice C and the slice B hand-over) | 707 | `4255933e6e279ac6ea9572c798654f1f3e862cf0` | 561 (approved price on the personal page) | `2e5810e5bb2cf2dc99b48cf4d9839576fba53fa8` |
+| Lead Finder follows the OpenStreetMap policies (slice D1) | 708 | `bfbf865867f58337527ccee4fca0969239d09405` | (544, earlier) | |
+| Engagement report: "Not measured" (slice D2 follow-up) | 709 | `dd75366916209f69de44fa40e672d58c831f5384` | 569 is **open, not merged** (head `deedba22354d43f3b334510981116d6068dbabd4`) | none |
+| Static page cover (the still thumbnail, not the animation) | 710 | `39e5ea7cdf81c67a52ea6617051ae63dad893916` | none recorded | |
+| Studio gaps (retry-failed, link hold, and others) | none recorded here | | 563 | `07ea0f7a55a6cf9640b8360d16b1852543c4b160` |
+
+### VO-10 limitations and open items (stated plainly)
+
+- **Leftover test files.** Three synthetic test uploads remain in the private bucket `page-video-responses`: `vo10testpageA01/883eeb919c5a4f46a3da141ddc963f00.webm`, `vo10testpageA01/b7a06659cb4c4469854944d02229a4e7.mp4` and `vo10testpageB01/2f978669914e4c6bba1814f1a50964ac.webm`. Storage SQL deletes are blocked, so the owner must delete them in the Supabase dashboard.
+- **Paid lip-sync cost dialogs** are unit-tested with stand-ins only; no real paid call was made.
+- **Freesound** stays disabled behind `FREESOUND_COMMERCIAL_ENABLED` until a written commercial agreement exists.
+- **Face-model licence** is held by the owner (already recorded in this file).
+- **Scrapling worker:** the live build is older than the source. Deploying it needs the owner's approval and `BEAM_DISCOVERY_URL`.
+- **Real-face, real-device, Firefox, Safari and mobile checks** are carried to VO-11 and VO-12.
+- **Thumbnail layout port** is not done (row 6 above).
+- **Approval speed:** in progress with another agent; no result is claimed.
+- **Review coverage:** the Codex review never re-reviewed the final head of RNE PR 707.
+- **OHB 569** ("Not measured" on every campaign and page) is open and not merged; its head is `deedba22354d43f3b334510981116d6068dbabd4`. RNE 709 carries the same change on the RNE side.
+- **Sandbox test failures** (`PresenterAccessibility` axe stub, `discoveryModes`, `offerContactTask03a` phone stub, `serverBundleLoads` sparse checkout) were environment-related; they were not confirmed against a clean `develop`.
+- **Offer end rule:** a bare date (for example `2026-12-31`) lasts through the end of that UTC day; a full timestamp ends at that instant. Offers saved earlier as midnight cannot be recovered.
+
 Branch: `feat/video-outreach-scrapling-enhancements`. The per-item status is in [FEATURE_MATRIX.md](FEATURE_MATRIX.md) (generated from `scripts/video-outreach-matrix.mjs`). Read that first: this work does **not** deliver all 104 items. See "What is and is not done" below.
 
 ## Merge ledger (VO-04 to VO-10)
@@ -18,11 +61,11 @@ Taken from the GitHub pull request records (`merge_commit_sha`, `merged_at`) whe
 | VO-08 eye-contact coaching and experimental gaze adjustment | 518 | `545424d4cb1c996af47d2dfc6d2c056c6c722184` | 658 | `10c0c4fdb8466ba66c5474689a0d50933d119414` |
 | Recorder JSX runtime fix (studio build) | 524 | `34d4bcffa2e1b01f29db7e0ef412112d98552871` | none recorded here | |
 | VO-09 name card, greeting cover, record-the-name, mouth check | 528 | `062eddb0998cee845c3578bffc01019139f99f7b` | 673 | `c3826eed84bf751e8f65ba581f8651e477a394de` |
-| VO-10 slice B approved business variables and approval history | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | none recorded here | |
+| VO-10 slice B approved business variables and approval history | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | 707 (slice B hand-over, personal pages) and 694 | `4255933e6e279ac6ea9572c798654f1f3e862cf0` (707); `608f9d52dd7480b42406dd443592b1d317655207` (694) |
 | VO-10 slice A batch reliability | 539 | `ad27e10e0323bfa608c00af5109c77416abb413e` | 694 (port of VO-10 slices A and B to `develop`) | `608f9d52dd7480b42406dd443592b1d317655207` |
-| VO-10 slice D2 honest engagement analytics | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | none recorded here | |
-| VO-10 slice C thumbnails on personal pages, draft pages review and sharing | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | none recorded here | |
-| VO-10 slice D1 Lead Finder follows the OpenStreetMap usage policies | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | none recorded here | |
+| VO-10 slice D2 honest engagement analytics | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | 709 | `dd75366916209f69de44fa40e672d58c831f5384` |
+| VO-10 slice C thumbnails on personal pages, draft pages review and sharing | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | 707 | `4255933e6e279ac6ea9572c798654f1f3e862cf0` |
+| VO-10 slice D1 Lead Finder follows the OpenStreetMap usage policies | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | 708 | `bfbf865867f58337527ccee4fca0969239d09405` |
 
 Merge times (UTC, 2026-12-28): OHB 499 04:33, 505 06:27, 510 07:59, 518 11:46, 524 15:02, 528 16:09, 489 18:49, 493 18:50. RNE 632, 633, 639 04:13 to 04:14, 651 06:31, 653 07:59, 658 11:51, 680 17:19, 681 17:19, 673 18:39.
 
@@ -32,9 +75,9 @@ VO-10 merge times (UTC, from the GitHub pull request records): OHB 537 2026-12-2
 
 These are not resolved by any pull request above.
 
-- (a) Two competing approval stores on the shared Supabase project: OHB `outreach_prospect_reviews` / `outreach_business_profiles` against RNE `outreach_research_profiles` / `outreach_research_approvals`.
-- (b) Two different 30-layout thumbnail engines (one in each repository).
-- (c) Two video-reply storage designs: bucket `page-responses` against bucket `page-video-responses`.
+- (a) Two competing approval stores on the shared Supabase project: OHB `outreach_prospect_reviews` / `outreach_business_profiles` against RNE `outreach_research_profiles` / `outreach_research_approvals`.  **Resolved in code on 2026-12-29** (OHB 560 and RNE 704: one store, the RNE pair survives); whether the copy migration `20261229090000` is applied in the live database was not re-checked when this note was written.
+- (b) Two different 30-layout thumbnail engines (one in each repository).  **Still undecided; nothing ported.** OHB already has 30 template styles, and the RNE layout engine needs `konva` (a new dependency, not allowed). Recommendation: skip.
+- (c) Two video-reply storage designs: bucket `page-responses` against bucket `page-video-responses`.  **Resolved in code and applied** (OHB 562 and RNE 706: one private bucket `page-video-responses`; migration applied once, see "VO-10 status" below).
 
 ## What was added to the existing studio
 
