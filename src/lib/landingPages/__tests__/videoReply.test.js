@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { pickReplyMime, replyCapabilities, checkReply, replyBaseMime, replyPath, isReplyPathOf, replyClock, replyHeaders, parseReplyHeaders, capAttribution, replyRecorderOptions, REPLY_MAX_BYTES, REPLY_KEY, REPLY_HEADER_MAX, REPLY_ATTRIBUTION_MAX, REPLY_PAGE_HOURLY_MAX, REPLY_STOP_BYTES } from '../videoReply.js';
+import { readVideoDuration, pickReplyMime, replyCapabilities, checkReply, replyBaseMime, replyPath, isReplyPathOf, replyClock, replyHeaders, parseReplyHeaders, capAttribution, replyRecorderOptions, REPLY_MAX_BYTES, REPLY_KEY, REPLY_HEADER_MAX, REPLY_ATTRIBUTION_MAX, REPLY_PAGE_HOURLY_MAX, REPLY_STOP_BYTES } from '../videoReply.js';
 
 vi.mock('../server/pages.js', () => ({
   getPublishedPage: vi.fn(), getOwnedPage: vi.fn(), submitLead: vi.fn(), validPageId: (id) => /^[A-Za-z0-9_-]{6,64}$/.test(String(id)),
@@ -338,5 +338,27 @@ describe('unified reply store (page-video-responses + landing_page_video_respons
     const db = { storage: { from: (b) => { seen.push(b); return { list: async () => ({ data: [], error: null }), remove: async () => ({ error: null }) }; } } };
     await removePageReplies(db, PAGE);
     expect(seen).toEqual(['page-video-responses', 'page-responses']);
+  });
+});
+
+describe('readVideoDuration (recorder WebM reports Infinity until seeked)', () => {
+  const FILE = new Blob([new Uint8Array(4)], { type: 'video/webm' });
+  const opts = (video, extra = {}) => ({ createVideo: () => video, createUrl: () => 'blob:x', revokeUrl: () => {}, timeoutMs: 50, ...extra });
+  it('seeks past the end when the first duration is Infinity, then returns the real one', async () => {
+    const v = { duration: Infinity, set src(_) { queueMicrotask(() => v.onloadedmetadata()); }, set currentTime(t) { v._seek = t; v.duration = 12.5; queueMicrotask(() => v.ondurationchange?.()); } };
+    expect(await readVideoDuration(FILE, opts(v))).toBe(12.5);
+    expect(v._seek).toBeGreaterThan(1e6);
+  });
+  it('returns a finite duration straight away without seeking', async () => {
+    const v = { duration: 7, set src(_) { queueMicrotask(() => v.onloadedmetadata()); }, set currentTime(_t) { throw new Error('should not seek'); } };
+    expect(await readVideoDuration(FILE, opts(v))).toBe(7);
+  });
+  it('gives NaN (so the picker rejects) only when it still cannot be determined: stays Infinity, errors, or fires nothing', async () => {
+    const stuck = { duration: Infinity, set src(_) { queueMicrotask(() => stuck.onloadedmetadata()); }, set currentTime(_t) { queueMicrotask(() => stuck.ontimeupdate?.()); } };
+    expect(await readVideoDuration(FILE, opts(stuck))).toBeNaN();
+    const bad = { duration: NaN, set src(_) { queueMicrotask(() => bad.onerror()); } };
+    expect(await readVideoDuration(FILE, opts(bad))).toBeNaN();
+    const silent = { duration: NaN, set src(_) {} };
+    expect(await readVideoDuration(FILE, opts(silent))).toBeNaN();
   });
 });

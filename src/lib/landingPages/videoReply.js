@@ -180,3 +180,33 @@ export function parseReviewInput(body) {
   if (typeof b.review !== 'string' || !REVIEW_VALUES.includes(b.review)) return { ok: false, error: 'review must be approved, rejected or pending' };
   return { ok: true, leadId, review: b.review };
 }
+
+/**
+ * Length in seconds of a chosen video file (metadata only), or NaN when it cannot be determined. A WebM written by a browser recorder
+ * usually has no duration in its header, so the element reports Infinity until it is seeked: seek far past the end, then read the
+ * duration the browser works out (durationchange / timeupdate). A timeout covers files the browser never fires an event for.
+ * The element and URL helpers are injectable so the logic runs without a DOM.
+ */
+export function readVideoDuration(file, { createVideo = () => document.createElement('video'), createUrl = (f) => URL.createObjectURL(f), revokeUrl = (u) => URL.revokeObjectURL(u), timeoutMs = 8000 } = {}) {
+  return new Promise((resolve) => {
+    let finished = false; let url = ''; let timer;
+    const done = (n) => {
+      if (finished) return; finished = true; clearTimeout(timer);
+      try { if (url) revokeUrl(url); } catch { /* already revoked */ }
+      resolve(Number.isFinite(n) && n > 0 ? n : NaN);
+    };
+    try {
+      const v = createVideo(); url = createUrl(file);
+      timer = setTimeout(() => done(NaN), timeoutMs);
+      v.preload = 'metadata';
+      v.onerror = () => done(NaN);
+      const settle = () => { if (Number.isFinite(v.duration)) done(v.duration); };
+      v.onloadedmetadata = () => {
+        if (Number.isFinite(v.duration)) { done(v.duration); return; }
+        v.ondurationchange = settle; v.ontimeupdate = settle;
+        v.currentTime = 1e101;                       // seek past the end so the browser measures the real length
+      };
+      v.src = url;
+    } catch { done(NaN); }
+  });
+}

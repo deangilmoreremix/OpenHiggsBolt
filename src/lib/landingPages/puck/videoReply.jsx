@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePage } from './context.js';
 import { useTokens } from './components.jsx';
-import { pickReplyMime, replyCapabilities, checkReply, replyClock, replyBaseMime, replyRecorderOptions, REPLY_MAX_SECONDS, REPLY_MIN_SECONDS, REPLY_STOP_BYTES, REPLY_CONSENT_TEXT } from '../videoReply.js';
+import { pickReplyMime, replyCapabilities, checkReply, replyClock, replyBaseMime, replyRecorderOptions, REPLY_MAX_SECONDS, REPLY_MIN_SECONDS, REPLY_STOP_BYTES, REPLY_CONSENT_TEXT, readVideoDuration } from '../videoReply.js';
 
 const camError = (err) => {
   const n = err?.name || '';
@@ -15,15 +15,6 @@ const camError = (err) => {
   if (n === 'NotReadableError') return 'The camera is being used by another app. Close it and try again.';
   return 'Could not start the camera. You can choose a video from your device instead.';
 };
-
-/** Length of a chosen video file in seconds (reads its metadata only), or NaN when the browser cannot read it. */
-const fileDuration = (file) => new Promise((resolve) => {
-  try {
-    const v = document.createElement('video'); const url = URL.createObjectURL(file);
-    const done = (n) => { URL.revokeObjectURL(url); resolve(n); };
-    v.preload = 'metadata'; v.onloadedmetadata = () => done(Number.isFinite(v.duration) ? v.duration : NaN); v.onerror = () => done(NaN); v.src = url;
-  } catch { resolve(NaN); }
-});
 
 export function VideoReply({ heading, subtext, buttonLabel, thanks, askName, askEmail, maxSeconds }) {
   const { handlers, preview } = usePage();
@@ -119,7 +110,7 @@ export function VideoReply({ heading, subtext, buttonLabel, thanks, askName, ask
     setError('');
     const v = checkReply({ size: f.size, type: f.type });
     if (!v.ok) { setError(v.error); return; }
-    const secs = await fileDuration(f);
+    const secs = await readVideoDuration(f);
     if (!Number.isFinite(secs)) { setError('We could not read the length of that video. Try a WebM or MP4 file.'); return; }
     keep(f, secs);
   };

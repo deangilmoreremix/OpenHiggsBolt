@@ -21,3 +21,18 @@ describe('migration 20261229120000_unify_video_replies.sql (static)', () => {
     expect(code).not.toMatch(/security definer/i);
   });
 });
+
+describe('attribution cap vs the database measure', () => {
+  it('the worst case capAttribution accepts (many tiny fields) fits the constraint when stored as jsonb text', async () => {
+    const { capAttribution, REPLY_ATTRIBUTION_MAX } = await import('../videoReply.js');
+    const sql = readFileSync(resolve(process.cwd(), 'supabase/migrations/20261229120000_unify_video_replies.sql'), 'utf8');
+    const limit = Number(/char_length\(attribution::text\) <= (\d+)/.exec(sql)[1]);
+    const many = {};
+    for (let i = 0; i < 400; i++) many[`${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`] = 1;
+    const kept = capAttribution(many);
+    expect(JSON.stringify(kept).length).toBeLessThanOrEqual(REPLY_ATTRIBUTION_MAX);
+    expect(Object.keys(kept).length).toBeGreaterThan(60);
+    const jsonbText = `{${Object.entries(kept).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(', ')}}`;
+    expect(jsonbText.length).toBeLessThanOrEqual(limit);
+  });
+});
