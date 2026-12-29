@@ -4770,7 +4770,18 @@ export function OutreachStudio() {
     fresh.disabled = !!busy;
     fresh.classList.add('rounded-full');
     fresh.addEventListener('click', () => openCreateDynamic());
-    head.append(face, title, fresh);
+    head.append(face, title);
+    // Video Pages straight from the hub: no prospect video is needed. The host window takes an empty video
+    // (the page keeps an editable video placeholder; a video from the media library or a link is chosen inside it).
+    if (hostPages()) {
+      const pagesBtn = button('Video Pages', { small: true });
+      pagesBtn.setAttribute('data-outreach-video-pages', '');
+      pagesBtn.classList.add('rounded-full');
+      pagesBtn.disabled = !!hostPagesBusy;
+      pagesBtn.addEventListener('click', () => openHostVideoPages());
+      head.appendChild(pagesBtn);
+    }
+    head.appendChild(fresh);
     box.appendChild(head);
     let filterRow = null;
     if (lib.length) {
