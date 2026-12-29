@@ -9,6 +9,8 @@
  */
 // @ts-expect-error plain JS module
 import { TOKEN_DEFS } from '../../../../../../../components/personalize/tokenSchema.js'
+// @ts-expect-error plain JS module
+import { fixPersonName, fixBusinessName } from '../../../../../../../lib/nameCase.js'
 import { domainOf, pickWording, safeImageUrl, toThumbData, type ThumbData } from './data'
 import { applyBranding, type BrandingMode, type SenderBrand } from './branding'
 
@@ -145,10 +147,17 @@ export function contactData(c: BulkContact, base: ThumbData | null, wording: Bul
   const v = c.values
   const warnings: string[] = []
   const errors: string[] = []
-  const split = (v.name ?? '').split(/\s+/).filter(Boolean)
-  const firstName = v.firstName || split[0] || ''
-  const lastName = v.lastName || (split.length > 1 ? split.slice(1).join(' ') : '')
-  const fullName = v.name || [firstName, lastName].filter(Boolean).join(' ')
+  // The full name is normalised once and the missing parts are taken from it as they are, so {{firstName}} {{lastName}} and {{fullName}} always agree.
+  const nameFull = fixPersonName(v.name ?? '')
+  const split = nameFull.split(/\s+/).filter(Boolean)
+  // When the first and last name columns are just the full name cut in two (JOHN | DE LA CRUZ), cut the normalised full name the same way,
+  // so a surname particle is cased the same in {{lastName}} and {{fullName}}.
+  const squash = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
+  const cutsFullName = !!(v.name && v.firstName && v.lastName && squash(`${v.firstName} ${v.lastName}`) === squash(v.name))
+  const firstWords = cutsFullName ? (v.firstName ?? '').trim().split(/\s+/).length : 0
+  const firstName = cutsFullName ? split.slice(0, firstWords).join(' ') : v.firstName ? fixPersonName(v.firstName) : split[0] || ''
+  const lastName = cutsFullName ? split.slice(firstWords).join(' ') : v.lastName ? fixPersonName(v.lastName) : (split.length > 1 ? split.slice(1).join(' ') : '')
+  const fullName = nameFull || [firstName, lastName].filter(Boolean).join(' ')
   const pic = (id: BulkFieldId, raw: string | undefined): string => {
     if (!raw) return ''
     const label = BULK_FIELDS.find((f) => f.id === id)?.label.replace(/ \(.*/, '') ?? id
@@ -167,7 +176,7 @@ export function contactData(c: BulkContact, base: ThumbData | null, wording: Bul
   const website = v.website ?? ''
   const data = toThumbData(null, {
     firstName, lastName, fullName,
-    businessName: v.business ?? '',
+    businessName: fixBusinessName(v.business ?? ''),
     website, domain: domainOf(website),
     industry: v.industry ?? '', location: v.location ?? '',
     headline: v.headline || base?.headline || '', subtitle: v.subtitle || base?.subtitle || '',

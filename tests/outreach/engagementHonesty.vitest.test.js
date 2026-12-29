@@ -43,9 +43,9 @@ describe('report model: not measured vs 0', () => {
   it('a conversion rate shows its denominator and never turns an empty or unknown denominator into 0%', () => {
     expect(rateText(null, 0, 0)).toBe('— (0 of 0)');
     expect(rateText(50, 1, 2)).toBe('50% (1 of 2)');
-    expect(rateText(null, null, 3)).toBe('not measured');
+    expect(rateText(null, null, 3)).toBe('Not measured');
     expect(reportTotals([]).watchedRate).toBeNull();
-    expect(countText(null)).toBe('—'); expect(countText(0)).toBe('0');
+    expect(countText(null)).toBe('Not measured'); expect(countText(0)).toBe('0');
     const cmp = compareCampaigns([{ id: 'x', contacts: 0, summary: { opened: 0, watched: 0, finished: 0, clicks: 0, leads: 0 } }]);
     expect(cmp.rows[0].watchedRate).toBeNull(); expect(cmp.rows[0].openRate).toBeNull();
   });
@@ -58,16 +58,16 @@ describe('report model: not measured vs 0', () => {
 });
 
 describe('EngagementReport render (real component): null vs 0 vs missing', () => {
-  it('shows a dash for a null field, 0 for a real zero, and watch time per prospect', async () => {
+  it('shows Not measured for a null field, 0 for a real zero, and watch time per prospect', async () => {
     await show(async () => ({ engagement: [
       { contact_id: 'a', sessions: 2, unique_viewers: 1, plays: 2, pauses: null, replays: 0, completes: 1, cta_clicks: 0, leads: 0, thumbnail_clicks: 0, max_progress: 80, watch_seconds: 37 },
     ], thumbnails: [] }));
-    expect(col('Ann', 'Pauses')).toBe('—');      // null: not measured
+    expect(col('Ann', 'Pauses')).toBe('Not measured');      // null: not measured
     expect(col('Ann', 'Replays')).toBe('0');     // real zero
     expect(col('Ann', 'Watch time')).toBe('37s');
     expect(col('Bob', 'Sessions')).toBe('0');    // loaded report, no row: nothing recorded in range
     expect(col('Ann', 'Form submissions')).toBe('0');
-    expect(document.querySelector('[data-report-legend]').textContent).toMatch(/not measured/);
+    expect(document.querySelector('[data-report-legend]').textContent).toMatch(/Not measured/);
     expect(document.querySelector('[data-report-legend]').textContent).toMatch(/not bookings/);
   });
   it('labels button clicks as clicks, never as bookings or leads', async () => {
@@ -83,7 +83,7 @@ describe('EngagementReport render (real component): null vs 0 vs missing', () =>
   });
   it('thumbnails: null = not measured; [] = a measured zero; rows show denominators', async () => {
     let box = await show(async () => ({ engagement: [], thumbnails: null }));
-    expect(box.querySelector('[data-report-thumbnails]').textContent).toMatch(/not measured/);
+    expect(box.querySelector('[data-report-thumbnails]').textContent).toMatch(/Not measured/);
     expect(box.querySelector('[data-report-thumbnails]').textContent).not.toMatch(/No thumbnail clicks recorded/);
     box = await show(async () => ({ engagement: [], thumbnails: [] }));
     expect(box.querySelector('[data-report-thumbnails]').textContent).toMatch(/No thumbnail clicks recorded yet \(this is a measured 0\)/);
@@ -105,9 +105,9 @@ describe('Engagement card (page visit events): clicks are not bookings', () => {
     expect(done.records.p1.bookingsConfirmed).toBe(1); expect(done.records.p1.bookingClicks).toBe(0);
     expect(scoreEngagement(done.records.p1).reasons).toContain('Booking confirmed');
   });
-  it('without visit events the booking/scroll/returned numbers are not measured (dash), with events a 0 is a 0', () => {
+  it('without visit events the booking/scroll/returned numbers are not measured (Not measured), with events a 0 is a 0', () => {
     let c = renderEngagementCard(base(null));
-    expect(stat(c, 'Clicked to book')).toBe('—'); expect(stat(c, 'Booking confirmed')).toBe('—'); expect(stat(c, 'Opened')).toBe('1');
+    expect(stat(c, 'Clicked to book')).toBe('Not measured'); expect(stat(c, 'Booking confirmed')).toBe('Not measured'); expect(stat(c, 'Opened')).toBe('1');
     c = renderEngagementCard(base({ status: 'ready', events: events([['view', 's1'], ['booking_click', 's1']]) }));
     expect(stat(c, 'Clicked to book')).toBe('1'); expect(stat(c, 'Booking confirmed')).toBe('0');
     expect(c.textContent).toContain('of 1 prospect');

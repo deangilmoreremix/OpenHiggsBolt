@@ -6,6 +6,7 @@
  */
 import { outreachPlayerSrc } from '../outreach/landingPage.js';
 import { composeLayout } from './layouts.js';
+import { fixBusinessName } from '../nameCase.js';
 import { resolveAfterSubmit, scheduleRedirect, linkTarget } from './afterSubmit.js';
 import {
   getTemplate, sanitizeConfig, fillTokens, safeUrl, safeImageUrl, splitAccent, formatDuration, readableOn, ctaHref, prefillFor, FONTS,
@@ -83,7 +84,8 @@ export function renderLandingPage({ page, tokens = {}, handlers = {}, preview = 
   root.style.setProperty('--vp-font', FONTS[theme.font]);
 
   // ---- top bar: co-branded (sender × recipient) or a plain logo
-  const company = (own.company || '').trim();
+  // Same business-name case as the page text, so the co-brand label and "Made for {{company}}" agree.
+  const company = fixBusinessName((own.company || '').trim());
   const tagline = t(config.brand.tagline);
   if (config.brand.name || tagline || (tpl.intro && company)) {
     const top = h(doc, 'header', 'vp-top');
