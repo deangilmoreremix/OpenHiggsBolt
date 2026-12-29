@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePage } from './context.js';
 import { useTokens } from './components.jsx';
-import { pickReplyMime, replyCapabilities, checkReply, replyClock, replyBaseMime, replyRecorderOptions, REPLY_MAX_SECONDS, REPLY_MIN_SECONDS, REPLY_STOP_BYTES } from '../videoReply.js';
+import { pickReplyMime, replyCapabilities, checkReply, replyClock, replyBaseMime, replyRecorderOptions, REPLY_MAX_SECONDS, REPLY_MIN_SECONDS, REPLY_STOP_BYTES, REPLY_CONSENT_TEXT } from '../videoReply.js';
 
 const camError = (err) => {
   const n = err?.name || '';
@@ -15,6 +15,15 @@ const camError = (err) => {
   if (n === 'NotReadableError') return 'The camera is being used by another app. Close it and try again.';
   return 'Could not start the camera. You can choose a video from your device instead.';
 };
+
+/** Length of a chosen video file in seconds (reads its metadata only), or NaN when the browser cannot read it. */
+const fileDuration = (file) => new Promise((resolve) => {
+  try {
+    const v = document.createElement('video'); const url = URL.createObjectURL(file);
+    const done = (n) => { URL.revokeObjectURL(url); resolve(n); };
+    v.preload = 'metadata'; v.onloadedmetadata = () => done(Number.isFinite(v.duration) ? v.duration : NaN); v.onerror = () => done(NaN); v.src = url;
+  } catch { resolve(NaN); }
+});
 
 export function VideoReply({ heading, subtext, buttonLabel, thanks, askName, askEmail, maxSeconds }) {
   const { handlers, preview } = usePage();
@@ -104,13 +113,15 @@ export function VideoReply({ heading, subtext, buttonLabel, thanks, askName, ask
     }
   };
 
-  const chooseFile = (e) => {
+  const chooseFile = async (e) => {
     const f = e.target.files?.[0]; e.target.value = '';
     if (!f) return;
     setError('');
     const v = checkReply({ size: f.size, type: f.type });
     if (!v.ok) { setError(v.error); return; }
-    keep(f, 0);
+    const secs = await fileDuration(f);
+    if (!Number.isFinite(secs)) { setError('We could not read the length of that video. Try a WebM or MP4 file.'); return; }
+    keep(f, secs);
   };
 
   const retake = () => { setClip(null); setProgress(0); setError(''); setCapNote(''); setPhase('idle'); };
@@ -119,9 +130,10 @@ export function VideoReply({ heading, subtext, buttonLabel, thanks, askName, ask
     e.preventDefault();
     if (!clip || phase === 'sending') return;
     const fd = new FormData(e.currentTarget);
+    if (fd.get('consent') !== 'on') { setError('Please tick the consent box before sending.'); return; }
     setError(''); setPhase('sending'); setProgress(0);
     if (!submissionId.current) submissionId.current = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
-    const res = await (handlers.onVideoReply?.(clip.blob, { name: String(fd.get('name') || ''), email: String(fd.get('email') || ''), submissionId: submissionId.current }, { onProgress: setProgress }) ?? { error: 'Replies are not available on this page.' });
+    const res = await (handlers.onVideoReply?.(clip.blob, { name: String(fd.get('name') || ''), email: String(fd.get('email') || ''), submissionId: submissionId.current, consentText: REPLY_CONSENT_TEXT, durationS: clip.seconds }, { onProgress: setProgress }) ?? { error: 'Replies are not available on this page.' });
     if (res?.error) { setError(res.error); setPhase('review'); return; }
     setPhase('done');
   };
@@ -158,6 +170,7 @@ export function VideoReply({ heading, subtext, buttonLabel, thanks, askName, ask
           {capNote ? <p className="pk-reply-note" role="status">{capNote}</p> : null}
           {askName ? <label className="pk-mini-field"><span className="pk-sr">Your name</span><input name="name" type="text" maxLength={120} placeholder="Your name" autoComplete="name" /></label> : null}
           {askEmail ? <label className="pk-mini-field"><span className="pk-sr">Your email</span><input name="email" type="email" maxLength={200} placeholder="Your email" autoComplete="email" /></label> : null}
+          <label className="pk-mini-field"><input name="consent" type="checkbox" required /> <span>{REPLY_CONSENT_TEXT}</span></label>
           <div className="pk-reply-actions">
             <button type="submit" className="pk-btn pk-btn--primary" aria-disabled={phase === 'sending' || undefined}>{phase === 'sending' ? `Sending… ${Math.round(progress * 100)}%` : 'Send my video'}</button>
             <button type="button" className="pk-btn" disabled={phase === 'sending'} onClick={retake}>Record again</button>

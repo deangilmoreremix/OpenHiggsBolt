@@ -44,7 +44,8 @@ describe('video reply helpers', () => {
   it('keeps a reply path inside its own page folder', () => {
     const uuid = '123e4567-e89b-12d3-a456-426614174000';
     const path = replyPath(PAGE, uuid, 'video/webm;codecs=vp8');
-    expect(path).toBe(`${PAGE}/${uuid}.webm`);
+    expect(path).toBe(`${PAGE}/123e4567e89b12d3a456426614174000.webm`);
+    expect(isReplyPathOf(PAGE, `${PAGE}/${uuid}.webm`)).toBe(true);   // an old-bucket path stays valid
     expect(isReplyPathOf(PAGE, path)).toBe(true);
     expect(isReplyPathOf('otherpage99', path)).toBe(false);
     expect(isReplyPathOf(PAGE, `${PAGE}/../x/${uuid}.webm`)).toBe(false);
@@ -55,25 +56,38 @@ describe('video reply helpers', () => {
 });
 
 const storage = () => {
-  const calls = { upload: [], remove: [], sign: [] };
+  const calls = { upload: [], remove: [], sign: [], rows: [], updates: [], deletes: [], buckets: [] };
   const bucket = {
     upload: async (path, bytes, opts) => { calls.upload.push({ path, size: bytes.length, opts }); return { error: null }; },
     remove: async (paths) => { calls.remove.push(paths); return { error: null }; },
     createSignedUrl: async (path, s) => { calls.sign.push({ path, s }); return { data: { signedUrl: `https://files.test/${path}?t=1` }, error: null }; },
   };
   const recent = [];   // rows the page-rate query sees
-  const from = () => { const q = { select: () => q, eq: () => q, gte: () => q, limit: async () => ({ data: recent, error: null }) }; return q; };
-  return { db: { from, storage: { from: (b) => { calls.bucket = b; return bucket; } } }, calls, recent };
+  const state = { insertError: null };
+  const chain = (done) => { const c = { eq: () => c, then: (res) => res(done) }; return c; };
+  const from = (table) => {
+    const q = {
+      select: () => q, eq: () => q, gte: () => q, contains: () => q,
+      limit: () => ({ then: (res) => res({ data: recent, error: null }), maybeSingle: async () => ({ data: { id: 7 }, error: null }) }),
+      maybeSingle: async () => ({ data: table === 'landing_pages' ? { clerk_user_id: 'user_1' } : null, error: null }),
+      insert: (row) => { calls.rows.push({ table, row }); return { select: () => ({ single: async () => (state.insertError ? { data: null, error: state.insertError } : { data: { id: 'row1' }, error: null }) }) }; },
+      update: (patch) => { calls.updates.push({ table, patch }); return chain({ error: null }); },
+      delete: () => { calls.deletes.push(table); return chain({ error: null }); },
+    };
+    return q;
+  };
+  return { db: { from, storage: { from: (b) => { calls.bucket = b; calls.buckets.push(b); return bucket; } } }, calls, recent, state };
 };
+const REPLY = { consentText: 'I agree', durationS: 12 };
 
 describe('saveVideoReply', () => {
   beforeEach(() => { vi.clearAllMocks(); getPublishedPage.mockResolvedValue({ id: PAGE }); submitLead.mockResolvedValue({ status: 'stored', contactId: null, data: {}, kind: 'lead-form' }); });
 
   it('stores the video privately and saves a lead that carries its path', async () => {
     const { db, calls } = storage();
-    const out = await saveVideoReply(db, PAGE, { bytes: WEBM, mime: 'video/webm;codecs=vp8,opus', name: 'Ann', email: 'ann@example.com', submissionId: 's1' });
-    expect(calls.bucket).toBe('page-responses');
-    expect(calls.upload[0].path).toMatch(new RegExp(`^${PAGE}/[a-f0-9-]{36}\\.webm$`));
+    const out = await saveVideoReply(db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm;codecs=vp8,opus', name: 'Ann', email: 'ann@example.com', submissionId: 's1' });
+    expect(calls.bucket).toBe('page-video-responses');
+    expect(calls.upload[0].path).toMatch(new RegExp(`^${PAGE}/[a-z0-9]{32}\\.webm$`));
     expect(calls.upload[0].opts).toMatchObject({ contentType: 'video/webm', upsert: false });
     const [, pageId, contactId, data, kind] = submitLead.mock.calls[0];
     expect(pageId).toBe(PAGE); expect(contactId).toBeNull(); expect(kind).toBe('lead-form');
@@ -84,7 +98,7 @@ describe('saveVideoReply', () => {
   it('returns the real page id even when the visitor used a custom link name', async () => {
     getPublishedPage.mockResolvedValue({ id: PAGE });
     const { db } = storage();
-    const out = await saveVideoReply(db, 'my-custom-link', { bytes: WEBM, mime: 'video/webm' });
+    const out = await saveVideoReply(db, 'my-custom-link', { ...REPLY, bytes: WEBM, mime: 'video/webm' });
     expect(out.pageId).toBe(PAGE);
     expect(submitLead.mock.calls[0][1]).toBe(PAGE);
   });
@@ -92,35 +106,35 @@ describe('saveVideoReply', () => {
     const { db, calls, recent } = storage();
     for (let i = 0; i < REPLY_PAGE_HOURLY_MAX - 1; i++) recent.push({ data: { [REPLY_KEY]: `${PAGE}/x${i}.webm` } });
     recent.push({ data: { name: 'plain lead, not a reply' } });
-    await saveVideoReply(db, PAGE, { bytes: WEBM, mime: 'video/webm' });     // 29 replies: still room
+    await saveVideoReply(db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm' });     // 29 replies: still room
     recent.push({ data: { [REPLY_KEY]: `${PAGE}/last.webm` } });
-    await expect(saveVideoReply(db, PAGE, { bytes: WEBM, mime: 'video/webm' })).rejects.toMatchObject({ status: 429 });
+    await expect(saveVideoReply(db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm' })).rejects.toMatchObject({ status: 429 });
     expect(calls.upload).toHaveLength(1);
   });
   it('refuses a page that is not published, before storing anything', async () => {
     getPublishedPage.mockResolvedValue(null);
     const { db, calls } = storage();
-    await expect(saveVideoReply(db, PAGE, { bytes: WEBM, mime: 'video/webm' })).rejects.toMatchObject({ status: 404 });
+    await expect(saveVideoReply(db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm' })).rejects.toMatchObject({ status: 404 });
     expect(calls.upload).toEqual([]);
   });
   it('refuses a file that is not really the video type it claims, and one that is too big or the wrong type', async () => {
     const { db, calls } = storage();
     expect(sniffReply(MP4, 'video/mp4')).toBe(true);
     expect(sniffReply(WEBM, 'video/mp4')).toBe(false);
-    await expect(saveVideoReply(db, PAGE, { bytes: new TextEncoder().encode('<script>alert(1)</script>'), mime: 'video/webm' })).rejects.toMatchObject({ code: 'BAD_VIDEO' });
+    await expect(saveVideoReply(db, PAGE, { ...REPLY, bytes: new TextEncoder().encode('<script>alert(1)</script>'), mime: 'video/webm' })).rejects.toMatchObject({ code: 'BAD_VIDEO' });
     await expect(saveVideoReply(db, PAGE, { bytes: WEBM, mime: 'text/html' })).rejects.toMatchObject({ code: 'BAD_VIDEO' });
-    await expect(saveVideoReply(db, PAGE, { bytes: new Uint8Array(REPLY_MAX_BYTES + 1), mime: 'video/webm' })).rejects.toMatchObject({ code: 'TOO_LARGE' });
-    await expect(saveVideoReply(db, PAGE, { bytes: WEBM, mime: 'video/webm', email: 'not-an-email' })).rejects.toMatchObject({ code: 'BAD_EMAIL' });
+    await expect(saveVideoReply(db, PAGE, { ...REPLY, bytes: new Uint8Array(REPLY_MAX_BYTES + 1), mime: 'video/webm' })).rejects.toMatchObject({ code: 'TOO_LARGE' });
+    await expect(saveVideoReply(db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm', email: 'not-an-email' })).rejects.toMatchObject({ code: 'BAD_EMAIL' });
     expect(calls.upload).toEqual([]);
   });
   it('deletes the upload when the lead cannot be saved or is a repeat of an earlier send', async () => {
     const a = storage();
     submitLead.mockRejectedValueOnce(Object.assign(new Error('db'), { status: 500 }));
-    await expect(saveVideoReply(a.db, PAGE, { bytes: WEBM, mime: 'video/webm' })).rejects.toThrow('db');
+    await expect(saveVideoReply(a.db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm' })).rejects.toThrow('db');
     expect(a.calls.remove[0]).toEqual([a.calls.upload[0].path]);
     const b = storage();
     submitLead.mockResolvedValueOnce({ status: 'duplicate', contactId: null, data: {}, kind: 'lead-form' });
-    const out = await saveVideoReply(b.db, PAGE, { bytes: WEBM, mime: 'video/webm', submissionId: 'same' });
+    const out = await saveVideoReply(b.db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm', submissionId: 'same' });
     expect(out.status).toBe('duplicate');
     expect(b.calls.remove[0]).toEqual([b.calls.upload[0].path]);
   });
@@ -129,15 +143,15 @@ describe('saveVideoReply', () => {
     const a = storage();
     a.db.storage.from = () => ({ upload: async () => ({ error: null }), remove: () => { throw new Error('boom'); } });
     submitLead.mockRejectedValueOnce(Object.assign(new Error('db down'), { status: 500 }));
-    await expect(saveVideoReply(a.db, PAGE, { bytes: WEBM, mime: 'video/webm' })).rejects.toThrow('db down');
+    await expect(saveVideoReply(a.db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm' })).rejects.toThrow('db down');
     const b = storage();
     b.db.storage.from = () => ({ upload: async () => ({ error: null }), remove: async () => ({ error: { message: 'nope' } }) });
     submitLead.mockResolvedValueOnce({ status: 'duplicate', contactId: null, data: {}, kind: 'lead-form' });
-    await expect(saveVideoReply(b.db, PAGE, { bytes: WEBM, mime: 'video/webm' })).resolves.toMatchObject({ status: 'duplicate' });
+    await expect(saveVideoReply(b.db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm' })).resolves.toMatchObject({ status: 'duplicate' });
     const c = storage();
     const removed = [];
     c.db.storage.from = () => ({ upload: async () => { throw new Error('network'); }, remove: async (p) => { removed.push(p); return { error: null }; } });
-    await expect(saveVideoReply(c.db, PAGE, { bytes: WEBM, mime: 'video/webm' })).rejects.toMatchObject({ code: 'UPLOAD_FAILED' });
+    await expect(saveVideoReply(c.db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm' })).rejects.toMatchObject({ code: 'UPLOAD_FAILED' });
     expect(removed).toHaveLength(1);
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
@@ -259,5 +273,57 @@ describe('signVideoReply', () => {
     getOwnedPage.mockRejectedValueOnce(Object.assign(new Error('nf'), { status: 404 }));
     await expect(signVideoReply(db, 'someone_else', PAGE, path)).rejects.toMatchObject({ status: 404 });
     expect(calls.sign).toEqual([]);
+  });
+});
+
+describe('unified reply store (page-video-responses + landing_page_video_responses)', () => {
+  beforeEach(() => { vi.clearAllMocks(); getPublishedPage.mockResolvedValue({ id: PAGE }); submitLead.mockResolvedValue({ status: 'stored', contactId: 'c1', data: {}, kind: 'lead-form' }); });
+  const send = (db, extra = {}) => saveVideoReply(db, PAGE, { ...REPLY, bytes: WEBM, mime: 'video/webm', name: 'Ann', submissionId: 'sub_12345', attribution: { utm_campaign: 'spring' }, ...extra });
+
+  it('writes the shared row: owner, consent, duration, size, retry key, attribution; then links personal link and lead', async () => {
+    const { db, calls } = storage();
+    await send(db, { contactId: 'c1' });
+    const { table, row } = calls.rows[0];
+    expect(table).toBe('landing_page_video_responses');
+    expect(row).toMatchObject({ page_id: PAGE, clerk_user_id: 'user_1', storage_path: calls.upload[0].path, mime: 'video/webm', duration_s: 12, size_bytes: WEBM.length, consent_text: 'I agree', submission_id: 'sub_12345', attribution: { utm_campaign: 'spring' } });
+    expect(row.consent_at).toEqual(expect.any(String));
+    expect(calls.updates.find((u) => u.table === 'landing_page_video_responses').patch).toEqual({ contact_id: 'c1', lead_id: 7 });
+  });
+  it('refuses a reply with no consent wording or no usable duration, storing nothing', async () => {
+    const { db, calls } = storage();
+    await expect(send(db, { consentText: '' })).rejects.toMatchObject({ code: 'CONSENT_REQUIRED' });
+    await expect(send(db, { durationS: 0 })).rejects.toMatchObject({ code: 'BAD_DURATION' });
+    await expect(send(db, { durationS: 400 })).rejects.toMatchObject({ code: 'TOO_LONG' });
+    expect(calls.upload).toEqual([]); expect(calls.rows).toEqual([]);
+  });
+  it('a repeated send (same retry key) stores nothing new: the file is removed and no lead is written', async () => {
+    const { db, calls, state } = storage();
+    state.insertError = { code: '23505' };
+    const out = await send(db);
+    expect(out.status).toBe('duplicate');
+    expect(calls.remove[0]).toEqual([calls.upload[0].path]);
+    expect(submitLead).not.toHaveBeenCalled();
+  });
+  it('removes the row and the file when the lead cannot be saved', async () => {
+    const { db, calls } = storage();
+    submitLead.mockRejectedValueOnce(Object.assign(new Error('db'), { status: 500 }));
+    await expect(send(db)).rejects.toThrow('db');
+    expect(calls.deletes).toContain('landing_page_video_responses');
+    expect(calls.remove[0]).toEqual([calls.upload[0].path]);
+  });
+  it('the owner is signed from the new bucket for new paths and from the legacy bucket for old uuid paths', async () => {
+    getOwnedPage.mockResolvedValue({ id: PAGE });
+    const a = storage();
+    await signVideoReply(a.db, 'user_1', PAGE, `${PAGE}/${'a1b2c3d4'.repeat(4)}.webm`);
+    expect(a.calls.buckets).toEqual(['page-video-responses']);
+    const b = storage();
+    await signVideoReply(b.db, 'user_1', PAGE, `${PAGE}/123e4567-e89b-12d3-a456-426614174000.mp4`);
+    expect(b.calls.buckets).toEqual(['page-responses']);
+  });
+  it('deleting a page sweeps both buckets', async () => {
+    const seen = [];
+    const db = { storage: { from: (b) => { seen.push(b); return { list: async () => ({ data: [], error: null }), remove: async () => ({ error: null }) }; } } };
+    await removePageReplies(db, PAGE);
+    expect(seen).toEqual(['page-video-responses', 'page-responses']);
   });
 });

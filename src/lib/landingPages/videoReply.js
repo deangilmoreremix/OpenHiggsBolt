@@ -10,7 +10,13 @@ export const REPLY_KEY = 'VIDEO REPLY';
 export const REPLY_MAX_BYTES = 25 * 1024 * 1024;
 export const REPLY_MAX_SECONDS = 120;
 export const REPLY_MIN_SECONDS = 1;
-export const REPLY_BUCKET = 'page-responses';
+/** The ONE store for new replies, shared with remix-new-editor: private bucket + table `landing_page_video_responses`. */
+export const REPLY_BUCKET = 'page-video-responses';
+export const REPLY_TABLE = 'landing_page_video_responses';
+/** The older private bucket. Read-only: replies already stored there stay playable for the owner, nothing new is written. */
+export const REPLY_LEGACY_BUCKET = 'page-responses';
+/** The consent wording stored with a reply when the page does not set its own (same text as remix-new-editor). */
+export const REPLY_CONSENT_TEXT = 'I agree that the page owner may watch and keep this video to reply to me.';
 /** Recorder settings chosen so a take at the longest length (2 min) stays near 23.5 MB: under REPLY_MAX_BYTES. */
 export const REPLY_VIDEO_BPS = 1_500_000;
 export const REPLY_AUDIO_BPS = 64_000;
@@ -36,6 +42,8 @@ export const REPLY_FIELDS = {
   message: { header: 'X-Reply-Message', max: 400 },
   submissionId: { header: 'X-Reply-Submission', max: 80 },
   session: { header: 'X-Reply-Session', max: 64 },
+  consent: { header: 'X-Reply-Consent', max: 500 },       // the wording the visitor agreed to; no wording = no consent = refused
+  duration: { header: 'X-Reply-Duration', max: 8 },        // seconds, one decimal
 };
 export const REPLY_ATTRIBUTION_HEADER = 'X-Reply-Attribution';
 /** Longest attribution JSON (characters) that is sent. Fields are DROPPED to fit; the JSON text is never cut. */
@@ -134,14 +142,19 @@ export function checkReply({ size, type, seconds } = {}) {
 }
 
 const PAGE_ID = /^[A-Za-z0-9_-]{6,64}$/;
-const FILE = /^[a-f0-9-]{36}\.(webm|mp4)$/;
+const FILE = /^[a-z0-9]{8,32}\.(webm|mp4)$/;              // new store: <pageId>/<random>.<ext> (same shape remix-new-editor writes)
+const LEGACY_FILE = /^[a-f0-9-]{36}\.(webm|mp4)$/;        // old bucket: <pageId>/<uuid>.<ext>
 /** Storage path of a reply: one folder per page, so a reply can never be read through another page's lead. */
-export const replyPath = (pageId, uuid, mime) => `${pageId}/${uuid}.${replyExtension(mime)}`;
+export const replyPath = (pageId, uuid, mime) => `${pageId}/${String(uuid).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 32)}.${replyExtension(mime)}`;
+/** True when `path` is an old-bucket path (a dashed uuid file name). Such a file is read from REPLY_LEGACY_BUCKET. */
+export const isLegacyReplyPath = (path) => LEGACY_FILE.test(String(path || '').split('/')[1] || '');
+/** The bucket a stored path lives in. */
+export const replyBucketOf = (path) => (isLegacyReplyPath(path) ? REPLY_LEGACY_BUCKET : REPLY_BUCKET);
 /** True when `path` is a well-formed reply path of exactly this page (what the owner-playback route accepts). */
 export function isReplyPathOf(pageId, path) {
   const s = String(path || '');
   const i = s.indexOf('/');
-  return PAGE_ID.test(String(pageId || '')) && i > 0 && s.slice(0, i) === pageId && FILE.test(s.slice(i + 1));
+  return PAGE_ID.test(String(pageId || '')) && i > 0 && s.slice(0, i) === pageId && (FILE.test(s.slice(i + 1)) || LEGACY_FILE.test(s.slice(i + 1)));
 }
 
 /** mm:ss label for the recording timer. */

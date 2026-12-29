@@ -32,7 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const f = parseReplyHeaders((name) => req.headers.get(name))
     const saved = await saveVideoReply(db, id, {
       bytes, mime: req.headers.get('content-type') || '',
-      contactId: f.contactId || null, name: f.name, email: f.email, message: f.message, submissionId: f.submissionId, attribution: f.attribution,
+      contactId: f.contactId || null, consentText: f.consent, durationS: Number(f.duration), name: f.name, email: f.email, message: f.message, submissionId: f.submissionId, attribution: f.attribution,
     })
     if (saved.status === 'stored') {
       // The key in the URL may be a custom link name; everything after the save uses the real page id.
