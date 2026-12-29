@@ -34,7 +34,7 @@ Rebuild of the v2.5 master (847.7 s) with no gaps, no replays, and b-roll that m
 - Timing: the master's audio carries ~0.36% more samples per picture second than its picture. The earlier v3 file hid a ~1.7 s mismatch by squeezing audio timestamps at ~96 overlaps. The anchor narration is now tempo-matched piece by piece (max x1.0108), so audio and picture agree without overlaps.
 - Recipes (about 563-567 s): a 4.4 s blank page under narration is replaced by a held clean Recipes grid; three Recipes b-roll clips now start at 646.0 s of the master.
 - Result: 764.6 s, 22,938 frames, 48,596,553 bytes. Dark app screens remain in SmartDownloader (38 s, 71 s, 493-509 s, 545 s): loading/empty UI states, not recording failures.
-- The per-line review (`line-review.md`) predates this update and used decode positions that sat up to 1.65 s off the picture after the anchor. It is superseded; a corrected re-review covered lines 33-92 and found weak: 36, 39, 42, 48, 49 (narration announces a studio a few seconds before the picture reaches it), plus the previously listed weak lines.
+- The per-line review (`line-review.md`) was redone on 2026-12-29 from the shipped file: 92 lines, 68 match, 24 weak, none wrong. The earlier review is replaced.
 
 ## Update 2026-12-27 (b-roll pass): four weak anchor lines fixed
 Picture-only holds of the footage each line describes, replacing wrong start screens and flashes (narration untouched; narration length still 470.133 s, no overlaps):
