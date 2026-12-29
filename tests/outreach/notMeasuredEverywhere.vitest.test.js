@@ -13,7 +13,7 @@ vi.mock('../../apps/video-outreach/src/lib/editor/publish/publishClient.js', () 
 }));
 vi.mock('../../apps/video-outreach/src/lib/hybrid-supabase.js', () => {
   const rows = [{ id: 'v1', title: 'Loaded', updated_at: '2026-12-01', campaign: { name: 'Loaded', contacts: 3 } }, { id: 'v2', title: 'Failed', updated_at: '2026-12-02', campaign: { name: 'Failed', contacts: 5 } }, { id: 'v3', title: 'Empty', updated_at: '2026-12-03', campaign: { name: 'Empty', contacts: 1 } }];
-  const q = { select: () => q, eq: () => q, order: () => q, limit: async () => ({ data: rows, error: null }) };
+  const q = { select: () => q, eq: () => q, order: () => q, limit: async () => ({ data: globalThis.__voRows ?? rows, error: null }) };
   return { supabase: { supabase: { from: () => q }, refreshUserHeader: async () => {} } };
 });
 
@@ -21,7 +21,7 @@ import { OutreachStudio } from '../../apps/video-outreach/src/components/Outreac
 import { saveToLibrary } from '../../apps/video-outreach/src/lib/outreach/draft.js';
 import { isMeasured, measuredText, summarizeLoaded, combineMeasured, ownGet, dataMap, NOT_MEASURED } from '../../apps/video-outreach/src/lib/outreach/campaignStats.js';
 import { renderProspectTable } from '../../apps/video-outreach/src/components/outreach/ProspectTable.js';
-import { renderEngagementCard } from '../../apps/video-outreach/src/components/outreach/CampaignInsights.js';
+import { renderBulkCard, renderEngagementCard } from '../../apps/video-outreach/src/components/outreach/CampaignInsights.js';
 import { reportRows, reportCsv, reportTotals, mapEngagement, countText, campaignsForReport, compareCampaigns, rateText } from '../../apps/video-outreach/src/lib/outreach/engagementReport.js';
 import { recomputeEngagement, reconcileEngagement } from '../../apps/video-outreach/src/lib/outreach/engagementReconcile.js';
 import { buildEngagement, rankEngagement, engagementCsv } from '../../apps/video-outreach/src/lib/outreach/engagement.js';
@@ -29,6 +29,11 @@ import { buildEngagement, rankEngagement, engagementCsv } from '../../apps/video
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
 describe('the shared rule', () => {
+  it('whitespace-only, hex and exponent strings are not measured; "0" and plain decimals are', () => {
+    expect(['   ', '\t', '0x10', '1e3', '0b1', 'N/A', '—', '1,5'].map(isMeasured)).toEqual(Array(8).fill(false));
+    expect(['0', '12', '-3.5', '.5', 7, 0].map(isMeasured)).toEqual(Array(6).fill(true));
+    expect(measuredText('   ')).toBe(NOT_MEASURED);
+  });
   it('measured means a finite number (0 included); null, undefined, "", NaN, text and booleans are not measured', () => {
     expect([0, '0', 5].map(isMeasured)).toEqual([true, true, true]);
     expect([null, undefined, '', NaN, 'x', true, false].map(isMeasured)).toEqual([false, false, false, false, false, false, false]);
@@ -86,7 +91,24 @@ describe('Campaigns step in the mounted studio: library cards, totals, reach car
   });
 });
 
+describe('readiness card: only a measured number renders as a value', () => {
+  it('the Average tile is a number with a % unit, never free text', () => {
+    const c = renderBulkCard({ draft: {}, contacts: [], links: [], stage: 30, setStage() {}, downloadText() {} });
+    const tiles = [...c.querySelectorAll('div')].filter((d) => d.children.length === 2 && d.children[1].textContent === 'Average');
+    expect(tiles[0].children[0].textContent).toBe('0%');
+  });
+});
+
 describe('every campaign unloaded: totals and reach say Not measured, not 0', () => {
+  it('with no saved campaigns the reach card says so, not that numbers failed to load', async () => {
+    document.body.innerHTML = ''; localStorage.clear(); globalThis.window.Clerk = { user: { id: 'u1' } }; globalThis.__voRows = [];
+    try {
+      const root = OutreachStudio(); document.body.appendChild(root);
+      await tick(100); await tick(100);
+      const reach = root.querySelector('[data-outreach-reach]').textContent;
+      expect(reach).toContain('No campaigns yet.'); expect(reach).not.toMatch(/have not loaded/);
+    } finally { delete globalThis.__voRows; }
+  });
   it('combined.watched / clicks are null and display as Not measured', () => {
     const c = combineMeasured([null, null]);
     expect([c.watched, c.clicks].map(measuredText)).toEqual([NOT_MEASURED, NOT_MEASURED]);

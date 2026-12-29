@@ -4938,6 +4938,7 @@ export function OutreachStudio() {
     card2.setAttribute('data-outreach-reach', '');
     card2.appendChild(el('div', 'text-sm font-bold', 'How far prospects watched'));
     // No campaign has loaded numbers: this is "Not measured", not "nobody opened their link".
+    if (!t.totalCampaigns) { card2.appendChild(el('p', 'text-xs text-white/55', 'No campaigns yet.')); return card2; }
     if (!t.measuredCampaigns) { card2.appendChild(el('p', 'text-xs text-white/55', `${NOT_MEASURED}: the numbers for ${t.totalCampaigns === 1 ? 'a campaign have' : 'your campaigns have'} not loaded.`)); return card2; }
     if (!t.opened && !t.watched) { card2.appendChild(el('p', 'text-xs text-white/55', 'Appears once prospects open their links.')); return card2; }
     if (!t.hasProgress) { card2.appendChild(el('p', 'text-xs text-white/55', 'How far each prospect watched is not available for this account yet.')); }

@@ -19,7 +19,7 @@ const shell = (title, sub, attr) => {
   return card;
 };
 // A null value is "Not measured" (the shared text); a real 0 shows as 0. `sub` carries the denominator ("of 12 prospects").
-const stat = (label, value, sub) => { const d = el('div', 'rounded-xl border border-white/10 px-3 py-2'); const ok = isMeasured(value) || (typeof value === 'string' && value !== ''); d.append(el('div', ok ? 'text-lg font-extrabold tabular-nums' : 'text-sm font-bold text-white/60', ok ? String(value) : NOT_MEASURED), el('div', 'text-[11px] text-white/50', label)); if (sub && ok) d.appendChild(el('div', 'text-[10px] text-white/40', sub)); return d; };
+const stat = (label, value, sub, unit = '') => { const d = el('div', 'rounded-xl border border-white/10 px-3 py-2'); const ok = isMeasured(value); d.append(el('div', ok ? 'text-lg font-extrabold tabular-nums' : 'text-sm font-bold text-white/60', ok ? `${value}${unit}` : NOT_MEASURED), el('div', 'text-[11px] text-white/50', label)); if (sub && ok) d.appendChild(el('div', 'text-[10px] text-white/40', sub)); return d; };
 const BAND_TONE = { none: 'text-white/40', low: 'text-white/70', medium: 'text-amber-300', high: 'text-emerald-300' };
 
 /**
@@ -139,7 +139,7 @@ export function renderBulkCard(o) {
   head.append(sel, el('span', '', plan.deferred.length ? `${plan.deferred.length} more wait for the next stage (${plan.nextStage}).` : 'Everyone fits in this stage.'));
   card.appendChild(head);
   const grid = el('div', 'grid grid-cols-2 gap-2 sm:grid-cols-4');
-  [['Ready', sum.ready], ['Missing something', sum.partial], ['Blocked', sum.blocked], ['Average', `${sum.averageScore}%`]].forEach(([l, v]) => grid.appendChild(stat(l, v)));
+  [['Ready', sum.ready], ['Missing something', sum.partial], ['Blocked', sum.blocked], ['Average', sum.averageScore, '', '%']].forEach(([l, v, sub, unit]) => grid.appendChild(stat(l, v, sub, unit)));
   card.appendChild(grid);
   const bars = el('div', 'flex flex-wrap gap-1.5 text-[11px]');
   READINESS_FIELDS.forEach((f) => bars.appendChild(el('span', `rounded-full border px-2 py-0.5 ${sum.byField[f] === sum.total && sum.total ? 'border-emerald-400/30 text-emerald-200' : 'border-white/15 text-white/60'}`, `${f}: ${sum.byField[f]}/${sum.total}`)));

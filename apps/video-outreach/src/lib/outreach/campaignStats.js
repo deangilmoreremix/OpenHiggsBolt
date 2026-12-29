@@ -9,7 +9,9 @@ const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 // the prospect rows, the engagement report and (as a blank cell) the CSV exports. A real 0 is measured and shows as 0; null/undefined/''
 // (not loaded, failed to load, not recorded) is not measured and never turns into 0. A rate with no denominator keeps its own "—".
 export const NOT_MEASURED = 'Not measured';
-export const isMeasured = (v) => v !== null && v !== undefined && v !== '' && typeof v !== 'boolean' && Number.isFinite(Number(v));
+// A number, or a plain decimal string ('0', '12', '-3.5'). Whitespace-only text, hex ('0x10') and exponent ('1e3') strings are not measured.
+const DECIMAL = /^[-+]?(\d+\.?\d*|\.\d+)$/;
+export const isMeasured = (v) => (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' && DECIMAL.test(v));
 export const measuredText = (v) => (isMeasured(v) ? String(v) : NOT_MEASURED);
 /** Read a map keyed by DATA (contact, campaign or session ids): own keys only, so "constructor" or "__proto__" is never an inherited member. */
 export const ownGet = (map, key) => {
