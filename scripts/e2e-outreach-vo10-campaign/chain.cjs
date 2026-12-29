@@ -96,7 +96,9 @@ exports.run = async function chain(c) {
     check('one speech request per prospect (no duplicates); only the forced ones were refused', dl.tts === N && new Set(log.tts.slice(c0.tts)).size === N && dl.ttsOk === N - f.length, JSON.stringify(dl));
     const spoken = log.ttsOk.slice(c0.ttsOk);
     check('each greeting spoke that prospect\'s own approved product and business, and no price', spoken.every((x) => { const k = Number((/Hi Pat(\d+),/.exec(x) || [])[1]); return x.includes(`Gadget ${k}`) && x.includes(`Standin Biz ${k}`) && !/\$\d/.test(x); }), spoken.slice(0, 2).join(' | '));
-    check('a website background was captured once per distinct site, not per contact twice', new Set(log.shots).size === log.shots.length && log.shots.length >= 1 && log.shots.length <= N, `${log.shots.length} captures for ${N} prospects`);
+    const siteOf = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return String(u || ''); } };
+    const wantSites = new Set(contacts.map((c) => siteOf(c.website))); const gotSites = new Set(log.shots.map(siteOf));
+    check('a website background was captured once per distinct site (every expected website, none twice)', new Set(log.shots).size === log.shots.length && wantSites.size === N && [...wantSites].every((w) => gotSites.has(w)), `${log.shots.length} captures, ${[...wantSites].filter((w) => !gotSites.has(w)).length} of ${wantSites.size} expected websites missing`);
     const links = d.campaign.links; const thumbs = links.map((l) => l.thumbnailUrl);
     check('every prospect has their own https thumbnail address (distinct)', thumbs.every((u) => /^https:\/\//.test(u || '')) && new Set(thumbs).size === N, `${thumbs.filter(Boolean).length} thumbs, ${new Set(thumbs).size} distinct`);
     check('nothing was sent: no email/send request left the machine', !s.state.requests.some((u) => /send|smtp|mailto|gmail/i.test(u) && !/sb\.standin|127\.0\.0\.1|host\.standin/.test(u)));
@@ -107,12 +109,15 @@ exports.run = async function chain(c) {
   // ------------------------------------------------------------------ 4. human review of every prospect
   await step('4 review approval (human)', async () => {
     const rowsEl = F().locator('[data-outreach-review-row]');
-    check('the review table lists every prospect', (await rowsEl.count()) >= Math.min(N, 25) || N > 25, String(await rowsEl.count()));
+    for (let k = 0; k < 20 && (await F().locator('[data-outreach-review-more]').count()); k++) { await F().locator('[data-outreach-review-more]').first().click(); await sleep(200); } // the table shows 100 at a time
+    const shownIds = await rowsEl.evaluateAll((els) => els.map((e) => e.getAttribute('data-outreach-review-row')));
+    check('the review table lists every prospect (each id once)', shownIds.length === N && new Set(shownIds).size === N && contacts.every((c) => shownIds.includes(String(c.id))), `${shownIds.length} rows for ${N} prospects`);
     const btn = F().locator('button:has-text("Approve all ready")').first(); const label = await btn.innerText();
     await btn.scrollIntoViewIfNeeded(); await btn.click(); await sleep(600);
-    const d = await draftOf(); const approved = Object.values(d.research || {}).filter((r) => r.review?.decision === 'approved').length;
+    const d = await draftOf(); const approvedIds = Object.entries(d.research || {}).filter(([, r]) => r.review?.decision === 'approved').map(([id]) => id).sort(); const approved = approvedIds.length;
+    const wantApproved = contacts.map((c) => String(c.id)).filter((id) => !f.some((i) => 'p' + i === id)).sort();
     note('approve-all label', label); note('approved after click', approved);
-    check('approve-all approves the prospects that were ready and leaves the rest (a failed voice is not "ready")', approved >= N - f.length - 1 && approved <= N, `${approved} approved, label "${label}"`);
+    check('approve-all approves exactly the prospects that were ready; the forced voice failures stay unapproved', JSON.stringify(approvedIds) === JSON.stringify(wantApproved), `${approved} approved (expected ${wantApproved.length}), label "${label}"`);
     ST.approved = approved;
   });
 
@@ -291,7 +296,10 @@ exports.run = async function chain(c) {
   // ------------------------------------------------------------------ 12. reload the project: everything must still be there
   await step('12 project reload', async () => {
     const before = await draftOf(); const snap = (d) => JSON.stringify({ n: d.contacts.length, pages: d.contacts.map((c) => c.page?.pageId + '|' + c.page?.status), links: d.campaign.links.map((l) => l.contactId + l.link + (l.thumbnailUrl || '')), appr: Object.keys(d.pageReview || {}).filter((k) => d.pageReview[k].approvedAt).sort(), res: Object.keys(d.research || {}).length });
-    const a = snap(before); await L.reopen(s); await sleep(1000); const after = await draftOf();
+    const profiles = () => F().evaluate(() => { const c = JSON.parse(localStorage.getItem('outreach-research-cache-v1') || '{}'); const d = JSON.parse(localStorage.getItem('outreach-draft-v1') || '{}'); return Object.entries(d.research || {}).filter(([, r]) => r.snapshot?.ref && c[r.snapshot.ref]?.profile).map(([id]) => id).sort(); });
+    const profBefore = await profiles();
+    const a = snap(before); await L.reopen(s); await sleep(1000); const after = await draftOf(); const profAfter = await profiles();
+    check('after reload: every researched prospect\'s cached profile still resolves (not only the research records)', profBefore.length === N && JSON.stringify(profAfter) === JSON.stringify(profBefore), `${profBefore.length} before, ${profAfter.length} after, of ${N}`);
     check('after reload: contacts, page links, thumbnails, ticks and research are all still there', snap(after) === a, 'differs');
     check('after reload: the campaign is still the published one with the same id', after.campaign.id === before.campaign.id, '');
     await L.gotoStep(s, 'Generate & share'); await sleep(800);

@@ -57,7 +57,8 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     getContacts: () => draft().contacts || [],
   });
   // The businesses this campaign uses are the last to be dropped when the shared store is full (store.js), so a bigger campaign never loses its own profiles first.
-  store.protect?.(() => Object.values(draft().research || {}).map((x) => x?.snapshot?.ref).filter(Boolean));
+  // A business being read has no snapshot.ref until it finishes, so its identity is protected too: a new profile is never dropped the moment it is saved.
+  store.protect?.(() => Object.values(draft().research || {}).flatMap((x) => [x?.snapshot?.ref, x?.identity]).filter(Boolean));
   // Approved facts reach every {{token}} (greeting, email, thumbnail) so the written and the spoken text agree.
   registerTokenSource((c) => researchValues(draft().research?.[String(c?.id)], { now: now() }).values);
   // The pictures and colour you chose for each prospect travel in that prospect's own link (used by the video scenes and the page).
@@ -393,8 +394,9 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     if (state.message) root.appendChild(el('p', 'text-xs text-amber-200', state.message));
 
     // Readiness for the chosen script (real counts from the records).
-    const tpl = SCRIPT_TEMPLATES[state.template] || SCRIPT_TEMPLATES.intro; const rc = readinessCounts(contacts, d.research, tpl.text, { now: now() });
-    const lostCount = contacts.filter((x) => lostProfile(x.id)).length;
+    const tpl = SCRIPT_TEMPLATES[state.template] || SCRIPT_TEMPLATES.intro; const lostIds = new Set(contacts.filter((x) => lostProfile(x.id)).map((x) => String(x.id))); const lostCount = lostIds.size;
+    // Prospects whose stored profile is gone are counted ONCE, as needing research again, never also as ready or partial.
+    const rc = readinessCounts(contacts.filter((x) => !lostIds.has(String(x.id))), d.research, tpl.text, { now: now() });
     const dash = el('p', 'text-xs text-white/60', `${rc.ready} ready · ${rc.partial} missing something · ${rc.notStarted} not researched · ${rc.blocked} failed or blocked (for the “${tpl.label}” script). ${counts.running + counts.queued} reading now.${lostCount ? ` ${lostCount} need${lostCount === 1 ? 's' : ''} research again (the stored result is no longer on this device).` : ''}`);
     dash.setAttribute('data-outreach-research-counts', ''); root.appendChild(dash);
     // Preview every prospect's message (nothing is sent, nothing is changed): lines that need a missing detail are left out for that prospect.

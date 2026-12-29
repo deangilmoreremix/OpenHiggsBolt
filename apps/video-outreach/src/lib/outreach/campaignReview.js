@@ -129,8 +129,8 @@ export function safetyPlan({ count, sites = 0, greetings = 0, personal = true, l
       'QUICK_BATCH / ENABLED_BATCH / MAX_PARALLEL in research/state.js and runner.js');
     add('profiles', 'Business profiles kept on this device', `${Math.min(sites, MAX_ENTRIES)} of ${MAX_ENTRIES}`, sites > MAX_ENTRIES ? 'warn' : 'ok',
       sites > MAX_ENTRIES
-        ? `This browser keeps up to ${MAX_ENTRIES} business profiles (and no more than ${Math.round(MAX_BYTES / 1e6)} MB). With ${sites} businesses the ones this campaign does not use are dropped first, then the oldest; a prospect whose profile was dropped shows "Needs research again" and is read again when you research it. What you approved stays on each prospect (and in your account when you are signed in).`
-        : `Every business profile fits in this browser’s store (up to ${MAX_ENTRIES} profiles, ${Math.round(MAX_BYTES / 1e6)} MB; a very large profile can use up the space sooner, and then the prospect shows "Needs research again").`,
+        ? `This browser keeps up to ${MAX_ENTRIES} business profiles (and no more than ${MAX_BYTES / 1e6} MB). With ${sites} businesses the ones this campaign does not use are dropped first, then the oldest; a prospect whose profile was dropped shows "Needs research again" and is read again when you research it. What you approved stays on each prospect (and in your account when you are signed in).`
+        : `Every business profile fits in this browser’s store (up to ${MAX_ENTRIES} profiles, ${MAX_BYTES / 1e6} MB; a very large profile can use up the space sooner, and then the prospect shows "Needs research again").`,
       'MAX_ENTRIES and MAX_BYTES in research/store.js');
   }
   if (personal && greetings > 0) {

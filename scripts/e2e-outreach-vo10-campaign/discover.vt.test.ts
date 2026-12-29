@@ -60,7 +60,7 @@ describe(`stage 0: discovery of ${N} made-up businesses (stand-in Overpass + Nom
     expect(attributionRows(csv), 'OSM leads + attribution on: one credit row').toBe(1)
     expect(attributionRows(csvNoOsm), 'no OSM lead: no credit row').toBe(0)
     expect(attributionRows(csvOff), 'attribution off (default): none').toBe(0)
-    fs.writeFileSync(path.join(OUT, 'contacts.json'), JSON.stringify(contacts, null, 1))
+    fs.writeFileSync(path.join(OUT, `contacts-${N}.json`) /* the file driver.cjs reads */, JSON.stringify(contacts, null, 1))
     fs.writeFileSync(path.join(OUT, 'leads.csv'), csv)
     fs.writeFileSync(path.join(OUT, 'stage0.json'), JSON.stringify({ n: N, searches, overpassRequests: ov.length, nominatimRequests: nm.length, maxInFlight, secs, overpassGapsMs: gaps(ov), nominatimGapsMs: gaps(nm), userAgentSample: OSM_USER_AGENT, csvAttributionRows: { osm: attributionRows(csv), nonOsm: attributionRows(csvNoOsm), off: attributionRows(csvOff) }, resultLimitPerQuery: OVERPASS_RESULT_LIMIT }, null, 1))
   })

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // VO-10 campaign verification: a CONTROLLED campaign of N made-up prospects through the built Video Outreach studio (real headless Chromium) and the real Video Pages
 // server code, with every external service a STAND-IN (speech, Supabase storage/rows, research worker, site screenshots, page database, page host). Nothing real is contacted.
-//   CAMPAIGN_N=5|30|100 CAMPAIGN_OUT=<dir with contacts.json from discover.vt.test.ts> BASE=http://127.0.0.1:<port serving the studio build> OV_ASSETS=<dir with v.webm,logo.png>
+//   CAMPAIGN_N=5|30|100 CAMPAIGN_OUT=<dir with contacts-N.json, written by discover.vt.test.ts> BASE=http://127.0.0.1:<port serving the studio build> OV_ASSETS=<dir with v.webm,logo.png>
 //   npx vitest run -c scripts/e2e-outreach-vo10-campaign/vitest.config.ts campaign
 import { describe, it, vi } from 'vitest'
 import { createRequire } from 'node:module'

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createResearchStore, STORE_KEY, MAX_ENTRIES, MAX_BYTES } from '../../../apps/video-outreach/src/lib/outreach/research/store.js'
+import { createResearchStore, STORE_KEY, MAX_ENTRIES, MAX_BYTES, utf8Length } from '../../../apps/video-outreach/src/lib/outreach/research/store.js'
 import { registerTokenSource, contactValues, defaultDraft, loadDraft, fillTemplate } from '../../../apps/video-outreach/src/lib/outreach/draft.js'
 import { needsResearchAgain } from '../../../apps/video-outreach/src/lib/outreach/research/state.js'
 import { researchValues } from '../../../apps/video-outreach/src/lib/outreach/research/personalize.js'
@@ -52,7 +52,7 @@ describe('shared research store', () => {
     const big = (i: number) => ({ fetchedAt: at(i), profile: { pad: 'x'.repeat(100_000) } }) // 100 KB each: about 30 fit
     st.protect(() => ['s0.example'])
     for (let i = 0; i < 60; i++) st.set(`s${i}.example`, big(i))
-    expect(s.m[STORE_KEY].length).toBeLessThanOrEqual(MAX_BYTES)
+    expect(utf8Length(s.m[STORE_KEY])).toBeLessThanOrEqual(MAX_BYTES)
     expect(st.keys().length).toBeGreaterThan(20); expect(st.keys().length).toBeLessThan(40)
     expect(st.get('s0.example')).not.toBeNull(); expect(st.get('s1.example')).toBeNull(); expect(st.get('s59.example')).not.toBeNull()
   })
@@ -60,7 +60,36 @@ describe('shared research store', () => {
     const s = memory(); const st = createResearchStore(s as never)
     const keys = Array.from({ length: 40 }, (_, i) => `s${i}.example`); st.protect(keys)
     for (let i = 0; i < 40; i++) st.set(keys[i], { fetchedAt: at(i), profile: { pad: 'x'.repeat(100_000) } })
-    expect(s.m[STORE_KEY].length).toBeLessThanOrEqual(MAX_BYTES); expect(st.get('s39.example')).not.toBeNull(); expect(st.get('s0.example')).toBeNull()
+    expect(utf8Length(s.m[STORE_KEY])).toBeLessThanOrEqual(MAX_BYTES); expect(st.get('s39.example')).not.toBeNull(); expect(st.get('s0.example')).toBeNull()
+  })
+  it('counts real UTF-8 bytes, not characters', () => {
+    expect(utf8Length('abc')).toBe(3); expect(utf8Length('é')).toBe(2); expect(utf8Length('€')).toBe(3); expect(utf8Length('😀')).toBe(4)
+    expect(MAX_BYTES).toBe(2_500_000)
+    const s = memory(); const st = createResearchStore(s as never)
+    for (let i = 0; i < 30; i++) st.set(`s${i}.example`, { fetchedAt: at(i), profile: { pad: '€'.repeat(100_000) } }) // 300 KB in bytes, 100 K characters
+    expect(utf8Length(s.m[STORE_KEY])).toBeLessThanOrEqual(MAX_BYTES); expect(st.keys().length).toBeLessThanOrEqual(8)
+  })
+  it('skips an entry that does not fit instead of stopping there, and always keeps the newest', () => {
+    const s = memory(); const st = createResearchStore(s as never)
+    st.set('a.example', { fetchedAt: at(1), profile: { pad: 'x'.repeat(1_000_000) } })
+    st.set('b.example', { fetchedAt: at(2), profile: { pad: 'x'.repeat(1_000_000) } })
+    st.set('c.example', { fetchedAt: at(3), profile: { pad: 'x'.repeat(1_000_000) } }) // a, b, c cannot all fit: the oldest goes
+    expect(st.keys().sort()).toEqual(['b.example', 'c.example'])
+    st.protect(() => ['b.example'])
+    st.set('d.example', { fetchedAt: at(4), profile: { pad: 'x'.repeat(1_400_000) } }) // too big beside b: b (protected) stays, d (just written) stays, c is skipped
+    st.set('e.example', { fetchedAt: at(5), profile: { pad: 'tiny' } }) // small: fits after the big ones
+    expect(st.get('e.example')).not.toBeNull(); expect(st.get('d.example')).not.toBeNull(); expect(st.get('b.example')).not.toBeNull()
+    const big = createResearchStore(memory() as never)
+    big.set('huge.example', { fetchedAt: at(1), profile: { pad: 'x'.repeat(3_000_000) } }) // alone over the budget: still kept (the newest)
+    expect(big.get('huge.example')).not.toBeNull()
+  })
+  it('the entry just written is kept even when the campaign\'s protected entries fill the budget', () => {
+    const st = createResearchStore(memory() as never)
+    const mine = Array.from({ length: 30 }, (_, i) => `s${i}.example`); st.protect(() => mine)
+    for (let i = 0; i < 30; i++) st.set(mine[i], { fetchedAt: at(i), profile: { pad: 'x'.repeat(100_000) } })
+    st.set('new.example', { fetchedAt: at(100), profile: { pad: 'x'.repeat(100_000) } }) // a first-time scan, not yet protected
+    expect(st.get('new.example')).not.toBeNull()
+    st.set('newer.example', { fetchedAt: at(101), profile: { pad: 'x'.repeat(100_000) } }); expect(st.get('newer.example')).not.toBeNull()
   })
   it('full or blocked storage still works for this session with a protected list', () => {
     const full = { getItem: () => null, setItem: () => { throw new Error('quota') }, removeItem: () => { throw new Error('blocked') } }

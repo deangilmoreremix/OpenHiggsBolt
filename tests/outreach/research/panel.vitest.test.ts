@@ -250,11 +250,21 @@ describe('a finished prospect whose stored profile is gone', () => {
     expect($('[data-outreach-research-row="1"] [data-outreach-research-status]').getAttribute('data-outreach-research-status')).toBe('complete')
     expect($('[data-outreach-research-counts]').textContent).not.toMatch(/research again/)
   })
+  it('protects a business still being read (identity, no snapshot yet) and counts a lost prospect once', () => {
+    let given: unknown = null
+    const store = { get: () => null, set: () => {}, protect: (src: unknown) => { given = src } }
+    draft.research = { 1: { ...finished('1', 'acme-plumbing.example'), status: 'running', snapshot: null } } as never
+    createResearchPanel({ getDraft: () => draft, persist: () => {}, rerender: () => {}, ui: ui as never, client: fakeClient() as never, store: store as never })
+    expect((given as () => string[])()).toEqual(['acme-plumbing.example'])
+    draft.research = { 1: finished('1', 'acme-plumbing.example') } as never; redraw()
+    expect($('[data-outreach-research-counts]').textContent).toMatch(/0 ready · 0 missing something · 3 not researched/) // the lost prospect is in neither ready nor partial
+    expect($('[data-outreach-research-counts]').textContent).toMatch(/1 needs research again/)
+  })
   it('tells the shared store which businesses the campaign uses', () => {
     let given: unknown = null
     const store = { get: () => null, set: () => {}, protect: (src: unknown) => { given = src } }
     draft.research = { 1: finished('1', 'acme-plumbing.example'), 4: finished('4', 'other.example') } as never
     createResearchPanel({ getDraft: () => draft, persist: () => {}, rerender: () => {}, ui: ui as never, client: fakeClient() as never, store: store as never })
-    expect(typeof given).toBe('function'); expect((given as () => string[])()).toEqual(['acme-plumbing.example', 'other.example'])
+    expect(typeof given).toBe('function'); expect((given as () => string[])()).toEqual(['acme-plumbing.example', 'acme-plumbing.example', 'other.example', 'other.example']) // snapshot.ref and identity
   })
 })
