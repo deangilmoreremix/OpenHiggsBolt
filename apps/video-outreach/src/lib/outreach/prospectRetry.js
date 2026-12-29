@@ -103,3 +103,30 @@ export function retryCostMessage(plan, { voiceCached = true, lipsyncCached = fal
   if (sync) parts.push('one paid lip-sync video request (about $0.05)');
   return `${verb} ${plan.name} again? This makes ${parts.join(' and ')}. Nobody else is charged or changed. Continue?`;
 }
+
+/**
+ * Try EVERY failed prospect again, and only them (VO-10 gap fix: "Try all the failed ones again" used to run the whole campaign again, remaking every
+ * thumbnail and resetting every row). One plan per retryable prospect; `only` is their ids, `lipsync` is true when any of them needs a lip-sync request.
+ * @returns {null | { plans:object[], only:string[], lipsync:boolean }} null when no failed prospect has anything to redo
+ */
+export function retryAllPlan(draft) {
+  const plans = failedProspects(draft).map((f) => retryPlan(draft, f.contactId)).filter(Boolean);
+  if (!plans.length) return null;
+  return { plans, only: plans.map((p) => p.contactId), lipsync: plans.some((p) => p.lipsync) };
+}
+
+/**
+ * The plain-words question before any paid request of a "try all the failed ones again" run: null when it is free. `states[contactId]` says whether
+ * that prospect's greeting is already voiced / lip-sync clip already saved (the same caches a full run uses). Counts are upper bounds (repeated
+ * greetings are voiced once).
+ */
+export function retryAllCostMessage(plans, states = {}, { localVoice = false } = {}) {
+  const list = Array.isArray(plans) ? plans : [];
+  const speech = localVoice ? 0 : list.filter((p) => states[p.contactId]?.voiceCached === false).length;
+  const sync = list.filter((p) => p.lipsync && !states[p.contactId]?.lipsyncCached).length;
+  if (!speech && !sync) return null;
+  const parts = [];
+  if (speech) parts.push(`up to ${speech} paid speech request${speech === 1 ? '' : 's'} on your MuAPI key for the greeting${speech === 1 ? '' : 's'}`);
+  if (sync) parts.push(`up to ${sync} paid lip-sync video request${sync === 1 ? '' : 's'} (about $0.05 each)`);
+  return `Try ${list.length} failed prospect${list.length === 1 ? '' : 's'} again? This makes ${parts.join(' and ')}. Nobody else is charged or changed. Continue?`;
+}

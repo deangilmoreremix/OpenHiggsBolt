@@ -52,7 +52,7 @@ import { voicedContacts as voicedContactsOf, eligibleClips, ineligibleClips, pub
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
 import { planAddContacts, buildReview } from '../lib/outreach/campaignReview.js';
-import { failedProspects, retryPlan, regeneratePlan, mergeRetriedLinks, retryCostMessage } from '../lib/outreach/prospectRetry.js';
+import { failedProspects, retryPlan, regeneratePlan, mergeRetriedLinks, retryCostMessage, retryAllPlan, retryAllCostMessage } from '../lib/outreach/prospectRetry.js';
 import {
   generationScope, summarizeReasons, newBatch, restartItems, setStep as batchSetStep, setState as batchSetState, rowState, rowText, batchCounts, pendingIds, scopeIds, isResumable, interrupted,
   saveBatch, loadBatch, clearBatch, voiceEach, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher, scopeContacts, subsetNeedsSnapshot, composedFailed, droppedClips, windowChanged,
@@ -1378,7 +1378,7 @@ export function OutreachStudio() {
 
   // What a single-prospect run would cost, in plain words (null when it is free): the greeting is only paid for when it is not already voiced
   // (and the voice is not the free local one), the lip-sync only when its clip is not already saved. The same caches the full run uses decide this.
-  async function singleRunCost(plan, verb) {
+  async function singleRunState(plan) {
     const c = draft.contacts.find((x) => String(x.id) === plan.contactId);
     let voiceCached = true; let lipsyncCached = false;
     // Any speech request this run could make for the prospect, whatever failed before (a website-only retry with an unsaved greeting still voices it).
@@ -1396,7 +1396,24 @@ export function OutreachStudio() {
         lipsyncCached = isLipsyncCached(draft, variants, plan.contactId, draft.lipsyncCache || {});
       }
     }
-    return retryCostMessage(plan, { voiceCached, lipsyncCached, localVoice: draft.voice.mode === 'local', verb });
+    return { voiceCached, lipsyncCached };
+  }
+  async function singleRunCost(plan, verb) {
+    return retryCostMessage(plan, { ...(await singleRunState(plan)), localVoice: draft.voice.mode === 'local', verb });
+  }
+
+  // "Try all the failed ones again": ONLY the failed prospects go through the same single-prospect path as "Try again" on a row (website, greeting and lip-sync
+  // made again through the caches, their thumbnail remade). Every other prospect's row, link, thumbnail and page tick stays exactly as it was. The paid
+  // requests are asked first, once for all of them.
+  async function retryFailedProspects() {
+    if (busy) return;
+    const all = retryAllPlan(draft);
+    if (!all) { notice = 'There is nothing to try again: no failed prospect has anything to redo here (turn lip-sync back on, or fix the website address on Prospects).'; render(); return; }
+    const states = {};
+    for (const p of all.plans) states[p.contactId] = await singleRunState(p);
+    const ask = retryAllCostMessage(all.plans, states, { localVoice: draft.voice.mode === 'local' });
+    if (ask && !window.confirm(ask)) return;
+    await generateCampaign({ confirmed: true, only: all.only, payLipsync: all.lipsync });
   }
 
   // Try ONE prospect again, on its own: their website is captured again (free), their greeting voiced again and/or their lip-sync made again
@@ -1450,8 +1467,8 @@ export function OutreachStudio() {
     const again = button('Try all the failed ones again', { small: true, primary: true });
     again.setAttribute('data-outreach-retry-failed', '');
     again.disabled = !!busy;
-    again.addEventListener('click', () => generateCampaign({ only: null }));
-    card.append(again, el('p', 'text-[11px] text-white/45', 'Try again on a row redoes only that prospect (a website capture is free; a greeting or a lip-sync is one paid request, asked first) and leaves everyone else as they are. The button below runs the whole campaign again: greetings, website pictures and lip-sync clips that already finished are reused, and you are asked before any paid step.'));
+    again.addEventListener('click', () => retryFailedProspects());
+    card.append(again, el('p', 'text-[11px] text-white/45', 'Try again on a row redoes only that prospect (a website capture is free; a greeting or a lip-sync is one paid request, asked first) and leaves everyone else as they are. The button below does the same for every failed prospect at once: only those prospects are redone (you are asked once before any paid step) and everyone else keeps their row, link, thumbnail and ticks.'));
     return card;
   }
 
