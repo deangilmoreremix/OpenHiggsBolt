@@ -23,7 +23,15 @@ def set_attr(tag, name, value):
     return tag[:-1] + f' {name}="{value}">'
 
 
+# text that the light theme left unreadable: dark on the black counts box, white on white cards, grey on black
+READABLE = ('<style>.stats b{color:#fff}.stats span,.stats small,.stats div>span{color:#c9ced8}'
+            '.rcard .rt strong{color:var(--ink)}.rcard details{background:transparent}'
+            '.win span{background:#fff}.ddplayer .win span{background:#0a0b0f}</style>')
+
+
 def apply(page):
+    assert '</head>' in page
+    page = page.replace('</head>', READABLE + '</head>', 1)
     counts = {'videos': 0, 'pictures': 0, 'panel': 0}
 
     def player(m):
