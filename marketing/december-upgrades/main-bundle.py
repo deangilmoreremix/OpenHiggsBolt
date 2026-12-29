@@ -73,6 +73,34 @@ section = ('<section id="upgrades"><div class="container"><div class="sec-c"><di
            f'<div class="cols c3" style="margin-top:28px">{cards}</div></div></section>\n')
 h, n = re.subn(r'(?=<section id="how")', lambda m: section, h)
 assert n == 1, 'how-it-works section not found'
+# the bundle's price and checkout: the live one-time December to Remember Stripe payment link
+BUNDLE_URL = 'https://buy.stripe.com/eVq3cu60A9Uk1XLe6I5Rm1C'
+BUY = 'Get the bundle for $99'
+for old, new in [
+    ('<span class="coral">Price to be announced</span>', '<span class="coral">$99 one time</span>'),
+    ('<div class="amt">Price to be announced</div>', '<div class="amt">$99 one time</div>'),
+    ('<b>Price to be announced</b>', '<b>$99 one time</b>'),
+    ('The final bundle contents, price and any dates are confirmed before checkout opens.',
+     'One payment. The upgrades are sold separately.'),
+    (' The final bundle contents are confirmed before checkout opens.', ''),
+    ('The price, the contents and any dates are shown here once they are confirmed.',
+     'It is $99, paid once. The upgrades are sold separately.'),
+]:
+    assert old in h, 'price wording not found: ' + old
+    h = h.replace(old, new)
+h, n = re.subn(r'<span class="btn off([^"]*)"[^>]*data-missing="december"[^>]*>[^<]*</span>',
+               lambda m: f'<a class="btn{m.group(1)}" href="{BUNDLE_URL}" rel="noopener">{BUY}</a>', h)
+assert n == 3, f'expected 3 buy buttons, found {n}'
+h, n = re.subn(r'<a class="btn bye-go" href="#offer">[^<]*</a>',
+               lambda m: f'<a class="btn bye-go" href="{BUNDLE_URL}" rel="noopener">{BUY}</a>', h)
+assert n == 1, 'popup button not found'
+# the popup button now goes to checkout instead of scrolling to the offer
+js = pathlib.Path('sale/december-sale.js')
+code = js.read_text(encoding='utf-8')
+old = "if (e.target.closest('.bye-go')) { e.preventDefault(); close(true); }"
+new = "if (e.target.closest('.bye-go')) return;"
+assert old in code or new in code, 'popup script changed'
+js.write_text(code.replace(old, new), encoding='utf-8')
 open('index.html', 'w', encoding='utf-8').write(h)
 print(f'studios: {total} -> {left}; per group removed: {groups}')
 

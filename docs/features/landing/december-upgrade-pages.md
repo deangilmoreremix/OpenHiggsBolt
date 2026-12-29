@@ -36,3 +36,5 @@ The sale site's `/assets/site.css`, `site.js`, logo script and `/deep-dives/` vi
 `npm i --no-package-lock` in `marketing/december-upgrades`, then `SITE_DIR=<local copy of the sale site> npx tsx marketing/december-upgrades/build.ts`, then commit `dist/` with `git add -f` and copy it onto the sale site. Open each page, play its video and check phone width.
 
 Each upgrade page has the sale page's exit popup (its own feature list, price and checkout link) and, after its offer card, the other five upgrades as "sold separately" cards (`upgrade-cards.json`). Prices and checkout links are the one-time December to Remember Sale Stripe payment links, set in `SALE` in `build.ts`.
+
+The sale page's bundle is $99 one time: `main-bundle.py` sets the price and points the three buy buttons and the popup button at the December to Remember Stripe payment link.
