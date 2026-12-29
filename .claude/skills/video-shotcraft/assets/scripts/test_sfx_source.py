@@ -33,6 +33,37 @@ def result(sid="123", duration="0.5", license="Creative Commons 0"):
             '<div class="max-h-60px-md-50px"><b>Dry</b> paper recorded in a room.</div></div>')
 
 
+class CommercialSwitchTests(unittest.TestCase):
+    """Freesound is off unless FREESOUND_COMMERCIAL_ENABLED is set; nothing may touch the network."""
+
+    def test_off_by_default_makes_no_request_and_says_why(self):
+        for value in (None, "", "0", "false"):
+            env = {} if value is None else {"FREESOUND_COMMERCIAL_ENABLED": value}
+            with patch.dict(sfx.os.environ, env, clear=True), patch.object(sfx, "urlopen") as opened:
+                err = io.StringIO()
+                with redirect_stdout(io.StringIO()), patch("sys.stderr", err):
+                    code = sfx.main(["search", "whoosh"])
+                self.assertEqual(code, 1)
+                self.assertIn("Freesound is disabled: no commercial agreement", err.getvalue())
+                opened.assert_not_called()
+
+    def test_switch_on_restores_the_request(self):
+        class Response(io.BytesIO):
+            headers = type("H", (), {"get_content_type": lambda self: "text/html"})()
+            def geturl(self):
+                return "https://freesound.org/search/"
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+
+        with patch.dict(sfx.os.environ, {"FREESOUND_COMMERCIAL_ENABLED": "1"}, clear=True), \
+                patch.object(sfx, "urlopen", return_value=Response(b"<html></html>")) as opened:
+            data, final_url, kind = sfx.request("https://freesound.org/search/")
+        self.assertEqual((data, kind), (b"<html></html>", "text/html"))
+        opened.assert_called_once()
+
+
 class SourceTests(unittest.TestCase):
     def test_nested_search_metadata_and_optional_ratings(self):
         rows = sfx.parse_search(sfx.Document(result()))

@@ -7,6 +7,17 @@ import { load } from 'cheerio'
  * licence on the sound's own page, and take the HQ preview mp3 from cdn.freesound.org.
  */
 export const FREESOUND_SITE = 'https://freesound.org'
+/**
+ * The one switch for every Freesound request made on behalf of a customer (this file, the sfx route and, in
+ * apps/openchatcut, the stock search and key test). Default OFF: Freesound's API terms allow free use for
+ * non-commercial purposes only and commercial use needs a written agreement, and reading its pages without
+ * the API is no different for a paid product. Set FREESOUND_COMMERCIAL_ENABLED=1 only once that agreement
+ * exists. See docs/freesound-terms-finding.md.
+ */
+export const FREESOUND_DISABLED_MESSAGE = 'Freesound is disabled: no commercial agreement.'
+export const isFreesoundCommercialEnabled = (env: Record<string, string | undefined> = process.env): boolean =>
+  /^(1|true|yes|on)$/i.test((env.FREESOUND_COMMERCIAL_ENABLED ?? '').trim())
+
 export const FREESOUND_UA = 'video-shotcraft/1.0 (Freesound SFX sourcing)'
 
 export type LicensePolicy = 'cc0' | 'by'

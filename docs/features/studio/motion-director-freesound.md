@@ -19,6 +19,9 @@ Upstream video-shotcraft's per-film sound sourcing (references/sfx-sourcing.md).
 ## Where in the app
 go.smartvid.app > Motion Director > the "Sound effects" panel: on the storyboard (applies when the film is built) and on the finished film (re-sounds it, with a Swap button per action).
 
+## Gate (no commercial agreement)
+Off by default: unless `FREESOUND_COMMERCIAL_ENABLED=1` is set, the route answers 403 `FREESOUND_DISABLED` ("Freesound is disabled: no commercial agreement.") without contacting Freesound, and the film keeps the bundled sounds and says so. See `docs/freesound-terms-finding.md`.
+
 ## Depends on
 - `POST /api/motion-studio/sfx` (signed in, 60 requests per 10 minutes): no API key, reads freesound.org pages only (hosts freesound.org and cdn.freesound.org), copies to the public `uploads` bucket under `smartvideo/<user>/motion-sfx/fs-<id>.mp3` (reused when it exists).
 
