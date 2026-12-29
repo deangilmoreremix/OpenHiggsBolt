@@ -5,7 +5,7 @@ import { demoHref, demoLength, GUIDE_ID_FOR_DEMO } from './demoPages.js';
 import { SITE_NAME, SITE_ORIGIN } from './studioGuides.core.js';
 import { TAB_LABELS, TAB_DESCRIPTIONS } from '../../components/studioMenuGroups.js';
 
-// Studio ids are the shell's tab ids. Every id in TAB_LABELS sits under one goal (checked by a test).
+// Studio ids are the shell's tab ids. Every id in TAB_LABELS sits under at least one goal (checked by a test).
 export const STUDIO_GOALS = [
   { id: 'product-video', title: 'Sell a product with video', promise: 'Ads, brand campaigns and product films from your own product shots.',
     studios: ['marketing', 'brand-studio', 'motion-director'] },
@@ -13,15 +13,26 @@ export const STUDIO_GOALS = [
     studios: ['ai-influencer', 'image', 'lipsync', 'recast', 'motion-control'] },
   { id: 'direct-film', title: 'Direct a film from an idea', promise: 'Plan the scenes, set the camera, add effects and sound.',
     studios: ['storyboard', 'cinema', 'video', 'vfx-studio', 'microdrama', 'audio'] },
-  { id: 'get-watched', title: 'Make content people stop for', promise: 'Start from proven prompts, explain one idea well and earn the click.',
+  { id: 'story-video', title: 'Turn a topic or story into a finished video', promise: 'Explainers, short dramas and product films built step by step, with you in charge of the script.',
+    studios: ['zackd', 'microdrama', 'motion-director'] },
+  { id: 'get-watched', title: 'Make content people watch', promise: 'Start from proven prompts, explain one idea well and earn the click.',
     studios: ['go-ai-viral', 'zackd', 'thumbnail-studio'] },
   { id: 'edit-repurpose', title: 'Edit and repurpose what you have', promise: 'Bring footage in, cut it into clips and clean up every frame.',
     studios: ['smartdownloader', 'clipping', 'smartchat', 'edit', 'layers'] },
-  { id: 'win-clients', title: 'Find clients and close them', promise: 'Audit a business, reach out with personal video and practise the sales call.',
-    studios: ['smartreports', 'agentsdr', 'smartwarmupai', 'video-outreach', 'smartsales'] },
+  { id: 'fix-upscale', title: 'Fix, clean up and upscale', promise: 'Remove objects, backgrounds and watermarks, and make pictures bigger.',
+    studios: ['edit', 'layers', 'image'] },
+  { id: 'voice-personal', title: 'Talk to camera, at scale', promise: 'Lip sync, voiceover and a personal video for each contact.',
+    studios: ['video-outreach', 'audio', 'lipsync'] },
+  { id: 'outreach', title: 'Find leads and automate outreach', promise: 'Find local prospects, research them, and reach them with video and sequences.',
+    studios: ['smartreports', 'agentsdr', 'video-outreach', 'smartwarmupai'] },
+  { id: 'close-clients', title: 'Close clients', promise: 'Audit a prospect, show them what to fix, rehearse the call and follow up.',
+    studios: ['smartreports', 'smartsales', 'video-outreach'] },
   { id: 'automate', title: 'Put the work on repeat', promise: 'Turn a process into an agent or a workflow, or reach for any model.',
     studios: ['design-agent', 'workflows', 'agents', 'muapi-studio', 'apps'] },
 ];
+
+// Old anchors kept so earlier links still land on the right section.
+const OLD_ANCHORS = { outreach: 'win-clients' };
 
 // Why each outcome is reachable. Every line is checked against the guide data in src/data/askKb and docs/features: keep it that way.
 // A step is [apps, what it does, what you carry to the next step]. Say when the person moves files; never imply an automatic handoff.
@@ -63,6 +74,16 @@ export const OUTCOME_PATHS = {
     get: ['A storyboard with PDF, CSV and JSON exports', 'Stills, clips and effect shots', 'Audio tracks', 'A joined short drama from AI Micro Drama'],
     limits: ['Apart from AI Micro Drama, nothing here joins your clips and audio into one finished film.', 'Characters and settings can drift between shots.', 'Video generation spends credit, and some screens show no cost estimate.'],
   },
+  'story-video': {
+    steps: [
+      [['zackd'], 'For explainers: type a topic, edit and approve the script, then make character sheets, keyframes and clips, with optional voice and music.', 'A 9:16 video assembled in your browser, with a caption file.'],
+      [['microdrama'], 'For short drama: paste an idea or your own script and make it in one click, or step by step with editing at each stage.', 'A finished video, plus subtitles if you go step by step.'],
+      [['motion-director'], 'For product films: describe the film and give your site link, then approve the storyboard it proposes.', 'An editable film you render to MP4.'],
+    ],
+    need: ['A topic, script or website address', 'A SmartVideo account and your own MuAPI key with credit', 'Your own OpenAI key for Motion Director’s AI planning', 'SmartVideo GO access for Motion Director'],
+    get: ['A finished MP4', 'Captions or subtitles from Zack D and step-by-step Micro Drama', 'An editable film project from Motion Director'],
+    limits: ['Each route is separate: a script in one does not move to another.', 'Zack D’s starter script is a fixed skeleton you rewrite, and its video is 9:16 only.', 'One-click dramas cannot be edited, and clips are 5 or 10 seconds.'],
+  },
   'get-watched': {
     steps: [
       [['go-ai-viral', 'recipes'], 'Browse viral prompts in GO-Viral, or ready-made starting points in Recipes.', 'A prompt. “Open in…” or “Open in Studio” pre-fills a studio; you still generate there.'],
@@ -86,16 +107,48 @@ export const OUTCOME_PATHS = {
     get: ['Downloaded source files', 'Short clips and captions', 'Edited images, video and audio files', 'Separated PNG layers'],
     limits: ['Private, paid or protected links, playlists and live streams cannot be downloaded.', 'Clipping uploads are limited to 50 MB, and its choice of highlights needs your review.', 'SmartChat may show “not available yet”.'],
   },
-  'win-clients': {
+  'fix-upscale': {
     steps: [
-      [['smartreports'], 'Audits a local business and gives a graded report with gaps and next steps.', 'A PDF, Word, PowerPoint or Excel file. It can also add the business to your Video Outreach draft, if the site publishes an email.'],
-      [['video-outreach'], 'Takes one video you record or upload and makes a personal link, landing page, thumbnail and email draft for each prospect.', 'Drafts you send from your own mailbox, and a record of who opened and watched.'],
-      [['video-pages', 'agentsdr', 'smartwarmupai'], 'Video Pages puts a video on a page with a lead form. SmartAgentSDR handles leads and follow-up sequences. SmartWarmupAI is a demo-data dashboard that sends no email.', 'Leads and replies to follow up. These do not sync with each other automatically; export or enter contacts yourself.'],
-      [['smartsales'], 'Practise the sales call with AI customers and get scored coaching.', 'A better-rehearsed pitch and a practice history on this device.'],
+      [['edit'], 'Pick a single-purpose tool, such as Remove Object, Background Remover or Colorize, and upload your picture.', 'A result to download. “Use as input” chains it into the next tool.'],
+      [['edit', 'layers'], 'Make a picture bigger with Image Upscale in Edit Studio, or upscale, expand and relight it in Layers Studio.', 'A larger or retouched image. You upload or pick it in Layers yourself.'],
+      [['edit'], 'For video, the Watermark Remover card takes off watermarks, logos, captions and unwanted text.', 'A processed video to download.'],
+      [['image'], 'If a picture needs more than a repair, rework it from a prompt with the original as a reference.', 'New versions to compare with the original.'],
     ],
-    need: ['SmartVideo full access for SmartReports', 'Video Outreach and SmartAgentSDR, each sold separately', 'Your own keys: MuAPI for voice cloning, OpenRouter for SmartAgentSDR, OpenAI for written summaries and Advanced AI calls', 'A mailbox of your own and prospects you are allowed to contact'],
-    get: ['Audit report files', 'Personal video pages, links, thumbnails and email drafts', 'Lead and engagement records', 'Coaching scores'],
-    limits: ['It will not promise replies, meetings, clients or income.', 'Video Outreach does not send email for you, and a campaign holds up to 500 contacts.', 'Following anti-spam and privacy law is your responsibility.', 'Audit results are a snapshot; read them before sending.'],
+    need: ['The original file (images up to 10MB and videos up to 50MB in Edit Studio)', 'A SmartVideo account and your own MuAPI key with credit', 'The right to edit the file and to remove any mark on it'],
+    get: ['Cleaned-up images', 'Upscaled images', 'Processed video files'],
+    limits: ['AI fills in detail by guessing; it cannot recover what was never captured.', 'The upscale tools here are for still images.', 'Layers Studio has no undo for AI results, so keep your original.'],
+  },
+  'voice-personal': {
+    steps: [
+      [['video-outreach'], 'Record yourself on camera or screen, or upload a video. This is the one video everyone gets.', 'Your base video, inside the same studio.'],
+      [['video-outreach'], 'Clone your own voice or pick a stock voice, write a greeting such as “Hi {{firstname}}!” and add contacts.', 'A voiced greeting and a personal link for each contact.'],
+      [['audio', 'lipsync'], 'For other clips: generate speech in Audio Studio, then make a portrait or video speak it in Lip Sync.', 'A talking video. You download the audio and upload or pick it yourself.'],
+      [['video-pages'], 'Put a video on a landing page with personal links and a lead form.', 'A published page and links you send yourself.'],
+    ],
+    need: ['A recording with at least 10 seconds of speech to clone your voice', 'Video Outreach, which is sold separately', 'Your own MuAPI key with credit', 'A contact list you are allowed to email'],
+    get: ['A recorded video', 'Personal links, thumbnails and email drafts per contact', 'Talking videos', 'Views and clicks to follow up on'],
+    limits: ['The greeting is personal; the rest of the recording is the same for everyone.', 'Nothing is sent for you, and a campaign holds up to 500 contacts.', 'Only clone a voice or lip sync a face with that person’s consent.'],
+  },
+  outreach: {
+    steps: [
+      [['smartreports'], 'Market scan takes a town and a kind of business and lists local competitors and prospects. A free audit researches one website.', 'A prospect list and report files.'],
+      [['agentsdr'], 'Holds leads you type in or import from CSV or XLSX, and drafts email and LinkedIn outreach for your approval.', 'Sequences and replies. You import the prospect list yourself.'],
+      [['video-outreach'], 'Finds businesses with Lead Finder or takes your CSV, then makes a personal video link and email draft for each.', 'Drafts you send from your own mailbox.'],
+      [['smartwarmupai'], 'A demo-data dashboard showing mailbox warmup and campaigns. It saves nothing to a real account and sends no email.', 'A look at how warmup works, not warmed mailboxes.'],
+    ],
+    need: ['SmartVideo full access for SmartReports', 'SmartAgentSDR and Video Outreach, each sold separately', 'Your own OpenRouter and data-provider keys for SmartAgentSDR', 'Your own mailbox and contacts you are allowed to email'],
+    get: ['A prospect list', 'Personal video links and email drafts', 'Lead and conversation records'],
+    limits: ['Public lead data is incomplete and may not include an email address.', 'These studios do not sync a lead list with each other; you export and import it.', 'It will not promise replies or meetings, and anti-spam and privacy law is your responsibility.'],
+  },
+  'close-clients': {
+    steps: [
+      [['smartreports'], 'Run the free audit on the prospect’s website, check the findings, then download the reports and edit the sales proposal.', 'A proposal and reports to show. It can add the business to your Video Outreach draft if the site publishes an email.'],
+      [['smartsales'], 'Rehearse the call with AI customers and read your score.', 'A better-rehearsed pitch.'],
+      [['video-outreach', 'video-pages'], 'Send a personal video or a page about the findings, then see who opened and watched.', 'A record of engagement to guide your follow-up. You write and send it yourself.'],
+    ],
+    need: ['The prospect’s website', 'SmartVideo full access for SmartReports', 'Video Outreach, sold separately', 'Your own OpenAI key for written summaries and Advanced AI calls'],
+    get: ['Audit reports and an editable proposal', 'Coaching scores', 'Personal video links and viewing records'],
+    limits: ['An audit is a snapshot and has no private analytics or Google reviews; read it before sending.', 'Practice scores do not predict a real call.', 'Nothing here closes a deal for you or promises income.'],
   },
   automate: {
     steps: [
@@ -139,7 +192,7 @@ const tile = (t) => `<div class="sg-tile"><a href="${esc(t.href)}" style="displa
 const list = (title, items) => `<div class="sg-card"><h3>${title}</h3><ul class="sg-ul">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`;
 
 /** Name and public page of each app a step can use. */
-function stepApps(tiles, guides) {
+export function stepApps(tiles, guides) {
   const extras = Object.entries(EXTRA_APPS).map(([id, name]) => [id, { name, href: `/studios/${encodeURIComponent(guides.find((g) => g.studioId === id).slug)}/` }]);
   return { ...tiles, ...Object.fromEntries(extras) };
 }
@@ -162,14 +215,14 @@ export function renderOutcomesHtml(tiles, guideCount, guideGroups = [], guides =
     <div class="sg-cta"><a class="sg-btn primary" href="/studios/">Browse all studio guides</a><a class="sg-btn ghost" href="/demos/">Watch studio demos</a></div>
   </div></section>
   <nav class="sg-toc" aria-label="Outcomes"><strong>Outcomes</strong><ul>${STUDIO_GOALS.map((x) => `<li><a href="#${x.id}">${esc(x.title)}</a></li>`).join('')}</ul></nav>
-  ${STUDIO_GOALS.map((x) => `<section class="sg-cat" id="${x.id}" aria-labelledby="${x.id}-h"><h2 id="${x.id}-h">${esc(x.title)}</h2><p class="sg-sub">${esc(x.promise)}</p>
+  ${STUDIO_GOALS.map((x) => `${OLD_ANCHORS[x.id] ? `<span id="${OLD_ANCHORS[x.id]}"></span>` : ''}<section class="sg-cat" id="${x.id}" aria-labelledby="${x.id}-h"><h2 id="${x.id}-h">${esc(x.title)}</h2><p class="sg-sub">${esc(x.promise)}</p>
     ${path(OUTCOME_PATHS[x.id], apps)}<h3>Studios for this outcome</h3><div class="sg-rel">${x.studios.map((id) => tile(tiles[id])).join('')}</div></section>`).join('')}
   </main>${footer(guideCount, guideGroups)}</div>`;
 }
 
 export function outcomesHead(tiles, origin = SITE_ORIGIN) {
   const url = `${origin}/outcomes/`;
-  const listed = STUDIO_GOALS.flatMap((x) => x.studios).map((id) => tiles[id]);
+  const listed = [...new Set(STUDIO_GOALS.flatMap((x) => x.studios))].map((id) => tiles[id]);
   return {
     title: `Pick your outcome: find the right AI studio | ${SITE_NAME}`,
     description: `Pick what you want to get done, such as selling a product with video, directing a film or finding clients, and open the right ${SITE_NAME} studio.`,

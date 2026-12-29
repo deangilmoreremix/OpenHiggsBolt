@@ -15,7 +15,7 @@ const html = renderOutcomesHtml(tiles, guides.length, getGuideGroups(), guides);
 describe('/outcomes', () => {
   it('lists every studio in the menu under a goal', () => {
     const listed = STUDIO_GOALS.flatMap((g) => g.studios);
-    expect([...listed].sort()).toEqual(Object.keys(TAB_LABELS).sort());
+    expect([...new Set(listed)].sort()).toEqual(Object.keys(TAB_LABELS).sort());
     for (const id of listed) expect(html, id).toContain(`href="${tiles[id].href}"`);
   });
 

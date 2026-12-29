@@ -205,7 +205,7 @@ function CyberWeekFeatureList() {
   );
 }
 
-export default function LandingPage({ FullStudio, AuthControls }) {
+export default function LandingPage({ FullStudio, AuthControls, outcomes }) {
   return (
     <SmoothScroll>
     <ScrollFx />
@@ -270,6 +270,8 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       {/* Wrapper: ScrollTrigger pins inside it, so siblings added later keep a valid DOM position. */}
       <div><WorkflowStory /></div>
       <CyberWeekBand id="after-workflow" />
+
+      {outcomes}
 
       {/* ── Pricing ── */}
       <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-6 py-24">
