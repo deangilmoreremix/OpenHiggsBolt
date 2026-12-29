@@ -31,22 +31,34 @@ export function isEmailOnlyClerkId(clerkUserId: string | null | undefined): bool
 /**
  * Who a `user_entitlements` row belongs to is decided by its `clerk_user_id`, never by its `email` (that column is not unique, and
  * holds whatever was typed at Stripe):
- *   user_x          the account's own row
+ *   user_x#<id>     one purchase of the account. <id> is the Stripe subscription, else the checkout session, of a purchase made while
+ *                   signed in; or the row id of a guest purchase the account claimed.
+ *   user_x          the account's own row: rows from before purchases had rows of their own, and grants by hand
  *   email:<address> a guest purchase, waiting for the account that verifies the address
- *   email:<address>#<checkout session> a further one, while that row exists: anybody can pay with somebody's address and then ask for
- *                   the money back, which must not end what the owner of the address paid for
- *   user_x#<row id> a guest purchase claimed by an account that already had a row. It stays a row of its own, because one row has
- *                   one status and one Stripe customer/subscription: renewals, cancellations and refunds keep matching each purchase.
+ *   email:<address>#<checkout session> a further one, while that row exists
+ * Each purchase has a row to itself because a row has one status and one Stripe customer/subscription: ending, refunding or renewing
+ * one must never change another. Anybody can pay with somebody's address and then ask for the money back.
  * `user_purchases.clerk_user_id` holds the key of the row the purchase is on.
  */
 const LINKED_ROW_SEPARATOR = '#';
+
+/** The row key of one purchase: of an account, or waiting under an address. `purchaseId`: its Stripe subscription, else its checkout session. */
+export function purchaseRowKey(ownerKey: string, purchaseId: string): string {
+  return `${ownerKey}${LINKED_ROW_SEPARATOR}${purchaseId}`;
+}
+
+/** Whether this is the key of a guest purchase that an account claimed, not of one made while signed in. */
+export function isClaimedRowKey(rowKey: string | null | undefined): boolean {
+  const [account, id] = String(rowKey || '').split(LINKED_ROW_SEPARATOR);
+  return Boolean(id) && !isEmailOnlyClerkId(account) && !/^(sub|cs)_/.test(id);
+}
 
 /** The row key for a new guest purchase. */
 export async function newGuestRowKey(email: string, checkoutSessionId: string): Promise<string> {
   const key = emailOnlyClerkId(email);
   const { data, error } = await getSupabaseAdmin().from('user_entitlements').select('id').eq('clerk_user_id', key).maybeSingle();
   if (error) throw new Error(`user_entitlements read failed: ${error.message}`);
-  return data ? `${key}${LINKED_ROW_SEPARATOR}${checkoutSessionId}` : key;
+  return data ? purchaseRowKey(key, checkoutSessionId) : key;
 }
 
 /** The Clerk user id in an account's own or linked row key. */
@@ -93,6 +105,24 @@ export async function readAccountRows(key: string, options: ReadOptions = {}): P
   );
 }
 
+/**
+ * The rows of guest purchases waiting under a (normalized) address. Our own keys carry it. A row added by hand may have any key: when
+ * that names no address, the row's `email` does. A key with another address wins over the `email`, so such a row is not found here.
+ */
+async function readWaitingRows(address: string, options: ReadOptions): Promise<EntitlementRow[]> {
+  const byKey = await readAccountRows(emailOnlyClerkId(address), options);
+  const { data, error } = await getSupabaseAdmin().from('user_entitlements').select('*').ilike('email', address);
+  checkRead(error, options);
+  const byHand = ((data || []) as EntitlementRow[]).filter((row) => {
+    const key = String(row.clerk_user_id);
+    if (key.startsWith('user_') || byKey.some((known) => known.id === row.id)) return false;
+    // The pattern finds too much: "_" and "%" are allowed in an address.
+    if (String(row.email).toLowerCase().trim() !== address) return false;
+    return !key.includes('@') || key.toLowerCase().trim() === emailOnlyClerkId(address);
+  });
+  return [...byKey, ...byHand];
+}
+
 /** What the rows give together. A row that is refunded, cancelled or pending adds nothing to the others. */
 function combineRows(userId: string, rows: EntitlementRow[]): EntitlementRow | null {
   const base = rows.find((row) => row.clerk_user_id === userId) || rows[0];
@@ -100,6 +130,7 @@ function combineRows(userId: string, rows: EntitlementRow[]): EntitlementRow | n
   if (!base || qualifying.length === 0) return base || null;
   return {
     ...base,
+    clerk_user_id: userId,
     status: qualifying.includes(base) ? base.status : qualifying[0].status,
     entitlements: Object.assign({}, ...qualifying.map((row) => row.entitlements || {})),
   };
@@ -115,46 +146,29 @@ export async function claimVerifiedPurchases(
   verifiedEmails: string[],
   options: ReadOptions = {}
 ): Promise<EntitlementRow[]> {
-  const keys = [...new Set(verifiedEmails.map(emailOnlyClerkId))];
-  if (keys.length === 0) return [];
+  const addresses = [...new Set(verifiedEmails.map((email) => email.toLowerCase().trim()).filter(Boolean))];
+  if (addresses.length === 0) return [];
 
-  const waiting = (await Promise.all(keys.map((key) => readAccountRows(key, options))))
+  const waiting = (await Promise.all(addresses.map((address) => readWaitingRows(address, options))))
     .flat()
     .filter((row) => isQualifyingStatus(row.status));
   if (waiting.length === 0) return [];
 
   const supabase = getSupabaseAdmin();
-  const { data: own, error: ownError } = await supabase
-    .from('user_entitlements')
-    .select('id')
-    .eq('clerk_user_id', userId)
-    .maybeSingle();
-  checkRead(ownError, options);
-
-  let hasOwnRow = Boolean(own);
   const claimed: EntitlementRow[] = [];
   for (const row of waiting) {
-    const moveTo = (target: string) =>
-      supabase
-        .from('user_entitlements')
-        .update({ clerk_user_id: target, updated_at: new Date().toISOString() })
-        .eq('id', row.id)
-        .eq('clerk_user_id', row.clerk_user_id);
-    const linkedKey = `${userId}${LINKED_ROW_SEPARATOR}${row.id}`;
-
-    let target = hasOwnRow ? linkedKey : userId;
-    let { error } = await moveTo(target);
-    if (error?.code === '23505' && target === userId) {
-      // The account got its own row in the meantime.
-      target = linkedKey;
-      ({ error } = await moveTo(target));
-    }
+    // Never the account's own row: a stranger may have paid for this, and its refund must not end anything else.
+    const target = purchaseRowKey(userId, row.id);
+    const { error } = await supabase
+      .from('user_entitlements')
+      .update({ clerk_user_id: target, updated_at: new Date().toISOString() })
+      .eq('id', row.id)
+      .eq('clerk_user_id', row.clerk_user_id);
     if (error) {
       console.error('[claimVerifiedPurchases] failed:', error);
       if (options.throwOnReadError) throw new Error(`user_entitlements update failed: ${error.message}`);
       continue;
     }
-    hasOwnRow = true;
 
     // The ledger follows the row, so that a later refund or cancellation finds it.
     const { error: ledgerError } = await supabase

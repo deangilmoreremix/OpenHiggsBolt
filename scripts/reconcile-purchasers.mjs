@@ -86,7 +86,7 @@ async function main() {
   const inputPath = process.argv[2];
 
   if (!inputPath) {
-    console.error('Usage: node scripts/reconcile-purchasers.mjs <purchasers.json>');
+    console.error('Usage: npx tsx scripts/reconcile-purchasers.mjs <purchasers.json>');
     console.error('Expected JSON format: [{ "email": "...", "stripe_customer_id": "...", "entitlement": "smartvideo_go" }]');
     process.exit(1);
   }

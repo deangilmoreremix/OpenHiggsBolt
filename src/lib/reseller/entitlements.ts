@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/supabaseServer';
+import { isQualifyingStatus } from '@/access/entitlements';
 import { accountIdOfRowKey, getAccountRow, grantEntitlement, isEmailOnlyClerkId } from '@/access/resolveAccess';
 import { grantGuestPurchase } from '@/lib/guestPurchase';
 import {
@@ -55,7 +56,7 @@ export interface ApplyResellerPurchaseResult {
 }
 
 export function isResellerStatusActive(status?: string | null): boolean {
-  return status === undefined || status === null || status === '' || status === 'active';
+  return isQualifyingStatus(status);
 }
 
 export function getResellerEntitlements(

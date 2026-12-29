@@ -38,6 +38,7 @@ const supabase = () => ({
       upsert: (payload: Record<string, unknown>) => { write = payload; return q },
       eq: (col: string, value: unknown) => { filter = [col, value]; return q },
       like: (col: string, value: string) => { filter = [col, value]; many = true; return q },
+      ilike: (col: string, value: string) => q.like(col, `${value}%`),
       order: () => q,
       limit: () => q,
       maybeSingle: async () => run(),
@@ -100,14 +101,14 @@ describe('a verified address', () => {
     h.rows = [placeholder()]
     const access = await resolveSmartVideoAccessForUser('user_1')
     expect(access!.entitlements).toEqual({ smartvideo_go: true })
-    expect(h.updates[0]).toEqual(expect.objectContaining({ clerk_user_id: 'user_1' }))
+    expect(h.updates[0]).toEqual(expect.objectContaining({ clerk_user_id: 'user_1#row_1' }))
   })
 })
 
 describe('a database read error', () => {
   const strict = () => resolveSmartVideoAccessForUser('user_1', { throwOnReadError: true })
 
-  it.each(['user_1', 'email:'])('throws when asked to (reading %s)', async (prefix) => {
+  it.each(['user_1', 'email:', BUYER])('throws when asked to (reading %s)', async (prefix) => {
     h.emails = [address(BUYER, 'verified')]
     h.readError = (key) => key.startsWith(prefix)
     await expect(strict()).rejects.toThrow('connection reset')

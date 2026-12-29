@@ -232,9 +232,10 @@ function hasSmartVideoViral(entitlements, status) {
  * Replicates resolveSmartVideoAccessForUser() from src/access/resolveAccess.ts
  * against the Supabase user_entitlements table via the service-role client.
  *
- * Reads the account's own row only. Purchases waiting under an email address
- * are claimed in src/access/resolveAccess.ts, which can tell whether the account
- * verified that address; a session token cannot.
+ * Reads the account's own row only, which is enough for base access (the only
+ * thing the guard checks). New purchases have rows of their own, and those waiting
+ * under an email address are claimed only in src/access/resolveAccess.ts: do not
+ * gate a paid app on hasSmartVideoViral from here.
  *
  * Returns { hasSmartVideoGo, hasSmartVideoViral, isSuperUser }.
  */

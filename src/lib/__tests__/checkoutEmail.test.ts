@@ -54,4 +54,18 @@ describe('the address filled in at Stripe', () => {
       expect(params).toMatchObject({ customer_email: 'me@example.com', metadata: { clerk_user_id: 'user_1' } })
     }
   })
+
+  it('is left out when Stripe rejects it, so the buyer can still pay', async () => {
+    Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk_test_1', STRIPE_PRICE_LIFETIME: 'p' })
+    const { POST } = await import('@/app/api/stripe/checkout/route')
+    const post = async () => (await POST(new Request('http://localhost/x', { method: 'POST', body: '{}' }) as any)).status
+    h.create.mockRejectedValueOnce(Object.assign(new Error('Invalid email address'), { type: 'StripeInvalidRequestError', code: 'email_invalid', param: 'customer_email' }))
+    expect(await post()).toBe(200)
+    expect(h.create.mock.calls[1][0]).not.toHaveProperty('customer_email')
+    expect(h.create.mock.calls[1][0]).toMatchObject({ metadata: { clerk_user_id: 'user_1' } })
+
+    h.create.mockReset().mockRejectedValue(Object.assign(new Error('No such price'), { type: 'StripeInvalidRequestError', param: 'line_items' }))
+    expect(await post()).toBe(500)
+    expect(h.create).toHaveBeenCalledTimes(1)
+  })
 })

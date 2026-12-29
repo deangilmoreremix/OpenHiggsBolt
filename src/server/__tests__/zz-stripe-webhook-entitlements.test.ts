@@ -192,11 +192,13 @@ const fakeSupabase = {
       op.filters.push({ column, value, isLike: true });
       return builder;
     };
+    builder.ilike = (column: string, value: string) => builder.like(column, `${value}%`);
     builder.in = (column: string, value: any[]) => {
       op.filters.push({ column, value, isIn: true });
       return builder;
     };
     builder.limit = () => builder;
+    builder.order = () => builder;
     builder.maybeSingle = async () => {
       const { data, error } = executeQuery(table, op);
       return { data: Array.isArray(data) ? (data[0] ?? null) : (data ?? null), error };
@@ -314,8 +316,13 @@ function seedLifetimePurchaser() {
   return row;
 }
 
+/** The first row of an account: its own, or the one of a purchase (`<id>#...`). */
 function rowFor(clerkUserId: string): Row | undefined {
-  return db.user_entitlements.find((row) => row.clerk_user_id === clerkUserId);
+  return rowsFor(clerkUserId)[0];
+}
+
+function rowsFor(clerkUserId: string): Row[] {
+  return db.user_entitlements.filter((row) => row.clerk_user_id === clerkUserId || row.clerk_user_id.startsWith(`${clerkUserId}#`));
 }
 
 describe('zz-stripe: webhook entitlement lifecycle', () => {
@@ -413,10 +420,10 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ received: true });
 
-      const rows = db.user_entitlements.filter((r) => r.clerk_user_id === 'user_rebuild_buyer');
+      const rows = rowsFor('user_rebuild_buyer');
       expect(rows).toHaveLength(1);
       expect(rows[0]).toMatchObject({
-        clerk_user_id: 'user_rebuild_buyer',
+        clerk_user_id: 'user_rebuild_buyer#cs_rebuild_1',
         email: 'new.buyer@example.com',
         entitlements: { smartvideo_go: true },
         status: 'active',
@@ -438,7 +445,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       const second = await route.POST(makeRequest(checkoutSessionEvent('evt_idem_1')));
       expect(second.status).toBe(200);
 
-      const rows = db.user_entitlements.filter((r) => r.clerk_user_id === 'user_rebuild_buyer');
+      const rows = rowsFor('user_rebuild_buyer');
       expect(rows).toHaveLength(1);
       expect(rows[0].status).toBe('active');
       expect(db.stripe_webhook_events).toHaveLength(1);
@@ -680,7 +687,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
 
     it('customer.subscription.deleted revokes access', async () => {
       seedLifetimePurchaser();
-      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_1')));
+      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_1', { mode: 'subscription', subscription: 'sub_rebuild_1' })));
 
       const res = await route.POST(makeRequest(
         subscriptionEvent('evt_rebuild_sub_deleted', 'customer.subscription.deleted', 'canceled')
@@ -692,7 +699,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
     });
 
     it('customer.subscription.updated revokes only when the status is no longer active', async () => {
-      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_2')));
+      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_2', { mode: 'subscription', subscription: 'sub_rebuild_1' })));
 
       const stillActive = await route.POST(makeRequest(
         subscriptionEvent('evt_rebuild_sub_active', 'customer.subscription.updated', 'active')
@@ -708,7 +715,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
     });
 
     it('customer.subscription.updated keeps access while the subscription is trialing', async () => {
-      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_trial')));
+      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_trial', { mode: 'subscription', subscription: 'sub_rebuild_1' })));
 
       const trialing = await route.POST(makeRequest(
         subscriptionEvent('evt_rebuild_sub_trialing', 'customer.subscription.updated', 'trialing')
@@ -782,17 +789,20 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       expect(row?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
       expect(row?.status).toBe('active');
       expect(hasVideoOutreach(row!.entitlements as any, row!.status)).toBe(true);
-      expect(db.user_entitlements.filter((r) => r.clerk_user_id === 'user_rebuild_buyer')).toHaveLength(1);
+      expect(rowsFor('user_rebuild_buyer')).toHaveLength(1);
 
       const purchases = db.upserts.filter((u) => u.stripe_session_id === 'cs_rebuild_1');
       expect(purchases).toHaveLength(1);
       expect(purchases[0]).toMatchObject({ entitlement_key: 'go_viral_ai+video_outreach', stripe_price_id: PRICE_BUNDLE });
     });
 
-    it('keeps what the buyer already owns and adds the bundle on top', async () => {
+    it('keeps what the buyer already owns and adds the bundle next to it', async () => {
       db.user_entitlements.push({ id: 'ent_existing', clerk_user_id: 'user_rebuild_buyer', email: 'new.buyer@example.com', entitlements: { smartvideo_go: true, smartvideo_ai: true }, status: 'active', source: 'stripe' });
       await route.POST(makeRequest(bundleEvent('evt_bundle_2')));
-      expect(rowFor('user_rebuild_buyer')?.entitlements).toMatchObject({ smartvideo_go: true, smartvideo_ai: true, go_viral_ai: true, video_outreach: true });
+      expect(rowsFor('user_rebuild_buyer').map((r) => r.entitlements)).toEqual([
+        { smartvideo_go: true, smartvideo_ai: true },
+        { go_viral_ai: true, video_outreach: true },
+      ]);
     });
 
     it('a buyer with no account yet gets one email-keyed row holding every entitlement', async () => {
@@ -835,7 +845,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       const ev = subscriptionEvent('evt_sub_bundle', 'customer.subscription.created', 'active', { items: { data: [{ price: { id: 'price_sub_bundle' } }] } });
       const res = await route.POST(makeRequest(ev));
       expect(res.status).toBe(200);
-      expect(rowFor('user_sub')?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
+      expect(rowFor('user_sub#sub_rebuild_1')?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
     });
   });
 });

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
-import { checkoutEmailParam } from '@/lib/checkoutEmail';
+import { createCheckoutSession } from '@/lib/checkoutEmail';
 import {
   getResellerMissingConfig,
   getResellerPackage,
@@ -81,14 +81,13 @@ export async function POST(req: NextRequest) {
   const cancelUrl = `${origin}/studio/apps`;
 
   try {
-    const session = await stripe.checkout.sessions.create({
+    const session = await createCheckoutSession(stripe, clerkUserId, {
       mode: 'payment',
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: successUrl,
       cancel_url: cancelUrl,
       allow_promotion_codes: true,
-      ...(await checkoutEmailParam(clerkUserId)),
       metadata: {
         ...(clerkUserId ? { clerk_user_id: clerkUserId } : {}),
         package_id: pkg.id,

@@ -1,3 +1,4 @@
+import type Stripe from 'stripe';
 import { currentUser } from '@clerk/nextjs/server';
 
 /**
@@ -14,5 +15,21 @@ export async function checkoutEmailParam(clerkUserId: string | null): Promise<{ 
     return { customer_email: primary.emailAddress };
   } catch {
     return {};
+  }
+}
+
+/** Creates the checkout with the buyer's address filled in, or without it when Stripe does not accept that address. */
+export async function createCheckoutSession(
+  stripe: Stripe,
+  clerkUserId: string | null,
+  params: Stripe.Checkout.SessionCreateParams
+): Promise<Stripe.Checkout.Session> {
+  const email = await checkoutEmailParam(clerkUserId);
+  try {
+    return await stripe.checkout.sessions.create({ ...params, ...email });
+  } catch (err) {
+    const { code, param } = (err ?? {}) as { code?: unknown; param?: unknown };
+    if (!email.customer_email || (param !== 'customer_email' && code !== 'email_invalid')) throw err;
+    return stripe.checkout.sessions.create(params);
   }
 }

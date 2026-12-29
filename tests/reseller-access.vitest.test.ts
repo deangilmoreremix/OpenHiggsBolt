@@ -55,6 +55,11 @@ describe('canDownloadSource (entitlement isolation)', () => {
     expect(canDownloadSource(BOTH_USER, '')).toBe(false);
   });
 
+  it('treats a lifetime status as entitled', () => {
+    expect(canAccessTraining({ ...TRAINING_USER, status: 'lifetime' })).toBe(true);
+    expect(canDownloadSource({ ...DIY_USER, status: 'lifetime' }, APP_ID)).toBe(true);
+  });
+
   it('treats inactive status as not entitled', () => {
     const inactive = { ...DIY_USER, status: 'inactive' };
     expect(canDownloadSource(inactive, APP_ID)).toBe(false);

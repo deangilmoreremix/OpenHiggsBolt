@@ -108,8 +108,9 @@ describe('reseller entitlement helpers', () => {
     grantEntitlementMock.mockClear();
   });
 
-  it('isResellerStatusActive treats active/empty/absent status as active', () => {
+  it('isResellerStatusActive treats active/lifetime/empty/absent status as active', () => {
     expect(isResellerStatusActive('active')).toBe(true);
+    expect(isResellerStatusActive('lifetime')).toBe(true);
     expect(isResellerStatusActive('')).toBe(true);
     expect(isResellerStatusActive(null)).toBe(true);
     expect(isResellerStatusActive(undefined)).toBe(true);
