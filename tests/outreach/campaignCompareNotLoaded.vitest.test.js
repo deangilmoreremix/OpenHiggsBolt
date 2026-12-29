@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// VO-10 gap 1: a campaign whose stats are not loaded must read "not measured" in the comparison, never zeros.
+// VO-10 gap 1: a campaign whose stats are not loaded must read "Not measured" in the comparison, never zeros.
 // SYNTHETIC data; nothing calls a service.
 import { describe, it, expect } from 'vitest';
 import { createEngagementReport } from '../../apps/video-outreach/src/components/outreach/EngagementReport.js';
@@ -26,7 +26,7 @@ describe('compareCampaigns with an unloaded campaign', () => {
 });
 
 describe('comparison table (real component)', () => {
-  it('shows "not measured" cells for an unloaded campaign and real numbers for a loaded one', () => {
+  it('shows "Not measured" cells for an unloaded campaign and real numbers for a loaded one', () => {
     const report = createEngagementReport({ ui: { el, button, card }, now: () => new Date('2026-12-16T12:00:00Z'), download: () => {},
       getCampaigns: () => [{ id: 'a', name: 'Unloaded', contacts: 5 }, { id: 'b', name: 'Loaded', contacts: 5, summary: loaded }],
       getPeople: () => ({ links: [], contacts: {} }), load: async () => ({ engagement: [], thumbnails: [] }) });
@@ -34,7 +34,7 @@ describe('comparison table (real component)', () => {
     const rows = [...document.querySelectorAll('[data-report-campaign-table] tbody tr')];
     const cellsOf = (name) => [...rows.find((tr) => tr.textContent.includes(name)).children].map((c) => c.textContent);
     const un = cellsOf('Unloaded');
-    expect(un.slice(2, 8)).toEqual(['not measured', 'not measured', 'not measured', 'not measured', 'not measured', 'not measured']);
+    expect(un.slice(2, 8)).toEqual(Array(6).fill('Not measured'));
     expect(un.join('|')).not.toMatch(/\b0\b.*%/);
     const ok = cellsOf('Loaded');
     expect(ok[2]).toBe('4'); expect(ok[3]).toBe('2'); expect(ok[7]).toBe('0');

@@ -7,23 +7,24 @@
 // rule-based follow-up score with its reasons (no probabilities).
 import { scoreProspect } from './followUp.js';
 import { csvCell } from './email.js';
+import { NOT_MEASURED, isMeasured, measuredText, ownGet } from './campaignStats.js';
 
 /** Fewer prospects or clicks than this is too small to name a winner. */
 export const MIN_SAMPLE = 10;
 const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 /** A number that may be missing: null/undefined/non-numeric stays null ("not measured"); a real 0 stays 0. */
-const m = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+const m = (v) => (isMeasured(v) ? Number(v) : null);
 const pct = (num, den) => (m(num) !== null && m(den) !== null && den > 0 ? Math.round((num / den) * 1000) / 10 : null);
 
-/** Display text for a count: "-" is never used for a missing value; "not measured" (or the short dash) is, and a real 0 shows as 0. */
-export const NOT_MEASURED = 'not measured';
-export const countText = (v, short = true) => (m(v) === null ? (short ? '—' : NOT_MEASURED) : String(v));
-/** "50% (1 of 2)"; a rate with no denominator shows "— (0 of 0)" (never 0%); an unknown count shows "not measured". */
+/** Display text for a count: a missing value is "Not measured" everywhere (never "-", never 0); a real 0 shows as 0. (`short` is kept for old callers and ignored.) */
+export { NOT_MEASURED };
+export const countText = (v) => measuredText(v);
+/** "50% (1 of 2)"; a rate with no denominator shows "— (0 of 0)" (never 0%); an unknown count shows "Not measured". */
 export function rateText(percent, num, den) {
   if (m(num) === null || m(den) === null) return NOT_MEASURED;
   return percent === null || percent === undefined ? `— (${num} of ${den})` : `${percent}% (${num} of ${den})`;
 }
-export const LEGEND = '— or "not measured" means the report has no data for that number (not recorded, not loaded, or this report does not track it). 0 means it was measured and nothing happened. Button clicks are clicks, not bookings: a booking exists only when a booking confirmation was recorded. Not tracked in this report: form starts, video replies and landing-page A/B results.';
+export const LEGEND = '"Not measured" means the report has no data for that number (not recorded, not loaded, or this report does not track it); in a CSV export that is a blank cell. 0 means it was measured and nothing happened. Button clicks are clicks, not bookings: a booking exists only when a booking confirmation was recorded. Not tracked in this report: form starts, video replies and landing-page A/B results.';
 
 export const RANGES = Object.freeze([['7d', 'Last 7 days', 7], ['30d', 'Last 30 days', 30], ['90d', 'Last 90 days', 90], ['all', 'All time', 400]]);
 
@@ -70,7 +71,7 @@ export function reportRows(engagement, links, contacts = {}, { now = Date.now() 
   const byId = new Map((engagement || []).filter((e) => e.contactId).map((e) => [e.contactId, e]));
   return (links || []).map((l) => {
     const e = byId.get(l.contactId) || {};
-    const c = contacts[l.contactId] || {};
+    const c = ownGet(contacts, l.contactId) || {}; // own keys only: an id like "constructor" is not a contact
     const has = byId.has(l.contactId);
     // A loaded report with no row for a prospect means no session was recorded in the range: a real 0. A column the row left out stays null.
     const f = (k) => (has ? m(e[k]) : 0);
@@ -116,6 +117,15 @@ export function reportTotals(rows) {
 }
 
 /**
+ * The campaigns the report compares, from the saved campaign rows and the stats loaded so far (`stats[id]`, undefined or null when
+ * not loaded or the load failed). A campaign whose stats are not loaded gets `summary: null` ("not measured"); an empty LOADED list is a
+ * real zero and is summarised as one. `summarize` is the studio's own per-campaign summary (null for stats that did not load).
+ */
+export function campaignsForReport(rows, stats, summarize) {
+  return (rows || []).map((r) => ({ id: r.id, name: r.campaign?.name || r.title || r.id, contacts: n(r.campaign?.contacts), summary: Array.isArray(ownGet(stats, r.id)) ? summarize(ownGet(stats, r.id)) : null }));
+}
+
+/**
  * Side-by-side campaigns. A campaign's rates use its own prospects as the denominator. `leader` (highest watched rate) is named only
  * when at least two campaigns each have MIN_SAMPLE opened prospects; otherwise `note` says why there is no winner.
  * @param {{ id:string, name:string, contacts?:number, summary:object }[]} items  summary is campaignStats.summarizeCampaign output
@@ -134,7 +144,7 @@ export function compareCampaigns(items) {
   });
   const enough = rows.filter((r) => r.opened >= MIN_SAMPLE && r.watchedRate !== null);
   const leader = enough.length >= 2 ? [...enough].sort((a, b) => b.watchedRate - a.watchedRate)[0].id : null;
-  const note = rows.length < 2 ? 'Pick at least two campaigns to compare.' : leader ? '' : `A winner is named only when two campaigns each have ${MIN_SAMPLE} or more prospects who opened their page.`;
+  const note = rows.filter((r) => r.measured).length < 2 ? 'Pick at least two campaigns to compare.' : leader ? '' : `A winner is named only when two campaigns each have ${MIN_SAMPLE} or more prospects who opened their page.`;
   return { rows, leader, note };
 }
 
