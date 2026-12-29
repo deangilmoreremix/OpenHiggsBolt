@@ -125,11 +125,18 @@ function render(p: Page, lengths: Record<string, string>): string {
   $('title').text(`${p.name} | December to Remember Sale`);
   $('meta[name="description"], meta[property="og:description"]').attr('content', p.sub);
   $('meta[property="og:title"]').attr('content', `${p.name} | December to Remember Sale`);
-  $('.promo a').prev('.tag');
-  const promo = $('.promo');
-  const tag = promo.find('.tag').clone();
-  const link = promo.find('a').clone();
-  promo.empty().append(tag, `${esc(p.name)} &middot; `, link);
+  // The master page's scrolling sale bar: same markup and stars, with this upgrade's own words.
+  const mq = $('.promo.mq');
+  if (mq.length !== 1) throw new Error('template changed: no scrolling sale bar');
+  const stars = mq.find('.mq-g').first().children('svg').slice(0, 2).toArray().map((el) => $.html($(el).clone().removeAttr('class')));
+  const words = [p.name, `${p.prices[0].price} ${p.prices[0].period}`, ...p.groups.flatMap((g) => g.items.map((x) => x.name))];
+  mq.find('.mq-g').each((copy, el) => {
+    const items = [`<span class="tag">December to Remember Sale</span>`, ...words.map((w) => `<span class="x">${esc(w)}</span>`), '<span class="mq-go">See the offer &rarr;</span>'];
+    $(el).html(items.map((item, k) => item + stars[k % 2]).join(''));
+  });
+  mq.find('.mq-link').attr('aria-label', `December to Remember Sale: ${p.name}. See the offer`);
+  // The exit popup lists the whole studio bundle, so it stays off the upgrade pages.
+  $('#bye').remove();
 
   // 0 hero
   at(0).find('.eyebrow').text(`${p.name} · December to Remember Sale`);
