@@ -1,0 +1,96 @@
+{
+  "studio": "personalization",
+  "sections": [
+    {
+      "n": 1,
+      "id": "personalization_1_open",
+      "label": "PERSONALIZATION",
+      "rec": "personalization",
+      "text": "The Personalization window turns a demo video into a version for one specific business. Everything on screen is sample data: a sample perfume commercial and a fictional jewelry shop. Four numbered steps sit along the top. Hover Advanced Editing for the full four step editor, and the help button for a short guide. Then expand the window to full screen."
+    },
+    {
+      "n": 2,
+      "id": "personalization_2_search",
+      "label": "PERSONALIZATION \u00b7 SEARCH",
+      "rec": "personalization",
+      "text": "Start in Step 1, with the client. Open the search by name and location form. Choose a business type, type a city, and pick a search radius. Press search and sample results come back. Each result offers a practice sales call, an audit of the website, and a button to use that business. Show more reveals the rest of the list. Real searching needs the live service; these are sample businesses."
+    },
+    {
+      "n": 3,
+      "id": "personalization_3_website",
+      "label": "PERSONALIZATION \u00b7 WEBSITE",
+      "rec": "personalization",
+      "text": "Choose a business and its website is filled in. Pick how deep to look: quick, deep, or complete profile. Then press find business assets. The app reads only what the site already publishes, and in this demo that answer is sample data."
+    },
+    {
+      "n": 4,
+      "id": "personalization_4_found",
+      "label": "PERSONALIZATION \u00b7 WHAT WE FOUND",
+      "rec": "personalization",
+      "text": "Here is what was found, in tabs. Overview, services and offers, brand, contact and hours, reviews and questions, and photos. Photos can be deselected or selected, and each has a more actions menu with the category choices. Background tools sit above. At the bottom you can check photos, save this business, refresh from the website, or use the assets. The cutout model needs a download, so background removal is off in this recording."
+    },
+    {
+      "n": 5,
+      "id": "personalization_5_video",
+      "label": "PERSONALIZATION \u00b7 PICK A VIDEO",
+      "rec": "personalization",
+      "text": "Step 2 chooses the video. Your own video is the first tab, and there is a replace the person option. The AI Demos tab holds a library you can search and filter by video shape, source, style, aspect ratio and logo. A checkbox keeps only videos suited to this business, and clear filters resets everything. Select a card and hover to play it. Motion Director offers animated templates you can search and use. The Upload tab takes your own file. Preview thumbnails from outside this machine are blocked in this recording, so some cards show a placeholder. Then press use this video."
+    },
+    {
+      "n": 6,
+      "id": "personalization_6_personalize",
+      "label": "PERSONALIZATION \u00b7 YOUR DETAILS",
+      "rec": "personalization",
+      "text": "Step 3 is where the details go in. A prepare this video panel lists recommendations built from the website, each with a source, and you can copy a line or use it as a spoken line. Apply selected recommendations puts the ticked ones in, and undo takes them back. Below, the pictures in the video show what is used. In your details, business name, headline, tagline and offer are editable text fields. The rating chip and call to action suggestions come from the site, and suggest wording is shown here but not run. Nothing is invented: an offer stays empty unless you add one."
+    },
+    {
+      "n": 7,
+      "id": "personalization_7_brand_look",
+      "label": "PERSONALIZATION \u00b7 BRAND LOOK",
+      "rec": "personalization",
+      "text": "Brand colors come from the website. Choose where a color goes, primary, accent or text, then click a swatch. You can also open each color picker to fine tune it, and slide the shade. Below that, five layout cards place the logo, headline and call to action. Business introduction, product showcase, service promotion, special offer and branded ending. Tap each one and the preview follows."
+    },
+    {
+      "n": 8,
+      "id": "personalization_8_what_to_personalize",
+      "label": "PERSONALIZATION \u00b7 WHAT TO PERSONALIZE",
+      "rec": "personalization",
+      "text": "The what to personalize panel lists every option by category. Business and branding, prospect information, products and services, marketing and offers, visual personalization, person and recast, scene, voice, lip sync, language and dubbing, talking photo, interactive and batch. Each is tagged free and local, premium, or coming later. Premium items such as lip sync and dubbing need your own provider key, and are not run in this recording. Captions and the branded ending card are set here too."
+    },
+    {
+      "n": 9,
+      "id": "personalization_9_preview",
+      "label": "PERSONALIZATION \u00b7 PREVIEW",
+      "rec": "personalization",
+      "text": "Step 4 is the preview. Use the compare and switch buttons to flip between the original and the personalized version, and the play, unmute and replay buttons to watch it. Show picture and zoom tools opens the advanced viewer. Practice selling this video opens a sales rehearsal, where nobody is contacted. Quick adjustments change the layout in one click."
+    },
+    {
+      "n": 10,
+      "id": "personalization_10_designs",
+      "label": "PERSONALIZATION \u00b7 DESIGNS",
+      "rec": "personalization",
+      "text": "Now add animation. Say what the video is for, to introduce a business, promote an offer, show a product, or stand out. Choose to replace your layout or add on top of it. Recommended designs, such as picture in picture, are added with one click and appear in the added list. The animation library below has tabs for headlines, lower thirds, logo reveals, transitions and effects, with add, intro and outro buttons. Choose video shape, smoothness and length, and whether to end with a branded card."
+    },
+    {
+      "n": 11,
+      "id": "personalization_11_edit_on_video",
+      "label": "PERSONALIZATION \u00b7 EDIT ON THE VIDEO",
+      "rec": "personalization",
+      "text": "Edit on the video lets you drag any layer on the picture. Apply the brand kit, name and save a look as a template, and pick layers from the list, with content, layout and timing tabs. Playback speed buttons change the preview. Side panels cover color and look, footage speed with cuts, audio mix with music and sound effects, and the presenter background. Captions open the caption studio or import subtitle files. The layout check scores the result, and the video shape select reframes it to nine by sixteen and back."
+    },
+    {
+      "n": 12,
+      "id": "personalization_12_export_approve",
+      "label": "PERSONALIZATION \u00b7 EXPORT AND APPROVE",
+      "rec": "personalization",
+      "text": "Export settings choose the size, frame rate, file format and quality, and extra shapes such as vertical, square and portrait can be exported too. Approve this personalization locks in what you reviewed. Render branded video then bakes the overlays onto the video in your browser, and the button states that no credits are used. Generate with AI and remove branding use your own key, so they are only shown here and not run. In this recording the render did not finish on screen, so there is no finished file to show. When the layout check finds a problem, it offers to apply safe corrections, or you can render anyway after reading the warning."
+    },
+    {
+      "n": 13,
+      "id": "personalization_13_advanced",
+      "label": "PERSONALIZATION \u00b7 ADVANCED EDITING",
+      "rec": "personalization",
+      "text": "Advanced Editing opens the four step editor: Client, Assets, Full Body Recast, and Overlays and Create. Under Client, find business and profile are two views, with Me, My business and Client modes. The find local business form takes a niche and a location, then searches. In this recording the searching and the results are mocked sample data, so no real business is contacted. Simple mode returns you to the guided path that you just saw."
+    }
+  ]
+}
