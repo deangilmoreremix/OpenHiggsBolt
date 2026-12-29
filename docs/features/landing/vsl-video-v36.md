@@ -3,7 +3,7 @@ name: Landing VSL v3.6 (standalone video)
 area: landing
 status: live
 added: 2026-12-29
-pr: deangilmoreremix/OpenHiggsBolt#TBD
+pr: deangilmoreremix/OpenHiggsBolt#549
 route: any landing page, via <VslPlayer vsl={VSL_V36} sectionId="vsl-v36" />
 code:
   - src/data/vsl.ts
