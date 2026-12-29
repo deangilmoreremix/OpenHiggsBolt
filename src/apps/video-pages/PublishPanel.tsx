@@ -31,6 +31,16 @@ function utcToLocal(iso: string, zone: string) {
   } catch { return '' }
 }
 
+/** Text field that keeps exactly what the owner types (spaces included) and hands the stored (trimmed) value to the parent; the stored value only replaces the draft when it changes from outside. */
+function DraftText({ id, value, maxLength, rows, onCommit }: { id: string; value: string; maxLength: number; rows?: number; onCommit: (v: string) => void }) {
+  const [draft, setDraft] = useState(value)
+  useEffect(() => { setDraft((d) => (d.replace(/\s+/g, ' ').trim() === value ? d : value)) }, [value])
+  const change = (v: string) => { setDraft(v); onCommit(v) }
+  return rows
+    ? <textarea id={id} className={ui.input} rows={rows} value={draft} maxLength={maxLength} onChange={(e) => change(e.target.value)} onBlur={() => setDraft(value)} />
+    : <input id={id} className={ui.input} value={draft} maxLength={maxLength} onChange={(e) => change(e.target.value)} onBlur={() => setDraft(value)} />
+}
+
 export default function PublishPanel({ page, publish, onChange, origin, serverErrors = {}, onClearError, dirty = false }: Props) {
   const pub = useMemo(() => sanitizePublish(publish), [publish])
   const zone = pub.timeZone || browserZone()
@@ -140,10 +150,10 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
       {field('pp-vis', 'Who can see it', <select id="pp-vis" className={ui.input} value={pub.visibility} onChange={(e) => update({ visibility: e.target.value })}>{VISIBILITY.map((v: string) => <option key={v} value={v}>{VIS_LABEL[v]}</option>)}</select>)}
 
       <fieldset className="space-y-3"><legend className={ui.label}>Search and sharing</legend>
-        {field('pp-seo', `Search title (${pub.seoTitle.length}/70)`, <input id="pp-seo" className={ui.input} value={pub.seoTitle} maxLength={70} onChange={(e) => update({ seoTitle: e.target.value })} />)}
-        {field('pp-desc', `Search description (${pub.metaDescription.length}/160)`, <textarea id="pp-desc" className={ui.input} rows={2} value={pub.metaDescription} maxLength={160} onChange={(e) => update({ metaDescription: e.target.value })} />)}
-        {field('pp-ogt', 'Social card title', <input id="pp-ogt" className={ui.input} value={pub.ogTitle} maxLength={70} onChange={(e) => update({ ogTitle: e.target.value })} />)}
-        {field('pp-ogd', 'Social card description', <textarea id="pp-ogd" className={ui.input} rows={2} value={pub.ogDescription} maxLength={200} onChange={(e) => update({ ogDescription: e.target.value })} />)}
+        {field('pp-seo', `Search title (${pub.seoTitle.length}/70)`, <DraftText id="pp-seo" value={pub.seoTitle} maxLength={70} onCommit={(v) => update({ seoTitle: v })} />)}
+        {field('pp-desc', `Search description (${pub.metaDescription.length}/160)`, <DraftText id="pp-desc" value={pub.metaDescription} maxLength={160} rows={2} onCommit={(v) => update({ metaDescription: v })} />)}
+        {field('pp-ogt', 'Social card title', <DraftText id="pp-ogt" value={pub.ogTitle} maxLength={70} onCommit={(v) => update({ ogTitle: v })} />)}
+        {field('pp-ogd', 'Social card description', <DraftText id="pp-ogd" value={pub.ogDescription} maxLength={200} rows={2} onCommit={(v) => update({ ogDescription: v })} />)}
         {field('pp-ogi', 'Social card picture (https link)', <><input id="pp-ogi" className={ui.input} defaultValue={pub.ogImage} {...linkProps('ogImage')} onChange={() => linkErr.ogImage && setLinkErr((e) => ({ ...e, ogImage: undefined }))} onBlur={(e) => commitLink('ogImage', e.target.value, 'Only https picture links are allowed, so this was not saved.')} />{linkMsg('ogImage')}</>)}
       </fieldset>
 
@@ -166,7 +176,7 @@ export default function PublishPanel({ page, publish, onChange, origin, serverEr
         {field('pp-start', <>Go live at ({zone}) <VpTip id="scheduleGoLive" /></>, <input id="pp-start" type="datetime-local" className={ui.input} value={whenValue('publishAt')} {...whenProps('publishAt')} onChange={(e) => setWhen('publishAt', e.target.value)} />)}
         {field('pp-end', <>Take down at ({zone}) <VpTip id="scheduleExpiry" /></>, <input id="pp-end" type="datetime-local" className={ui.input} value={whenValue('expiresAt')} {...whenProps('expiresAt')} onChange={(e) => setWhen('expiresAt', e.target.value)} />, 'Must be after the go-live time.')}
         <p id="pp-when-err" role="alert" className="text-xs text-red-400" data-testid="when-error">{whenErr?.msg || serverErrors.schedule || ''}</p>
-        {field('pp-exm', 'Message after it ends', <input id="pp-exm" className={ui.input} value={pub.expiredMessage} maxLength={160} onChange={(e) => update({ expiredMessage: e.target.value })} />)}
+        {field('pp-exm', 'Message after it ends', <DraftText id="pp-exm" value={pub.expiredMessage} maxLength={160} onCommit={(v) => update({ expiredMessage: v })} />)}
         {field('pp-exu', 'Or send visitors to (https link)', <><input id="pp-exu" className={ui.input} defaultValue={pub.expiredUrl} {...linkProps('expiredUrl')} onChange={() => { onClearError?.('expiredUrl'); if (linkErr.expiredUrl) setLinkErr((e) => ({ ...e, expiredUrl: undefined })) }} onBlur={(e) => commitLink('expiredUrl', e.target.value, 'Only https links are allowed, so this was not saved.')} />{linkMsg('expiredUrl')}</>)}
       </fieldset>
 
