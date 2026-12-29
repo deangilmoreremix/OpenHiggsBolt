@@ -976,3 +976,36 @@ describe('the reconcile script and another account\'s history', () => {
     expect(h.db.user_entitlements).toHaveLength(1)
   })
 })
+
+describe('a refund that arrives while a purchase is being claimed', () => {
+  /** The claim has moved the ledger and not yet the row. */
+  const midClaim = async () => {
+    const bought = await buy('price_viral', VICTIM)
+    const [held] = waiting(VICTIM)
+    h.db.user_purchases[0].clerk_user_id = `user_1#${held.id}`
+    return { bought, held }
+  }
+
+  it('ends the row that is still waiting, so the claim cannot hand it over active', async () => {
+    const { bought, held } = await midClaim()
+    await refund(bought, VICTIM)
+    expect(held.status).toBe('inactive')
+    account('user_1', VICTIM)
+    expect((await access('user_1')).viral).toBe(false)
+  })
+
+  it('asks Stripe to send it again when the row moves before it can be ended', async () => {
+    const { bought, held } = await midClaim()
+    let reads = 0
+    // The third read of the rows is the one that ends them: the claim finishes just before it.
+    h.fail = (table, op) => {
+      if (table === 'user_entitlements' && op === 'select' && ++reads === 3) held.clerk_user_id = `user_1#${held.id}`
+      return false
+    }
+    expect(await refund(bought, VICTIM)).toBe(500)
+    expect(held.status).not.toBe('inactive')
+    h.fail = null
+    await refund(bought, VICTIM)
+    expect(held.status).toBe('inactive')
+  })
+})

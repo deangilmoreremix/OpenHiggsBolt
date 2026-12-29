@@ -4,6 +4,7 @@ import Stripe from 'stripe';
 import { getSupabaseAdmin } from '@/src/lib/supabaseServer';
 import {
   accountIdOfRowKey,
+  isClaimedRowKey,
   isEmailOnlyClerkId,
   emailOnlyClerkId,
   grantEntitlement,
@@ -225,6 +226,8 @@ async function rowKeysForPurchases(purchases: LedgerPurchase[]): Promise<string[
   for (const purchase of purchases) {
     const key = purchase.clerk_user_id || '';
     let found = key ? await lookup('clerk_user_id', key) : [];
+    // A claim moves the ledger before the row. A claimed key ends in the row's own id, which finds it wherever it is.
+    if (found.length === 0 && isClaimedRowKey(key)) found = await lookup('id', key.slice(key.indexOf('#') + 1));
     if (!key || (isEmailOnlyClerkId(key) && found.length === 0)) {
       if (purchase.stripe_customer_id) found = await lookup('stripe_customer_id', purchase.stripe_customer_id);
       if (found.length === 0 && purchase.email) {
@@ -576,7 +579,9 @@ async function handleRefundLike(
   for (const clerkUserId of rowKeys) {
     // revokeEntitlement is the canonical revocation: status flip to 'inactive'
     // (never a delete), so hasSmartVideoGo() resolves false everywhere.
-    await revokeEntitlement({ clerkUserId }, { reason });
+    const { matched } = await revokeEntitlement({ clerkUserId }, { reason });
+    // The row moved after it was looked up (a claim finishing). Fail, so Stripe sends the event again.
+    if (matched === 0) throw new Error('Entitlement row moved while it was being revoked');
     // Also record the revocation reason so the audit trail is searchable.
     const { error: reasonError } = await supabase
       .from('user_entitlements')
