@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Copy, ExternalLink, Save } from 'lucide-react'
 import { useUser } from '@clerk/nextjs'
-import { Puck } from '@puckeditor/core'
+import { Puck, Render } from '@puckeditor/core'
 import '@puckeditor/core/no-external.css'
 import '@/src/lib/landingPages/puck/designCss.js'
 import '@/src/styles/landing-pages/studio-puck-theme.css'
@@ -19,6 +19,7 @@ import { claimedSlug, shareKey, publishErrorFor } from '@/src/lib/landingPages/e
 import { ensureBrandFonts, brandFontKeys } from '@/src/lib/landingPages/enhance/brandFonts.js'
 import { withNextRevision } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { savedProfileOf } from '@/src/lib/landingPages/enhance/savedProfile.js'
+import { applyVariantToPuck, posterForVariant, previewVariantFor } from '@/src/lib/landingPages/enhance/variants.js'
 import AnalyticsTab from './AnalyticsTab'
 import ContactsTab from './ContactsTab'
 import LeadsTab from './LeadsTab'
@@ -33,6 +34,7 @@ import { useAutosave } from './useAutosave'
 import { useVersions } from './useVersions'
 import { remoteDrafts, remoteVersions } from './draftSync'
 import Disclosure from './Disclosure'
+import { senderCta, heroWords } from '@/src/lib/landingPages/enhance/personalize.js'
 import { ui } from './ui'
 import VpTip from './VpTip'
 import type { PageRow } from './VideoPagesStudio'
@@ -101,24 +103,33 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
   const [sampleCount, setSampleCount] = useState(0)
 
   // Preview as the page's first personal-link contact (the customer it was made for); the sample person when it has none.
-  const [contactTokens, setContactTokens] = useState<Record<string, string> | null>(null)
+  const [contactRows, setContactRows] = useState<{ id: string; fields: Record<string, string> }[]>([])
+  const [previewContact, setPreviewContact] = useState('')
   useEffect(() => {
     let live = true
-    listContacts(page.id).then((rows: any[]) => {
-      const f = rows?.[0]?.fields
-      if (live && f) setContactTokens(Object.fromEntries(['firstname', 'lastname', 'company', 'companylogo', 'role', 'city'].filter((k) => f[k]).map((k) => [k, String(f[k])])))
-    }).catch(() => {})
+    listContacts(page.id).then((rows: any[]) => { if (live && Array.isArray(rows)) setContactRows(rows.filter((r) => r?.fields).map((r) => ({ id: String(r.id), fields: r.fields }))) }).catch(() => {})
     return () => { live = false }
   }, [page.id])
+  // The prospect chosen in "Preview as" (the first one until a choice is made); each prospect's own words only, never a mix.
+  const chosenContact = contactRows.find((r) => r.id === previewContact) || contactRows[0] || null
+  const contactTokens: Record<string, string> | null = chosenContact ? Object.fromEntries(['firstname', 'lastname', 'company', 'companylogo', 'role', 'city'].filter((k) => chosenContact.fields[k]).map((k) => [k, String(chosenContact.fields[k])])) : null
+  // What this prospect's own link shows (their video, logo, picture, cards and offer), built by the same code the public page uses. Read-only; the saved page is never changed by it.
+  const [asProspect, setAsProspect] = useState(false)
+  const prospectVariant = useMemo(() => previewVariantFor(chosenContact?.fields, { ...page.config, ...(profile ? { businessProfile: profile } : {}) }), [chosenContact, page.config, profile])
+  const prospectData = useMemo(() => {
+    if (!asProspect || !prospectVariant) return null
+    try { return sanitizePuck(applyVariantToPuck(data.current, prospectVariant).data) } catch { return null }
+  }, [asProspect, prospectVariant, rev, dirty])   // eslint-disable-line react-hooks/exhaustive-deps
+  const senderLabel = String(profile?.business?.name?.value || page.config?.brand?.name || page.config?.sender?.name || '').slice(0, 80)
   const tpl = getTemplate(page.config?.template)
   const countSamples = useCallback((d: any) => sampleSections(d, tpl.puckData, tpl.sampleTypes || []).length, [tpl])
   useEffect(() => { setSampleCount(countSamples(data.current)) }, [countSamples])
 
-  const save = async (patch: Partial<{ published: boolean }> = {}) => {
+  const save = async (patch: Partial<{ published: boolean }> = {}, publishOverride?: any) => {
     setBusy(true); setNote(null)
     try {
       const puck = sanitizePuck(data.current)
-      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { businessProfile: profile, profileRevision: Math.max(Number(profile.revision) || 0, Number(page.config?.profileRevision) || 0) } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
+      const saved: PageRow = await updatePage(page.id, { title, config: { ...page.config, puck, publish: publishOverride || publish, ...(extras.qualification ? { qualification: extras.qualification } : {}), ...(extras.experiments ? { experiments: extras.experiments } : {}), ...(profile ? { businessProfile: profile, profileRevision: Math.max(Number(profile.revision) || 0, Number(page.config?.profileRevision) || 0) } : {}), ...(brandKit ? { brandKit } : {}) }, ...patch })
       setPublished(saved.published); setDirty(false)
       setClaimed(claimedSlug(saved)); setServerErrors({}); setServerIssues([])
       autosave.markSaved()
@@ -143,7 +154,12 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
     if (!published) {
       const report = runQuality({ data: data.current, page, templateId: page.config?.template || '', imports: profile?.assets || [], profile, doc: previewDocument() })
       const gate = qualitySummary(report)
-      if (gate.blocking) { setNote({ kind: 'error', text: `Fix before publishing: ${gate.text}. Open "Quality check" below.` }); return }
+      const onlySamples = gate.blocking && gate.critical.every((i: any) => i.rule === 'sample-content' || i.rule === 'placeholder-text')
+      if (onlySamples) {   // a page made from a business profile: the design's made-up words are blocked unless the owner says so, and the choice is saved with the page
+        if (!window.confirm(`${gate.critical.length} section${gate.critical.length === 1 ? ' still uses' : 's still use'} sample content or placeholder words (made-up names, numbers or quotes). Visitors would see them. Publish anyway?`)) { setQualityOpen(true); return }
+        const next = { ...publish, samplesOk: true }; setPublish(next); await save({ published: true }, next); return
+      }
+      if (gate.blocking) { setQualityOpen(true); setNote({ kind: 'error', text: `Fix before publishing: ${gate.text}. The Quality check is open below.` }); return }
       const samples = sampleSections(data.current, tpl.puckData, tpl.sampleTypes || [])
       if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return
     }
@@ -206,7 +222,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             {autosave.statusText ? <div className="text-xs text-white/40" aria-live="polite">{autosave.statusText}{autosave.state?.status === 'conflict' ? <> <VpTip id="saveConflict" /></> : null}</div> : null}
             <div className="flex flex-col gap-2">
             <AiRewritePanel getData={() => data.current} applyData={applyData} context={`${title} (${page.config?.template || ''})`} />
-            <BusinessProfilePanel getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} publish={publish} onPublish={(next: any) => { setPublish(next); setDirty(true) }} />
+            <BusinessProfilePanel templateId={page.config?.template || ''} getData={() => data.current} applyData={applyData} profile={profile} onProfile={(p: any) => { setProfile(withNextRevision(p, Math.max(Number(profile?.revision) || 0, Number(page.config?.profileRevision) || 0))); setDirty(true) }} brandKit={brandKit} onBrandKit={(k: any) => { setBrandKit(k); setDirty(true) }} publish={publish} onPublish={(next: any) => { setPublish(next); setDirty(true) }} />
             <Disclosure title="Quality check" open={qualityOpen} onToggle={setQualityOpen}>
               <QualityPanel getData={() => data.current} page={page} templateId={page.config?.template || ''} imports={profile?.assets || []} profile={profile} previewDocument={previewDocument} onFix={(id: string) => { selectBlock.current?.(id) }} serverIssues={serverIssues} onRecheck={() => setServerIssues([])} />
             </Disclosure>
@@ -221,10 +237,33 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             </Disclosure>
             </div>
             {fontNote ? <p role="status" data-font-note className="text-xs text-white/50">{fontNote}</p> : null}
-            <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh' }}>
+            {contactRows.length ? (
+              <label className="flex flex-wrap items-center gap-2 text-xs text-white/70" data-preview-as>Preview as
+                <select className={ui.input} style={{ width: 'auto' }} value={chosenContact?.id || ''} onChange={(e) => setPreviewContact(e.target.value)} aria-label="Preview the page as a prospect" data-preview-as-select>
+                  {contactRows.map((r) => <option key={r.id} value={r.id}>{[r.fields.firstname, r.fields.company].filter(Boolean).join(' at ') || 'Contact'}</option>)}
+                </select>
+                <span className="text-white/40">Names and business show as this prospect sees them. Your words and button links are not changed.</span>
+              </label>
+            ) : null}
+            {contactRows.length ? (
+              <label className="flex flex-wrap items-center gap-2 text-xs text-white/70" data-prospect-view-toggle>
+                <input type="checkbox" checked={asProspect && !!prospectVariant} disabled={!prospectVariant} onChange={(e) => setAsProspect(e.target.checked)} />
+                Show this prospect&apos;s own page (their video, logo, picture, products and offer)
+                <span className="text-white/40">{prospectVariant ? 'Read-only: exactly what their personal link shows. Switch it off to edit.' : 'This prospect has no approved personal page yet (prepare and save it in Personal links), so the standard page is shown.'}</span>
+              </label>
+            ) : null}
+            {prospectData ? (
+              <div className="hb-puck rounded-2xl border border-white/10 overflow-auto bg-white" style={{ height: '76vh' }} data-prospect-preview data-prospect-contact={chosenContact?.id}>
+                <PageContext.Provider key={chosenContact?.id} value={{ page: { ...page, poster_url: posterForVariant(page.poster_url, prospectVariant) }, tokens: { ...(contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS), ...(senderLabel ? { sender: senderLabel } : {}) }, handlers: {}, preview: true }}>
+                  <Render key={chosenContact?.id} config={puckConfig as any} data={prospectData} />
+                </PageContext.Provider>
+              </div>
+            ) : null}
+            {/* the editor stays mounted (hidden) while the prospect's page is shown, so nothing unsaved is lost */}
+            <div className="hb-puck rounded-2xl border border-white/10 overflow-hidden" style={{ height: '76vh', ...(prospectData ? { display: 'none' } : {}) }}>
               <ProfileImagesContext.Provider value={profileImages}>
               <ProfileVideosContext.Provider value={profileVideos}>
-              <PageContext.Provider value={{ page, tokens: contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS, handlers: {}, preview: true }}>
+              <PageContext.Provider value={{ page, tokens: { ...(contactTokens && Object.keys(contactTokens).length ? contactTokens : SAMPLE_TOKENS), ...(senderLabel ? { sender: senderLabel } : {}) }, handlers: {}, preview: true }}>
                 <Puck
                   key={rev}
                   config={puckConfig as any}
@@ -240,7 +279,7 @@ export default function PageEditor({ page, onBack, onChanged }: { page: PageRow;
             <button type="button" className={`${ui.danger} self-start mt-4`} onClick={() => void remove()}>Delete this page</button>
           </div>
         ) : tab === 'contacts' ? (
-          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} profileRevision={Number(page.config?.profileRevision) || 0} />
+          <ContactsTab pageId={page.id} published={published} ownerId={userId || 'local'} profileRevision={Number(page.config?.profileRevision) || 0} senderName={senderLabel} cta={senderCta(data.current)} pageWords={heroWords(data.current)} />
         ) : tab === 'leads' ? (
           <LeadsTab pageId={page.id} published={published} config={{ ...page.config, ...extras }} onConfigChange={(next: any) => { setExtras((e: any) => ({ ...e, qualification: next.qualification })); setDirty(true) }} />
         ) : (

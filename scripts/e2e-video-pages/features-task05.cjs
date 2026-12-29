@@ -233,7 +233,9 @@ const snap = async (p, name) => { await p.waitForTimeout(300); await p.screensho
     check('VP-013', 'the draft is saved with the reviewed business profile (private reference) and the brand kit', body.config.businessProfile?.business?.name?.value === 'Luna Trattoria' && !!body.config.brandKit?.name, JSON.stringify(Object.keys(body.config)));
     check('VP-013', 'the page holds approved words only: no SECRET* item in the page content', !/SECRET/.test(cfgStr) && cfgStr.includes(A), cfgStr.match(/SECRET[A-Z]*/)?.[0] || 'approved mark missing');
     check('VP-015', 'the applied headline and button text were saved into the existing text boxes', cfgStr.includes(`Dine in ${A} — Austin`), cfgStr.slice(0, 300));
-    check('VP-013', 'brand colours are applied from the approved brand (accent)', /#c0392b/i.test(JSON.stringify(body.config.puck.root || {})), JSON.stringify(body.config.puck.root || {}).slice(0, 200));
+    { // the brand's primary #c0392b is kept in hue but lightened on this dark page until it reads as text (4.5:1, VP-025)
+      const rp = body.config.puck.root?.props || {}; const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      check('VP-013', 'brand colours are applied from the approved brand (accent: the primary colour, readable on the page)', /^#[0-9a-f]{6}$/i.test(rp.accent || '') && rp.accent.toLowerCase() !== '#2563eb' && cr(rp.accent, rp.background || '#ffffff') >= 4.5 && body.config.brandKit?.colors?.[0] === '#c0392b', JSON.stringify(rp).slice(0, 200)); }
     await snap(p, 'saved');
 
     // ---- publish through the real gate from the picker's done view

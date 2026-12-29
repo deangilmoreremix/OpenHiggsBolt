@@ -546,6 +546,7 @@ Turns a video into a branded, editable page with a call to action, lead form, pe
 - **Interactive video**: several timed buttons, hotspots with a keyboard list, chapters, end screen, timed form, branching clips, playlists, speed and picture-in-picture.
 - **Leads and sales**: multi-step and conditional forms, qualification questions, rule-based scoring with reasons, pricing packages, checkout buttons on allow-listed hosts, savings calculator, countdown, richer thank-you actions.
 - **Reuse and proposals**: save any section and add it to another page; "My templates" (private to you, kept in this browser; publish settings, website details, the video and contacts are never copied); a "Proposal acceptance" section (an acknowledgment, not a legally binding signature).
+- **Offer clock and lead export** (verified on stand-ins, not production): a page left open in the browser removes an offer when its end time passes (sender offers and a prospect's own offer end separately); the Leads tab has a "Download CSV" button for the owner (formula-safe cells); leads are still stored if the `submission_id` migration has not been applied yet (unit-tested; no migration was applied).
 - **Analytics**: conversion funnel from totals and plain-language observations (no promised lift); per-visit detail from the events above.
 - **Campaigns** (Personal links tab): readiness report, per-business video matching, cancel/resume/retry batches (resume uses this browser's storage), formula-safe CSV.
 

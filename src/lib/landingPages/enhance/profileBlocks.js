@@ -16,6 +16,8 @@ import { ICON_KEYS } from '../siteIcons.js';
 export const PROFILE_BLOCK_TYPES = Object.freeze(['ProfileCards', 'ImageGallery', 'FaqSection', 'ContactDetails']);
 export const PROFILE_CARD_ROLES = Object.freeze(['products', 'services', 'team', 'events', 'ratings', 'offers', 'locations']);
 export const PROFILE_BLOCK_LIMITS = Object.freeze({ cards: 12, images: 24, faqs: 20, contact: 20 });
+/** Which card details the owner may switch off (all shown by default). */
+export const CARD_SHOW_KEYS = Object.freeze(['showImage', 'showPrice', 'showDescription', 'showLink']);
 export const GALLERY_LAYOUTS = Object.freeze(['grid', 'carousel', 'masonry']);
 export const AUTO_KINDS = Object.freeze(['products', 'services', 'gallery', 'faqs', 'offers', 'contact']);   // sections the automatic fill may mark
 export const AUTO_FILLED_KEY = 'autoFilled';          // props.autoFilled   = { kind, mode, ids, pin, limit, sig }   a products / services section filled from the approved profile (catalogItems.js)
@@ -51,6 +53,8 @@ export function contactLink(v) {
 const rec = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const list = (v) => (Array.isArray(v) ? v : []);
 const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) && Number.isFinite(Date.parse(`${v}T00:00:00Z`));
+/** An end given to the second (a prospect offer that stops at a set time): kept as an ISO instant; windowInstant reads both forms. */
+const isInstant = (v) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(String(v ?? "")) && Number.isFinite(Date.parse(String(v)));
 const idOf = (v) => String(v ?? '').replace(/[^a-z0-9_-]/gi, '').slice(0, 60);
 const hex = (v, n) => String(v ?? '').replace(/[^a-f0-9]/g, '').slice(0, n);
 
@@ -81,7 +85,7 @@ function card(raw) {
     meta: plainText(c.meta, 80), url: contactLink(c.url), linkLabel: plainText(c.linkLabel, 40),
     ...(ICON_KEYS.includes(c.icon) ? { icon: c.icon } : {}),   // a card without a picture may carry an icon of the fixed set
     // An offer's own published window (see enhance/offerWindow.js): dates only, and an offer badge for a product or service card.
-    ...(isDay(c.validFrom) ? { validFrom: c.validFrom } : {}), ...(isDay(c.validUntil) ? { validUntil: c.validUntil } : {}), ...(plainText(c.offerMeta, 80) ? { offerMeta: plainText(c.offerMeta, 80) } : {}),
+    ...(isDay(c.validFrom) ? { validFrom: c.validFrom } : {}), ...(isDay(c.validUntil) || isInstant(c.validUntil) ? { validUntil: c.validUntil } : {}), ...(plainText(c.offerMeta, 80) ? { offerMeta: plainText(c.offerMeta, 80) } : {}),
   };
 }
 const dim = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 16 && n <= 12000 ? n : 0; };
@@ -127,6 +131,7 @@ export function sanitizeProfileBlockProps(type, props) {
       title: plainText(p.title, 120), text: plainText(p.text, 300),
       items: list(p.items).slice(0, PROFILE_BLOCK_LIMITS.cards).map(card).filter((c) => c.title || c.text || c.image),
       ...(count(p.total) ? { total: count(p.total) } : {}),
+      ...Object.fromEntries(CARD_SHOW_KEYS.filter((k) => p[k] === false).map((k) => [k, false])),   // owner switched this detail off; on (absent) is the default
       ...(sanitizeAutoFilled(p.autoFilled) ? { autoFilled: sanitizeAutoFilled(p.autoFilled) } : {}),
       ...(sanitizeAutoText(p.autoFilledText) ? { autoFilledText: sanitizeAutoText(p.autoFilledText) } : {}),
     };

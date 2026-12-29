@@ -113,7 +113,10 @@ const seed = JSON.parse(fs.readFileSync(__dirname + '/seed.json', 'utf8'));
   check('push sends the page id and group (the contacts never leave the server)', syncCalls.some(([m, b]) => m === 'POST' && b.action === 'push' && b.groupId === '77' && b.pageId === 'NewPage0001' && !('contacts' in b)));
   await p.screenshot({ path: require('node:path').join(process.env.E2E_OUT || require('node:os').tmpdir(), 'studio-sync.png') });
   await p.click('button:has-text("Analytics")'); await p.waitForSelector('text=Play rate', { timeout: 10000 });
-  check('analytics shows the numbers', (await p.locator('text=12').count()) >= 1 && (await p.locator('text=58%').count()) === 1);
+  { // stats stand-in: 12 views, 7 plays -> Play rate is shown to one decimal since Task 08 (af8870b4): 7/12 = 58.3%
+    const val = async (label) => (await p.locator('xpath=//div[contains(@class,"text-2xl")][preceding-sibling::div[contains(normalize-space(.), "' + label + '")]]').first().innerText().catch(() => '')).trim();
+    const pr = await val('Play rate'); const views = await val('Views'); const plays = await val('Plays');
+    check('analytics shows the numbers (Views 12, Plays 7, Play rate ' + Math.round((7 / 12) * 1000) / 10 + '%)', views === '12' && plays === '7' && pr === Math.round((7 / 12) * 1000) / 10 + '%', JSON.stringify({ views, plays, pr })); }
   await p.screenshot({ path: require('node:path').join(process.env.E2E_OUT || require('node:os').tmpdir(), 'studio-analytics.png') });
   check('no page errors', errs.length === 0, errs.join(' | ').slice(0, 300));
   await b.close(); console.log(`${results.filter(Boolean).length}/${results.length} checks passed`); process.exit(results.every(Boolean) ? 0 : 1);

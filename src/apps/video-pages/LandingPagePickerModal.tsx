@@ -23,6 +23,7 @@ import { pageUrl, personalUrl } from '@/src/lib/landingPages/ids.js'
 import { exportLinksCsv } from '@/src/lib/landingPages/csv.js'
 import { normalizeWebsite, mergeOwnerDecisions } from '@/src/lib/landingPages/enhance/businessProfile.js'
 import { OBJECTIVE_KEYS } from '@/src/lib/landingPages/enhance/brand.js'
+import { objectiveLabel, resolveObjective } from '@/src/lib/landingPages/enhance/objectives.js'
 import { recommendDesigns } from '@/src/lib/landingPages/enhance/templateRecommend.js'
 import { previewCreation as previewCreationFn } from '@/src/lib/landingPages/enhance/creationSummary.js'
 import { headlineCandidates, applyHeadline, undoHeadline } from '@/src/lib/landingPages/enhance/pageHeadlines.js'
@@ -63,7 +64,6 @@ const CHIPS: { id: string; label: string; match: (id: string) => boolean }[] = [
   { id: 'care', label: 'Health, beauty & kids', match: (id) => /^puck-pc-(vet|vision|preschool)$/.test(id) || /^puck-pd-(dental|chiro|medspa|salon)$/.test(id) },
   { id: 'more', label: 'Other', match: (id) => /^puck-(pa-(business|learn|creative)|results|pc-insurance)$/.test(id) },
 ]
-const OBJECTIVE_LABEL: Record<string, string> = { leads: 'Get leads', bookings: 'Get bookings', awareness: 'Introduce the business', sales: 'Sell products' }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
@@ -251,7 +251,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     setBusy('Saving…'); setError(''); setBlocked([])
     try {
       const puck = sanitizePuck(data.current) || initial.puck
-      const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck, ...(initial.businessProfile && session?.site ? { businessProfile: { ...initial.businessProfile, featured: session.site.featured } } : {}) } })   // the featured item/video chosen while editing is kept with the page's profile
+      const page = await createPage({ title: video.title, videoUrl: video.url, posterUrl: video.posterUrl, source: video.source, config: { ...initial, puck, ...(initial.businessProfile ? { publish: { ...(initial.publish || {}), samplesOk: false } } : {}), ...(initial.businessProfile && session?.site ? { businessProfile: { ...initial.businessProfile, featured: session.site.featured } } : {}) } })   // the featured item/video chosen while editing is kept with the page's profile
       // one personal link per chosen customer (their own name, company and city on the page)
       const rows = choice.selected.map(toContactFields).filter(Boolean).map((fields: any) => ({ fields }))
       let contacts: any[] = []; let contactError = ''
@@ -271,7 +271,8 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
     if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return
     setBusy('Publishing…'); setError(''); setBlocked([])
     try {
-      const page = await updatePage(saved.id, { published: true })
+      const ack = samples.length > 0   // the owner confirmed above: the choice is saved with the page, otherwise the publish gate refuses sample content on a page made from a profile
+      const page = await updatePage(saved.id, ack ? { published: true, config: { ...saved.page.config, publish: { ...(saved.page.config?.publish || {}), samplesOk: true } } } : { published: true })
       const next = { ...saved, published: !!page.published, page }
       setSaved(next); onPick?.(next)
       try { await navigator.clipboard.writeText(next.url); setNote('Link copied') } catch { setNote('Published') }
@@ -358,7 +359,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
               <div role="group" aria-label="Create from" data-create-from-choices className="flex flex-wrap gap-2">
                 {(SOURCES as readonly { id: string; label: string }[]).map((s) => <button key={s.id} type="button" aria-pressed={fromSource === s.id} className={ui.pill(fromSource === s.id).replace('flex-1 ', 'px-3 ')} onClick={() => { setError(''); setFromSource(s.id) }}>{s.label}</button>)}
               </div>
-              {fromSource !== 'website' ? <CreateFromPanel source={fromSource} onReady={(p, note, goal) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setObjective(goal); setSiteStep('review') }} /> : null}
+              {fromSource !== 'website' ? <CreateFromPanel source={fromSource} ownerId={ownerId} onReady={(p, note, goal) => { discovery.cancel(); setError(''); setApprovedSite(null); setSiteTone(''); setSiteProfile(p); setReuseNote(note); setObjective(resolveObjective(goal)); setSiteStep('review') }} /> : null}
               <form className="grid gap-3 max-w-xl" hidden={fromSource !== 'website'} onSubmit={(e) => { e.preventDefault(); startSite() }}>
                 <p className="text-xs text-white/50">Enter your business website. We read the public pages, show you what we found, and add only what you approve.</p>
                 <label className="grid gap-1"><span className={ui.label}>Website</span>
@@ -366,7 +367,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                 </label>
                 <label className="grid gap-1"><span className={ui.label}>What should the page do?</span>
                   <select className={ui.input} value={objective} onChange={(e) => setObjective(e.target.value)}>
-                    {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{OBJECTIVE_LABEL[k] || k}</option>)}
+                    {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{objectiveLabel(k)}</option>)}
                   </select>
                 </label>
                 <DiscoveryModePicker value={mode} onChange={setMode} disabled={discovery.busy} />
@@ -409,7 +410,7 @@ export default function LandingPagePickerModal({ video: initialVideo, onPick, on
                   <div data-site-tone className={`${ui.panel} max-w-md`}><ToneField profile={approvedSite} value={siteTone} onChange={setSiteTone} /></div>
                   <label className={`${ui.panel} grid gap-1 max-w-xs`}><span className={ui.label}>What should the page do?</span>
                     <select data-pick-objective className={ui.input} value={objective} onChange={(e) => setObjective(e.target.value)}>
-                      {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{OBJECTIVE_LABEL[k] || k}</option>)}
+                      {OBJECTIVE_KEYS.map((k: string) => <option key={k} value={k}>{objectiveLabel(k)}</option>)}
                     </select>
                   </label>
                 </div>

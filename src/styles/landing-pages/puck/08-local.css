@@ -162,8 +162,8 @@
   .pk-d-local .pk-hero { min-height: 388px; max-height: 388px; padding-bottom: 0; align-items: start; }
   .pk-d-local .pk-hero-form { margin-top: -6px; }
   .pk-d-local .lc-news-in { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.3fr) minmax(250px, .85fr); }
-  .pk-d-local .lc-news-text b { white-space: nowrap; }
 }
+@media (min-width: 1500px) { .pk-d-local .lc-news-text b { white-space: nowrap; } }   /* below 1500px the one-line sign-up title ran under the name box; it wraps instead (design layout audit) */
 .pk-d-local .pk-hero-video { margin-top: 44px; }
 .pk-d-local .pk-card { padding: 10px 18px 10px; }
 .pk-d-local .pk-quote blockquote { font-size: 12px; }
