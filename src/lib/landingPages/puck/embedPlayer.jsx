@@ -8,6 +8,9 @@
  *   failed     refused (video owner, privacy, domain rule), blocked or slow (8 seconds): "This video can't be played here", a link to
  *              the video and where it came from. Never retried in a loop.
  *
+ * Play gate: a cross-origin player cannot tell the page whether a start was user-initiated, so the page counts a play only after a gesture on the
+ * embed container: pressing the facade, or focus moving into the provider's frame (a click or key press inside it).
+ *
  * The owner of the page controls it through `ctlRef`: { start, play, pause, seek, ready }. Calls made before the player is ready are
  * remembered and applied when it is.
  */
@@ -41,6 +44,7 @@ export function EmbedFallback({ embed, meta, label }) {
 export function EmbedFrame({ embed, meta = {}, poster = '', label = '', startAt = 0, ctlRef, events = {}, onFail, timeoutMs = EMBED_TIMEOUT_MS, create = createEmbedPlayer }) {
   const stage = useRef(null);
   const [phase, setPhase] = useState('facade');
+  const [posterFailed, setPosterFailed] = useState(false);   // the poster's host is unreachable or blocked: the facade stays usable without a broken-picture icon
   const cb = useRef({ events, onFail }); cb.current = { events, onFail };
   const run = useRef({ handle: null, started: false, failed: false, dead: false, wantPlay: false, seekTo: null, timer: null });
 
@@ -73,7 +77,7 @@ export function EmbedFrame({ embed, meta = {}, poster = '', label = '', startAt 
     }).catch((e) => fail(String(e?.message || 'error')));
   };
 
-  const press = () => { run.current.wantPlay = true; start(); };   // pressing the picture plays: the visitor asked for it
+  const press = () => { cb.current.events?.onGesture?.(); run.current.wantPlay = true; start(); };   // the facade press is the visitor's gesture: it lets the play count (the page's play gate)
 
   useEffect(() => {
     const R = run.current;
@@ -100,7 +104,7 @@ export function EmbedFrame({ embed, meta = {}, poster = '', label = '', startAt 
       <div ref={stage} className="pk-embed-stage" style={{ visibility: phase === 'ready' ? 'visible' : 'hidden' }} />
       {phase === 'facade' || phase === 'loading' ? (
         <button type="button" className="pk-embed-facade" onClick={press} disabled={phase === 'loading'} aria-busy={phase === 'loading'} aria-label={`Play video${shown ? `: ${shown}` : ''}`}>
-          {poster ? <img src={poster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : null}
+          {poster && !posterFailed ? <img src={poster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setPosterFailed(true)} ref={(el) => { if (el && el.complete && el.naturalWidth === 0) setPosterFailed(true); }} /> : null}
           <span className="pk-video-play" aria-hidden="true" />
           <span className="pk-embed-badge">{name}</span>
           {phase === 'loading' ? <span className="pk-embed-loading" role="status">Loading video…</span> : null}

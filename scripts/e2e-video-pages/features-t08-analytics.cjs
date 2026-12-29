@@ -38,7 +38,7 @@ async function visitor(b, { qs = '', dnt = false, play = false, to = 0, complete
     await p.evaluate(() => { const v = document.querySelector('video'); v.muted = true; return v.play(); });
     await p.waitForFunction((t) => document.querySelector('video').currentTime > t, to || 1.2, { timeout: 25000 });
   }
-  if (complete) await p.evaluate(() => new Promise((res) => { const v = document.querySelector('video'); v.addEventListener('ended', res, { once: true }); v.currentTime = Math.max(0, v.duration - 0.8); v.play().catch(() => {}); setTimeout(res, 15000); }));
+  if (complete) await p.evaluate(() => new Promise((res) => { const v = document.querySelector('video'); v.addEventListener('ended', res, { once: true }); setTimeout(res, 20000); }));   // watched through (a jump to the end does not credit a completion)
   else if (play) await p.evaluate(() => document.querySelector('video').pause());
   if (scroll) for (const y of [0.3, 0.6, 0.9, 1]) { await p.evaluate((f) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), y); await L.wait(250); }
   if (click.length) await p.evaluate(() => window.scrollTo(0, 0));

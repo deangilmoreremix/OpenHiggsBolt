@@ -15,3 +15,10 @@ describe('story design hero buttons', () => {
     expect(rules.filter((r) => r.h < 44)).toEqual([]);
   });
 });
+
+describe('tap-target floor for every design', () => {
+  it('puck-pages.css lifts buttons and text boxes of every design to at least 36px', () => {
+    const css = fs.readFileSync(path.join(__dirname, '../../../styles/landing-pages/puck-pages.css'), 'utf8');
+    expect(css).toMatch(/\.pk-page :is\(input:not[^{]*select, textarea, \.pk-btn\) \{ min-height: 36px !important; \}/);
+  });
+});

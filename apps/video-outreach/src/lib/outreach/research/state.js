@@ -18,7 +18,7 @@ const ACTIVE = new Set(['queued', 'running']);
 export const BATCH_TARGETS = Object.freeze([30, 100, 250, 500]);
 /** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured. */
 export const ENABLED_BATCH = 30;
-/** Quick scans are free and run a few at a time (up to 50 new websites per run); the browser keeps 60 profiles (research/store.js). */
+/** Quick scans are free and run a few at a time (up to 50 new websites per run); the browser keeps up to MAX_ENTRIES (500) profiles within a byte budget (research/store.js). */
 export const QUICK_BATCH = 50;
 
 const blank = (contactId, identity, depth, jobId, now) => ({
@@ -134,6 +134,12 @@ export function planBatch({ contacts, selectedIds = null, research = {}, depth =
     estimate: null, sharedWith: groupContacts(eligible.map((e) => e.contact)).shared,
   };
 }
+
+/**
+ * A finished record (complete / partial) whose stored profile is gone from this browser (dropped when the store was full, cleared, or storage blocked)
+ * is not "Done": the facts cannot be shown or approved until the business is read again. `hasProfile` is whether the store still has it.
+ */
+export const needsResearchAgain = (rec, hasProfile) => !!rec && (rec.status === 'complete' || rec.status === 'partial') && !hasProfile;
 
 /** Counts by research status for the campaign UI, taken from the real records (never invented). */
 export function statusCounts(research, contactIds) {

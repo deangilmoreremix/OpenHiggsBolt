@@ -114,7 +114,7 @@ export function CreationSummary({ summary, designName, hasVideo, busy, onCreate,
       {unused.length ? <p data-summary-unused className="text-[11px] text-white/40">Not used, because you have not approved them: {unused.map(([k, n]) => `${n} ${KIND_LABEL[k] || k}`).join(', ')}.</p> : null}
       {children}
       <div className="flex flex-wrap gap-2 items-center">
-        <button type="button" data-create-page className={ui.primary} disabled={!!busy || !hasVideo} onClick={onCreate}>Create the page and open the editor</button>
+        <button type="button" data-create-page className={ui.primary} disabled={!!busy || !hasVideo} onClick={() => { if (!summary.filled.length && !window.confirm('Nothing from this business was approved, so the page will open with the design\'s own sample wording. Create it anyway?')) return; onCreate() }}>Create the page and open the editor</button>
         <button type="button" className={ui.ghost} onClick={onBack}>Back to designs</button>
         {!hasVideo ? <span data-need-video className="text-xs text-amber-300">Choose the video or picture first.</span> : null}
       </div>

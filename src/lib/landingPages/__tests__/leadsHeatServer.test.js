@@ -43,13 +43,15 @@ describe('form delivery settings', () => {
 
 describe('heat samples and reads', () => {
   it('only passes valid, bounded batches for published pages to the database', async () => {
-    const db = fakeDb({ pages: [page()] });
+    const db = fakeDb({ pages: [page()], contacts: [{ id: 'contact01', page_id: 'page1234' }] });
     await recordHeat(db, 'page1234', { session: 'abcdefgh12', events: Array.from({ length: 60 }, () => ({ t: 'click', x: 1, y: 2 })), contactId: 'contact01' });
     expect(db.calls.rpc[0][0]).toBe('record_page_heat');
     expect(db.calls.rpc[0][1].p_events).toHaveLength(40); expect(db.calls.rpc[0][1].p_contact_id).toBe('contact01');
     await expect(recordHeat(db, 'page1234', { session: 'x', events: [{ t: 'click' }] })).rejects.toMatchObject({ code: 'BAD_SESSION' });
     await expect(recordHeat(db, 'bad id', { session: 'abcdefgh12', events: [{}] })).rejects.toMatchObject({ code: 'BAD_PAGE' });
     const n = db.calls.rpc.length; await recordHeat(db, 'page1234', { session: 'abcdefgh12', events: [] }); expect(db.calls.rpc.length).toBe(n);
+    // a contact id that is not this page's is not recorded (no phantom personal-link visitor)
+    const stranger = fakeDb({ pages: [page()] }); await recordHeat(stranger, 'page1234', { session: 'abcdefgh12', events: [{ t: 'click', x: 1, y: 2 }], contactId: 'contactXX1' }); expect(stranger.calls.rpc[0][1].p_contact_id).toBeNull();
     const draft = fakeDb({ pages: [page({ published: false })] }); await recordHeat(draft, 'page1234', { session: 'abcdefgh12', events: [{ t: 'click', x: 1, y: 2 }] }); expect(draft.calls.rpc).toHaveLength(0);
   });
   it('reads heat through the owner-only functions with the signed-in owner', async () => {

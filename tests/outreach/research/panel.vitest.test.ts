@@ -227,3 +227,54 @@ describe('after research', () => {
     draft.contacts = [] as never; redraw(); expect($$('[data-outreach-research-row]')).toHaveLength(0); expect($('[data-outreach-research-all]')).toBeNull()
   })
 })
+
+describe('a finished prospect whose stored profile is gone', () => {
+  const finished = (id: string, ref: string) => ({ contactId: id, identity: ref, depth: 'quick', jobId: `j${id}`, status: 'complete', startedAt: 't', updatedAt: 't', attempts: 1, progress: null, error: '', snapshot: { ref, degraded: '', fromCache: false, at: 't' }, approved: { product: 'Kept value' }, overrides: {}, rejectedAssets: [], selectedBackground: null })
+  it('shows "Needs research again", not "Done", and researching again reuses the normal plan and Start', async () => {
+    draft.research = { 1: finished('1', 'acme-plumbing.example') } as never // nothing stored for it: memStore is empty
+    redraw()
+    const chip = $('[data-outreach-research-row="1"] [data-outreach-research-status]')
+    expect(chip.getAttribute('data-outreach-research-status')).toBe('needs-research'); expect(chip.textContent).toBe('Needs research again')
+    expect($('[data-outreach-research-counts]').textContent).toMatch(/1 needs research again/)
+    click($('[data-outreach-research-row="1"] button:last-of-type')); redraw() // Details
+    expect($('[data-outreach-research-detail="1"]').textContent).toMatch(/no longer on this device/); expect($('[data-outreach-research-detail="1"]').textContent).not.toMatch(/Nothing has been researched/)
+    click($('[data-outreach-research-again-one="1"]')); redraw()
+    expect($('[data-outreach-research-plan]').textContent).toMatch(/1 prospect chosen: 1 website to read/); expect($('[data-outreach-research-plan]').textContent).toMatch(/1 new, 0 already stored/)
+    click($('[data-outreach-research-start]')); await flush(); redraw()
+    expect(starts).toEqual(['https://acme-plumbing.example']) // read again
+    expect($('[data-outreach-research-row="1"] [data-outreach-research-status]').getAttribute('data-outreach-research-status')).toBe('complete')
+    expect(draft.research['1' as never]).toMatchObject({ approved: { product: 'Kept value' } }) // what the user approved is kept
+  })
+  it('"Research again" and Start are off while another research batch is running', () => {
+    draft.research = { 1: finished('1', 'acme-plumbing.example') } as never
+    panel.state.busy = true; redraw()
+    click($('[data-outreach-research-row="1"] button:last-of-type')); redraw()
+    expect(($('[data-outreach-research-again-one="1"]') as HTMLButtonElement).disabled).toBe(true)
+    panel.state.busy = false; redraw()
+    expect(($('[data-outreach-research-again-one="1"]') as HTMLButtonElement).disabled).toBe(false)
+    click($('[data-outreach-research-again-one="1"]')); panel.state.busy = true; redraw()
+    expect(($('[data-outreach-research-start]') as HTMLButtonElement).disabled).toBe(true) // a plan opened earlier cannot start a second batch
+  })
+  it('a finished prospect with its profile stored still shows Done', async () => {
+    click(($$('[data-outreach-research-row] input[type=checkbox]'))[0]); redraw(); click($('[data-outreach-research-selected]')); redraw(); click($('[data-outreach-research-start]')); await flush(); redraw()
+    expect($('[data-outreach-research-row="1"] [data-outreach-research-status]').getAttribute('data-outreach-research-status')).toBe('complete')
+    expect($('[data-outreach-research-counts]').textContent).not.toMatch(/research again/)
+  })
+  it('protects a business still being read (identity, no snapshot yet) and counts a lost prospect once', () => {
+    let given: unknown = null
+    const store = { get: () => null, set: () => {}, protect: (src: unknown) => { given = src } }
+    draft.research = { 1: { ...finished('1', 'acme-plumbing.example'), status: 'running', snapshot: null } } as never
+    createResearchPanel({ getDraft: () => draft, persist: () => {}, rerender: () => {}, ui: ui as never, client: fakeClient() as never, store: store as never })
+    expect((given as () => string[])()).toEqual(['acme-plumbing.example'])
+    draft.research = { 1: finished('1', 'acme-plumbing.example') } as never; redraw()
+    expect($('[data-outreach-research-counts]').textContent).toMatch(/0 ready · 0 missing something · 3 not researched/) // the lost prospect is in neither ready nor partial
+    expect($('[data-outreach-research-counts]').textContent).toMatch(/1 needs research again/)
+  })
+  it('tells the shared store which businesses the campaign uses', () => {
+    let given: unknown = null
+    const store = { get: () => null, set: () => {}, protect: (src: unknown) => { given = src } }
+    draft.research = { 1: finished('1', 'acme-plumbing.example'), 4: finished('4', 'other.example') } as never
+    createResearchPanel({ getDraft: () => draft, persist: () => {}, rerender: () => {}, ui: ui as never, client: fakeClient() as never, store: store as never })
+    expect(typeof given).toBe('function'); expect((given as () => string[])()).toEqual(['acme-plumbing.example', 'acme-plumbing.example', 'other.example', 'other.example']) // snapshot.ref and identity
+  })
+})

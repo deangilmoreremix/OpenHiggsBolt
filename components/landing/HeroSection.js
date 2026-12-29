@@ -8,6 +8,7 @@ import AnimatedLine from './AnimatedLine';
 import Magnetic from './fx/Magnetic';
 import { CyberWeekCta } from './CyberWeek';
 import VslPlayer from './VslPlayer';
+import { VSL_V36 } from '@/data/vsl';
 import { STUDIO_DEEP_DIVES } from '@/data/studioDeepDives';
 import { formatDemoLength } from '@/data/studioDemos';
 import DesktopOnly3D from './fx/DesktopOnly3D';
@@ -198,9 +199,10 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Main overview video (play-arrow overlay); the looping animation sits directly under it */}
+      {/* Main overview video (play-arrow overlay); the looping animation sits directly under it.
+          Shows the v3.6 VSL. To go back to the earlier 12:44 video, remove the vsl prop (the default is VSL). */}
       <div data-hero-reveal className="relative mx-auto mt-10 max-w-6xl">
-        <VslPlayer />
+        <VslPlayer vsl={VSL_V36} />
       </div>
 
       {/* Breaks out of the text column so the video's labels read at full size */}

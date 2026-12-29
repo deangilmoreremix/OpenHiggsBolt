@@ -9,7 +9,7 @@
  *   embedHtml / allowedFrameAncestors     responsive embed code and the origin allow-list behind it
  *   qrTargetFor                           the only URL a QR code may carry: the approved, published https page URL
  */
-import { safeImageUrl } from '../templates.js';
+import { safeImageUrl, fillTokens } from '../templates.js';
 
 // Every top-level route of the app (app/ folders, groups flattened), every top-level folder of public/, and the file routes
 // the app serves. A link name can never shadow any of them (src/lib/landingPages/__tests__/serverPublish.test.js checks this
@@ -24,11 +24,8 @@ export const RESERVED_SLUGS = Object.freeze([
   'notifications', // app/notifications is a top-level route: supabase/migrations/20261217000000_reserve_notifications_slug.sql,
   'smartwarmupai-app', 'smartwarmupai-help', 'smartsocial', 'smartsocial-demo', 'social', 'smartsales-ort', 'social-preview',
   'smartchat-demo', // app/smartchat-demo is a top-level route: supabase/migrations/20261224000000_reserve_smartchat_demo_slug.sql
-  'outcomes', 'smartchat', 'smartviddownloader-help', // top-level app/ and public/ routes: supabase/migrations/20261227000000_reserve_outcomes_slug.sql
+  'outcomes', 'smartchat', 'smartviddownloader-help', 'licenses', 'vendor', // top-level app/ and public/ routes: supabase/migrations/20261227000000_reserve_outcomes_slug.sql
 ]);
-// Top-level public/ folders that are also reserved, but are NOT yet in the database constraint (that needs a migration, so it is a separate, owner-run step). The app
-// refuses these names itself, so the page-level protection is complete; the next constraint migration should add them and move them into RESERVED_SLUGS.
-export const APP_ONLY_RESERVED_SLUGS = Object.freeze(['licenses', 'vendor']); // public/licenses, public/vendor (HeadTTS runtime and notices, commit 83242cb9d)
 export const VISIBILITY = Object.freeze(['public', 'unlisted', 'private']);
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -39,7 +36,7 @@ export function validateSlug(input) {
   if (!slug) return { ok: false, error: 'Enter a link name' };
   if (slug.length < 3 || slug.length > 60) return { ok: false, error: 'Use 3 to 60 characters' };
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { ok: false, error: 'Use only letters, numbers and single hyphens' };
-  if (RESERVED_SLUGS.includes(slug) || APP_ONLY_RESERVED_SLUGS.includes(slug)) return { ok: false, error: 'That name is reserved' };
+  if (RESERVED_SLUGS.includes(slug)) return { ok: false, error: 'That name is reserved' };
   return { ok: true, slug };
 }
 
@@ -85,6 +82,7 @@ export function sanitizePublish(raw) {
   return {
     slug: slug.ok ? slug.slug : '',
     ...(Object.keys(autoText).length ? { autoText } : {}),
+    ...(typeof r.samplesOk === 'boolean' ? { samplesOk: r.samplesOk } : {}),   // false: made from a website, sample content is blocked; true: the owner chose to publish it anyway
     seoTitle: clip(r.seoTitle, 70),
     metaDescription: clip(r.metaDescription, 160),
     ogTitle: clip(r.ogTitle, 70),
@@ -133,7 +131,7 @@ export function accessFor(page, { isOwner = false, now = Date.now() } = {}) {
 const PII = [/[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[^\s@<>"']{2,}/g, /\+?\d[\d\s().-]{7,}\d/g];
 /** Remove anything that looks like an email address or phone number, and any {{token}}; public metadata must not carry them. */
 export function stripPii(text) {
-  let s = String(text ?? '').replace(/\{\{[^}]*\}\}/g, '');
+  let s = fillTokens(String(text ?? ''), {});   // every placeholder spelling: safe wording, never a raw marker or a name
   PII.forEach((re) => { s = s.replace(re, ''); });
   return s.replace(/\s{2,}/g, ' ').trim();
 }
@@ -144,13 +142,15 @@ export function stripPii(text) {
  * https still, read on the server for that one contact's link: app/p/[slug]/page.tsx), used as the social preview picture so the link shows the
  * picture the recipient clicked. A non-personal request ignores it.
  */
-export function buildMetadata(page, { personal = false, origin = '', personalImage = '' } = {}) {
+export function buildMetadata(page, { personal = false, origin = '', tokens = {}, personalImage = '' } = {}) {
   const cfg = page?.config || {};
   const pub = sanitizePublish(cfg.publish);
-  const title = clip(stripPii(pub.seoTitle || page?.title || 'Video'), 70) || 'Video';
-  const description = clip(stripPii(pub.metaDescription || cfg.subhead || ''), 160);
-  const ogTitle = clip(stripPii(pub.ogTitle || title), 70) || title;
-  const ogDescription = clip(stripPii(pub.ogDescription || description), 200);
+  // A {{variable}} in the title or sharing text is filled for this link's own contact (or a plain fallback), never shown raw (Task 04).
+  const fill = (t) => fillTokens(String(t ?? ''), tokens);
+  const title = clip(stripPii(fill(pub.seoTitle || page?.title || 'Video')), 70) || 'Video';
+  const description = clip(stripPii(fill(pub.metaDescription || cfg.subhead || '')), 160);
+  const ogTitle = clip(stripPii(fill(pub.ogTitle || title)), 70) || title;
+  const ogDescription = clip(stripPii(fill(pub.ogDescription || description)), 200);
   const image = (personal && safeImageUrl(personalImage)) || pub.ogImage || safeImageUrl(page?.poster_url);
   const noindex = personal || pub.visibility !== 'public';
   // `page.slug` is the CLAIMED link name (landing_pages.slug); the saved-but-unclaimed config.publish.slug is never canonical.
