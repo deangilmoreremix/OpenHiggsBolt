@@ -12,7 +12,7 @@ import { businessKey, contactKey, labelOf } from '../../lib/outreach/review/busi
 import { recordBusiness, seedFromBusiness, knownFromRegistry, knownFromLibrary } from '../../lib/outreach/review/registry.js';
 import { savedFor, hostGetters } from '../../lib/outreach/review/savedBusiness.js';
 import { createReviewSync, emptyState, STATUS, statusText } from '../../lib/outreach/review/sync.js';
-import { createSupabaseRemote } from '../../lib/outreach/review/remote.js';
+import { createUnifiedRemote } from '../../lib/outreach/review/unifiedRemote.js';
 import { mergeAll } from '../../lib/outreach/review/merge.js';
 import { approvalTrail } from '../../lib/outreach/review/trail.js';
 
@@ -28,7 +28,7 @@ const SYNC_DELAY_MS = 1500;
 export function createReviewPanel({ getDraft, persist, rerender, ui, research, helpers, userId, getDb, sync = null }) {
   const { el, button, card } = ui;
   const draft = () => getDraft();
-  const store = sync || createReviewSync({ userId, remote: createSupabaseRemote(getDb, userId) });
+  const store = sync || createReviewSync({ userId, remote: createUnifiedRemote(getDb, userId) });
   const st = { loaded: '', businesses: {}, bsynced: {}, synced: {}, status: STATUS.local, conflicts: {}, library: null, timer: null, busy: false, showAll: false };
   const reviews = () => draft().reviews || {};
   const setReviews = (next) => { draft().reviews = next; changed(); };
