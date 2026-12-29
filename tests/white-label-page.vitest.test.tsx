@@ -141,3 +141,16 @@ describe('White Label link in the studios menu', () => {
     expect(within(mobile).getByTestId('white-label-icon')).toBeTruthy();
   });
 });
+
+describe('White Label page: newer studios', () => {
+  it('lists AI Micro Drama, SmartChat, SmartReports and SmartSales, and plays the SmartSales demo', () => {
+    const all = WHITE_LABEL_STUDIO_GROUPS.flatMap((g) => g.studios);
+    for (const id of ['microdrama', 'smartchat', 'smartreports', 'smartsales']) {
+      expect(all.find((s) => s.id === id), id).toBeTruthy();
+    }
+    const sales = all.find((s) => s.id === 'smartsales')!;
+    expect(sales.video?.videoSrc).toBe('/demos/smartsales.mp4');
+    expect(onDisk(sales.video!.videoSrc)).toBe(true);
+    expect(onDisk(sales.video!.posterSrc)).toBe(true);
+  });
+});
