@@ -57,3 +57,27 @@ document.querySelectorAll('[data-gc]').forEach(function (root) {
   new IntersectionObserver(function (e) { seen = e[0].isIntersecting; run(); }, { threshold: 0.2 })
     .observe(root.querySelector('.gc-win'));
 });
+
+/* Each row's dotted arrow draws itself when the row scrolls into view. */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  var draw = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('drawn');
+      draw.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.gc').forEach(function (c) { c.classList.add('gc-armed'); });
+  document.querySelectorAll('.gc-row').forEach(function (r) { draw.observe(r); });
+}
+
+/* Step clips play only while on screen; a click shows one full screen. */
+document.querySelectorAll('.gc-step video').forEach(function (v) {
+  v.addEventListener('click', function () {
+    if (v.requestFullscreen) v.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.controls = true; return; }
+  new IntersectionObserver(function (e) {
+    if (e[0].isIntersecting) v.play().catch(function () {}); else v.pause();
+  }, { threshold: 0.4 }).observe(v);
+});

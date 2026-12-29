@@ -1,0 +1,138 @@
+{
+ "modal": [
+  {
+   "slug": "find",
+   "title": "Find your business",
+   "text": "Search by name and place, or paste a website, or just type the business name.",
+   "img": "modal-step1.webp"
+  },
+  {
+   "slug": "video",
+   "title": "Choose your video",
+   "text": "Keep your video, pick an AI demo, use a Motion Director recipe or upload your own.",
+   "img": "modal-step2.webp"
+  },
+  {
+   "slug": "details",
+   "title": "Add your details",
+   "text": "Name, headline, offer, call to action and brand colours, with a layout applied for you.",
+   "img": "modal-step3.webp"
+  },
+  {
+   "slug": "preview",
+   "title": "Preview and approve",
+   "text": "Compare before and after, add animated designs, then approve.",
+   "img": "modal-step4.webp"
+  },
+  {
+   "slug": "download",
+   "title": "Render and download",
+   "text": "The video is rendered in your browser and downloaded, with no AI credits.",
+   "img": "free-result.webp"
+  }
+ ],
+ "pages": [
+  {
+   "slug": "design-gallery",
+   "title": "Pick a design",
+   "text": "Open Video page, filter by business type and click a design.",
+   "clip": "pages-design-gallery"
+  },
+  {
+   "slug": "text-and-colours",
+   "title": "Edit words and colours",
+   "text": "Type a new headline or accent colour and the page updates.",
+   "clip": "pages-text-and-colours"
+  },
+  {
+   "slug": "sections",
+   "title": "Drag and reorder sections",
+   "text": "Drag a section onto the page, then move it up in the outline.",
+   "clip": "pages-sections"
+  },
+  {
+   "slug": "website-review",
+   "title": "Start from your website",
+   "text": "Enter your website, approve what was found and choose one of three recommended designs.",
+   "clip": "pages-website-review",
+   "beta": true
+  },
+  {
+   "slug": "youtube",
+   "title": "Use a YouTube video",
+   "text": "Paste a YouTube link and it plays on the published page.",
+   "clip": "pages-youtube"
+  },
+  {
+   "slug": "interactive-video",
+   "title": "Video that asks back",
+   "text": "Viewers answer a question, jump between chapters and see an end screen.",
+   "clip": "pages-interactive-video",
+   "beta": true
+  },
+  {
+   "slug": "lead-form",
+   "title": "Multi-step lead form",
+   "text": "A second question appears based on what the visitor enters.",
+   "clip": "pages-lead-form"
+  },
+  {
+   "slug": "video-reply",
+   "title": "Video replies",
+   "text": "Visitors record a reply on camera and you watch it with your leads.",
+   "clip": "pages-video-reply",
+   "beta": true
+  },
+  {
+   "slug": "leads-inbox",
+   "title": "Leads in one place",
+   "text": "Open Leads to read submissions and download them as a CSV.",
+   "clip": "pages-leads-inbox"
+  },
+  {
+   "slug": "publish-link",
+   "title": "Publish and share",
+   "text": "Press Publish and copy the link, or choose your own link name.",
+   "clip": "pages-publish-link"
+  },
+  {
+   "slug": "personal-links",
+   "title": "Personal links from a list",
+   "text": "Upload a contact list and each person gets their own greeting.",
+   "clip": "pages-personal-links",
+   "beta": true
+  },
+  {
+   "slug": "qr-embed",
+   "title": "QR code and embed",
+   "text": "Download a QR code or social card, or copy the embed code.",
+   "clip": "pages-qr-embed"
+  },
+  {
+   "slug": "schedule-privacy",
+   "title": "Schedule and privacy",
+   "text": "Choose who can see the page and when it goes live or ends.",
+   "clip": "pages-schedule-privacy"
+  },
+  {
+   "slug": "analytics",
+   "title": "Visits and clicks",
+   "text": "See who visited, what they clicked and how far they scrolled.",
+   "clip": "pages-analytics",
+   "beta": true
+  },
+  {
+   "slug": "ab-test",
+   "title": "Try a second headline",
+   "text": "Set up an A/B test and both versions are shown to visitors.",
+   "clip": "pages-ab-test",
+   "beta": true
+  },
+  {
+   "slug": "version-history",
+   "title": "Save and restore",
+   "text": "Save sections and templates, and go back to an earlier version.",
+   "clip": "pages-version-history"
+  }
+ ]
+}
