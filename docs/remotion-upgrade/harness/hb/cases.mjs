@@ -40,6 +40,10 @@ export const sets = {
       { id: 'outline-italic', ...H('Same day repairs', { typography: { italic: true, fontWeight: 700, outline: { color: '#ff0000', width: 0.05 } } }) },
       { id: 'italic-bg', ...H(P3, { typography: { italic: true, background: { color: '#0000ff', opacity: 1, padding: 0.4, radius: 0.35 } } }) },
     ] })(),
+  // Round 19: plain caption with a line limit (useFitFonts waits for the font before the fit is measured)
+  r19: (() => { const T = 'We repair heating and cooling the same day you call us, with free quotes and a friendly local team every time'
+    return [1, 2].flatMap((n) => ['16:9', '9:16'].map((a) => ({ id: `capfit-l${n}-${a.replace(':', 'x')}`, ...base, aspect: a, capCues: [{ id: 'c1', start: 0, end: 6, text: T }], capStyle: { maxLines: n } })))
+  })(),
   // Round 18b: the remix range 2fdebc7d8..934d40f0a (word-entrance span merging, justified gradient word boxes)
   r18b: (() => {
     const HEW = 'שלום abc, (d) abc 1,234.5'

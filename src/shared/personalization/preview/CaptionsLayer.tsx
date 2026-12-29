@@ -41,6 +41,33 @@ export const CaptionsLayer: React.FC<LayerProps> = (props) => {
  */
 export const CAPTION_Z = 9000
 
+/**
+ * A caption that must FIT (a line limit) is sized from a measurement of its font, so the render waits until the bundled font is loaded and the
+ * measurement cache is cleared, then draws again with the real widths. Without it the first frame (and so an exported frame) could be sized
+ * from a fallback font and wrap differently from the preview. Costs nothing when no line limit is set.
+ */
+function useFitFonts(active: boolean): void {
+  const { delayRender, continueRender } = useDelayRender()
+  const [handle] = useState(() => (active ? delayRender('Loading the caption fit font') : null))
+  const [, redraw] = useState(0)
+  const released = useRef(false)
+  const release = () => { if (handle !== null && !released.current) { released.current = true; continueRender(handle) } }
+  useEffect(() => {
+    if (!active) { release(); return undefined }
+    let live = true
+    const finish = () => {
+      if (!live) return
+      invalidateTextLayoutCache()
+      redraw((n) => n + 1)
+      release()
+    }
+    const ready = typeof document !== 'undefined' && document.fonts?.ready ? document.fonts.ready : Promise.resolve()
+    Promise.all([loadDesignFonts(), ready]).then(finish, finish)
+    return () => { live = false; release() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `release` only reads refs and the handle created once
+  }, [active])
+}
+
 /** A word written as its pieces, with a line break wherever the layout starts a new line inside it. */
 function cutAtBreaks(text: string, offset: number, breaks: ReadonlySet<number>, draw: (piece: string, before: number) => React.ReactNode): React.ReactNode {
   const chars = [...text]
@@ -56,6 +83,7 @@ function cutAtBreaks(text: string, offset: number, breaks: ReadonlySet<number>, 
 }
 
 const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }) => {
+  useFitFonts(Boolean(captions?.enabled && !captions.studio && typeof captions.style.maxLines === 'number'))
   const frame = useCurrentFrame()
   const { fps, width } = useVideoConfig()
   // Captions designed in the Caption Studio carry their own pages and style: drawn by the same layout the Studio uses.

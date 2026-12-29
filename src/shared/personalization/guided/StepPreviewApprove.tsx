@@ -28,6 +28,7 @@ import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle
 import { ALL_PREVIEW_ASPECT_RATIOS as PREVIEW_ASPECT_RATIOS } from '../preview/types'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { chooseFinalOutputPath } from '../finalOutput'
+import { collectTokens } from './rawTokens'
 import { PersonalizationOptions } from './PersonalizationOptions'
 import { MediaViewerEmbed } from '../../../components/modals/MediaViewerEmbed'
 import { openVideoPageFor } from '../../../lib/landingPages/handoff.js'
@@ -110,7 +111,10 @@ export function StepPreviewApprove(): React.JSX.Element {
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
-  const exportBlocked = quality.report.blocksExport
+  // A raw placeholder such as {{firstname}} must never reach a finished video: approval and export wait until it is filled or removed.
+  const rawTokens = collectTokens({ layers: previewSettings?.layers ?? [], brand: (inputProps?.brand ?? {}) as Record<string, unknown>, clientForm: (clientForm ?? {}) as Record<string, unknown> })
+  const tokenGate = rawTokens.length > 0
+  const exportBlocked = quality.report.blocksExport || tokenGate
   const [rightsConfirmed, setRightsConfirmed] = useState(false)
   const rightsGate = quality.rightsNeedConfirmation && !rightsConfirmed
   const [extraRunning, setExtraRunning] = useState(false)
@@ -370,7 +374,8 @@ export function StepPreviewApprove(): React.JSX.Element {
           <button data-help={previewApproved ? 'approved' : 'approve this personalization'}
             type="button"
             onClick={() => approvePersonalization()}
-            disabled={generating || previewApproved}
+            disabled={generating || previewApproved || tokenGate}
+            title={tokenGate ? `Fill or remove ${rawTokens.join(', ')} first` : undefined}
             style={{ ...secondaryButtonStyle, opacity: previewApproved ? 0.6 : 1 }}
           >
             {previewApproved ? 'Approved ✓' : 'Approve this personalization'}
@@ -389,7 +394,7 @@ export function StepPreviewApprove(): React.JSX.Element {
                   onClick={handleRender}
                   // The render uses exactly what was approved.
                   disabled={generating || extraRunning || shapeExport.status === 'running' || !previewApproved || exportBlocked || rightsGate}
-                  title={isBrandedPath && !previewApproved ? 'Approve the preview first' : exportBlocked ? 'Fix the critical layout problem first' : rightsGate ? 'Confirm you may use this clip' : undefined}
+                  title={isBrandedPath && !previewApproved ? 'Approve the preview first' : tokenGate ? 'Fill or remove the raw placeholder first' : exportBlocked ? 'Fix the critical layout problem first' : rightsGate ? 'Confirm you may use this clip' : undefined}
                   aria-pressed={isBrandedPath}
                   style={{
                     ...(isBrandedPath ? primaryButtonStyle : secondaryButtonStyle),
@@ -470,7 +475,7 @@ export function StepPreviewApprove(): React.JSX.Element {
                   </span>
                 </label>
               )}
-              {exportBlocked && (
+              {quality.report.blocksExport && (
                 <p data-testid="guided-export-blocked" style={{ ...hintStyle, color: C.danger }}>
                   The render is blocked: {quality.report.issues.filter((i) => i.severity === 'critical').map((i) => i.message).join(' ')}
                 </p>
@@ -478,6 +483,11 @@ export function StepPreviewApprove(): React.JSX.Element {
               {showSevere && !severeAcked && severe.length > 0 && (
                 <SevereExportWarning testIdPrefix="guided" severe={severe} quality={quality}
                   onRenderAnyway={() => { setSevereAckKey(severeKey); setShowSevere(false); void runPath('branded-render') }} />
+              )}
+              {tokenGate && (
+                <p data-testid="guided-token-blocked" style={{ ...hintStyle, color: C.danger }}>
+                  Not ready: {rawTokens.join(', ')} {rawTokens.length === 1 ? 'is' : 'are'} still a raw placeholder and would show as typed. Fill {rawTokens.length === 1 ? 'it' : 'them'} in first.
+                </p>
               )}
               {isBrandedPath && !previewApproved && !generating && (
                 <p data-testid="guided-render-needs-approval" style={{ ...hintStyle, color: '#fcd34d' }}>
