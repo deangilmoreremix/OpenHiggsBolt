@@ -17,7 +17,7 @@ code:
 ---
 
 ## What it does
-Adds four chapters to the sale page: the Personalization Modal, free rendering on your computer, personalized thumbnails and Video Pages. Each has an auto-playing window made from the live app (screenshots, and for rendering a clip rendered in the browser) and four groups of features.
+Adds four chapters to the sale page: the Personalization Modal, free creation on your computer, personalized thumbnails and Video Pages. Each feature that passed a live test is a numbered step with a looping usage clip, joined by a dotted arrow that draws itself. The steps are listed in `marketing/december-chapters/features.json`.
 
 ## Where in the app
 The separate static sale site. Not published.
