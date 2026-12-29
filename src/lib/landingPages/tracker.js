@@ -164,9 +164,11 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   }
   function closeAllWatching() { [...watching.keys()].forEach(closeWatch); }
   const isVideo = (t) => t && t.tagName === 'VIDEO';
-  const onPlaying = safe((e) => { if (isVideo(e.target)) { closeWatch(e.target); const t = e.target.currentTime || 0; watching.set(e.target, { from: t, last: t }); } });
+  // The page's player marks a video `data-vp-gate="wait"` until the visitor interacts: an autoplayed (muted) start is not watching, so nothing is recorded for it.
+  const waiting = (v) => !!v.getAttribute && v.getAttribute('data-vp-gate') === 'wait';
+  const onPlaying = safe((e) => { if (isVideo(e.target) && !waiting(e.target)) { closeWatch(e.target); const t = e.target.currentTime || 0; watching.set(e.target, { from: t, last: t }); } });
   const onTime = safe((e) => {
-    const v = e.target; if (!isVideo(v) || v.paused) return;
+    const v = e.target; if (!isVideo(v) || v.paused || waiting(v)) return;
     if (doc.visibilityState === 'hidden') { closeWatch(v); return; }   // a hidden tab is not watching: the stretch ends when the tab is hidden and a new one starts when it shows again
     const t = v.currentTime || 0; const w = watching.get(v);
     if (!w) { watching.set(v, { from: t, last: t }); return; }
@@ -177,7 +179,7 @@ export function createTracker({ pageId, contactId = null, send, win = globalThis
   const onStop = safe((e) => { if (isVideo(e.target)) closeWatch(e.target); });
   const seekFrom = new WeakMap();
   const onSeeking = safe((e) => {
-    const v = e.target; if (!isVideo(v)) return;
+    const v = e.target; if (!isVideo(v) || waiting(v)) return;
     const w = watching.get(v); closeWatch(v);
     track('seek', { from: Math.round((w ? w.last : seekFrom.get(v) || 0) * 10) / 10, to: Math.round((v.currentTime || 0) * 10) / 10 });
   });
