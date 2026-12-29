@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { generationScope, newBatch, restartItems, setStep, everyoneCostText, lipsyncRebuildPlan, carryVariants, windowChanged, droppedClips } from '@vo/lib/outreach/batchRun.js';
-import { lipsyncContacts, introSeconds, paidJobCount, clipKey } from '@vo/lib/outreach/lipsync.js';
+import { lipsyncContacts, introSeconds, paidJobCount, clipKey, everyoneLipsyncUpperBound } from '@vo/lib/outreach/lipsync.js';
 import { siteKey } from '@vo/lib/outreach/draft.js';
 import { retryAllPlan, retryAllCostMessage, failedProspects } from '@vo/lib/outreach/prospectRetry.js';
 
@@ -85,6 +85,20 @@ describe('gap 4: a changed lip-sync window is detected, explained in words, and 
     expect(asked).toHaveLength(4); expect(Object.keys(res.clips).sort()).toEqual(['c0', 'c1', 'c2', 'c3']); expect(res.seconds).toBe(introSeconds(draft, variants));
     expect(droppedClips({ contacts: draft.contacts, onlyIds: only, links: draft.contacts.map((c) => ({ contactId: c.id, lipsynced: true })), clips: res.clips })).toEqual([]);
     await run(); expect(asked).toHaveLength(4); // saved clips are reused: no second paid request
+  });
+  it('Regenerate everyone never under-counts: greetings not voiced yet can lengthen the window and invalidate saved clips', () => {
+    const draft = { video: { url: 'v.mp4', duration: 20 }, voice: { lipsync: true } };
+    const known = { c0: { url: 'a0', duration: 1.6 }, c1: { url: 'a1', duration: 1.6 } };
+    const cache = {}; const sec = introSeconds(draft, known);
+    for (const v of Object.values(known)) cache[clipKey('v.mp4', sec, v.url)] = 'https://m.test/clip.mp4';
+    // every saved clip is reusable only while no new, longer greeting is added
+    expect(paidJobCount(draft, known, cache)).toBe(0);
+    expect(everyoneLipsyncUpperBound(draft, known, cache, 0)).toBe(0);
+    // one greeting still to be voiced (it may be 4 s long): the two saved clips may need remaking too, so 2 + 1
+    expect(everyoneLipsyncUpperBound(draft, known, cache, 1)).toBe(3);
+  });
+  it('the studio estimate uses that upper bound', () => {
+    expect(studio).toMatch(/everyoneLipsyncUpperBound\(draft, known, draft\.lipsyncCache \|\| \{\}, lines\.size\)/);
   });
   it('the cost of Regenerate everyone is shown in words, free when all is saved', () => {
     expect(everyoneCostText({ prospects: 60, speech: 3, lipsync: 40 })).toMatch(/Regenerate all 60 prospects\? This makes up to 3 paid speech requests on your MuAPI key and up to 40 paid lip-sync video requests/);

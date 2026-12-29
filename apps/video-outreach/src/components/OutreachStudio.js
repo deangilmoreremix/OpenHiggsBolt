@@ -3200,7 +3200,7 @@ export function OutreachStudio() {
     const personal = draft.kind !== 'same' && tokensIn(draft.greeting).length > 0;
     const out = { prospects: draft.contacts.length, speech: 0, lipsync: 0, localVoice: draft.voice.mode === 'local' };
     if (!personal) return out;
-    const [{ resolveLineFor }, { paidJobCount }] = await Promise.all([import('../lib/editor/personalize/perContact.js'), import('../lib/outreach/lipsync.js')]);
+    const [{ resolveLineFor }, { everyoneLipsyncUpperBound }] = await Promise.all([import('../lib/editor/personalize/perContact.js'), import('../lib/outreach/lipsync.js')]);
     const clipFree = new Set(voicedContactsOf(draft).map((c) => String(c.id)));
     const lines = new Map(); const known = {};
     for (const c of draft.contacts) {
@@ -3210,7 +3210,7 @@ export function OutreachStudio() {
       if (hit) known[String(c.id)] = hit; else lines.set(line, true);
     }
     out.speech = out.localVoice ? 0 : lines.size;
-    if (draft.voice.lipsync) out.lipsync = paidJobCount(draft, known, draft.lipsyncCache || {}) + lines.size;
+    if (draft.voice.lipsync) out.lipsync = everyoneLipsyncUpperBound(draft, known, draft.lipsyncCache || {}, lines.size);
     return out;
   }
   // Stop, say why in plain words, and put "Regenerate everyone" (with its cost) on screen. Nothing more is paid or published.
