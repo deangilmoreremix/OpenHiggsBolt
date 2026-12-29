@@ -38,7 +38,7 @@ describe('Insights uses the visit events when the endpoint has them', () => {
     await screen.findByRole('table', { name: 'Funnel by visit' })
     const card = (label: string) => screen.getByText(label).parentElement!.textContent
     expect(card('Unique visitors')).toContain('40')
-    expect(card('Completion rate')).toContain('40%')      // 20 completed / 50 plays
+    expect(card('Completion rate')).toContain('50%')      // per visit: 20 visits finished / 40 visits that played (the totals say 20 / 50, but plays are counted per visit once events exist)
     expect(card('Lead conversion rate')).toContain('3%')  // 6 leads / 200 views
     const ms = within(screen.getByRole('table', { name: 'Video milestones' }))
     expect(ms.getByText('Finished (100%)').closest('tr')!.textContent).toContain('20')

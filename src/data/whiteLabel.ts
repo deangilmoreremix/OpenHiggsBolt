@@ -96,8 +96,13 @@ export const WHITE_LABEL_VIDEOS: readonly WhiteLabelVideo[] = [
 export type WhiteLabelStudio = { id: string; label: string; description: string; badge?: string; video?: WhiteLabelVideo };
 export type WhiteLabelStudioGroup = { id: string; label: string; hint: string; studios: WhiteLabelStudio[] };
 
+/** Studios that have a recorded demo under public/demos but no deep-dive walkthrough yet. */
+const DEMO_ONLY_STUDIOS: Record<string, { videoSrc: string; posterSrc: string; seconds: number }> = {
+  smartsales: { videoSrc: '/demos/smartsales.mp4', posterSrc: '/demos/smartsales.jpg', seconds: 69 },
+};
+
 const studioFor = (id: string): WhiteLabelStudio => {
-  const d = deepDiveForStudio(id);
+  const d = deepDiveForStudio(id) ?? DEMO_ONLY_STUDIOS[id];
   const label = (TAB_LABELS as Record<string, string>)[id] ?? id;
   const description = (TAB_DESCRIPTIONS as Record<string, string>)[id] ?? '';
   return {

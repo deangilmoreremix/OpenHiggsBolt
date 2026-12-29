@@ -35,6 +35,7 @@ import { createViralHandoff, emitSendTo, VIDEO_DEMO_CREATE_TARGETS, TARGET_LABEL
 import { StudioTargetPicker } from './StudioTargetPicker'
 import { fromPrompt, fromSeedance } from '../../components/viewer/viralItems.js'
 import { DemoTemplateActions, type DemoActionHandlers } from '@/shared/demo-actions'
+import FirstFrame from '../../components/viewer/FirstFrame'
 import {
   resolvePromptRecordImage,
   resolvePromptRecordVideo,
@@ -115,6 +116,14 @@ function getModelDisplay(model: string): string {
     alibaba: 'Alibaba',
   }
    return map[model] || model
+}
+
+// The feed labels some videos as pictures: when no address loads as a picture, show the first frame.
+function VideoFrame({ urls, fallback }: { urls: string[]; fallback: React.ReactElement }) {
+  const [at, setAt] = useState(0)
+  const url = [...new Set(urls.filter(Boolean))][at]
+  if (!url) return fallback
+  return <FirstFrame key={url} url={url} onError={() => setAt((n) => n + 1)} className="h-full w-full object-cover" />
 }
 
 // ── PromptCard ────────────────────────────────────────────────────────────────
@@ -204,6 +213,12 @@ export function PromptCard({ record, isSelected, onSelect }: PromptCardProps) {
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          </div>
+        ) : resolvedImage.imageUrl ? (
+          <div className="aspect-video w-full overflow-hidden bg-white/5">
+            <VideoFrame urls={[resolvedImage.imageUrl, ...resolvedImage.candidates]} fallback={
+              <div className="flex h-full w-full items-center justify-center"><MediaIcon size={32} style={{ color: semantic.textMuted }} /></div>
+            } />
           </div>
         ) : (
           <div className="flex aspect-video w-full items-center justify-center bg-white/5">
@@ -501,11 +516,12 @@ export function ListRowThumbnail({ record }: { record: PromptRecord }) {
     )
   }
 
-  return (
+  const icon = (
     <div className="flex h-full w-full items-center justify-center">
       <Video size={16} style={{ color: semantic.textMuted }} />
     </div>
   )
+  return resolvedImage.imageUrl ? <VideoFrame urls={[resolvedImage.imageUrl ?? '', ...resolvedImage.candidates]} fallback={icon} /> : icon
 }
 
 export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
@@ -537,6 +553,8 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
   const [selectedRecord, setSelectedRecord] = useState<PromptRecord | null>(null)
   const [styleItem, setStyleItem] = useState<ViralItem | null>(null)
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  // On a phone the filters would leave the feed no room, so they open on demand.
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   // Sort
   const [sort, setSort] = useState<SortOption>('newest')
@@ -859,9 +877,18 @@ export default function GoAiViralStudio({ apiKey }: { apiKey?: string }) {
       </div>
 
       {/* Content area */}
-      <div className="flex-1 min-h-0 flex overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setFiltersOpen((open) => !open)}
+        aria-expanded={filtersOpen}
+        aria-controls="go-viral-filters"
+        className="md:hidden flex-shrink-0 px-4 py-2 text-left text-xs font-medium text-white/70 border-b border-white/5"
+      >
+        Filters
+      </button>
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
         {/* ── Sidebar (Side Menu) ── */}
-        <aside className="flex-shrink-0 w-64 border-r border-white/5 overflow-y-auto custom-scrollbar">
+        <aside id="go-viral-filters" className={`${filtersOpen ? 'block max-h-[50vh]' : 'hidden md:block'} flex-shrink-0 w-full md:w-64 md:max-h-none border-r border-white/5 overflow-y-auto custom-scrollbar`}>
           <div className="p-4 space-y-5">
              {/* Search */}
              <div>

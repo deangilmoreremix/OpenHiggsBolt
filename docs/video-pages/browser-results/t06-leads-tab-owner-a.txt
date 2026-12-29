@@ -1,0 +1,73 @@
+Pages
+Published
+Copy link
+Embed
+Open
+Unpublish
+SAVE
+Design
+Personal links
+Leads
+Analytics
+LEADS
+17
+LEAD GENERATOR
+17
+LIST BUILDER
+0
+PERSONALIZER
+0
+FROM PERSONAL LINKS
+2
+OF VIEWERS SIGNED UP
+–
+LEADS FROM THIS PAGE
+All sources
+Direct or unknown
+CSV
+WHEN	WHO	TYPE	SOURCE	NAME	EMAIL
+12/28/2026, 9:56:54 AM	Direct visit	Lead Generator	
+Direct or unknown
+	Vee T06	vee.my73rsgi@example.org
+12/28/2026, 9:57:40 AM	Direct visit	Lead Generator	Direct or unknown	Flood 0	flood0.my73rsgi@example.org
+12/28/2026, 9:57:41 AM	Direct visit	Lead Generator	Direct or unknown	Flood 1	flood1.my73rsgi@example.org
+12/28/2026, 9:57:41 AM	Direct visit	Lead Generator	Direct or unknown	Flood 2	flood2.my73rsgi@example.org
+12/28/2026, 9:57:41 AM	Direct visit	Lead Generator	Direct or unknown	Flood 3	flood3.my73rsgi@example.org
+12/28/2026, 9:57:41 AM	Direct visit	Lead Generator	Direct or unknown	Flood 4	flood4.my73rsgi@example.org
+12/28/2026, 9:57:41 AM	Direct visit	Lead Generator	Direct or unknown	Flood 5	flood5.my73rsgi@example.org
+12/28/2026, 9:57:41 AM	Direct visit	Lead Generator	Direct or unknown	Flood 6	flood6.my73rsgi@example.org
+12/28/2026, 9:57:42 AM	Direct visit	Lead Generator	Direct or unknown	Flood 7	flood7.my73rsgi@example.org
+12/28/2026, 9:57:42 AM	Direct visit	Lead Generator	Direct or unknown	Flood 8	flood8.my73rsgi@example.org
+12/28/2026, 9:57:42 AM	Direct visit	Lead Generator	Direct or unknown	Flood 9	flood9.my73rsgi@example.org
+12/28/2026, 9:57:42 AM	Direct visit	Lead Generator	Direct or unknown	Flood 10	flood10.my73rsgi@example.org
+12/28/2026, 9:57:42 AM	Direct visit	Lead Generator	Direct or unknown	Flood 11	flood11.my73rsgi@example.org
+12/28/2026, 9:57:52 AM	Direct visit	Lead Generator	
+Direct or unknown
+	Phone T06	phone.my73rsgi@example.org
+12/28/2026, 9:58:16 AM	Maya	Lead Generator	
+Direct or unknown
+	Maya	maya.my73rsgi@example.org
+12/28/2026, 9:58:20 AM	Omar	Lead Generator	
+Direct or unknown
+	Omar	omar.my73rsgi@example.org
+12/28/2026, 9:58:23 AM	Direct visit	Lead Generator	
+Direct or unknown
+	Direct D	direct.my73rsgi@example.org
+FORM AND SCORING
+
+Choose the questions on your form, group them into up to 4 steps, and show a question only when an earlier answer calls for it. Scores use only the rules you write here.
+
+ADD A QUALIFICATION QUESTION
+Budget
+When do you want to start?
+What are you interested in?
+
+No questions yet. Add one below or use a qualification question above.
+
+Add a question 0 of 16
+SCORING RULES
+
+Each rule adds or removes points when an answer matches. The score shows how well a lead matches your own criteria. It does not predict whether they will buy.
+
+Add a scoring rule
+WHERE LEADS GO

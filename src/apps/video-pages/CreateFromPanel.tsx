@@ -12,15 +12,16 @@ import { ui } from './ui'
 
 const DRAFT_KEY = 'outreach-draft-v1'
 
-export default function CreateFromPanel({ source, onReady }: { source: string; onReady: (profile: any, note: string, objective: string) => void }) {
+export default function CreateFromPanel({ source, onReady, ownerId }: { source: string; onReady: (profile: any, note: string, objective: string) => void; ownerId?: string | null }) {
   const { user } = useUser()
+  const owner = ownerId !== undefined ? ownerId : user?.id   // the picker passes the owner it already resolved (same as the saved-profile offer)
   const [clientId, setClientId] = useState('')
   const [itemId, setItemId] = useState('')
   const [prospectId, setProspectId] = useState('')
   const [msg, setMsg] = useState('')
   const [claimed, setClaimed] = useState(0)   // bumped after a claim so the list is read again, now without the device label
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const entries = useMemo(() => (user?.id ? savedProfilesFor(user.id, { includeDeviceLocal: true }) : []), [user?.id, claimed])
+  const entries = useMemo(() => (owner ? savedProfilesFor(owner, { includeDeviceLocal: true }) : []), [owner, claimed])
   const prospects = useMemo(() => { try { return prospectsFromDraftText(window.localStorage.getItem(DRAFT_KEY)) } catch { return [] } }, [])
   const entry = entries.find((e) => e.clientId === clientId) || null
   const reviewProfile = useMemo(() => (entry ? importForVideoPages(entry)?.profile ?? null : null), [entry])
@@ -67,7 +68,7 @@ export default function CreateFromPanel({ source, onReady }: { source: string; o
           {entry?.deviceLocal ? (
             <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
               <span>{DEVICE_LOCAL_LABEL}.</span>
-              <button type="button" data-claim-saved-profile className={ui.ghost} onClick={() => { const r = claimDeviceLocalProfile(user?.id, entry.clientId); if (r.ok) setClaimed((n) => n + 1); else setMsg(r.reason === 'other-owner' ? 'That profile belongs to another account.' : 'We could not claim this profile.') }}>{CLAIM_LABEL}</button>
+              <button type="button" data-claim-saved-profile className={ui.ghost} onClick={() => { const r = claimDeviceLocalProfile(owner, entry.clientId); if (r.ok) setClaimed((n) => n + 1); else setMsg(r.reason === 'other-owner' ? 'That profile belongs to another account.' : 'We could not claim this profile.') }}>{CLAIM_LABEL}</button>
             </div>
           ) : null}
           {source !== 'brand-kit' && source !== 'saved' && entry ? (
@@ -81,7 +82,7 @@ export default function CreateFromPanel({ source, onReady }: { source: string; o
             ) : <p className="text-xs text-amber-300">This business has no {source === 'offer' ? 'current offers' : `${source}s`} saved.</p>
           ) : null}
         </>
-      ) : <p className="text-xs text-amber-300">{user?.id ? 'No saved businesses yet. Read a website first and choose Save to my clients.' : 'Sign in to use your saved businesses.'}</p>}
+      ) : <p className="text-xs text-amber-300">{owner ? 'No saved businesses yet. Read a website first and choose Save to my clients.' : 'Sign in to use your saved businesses.'}</p>}
       {msg ? <p role="alert" className="text-xs text-red-300">{msg}</p> : null}
       <div><button type="button" className={ui.primary} onClick={go} disabled={source === 'prospect' ? !prospectId : !entry || (source !== 'brand-kit' && source !== 'saved' && !itemId)}>Review what to use</button></div>
     </div>
