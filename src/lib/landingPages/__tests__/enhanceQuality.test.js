@@ -107,3 +107,14 @@ describe('Task 03: sample content on a page made from a website', async () => {
     expect(sanitizePublish({ samplesOk: false }).samplesOk).toBe(false);
   });
 });
+
+describe('props that hold JSON (interactive moments)', () => {
+  const cues = (label) => JSON.stringify({ version: 1, cues: [{ id: 'c1', type: 'cta', start: 1, end: 5, label, action: { kind: 'scroll', value: '#lead' } }] });
+  it('does not read the closing braces of the JSON as a broken token', () => {
+    expect(cues('Go')).toContain('}}');
+    expect(checkPage({ puck: mk({ viewerCues: cues('Go') }, 'Hero'), page }).critical).toEqual([]);
+  });
+  it('still finds a broken token inside it', () => {
+    expect(checkPage({ puck: mk({ viewerCues: cues('Hi {{firstname') }, 'Hero'), page }).critical.map((i) => i.rule)).toEqual(['broken-token']);
+  });
+});
