@@ -556,7 +556,14 @@ export function StepPreviewApprove(): React.JSX.Element {
           <p style={{ ...hintStyle, marginTop: 8, color: C.cyan }}>{generation.progressMessage}</p>
         )}
         {generation?.status === 'error' && generation?.errorMessage && (
-          <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
+          <div data-testid="render-error" role="alert" style={{ marginTop: 8 }}>
+            <p style={{ ...hintStyle, margin: 0, color: C.danger }}>{generation.errorMessage}</p>
+            {isBrandedPath && generation.source === 'branded-render' && (
+              <button type="button" data-testid="render-retry" onClick={handleRender} disabled={!previewApproved || exportBlocked || rightsGate} style={{ ...secondaryButtonStyle, marginTop: 6 }}>
+                Try again
+              </button>
+            )}
+          </div>
         )}
         {generation?.status === 'complete' && result?.type === 'image' && result.metadata?.source === 'branded-render' && result.url && (
           <div data-testid="finished-animated-image" style={{ marginTop: 12 }}>

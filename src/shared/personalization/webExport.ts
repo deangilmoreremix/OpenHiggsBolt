@@ -199,6 +199,40 @@ let cancelRequestedAt = 0
  */
 export const CANCEL_SETTLE_GRACE_MS = 5_000
 
+/** A render that reports no progress for this long is stopped and reported, instead of leaving the customer on a bar that never moves. */
+export const RENDER_STALL_MS = 60_000
+export const RENDER_STALLED_MESSAGE = 'The render stopped because it made no progress for about a minute. The video may be slow to load or too heavy for this browser. Check your connection and try again.'
+
+/**
+ * Stops a render that has gone quiet. `touch()` (called on every progress report) restarts the clock; when it runs out the render is
+ * aborted AND `guard()` settles at once, so a renderer that ignores the abort cannot keep the customer waiting.
+ */
+export function createStallWatch(controller: AbortController, ms: number = RENDER_STALL_MS, onStall?: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let stalled = false
+  let fire!: (error: Error) => void
+  const stalledPromise = new Promise<never>((_, reject) => { fire = reject })
+  stalledPromise.catch(() => {})
+  const touch = () => {
+    if (stalled) return
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      stalled = true
+      onStall?.()
+      controller.abort()
+      fire(new Error(RENDER_STALLED_MESSAGE))
+    }, ms)
+  }
+  touch()
+  return {
+    touch,
+    stop: () => { if (timer) clearTimeout(timer) },
+    isStalled: () => stalled,
+    // (the first expression keeps a late rejection of the abandoned work from surfacing as an unhandled one)
+    guard: <T,>(work: Promise<T>): Promise<T> => (work.then(undefined, () => undefined), Promise.race([work, stalledPromise])),
+  }
+}
+
 /** True for an SVG file or data URL, the format the web renderer cannot draw. */
 export function isSvgImageUrl(url: string | null | undefined): boolean {
   if (typeof url !== 'string' || !url) return false
@@ -619,8 +653,9 @@ async function exportPersonalizedVideoPrepared(
 
   // The credits for openly licensed media in this video, unless the caller supplied its own text (empty string = write none).
   const creditsText = (options.description ?? creditsForInput(inputProps)).trim()
+  const stall = createStallWatch(controller, RENDER_STALL_MS, () => { cancelRequestedAt = Date.now() })
   try {
-    const result = await withWorkerBlobCleanup(() => withTextShadowAlphaFix(() => renderer.renderMediaOnWeb({
+    const result = await stall.guard(withWorkerBlobCleanup(() => withTextShadowAlphaFix(() => renderer.renderMediaOnWeb({
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
@@ -645,14 +680,15 @@ async function exportPersonalizedVideoPrepared(
       licenseKey: process.env.NEXT_PUBLIC_REMOTION_LICENSE_KEY || 'free-license',
       signal: controller.signal,
       onProgress: (progress) => {
+        stall.touch()
         // With library animations a second pass follows, so this pass fills the first 70% of the bar.
         onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
       },
-    })))
-    const blob = await result.getBlob()
+    }))))
+    const blob = await stall.guard(result.getBlob())
     if (withLibrary) {
       // The animations run in the studio's sandboxed export page: render them over the finished video (and around it, for intros and outros).
-      const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
+      const second = await stall.guard(addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
         // Same container and codec as the first pass, so a browser without H.264 still works.
         container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
         videoCodec: plan.profile.videoCodec,
@@ -661,8 +697,11 @@ async function exportPersonalizedVideoPrepared(
         ...(finalScale < 1 ? { scale: finalScale } : {}),
         ...(chosenQuality ? { videoQuality: chosenQuality } : {}),
         signal: controller.signal,
-        onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
-      })
+        onProgress: (p) => {
+          stall.touch()
+          onProgress?.(clampProgress(0.7 + p * 0.3))
+        },
+      }))
       if (!second.ok) {
         return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
       }
@@ -676,6 +715,7 @@ async function exportPersonalizedVideoPrepared(
       warning: plan.warning,
     }
   } catch (error) {
+    if (stall.isStalled()) return { ok: false, reason: 'render-failed', error: RENDER_STALLED_MESSAGE }
     if (controller.signal.aborted) {
       return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     }
@@ -685,6 +725,7 @@ async function exportPersonalizedVideoPrepared(
       error: friendlyRenderError(error),
     }
   } finally {
+    stall.stop()
     if (signal) signal.removeEventListener('abort', forwardAbort)
     if (activeController === controller) activeController = null
   }
@@ -698,6 +739,11 @@ export function friendlyRenderError(error: unknown): string {
   const message = error instanceof Error ? error.message : ''
   if (/^(failed to fetch|load failed|networkerror)/i.test(message.trim())) {
     return "We couldn't read this video in your browser. Try a different demo or upload your own."
+  }
+  // Remotion's own wait for a frame that never arrived (a video that is slow or never answers) reads as a stack trace, or as the bare
+  // label "Extracting frame at time 0 from <url>", otherwise.
+  if (/delayRender\(\)|was called but not cleared|^Extracting frame at time/i.test(message.trim())) {
+    return 'This video took too long to load in your browser, so the render was stopped. Check your connection and try again, or choose a different video.'
   }
   return message || 'The in-browser render failed.'
 }
