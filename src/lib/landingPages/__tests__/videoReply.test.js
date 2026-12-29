@@ -63,13 +63,13 @@ const storage = () => {
     createSignedUrl: async (path, s) => { calls.sign.push({ path, s }); return { data: { signedUrl: `https://files.test/${path}?t=1` }, error: null }; },
   };
   const recent = [];   // rows the page-rate query sees
-  const state = { insertError: null };
+  const state = { insertError: null, existing: null, leadExists: true };
   const chain = (done) => { const c = { eq: () => c, then: (res) => res(done) }; return c; };
   const from = (table) => {
     const q = {
       select: () => q, eq: () => q, gte: () => q, contains: () => q,
-      limit: () => ({ then: (res) => res({ data: recent, error: null }), maybeSingle: async () => ({ data: { id: 7 }, error: null }) }),
-      maybeSingle: async () => ({ data: table === 'landing_pages' ? { clerk_user_id: 'user_1' } : null, error: null }),
+      limit: () => ({ then: (res) => res({ data: recent, error: null }), maybeSingle: async () => ({ data: state.leadExists ? { id: 7 } : null, error: null }) }),
+      maybeSingle: async () => ({ data: table === 'landing_pages' ? { clerk_user_id: 'user_1' } : table === 'landing_page_video_responses' ? state.existing : null, error: null }),
       insert: (row) => { calls.rows.push({ table, row }); return { select: () => ({ single: async () => (state.insertError ? { data: null, error: state.insertError } : { data: { id: 'row1' }, error: null }) }) }; },
       update: (patch) => { calls.updates.push({ table, patch }); return chain({ error: null }); },
       delete: () => { calls.deletes.push(table); return chain({ error: null }); },
@@ -296,13 +296,26 @@ describe('unified reply store (page-video-responses + landing_page_video_respons
     await expect(send(db, { durationS: 400 })).rejects.toMatchObject({ code: 'TOO_LONG' });
     expect(calls.upload).toEqual([]); expect(calls.rows).toEqual([]);
   });
-  it('a repeated send (same retry key) stores nothing new: the file is removed and no lead is written', async () => {
+  it('a repeated send of a FINISHED reply is acknowledged as a duplicate: the new file is removed and no lead is written', async () => {
     const { db, calls, state } = storage();
-    state.insertError = { code: '23505' };
+    state.insertError = { code: '23505' }; state.existing = { id: 'row0', lead_id: 7, storage_path: `${PAGE}/first.webm` };
     const out = await send(db);
     expect(out.status).toBe('duplicate');
     expect(calls.remove[0]).toEqual([calls.upload[0].path]);
     expect(submitLead).not.toHaveBeenCalled();
+  });
+  it('a repeat while the first send is still running (or failed) is NOT acknowledged: 409 so the visitor retries, and its own file is removed', async () => {
+    const { db, calls, state } = storage();
+    state.insertError = { code: '23505' }; state.existing = { id: 'row0', lead_id: null, storage_path: `${PAGE}/first.webm` }; state.leadExists = false;
+    await expect(send(db)).rejects.toMatchObject({ status: 409, code: 'IN_PROGRESS' });
+    expect(calls.remove[0]).toEqual([calls.upload[0].path]);
+    expect(calls.deletes).toEqual([]);            // the first request's row is left alone: it owns it
+    expect(submitLead).not.toHaveBeenCalled();
+  });
+  it('a finished first send whose lead link was not recorded is still recognised through its lead', async () => {
+    const { db, state } = storage();
+    state.insertError = { code: '23505' }; state.existing = { id: 'row0', lead_id: null, storage_path: `${PAGE}/first.webm` }; state.leadExists = true;
+    expect((await send(db)).status).toBe('duplicate');
   });
   it('removes the row and the file when the lead cannot be saved', async () => {
     const { db, calls } = storage();

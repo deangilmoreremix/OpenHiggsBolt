@@ -167,7 +167,12 @@ export async function saveVideoReply(db, pageKey, reply) {
   }).select('id').single();
   if (rowErr || !row) {
     await discardUpload(db, path);
-    if (rowErr?.code === '23505') return { status: 'duplicate', contactId: null, data: {}, kind: 'lead-form', path, pageId: page.id };   // the same send arrived twice
+    if (rowErr?.code === '23505') {
+      // The same send arrived twice. Acknowledge it only when the first one really finished (its lead is saved). While the first is
+      // still running, or if it failed, answer 409 so the visitor retries: nothing is ever reported as sent that is not stored.
+      if (await firstSendFinished(db, page.id, submissionId)) return { status: 'duplicate', contactId: null, data: {}, kind: 'lead-form', path, pageId: page.id };
+      throw new HttpError(409, 'IN_PROGRESS', 'Your video is still being saved. Please try sending again in a moment.');
+    }
     throw new HttpError(500, 'DB_ERROR', 'Could not save your video. Please try again.');
   }
   const data = { [REPLY_KEY]: path, message };
@@ -186,6 +191,17 @@ export async function saveVideoReply(db, pageKey, reply) {
   else await linkReplyToLead(db, page.id, row.id, saved.contactId, path);
   // pageId is the real page id even when the visitor used a custom link name: interactions and delivery are keyed by it.
   return { ...saved, path, pageId: page.id };
+}
+
+/** True when the earlier send with this retry key is complete: its row exists AND its lead (carrying the same file path) is stored. */
+async function firstSendFinished(db, pageId, submissionId) {
+  try {
+    const { data: prior } = await db.from(REPLY_TABLE).select('id, lead_id, storage_path').eq('page_id', pageId).eq('submission_id', submissionId).maybeSingle();
+    if (!prior) return false;
+    if (prior.lead_id) return true;
+    const { data: lead } = await db.from('landing_page_leads').select('id').eq('page_id', pageId).contains('data', { [REPLY_KEY]: prior.storage_path }).limit(1).maybeSingle();
+    return !!lead?.id;
+  } catch { return false; }
 }
 
 /** Best effort: records the personal link and the lead on the reply row. A failure here never fails a stored reply. */
