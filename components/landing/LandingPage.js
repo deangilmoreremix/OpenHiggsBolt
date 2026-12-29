@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { PRODUCT_NAME, TESTIMONIALS, PRICING, FAQS } from './landingData';
+import { PRODUCT_NAME, PRICING, FAQS } from './landingData';
 import HeroSection from './HeroSection';
 import { FeaturePriceList } from './FeaturePriceList';
 import { CyberWeekUrgency } from './CyberWeekUrgency';
@@ -21,7 +21,7 @@ import FreeStylesShowcase from './FreeStylesShowcase';
 import WorkflowStory from './WorkflowStory';
 import StudioFrame from './StudioFrame';
 import FaqAccordion from './FaqAccordion';
-import TestimonialCarousel from './TestimonialCarousel';
+import CustomerProofSection from './CustomerProofSection';
 import SmoothScroll from './fx/SmoothScroll';
 import ScrollFx from './fx/ScrollFx';
 import Magnetic from './fx/Magnetic';
@@ -271,6 +271,9 @@ export default function LandingPage({ FullStudio, AuthControls }) {
       <div><WorkflowStory /></div>
       <CyberWeekBand id="after-workflow" />
 
+      {/* ── Customer results and case studies ── */}
+      <CustomerProofSection />
+
       {/* ── Pricing ── */}
       <section id="pricing" className="scroll-mt-24 mx-auto max-w-7xl px-6 py-24">
         <div className="mx-auto max-w-3xl text-center">
@@ -284,13 +287,7 @@ export default function LandingPage({ FullStudio, AuthControls }) {
         <CyberWeekFeatureList />
       </section>
 
-      {/* ── Testimonials ── */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <Reveal>
-          <TestimonialCarousel testimonials={TESTIMONIALS} />
-        </Reveal>
-        <div className="mt-10 text-center"><CyberWeekBuyNow /></div>
-      </section>
+      <div className="px-6 pb-24 text-center"><CyberWeekBuyNow /></div>
 
       <CyberWeekBand id="before-faq" />
 

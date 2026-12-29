@@ -38,12 +38,6 @@ export const FEATURES = [
   { id: 'go-ai-viral', label: 'GO-Viral', eyebrow: 'AI prompt feed', title: 'Viral prompt discovery', description: 'Continuously refreshed public feed of AI image and video prompts from X, with original authors, source links, preview media, and machine-readable datasets. Discover, filter, and copy prompts for your own generation.', promptLabel: 'Search prompts', defaultPrompt: 'A cinematic product reveal shot with soft light', options: ['1658 prompts', 'X attribution', 'Filter & search', 'Copy prompts'], outputLabel: 'Prompt feed result', outputMode: 'image', eta: '0s', ctaPath: '/studio/go-ai-viral', stats: ['1658 prompts', 'Source-linked', 'Copy prompts'] }
 ];
 
-export const TESTIMONIALS = [
-  { quote: 'The landing page needs to feel like the product itself: fast, visual, and impossible to ignore.', name: 'Creative operations lead', role: 'Agency producer' },
-  { quote: 'Every feature should be demoable without a login, but every demo should point toward the full studio.', name: 'Growth marketer', role: 'SaaS launch team' },
-  { quote: 'The best AI tools sell through interaction, not static screenshots.', name: 'Founder', role: 'AI video platform' }
-];
-
 export const PRICING = [
   {
     name: 'Pro',

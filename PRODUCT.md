@@ -40,7 +40,7 @@ SmartVideo GO is a complete AI content production system. A user enters a busine
 
 ## Evidence on Hand
 
-- **No real testimonials, customer names, logos, case studies or result numbers exist.** Future work must not invent any. The current `TESTIMONIALS` entries in `landingData.js` are internal design notes posing as quotes, and the `LOGOS` strip lists audience categories, not customers. Neither counts as social proof.
+- **Real customer proof lives in `src/data/customerProof.json`** and nowhere else. Never invent any. Add a person only with their permission, with the product and year they used, and only with figures their own post or paperwork supports. The outside case studies there are not customers. The `LOGOS` strip lists audience categories, not customers.
 - Real proof that is available: live, interactive studio demos on the page, and generated sample media in `public/` and `visual-assets/`.
 
 ## Product Principles
