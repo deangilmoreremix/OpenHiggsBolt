@@ -40,3 +40,5 @@ Each upgrade page has the sale page's exit popup (its own feature list, price an
 The sale page's bundle is $99 one time: `main-bundle.py` sets the price and points the three buy buttons and the popup button at the December to Remember Stripe payment link.
 
 Every demo video has a real picture and a start time: `scan_videos.py` measures them into `video-starts.json`, and `apply_starts.py` writes them into the built upgrade pages (after `build.ts`) and the sale page (after `main-bundle.py`).
+
+The industry gallery shows 50 logo-free demos per industry: `gallery-candidates.mts` picks them, `gallery_media.py` takes their thumbnails into `gallery.json` (`gallery-skip.json` lists clips removed by eye), and `apply_gallery.py` writes the cards and the three "how to personalize" steps into the pages, after `apply_starts.py`.
