@@ -2,7 +2,7 @@
 // The design is the sale page itself: template.html is a copy of it, and only text, links and media are swapped.
 // Frames for the image slots are cut from the videos in SITE_DIR (a local copy of the sale site) with ffmpeg.
 // Copy and prices come from the app's data files. Run: npx tsx marketing/december-upgrades/build.ts
-import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import * as cheerio from 'cheerio';
 import { fileURLToPath } from 'node:url';
@@ -67,7 +67,7 @@ const SITE = process.env.SITE_DIR ?? '';
 /** `shot` picks the screenshot's moment, for chapters where the default lands mid-animation. */
 type Chapter = { at: number; title: string; text: string; shot?: number };
 const CHAPTERS: Record<string, Chapter[]> = JSON.parse(readFileSync(new URL('./chapters.json', import.meta.url), 'utf8'));
-type Shot = Chapter & { img: string; end: number };
+type Shot = Chapter & { img: string; start: number; end: number };
 
 const source = (p: Page) => (p.video.src.startsWith('http') ? p.video.src : SITE + p.video.src);
 const seconds = (p: Page) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', source(p)]).toString());
@@ -83,8 +83,8 @@ function shots(p: Page): Shot[] {
     const end = p.slug === 'white-label' && c.at === 46.7 ? 57 : chapters[i + 1]?.at ?? length;
     const out = `${dist}${p.slug}/img/${i + 1}.jpg`;
     mkdirSync(`${dist}${p.slug}/img`, { recursive: true });
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(c.shot ?? c.at + (end - c.at) * 0.65), '-i', source(p), '-frames:v', '1', '-vf', 'scale=960:-2', '-q:v', '4', out]);
-    return { ...c, end: Math.floor(end), img: `/upgrades/${p.slug}/img/${i + 1}.jpg` };
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(c.shot ?? c.at + 0.5), '-i', source(p), '-frames:v', '1', '-vf', 'scale=960:-2', '-q:v', '4', out]);
+    return { ...c, start: c.shot ?? c.at + 0.5, end: Math.floor(end), img: `/upgrades/${p.slug}/img/${i + 1}.jpg` };
   });
 }
 
@@ -239,7 +239,7 @@ function render(p: Page, lengths: Record<string, string>): string {
   const wl = p.slug === 'white-label';
   const first = wl ? shot[2] : shot[0];
   const last = wl ? shot[3] : pick(shot.length - 2);
-  const clip = (c: Shot, cls = 'vid') => `<div class="${cls}" data-src="${p.video.src}" data-start="${Math.floor(c.at)}" data-end="${c.end}" data-title="${esc(c.title)}" role="button" tabindex="0" aria-label="Play: ${esc(c.title)}"><img loading="lazy" src="${c.img}" alt="${esc(c.title)}"><div class="play"><span>&#9654;</span></div><div class="cap">${esc(c.title)}</div></div>`;
+  const clip = (c: Shot, cls = 'vid') => `<div class="${cls}" data-src="${p.video.src}" data-start="${c.start}" data-end="${c.end}" data-title="${esc(c.title)}" role="button" tabindex="0" aria-label="Play: ${esc(c.title)}"><img loading="lazy" src="${c.img}" alt="${esc(c.title)}"><div class="play"><span>&#9654;</span></div><div class="cap">${esc(c.title)}</div></div>`;
   const ba = at(12);
   ba.find('h2').text(`${p.name}: from first screen to result.`);
   ba.find('.lead').text(`${first.title}, then ${last.title.toLowerCase()}. Press play on either one to watch that part.`);
@@ -355,11 +355,21 @@ function render(p: Page, lengths: Record<string, string>): string {
   } else {
     $('link[href^="/assets/go-pz.css"], script[src^="/assets/go-pz.js"]').remove();
   }
+  $('body').append('<script src="/upgrades/thumb-start.js" defer></script>');
   return $.html().replace(/var tags=\{.*?\};(?=document)/s, () => `var tags=${tags.replace(/</g, '\\u003c')};`);
 }
 
-rmSync(dist, { recursive: true, force: true });
 for (const p of pages) mkdirSync(dist + p.slug, { recursive: true });
 const lengths = Object.fromEntries(pages.map((p) => [p.slug, clock(seconds(p))]));
 for (const p of pages) writeFileSync(`${dist}${p.slug}/index.html`, render(p, lengths));
 console.log(pages.map((p) => p.slug).join(' '));
+
+// Seconds at which each video shows its thumbnail (measured by matching frames). The script sets the
+// player's start time just before site.js builds it, on these pages and on the sale page.
+const STARTS = JSON.parse(readFileSync(new URL('./thumb-starts.json', import.meta.url), 'utf8'));
+writeFileSync(`${dist}thumb-start.js`, `(function(){var S=${JSON.stringify(STARTS)};
+document.addEventListener('click',function(e){var v=e.target.closest&&e.target.closest('.vid[data-src]');if(!v||v.querySelector('video'))return;
+if(v.hasAttribute('data-thumb-start')){v.removeAttribute('data-start');v.removeAttribute('data-thumb-start')}
+if(v.hasAttribute('data-start'))return;var i=v.querySelector('img');if(!i)return;var t=S[v.getAttribute('data-src')+'|'+i.getAttribute('src')];
+if(t){v.setAttribute('data-start',t);v.setAttribute('data-thumb-start','')}},true)})();
+`);
