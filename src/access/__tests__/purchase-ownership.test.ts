@@ -434,6 +434,7 @@ describe.each(['before', 'after'])('a subscription and a one-time purchase, %s t
 
   it.each([true, false])('a refund ends it, and only it (subscription: %s)', async (subscription) => {
     const { bought, claim } = await setup(subscription)
+    paidInvoiceOf(bought.subscription)
     if (subscription) await stripeEvent('charge.refunded', { id: 'ch', payment_intent: 'pi_of_invoice', customer: bought.customer, receipt_email: OTHER })
     else await refund(bought, OTHER)
     expect(await claim()).toMatchObject({ viral: true, outreach: false })
@@ -789,6 +790,39 @@ describe('refunds of payments the ledger does not list by payment', () => {
     expect(await access('user_1')).toMatchObject({ viral: true, outreach: false })
   })
 
+  it.each([
+    ['one subscription', true], ['nothing in the ledger', false],
+  ])('Stripe unreachable: the event is sent again, also with %s', async (_, subscribed) => {
+    account('user_1', VICTIM)
+    const customer = 'cus_same'
+    if (subscribed) await buy('price_viral', VICTIM, { by: 'user_1', subscription: true, session: { customer } })
+    else legacyRow('user_1', { stripe_customer_id: customer })
+    h.invoicePayments.mockRejectedValue(new Error('stripe is down'))
+    expect(await charge(customer)).toBe(500)
+    expect(await stripeEvent('charge.dispute.created', { id: 'dp', charge: 'ch', payment_intent: 'pi_unlisted' })).toBe(500)
+    expect((await access('user_1')).viral).toBe(true)
+  })
+
+  it.each([
+    ['in the ledger', true], ['only on the row', false],
+  ])('a payment that paid no subscription ends none, and is logged (subscription %s)', async (_, listed) => {
+    account('user_1', VICTIM)
+    const customer = 'cus_same'
+    if (listed) await buy('price_viral', VICTIM, { by: 'user_1', subscription: true, session: { customer } })
+    else legacyRow('user_1', { stripe_customer_id: customer, stripe_subscription_id: 'sub_old' })
+    const warned = vi.spyOn(console, 'warn')
+    expect(await charge(customer)).toBe(200)
+    expect((await access('user_1')).viral).toBe(true)
+    expect(warned.mock.calls.flat().join(' ')).toMatch(/by hand.*pi_unlisted/)
+  })
+
+  it('a refund that names no payment ends no subscription either', async () => {
+    account('user_1', VICTIM)
+    await buy('price_viral', VICTIM, { by: 'user_1', subscription: true, session: { customer: 'cus_same' } })
+    await stripeEvent('charge.refunded', { id: 'ch', customer: 'cus_same', receipt_email: VICTIM })
+    expect((await access('user_1')).viral).toBe(true)
+  })
+
   it('a refunded payment of another product\'s subscription ends nothing', async () => {
     account('user_1', VICTIM)
     await buy('price_viral', VICTIM, { by: 'user_1', subscription: true, session: { customer: 'cus_same' } })
@@ -866,6 +900,19 @@ describe('the reconcile script', () => {
     expect(await run('go_viral_ai')).toMatchObject({ granted: 0, ended: 1 })
     expect(await run('smartvideo_go', { stripe_subscription_id: ended.subscription })).toMatchObject({ granted: 0, ended: 1 })
     expect(await access('user_1')).toMatchObject({ viral: false, outreach: false })
+  })
+
+  it.each(['email:vip-7', 'lifetime-3', VICTIM, `email:${OTHER}`])('does not bring back a refunded placeholder made by hand (%s)', async (key) => {
+    legacyRow(key, { status: 'inactive', email: 'Victim@Example.com' })
+    expect(await run('go_viral_ai')).toMatchObject({ granted: 0, ended: 1 })
+    expect(h.db.user_entitlements).toHaveLength(1)
+  })
+
+  it('hands over an active placeholder made by hand instead of adding another', async () => {
+    legacyRow('email:vip-7')
+    account('user_1', VICTIM)
+    expect(await run('go_viral_ai')).toMatchObject({ granted: 0, alreadyEntitled: 1 })
+    expect(only('user_1').entitlements).toEqual({ go_viral_ai: true })
   })
 
   it('hands over a purchase that waits, and changes nothing when the database cannot be read', async () => {

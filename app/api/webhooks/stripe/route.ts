@@ -488,9 +488,9 @@ async function subscriptionOfPayment(paymentIntentId: string): Promise<string> {
  * Refund / dispute handling: mark the ledger purchase and revoke the entitlement
  * row it is on. The purchase is found by payment intent. A subscription's payments
  * have intents the ledger never saw: those are found by the subscription Stripe
- * names, else by the customer when that leaves one purchase. Only when the ledger
- * has nothing of this customer is the row looked for by the event's own customer
- * and email.
+ * names. When it names none, no subscription is ended. Only when the ledger has
+ * nothing of this customer is the row looked for by the event's own customer and
+ * email.
  * Repeated events are no-ops. Returns whether a row was found.
  */
 async function handleRefundLike(
@@ -515,7 +515,8 @@ async function handleRefundLike(
   let subscriptionId = '';
   let customerPurchases: LedgerPurchase[] = [];
   let purchases = await ledger('stripe_payment_intent_id', paymentIntentId);
-  if (purchases.length > 0) {
+  const listed = purchases.length > 0;
+  if (listed) {
     const { error: updateError } = await supabase
       .from('user_purchases')
       .update({ purchase_status: purchaseStatus, updated_at: new Date().toISOString() })
@@ -527,20 +528,21 @@ async function handleRefundLike(
     }
   } else {
     customerPurchases = await ledger('stripe_customer_id', customerId);
-    // A purchase with a payment of its own was not paid by this one.
-    purchases = customerPurchases.filter((purchase) => !purchase.stripe_payment_intent_id);
     try {
       subscriptionId = await subscriptionOfPayment(paymentIntentId);
     } catch (err) {
+      // Never guess what was refunded: Stripe sends the event again.
       console.error('[stripe webhook] failed to find the subscription of a payment:', err instanceof Error ? err.message : err);
-      // Stripe sends the event again; guessing could end a subscription that is still paid.
-      if (purchases.length > 1) throw err;
+      throw err;
     }
     if (subscriptionId) {
       const purchase = await ledgerPurchaseOfSubscription(customerId, subscriptionId);
       purchases = purchase ? [purchase] : [];
-    } else if (purchases.length > 1) {
-      purchases = [];
+    } else if (!paymentIntentId) {
+      // Nothing says which payment this is: only a one-time purchase that was recorded without its payment can be meant.
+      purchases = customerPurchases.filter(
+        (purchase) => !purchase.stripe_payment_intent_id && purchase.metadata?.checkout_mode === 'payment'
+      );
     }
   }
   if (purchases.length === 0 && customerPurchases.length === 0) {
@@ -556,7 +558,15 @@ async function handleRefundLike(
   let rowKeys = (await readRows('stripe_subscription_id', subscriptionId)).map((row) => row.clerk_user_id);
   if (rowKeys.length === 0) {
     rowKeys = await rowKeysForPurchases(purchases);
-    if (subscriptionId) rowKeys = await withoutOtherSubscriptions(rowKeys);
+    if (!listed) {
+      const found = rowKeys.length;
+      rowKeys = await withoutOtherSubscriptions(rowKeys);
+      if (!subscriptionId && rowKeys.length === 0 && (found > 0 || customerPurchases.length > 0)) {
+        console.warn(
+          `[stripe webhook] ${reason}: Stripe names no subscription for this payment, so none was ended. Check by hand: payment ${paymentIntentId || '(none)'}, customer ${customerId || '(none)'}`
+        );
+      }
+    }
   }
   if (rowKeys.length === 0) {
     console.warn(`[stripe webhook] no entitlement row matched ${reason}:`, object.id);
@@ -609,7 +619,7 @@ async function readRows(column: string, value: string): Promise<SubscriptionRow[
   return data || [];
 }
 
-/** For a subscription that no row records: the keys of the rows that record no other subscription. */
+/** Of these keys, those whose row records no subscription. For a payment or subscription that no row records. */
 async function withoutOtherSubscriptions(rowKeys: string[]): Promise<string[]> {
   const rows = (await Promise.all(rowKeys.map((key) => readRows('clerk_user_id', key)))).flat();
   return rows.filter((row) => !row.stripe_subscription_id).map((row) => row.clerk_user_id);

@@ -551,13 +551,14 @@ describe('stripe webhook payment gates', () => {
         [PRICE_LIFETIME]: 'smartvideo_go',
       });
 
-      await route.POST(makeRequest(checkoutSessionEvent()));
+      const paid = { mode: 'payment', payment_intent: 'pi_123' };
+      await route.POST(makeRequest(checkoutSessionEvent(paid)));
       expect(db.user_entitlements[0].status).toBe('active');
 
-      await route.POST(makeRequest(chargeRefundedEvent()));
+      await route.POST(makeRequest(chargeRefundedEvent('evt_refund_1', paid)));
       expect(db.user_entitlements[0].status).toBe('inactive');
 
-      const replay = await route.POST(makeRequest(checkoutSessionEvent()));
+      const replay = await route.POST(makeRequest(checkoutSessionEvent(paid)));
       expect(replay.status).toBe(200);
       expect(db.user_entitlements[0].status).toBe('inactive');
     });

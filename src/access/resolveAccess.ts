@@ -97,19 +97,25 @@ export async function readAccountRows(key: string, options: ReadOptions = {}): P
   );
 }
 
+/** The rows with this (normalized) address in their `email` that are no account's. The key of a row added by hand can be anything. */
+export async function readPlaceholdersByEmail(address: string, options: ReadOptions = {}): Promise<EntitlementRow[]> {
+  const { data, error } = await getSupabaseAdmin().from('user_entitlements').select('*').ilike('email', address);
+  checkRead(error, options);
+  // The pattern finds too much: "_" and "%" are allowed in an address.
+  return ((data || []) as EntitlementRow[]).filter(
+    (row) => !String(row.clerk_user_id).startsWith('user_') && String(row.email).toLowerCase().trim() === address
+  );
+}
+
 /**
  * The rows of guest purchases waiting under a (normalized) address. Our own keys carry it. A row added by hand may have any key: when
  * that names no address, the row's `email` does. A key with another address wins over the `email`, so such a row is not found here.
  */
-async function readWaitingRows(address: string, options: ReadOptions): Promise<EntitlementRow[]> {
+export async function readWaitingRows(address: string, options: ReadOptions = {}): Promise<EntitlementRow[]> {
   const byKey = await readAccountRows(emailOnlyClerkId(address), options);
-  const { data, error } = await getSupabaseAdmin().from('user_entitlements').select('*').ilike('email', address);
-  checkRead(error, options);
-  const byHand = ((data || []) as EntitlementRow[]).filter((row) => {
+  const byHand = (await readPlaceholdersByEmail(address, options)).filter((row) => {
     const key = String(row.clerk_user_id);
-    if (key.startsWith('user_') || byKey.some((known) => known.id === row.id)) return false;
-    // The pattern finds too much: "_" and "%" are allowed in an address.
-    if (String(row.email).toLowerCase().trim() !== address) return false;
+    if (byKey.some((known) => known.id === row.id)) return false;
     return !key.includes('@') || [address, emailOnlyClerkId(address)].includes(key.toLowerCase().trim());
   });
   return [...byKey, ...byHand];
