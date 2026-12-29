@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
-import { Sparkles, Loader2 } from 'lucide-react';
 import { panels, buttons, semantic } from '@/shared/styles/designTokens';
 import { STUDIO_GOALS } from '@/src/lib/brandStudio/goals';
 import { studio, store, loadBrand, getMuapiKey } from '@/src/lib/brandStudio/client';
@@ -10,25 +10,36 @@ import { studio, store, loadBrand, getMuapiKey } from '@/src/lib/brandStudio/cli
 export default function NewCampaignPage() {
   const router = useRouter();
   const params = useParams();
-  const [goal, setGoal] = useState('');
+  const [goal, setGoal] = useState<string>('product-launch');
+  const [brandName, setBrandName] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [direction, setDirection] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const generate = async () => {
+  useEffect(() => {
+    if (!params.id) return;
+    const id = String(params.id);
+    loadBrand(id).then((b) => setBrandName(b.brandName || b.url || ''))
+      .catch(() => fetch(`/api/brand?id=${id}`).then((r) => r.json()).then((b) => setBrandName(b.brand_name || b.url || '')).catch(() => {}));
+  }, [params.id]);
+
+  const generate = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!goal || !params.id) return;
     setLoading(true);
+    setError(null);
     try {
       let id: string;
       if (getMuapiKey()) {
         const brand = await loadBrand(String(params.id));
-        const concepts = await studio('concepts', { brand, goal, direction });
-        const campaign = await store.create('campaign', { brand_id: params.id, goal, direction, concepts });
+        const concepts = await studio('concepts', { brand, goal, direction: direction.trim() });
+        const campaign = await store.create('campaign', { brand_id: params.id, goal, direction: direction.trim() || null, concepts });
         id = campaign.id;
       } else {
         const res = await fetch('/api/campaigns', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ brand_id: params.id, goal: goal.replace(/-/g, '_'), direction }),
+          body: JSON.stringify({ brand_id: params.id, goal: goal.replace(/-/g, '_'), direction: direction.trim() }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed');
@@ -36,7 +47,7 @@ export default function NewCampaignPage() {
       }
       router.push(`/campaign/${id}`);
     } catch (err: any) {
-      alert(err.message);
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -44,42 +55,39 @@ export default function NewCampaignPage() {
 
   return (
     <div className="p-6">
-      <div className="mx-auto max-w-3xl">
-        <p className="mb-1 text-xs uppercase tracking-wider" style={{ color: semantic.textMuted }}>
-          Campaigns
-        </p>
-        <h1 className="mb-6 text-2xl font-bold">New Campaign</h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          {STUDIO_GOALS.map((g) => (
-            <button
-              key={g.value}
-              onClick={() => setGoal(g.value)}
-              className={`rounded-xl p-5 text-left transition ${goal === g.value ? 'border-2' : ''}`}
-              style={goal === g.value ? { ...buttons.activePill, borderColor: 'var(--color-primary)' } : panels.card}
-            >
-              <p className="font-semibold">{g.label}</p>
-              <p className="text-sm mt-1" style={{ color: semantic.textSecondary }}>{g.description}</p>
-            </button>
-          ))}
-        </div>
+      <form onSubmit={generate} className="mx-auto max-w-3xl">
+        <h1 className="text-2xl font-bold">New campaign</h1>
+        <p className="mt-1 text-sm" style={{ color: semantic.textSecondary }}>For {brandName || '…'}</p>
+        <Link href={`/brand/${params.id}`} className="mb-6 mt-2 inline-block text-sm" style={{ color: semantic.textSecondary }}>← Back to DNA</Link>
+
+        <fieldset className="mb-6">
+          <legend className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: semantic.textLabel }}>Goal</legend>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {STUDIO_GOALS.map((g) => (
+              <label key={g.value} className="cursor-pointer rounded-xl p-5 text-left transition" style={goal === g.value ? { ...buttons.activePill } : panels.card}>
+                <input type="radio" name="goal" value={g.value} checked={goal === g.value} onChange={() => setGoal(g.value)} className="sr-only" />
+                <p className="font-semibold">{g.label}</p>
+                <p className="mt-1 text-sm" style={{ color: semantic.textSecondary }}>{g.description}</p>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <label htmlFor="direction" className="mb-2 block text-xs font-semibold uppercase tracking-wide" style={{ color: semantic.textLabel }}>Custom direction (optional)</label>
         <textarea
+          id="direction"
           value={direction}
           onChange={(e) => setDirection(e.target.value)}
-          placeholder="Optional creative direction..."
+          placeholder="e.g. focus on the new pricing tier, target indie devs, summer angle"
           rows={3}
-          className="w-full rounded-lg px-4 py-3 outline-none mb-6"
+          className="mb-6 w-full rounded-lg px-4 py-3 outline-none"
           style={panels.card}
         />
-        <button
-          onClick={generate}
-          disabled={!goal || loading}
-          className="px-6 py-3 rounded-lg font-semibold flex items-center gap-2 disabled:opacity-50"
-          style={buttons.primary}
-        >
-          {loading ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
-          Generate 4 Concepts
+        {error && <div className="mb-4 rounded-lg p-3 text-sm" style={{ background: semantic.errorBg, border: `1px solid ${semantic.errorBorder}`, color: semantic.error }}>{error}</div>}
+        <button type="submit" disabled={!goal || loading} className="rounded-lg px-6 py-3 font-semibold disabled:opacity-50" style={buttons.primary}>
+          {loading ? 'Generating concepts…' : 'Generate 4 concepts'}
         </button>
-      </div>
+      </form>
     </div>
   );
 }
