@@ -244,6 +244,12 @@ Tracked video files: ${tracked.length}. In scope: ${videos.length}.
 - Personalization output: \`public/landing/personalized*/\`, \`public/landing/before-after-personalize.mp4\`, \`public/landing/style-clips/\`, \`public/landing/caption-looks/\`, \`public/landing/design-looks/\`.
 - Test fixtures and evidence clips: \`docs/remotion-upgrade/\`, \`docs/motion-*/\`, \`scripts/\`, \`src/\`, \`.claude/\`, \`video/\`.
 
+## Every video by feature
+
+| Feature | Title | Voiceover | video-shotcraft | Playwright |
+|---|---|---|---|---|
+${[...videos].sort((x, y) => x.feature.localeCompare(y.feature) || x.title.localeCompare(y.title)).map((v) => `| ${v.feature} | ${v.title} | ${[v.voiceover, v.tags.includes('video-shotcraft'), v.tags.includes('playwright')].map((b) => (b ? 'yes' : '')).join(' | ')} |`).join('\n')}
+
 ${gaps('Has sound but no voiceover', (v) => v.hasAudio && !v.voiceover)}
 ${gaps('No written description', (v) => v.descriptionSource === 'generated')}
 ${gaps('No poster image', (v) => !v.poster && !v.file.startsWith('docs/'))}`);
