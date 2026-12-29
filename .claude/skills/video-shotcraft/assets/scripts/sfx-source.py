@@ -3,6 +3,11 @@
 
 Python standard library; get/analyze also require ffmpeg and ffprobe.
 No API key, global cache, login, or proxy configuration changes.
+
+DISABLED by default: Freesound's API terms allow free use for non-commercial purposes only and
+commercial use needs a written agreement with Freesound; reading its pages for a paid product is
+no different. search/get make no request unless FREESOUND_COMMERCIAL_ENABLED=1 is set once that
+agreement exists (docs/freesound-terms-finding.md). `analyze` is local and always works.
 """
 
 import argparse
@@ -13,6 +18,7 @@ import hashlib
 from html.parser import HTMLParser
 import json
 import math
+import os
 from pathlib import Path
 import re
 import shutil
@@ -27,6 +33,11 @@ SITE = "https://freesound.org"
 MANIFEST = "audio-manifest.json"
 CREDITS = "FREESOUND-CREDITS.md"
 MAX_BYTES = 32 * 1024 * 1024
+DISABLED_MESSAGE = "Freesound is disabled: no commercial agreement. Use the bundled sounds, or set FREESOUND_COMMERCIAL_ENABLED=1 only once Freesound has agreed in writing."
+
+
+def commercial_enabled():
+    return os.environ.get("FREESOUND_COMMERCIAL_ENABLED", "").strip().lower() in ("1", "true", "yes", "on")
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
 
 
@@ -77,6 +88,8 @@ class Document(HTMLParser):
 
 
 def request(url):
+    if not commercial_enabled():
+        raise ValueError(DISABLED_MESSAGE)  # before any network use; main() prints it plainly
     req = Request(url, headers={"User-Agent": "video-shotcraft/1.0 (Freesound SFX sourcing)"})
     with urlopen(req, timeout=30) as response:
         data = response.read(MAX_BYTES + 1)

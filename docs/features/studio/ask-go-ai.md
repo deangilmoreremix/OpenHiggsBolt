@@ -32,7 +32,7 @@ The help assistant (previously "Ask SmartVideo") is now named **Ask GO AI**. Whe
 **Retired.** The copied remix-new-editor index (`src/data/askIndex.json`) and its Netlify function were removed. Vibe Motion is retired, and its old links open Motion Control.
 
 ## Where in the app
-The button is a round chat icon, so it does not cover studio buttons. Its "Ask GO AI" label slides out when you hover over it or reach it with the keyboard.
+The button is a round chat icon. It sits in the bottom-right corner, and on phones half way up the right edge so that it stays clear of the main button. Its "Ask GO AI" label slides out when you hover over it or reach it with the keyboard.
 
 Studio shell (`StandaloneShell`, with the active tab id), Brand Studio and Photo Studio (own layout), Academy pages, and the reseller pages: the Reseller Training Academy index (entitled users only, like the launch and app workshop pages), the Reseller Setup Walkthrough, the app workshops and the Reseller Deployment Center. All four reseller pages open the Apps guide (`tests/help-agent-reseller-mounts.vitest.test.ts`). The studio id maps to a deep dive with `deepDiveForStudio` (`smartdownloader` → `media`, `video-outreach` → `outreach`, and so on).
 

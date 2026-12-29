@@ -23,7 +23,7 @@ import {
 import { videoSceneSec } from '../lib/buildFilm';
 import { askDirector, captureSite, DirectorError, fetchBroll, fetchSfx, requestBrief, requestDirections, requestMapping, requestFinalReview, fetchReferenceFrames, type GuidedContext, type SiteCapture } from '../lib/directorClient';
 import type { DirectionOptions, DirectorBrief, DirectorPlan, MappingRow } from '../lib/directorPlan';
-import { analyzeSound, soundCredits, sourceFilmSounds, type SoundAction } from '../lib/freesound';
+import { analyzeSound, FREESOUND_DISABLED_MESSAGE, soundCredits, sourceFilmSounds, type SoundAction } from '../lib/freesound';
 import { brollCredits, brollQueries, fillBroll, isBroll, placeBroll, removeBroll, swapBroll } from '../lib/broll';
 import { renderStoryboardStyleframes, renderStyleframes, type Styleframe } from '../lib/styleframes';
 import { applyReviewFixes, finalReviewLines, reviewShots, reviewStillApplies, runFinalReview } from '../lib/finalReview';
@@ -797,7 +797,8 @@ export function useFilmDirector(opts: {
         if (!live()) return;
         if (sourced) {
           project = sourced.project;
-          glog(`Freesound sounds · ${Object.keys(sourced.sounds).length} found${sourced.kept.length ? `, ${sourced.kept.join(', ')} kept from the library` : ''}`, 'done');
+          if (sourced.disabled) glog(`${FREESOUND_DISABLED_MESSAGE} The film keeps the bundled sounds.`, 'done');
+          else glog(`Freesound sounds · ${Object.keys(sourced.sounds).length} found${sourced.kept.length ? `, ${sourced.kept.join(', ')} kept from the library` : ''}`, 'done');
         } else glog('Freesound did not answer: the film keeps the bundled sounds', 'error');
       }
       const fixed = fixedFilm.fixed;
@@ -1180,7 +1181,8 @@ export function useFilmDirector(opts: {
       if (mode === 'freesound') {
         const sourced = await sourceFilmSounds(base, (q, max, pick) => fetchSfx(q, max, pick), (url) => analyzeSound(url), soundPicks.current);
         project = sourced.project;
-        if (!Object.keys(sourced.sounds).length) say('assistant', 'Freesound found no usable sound (CC0) for these cues, so the film keeps its bundled sounds.');
+        if (sourced.disabled) say('assistant', `${FREESOUND_DISABLED_MESSAGE} The film keeps its bundled sounds.`);
+        else if (!Object.keys(sourced.sounds).length) say('assistant', 'Freesound found no usable sound (CC0) for these cues, so the film keeps its bundled sounds.');
         else if (sourced.kept.length) say('assistant', `Freesound had nothing usable for: ${sourced.kept.join(', ')}. Those keep the bundled sounds.`);
       }
       const next = { ...current, project: { ...project, run: current.project.run } };
