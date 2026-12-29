@@ -44,6 +44,21 @@ export const sets = {
   r19: (() => { const T = 'We repair heating and cooling the same day you call us, with free quotes and a friendly local team every time'
     return [1, 2].flatMap((n) => ['16:9', '9:16'].map((a) => ({ id: `capfit-l${n}-${a.replace(':', 'x')}`, ...base, aspect: a, capCues: [{ id: 'c1', start: 0, end: 6, text: T }], capStyle: { maxLines: n } })))
   })(),
+  // Round 19b: remix dfcb8d33b..da8e0c3d9 (shape masks / charts / badges, Hebrew digit units, dotted borders)
+  r19b: (() => {
+    const HD = 'שירות 1,234.5 ₪ ו-24/7 מ-2026'
+    return [
+      { id: 'shapes-all-t60', ...base, aspect: '16:9', hideAll: true, shapes: 'all' },
+      { id: 'shapes-all-t20', ...base, frame: 20, aspect: '16:9', hideAll: true, shapes: 'all' },
+      { id: 'mask-main', ...base, aspect: '16:9', hideAll: true, bg: '#2563eb', shapesList: [{ kind: 'star', id: 'mm', x: 0.5, y: 0.5, width: 0.5, height: 0.6, maskTarget: '__main__', fill: '#f59e0b', stroke: '#ffffff', strokeWidth: 6 }] },
+      { id: 'chart-multi', ...base, aspect: '16:9', hideAll: true, shapesList: [
+        { kind: 'bar-chart', id: 'bc', x: 0.27, y: 0.5, width: 0.4, height: 0.5, values: [40, 65, 50, 90], series: [{ name: 'B', values: [30, 50, 70, 60] }, { name: 'C', values: [20, 80, 40, 45] }], seriesName: 'A', showAxis: true, autoScale: true, fill: '#3b82f6' },
+        { kind: 'line-chart', id: 'lc', x: 0.75, y: 0.5, width: 0.4, height: 0.5, values: [30, 55, 45, 80, 70], series: [{ name: 'B', values: [60, 40, 70, 30, 50] }], seriesName: 'A', showAxis: true, stroke: '#22c55e' },
+        { kind: 'badge', id: 'bd', x: 0.5, y: 0.1, width: 0.2, height: 0.07, badgeText: 'NEW', badgeStyle: 'ribbon' }] },
+      { id: 'he-digit-t12', ...H(HD, { animation: 'slide-up', textAlign: 'right', x: 0.8 }, { frame: 12 }) },
+      { id: 'he-digit-t60', ...H(HD, { animation: 'slide-up', textAlign: 'right', x: 0.8 }) },
+    ]
+  })(),
   // Round 18b: the remix range 2fdebc7d8..934d40f0a (word-entrance span merging, justified gradient word boxes)
   r18b: (() => {
     const HEW = 'שלום abc, (d) abc 1,234.5'

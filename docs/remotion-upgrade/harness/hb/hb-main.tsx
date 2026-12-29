@@ -23,7 +23,7 @@ import { LOTTIE_SAMPLES } from '../../../../src/shared/personalization/preview/l
 import type { PreviewInputProps } from '../../../../src/shared/personalization/preview/types'
 
 type Case = { id: string; aspect: string; brand?: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; patch?: Record<string, unknown>; frame?: number; reflow?: boolean; images?: boolean; durationInFrames?: number; playerWidth?: number
-  capCues?: Array<{ id: string; start: number; end: number; text: string }>; capStyle?: Record<string, unknown>; language?: string; capStudio?: { text: string; style?: Record<string, unknown> }; shapes?: 'all' | 'path'; lottie?: { sample: string; recolor?: boolean; maskShape?: 'circle' }; videoUrl?: string | null; hideAll?: boolean; bg?: string; isImageSource?: boolean }
+  capCues?: Array<{ id: string; start: number; end: number; text: string }>; capStyle?: Record<string, unknown>; language?: string; capStudio?: { text: string; style?: Record<string, unknown> }; shapes?: 'all' | 'path'; shapesList?: Array<Record<string, unknown> & { kind: string; id: string }>; lottie?: { sample: string; recolor?: boolean; maskShape?: 'circle' }; videoUrl?: string | null; hideAll?: boolean; bg?: string; isImageSource?: boolean }
 
 const svg = (w: number, h: number, body: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`
 const flat = (w: number, h: number, c = '#101820') => svg(w, h, `<rect width="${w}" height="${h}" fill="${c}"/>`)
@@ -55,6 +55,7 @@ function build(c: Case): PreviewInputProps {
     shapes.push(defaultShape('circle', 'mp', { x: 0.1, y: 0.88, width: 0.06, height: 0.06, fill: '#22d3ee', animation: 'none', motionPath: { preset: 'wave', dx: 0.6, dy: 0.05, delay: 5, duration: 60 } }))
     settings = { ...settings, shapes } as never
   }
+  if (c.shapesList) settings = { ...settings, shapes: c.shapesList.map((r) => defaultShape(r.kind as never, r.id, { animation: 'none', startFrame: 0, ...r } as never)) } as never
   if (c.lottie) {
     const sample = LOTTIE_SAMPLES.find((s) => s.id === c.lottie!.sample)!
     const data = sample.build()
