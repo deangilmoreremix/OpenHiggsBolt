@@ -43,3 +43,16 @@ Source: GO AI Studio history (MuAPI) after OpenMontage `source_media_review` on 
 - 489 live images were not reviewed.
 - Clips are 5 s each, so a window longer than 5 s repeats or cuts to a second clip.
 - Portrait or square clips (for example #48) need the blurred side fill used elsewhere.
+
+## Outcome (v3.7)
+
+A duplicate check (image hash of every candidate against one frame per second of v3.6) found that most of the shortlisted clips were already in the video: #117 (at 14 s), #120 (377 s), #125 (71 s), #111 (49 s), #127 (112 s), #131, #109, #113, #114, #115, #118, #123. So only three swaps went in:
+
+| Window | Now | New clip | Why |
+|---|---|---|---|
+| 0-3.6 s | text card only | #147 person scrolling a phone, words kept on screen, dissolves into the card | "Stop scrolling". Only the first 3.6 s is used: later in the clip a VEO3 logo appears on the phone. |
+| 44.0-48.2 s | woman at an editing monitor | #130 handshake | "You land a client, great". |
+| 102.7-106.7 s | laptop with a stock chart | #139 tired man at a late-night desk | "three clients, five clients, ten". #136 was tried first and rejected: its face rendered with what looks like a black eye. |
+
+Dropped: 17 s, 47-56 s, 57-64 s, 64-67 s and 71-74 s (the proposed clip is already used elsewhere, or the current shot fits), and 109-114 s (the on-screen "Rendering" bar already matches "Sunday night rendering").
+
