@@ -12,6 +12,7 @@ import { isCalendarUrl } from './enhance/calendarHosts.js';
 import { PUCK_TEMPLATES } from './puck/designs.js';
 import { sanitizeExtras } from './enhance/configExtras.js';
 import { sanitizePuckBlocks } from './enhance/profileBlocks.js';
+import { fixByKey } from '../nameCase.js';
 
 export const TEMPLATES = Object.freeze([...PUCK_TEMPLATES]);
 
@@ -321,7 +322,8 @@ export function formatTranscript(items = []) {
  * email is private by design (the contact lookup never returns it), so it is never revealed to a link holder.
  */
 export function prefillFor(key, tokens = {}) {
-  const t = (k) => String(tokens[k] ?? '').trim();
+  // The same name case the page text shows (fixByKey leaves a role or city alone), so the form box agrees with "Made for Acme Dental".
+  const t = (k) => fixByKey(k, String(tokens[k] ?? '').trim());
   if (key === 'name') return [t('firstname'), t('lastname')].filter(Boolean).join(' ');
   if (key === 'firstname' || key === 'lastname' || key === 'company' || key === 'role' || key === 'city') return t(key);
   return '';
@@ -387,7 +389,7 @@ export function fillTokens(text, tokens = {}) {
   let blank = false;
   const filled = src.replace(/\{\{\s*([^{}|]{1,60}?)\s*(?:\|([^{}]{0,80}))?\}\}/g, (_, key, fallback) => {
     const k = tokenKey(key);
-    if (byKey[k]) return byKey[k];
+    if (byKey[k]) return fixByKey(k, byKey[k]);
     if (fallback != null && fallback.trim() !== '') return fallback.trim();
     const out = fallback != null ? '' : (TOKEN_FALLBACKS[k] || '');
     if (!out) blank = true;
@@ -411,7 +413,7 @@ const canonicalToken = (k) => OTHER_ALIASES[String(k).toLowerCase().replace(/[\s
 const tokenValue = (key, tokens) => {
   const c = canonicalToken(key);
   const v = tokens?.[c] ?? tokens?.[key];
-  return v != null && String(v).trim() !== '' ? String(v).trim() : (TOKEN_DEFAULTS[c] ?? '');
+  return v != null && String(v).trim() !== '' ? fixByKey(c, String(v).trim()) : (TOKEN_DEFAULTS[c] ?? '');
 };
 function fillOtherSyntaxes(s, tokens) {
   const known = (k) => Object.prototype.hasOwnProperty.call(OTHER_ALIASES, String(k).toLowerCase().replace(/[\s.-]+/g, '_'));

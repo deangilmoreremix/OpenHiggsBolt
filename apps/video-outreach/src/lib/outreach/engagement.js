@@ -13,6 +13,8 @@
 //   scoreEngagement(rec)             { score, band, reasons }   the rules are WEIGHTS below
 //   allowedEvents(events)            drops opted-out and Do-Not-Track rows, repeats and every non-allow-listed field
 
+import { ownGet } from './campaignStats.js';
+
 export const WEIGHTS = Object.freeze({ view: 2, play: 6, watch50: 6, watch90: 8, complete: 6, cta: 14, booking: 20, productOrService: 8, formStart: 4, formSubmit: 24, repeat: 8, scroll75: 3, heat: 2 });
 export const BANDS = Object.freeze([{ id: 'none', label: 'No activity', min: 0 }, { id: 'low', label: 'Light', min: 1 }, { id: 'medium', label: 'Engaged', min: 15 }, { id: 'high', label: 'Highly engaged', min: 40 }]);
 export const NOTE = 'Scores add up what was recorded (opens, plays, clicks, forms). They say nothing about whether someone will buy or reply.';
@@ -56,7 +58,7 @@ const later = (a, b) => (!a || Date.parse(b) > Date.parse(a) ? b : a);
  * @returns {{records:Record<string,object>, summary:object}}
  */
 export function buildEngagement({ videoByContact = null, pageByContact = null, events = [], heat = {}, componentKinds = {}, pageContactToProspect = {} } = {}) {
-  const records = {};
+  const records = Object.create(null); // keyed by data (contact ids): prototype-free, so "constructor" or "__proto__" is just an id
   const get = (id) => (records[id] ||= blank(id));
   const mark = (r, src) => { if (!r.sources.includes(src)) r.sources.push(src); };
 
@@ -67,7 +69,7 @@ export function buildEngagement({ videoByContact = null, pageByContact = null, e
     if (s.lastSeen) r.lastSeen = later(r.lastSeen, s.lastSeen);
   });
   Object.entries(pageByContact || {}).forEach(([cid, s]) => {
-    const pid = pageContactToProspect[cid]; if (!pid) return;       // a visitor nobody was named for is not attributed
+    const pid = ownGet(pageContactToProspect, cid); if (!pid) return;       // a visitor nobody was named for is not attributed
     const r = get(String(pid)); mark(r, 'page');
     r.views += n(s.views); r.plays += n(s.plays); r.completes += n(s.completes); r.ctaClicks += n(s.ctaClicks); r.formSubmits += n(s.leads);
     r.watchPercent = Math.max(r.watchPercent, n(s.completes) > 0 ? 100 : pct(s.maxProgress));
@@ -75,16 +77,16 @@ export function buildEngagement({ videoByContact = null, pageByContact = null, e
   });
 
   // Interaction events add what the counters above cannot see: scroll, bookings, product and service clicks, form starts, repeat visits.
-  const visitsBy = {};
+  const visitsBy = Object.create(null);
   allowedEvents(events).forEach((e) => {
-    const pid = pageContactToProspect[e.contactId]; if (!pid) return;
+    const pid = ownGet(pageContactToProspect, e.contactId); if (!pid) return;
     const r = get(String(pid)); mark(r, 'events');
     if (e.kind === 'view') { (visitsBy[pid] ||= new Set()).add(e.session); }
     else if (e.kind === 'booking_click') r.bookingClicks += 1;
     else if (e.kind === 'booking_confirmed') r.bookingsConfirmed += 1; // only a recorded confirmation is a booking; a click is only a click
     else if (e.kind === 'form_start') r.formStarts += 1;
     else if (e.kind.startsWith('scroll_')) r.maxScroll = Math.max(r.maxScroll, n(e.kind.slice(7)));
-    else if (e.kind === 'cue_click') { const k = componentKinds[e.componentId]; if (k === 'product') r.productClicks += 1; else if (k === 'service') r.serviceClicks += 1; }
+    else if (e.kind === 'cue_click') { const k = ownGet(componentKinds, e.componentId); if (k === 'product') r.productClicks += 1; else if (k === 'service') r.serviceClicks += 1; }
   });
   Object.entries(visitsBy).forEach(([pid, set]) => { const r = records[pid]; r.visits = set.size; r.repeatVisits = Math.max(0, set.size - 1); });
   Object.entries(heat || {}).forEach(([pid, c]) => { if (n(c) > 0) { const r = get(String(pid)); r.heatClicks = Math.round(n(c)); mark(r, 'heat'); } });
@@ -140,15 +142,21 @@ export function summarizeEngagement(list, { total, eventsMeasured = true } = {})
 
 /** Prospects with activity first (highest score, then most recent), then the rest in their given order. `prospects` gives the order and names. */
 export function rankEngagement(prospects, records) {
-  return (Array.isArray(prospects) ? prospects : []).map((p, order) => ({ prospect: p, order, rec: records?.[String(p.id ?? p.contactId)] || { ...blank(String(p.id ?? p.contactId)), ...scoreEngagement(null) } }))
+  return (Array.isArray(prospects) ? prospects : []).map((p, order) => ({ prospect: p, order, rec: ownGet(records, String(p.id ?? p.contactId)) || { ...blank(String(p.id ?? p.contactId)), ...scoreEngagement(null) } }))
     .sort((a, b) => (b.rec.score - a.rec.score) || (Date.parse(b.rec.lastSeen || '') || 0) - (Date.parse(a.rec.lastSeen || '') || 0) || a.order - b.order);
 }
 
 const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-/** CSV of the engagement counts and score per prospect (no emails, no form content). */
-export function engagementCsv(ranked) {
+/**
+ * CSV of the engagement counts and score per prospect (no emails, no form content). A number nothing measured is a BLANK cell, never 0:
+ * the numbers only the page's visit events can show (`eventsMeasured` false: those events were not read) and the product/service clicks
+ * (`kindsMeasured` false: the page's components are not read, so the two cannot be told apart). A measured zero is the digit 0.
+ */
+export function engagementCsv(ranked, { eventsMeasured = true, kindsMeasured = true } = {}) {
   const head = ['name', 'company', 'score', 'band', 'views', 'plays', 'watch_percent', 'completed', 'button_clicks', 'booking_clicks', 'bookings_confirmed', 'product_clicks', 'service_clicks', 'form_started', 'form_sent', 'repeat_visits', 'max_scroll', 'last_seen', 'why'];
   const lines = [head.join(',')];
-  (ranked || []).forEach(({ prospect: p, rec }) => lines.push([[p.firstName, p.lastName].filter(Boolean).join(' ') || p.name || '', p.company || '', rec.score, rec.bandLabel, rec.views, rec.plays, rec.watchPercent, rec.completes, rec.ctaClicks, rec.bookingClicks, rec.bookingsConfirmed, rec.productClicks, rec.serviceClicks, rec.formStarts, rec.formSubmits, rec.repeatVisits, rec.maxScroll, rec.lastSeen, rec.reasons.join('; ')].map(cell).join(',')));
+  const ev = (v) => (eventsMeasured ? v : null);
+  const kind = (v) => (eventsMeasured && kindsMeasured ? v : null);
+  (ranked || []).forEach(({ prospect: p, rec }) => lines.push([[p.firstName, p.lastName].filter(Boolean).join(' ') || p.name || '', p.company || '', rec.score, rec.bandLabel, rec.views, rec.plays, rec.watchPercent, rec.completes, rec.ctaClicks, ev(rec.bookingClicks), ev(rec.bookingsConfirmed), kind(rec.productClicks), kind(rec.serviceClicks), ev(rec.formStarts), rec.formSubmits, ev(rec.repeatVisits), ev(rec.maxScroll), rec.lastSeen, rec.reasons.join('; ')].map(cell).join(',')));
   return lines.join('\r\n');
 }
