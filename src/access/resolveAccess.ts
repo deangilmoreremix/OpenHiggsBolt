@@ -34,8 +34,8 @@ export function isEmailOnlyClerkId(clerkUserId: string | null | undefined): bool
  *   user_x#<id>     one purchase of the account. <id> is the Stripe subscription, else the checkout session, of a purchase made while
  *                   signed in; or the row id of a guest purchase the account claimed.
  *   user_x          the account's own row: rows from before purchases had rows of their own, and grants by hand
- *   email:<address> a guest purchase, waiting for the account that verifies the address
- *   email:<address>#<checkout session> a further one, while that row exists
+ *   email:<address>#<checkout session> a guest purchase, waiting for the account that verifies the address
+ *   email:<address> the same, from before purchases had rows of their own, or added by hand
  * Each purchase has a row to itself because a row has one status and one Stripe customer/subscription: ending, refunding or renewing
  * one must never change another. Anybody can pay with somebody's address and then ask for the money back.
  * `user_purchases.clerk_user_id` holds the key of the row the purchase is on.
@@ -51,14 +51,6 @@ export function purchaseRowKey(ownerKey: string, purchaseId: string): string {
 export function isClaimedRowKey(rowKey: string | null | undefined): boolean {
   const [account, id] = String(rowKey || '').split(LINKED_ROW_SEPARATOR);
   return Boolean(id) && !isEmailOnlyClerkId(account) && !/^(sub|cs)_/.test(id);
-}
-
-/** The row key for a new guest purchase. */
-export async function newGuestRowKey(email: string, checkoutSessionId: string): Promise<string> {
-  const key = emailOnlyClerkId(email);
-  const { data, error } = await getSupabaseAdmin().from('user_entitlements').select('id').eq('clerk_user_id', key).maybeSingle();
-  if (error) throw new Error(`user_entitlements read failed: ${error.message}`);
-  return data ? purchaseRowKey(key, checkoutSessionId) : key;
 }
 
 /** The Clerk user id in an account's own or linked row key. */
@@ -118,7 +110,7 @@ async function readWaitingRows(address: string, options: ReadOptions): Promise<E
     if (key.startsWith('user_') || byKey.some((known) => known.id === row.id)) return false;
     // The pattern finds too much: "_" and "%" are allowed in an address.
     if (String(row.email).toLowerCase().trim() !== address) return false;
-    return !key.includes('@') || key.toLowerCase().trim() === emailOnlyClerkId(address);
+    return !key.includes('@') || [address, emailOnlyClerkId(address)].includes(key.toLowerCase().trim());
   });
   return [...byKey, ...byHand];
 }
@@ -322,7 +314,8 @@ export async function grantEntitlement(
     clerk_user_id: clerkUserId,
     email: existing?.email || normalizedEmail,
     entitlements: currentEntitlements,
-    status: 'active',
+    // A lifetime grant stays one, whatever is added to its row.
+    status: existing?.status === 'lifetime' ? 'lifetime' : 'active',
     source,
     updated_at: new Date().toISOString(),
   };
@@ -429,28 +422,6 @@ export async function revokeEntitlement(
   }
 
   return { revoked: true, matched: ids.length, reason };
-}
-
-/**
- * Records a verified purchase for a buyer that has no Clerk account match.
- *
- * Writes (or merges into) the `email:<normalizedEmail>` placeholder row so the
- * purchase is durable and `claimVerifiedPurchases` can move it to the account that
- * verifies the email. The placeholder key can never satisfy
- * access for a real Clerk user — see EMAIL_ONLY_CLERK_ID_PREFIX.
- */
-export async function recordEmailOnlyPurchase(
-  email: string,
-  entitlementKey: string,
-  metadata?: Record<string, any>
-): Promise<void> {
-  await grantEntitlement(
-    emailOnlyClerkId(email),
-    email,
-    entitlementKey,
-    metadata?.source || 'stripe',
-    metadata
-  );
 }
 
 /** Sets the lifecycle status of an entitlement row (idempotent). */

@@ -23,6 +23,7 @@ const h = vi.hoisted(() => {
     fail: null as null | ((table: string, op: string) => boolean),
     retrieve: vi.fn(),
     retrieveCharge: vi.fn(),
+    invoicePayments: vi.fn(),
     seq: 0,
   }
 })
@@ -32,6 +33,7 @@ vi.mock('stripe', () => ({
     webhooks = { constructEvent: (body: string) => JSON.parse(body) }
     checkout = { sessions: { retrieve: h.retrieve } }
     charges = { retrieve: h.retrieveCharge }
+    invoicePayments = { list: h.invoicePayments }
   },
 }))
 vi.mock('@clerk/nextjs/server', () => ({
@@ -109,6 +111,7 @@ vi.mock('@/src/lib/supabaseServer', () => ({ getSupabaseAdmin: () => ({ from }) 
 import { POST as clerkPOST } from '@/app/api/webhooks/clerk/route'
 import { POST } from '@/app/api/webhooks/stripe/route'
 import { resolveSmartVideoAccessForUser, restoreAccessByEmail, grantEntitlement } from '@/access/resolveAccess'
+import { reconcilePurchasers } from '../../../scripts/reconcile-purchasers.mjs'
 import { getResellerUserState } from '@/lib/reseller/entitlements'
 import { setClerkBackendForTests } from '@/lib/buyerOnboarding'
 
@@ -163,6 +166,12 @@ const only = (userId: string) => {
   expect(rows).toHaveLength(1)
   return rows[0]
 }
+/** The guest purchases waiting under an address. */
+const waiting = (address: string) =>
+  h.db.user_entitlements.filter((r) => r.clerk_user_id === `email:${address}` || r.clerk_user_id.startsWith(`email:${address}#`))
+/** Stripe says this payment paid an invoice of this subscription. */
+const paidInvoiceOf = (subscription: string | null) =>
+  h.invoicePayments.mockResolvedValue({ data: [{ invoice: { parent: subscription ? { subscription_details: { subscription } } : null } }] })
 const row = (key: string) => h.db.user_entitlements.find((r) => r.clerk_user_id === key)
 
 beforeEach(() => {
@@ -174,6 +183,7 @@ beforeEach(() => {
   h.fail = null
   h.retrieve.mockReset().mockResolvedValue({ line_items: { data: [] } })
   h.retrieveCharge.mockReset()
+  h.invoicePayments.mockReset().mockResolvedValue({ data: [] })
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   vi.spyOn(console, 'log').mockImplementation(() => {})
@@ -213,7 +223,7 @@ describe('attacks', () => {
     await buy('price_outreach', VICTIM, { by: 'user_attacker' })
     await buy('price_viral', VICTIM)
     expect((await access('user_attacker')).viral).toBe(false)
-    expect(row(`email:${VICTIM}`)).toMatchObject({ status: 'active', entitlements: { go_viral_ai: true } })
+    expect(waiting(VICTIM)).toEqual([expect.objectContaining({ status: 'active', entitlements: { go_viral_ai: true } })])
   })
 
   it('Restore does not move a purchase another account made for itself with this address', async () => {
@@ -238,7 +248,7 @@ describe('attacks', () => {
     }
     expect(await access('user_attacker')).toMatchObject({ viral: false, status: 'inactive' })
     expect((await access('user_victim')).viral).toBe(true)
-    expect(row('email:waiting@example.com')!.status).toBe('active')
+    expect(waiting('waiting@example.com').map((r) => r.status)).toEqual(['active'])
   })
 
   it('cancelling a subscription bought with a victim address does not revoke the victim', async () => {
@@ -263,7 +273,7 @@ describe('attacks', () => {
   it('a refund of another product sold on the same Stripe account does not end it', async () => {
     await buy('price_viral', VICTIM)
     await stripeEvent('charge.refunded', { id: 'ch', payment_intent: 'pi_other_product', receipt_email: VICTIM })
-    expect(row(`email:${VICTIM}`)!.status).toBe('active')
+    expect(waiting(VICTIM).map((r) => r.status)).toEqual(['active'])
   })
 
   it('150 accounts claiming the address do not hide the one that verified it', async () => {
@@ -315,7 +325,7 @@ describe('buyers always get what they paid for', () => {
     await buy('price_viral', VICTIM, { by: 'user_1' })
     await buy('price_outreach', OTHER, { by: 'user_1' })
     expect(await access('user_1')).toMatchObject({ viral: true, outreach: true })
-    expect(row(`email:${OTHER}`)).toBeUndefined()
+    expect(waiting(OTHER)).toEqual([])
   })
 
   it.each(['the resolver', 'Restore access'])('a second purchase under an address verified only afterwards, through %s', async (way) => {
@@ -328,7 +338,7 @@ describe('buyers always get what they paid for', () => {
     if (way === 'Restore access') {
       h.session = 'user_1'
       expect((await restoreAccessByEmail('user_1', OTHER)).status).toBe('restored')
-      expect(row(`email:${OTHER}`)).toBeUndefined()
+      expect(waiting(OTHER)).toEqual([])
     }
     expect(await access('user_1')).toMatchObject({ viral: true, outreach: true })
     // It stays theirs when the address later leaves the account.
@@ -678,6 +688,8 @@ describe('rows from before purchases had rows of their own', () => {
 describe('placeholders made by hand', () => {
   it.each([
     ['email:vip-7', VICTIM, 'active'],
+    [VICTIM, VICTIM, 'active'],
+    ['Victim@Example.com', VICTIM, 'lifetime'],
     ['lifetime', 'Victim@Example.com', 'lifetime'],
     ['email:Victim@Example.com', VICTIM, 'lifetime'],
   ])('%s goes to the account that verified its address', async (key, email, status) => {
@@ -739,5 +751,131 @@ describe('a deleted account', () => {
     expect(await remove('user_1')).toBe(200)
     expect(h.db.user_entitlements).toEqual([])
     expect(ledger(guest.session)).toMatch(/^email:/)
+  })
+})
+
+describe('refunds of payments the ledger does not list by payment', () => {
+  const charge = (customer: string, intent = 'pi_unlisted') =>
+    stripeEvent('charge.refunded', { id: 'ch', payment_intent: intent, customer, receipt_email: VICTIM })
+
+  it('another payment of the same Stripe customer does not end a one-time purchase', async () => {
+    account('user_1', VICTIM)
+    await buy('price_viral', VICTIM, { by: 'user_1', session: { customer: 'cus_same' } })
+    await charge('cus_same')
+    expect((await access('user_1')).viral).toBe(true)
+  })
+
+  it.each([0, 1])('of two subscriptions of one customer, only the refunded one ends (%s)', async (which) => {
+    account('user_1', VICTIM)
+    const both = [
+      await buy('price_viral', VICTIM, { by: 'user_1', subscription: true, session: { customer: 'cus_same' } }),
+      await buy('price_outreach', VICTIM, { by: 'user_1', subscription: true, session: { customer: 'cus_same' } }),
+    ]
+    paidInvoiceOf(both[which].subscription)
+    await charge('cus_same')
+    expect(h.invoicePayments).toHaveBeenCalledWith(expect.objectContaining({ payment: { type: 'payment_intent', payment_intent: 'pi_unlisted' } }))
+    expect(await access('user_1')).toMatchObject({ viral: which !== 0, outreach: which !== 1 })
+  })
+
+  it('with two subscriptions and Stripe unreachable, nothing ends yet and the event is sent again', async () => {
+    account('user_1', VICTIM)
+    await buy('price_viral', VICTIM, { by: 'user_1', subscription: true, session: { customer: 'cus_same' } })
+    const second = await buy('price_outreach', VICTIM, { by: 'user_1', subscription: true, session: { customer: 'cus_same' } })
+    h.invoicePayments.mockRejectedValue(new Error('stripe is down'))
+    expect(await charge('cus_same')).toBe(500)
+    expect(await access('user_1')).toMatchObject({ viral: true, outreach: true })
+    paidInvoiceOf(second.subscription)
+    expect(await charge('cus_same')).toBe(200)
+    expect(await access('user_1')).toMatchObject({ viral: true, outreach: false })
+  })
+
+  it('a refunded payment of another product\'s subscription ends nothing', async () => {
+    account('user_1', VICTIM)
+    await buy('price_viral', VICTIM, { by: 'user_1', subscription: true, session: { customer: 'cus_same' } })
+    paidInvoiceOf('sub_other_product')
+    await charge('cus_same')
+    expect((await access('user_1')).viral).toBe(true)
+  })
+
+  it('a subscription that is not in the ledger is found by its own id, also from a dispute', async () => {
+    account('user_1', VICTIM)
+    const first = await buy('price_viral', VICTIM, { by: 'user_1', subscription: true })
+    await sub({ ...first, subscription: 'sub_portal', price: 'price_outreach' }, 'active', 'created')
+    paidInvoiceOf('sub_portal')
+    await stripeEvent('charge.dispute.created', { id: 'dp', charge: 'ch', payment_intent: 'pi_unlisted' })
+    expect(await access('user_1')).toMatchObject({ viral: true, outreach: false })
+  })
+
+  it('a subscription recorded without its id is still ended by a refund', async () => {
+    account('user_1', VICTIM)
+    legacyRow('user_1', { stripe_customer_id: 'cus_old' })
+    h.db.user_purchases.push({ id: 'p', clerk_user_id: 'user_1', email: VICTIM, stripe_session_id: 'cs_old', stripe_customer_id: 'cus_old' })
+    paidInvoiceOf('sub_old')
+    await charge('cus_old')
+    expect((await access('user_1')).viral).toBe(false)
+  })
+})
+
+describe('guest purchases never share a row', () => {
+  it('two checkouts at the same moment', async () => {
+    const [first] = await Promise.all([buy('price_viral', VICTIM), buy('price_outreach', VICTIM)])
+    expect(waiting(VICTIM)).toHaveLength(2)
+    await refund(first, VICTIM)
+    account('user_1', VICTIM)
+    expect(await access('user_1')).toMatchObject({ viral: false, outreach: true })
+  })
+
+  it('a purchase after the first was claimed, and a late refund of the first', async () => {
+    account('user_1', VICTIM)
+    const first = await buy('price_viral', VICTIM)
+    h.accounts = []
+    const second = await buy('price_outreach', VICTIM)
+    expect(waiting(VICTIM).map((r) => r.clerk_user_id)).toEqual([`email:${VICTIM}#${second.session}`])
+    await refund(first, VICTIM)
+    account('user_1', VICTIM)
+    expect(await access('user_1')).toMatchObject({ viral: false, outreach: true })
+  })
+})
+
+it('a purchase added to a lifetime row leaves it lifetime', async () => {
+  legacyRow('user_1', { status: 'lifetime' })
+  await grantEntitlement('user_1', VICTIM, 'video_outreach')
+  expect(row('user_1')).toMatchObject({ status: 'lifetime', entitlements: { go_viral_ai: true, video_outreach: true } })
+})
+
+describe('the reconcile script', () => {
+  const run = (entitlement: string, more = {}) => reconcilePurchasers([{ email: ' Victim@Example.com', entitlement, ...more }])
+
+  it.each([false, true])('does not bring back a refunded purchase (account exists: %s)', async (exists) => {
+    legacyRow(`email:${VICTIM}`, { status: 'inactive' })
+    if (exists) account('user_1', VICTIM)
+    expect(await run('go_viral_ai')).toMatchObject({ granted: 0, ended: 1 })
+    // Another purchase is added, without touching the refunded one.
+    expect(await run('video_outreach')).toMatchObject({ granted: 1, ended: 0 })
+    expect(await run('video_outreach')).toMatchObject({ granted: 0, alreadyEntitled: 1 })
+    expect(row(`email:${VICTIM}`)).toMatchObject({ status: 'inactive', entitlements: { go_viral_ai: true } })
+    account('user_1', VICTIM)
+    expect(await access('user_1')).toMatchObject({ viral: false, outreach: true })
+  })
+
+  it('does not bring back a purchase the account had refunded, or an ended subscription', async () => {
+    account('user_1', VICTIM)
+    await refund(await buy('price_viral', VICTIM, { by: 'user_1' }), VICTIM)
+    const ended = await buy('price_outreach', VICTIM, { subscription: true })
+    await sub(ended, 'canceled', 'deleted')
+    expect(await run('go_viral_ai')).toMatchObject({ granted: 0, ended: 1 })
+    expect(await run('smartvideo_go', { stripe_subscription_id: ended.subscription })).toMatchObject({ granted: 0, ended: 1 })
+    expect(await access('user_1')).toMatchObject({ viral: false, outreach: false })
+  })
+
+  it('hands over a purchase that waits, and changes nothing when the database cannot be read', async () => {
+    await buy('price_viral', VICTIM)
+    account('user_1', VICTIM)
+    h.fail = (table, op) => table === 'user_entitlements' && op === 'select'
+    expect(await run('go_viral_ai')).toMatchObject({ failed: 1 })
+    h.fail = null
+    expect(await run('go_viral_ai')).toMatchObject({ granted: 0, alreadyEntitled: 1 })
+    expect(waiting(VICTIM)).toEqual([])
+    expect((await access('user_1')).viral).toBe(true)
   })
 })

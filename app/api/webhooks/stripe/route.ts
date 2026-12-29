@@ -5,8 +5,8 @@ import { getSupabaseAdmin } from '@/src/lib/supabaseServer';
 import {
   accountIdOfRowKey,
   isEmailOnlyClerkId,
+  emailOnlyClerkId,
   grantEntitlement,
-  newGuestRowKey,
   purchaseRowKey,
   revokeEntitlement,
   setEntitlementStatus,
@@ -204,6 +204,7 @@ type LedgerPurchase = {
   clerk_user_id?: string | null;
   email?: string | null;
   stripe_customer_id?: string | null;
+  stripe_payment_intent_id?: string | null;
   metadata?: Record<string, unknown> | null;
 };
 
@@ -302,7 +303,7 @@ async function handleCheckoutSessionCompleted(event: Stripe.Event): Promise<void
     (await ledgerRowKey(session.id)) ||
     (clerkUserId
       ? purchaseRowKey(clerkUserId, subscriptionId || session.id)
-      : await newGuestRowKey(normalizedEmail, session.id));
+      : purchaseRowKey(emailOnlyClerkId(normalizedEmail), session.id));
 
   const record = (entitlementKeys: string[]) =>
     recordPurchase({
@@ -471,11 +472,25 @@ async function revokeForDispute(event: Stripe.Event): Promise<void> {
   await handleRefundLike(charge, 'disputed', reason);
 }
 
+/** The subscription whose invoice this payment paid. Empty when Stripe names none; throws when Stripe cannot be asked. */
+async function subscriptionOfPayment(paymentIntentId: string): Promise<string> {
+  if (!paymentIntentId || !stripe) return '';
+  const { data } = await stripe.invoicePayments.list({
+    payment: { type: 'payment_intent', payment_intent: paymentIntentId },
+    expand: ['data.invoice'],
+    limit: 1,
+  });
+  const invoice = data[0]?.invoice as Stripe.Invoice | undefined;
+  return idOf(invoice?.parent?.subscription_details?.subscription);
+}
+
 /**
  * Refund / dispute handling: mark the ledger purchase and revoke the entitlement
- * row it is on. The purchase is found by payment intent, then by Stripe customer
- * (a subscription's payments have intents the ledger never saw). Only when the
- * ledger has neither is the row looked for by the event's own customer and email.
+ * row it is on. The purchase is found by payment intent. A subscription's payments
+ * have intents the ledger never saw: those are found by the subscription Stripe
+ * names, else by the customer when that leaves one purchase. Only when the ledger
+ * has nothing of this customer is the row looked for by the event's own customer
+ * and email.
  * Repeated events are no-ops. Returns whether a row was found.
  */
 async function handleRefundLike(
@@ -497,6 +512,8 @@ async function handleRefundLike(
     return data || [];
   };
 
+  let subscriptionId = '';
+  let customerPurchases: LedgerPurchase[] = [];
   let purchases = await ledger('stripe_payment_intent_id', paymentIntentId);
   if (purchases.length > 0) {
     const { error: updateError } = await supabase
@@ -509,9 +526,24 @@ async function handleRefundLike(
       throw new Error('Failed to update purchase status');
     }
   } else {
-    purchases = await ledger('stripe_customer_id', customerId);
+    customerPurchases = await ledger('stripe_customer_id', customerId);
+    // A purchase with a payment of its own was not paid by this one.
+    purchases = customerPurchases.filter((purchase) => !purchase.stripe_payment_intent_id);
+    try {
+      subscriptionId = await subscriptionOfPayment(paymentIntentId);
+    } catch (err) {
+      console.error('[stripe webhook] failed to find the subscription of a payment:', err instanceof Error ? err.message : err);
+      // Stripe sends the event again; guessing could end a subscription that is still paid.
+      if (purchases.length > 1) throw err;
+    }
+    if (subscriptionId) {
+      const purchase = await ledgerPurchaseOfSubscription(customerId, subscriptionId);
+      purchases = purchase ? [purchase] : [];
+    } else if (purchases.length > 1) {
+      purchases = [];
+    }
   }
-  if (purchases.length === 0) {
+  if (purchases.length === 0 && customerPurchases.length === 0) {
     purchases = [
       {
         clerk_user_id: object.metadata?.clerk_user_id,
@@ -521,7 +553,11 @@ async function handleRefundLike(
     ];
   }
 
-  const rowKeys = await rowKeysForPurchases(purchases);
+  let rowKeys = (await readRows('stripe_subscription_id', subscriptionId)).map((row) => row.clerk_user_id);
+  if (rowKeys.length === 0) {
+    rowKeys = await rowKeysForPurchases(purchases);
+    if (subscriptionId) rowKeys = await withoutOtherSubscriptions(rowKeys);
+  }
   if (rowKeys.length === 0) {
     console.warn(`[stripe webhook] no entitlement row matched ${reason}:`, object.id);
     return false;
@@ -573,6 +609,12 @@ async function readRows(column: string, value: string): Promise<SubscriptionRow[
   return data || [];
 }
 
+/** For a subscription that no row records: the keys of the rows that record no other subscription. */
+async function withoutOtherSubscriptions(rowKeys: string[]): Promise<string[]> {
+  const rows = (await Promise.all(rowKeys.map((key) => readRows('clerk_user_id', key)))).flat();
+  return rows.filter((row) => !row.stripe_subscription_id).map((row) => row.clerk_user_id);
+}
+
 /** A one-time purchase made while signed in: its row is keyed by the checkout session and records no subscription. */
 const isOneTimeKey = (rowKey: string, subscriptionId: unknown) => rowKey.includes('#cs_') && !subscriptionId;
 
@@ -605,6 +647,7 @@ async function ledgerPurchaseOfSubscription(customerId: string, subscriptionId: 
     purchases.find(
       (purchase) =>
         !purchase.metadata?.stripe_subscription_id &&
+        !purchase.stripe_payment_intent_id &&
         purchase.metadata?.checkout_mode !== 'payment' &&
         !isOneTimeKey(purchase.clerk_user_id || '', null)
     ) ||
@@ -637,7 +680,7 @@ async function rowForSubscription(
       email: row?.email || email,
     };
   }
-  if (email) return { key: await newGuestRowKey(email, subscriptionId), email };
+  if (email) return { key: purchaseRowKey(emailOnlyClerkId(email), subscriptionId), email };
 
   // Another subscription of a customer we know, or the event came before the checkout's.
   const owner = customerRows[0] ? accountIdOfRowKey(customerRows[0].clerk_user_id) : clerkUserId;
@@ -730,10 +773,7 @@ async function revokeForSubscription(event: Stripe.Event): Promise<void> {
     );
     if (rowKeys.length === 0) {
       const purchase = await ledgerPurchaseOfSubscription(customerId, subscriptionId);
-      for (const key of purchase ? await rowKeysForPurchases([purchase]) : []) {
-        const [row] = await readRows('clerk_user_id', key);
-        if (row && !row.stripe_subscription_id) rowKeys.push(key);
-      }
+      rowKeys = purchase ? await withoutOtherSubscriptions(await rowKeysForPurchases([purchase])) : [];
     }
   }
 

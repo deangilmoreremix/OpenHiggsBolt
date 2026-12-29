@@ -1,32 +1,20 @@
-import { createClient } from '@supabase/supabase-js';
-import { claimVerifiedPurchases, emailOnlyClerkId, getAccountRow, recordEmailOnlyPurchase } from '../src/access/resolveAccess';
+import { pathToFileURL } from 'node:url';
+import { claimVerifiedPurchases, emailOnlyClerkId, grantEntitlement, purchaseRowKey, readAccountRows } from '../src/access/resolveAccess';
 import { ENTITLEMENTS, isQualifyingStatus } from '../src/access/entitlements';
 import { findClerkUserIdByEmail } from '../src/lib/buyerOnboarding';
-
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !process.env.CLERK_SECRET_KEY) {
-  console.error('Missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY or CLERK_SECRET_KEY');
-  process.exit(1);
-}
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
 
 function normalizeEmail(email) {
   return email.toLowerCase().trim();
 }
 
-async function reconcilePurchasers(purchasers) {
+export async function reconcilePurchasers(purchasers) {
   const result = {
     total: purchasers.length,
     matched: 0,
     granted: 0,
     alreadyEntitled: 0,
     noClerkAccount: 0,
-    ambiguous: 0,
+    ended: 0,
     failed: 0,
     details: [],
   };
@@ -39,34 +27,43 @@ async function reconcilePurchasers(purchasers) {
       // Only an account that VERIFIED the address may receive the purchase. The `email` column of user_entitlements and app_users
       // is not proof: it can hold an address that was merely typed or listed.
       const owner = await findClerkUserIdByEmail(normalizedEmail);
-      let row;
-      if (owner) {
-        row = await getAccountRow(owner);
-      } else {
-        const { data, error } = await supabase
-          .from('user_entitlements')
-          .select('*')
-          .eq('clerk_user_id', emailOnlyClerkId(normalizedEmail))
-          .maybeSingle();
-        if (error) throw error;
-        row = data;
-      }
-
       if (owner) result.matched += 1;
       else result.noClerkAccount += 1;
 
-      if (row && isQualifyingStatus(row.status) && row.entitlements?.[entitlementKey]) {
+      const strict = { throwOnReadError: true };
+      const addressKey = emailOnlyClerkId(normalizedEmail);
+      const rows = await readAccountRows(addressKey, strict);
+      if (owner) rows.push(...(await readAccountRows(owner, strict)));
+
+      if (rows.some((row) => isQualifyingStatus(row.status) && row.entitlements?.[entitlementKey])) {
+        if (owner) await claimVerifiedPurchases(owner, [normalizedEmail], strict);
         result.alreadyEntitled += 1;
         result.details.push({ email: normalizedEmail, status: owner ? 'already_entitled' : 'no_clerk_account', clerkUserId: owner });
         continue;
       }
 
+      // Granting on a row makes it active, so every purchase added here gets a row of its own. One that was refunded or cancelled is
+      // never added again: a person has to decide that.
+      const rowKey = purchaseRowKey(addressKey, purchaser.stripe_subscription_id || `manual_${entitlementKey}`);
+      const ended = rows.some(
+        (row) =>
+          !isQualifyingStatus(row.status) &&
+          (row.entitlements?.[entitlementKey] ||
+            row.clerk_user_id === rowKey ||
+            (purchaser.stripe_subscription_id && row.stripe_subscription_id === purchaser.stripe_subscription_id))
+      );
+      if (ended) {
+        result.ended += 1;
+        result.details.push({ email: normalizedEmail, status: 'ended', clerkUserId: owner });
+        continue;
+      }
+
       // Without an owner the purchase waits here until an account verifies the address.
-      await recordEmailOnlyPurchase(normalizedEmail, entitlementKey, {
+      await grantEntitlement(rowKey, normalizedEmail, entitlementKey, 'stripe', {
         stripe_customer_id: purchaser.stripe_customer_id,
         stripe_subscription_id: purchaser.stripe_subscription_id,
       });
-      if (owner) await claimVerifiedPurchases(owner, [normalizedEmail], { throwOnReadError: true });
+      if (owner) await claimVerifiedPurchases(owner, [normalizedEmail], strict);
       result.granted += 1;
       result.details.push({ email: normalizedEmail, status: owner ? 'granted' : 'no_clerk_account', clerkUserId: owner });
     } catch (err) {
@@ -83,6 +80,12 @@ async function reconcilePurchasers(purchasers) {
 }
 
 async function main() {
+  const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLERK_SECRET_KEY } = process.env;
+  if (!(NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL) || !SUPABASE_SERVICE_ROLE_KEY || !CLERK_SECRET_KEY) {
+    console.error('Missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY or CLERK_SECRET_KEY');
+    process.exit(1);
+  }
+
   const inputPath = process.argv[2];
 
   if (!inputPath) {
@@ -109,7 +112,7 @@ async function main() {
   console.log(`  Granted:      ${result.granted}`);
   console.log(`  Already ent.: ${result.alreadyEntitled}`);
   console.log(`  No Clerk acct:${result.noClerkAccount}`);
-  console.log(`  Ambiguous:    ${result.ambiguous}`);
+  console.log(`  Ended:        ${result.ended}`);
   console.log(`  Failed:       ${result.failed}`);
 
   if (result.failed > 0) {
@@ -118,6 +121,15 @@ async function main() {
       .filter((d) => d.status === 'failed')
       .forEach((d) => {
         console.log(`  - ${d.email}: ${d.error}`);
+      });
+  }
+
+  if (result.ended > 0) {
+    console.log('\nRefunded or cancelled before, so not added. Check these in Stripe and grant by hand if they bought again:');
+    result.details
+      .filter((d) => d.status === 'ended')
+      .forEach((d) => {
+        console.log(`  - ${d.email}`);
       });
   }
 
@@ -131,7 +143,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error('Reconciliation failed:', err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error('Reconciliation failed:', err);
+    process.exit(1);
+  });
+}

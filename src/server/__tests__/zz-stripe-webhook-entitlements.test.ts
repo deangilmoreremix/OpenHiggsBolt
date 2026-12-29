@@ -508,7 +508,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       const rows = db.user_entitlements.filter((r) => r.email === 'new.buyer@example.com');
       expect(rows).toHaveLength(2);
       expect(rows[0]).toMatchObject({ clerk_user_id: 'user_existing_purchaser', status: 'inactive', entitlements: { founders: true } });
-      expect(rows[1]).toMatchObject({ clerk_user_id: 'email:new.buyer@example.com', status: 'active', entitlements: { smartvideo_go: true } });
+      expect(rows[1]).toMatchObject({ clerk_user_id: 'email:new.buyer@example.com#cs_rebuild_1', status: 'active', entitlements: { smartvideo_go: true } });
     });
 
     it('releases the idempotency claim when the grant fails so Stripe can retry', async () => {

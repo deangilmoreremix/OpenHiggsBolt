@@ -387,7 +387,7 @@ describe('stripe webhook payment gates', () => {
       expect(db.user_entitlements).toHaveLength(2);
       expect(db.user_entitlements[0]).toMatchObject({ clerk_user_id: 'user_existing', status: 'inactive', entitlements: {} });
       expect(db.user_entitlements[1]).toMatchObject({
-        clerk_user_id: 'email:buyer@example.com',
+        clerk_user_id: expect.stringMatching(/^email:buyer@example\.com#cs_/),
         status: 'active',
         entitlements: { smartvideo_go: true },
       });
