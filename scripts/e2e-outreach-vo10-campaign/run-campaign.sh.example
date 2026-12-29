@@ -1,0 +1,7 @@
+#!/bin/bash
+# usage: run-campaign.sh N [label]   (run from the repo root; see docs/video-outreach/IMPLEMENTATION.md, "VO-10 campaign verification")
+# Needs: the studio build served over HTTPS (serve-tls.cjs, port 3232) and OUT with contacts-N.json (from discover.vt.test.ts).
+OUT=${OUT:?set OUT to a writable directory holding contacts-N.json}
+mkdir -p "$OUT/res" "$OUT/shots"
+CAMPAIGN_N=$1 CAMPAIGN_LABEL=${2:-n$1} CAMPAIGN_OUT=$OUT BASE=https://127.0.0.1:3232 OV_ASSETS=$PWD/scripts/e2e-outreach/assets OV_SHOTS=$OUT/shots OV_RESULTS=$OUT/res \
+  npx vitest run -c scripts/e2e-outreach-vo10-campaign/vitest.config.ts campaign.vt > "$OUT/log-${2:-n$1}.txt" 2>&1
