@@ -25,8 +25,9 @@ export async function grantGuestPurchase(
   if (owner) {
     await claimVerifiedPurchases(owner, [email]);
     // A claim that failed leaves the purchase waiting; the next access check tries again.
-    const stillWaiting = await readAccountRows(rowKey);
-    return stillWaiting.length > 0 ? null : owner;
+    // If it cannot be read back, the account is not known to hold it.
+    const stillWaiting = await readAccountRows(rowKey, { throwOnReadError: true }).catch(() => null);
+    return stillWaiting?.length === 0 ? owner : null;
   }
 
   await inviteBuyer(email, entitlementKeys);

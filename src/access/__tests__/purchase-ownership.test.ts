@@ -966,6 +966,23 @@ describe('when a claim cannot be completed', () => {
   })
 })
 
+describe('a claim whose outcome cannot be read back', () => {
+  it('does not record the account for a reseller purchase', async () => {
+    account('user_1', VICTIM)
+    let claimFailed = false
+    // The row cannot be claimed, and reading it back afterwards fails too.
+    h.fail = (table, op) => {
+      if (table !== 'user_entitlements') return false
+      if (op === 'update') return (claimFailed = true)
+      return claimFailed && op === 'select'
+    }
+    await buy('price_diy', VICTIM)
+    h.fail = null
+    expect(waiting(VICTIM)).toHaveLength(1)
+    expect(h.db.reseller_purchases[0].clerk_user_id).toBeNull()
+  })
+})
+
 describe('the reconcile script and another account\'s history', () => {
   const run = () => reconcilePurchasers([{ email: VICTIM, entitlement: 'go_viral_ai', stripe_subscription_id: 'sub_paid' }])
 
