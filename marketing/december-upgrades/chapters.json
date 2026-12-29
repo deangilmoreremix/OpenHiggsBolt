@@ -44,7 +44,7 @@
  "video-outreach": [
   {
    "at": 0,
-   "title": "One video, a whole list",
+   "shot": 6, "title": "One video, a whole list",
    "text": "Each person gets a message with their own name and company, sent from your own mailbox."
   },
   {
@@ -89,7 +89,7 @@
   },
   {
    "at": 122.8,
-   "title": "Your campaigns",
+   "shot": 127.4, "title": "Your campaigns",
    "text": "See every campaign with its recipient count and video, and reopen any of them."
   }
  ],
@@ -215,7 +215,7 @@
   },
   {
    "at": 59,
-   "title": "Find an app",
+   "shot": 60.5, "title": "Find an app",
    "text": "Search and category buttons across 38 applications."
   },
   {
@@ -229,7 +229,7 @@
    "at": 0,
    "title": "The offer",
    "text": "The whole platform under your own brand, with the right to sell it.",
-   "shot": 16
+   "shot": 12
   },
   {
    "at": 18,

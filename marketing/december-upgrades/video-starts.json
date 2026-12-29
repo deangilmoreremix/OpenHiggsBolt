@@ -1180,8 +1180,8 @@
   "thumb": ""
  },
  "https://go.smartvid.app/demos/video-outreach.mp4|https://go.smartvid.app/demos/video-outreach.jpg|": {
-  "start": 19.75,
-  "thumb": ""
+  "start": 8,
+  "thumb": "/upgrades/thumbs/list-vo-demo.jpg"
  },
  "https://go.smartvid.app/white-label/smartvideo-go-white-label.mp4|/upgrades/white-label/img/1.jpg|16": {
   "start": 16.0,
@@ -1213,6 +1213,22 @@
  },
  "https://go.smartvid.app/white-label/smartvideo-go-white-label.mp4|/upgrades/white-label/img/7.jpg|231": {
   "start": 231.0,
+  "thumb": ""
+ },
+ "/deep-dives/apps.mp4|/upgrades/ai-apps/img/4.jpg|60.5": {
+  "start": 60.5,
+  "thumb": ""
+ },
+ "/deep-dives/outreach.mp4|/upgrades/video-outreach/img/1.jpg|6": {
+  "start": 6,
+  "thumb": ""
+ },
+ "/deep-dives/outreach.mp4|/upgrades/video-outreach/img/10.jpg|127.4": {
+  "start": 127.4,
+  "thumb": ""
+ },
+ "https://go.smartvid.app/white-label/smartvideo-go-white-label.mp4|/upgrades/white-label/img/1.jpg|12": {
+  "start": 12,
   "thumb": ""
  }
 }
