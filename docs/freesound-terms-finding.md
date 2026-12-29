@@ -20,7 +20,7 @@ Read on 2026-12-29 with WebFetch (the tool returns short excerpts from a small m
 
 - https://creativecommons.org/publicdomain/zero/1.0/ , https://creativecommons.org/licenses/by/4.0/ , https://creativecommons.org/licenses/by-nc/4.0/ : the host does not resolve from this session (outside the allowed network domains), so no sentence is quoted from the licence texts. What this document says about CC0 / CC BY / CC BY-NC comes from the Freesound FAQ above and from the licences as generally known (CC0: no conditions; CC BY: commercial use allowed with credit; CC BY-NC: no commercial use). The Creative Commons hosts must be allowed in the session network to check them.
 - Numeric request limits: not published on any page read. The repo has no number either.
-- Whether previews (not downloads) may be played to end users of a third-party commercial app: no page read says so. The earlier `docs/slices/freesound.md` (2016-12 era read, OpenHiggsBolt and remix-new-editor) reached the same gap.
+- Whether previews (not downloads) may be played to end users of a third-party commercial app: no page read says so. The earlier remix-new-editor note `docs/slices/freesound.md` (read 2026-12-16) reached the same gap.
 - Whether the agreement would allow users to bring their own key: not stated. "One Access Key per Application" suggests the application, not each end user, registers.
 
 ## Licences and commercial use inside a paid product (once the API itself is authorised)
