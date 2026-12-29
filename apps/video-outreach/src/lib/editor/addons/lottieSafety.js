@@ -8,7 +8,14 @@ const PROTOTYPE_KEYS = ['__proto__', 'constructor', 'prototype'];
 
 // "x" is also an easing curve (numbers) and one half of a split position (a property object); an expression is anything else. An array counts
 // too: lottie-web joins it into the same eval().
-const isNumbers = (v) => typeof v === 'number' || (Array.isArray(v) && v.every(isNumbers));
+function isNumbers(value) {
+  const stack = [value];   // no recursion: a file can nest arrays deeper than the call stack
+  while (stack.length) {
+    const v = stack.pop();
+    if (Array.isArray(v)) { for (const item of v) stack.push(item); } else if (typeof v !== 'number') return false;
+  }
+  return true;
+}
 const isPlain = (v) => {
   if (v === null || typeof v !== 'object') return false;
   const proto = Object.getPrototypeOf(v);

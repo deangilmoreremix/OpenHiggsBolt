@@ -70,6 +70,7 @@ export async function GET(request) {
 
     const contentType = (upstream.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     if (!SAFE_IMAGE.test(contentType)) {
+      await upstream.body?.cancel().catch(() => {});
       return errJson('Upstream did not return an image', 502);
     }
 

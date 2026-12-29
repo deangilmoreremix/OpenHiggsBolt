@@ -80,3 +80,13 @@ it('lottie-web and @remotion/lottie are only imported by the guarded modules', (
   for (const d of ['src', 'lib', 'components', 'app', 'packages', 'apps/video-outreach/src']) walk(join(root, d));
   expect(found.sort()).toEqual([...allowed].sort());
 });
+
+describe('very deep values', () => {
+  it('are checked without running out of stack', () => {
+    let deep = 1;
+    for (let i = 0; i < 100_000; i += 1) deep = [deep];
+    const d = makeLottieSafe({ metadata: { x: deep }, layers: [{ ks: { o: { x: [[1, code]] } } }] });
+    expect(d.metadata.x).toBe(deep);
+    expect(d.layers[0].ks.o.x).toBeUndefined();
+  });
+});

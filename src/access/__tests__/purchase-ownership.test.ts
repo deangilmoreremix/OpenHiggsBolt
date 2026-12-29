@@ -938,3 +938,41 @@ describe('the reconcile script', () => {
     expect((await access('user_1')).viral).toBe(true)
   })
 })
+
+describe('when a claim cannot be completed', () => {
+  const ledger = () => h.db.user_purchases[0].clerk_user_id
+
+  it.each(['user_purchases', 'user_entitlements'])('the row and the ledger stay together when %s cannot be updated', async (broken) => {
+    const bought = await buy('price_viral', VICTIM)
+    account('user_1', VICTIM)
+    h.fail = (table, op) => table === broken && op === 'update'
+    await access('user_1')
+    h.fail = null
+    expect(waiting(VICTIM).map((r) => r.clerk_user_id)).toEqual([ledger()])
+    expect((await access('user_1')).viral).toBe(true)
+    expect(only('user_1').clerk_user_id).toBe(ledger())
+    await refund(bought, VICTIM)
+    expect((await access('user_1')).viral).toBe(false)
+  })
+
+  it('a reseller purchase that stays waiting is not recorded as the account\'s', async () => {
+    account('user_1', VICTIM)
+    h.fail = (table, op) => table === 'user_entitlements' && op === 'update'
+    await buy('price_diy', VICTIM)
+    h.fail = null
+    expect(waiting(VICTIM)).toHaveLength(1)
+    expect(h.db.reseller_purchases[0].clerk_user_id).toBeNull()
+    expect(h.invited).toEqual([])
+  })
+})
+
+describe('the reconcile script and another account\'s history', () => {
+  const run = () => reconcilePurchasers([{ email: VICTIM, entitlement: 'go_viral_ai', stripe_subscription_id: 'sub_paid' }])
+
+  it.each(['inactive', 'active'])('does not add a second grant beside an %s purchase of an account that no longer has the address', async (status) => {
+    legacyRow('user_old#sub_paid', { status, stripe_subscription_id: 'sub_paid' })
+    account('user_new', VICTIM)
+    expect(await run()).toMatchObject({ granted: 0, ended: status === 'inactive' ? 1 : 0, heldElsewhere: status === 'active' ? 1 : 0 })
+    expect(h.db.user_entitlements).toHaveLength(1)
+  })
+})

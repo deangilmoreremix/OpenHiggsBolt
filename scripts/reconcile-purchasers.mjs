@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { claimVerifiedPurchases, emailOnlyClerkId, grantEntitlement, purchaseRowKey, readAccountRows, readPlaceholdersByEmail, readWaitingRows } from '../src/access/resolveAccess';
+import { claimVerifiedPurchases, emailOnlyClerkId, grantEntitlement, purchaseRowKey, readAccountRows, readPlaceholdersByEmail, readRowsByEmail, readWaitingRows } from '../src/access/resolveAccess';
 import { ENTITLEMENTS, isQualifyingStatus } from '../src/access/entitlements';
 import { findClerkUserIdByEmail } from '../src/lib/buyerOnboarding';
 
@@ -15,6 +15,7 @@ export async function reconcilePurchasers(purchasers) {
     alreadyEntitled: 0,
     noClerkAccount: 0,
     ended: 0,
+    heldElsewhere: 0,
     failed: 0,
     details: [],
   };
@@ -45,14 +46,20 @@ export async function reconcilePurchasers(purchasers) {
       // Granting on a row makes it active, so every purchase added here gets a row of its own. One that was refunded or cancelled is
       // never added again: a person has to decide that.
       const rowKey = purchaseRowKey(addressKey, purchaser.stripe_subscription_id || `manual_${entitlementKey}`);
-      // Rows added by hand count too, whatever their key.
-      const ended = [...rows, ...(await readPlaceholdersByEmail(normalizedEmail, strict))].some(
+      // Rows added by hand count too, whatever their key, and so do rows of an account that no longer has the address.
+      const history = [...rows, ...(await readPlaceholdersByEmail(normalizedEmail, strict)), ...(await readRowsByEmail(normalizedEmail, strict))];
+      const samePurchase = history.filter(
         (row) =>
-          !isQualifyingStatus(row.status) &&
-          (row.entitlements?.[entitlementKey] ||
-            row.clerk_user_id === rowKey ||
-            (purchaser.stripe_subscription_id && row.stripe_subscription_id === purchaser.stripe_subscription_id))
+          row.entitlements?.[entitlementKey] ||
+          String(row.clerk_user_id).endsWith(rowKey.slice(addressKey.length)) ||
+          (purchaser.stripe_subscription_id && row.stripe_subscription_id === purchaser.stripe_subscription_id)
       );
+      const ended = samePurchase.some((row) => !isQualifyingStatus(row.status));
+      if (!ended && samePurchase.some((row) => String(row.clerk_user_id).startsWith('user_'))) {
+        result.heldElsewhere += 1;
+        result.details.push({ email: normalizedEmail, status: 'held_elsewhere', clerkUserId: owner });
+        continue;
+      }
       if (ended) {
         result.ended += 1;
         result.details.push({ email: normalizedEmail, status: 'ended', clerkUserId: owner });
@@ -114,6 +121,7 @@ async function main() {
   console.log(`  Already ent.: ${result.alreadyEntitled}`);
   console.log(`  No Clerk acct:${result.noClerkAccount}`);
   console.log(`  Ended:        ${result.ended}`);
+  console.log(`  Other account:${result.heldElsewhere}`);
   console.log(`  Failed:       ${result.failed}`);
 
   if (result.failed > 0) {
@@ -129,6 +137,15 @@ async function main() {
     console.log('\nRefunded or cancelled before, so not added. Check these in Stripe and grant by hand if they bought again:');
     result.details
       .filter((d) => d.status === 'ended')
+      .forEach((d) => {
+        console.log(`  - ${d.email}`);
+      });
+  }
+
+  if (result.heldElsewhere > 0) {
+    console.log('\nAnother account holds a purchase made with this address, so not added. Check these by hand:');
+    result.details
+      .filter((d) => d.status === 'held_elsewhere')
       .forEach((d) => {
         console.log(`  - ${d.email}`);
       });

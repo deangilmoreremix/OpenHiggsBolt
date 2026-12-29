@@ -1,4 +1,4 @@
-import { claimVerifiedPurchases, grantEntitlement } from '@/access/resolveAccess';
+import { claimVerifiedPurchases, grantEntitlement, readAccountRows } from '@/access/resolveAccess';
 import { findClerkUserIdByEmail, inviteBuyer } from '@/lib/buyerOnboarding';
 
 /**
@@ -24,7 +24,9 @@ export async function grantGuestPurchase(
   }
   if (owner) {
     await claimVerifiedPurchases(owner, [email]);
-    return owner;
+    // A claim that failed leaves the purchase waiting; the next access check tries again.
+    const stillWaiting = await readAccountRows(rowKey);
+    return stillWaiting.length > 0 ? null : owner;
   }
 
   await inviteBuyer(email, entitlementKeys);

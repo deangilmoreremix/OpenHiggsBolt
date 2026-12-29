@@ -107,6 +107,13 @@ export async function readPlaceholdersByEmail(address: string, options: ReadOpti
   );
 }
 
+/** Every row that carries a (normalized) address, an account's own included. For checks a person reviews, never for access. */
+export async function readRowsByEmail(address: string, options: ReadOptions = {}): Promise<EntitlementRow[]> {
+  const { data, error } = await getSupabaseAdmin().from('user_entitlements').select('*').ilike('email', address);
+  checkRead(error, options);
+  return ((data || []) as EntitlementRow[]).filter((row) => String(row.email).toLowerCase().trim() === address);
+}
+
 /**
  * The rows of guest purchases waiting under a (normalized) address. Our own keys carry it. A row added by hand may have any key: when
  * that names no address, the row's `email` does. A key with another address wins over the `email`, so such a row is not found here.
@@ -157,6 +164,18 @@ export async function claimVerifiedPurchases(
   for (const row of waiting) {
     // Never the account's own row: a stranger may have paid for this, and its refund must not end anything else.
     const target = purchaseRowKey(userId, row.id);
+    const moveLedger = (from: string | null, to: string | null) =>
+      supabase.from('user_purchases').update({ clerk_user_id: to, updated_at: new Date().toISOString() }).eq('clerk_user_id', from);
+
+    // A refund or cancellation finds the row through the ledger, so the two move together. The ledger goes first: if it cannot move,
+    // the row stays waiting and the next check tries again.
+    const { error: ledgerError } = await moveLedger(row.clerk_user_id, target);
+    if (ledgerError) {
+      console.error('[claimVerifiedPurchases] ledger update failed:', ledgerError);
+      if (options.throwOnReadError) throw new Error(`user_purchases update failed: ${ledgerError.message}`);
+      continue;
+    }
+
     const { error } = await supabase
       .from('user_entitlements')
       .update({ clerk_user_id: target, updated_at: new Date().toISOString() })
@@ -164,16 +183,11 @@ export async function claimVerifiedPurchases(
       .eq('clerk_user_id', row.clerk_user_id);
     if (error) {
       console.error('[claimVerifiedPurchases] failed:', error);
+      const { error: undoError } = await moveLedger(target, row.clerk_user_id);
+      if (undoError) console.error('[claimVerifiedPurchases] could not move the ledger back:', undoError);
       if (options.throwOnReadError) throw new Error(`user_entitlements update failed: ${error.message}`);
       continue;
     }
-
-    // The ledger follows the row, so that a later refund or cancellation finds it.
-    const { error: ledgerError } = await supabase
-      .from('user_purchases')
-      .update({ clerk_user_id: target, updated_at: new Date().toISOString() })
-      .eq('clerk_user_id', row.clerk_user_id);
-    if (ledgerError) console.error('[claimVerifiedPurchases] ledger update failed:', ledgerError);
 
     claimed.push({ ...row, clerk_user_id: target });
   }
