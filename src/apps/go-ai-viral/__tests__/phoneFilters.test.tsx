@@ -21,4 +21,15 @@ describe('GO-Viral on a phone', () => {
     expect(filters.className).not.toContain('hidden');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
+
+  it('keeps every header tab reachable', () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ data: [], meta: {}, pagination: { totalPages: 1 } }) })));
+    vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
+    render(<GoAiViralStudio />);
+    const academy = screen.getAllByRole('button', { name: 'Academy' })[0];
+    const tabs = academy.parentElement!;
+    expect(tabs.className).toContain('overflow-x-auto');
+    expect(tabs.className).toContain('min-w-0');
+    expect(academy.className).toContain('flex-shrink-0');
+  });
 });
