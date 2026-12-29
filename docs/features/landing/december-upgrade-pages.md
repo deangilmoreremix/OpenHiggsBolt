@@ -38,3 +38,5 @@ The sale site's `/assets/site.css`, `site.js`, logo script and `/deep-dives/` vi
 Each upgrade page has the sale page's exit popup (its own feature list, price and checkout link) and, after its offer card, the other five upgrades as "sold separately" cards (`upgrade-cards.json`). Prices and checkout links are the one-time December to Remember Sale Stripe payment links, set in `SALE` in `build.ts`.
 
 The sale page's bundle is $99 one time: `main-bundle.py` sets the price and points the three buy buttons and the popup button at the December to Remember Stripe payment link.
+
+Every demo video has a real picture and a start time: `scan_videos.py` measures them into `video-starts.json`, and `apply_starts.py` writes them into the built upgrade pages (after `build.ts`) and the sale page (after `main-bundle.py`).
