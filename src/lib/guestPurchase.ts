@@ -2,7 +2,7 @@ import { claimVerifiedPurchases, grantEntitlement } from '@/access/resolveAccess
 import { findClerkUserIdByEmail, inviteBuyer } from '@/lib/buyerOnboarding';
 
 /**
- * A purchase made without signing in. It is first saved on an email placeholder row (`rowKey`, from newGuestRowKey), so it cannot be lost, then moved to the account
+ * A purchase made without signing in. It is first saved on an email placeholder row (`rowKey`: the address and the checkout), so it cannot be lost, then moved to the account
  * that verified the email. Without such an account it waits there, and the buyer is invited to create one.
  * Returns the account that received it, or null while it waits.
  */

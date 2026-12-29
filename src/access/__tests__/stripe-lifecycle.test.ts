@@ -339,7 +339,7 @@ describe('stripe webhook lifecycle', () => {
     expect(entitlements).toHaveLength(2);
     expect(entitlements[0]).toMatchObject({ clerk_user_id: 'user_existing', status: 'pending', entitlements: {} });
     expect(entitlements[1]).toMatchObject({
-      clerk_user_id: 'email:buyer@example.com',
+      clerk_user_id: 'email:buyer@example.com#cs_test_123',
       status: 'active',
       entitlements: { smartvideo_go: true },
     });
@@ -356,7 +356,7 @@ describe('stripe webhook lifecycle', () => {
     const entitlements = h.supabase.current.tables.user_entitlements;
     expect(entitlements).toHaveLength(1);
     expect(entitlements[0]).toMatchObject({
-      clerk_user_id: 'email:new.buyer@example.com',
+      clerk_user_id: 'email:new.buyer@example.com#cs_test_123',
       email: 'new.buyer@example.com',
       status: 'active',
       entitlements: { smartvideo_go: true },
@@ -394,7 +394,7 @@ describe('stripe webhook lifecycle', () => {
 
     const entitlements = h.supabase.current.tables.user_entitlements;
     expect(entitlements).toHaveLength(1);
-    expect(entitlements[0].clerk_user_id).toBe('email:buyer@example.com');
+    expect(entitlements[0].clerk_user_id).toBe('email:buyer@example.com#cs_test_123');
     // The ledger still holds one row per checkout session.
     expect(h.supabase.current.tables.user_purchases).toHaveLength(1);
   });

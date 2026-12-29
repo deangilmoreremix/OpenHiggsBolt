@@ -56,7 +56,7 @@ vi.mock('@/access/resolveAccess', () => ({
   grantEntitlement: grantEntitlementMock,
   isEmailOnlyClerkId: (key: string) => key.startsWith('email:'),
   purchaseRowKey: (owner: string, id: string) => `${owner}#${id}`,
-  newGuestRowKey: async (email: string) => `email:${email}`,
+  emailOnlyClerkId: (email: string) => `email:${email}`,
   claimVerifiedPurchases: vi.fn(),
 }));
 
