@@ -121,10 +121,14 @@ export function reportTotals(rows) {
  * @param {{ id:string, name:string, contacts?:number, summary:object }[]} items  summary is campaignStats.summarizeCampaign output
  */
 export function compareCampaigns(items) {
-  const rows = (items || []).filter((i) => i?.summary).map((i) => {
+  // A campaign whose numbers are not loaded (no `summary`) stays in the table as "not measured" (nulls), never as zeros.
+  const rows = (items || []).filter((i) => i && i.id !== undefined).map((i) => {
     const s = i.summary;
+    if (!s) {
+      return { id: i.id, name: i.name || i.id, contacts: n(i.contacts), measured: false, opened: null, watched: null, finished: null, clicks: null, leads: null, avgProgress: null, openRate: null, watchedRate: null, finishedRate: null, clickRate: null, leadRate: null };
+    }
     return {
-      id: i.id, name: i.name || i.id, contacts: n(i.contacts), opened: n(s.opened), watched: n(s.watched), finished: n(s.finished), clicks: n(s.clicks), leads: n(s.leads),
+      id: i.id, name: i.name || i.id, contacts: n(i.contacts), measured: true, opened: n(s.opened), watched: n(s.watched), finished: n(s.finished), clicks: n(s.clicks), leads: n(s.leads),
       avgProgress: n(s.avgProgress), openRate: pct(s.opened, i.contacts), watchedRate: pct(s.watched, s.opened), finishedRate: pct(s.finished, s.watched), clickRate: pct(s.clicks, s.opened), leadRate: pct(s.leads, s.opened),
     };
   });
