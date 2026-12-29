@@ -84,7 +84,8 @@ const OneShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW:
     const gap = boxW * 0.04
     const bw = (boxW - gap * (n - 1)) / n
     body = (
-      <svg data-testid="shape-bars" width={boxW} height={boxH} viewBox={`0 0 ${boxW} ${boxH}`} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
+      // Padded like the path SVG: the web renderer clips an SVG to its own box (overflow: visible is not honoured), which cut the bars' outer stroke.
+      <svg data-testid="shape-bars" width={boxW + pad * 2} height={boxH + pad * 2} viewBox={`${-pad} ${-pad} ${boxW + pad * 2} ${boxH + pad * 2}`} style={{ position: 'absolute', left: -pad, top: -pad, overflow: 'visible' }}>
         {vals.map((v, i) => {
           // Each bar grows from the baseline, a little after the one before it.
           const local = Math.max(0, Math.min(1, t.progress * (1 + (n - 1) * 0.25) - i * 0.25))
