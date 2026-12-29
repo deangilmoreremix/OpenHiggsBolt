@@ -33,6 +33,14 @@ READABLE = ('<style>.stats b{color:#fff}.stats span,.stats small,.stats div>span
 DARK = {'lipsync': 6, 'media': 57, 'design-agent': 66, 'layers': None, 'edit': None, 'skills': None}
 
 
+def studio_player(m):
+    before, tag = m.groups()
+    start = attr(tag, 'data-start')
+    if start:
+        tag = set_attr(re.sub(r'\sdata-start="[^"]*"', '', tag), 'data-src', f'{attr(tag, "data-src").split("#")[0]}#t={start}')
+    return before + tag
+
+
 def studio_list(m):
     button, name, img = m.groups()
     if name not in DARK:
@@ -97,6 +105,9 @@ def apply(page):
         return tag
 
     page = re.sub(r'<(?:button|div)[^>]*\sdata-src="[^"]*"[^>]*>', panel, page)
+    # The studio player swaps its video address for the list's, which carries #t=. A data-start on it as
+    # well gives the address two times, and browsers then ignore both; so its time goes in the address.
+    page = re.sub(r'(<div class="(?:win )?ddplayer[^"]*"[^>]*>(?:(?!<div class="vid).){0,600})(<div class="vid[^>]*>)', studio_player, page, flags=re.S)
     page = re.sub(r'(<button[^>]*\sdata-dd="([^"]+)"[^>]*>\s*)(<img[^>]*>)', studio_list, page)
     return page, counts
 
