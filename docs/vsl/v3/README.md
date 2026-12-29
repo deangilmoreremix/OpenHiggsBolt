@@ -98,3 +98,18 @@ Pre-deploy checks (chapter data, faststart, loudness -17.7 LUFS, poster) pass; p
 - The 109.05 to 111.30 s shot for "more tabs" was the weakest generated clip (a laptop with only a few windows). It was regenerated once (run 39, MuAPI `seedance-pro-t2v-fast`, 720p, 5 s, $0.15, approved by the owner) as a monitor buried under dozens of overlapping browser windows with a crowded tab bar. `docs/vsl/v3/extra-broll/gen_c.mp4` is the new clip. The generated screen text is not readable.
 - Spend: $0.75 for five generated clips in total (balance $19.21 to $18.46); `docs/vsl/v2/spend.md` now totals $11.15.
 - Checked on the new file: audio byte-identical to the previous build; picture unchanged outside the opening act and within encoder noise inside it (about 61 dB PSNR); 764.6 s, 22,938 frames, one silence of 1.0 s or longer. Frames at 108.8 to 111.6 s show the phone, then the new monitor shot from 109.3 to 111.3 s, then the 2 a.m. desk.
+
+## Update 2026-12-29 (the last weak b-roll lines)
+
+Four lines that still had loosely related footage now have footage that shows them, all from material already in the project (no new generation, $0):
+
+- **"...not a blank box" / "that starts from a blank box, one tool at a time" (about 729 to 733 s):** the empty Image Studio canvas ("Start creating with Nano Banana", master frame at 50.2 s with a slow push-in, `extra-broll/blank_canvas.mp4`).
+- **"Then personalize it for a business" (about 421 to 423 s):** a hold of the Personalize wizard with a business found (master 205 s).
+- **"...or post it to social" (about 423 to 424 s):** a hold of the Publish to social destinations screen (master 703 s).
+- **"Keep the dozen tools, the dozen bills and the tab chaos" (about 738 to 742 s):** the generated tab-chaos shot (`gen_c.mp4`).
+
+Left as is: "Smart warm up AI" shows the warm-up screen about half a second after the words start.
+
+Checked on the shipped file: audio byte-identical to the previous build; 764.6 s and 22,938 frames; one silence of 1.0 s or longer; picture identical to the previous build outside 417.7 to 432 s (the two holds, plus a barely visible zoom difference on the VFX hold after them), 721 to 744 s and 746 to 752 s (recap b-roll and its labels). Scene changes at 420.9 s (personalize) and 422.7 s (social) sit on the words "personalize" and "post".
+
+Two timing lessons for future edits: the narration clock of `master_narration.wav` runs ahead of the picture clock in the middle section, so picture patches must be placed from frames, not from the transcript; and the recap act starts at about 647.2 s, not 648 s.
