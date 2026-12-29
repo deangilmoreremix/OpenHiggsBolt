@@ -128,7 +128,7 @@ export function brandToThumbData(b: Record<string, unknown> | null | undefined):
   if (!b || typeof b !== 'object') return {}
   const out: Partial<ThumbData> = {}
   const t = (k: string) => clean(b[k])
-  if (t('businessName')) out.businessName = t('businessName')
+  if (t('businessName')) out.businessName = fixBusinessName(t('businessName'))
   if (t('offer')) out.offer = t('offer')
   if (t('cta')) out.cta = t('cta')
   if (t('headline') && t('headline') !== t('cta')) out.headline = t('headline')

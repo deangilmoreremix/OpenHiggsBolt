@@ -146,8 +146,13 @@ export function contactData(c: BulkContact, base: ThumbData | null, wording: Bul
   // The full name is normalised once and the missing parts are taken from it as they are, so {{firstName}} {{lastName}} and {{fullName}} always agree.
   const nameFull = fixPersonName(v.name ?? '')
   const split = nameFull.split(/\s+/).filter(Boolean)
-  const firstName = v.firstName ? fixPersonName(v.firstName) : split[0] || ''
-  const lastName = v.lastName ? fixPersonName(v.lastName) : (split.length > 1 ? split.slice(1).join(' ') : '')
+  // When the first and last name columns are just the full name cut in two (JOHN | DE LA CRUZ), cut the normalised full name the same way,
+  // so a surname particle is cased the same in {{lastName}} and {{fullName}}.
+  const squash = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
+  const cutsFullName = !!(v.name && v.firstName && v.lastName && squash(`${v.firstName} ${v.lastName}`) === squash(v.name))
+  const firstWords = cutsFullName ? (v.firstName ?? '').trim().split(/\s+/).length : 0
+  const firstName = cutsFullName ? split.slice(0, firstWords).join(' ') : v.firstName ? fixPersonName(v.firstName) : split[0] || ''
+  const lastName = cutsFullName ? split.slice(firstWords).join(' ') : v.lastName ? fixPersonName(v.lastName) : (split.length > 1 ? split.slice(1).join(' ') : '')
   const fullName = nameFull || [firstName, lastName].filter(Boolean).join(' ')
   const pic = (id: BulkFieldId, raw: string | undefined): string => {
     if (!raw) return ''

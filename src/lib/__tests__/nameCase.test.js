@@ -3,7 +3,7 @@ import { fixNameCase, fixPersonName, fixBusinessName, nameKindOf, fixByKey } fro
 import { fillTokens, prefillFor } from '../landingPages/templates.js';
 import { fillTemplate } from '@vo/lib/outreach/draft.js';
 import { contactTokenValues, fillTokens as fillEmail } from '../emailMarketing/emailTemplates';
-import { toThumbData } from '../../../components/social-publishing/thumbnail/designer/personalized/data';
+import { toThumbData, brandToThumbData } from '../../../components/social-publishing/thumbnail/designer/personalized/data';
 import { mergeFieldReport } from '@vo/lib/outreach/contactQa.js';
 import { contactData } from '../../../components/social-publishing/thumbnail/designer/personalized/bulk';
 
@@ -110,6 +110,21 @@ describe('where the name is used', () => {
     expect([b.firstName, b.lastName, b.fullName, b.businessName]).toEqual(['Sam', 'Jones', 'Sam Jones', 'River Cafe']);
     const kept = contactData({ id: 'r2', values: { name: 'Sam McDonald', business: 'ABC Dental' } }, null).data;
     expect([kept.fullName, kept.businessName]).toEqual(['Sam McDonald', 'ABC Dental']);
+  });
+});
+
+describe('review follow-ups', () => {
+  it('first and last name columns that are the full name cut in two agree with {{fullName}}', () => {
+    const d = contactData({ id: 'c1', values: { name: 'JOHN DE LA CRUZ', firstName: 'JOHN', lastName: 'DE LA CRUZ' } }, null).data;
+    expect([d.firstName, d.lastName, d.fullName]).toEqual(['John', 'de la Cruz', 'John de la Cruz']);
+    const two = contactData({ id: 'c2', values: { name: 'MARY ANN SMITH', firstName: 'MARY ANN', lastName: 'SMITH' } }, null).data;
+    expect([two.firstName, two.lastName, two.fullName]).toEqual(['Mary Ann', 'Smith', 'Mary Ann Smith']);
+    const own = contactData({ id: 'c3', values: { name: 'Sam Jones', firstName: 'SAM', lastName: 'LEE' } }, null).data;
+    expect([own.firstName, own.lastName]).toEqual(['Sam', 'Lee']);
+  });
+  it('a stored brand block gets the same business-name case', () => {
+    expect(brandToThumbData({ businessName: 'river cafe' }).businessName).toBe('River Cafe');
+    expect(brandToThumbData({ businessName: 'RIVER CAFE LLC' }).businessName).toBe('RIVER CAFE LLC');
   });
 });
 
