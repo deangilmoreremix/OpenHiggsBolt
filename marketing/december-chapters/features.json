@@ -134,5 +134,115 @@
    "text": "Save sections and templates, and go back to an earlier version.",
    "clip": "pages-version-history"
   }
+ ],
+ "thumbs": [
+  {
+   "slug": "templates",
+   "title": "30 ready-made layouts",
+   "text": "Click a layout and it appears on your thumbnail.",
+   "clip": "thumb-templates-use"
+  },
+  {
+   "slug": "contact",
+   "title": "Their name on it",
+   "text": "Type the contact’s name and business, then pick a layout.",
+   "clip": "thumb-contact-use"
+  },
+  {
+   "slug": "photos",
+   "title": "Drop in your pictures",
+   "text": "Upload a website screenshot and a presenter photo, then apply a layout.",
+   "clip": "thumb-photos-use"
+  },
+  {
+   "slug": "colours",
+   "title": "Brand colours from a logo",
+   "text": "Upload a logo and click Extract colours.",
+   "clip": "thumb-colours-use"
+  },
+  {
+   "slug": "font",
+   "title": "Use your brand font",
+   "text": "Upload a font you may use and apply a layout.",
+   "clip": "thumb-font-use"
+  },
+  {
+   "slug": "finder",
+   "title": "Pictures from their website",
+   "text": "Enter a website, run a Deep search and click Use on a picture.",
+   "clip": "thumb-finder-use"
+  },
+  {
+   "slug": "qr",
+   "title": "Scan-to-watch QR card",
+   "text": "Paste a page link and pick the QR code layout.",
+   "clip": "thumb-qr-use"
+  },
+  {
+   "slug": "draw",
+   "title": "Draw, drag and undo",
+   "text": "Add an arrow, drag it into place, then undo or redo.",
+   "clip": "thumb-draw-use"
+  },
+  {
+   "slug": "markup",
+   "title": "Mark up their website",
+   "text": "Drag a circle, arrow or callout onto the screenshot.",
+   "clip": "thumb-markup-use"
+  },
+  {
+   "slug": "devices",
+   "title": "Show it on devices",
+   "text": "Frame the screenshot in a laptop, phone or browser window.",
+   "clip": "thumb-devices-use"
+  },
+  {
+   "slug": "background",
+   "title": "Custom backgrounds",
+   "text": "Choose a gradient or upload a picture, then blur it.",
+   "clip": "thumb-background-use"
+  },
+  {
+   "slug": "cutout",
+   "title": "Cut out a person",
+   "text": "Click Cut out a person, then enhance or sharpen.",
+   "clip": "thumb-cutout-use"
+  },
+  {
+   "slug": "frames",
+   "title": "Best frames from your video",
+   "text": "Upload a clip, find the best frames and use one as the background.",
+   "clip": "thumb-frames-use"
+  },
+  {
+   "slug": "checks",
+   "title": "Design quality score",
+   "text": "Open Checks to see the score and what to fix.",
+   "clip": "thumb-checks-use"
+  },
+  {
+   "slug": "sizes",
+   "title": "Every size, previewed",
+   "text": "Click a size and check the phone and platform previews.",
+   "clip": "thumb-sizes-use"
+  },
+  {
+   "slug": "gif",
+   "title": "Animated GIF and MP4",
+   "text": "Click Create GIF or Make MP4, then download.",
+   "clip": "thumb-gif-use"
+  },
+  {
+   "slug": "bulk",
+   "title": "A whole list at once",
+   "text": "Upload a CSV, make one thumbnail per contact and download the zip.",
+   "clip": "thumb-bulk-use"
+  },
+  {
+   "slug": "save",
+   "title": "Save your own templates",
+   "text": "Name the open design and save it as a template.",
+   "clip": "thumb-save-use"
+  }
  ]
 }
