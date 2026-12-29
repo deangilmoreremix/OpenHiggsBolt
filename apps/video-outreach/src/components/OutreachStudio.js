@@ -55,7 +55,7 @@ import { planAddContacts, buildReview } from '../lib/outreach/campaignReview.js'
 import { failedProspects, retryPlan, regeneratePlan, mergeRetriedLinks, retryCostMessage, retryAllPlan, retryAllCostMessage } from '../lib/outreach/prospectRetry.js';
 import {
   generationScope, summarizeReasons, newBatch, restartItems, setStep as batchSetStep, setState as batchSetState, rowState, rowText, batchCounts, pendingIds, scopeIds, isResumable, interrupted,
-  saveBatch, loadBatch, clearBatch, voiceEach, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher, scopeContacts, subsetNeedsSnapshot, composedFailed, droppedClips, windowChanged, everyoneCostText, lipsyncRebuildPlan,
+  saveBatch, loadBatch, clearBatch, voiceEach, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher, scopeContacts, subsetNeedsSnapshot, composedFailed, droppedClips, everyoneCostText, lipsyncRebuildPlan,
 } from '../lib/outreach/batchRun.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { withSavedBusinesses, hostGetters } from '../lib/outreach/review/savedBusiness.js';
@@ -5058,6 +5058,7 @@ export function OutreachStudio() {
   const VIEWS = { 1: () => renderRecord(), 2: () => renderVoice(), 3: () => renderCustomize(), 4: () => renderContacts(), 5: () => renderGenerate(), 6: () => renderCampaigns() };
 
   function render() {
+    review.beginRender?.(); // share each prospect's review context between the row chips and the Review card for this one render
     dropPreviewHandles();
     pushCardHandle?.destroy?.(); pushCardHandle = null;
     syncHostLine();

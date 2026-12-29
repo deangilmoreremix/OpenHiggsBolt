@@ -28,6 +28,8 @@ code:
 ## What it does
 Scripts and messages: business-specific scripts, introductions, subject lines, follow-up text and a research-assisted teleprompter, all drafted from approved research (VO-S01..S14, VO-C07..C09). Messages are copy and export only; the app never sends email. Personal pages: "Create personal page" asks Video Pages for a draft page per prospect and saves its link on the prospect (VO-L16, VO-L17). Bulk campaigns: stage-by-stage runs with Start, Continue, Cancel, Retry failed, "Add the next stage" and resume after reload (VO-C17), a readiness table and CSV (VO-C18), an Engagement card with page visit events (VO-C19) and copy-only suggested follow-up text (VO-C20).
 
+**Update personal page on a live campaign page**: the updated prospect's link is switched off (visitors see the generic page) until a person ticks that page in the review table, the same hold the bulk "Make draft pages" run and Publish use; an update with identical facts and thumbnail keeps its tick. If the link cannot be switched off the message says it may still be open.
+
 ## Where in the app
 Video Outreach > Script and message steps; Generate and share > bulk card, Personal pages card, Engagement card; Follow-up list > Copy suggested follow-up.
 
