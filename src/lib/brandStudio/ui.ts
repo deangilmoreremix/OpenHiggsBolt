@@ -3,6 +3,9 @@ import { STUDIO_PLATFORMS, isRecommendedPlatform } from './platforms'
 import { SOURCE_PROMPTS } from './animate'
 import type { Block, BlockKey } from './layout'
 
+/** Example shown in empty colour inputs. */
+export const HEX_PLACEHOLDER = '#3366ff'
+
 /** `#rrggbb`, `rrggbb` and `#rgb` -> lowercase `#rrggbb`; anything else -> null (silently ignored by the editors). */
 export function normalizeHex(raw: string): string | null {
   const v = String(raw || '').trim().toLowerCase()

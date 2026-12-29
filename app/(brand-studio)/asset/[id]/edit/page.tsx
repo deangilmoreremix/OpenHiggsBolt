@@ -8,7 +8,7 @@ import { panels, buttons, semantic, optionStyle } from '@/shared/styles/designTo
 import { findPlatform } from '@/src/lib/brandStudio/platforms';
 import { studio, store, loadBrand, normalizeConcept, useHasMuapiKey } from '@/src/lib/brandStudio/client';
 import { POSITIONS, SIZES, ALIGNS, defaultLayout, positionStyle, type Layout, type BlockKey } from '@/src/lib/brandStudio/layout';
-import { fontOptions, defaultFontFamily, paletteSwatches, blockStyle, animateHref } from '@/src/lib/brandStudio/ui';
+import { fontOptions, defaultFontFamily, paletteSwatches, blockStyle, animateHref, HEX_PLACEHOLDER } from '@/src/lib/brandStudio/ui';
 
 const BLOCKS: { key: BlockKey; label: string }[] = [
   { key: 'headline', label: 'Headline' },
@@ -193,7 +193,7 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 
 /** Palette swatches (empty value = "none"), a native colour input and a free hex text input. */
-function ColorPicker({ value, swatches, onChange, placeholder = '#3366ff' }: { value: string; swatches: string[]; onChange: (v: string) => void; placeholder?: string }) {
+function ColorPicker({ value, swatches, onChange, placeholder = HEX_PLACEHOLDER }: { value: string; swatches: string[]; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1.5">
