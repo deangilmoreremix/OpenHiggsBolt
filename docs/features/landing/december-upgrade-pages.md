@@ -18,6 +18,8 @@ A sales page for each upgrade (GO-Viral, Video Outreach, SmartWarmupAI, SmartAge
 
 Every section is about that one upgrade. Screenshots and clips are cut from its own walkthrough video, at the moments listed in `marketing/december-upgrades/chapters.json`; the short demo comes from the app's `/demos/`.
 
+GO-Viral and White Label include personalization, so they also carry the sale page's industry demo gallery and its Personalize tab (`/assets/go-pz.js`).
+
 ## Where in the app
 Not in the app: separate static pages on the sale site, under `/upgrades/`.
 

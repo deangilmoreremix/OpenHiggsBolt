@@ -95,6 +95,10 @@ function render(p: Page, lengths: Record<string, string>): string {
   const shot = shots(p);
   const pick = (i: number) => shot[i % shot.length];
   const $ = cheerio.load(template);
+  // The industry gallery is personalization, so only the upgrades that include it keep it.
+  const industries = $('#industries').remove();
+  if (industries.length !== 1) throw new Error('template changed: no industry gallery');
+  const personalizes = p.slug === 'go-viral' || p.slug === 'white-label';
   const sec = $('main > section');
   if (sec.length !== 24) throw new Error(`template changed: ${sec.length} sections`);
   const at = (i: number) => sec.eq(i);
@@ -338,6 +342,12 @@ function render(p: Page, lengths: Record<string, string>): string {
   $('body').append(`<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-uptab]');if(!b)return;var s=b.closest('section'),id=b.getAttribute('data-uptab');s.querySelectorAll('.mftabs button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-uptab')===id)});s.querySelectorAll('[data-uppanel]').forEach(function(x){x.hidden=x.getAttribute('data-uppanel')!==id});if(b.classList.contains('mftile'))s.querySelector('.mf').scrollIntoView({behavior:'smooth'})});</script>`);
   // The sale page's inline script keeps a line of text per deep dive; give it this list's.
   const tags = JSON.stringify(Object.fromEntries(pages.map((o) => [o.slug, o.sub])));
+  if (personalizes) {
+    industries.find('.sec-c p').text(`Personalization is part of ${p.name}. Press the ✦ Personalize tab on any demo, add a website and a first name, and see them appear on it.`);
+    $('#before-after').after(industries);
+  } else {
+    $('link[href^="/assets/go-pz.css"], script[src^="/assets/go-pz.js"]').remove();
+  }
   return $.html().replace(/var tags=\{.*?\};(?=document)/s, () => `var tags=${tags.replace(/</g, '\\u003c')};`);
 }
 
