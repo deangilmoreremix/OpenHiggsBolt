@@ -26,15 +26,15 @@ type Row = Record<string, any>;
 
 const db: { user_entitlements: Row[] } = { user_entitlements: [] };
 
-function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean }[]): boolean {
+function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean; isLike?: boolean }[]): boolean {
   return filters.every((filter) =>
-    filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
+    filter.isLike ? String(row[filter.column]).startsWith(filter.value.slice(0, -1)) : filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
   );
 }
 
 const fakeSupabase = {
   from(table: string) {
-    const op: { kind: string; payload?: any; filters: { column: string; value: any; isIn?: boolean }[] } = {
+    const op: { kind: string; payload?: any; filters: { column: string; value: any; isIn?: boolean; isLike?: boolean }[] } = {
       kind: 'select',
       filters: [],
     };
@@ -85,6 +85,11 @@ const fakeSupabase = {
       op.filters.push({ column, value });
       return builder;
     };
+    builder.like = (column: string, value: string) => {
+      op.filters.push({ column, value, isLike: true });
+      return builder;
+    };
+    builder.ilike = (column: string, value: string) => builder.like(column, `${value}%`);
     builder.in = (column: string, value: any[]) => {
       op.filters.push({ column, value, isIn: true });
       return builder;
@@ -182,7 +187,8 @@ describe('zz-stripe: entitlement resolution and preservation', () => {
     expect(access?.status).toBe('active');
     expect(access?.entitlements).toEqual({ founders: true, smartvideo_go: true });
     expect(db.user_entitlements).toHaveLength(1);
-    expect(db.user_entitlements[0].email).toBe('buyer2@example.com');
+    // The address typed at this checkout does not replace the row's own.
+    expect(db.user_entitlements[0].email).toBe('buyer@example.com');
     expect(db.user_entitlements[0].stripe_customer_id).toBe('cus_2');
   });
 

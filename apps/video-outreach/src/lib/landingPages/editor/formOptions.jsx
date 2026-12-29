@@ -31,7 +31,7 @@ export const FORM_OPTION_DEFAULTS = {
   afterAction: 'message', afterUrl: '', afterButtonText: 'Continue',
   privacyLink: '', privacyLinkText: 'Privacy policy',
   pointer: false, pointerText: 'Fill out your details to continue', pointerSeconds: 6,
-  fbPixelId: '', gaMeasurementId: '', tiktokPixelId: '', gtmId: '',
+  fbPixelId: '', gaMeasurementId: '', tiktokPixelId: '',
   buttonColor: '', boxRadius: '',
 };
 
@@ -56,7 +56,6 @@ export const formOptionsField = () => ({
     fbPixelId: T('Facebook Pixel id'),
     gaMeasurementId: T('Google Analytics 4 id (G-XXXXXXXXXX)'),
     tiktokPixelId: T('TikTok Pixel id'),
-    gtmId: T('Google Tag Manager id (GTM-XXXXXXX)'),
     buttonColor: T('Button colour override (#hex, empty = the design)'),
     boxRadius: { type: 'number', label: 'Box corner radius override (px, empty = the design)', min: 0, max: 40 },
   },
@@ -78,14 +77,14 @@ export function normalizeOptions(raw) {
     afterUrl: https(o.afterUrl), afterButtonText: text(o.afterButtonText, d.afterButtonText, 40),
     privacyLink: https(o.privacyLink), privacyLinkText: text(o.privacyLinkText, d.privacyLinkText, 40),
     pointer: o.pointer === true, pointerText: text(o.pointerText, d.pointerText, 80), pointerSeconds: Number.isFinite(Number(o.pointerSeconds)) ? Math.max(0, Math.min(30, Number(o.pointerSeconds))) : d.pointerSeconds,
-    fbPixelId: text(o.fbPixelId, '', 20), gaMeasurementId: text(o.gaMeasurementId, '', 14), tiktokPixelId: text(o.tiktokPixelId, '', 32), gtmId: text(o.gtmId, '', 12),
+    fbPixelId: text(o.fbPixelId, '', 20), gaMeasurementId: text(o.gaMeasurementId, '', 14), tiktokPixelId: text(o.tiktokPixelId, '', 32),
     buttonColor: HEX.test(String(o.buttonColor || '').trim()) ? String(o.buttonColor).trim() : '',
     boxRadius: o.boxRadius !== '' && o.boxRadius != null && Number.isFinite(radius) ? Math.max(0, Math.min(40, radius)) : null,
   };
 }
 
 /** Whether any option is on (so an untouched form costs nothing extra). */
-export const hasTracking = (o) => !!(o.fbPixelId || o.gaMeasurementId || o.tiktokPixelId || o.gtmId);
+export const hasTracking = (o) => !!(o.fbPixelId || o.gaMeasurementId || o.tiktokPixelId);
 
 /** List Builder makes every box required; the other types follow each box's own setting. */
 export const fieldRequired = (f, kind) => kind === 'list-builder' || !!f.required;

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
+import { createCheckoutSession } from '@/lib/checkoutEmail';
 import { CYBER_WEEK, CYBER_BUNDLE_ENTITLEMENT } from '@/lib/cyberWeek';
 import { getCyberWeekStatus } from '@/server/cyberWeekStatus';
 import { UPGRADE_PRICE_ENV } from '@/lib/upgradePriceEnv';
@@ -103,7 +104,7 @@ export async function POST(req: NextRequest) {
     }
     const upgradeOrigin = getOrigin(req);
     try {
-      const session = await stripe.checkout.sessions.create({
+      const session = await createCheckoutSession(stripe, clerkUserId, {
         mode: body.billing === 'once' ? 'payment' : 'subscription',
         payment_method_types: ['card'],
         line_items: [{ price: upgradePrice, quantity: 1 }],
@@ -160,7 +161,7 @@ export async function POST(req: NextRequest) {
   try {
     const entitlement = productMap()[priceId] || (wantsOffer ? CYBER_BUNDLE_ENTITLEMENT : 'smartvideo_go');
 
-    const session = await stripe.checkout.sessions.create({
+    const session = await createCheckoutSession(stripe, clerkUserId, {
       mode: yearly ? 'subscription' : 'payment',
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],

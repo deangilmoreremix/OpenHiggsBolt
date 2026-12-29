@@ -28,30 +28,16 @@ vi.mock('stripe', () => ({
 
 vi.mock('@clerk/nextjs/server', () => ({
   auth: authMock,
+  currentUser: async () => ({
+    id: (await authMock()).userId,
+    primaryEmailAddressId: 'e1',
+    emailAddresses: [{ id: 'e1', emailAddress: 'buyer@example.com', verification: { status: 'verified' } }],
+  }),
 }));
 
 vi.mock('@/access/resolveAccess', () => ({
   grantEntitlement: vi.fn(),
-}));
-
-vi.mock('@/lib/supabaseServer', () => ({
-  getSupabaseAdmin: () => ({
-    from(table: string) {
-      if (table !== 'user_entitlements') {
-        throw new Error(`unexpected table: ${table}`);
-      }
-      return {
-        select: () => ({
-          eq: (column: string, value: string) => ({
-            maybeSingle: async () => {
-              if (column !== 'clerk_user_id') return { data: null, error: null };
-              return { data: store.users.get(value) || null, error: null };
-            },
-          }),
-        }),
-      };
-    },
-  }),
+  getAccountRow: async (id: string) => store.users.get(id) ?? null,
 }));
 
 const ENV_KEYS = [

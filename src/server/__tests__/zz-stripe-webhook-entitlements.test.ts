@@ -40,6 +40,7 @@ vi.mock('stripe', () => ({
         retrieve: stripeMocks.retrieveSession,
       },
     };
+    invoicePayments = { list: async () => ({ data: [] }) };
     charges = {
       retrieve: stripeMocks.retrieveCharge,
     };
@@ -63,6 +64,7 @@ type Row = Record<string, any>;
 
 interface DbState {
   user_entitlements: Row[];
+  user_purchases: Row[];
   stripe_webhook_events: Row[];
   failures: { table: string; op: string }[];
   upserts: Row[];
@@ -71,6 +73,7 @@ interface DbState {
 
 const db: DbState = {
   user_entitlements: [],
+  user_purchases: [],
   stripe_webhook_events: [],
   failures: [],
   upserts: [],
@@ -88,9 +91,9 @@ function withId(row: Row): Row {
   return row.id ? row : { id: `ent_generated_${idCounter}`, ...row };
 }
 
-function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean }[]): boolean {
+function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean; isLike?: boolean }[]): boolean {
   return filters.every((filter) =>
-    filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
+    filter.isLike ? String(row[filter.column]).startsWith(filter.value.slice(0, -1)) : filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
   );
 }
 
@@ -186,11 +189,17 @@ const fakeSupabase = {
       op.filters.push({ column, value });
       return builder;
     };
+    builder.like = (column: string, value: string) => {
+      op.filters.push({ column, value, isLike: true });
+      return builder;
+    };
+    builder.ilike = (column: string, value: string) => builder.like(column, `${value}%`);
     builder.in = (column: string, value: any[]) => {
       op.filters.push({ column, value, isIn: true });
       return builder;
     };
     builder.limit = () => builder;
+    builder.order = () => builder;
     builder.maybeSingle = async () => {
       const { data, error } = executeQuery(table, op);
       return { data: Array.isArray(data) ? (data[0] ?? null) : (data ?? null), error };
@@ -308,8 +317,13 @@ function seedLifetimePurchaser() {
   return row;
 }
 
+/** The first row of an account: its own, or the one of a purchase (`<id>#...`). */
 function rowFor(clerkUserId: string): Row | undefined {
-  return db.user_entitlements.find((row) => row.clerk_user_id === clerkUserId);
+  return rowsFor(clerkUserId)[0];
+}
+
+function rowsFor(clerkUserId: string): Row[] {
+  return db.user_entitlements.filter((row) => row.clerk_user_id === clerkUserId || row.clerk_user_id.startsWith(`${clerkUserId}#`));
 }
 
 describe('zz-stripe: webhook entitlement lifecycle', () => {
@@ -317,6 +331,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
 
   beforeEach(async () => {
     db.user_entitlements = [];
+    db.user_purchases = [];
     db.stripe_webhook_events = [];
     db.failures = [];
     db.upserts = [];
@@ -406,10 +421,10 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ received: true });
 
-      const rows = db.user_entitlements.filter((r) => r.clerk_user_id === 'user_rebuild_buyer');
+      const rows = rowsFor('user_rebuild_buyer');
       expect(rows).toHaveLength(1);
       expect(rows[0]).toMatchObject({
-        clerk_user_id: 'user_rebuild_buyer',
+        clerk_user_id: 'user_rebuild_buyer#cs_rebuild_1',
         email: 'new.buyer@example.com',
         entitlements: { smartvideo_go: true },
         status: 'active',
@@ -431,7 +446,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       const second = await route.POST(makeRequest(checkoutSessionEvent('evt_idem_1')));
       expect(second.status).toBe(200);
 
-      const rows = db.user_entitlements.filter((r) => r.clerk_user_id === 'user_rebuild_buyer');
+      const rows = rowsFor('user_rebuild_buyer');
       expect(rows).toHaveLength(1);
       expect(rows[0].status).toBe('active');
       expect(db.stripe_webhook_events).toHaveLength(1);
@@ -474,7 +489,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       expect(db.stripe_webhook_events).toHaveLength(1);
     });
 
-    it('attaches the grant to the row already matched by email when no clerk id is present', async () => {
+    it('does not touch a row that merely carries the email when no clerk id is present: the purchase waits', async () => {
       db.user_entitlements.push({
         id: 'ent_existing_1',
         clerk_user_id: 'user_existing_purchaser',
@@ -492,10 +507,9 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
 
       expect(res.status).toBe(200);
       const rows = db.user_entitlements.filter((r) => r.email === 'new.buyer@example.com');
-      expect(rows).toHaveLength(1);
-      expect(rows[0].clerk_user_id).toBe('user_existing_purchaser');
-      expect(rows[0].status).toBe('active');
-      expect(rows[0].entitlements).toEqual({ founders: true, smartvideo_go: true });
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({ clerk_user_id: 'user_existing_purchaser', status: 'inactive', entitlements: { founders: true } });
+      expect(rows[1]).toMatchObject({ clerk_user_id: 'email:new.buyer@example.com#cs_rebuild_1', status: 'active', entitlements: { smartvideo_go: true } });
     });
 
     it('releases the idempotency claim when the grant fails so Stripe can retry', async () => {
@@ -674,7 +688,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
 
     it('customer.subscription.deleted revokes access', async () => {
       seedLifetimePurchaser();
-      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_1')));
+      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_1', { mode: 'subscription', subscription: 'sub_rebuild_1' })));
 
       const res = await route.POST(makeRequest(
         subscriptionEvent('evt_rebuild_sub_deleted', 'customer.subscription.deleted', 'canceled')
@@ -686,7 +700,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
     });
 
     it('customer.subscription.updated revokes only when the status is no longer active', async () => {
-      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_2')));
+      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_2', { mode: 'subscription', subscription: 'sub_rebuild_1' })));
 
       const stillActive = await route.POST(makeRequest(
         subscriptionEvent('evt_rebuild_sub_active', 'customer.subscription.updated', 'active')
@@ -702,7 +716,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
     });
 
     it('customer.subscription.updated keeps access while the subscription is trialing', async () => {
-      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_trial')));
+      await route.POST(makeRequest(checkoutSessionEvent('evt_grant_for_sub_trial', { mode: 'subscription', subscription: 'sub_rebuild_1' })));
 
       const trialing = await route.POST(makeRequest(
         subscriptionEvent('evt_rebuild_sub_trialing', 'customer.subscription.updated', 'trialing')
@@ -776,17 +790,20 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       expect(row?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
       expect(row?.status).toBe('active');
       expect(hasVideoOutreach(row!.entitlements as any, row!.status)).toBe(true);
-      expect(db.user_entitlements.filter((r) => r.clerk_user_id === 'user_rebuild_buyer')).toHaveLength(1);
+      expect(rowsFor('user_rebuild_buyer')).toHaveLength(1);
 
       const purchases = db.upserts.filter((u) => u.stripe_session_id === 'cs_rebuild_1');
       expect(purchases).toHaveLength(1);
       expect(purchases[0]).toMatchObject({ entitlement_key: 'go_viral_ai+video_outreach', stripe_price_id: PRICE_BUNDLE });
     });
 
-    it('keeps what the buyer already owns and adds the bundle on top', async () => {
+    it('keeps what the buyer already owns and adds the bundle next to it', async () => {
       db.user_entitlements.push({ id: 'ent_existing', clerk_user_id: 'user_rebuild_buyer', email: 'new.buyer@example.com', entitlements: { smartvideo_go: true, smartvideo_ai: true }, status: 'active', source: 'stripe' });
       await route.POST(makeRequest(bundleEvent('evt_bundle_2')));
-      expect(rowFor('user_rebuild_buyer')?.entitlements).toMatchObject({ smartvideo_go: true, smartvideo_ai: true, go_viral_ai: true, video_outreach: true });
+      expect(rowsFor('user_rebuild_buyer').map((r) => r.entitlements)).toEqual([
+        { smartvideo_go: true, smartvideo_ai: true },
+        { go_viral_ai: true, video_outreach: true },
+      ]);
     });
 
     it('a buyer with no account yet gets one email-keyed row holding every entitlement', async () => {
@@ -797,11 +814,11 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       expect(rows[0].entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
     });
 
-    it('a buyer matched by email gets every entitlement on their existing row', async () => {
+    it('a buyer whose email is on another row leaves that row alone and keeps every entitlement waiting', async () => {
       db.user_entitlements.push({ id: 'ent_by_email', clerk_user_id: 'user_by_email', email: 'new.buyer@example.com', entitlements: { smartvideo_go: true }, status: 'active', source: 'manual' });
       await route.POST(makeRequest(bundleEvent('evt_bundle_4', { metadata: {} })));
-      expect(rowFor('user_by_email')?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
-      expect(db.user_entitlements).toHaveLength(1);
+      expect(rowFor('user_by_email')?.entitlements).toEqual({ smartvideo_go: true });
+      expect(rowFor('email:new.buyer@example.com')?.entitlements).toEqual({ go_viral_ai: true, video_outreach: true });
     });
 
     it('a refund revokes the whole bundle, including Video Outreach', async () => {
@@ -829,7 +846,7 @@ describe('zz-stripe: webhook entitlement lifecycle', () => {
       const ev = subscriptionEvent('evt_sub_bundle', 'customer.subscription.created', 'active', { items: { data: [{ price: { id: 'price_sub_bundle' } }] } });
       const res = await route.POST(makeRequest(ev));
       expect(res.status).toBe(200);
-      expect(rowFor('user_sub')?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
+      expect(rowFor('user_sub#sub_rebuild_1')?.entitlements).toMatchObject({ go_viral_ai: true, video_outreach: true });
     });
   });
 });

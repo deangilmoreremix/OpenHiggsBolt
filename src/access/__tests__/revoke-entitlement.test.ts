@@ -18,9 +18,9 @@ interface DbState {
 
 const db: DbState = { user_entitlements: [], failures: [] };
 
-function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean }[]): boolean {
+function matchesFilters(row: Row, filters: { column: string; value: any; isIn?: boolean; isLike?: boolean }[]): boolean {
   return filters.every((filter) =>
-    filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
+    filter.isLike ? String(row[filter.column]).startsWith(filter.value.slice(0, -1)) : filter.isIn ? filter.value.includes(row[filter.column]) : row[filter.column] === filter.value
   );
 }
 
@@ -65,6 +65,11 @@ const fakeSupabase = {
       op.filters.push({ column, value });
       return builder;
     };
+    builder.like = (column: string, value: string) => {
+      op.filters.push({ column, value, isLike: true });
+      return builder;
+    };
+    builder.ilike = (column: string, value: string) => builder.like(column, `${value}%`);
     builder.in = (column: string, value: any[]) => {
       op.filters.push({ column, value, isIn: true });
       return builder;

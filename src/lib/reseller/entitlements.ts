@@ -1,5 +1,7 @@
 import { getSupabaseAdmin } from '@/lib/supabaseServer';
-import { grantEntitlement } from '@/access/resolveAccess';
+import { isQualifyingStatus } from '@/access/entitlements';
+import { accountIdOfRowKey, getAccountRow, grantEntitlement, isEmailOnlyClerkId } from '@/access/resolveAccess';
+import { grantGuestPurchase } from '@/lib/guestPurchase';
 import {
   getResellerPackage,
   isResellerEntitlementKey,
@@ -33,7 +35,8 @@ export type UpgradeEligibility =
     };
 
 export interface ApplyResellerPurchaseInput {
-  clerkUserId?: string | null;
+  /** The entitlement row the purchase goes to: the signed-in buyer's Clerk id, or a guest's email placeholder key. */
+  rowKey: string;
   email: string;
   packageId: ResellerPackageId;
   stripeSessionId?: string | null;
@@ -43,17 +46,17 @@ export interface ApplyResellerPurchaseInput {
 }
 
 export interface ApplyResellerPurchaseResult {
+  /** Null while the purchase waits for an account that verifies the email. */
   clerkUserId: string | null;
   packageId: ResellerPackageId;
   granted: ResellerEntitlementKey[];
   alreadyGranted: ResellerEntitlementKey[];
   purchaseRecorded: boolean;
   duplicatePurchase: boolean;
-  reason?: 'NO_USER';
 }
 
 export function isResellerStatusActive(status?: string | null): boolean {
-  return status === undefined || status === null || status === '' || status === 'active';
+  return isQualifyingStatus(status);
 }
 
 export function getResellerEntitlements(
@@ -135,26 +138,7 @@ function toResellerUserState(
 }
 
 export async function getResellerUserState(clerkUserId: string): Promise<ResellerUserState> {
-  const supabase = getSupabaseAdmin();
-  const { data } = await supabase
-    .from('user_entitlements')
-    .select('*')
-    .eq('clerk_user_id', clerkUserId)
-    .maybeSingle();
-
-  return toResellerUserState(clerkUserId, data || null);
-}
-
-export async function findClerkUserIdByEmail(email: string): Promise<string | null> {
-  const normalizedEmail = email.toLowerCase().trim();
-  const supabase = getSupabaseAdmin();
-  const { data } = await supabase
-    .from('user_entitlements')
-    .select('clerk_user_id')
-    .eq('email', normalizedEmail)
-    .maybeSingle();
-
-  return data?.clerk_user_id || null;
+  return toResellerUserState(clerkUserId, await getAccountRow(clerkUserId));
 }
 
 export async function applyResellerPurchase(
@@ -166,13 +150,9 @@ export async function applyResellerPurchase(
   }
 
   const normalizedEmail = input.email.toLowerCase().trim();
-  let clerkUserId = input.clerkUserId || null;
-  if (!clerkUserId) {
-    clerkUserId = await findClerkUserIdByEmail(normalizedEmail);
-  }
-
+  const supabase = getSupabaseAdmin();
   const result: ApplyResellerPurchaseResult = {
-    clerkUserId: clerkUserId || null,
+    clerkUserId: isEmailOnlyClerkId(input.rowKey) ? null : accountIdOfRowKey(input.rowKey),
     packageId: pkg.id,
     granted: [],
     alreadyGranted: [],
@@ -180,30 +160,36 @@ export async function applyResellerPurchase(
     duplicatePurchase: false,
   };
 
-  if (!clerkUserId) {
-    result.reason = 'NO_USER';
-    return result;
-  }
+  if (!isEmailOnlyClerkId(input.rowKey)) {
+    // Only what this row holds: a key held through another purchase must survive that purchase's refund.
+    const { data: row } = await supabase
+      .from('user_entitlements')
+      .select('*')
+      .eq('clerk_user_id', input.rowKey)
+      .maybeSingle();
+    const held = getResellerEntitlements(row);
 
-  const currentState = await getResellerUserState(clerkUserId);
-  const held = getResellerEntitlements(currentState);
+    for (const key of pkg.grantsEntitlements) {
+      if (held.includes(key)) {
+        result.alreadyGranted.push(key);
+        continue;
+      }
 
-  for (const key of pkg.grantsEntitlements) {
-    if (held.includes(key)) {
-      result.alreadyGranted.push(key);
-      continue;
+      await grantEntitlement(input.rowKey, normalizedEmail, key, 'stripe', {
+        stripe_customer_id: input.stripeCustomerId || undefined,
+        stripe_subscription_id: undefined,
+      });
+      result.granted.push(key);
     }
-
-    await grantEntitlement(clerkUserId, normalizedEmail, key, 'stripe', {
+  } else {
+    result.clerkUserId = await grantGuestPurchase(input.rowKey, normalizedEmail, [...pkg.grantsEntitlements], {
       stripe_customer_id: input.stripeCustomerId || undefined,
-      stripe_subscription_id: undefined,
     });
-    result.granted.push(key);
+    result.granted = [...pkg.grantsEntitlements];
   }
 
-  const supabase = getSupabaseAdmin();
   const { error } = await supabase.from('reseller_purchases').insert({
-    clerk_user_id: clerkUserId,
+    clerk_user_id: result.clerkUserId,
     email: normalizedEmail,
     package_id: pkg.id,
     entitlement_keys: pkg.grantsEntitlements,

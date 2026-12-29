@@ -88,6 +88,17 @@ describe('GET /api/media/remote', () => {
     expect((await callRoute(CDN_URL)).status).toBe(415)
   })
 
+  it('refuses a type a browser would open as a page on this site, and tells it not to guess', async () => {
+    for (const type of ['video/mp4, text/html', 'video/x+xml', 'image/svg+xml', 'text/html;video/mp4']) {
+      fetchMock.mockResolvedValue(new Response('<script>1</script>', { status: 200, headers: { 'content-type': type } }))
+      expect((await callRoute(CDN_URL)).status, type).toBe(415)
+    }
+    fetchMock.mockResolvedValue(new Response('abc', { status: 200, headers: { 'content-type': 'Video/MP4; codecs="avc1"' } }))
+    const ok = await callRoute(CDN_URL)
+    expect(ok.status).toBe(200)
+    expect(ok.headers.get('x-content-type-options')).toBe('nosniff')
+  })
+
   it('maps upstream 404 to 404', async () => {
     fetchMock.mockResolvedValue(new Response('nope', { status: 404 }))
     expect((await callRoute(CDN_URL)).status).toBe(404)
