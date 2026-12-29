@@ -59,6 +59,30 @@ const whiteLabel: Page = {
 };
 
 const pages = [...upgrades, whiteLabel];
+// December to Remember Sale: the live one-time Stripe payment links and their prices.
+const SALE: Record<string, [string, string]> = {
+  'go-viral': ['$49', 'https://buy.stripe.com/9B6eVcfBa3vW45TaUw5Rm1w'],
+  'video-outreach': ['$49', 'https://buy.stripe.com/eVq8wOdt2d6w59X1jW5Rm1x'],
+  smartwarmupai: ['$99', 'https://buy.stripe.com/6oU00ibkU6I88m96Eg5Rm1y'],
+  smartagentsdr: ['$99', 'https://buy.stripe.com/bJe28qdt25E4gSF6Eg5Rm1z'],
+  'ai-apps': ['$199', 'https://buy.stripe.com/aFabJ060A1nO45T9Qs5Rm1A'],
+  'white-label': ['$499', 'https://buy.stripe.com/aFabJ0ex66I859XgeQ5Rm1B'],
+};
+const REGULAR_PRICE = /\$\d|\ba year\b|yearly|monthly plan|per month|subscription|two packages/i;
+for (const p of pages) {
+  const [amount, href] = SALE[p.slug];
+  const label = p.slug === 'ai-apps' ? 'Apps + Training' : 'December sale';
+  p.prices = [{ label, price: amount, period: 'one time', href, cta: `Get it for ${amount}` }];
+  const included = p.slug === 'white-label' ? p.faqs.find((f) => f.q.startsWith('What is included')) : undefined;
+  p.faqs = [
+    { q: 'What does it cost?', a: `${p.name} is ${amount} one time in the December to Remember Sale.` },
+    ...(included ? [{ q: 'What is included?', a: included.a }] : []),
+    ...p.faqs.filter((f) => f !== included && !REGULAR_PRICE.test(`${f.q} ${f.a}`)),
+  ];
+}
+whiteLabel.intro = [`${WL.WHITE_LABEL_NAME} is ${SALE['white-label'][0]} one time in the December to Remember Sale. ${WL.WHITE_LABEL_COST_NOTE}`];
+whiteLabel.video.poster = '/upgrades/white-label/img/3.jpg';
+const CARDS: string[][] = JSON.parse(readFileSync(new URL('./upgrade-cards.json', import.meta.url), 'utf8'));
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const template = readFileSync(new URL('./template.html', import.meta.url), 'utf8');
 const dist = fileURLToPath(new URL('./dist/upgrades/', import.meta.url));
@@ -91,7 +115,7 @@ function shots(p: Page): Shot[] {
 /** The short demo of each upgrade, served by the app. White Label's is the personalization workflow it includes. */
 const DEMO: Record<string, string> = { 'go-viral': 'go-ai-viral', 'video-outreach': 'video-outreach', smartwarmupai: 'smartwarmupai', smartagentsdr: 'agentsdr', 'ai-apps': 'apps', 'white-label': 'personalization' };
 
-function render(p: Page, lengths: Record<string, string>): string {
+function render(p: Page): string {
   const shot = shots(p);
   const pick = (i: number) => shot[i % shot.length];
   const $ = cheerio.load(template);
@@ -135,8 +159,28 @@ function render(p: Page, lengths: Record<string, string>): string {
     $(el).html(items.map((item, k) => item + stars[k % 2]).join(''));
   });
   mq.find('.mq-link').attr('aria-label', `December to Remember Sale: ${p.name}. See the offer`);
-  // The exit popup lists the whole studio bundle, so it stays off the upgrade pages.
-  $('#bye').remove();
+  // The sale page's exit popup, same design, with this upgrade's own words and checkout link.
+  // Its list is built by the script from this page's offer table.
+  const bye = $('#bye');
+  if (bye.length !== 1) throw new Error('template changed: no exit popup');
+  const total = `<span data-total>${items.length}</span>`;
+  bye.find('#bye-d').html(`${esc(p.name)} is ${price.price} one time in the December to Remember Sale, with ${total} things inside. Leave without it and this is the list you leave behind.`);
+  bye.find('.bye-note').html(`<b>${price.price} one time</b>December to Remember Sale price for ${esc(p.name)}.`);
+  bye.find('.bye-sc').attr('aria-label', p.name);
+  bye.find('.bye-list').attr('aria-label', `What is in ${p.name}`);
+  bye.find('.bye-count b').html(`${total} things in ${esc(p.name)}`);
+  const tick = bye.find('.bye-watch li svg').first();
+  bye.find('.bye-watch ul').html([`${p.name} walkthrough`, `${p.name} short demo`].map((t) => `<li>${$.html(tick)}${esc(t)}</li>`).join(''));
+  bye.find('.bye-go').attr('href', price.href).attr('rel', 'noopener').text(price.cta);
+  $('script[src^="/sale/december-sale.js"]').attr('src', '/upgrades/bye.js');
+
+  // The other five upgrades, in the sale page's section, right after the offer card.
+  const others = CARDS.filter(([slug]) => slug !== p.slug);
+  if (others.length !== 5) throw new Error(`upgrade-cards.json does not list ${p.slug} once`);
+  const cards = others.map(([slug, name, video, thumb, what]) => `<div class="card"><div class="body" style="padding:0"><div class="vid" data-src="${video}" data-title="${esc(name)} walkthrough" role="button" tabindex="0" aria-label="Play: ${esc(name)} walkthrough"><img loading="lazy" src="${thumb}" alt="${esc(name)} walkthrough"><div class="play"><span>&#9654;</span></div><div class="cap">${esc(name)}</div></div></div><div class="body"><div class="eyebrow small-e">Sold separately</div><h3>${esc(name)}</h3><p class="muted">${esc(what)}</p><a class="btn" href="/upgrades/${slug}/">See ${esc(name)}</a></div></div>`).join('');
+  at(8).after(`<section id="upgrades"><div class="container"><div class="sec-c"><div class="eyebrow small-e">More upgrades</div><h2>Upgrades, <span class="mark">sold separately</span>.</h2><p class="muted">Each one is bought on its own. Press play, or open its page.</p></div><div class="cols c3" style="margin-top:28px">${cards}</div></div></section>`);
+  at(5).remove();
+  at(19).remove();
 
   // 0 hero
   at(0).find('.eyebrow').text(`${p.name} · December to Remember Sale`);
@@ -144,9 +188,11 @@ function render(p: Page, lengths: Record<string, string>): string {
   at(0).find('.sub').text(p.sub);
 
   // Menu labels for what this page holds
-  const menu: Record<string, string> = { '#vsl': 'Watch', '#studios': 'Upgrades', '#demos': 'More upgrades', '#made-free': 'Screens', '#models': 'Clips' };
+  const menu: Record<string, string> = { '#vsl': 'Watch', '#studios': 'Upgrades', '#made-free': 'Screens', '#models': 'Clips' };
   $('.nav-links a').each((i, el) => { const label = menu[$(el).attr('href') ?? '']; if (label) $(el).text(label); });
-  $('.ftr a[href="#studios"]').text('Upgrade walkthroughs');
+  $('a[href="#studios"]').attr('href', '#upgrades');
+  $('.ftr a[href="#upgrades"]').text('More upgrades');
+  $('a[href="#demos"]').remove();
 
   // 1 walkthrough video, with its chapters
   heading(at(1).find('h2'), 'Watch how it works,', 'start to finish', '.');
@@ -177,19 +223,6 @@ function render(p: Page, lengths: Record<string, string>): string {
   short4.find('.sec-c p').text(p.slug === 'white-label' ? 'The personalization workflow that comes with White Label: one video, made for each business.' : `A short demo of ${p.name}. It only loads when you press play.`);
   media(short4.find('.vid'), `${demo}.jpg`, `${p.name}: short demo`, `${demo}.mp4`);
   short4.find('.chaps').remove();
-
-  // 5 deep dives: one per upgrade
-  const dd = at(5);
-  dd.find('.sec-c .eyebrow').text('Upgrade walkthroughs');
-  heading(dd.find('h2'), 'Every upgrade,', 'start to finish', '.');
-  dd.find('.sec-c p').text(`${pages.length} recorded videos, one per upgrade. Pick one and press play. Nothing loads until you do.`);
-  dd.find('.ddfams').remove();
-  dd.find('.ddplayer .win span').text(p.name);
-  media(dd.find('.ddplayer .vid'), p.video.poster, `${p.name}: deep dive`, p.video.src);
-  dd.find('.ddname').text(p.name);
-  dd.find('.ddlen').text(lengths[p.slug]);
-  dd.find('.ddtag').text(p.sub);
-  dd.find('.ddlist').html([p, ...pages.filter((o) => o !== p)].map((o, i) => `<button type="button" class="${i ? '' : 'on'}" data-dd="${o.slug}" data-fam="Upgrade" data-src="${o.video.src}" data-poster="${o.video.poster}" data-title="${esc(o.name)}: deep dive" data-name="${esc(o.name)}" data-len="${lengths[o.slug]}"><img loading="lazy" alt="" src="${o.video.poster}"><span><b>${esc(o.name)}</b><small>Upgrade · ${lengths[o.slug]}</small></span></button>`).join(''));
 
   // 6 quick answer
   at(6).find('p').text(p.intro.join(' '));
@@ -273,7 +306,7 @@ function render(p: Page, lengths: Record<string, string>): string {
   get.find('h2 + p').text(p.sub);
   get.find('.hi').each((i, el) => { $(el).find('.hico').text(item(i).name[0]); $(el).find('b').text(item(i).name); $(el).find('p').text(item(i).text); });
   get.find('a[href="#offer"]').html('See the feature list &rarr;');
-  get.find('a[href="#studios"]').html('Watch the walkthroughs &rarr;');
+  get.find('a[href="#upgrades"]').html('See the other upgrades &rarr;');
   get.find('.nbok').text(`✓ ${items.length} things to explore.`);
   get.find('.frame .win span').text(p.name);
   media(get.find('.frame .vid'), pick(5).img, p.name);
@@ -310,13 +343,6 @@ function render(p: Page, lengths: Record<string, string>): string {
   const counts = [[items.length, 'features listed'], [p.groups.length, 'feature groups'], [p.steps.length, 'steps to a result'], [p.faqs.length, 'questions answered'], [p.prices.length, 'ways to buy']];
   at(18).find('.stats > div').each((i, el) => { $(el).find('b').text(String(counts[i][0])); $(el).find('span').text(String(counts[i][1])); });
 
-  // 19 the other upgrades
-  const other = at(19);
-  other.find('.eyebrow').text('More upgrades');
-  heading(other.find('h2'), 'See the other', 'upgrades', '.');
-  other.find('.sec-c p').text('Press play on any of them, or open its page.');
-  other.find('.demogrid').html(pages.filter((o) => o !== p).slice(0, 5).map((o) => `<div class="card"><div class="body" style="padding:0"><div class="vid" data-src="${o.video.src}" data-title="${esc(o.name)}" role="button" tabindex="0" aria-label="Play: ${esc(o.name)}"><img loading="lazy" src="${o.video.poster}" alt="${esc(o.name)}"><div class="play"><span>&#9654;</span></div><div class="cap">${esc(o.name)}</div></div></div><div class="body"><a class="ulink" href="/upgrades/${o.slug}/">${esc(o.name)} &rarr;</a></div></div>`).join(''));
-
   // 20 each part as its own clip
   const clips = at(20);
   clips.find('.eyebrow').text('Watch by part');
@@ -349,6 +375,7 @@ function render(p: Page, lengths: Record<string, string>): string {
   $('body').append(`<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-uptab]');if(!b)return;var s=b.closest('section'),id=b.getAttribute('data-uptab');s.querySelectorAll('.mftabs button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-uptab')===id)});s.querySelectorAll('[data-uppanel]').forEach(function(x){x.hidden=x.getAttribute('data-uppanel')!==id});if(b.classList.contains('mftile'))s.querySelector('.mf').scrollIntoView({behavior:'smooth'})});</script>`);
   // The sale page's inline script keeps a line of text per deep dive; give it this list's.
   const tags = JSON.stringify(Object.fromEntries(pages.map((o) => [o.slug, o.sub])));
+  if (!personalizes) $('a[href="#industries"]').remove();
   if (personalizes) {
     industries.find('.sec-c p').text(`Personalization is part of ${p.name}. Press the ✦ Personalize tab on any demo, add a website and a first name, and see them appear on it.`);
     $('#before-after').after(industries);
@@ -360,8 +387,7 @@ function render(p: Page, lengths: Record<string, string>): string {
 }
 
 for (const p of pages) mkdirSync(dist + p.slug, { recursive: true });
-const lengths = Object.fromEntries(pages.map((p) => [p.slug, clock(seconds(p))]));
-for (const p of pages) writeFileSync(`${dist}${p.slug}/index.html`, render(p, lengths));
+for (const p of pages) writeFileSync(`${dist}${p.slug}/index.html`, render(p));
 console.log(pages.map((p) => p.slug).join(' '));
 
 // Seconds at which each video shows its thumbnail (measured by matching frames). The script sets the
@@ -373,3 +399,16 @@ if(v.hasAttribute('data-thumb-start')){v.removeAttribute('data-start');v.removeA
 if(v.hasAttribute('data-start'))return;var i=v.querySelector('img');if(!i)return;var t=S[v.getAttribute('data-src')+'|'+i.getAttribute('src')];
 if(t){v.setAttribute('data-start',t);v.setAttribute('data-thumb-start','')}},true)})();
 `);
+
+// The sale page's popup script, adjusted for one upgrade: it counts features, remembers each page
+// separately, and its button goes to checkout.
+let bye = readFileSync(`${SITE}/sale/december-sale.js`, 'utf8');
+for (const [from, to] of [
+  ["var KEY = 'december-signoff-seen'", "var KEY = 'december-signoff-seen:' + location.pathname"],
+  ["(n === 1 ? ' studio' : ' studios')", "(n === 1 ? ' item' : ' items')"],
+  ["if (e.target.closest('.bye-go')) { e.preventDefault(); close(true); }", "if (e.target.closest('.bye-go')) return;"],
+]) {
+  if (!bye.includes(from)) throw new Error(`popup script changed: ${from}`);
+  bye = bye.replace(from, to);
+}
+writeFileSync(`${dist}bye.js`, bye);

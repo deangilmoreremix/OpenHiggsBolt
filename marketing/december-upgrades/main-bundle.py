@@ -3,6 +3,8 @@
 Run in the sale site's root: python3 main-bundle.py
 Rewrites index.html (adding an "Upgrades, sold separately" section) and writes vsl-v3/smartvideo-go-vsl-v37.mp4 (the walkthrough without the upgrade parts).
 """
+import json
+import pathlib
 import re
 import subprocess
 
@@ -56,22 +58,8 @@ end = h.index('</section>', start)
 h = h[:start] + re.sub(r'data-seek="([\d.]+)"', shift, h[start:end]) + h[end:]
 h = h.replace(OLD, NEW)
 h = h.replace('30+ studios in one place', f'{left} studios in one place')
-# the upgrades get their own section before the FAQ, marked as sold separately
-CARDS = [  # page, name, video, thumbnail, what it is
-    ('go-viral', 'GO-Viral', '/deep-dives/go-ai-viral.mp4', '/deep-dives/go-ai-viral.jpg',
-     'A feed of viral prompts and Seedance video prompts you can send straight to a studio, then personalize for a client.'),
-    ('video-outreach', 'Video Outreach', '/deep-dives/outreach.mp4', '/deep-dives/outreach.jpg',
-     'Record once, merge in each person\u2019s details and send a personalized video campaign from your own mailbox.'),
-    ('smartwarmupai', 'SmartWarmupAI', '/deep-dives/smartwarmupai.mp4', '/deep-dives/smartwarmupai.jpg',
-     'Warm up your mailboxes automatically, then watch deliverability, analytics and every campaign from one dashboard.'),
-    ('smartagentsdr', 'SmartAgentSDR', '/deep-dives/agentsdr.mp4', '/deep-dives/agentsdr.jpg',
-     'An AI sales rep: leads, email, LinkedIn and WhatsApp outreach, and an inbox where the AI drafts replies you approve.'),
-    ('ai-apps', 'AI Apps', '/deep-dives/apps.mp4', '/deep-dives/apps.jpg',
-     'A reseller collection of ready-made AI apps with full source code and setup guides, to rebrand and resell.'),
-    ('white-label', 'White Label', 'https://go.smartvid.app/white-label/smartvideo-go-white-label.mp4',
-     'https://go.smartvid.app/white-label/poster.jpg',
-     'Put your logo, name and domain on SmartVideo GO, then sell access or video services to your own customers.'),
-]
+# the upgrades get their own section right after the sale offer card, marked as sold separately
+CARDS = json.loads((pathlib.Path(__file__).parent / 'upgrade-cards.json').read_text(encoding='utf-8'))
 cards = ''.join(
     f'<div class="card"><div class="body" style="padding:0">'
     f'<div class="vid" data-src="{video}" data-title="{name} walkthrough" role="button" tabindex="0" aria-label="Play: {name} walkthrough">'
@@ -83,8 +71,8 @@ section = ('<section id="upgrades"><div class="container"><div class="sec-c"><di
            '<h2>Upgrades, <span class="mark">sold separately</span>.</h2>'
            '<p class="muted">These six are optional extras. None of them is included in the December to Remember Sale bundle.</p></div>'
            f'<div class="cols c3" style="margin-top:28px">{cards}</div></div></section>\n')
-h, n = re.subn(r'(?=<section id="faq")', lambda m: section, h)
-assert n == 1, 'FAQ section not found'
+h, n = re.subn(r'(?=<section id="how")', lambda m: section, h)
+assert n == 1, 'how-it-works section not found'
 open('index.html', 'w', encoding='utf-8').write(h)
 print(f'studios: {total} -> {left}; per group removed: {groups}')
 

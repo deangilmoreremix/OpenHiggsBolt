@@ -20,9 +20,9 @@ Every section is about that one upgrade. Screenshots and clips are cut from its 
 
 GO-Viral and White Label include personalization, so they also carry the sale page's industry demo gallery and its Personalize tab (`/assets/go-pz.js`).
 
-The logo and scrolling sale bar come from the sale page (`/brand/`, `/sale/`); the bar names the upgrade's own features. The sale page's exit popup is left out. On screens up to 700px wide the logo is the finished still image, not the animation.
+The logo and scrolling sale bar come from the sale page (`/brand/`, `/sale/`); the bar names the upgrade's own features. On screens up to 700px wide the logo is the finished still image, not the animation.
 
-The sale page's bundle offer does not include the upgrades: `marketing/december-upgrades/main-bundle.py` removes their videos, offer rows and scrolling-bar entry from the sale page and cuts them out of the 16-minute walkthrough. It adds an "Upgrades, sold separately" section before the FAQ, with a video, a short description and a link for each of the six.
+The sale page's bundle offer does not include the upgrades: `marketing/december-upgrades/main-bundle.py` removes their videos, offer rows and scrolling-bar entry from the sale page and cuts them out of the 16-minute walkthrough. It adds an "Upgrades, sold separately" section right after the sale offer card, with a video, a short description and a link for each of the six.
 
 Demo videos start at the moment their thumbnail shows: `thumb-starts.json` holds the times, served as `upgrades/thumb-start.js`, which the sale page loads too. Chapter clips take their thumbnail from the clip's opening instead. After changing a thumbnail or video, measure its time again.
 
@@ -34,3 +34,5 @@ The sale site's `/assets/site.css`, `site.js`, logo script and `/deep-dives/` vi
 
 ## How to test
 `npm i --no-package-lock` in `marketing/december-upgrades`, then `SITE_DIR=<local copy of the sale site> npx tsx marketing/december-upgrades/build.ts`, then commit `dist/` with `git add -f` and copy it onto the sale site. Open each page, play its video and check phone width.
+
+Each upgrade page has the sale page's exit popup (its own feature list, price and checkout link) and, after its offer card, the other five upgrades as "sold separately" cards (`upgrade-cards.json`). Prices and checkout links are the one-time December to Remember Sale Stripe payment links, set in `SALE` in `build.ts`.
