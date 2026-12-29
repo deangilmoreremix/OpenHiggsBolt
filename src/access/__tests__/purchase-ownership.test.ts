@@ -1011,6 +1011,23 @@ describe('a refund that arrives while a purchase is being claimed', () => {
     expect((await access('user_1')).viral).toBe(false)
   })
 
+  it('asks Stripe to send it again when the claim finishes after the ledger was read', async () => {
+    const bought = await buy('price_viral', VICTIM)
+    const [held] = waiting(VICTIM)
+    let moved = false
+    h.fail = (table, op) => {
+      if (table === 'user_entitlements' && op === 'select' && !moved) {
+        moved = true
+        held.clerk_user_id = h.db.user_purchases[0].clerk_user_id = `user_1#${held.id}`
+      }
+      return false
+    }
+    expect(await refund(bought, VICTIM)).toBe(500)
+    h.fail = null
+    expect(await refund(bought, VICTIM)).toBe(200)
+    expect(held.status).toBe('inactive')
+  })
+
   it('asks Stripe to send it again when the row moves before it can be ended', async () => {
     const { bought, held } = await midClaim()
     let reads = 0

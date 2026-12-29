@@ -572,6 +572,13 @@ async function handleRefundLike(
     }
   }
   if (rowKeys.length === 0) {
+    // A claim can move the purchase between reading the ledger and looking for its row. Then this was not a real miss.
+    if (listed) {
+      const keys = (rows: LedgerPurchase[]) => rows.map((row) => row.clerk_user_id || '').sort().join();
+      if (keys(await ledger('stripe_payment_intent_id', paymentIntentId)) !== keys(purchases)) {
+        throw new Error('Purchase moved while it was being looked up');
+      }
+    }
     console.warn(`[stripe webhook] no entitlement row matched ${reason}:`, object.id);
     return false;
   }
