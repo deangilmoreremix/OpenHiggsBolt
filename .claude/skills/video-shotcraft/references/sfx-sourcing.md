@@ -1,5 +1,7 @@
 # Freesound 音效选材
 
+> **默认关闭（商用未获授权）：** Freesound 的 API 条款只允许非商业免费使用，商用需与 Freesound 书面协议。未设置 `FREESOUND_COMMERCIAL_ENABLED=1` 时 `sfx-source.py search/get` 不发任何请求，并输出 "Freesound is disabled: no commercial agreement"；改用自带音效库或用户提供的音源。见 `docs/freesound-terms-finding.md`。
+
 新制作与换音直接从 [Freesound](https://freesound.org) 获取 SFX，不再使用共享本地音效库。
 用户指定的音源仍优先。BGM 沿用独立选曲流程，见 [sound-design.md](sound-design.md) §2。
 本模块负责选材、下载与来源记录；钉帧、混音、输出偏移补偿继续按 sound-design 执行。

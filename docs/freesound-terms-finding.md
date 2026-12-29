@@ -34,16 +34,29 @@ Read on 2026-12-29 with WebFetch (the tool returns short excerpts from a small m
 
 Re-hosting: the API terms restrict full copies and replicating Freesound; "limited intermediate copies ... only as necessary" is allowed. Nothing read allows a product to store Freesound files for its own library. Downloading the original file needs OAuth2 as the signed-in Freesound user, so every end user would need a Freesound account; per-end-user API keys are not required by any page read, but the one-key-per-Application wording leaves a bring-your-own-key design unresolved.
 
-## What the repo does today (unchanged by this change)
+## What the repo does (every Freesound path, reviewed 2026-12-29)
 
-- `apps/video-outreach/src/lib/outreach/audio/audioSearch.js`: `PROVIDERS.freesound = { enabled: false, needsKey: true, reason: 'Needs an agreement with Freesound for commercial use of its API.' }`. No request is made. Freesound-hosted Openverse results are dropped (`fromOpenverseAudio`, and `excluded_source=freesound` on the request).
-- `docs/video-outreach/IMPLEMENTATION.md` (VO-07): "Freesound stays disabled until its API terms are authorised."
-- remix-new-editor mirrors this (`src/lib/outreach/audio/audioSearch.js`, `docs/vo-06-rne-parity.md`, `docs/slices/freesound.md`).
+One switch, **`FREESOUND_COMMERCIAL_ENABLED`**, default OFF (unset, empty, `0`, `false`, `no` = off; `1`, `true`, `yes`, `on` = on), read from the process environment. Set it only once a written commercial agreement with Freesound exists. A stored `FREESOUND_API_KEY` alone no longer makes any request.
 
-The repo already matches the published terms. Nothing more is safe to build.
+| # | Path | What it does | Before | Now |
+|---|---|---|---|---|
+| 1 | `apps/video-outreach/src/lib/outreach/audio/audioSearch.js` | Outreach audio picker provider; drops Freesound-hosted Openverse hits | `PROVIDERS.freesound.enabled = false` | Unchanged (its own code constant; the env var does not enable it). `netlify/functions/openverse.mjs` still always excludes `freesound`. |
+| 2 | `app/api/motion-studio/sfx/route.ts` + `src/server/freesound.ts` (Motion Director, on by default for every new film) | Reads freesound.org search and sound pages (no API key), copies the HQ preview into the public `uploads` bucket | Ran for any signed-in customer | Gated. Off: after the sign-in check the route answers `403 { error: "Freesound is disabled: no commercial agreement.", code: "FREESOUND_DISABLED" }` with no request to Freesound and no storage access. The film client stops asking after the first refusal, keeps the bundled sounds and says so in the chat. Reading the pages without the API does not change the position for a paid product, so it uses the same switch. On: unchanged (CC0, or CC BY with credit; licence confirmed on the sound page; `pageUrl`, `license`, `licenseUrl` and credit lines kept). |
+| 3 | `apps/openchatcut/server/plugins/stock.ts` (`/api/stock-search`, agent tool `search_stock_media`, audio/music) | Freesound API search with the key as `token` | Ran whenever a key was set | Gated: off = no request, the warning `Freesound is disabled: no commercial agreement. ...` and `configured:false` for audio-only searches; Pexels/Pixabay/Unsplash unaffected. On: same request and result fields (creator, sound name). |
+| 4 | `apps/openchatcut/server/key-probes.ts` page `stock/freesound` | "Test connection" for the key (one real request) | Ran when a key was entered | Gated (`freesoundProbeBlock`): off = `{ ok:false, message }`, no request. |
+| 5 | `.claude/skills/video-shotcraft/assets/scripts/sfx-source.py` (skill script; `search`, `get`) | Scrapes freesound.org pages and downloads previews for a film project | Ran when an agent called it | Gated in `request()`: off = `sfx-source: Freesound is disabled: no commercial agreement. ...`, exit 1, no network. `analyze` (local) unchanged. |
+| 6 | Key/capability plumbing (`keystore*.ts`, `settingsSchema.ts`, `capabilities.ts`, vendor icon, tool schema text) and `LibraryPanel.tsx` link | Store a key, show a routing tag, link to a CC0-filtered Freesound website search | n/a | No request from these; left as is. Searches an agent then runs return the disabled message. |
+
+Any credit line written once the switch is on must include the creator, the sound page and a link to the licence's own page (not only the licence name). The desktop app copies the switch from `.env.local` through `PROCESS_ENV_SETTING_NAMES`, outside the keystore.
+
+Openverse (`netlify/functions/openverse.mjs`, `openverseMedia.ts`) and Wikimedia Commons are unchanged. No other provider was added.
+
+Attribution and licence links are unchanged on every path that returns them (path 2 keeps `pageUrl`, `license`, `licenseUrl` and the film credit lines; path 3 returns creator and sound name only, with no licence or page link field, which must be fixed, with CC BY-NC dropped, before the switch is turned on for a paid deployment).
+
+Tests: `tests/motion-studio-sfx.vitest.test.ts` (off by default makes no request, signed-out still 401, switch on restores the sourcing), `src/apps/motion-director/__tests__/freesound.test.ts` (client stops after a refusal), `apps/openchatcut/server/plugins/stock.verify.ts`, `.claude/skills/video-shotcraft/assets/scripts/test_sfx_source.py`. Not run here: `useFilmDirector.test.tsx` (needs workspace aliases absent from the sparse checkout used) and `key-probes.ts` `runProbe` itself (the pure `freesoundProbeBlock` it calls is tested).
 
 ## Owner action needed
 
 1. Contact Freesound through https://freesound.org/contact/ (UPF is the party named in the terms) and ask for a written commercial API agreement for smartvid.app covering: search plus preview playback in a paid editor, storing or caching previews/downloads for a customer's finished video, request volume, whether one application key (server side) is acceptable or each user must log in with OAuth2, and the credit format Freesound wants.
-2. Until a written yes exists, leave `PROVIDERS.freesound.enabled = false`. Do not apply for or use a free key for this product.
-3. If approved: build a CC0 plus CC BY filter (never CC BY-NC) and a credit line per sound, with tests, behind the existing flag.
+2. Until a written yes exists, leave `FREESOUND_COMMERCIAL_ENABLED` unset and `PROVIDERS.freesound.enabled = false`. Do not apply for or use a free key for this product.
+3. If approved: set `FREESOUND_COMMERCIAL_ENABLED=1` where the agreement applies, then build a CC0 plus CC BY filter (never CC BY-NC) and a credit line per sound, with tests, behind the existing flag.

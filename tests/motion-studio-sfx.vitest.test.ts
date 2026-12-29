@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
-import { keepResults, licenseAllowed, licenseCode, parseDetail, parseSearch, previewOf, searchUrl } from '@/src/server/freesound'
+import { FREESOUND_DISABLED_MESSAGE, isFreesoundCommercialEnabled, keepResults, licenseAllowed, licenseCode, parseDetail, parseSearch, previewOf, searchUrl } from '@/src/server/freesound'
 
 /** Freesound sourcing (upstream sfx-source.py) and /api/motion-studio/sfx, with Clerk, freesound.org and Supabase mocked. */
 
@@ -55,6 +55,8 @@ let detailHtml = DETAIL
 
 beforeEach(() => {
   vi.resetModules()
+  // Freesound is off by default (no commercial agreement); the tests below that exercise the sourcing turn it on.
+  vi.stubEnv('FREESOUND_COMMERCIAL_ENABLED', '1')
   userId = 'user_1'
   fetched.length = 0
   detailHtml = DETAIL
@@ -84,11 +86,36 @@ beforeEach(() => {
 
 afterEach(() => {
   globalThis.fetch = realFetch
+  vi.unstubAllEnvs()
 })
 
 const post = (body: unknown) =>
   new NextRequest(new URL('http://localhost/api/motion-studio/sfx'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
 const load = () => import('@/app/api/motion-studio/sfx/route')
+
+describe('POST /api/motion-studio/sfx without the commercial switch', () => {
+  it('is off by default and for falsey values', () => {
+    expect(isFreesoundCommercialEnabled({})).toBe(false)
+    for (const v of ['', '0', 'false', 'no']) expect(isFreesoundCommercialEnabled({ FREESOUND_COMMERCIAL_ENABLED: v })).toBe(false)
+    for (const v of ['1', 'true', 'YES', 'on']) expect(isFreesoundCommercialEnabled({ FREESOUND_COMMERCIAL_ENABLED: v })).toBe(true)
+  })
+
+  it('makes no request to Freesound or storage and says why', async () => {
+    vi.stubEnv('FREESOUND_COMMERCIAL_ENABLED', '')
+    const res = await (await load()).POST(post({ query: 'whoosh swish', maxDuration: 2 }))
+    expect(res.status).toBe(403)
+    expect(await res.json()).toEqual({ error: FREESOUND_DISABLED_MESSAGE, code: 'FREESOUND_DISABLED' })
+    expect(fetched).toEqual([])
+    expect(list).not.toHaveBeenCalled()
+    expect(upload).not.toHaveBeenCalled()
+  })
+
+  it('still refuses a signed-out caller first', async () => {
+    vi.stubEnv('FREESOUND_COMMERCIAL_ENABLED', '')
+    userId = null
+    expect((await (await load()).POST(post({ query: 'whoosh' }))).status).toBe(401)
+  })
+})
 
 describe('POST /api/motion-studio/sfx', () => {
   it('refuses a signed-out caller and odd search words', async () => {
