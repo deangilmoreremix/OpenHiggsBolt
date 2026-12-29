@@ -21,6 +21,7 @@ Taken from the GitHub pull request records (`merge_commit_sha`, `merged_at`) whe
 | VO-10 slice B approved business variables and approval history | 537 | `06fea344dc47e4e44859ee7aec38321254e49137` | none recorded here | |
 | VO-10 slice A batch reliability | 539 | `ad27e10e0323bfa608c00af5109c77416abb413e` | 694 (port of VO-10 slices A and B to `develop`) | `608f9d52dd7480b42406dd443592b1d317655207` |
 | VO-10 slice D2 honest engagement analytics | 541 | `ae6cc9ec115f6d81f20329fed2c1260c9dd8b089` | none recorded here | |
+| VO-10 Not measured on every surface | 569 (open, not merged when written) | pending | RNE twin: 709 (not merged) | |
 | VO-10 slice C thumbnails on personal pages, draft pages review and sharing | 543 | `17c8c33844a35e40a495538794e4e1401ba9c5d0` | none recorded here | |
 | VO-10 slice D1 Lead Finder follows the OpenStreetMap usage policies | 544 | `992436fd161865c8ce0b832d86e79ca04493a3a1` | none recorded here | |
 
@@ -932,7 +933,7 @@ Reading: the 272 s vs 54 s figure in the earlier run was not reproduced; the ste
 
 ## VO-10 Not measured everywhere (OHB)
 
-Branch `feat/vo-10-ohb-not-measured`. One rule for "unloaded or unavailable analytics" on every campaign and prospect surface, ported from the remix-new-editor twin (RNE PR 709, branch `feat/vo-10-rne-analytics-honesty`, not merged when this was written) and adapted to the OHB code. No new report, dashboard, dependency, migration or paid call.
+Branch `feat/vo-10-ohb-not-measured`, OHB pull request 569 against `main`. One rule for "unloaded or unavailable analytics" on every campaign and prospect surface, ported from the remix-new-editor twin (RNE PR 709, branch `feat/vo-10-rne-analytics-honesty`, not merged when this was written) and adapted to the OHB code. No new report, dashboard, dependency, migration or paid call.
 
 The rule (`apps/video-outreach/src/lib/outreach/campaignStats.js`): `isMeasured(v)` is true only for a finite number (0 included); null, undefined, "", NaN, text and booleans are not measured. `NOT_MEASURED = 'Not measured'` is the only display text; `measuredText(v)` shows a measured number or that text. `summarizeLoaded(rows)` is null when a campaign's stats did not load (a loaded empty list is a real zero). `combineMeasured(list)` sums only the measured campaigns and says how many (`measuredCampaigns` of `totalCampaigns`); none measured gives null numbers. `ownGet`/`dataMap` read and build maps keyed by data (own keys only). A rate with no denominator keeps its own "— (0 of 0)". CSV: blank cell = not measured, digit 0 = measured zero.
 
