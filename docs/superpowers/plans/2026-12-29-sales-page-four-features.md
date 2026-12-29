@@ -7,16 +7,16 @@
 
 ## Goal
 
-Show how much is in the application by giving four things their own chapter: Video Outreach and its pages, Personalized Thumbnails, the Personalization Modal, and free creation and rendering on your computer. Today the page has no chapter for any of them (thumbnails are not mentioned at all).
+Show how much is in the application by giving four things their own chapter: Video Pages, Personalized Thumbnails, the Personalization Modal, and free creation and rendering on your computer. Today the page has no chapter for any of them (thumbnails are not mentioned at all).
 
 ## Decisions needed first
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | Video Outreach is an upgrade sold separately (`video_outreach`). Show it as included, or as an upgrade? | Full chapter with an "Optional upgrade" badge and its own buy button. |
-| 2 | Which preview is the base? A newer one, `agent-6b33d4ffd3b44cd2b2` (sale pricing), was made after the linked one. They have not been compared. | Compare both, then build on the one holding everything you want to keep. |
-| 3 | What moves in the animated windows? | Hybrid (below). |
-| 4 | Video Pages: no purchase check was found in its main API. Is it part of the base offer? | Confirm before labelling it "included". |
+| 1 | Which preview is the base? A newer one, `agent-6b33d4ffd3b44cd2b2` (sale pricing), was made after the linked one. They have not been compared. | Compare both, then build on the one holding everything you want to keep. |
+| 2 | What moves in the animated windows? | Hybrid (below). |
+
+Video Pages is shown as part of the offer. It is a different product from Video Outreach, which gets no chapter here and stays in the upgrade cards. No separate purchase check was found for Video Pages (sign-in only).
 
 ### Approaches for the animations
 - **A. Hand-built HTML/CSS mock windows** (what clipy does). Light and sharp, but can drift from the real product.
@@ -29,7 +29,7 @@ After "How to personalize a video, step by step", in this order:
 1. Personalization Modal (the core)
 2. Free on your computer
 3. Personalized Thumbnails
-4. Video Outreach and Video Pages (upgrade)
+4. Video Pages
 
 Add nav links for the four. The page is already about 28,700px tall, so move the "Endless ways" count tiles into chapter 1 and shorten the before/after gallery to its first 12 pairs plus "load more".
 
@@ -38,7 +38,7 @@ Add nav links for the four. The page is already about 28,700px tall, so move the
 2. Animated demo window with step tabs; visitor can click to take over.
 3. Three numbered step cards on a dotted path.
 4. Feature cards grouped as listed below, each with a short loop or still.
-5. "What you need" line (browser, own API key, upgrade).
+5. "What you need" line (browser, own API key).
 6. Button.
 
 ## Chapter 1: Personalization Modal
@@ -81,18 +81,22 @@ Add nav links for the four. The page is already about 28,700px tall, so move the
 
 **Do not say:** higher clicks or opens, AI picks the template, designs sync across devices, it sends the email.
 
-## Chapter 4: Video Outreach and Video Pages (upgrade)
-**Headline:** "Record once. Every prospect gets their own video and page."
-**Demo:** record, a prospect list fills, their website appears behind the presenter, a personal page publishes, a view notice pops.
+## Chapter 4: Video Pages
+**Headline:** "Turn any video into a page that asks for the next step."
+**Demo:** a finished video, "Add to Video Page", a design picked, brand colours and words filling in, publish, a lead arriving.
 
-- **Record and edit:** camera/screen, teleprompter, noise reduction, backgrounds, trim and silence removal, captions, free music.
-- **Personalize per prospect:** CSV import, website research you approve, their site behind you (4 layouts), spoken greeting by name, record-the-name, on-video text and logo.
-- **Generate and share:** batch with pause and retry (up to 500 per campaign), personal page and link, copy to Gmail/Outlook/LinkedIn, mail-merge CSV, QR.
-- **Follow up:** views, watch time, button clicks, follow-up ranking.
-- **Video Pages:** 70+ designs with a visual editor, build from a website, timed buttons and forms, lead forms and inbox, video replies, analytics and A/B, MailerLite and webhooks.
-- **Own key required:** cloned and stock voices, lip-sync, AI writing.
+- **Start:** "Add to Video Page" on any studio result; pick a video or picture.
+- **Designs:** 70+ (including video sales letters), visual drag-and-edit editor, saved sections and your own templates.
+- **Build from a website:** reads the business, you approve the facts, three suggested designs, brand colours, fonts and logo (beta).
+- **Sections:** forms, pricing, calculator, countdown, FAQ, gallery, offers, testimonials, proposal acceptance.
+- **Interactive video:** timed buttons, hotspots, questions, chapters and end screens on a visual timeline (beta); YouTube, Vimeo and Wistia embeds.
+- **Leads:** multi-step forms with conditional fields, lead inbox, rule-based scoring, webhook and email delivery, visitor video replies.
+- **Personal links:** one link per contact from a CSV, with revoke.
+- **Publish and measure:** link name, search and social preview, embed code, QR, analytics, A/B tests, heat maps (beta), MailerLite.
+- **Own key required:** AI rewrite (OpenAI). MailerLite needs its own key.
 
-**Do not say:** it sends emails or LinkedIn messages, unlimited prospects, fixes eye contact, finds verified leads, proven conversions, legal e-signature, HubSpot or GoHighLevel integration.
+**Before claiming:** the repository's feature matrix marks many of these partial, including watch-time analytics and scheduled, private or expiring links. Nothing in it is verified end to end on production.
+**Do not say:** proven conversions, legal e-signature, HubSpot or GoHighLevel integration, AI picks your design, secure private pages.
 
 ## Motion kit (matching clipy)
 
@@ -113,11 +117,11 @@ Reduced motion shows each demo's final state. The page already has a pause contr
 ## Work, in order
 
 1. **Get the source.** The page is not in this repository. Confirm where it is edited (the Netlify Agent Runner history suggests there) and settle decision 2.
-2. **Prove the claims live** with the QA test accounts, without paid generation: signed-out render, the 4 modal steps, a free thumbnail with GIF export, an outreach draft and page. Anything that fails comes off the copy or is marked beta.
+2. **Prove the claims live** with the QA test accounts, without paid generation: signed-out render, the 4 modal steps, a free thumbnail with GIF export, a Video Page from design pick to lead. Anything that fails comes off the copy or is marked beta.
 3. **Capture loops and stills** from that run, using demo data only.
 4. **Build the motion kit and chapter template**, then chapter 1. Review it on a draft deploy before building the rest.
 5. **Build chapters 2 to 4.**
-6. **Fix existing problems:** the numbers in "What is actually on this page?" are nearly invisible; step 3 of "In three shifts" implies outreach is in the bundle; check "no sign-up, no upload to a server" and "same panel as on go.smartvid.app".
+6. **Fix existing problems:** the numbers in "What is actually on this page?" are nearly invisible; step 3 of "In three shifts" says "from your own mailbox", which belongs to the separately sold Video Outreach; check "no sign-up, no upload to a server" and "same panel as on go.smartvid.app".
 7. **Check:** desktop and 390px phone screenshots, reduced motion, page weight, links, and every line of copy against the "Do not say" lists.
 8. **Publish only after your approval.**
 
