@@ -283,12 +283,12 @@ export function droppedClips({ contacts = [], onlyIds = null, links = [], clips 
  * Counts are upper bounds: greetings and lip-sync clips already saved are reused for free, repeated names are voiced once.
  * @param {{ prospects:number, speech?:number, lipsync?:number, localVoice?:boolean }} o  speech / lipsync = paid requests still needed
  */
-export function everyoneCostText({ prospects = 0, speech = 0, lipsync = 0, localVoice = false } = {}) {
+export function everyoneCostText({ prospects = 0, speech = 0, lipsync = 0, localVoice = false } = {}, verb = 'Regenerate all') {
   const parts = [];
   if (speech && !localVoice) parts.push(`up to ${speech} paid speech request${speech === 1 ? '' : 's'} on your MuAPI key`);
   if (lipsync) parts.push(`up to ${lipsync} paid lip-sync video request${lipsync === 1 ? '' : 's'} (about $0.05 each, about a minute each, 3 at a time)`);
   const cost = parts.length ? `This makes ${parts.join(' and ')}.` : 'Nothing paid is needed: everything is already saved.';
-  return `Regenerate all ${prospects} prospect${prospects === 1 ? '' : 's'}? ${cost} Greetings and clips already saved are reused for free. Continue?`;
+  return `${verb} ${prospects} prospect${prospects === 1 ? '' : 's'}? ${cost} Greetings and clips already saved are reused for free. Continue?`;
 }
 
 /**

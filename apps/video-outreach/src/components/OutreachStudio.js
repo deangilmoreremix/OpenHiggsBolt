@@ -52,7 +52,7 @@ import { voicedContacts as voicedContactsOf, eligibleClips, ineligibleClips, pub
 import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
 import { planAddContacts, buildReview } from '../lib/outreach/campaignReview.js';
-import { failedProspects, retryPlan, regeneratePlan, mergeRetriedLinks, retryCostMessage, retryAllPlan, retryAllCostMessage } from '../lib/outreach/prospectRetry.js';
+import { failedProspects, retryPlan, regeneratePlan, mergeRetriedLinks, retryCostMessage, retryAllPlan, retryAllCostMessage, lipsyncPayIds } from '../lib/outreach/prospectRetry.js';
 import {
   generationScope, summarizeReasons, newBatch, restartItems, setStep as batchSetStep, setState as batchSetState, rowState, rowText, batchCounts, pendingIds, scopeIds, isResumable, interrupted,
   saveBatch, loadBatch, clearBatch, voiceEach, carryVariants, publishedVariantsOf, needsSpeechRequest, createDoneFlusher, scopeContacts, subsetNeedsSnapshot, composedFailed, droppedClips, everyoneCostText, lipsyncRebuildPlan,
@@ -386,7 +386,13 @@ export function OutreachStudio() {
       modal.open();
     },
     upload: (file) => uploadToStorage(file, { kind: 'recording' }),
-    publish: () => generateCampaign({ confirmed: true }),
+    // "Publish again" runs the whole campaign through the caches: ask what is paid first (confirmed:true skips the run's own question).
+    publish: async () => {
+      let ask = null;
+      try { const est = await everyoneEstimate(); if (est.speech || est.lipsync) ask = everyoneCostText(est, 'Publish again for'); } catch { ask = 'Publish again for every prospect? Greetings and clips already saved are reused for free; new ones are paid requests on your MuAPI key. Continue?'; }
+      if (ask && !window.confirm(ask)) return false;
+      return generateCampaign({ confirmed: true });
+    },
     openingPause: () => openingPause,
   });
   // Campaign tiers (Prospects step) and the campaign-wide review (Generate step). Decisions are saved inside each prospect's research record (draft.research[id].review).
@@ -1415,7 +1421,7 @@ export function OutreachStudio() {
     for (const p of all.plans) states[p.contactId] = await singleRunState(p);
     const ask = retryAllCostMessage(all.plans, states, { localVoice: draft.voice.mode === 'local' });
     if (ask && !window.confirm(ask)) return;
-    await generateCampaign({ confirmed: true, only: all.only, payLipsync: all.lipsync });
+    await generateCampaign({ confirmed: true, only: all.only, payLipsync: all.lipsyncIds });
   }
 
   // Try ONE prospect again, on its own: their website is captured again (free), their greeting voiced again and/or their lip-sync made again
@@ -3442,7 +3448,7 @@ export function OutreachStudio() {
           draft, variants, upload: uploadToStorage, signal: abort.signal, cache: draft.lipsyncCache,
           lipSync: ({ video_url, audio_url, signal }) => muapi.processLipSync({ model: LIPSYNC_MODEL, video_url, audio_url }, signal),
           // A subset run pays for lip-sync only for its own prospects (a single-prospect run only when asked and confirmed); everyone else only reuses saved clips.
-          only: onlyIds && !rebuildAll ? (scope.mode === 'only' && !payLipsync ? [] : scope.ids) : null, // rebuildAll: the window changed and the person agreed to remake everyone's clips
+          only: onlyIds && !rebuildAll ? lipsyncPayIds(scope, payLipsync) ?? scope.ids : null, // rebuildAll: the window changed and the person agreed to remake everyone's clips
           beforeJob: () => holdIfPaused(),
           onContact: ({ contactIds, status, error }) => { if (status === 'done') persist(); contactIds.forEach((id) => stepOf(id, 'lipsync', status, error)); }, // a paid clip is saved with the draft the moment it exists, before it is recorded as done
           deps: {

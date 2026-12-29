@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { generationScope, newBatch, restartItems, setStep, everyoneCostText, lipsyncRebuildPlan, carryVariants, windowChanged, droppedClips } from '@vo/lib/outreach/batchRun.js';
 import { lipsyncContacts, introSeconds, paidJobCount, clipKey, everyoneLipsyncUpperBound } from '@vo/lib/outreach/lipsync.js';
 import { siteKey } from '@vo/lib/outreach/draft.js';
-import { retryAllPlan, retryAllCostMessage, failedProspects } from '@vo/lib/outreach/prospectRetry.js';
+import { retryAllPlan, retryAllCostMessage, failedProspects, lipsyncPayIds } from '@vo/lib/outreach/prospectRetry.js';
 
 // SYNTHETIC contacts. Nothing here calls a service.
 const people = (n) => Array.from({ length: n }, (_, i) => ({ id: `c${i}`, firstName: `P${i}`, company: `Co${i}`, website: `https://co${i}.test` }));
@@ -48,7 +48,52 @@ describe('gap 2: "Try all the failed ones again" retries only the failed prospec
     expect(m).toBeTruthy();
     expect(m[0]).toMatch(/retryFailedProspects\(\)/);
     expect(m[0]).not.toMatch(/only: null/);
-    expect(studio).toMatch(/generateCampaign\(\{ confirmed: true, only: all\.only, payLipsync: all\.lipsync \}\)/);
+    expect(studio).toMatch(/generateCampaign\(\{ confirmed: true, only: all\.only, payLipsync: all\.lipsyncIds }\)/);
+  });
+});
+
+describe('gap 2b: the paid lip-sync of "Try all the failed ones again" is authorized per prospect, for exactly what the question quoted', () => {
+  // c0: only its website failed, its greeting is saved but its lip-sync clip is not. c1: its lip-sync failed (paid retry).
+  const draft = {
+    kind: 'greeting', greeting: 'Hi {{firstName}}', voice: { lipsync: true, fallbackDuration: 1 }, background: { mode: 'website' }, contacts: people(3),
+    video: { url: 'https://cdn.test/v.mp4', duration: 20 },
+    siteErrors: { [siteKey('https://co0.test')]: 'blocked' }, campaign: { links: [{ contactId: 'c1', name: 'P1', lipsyncError: 'timeout' }] },
+  };
+  const variants = { c0: { url: 'a0', duration: 1.6 }, c1: { url: 'a1', duration: 1.6 }, c2: { url: 'a2', duration: 1.6 } };
+  it('the question quotes one lip-sync request and no more than one is made', async () => {
+    const all = retryAllPlan(draft);
+    expect(all.plans.map((p) => [p.contactId, p.lipsync])).toEqual([['c0', false], ['c1', true]]);
+    const cache = { [clipKey(draft.video.url, introSeconds(draft, variants), 'a2')]: 'https://m.test/saved2.mp4' };
+    const states = { c0: { voiceCached: true, lipsyncCached: false }, c1: { voiceCached: true, lipsyncCached: false } };
+    expect(retryAllCostMessage(all.plans, states)).toMatch(/up to 1 paid lip-sync video request /);
+    const asked = [];
+    const res = await lipsyncContacts({
+      draft, variants, cache: { ...cache }, only: lipsyncPayIds({ mode: 'only', ids: all.only }, all.lipsyncIds), upload: async (f) => `up/${f.name}`,
+      lipSync: async ({ audio_url }) => { asked.push(audio_url); return { url: `https://m.test/${asked.length}.mp4` }; },
+      deps: { cutIntro: async () => new Blob(['v']), padAudio: async () => new Blob(['a']), copyClip: async (u) => u },
+    });
+    expect(asked.length).toBeLessThanOrEqual(1);
+    expect(res.paid).toBeLessThanOrEqual(1);
+    // control: authorizing every id of the retry (the old behaviour) makes two requests while the question quoted one
+    const wide = [];
+    await lipsyncContacts({
+      draft, variants, cache: { ...cache }, only: all.only, upload: async (f) => `up/${f.name}`,
+      lipSync: async ({ audio_url }) => { wide.push(audio_url); return { url: `https://m.test/w${wide.length}.mp4` }; },
+      deps: { cutIntro: async () => new Blob(['v']), padAudio: async () => new Blob(['a']), copyClip: async (u) => u },
+    });
+    expect(wide.length).toBe(2);
+  });
+  it('who may be charged: everyone in a whole run, only the ids whose plan says lip-sync in a subset run, nobody when none', () => {
+    expect(lipsyncPayIds({ mode: 'all', ids: ['c0', 'c1'] }, [])).toBeNull();
+    expect(lipsyncPayIds({ mode: 'only', ids: ['c0', 'c1'] }, ['c1'])).toEqual(['c1']);
+    expect(lipsyncPayIds({ mode: 'only', ids: ['c0', 'c1'] }, ['c9'])).toEqual([]);
+    expect(lipsyncPayIds({ mode: 'only', ids: ['c0'] }, true)).toEqual(['c0']);
+    expect(lipsyncPayIds({ mode: 'only', ids: ['c0'] }, false)).toEqual([]);
+  });
+  it('the studio passes the per-prospect list, and asks the cost before "Publish again" of the name-clip panel', () => {
+    expect(studio).toMatch(/payLipsync: all\.lipsyncIds/);
+    expect(studio).toMatch(/lipsyncPayIds\(scope, payLipsync\)/);
+    expect(studio).toMatch(/publish: async \(\) => \{[^}]*everyoneCostText/);
   });
 });
 

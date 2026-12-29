@@ -107,12 +107,12 @@ export function retryCostMessage(plan, { voiceCached = true, lipsyncCached = fal
 /**
  * Try EVERY failed prospect again, and only them (VO-10 gap fix: "Try all the failed ones again" used to run the whole campaign again, remaking every
  * thumbnail and resetting every row). One plan per retryable prospect; `only` is their ids, `lipsync` is true when any of them needs a lip-sync request.
- * @returns {null | { plans:object[], only:string[], lipsync:boolean }} null when no failed prospect has anything to redo
+ * @returns {null | { plans:object[], only:string[], lipsync:boolean, lipsyncIds:string[] }}  `lipsyncIds`: the only prospects the question quotes lip-sync for null when no failed prospect has anything to redo
  */
 export function retryAllPlan(draft) {
   const plans = failedProspects(draft).map((f) => retryPlan(draft, f.contactId)).filter(Boolean);
   if (!plans.length) return null;
-  return { plans, only: plans.map((p) => p.contactId), lipsync: plans.some((p) => p.lipsync) };
+  return { plans, only: plans.map((p) => p.contactId), lipsync: plans.some((p) => p.lipsync), lipsyncIds: plans.filter((p) => p.lipsync).map((p) => p.contactId) };
 }
 
 /**
@@ -129,4 +129,16 @@ export function retryAllCostMessage(plans, states = {}, { localVoice = false } =
   if (speech) parts.push(`up to ${speech} paid speech request${speech === 1 ? '' : 's'} on your MuAPI key for the greeting${speech === 1 ? '' : 's'}`);
   if (sync) parts.push(`up to ${sync} paid lip-sync video request${sync === 1 ? '' : 's'} (about $0.05 each)`);
   return `Try ${list.length} failed prospect${list.length === 1 ? '' : 's'} again? This makes ${parts.join(' and ')}. Nobody else is charged or changed. Continue?`;
+}
+
+/**
+ * Which prospects a run may be CHARGED lip-sync for (the `only` of lipsyncContacts; null = everyone). A whole run was asked about as a whole. A subset run may
+ * pay only for the prospects the person was quoted: `payLipsync` is true (all of the subset), false (none: saved clips are reused) or a list of ids
+ * (just those). A prospect not in the list never starts a paid request, even though it is part of the run.
+ * @param {{ mode:string, ids:string[] }} scope  @param {boolean|string[]} payLipsync
+ */
+export function lipsyncPayIds(scope, payLipsync) {
+  if (scope.mode !== 'only') return null;
+  if (Array.isArray(payLipsync)) { const ok = new Set(payLipsync.map(String)); return scope.ids.filter((id) => ok.has(String(id))); }
+  return payLipsync ? scope.ids : [];
 }
