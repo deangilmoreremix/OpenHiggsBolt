@@ -1,0 +1,103 @@
+{
+ "transparent": {
+  "ok": true,
+  "ext": "webm",
+  "mime": "video/webm",
+  "bytes": 122909,
+  "pix_fmt": "yuv420p",
+  "codec": "vp9",
+  "tags": {
+   "alpha_mode": "1"
+  },
+  "alphaMode": "1",
+  "decode": "1920 1080 corner alpha 0 0 transparent px % 94.3 opaque text px 46049 bluePx(bg leaked) 0 alpha>0 px 118217",
+  "ms": 3503
+ },
+ "gif": {
+  "ok": true,
+  "anmfFrames": null,
+  "mime": "image/gif",
+  "bytes": 67046,
+  "imgDecoded": "480x270",
+  "head": "474946383961e0010e01f000",
+  "ffprobe_frames_w_h": "480,270,19",
+  "downloadEvent": {
+   "suggested": "personalized.gif"
+  },
+  "anchorClicks": [
+   "personalized.gif|blob:"
+  ]
+ },
+ "webp": {
+  "ok": true,
+  "anmfFrames": 19,
+  "mime": "image/webp",
+  "bytes": 38410,
+  "imgDecoded": "480x270",
+  "head": "524946460296000057454250",
+  "ffprobe_frames_w_h": "0,0,N/A",
+  "downloadEvent": {
+   "suggested": "personalized.webp"
+  },
+  "anchorClicks": [
+   "personalized.webp|blob:"
+  ]
+ },
+ "batch": {
+  "n": 10,
+  "counts": {
+   "queued": 0,
+   "running": 0,
+   "done": 10,
+   "failed": 0,
+   "cancelled": 0,
+   "duplicate": 0,
+   "total": 10
+  },
+  "wallMs": 40601,
+  "prefs": {
+   "resolution": "720p",
+   "format": "auto",
+   "quality": "default"
+  },
+  "bytes": [
+   76805,
+   122603,
+   166562,
+   84323,
+   108533,
+   122171,
+   77169,
+   124695,
+   165357,
+   90991
+  ],
+  "fileNames": [
+   "r18/r0.mp4",
+   "r18/r1.mp4",
+   "r18/r2.mp4",
+   "r18/r3.mp4",
+   "r18/r4.mp4",
+   "r18/r5.mp4",
+   "r18/r6.mp4",
+   "r18/r7.mp4",
+   "r18/r8.mp4",
+   "r18/r9.mp4"
+  ],
+  "errors": [],
+  "opened": 10,
+  "created": 20,
+  "revoked": 29,
+  "leaked": 0,
+  "outputW": 1920,
+  "sampleDims": "1280,720,60",
+  "externalRequests": 49,
+  "nonRemotionTelemetryRequests": [],
+  "remotionTelemetry": 49
+ },
+ "blobCleanupSingleExports": {
+  "created": 3,
+  "revoked": 5,
+  "leaked": 0
+ }
+}
