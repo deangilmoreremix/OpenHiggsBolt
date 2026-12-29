@@ -1,0 +1,270 @@
+{
+ "go-viral": [
+  {
+   "at": 0,
+   "title": "The prompt feed",
+   "text": "The header shows how many prompts are in the library. Each card has the result image, a category tag and the prompt."
+  },
+  {
+   "at": 21.3,
+   "title": "Search",
+   "text": "The search box filters the feed as you type."
+  },
+  {
+   "at": 31.2,
+   "title": "Categories and models",
+   "text": "Pick a category such as Fashion, Product, Beauty or Food, or filter by the model a prompt was written for."
+  },
+  {
+   "at": 48.5,
+   "title": "Sort and views",
+   "text": "Flip between newest and oldest first, and switch between the card grid and a compact list."
+  },
+  {
+   "at": 59.6,
+   "title": "Endless feed",
+   "text": "The next page loads by itself as you scroll."
+  },
+  {
+   "at": 66.9,
+   "title": "Prompt details",
+   "text": "Open the full prompt, copy it, visit the original post on X or send it to a studio."
+  },
+  {
+   "at": 89.9,
+   "title": "Video prompts",
+   "text": "A separate tab of shot-by-shot video prompts that open in a player."
+  },
+  {
+   "at": 110,
+   "title": "Demo pages",
+   "text": "Each card opens a page with the video, tags, model, duration, aspect ratio and full prompt."
+  }
+ ],
+ "video-outreach": [
+  {
+   "at": 0,
+   "title": "One video, a whole list",
+   "text": "Each person gets a message with their own name and company, sent from your own mailbox."
+  },
+  {
+   "at": 14,
+   "title": "New campaign",
+   "text": "A campaign holds one video, one subject line, one message and your recipients."
+  },
+  {
+   "at": 25,
+   "title": "Pick the video",
+   "text": "Choose one from your library, upload a file or paste a link."
+  },
+  {
+   "at": 40,
+   "title": "Write once",
+   "text": "Use merge tags for first name, last name, company, role, city and video link."
+  },
+  {
+   "at": 55.8,
+   "title": "Import your list",
+   "text": "Import a CSV. Duplicates and invalid rows are skipped, and you are told how many were added."
+  },
+  {
+   "at": 71,
+   "title": "Preview",
+   "text": "Click any recipient to see exactly what they will receive."
+  },
+  {
+   "at": 82,
+   "title": "Track status",
+   "text": "Mark each person as draft, ready, sent or replied."
+  },
+  {
+   "at": 92,
+   "title": "Email or copy",
+   "text": "Open the message in your own mail app, already filled in, or copy it."
+  },
+  {
+   "at": 109,
+   "title": "Mail-merge export",
+   "text": "Download every finished message as a CSV for the mail tool you prefer."
+  },
+  {
+   "at": 122.8,
+   "title": "Your campaigns",
+   "text": "See every campaign with its recipient count and video, and reopen any of them."
+  }
+ ],
+ "smartwarmupai": [
+  {
+   "at": 0,
+   "title": "Accounts",
+   "text": "Sent today, warmup today, inbox placement and replies, with mailboxes marked healthy, warming or needing attention."
+  },
+  {
+   "at": 22,
+   "title": "Mailboxes",
+   "text": "Filter by tag, check each health score, and add Google, Microsoft or any SMTP and IMAP mailbox."
+  },
+  {
+   "at": 44.9,
+   "title": "Campaigns",
+   "text": "Every sequence with its state, open rate, click rate and reply rate."
+  },
+  {
+   "at": 64,
+   "title": "Inbox",
+   "text": "Replies from every mailbox in one place, with reply and forward."
+  },
+  {
+   "at": 83,
+   "title": "Analytics",
+   "text": "Total sent, open, reply and bounce rates over 7, 30 or 90 days."
+  },
+  {
+   "at": 100,
+   "title": "Deliverability",
+   "text": "A score out of 100, bounce and complaint rates, and placement tests."
+  },
+  {
+   "at": 118,
+   "title": "Help",
+   "text": "Guides, concepts, the API reference and a getting-started walkthrough."
+  }
+ ],
+ "smartagentsdr": [
+  {
+   "at": 0,
+   "title": "Your AI sales workspace",
+   "text": "Tooltips and a help button explain every page."
+  },
+  {
+   "at": 25,
+   "title": "Analytics",
+   "text": "Replies, positive replies, meetings and customers, compared with the period before."
+  },
+  {
+   "at": 37,
+   "title": "Action required",
+   "text": "Every reply, draft and follow-up that needs a decision. You approve every draft unless you turn on auto-send."
+  },
+  {
+   "at": 55,
+   "title": "Funnel",
+   "text": "Your pipeline as a board, with the next step and a ready reply on each card."
+  },
+  {
+   "at": 76,
+   "title": "Meetings",
+   "text": "Cal.com bookings, your team's Google calendars and Fathom recordings."
+  },
+  {
+   "at": 90,
+   "title": "Sequences",
+   "text": "Reusable follow-up flows for the lead categories you choose."
+  },
+  {
+   "at": 105,
+   "title": "Leads",
+   "text": "Every person you can reach, with their channels, outreach and status."
+  },
+  {
+   "at": 122,
+   "title": "Tables",
+   "text": "Spreadsheets for research, with AI or lookup columns that fill in every row."
+  },
+  {
+   "at": 140,
+   "title": "Email campaigns",
+   "text": "Multi-step sequences sent from your own mailboxes."
+  },
+  {
+   "at": 156,
+   "title": "Master inbox",
+   "text": "Every email reply in one place, sorted by what the person meant."
+  },
+  {
+   "at": 170,
+   "title": "LinkedIn campaigns",
+   "text": "Connection requests and follow-ups from your connected accounts."
+  },
+  {
+   "at": 183,
+   "title": "WhatsApp and calls",
+   "text": "WhatsApp campaigns, and call campaigns dialed by your team or an AI voice agent."
+  },
+  {
+   "at": 195,
+   "title": "Settings",
+   "text": "Connect mailboxes, add the knowledge the AI writes from and add your own deal fields."
+  }
+ ],
+ "ai-apps": [
+  {
+   "at": 0,
+   "title": "Your apps, your brand",
+   "text": "A reseller program with a link to the Reseller Deployment Center."
+  },
+  {
+   "at": 12,
+   "title": "Two packages",
+   "text": "DIY App Builder at $197 one time, or Apps plus Training at $597."
+  },
+  {
+   "at": 49,
+   "title": "How it works",
+   "text": "Choose your app, customize and build it, then launch your business."
+  },
+  {
+   "at": 59,
+   "title": "Find an app",
+   "text": "Search and category buttons across 38 applications."
+  },
+  {
+   "at": 79,
+   "title": "App cards",
+   "text": "Each app has a live demo, deployment guide, source code and a Vercel deploy button."
+  }
+ ],
+ "white-label": [
+  {
+   "at": 0,
+   "title": "The offer",
+   "text": "The whole platform under your own brand, with the right to sell it.",
+   "shot": 16
+  },
+  {
+   "at": 18,
+   "title": "Ways to sell",
+   "text": "Sell software access, sell video services to local businesses, or both.",
+   "shot": 23
+  },
+  {
+   "at": 26,
+   "title": "Personalization",
+   "text": "Start with one video, find a business and make the video theirs.",
+   "shot": 32
+  },
+  {
+   "at": 36,
+   "title": "Before and after",
+   "text": "The original on the left and one business's version on the right.",
+   "shot": 40
+  },
+  {
+   "at": 46.7,
+   "title": "The workflow",
+   "text": "Search for a business, find its assets, preview, approve and check the layout."
+  },
+  {
+   "at": 208,
+   "title": "What is included",
+   "text": "Your brand and domain, every studio and tool, resale rights, client accounts and training.",
+   "shot": 213
+  },
+  {
+   "at": 227.4,
+   "title": "Getting started",
+   "text": "Pick one market, build a sample, make one clear offer and deliver.",
+   "shot": 231
+  }
+ ]
+}

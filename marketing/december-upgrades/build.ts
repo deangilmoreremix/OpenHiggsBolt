@@ -64,23 +64,36 @@ const template = readFileSync(new URL('./template.html', import.meta.url), 'utf8
 const dist = fileURLToPath(new URL('./dist/upgrades/', import.meta.url));
 const SITE = process.env.SITE_DIR ?? '';
 
-/** Five stills from the page's own video, for the image slots of the design. */
-function frames(p: Page): string[] {
-  mkdirSync(`${dist}${p.slug}/img`, { recursive: true });
-  const input = p.video.src.startsWith('http') ? p.video.src : SITE + p.video.src;
-  const length = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', input]).toString());
-  return [0.14, 0.32, 0.5, 0.68, 0.86].map((at, i) => {
+/** `shot` picks the screenshot's moment, for chapters where the default lands mid-animation. */
+type Chapter = { at: number; title: string; text: string; shot?: number };
+const CHAPTERS: Record<string, Chapter[]> = JSON.parse(readFileSync(new URL('./chapters.json', import.meta.url), 'utf8'));
+type Shot = Chapter & { img: string; end: number };
+
+const source = (p: Page) => (p.video.src.startsWith('http') ? p.video.src : SITE + p.video.src);
+const seconds = (p: Page) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', source(p)]).toString());
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** One screenshot per chapter, cut from that chapter of the upgrade's own video. */
+function shots(p: Page): Shot[] {
+  const chapters = CHAPTERS[p.slug];
+  if (!chapters) throw new Error(`No chapters for ${p.slug}`);
+  const length = seconds(p);
+  return chapters.map((c, i) => {
+    // The White Label film has other material between some chapters, so those chapters end early.
+    const end = p.slug === 'white-label' && c.at === 46.7 ? 57 : chapters[i + 1]?.at ?? length;
     const out = `${dist}${p.slug}/img/${i + 1}.jpg`;
-    if (!existsSync(out)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(length * at), '-i', input, '-frames:v', '1', '-vf', 'scale=960:-2', '-q:v', '4', out]);
-    return `/upgrades/${p.slug}/img/${i + 1}.jpg`;
+    mkdirSync(`${dist}${p.slug}/img`, { recursive: true });
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(c.shot ?? c.at + (end - c.at) * 0.65), '-i', source(p), '-frames:v', '1', '-vf', 'scale=960:-2', '-q:v', '4', out]);
+    return { ...c, end: Math.floor(end), img: `/upgrades/${p.slug}/img/${i + 1}.jpg` };
   });
 }
 
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
-const videoLength = (p: Page) => clock(Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p.video.src.startsWith('http') ? p.video.src : SITE + p.video.src]).toString()));
+/** The short demo of each upgrade, served by the app. White Label's is the personalization workflow it includes. */
+const DEMO: Record<string, string> = { 'go-viral': 'go-ai-viral', 'video-outreach': 'video-outreach', smartwarmupai: 'smartwarmupai', smartagentsdr: 'agentsdr', 'ai-apps': 'apps', 'white-label': 'personalization' };
 
 function render(p: Page, lengths: Record<string, string>): string {
-  const img = frames(p);
+  const shot = shots(p);
+  const pick = (i: number) => shot[i % shot.length];
   const $ = cheerio.load(template);
   const sec = $('main > section');
   if (sec.length !== 24) throw new Error(`template changed: ${sec.length} sections`);
@@ -119,25 +132,40 @@ function render(p: Page, lengths: Record<string, string>): string {
   heading(at(0).find('h1'), p.headline, p.marked);
   at(0).find('.sub').text(p.sub);
 
-  // 1 walkthrough video (the sale page's chapter buttons are timed to its own film, so they are dropped)
+  // Menu labels for what this page holds
+  const menu: Record<string, string> = { '#vsl': 'Watch', '#studios': 'Upgrades', '#demos': 'More upgrades', '#made-free': 'Screens', '#models': 'Clips' };
+  $('.nav-links a').each((i, el) => { const label = menu[$(el).attr('href') ?? '']; if (label) $(el).text(label); });
+  $('.ftr a[href="#studios"]').text('Upgrade walkthroughs');
+
+  // 1 walkthrough video, with its chapters
   heading(at(1).find('h2'), 'Watch how it works,', 'start to finish', '.');
-  at(1).find('.sec-c p').text(`A recorded walkthrough of ${p.name}. It only loads when you press play.`);
+  at(1).find('.sec-c p').text(`A recorded walkthrough of ${p.name}. It only loads when you press play. Jump to any part below.`);
   media(at(1).find('.vid'), p.video.poster, `${p.name} walkthrough`, p.video.src);
-  at(1).find('.chaps').remove();
+  at(1).find('.chaps').html(shot.map((c) => `<button type="button" data-seek="${Math.floor(c.at)}">${esc(c.title)}</button>`).join(''));
 
   // 2 start-here notes
   at(2).find('.note p').each((i, el) => { $(el).text(who[i]); });
 
   // 3 try it
   heading(at(3).find('h2'), 'Pick a feature and see what it', 'does', '.');
-  at(3).find('.sec-c p').text('Choose one. The right side tells you what it is.');
+  at(3).find('.sec-c p').text('Choose one. The picture shows it and the right side tells you what it is.');
   at(3).find('.trywin .win span').text(p.name);
-  at(3).find('.trychips').html(items.slice(0, 5).map((f, i) => `<button type="button" class="${i ? '' : 'on'}" data-name="${esc(f.name)}" data-blurb="${esc(f.text)}" data-href="#studios" data-img="${img[i]}" data-cost="">${esc(f.name)}</button>`).join(''));
-  at(3).find('.tryshot img').attr('src', img[0]);
+  at(3).find('.trychips').html(shot.slice(0, 5).map((c, i) => `<button type="button" class="${i ? '' : 'on'}" data-name="${esc(c.title)}" data-blurb="${esc(c.text)}" data-href="#vsl" data-img="${c.img}" data-cost="${esc(p.name)}">${esc(c.title)}</button>`).join(''));
+  at(3).find('.tryshot img').attr('src', shot[0].img);
   at(3).find('.ag-h').html('<i></i>Feature');
-  at(3).find('.tn').text(item(0).name);
-  at(3).find('.tb').text(item(0).text);
+  at(3).find('.tn').text(shot[0].title);
+  at(3).find('.tb').text(shot[0].text);
   at(3).find('.tc').text(p.name);
+  at(3).find('.to').attr('href', '#vsl').html('Watch the walkthrough &rarr;');
+
+  // 4 the short demo
+  const short4 = at(4);
+  const demo = `${APP}/demos/${DEMO[p.slug]}`;
+  short4.find('.eyebrow').text('Short demo');
+  heading(short4.find('h2'), `${p.name},`, 'at a glance', '.');
+  short4.find('.sec-c p').text(p.slug === 'white-label' ? 'The personalization workflow that comes with White Label: one video, made for each business.' : `A short demo of ${p.name}. It only loads when you press play.`);
+  media(short4.find('.vid'), `${demo}.jpg`, `${p.name}: short demo`, `${demo}.mp4`);
+  short4.find('.chaps').remove();
 
   // 5 deep dives: one per upgrade
   const dd = at(5);
@@ -155,26 +183,30 @@ function render(p: Page, lengths: Record<string, string>): string {
   // 6 quick answer
   at(6).find('p').text(p.intro.join(' '));
 
+  // 7 existing customers
+  at(7).find('h3').text(`Already own ${p.name}?`);
+  at(7).find('.loombox p').text('Your existing purchased access remains governed by your original offer. Contact our support team if you are unsure whether you need this upgrade.');
+
   // 8 offer card
   at(8).find('figure').each((i, el) => {
-    media($(el).find('.vid'), img[i + 1], item(i).name);
-    $(el).find('figcaption').text(item(i).name);
+    media($(el).find('.vid'), pick(i + 1).img, pick(i + 1).title);
+    $(el).find('figcaption').text(pick(i + 1).title);
   });
   heading(at(8).find('h2'), `${p.name}.`, priceText);
   at(8).find('.obox > p').text(p.sub);
   const rows = [['Offer', price.label], ['Product', p.name], ['Price', priceText]];
   at(8).find('.orow').each((i, el) => { $(el).find('b').text(rows[i][0]); $(el).find('span').text(rows[i][1]); });
   buy(at(8).find('.btn'));
-  at(8).find('.ochecks').html(items.slice(0, 3).map((f) => `<span>&#10003; ${esc(f.name)}</span>`).join(''));
+  at(8).find('.ochecks').html(shot.slice(0, 3).map((c) => `<span>&#10003; ${esc(c.title)}</span>`).join(''));
 
   // 9 three steps
   const how = at(9);
   how.find('.eyebrow').text('How it works');
   heading(how.find('h2'), p.name + ',', 'in three steps', '.');
-  how.find('.sec-c p').text('From opening it to a first result.');
-  const steps = p.steps.slice(0, 3);
-  how.find('.polaroid').each((i, el) => { media($(el).find('.vid'), img[i], steps[i].name); $(el).find('h3').text(steps[i].name); });
-  how.find('.stepcard').each((i, el) => { $(el).find('h3').text(steps[i].name); $(el).find('p').text(steps[i].text); });
+  how.find('.sec-c p').text('Three parts of the walkthrough.');
+  const steps = [pick(1), pick(2), pick(3)];
+  how.find('.polaroid').each((i, el) => { media($(el).find('.vid'), steps[i].img, steps[i].title); $(el).find('h3').text(steps[i].title); });
+  how.find('.stepcard').each((i, el) => { $(el).find('h3').text(steps[i].title); $(el).find('p').text(steps[i].text); });
 
   // 10 yellow band
   const y = at(10);
@@ -184,13 +216,45 @@ function render(p: Page, lengths: Record<string, string>): string {
   const bullets = p.uses.length ? p.uses : p.groups[p.groups.length - 1].items;
   y.find('.arrows').html(bullets.slice(0, 3).map((u) => `<li>${esc(u.name)}</li>`).join(''));
   y.find('figure a').attr('href', '#vsl').attr('aria-label', `Watch ${p.name}`);
-  media(y.find('figure .vid'), img[3], p.name);
+  media(y.find('figure .vid'), pick(4).img, p.name);
   y.find('figcaption').text(`${p.name}. Watch the walkthrough.`);
 
   // 11 problem
   at(11).find('.eyebrow').text('What it is');
   at(11).find('h2').text(`Why ${p.name}?`);
   at(11).find('p').text(p.intro[0]);
+
+  // 12 start and result, then more screens
+  const wl = p.slug === 'white-label';
+  const first = wl ? shot[2] : shot[0];
+  const last = wl ? shot[3] : pick(shot.length - 2);
+  const clip = (c: Shot, cls = 'vid') => `<div class="${cls}" data-src="${p.video.src}" data-start="${Math.floor(c.at)}" data-end="${c.end}" data-title="${esc(c.title)}" role="button" tabindex="0" aria-label="Play: ${esc(c.title)}"><img loading="lazy" src="${c.img}" alt="${esc(c.title)}"><div class="play"><span>&#9654;</span></div><div class="cap">${esc(c.title)}</div></div>`;
+  const ba = at(12);
+  ba.find('h2').text(`${p.name}: from first screen to result.`);
+  ba.find('.lead').text(`${first.title}, then ${last.title.toLowerCase()}. Press play on either one to watch that part.`);
+  ba.find('[data-pzv="before"]').text('Start');
+  ba.find('[data-pzv="after"]').text('Result');
+  ba.find('.pzcol.pzb').html(`<p class="small"><strong>Start</strong> <span class="muted">${esc(first.title)}</span></p>${clip(first)}`);
+  ba.find('.pzcol.pza').html(`<p class="small"><strong>Result</strong> <span class="muted">${esc(last.title)}</span></p><div class="pzwrap">${clip(last)}</div>`);
+  ba.find('.pzopen, .pzpanel, .pzdemo > p').remove();
+  ba.find('h3').filter((i, el) => $(el).text().startsWith('More')).text(wl ? 'More ways to sell it' : `Ways to use ${p.name}`);
+  const uses = wl ? p.groups[1].items : p.uses.slice(0, 3);
+  const grid = ba.find('.filterable');
+  grid.removeClass('filterable').removeAttr('data-page').html(`<div class="cols c3" style="gap:24px">${uses.map((u, i) => { const c = pick(i + 1); return `<div class="reelcard rcard">${clip(c)}<div class="rb"><div class="rt"><strong>${esc(u.name)}</strong><span>${esc(p.name)}</span></div><p class="tag">${esc(u.text)}</p></div></div>`; }).join('')}</div>`);
+  grid.nextAll().remove();
+
+  // 13 every screen, in the gallery layout
+  const free = at(13);
+  free.find('.sec-c .eyebrow').text('Every screen');
+  heading(free.find('.sec-c h2'), 'A closer look at', p.name, '.');
+  free.find('.sec-c p').eq(0).text('Screenshots taken from the walkthrough, one for each part of it.');
+  free.find('.sec-c p').eq(1).text('Tap a square to see what is inside.');
+  free.find('.mftiles').html(p.groups.map((g, i) => `<button type="button" class="mftile" data-uptab="${i}"><b>${g.items.length}</b><span class="mflabel">${esc(g.title)}</span><span class="mfnote">${esc(g.items.slice(0, 3).map((x) => x.name).join(', '))}</span><span class="mfgo">See what’s inside &rarr;</span></button>`).join(''));
+  free.find('.mftiles').next('p').remove();
+  const tabs = [{ title: 'Screenshots', cards: shot.map((c) => `<div class="mfcard"><div class="vid still"><img loading="lazy" src="${c.img}" alt="${esc(c.title)}"></div><p class="small"><strong>${esc(c.title)}</strong><br><span class="muted">${esc(c.text)}</span></p></div>`) },
+    ...p.groups.map((g) => ({ title: g.title, cards: g.items.map((x) => `<div class="mfcard"><p class="small"><strong>${esc(x.name)}</strong><br><span class="muted">${esc(x.text)}</span></p></div>`) }))];
+  free.find('.mf').replaceWith(`<div class="mf" data-up><div class="mftabs" role="tablist">${tabs.map((t, i) => `<button type="button" role="tab" class="${i ? '' : 'on'}" data-uptab="${i - 1}">${esc(t.title)} <span class="mfn">(${t.cards.length})</span></button>`).join('')}</div>${tabs.map((t, i) => `<div class="mfpanel" data-uppanel="${i - 1}"${i ? ' hidden' : ''}><h3 class="mftitle">${esc(t.title)}</h3><div class="cols c4 mfgrid">${t.cards.join('')}</div></div>`).join('')}</div>`);
+  free.find('.mf').nextAll().remove();
 
   // 14 what you get
   const get = at(14);
@@ -201,7 +265,7 @@ function render(p: Page, lengths: Record<string, string>): string {
   get.find('a[href="#studios"]').html('Watch the walkthroughs &rarr;');
   get.find('.nbok').text(`✓ ${items.length} things to explore.`);
   get.find('.frame .win span').text(p.name);
-  media(get.find('.frame .vid'), img[4], p.name);
+  media(get.find('.frame .vid'), pick(5).img, p.name);
   get.find('p.cap').text(short(p.intro[0]));
 
   // 15 hub
@@ -210,11 +274,11 @@ function render(p: Page, lengths: Record<string, string>): string {
   heading(hub.find('h2'), p.name + ',', 'all in one place', '.');
   hub.find('.sec-c p').text(p.sub);
   hub.find('.hubcard').each((i, el) => {
-    const f = item(i + 3);
-    media($(el).find('.vid'), img[i], f.name);
-    $(el).find('h3').text(f.name);
-    $(el).find('p').text(f.text);
-    $(el).find('a').html('Watch it &rarr;');
+    const c = pick(shot.length - 1 - i);
+    media($(el).find('.vid'), c.img, c.title);
+    $(el).find('h3').text(c.title);
+    $(el).find('p').text(c.text);
+    $(el).find('a').attr('href', '#vsl').html('Watch it &rarr;');
   });
   hub.find('.hubcircle b').text(p.name);
   hub.find('.hubcircle span').text(`${items.length} features`);
@@ -226,7 +290,7 @@ function render(p: Page, lengths: Record<string, string>): string {
   w.find('.more').html(`More areas: ${p.groups.map((g) => `<span class="pillx">${esc(g.title)}</span>`).join('')}`);
 
   // 17 evidence
-  at(17).find('p').text(`The video is a recording of ${p.name} inside SmartVideo GO AI, and the pictures on this page are frames from it. Results shown in it are sample content.`);
+  at(17).find('p').text(`The video is a recording of ${p.name} inside SmartVideo GO AI, and the screenshots on this page are frames from it. Results shown in it are sample content.`);
   at(17).find('.btn').html('See the feature list &rarr;');
 
   // 18 counts
@@ -241,6 +305,14 @@ function render(p: Page, lengths: Record<string, string>): string {
   heading(other.find('h2'), 'See the other', 'upgrades', '.');
   other.find('.sec-c p').text('Press play on any of them, or open its page.');
   other.find('.demogrid').html(pages.filter((o) => o !== p).slice(0, 5).map((o) => `<div class="card"><div class="body" style="padding:0"><div class="vid" data-src="${o.video.src}" data-title="${esc(o.name)}" role="button" tabindex="0" aria-label="Play: ${esc(o.name)}"><img loading="lazy" src="${o.video.poster}" alt="${esc(o.name)}"><div class="play"><span>&#9654;</span></div><div class="cap">${esc(o.name)}</div></div></div><div class="body"><a class="ulink" href="/upgrades/${o.slug}/">${esc(o.name)} &rarr;</a></div></div>`).join(''));
+
+  // 20 each part as its own clip
+  const clips = at(20);
+  clips.find('.eyebrow').text('Watch by part');
+  heading(clips.find('h2'), 'Jump to what', 'you need', '.');
+  clips.find('.sec-c p').text(`Each card plays one part of the ${p.name} walkthrough.`);
+  clips.find('.sec-c').next('.cols').html(shot.map((c) => `<div class="card"><div class="body" style="padding:0">${clip(c)}<div class="body"><p class="small"><strong>${esc(c.title)}</strong><br><span class="muted">${clock(c.at)} to ${clock(c.end)}</span></p><details><summary class="small">What you see</summary><p class="small muted" style="margin-top:8px">${esc(c.text)}</p></details></div></div></div>`).join(''));
+  clips.find('.sec-c').next('.cols').nextAll().remove();
 
   // 21 offer table
   const offer = at(21);
@@ -263,6 +335,7 @@ function render(p: Page, lengths: Record<string, string>): string {
   buy(end.find('.fctas .btn'));
   $('.ftr .fbrand p').text(`${p.name}: December to Remember Sale.`);
 
+  $('body').append(`<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-uptab]');if(!b)return;var s=b.closest('section'),id=b.getAttribute('data-uptab');s.querySelectorAll('.mftabs button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-uptab')===id)});s.querySelectorAll('[data-uppanel]').forEach(function(x){x.hidden=x.getAttribute('data-uppanel')!==id});if(b.classList.contains('mftile'))s.querySelector('.mf').scrollIntoView({behavior:'smooth'})});</script>`);
   // The sale page's inline script keeps a line of text per deep dive; give it this list's.
   const tags = JSON.stringify(Object.fromEntries(pages.map((o) => [o.slug, o.sub])));
   return $.html().replace(/var tags=\{.*?\};(?=document)/s, () => `var tags=${tags.replace(/</g, '\\u003c')};`);
@@ -270,6 +343,6 @@ function render(p: Page, lengths: Record<string, string>): string {
 
 rmSync(dist, { recursive: true, force: true });
 for (const p of pages) mkdirSync(dist + p.slug, { recursive: true });
-const lengths = Object.fromEntries(pages.map((p) => [p.slug, videoLength(p)]));
+const lengths = Object.fromEntries(pages.map((p) => [p.slug, clock(seconds(p))]));
 for (const p of pages) writeFileSync(`${dist}${p.slug}/index.html`, render(p, lengths));
 console.log(pages.map((p) => p.slug).join(' '));

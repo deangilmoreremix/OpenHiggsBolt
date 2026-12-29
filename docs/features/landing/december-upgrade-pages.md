@@ -16,6 +16,8 @@ code:
 ## What it does
 A sales page for each upgrade (GO-Viral, Video Outreach, SmartWarmupAI, SmartAgentSDR, AI Apps, White Label) built on a copy of the December to Remember sale page: same sections and design, with the upgrade's content.
 
+Every section is about that one upgrade. Screenshots and clips are cut from its own walkthrough video, at the moments listed in `marketing/december-upgrades/chapters.json`; the short demo comes from the app's `/demos/`.
+
 ## Where in the app
 Not in the app: separate static pages on the sale site, under `/upgrades/`.
 
