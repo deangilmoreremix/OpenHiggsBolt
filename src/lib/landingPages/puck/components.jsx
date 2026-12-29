@@ -507,7 +507,7 @@ function LeadFormBody({ title, subtitle, submitLabel = 'Send', successMessage = 
     // Saved the way the timeline's List Builder / Lead Generator saves: answers keyed by the box tokens, with the form's kind.
     if (!submissionId.current) submissionId.current = makeSubmissionId();
     const kind = leadKindFor(o.kind);
-    const meta = { ...(advanced ? leadMeta(kind, submissionId.current) : { kind, submissionId: submissionId.current }), ...(honeypot.current?.value ? { honeypot: honeypot.current.value } : {}), ...(consentNotice ? { consent } : {}) };
+    const meta = { ...leadMeta(kind, submissionId.current), ...(honeypot.current?.value ? { honeypot: honeypot.current.value } : {}), ...(consentNotice ? { consent } : {}) };
     const answerMap = Object.fromEntries(sendFields.map((f) => [f.key, String(data[f.key] ?? '')]));
     const res = await (handlers.onLead?.(tokenAnswers(sendFields, data), meta) ?? { error: 'Form is not available' });
     if (res?.error) { setState({ status: 'idle', error: leadErrorText(res) }); return; }
