@@ -13,7 +13,7 @@ UPGRADES = {  # data-dd slug: name shown on the page
     'smartwarmupai': 'SmartWarmupAI',
     'agentsdr': 'SmartAgentSDR',
 }
-CUTS = [(743.2, 753.7), (800.1, 810.0), (849.6, 870.8)]  # GO-Viral, AI Apps, Outreach and Warmup
+CUTS = [(742.75, 753.7), (800.1, 810.0), (849.6, 870.8)]  # GO-Viral, AI Apps, Outreach and Warmup
 OLD, NEW = 'vsl-v3/smartvideo-go-vsl-v36.mp4', 'vsl-v3/smartvideo-go-vsl-v37.mp4'
 
 h = open('index.html', encoding='utf-8').read()
@@ -55,12 +55,16 @@ start = h.index(OLD)
 end = h.index('</section>', start)
 h = h[:start] + re.sub(r'data-seek="([\d.]+)"', shift, h[start:end]) + h[end:]
 h = h.replace(OLD, NEW)
+h = h.replace('30+ studios in one place', f'{left} studios in one place')
 open('index.html', 'w', encoding='utf-8').write(h)
 print(f'studios: {total} -> {left}; per group removed: {groups}')
 
 keep = ' + '.join(f'between(t\\,{a}\\,{b})' for a, b in CUTS)
+# the Video Outreach screen arrives before its narration: hold the previous frame until the cut (25 fps)
+graph = (f"[0:v]split[a][b];[a][b]freezeframes=first=21205:last=21240:replace=21204,"
+         f"select=not({keep}),setpts=N/FRAME_RATE/TB[v]")
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', OLD,
-                '-vf', f"select=not({keep}),setpts=N/FRAME_RATE/TB",
+                '-filter_complex', graph, '-map', '[v]', '-map', '0:a',
                 '-af', f"aselect=not({keep}),asetpts=N/SR/TB",
                 '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-c:a', 'aac', '-b:a', '96k',
                 '-movflags', '+faststart', NEW], check=True)
