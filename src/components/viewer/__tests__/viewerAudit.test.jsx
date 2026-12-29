@@ -81,4 +81,14 @@ describe('GO-Viral viewer audit', () => {
     fail('video');
     expect(button.querySelector('video').getAttribute('src')).toBe('https://x.test/2b#t=0.1');
   });
+  it('asks Twitter for a mislabelled video without the site address', () => {
+    const made = videos();
+    show([{ ...pic('1'), url: 'https://video.twimg.com/v/a.mp4' }]);
+    act(() => { document.querySelector('.ims-img').dispatchEvent(new Event('error')); });
+    expect(document.head.querySelector('meta[name="referrer"]')?.content).toBe('no-referrer');
+    act(() => { made.at(-1).dispatchEvent(new Event('loadedmetadata')); });
+    expect(screen.getByTestId('player')).toBeTruthy();
+    cleanup();
+    expect(document.head.querySelector('meta[name="referrer"]').content).toBe('strict-origin-when-cross-origin');
+  });
 });

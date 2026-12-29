@@ -18,6 +18,8 @@ import { saveUploadedFile } from '../../../packages/studio/src/lib/assetStore';
 import { EDIT_GROUPS, openInEditor } from '../../../packages/studio/src/editHandoff';
 import { createImageStage } from './imageStage.js';
 import { attachImageEdits } from './imageEdits.js';
+import FirstFrame from './FirstFrame';
+import { holdReferrer } from './videoReferrer';
 
 const ACTION = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/5 text-xs font-bold text-white/80 hover:text-white hover:bg-white/10';
 const PRIMARY = `${ACTION} !border-[#22d3ee]/50 !text-[#22d3ee]`;
@@ -33,15 +35,18 @@ const asVideo = (item, url) => ({
 // Every address an item has, once each.
 const addresses = (item) => [...new Set([item.url, ...(item.fallbacks || [])].filter(Boolean))];
 
-// Tries each address as a video, in turn, and reports the first that is one.
+// Tries each address as a video, in turn, and reports the first that is one. Returns the way to give up.
 function probeVideo([address, ...rest], found) {
-  if (!address) return;
+  if (!address) return () => {};
   const video = document.createElement('video');
   video.muted = true;
   video.preload = 'metadata';
-  video.addEventListener('loadedmetadata', () => found(address), { once: true });
-  video.addEventListener('error', () => probeVideo(rest, found), { once: true });
+  const release = holdReferrer(address);
+  let giveUp = release;
+  video.addEventListener('loadedmetadata', () => { release(); found(address); }, { once: true });
+  video.addEventListener('error', () => { release(); giveUp = probeVideo(rest, found); }, { once: true });
   video.src = address;
+  return () => giveUp();
 }
 
 export default function ViralViewer(props) {
@@ -63,7 +68,7 @@ function Related({ other, onSelect }) {
     <li className="shrink-0">
       <button type="button" onClick={() => onSelect(other)} aria-label={`Open ${other.title}`} className="block h-20 w-24 overflow-hidden rounded-md border border-white/10 bg-black hover:border-white/40">
         {asVideoFrame && other.type !== 'video'
-          ? <video key={src} src={`${src}#t=0.1`} muted playsInline preload="metadata" onError={next} className="h-full w-full object-cover" />
+          ? <FirstFrame key={src} url={src} onError={next} className="h-full w-full object-cover" />
           : <img src={src} alt="" loading="lazy" onError={other.type === 'video' ? undefined : next} className="h-full w-full object-cover" />}
       </button>
     </li>
@@ -87,17 +92,7 @@ function Viewer({ item, items = /** @type {any[]} */ ([]), onSelect, onClose, on
   const image = item.type === 'image';
   // video.twimg.com refuses (403) a request that names another site. While such a video is open, send no address.
   const hideAddress = !image && /^https:\/\/video\.twimg\.com\//.test(item.url);
-  useLayoutEffect(() => {
-    if (!hideAddress) return undefined;
-    let meta = document.head.querySelector('meta[name="referrer"][data-video-hold]');
-    if (!meta) {
-      meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'referrer' }));
-      meta.dataset.videoHold = '';
-    }
-    meta.content = 'no-referrer';
-    // Removing the tag would not undo it, so the browser default is written back.
-    return () => { meta.content = 'strict-origin-when-cross-origin'; };
-  }, [hideAddress, item.url]);
+  useLayoutEffect(() => (hideAddress ? holdReferrer(item.url) : undefined), [hideAddress, item.url]);
   const index = items.findIndex((i) => i.id === item.id);
   const edited = url !== item.url && url.startsWith('data:');
   const step = (by) => {
@@ -123,11 +118,12 @@ function Viewer({ item, items = /** @type {any[]} */ ([]), onSelect, onClose, on
     });
     const others = (item.fallbacks || []).filter((u) => u !== item.url);
     let live = true;
+    let stopProbe = () => {};
     const onError = () => {
       const next = others.shift();
       if (next) s.setUrl(next);
       // No address shows as a picture: it may be a video.
-      else probeVideo(addresses(item).filter((u) => /^https?:/i.test(u)), (address) => { if (live) onFoundVideo(item.id, address); });
+      else stopProbe = probeVideo(addresses(item).filter((u) => /^https?:/i.test(u)), (address) => { if (live) onFoundVideo(item.id, address); });
     };
     const onChange = () => setUrl(s.getUrl());
     s.img.addEventListener('error', onError);
@@ -139,7 +135,7 @@ function Viewer({ item, items = /** @type {any[]} */ ([]), onSelect, onClose, on
     if (wasFull.current) s.enterFullscreen();
     wasFull.current = false;
     return () => {
-      live = false;
+      live = false; stopProbe();
       s.img.removeEventListener('error', onError);
       s.el.removeEventListener('ims:change', onChange);
       e.destroy();

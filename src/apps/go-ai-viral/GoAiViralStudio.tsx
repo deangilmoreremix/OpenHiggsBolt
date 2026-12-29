@@ -35,6 +35,7 @@ import { createViralHandoff, emitSendTo, VIDEO_DEMO_CREATE_TARGETS, TARGET_LABEL
 import { StudioTargetPicker } from './StudioTargetPicker'
 import { fromPrompt, fromSeedance } from '../../components/viewer/viralItems.js'
 import { DemoTemplateActions, type DemoActionHandlers } from '@/shared/demo-actions'
+import FirstFrame from '../../components/viewer/FirstFrame'
 import {
   resolvePromptRecordImage,
   resolvePromptRecordVideo,
@@ -122,7 +123,7 @@ function VideoFrame({ urls, fallback }: { urls: string[]; fallback: React.ReactE
   const [at, setAt] = useState(0)
   const url = [...new Set(urls.filter(Boolean))][at]
   if (!url) return fallback
-  return <video key={url} src={`${url}#t=0.1`} muted playsInline preload="metadata" onError={() => setAt((n) => n + 1)} className="h-full w-full object-cover" />
+  return <FirstFrame key={url} url={url} onError={() => setAt((n) => n + 1)} className="h-full w-full object-cover" />
 }
 
 // ── PromptCard ────────────────────────────────────────────────────────────────
