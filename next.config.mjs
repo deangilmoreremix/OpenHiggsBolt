@@ -38,6 +38,11 @@ const nextConfig = {
     resolveAlias: {
       // Same reason as the webpack alias below: never resolve onnxruntime-node's native binaries.
       'onnxruntime-node': { browser: './scripts/empty-module.js', default: './scripts/empty-module.js' },
+      // The Piper voice worker (src/shared/personalization/localAI/speech) bundles an Emscripten runtime whose Node-only branch requires these.
+      // It never runs in the browser; the worker only has to compile.
+      fs: { browser: './scripts/empty-module.js' },
+      path: { browser: './scripts/empty-module.js' },
+      crypto: { browser: './scripts/empty-module.js' },
       '@': ['./src', './'],
       '@/components': ['./components', './src/components', './src/shared/components'],
       '@/components/*': ['./components/*', './src/components/*', './src/shared/components/*'],
@@ -163,6 +168,8 @@ const nextConfig = {
   // uses onnxruntime-node.
   webpack: (config, { isServer }) => {
     config.resolve.alias = { ...config.resolve.alias, 'onnxruntime-node$': false };
+    // Same reason as the turbopack aliases above: the Piper worker's Emscripten runtime names Node modules in a branch the browser never takes.
+    if (!isServer) config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false, crypto: false };
     if (isServer) {
       // Background removal only ever runs in the browser. The server (SSR) pass still walks the dynamic import,
       // which pulled @huggingface/transformers' whole Node build (and sharp) into the server compile: extra
@@ -180,7 +187,9 @@ const nextConfig = {
       { key: 'Cache-Control', value: 'private, no-cache, no-store, max-age=0, must-revalidate' },
       { key: 'CDN-Cache-Control', value: 'no-store' },
       { key: 'Netlify-CDN-Cache-Control', value: 'no-store' },
-    ] }]
+    ] },
+    // The pinned HeadTTS runtime (transformers 4.3.1 + ONNX Runtime wasm): the folder name carries the version, so the files never change under it.
+    { source: '/vendor/headtts/transformers-4.3.1/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }]
   },
   async redirects() {
     // Direct visits to the built-in AI Micro Drama tab go to the standalone app when it is set.

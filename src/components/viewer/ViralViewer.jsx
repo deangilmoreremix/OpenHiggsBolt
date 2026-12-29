@@ -60,6 +60,9 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
     onSelect(items[(index + by + items.length) % items.length]);
   };
 
+  const stepRef = useRef(step);
+  stepRef.current = step;
+
   // The stage is rebuilt per picture, so an edit still running on the last one cannot land on this one.
   useEffect(() => {
     setUrl(item.url);
@@ -77,6 +80,7 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
     const onChange = () => setUrl(s.getUrl());
     s.img.addEventListener('error', onError);
     s.el.addEventListener('ims:change', onChange);
+    if (items.length > 1) s.addSteps((by) => stepRef.current(by));
     host.current.appendChild(s.el);
     stage.current = s;
     edits.current = e;
@@ -153,25 +157,29 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
     if (!web) return null;
     return { ...item, url: web, record: { ...item.record, mediaType: 'image', media: [{ type: 'image', role: 'result', previewUrl: web, sourceUrl: web }] } };
   };
+  // A message belongs to the picture it was about: one that finishes late says nothing on the next.
+  const onScreen = useRef(item.id);
+  onScreen.current = item.id;
+  const say = (message) => { if (alive.current && onScreen.current === item.id) setStatus(message); };
   const run = (work) => async () => {
-    setStatus('');
-    try { await work(); } catch (err) { setStatus(err?.message || 'That did not work. Please try again.'); }
+    say('');
+    try { await work(); } catch (err) { say(err?.message || 'That did not work. Please try again.'); }
   };
   const createStyle = run(async () => { const shown = await shownItem(); if (shown) onCreateStyle(shown); });
-  const copy = (text, done) => run(async () => { await navigator.clipboard.writeText(await text()); setStatus(done); });
+  const copy = (text, done) => run(async () => { await navigator.clipboard.writeText(await text()); say(done); });
   // A browser ignores "download" on another site's file, so read it and save it here.
   const saveVideo = async (event) => {
     event.preventDefault();
-    setStatus('Downloading…');
+    say('Downloading…');
     try {
       const res = await fetch(item.url, { referrerPolicy: 'no-referrer' });
       if (!res.ok) throw new Error();
       const href = URL.createObjectURL(await res.blob());
       Object.assign(document.createElement('a'), { href, download: `go-viral-${item.id}.mp4` }).click();
       setTimeout(() => URL.revokeObjectURL(href), 10_000);
-      setStatus('');
+      say('');
     } catch {
-      setStatus('The video could not be downloaded. Open it from Source instead.');
+      say('The video could not be downloaded. Open it from Source instead.');
     }
   };
 
@@ -186,7 +194,7 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
     const blob = await loadImageBlob(url);
     const saved = await saveUploadedFile(new File([blob], `go-viral-${item.id}.${blob.type === 'image/jpeg' ? 'jpg' : 'png'}`, { type: blob.type }));
     if (!saved) throw new Error(NOT_SAVED);
-    setStatus('Saved to your Assets.');
+    say('Saved to your Assets.');
   });
   const regenerate = () => {
     if (!image) openInEditor('video', { url: item.url, regenerate: true, prompt: item.prompt });
@@ -245,7 +253,7 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
               if (!edited) open(item);
               else run(async () => { const shown = await shownItem(); if (shown) open(shown); })();
             }} className={ACTION}>Personalize</button>
-            <VideoPageStep mediaUrl={url} resolveUrl={edited ? webUrl : undefined} mediaType={kind} title={item.title} studio="go-ai-viral" label={image ? 'Video Pages' : 'Create landing page'} className={ACTION} />
+            <VideoPageStep mediaUrl={url} resolveUrl={edited ? shownUrl : undefined} mediaType={kind} title={item.title} studio="go-ai-viral" label={image ? 'Video Pages' : 'Create landing page'} className={ACTION} />
             <button type="button" onClick={createStyle} className={ACTION}>Create This Style</button>
             {!image && <CaptionStudioAction videoUrl={item.url} className={ACTION}>💬 Add AI Captions</CaptionStudioAction>}
             {item.prompt && <button type="button" onClick={regenerate} className={ACTION}>Regenerate</button>}
@@ -274,7 +282,11 @@ export default function ViralViewer({ item, items = /** @type {any[]} */ ([]), o
                 {related.map((other) => (
                   <li key={other.id} className="shrink-0">
                     <button type="button" onClick={() => onSelect(other)} aria-label={`Open ${other.title}`} className="block h-20 w-24 overflow-hidden rounded-md border border-white/10 bg-black hover:border-white/40">
-                      <img src={other.type === 'video' ? other.poster : other.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <img src={other.type === 'video' ? other.poster : other.url} alt="" loading="lazy" className="h-full w-full object-cover"
+                        onError={(e) => {
+                          const next = (other.fallbacks || []).find((u) => u !== other.url);
+                          if (next && other.type !== 'video' && e.currentTarget.getAttribute('src') !== next) e.currentTarget.setAttribute('src', next);
+                        }} />
                     </button>
                   </li>
                 ))}

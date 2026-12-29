@@ -3,7 +3,7 @@ name: GO-Viral image and video viewers
 area: studio
 status: beta
 added: 2026-12-28
-pr: deangilmoreremix/openhiggsbolt#0
+pr: deangilmoreremix/openhiggsbolt#522
 route: GO-Viral > Feed or Video Prompts > a card
 code:
   - src/components/viewer/ViralViewer.jsx

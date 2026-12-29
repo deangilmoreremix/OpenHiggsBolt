@@ -7,7 +7,7 @@ import '@/src/lib/landingPages/puck/designCss.js'
 import { puckConfig } from '@/src/lib/landingPages/puck/config.jsx'
 import { PageContext } from '@/src/lib/landingPages/puck/context.js'
 import { tokensFromQuery } from '@/src/lib/landingPages/templates.js'
-import { fetchExperimentArm, recordPageEvent, recordPageHeat, recordPageInteractions, submitPageLead, submitVideoReply } from '@/src/lib/landingPages/api.js'
+import { fetchExperimentArm, recordPageEvent as sendPageEvent, recordPageHeat as sendPageHeat, recordPageInteractions as sendPageInteractions, submitPageLead as sendPageLead, submitVideoReply as sendVideoReply } from '@/src/lib/landingPages/api.js'
 import { createTracker, linkKind, trackingEnabled } from '@/src/lib/landingPages/tracker.js'
 import { createHeatCollector } from '@/src/lib/landingPages/heat.js'
 import { applyVariantToPuck } from '@/src/lib/landingPages/enhance/variants.js'
@@ -27,13 +27,23 @@ type PublicPageProps = {
   ab?: { id: string; arms: { id: string; weight: number }[] } | null
   /** The server's clock when it drew the page (ms). The first client render uses it, so the HTML and the first paint agree; the browser's own clock takes over right after. */
   serverNow?: number
+  /** The page's signed-in OWNER is looking at a prospect's link (decided on the server, never from the address alone): no visit, click, scroll, heat or form event is recorded or sent. */
+  previewing?: boolean
 }
 
 /**
  * The public landing page: the same responsive components the studio edits, rendered with the page's
  * video, the viewer's personalisation tokens and tracking. No sign-in, no app shell.
  */
-export default function PublicPage({ page, data: serverData, contactLd = '', contactId, tokens: serverTokens, ab = null, serverNow }: PublicPageProps) {
+export default function PublicPage({ page, data: serverData, contactLd = '', contactId, tokens: serverTokens, ab = null, serverNow, previewing = false }: PublicPageProps) {
+  // An owner's preview of a prospect's link must not count as that prospect's visit: every recording and every submission is switched off here.
+  // (looked up when called, so a missing export is only a problem when it is used)
+  const recordPageEvent = (...a: Parameters<typeof sendPageEvent>) => (previewing ? Promise.resolve(undefined) : sendPageEvent(...a))
+  const recordPageHeat = (...a: Parameters<typeof sendPageHeat>) => (previewing ? Promise.resolve(undefined) : sendPageHeat(...a))
+  const recordPageInteractions = (...a: Parameters<typeof sendPageInteractions>) => (previewing ? undefined : sendPageInteractions(...a))
+  const previewRefusal = () => Promise.reject(new Error('This is a preview: nothing was submitted.'))
+  const submitPageLead = (...a: Parameters<typeof sendPageLead>) => (previewing ? previewRefusal() : sendPageLead(...a))
+  const submitVideoReply = (...a: Parameters<typeof sendVideoReply>) => (previewing ? previewRefusal() : sendVideoReply(...a))
   // With a test running the page stays hidden until this visitor's arm is applied (so the wrong arm is never painted); a visitor
   // who cannot be tested (Do Not Track, opt-out, personal link) or any failure shows the original straight away.
   const testing = !!ab && !contactId

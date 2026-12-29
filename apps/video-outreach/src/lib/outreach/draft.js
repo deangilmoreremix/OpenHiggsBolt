@@ -25,7 +25,7 @@ import { greetingCoverTracks, greetingCoverTokens } from './greetingCover.js'; /
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 import { normalizeLayout, siteMultiCam } from './siteLayouts.js';
 import { normalizeNameClips, spliceNameClips, usableClips, recordingSeconds } from './nameClips.js';
-import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport } from './localVoiceover.js';
+import { cleanRespellings, cleanProspectRespellings, clampSpeed, localVoiceId, localLanguageSupport, LOCAL_VOICE_OPTIONS } from './localVoiceover.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
 // Sendspark-style: record, the AI intro (voice + greeting), the page, prospects, then generate and
@@ -212,7 +212,7 @@ function pageOf(saved) {
 }
 
 export function saveDraft(draft, storage = globalThis.localStorage) {
-  try { storage?.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage full or blocked: the draft stays in memory */ }
+  try { storage?.setItem(DRAFT_KEY, JSON.stringify(draft)); return true; } catch { return false; /* storage full or blocked: the draft stays in memory */ }
 }
 
 export function clearDraft(storage = globalThis.localStorage) {
@@ -327,6 +327,13 @@ export function stepErrors(draft, step) {
 }
 
 /** The voice the greeting is spoken in, as Smart Speech / agent-audio understand it. */
+/** The voice, as a person reads it on the Generate step (the free local voice is named, not shown as the unused stock voice). */
+export function voiceSummary(voice = {}) {
+  if (voice.mode === 'clone') return 'Your cloned voice';
+  if (voice.mode === 'local') { const o = LOCAL_VOICE_OPTIONS.find((v) => v.id === localVoiceId(voice.localVoice)); return `Free local voice${o ? ` (${o.label})` : ''}`; }
+  return String(voice.stockVoice || '').replace(/_/g, ' ');
+}
+
 export function voiceSettings(draft) {
   const v = draft.voice || {};
   // Free local voice (Kokoro, in the browser): no cloud provider, no credits.
@@ -555,11 +562,14 @@ export function siteKey(raw) {
 export const pageKey = (url) => (/^https:\/\/\S+$/i.test(String(url || '')) ? `page:${url}` : null);
 
 /** Every website a campaign needs a screenshot of: each contact's site (or the chosen page of it), then the fallback. */
-export function sitesToCapture(draft) {
-  const keys = (draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
+export function sitesToCapture(draft, ids = null) {
+  // `ids` (a Set of contact ids): only these prospects' addresses, the home page and the chosen page both (a subset run), and not the shared fallback site.
+  const people = (draft.contacts || []).filter((c) => !ids || ids.has(String(c.id)));
+  const keys = people.filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
   const sites = new Set(keys);
   // A prospect whose chosen page cannot be captured falls back to their home page, so that is captured too.
-  for (const c of draft.contacts || []) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
+  for (const c of people) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
+  if (ids) return [...sites];
   const fallback = siteKey(draft.background?.fallbackSite);
   if (fallback) sites.add(fallback);
   return [...sites];

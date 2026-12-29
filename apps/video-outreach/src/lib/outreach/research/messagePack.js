@@ -15,6 +15,7 @@ import { gap, makeItem, uniqueSources } from './itemShape.js';
 import { SPOKEN_OBSERVATIONS } from './scriptPrep.js';
 import { siteOpportunities } from './siteOpportunities.js';
 import { proposeFollowUp } from '../followUpText.js';
+import { variableLines } from './approvedVars.js';
 
 const CLOSING = CLOSINGS.find((c) => c.id === 'later');
 
@@ -60,6 +61,10 @@ export function buildMessages({ contact, rec, profile = null, sender = {}, link 
   const cta = ctaSuggestions(sender);
   if (cta.primary) for (const w of cta.wording) out.push(makeItem({ kind: 'cta', label: 'Call to action', text: w, sources: [{ label: 'Your call to action (sender settings)', url: '' }] }));
   else out.push(makeItem({ kind: 'cta', label: 'Call to action', text: gap('your booking or contact link'), missing: ['your booking or contact link'] }));
+
+  // Approved business details (VO-10): each approved value with the page and time it was read, or a visible gap. Nothing unapproved appears.
+  const vars = variableLines(rec, { now });
+  out.push(makeItem({ kind: 'details', label: 'Approved business details', text: vars.text, sources: vars.sources, missing: vars.missing }));
 
   // Proposal: their evidence-backed ideas plus YOUR price and scope (never invented, never theirs).
   make('proposal', 'Proposal outline', (g, acc) => {

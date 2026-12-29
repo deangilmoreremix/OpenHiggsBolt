@@ -87,6 +87,8 @@ async def public(name: str) -> str:
 
 POLL_TRIES = 5
 LATER = "the job is already paid for: run this step again to collect it"
+UNSURE = ("MuAPI may already have accepted and charged this job, so it is not sent again. "
+          "Check your MuAPI history; to pay for a new one, change this item's text and run the step")
 
 
 async def submit(model: str, payload: dict) -> str:
@@ -136,16 +138,27 @@ async def paid(project: dict, item: dict, action: str, choices: list, extension:
     for number, (model, payload) in enumerate(choices[first:], first):
         last = number == len(choices) - 1
         job = jobs.get(action)
+        if job and not job["id"]:  # sent, but we never learned the outcome
+            raise RuntimeError(UNSURE)
         resumed = bool(job)
         if not job:
             body = await payload()
+            job = jobs[action] = {"model": model, "id": None}
+            store.save(DIR, project)  # before sending, so a lost response cannot lead to a second charge
             try:
-                request_id = await submit(model, body)
+                job["id"] = await submit(model, body)
             except httpx.HTTPStatusError as e:
-                if last or e.response.status_code in (502, 504):  # a gateway error may hide an accepted job
+                if e.response.status_code in (408, 502, 504):  # a gateway error may hide an accepted job
+                    raise RuntimeError(f"{reason(e)}. {UNSURE}") from e
+                drop()
+                if last:
                     raise
                 continue
-            job = jobs[action] = {"model": model, "id": request_id}
+            except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout):  # never sent
+                drop()
+                raise
+            except Exception as e:
+                raise RuntimeError(f"{reason(e)}. {UNSURE}") from e
             store.save(DIR, project)
         if "url" not in job:
             try:

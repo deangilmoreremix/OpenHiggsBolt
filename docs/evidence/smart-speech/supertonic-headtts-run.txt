@@ -1,0 +1,28 @@
+OHB /personalization-demo, next dev on :3261, headless Chromium (WASM, no WebGPU), spoken panel, recipient Ada Lovelace / Analytical Engines.
+Hosts contacted by the page (no paid host): supertonic: huggingface.co, us.aws.cdn.hf.co (models). headtts: huggingface.co, us.aws.cdn.hf.co (model, voices), cdn.jsdelivr.net (pinned transformers module and ONNX Runtime loader). Both runs also hit clerk.example.com (dummy Clerk key, intercepted by the test), fonts.googleapis.com, fonts.gstatic.com (page fonts).
+
+== supertonic-F1-en.wav
+codec_name=pcm_s16le sample_rate=44100 channels=1 duration=3.563220 
+mean_volume: -25.4 dB
+max_volume: -6.5 dB
+== supertonic-F1-es.wav
+codec_name=pcm_s16le sample_rate=44100 channels=1 duration=3.806531 
+mean_volume: -26.0 dB
+max_volume: -9.1 dB
+== headtts-af_heart-en.wav
+codec_name=pcm_s16le sample_rate=44100 channels=1 duration=3.924989 
+mean_volume: -23.7 dB
+max_volume: -5.6 dB
+
+== Whisper (remix-new-editor scripts/speech-live/whisper-verify.mjs, onnx-community/whisper-small, read only, threshold 0.7 not changed)
+supertonic F1 en  similarity 1.00  heard: Hi Ada, I made this video for analytical engines.
+supertonic F1 es  similarity 0.93  heard: Hola, Ada, hice este vídeo para analítica l'enginse.
+headtts af_heart en  similarity 0.97  heard: Hi, Aida. I made this video for analytical engines.
+
+== Time to generate (button press to result, includes the one-time download and model load in a fresh browser profile)
+supertonic en: 13.1 s (398 MB downloaded, size and SHA-256 checked, four sessions created); then es in the same session: 3.7 s
+headtts en: 13.0 s (92 MB model); HeadTTS reported 9 native word times for the 9-word line
+
+== Consent dialogs shown before any model fetch
+The Supertonic voices need a one-time 398 MB download to this browser (four model files, size and checksum checked). The text you type stays on your device. Download now?
+The HeadTTS voices need a one-time 92 MB download (Kokoro with timing) to this browser. The text you type stays on your device. Download now?

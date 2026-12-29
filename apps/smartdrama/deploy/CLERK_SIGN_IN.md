@@ -14,8 +14,8 @@ receive the session.
 
 | App | Clerk issuer | Serve the studio on, for example |
 | --- | --- | --- |
-| SmartVideo (smartvid.app) | `https://clerk.smartvid.app` | `https://studio.smartvid.app` |
-| OpenHiggsBolt (go.smartvid.app) | `https://clerk.go.smartvid.app` | `https://studio.go.smartvid.app` |
+| SmartVideo (smartvid.app) | `https://clerk.smartvid.app` | `https://smartdrama.smartvid.app` |
+| OpenHiggsBolt (go.smartvid.app) | `https://clerk.go.smartvid.app` | `https://microdrama.go.smartvid.app` |
 
 Confirm each issuer in the Clerk dashboard. Point the domain at your hosting, or put a reverse proxy on that
 domain in front of it. To serve both apps, point both addresses at the same studio; it chooses the Clerk
@@ -27,7 +27,7 @@ the menu link on production domains.
 ## Colors
 
 The studio wears each app's colors and button shapes, picked by its address before first paint:
-`studio.smartvid.app` is SmartVideo, every other address is OpenHiggsBolt. Add more SmartVideo hostnames with
+`smartdrama.smartvid.app` is SmartVideo, every other address is OpenHiggsBolt. Add more SmartVideo hostnames with
 `NEXT_PUBLIC_SMARTVID_HOSTS` (comma separated, read when the web app is built). The values are in
 `frontend/web/config/brand.ts` and `frontend/web/assets/css/brand.css`.
 
@@ -42,7 +42,7 @@ Set these on the server (Docker: `deploy/docker/.env`, then restart).
 | `AID_CLERK_SESSION_MAX_MINUTES` | Longest studio session before Clerk and paid access are checked again. Default 60, minimum 5. |
 
 ```
-AID_CLERK_INSTANCES='[{"issuer":"https://clerk.smartvid.app","publishableKey":"pk_live_...","secretKey":"sk_live_...","signInUrl":"https://smartvid.app/signin","upgradeUrl":"https://smartvid.app/","origins":["https://studio.smartvid.app"]},{"issuer":"https://clerk.go.smartvid.app","publishableKey":"pk_live_...","signInUrl":"https://go.smartvid.app/sign-in","origins":["https://studio.go.smartvid.app"],"paidRule":"any-signed-in"}]'
+AID_CLERK_INSTANCES='[{"issuer":"https://clerk.smartvid.app","publishableKey":"pk_live_...","secretKey":"sk_live_...","signInUrl":"https://smartvid.app/signin","upgradeUrl":"https://smartvid.app/","origins":["https://smartdrama.smartvid.app"]},{"issuer":"https://clerk.go.smartvid.app","publishableKey":"pk_live_...","signInUrl":"https://go.smartvid.app/sign-in","origins":["https://microdrama.go.smartvid.app"],"paidRule":"any-signed-in"}]'
 ```
 
 | Field | Required | Meaning |
@@ -73,7 +73,7 @@ users are not brought back until that page honours `redirect_url`, or `signInUrl
 
 ## Menu link
 
-Add a normal link in each app to its studio address, for example `https://studio.smartvid.app/`.
+Add a normal link in each app to its studio address, for example `https://smartdrama.smartvid.app/`.
 
 ## Behaviour
 

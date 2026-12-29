@@ -195,7 +195,7 @@ export function ScpCharacterListView({ ctx }: { ctx: ScpCtx }) {
                             /* 如果有图片，显示图片列表 */
                             <div className="scene-card-list character-form-images-list">
                               {characterFormImages[`${character.index}-${formIndex}`].map(
-                                (img: any, imgIdx: number) => (
+                                (img, imgIdx) => (
                                   <div
                                     key={`character-form-${character.index}-${formIndex}-img-${imgIdx}`}
                                     className="scene-card scene-card-auto"

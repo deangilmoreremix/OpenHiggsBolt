@@ -169,6 +169,32 @@ describe('FoundContentTabs', () => {
     expect(screen.getByText('Open Sundays?')).toBeTruthy()
   })
 
+  it('puts the website headline and colors on the video with one click, and downloads a website video only when its button is pressed', async () => {
+    const onApply = vi.fn(); const onApplyColors = vi.fn(); const onUseVideo = vi.fn(async () => undefined)
+    const withSite = { ...profile, brand: { ...profile.brand, headline: 'Tea, steeped slowly' }, videos: ['https://tea.example/media/brew.mp4', 'not a web address'] } as BeamBusinessProfile
+    render(<FoundContentTabs profile={withSite} photos={photos} photoCount={2} onApply={onApply} onApplyColors={onApplyColors} onUseVideo={onUseVideo} />)
+    fireEvent.click(screen.getByRole('tab', { name: /Brand/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use: Tea, steeped slowly' }))
+    expect(onApply).toHaveBeenCalledWith({ kind: 'headline', text: 'Tea, steeped slowly' })
+    fireEvent.click(screen.getByTestId('use-site-colors'))
+    expect(onApplyColors).toHaveBeenCalledWith({ primary: '#8B272D', accent: '#DFBF87' })
+    expect(screen.getByTestId('use-site-colors').textContent).toBe('Colors used')
+    // only the real web address is offered, and nothing is fetched until the button is pressed
+    expect(screen.getByText('brew.mp4')).toBeTruthy()
+    expect(screen.queryByText('not a web address')).toBeNull()
+    expect(onUseVideo).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('use-site-video'))
+    expect(onUseVideo).toHaveBeenCalledWith('https://tea.example/media/brew.mp4')
+    await screen.findByText('In use')
+  })
+
+  it('offers neither colors nor video buttons when the host gives no handler (visitors who are not signed in)', () => {
+    render(<FoundContentTabs profile={{ ...profile, videos: ['https://tea.example/media/brew.mp4'] } as BeamBusinessProfile} photos={photos} photoCount={2} onApply={vi.fn()} />)
+    fireEvent.click(screen.getByRole('tab', { name: /Brand/ }))
+    expect(screen.queryByTestId('use-site-colors')).toBeNull()
+    expect(screen.queryByTestId('use-site-video')).toBeNull()
+  })
+
   it('keeps facts away from visitors who are not signed in (photos only)', () => {
     render(<FoundContentTabs profile={null} photos={photos} photoCount={3} />)
     expect(screen.getAllByRole('tab')).toHaveLength(1)

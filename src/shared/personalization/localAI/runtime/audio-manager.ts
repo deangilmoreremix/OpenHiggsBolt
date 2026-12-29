@@ -165,6 +165,14 @@ export class AudioModelManager {
     this.patch(id, { status: 'absent', progress: 0, message: 'Deleted', error: undefined, cached: false });
   }
 
+  /** Free the loaded model's memory but keep its downloaded files: the next use loads from the cache (no download, no new consent). */
+  async unload(id: string): Promise<void> {
+    const rt = this.runtimes.get(id); if (!rt) return;
+    this.runtimes.delete(id);
+    await rt.dispose().catch(() => undefined);
+    this.patch(id, { status: 'absent', progress: 0, message: 'Unloaded (files kept)', error: undefined });
+  }
+
   /** Queue a generation. Resolves with raw audio. `cancel()` aborts it whether it is queued or running. */
   generate(id: string, req: GenerateRequest, onProgress: (message: string, fraction?: number) => void = () => undefined): { promise: Promise<RawAudio>; cancel: () => void; jobId: number } {
     const ctl = new AbortController();
