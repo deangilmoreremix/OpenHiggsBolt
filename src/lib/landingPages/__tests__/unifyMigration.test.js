@@ -14,4 +14,10 @@ describe('migration 20261229120000_unify_video_replies.sql (static)', () => {
     expect(code).toMatch(/values \('page-video-responses', 'page-video-responses', false, 52428800/);
     expect(code).not.toMatch(/public\s*=\s*true/i);
   });
+  it('defines owns_landing_page as SECURITY INVOKER with a pinned search_path (no SECURITY DEFINER)', () => {
+    expect(code).toMatch(/create or replace function public\.owns_landing_page\(p_page text\)/);
+    expect(code).toMatch(/security invoker/);
+    expect(code).toMatch(/set search_path = public, pg_temp/);
+    expect(code).not.toMatch(/security definer/i);
+  });
 });
