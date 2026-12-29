@@ -111,7 +111,8 @@ describe('Overpass: 429 / Retry-After', () => {
     expect(parseRetryAfterMs('7', 1000)).toBe(7000)
     expect(parseRetryAfterMs(null, 1234)).toBe(1234)
     expect(parseRetryAfterMs('Wed, 21 Oct 2026 07:28:30 GMT', 0, Date.parse('Wed, 21 Oct 2026 07:28:00 GMT'))).toBe(30_000)
-    expect(parseRetryAfterMs('999999', 0)).toBe(5 * 60_000)
+    expect(parseRetryAfterMs('3600', 0)).toBe(3_600_000) // an hour is honoured, not cut to 5 minutes
+    expect(parseRetryAfterMs('99999999', 0)).toBe(24 * 60 * 60_000) // sane absolute ceiling: 24 h
     expect(parseRetryAfterMs('garbage', 500)).toBe(500)
   })
 })

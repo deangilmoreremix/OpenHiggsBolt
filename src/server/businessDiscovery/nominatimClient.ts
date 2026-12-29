@@ -71,7 +71,8 @@ export async function nominatimGetJson(rawUrl: string, options: NominatimGetOpti
     if (isBackoffStatus(res.status)) {
       const wait = parseRetryAfterMs(res.headers?.get?.('retry-after'), NOMINATIM_DEFAULT_BACKOFF_MS)
       blockedUntil = Math.max(blockedUntil, Date.now() + wait)
-      throw new OsmRateLimited('nominatim', wait, res.status)
+      // Report what is LEFT of the shared backoff (an overlapping longer one may be active), not only this response's wait.
+      throw new OsmRateLimited('nominatim', Math.max(0, blockedUntil - Date.now()), res.status)
     }
     if (!res.ok) throw new Error(`${options.errorLabel ?? 'Nominatim request failed'}: HTTP ${res.status}`)
     const data = await res.json()

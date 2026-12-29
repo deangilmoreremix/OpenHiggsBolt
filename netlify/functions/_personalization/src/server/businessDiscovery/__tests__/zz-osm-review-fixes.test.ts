@@ -132,3 +132,60 @@ describe('Nominatim business search: shared backoff is not a provider failure', 
     expect(__nominatimSearchCircuitStateForTests().openUntil).toBe(0)
   }, 20_000)
 })
+
+describe('Retry-After handling: long waits and the REPORTED wait', () => {
+  it('Nominatim honours a one-hour Retry-After and reports the remaining shared backoff, not this response\'s own wait', async () => {
+    let n = 0
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      n += 1
+      if (n === 1) { await delay(1500); return st(429, { 'Retry-After': '2' }) }
+      return st(429, { 'Retry-After': '3600' })
+    })
+    const [a, b] = await Promise.all([geocodeText('Slow One').catch((e) => e), geocodeText('Fast Two').catch((e) => e)])
+    expect(b.retryAfterMs).toBe(3_600_000)
+    expect(a).toBeInstanceOf(OsmRateLimited)
+    expect(a.retryAfterMs).toBeGreaterThan(3_500_000) // the first response said 2 s, the shared backoff is ~1 h
+  }, 15_000)
+
+  it('Overpass: 429 (90 s) then HTTP 500 still reports the retry hint', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (i) => (String(i) === A ? st(429, { 'Retry-After': '90' }) : st(500)))
+    const err = await discoverBusinesses(search()).catch((e) => e)
+    expect(err).toBeInstanceOf(AllOverpassProvidersFailed)
+    expect(err.retryAfterMs).toBeGreaterThan(80_000)
+    expect(err.retryAfterMs).toBeLessThanOrEqual(90_000)
+  }, 15_000)
+
+  it('Overpass: the reported wait is the REMAINING backoff, not an overlapping response\'s shorter Retry-After', async () => {
+    let n = 0
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      n += 1
+      if (n === 1) { await delay(1600); return st(429, { 'Retry-After': '2' }) }
+      return st(429, { 'Retry-After': '90' })
+    })
+    const [r1] = await Promise.all([
+      discoverBusinesses(search({ __endpoints: [A], radiusMiles: 4 })).catch((e) => e),
+      discoverBusinesses(search({ __endpoints: [A], radiusMiles: 6 })).catch((e) => e),
+    ])
+    expect(r1).toBeInstanceOf(AllOverpassProvidersFailed)
+    expect(r1.retryAfterMs).toBeGreaterThan(80_000) // not 2 s
+  }, 15_000)
+
+  it('Overpass: a backoff on one endpoint plus an open circuit on the other still gives a hint, the soonest of the two', async () => {
+    const f = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => { throw new Error('ECONNRESET') })
+    for (let i = 0; i < 3; i++) await discoverBusinesses(search({ __endpoints: [B], radiusMiles: 3 + i })).catch(() => 0)
+    f.mockImplementation(async () => st(429, { 'Retry-After': '90' }))
+    await discoverBusinesses(search({ __endpoints: [A], radiusMiles: 9 })).catch(() => 0)
+    const calls = f.mock.calls.length
+    const err = await discoverBusinesses(search({ radiusMiles: 11 })).catch((e) => e)
+    expect(err).toBeInstanceOf(AllOverpassProvidersFailed)
+    expect(f.mock.calls.length).toBe(calls) // nothing was sent
+    expect(err.retryAfterMs).toBeGreaterThan(0)
+    expect(err.retryAfterMs).toBeLessThanOrEqual(60_000) // B's circuit cooldown comes first, not A's 90 s
+  }, 30_000)
+
+  it('Overpass: honours a one-hour Retry-After in the endpoint backoff', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => st(429, { 'Retry-After': '3600' }))
+    const err = await discoverBusinesses(search({ __endpoints: [A] })).catch((e) => e)
+    expect(err.retryAfterMs).toBeGreaterThan(3_500_000)
+  }, 15_000)
+})

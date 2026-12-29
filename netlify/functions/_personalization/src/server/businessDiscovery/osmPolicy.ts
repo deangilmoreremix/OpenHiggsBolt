@@ -21,8 +21,8 @@ export const OSM_COPYRIGHT_URL = 'https://www.openstreetmap.org/copyright'
 /** Single line for exports. */
 export const OSM_ATTRIBUTION_LINE = `${OSM_ATTRIBUTION_TEXT} - ${OSM_COPYRIGHT_URL}`
 
-/** Longest wait a Retry-After is honoured for; a larger value is clamped (the caller is told to retry later). */
-export const MAX_RETRY_AFTER_MS = 5 * 60_000
+/** Absolute ceiling for a Retry-After we will honour (24 h): a server asking for an hour is obeyed in full; only an absurd value is clamped. */
+export const MAX_RETRY_AFTER_MS = 24 * 60 * 60_000
 
 /** Error for "the service asked us to slow down". Carries how long to wait. */
 export class OsmRateLimited extends Error {

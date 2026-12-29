@@ -117,6 +117,22 @@ function isOpen(endpoint: string): boolean {
   return true
 }
 
+/** Milliseconds until `endpoint` may be asked again: the later of its Retry-After deadline and its circuit cooldown. */
+function eligibleInMs(endpoint: string, now: number): number {
+  const circuit = circuitByEndpoint.get(endpoint)
+  return Math.max(0, (backoffUntil.get(endpoint) ?? 0) - now, circuit && circuit.openUntil ? circuit.openUntil - now : 0)
+}
+
+/**
+ * Retry hint for a failed search: the soonest any endpoint becomes eligible again. Only given when a rate limit
+ * (Retry-After) is involved; a plain outage has no wait to report.
+ */
+function retryHintMs(allEndpoints: string[], now: number): number | undefined {
+  if (!allEndpoints.some((e) => (backoffUntil.get(e) ?? 0) > now)) return undefined
+  const waits = allEndpoints.map((e) => eligibleInMs(e, now)).filter((w) => w > 0)
+  return waits.length ? Math.min(...waits) : undefined
+}
+
 /**
  * Marker error for "every Overpass mirror failed". The public route reads
  * `.userMessage` (a static, provider-internals-free copy) and translates it
@@ -538,15 +554,12 @@ export async function discoverBusinesses(options: DiscoverBusinessesOptions): Pr
     const endpoints = allEndpoints.filter((endpoint) => !isOpen(endpoint) && (backoffUntil.get(endpoint) ?? 0) <= now)
 
     if (endpoints.length === 0) {
-      const waits = allEndpoints.map((e) => (backoffUntil.get(e) ?? 0) - now).filter((w) => w > 0)
-      if (waits.length === allEndpoints.length) {
-        throw new AllOverpassProvidersFailed(
-          'All Overpass providers failed: every endpoint asked us to slow down (rate limited)',
-          Math.min(...waits),
-        )
-      }
+      const allRateLimited = allEndpoints.every((e) => (backoffUntil.get(e) ?? 0) > now)
       throw new AllOverpassProvidersFailed(
-        'All Overpass providers failed: every mirror is temporarily disabled',
+        allRateLimited
+          ? 'All Overpass providers failed: every endpoint asked us to slow down (rate limited)'
+          : 'All Overpass providers failed: every mirror is temporarily disabled',
+        retryHintMs(allEndpoints, now),
       )
     }
 
@@ -561,7 +574,6 @@ export async function discoverBusinesses(options: DiscoverBusinessesOptions): Pr
     deadline.signal.addEventListener('abort', abortStage, { once: true })
 
     let lastError = null as Error | null
-    let shortestWait: number | undefined
     try {
       // Sequential: one endpoint at a time, the next only after the previous one failed.
       for (const endpoint of endpoints) {
@@ -578,7 +590,6 @@ export async function discoverBusinesses(options: DiscoverBusinessesOptions): Pr
           if (err instanceof OsmRateLimited) {
             // Keep the LONGEST deadline: a shorter Retry-After arriving later must not shorten an active backoff.
             backoffUntil.set(endpoint, Math.max(backoffUntil.get(endpoint) ?? 0, Date.now() + err.retryAfterMs))
-            shortestWait = shortestWait === undefined ? err.retryAfterMs : Math.min(shortestWait, err.retryAfterMs)
           } else {
             recordFailure(endpoint)
           }
@@ -593,8 +604,8 @@ export async function discoverBusinesses(options: DiscoverBusinessesOptions): Pr
         lastError
           ? `All Overpass providers failed: ${lastError.message}`
           : 'All Overpass providers failed',
-        // Only reported when the LAST thing we learned was "slow down"; a plain outage has no wait.
-        lastError instanceof OsmRateLimited ? shortestWait : undefined,
+        // The soonest any endpoint is eligible again (Retry-After deadlines and circuit cooldowns), whatever the last error was.
+        retryHintMs(allEndpoints, Date.now()),
       )
     }
     overpassCache.set(cacheKey, chosen)
